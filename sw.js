@@ -1,0 +1,149 @@
+/* Brana STEM offline support (service worker). Made by tools_build_sw.py from sw.template.js: edit the template, not sw.js.
+   - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
+   - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
+   - Logins, the database, the AI tutor and /api calls are never saved. */
+const VERSION = "54ce9bd4cc";
+const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
+const FILES = [
+ "/",
+ "/index.html",
+ "/manifest.webmanifest",
+ "/404.html",
+ "/assets/css/space.css",
+ "/assets/css/style.css",
+ "/assets/icons/apple-touch-icon.png",
+ "/assets/icons/favicon-32.png",
+ "/assets/icons/icon-192.png",
+ "/assets/icons/icon-512.png",
+ "/assets/icons/logo.svg",
+ "/assets/icons/maskable-192.png",
+ "/assets/icons/maskable-512.png",
+ "/assets/js/app.js",
+ "/assets/js/brand.js",
+ "/assets/js/config.js",
+ "/assets/js/core.js",
+ "/assets/js/i18n.js",
+ "/assets/js/labkit.js",
+ "/assets/js/logos.js",
+ "/assets/js/pages/about.js",
+ "/assets/js/pages/account.js",
+ "/assets/js/pages/admin.js",
+ "/assets/js/pages/blog.js",
+ "/assets/js/pages/challenges.js",
+ "/assets/js/pages/classes.js",
+ "/assets/js/pages/code.js",
+ "/assets/js/pages/exams.js",
+ "/assets/js/pages/labs.js",
+ "/assets/js/pages/learn.js",
+ "/assets/js/pages/library.js",
+ "/assets/js/pages/profile.js",
+ "/assets/js/pages/reports.js",
+ "/assets/js/pages/setup.js",
+ "/assets/js/pages/staff.js",
+ "/assets/js/pages/studio.js",
+ "/assets/js/pages/tutor.js",
+ "/assets/js/pwa.js",
+ "/assets/js/python.js",
+ "/assets/js/ratings.js",
+ "/assets/js/sims/biology-body-explorer.js",
+ "/assets/js/sims/biology-cell-explorer.js",
+ "/assets/js/sims/biology-dissection.js",
+ "/assets/js/sims/biology-enzyme.js",
+ "/assets/js/sims/biology-genetics.js",
+ "/assets/js/sims/biology-heart.js",
+ "/assets/js/sims/biology-membrane-diffusion.js",
+ "/assets/js/sims/biology-predator-prey.js",
+ "/assets/js/sims/chemistry-balance.js",
+ "/assets/js/sims/chemistry-collision.js",
+ "/assets/js/sims/chemistry-molecule-studio.js",
+ "/assets/js/sims/chemistry-ph-scale.js",
+ "/assets/js/sims/chemistry-reaction-mixer.js",
+ "/assets/js/sims/chemistry-titration.js",
+ "/assets/js/sims/index.js",
+ "/assets/js/sims/math-advanced-calculus.js",
+ "/assets/js/sims/math-applied.js",
+ "/assets/js/sims/math-calculus.js",
+ "/assets/js/sims/math-dice-probability.js",
+ "/assets/js/sims/math-graph-transformer.js",
+ "/assets/js/sims/math-studio.js",
+ "/assets/js/sims/math-unit-circle.js",
+ "/assets/js/sims/physics-cad-studio.js",
+ "/assets/js/sims/physics-circuit-builder.js",
+ "/assets/js/sims/physics-circuit-studio.js",
+ "/assets/js/sims/physics-forces.js",
+ "/assets/js/sims/physics-ohms-law.js",
+ "/assets/js/sims/physics-optics.js",
+ "/assets/js/sims/physics-pendulum.js",
+ "/assets/js/sims/physics-projectile.js",
+ "/assets/js/sound.js",
+ "/assets/js/space/admin-space.js",
+ "/assets/js/space/dash-learn.js",
+ "/assets/js/space/dash-more.js",
+ "/assets/js/space/i18n-om.js",
+ "/assets/js/space/i18n-space.js",
+ "/assets/js/space/landing.js",
+ "/assets/js/space/notify.js",
+ "/assets/js/space/pages.js",
+ "/assets/js/space/products.js",
+ "/assets/js/space/shell.js",
+ "/assets/js/space/store-space.js",
+ "/assets/js/store.js",
+ "/assets/js/theme-boot.js",
+ "/assets/js/ui.js",
+ "/content/quizzes.json"
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('brana-') && k !== CACHE && k !== CDN).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+
+// Fast on slow internet: answer from the saved copy at once, then quietly fetch the newest copy for next time
+// ("stale-while-revalidate"). When the site itself has changed, open pages are told so they can offer "Update now".
+async function fresh(req, cache, cached) {
+  try {
+    const res = await fetch(req, { cache: 'no-cache' });
+    if (res && res.ok && res.type === 'basic') {
+      if (req.mode === 'navigate' && cached) {
+        const [a, b] = await Promise.all([cached.clone().text(), res.clone().text()]);
+        if (a !== b) (await self.clients.matchAll()).forEach(c => c.postMessage('brana-updated'));
+      }
+      await cache.put(req.mode === 'navigate' ? '/index.html' : req, res.clone());
+    }
+    return res;
+  } catch (e) { return null; }
+}
+async function staleWhileRevalidate(e) {
+  const req = e.request, cache = await caches.open(CACHE);
+  const cached = req.mode === 'navigate' ? (await cache.match('/index.html')) || (await cache.match('/')) : await cache.match(req, { ignoreSearch: /\.(js|css|png|svg|json|webmanifest)$/.test(new URL(req.url).pathname) });
+  const update = fresh(req, cache, cached);
+  if (cached) { e.waitUntil(update); return cached; }
+  const res = await update;
+  return res || (req.mode === 'navigate' ? Response.error() : new Response('', { status: 504 }));
+}
+async function cacheFirst(req) {
+  const cache = await caches.open(CDN);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+  return res;
+}
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
+    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') { e.respondWith(fetch(req).catch(() => caches.match('/index.html'))); return; }
+    e.respondWith(staleWhileRevalidate(e));
+    return;
+  }
+  const versioned = (url.host === 'cdn.jsdelivr.net' && /@\d|\/v\d/.test(url.pathname)) || url.host === 'fonts.gstatic.com';
+  if (versioned) { e.respondWith(cacheFirst(req)); return; }
+  if (url.host === 'fonts.googleapis.com') { e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CDN).then(x => x.put(req, c)); return r; }).catch(() => caches.match(req))); }
+  // Anything else (Supabase, AI) goes straight to the internet.
+});

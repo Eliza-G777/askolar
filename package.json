@@ -1,0 +1,11 @@
+{
+  "name": "dangila-stem",
+  "private": true,
+  "description": "Brana STEM learning platform. Only the Netlify functions use these packages; the website itself has no build step.",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "openai": "latest",
+    "@google/genai": "latest"
+  }
+}

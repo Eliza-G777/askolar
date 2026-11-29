@@ -1,0 +1,277 @@
+/* Made by tools/build.py from the files in this folder: do not edit by hand.
+   The list of built-in simulations; each one's code loads when it is first opened (STEM.loadSim). */
+STEM.SIMS.push(...[
+ {
+  "id": "body-explorer",
+  "subject": "biology",
+  "title": "Human body explorer",
+  "level": "Grade 9–10",
+  "blurb": "Click the organs to learn what they do, and switch on body systems to watch blood flow, breathing, digestion and nerve signals.",
+  "file": "biology-body-explorer.js",
+  "lazy": true
+ },
+ {
+  "id": "cell-explorer",
+  "subject": "biology",
+  "title": "Cell explorer: animal and plant cells",
+  "level": "Grade 9",
+  "blurb": "Compare an animal cell with a plant cell. Click each part to find out what it does.",
+  "file": "biology-cell-explorer.js",
+  "lazy": true
+ },
+ {
+  "id": "dissection-lab",
+  "subject": "biology",
+  "position": 10,
+  "title": "Virtual dissection: organ to molecule",
+  "level": "Grade 9–12",
+  "blurb": "Peel back skin and muscle, pick an organ, and zoom in level by level: organ, tissue, cell and molecule, with what each part does.",
+  "file": "biology-dissection.js",
+  "lazy": true
+ },
+ {
+  "id": "enzyme-lab",
+  "subject": "biology",
+  "position": 0,
+  "title": "Enzymes: catalysis and denaturation",
+  "level": "Grade 10–12",
+  "blurb": "Heat, cool and change the pH around catalase. Watch oxygen bubbles, zoom in to the molecules, and see the enzyme unfold when it gets too hot.",
+  "file": "biology-enzyme.js",
+  "lazy": true
+ },
+ {
+  "id": "genetics-lab",
+  "subject": "biology",
+  "position": 1,
+  "title": "Genetics: DNA to protein and Punnett squares",
+  "level": "Grade 10–12",
+  "blurb": "Transcribe DNA into mRNA, translate it into a protein, and see what different mutations do. Then cross parents in Punnett squares with up to three traits and test the ratios by breeding.",
+  "file": "biology-genetics.js",
+  "lazy": true
+ },
+ {
+  "id": "heart-detail",
+  "subject": "biology",
+  "title": "Inside the heart",
+  "level": "Grade 10–12",
+  "blurb": "Watch the four chambers, valves and blood flow through one heartbeat. Slow it down to see each step.",
+  "file": "biology-heart.js",
+  "lazy": true
+ },
+ {
+  "id": "membrane-diffusion",
+  "subject": "biology",
+  "title": "Diffusion through a cell membrane",
+  "level": "Grade 9–10",
+  "blurb": "Small molecules slip through the pores of a membrane; big ones are blocked. Change pore size and temperature.",
+  "file": "biology-membrane-diffusion.js",
+  "lazy": true
+ },
+ {
+  "id": "predator-prey",
+  "subject": "biology",
+  "title": "Predators and prey",
+  "level": "Grade 10–11",
+  "blurb": "Antelope eat grass and lions eat antelope. Change the rates and watch both populations rise and fall in cycles.",
+  "file": "biology-predator-prey.js",
+  "lazy": true
+ },
+ {
+  "id": "balance-equations",
+  "subject": "chemistry",
+  "title": "Balancing chemical equations",
+  "level": "Grade 9–10",
+  "blurb": "Atoms are never created or destroyed in a reaction. Change the numbers in front of each formula until every atom is balanced.",
+  "file": "chemistry-balance.js",
+  "lazy": true
+ },
+ {
+  "id": "collision-theory",
+  "subject": "chemistry",
+  "title": "Reactions up close: collision theory",
+  "level": "Grade 10–11",
+  "blurb": "Watch particles A and B collide and react to make AB. Change the temperature, concentration and catalyst and compare the reaction rates.",
+  "file": "chemistry-collision.js",
+  "lazy": true
+ },
+ {
+  "id": "molecule-studio",
+  "subject": "chemistry",
+  "position": 10,
+  "title": "Hydrocarbon and reaction builder",
+  "level": "Grade 10–12",
+  "blurb": "Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you.",
+  "file": "chemistry-molecule-studio.js",
+  "lazy": true
+ },
+ {
+  "id": "ph-scale",
+  "subject": "chemistry",
+  "title": "pH and indicators",
+  "level": "Grade 9",
+  "blurb": "Test everyday substances with universal indicator and see how acidic or alkaline they are.",
+  "file": "chemistry-ph-scale.js",
+  "lazy": true
+ },
+ {
+  "id": "reaction-mixer",
+  "subject": "chemistry",
+  "title": "Reaction mixer",
+  "level": "Grade 9–10",
+  "blurb": "Choose two chemicals, mix them, and see what happens and why.",
+  "file": "chemistry-reaction-mixer.js",
+  "lazy": true
+ },
+ {
+  "id": "titration-lab",
+  "subject": "chemistry",
+  "position": 0,
+  "title": "Acid–base titration",
+  "level": "Grade 10–12",
+  "blurb": "Drip a base into an acid, watch the indicator change colour and the pH curve rise. Hit the equivalence point and find an unknown concentration.",
+  "file": "chemistry-titration.js",
+  "lazy": true
+ },
+ {
+  "id": "advanced-calculus",
+  "subject": "math",
+  "position": 2,
+  "title": "Advanced calculus: integrals, series and slope fields",
+  "level": "Grade 12+",
+  "blurb": "Find areas under curves and spin them into solids (volume of revolution). Watch polynomials wrap around sin x, cos x and eˣ term by term. Draw slope fields and trace solutions to differential equations.",
+  "file": "math-advanced-calculus.js",
+  "lazy": true
+ },
+ {
+  "id": "applied-math",
+  "subject": "math",
+  "position": 3,
+  "title": "Applied maths: 3D shapes, chance and vectors",
+  "level": "Grade 9–12",
+  "blurb": "3D Geometry & Surface Area Explorer (unfold solids into nets), Probability & Statistics Sandbox (dice, coins, live distributions and line fitting), and Vectors & Trigonometry Visualizer (forces and waves).",
+  "file": "math-applied.js",
+  "lazy": true
+ },
+ {
+  "id": "calculus-motion",
+  "subject": "math",
+  "position": 0,
+  "title": "Calculus in motion",
+  "level": "Grade 11–12",
+  "blurb": "Drag a tangent along a curve, shade the area with Riemann rectangles, and drive a car whose position, speed and acceleration come from f, f′ and f″.",
+  "file": "math-calculus.js",
+  "lazy": true
+ },
+ {
+  "id": "dice-probability",
+  "subject": "math",
+  "title": "Two dice: probability",
+  "level": "Grade 9–11",
+  "blurb": "Roll two dice many times. Why is 7 the most common total? Compare results with the theory.",
+  "file": "math-dice-probability.js",
+  "lazy": true
+ },
+ {
+  "id": "graph-transformer",
+  "subject": "math",
+  "title": "Graph transformer",
+  "level": "Grade 9–12",
+  "blurb": "Pick a function and stretch, squash and shift it with sliders: y = a·f(b(x − h)) + k.",
+  "file": "math-graph-transformer.js",
+  "lazy": true
+ },
+ {
+  "id": "math-studio",
+  "subject": "math",
+  "position": 10,
+  "title": "Calculus solver and gradient descent",
+  "level": "Grade 11–12",
+  "blurb": "Type any function and get its derivative step by step, the integral area, and a gradient-descent run on a 3D-style contour map.",
+  "file": "math-studio.js",
+  "lazy": true
+ },
+ {
+  "id": "unit-circle",
+  "subject": "math",
+  "title": "Unit circle and the sine wave",
+  "level": "Grade 10–12",
+  "blurb": "A point goes round a circle of radius 1. Its height traces the sine wave, its sideways position is cosine.",
+  "file": "math-unit-circle.js",
+  "lazy": true
+ },
+ {
+  "id": "cad-studio",
+  "subject": "physics",
+  "position": 11,
+  "title": "Mini CAD: design a 3D part",
+  "level": "Grade 9–12",
+  "blurb": "Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project.",
+  "file": "physics-cad-studio.js",
+  "lazy": true
+ },
+ {
+  "id": "circuit-builder",
+  "subject": "physics",
+  "title": "Circuit builder: series and parallel",
+  "level": "Grade 9–10",
+  "blurb": "Change the battery and two bulbs, then compare series and parallel circuits using Ohm’s law (V = I × R).",
+  "file": "physics-circuit-builder.js",
+  "lazy": true
+ },
+ {
+  "id": "circuit-studio",
+  "subject": "physics",
+  "position": 10,
+  "title": "Circuit designer studio",
+  "level": "Grade 9–12",
+  "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project.",
+  "file": "physics-circuit-studio.js",
+  "lazy": true
+ },
+ {
+  "id": "forces-motion",
+  "subject": "physics",
+  "title": "Forces and motion: F = m × a",
+  "level": "Grade 9–10",
+  "blurb": "Push a box with different forces, masses and surfaces. See how friction and net force decide the acceleration.",
+  "file": "physics-forces.js",
+  "lazy": true
+ },
+ {
+  "id": "ohms-law",
+  "subject": "physics",
+  "title": "Ohm’s law lab",
+  "level": "Grade 9",
+  "blurb": "Take readings like a real experiment and plot current against voltage to find resistance.",
+  "file": "physics-ohms-law.js",
+  "lazy": true
+ },
+ {
+  "id": "optics-bench",
+  "subject": "physics",
+  "position": 12,
+  "title": "Ray optics bench: lenses, mirrors and prisms",
+  "level": "Grade 10–12",
+  "blurb": "Move an object in front of lenses and mirrors and watch the rays find the image. Split white light with a prism, and find the critical angle where light is totally reflected.",
+  "file": "physics-optics.js",
+  "lazy": true
+ },
+ {
+  "id": "pendulum-energy",
+  "subject": "physics",
+  "title": "Pendulum and energy",
+  "level": "Grade 10–12",
+  "blurb": "Watch energy change between kinetic and potential as a pendulum swings. What changes the time of one swing?",
+  "file": "physics-pendulum.js",
+  "lazy": true
+ },
+ {
+  "id": "projectile-motion",
+  "subject": "physics",
+  "title": "Projectile range: Earth, Moon and Mars",
+  "level": "Grade 9–12",
+  "blurb": "Aim a cannon, switch planets and air resistance, and see velocity and energy as the ball flies. Log every shot and hit the targets.",
+  "file": "physics-projectile.js",
+  "lazy": true
+ }
+]);

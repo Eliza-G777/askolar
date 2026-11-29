@@ -1,0 +1,153 @@
+"""Askolar UI foundation in demo mode: the app shell (sidebar, product switcher, search, breadcrumbs),
+the menus for each role, every dashboard section, the five product landing pages and the home page.
+Run through tests/e2e/run_all.py, or set BRANA_URL and run this file."""
+import asyncio, os
+from playwright.async_api import async_playwright
+from localonly import local_only
+
+B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
+FAILS = []
+def check(ok, what):
+    print(('ok   ' if ok else 'FAIL ') + what)
+    if not ok: FAILS.append(what)
+
+SECTIONS = {
+  'abebe': ['dashboard', 'my/home/notifications', 'my/home/settings', 'my/studio', 'my/studio/labs', 'my/studio/subjects', 'my/studio/mylabs', 'my/studio/studios',
+            'my/studio/projects', 'my/studio/allprojects', 'my/studio/create', 'my/studio/templates', 'my/studio/drafts', 'my/studio/published',
+            'my/academy', 'my/academy/assignments', 'my/academy/grades', 'my/academy/feedback', 'my/academy/calendar',
+            'my/challenges', 'my/challenges/available', 'my/challenges/active', 'my/challenges/submissions', 'my/challenges/results', 'my/challenges/leaderboards', 'my/challenges/achievements',
+            'my/community', 'my/community/clubs', 'my/community/mine', 'my/community/notifications', 'my/tutors'],
+  'teacher': ['my/academy', 'my/academy/questions', 'my/academy/marking', 'my/academy/reports', 'my/challenges', 'my/challenges/create', 'my/challenges/review',
+              'my/community/moderation', 'my/community/notices'],
+  'elizabeth': ['my/admin/users', 'my/admin/schools', 'my/admin/products', 'my/admin/reports', 'my/admin/audit', 'my/admin/labs', 'my/academy/school', 'my/academy/teachers', 'my/academy/settings']}
+PW = {'abebe': 'student123', 'teacher': 'teacher123', 'elizabeth': 'admin123'}
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page(viewport={'width': 1366, 'height': 900})
+        await local_only(pg, B)
+        errs = []
+        pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
+        pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        async def go(r, t=700): await pg.goto(B + '#' + r); await pg.wait_for_timeout(t)
+        async def login(u):
+            await go('login', 600); await pg.fill('input[name=u]', u); await pg.fill('input[name=p]', PW[u]); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(1200)
+        async def logout(): await pg.evaluate("STEM.store.signOut()"); await pg.wait_for_timeout(500)
+        appmode = lambda: pg.evaluate("document.body.classList.contains('appmode')")
+        h2 = lambda: pg.evaluate("(document.querySelector('#dyn h2')||{}).textContent||''")
+
+        await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
+        # Public website
+        check(not await appmode(), 'visitors see the website layout, not the app shell')
+        check(await pg.locator('#heroStats > div').count() == 4, 'the home page shows the stats band')
+        check(await pg.locator('.journey li').count() == 5, 'the home page shows the learner journey')
+        check(await pg.locator('#productCards .pcard').count() == 5, 'the home page shows five product cards')
+        heads = set()
+        for prod in ['studio', 'tutors', 'academy', 'challenges', 'community']:
+            await go(prod, 1300)
+            h = await pg.locator('#dyn .lhero h1').first.inner_text()
+            heads.add(h)
+            check(await pg.locator('#dyn .lhero').count() == 1 and await pg.locator('#dyn .lsec').count() >= 3, f'#{prod} has a hero and its own sections')
+            check(await pg.locator(f'#dyn a[href="#my/{prod}"]').count() >= 1 or prod in ('tutors', 'community'), f'#{prod} leads into its app')
+        check(len(heads) == 5, 'the five landing pages are all different')
+        await go('projects', 900)
+        check(pg.url.endswith('#studio'), 'the old #projects address opens Studio')
+        await go('studio', 2500)
+        check(await pg.locator('#dyn .lhero .demo canvas, #dyn .lhero .demo svg').count() >= 1, 'a real lab runs in the Studio hero')
+        await pg.locator('.dtabs button').nth(1).click(); await pg.wait_for_timeout(1500)
+        check(await pg.locator('.dtabs button[aria-selected=true]').nth(0).inner_text() == 'Reactions' and await pg.locator('.lhero .simfail').count() == 0, 'switching the hero lab loads another one')
+        await go('tutors', 800)
+        check(await pg.locator('.exlabel').count() >= 1, 'the Tutors example screen is labelled as an example')
+        await go('community', 1500)
+        n = await pg.evaluate("STEM.store.blogList(null).then(l => l.filter(x => x.published !== false).length)")
+        check(await pg.locator('.lposts .lpost').count() == min(n, 3) and (n or await pg.locator('.lposts .lframe').count() == 1), 'the Community page shows the real stories, or says there are none yet')
+        await go('my/studio', 1200)
+        check(B.rstrip('/') + '/#login' in pg.url or pg.url.endswith('#login'), 'a visitor opening an app is sent to log in')
+
+        # Student
+        await login('abebe')
+        await go('my/studio', 1200)
+        check(await appmode(), 'logged-in pages open inside the app shell')
+        check(await pg.locator('#appSide .sitem.on').count() == 1, 'the sidebar marks the current section')
+        check(await pg.locator('#crumbs a').count() >= 2, 'breadcrumbs show where you are')
+        check(await pg.locator('#nav').is_hidden(), 'the website menu is hidden in the app')
+        await pg.click('.pswitch'); await pg.wait_for_timeout(300)
+        names = await pg.locator('.ppanel .pgrid2 b').all_inner_texts()
+        check(len(names) == 5, 'the product switcher lists the five products: ' + ', '.join(names))
+        check(await pg.locator('.ppanel a[href="#my/admin/users"]').count() == 0, 'students do not see Administration in the switcher')
+        await pg.click('.ppanel a[href="#my/academy"]'); await pg.wait_for_timeout(1000)
+        check('#my/academy' in pg.url and 'Academy' in await pg.locator('.sidehead b').inner_text(), 'switching product keeps you logged in')
+        check(await pg.locator('#appSide a[href="#my/academy/questions"]').count() == 0, 'students do not get the question bank in the menu')
+        await go('my/academy/questions', 800)
+        check('Not available' in await h2(), 'a student cannot open a teacher section by its address')
+        await go('physics', 1500)
+        check(await appmode() and 'Subjects' in await pg.locator('#appSide .sitem.on').inner_text(), 'an existing lab page opens inside Studio with Subjects marked')
+        await pg.fill('#gq', 'pendul'); await pg.wait_for_timeout(300)
+        check(await pg.locator('.gres a').count() >= 1, 'search finds a lab')
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(1500)
+        check('pendulum' in pg.url, 'pressing Enter opens the first result')
+        await pg.keyboard.press('Control+k'); await pg.wait_for_timeout(200)
+        check(await pg.locator('.ssheet input').count() == 1, 'Ctrl K opens the search sheet')
+        await pg.fill('.ssheet input', 'titration'); await pg.wait_for_timeout(200)
+        check(await pg.locator('.ssheet .slist a').count() >= 1, 'the search sheet finds a lab'); await pg.keyboard.press('Escape')
+        await go('my/studio', 1000)
+        check(await pg.locator('.sprog2 li').count() >= 4 and await pg.locator('.sprog2 .spring').count() >= 4, 'Studio shows progress rings for each subject')
+        check(await pg.locator('#appSide .sgroup').all_inner_texts() == ['LABS', 'PROJECTS', 'ACHIEVEMENTS AND TOOLS'] or await pg.locator('#appSide .sgroup').count() == 3, 'Studio menu has Labs, Projects and tools')
+        await go('dashboard', 300); await pg.keyboard.press('/'); await pg.wait_for_timeout(100)
+        check(await pg.evaluate("document.activeElement && document.activeElement.id") == 'gq', 'the / key jumps to search')
+        for r in SECTIONS['abebe']:
+            await go(r, 900); t = await h2()
+            check(await appmode() and t and 'went wrong' not in t and 'Not available' not in t and 'not found' not in t.lower(), f'student: #{r} opens ({t.strip()[:40]})')
+        await go('my/projects/new', 900)
+        check(pg.url.endswith('#my/studio/create'), 'old project addresses open inside Studio')
+        check(await pg.locator('#dyn .subcard').count() >= 3, 'Create a project lists the studios')
+        await logout()
+
+        # Teacher
+        await login('teacher')
+        await go('my/academy', 1200)
+        check(await pg.locator('#appSide a[href="#my/academy/questions"]').count() == 1, 'teachers get the question bank in the menu')
+        for r in SECTIONS['teacher']:
+            await go(r, 1000); t = await h2()
+            check(await appmode() and t and 'went wrong' not in t and 'Not available' not in t, f'teacher: #{r} opens ({t.strip()[:40]})')
+        await go('my/challenges/create', 900)
+        if await pg.locator('#dyn a[data-classtab]').count():
+            await pg.locator('#dyn a[data-classtab]').first.click(); await pg.wait_for_timeout(1500)
+            check(await pg.locator('.tabs button.on, .tabs button[aria-selected=true]').first.inner_text() in ('Challenges',), 'Set a challenge opens the class on its Challenges tab')
+        await logout()
+
+        # Admin
+        await login('elizabeth')
+        await go('my/admin/users', 1500)
+        check(await pg.locator('#appSide .sitem.on').inner_text() == 'Users' and await pg.locator('#dyn .tabs[role=tablist]').count() == 0, 'Administration shows one section at a time from the sidebar')
+        for r in SECTIONS['elizabeth']:
+            await go(r, 1200); t = await h2()
+            check(await appmode() and t and 'went wrong' not in t and 'Not available' not in t, f'admin: #{r} opens ({t.strip()[:40]})')
+        await go('my/home/settings', 800)
+        check(await pg.locator('#dyn').inner_text() != '' and 'switched off' not in await pg.locator('#dyn').inner_text(), 'account settings open')
+        # Dark mode and a phone
+        await pg.emulate_media(color_scheme='dark'); await go('my/studio', 900)
+        bg = await pg.evaluate("getComputedStyle(document.querySelector('.dash .stat')).backgroundColor")
+        check(bg != 'rgb(255, 255, 255)', 'dashboards follow dark mode')
+        await pg.set_viewport_size({'width': 390, 'height': 800}); await go('my/studio', 900)
+        check(await pg.locator('#appSide').evaluate("e => e.getBoundingClientRect().right <= 1"), 'on a phone the sidebar starts closed')
+        await pg.click('.sidebtn'); await pg.wait_for_timeout(400)
+        check(await pg.locator('#appSide').evaluate("e => e.getBoundingClientRect().left >= 0"), 'the menu button opens the sidebar')
+        await pg.mouse.click(380, 400); await pg.wait_for_timeout(300)
+        check(await pg.locator('#tabbar a, #tabbar button').count() == 5 and await pg.locator('#tabbar a[aria-current=page]').count() == 1, 'the phone tab bar shows five places and marks the current one')
+        await pg.click('#tabbar .tbsearch'); await pg.wait_for_timeout(300)
+        check(await pg.locator('.ssheet').count() == 1, 'the tab bar opens search'); await pg.keyboard.press('Escape')
+        await pg.click('#tabbar button[data-do=menu]'); await pg.wait_for_timeout(400)
+        check(await pg.locator('#drawer .dprods a').count() == 5 and await pg.locator('#drawer [data-setlang]').count() == 3, 'the phone menu has the products and three languages')
+        await pg.click('#drawer [data-settheme=light]'); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("document.documentElement.dataset.theme") == 'light', 'the phone menu switches the theme')
+        await pg.evaluate("STEM.closeMenu()"); await pg.wait_for_timeout(300)
+        await logout()
+        await go('home', 800)
+        check(not await appmode(), 'after logging out the website layout comes back')
+        print('ERRORS', errs)
+        await b.close()
+    if FAILS: raise SystemExit(f'{len(FAILS)} checks failed')
+
+asyncio.run(main())

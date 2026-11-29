@@ -1,0 +1,28 @@
+#!/bin/bash
+# Runs every database migration on an empty Postgres, then the security tests; then runs the migrations
+# a second time (they must be safe to re-run and must not change any data), and finally builds a fresh
+# database from ALL_IN_ONE.sql.
+# Needs psql and a Postgres you can create databases on. Settings come from PG* variables
+# (for example PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres in CI).
+set -eo pipefail
+export PGOPTIONS="${PGOPTIONS:-} -c client_min_messages=warning"
+cd "$(dirname "$0")/.."
+DB="${TEST_DB:-branaspace_test}"
+psql -v ON_ERROR_STOP=1 -q -d postgres -c "drop database if exists $DB" -c "create database $DB"
+run() { psql -v ON_ERROR_STOP=1 -q -d "$DB" -f "$1" > /dev/null; }
+run tests/sql/mock_supabase.sql
+run supabase/migrations/20261128120000_brana_stem_base.sql
+run tests/sql/seed_before_foundation.sql
+for f in supabase/migrations/*.sql; do run "$f"; done
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/foundation_test.sql | grep -v "^$"
+echo "--- second run of every migration (must change nothing) ---"
+before=$(psql -At -d "$DB" -c "select (select count(*) from memberships) || '/' || (select count(*) from schools) || '/' || (select count(*) from communities) || '/' || (select count(*) from app_settings)")
+for f in supabase/migrations/*.sql; do run "$f"; done
+after=$(psql -At -d "$DB" -c "select (select count(*) from memberships) || '/' || (select count(*) from schools) || '/' || (select count(*) from communities) || '/' || (select count(*) from app_settings)")
+[ "$before" = "$after" ] || { echo "Re-running the migrations changed row counts: $before -> $after"; exit 1; }
+echo "Row counts unchanged after re-run: $after"
+echo "--- the single-file setup (ALL_IN_ONE.sql) on a fresh database ---"
+psql -v ON_ERROR_STOP=1 -q -d postgres -c "drop database if exists ${DB}_aio" -c "create database ${DB}_aio"
+psql -v ON_ERROR_STOP=1 -q -d "${DB}_aio" -f tests/sql/mock_supabase.sql > /dev/null
+psql -v ON_ERROR_STOP=1 -q -d "${DB}_aio" -At -f supabase/ALL_IN_ONE.sql | tail -1
+echo "SQL tests passed"

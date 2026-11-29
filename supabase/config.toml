@@ -1,0 +1,3 @@
+# Supabase CLI settings for Askolar.
+# Only the database migrations in supabase/migrations are used, with `supabase db push` (see SETUP.md).
+project_id = "branaspace"

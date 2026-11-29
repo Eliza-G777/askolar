@@ -1,0 +1,6 @@
+.netlify
+.DS_Store
+node_modules
+__pycache__/
+supabase/.temp/
+supabase/.branches/

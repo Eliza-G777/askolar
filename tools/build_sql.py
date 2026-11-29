@@ -1,0 +1,28 @@
+"""Builds supabase/ALL_IN_ONE.sql from every file in supabase/migrations (in order), for people who set up the
+database by pasting one file into the Supabase SQL Editor. Run after adding or changing a migration:
+    python3 tools/build_sql.py
+"""
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MIG = ROOT / 'supabase' / 'migrations'
+TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam_questions', 'attempts', 'certificates',
+          'app_settings', 'ai_usage', 'courses', 'lessons', 'assignments', 'submissions', 'classes', 'class_members',
+          'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports',
+          'challenges', 'challenge_keys', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes',
+          # Askolar foundation
+          'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports']
+
+files = sorted(MIG.glob('*.sql'))
+head = f"""-- ============================================================
+-- Askolar: the whole database in one file ({len(files)} migrations, made by tools/build_sql.py).
+-- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
+-- Safe to run again: it keeps your data. The last result should say tables_found = {len(TABLES)}.
+-- (With the Supabase CLI, run `supabase db push` instead; it uses supabase/migrations.)
+-- ============================================================
+"""
+body = '\n'.join(f'-- >>> {f.name}\n' + f.read_text().strip() + '\n' for f in files)
+check = "\n-- Check: this should say {n}.\nselect count(*) as tables_found from information_schema.tables\n where table_schema = 'public' and table_name in ({names});\n".format(
+    n=len(TABLES), names=', '.join(f"'{t}'" for t in TABLES))
+(ROOT / 'supabase' / 'ALL_IN_ONE.sql').write_text(head + body + check)
+print(f'supabase/ALL_IN_ONE.sql: {len(files)} migrations, expects {len(TABLES)} tables')

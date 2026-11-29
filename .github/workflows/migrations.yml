@@ -1,0 +1,43 @@
+# Applies the database migrations (supabase/migrations) with the Supabase CLI.
+# - Every push to main updates the STAGING database.
+# - The PRODUCTION database is updated only when someone runs this workflow by hand
+#   (Actions -> Database migrations -> Run workflow -> production). Protect the "production"
+#   environment in GitHub (Settings -> Environments) so a second person must approve.
+# Secrets (Settings -> Environments -> <name> -> Environment secrets): SUPABASE_DB_URL, the project's
+# "Session pooler" connection string from Supabase -> Connect (GitHub's computers cannot reach the direct one).
+name: Database migrations
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/migrations/**']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which database
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency: migrations-${{ github.event.inputs.target || 'staging' }}
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  migrate:
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.target || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Show what will run
+        run: supabase migration list --db-url "$SUPABASE_DB_URL"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Apply new migrations
+        run: supabase db push --db-url "$SUPABASE_DB_URL"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

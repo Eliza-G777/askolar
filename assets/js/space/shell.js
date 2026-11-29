@@ -1,0 +1,265 @@
+/* Askolar app shell: one layout for the six product dashboards (and "My Askolar" and Administration).
+   - Logged-in pages show inside the shell: top bar with the product switcher, search, bell and account,
+     a sidebar with the product's sections for this person's role, and breadcrumbs.
+   - Public pages (home, product landing pages, a visitor's view of labs) keep the website layout.
+   - Every existing route still works; it is simply shown inside the right product.
+   The sidebar only decides what is easy to reach. Each page and the database still check the role themselves. */
+(() => {
+const ui = STEM.ui, { E } = ui;
+
+/* ---------- Icons (24×24 strokes) ---------- */
+const I = STEM.UI_ICONS = {
+  home: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  bell: 'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z', layers: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
+  flask: 'M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 9V3M7.5 15h9', file: 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6',
+  cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14L7 21l5-3 5 3-1.5-7',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14', book: 'M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h13v-4',
+  spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  users: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20a6 6 0 0 1 12 0M15.5 14.2A5 5 0 0 1 21 19', calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  message: 'M4 5h16v11H8l-4 4z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', check: 'M5 12l5 5L20 7',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', folder: 'M3 6h6l2 2h10v11H3z',
+  plus: 'M12 5v14M5 12h14', trophy: 'M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', flag: 'M5 21V4h11l-1 4 1 4H5', shield: 'M12 3l8 3v6c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V6z',
+  school: 'M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5', bookmark: 'M6 3h12v18l-6-4-6 4z', megaphone: 'M3 11v2l13 5V6zM16 9a3 3 0 0 1 0 6M6 14l1 5h3l-1-4',
+  inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5', star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.7l6.2-.9z',
+  pen: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', key: 'M15 7a4 4 0 1 1-3.9 5H8v3H5v-3H3V9h8.1A4 4 0 0 1 15 7z', out: 'M10 17l5-5-5-5M15 12H3M14 4h6v16h-6',
+  menu: 'M4 7h16M4 12h16M4 17h16', sidebar: 'M4 4h16v16H4zM9.5 4v16M6 8h1.5M6 11h1.5', chev: 'M9 6l6 6-6 6', switch: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', arrow: 'M5 12h14M13 6l6 6-6 6', dot: 'M12 12h.01'
+};
+Object.assign(I, STEM.PRODUCT_ICONS || {});
+const ico = STEM.ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.dot}"/></svg>`;
+
+/* ---------- Which sections each dashboard has, by role ---------- */
+const ALL = ['student', 'teacher', 'admin', 'pending'], LEARN = ['student', 'teacher', 'admin'], STAFF = ['teacher', 'admin'], STUDENT = ['student'], ADMIN = ['admin'];
+const it = (key, label, icon, href, roles = LEARN, x = {}) => ({ key, label, icon, href, roles, ...x });
+const soon = (key, label, icon, phase, roles = ALL) => ({ key, label, icon, roles, soon: phase });
+const isStudio = r => STEM.STUDIOS.some(x => x.id === r);
+const isSubject = r => STEM.state.subjects.some(s => s.id === r), isLab = r => STEM.state.labs.some(l => l.id === r);
+const APPS = STEM.APPS = {
+  home: { name: 'My Askolar', color: '#1d4ed8', icon: 'home', roles: ALL, groups: [
+    { items: [it('overview', 'Overview', 'grid', '#dashboard', ALL), it('notifications', 'Notifications', 'bell', '#my/home/notifications', ALL),
+      it('profile', 'Profile and portfolio', 'user', '#profile'), it('settings', 'Account settings', 'gear', '#my/home/settings', ALL)] }] },
+  studio: { roles: ALL, extra: ['allprojects'], groups: [
+    { items: [it('overview', 'Overview', 'grid', '#my/studio', ALL)] },
+    { title: 'Labs', items: [it('labs', 'Explore labs', 'compass', '#my/studio/labs', ALL, { match: r => isLab(r) && !isStudio(r) }),
+      it('subjects', 'Subjects', 'layers', '#my/studio/subjects', ALL, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/studio/mylabs', ALL),
+      it('reports', 'Lab reports', 'file', '#reports', ALL, { match: r => r.startsWith('report-') })] },
+    { title: 'Projects', items: [it('projects', 'My projects', 'folder', '#my/studio/projects', LEARN, { match: r => r.startsWith('project-') || r === 'my/studio/allprojects' }),
+      it('create', 'Create a project', 'plus', '#my/studio/create', LEARN), it('studios', 'Project studios', 'cube', '#my/studio/studios', ALL, { match: r => isStudio(r) }),
+      it('templates', 'Templates', 'bookmark', '#my/studio/templates', LEARN), it('drafts', 'Drafts', 'pen', '#my/studio/drafts', LEARN), it('published', 'Published', 'check', '#my/studio/published', LEARN),
+      it('portfolio', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || r.startsWith('u-') })] },
+    { title: 'Achievements and tools', items: [it('achievements', 'Achievements', 'award', '#certificates'), it('code', 'Coding lab', 'code', '#code', ALL), it('library', 'Simulation library', 'book', '#library', ALL), it('ai', 'AI Studio', 'spark', '#ai')] }] },
+  tutors: { roles: ALL, groups: [
+    { items: [it('overview', 'Overview', 'grid', '#my/tutors', ALL)] },
+    { title: 'Students and parents', items: [soon('find', 'Find a tutor', 'search', 3), soon('profiles', 'Tutor profiles', 'user', 3), soon('bookings', 'Bookings', 'calendar', 3), soon('schedule', 'Schedule', 'clock', 3), soon('messages', 'Messages', 'message', 3)] },
+    { title: 'Tutors', items: [soon('tprofile', 'My tutor profile', 'user', 3), soon('requests', 'Booking requests', 'inbox', 3), soon('availability', 'Availability', 'calendar', 3), soon('tstudents', 'My students', 'users', 3), soon('tfeedback', 'Feedback', 'star', 3)] }] },
+  academy: { roles: LEARN, groups: [
+    { title: 'My learning', roles: STUDENT, items: [it('overview', 'Overview', 'grid', '#my/academy', STUDENT), it('classes', 'Classes', 'users', '#classes', STUDENT, { match: r => r.startsWith('class-') }),
+      it('courses', 'Courses', 'book', '#learn', STUDENT, { match: r => /^(course|lesson)-/.test(r) }), it('assignments', 'Assignments', 'file', '#my/academy/assignments', STUDENT, { match: r => r.startsWith('assignment-') }),
+      it('exams', 'Exams', 'edit', '#exams', STUDENT, { match: r => /^(exam|results)-/.test(r) }), it('grades', 'Grades', 'chart', '#my/academy/grades', STUDENT),
+      it('feedback', 'Feedback', 'message', '#my/academy/feedback', STUDENT), it('calendar', 'Calendar', 'calendar', '#my/academy/calendar', STUDENT)] },
+    { title: 'Teaching', roles: STAFF, items: [it('overview', 'Overview', 'grid', '#my/academy', STAFF), it('classes', 'Classes', 'users', '#classes', STAFF, { match: r => r.startsWith('class-') }),
+      it('students', 'Students', 'user', '#students', STAFF, { match: r => r.startsWith('student-') }), it('courses', 'Courses and assignments', 'book', '#learn', STAFF, { match: r => /^(course|lesson|assignment)-/.test(r) }),
+      it('questions', 'Question bank', 'list', '#my/academy/questions', STAFF), it('exams', 'Exams', 'edit', '#exams', STAFF, { match: r => /^(exam|results|edit)-/.test(r) }),
+      it('marking', 'Marking', 'check', '#my/academy/marking', STAFF), it('reports', 'Reports', 'chart', '#my/academy/reports', STAFF), it('calendar', 'Calendar', 'calendar', '#my/academy/calendar', STAFF)] },
+    { title: 'School', roles: ADMIN, items: [it('school', 'School overview', 'school', '#my/academy/school', ADMIN), it('teachers', 'Teachers', 'users', '#my/academy/teachers', ADMIN), it('settings', 'School settings', 'gear', '#my/academy/settings', ADMIN)] }] },
+  challenges: { roles: LEARN, groups: [
+    { items: [it('overview', 'Overview', 'grid', '#my/challenges'), it('available', 'Available', 'compass', '#my/challenges/available'), it('active', 'In progress', 'clock', '#my/challenges/active'),
+      it('submissions', 'My submissions', 'inbox', '#my/challenges/submissions'), it('results', 'Results', 'check', '#my/challenges/results'), it('leaderboards', 'Leaderboards', 'trophy', '#my/challenges/leaderboards'),
+      it('achievements', 'Badges', 'award', '#my/challenges/achievements'), soon('history', 'Competition history', 'flag', 6, LEARN)] },
+    { title: 'Teaching', roles: STAFF, items: [it('create', 'Set a challenge', 'plus', '#my/challenges/create', STAFF), it('review', 'Review submissions', 'check', '#my/challenges/review', STAFF), soon('competitions', 'Competitions', 'flag', 6, STAFF)] }] },
+  community: { roles: ALL, groups: [
+    { items: [it('feed', 'Feed', 'list', '#my/community', ALL), it('clubs', 'Clubs', 'users', '#my/community/clubs', ALL), soon('discussions', 'Discussions', 'message', 6),
+      it('stories', 'Stories (blog)', 'book', '#blog', ALL, { match: r => /^(post|blog)-/.test(r) }), soon('events', 'Events', 'calendar', 6),
+      it('mine', 'My posts', 'pen', '#my/community/mine', ALL, { match: r => r === 'write' || r.startsWith('write-') }), soon('saved', 'Saved', 'bookmark', 6), it('notifications', 'Notifications', 'bell', '#my/community/notifications', ALL)] },
+    { title: 'Moderation', roles: STAFF, items: [it('moderation', 'Reports to review', 'shield', '#my/community/moderation', STAFF), it('notices', 'Notices', 'megaphone', '#my/community/notices', STAFF)] }] },
+  admin: { name: 'Administration', color: '#475569', icon: 'shield', roles: ADMIN, groups: [
+    { title: 'People and places', items: [it('users', 'Users', 'users', '#my/admin/users', ADMIN), it('schools', 'Schools', 'school', '#my/admin/schools', ADMIN), soon('tutors', 'Tutors', 'user', 3, ADMIN)] },
+    { title: 'Platform', items: [it('products', 'Products', 'switch', '#my/admin/products', ADMIN), soon('payments', 'Payments', 'key', 3, ADMIN), it('moderation', 'Moderation', 'shield', '#my/admin/reports', ADMIN),
+      it('audit', 'Audit log', 'list', '#my/admin/audit', ADMIN), it('brand', 'Site and branding', 'gear', '#my/admin/brand', ADMIN), it('setup', 'Setup check', 'check', '#setup', ADMIN)] },
+    { title: 'Content', items: [it('labs', 'Labs', 'flask', '#my/admin/labs', ADMIN), it('subjects', 'Subjects', 'layers', '#my/admin/subjects', ADMIN), it('news', 'Notices', 'megaphone', '#my/admin/news', ADMIN),
+      it('about', 'Club page and team', 'users', '#my/admin/about', ADMIN), it('ai', 'AI tutor', 'spark', '#my/admin/ai', ADMIN)] }] }
+};
+Object.entries(APPS).forEach(([id, a]) => { const p = (STEM.PRODUCTS || []).find(x => x.id === id); a.id = id; if (p) { a.name = a.name || p.name; a.color = a.color || p.color; a.icon = a.icon || id; } });
+
+const role = () => (STEM.state.user || {}).role;
+const allowed = (x, r = role()) => !x.roles || x.roles.includes(r);
+const groupsFor = (app, r = role()) => app.groups.filter(g => allowed(g, r)).map(g => ({ ...g, items: g.items.filter(i => allowed(i, r)) })).filter(g => g.items.length);
+STEM.shell = { APPS, groupsFor };
+// The products this person can open in the switcher (switched-off products are left out; preview ones show "soon")
+const appsFor = (r = role()) => ['studio', 'tutors', 'academy', 'challenges', 'community'].filter(id => allowed(APPS[id], r) && STEM.products.state(id) !== 'off').map(id => APPS[id]);
+
+/* ---------- Which product and section a route belongs to ---------- */
+const OWNER = [
+  ['home', r => r === 'dashboard' || r.startsWith('my/home')],
+  ['admin', r => r === 'admin' || r === 'setup' || r.startsWith('my/admin')],
+  ['studio', r => r.startsWith('my/studio') || r.startsWith('my/projects') || r === 'profile' || r.startsWith('project-') || (r.startsWith('u-') && STEM.state.user && r === 'u-' + STEM.state.user.username) || r === 'library' || r === 'code' || r === 'ai' || r === 'reports' || r.startsWith('report-') || r === 'certificates' || isSubject(r) || isLab(r)],
+  ['academy', r => r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],
+  ['challenges', r => r.startsWith('my/challenges')],
+  ['community', r => r.startsWith('my/community') || r === 'blog' || r === 'write' || /^(post|blog|write)-/.test(r)],
+  ['tutors', r => r.startsWith('my/tutors')]
+];
+STEM.shell.context = (r, u = STEM.state.user) => {
+  if (!u) return null;
+  const hit = OWNER.find(([, f]) => { try { return f(r); } catch (e) { return false; } });
+  if (!hit) return null;
+  const app = APPS[hit[0]]; if (!allowed(app, u.role) && hit[0] !== 'home') return null;
+  const items = groupsFor(app, u.role).flatMap(g => g.items);
+  const sec = items.find(i => i.href === '#' + r) || items.find(i => i.match && i.match(r)) || (r.startsWith('my/') ? items.find(i => i.href && r.startsWith(i.href.slice(1) + '/')) : null);
+  return { app, section: sec || null, route: r };
+};
+
+/* ---------- Layout pieces ---------- */
+let current = null, lastApp = null;
+try { lastApp = localStorage.getItem('branaLastApp'); } catch (e) {}
+const side = () => document.getElementById('appSide');
+const sideHTML = ctx => {
+  const { app } = ctx, groups = groupsFor(app);
+  const link = i => i.soon
+    ? `<span class="sitem soon" aria-disabled="true" title="Arrives in Phase ${i.soon}">${ico(i.icon)}<span>${E(i.label)}</span><small>Soon</small></span>`
+    : `<a class="sitem${ctx.section && ctx.section.key === i.key ? ' on' : ''}" href="${E(i.href)}" ${ctx.section && ctx.section.key === i.key ? 'aria-current="page"' : ''}>${ico(i.icon)}<span>${E(i.label)}</span></a>`;
+  return `<div class="sidehead" style="--pc:${app.color}"><span class="sidelogo">${ico(app.icon)}</span><div><b>${E(app.name)}</b><small>${E(STEM.products.state(app.id) === 'preview' ? 'Coming soon' : roleName())}</small></div></div>
+    <nav class="sidenav" aria-label="${E(app.name)}">${groups.map(g => `${g.title ? `<p class="sgroup">${E(g.title)}</p>` : ''}${g.items.map(link).join('')}`).join('')}</nav>
+    <div class="sidefoot"><a class="sitem" href="#dashboard">${ico('home')}<span>My Askolar</span></a><a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
+};
+const roleName = () => ({ student: 'Student', teacher: 'Teacher', admin: 'Admin', pending: 'Waiting for approval', parent: 'Parent', tutor: 'Tutor' }[role()] || '');
+const switcherHTML = ctx => `<button class="pswitch" type="button" aria-haspopup="true" aria-expanded="false" style="--pc:${ctx.app.color}">${ico(ctx.app.icon)}<span>${E(ctx.app.name)}</span>${ico('chev', 'down')}</button>`;
+const switcherPanel = () => {
+  const list = appsFor(), u = STEM.state.user;
+  return `<div class="ppanel" role="menu"><p class="ptitle">Switch product</p><div class="pgrid2">${list.map(a => `<a role="menuitem" href="#my/${a.id}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(STEM.products.state(a.id) === 'preview' ? 'Coming soon' : (STEM.PRODUCTS.find(p => p.id === a.id) || {}).line || '')}</small></span></a>`).join('')}</div>
+    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}My Askolar</a>${u && u.role === 'admin' ? `<a role="menuitem" href="#my/admin/users">${ico('shield')}Administration</a>` : ''}<a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
+};
+const crumbsHTML = (ctx, title) => {
+  const parts = [`<a href="#dashboard">Askolar</a>`];
+  if (ctx.app.id !== 'home') parts.push(`<a href="#my/${ctx.app.id === 'admin' ? 'admin/users' : ctx.app.id}">${E(ctx.app.name)}</a>`);
+  if (ctx.section && ctx.section.key !== 'overview') parts.push(`<a href="${E(ctx.section.href)}">${E(ctx.section.label)}</a>`);
+  const last = parts[parts.length - 1].replace(/<[^>]+>/g, '');
+  if (title && title !== last && title !== ctx.app.name) parts.push(`<span aria-current="page">${E(title)}</span>`);
+  return parts.join('<span class="sep" aria-hidden="true">/</span>');
+};
+
+/* ---------- Search (pages, labs, subjects, products) ---------- */
+const searchIndex = () => {
+  const out = [];
+  // the product pages, for everyone
+  (STEM.PRODUCTS || []).filter(x => STEM.products.state(x.id) !== 'off').forEach(x => out.push({ t: x.name, s: x.line, h: '#' + x.id, i: x.id }));
+  if (!STEM.state.user) [['Log in', '#login', 'key'], ['Create an account', '#signup', 'user'], ['Check a certificate', '#verify', 'award'], ['Blog', '#blog', 'book'], ['Notices', '#club', 'megaphone'], ['Get the app', '#app', 'arrow']].forEach(([t, h, i]) => out.push({ t, s: 'Askolar', h, i }));
+  if (STEM.state.user) appsFor().concat(role() === 'admin' ? [APPS.admin] : [], [APPS.home]).forEach(a => groupsFor(a).forEach(g => g.items.filter(i => !i.soon).forEach(i => out.push({ t: i.label, s: a.name, h: i.href, i: i.icon }))));
+  STEM.state.subjects.forEach(s => out.push({ t: s.name, s: 'Subject', h: '#' + s.id, i: 'layers' }));
+  STEM.state.labs.filter(l => l.published !== false).forEach(l => out.push({ t: l.title, s: 'Lab · ' + ((STEM.state.subjects.find(s => s.id === l.subject_id) || {}).name || ''), h: '#' + l.id, i: 'flask' }));
+  return out;
+};
+const searchHTML = `<div class="gsearch" role="search">${ico('search')}<input type="search" id="gq" placeholder="Search labs, pages and subjects" aria-label="Search Askolar" autocomplete="off"><kbd>/</kbd><div class="gres" hidden role="listbox"></div></div>`;
+const wireSearch = box => {
+  const q = box.querySelector('#gq'), res = box.querySelector('.gres'); let items = [], pos = 0;
+  const draw = () => {
+    const v = q.value.trim().toLowerCase(); if (!v) { res.hidden = true; return; }
+    const words = v.split(/\s+/);
+    items = searchIndex().map(x => ({ x, score: words.every(w => (x.t + ' ' + x.s).toLowerCase().includes(w)) ? (x.t.toLowerCase().startsWith(v) ? 2 : 1) : 0 })).filter(y => y.score).sort((a, b) => b.score - a.score).slice(0, 8).map(y => y.x);
+    pos = 0;
+    res.innerHTML = items.length ? items.map((x, i) => `<a href="${E(x.h)}" role="option" class="${i === pos ? 'on' : ''}">${ico(x.i)}<span><b>${E(x.t)}</b><small>${E(x.s)}</small></span></a>`).join('') : '<p class="empty">Nothing found.</p>';
+    res.hidden = false;
+    res.querySelectorAll('a').forEach(a => a.onclick = () => { q.value = ''; res.hidden = true; });
+  };
+  q.oninput = draw;
+  q.onkeydown = e => {
+    if (e.key === 'Escape') { q.value = ''; res.hidden = true; q.blur(); }
+    if (!items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pos = (pos + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; res.querySelectorAll('a').forEach((a, i) => a.classList.toggle('on', i === pos)); }
+    if (e.key === 'Enter') { e.preventDefault(); location.hash = items[pos].h; q.value = ''; res.hidden = true; q.blur(); }
+  };
+  q.onblur = () => setTimeout(() => { res.hidden = true; }, 150);
+};
+// The search sheet: the header search button, the phone tab bar, Ctrl K, and "/" outside the app shell
+const findIn = v => { const words = v.toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return [];
+  return searchIndex().map(x => ({ x, score: words.every(w => (x.t + ' ' + x.s).toLowerCase().includes(w)) ? (x.t.toLowerCase().startsWith(words[0]) ? 2 : 1) : 0 })).filter(y => y.score).sort((a, b) => b.score - a.score).slice(0, 12).map(y => y.x); };
+STEM.search = {
+  open() {
+    if (document.querySelector('.ssheet')) return;
+    const back = document.createElement('div'); back.className = 'ssheet';
+    back.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sbar">${ico('search')}<input type="search" placeholder="Search labs, pages and subjects" aria-label="Search Askolar" autocomplete="off" enterkeyhint="go"><button type="button" class="sclose">Close</button></div>
+      <div class="slist" role="listbox"></div></div>`;
+    document.body.appendChild(back); document.body.classList.add('searching');
+    const q = back.querySelector('input'), list = back.querySelector('.slist'); let items = [], pos = 0;
+    const subs = () => STEM.state.subjects.filter(x => x.published !== false);
+    const start = () => `<p class="shint">Jump to</p><div class="squick">${(STEM.PRODUCTS || []).filter(x => STEM.products.state(x.id) !== 'off').map(x => `<a href="#${STEM.state.user ? 'my/' : ''}${x.id}" style="--pc:${x.color}">${ico(x.id)}<span>${E(x.short)}</span></a>`).join('')}</div>
+      <p class="shint">Subjects</p><div class="ssubs">${subs().map(x => `<a href="#${E(x.id)}" style="--c:${E(x.color)}"><i></i>${E(x.name)}</a>`).join('')}</div>`;
+    const draw = () => {
+      const v = q.value.trim(); items = findIn(v); pos = 0;
+      list.innerHTML = !v ? start() : items.length ? items.map((x, i) => `<a href="${E(x.h)}" role="option" class="${i === 0 ? 'on' : ''}">${ico(x.i)}<span><b>${E(x.t)}</b><small>${E(x.s)}</small></span></a>`).join('') : '<p class="empty">Nothing found. Try another word.</p>';
+    };
+    const close = () => { back.remove(); document.body.classList.remove('searching'); };
+    STEM.search.close = close;
+    q.oninput = draw; draw();
+    q.onkeydown = e => {
+      if (e.key === 'Escape') return close();
+      if (!items.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pos = (pos + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; list.querySelectorAll('a').forEach((a, i) => a.classList.toggle('on', i === pos)); }
+      if (e.key === 'Enter') { e.preventDefault(); location.hash = items[pos].h; close(); }
+    };
+    back.onclick = e => { if (e.target === back || e.target.closest('.sclose') || e.target.closest('a[href]')) close(); };
+    requestAnimationFrame(() => q.focus());
+  },
+  close() {}
+};
+document.addEventListener('click', e => { if (e.target.closest('.searchbtn')) { e.preventDefault(); STEM.search.open(); } });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); STEM.search.open(); return; }
+  if (e.key !== '/' || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const q = document.getElementById('gq');
+  e.preventDefault();
+  if (q && document.body.classList.contains('appmode') && q.offsetParent) q.focus(); else STEM.search.open();
+});
+
+/* ---------- Enter and leave the shell (called by the router) ---------- */
+// the sidebar starts under the top bar, whose height changes with the screen width
+const setHH = () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); };
+addEventListener('resize', () => requestAnimationFrame(setHH));
+const closeSide = () => { document.body.classList.remove('sideopen'); const b = document.querySelector('.sidebtn'); if (b) b.setAttribute('aria-expanded', 'false'); };
+STEM.shell.apply = r => {
+  const ctx = STEM.shell.context(r);
+  current = ctx;
+  setHH();
+  document.body.classList.toggle('appmode', !!ctx);
+  closeSide();
+  const tools = document.getElementById('appTools');
+  if (!ctx) { if (tools) tools.innerHTML = ''; return null; }
+  if (ctx.app.id !== 'home' && ctx.app.id !== 'admin') { lastApp = ctx.app.id; try { localStorage.setItem('branaLastApp', lastApp); } catch (e) {} }
+  side().innerHTML = sideHTML(ctx);
+  side().style.setProperty('--pc', ctx.app.color);
+  document.body.style.setProperty('--pc', ctx.app.color);
+  if (tools) {
+    if (!tools.querySelector('.gsearch')) { tools.innerHTML = `<button class="iconbtn sidebtn" type="button" aria-label="Open the product menu" aria-expanded="false" aria-controls="appSide">${ico('sidebar')}</button><div class="pswrap"></div>${searchHTML}`; wireSearch(tools); tools.querySelector('.sidebtn').onclick = () => { const o = document.body.classList.toggle('sideopen'); tools.querySelector('.sidebtn').setAttribute('aria-expanded', String(o)); }; }
+    const pw = tools.querySelector('.pswrap'); pw.innerHTML = switcherHTML(ctx);
+    const b = pw.querySelector('.pswitch');
+    b.onclick = e => { e.stopPropagation(); const open = pw.querySelector('.ppanel'); if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; } pw.insertAdjacentHTML('beforeend', switcherPanel()); b.setAttribute('aria-expanded', 'true'); pw.querySelectorAll('.ppanel a').forEach(a => a.onclick = () => { pw.querySelector('.ppanel').remove(); }); };
+  }
+  document.getElementById('crumbs').innerHTML = crumbsHTML(ctx, '');
+  setHH();
+  return ctx;
+};
+STEM.shell.title = title => { if (current) document.getElementById('crumbs').innerHTML = crumbsHTML(current, title); };
+STEM.shell.lastApp = () => lastApp;
+document.addEventListener('click', e => {
+  if (!e.target.closest('.pswrap')) { const p = document.querySelector('.ppanel'); if (p) { p.remove(); const b = document.querySelector('.pswitch'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+  if (document.body.classList.contains('sideopen') && !e.target.closest('#appSide,.sidebtn')) closeSide();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSide(); const p = document.querySelector('.ppanel'); if (p) p.remove(); } });
+
+/* ---------- Building blocks for dashboard pages ---------- */
+const D = STEM.ds = {
+  head: (title, sub = '', actions = '') => `<div class="phead"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="pacts">${actions}</div>` : ''}</div>`,
+  stats: list => `<div class="stats">${list.map(s => `<${s.href ? `a href="${E(s.href)}"` : 'div'} class="stat" style="--tone:${s.tone || 'var(--pc,#1d4ed8)'}"><span class="sicon">${ico(s.icon || 'grid')}</span><span class="sval">${E(String(s.value))}</span><span class="slabel">${E(s.label)}</span>${s.sub ? `<span class="ssub">${E(s.sub)}</span>` : ''}</${s.href ? 'a' : 'div'}>`).join('')}</div>`,
+  panel: (title, body, action = '', cls = '') => `<section class="panel ${cls}"><header><h3>${title}</h3>${action}</header><div class="pbody">${body}</div></section>`,
+  empty: (text, action = '') => `<div class="dempty"><p>${text}</p>${action}</div>`,
+  bar: (pct, label = '') => `<span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" ${label ? `aria-label="${E(label)}"` : ''}><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>`,
+  chip: (text, tone = '') => `<span class="chip2 ${tone}">${E(text)}</span>`,
+  rows: list => list.length ? `<ul class="drows">${list.join('')}</ul>` : '',
+  row: ({ href, icon, title, sub, side, tone }) => `<li>${href ? `<a href="${E(href)}">` : '<div>'}<span class="ricon" style="${tone ? `--tone:${tone}` : ''}">${ico(icon || 'dot')}</span><span class="rtext"><b>${E(title)}</b>${sub ? `<small>${E(sub)}</small>` : ''}</span>${side ? `<span class="rside">${side}</span>` : ''}${href ? '</a>' : '</div>'}</li>`,
+  soon: (what, phase, points = []) => `<section class="panel soonpanel"><header><h3>${what}</h3>${D.chip('Phase ' + phase, 'amber')}</header><div class="pbody"><p>This part is designed but not switched on yet, so nothing here pretends to work.</p>${points.length ? `<ul class="checks">${points.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}</div></section>`,
+  date: iso => iso ? ui.fmtDate(iso) : '',
+  ago: iso => { if (!iso) return ''; const s = (Date.now() - Date.parse(iso)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago'; if (s < 86400 * 7) return Math.floor(s / 86400) + ' d ago'; return ui.fmtDate(iso); },
+  safe: async (f, d) => { try { return await f(); } catch (e) { return d; } }
+};
+})();

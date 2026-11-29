@@ -1,0 +1,186 @@
+# Going live: setup guide
+
+Askolar runs in **demo mode** only on your own computer (localhost). On the live site it always uses the database. You need free accounts on **GitHub**, **Netlify** and **Supabase**.
+
+You never need to edit `assets/js/config.js`. All settings go into Netlify.
+
+> **Moving from the Brana STEM repository?** Keep the **same Supabase project**, so every existing account, class and result stays. Use the **same `LOGIN_DOMAIN`** value as before (`dangila-stem.netlify.app`): usernames are turned into `username@LOGIN_DOMAIN`, so a different value would stop existing students logging in. Then follow steps 1 to 5. The database update (step 2) only adds things.
+
+---
+
+## 1. Put the code on GitHub
+
+1. Create the new repository (for example `branaspace`).
+2. Upload **everything** in the project folder (including the hidden `.github` folder), or push it with git. Use `main` as the branch.
+3. Create a second branch called `staging`. Changes are tried there first (step 4).
+
+## 2. The database (Supabase)
+
+**Two projects.** Use your existing project for **production**, and create a second, empty one for **staging** (the free plan allows two active projects). Staging is for trying changes with test accounts only: never copy real students' data into it.
+
+In **each** project:
+
+1. **Authentication → Sign In / Providers**: under **Email**, turn **off** "Confirm email". Leave "Allow new users to sign up" **off**, unless you want *Sign in with Google* (see below).
+2. **Project Settings → API Keys → Legacy API keys** (and **Data API** for the URL): keep this page open for step 3.
+3. Bring the database up to date, in one of two ways:
+
+**A. Automatically with GitHub Actions (recommended).** In GitHub open **Settings → Environments** and create two environments, `staging` and `production`. In `production`, tick **Required reviewers** and add yourself (so production changes wait for a click). In each environment add the secret `SUPABASE_DB_URL`: in Supabase press **Connect** at the top, choose **Session pooler**, and copy the URI (put in the database password). Then:
+- Every push to `main` that changes `supabase/migrations` updates **staging** by itself.
+- To update **production**: **Actions → Database migrations → Run workflow → production**, then approve it.
+
+The first run on a database that was set up by pasting `ALL_IN_ONE.sql` re-runs the first migration. That is safe: it was written to run again and keeps all data.
+
+**B. By hand.** **SQL Editor → New query**, paste **all** of `supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 40**. Safe to run again; run it again after every update that changes the database.
+
+You do **not** need to create users in Supabase. The site does that.
+
+## 3. Netlify
+
+Create a new Netlify site from the GitHub repository: **Add new project → Import an existing project → GitHub → branaspace**. The build command is empty and the publish directory is `.` (both are already in `netlify.toml`).
+
+**Environment variables** (**Project configuration → Environment variables**). Add these five. For each one choose **Different value for each deploy context**: put the **production** Supabase values in *Production*, and the **staging** values in *Deploy Previews* and *Branch deploys*. That way previews and the staging branch can never touch real students' data.
+
+| Key | Value | Secret? |
+|---|---|---|
+| `SUPABASE_URL` | Project URL, e.g. `https://abcd1234.supabase.co` (nothing after `.co`) | no |
+| `SUPABASE_ANON_KEY` | the **anon public** key (starts with `eyJ`) | no |
+| `SUPABASE_SERVICE_ROLE_KEY` | the **service_role** key (starts with `eyJ`) | **yes** |
+| `LOGIN_DOMAIN` | `dangila-stem.netlify.app` (keep the old value: see the note at the top) | no |
+| `SETUP_CODE` | a secret word you choose, e.g. `Tana-Lake-2026` | **yes** |
+
+Then:
+- **Build & deploy → Branches and deploy contexts**: production branch `main`; under **Branch deploys** add `staging`. The staging site is then at `https://staging--YOUR-SITE.netlify.app`.
+- **Domain management**: remove `branastudio.com` from the old site first, then add it here (and `www.branastudio.com`). Netlify renews the HTTPS certificate by itself.
+- **Access & security → Visitor access**: make sure the production site is open to everyone, so students can use it.
+- **Deploys → Trigger deploy → Deploy site**, and wait for **Published**.
+
+## 4. Check everything and create your admin account
+
+1. Open **https://branastudio.com/#setup** (and the staging address with `/#setup`). Before any admin exists, this page is open so you can create the first admin. After that, only a logged-in admin can open it: the link is at the bottom of every page, for admins only.
+2. Every line should show a green ✓. Each red ✗ says exactly what to fix.
+3. Only on a new database: use **Create or repair the admin account** with your `SETUP_CODE`, a username and a new password.
+4. Log in. On staging, create a few test accounts (Admin → Users) and try the change there before it reaches `main`.
+
+**Every change after that:** work on `staging` (or a pull request, which gets its own preview with the staging database). GitHub runs the checks (**Actions → Checks**). When they pass and the staging site looks right, merge into `main`: Netlify publishes the site, and the database update waits for your approval as described in step 2A.
+
+## 5. Add people and try the features
+
+1. **Admin → Users → Add teachers**. Teachers use **Students → Add students** to create student logins and print the slips.
+2. **Courses**: open "Electricity basics", or build your own with **+ New course**.
+3. **Exam builder**: create and publish an exam.
+4. **AI tutor and AI Studio**: these need Netlify's AI Gateway, which switches on after a production deploy on a **credit-based plan** (Free, Personal or Pro; check under **Billing**). Set daily limits and allowed models in **Admin → AI tutor**.
+5. **Coding**: open the Coding lab and press **Run**. Python downloads (about 10 MB) the first time.
+
+---
+
+## Everyday tasks
+
+| Task | Where |
+|---|---|
+| Create a class and get its join code | Classes → + New class |
+| Post an announcement, add classwork with a due date | Class → Stream / Classwork |
+| See a class gradebook | Class → Grades (Download CSV) |
+| Let students sign up themselves (on/off) | Admin → Users (tick box at the top) |
+| Switch language English ↔ Amharic | **አማርኛ / English** button at the top |
+| Day or night mode | ☾ / ☀ button at the top |
+| Create a course with lessons, videos, labs, exams and assignments | Courses → + New course |
+| Mark assignments, see course progress | Course page → Progress report / an assignment |
+| Add a lab without code (PhET, GeoGebra, hands-on guide, Python exercise) | Admin → Labs → Add a lab |
+| Add a subject | Admin → Subjects |
+| Post a notice | Admin → Notices (teachers: Notices) |
+| Create, publish or copy an exam; write questions with AI | Exam builder |
+| Class progress, CSV download | Students |
+| Reset a forgotten password | Students → the student → Reset password |
+| Make someone a teacher or admin | Admin → Users → Role |
+| AI limits, models, AI on or off per subject | Admin → AI tutor, Admin → Subjects |
+| Locked out of the admin account | Ask another admin to reset your password (Admin → Users), or in Supabase open Authentication → Users, find your login, and send a password reset or set a new password. The /#setup page only opens for a logged-in admin. |
+| Check a certificate | Footer → Check a certificate |
+
+## Improving the Amharic
+
+All Amharic text is in `assets/js/i18n.js`, in the list called `AM`, as `'English on screen': 'Amharic'`. Edit any line on GitHub to improve a translation, or add new lines. Text people type (notices, course and lab titles) shows as it was written. To show something in both languages, write it in both.
+
+## About page, team and footer
+
+**Admin → About & team**: write the club's mission, where and when you meet, an email and a phone number, and add your leaders, teacher advisors and members with their photos. Photos are made small automatically, so pages stay fast. Everything appears on the **About** page and in the footer.
+
+## Project studios and student CVs
+
+Five studios let students make real work and save it as a **project**: the Circuit designer (Physics → Electricity), Mini CAD (Physics → Mechanics, exports STL for 3D printing), the Hydrocarbon and reaction builder (Chemistry), the Virtual dissection (Biology) and the Calculus solver with gradient descent (Mathematics).
+
+Each student has **My profile**: photo, headline, about, skills and links. They choose which projects to show. Their CV is private until they tick “Make my CV public”; then anyone with the link (`/#u-username`) can see it, and it prints as a one-page CV. Teachers can always see their students' profiles and projects.
+
+## Teachers signing up
+
+Teachers can create their own account at **Log in → Teacher sign-up** (`/#signup-teacher`).
+
+- **With the school teacher code** they become teachers at once. The code is in **Admin → Users** (only you, the admin, can see it). Give it only to real teachers, and press **New code** if it leaks.
+- **Without the code** their account waits for you. You will see "teachers waiting for your approval" on your overview page and at the top of **Admin → Users**: press **Approve** or **Reject**.
+- To stop teacher sign-up completely, untick "Teachers may sign up" in **Admin → Users**.
+
+## The app (phones and computers)
+
+Askolar installs as an app on Android, iPhone, Windows, Mac and Chromebook, straight from the website: no store needed. Students can follow the steps at **Get the app** (`/#app`, in the footer). See [APP.md](APP.md) for Google Play / Microsoft Store packaging.
+
+## Students signing up
+
+Students open the login page and choose **Create an account with your class code**. They type the class code, their name, grade, a username and a password, and they are added to that class straight away. Teachers can still create accounts in bulk (Students → Add students). To stop self sign-up, untick the box in Admin → Users.
+
+## Sign in with Google (Gmail)
+
+Students and teachers can log in with their Google account. It takes about 10 minutes to turn on:
+
+1. Go to **console.cloud.google.com** → make a project (e.g. "Askolar") → **APIs & Services → OAuth consent screen**: choose *External*, app name "Askolar", your email, then **Publish app**.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID** → *Web application*. Under **Authorised redirect URIs** add: `https://YOUR-PROJECT.supabase.co/auth/v1/callback` (your Supabase URL + `/auth/v1/callback`). Copy the **Client ID** and **Client secret**.
+3. In Supabase: **Authentication → Sign In / Providers → Google**: turn it on, paste the Client ID and secret, Save. On the same page turn **on** "Allow new users to sign up".
+4. **Authentication → URL Configuration**: Site URL = `https://branastudio.com`, and add `https://branastudio.com/**` (and your staging address with `/**`) under Redirect URLs.
+5. Done: the login page shows **Continue with Google**. A new Google user is asked for their **class code** (they join that class as a student) or the **teacher code** (they become a teacher). Without a code they wait in **Admin → Users → Waiting for approval**, where you can approve them as a student or a teacher.
+
+## Site & Branding
+
+**Admin → Site & Branding**: change the name (English and Amharic), tagline, brand colour, logo and the certificate issuer line. The header, footer, About page, page titles and certificates change for everyone at once. "Back to Brana STEM" undoes it. (The name under the app icon on phones stays "Brana STEM".)
+
+## Lab reports, challenges and badges
+
+- Under every lab there is a **📝 Lab report** drawer: hypothesis, method, snapshots of the simulation, the data table, conclusion. Print it as a PDF, save it to the profile, or hand it in. Drafts stay in the browser, even offline.
+- **Class → Challenges** (teachers): make a challenge from a lab. *Number answers* (e.g. "volume of revolution of y = x² from 0 to 1" = 0.628) and *lab missions* are graded automatically; *lab reports* you mark yourself. Passing gives the badge you chose; badges show on the student's CV. The table at the bottom is the class progress: print it as a grade sheet or download CSV.
+
+## Blog
+
+Everyone with an account can write posts (**Blog → Write a post**) with a cover picture and tags; anyone can read published posts, and logged-in users can like and comment. Teachers and the admin can hide or delete any post or comment.
+
+## Simulation library and bulk import
+
+- **Simulations → Simulation library**: 37 free simulations from PhET and Falstad. The admin can add any of them to a subject with one click. They need the internet; our own labs work offline.
+- **Admin → Users → Import students (CSV)**: a whole class at once. Columns `full_name, username, password, grade, class_code` (only the name is needed). Print the login slips at the end.
+- Shared computers with bad internet: lab time that cannot be saved waits in the browser and is sent later. Students can also use **My profile → Progress file** to carry it on a USB stick.
+
+## Askolar products, notifications and reports
+
+- **Admin → Products**: switch each product **on**, to **preview** (only its page shows, marked "Coming soon") or **off** (hidden). Askolar Studio is always on. Askolar Tutors starts in preview until it is built (Phase 3).
+- **The bell** (top right, for logged-in people) shows marked assignments, new class posts, approved teacher accounts and answers to reports. The database creates these; nobody can send one by hand.
+- **Report**: blog posts, blog comments, class comments and shared profiles have a small **Report** link. Reports go to **Admin → Reports**, which teachers see too. Look at the item, act if needed (for example delete it), then press **Resolved** or **No action needed**; the person who reported is thanked.
+- **Admin → Audit log**: who changed roles, age groups, settings, schools and reports, and who removed someone else's post. Entries can never be changed or deleted.
+- **Age groups** (Admin → Users → Age): students count as children until a teacher or admin sets **Adult**. Visitors and other schools see a child's first name and initial only (for example "Abebe K.") on the blog and shared profiles.
+- **Schools and clubs**: Dangila General Secondary School is school 1 (`#academy/dangila-gss`) and the Brana STEM Club is community 1 (`#community/brana-stem-club`, the old About page). Admins can edit the school page from that page.
+
+## If something goes wrong
+
+**"The server did not answer", "error 401", or students cannot open the site:** Netlify's *Visitor access* is locking the site to your Netlify team. Open Netlify → your project → **Project configuration → Access & security → Visitor access**, and set **Team login protection** to **Non-production deploys only** (or turn it off). Then reload the site. The live site must be open to everyone, because students log in with the club's own accounts.
+
+- **A button does nothing after an update**: the browser is still using old files. Press **Ctrl + Shift + R** (or clear the browser cache) once.
+
+Log in as an admin and open **/#setup** first: it checks every connection.
+- **Website mode: DEMO**: `SUPABASE_URL` or `SUPABASE_ANON_KEY` is missing in Netlify, or you didn't redeploy after adding them.
+- **"Wrong username or password"**: before the first admin exists, create the admin on /#setup. After that, another admin (or Supabase → Authentication → Users) resets the password.
+- **"The setup code is wrong"**: type exactly the `SETUP_CODE` value from Netlify (it is case-sensitive).
+- **"The AI service is not active yet"**: do one production deploy and check the plan has AI features.
+- **Python never finishes loading**: the network may block cdn.jsdelivr.net. Try another network once.
+- **Backups**: Supabase → Database → Backups. Also download CSVs from the Students page now and then.
+
+## Keeping it safe
+
+- Students see only their own progress, results and submissions. Teachers see everyone's.
+- Exam answers never reach students' browsers. Students cannot give themselves grades.
+- The service_role key and SETUP_CODE live only in Netlify (marked secret). The /#setup page never shows keys, names or emails, and the server only answers it for a logged-in admin (or before the first admin exists).
+- If a secret key leaks, create a new one in Supabase, update Netlify and redeploy.

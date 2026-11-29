@@ -1,0 +1,62 @@
+/* Brana STEM offline support (service worker). Made by tools_build_sw.py from sw.template.js: edit the template, not sw.js.
+   - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
+   - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
+   - Logins, the database, the AI tutor and /api calls are never saved. */
+const VERSION = '__VERSION__';
+const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
+const FILES = '__FILES__';
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('brana-') && k !== CACHE && k !== CDN).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+
+// Fast on slow internet: answer from the saved copy at once, then quietly fetch the newest copy for next time
+// ("stale-while-revalidate"). When the site itself has changed, open pages are told so they can offer "Update now".
+async function fresh(req, cache, cached) {
+  try {
+    const res = await fetch(req, { cache: 'no-cache' });
+    if (res && res.ok && res.type === 'basic') {
+      if (req.mode === 'navigate' && cached) {
+        const [a, b] = await Promise.all([cached.clone().text(), res.clone().text()]);
+        if (a !== b) (await self.clients.matchAll()).forEach(c => c.postMessage('brana-updated'));
+      }
+      await cache.put(req.mode === 'navigate' ? '/index.html' : req, res.clone());
+    }
+    return res;
+  } catch (e) { return null; }
+}
+async function staleWhileRevalidate(e) {
+  const req = e.request, cache = await caches.open(CACHE);
+  const cached = req.mode === 'navigate' ? (await cache.match('/index.html')) || (await cache.match('/')) : await cache.match(req, { ignoreSearch: /\.(js|css|png|svg|json|webmanifest)$/.test(new URL(req.url).pathname) });
+  const update = fresh(req, cache, cached);
+  if (cached) { e.waitUntil(update); return cached; }
+  const res = await update;
+  return res || (req.mode === 'navigate' ? Response.error() : new Response('', { status: 504 }));
+}
+async function cacheFirst(req) {
+  const cache = await caches.open(CDN);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+  return res;
+}
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
+    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') { e.respondWith(fetch(req).catch(() => caches.match('/index.html'))); return; }
+    e.respondWith(staleWhileRevalidate(e));
+    return;
+  }
+  const versioned = (url.host === 'cdn.jsdelivr.net' && /@\d|\/v\d/.test(url.pathname)) || url.host === 'fonts.gstatic.com';
+  if (versioned) { e.respondWith(cacheFirst(req)); return; }
+  if (url.host === 'fonts.googleapis.com') { e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CDN).then(x => x.put(req, c)); return r; }).catch(() => caches.match(req))); }
+  // Anything else (Supabase, AI) goes straight to the internet.
+});

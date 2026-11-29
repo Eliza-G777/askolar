@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "Askolar",
+  "short_name": "Askolar",
+  "description": "Askolar: interactive labs, projects, classes, exams, challenges and a learning community for learners and schools.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/?source=app#home",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b1b4d",
+  "theme_color": "#0b1b4d",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/icons/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "My classes", "short_name": "Classes", "url": "/?source=app#classes", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Physics labs", "short_name": "Physics", "url": "/?source=app#physics", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Coding lab", "short_name": "Code", "url": "/?source=app#code", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "AI Studio", "short_name": "AI", "url": "/?source=app#ai", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
