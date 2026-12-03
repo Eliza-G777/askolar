@@ -36,7 +36,7 @@ STEM.pages.push({
   async render(el, { id }) {
     el.innerHTML = `<div class="band"><div class="wrap narrow">${ui.loading}</div></div>`;
     let p; try { p = await store().blogGet(id); } catch (e) { el.innerHTML = ui.band('Post not found', 'It may be a draft, or it was removed.') + '<div class="band"><div class="wrap"><a class="btn" href="#blog">All posts</a></div></div>'; return; }
-    const me = STEM.state.user, mine = me && me.id === p.user_id, staff = ui.isStaff();
+    const me = STEM.state.user, mine = me && me.id === p.user_id, staff = ui.isSchoolStaff();
     const w = el.querySelector('.wrap');
     w.innerHTML = `<article class="post-full">
       <div class="row noprint"><a class="linkbtn" href="#blog">← All posts</a>${mine ? `<a class="btn ghost sm" href="#write-${E(p.id)}">Edit</a>` : ''}${mine || staff ? '<button class="btn ghost sm pdel">Delete</button>' : ''}${staff && !mine && p.published ? '<button class="btn ghost sm phide">Hide (move to drafts)</button>' : ''}</div>
@@ -61,7 +61,7 @@ STEM.pages.push({
 });
 
 STEM.pages.push({
-  name: 'write', match: r => r === 'write' ? {} : r.startsWith('write-') ? { id: r.slice(6) } : null, roles: ['student', 'teacher', 'admin'],
+  name: 'write', match: r => r === 'write' ? {} : r.startsWith('write-') ? { id: r.slice(6) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { id }) {
     let p = { title: '', body: '', cover: '', tags: [], published: true };
     if (id) { try { p = await store().blogGet(id); } catch (e) { el.innerHTML = ui.band('Post not found'); return; } }

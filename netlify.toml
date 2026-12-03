@@ -107,3 +107,14 @@
   to = "/404.html"
   status = 404
   force = true
+
+# A school's address: askolar.com/<school> opens the app, which shows that school's site (#s/<school>).
+# Not forced, so real files (sw.js, 404.html, ...) are still served. Keep these two rules last.
+[[redirects]]
+  from = "/:school/"
+  to = "/:school"
+  status = 301
+[[redirects]]
+  from = "/:school"
+  to = "/index.html"
+  status = 200

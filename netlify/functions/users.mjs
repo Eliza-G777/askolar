@@ -28,14 +28,14 @@ const sb = (path, opt = {}) =>
 const audit = (actor, action, target_id, details = {}) =>
   sb('/rest/v1/audit_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
     actor_id: actor.id, actor_name: actor.username || '', action, target_type: 'profile', target_id: String(target_id || ''),
-    school_id: 'a0000000-0000-4000-8000-000000000001', details }) }).catch(() => null);
+    school_id: actor.school_id || null, details }) }).catch(() => null);
 
 const WORDS = ['lion', 'river', 'tana', 'atom', 'cell', 'volt', 'prism', 'orbit', 'coffee', 'eagle', 'cloud', 'magnet', 'comet', 'delta', 'zebra', 'lemon'];
 const makePassword = () => WORDS[Math.floor(Math.random() * WORDS.length)] + (1000 + Math.floor(Math.random() * 9000));
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 24);
 
 async function getProfile(id) {
-  const r = await sb(`/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=id,username,role`);
+  const r = await sb(`/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=id,username,role,school_id`);
   const rows = r.ok ? await r.json() : [];
   return rows[0] || null;
 }
@@ -65,15 +65,22 @@ const handler = async (req) => {
   const me = await getProfile(caller.id);
   if (!me || !['teacher', 'admin'].includes(me.role)) return json({ error: 'Only teachers and admins can manage accounts.' }, 403);
   const isAdmin = me.role === 'admin';
+  // A school admin manages the teachers and students of their own school; a teacher, its students only
+  const adm = isAdmin || !me.school_id ? [] : await sb(`/rest/v1/memberships?user_id=eq.${me.id}&school_id=eq.${me.school_id}&role=eq.school_admin&status=eq.active&select=id`).then(r => r.ok ? r.json() : []);
+  const isSchoolAdmin = isAdmin || adm.length > 0;
+  if (!isAdmin && !me.school_id) return json({ error: 'Only teachers of a school can manage accounts here.' }, 403);
 
   let body;
   try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
 
-  // Teachers may only manage students; admins may manage everyone.
+  // The platform admin may manage everyone; school staff only people of their own school.
   const canManage = async (userId) => {
     const p = await getProfile(userId);
     if (!p) return [null, 'User not found'];
-    if (!isAdmin && p.role !== 'student') return [null, 'Teachers can only manage student accounts'];
+    if (isAdmin) return [p, null];
+    if (!p.school_id || p.school_id !== me.school_id) return [null, 'You can only manage accounts of your own school'];
+    if (p.role === 'admin') return [null, 'This account is managed by the Askolar team'];
+    if (p.role !== 'student' && !isSchoolAdmin) return [null, 'Teachers can only manage student accounts'];
     return [p, null];
   };
 
@@ -83,7 +90,7 @@ const handler = async (req) => {
       if (!list.length) return json({ error: 'No users given' }, 400);
       const created = [], failed = [];
       for (const u of list) {
-        const role = isAdmin && ['student', 'teacher', 'admin'].includes(u.role) ? u.role : 'student';
+        const role = isAdmin && ['student', 'teacher', 'admin'].includes(u.role) ? u.role : isSchoolAdmin && u.role === 'teacher' ? 'teacher' : 'student';
         const full_name = String(u.full_name || '').trim().slice(0, 80);
         if (!full_name) { failed.push({ full_name, error: 'Missing name' }); continue; }
         const username = u.username ? slug(u.username) : await uniqueUsername(full_name);
@@ -99,9 +106,9 @@ const handler = async (req) => {
         });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) { failed.push({ full_name, error: data.msg || data.message || data.error_description || 'Could not create' }); continue; }
-        if (role !== 'student') {
-          await sb(`/rest/v1/profiles?id=eq.${data.id}`, { method: 'PATCH', body: JSON.stringify({ role }) });
-        }
+        // new accounts belong to the creator's school (the platform admin may pick the school)
+        const school_id = isAdmin && /^[0-9a-f-]{36}$/i.test(String(body.school_id || '')) ? body.school_id : me.school_id;
+        await sb(`/rest/v1/profiles?id=eq.${data.id}`, { method: 'PATCH', body: JSON.stringify({ role, school_id, independent: false }) });
         created.push({ id: data.id, username, password, full_name, grade: u.grade || '', role });
       }
       if (created.length) await audit(me, 'user.create', created.length === 1 ? created[0].id : '', { count: created.length, usernames: created.slice(0, 50).map(c => c.username) });
@@ -129,10 +136,10 @@ const handler = async (req) => {
 
     if (body.action === 'role') {
       if (!isAdmin) return json({ error: 'Only the admin can change roles' }, 403);
-      if (!['student', 'teacher', 'admin', 'pending'].includes(body.role)) return json({ error: 'Unknown role' }, 400);
+      if (!['student', 'teacher', 'admin', 'pending', 'educator'].includes(body.role)) return json({ error: 'Unknown role' }, 400);
       if (body.user_id === me.id && body.role !== 'admin') return json({ error: 'You cannot remove your own admin role' }, 400);
       const before = await getProfile(body.user_id);
-      const r = await sb(`/rest/v1/profiles?id=eq.${encodeURIComponent(body.user_id)}`, { method: 'PATCH', body: JSON.stringify({ role: body.role }) });
+      const r = await sb(`/rest/v1/profiles?id=eq.${encodeURIComponent(body.user_id)}`, { method: 'PATCH', body: JSON.stringify({ role: body.role, ...(body.role === 'educator' ? { independent: true } : ['teacher', 'admin'].includes(body.role) ? { independent: false } : {}) }) });
       if (r.ok) await audit(me, 'user.role', body.user_id, { username: before && before.username, from: before && before.role, to: body.role });
       return r.ok ? json({ ok: true }) : json({ error: 'Could not change role' }, 500);
     }

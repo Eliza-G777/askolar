@@ -125,9 +125,27 @@ function demoStore() {
   if (!db || !db.users) { db = seed(); save(); }
   let me = null;
   try { const s = localStorage.getItem(SKEY); me = db.users.find(u => u.id === s) || null; } catch (e) {}
-  const pub = u => u && ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, created_at: u.created_at });
-  const need = r => { if (!me) throw new Error('Please log in'); if (r === 'staff' && !['teacher', 'admin'].includes(me.role)) throw new Error('Teachers only'); if (r === 'admin' && me.role !== 'admin') throw new Error('Admin only'); };
+  const pub = u => u && ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, independent: !!u.independent, school_id: uSchool(u), created_at: u.created_at });
+  // Schools (the same rules as the database): each person is in at most one school; staff see only their own school.
+  // Older demo data has no school on its rows: those belong to school 1.
+  const S1 = () => (STEM.DEFAULT_SCHOOL || {}).id || 'school-1';
+  const schOf = x => !x ? null : x.school_id === undefined || x.school_id === 'school-1' ? S1() : x.school_id;
+  const uSchool = u => !u ? null : u.school_id !== undefined ? u.school_id
+    : (u.independent || !['student', 'teacher', 'admin', 'pending'].includes(u.role) || (u.role === 'pending' && (db.school_requests || []).some(r => r.user_id === u.id))) ? null : S1();
+  const mySchool = () => uSchool(me);
+  const staffIn = sid => isAdmin() || (isStaff() && !!sid && sid === mySchool());
+  const schoolAdmin = () => isAdmin() || (!!me && !!mySchool() && me.role === 'teacher' && (db.memberships || []).some(m => m.user_id === me.id && m.role === 'school_admin' && m.school_id === mySchool()));
+  const classSchool = id => schOf(db.classes.find(c => c.id === id));
+  const visibleTo = x => staffIn(schOf(x)) || (!!me && x.created_by === me.id) || (x.published && (schOf(x) === null || schOf(x) === mySchool()));
+  // 'staff' = anyone who teaches: school teachers and admins see the whole school; an independent teacher ('educator')
+  // sees only their own classes, courses and exams and the students in their classes (the database does the same).
+  const need = r => { if (!me) throw new Error('Please log in'); if (r === 'staff' && !['teacher', 'admin', 'educator'].includes(me.role)) throw new Error('Teachers only'); if (r === 'admin' && me.role !== 'admin') throw new Error('Admin only'); };
   const isStaff = () => me && ['teacher', 'admin'].includes(me.role);
+  const isEdu = () => !!me && me.role === 'educator';
+  const ownsClass = id => !!me && db.classes.some(c => c.id === id && c.owner_id === me.id);
+  const teaches = id => staffIn(classSchool(id)) || ownsClass(id);
+  const myStudents = () => new Set(db.class_members.filter(m => m.role === 'student' && ownsClass(m.class_id)).map(m => m.user_id));
+  const seesUser = uid => isAdmin() || (isStaff() && !!mySchool() && uSchool(db.users.find(x => x.id === uid)) === mySchool()) || ((isStaff() || isEdu()) && (uid === me.id || myStudents().has(uid)));
   const isAdmin = () => !!me && me.role === 'admin';
   const ok = v => Promise.resolve(v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
   const run = f => { try { return ok(f()); } catch (e) { return Promise.reject(e); } };
@@ -144,7 +162,7 @@ function demoStore() {
 
   return {
     mode: 'demo',
-    _space: { db: () => db, me: () => me, save, uid, nowISO },   // for assets/js/space/store-space.js (Askolar shared services)
+    _space: { db: () => db, me: () => me, save, uid, nowISO, schoolOf: u => uSchool(u), staffIn: sid => staffIn(sid) },   // for assets/js/space/store-space.js (Askolar shared services)
     async init() { return pub(me); },
     async refreshMe() { if (me) me = db.users.find(u => u.id === me.id) || null; return pub(me); },
     user: () => pub(me),
@@ -165,9 +183,11 @@ function demoStore() {
     getLabs: () => ok(db.labs.filter(l => l.published || isStaff()).sort((a, b) => a.position - b.position)),
     saveLab: l => run(() => { need('admin'); const i = db.labs.findIndex(x => x.id === l.id); if (i >= 0) db.labs[i] = { ...db.labs[i], ...l }; else db.labs.push({ kind: 'builtin', level: '', blurb: '', instructions: '', embed_url: '', published: true, position: 99, ...l }); save(); return l; }),
     deleteLab: id => run(() => { need('admin'); db.labs = db.labs.filter(l => l.id !== id); save(); }),
-    getNews: () => ok([...db.news].sort((a, b) => String(b.date).localeCompare(String(a.date)))),
-    saveNews: n => run(() => { need('staff'); if (n.id) { const i = db.news.findIndex(x => x.id === n.id); db.news[i] = { ...db.news[i], ...n }; } else db.news.push({ ...n, id: uid() }); save(); }),
-    deleteNews: id => run(() => { need('staff'); db.news = db.news.filter(n => n.id !== id); save(); }),
+    // getNews(): Askolar's own notices (and school 1's, as before); getNews(schoolId): one school's notices
+    getNews: schoolId => ok(db.news.filter(n => schoolId ? schOf(n) === schoolId : (schOf(n) === null || schOf(n) === S1())).sort((a, b) => String(b.date).localeCompare(String(a.date)))),
+    saveNews: n => run(() => { need('staff'); if (n.id) { const i = db.news.findIndex(x => x.id === n.id); if (i < 0 || !staffIn(schOf(db.news[i]))) throw new Error('Not allowed'); db.news[i] = { ...db.news[i], ...n, school_id: db.news[i].school_id }; }
+      else { const sid = n.school_id !== undefined ? n.school_id : mySchool(); if (!staffIn(sid)) throw new Error('Not allowed'); db.news.push({ date: nowISO().slice(0, 10), tag: '', body: '', link: '', link_text: '', ...n, school_id: sid, created_by: me.id, id: uid() }); } save(); }),
+    deleteNews: id => run(() => { need('staff'); const x = db.news.find(n => n.id === id); if (x && !staffIn(schOf(x))) throw new Error('Not allowed'); db.news = db.news.filter(n => n.id !== id); save(); }),
 
     trackLab: (lab, subject, kind, secs, inter) => run(() => {
       need(); secs = Math.min(Math.max(secs | 0, 0), 60); inter = Math.min(Math.max(inter | 0, 0), 200);
@@ -190,23 +210,23 @@ function demoStore() {
     saveTeam: m => run(() => { need('admin'); db.team = db.team || []; const i = db.team.findIndex(x => x.id === m.id); const row = { published: true, position: 0, title: '', grade: '', bio: '', photo: '', grp: 'member', ...(i >= 0 ? db.team[i] : {}), ...m, id: m.id || uid() }; if (!String(row.name || '').trim()) throw new Error('Type a name'); if (i >= 0) db.team[i] = row; else db.team.push({ ...row, created_at: nowISO() }); save(); return row; }),
     deleteTeam: id => run(() => { need('admin'); db.team = (db.team || []).filter(x => x.id !== id); save(); }),
     listProjects: () => run(() => { need(); return (db.projects || []).filter(p => p.user_id === me.id).sort((a, b) => b.updated_at.localeCompare(a.updated_at)); }),
-    getProject: id => run(() => { const x = (db.projects || []).find(p => p.id === id); if (!x || !(x.is_public || (me && (x.user_id === me.id || isStaff())))) return null; const u = db.users.find(u => u.id === x.user_id) || {}; return { ...x, owner: u.full_name, username: u.username, mine: !!me && x.user_id === me.id }; }),
+    getProject: id => run(() => { const x = (db.projects || []).find(p => p.id === id); if (!x || !(x.is_public || (me && (x.user_id === me.id || seesUser(x.user_id))))) return null; const u = db.users.find(u => u.id === x.user_id) || {}; return { ...x, owner: u.full_name, username: u.username, mine: !!me && x.user_id === me.id }; }),
     saveProject: p => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval'); db.projects = db.projects || []; const i = db.projects.findIndex(x => x.id === p.id && x.user_id === me.id); const row = { notes: '', data: {}, is_public: false, ...(i >= 0 ? db.projects[i] : { id: uid(), user_id: me.id, created_at: nowISO() }), ...p, user_id: me.id, updated_at: nowISO() }; if (!row.id) row.id = uid(); if (i >= 0) db.projects[i] = row; else db.projects.push(row); save(); return row; }),
     deleteProject: id => run(() => { need(); db.projects = (db.projects || []).filter(x => !(x.id === id && x.user_id === me.id)); save(); }),
     // ---- Lab reports
     listReports: () => run(() => { need(); return (db.reports || []).filter(r => r.user_id === me.id).sort((a, b) => b.updated_at.localeCompare(a.updated_at)).map(({ results, ...r }) => ({ ...r, items: (results || []).length })); }),
-    getReport: id => run(() => { const r = (db.reports || []).find(x => x.id === id); if (!r || !(r.shared || (me && (r.user_id === me.id || isStaff())))) throw new Error('Report not found'); const u = db.users.find(x => x.id === r.user_id) || {}; return { ...r, author_name: u.full_name, author_username: u.username }; }),
+    getReport: id => run(() => { const r = (db.reports || []).find(x => x.id === id); if (!r || !(r.shared || (me && (r.user_id === me.id || seesUser(r.user_id))))) throw new Error('Report not found'); const u = db.users.find(x => x.id === r.user_id) || {}; return { ...r, author_name: u.full_name, author_username: u.username }; }),
     saveReport: ({ id, ...r }) => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval'); db.reports = db.reports || []; const i = id ? db.reports.findIndex(x => x.id === id && x.user_id === me.id) : -1; const row = { lab_id: '', title: '', hypothesis: '', method: '', results: [], conclusion: '', shared: false, ...(i >= 0 ? db.reports[i] : { id: uid(), created_at: nowISO() }), ...r, user_id: me.id, updated_at: nowISO() }; if (i >= 0) db.reports[i] = row; else db.reports.push(row); save(); return row; }),
     deleteReport: id => run(() => { need(); db.reports = (db.reports || []).filter(x => !(x.id === id && x.user_id === me.id)); save(); }),
     // ---- Teacher challenges, auto-grading and badges
-    listChallenges: classId => run(() => { need(); const mem = isStaff() || db.class_members.some(m => m.class_id === classId && m.user_id === me.id); if (!mem) return [];
-      return (db.challenges || []).filter(c => c.class_id === classId).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(c => { const k = (db.challenge_keys || []).find(x => x.challenge_id === c.id) || {}; return isStaff() ? { ...c, key: k } : c; }); }),
+    listChallenges: classId => run(() => { need(); const mem = teaches(classId) || db.class_members.some(m => m.class_id === classId && m.user_id === me.id); if (!mem) return [];
+      return (db.challenges || []).filter(c => c.class_id === classId).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(c => { const k = (db.challenge_keys || []).find(x => x.challenge_id === c.id) || {}; return teaches(classId) ? { ...c, key: k } : c; }); }),
     saveChallenge: c => run(() => { need('staff'); db.challenges = db.challenges || []; db.challenge_keys = db.challenge_keys || []; const { key = {}, ...f } = c; let row;
       const i = db.challenges.findIndex(x => x.id === f.id); if (i >= 0) { row = db.challenges[i] = { ...db.challenges[i], ...f }; } else { row = { kind: 'number', unit: '', points: 10, badge: '', target: '', due_date: null, instructions: '', lab_id: '', ...f, id: uid(), created_by: me.id, created_at: nowISO() }; db.challenges.push(row); }
       db.challenge_keys = db.challenge_keys.filter(k => k.challenge_id !== row.id).concat([{ challenge_id: row.id, answer: key.answer ?? null, tolerance: +key.tolerance || 0, mission: key.mission || '' }]); save(); return row; }),
     deleteChallenge: id => run(() => { need('staff'); db.challenges = (db.challenges || []).filter(c => c.id !== id); db.challenge_submissions = (db.challenge_submissions || []).filter(s => s.challenge_id !== id); save(); }),
     submitChallenge: (id, { value = '', report_id = null, mission = '' } = {}) => run(() => { need(); const ch = (db.challenges || []).find(c => c.id === id); if (!ch) throw new Error('Challenge not found');
-      if (!isStaff() && !db.class_members.some(m => m.class_id === ch.class_id && m.user_id === me.id)) throw new Error('You are not in this class');
+      if (!teaches(ch.class_id) && !db.class_members.some(m => m.class_id === ch.class_id && m.user_id === me.id)) throw new Error('You are not in this class');
       const k = (db.challenge_keys || []).find(x => x.challenge_id === id) || {}; let passed = null, score = null;
       if (ch.kind === 'number') { const v = parseFloat(String(value).replace(',', '.')); if (!isFinite(v)) throw new Error('Type a number'); passed = k.answer != null && Math.abs(v - k.answer) <= Math.max(+k.tolerance || 0, 1e-9); score = passed ? ch.points : 0; }
       else if (ch.kind === 'mission') { const t = k.mission || ch.target; passed = !!t && mission === t; score = passed ? ch.points : 0; }
@@ -214,22 +234,22 @@ function demoStore() {
       db.challenge_submissions = db.challenge_submissions || []; db.challenge_submissions.push({ id: uid(), challenge_id: id, user_id: me.id, value: String(value || mission || '').slice(0, 200), report_id, passed, score, feedback: '', created_at: nowISO() });
       db.badges = db.badges || []; if (passed && ch.badge && !db.badges.some(b => b.user_id === me.id && b.challenge_id === id)) db.badges.push({ id: uid(), user_id: me.id, name: ch.badge, challenge_id: id, class_id: ch.class_id, awarded_at: nowISO() });
       save(); return { passed, score, badge: passed ? ch.badge : '' }; }),
-    listChallengeSubmissions: classId => run(() => { need(); const ids = new Set((db.challenges || []).filter(c => c.class_id === classId).map(c => c.id)); return (db.challenge_submissions || []).filter(s => ids.has(s.challenge_id) && (isStaff() || s.user_id === me.id)); }),
+    listChallengeSubmissions: classId => run(() => { need(); const ids = new Set((db.challenges || []).filter(c => c.class_id === classId).map(c => c.id)); return (db.challenge_submissions || []).filter(s => ids.has(s.challenge_id) && (teaches(classId) || s.user_id === me.id)); }),
     markSubmission: (id, score, passed, feedback = '') => run(() => { need('staff'); const s = (db.challenge_submissions || []).find(x => x.id === id); if (!s) throw new Error('Not found'); Object.assign(s, { score, passed, feedback });
       const ch = db.challenges.find(c => c.id === s.challenge_id); db.badges = db.badges || []; if (passed && ch && ch.badge && !db.badges.some(b => b.user_id === s.user_id && b.challenge_id === ch.id)) db.badges.push({ id: uid(), user_id: s.user_id, name: ch.badge, challenge_id: ch.id, class_id: ch.class_id, awarded_at: nowISO() }); save(); }),
     myBadges: () => run(() => { need(); return (db.badges || []).filter(b => b.user_id === me.id); }),
     // ---- Blog
-    blogList: (username = null) => run(() => { const U = id => db.users.find(x => x.id === id) || {}; return (db.blog || []).filter(b => (b.published || (me && (b.user_id === me.id || isStaff()))) && (!username || U(b.user_id).username === String(username).toLowerCase())).sort((a, b) => b.created_at.localeCompare(a.created_at))
+    blogList: (username = null) => run(() => { const U = id => db.users.find(x => x.id === id) || {}; return (db.blog || []).filter(b => (b.published || (me && (b.user_id === me.id || seesUser(b.user_id)))) && (!username || U(b.user_id).username === String(username).toLowerCase())).sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map(b => ({ id: b.id, title: b.title, excerpt: String(b.body).replace(/\s+/g, ' ').slice(0, 220), cover: b.cover, tags: b.tags, published: b.published, created_at: b.created_at, user_id: b.user_id, author_username: U(b.user_id).username, author_name: U(b.user_id).full_name, likes: (db.blog_likes || []).filter(l => l.post_id === b.id).length, comments: (db.blog_comments || []).filter(c => c.post_id === b.id).length })); }),
-    blogGet: id => run(() => { const b = (db.blog || []).find(x => x.id === id); if (!b || !(b.published || (me && (b.user_id === me.id || isStaff())))) throw new Error('Post not found'); const U = i => db.users.find(x => x.id === i) || {}, cv = (db.cvs || []).find(c => c.user_id === b.user_id);
+    blogGet: id => run(() => { const b = (db.blog || []).find(x => x.id === id); if (!b || !(b.published || (me && (b.user_id === me.id || seesUser(b.user_id))))) throw new Error('Post not found'); const U = i => db.users.find(x => x.id === i) || {}, cv = (db.cvs || []).find(c => c.user_id === b.user_id);
       return { ...b, author_username: U(b.user_id).username, author_name: U(b.user_id).full_name, author_photo: cv && cv.is_public ? cv.photo : '', likes: (db.blog_likes || []).filter(l => l.post_id === id).length, liked: !!me && (db.blog_likes || []).some(l => l.post_id === id && l.user_id === me.id),
         comments: (db.blog_comments || []).filter(c => c.post_id === id).sort((a, c) => a.created_at.localeCompare(c.created_at)).map(c => ({ ...c, author_name: U(c.user_id).full_name, author_username: U(c.user_id).username })) }; }),
-    blogSave: b => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval'); db.blog = db.blog || []; const i = db.blog.findIndex(x => x.id === b.id); if (i >= 0 && db.blog[i].user_id !== me.id && !isStaff()) throw new Error('Not your post');
+    blogSave: b => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval'); db.blog = db.blog || []; const i = db.blog.findIndex(x => x.id === b.id); if (i >= 0 && db.blog[i].user_id !== me.id && !seesUser(db.blog[i].user_id)) throw new Error('Not your post');
       const row = { body: '', cover: '', tags: [], published: true, ...(i >= 0 ? db.blog[i] : { id: uid(), user_id: me.id, created_at: nowISO() }), ...b, updated_at: nowISO() }; if (!String(row.title || '').trim()) throw new Error('Give your post a title'); if (i >= 0) db.blog[i] = row; else db.blog.push(row); save(); return row; }),
-    blogDelete: id => run(() => { need(); const b = (db.blog || []).find(x => x.id === id); if (!b || !(b.user_id === me.id || isStaff())) throw new Error('Not your post'); db.blog = db.blog.filter(x => x.id !== id); save(); }),
+    blogDelete: id => run(() => { need(); const b = (db.blog || []).find(x => x.id === id); if (!b || !(b.user_id === me.id || seesUser(b.user_id))) throw new Error('Not your post'); db.blog = db.blog.filter(x => x.id !== id); save(); }),
     blogLike: (id, on) => run(() => { need(); db.blog_likes = (db.blog_likes || []).filter(l => !(l.post_id === id && l.user_id === me.id)); if (on) db.blog_likes.push({ post_id: id, user_id: me.id }); save(); }),
     blogComment: (id, body) => run(() => { need(); const t = String(body || '').trim(); if (!t) throw new Error('Write a comment first'); db.blog_comments = db.blog_comments || []; const row = { id: uid(), post_id: id, user_id: me.id, body: t.slice(0, 1000), created_at: nowISO() }; db.blog_comments.push(row); save(); return row; }),
-    blogDeleteComment: id => run(() => { need(); const c = (db.blog_comments || []).find(x => x.id === id); if (!c || !(c.user_id === me.id || isStaff())) throw new Error('Not allowed'); db.blog_comments = db.blog_comments.filter(x => x.id !== id); save(); }),
+    blogDeleteComment: id => run(() => { need(); const c = (db.blog_comments || []).find(x => x.id === id); if (!c || !(c.user_id === me.id || seesUser(c.user_id))) throw new Error('Not allowed'); db.blog_comments = db.blog_comments.filter(x => x.id !== id); save(); }),
     finishSignup: code => run(() => { need(); if (me.role !== 'pending') return me.role; const c = db.classes.find(k => (k.code || '').toUpperCase() === String(code || '').trim().toUpperCase() && !k.archived);
       if (c) { me.role = 'student'; if (!db.class_members.some(m => m.class_id === c.id && m.user_id === me.id)) db.class_members.push({ class_id: c.id, user_id: me.id, role: 'student', joined_at: nowISO() }); save(); return 'student'; }
       const tc = (db.settings || {}).teacher_code; if (tc && tc.enabled !== false && String(code).trim().toUpperCase() === String(tc.code).toUpperCase()) { me.role = 'teacher'; save(); return 'teacher'; }
@@ -241,7 +261,7 @@ function demoStore() {
     saveCV: c => run(() => { need(); db.cvs = db.cvs || []; const i = db.cvs.findIndex(x => x.user_id === me.id); const row = { headline: '', bio: '', photo: '', skills: [], interests: '', links: [], is_public: false, ...(i >= 0 ? db.cvs[i] : {}), ...c, user_id: me.id, updated_at: nowISO() }; if (i >= 0) db.cvs[i] = row; else db.cvs.push(row); save(); return row; }),
     publicCV: username => run(() => {
       const u = db.users.find(x => x.username === String(username || '').toLowerCase().trim()); if (!u) return null; const cv = (db.cvs || []).find(c => c.user_id === u.id); if (!cv) return null;
-      const mine = !!me && me.id === u.id; if (!cv.is_public && !mine && !isStaff()) return null;
+      const mine = !!me && me.id === u.id; if (!cv.is_public && !mine && !seesUser(u.id)) return null;
       return { username: u.username, full_name: u.full_name, grade: u.grade, role: u.role, member_since: u.created_at, ...cv, labs_completed: db.progress.filter(p => p.user_id === u.id && p.completed).length,
         exams_passed: new Set(db.attempts.filter(a => a.user_id === u.id && a.passed).map(a => a.exam_id)).size,
         certificates: db.certificates.filter(c => c.user_id === u.id).map(c => ({ code: c.code, level: c.level, subject_id: c.subject_id, issued_at: c.issued_at })),
@@ -255,10 +275,10 @@ function demoStore() {
     aiUsage: () => run(() => { need('staff'); return []; }),
     ai: () => Promise.reject(new Error('The AI works on the live site once it is set up (see SETUP.md). In demo mode there is no AI connection.')),
     // ----- classes -----
-    listClasses: () => run(() => { need(); return db.classes.filter(c => isStaff() || db.class_members.some(m => m.class_id === c.id && m.user_id === me.id)).map(c => ({ ...c, member_count: db.class_members.filter(m => m.class_id === c.id && m.role === 'student').length })).sort((a, b) => b.created_at.localeCompare(a.created_at)); }),
+    listClasses: () => run(() => { need(); return db.classes.filter(c => staffIn(schOf(c)) || (isEdu() && c.owner_id === me.id) || db.class_members.some(m => m.class_id === c.id && m.user_id === me.id)).map(c => ({ ...c, member_count: db.class_members.filter(m => m.class_id === c.id && m.role === 'student').length })).sort((a, b) => b.created_at.localeCompare(a.created_at)); }),
     getClass: id => run(() => {
-      need(); const cls = db.classes.find(c => c.id === id); if (!cls || !(isStaff() || db.class_members.some(m => m.class_id === id && m.user_id === me.id))) throw new Error('Class not found');
-      const people = db.class_members.filter(m => m.class_id === id).map(m => { const u = db.users.find(x => x.id === m.user_id) || {}; return { user_id: m.user_id, full_name: u.full_name, username: isStaff() ? u.username : '', grade: u.grade, role: m.role, joined_at: m.joined_at }; });
+      need(); const cls = db.classes.find(c => c.id === id); if (!cls || !(teaches(id) || db.class_members.some(m => m.class_id === id && m.user_id === me.id))) throw new Error('Class not found');
+      const people = db.class_members.filter(m => m.class_id === id).map(m => { const u = db.users.find(x => x.id === m.user_id) || {}; return { user_id: m.user_id, full_name: u.full_name, username: teaches(id) ? u.username : '', grade: u.grade, role: m.role, joined_at: m.joined_at }; });
       const posts = db.class_posts.filter(p => p.class_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at));
       const ids = new Set(posts.map(p => p.id)), comments = db.post_comments.filter(c => ids.has(c.post_id)).sort((a, b) => a.created_at.localeCompare(b.created_at));
       return { cls, people, posts, comments, likes: (db.post_likes || []).filter(l => ids.has(l.post_id)), authors: Object.fromEntries(db.users.map(u => [u.id, u.full_name])) };
@@ -279,56 +299,78 @@ function demoStore() {
     ratingDetails: (type, id) => run(() => { need('staff'); return (db.ratings || []).filter(r => r.target_type === type && r.target_id === id).sort((a, b) => b.updated_at.localeCompare(a.updated_at)).map(r => { const u = db.users.find(x => x.id === r.user_id) || {}; return { full_name: u.full_name || '', grade: u.grade || '', stars: r.stars, comment: r.comment, updated_at: r.updated_at }; }); }),
     classLeaderboard: id => run(() => {
       need(); const c = db.classes.find(x => x.id === id); if (!c) return [];
-      if (!isStaff() && !(c.leaderboard !== false && db.class_members.some(m => m.class_id === id && m.user_id === me.id))) return [];
+      if (!teaches(id) && !(c.leaderboard !== false && db.class_members.some(m => m.class_id === id && m.user_id === me.id))) return [];
       return db.class_members.filter(m => m.class_id === id && m.role === 'student').map(m => {
         const u = db.users.find(x => x.id === m.user_id) || {}, labs = db.progress.filter(p => p.user_id === m.user_id && p.completed).length;
         const exams = new Set(db.attempts.filter(a => a.user_id === m.user_id && a.passed).map(a => a.exam_id)).size, certificates = db.certificates.filter(x => x.user_id === m.user_id).length, lessons = db.lesson_progress.filter(x => x.user_id === m.user_id).length;
         return { user_id: m.user_id, full_name: u.full_name || '', labs, exams, certificates, lessons, points: labs * 10 + exams * 20 + certificates * 30 + lessons * 5 };
       }).sort((a, b) => b.points - a.points || a.full_name.localeCompare(b.full_name));
     }),
-    saveClass: c => run(() => { need('staff'); if (c.id) { const i = db.classes.findIndex(x => x.id === c.id); db.classes[i] = { ...db.classes[i], ...c }; save(); return c.id; }
+    saveClass: c => run(() => { need('staff'); if (c.id && !teaches(c.id)) throw new Error('Not allowed'); if (c.id) { const i = db.classes.findIndex(x => x.id === c.id); db.classes[i] = { ...db.classes[i], ...c }; save(); return c.id; }
       const id = uid(), code = Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
-      db.classes.push({ archived: false, ...c, id, code, owner_id: me.id, created_at: nowISO() }); db.class_members.push({ class_id: id, user_id: me.id, role: 'teacher', joined_at: nowISO() }); save(); return id; }),
+      db.classes.push({ archived: false, ...c, id, code, owner_id: me.id, school_id: isEdu() ? null : mySchool(), created_at: nowISO() }); db.class_members.push({ class_id: id, user_id: me.id, role: 'teacher', joined_at: nowISO() }); save(); return id; }),
     deleteClass: id => run(() => { need('staff'); const pids = new Set(db.class_posts.filter(p => p.class_id === id).map(p => p.id)); db.classes = db.classes.filter(c => c.id !== id); db.class_members = db.class_members.filter(m => m.class_id !== id); db.class_posts = db.class_posts.filter(p => p.class_id !== id); db.post_comments = db.post_comments.filter(c => !pids.has(c.post_id)); db.post_likes = (db.post_likes || []).filter(l => !pids.has(l.post_id)); db.ratings = (db.ratings || []).filter(r => !(r.target_type === 'class' && r.target_id === id)); save(); }),
     resetClassCode: id => run(() => { need('staff'); const c = db.classes.find(x => x.id === id); c.code = Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join(''); save(); return c.code; }),
-    joinClass: code => run(() => { need(); const c = db.classes.find(x => x.code === String(code).trim().toUpperCase() && !x.archived); if (!c) throw new Error('No class has that code. Check it with your teacher.');
-      if (!db.class_members.some(m => m.class_id === c.id && m.user_id === me.id)) db.class_members.push({ class_id: c.id, user_id: me.id, role: isStaff() ? 'teacher' : 'student', joined_at: nowISO() }); save(); return c; }),
+    joinClass: code => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval.'); const c = db.classes.find(x => x.code === String(code).trim().toUpperCase() && !x.archived); if (!c) throw new Error('No class has that code. Check it with your teacher.');
+      const cs = schOf(c); if (cs && cs !== mySchool() && !isAdmin()) throw new Error('This class belongs to another school on Askolar. Ask your teacher.');
+      if (!db.class_members.some(m => m.class_id === c.id && m.user_id === me.id)) db.class_members.push({ class_id: c.id, user_id: me.id, role: cs && staffIn(cs) ? 'teacher' : 'student', joined_at: nowISO() }); save(); return c; }),
     leaveClass: id => run(() => { need(); db.class_members = db.class_members.filter(m => !(m.class_id === id && m.user_id === me.id)); save(); }),
     addClassMembers: (id, userIds) => run(() => { need('staff'); userIds.forEach(u => { if (!db.class_members.some(m => m.class_id === id && m.user_id === u)) db.class_members.push({ class_id: id, user_id: u, role: 'student', joined_at: nowISO() }); }); save(); }),
     removeClassMember: (id, userId) => run(() => { need('staff'); db.class_members = db.class_members.filter(m => !(m.class_id === id && m.user_id === userId)); save(); }),
-    savePost: p => run(() => { need('staff'); if (p.id) { const i = db.class_posts.findIndex(x => x.id === p.id); db.class_posts[i] = { ...db.class_posts[i], ...p }; save(); return p.id; } const id = uid(); db.class_posts.push({ title: '', body: '', ref_id: '', link: '', due_date: null, ...p, id, author_id: me.id, created_at: nowISO() }); save(); return id; }),
+    savePost: p => run(() => { need('staff'); if (isEdu() && !ownsClass(p.class_id || (db.class_posts.find(x => x.id === p.id) || {}).class_id)) throw new Error('Not allowed'); if (p.id) { const i = db.class_posts.findIndex(x => x.id === p.id); db.class_posts[i] = { ...db.class_posts[i], ...p }; save(); return p.id; } const id = uid(); db.class_posts.push({ title: '', body: '', ref_id: '', link: '', due_date: null, ...p, id, author_id: me.id, created_at: nowISO() }); save(); return id; }),
     deletePost: id => run(() => { need('staff'); db.class_posts = db.class_posts.filter(p => p.id !== id); db.post_comments = db.post_comments.filter(c => c.post_id !== id); db.post_likes = (db.post_likes || []).filter(l => l.post_id !== id); save(); }),
     addComment: (postId, body) => run(() => { need(); db.post_comments.push({ id: uid(), post_id: postId, author_id: me.id, body: String(body).slice(0, 2000), created_at: nowISO() }); save(); }),
-    deleteComment: id => run(() => { need(); const c = db.post_comments.find(x => x.id === id); if (c && (isStaff() || c.author_id === me.id)) db.post_comments = db.post_comments.filter(x => x.id !== id); save(); }),
+    deleteComment: id => run(() => { need(); const c = db.post_comments.find(x => x.id === id); if (c && (teaches((db.class_posts.find(p => p.id === c.post_id) || {}).class_id) || c.author_id === me.id)) db.post_comments = db.post_comments.filter(x => x.id !== id); save(); }),
     signup: d => run(() => {
-      if (d.as === 'teacher') {
-        const t = db.settings.teacher_code || {}; if (t.enabled === false) throw new Error('Teacher sign-up is closed. Ask the club admin to create your account.');
-        const username = String(d.username || '').toLowerCase().replace(/[^a-z0-9._-]+/g, ''); if (username.length < 3) throw new Error('Choose a username with at least 3 letters or numbers.');
-        if (String(d.full_name || '').trim().length < 2) throw new Error('Type your full name.');
-        if (String(d.password || '').length < 8) throw new Error('Choose a password with at least 8 characters.');
-        if (db.users.some(u => u.username === username)) throw new Error(`The username “${username}” is already taken.`);
-        const clean = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        const role = t.code && clean(d.code) === clean(t.code) ? 'teacher' : 'pending';
-        db.users.push({ id: uid(), username, password: d.password, full_name: String(d.full_name).trim(), role, grade: String(d.subject || '').trim(), created_at: nowISO() }); save();
-        return { ok: true, username, role };
+      // the same rules as netlify/functions/signup.mjs
+      const kind = ['student', 'teacher', 'educator', 'school'].includes(d.as) ? d.as : 'student';
+      const clean = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const username = String(d.username || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '');
+      const adult = kind !== 'student', full_name = String(d.full_name || '').trim();
+      let role = 'student', independent = false, cls = null, request = null, school_id = null;
+      if (kind === 'educator') { if ((db.settings.educator_signup || {}).enabled === false) throw new Error('Sign-up for independent teachers is closed at the moment.'); role = 'educator'; independent = true; }
+      else if (kind === 'school') {
+        if ((db.settings.school_signup || {}).enabled === false) throw new Error('School sign-up is closed at the moment. Please write to us instead.');
+        const sc = d.school || {}; request = { school_name: String(sc.name || '').trim(), city: String(sc.city || '').trim(), region: String(sc.region || '').trim(), country: String(sc.country || '').trim(),
+          students: parseInt(sc.students, 10) || null, contact_role: String(sc.role || '').trim(), phone: String(sc.phone || '').trim(), email: String(sc.email || '').trim(), message: String(sc.message || '').trim() };
+        if (request.school_name.length < 2) throw new Error('Type the school\'s name.');
+        if (!request.phone && !request.email) throw new Error('Give a phone number or an email address so we can reach you.');
+        role = 'pending';
+      } else if (kind === 'teacher') {
+        const t = db.settings.teacher_code || {}; if (t.enabled === false) throw new Error('Teacher sign-up is closed. Ask your school admin to create your account.');
+        const sc = (db.schools || []).find(x => x.slug === String(d.school || '').trim() && x.status === 'active') || (String(d.school || '') === (STEM.DEFAULT_SCHOOL || {}).slug ? STEM.DEFAULT_SCHOOL : null);
+        if (!sc) throw new Error(d.school ? 'That school is not on Askolar.' : 'Choose your school.');
+        const code = clean(d.code), sec = (db.school_secrets || {})[sc.id];
+        const ok = !!code && ((sec && code === sec) || (sc.id === S1() && !!t.code && code === clean(t.code)));
+        if (code && !ok) throw new Error('That teacher code is not right. Check it with your school admin, or leave it empty to ask to join.');
+        if (!ok && sc.teacher_requests === false) throw new Error(`${sc.name} adds teachers with its teacher code only. Ask your school admin for it.`);
+        role = ok ? 'teacher' : 'pending'; school_id = sc.id;
+      } else {
+        if ((db.settings.signup || {}).enabled === false) throw new Error('Sign-up is closed. Ask your teacher to create your login.');
+        if (clean(d.code)) { cls = db.classes.find(x => x.code === clean(d.code) && !x.archived); if (!cls) throw new Error('No class has that code. Check it with your teacher.'); independent = cls.school_id === null; school_id = schOf(cls); }
+        else if (d.independent) independent = true;
+        else throw new Error('Type the class code your teacher gave you, or choose to learn on your own.');
       }
-      if ((db.settings.signup || {}).enabled === false) throw new Error('Sign-up is closed. Ask your teacher to create your login.');
-      const c = db.classes.find(x => x.code === String(d.code || '').trim().toUpperCase()); if (!c) throw new Error('No class has that code. Check it with your teacher.');
-      const username = String(d.username || '').toLowerCase().replace(/[^a-z0-9._-]+/g, ''); if (username.length < 3) throw new Error('Choose a username with at least 3 letters or numbers.');
-      if (String(d.password || '').length < 6) throw new Error('Choose a password with at least 6 characters.');
+      if (full_name.length < 2) throw new Error('Type your full name.');
+      if (username.length < 3) throw new Error('Choose a username with at least 3 letters or numbers.');
+      if (String(d.password || '').length < (adult ? 8 : 6)) throw new Error(`Choose a password with at least ${adult ? 8 : 6} characters.`);
       if (db.users.some(u => u.username === username)) throw new Error(`The username “${username}” is already taken.`);
-      const u = { id: uid(), username, password: d.password, full_name: String(d.full_name || '').trim(), role: 'student', grade: d.grade || '', created_at: nowISO() };
-      db.users.push(u); db.class_members.push({ class_id: c.id, user_id: u.id, role: 'student', joined_at: nowISO() }); save(); return { ok: true, username, role: 'student', class_name: c.name };
+      const u = { id: uid(), username, password: d.password, full_name, role, independent, school_id, grade: String(adult ? (d.subject || '') : (d.grade || '')).trim(), created_at: nowISO() };
+      db.users.push(u);
+      if (cls) db.class_members.push({ class_id: cls.id, user_id: u.id, role: 'student', joined_at: nowISO() });
+      if (request) { db.school_requests = db.school_requests || []; db.school_requests.unshift({ id: uid(), user_id: u.id, contact_name: full_name, status: 'new', created_at: nowISO(), ...request }); }
+      save(); return { ok: true, username, role, independent, class_name: cls ? cls.name : undefined, request: request ? true : undefined };
     }),
     aiModels: () => ok((db.settings.ai_models || STEM.DEFAULT_AI_MODELS).filter(m => m.enabled !== false && (!m.staff_only || isStaff()))),
 
-    listCourses: () => run(() => { need(); return db.courses.filter(c => c.published || isStaff()).sort((a, b) => a.position - b.position); }),
-    getCourse: id => run(() => { need(); const course = db.courses.find(c => c.id === id && (c.published || isStaff())); if (!course) throw new Error('Course not found');
-      return { course, lessons: db.lessons.filter(l => l.course_id === id).sort((a, b) => a.position - b.position), assignments: db.assignments.filter(a => a.course_id === id && (a.published || isStaff())).sort((a, b) => a.position - b.position) }; }),
+    listCourses: () => run(() => { need(); return db.courses.filter(visibleTo).sort((a, b) => a.position - b.position); }),
+    getCourse: id => run(() => { need(); const course = db.courses.find(c => c.id === id && visibleTo(c)); if (!course) throw new Error('Course not found');
+      return { course, lessons: db.lessons.filter(l => l.course_id === id).sort((a, b) => a.position - b.position), assignments: db.assignments.filter(a => a.course_id === id && (a.published || staffIn(schOf(course)) || course.created_by === me.id)).sort((a, b) => a.position - b.position) }; }),
     saveCourse: (course, lessons, assignments) => run(() => {
       need('staff'); let id = course.id && db.courses.some(c => c.id === course.id) ? course.id : uid();
+      if (isEdu() && db.courses.some(c => c.id === id && c.created_by !== me.id)) throw new Error('You can only change your own courses');
       const fields = { title: course.title, subject_id: course.subject_id || '', grade: course.grade || '', description: course.description || '', color: course.color || '#1f3f99', published: !!course.published, position: course.position || 0, ...(course.logo !== undefined ? { logo: course.logo } : {}) };
-      const i = db.courses.findIndex(c => c.id === id); if (i >= 0) db.courses[i] = { ...db.courses[i], ...fields }; else db.courses.push({ ...fields, id, created_at: nowISO() });
+      const i = db.courses.findIndex(c => c.id === id); if (i >= 0) db.courses[i] = { ...db.courses[i], ...fields }; else db.courses.push({ ...fields, id, created_by: me.id, school_id: isEdu() ? null : mySchool(), created_at: nowISO() });
       const ls = lessons.map((l, k) => ({ id: l.id || uid(), course_id: id, position: k + 1, title: l.title, body: l.body || '', video_url: l.video_url || '', resources: l.resources || '', lab_id: l.lab_id || '', exam_id: l.exam_id || null, minutes: +l.minutes || 10 }));
       const keepL = new Set(ls.map(l => l.id));
       db.lesson_progress = db.lesson_progress.filter(p => p.course_id !== id || keepL.has(p.lesson_id));
@@ -342,31 +384,32 @@ function demoStore() {
     deleteCourse: id => run(() => { need('staff'); const ls = new Set(db.lessons.filter(l => l.course_id === id).map(l => l.id)), as = new Set(db.assignments.filter(a => a.course_id === id).map(a => a.id));
       db.courses = db.courses.filter(c => c.id !== id); db.lessons = db.lessons.filter(l => !ls.has(l.id)); db.lesson_progress = db.lesson_progress.filter(p => !ls.has(p.lesson_id)); db.assignments = db.assignments.filter(a => !as.has(a.id)); db.submissions = db.submissions.filter(s => !as.has(s.assignment_id)); save(); }),
     myLessonProgress: () => run(() => { need(); return db.lesson_progress.filter(p => p.user_id === me.id); }),
-    allLessonProgress: () => run(() => { need('staff'); return db.lesson_progress; }),
+    allLessonProgress: () => run(() => { need('staff'); return db.lesson_progress.filter(l => db.courses.some(c => c.id === l.course_id && (staffIn(schOf(c)) || c.created_by === me.id))); }),
     completeLesson: (lessonId, courseId) => run(() => { need(); if (!db.lesson_progress.some(p => p.user_id === me.id && p.lesson_id === lessonId)) db.lesson_progress.push({ user_id: me.id, lesson_id: lessonId, course_id: courseId, completed_at: nowISO() }); save(); }),
     uncompleteLesson: lessonId => run(() => { need(); db.lesson_progress = db.lesson_progress.filter(p => !(p.user_id === me.id && p.lesson_id === lessonId)); save(); }),
-    getAssignment: id => run(() => { need(); const assignment = db.assignments.find(a => a.id === id && (a.published || isStaff())); if (!assignment) throw new Error('Assignment not found'); return { assignment, course: db.courses.find(c => c.id === assignment.course_id) }; }),
+    getAssignment: id => run(() => { need(); const assignment = db.assignments.find(a => { const c = db.courses.find(x => x.id === a.course_id); return a.id === id && !!c && (staffIn(schOf(c)) || c.created_by === me.id || (a.published && visibleTo(c))); }); if (!assignment) throw new Error('Assignment not found'); return { assignment, course: db.courses.find(c => c.id === assignment.course_id) }; }),
     mySubmissions: () => run(() => { need(); return db.submissions.filter(s => s.user_id === me.id); }),
     submissionsFor: aid => run(() => { need('staff'); return db.submissions.filter(s => s.assignment_id === aid); }),
-    allSubmissions: () => run(() => { need('staff'); return db.submissions; }),
+    allSubmissions: () => run(() => { need('staff'); return db.submissions.filter(s => db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || c.created_by === me.id)))); }),
     submitAssignment: (aid, answer) => run(() => { need(); let s = db.submissions.find(x => x.assignment_id === aid && x.user_id === me.id);
       if (s && s.grade != null) throw new Error('This assignment is already marked, so the answer cannot be changed.');
       if (s) { s.answer = answer; s.submitted_at = nowISO(); } else db.submissions.push({ id: uid(), assignment_id: aid, user_id: me.id, answer, submitted_at: nowISO(), grade: null, feedback: '', graded_at: null }); save(); }),
     gradeSubmission: (id, grade, feedback) => run(() => { need('staff'); const s = db.submissions.find(x => x.id === id); s.grade = grade; s.feedback = feedback; s.graded_at = nowISO(); s.graded_by = me.id; save(); }),
 
-    listExams: () => run(() => { need(); return db.exams.filter(e => e.published || isStaff()).map(e => ({ ...e, question_count: db.questions.filter(q => q.exam_id === e.id).length })).sort((a, b) => b.created_at.localeCompare(a.created_at)); }),
+    listExams: () => run(() => { need(); return db.exams.filter(visibleTo).map(e => ({ ...e, question_count: db.questions.filter(q => q.exam_id === e.id).length })).sort((a, b) => b.created_at.localeCompare(a.created_at)); }),
     getExamForEdit: id => run(() => { need('staff'); return { exam: db.exams.find(e => e.id === id), questions: db.questions.filter(q => q.exam_id === id).sort((a, b) => a.position - b.position) }; }),
     saveExam: (exam, qs) => run(() => {
       need('staff'); let id = exam.id;
+      if (id && isEdu() && !db.exams.some(e => e.id === id && e.created_by === me.id)) throw new Error('You can only change your own exams');
       const fields = ['title', 'subject_id', 'grade', 'description', 'time_limit', 'pass_mark', 'max_attempts', 'published'];
       const clean = Object.fromEntries(fields.map(f => [f, exam[f]]));
       if (id) { const i = db.exams.findIndex(e => e.id === id); db.exams[i] = { ...db.exams[i], ...clean, updated_at: nowISO() }; }
-      else { id = uid(); db.exams.push({ ...clean, id, created_by: me.id, created_at: nowISO(), updated_at: nowISO() }); }
+      else { id = uid(); db.exams.push({ ...clean, id, created_by: me.id, school_id: isEdu() ? null : mySchool(), created_at: nowISO(), updated_at: nowISO() }); }
       db.questions = db.questions.filter(q => q.exam_id !== id).concat(qs.map((q, i) => ({ id: uid(), exam_id: id, position: i, question: q.question, options: q.options, answer: q.answer | 0, points: Math.max(0, q.points | 0) }))); save(); return id;
     }),
     deleteExam: id => run(() => { need('staff'); db.exams = db.exams.filter(e => e.id !== id); db.questions = db.questions.filter(q => q.exam_id !== id); db.attempts = db.attempts.filter(a => a.exam_id !== id); save(); }),
     getPaper: id => run(() => {
-      need(); const e = db.exams.find(x => x.id === id); if (!e || (!e.published && !isStaff())) throw new Error('This exam is not available');
+      need(); const e = db.exams.find(x => x.id === id); if (!e || !visibleTo(e)) throw new Error('This exam is not available');
       return { exam: e, attempts_used: db.attempts.filter(a => a.exam_id === id && a.user_id === me.id).length, questions: db.questions.filter(q => q.exam_id === id).sort((a, b) => a.position - b.position).map(q => ({ id: q.id, question: q.question, options: q.options, points: q.points })) };
     }),
     submitExam: (id, answers, started) => run(() => {
@@ -397,17 +440,20 @@ function demoStore() {
       return { valid: true, full_name: u.full_name, subject_id: x.subject_id, subject_name: s ? s.name : 'All subjects', level: x.level, issued_at: x.issued_at, code: x.code };
     }),
 
-    listProfiles: () => run(() => { need('staff'); return db.users.map(u => ({ ...pub(u), age_band: u.age_band || null })); }),
-    allProgress: () => run(() => { need('staff'); return db.progress; }),
-    allAttempts: () => run(() => { need('staff'); return db.attempts; }),
-    allCertificates: () => run(() => { need('staff'); return db.certificates; }),
-    userProgress: id => run(() => { need('staff'); return db.progress.filter(p => p.user_id === id); }),
-    userAttempts: id => run(() => { need('staff'); return db.attempts.filter(a => a.user_id === id); }),
-    userCertificates: id => run(() => { need('staff'); return db.certificates.filter(c => c.user_id === id); }),
+    listProfiles: () => run(() => { need('staff'); return db.users.filter(u => seesUser(u.id)).map(u => ({ ...pub(u), age_band: u.age_band || null })); }),
+    allProgress: () => run(() => { need('staff'); return db.progress.filter(p => seesUser(p.user_id)); }),
+    allAttempts: () => run(() => { need('staff'); return db.attempts.filter(a => db.exams.some(e => e.id === a.exam_id && (staffIn(schOf(e)) || e.created_by === me.id)) || seesUser(a.user_id)); }),
+    allCertificates: () => run(() => { need('staff'); return db.certificates.filter(c => seesUser(c.user_id)); }),
+    userProgress: id => run(() => { need('staff'); if (!seesUser(id)) return []; return db.progress.filter(p => p.user_id === id); }),
+    userAttempts: id => run(() => { need('staff'); if (!seesUser(id)) return []; return db.attempts.filter(a => a.user_id === id); }),
+    userCertificates: id => run(() => { need('staff'); if (!seesUser(id)) return []; return db.certificates.filter(c => c.user_id === id); }),
 
     manageUsers: body => run(() => {
-      need('staff'); const admin = me.role === 'admin';
-      const target = id => { const u = db.users.find(x => x.id === id); if (!u) throw new Error('User not found'); if (!admin && u.role !== 'student') throw new Error('Teachers can only manage student accounts'); return u; };
+      need('staff'); const admin = me.role === 'admin', sadmin = schoolAdmin();
+      if (!admin && (isEdu() || !mySchool())) throw new Error('Only teachers of a school can manage accounts here.');
+      const target = id => { const u = db.users.find(x => x.id === id); if (!u) throw new Error('User not found'); if (admin) return u;
+        if (uSchool(u) !== mySchool()) throw new Error('You can only manage accounts of your own school'); if (u.role === 'admin') throw new Error('This account is managed by the Askolar team');
+        if (u.role !== 'student' && !sadmin) throw new Error('Teachers can only manage student accounts'); return u; };
       const pw = () => ['lion', 'river', 'tana', 'atom', 'cell', 'volt', 'orbit', 'eagle'][Math.floor(Math.random() * 8)] + (1000 + Math.floor(Math.random() * 9000));
       const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 24) || 'student';
       if (body.action === 'create') {
@@ -418,15 +464,15 @@ function demoStore() {
           if (u.username && db.users.some(x => x.username === name)) return failed.push({ full_name, error: `Username ${name} is taken` });
           while (db.users.some(x => x.username === name)) name = base + i++;
           const password = u.password && u.password.length >= 6 ? u.password : pw();
-          const role = admin && ['student', 'teacher', 'admin'].includes(u.role) ? u.role : 'student';
-          const nu = { id: uid(), username: name, password, full_name, role, grade: u.grade || '', created_at: nowISO() };
+          const role = admin && ['student', 'teacher', 'admin'].includes(u.role) ? u.role : sadmin && u.role === 'teacher' ? 'teacher' : 'student';
+          const nu = { id: uid(), username: name, password, full_name, role, independent: false, school_id: admin && body.school_id ? body.school_id : mySchool(), grade: u.grade || '', created_at: nowISO() };
           db.users.push(nu); created.push({ id: nu.id, username: name, password, full_name, grade: nu.grade, role });
         });
         save(); return { created, failed };
       }
       if (body.action === 'reset') { const u = target(body.user_id); u.password = body.password && body.password.length >= 6 ? body.password : pw(); save(); return { username: u.username, password: u.password }; }
       if (body.action === 'update') { const u = target(body.user_id); if (typeof body.full_name === 'string') u.full_name = body.full_name.trim(); if (typeof body.grade === 'string') u.grade = body.grade.trim(); save(); return { ok: true }; }
-      if (body.action === 'role') { need('admin'); if (body.user_id === me.id && body.role !== 'admin') throw new Error('You cannot remove your own admin role'); target(body.user_id).role = body.role; save(); return { ok: true }; }
+      if (body.action === 'role') { need('admin'); if (body.user_id === me.id && body.role !== 'admin') throw new Error('You cannot remove your own admin role'); if (body.role === 'educator') target(body.user_id).independent = true; if (['teacher', 'admin'].includes(body.role)) target(body.user_id).independent = false; target(body.user_id).role = body.role; save(); return { ok: true }; }
       if (body.action === 'delete') { need('admin'); if (body.user_id === me.id) throw new Error('You cannot delete your own account'); db.users = db.users.filter(u => u.id !== body.user_id); ['progress', 'attempts', 'certificates', 'ratings', 'post_likes'].forEach(t => db[t] = (db[t] || []).filter(r => r.user_id !== body.user_id)); save(); return { ok: true }; }
       throw new Error('Unknown action');
     })
@@ -496,7 +542,7 @@ function liveStore() {
     getLabs: () => q(sb.from('labs').select('*').order('position')),
     saveLab: l => q(sb.from('labs').upsert(l)),
     deleteLab: id => q(sb.from('labs').delete().eq('id', id)),
-    getNews: () => q(sb.from('news').select('*').order('date', { ascending: false }).limit(100)),
+    getNews: schoolId => { let x = sb.from('news').select('*').order('date', { ascending: false }).limit(100); x = schoolId ? x.eq('school_id', schoolId) : x.or('school_id.is.null,school_id.eq.' + STEM.DEFAULT_SCHOOL.id); return q(x); },
     saveNews: n => { const { id, ...rest } = n; return id ? q(sb.from('news').update(rest).eq('id', id)) : q(sb.from('news').insert(rest)); },
     deleteNews: id => q(sb.from('news').delete().eq('id', id)),
 
@@ -650,7 +696,7 @@ function liveStore() {
     verifyCertificate: c => rpc('verify_certificate', { p_code: c }),
 
     // age_band arrives with the Askolar foundation migration; older databases are read without it
-    listProfiles: async () => { try { return await all(() => sb.from('profiles').select('id,username,full_name,role,grade,created_at,age_band').order('full_name')); } catch (e) { if (!/age_band/.test(e.message)) throw e; return all(() => sb.from('profiles').select('id,username,full_name,role,grade,created_at').order('full_name')); } },
+    listProfiles: async () => { try { return await all(() => sb.from('profiles').select('id,username,full_name,role,grade,created_at,age_band,independent,school_id').order('full_name')); } catch (e) { if (!/age_band|independent|school_id/.test(e.message)) throw e; return all(() => sb.from('profiles').select('id,username,full_name,role,grade,created_at').order('full_name')); } },
     allProgress: () => all(() => sb.from('lab_progress').select('*')),
     allAttempts: () => all(() => sb.from('attempts').select('*')),
     allCertificates: () => all(() => sb.from('certificates').select('*')),

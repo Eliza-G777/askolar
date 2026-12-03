@@ -17,7 +17,7 @@ const summarise = (people, progress, attempts, certs) => {
 /* ---------- Teacher home ---------- */
 STEM.renderStaffHome = async el => {
   const me = STEM.state.user;
-  el.innerHTML = ui.band(`Hello, ${E(me.full_name || me.username)}`, me.role === 'admin' ? 'Admin overview of the whole club.' : 'Your class overview.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+  el.innerHTML = ui.band(`Hello, ${E(me.full_name || me.username)}`, me.role === 'admin' ? 'Admin overview of the whole school.' : me.role === 'educator' ? 'Your own classes and the students who joined them.' : 'Your class overview.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
   const [people, progress, attempts, certs, exams] = await loadAll();
   const S = summarise(people, progress, attempts, certs), week = Date.now() - 7 * 864e5;
   const active = S.filter(s => s.last && new Date(s.last).getTime() > week).length;
@@ -39,7 +39,7 @@ STEM.renderStaffHome = async el => {
 
 /* ---------- Students list ---------- */
 STEM.pages.push({
-  name: 'students', match: r => r === 'students' ? {} : null, roles: ['teacher', 'admin'],
+  name: 'students', match: r => r === 'students' ? {} : null, roles: ['teacher', 'admin', 'educator'],
   async render(el) {
     el.innerHTML = ui.band('Students and progress', 'Create student logins, follow their lab work and exam results.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const wrap = el.querySelector('.band:last-child .wrap');
@@ -47,7 +47,7 @@ STEM.pages.push({
     const S = summarise(people, progress, attempts, certs), labTotal = STEM.state.labs.filter(l => l.published).length;
     const grades = [...new Set(S.map(s => s.grade).filter(Boolean))].sort();
     wrap.innerHTML = `<div class="row between"><div class="row"><input type="search" class="sq" placeholder="Search name or username" aria-label="Search students"><select class="sg" aria-label="Grade"><option value="">All grades</option>${grades.map(g => `<option>${E(g)}</option>`).join('')}</select></div>
-      <div class="row"><button class="btn ghost csv">Download CSV</button><button class="btn y add">+ Add students</button></div></div><div class="tbl"></div>`;
+      <div class="row"><button class="btn ghost csv">Download CSV</button>${ui.isEducator() ? '<a class="btn y" href="#classes">Invite with a class code</a>' : '<button class="btn y add">+ Add students</button>'}</div></div><div class="tbl"></div>`;
     const draw = () => {
       const q = wrap.querySelector('.sq').value.toLowerCase(), g = wrap.querySelector('.sg').value;
       const rows = S.filter(s => (!g || s.grade === g) && (!q || (s.full_name + ' ' + s.username).toLowerCase().includes(q))).sort((a, b) => a.full_name.localeCompare(b.full_name));
@@ -63,14 +63,14 @@ STEM.pages.push({
     wrap.querySelector('.sq').oninput = draw; wrap.querySelector('.sg').onchange = draw; draw();
     wrap.querySelector('.csv').onclick = () => ui.download('students-progress.csv', ui.csv([['Name', 'Username', 'Grade', 'Labs completed', 'Labs total', 'Time in labs (min)', 'Exams taken', 'Exams passed', 'Average %', 'Certificates', 'Last active'],
       ...S.map(s => [s.full_name, s.username, s.grade, s.done, labTotal, Math.round(s.secs / 60), s.exams, s.passed, s.avg ?? '', s.certs, s.last ? String(s.last).slice(0, 10) : ''])]));
-    wrap.querySelector('.add').onclick = () => STEM.addUsersDialog('student');
+    const addb = wrap.querySelector('.add'); if (addb) addb.onclick = () => STEM.addUsersDialog('student');
   }
 });
 
 /* ---------- Create accounts + printable login slips ---------- */
 STEM.addUsersDialog = (role = 'student') => {
-  const admin = ui.isAdmin();
-  const m = ui.modal(`<h3>Add ${role === 'teacher' ? 'teachers' : 'students'}</h3>
+  const admin = ui.isAdmin() || ui.isSchoolAdmin();
+  const m = ui.modal(`<h3>Add ${role === 'teacher' ? 'teachers' : 'students'}${STEM.state.mySchool ? ' to ' + E(STEM.state.mySchool.name) : ''}</h3>
     <p class="note">One person per line: <b>Full name</b>, then optionally a comma and the grade. Usernames and passwords are made for you.</p>
     <label>Default grade<select class="dg"><option value="">None</option>${ui.grades.map(g => `<option>${g}</option>`).join('')}</select></label>
     ${admin ? `<label>Role<select class="rl"><option value="student" ${role === 'student' ? 'selected' : ''}>Student</option><option value="teacher" ${role === 'teacher' ? 'selected' : ''}>Teacher</option></select></label>` : ''}
@@ -93,7 +93,7 @@ STEM.showSlips = (created, failed = []) => {
     <p class="note">Save or print these now. Passwords are not shown again (you can reset them later).</p>
     ${failed.length ? `<p class="badbox out">Not created: ${failed.map(f => `${E(f.full_name || '?')} (${E(f.error)})`).join(', ')}</p>` : ''}
     <div class="row noprint"><button class="btn y pr">Print slips</button><button class="btn ghost cp">Copy all</button><button class="btn ghost dl">Download CSV</button></div>
-    <div class="slips">${created.map(c => `<div class="slip"><b>${E(STEM.CONFIG.clubName)}</b><span>${E(c.full_name)}${c.grade ? ' · ' + E(c.grade) : ''}</span><span>Website: ${E(url)}</span><span>Username: <code>${E(c.username)}</code></span><span>Password: <code>${E(c.password)}</code></span></div>`).join('')}</div>`, { wide: true });
+    <div class="slips">${created.map(c => `<div class="slip"><b>${E((STEM.state.mySchool || {}).name || STEM.CONFIG.clubName)}</b><span>${E(c.full_name)}${c.grade ? ' · ' + E(c.grade) : ''}</span><span>Website: ${E(url)}</span><span>Username: <code>${E(c.username)}</code></span><span>Password: <code>${E(c.password)}</code></span></div>`).join('')}</div>`, { wide: true });
   m.el.closest('.modal').classList.add('printable');
   m.el.querySelector('.pr').onclick = () => { try { window.print(); } catch (e) { ui.toast('Printing is not available here.'); } };
   m.el.querySelector('.cp').onclick = () => ui.copy(text);
@@ -103,7 +103,7 @@ STEM.showSlips = (created, failed = []) => {
 
 /* ---------- One student's report ---------- */
 STEM.pages.push({
-  name: 'student', match: r => r.startsWith('student-') ? { id: r.slice(8) } : null, roles: ['teacher', 'admin'],
+  name: 'student', match: r => r.startsWith('student-') ? { id: r.slice(8) } : null, roles: ['teacher', 'admin', 'educator'],
   async render(el, { id }) {
     el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const people = await store().listProfiles(), p = people.find(x => x.id === id);

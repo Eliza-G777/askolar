@@ -111,12 +111,12 @@ page('tutors', async (el, p) => {
   STEM.pages.push({ name: 'product-projects', match: r => r === 'projects' ? {} : null, render() { location.replace('#studio'); } }); }
 
 /* ---------- Askolar Academy ---------- */
-const schoolCard = s => `<a class="pcard school" href="#academy/${E(s.slug)}" style="--pc:#7c3aed">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
+const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const st = (v, l, c) => `<div class="mstat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
   const act = (n, t, w) => `<li><span class="avatar sm">${initials(n)}</span><span><b>${n}</b> ${t}</span><small>${w}</small></li>`;
   el.innerHTML = L.hero({ p, title: 'Your whole school, in one calm place.', lead: 'Classes, courses, assignments, exams and notices for each school. Teachers see their classes and marking; students see their own work and grades.',
-      ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#academy/${E(STEM.DEFAULT_SCHOOL.slug)}">See a school page</a>`,
+      ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#s/${E(STEM.DEFAULT_SCHOOL.slug)}">See a school's site</a>`,
       visual: L.frame(`<div class="mdash"><p class="bkh"><b>Good morning, teacher</b><small>Grade 10 · Physics</small></p><div class="mstats">${st('42', 'Students', '#7c3aed')}${st('7', 'To mark', '#d97706')}${st('86%', 'Average', '#16a34a')}</div>
         <ul class="mact">${act('Abebe K.', 'sent a lab report', '2 min')}${act('Meron A.', 'passed the circuits exam', '1 h')}${act('Yared T.', 'joined Grade 10 A', 'today')}</ul></div>`) +
         `<div class="lfloat a">${ico('check')}<span><b>Marked at once</b><small>timed exams</small></span></div>` }) +

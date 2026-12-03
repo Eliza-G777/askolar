@@ -1,4 +1,7 @@
 /* Starts the site: menus, router, home page, notices, forms and the animation loop. Loaded last. */
+// askolar.com/<school> is a school's address: show its site (#s/<school>)
+(() => { const m = /^\/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])\/?$/.exec(location.pathname);
+  if (m && m[1] !== 'index' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
 STEM.configSource = await STEM.resolveConfig();
@@ -17,7 +20,7 @@ STEM.renderNav = () => {
   $('#nav').innerHTML = `<a href="#home">Home</a>
     <div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">Studio <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <div class="ddmenu" hidden>
-        <div class="ddcol"><p class="ddlabel">Subjects</p>${subs.map(s => { const n = pub.filter(l => l.subject_id === s.id).length; return `<a href="#${E(s.id)}" style="--c:${E(s.color)}"><i></i><span><b>${E(s.name)}</b><small>${n} lab${n === 1 ? '' : 's'}</small></span></a>`; }).join('')}</div>
+        <div class="ddcol ddsubs"><p class="ddlabel">Subjects</p><div class="ddtiles">${subs.map(s => { const ls = pub.filter(l => l.subject_id === s.id), n = ls.length, tp = [...new Set(ls.map(l => STEM.branchOf(l)).filter(Boolean))].slice(0, 2); return `<a class="ddtile" href="#${E(s.id)}" style="--c:${E(s.color)}"><span class="ddtn"><b>${E(s.name)}</b><em>${n}</em></span><small>${n} lab${n === 1 ? '' : 's'}${tp.length ? ' · ' + tp.map(E).join(', ') : ''}</small></a>`; }).join('')}</div><a class="ddall" href="#my/studio/labs">All labs by subject →</a></div>
         <div class="ddcol">${studios.length ? `<p class="ddlabel">Project studios</p>${studios.map(l => { const sub = STEM.ui.subj(l.subject_id); return `<a href="#${E(l.id)}" style="--c:${E(sub.color)}"><i></i><span><b>${E(l.title)}</b><small>${E((STEM.STUDIOS.find(x => x.id === l.id) || {}).tag || sub.name)}</small></span></a>`; }).join('')}` : ''}${u ? '<a class="ddall" href="#my/studio/projects">My projects →</a>' : ''}<a class="ddall" href="#studio" data-to="studio-search">Search all labs →</a><a class="ddall" href="#code">Python playground →</a><a class="ddall" href="#library">Simulation library (PhET and more) →</a><a class="ddall" href="#studio">Everything in Askolar Studio →</a></div>
       </div></div>
     ${others.map(p => `<a href="#${p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}`;
@@ -28,7 +31,9 @@ STEM.renderNav = () => {
   const links = !u ? [] : u.role === 'pending' ? [['dashboard', 'My account'], ['code', 'Python playground']]
     : u.role === 'student' ? [['dashboard', 'My learning'], ['classes', 'My classes'], ['learn', 'Courses'], ['exams', 'Exams'], ['profile', 'My projects'], ['certificates', 'My certificates'], ['reports', 'Lab reports'], ['ai', 'AI Studio']]
     : u.role === 'teacher' || u.role === 'admin' ? [['dashboard', 'Overview'], ['classes', 'My classes'], ['students', 'Students'], ['learn', 'Courses'], ['exams', 'Exam builder'], ['ai', 'AI Studio'], ['admin', u.role === 'admin' ? 'Admin' : 'Notices and reports'], ['profile', 'Profile']]
+    : u.role === 'educator' ? [['my/academy', 'Teaching'], ['classes', 'My classes'], ['students', 'My students'], ['learn', 'Courses'], ['exams', 'Exam builder'], ['my/studio', 'Studio']]
     : [['profile', 'My profile']];   // parent and tutor accounts get their own pages with Askolar Tutors
+  if (STEM.state.mySchool && ['teacher', 'admin'].includes(u && u.role)) links.splice(1, 0, ['my/school', STEM.state.mySchool.name]);
   $('#acct').hidden = !u;
   $('#acct').innerHTML = u ? `<div class="wrap"><span class="who">${E(u.full_name || u.username)} <small>${E(u.role)}${u.grade ? ' · ' + E(u.grade) : ''}</small></span><nav>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}<button class="linkbtn out">Log out</button></nav></div>` : '';
   const out = $('#acct .out'); if (out) out.onclick = async () => { await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };

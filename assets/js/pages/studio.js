@@ -45,7 +45,7 @@ function quizWidget(box, qs) {
 }
 
 STEM.pages.push({
-  name: 'ai', match: r => r === 'ai' ? {} : null, roles: ['student', 'teacher', 'admin'],
+  name: 'ai', match: r => r === 'ai' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el) {
     if (!st.models.length) { try { st.models = await store().aiModels(); } catch (e) { st.models = []; } }
     if (!st.model || !st.models.some(m => m.key === st.model)) st.model = st.models[0] ? st.models[0].key : null;

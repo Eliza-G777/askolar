@@ -11,7 +11,9 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports',
           'challenges', 'challenge_keys', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes',
           # Askolar foundation
-          'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports']
+          'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports',
+          # accounts and schools
+          'school_requests', 'school_pages', 'school_secrets']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================

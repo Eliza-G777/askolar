@@ -5,7 +5,9 @@
 const SCHOOL = STEM.DEFAULT_SCHOOL = {
   id: 'a0000000-0000-4000-8000-000000000001', slug: 'dangila-gss', name: 'Dangila General Secondary School',
   name_am: 'ዳንግላ አጠቃላይ ሁለተኛ ደረጃ ትምህርት ቤት', city: 'Dangila', region: 'Amhara',
-  about: 'The first school on Askolar and home of the Brana STEM Club.', logo: '', status: 'active'
+  about: 'The first school on Askolar and home of the Brana STEM Club.', logo: '', status: 'active',
+  tagline: 'Home of the Brana STEM Club', color: '#1d4ed8', accent: '#f59e0b', cover: '', country: 'Ethiopia', email: '', phone: '', address: '', website: '',
+  listed: true, home: { stats: true, news: true, clubs: true, join: true }, teacher_requests: true
 };
 const CLUB = STEM.DEFAULT_CLUB = {
   id: 'b0000000-0000-4000-8000-000000000001', slug: 'brana-stem-club', name: 'Brana STEM Club', name_am: 'ብራና STEM ክበብ',
@@ -14,7 +16,25 @@ const CLUB = STEM.DEFAULT_CLUB = {
 };
 const REASONS = STEM.REPORT_REASONS = [['unsafe', 'Unsafe or harmful'], ['bullying', 'Bullying or unkind'], ['inappropriate', 'Not suitable for school'], ['spam', 'Spam or advertising'], ['privacy', 'Shares private information'], ['other', 'Something else']];
 const TYPES = ['blog_post', 'blog_comment', 'class_post', 'post_comment', 'profile', 'lab_report', 'project', 'other'];
-const SCHOOL_FIELDS = ['name', 'name_am', 'city', 'region', 'about', 'logo'];
+const SCHOOL_FIELDS = ['name', 'name_am', 'city', 'region', 'about', 'logo', 'tagline', 'color', 'accent', 'cover', 'country', 'email', 'phone', 'address', 'website', 'listed', 'home', 'teacher_requests'];
+const HEX = /^#[0-9a-fA-F]{6}$/, SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, PAGE_SLUG = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/;
+// The same checks as the database, so a mistake shows at once with a clear message
+const schoolOk = f => {
+  if (f.name !== undefined && String(f.name).trim().length < 2) throw new Error('Type the school\'s name.');
+  ['color', 'accent'].forEach(k => { if (f[k] !== undefined && !HEX.test(f[k])) throw new Error('Choose a colour.'); });
+  ['logo', 'cover'].forEach(k => { if (f[k] && !/^https:\/\//.test(f[k]) && !/^data:image\/(png|jpeg|webp);base64,/.test(f[k])) throw new Error('A picture must be an https:// address or an uploaded image.'); });
+  if (f.website && !/^https:\/\//.test(f.website)) throw new Error('The website must start with https://');
+  if ((f.cover || '').length > 600000 || (f.logo || '').length > 300000) throw new Error('That picture is too big. Choose a smaller one.');
+  return f;
+};
+const pageOk = p => {
+  const slug = String(p.slug || '').toLowerCase().trim();
+  if (!PAGE_SLUG.test(slug) || ['news', 'join', 'login'].includes(slug)) throw new Error('The page address may use small letters, numbers and dashes (not news, join or login).');
+  if (!String(p.title || '').trim()) throw new Error('Give the page a title.');
+  if (String(p.body || '').length > 20000) throw new Error('The page is too long.');
+  return { slug, title: String(p.title).trim().slice(0, 80), body: String(p.body || ''), published: !!p.published, in_nav: p.in_nav !== false, position: +p.position || 0 };
+};
+STEM.schoolSlug = name => String(name || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, typeof o[k] === 'string' ? o[k].trim() : o[k]]));
 const cleanReport = r => {
   if (!TYPES.includes(r.target_type)) throw new Error('Unknown kind of report');
@@ -31,9 +51,29 @@ const live = s => {
   return {
     async getProducts() { const rows = await q(sb().from('app_settings').select('value').eq('key', 'products')); return (rows[0] || {}).value || null; },
     async saveProducts(v) { await q(sb().from('app_settings').upsert({ key: 'products', value: productsOk(v) })); },
-    async listSchools() { try { return await q(sb().from('schools').select('id,slug,name,name_am,city,region,about,logo,status').order('name')); } catch (e) { return [SCHOOL]; } },
+    // listSchools(): the schools listed on Askolar; listSchools(true): every school this person may see (platform admin: all)
+    async listSchools(all = false) { try { let x = sb().from('schools').select('id,slug,name,name_am,city,region,country,about,logo,color,tagline,status,listed,created_at').order('name'); if (!all) x = x.eq('status', 'active').eq('listed', true); return await q(x); } catch (e) { return [SCHOOL]; } },
     async getSchool(slug) { try { const rows = await q(sb().from('schools').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return slug === SCHOOL.slug ? SCHOOL : null; } },
-    async saveSchool(id, f) { await q(sb().from('schools').update(pick(f, SCHOOL_FIELDS)).eq('id', id)); },
+    async getSchoolById(id) { const rows = await q(sb().from('schools').select('*').eq('id', id)); return rows[0] || null; },
+    async saveSchool(id, f) { await q(sb().from('schools').update(schoolOk(pick(f, SCHOOL_FIELDS))).eq('id', id)); },
+    async setSchoolStatus(id, status) { if (!['active', 'suspended'].includes(status)) throw new Error('Unknown status'); await q(sb().from('schools').update({ status }).eq('id', id)); },
+    async mySchool() { const u = me(); if (!u || !u.school_id) return null; const sc = await this.getSchoolById(u.school_id).catch(() => null); if (!sc) return null;
+      let admin = u.role === 'admin'; if (!admin) { try { admin = (await q(sb().from('memberships').select('id').eq('user_id', u.id).eq('school_id', u.school_id).eq('role', 'school_admin').eq('status', 'active'))).length > 0; } catch (e) {} }
+      return { ...sc, admin }; },
+    async schoolStats(id) { try { return await rpc('school_stats', { p_school: id }); } catch (e) { return null; } },
+    async listSchoolPages(schoolId, all = false) { let x = sb().from('school_pages').select('*').eq('school_id', schoolId).order('position').order('created_at'); if (!all) x = x.eq('published', true); return q(x); },
+    async saveSchoolPage(p) { const f = pageOk(p); if (p.id) { await q(sb().from('school_pages').update(f).eq('id', p.id)); return p.id; } const rows = await q(sb().from('school_pages').insert({ ...f, school_id: p.school_id }).select('id')); return rows[0].id; },
+    async deleteSchoolPage(id) { await q(sb().from('school_pages').delete().eq('id', id)); },
+    async schoolPeople(schoolId) {
+      const [people, adm] = await Promise.all([q(sb().from('profiles').select('id,username,full_name,role,grade,created_at').eq('school_id', schoolId).order('full_name')),
+        q(sb().from('memberships').select('user_id').eq('school_id', schoolId).eq('role', 'school_admin').eq('status', 'active')).catch(() => [])]);
+      const a = new Set(adm.map(m => m.user_id)); return people.map(p => ({ ...p, school_admin: a.has(p.id) || p.role === 'admin' }));
+    },
+    async setSchoolMember(userId, action) { await rpc('set_school_member', { p_user: userId, p_action: action }); },
+    async teacherCode(schoolId) { const rows = await q(sb().from('school_secrets').select('teacher_code').eq('school_id', schoolId)); return rows[0] ? rows[0].teacher_code : null; },
+    async resetTeacherCode(schoolId) { return rpc('reset_teacher_code', { p_school: schoolId }); },
+    async approveSchoolRequest(id, slug, name) { if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); return rpc('approve_school_request', { p_request: id, p_slug: slug, p_name: name || null }); },
+    async schoolAudit(schoolId) { const rows = await q(sb().from('audit_log').select('*').eq('school_id', schoolId).order('id', { ascending: false }).limit(150)); return rows; },
     async listCommunities(schoolId) { try { let x = sb().from('communities').select('*').eq('status', 'active').order('name'); if (schoolId) x = x.eq('school_id', schoolId); return await q(x); } catch (e) { return [CLUB]; } },
     async getCommunity(slug) { try { const rows = await q(sb().from('communities').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return slug === CLUB.slug ? CLUB : null; } },
     async myMemberships() { if (!me()) return []; try { return await q(sb().from('memberships').select('role,school_id,status').eq('user_id', me().id)); } catch (e) { return []; } },
@@ -49,29 +89,78 @@ const live = s => {
     },
     async resolveReport(id, status, resolution) { await rpc('resolve_report', { p_id: id, p_status: status, p_resolution: resolution || '' }); },
     async listAudit(limit = 100, beforeId) { let x = sb().from('audit_log').select('*').order('id', { ascending: false }).limit(limit); if (beforeId) x = x.lt('id', beforeId); return q(x); },
-    async setAgeBand(userId, band) { await rpc('set_age_band', { p_user: userId, p_band: band || null }); }
+    async setAgeBand(userId, band) { await rpc('set_age_band', { p_user: userId, p_band: band || null }); },
+    async listSchoolRequests() { const rows = await q(sb().from('school_requests').select('*').order('created_at', { ascending: false }).limit(200)); const who = await names(rows.map(r => r.user_id)); return rows.map(r => ({ ...r, account: who[r.user_id] || null })); },
+    async mySchoolRequest() { if (!me()) return null; try { const rows = await q(sb().from('school_requests').select('id,school_name,status,created_at').eq('user_id', me().id).order('created_at', { ascending: false }).limit(1)); return rows[0] || null; } catch (e) { return null; } },
+    async setSchoolRequestStatus(id, status) { if (!['new', 'contacted', 'approved', 'declined'].includes(status)) throw new Error('Unknown status'); await q(sb().from('school_requests').update({ status }).eq('id', id)); }
   };
 };
 
 /* ---------- DEMO (this browser) ---------- */
 const demo = s => {
-  const { db, save, uid, nowISO } = s._space, me = () => s._space.me();
-  const D = () => { const d = db(); d.schools = d.schools || [{ ...SCHOOL }]; d.communities = d.communities || [{ ...CLUB }]; d.notifications = d.notifications || []; d.reports = d.reports || []; d.audit = d.audit || []; return d; };
+  const { db, save, uid, nowISO, schoolOf, staffIn } = s._space, me = () => s._space.me();
+  const D = () => { const d = db(); d.schools = d.schools || [{ ...SCHOOL }]; d.schools.forEach(x => { Object.keys(SCHOOL).forEach(k => { if (x[k] === undefined) x[k] = JSON.parse(JSON.stringify(SCHOOL[k])); }); });
+    d.school_pages = d.school_pages || []; d.school_secrets = d.school_secrets || { [SCHOOL.id]: 'TBRANA26' }; d.memberships = d.memberships || []; d.communities = d.communities || [{ ...CLUB }]; d.notifications = d.notifications || []; d.reports = d.reports || []; d.audit = d.audit || []; return d; };
   const copy = v => JSON.parse(JSON.stringify(v));
-  const need = r => { const u = me(); if (!u) throw new Error('Please log in'); if (r === 'staff' && !['teacher', 'admin'].includes(u.role)) throw new Error('Teachers only'); if (r === 'admin' && u.role !== 'admin') throw new Error('Admins only'); return u; };
+  const need = r => { const u = me(); if (!u) throw new Error('Please log in'); if (r === 'staff' && !['teacher', 'admin', 'educator'].includes(u.role)) throw new Error('Teachers only'); if (r === 'admin' && u.role !== 'admin') throw new Error('Admins only'); return u; };
   const notify = (user_id, kind, title, body = '', link = '') => { if (user_id) D().notifications.unshift({ id: uid(), user_id, kind, title: String(title).slice(0, 200), body: String(body || '').slice(0, 1000), link, read_at: null, created_at: nowISO() }); };
-  const audit = (action, target_type = '', target_id = '', details = {}) => { const u = me(); D().audit.unshift({ id: (D().audit[0] || { id: 0 }).id + 1, at: nowISO(), actor_id: u ? u.id : null, actor_name: u ? u.username : 'server', action, target_type, target_id: String(target_id), school_id: SCHOOL.id, details }); };
+  const audit = (action, target_type = '', target_id = '', details = {}, school_id = SCHOOL.id) => { const u = me(); D().audit.unshift({ id: (D().audit[0] || { id: 0 }).id + 1, at: nowISO(), actor_id: u ? u.id : null, actor_name: u ? u.username : 'server', action, target_type, target_id: String(target_id), school_id, details }); };
+  const isAdminDemo = () => !!me() && me().role === 'admin';
+  const schoolAdminOf = sid => isAdminDemo() || (!!me() && !!sid && schoolOf(me()) === sid && me().role === 'teacher' && D().memberships.some(m => m.user_id === me().id && m.school_id === sid && m.role === 'school_admin'));
+  const gen = (n, pre = '') => pre + Array.from({ length: n }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
   const run = f => { try { const v = f(); save(); return Promise.resolve(v === undefined ? undefined : copy(v)); } catch (e) { return Promise.reject(e); } };
   STEM.demoNotify = notify; STEM.demoAudit = audit;   // used below to copy what the live database does on its own
   return {
     getProducts: () => Promise.resolve(copy((db().settings || {}).products || STEM.DEFAULT_PRODUCT_SWITCHES)),
     saveProducts: v => run(() => { need('admin'); db().settings = { ...(db().settings || {}), products: productsOk(v) }; audit('settings.update', 'setting', 'products', { value: v }); }),
-    listSchools: () => run(() => D().schools.filter(x => x.status === 'active' || (me() && me().role === 'admin'))),
-    getSchool: slug => run(() => D().schools.find(x => x.slug === slug) || null),
-    saveSchool: (id, f) => run(() => { need('admin'); const x = D().schools.find(y => y.id === id); if (!x) throw new Error('School not found'); Object.assign(x, pick(f, SCHOOL_FIELDS)); audit('schools.update', 'schools', id, { name: x.name }); }),
+    listSchools: (all = false) => run(() => D().schools.filter(x => all ? (x.status === 'active' || schoolAdminOf(x.id)) : x.status === 'active' && x.listed !== false).sort((a, b) => a.name.localeCompare(b.name))),
+    getSchool: slug => run(() => D().schools.find(x => x.slug === slug && (x.status === 'active' || schoolAdminOf(x.id))) || null),
+    getSchoolById: id => run(() => D().schools.find(x => x.id === id) || null),
+    saveSchool: (id, f) => run(() => { const x = D().schools.find(y => y.id === id); if (!x) throw new Error('School not found'); if (!schoolAdminOf(id)) throw new Error('Only the school\'s admins can change it'); Object.assign(x, schoolOk(pick(f, SCHOOL_FIELDS))); audit('schools.update', 'schools', id, { name: x.name }, id); }),
+    setSchoolStatus: (id, status) => run(() => { need('admin'); if (!['active', 'suspended'].includes(status)) throw new Error('Unknown status'); const x = D().schools.find(y => y.id === id); x.status = status; audit('schools.update', 'schools', id, { status }, id); }),
+    mySchool: () => run(() => { const u = me(); const sid = u && schoolOf(u); const sc = sid && D().schools.find(x => x.id === sid); return sc ? { ...sc, admin: schoolAdminOf(sid) } : null; }),
+    schoolStats: id => run(() => { const sc = D().schools.find(x => x.id === id); if (!sc) return null; const us = db().users.filter(u => schoolOf(u) === id);
+      const sch = c => c.school_id === undefined || c.school_id === 'school-1' ? SCHOOL.id : c.school_id;
+      return { students: us.filter(u => u.role === 'student').length, teachers: us.filter(u => ['teacher', 'admin'].includes(u.role)).length, classes: (db().classes || []).filter(c => sch(c) === id && !c.archived).length, courses: (db().courses || []).filter(c => sch(c) === id && c.published).length }; }),
+    listSchoolPages: (schoolId, all = false) => run(() => D().school_pages.filter(p => p.school_id === schoolId && (p.published || (all && schoolAdminOf(schoolId)))).sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))),
+    saveSchoolPage: p => run(() => { const sid = p.id ? (D().school_pages.find(x => x.id === p.id) || {}).school_id : p.school_id; if (!schoolAdminOf(sid)) throw new Error('Only the school\'s admins can change its pages'); const f = pageOk(p);
+      if (D().school_pages.some(x => x.school_id === sid && x.slug === f.slug && x.id !== p.id)) throw new Error('Another page already uses that address');
+      if (p.id) { Object.assign(D().school_pages.find(x => x.id === p.id), f, { updated_at: nowISO() }); return p.id; }
+      const id = uid(); D().school_pages.push({ ...f, id, school_id: sid, created_by: me().id, created_at: nowISO(), updated_at: nowISO() }); return id; }),
+    deleteSchoolPage: id => run(() => { const x = D().school_pages.find(p => p.id === id); if (!x || !schoolAdminOf(x.school_id)) throw new Error('Not allowed'); D().school_pages = D().school_pages.filter(p => p.id !== id); }),
+    schoolPeople: schoolId => run(() => { if (!staffIn(schoolId)) throw new Error('Not allowed'); const adm = new Set(D().memberships.filter(m => m.school_id === schoolId && m.role === 'school_admin').map(m => m.user_id));
+      return db().users.filter(u => schoolOf(u) === schoolId).map(u => ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, created_at: u.created_at, school_admin: adm.has(u.id) || u.role === 'admin' })).sort((a, b) => a.full_name.localeCompare(b.full_name)); }),
+    setSchoolMember: (userId, action) => run(() => { const t = db().users.find(u => u.id === userId); if (!t) throw new Error('User not found'); const sid = schoolOf(t);
+      if (!sid || !schoolAdminOf(sid)) throw new Error('Only the school\'s admins can do this'); if (t.role === 'admin' && !isAdminDemo()) throw new Error('This account is managed by the Askolar team');
+      const M = D().memberships;
+      if (action === 'approve') { if (t.role !== 'pending') throw new Error('This person is not waiting for approval'); t.role = 'teacher'; t.independent = false; t.school_id = sid; notify(t.id, 'account.approved', 'Your teacher account is ready', 'You can now create classes, courses and exams.', '#dashboard'); }
+      else if (action === 'decline') { if (t.role !== 'pending') throw new Error('This person is not waiting for approval'); t.school_id = null; }
+      else if (action === 'admin') { if (t.role !== 'teacher') throw new Error('Only a teacher of the school can be a school admin'); if (!M.some(m => m.user_id === userId && m.school_id === sid && m.role === 'school_admin')) M.push({ user_id: userId, school_id: sid, role: 'school_admin' }); }
+      else if (action === 'unadmin') { if (!M.some(m => m.school_id === sid && m.role === 'school_admin' && m.user_id !== userId && schoolOf(db().users.find(u => u.id === m.user_id)) === sid)) throw new Error('A school needs at least one admin. Make someone else an admin first.');
+        D().memberships = M.filter(m => !(m.user_id === userId && m.school_id === sid && m.role === 'school_admin')); }
+      else if (action === 'remove') { if (userId === me().id) throw new Error('You cannot remove yourself');
+        const sch = c => c.school_id === undefined || c.school_id === 'school-1' ? SCHOOL.id : c.school_id;
+        (db().classes || []).forEach(c => { if (c.owner_id === userId && sch(c) === sid) c.owner_id = me().id; });
+        db().class_members = db().class_members.filter(m => !(m.user_id === userId && sch((db().classes || []).find(c => c.id === m.class_id) || {}) === sid));
+        D().memberships = D().memberships.filter(m => !(m.user_id === userId && m.school_id === sid));
+        t.independent = t.role === 'student'; t.role = t.role === 'student' ? 'student' : 'pending'; t.school_id = null; }
+      else throw new Error('Unknown action');
+      audit('school.member.' + action, 'profile', userId, { username: t.username }, sid); }),
+    teacherCode: schoolId => run(() => schoolAdminOf(schoolId) ? D().school_secrets[schoolId] || null : null),
+    resetTeacherCode: schoolId => run(() => { if (!schoolAdminOf(schoolId)) throw new Error('Only the school\'s admins can do this'); const c = gen(7, 'T'); D().school_secrets[schoolId] = c; audit('school.teacher_code', 'school', schoolId, {}, schoolId); return c; }),
+    approveSchoolRequest: (id, slug, name) => run(() => { need('admin'); const r = (db().school_requests || []).find(x => x.id === id); if (!r) throw new Error('Request not found'); if (r.school_id) return r.school_id;
+      slug = String(slug || '').toLowerCase().trim(); if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); if (D().schools.some(x => x.slug === slug)) throw new Error('Another school already uses that address');
+      const sc = { ...JSON.parse(JSON.stringify(SCHOOL)), id: uid(), slug, name: String(name || r.school_name).trim(), name_am: '', city: r.city || '', region: r.region || '', country: r.country || 'Ethiopia', about: '', tagline: '', color: '#7c3aed', email: r.email || '', phone: r.phone || '', status: 'active', created_at: nowISO() };
+      D().schools.push(sc); D().school_secrets[sc.id] = gen(7, 'T');
+      const u = db().users.find(x => x.id === r.user_id); if (u) { u.role = 'teacher'; u.school_id = sc.id; u.independent = false; D().memberships.push({ user_id: u.id, school_id: sc.id, role: 'school_admin' });
+        notify(u.id, 'school.ready', 'Your school is ready on Askolar', 'Open My school to set up your school\'s site, pages and teachers.', '#my/school'); }
+      r.status = 'approved'; r.school_id = sc.id; r.handled_by = me().id; r.handled_at = nowISO(); audit('school.create', 'school', sc.id, { name: sc.name, slug }, sc.id); return sc.id; }),
+    schoolAudit: schoolId => run(() => { if (!schoolAdminOf(schoolId)) throw new Error('Not allowed'); return D().audit.filter(a => a.school_id === schoolId).slice(0, 150); }),
     listCommunities: schoolId => run(() => D().communities.filter(c => c.status === 'active' && (!schoolId || c.school_id === schoolId))),
     getCommunity: slug => run(() => D().communities.find(c => c.slug === slug) || null),
-    myMemberships: () => run(() => { const u = me(); if (!u) return []; return ({ admin: [{ role: 'platform_admin', school_id: null }, { role: 'school_admin', school_id: SCHOOL.id }], teacher: [{ role: 'teacher', school_id: SCHOOL.id }], student: [{ role: 'student', school_id: SCHOOL.id }] }[u.role] || []).map(m => ({ ...m, status: 'active' })); }),
+    myMemberships: () => run(() => { const u = me(); const sid = u && schoolOf(u); if (!u) return []; const out = u.role === 'admin' ? [{ role: 'platform_admin', school_id: null }] : [];
+      if (sid) { if (['admin', 'teacher', 'student'].includes(u.role)) out.push({ role: u.role === 'admin' ? 'school_admin' : u.role, school_id: sid }); if (u.role === 'teacher' && schoolAdminOf(sid)) out.push({ role: 'school_admin', school_id: sid }); }
+      return out.map(m => ({ ...m, status: 'active' })); }),
     listNotifications: (limit = 30) => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id).slice(0, limit) : []; }),
     unreadCount: () => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id && !n.read_at).length : 0; }),
     markNotificationsRead: ids => run(() => { const u = need(); let n = 0; D().notifications.forEach(x => { if (x.user_id === u.id && !x.read_at && (!ids || !ids.length || ids.includes(x.id))) { x.read_at = nowISO(); n++; } }); return n; }),
@@ -80,6 +169,9 @@ const demo = s => {
     listModeration: status => run(() => { need('staff'); const who = id => { const x = db().users.find(u => u.id === id); return x ? { id: x.id, username: x.username, full_name: x.full_name } : null; }; return D().reports.filter(r => !status || r.status === status).map(r => ({ ...r, reporter: who(r.reporter_id), handler: who(r.handled_by) })); }),
     resolveReport: (id, status, resolution) => run(() => { const u = need('staff'); if (!['reviewing', 'resolved', 'dismissed'].includes(status)) throw new Error('Unknown status'); const r = D().reports.find(x => x.id === id); if (!r) throw new Error('Report not found'); Object.assign(r, { status, resolution: String(resolution || '').slice(0, 2000), handled_by: u.id, handled_at: nowISO() }); audit('report.' + status, 'report', id, { target_type: r.target_type, target_id: r.target_id, reason: r.reason }); if (status !== 'reviewing') notify(r.reporter_id, 'report.closed', 'Thank you for your report', status === 'resolved' ? 'A teacher looked at it and took action.' : 'A teacher looked at it and decided no action was needed.'); }),
     listAudit: (limit = 100, beforeId) => run(() => { need('admin'); return D().audit.filter(a => !beforeId || a.id < beforeId).slice(0, limit); }),
+    listSchoolRequests: () => run(() => { need('admin'); const rs = db().school_requests || []; return rs.map(r => { const u = db().users.find(x => x.id === r.user_id); return { ...r, account: u ? { id: u.id, username: u.username, full_name: u.full_name } : null }; }); }),
+    mySchoolRequest: () => run(() => { const u = me(); if (!u) return null; return (db().school_requests || []).find(r => r.user_id === u.id) || null; }),
+    setSchoolRequestStatus: (id, status) => run(() => { const u = need('admin'); if (!['new', 'contacted', 'approved', 'declined'].includes(status)) throw new Error('Unknown status'); const r = (db().school_requests || []).find(x => x.id === id); if (!r) throw new Error('Request not found'); r.status = status; r.handled_by = u.id; r.handled_at = nowISO(); audit('school_request.' + status, 'school_request', id, { name: r.school_name }); }),
     setAgeBand: (userId, band) => run(() => { const u = need('staff'); const t = db().users.find(x => x.id === userId); if (!t) throw new Error('User not found'); if (band && !['under13', '13to17', 'adult'].includes(band)) throw new Error('Unknown age band'); if (u.role !== 'admin' && !['student', 'pending'].includes(t.role)) throw new Error('Only teachers and admins can set a student’s age band'); const from = t.age_band || null; t.age_band = band || null; audit('user.age_band', 'profile', userId, { username: t.username, from, to: t.age_band }); })
   };
 };

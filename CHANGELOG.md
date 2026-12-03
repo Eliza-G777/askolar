@@ -1,5 +1,39 @@
 # Changelog
 
+## Askolar schools (December 2026)
+
+**One database migration:** `20261203120000_askolar_schools.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`). Redeploy so the updated `signup.mjs` and `users.mjs` go live.
+
+- **Each school is a private space.** Every person belongs to at most one school. School teachers and school admins now see only their own school's people, classes, courses, exams and results; before, every teacher could see the whole platform. Only the platform admin sees everything. All 60 or so rules that used the platform-wide teacher check were rewritten, and the tests check both directions (school 1 cannot see school 2, and the other way round).
+- **From request to school in one click.** In Admin → Schools, "Create the school" picks its address (askolar.com/<school>). The person who asked becomes its first school admin, and the school gets its own teacher code. The Askolar team can also suspend a school.
+- **Each school's public site** at `askolar.com/<school>` (in the app: `#s/<school>`): its logo, cover picture, colours, short line, About text, numbers, notices, clubs, its own pages, a Join page and contact details. The old `#academy/<school>` addresses open the new site.
+- **My school** (for the school's teachers; most of it for school admins):
+  - Overview with a set-up checklist and the people waiting for approval.
+  - Customize the site, with a live preview.
+  - Pages: write, reorder, publish or hide, with starter pages (Admissions, About us, Contact).
+  - Notices: all of the school's teachers can post them.
+  - Teachers and students: approve or decline, make or stop school admins, remove people, add accounts and print login slips.
+  - How people join: the teacher code (copy or make a new one) and each class's code.
+  - Classes, school settings (listed or hidden, teacher requests on or off) and the school's activity log.
+- **Joining the right school.** A teacher signs up by picking their school, with its teacher code (a teacher at once) or without it (the school's admin approves). A student's class code puts them in that class's school. Nobody can join another school's class.
+- **Account tools per school.** Teachers manage only their own school's students; school admins also manage its teachers. Before, any teacher could reset any student's password on the whole platform.
+- Tests: `tests/sql/schools_test.sql` (about 50 checks), `tests/e2e/regression_schools.py` (37 checks).
+
+## Askolar accounts and Studio (December 2026)
+
+**One database migration:** `20261129130000_askolar_accounts.sql` (already applied to the live Supabase project; it is also in `ALL_IN_ONE.sql`). After the next deploy, the new sign-up server code (`signup.mjs`, `users.mjs`) goes live.
+
+- **Four ways to join** (`#signup`): a student (with a class code, or on their own), an independent teacher, a teacher at a school on Askolar, and a school asking to join.
+- **Independent teachers** (new role `educator`). They make their own classes, courses, exams and challenges, and see only the students who joined one of their classes. They belong to no school. Every rule is enforced in the database (row-level security), not only in the page.
+- **Independent students** learn with Studio, Challenges and Community, and can join a teacher's class later with its code.
+- **School requests.** A school fills in a short form, and its account waits while the Askolar team follows up. Admins see every request in Admin → Schools and set its status (new, contacted, approved, declined). School spaces at askolar.com/school come next.
+- **Studio, redesigned.** Students get a "continue where you left off" card, quick actions, a stats strip, subject tiles with progress rings and the next lab, projects with "New project" and "From a template" next to them, and their next certificate.
+- **Studio for teachers.** No personal progress and nothing to submit. Instead: subjects with lab counts, and a new **Use labs in class** page that assigns any lab to a class's classwork.
+- **Explore labs** is grouped by subject, then by topic, with search, subject chips and a status filter.
+- **11 real project templates.** Each has a goal, steps, and what "done" looks like; the CAD and maths templates include a starting design. "Use this template" saves a draft project and opens it in its studio.
+- **Studio menu**: subject tiles with their colour, lab count and topics.
+- Tests: `tests/sql/accounts_test.sql`, `tests/e2e/regression_accounts.py`, and new Studio checks in `test_ui.py`.
+
 ## Askolar (November 2026)
 
 **No database changes.** Every page, address and feature still works.

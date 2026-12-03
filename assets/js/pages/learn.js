@@ -30,7 +30,7 @@ STEM.coursesSummary = async () => {
 /* ---------- Catalog ---------- */
 const learnFilter = { subject: '', grade: '', q: '' };
 STEM.pages.push({
-  name: 'learn', match: r => r === 'learn' ? {} : null, roles: ['student', 'teacher', 'admin'],
+  name: 'learn', match: r => r === 'learn' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el) {
     const staff = ui.isStaff();
     el.innerHTML = ui.band('Courses', 'Short courses that combine lessons, videos, labs, assignments and exams.', '#1f3f99') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
@@ -67,7 +67,7 @@ STEM.pages.push({
 
 /* ---------- Course page ---------- */
 STEM.pages.push({
-  name: 'course', match: r => r.startsWith('course-') && !r.startsWith('course-edit-') && !r.startsWith('course-report-') ? { id: r.slice(7) } : null, roles: ['student', 'teacher', 'admin'],
+  name: 'course', match: r => r.startsWith('course-') && !r.startsWith('course-edit-') && !r.startsWith('course-report-') ? { id: r.slice(7) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { id }) {
     const staff = ui.isStaff();
     let d; try { d = await store().getCourse(id); } catch (e) { el.innerHTML = ui.band('Course not found') + '<div class="band"><div class="wrap"><a href="#learn">All courses</a></div></div>'; return; }
@@ -92,7 +92,7 @@ STEM.pages.push({
 
 /* ---------- Lesson ---------- */
 STEM.pages.push({
-  name: 'lesson', match: r => { if (!r.startsWith('lesson-')) return null; const rest = r.slice(7); return UUID.test(rest.slice(0, 36)) && rest[36] === '-' ? { cid: rest.slice(0, 36), lid: rest.slice(37) } : null; }, roles: ['student', 'teacher', 'admin'],
+  name: 'lesson', match: r => { if (!r.startsWith('lesson-')) return null; const rest = r.slice(7); return UUID.test(rest.slice(0, 36)) && rest[36] === '-' ? { cid: rest.slice(0, 36), lid: rest.slice(37) } : null; }, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { cid, lid }) {
     let d; try { d = await store().getCourse(cid); } catch (e) { el.innerHTML = ui.band('Lesson not found'); return; }
     const { course: c, lessons } = d, i = lessons.findIndex(l => l.id === lid), l = lessons[i];
@@ -126,7 +126,7 @@ STEM.pages.push({
 
 /* ---------- Assignment (students answer, teachers mark) ---------- */
 STEM.pages.push({
-  name: 'assignment', match: r => r.startsWith('assignment-') ? { id: r.slice(11) } : null, roles: ['student', 'teacher', 'admin'],
+  name: 'assignment', match: r => r.startsWith('assignment-') ? { id: r.slice(11) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { id }) {
     let d; try { d = await store().getAssignment(id); } catch (e) { el.innerHTML = ui.band('Assignment not found'); return; }
     const { assignment: a, course: c } = d;
@@ -167,7 +167,7 @@ STEM.pages.push({
 
 /* ---------- Course editor (teachers) ---------- */
 STEM.pages.push({
-  name: 'course-edit', match: r => r.startsWith('course-edit-') ? { id: r.slice(12) } : null, roles: ['teacher', 'admin'],
+  name: 'course-edit', match: r => r.startsWith('course-edit-') ? { id: r.slice(12) } : null, roles: ['teacher', 'admin', 'educator'],
   async render(el, { id }) {
     let c = { title: '', subject_id: STEM.state.subjects[0] ? STEM.state.subjects[0].id : '', grade: '', description: '', color: '#1f3f99', published: false, position: 0 }, lessons = [], asg = [];
     if (id !== 'new') { try { const d = await store().getCourse(id); c = d.course; lessons = d.lessons.map(x => ({ ...x })); asg = d.assignments.map(x => ({ ...x })); } catch (e) { el.innerHTML = ui.band('Course not found'); return; } }
@@ -240,7 +240,7 @@ STEM.pages.push({
 
 /* ---------- Course progress report (teachers) ---------- */
 STEM.pages.push({
-  name: 'course-report', match: r => r.startsWith('course-report-') ? { id: r.slice(14) } : null, roles: ['teacher', 'admin'],
+  name: 'course-report', match: r => r.startsWith('course-report-') ? { id: r.slice(14) } : null, roles: ['teacher', 'admin', 'educator'],
   async render(el, { id }) {
     let d; try { d = await store().getCourse(id); } catch (e) { el.innerHTML = ui.band('Course not found'); return; }
     const [prog, subs, people] = await Promise.all([store().allLessonProgress(), store().allSubmissions(), store().listProfiles()]);

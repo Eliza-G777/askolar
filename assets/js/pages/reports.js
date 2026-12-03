@@ -87,7 +87,7 @@ async function handIn(r, lab, after) {
 }
 
 STEM.pages.push({
-  name: 'reports', match: r => r === 'reports' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending'],
+  name: 'reports', match: r => r === 'reports' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator'],
   async render(el) {
     el.innerHTML = ui.band('My lab reports', 'Write a report from the “Lab report” drawer under any lab.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const list = await store().listReports(), w = el.querySelector('.band:last-child .wrap');

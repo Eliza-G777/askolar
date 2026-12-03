@@ -18,7 +18,7 @@ SECTIONS = {
             'my/challenges', 'my/challenges/available', 'my/challenges/active', 'my/challenges/submissions', 'my/challenges/results', 'my/challenges/leaderboards', 'my/challenges/achievements',
             'my/community', 'my/community/clubs', 'my/community/mine', 'my/community/notifications', 'my/tutors'],
   'teacher': ['my/academy', 'my/academy/questions', 'my/academy/marking', 'my/academy/reports', 'my/challenges', 'my/challenges/create', 'my/challenges/review',
-              'my/community/moderation', 'my/community/notices'],
+              'my/community/moderation', 'my/community/notices', 'my/studio', 'my/studio/teach', 'my/studio/labs'],
   'elizabeth': ['my/admin/users', 'my/admin/schools', 'my/admin/products', 'my/admin/reports', 'my/admin/audit', 'my/admin/labs', 'my/academy/school', 'my/academy/teachers', 'my/academy/settings']}
 PW = {'abebe': 'student123', 'teacher': 'teacher123', 'elizabeth': 'admin123'}
 
@@ -92,7 +92,9 @@ async def main():
         await pg.fill('.ssheet input', 'titration'); await pg.wait_for_timeout(200)
         check(await pg.locator('.ssheet .slist a').count() >= 1, 'the search sheet finds a lab'); await pg.keyboard.press('Escape')
         await go('my/studio', 1000)
-        check(await pg.locator('.sprog2 li').count() >= 4 and await pg.locator('.sprog2 .spring').count() >= 4, 'Studio shows progress rings for each subject')
+        check(await pg.locator('.stiles .stile').count() >= 4 and await pg.locator('.stiles .ring').count() >= 4, 'Studio shows a tile with a progress ring for each subject')
+        check(await pg.locator('.shero .cont').count() == 1 and await pg.locator('.qacts a').count() == 4, 'Studio has a continue card and quick actions')
+        check(await pg.locator('.pjrow .pjnew').count() == 2, 'New project and template buttons sit with the projects')
         check(await pg.locator('#appSide .sgroup').all_inner_texts() == ['LABS', 'PROJECTS', 'ACHIEVEMENTS AND TOOLS'] or await pg.locator('#appSide .sgroup').count() == 3, 'Studio menu has Labs, Projects and tools')
         await go('dashboard', 300); await pg.keyboard.press('/'); await pg.wait_for_timeout(100)
         check(await pg.evaluate("document.activeElement && document.activeElement.id") == 'gq', 'the / key jumps to search')
@@ -101,7 +103,19 @@ async def main():
             check(await appmode() and t and 'went wrong' not in t and 'Not available' not in t and 'not found' not in t.lower(), f'student: #{r} opens ({t.strip()[:40]})')
         await go('my/projects/new', 900)
         check(pg.url.endswith('#my/studio/create'), 'old project addresses open inside Studio')
-        check(await pg.locator('#dyn .subcard').count() >= 3, 'Create a project lists the studios')
+        check(await pg.locator('#dyn .studcard').count() >= 3, 'Create a project lists the studios')
+        await go('my/studio/labs', 1000)
+        check(await pg.locator('.lgroup').count() >= 4 and await pg.locator('.ltopic').count() >= 4, 'labs are grouped by subject and topic')
+        await pg.fill('.lq', 'titration'); await pg.wait_for_timeout(200)
+        check(await pg.locator('.lgroup').count() == 1, 'searching the labs narrows the groups')
+        await go('my/studio/templates', 900)
+        check(await pg.locator('.tpl').count() >= 8, 'the templates page lists real templates')
+        await pg.locator('.tpl .use[data-id="phone-stand"]').click(); await pg.wait_for_timeout(1500)
+        check('cad-studio' in pg.url, 'using a template opens its studio')
+        n = await pg.evaluate("STEM.store.listProjects().then(l => l.filter(p => p.title === 'Phone stand' && /Goal:/.test(p.notes)).length)")
+        check(n >= 1, 'the template is saved as a draft project with its brief')
+        await go('home', 600); await pg.locator('#nav .ddbtn').click(); await pg.wait_for_timeout(250)
+        check(await pg.locator('#nav .ddtile').count() >= 4 and await pg.locator('#nav .ddtile em').count() >= 4, 'the Studio menu shows subject tiles with lab counts')
         await logout()
 
         # Teacher
@@ -111,6 +125,14 @@ async def main():
         for r in SECTIONS['teacher']:
             await go(r, 1000); t = await h2()
             check(await appmode() and t and 'went wrong' not in t and 'Not available' not in t, f'teacher: #{r} opens ({t.strip()[:40]})')
+        await go('my/studio', 1000)
+        check(await pg.locator('.ring').count() == 0 and await pg.locator('.stile').count() >= 4, 'teachers see subjects without student progress')
+        await go('my/studio/teach', 1000)
+        ab = pg.locator('.tlist .asg').first
+        if await ab.count():
+            await ab.click(); await pg.wait_for_timeout(700)
+            check('Assigned' in await ab.inner_text(), 'a teacher can assign a lab to a class')
+        else: check(False, 'the assign page lists labs')
         await go('my/challenges/create', 900)
         if await pg.locator('#dyn a[data-classtab]').count():
             await pg.locator('#dyn a[data-classtab]').first.click(); await pg.wait_for_timeout(1500)

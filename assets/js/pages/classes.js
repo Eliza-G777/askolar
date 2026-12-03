@@ -37,7 +37,7 @@ STEM.classTodo = async () => {
 
 /* ---------- My classes ---------- */
 STEM.pages.push({
-  name: 'classes', match: r => r === 'classes' ? {} : null, roles: ['student', 'teacher', 'admin'],
+  name: 'classes', match: r => r === 'classes' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el) {
     const staff = ui.isStaff();
     el.innerHTML = ui.band('Classes', staff ? 'Create a class, share its code with students, and post work and announcements.' : 'Your classes. Join a new one with the code from your teacher.', '#0e6b5c') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
@@ -74,7 +74,7 @@ function classDialog(c) {
 
 /* ---------- One class ---------- */
 STEM.pages.push({
-  name: 'class', match: r => r.startsWith('class-') ? { id: r.slice(6) } : null, roles: ['student', 'teacher', 'admin'],
+  name: 'class', match: r => r.startsWith('class-') ? { id: r.slice(6) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { id }) {
     const staff = ui.isStaff(), me = STEM.state.user;
     let d; try { d = await store().getClass(id); } catch (e) { el.innerHTML = ui.band('Class not found') + '<div class="band"><div class="wrap"><a href="#classes">All classes</a></div></div>'; return; }
@@ -229,41 +229,96 @@ async function workDialog(classId) {
     catch (er) { ui.toast(ui.err(er), 'bad'); } };
 }
 
-/* ---------- Sign-up: students (class code) and teachers (teacher code or admin approval) ---------- */
-let signupAs = 'student';
+/* ---------- Sign-up: "Who are you?", then the form for that kind of account ----------
+   #signup            the four choices
+   #signup-student    a student: with a class code (school or independent teacher), or learning on their own
+   #signup-educator   an independent teacher: own classes, courses and exams; sees only their own students
+   #signup-teacher    a teacher at a school on Askolar: the school teacher code, or wait for approval
+   #signup-school     a school that wants Askolar: a request that the Askolar team follows up
+   The server (netlify/functions/signup.mjs) and the database check every rule again. */
+const ACCOUNT_KINDS = {
+  student:  { icon: 'user', title: 'I am a student', line: 'Join your class with a code, or learn on your own with the labs, projects and challenges.', tone: '#2563eb' },
+  educator: { icon: 'pen', title: 'I teach on my own', line: 'An independent teacher or tutor: make your own classes, courses and exams, and invite your students.', tone: '#059669' },
+  teacher:  { icon: 'school', title: 'I teach at a school on Askolar', line: 'Your school already uses Askolar. Use the school teacher code, or wait for approval.', tone: '#7c3aed' },
+  school:   { icon: 'users', title: 'We are a school', line: 'Bring Askolar to your whole school. Tell us about your school and we will set it up with you.', tone: '#e11d48' }
+};
+const pwField = n => `<label>Choose a password<input name="password" type="password" required minlength="${n}" autocomplete="new-password"><small class="note">At least ${n} characters.</small></label>
+  <label>Type the password again<input name="password2" type="password" required minlength="${n}" autocomplete="new-password"></label>`;
+const userField = ph => `<label>Choose a username<input name="username" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="letters and numbers, e.g. ${ph}"></label>`;
 STEM.pages.push({
-  name: 'signup', match: r => r === 'signup' || r === 'signup-teacher' ? { t: r === 'signup-teacher' } : null,
-  render(el, { t }) {
-    if (STEM.state.user) { location.hash = STEM.state.user.role === 'pending' ? 'dashboard' : 'classes'; return; }
-    if (t) signupAs = 'teacher';
-    const teacher = signupAs === 'teacher';
-    el.innerHTML = `<div class="band loginband"><div class="wrap narrow"><form class="card login stackform">
-      <div class="seg" role="tablist" aria-label="Account type"><button type="button" role="tab" data-as="student" aria-selected="${!teacher}" class="${teacher ? '' : 'on'}">🎒 I am a student</button><button type="button" role="tab" data-as="teacher" aria-selected="${teacher}" class="${teacher ? 'on' : ''}">🧑‍🏫 I am a teacher</button></div>
-      <h2>${teacher ? 'Create a teacher account' : 'Create a student account'}</h2>
-      <p class="note">${teacher ? 'Teachers can create classes, post work, build exams and courses, and follow student progress. With the school teacher code (from the club admin) your account is ready at once. Without it, the admin approves your account first.' : 'You need the class code from your teacher.'}</p>
-      ${teacher ? `<label>School teacher code (optional)<input name="code" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="Leave empty to ask the admin for approval"></label>`
-        : `<label>Class code<input name="code" required maxlength="8" autocapitalize="characters" spellcheck="false" placeholder="e.g. TANA26"></label>`}
-      <label>Full name<input name="full_name" required maxlength="80" autocomplete="name"${teacher ? ' placeholder="e.g. Ato Tesfaye Alemu"' : ''}></label>
-      ${teacher ? `<label>Subject(s) you teach<input name="subject" maxlength="40" placeholder="e.g. Physics, Maths"></label>`
-        : `<label>Grade<select name="grade"><option value="">Choose…</option>${ui.grades.map(g => `<option>${g}</option>`).join('')}</select></label>`}
-      <label>Choose a username<input name="username" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="letters and numbers, e.g. ${teacher ? 'tesfaye.a' : 'abebe.k'}"></label>
-      <label>Choose a password<input name="password" type="password" required minlength="${teacher ? 8 : 6}" autocomplete="new-password"><small class="note">At least ${teacher ? 8 : 6} characters.</small></label>
-      <label>Type the password again<input name="password2" type="password" required minlength="${teacher ? 8 : 6}" autocomplete="new-password"></label>
-      <button class="btn y">Create my account</button><p class="formmsg" aria-live="polite"></p>
+  name: 'signup', match: r => r === 'signup' ? { kind: null } : /^signup-(student|educator|teacher|school)$/.test(r) ? { kind: r.slice(7) } : null,
+  title: () => 'Create an account',
+  render(el, { kind }) {
+    if (STEM.state.user) { location.hash = 'dashboard'; return; }
+    const ico = STEM.ico || (() => '');
+    if (!kind) {
+      el.innerHTML = `<div class="band loginband"><div class="wrap signwrap"><div class="signhead"><h2>Create your Askolar account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
+        <div class="kindgrid">${Object.entries(ACCOUNT_KINDS).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span><em>Continue ${ico('arrow')}</em></a>`).join('')}</div>
+        <p class="note center">Already have an account? <a href="#login">Log in</a></p></div></div>`;
+      return;
+    }
+    const K = ACCOUNT_KINDS[kind], adult = kind !== 'student', n = adult ? 8 : 6;
+    const back = `<a class="backlink" href="#signup">${ico('arrow', 'flip')} All account types</a>`;
+    const fields = {
+      student: `<fieldset class="choice"><legend>How will you learn?</legend>
+          <label class="opt"><input type="radio" name="how" value="class" checked><span><b>With my class</b><small>My teacher gave me a class code</small></span></label>
+          <label class="opt"><input type="radio" name="how" value="own"><span><b>On my own</b><small>Labs, projects, challenges and community. You can join a class later.</small></span></label></fieldset>
+        <label class="codef">Class code<input name="code" maxlength="8" autocapitalize="characters" spellcheck="false" placeholder="e.g. TANA26"></label>
+        <label>Full name<input name="full_name" required maxlength="80" autocomplete="name"></label>
+        <label>Grade<select name="grade"><option value="">Choose…</option>${ui.grades.map(g => `<option>${g}</option>`).join('')}<option>Other</option></select></label>
+        ${userField('abebe.k')}${pwField(n)}`,
+      educator: `<label>Full name<input name="full_name" required maxlength="80" autocomplete="name" placeholder="e.g. Meron Tesfaye"></label>
+        <label>What you teach<input name="subject" maxlength="40" placeholder="e.g. Physics and Maths, grades 9–12"></label>
+        ${userField('meron.t')}${pwField(n)}
+        <p class="note">You will see only the students who join one of your classes with its code. School data stays with each school.</p>`,
+      teacher: `<label>Your school<select name="school" required><option value="">Loading the schools…</option></select></label>
+        <label>School teacher code <small class="muted">(from your school's admin)</small><input name="code" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="Leave empty to ask the school to approve you"></label>
+        <label>Full name<input name="full_name" required maxlength="80" autocomplete="name" placeholder="e.g. Ato Tesfaye Alemu"></label>
+        <label>Subject(s) you teach<input name="subject" maxlength="40" placeholder="e.g. Physics, Maths"></label>
+        ${userField('tesfaye.a')}${pwField(n)}`,
+      school: `<h3 class="fsub">The school</h3>
+        <label>School name<input name="sname" required maxlength="120" placeholder="e.g. Bahir Dar Academy"></label>
+        <div class="row2"><label>City or town<input name="city" maxlength="80"></label><label>Region<input name="region" maxlength="80"></label></div>
+        <div class="row2"><label>Country<input name="country" maxlength="60" value="Ethiopia"></label><label>Number of students<input name="students" type="number" min="0" max="100000" inputmode="numeric"></label></div>
+        <h3 class="fsub">You</h3>
+        <label>Your full name<input name="full_name" required maxlength="80" autocomplete="name"></label>
+        <label>Your role at the school<input name="role" maxlength="80" placeholder="e.g. Director, ICT head"></label>
+        <div class="row2"><label>Phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label><label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label></div>
+        <label>Anything we should know? <small class="muted">(optional)</small><textarea name="message" rows="3" maxlength="2000"></textarea></label>
+        ${userField('director.bda')}${pwField(n)}
+        <p class="note">Your account waits while the Askolar team contacts you. Your school then gets its own space, address and admin dashboard.</p>`
+    }[kind];
+    el.innerHTML = `<div class="band loginband"><div class="wrap narrow">${back}<form class="card login stackform signform" style="--c:${K.tone}">
+      <div class="signtop"><span class="kico">${ico(K.icon)}</span><div><h2>${K.title}</h2><p class="note">${K.line}</p></div></div>
+      ${fields}
+      <button class="btn y">${kind === 'school' ? 'Send our request' : 'Create my account'}</button><p class="formmsg" aria-live="polite"></p>
       <p class="note">Already have an account? <a href="#login">Log in</a></p></form></div></div>`;
-    el.querySelectorAll('.seg button').forEach(b => b.onclick = () => { signupAs = b.dataset.as; STEM.route({ keepScroll: true }); });
-    const f = el.querySelector('form'), msg = f.querySelector('.formmsg');
+    const f = el.querySelector('form'), msg = f.querySelector('.formmsg'), v = k => f.elements[k] ? f.elements[k].value : '';
     f.username.oninput = () => { f.username.value = f.username.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''); };
+    if (kind === 'student') {
+      const sync = () => { const own = f.querySelector('input[name=how]:checked').value === 'own'; f.querySelector('.codef').hidden = own; f.code.required = !own; };
+      f.querySelectorAll('input[name=how]').forEach(r => r.onchange = sync); sync();
+    }
+    if (kind === 'teacher') {
+      let want = ''; try { want = sessionStorage.getItem('branaSignupSchool') || ''; } catch (e) {}
+      store().listSchools().then(list => { f.school.innerHTML = list.length ? '<option value="">Choose your school…</option>' + list.map(x => `<option value="${E(x.slug)}" ${x.slug === want ? 'selected' : ''}>${E(x.name)}${x.city ? ' · ' + E(x.city) : ''}</option>`).join('') : '<option value="">No school is on Askolar yet</option>'; })
+        .catch(() => { f.school.innerHTML = '<option value="">The schools could not be loaded</option>'; });
+    }
     f.onsubmit = async e => { e.preventDefault();
       if (f.password.value !== f.password2.value) { msg.textContent = 'The two passwords are different.'; return; }
-      msg.textContent = 'Creating your account…';
-      const data = teacher ? { as: 'teacher', code: f.code.value, full_name: f.full_name.value, subject: f.subject.value, username: f.username.value, password: f.password.value }
-        : { code: f.code.value, full_name: f.full_name.value, grade: f.grade.value, username: f.username.value, password: f.password.value };
+      msg.textContent = kind === 'school' ? 'Sending your request…' : 'Creating your account…';
+      const base = { as: kind, full_name: v('full_name'), username: v('username'), password: v('password') };
+      const data = kind === 'student' ? { ...base, independent: f.querySelector('input[name=how]:checked').value === 'own', code: f.querySelector('input[name=how]:checked').value === 'own' ? '' : v('code'), grade: v('grade') }
+        : kind === 'school' ? { ...base, school: { name: v('sname'), city: v('city'), region: v('region'), country: v('country'), students: v('students'), role: v('role'), phone: v('phone'), email: v('email'), message: v('message') } }
+        : { ...base, code: v('code'), subject: v('subject'), ...(kind === 'teacher' ? { school: v('school') } : {}) };
       try { const r = await store().signup(data);
         msg.textContent = 'Account created. Logging in…'; await store().signIn(r.username, f.password.value);
-        if (r.role === 'teacher') { ui.toast('Welcome! Your teacher account is ready. Create your first class.'); location.hash = 'classes'; }
-        else if (r.role === 'pending') { ui.toast('Account created. The admin will approve it soon.'); location.hash = 'dashboard'; }
-        else { ui.toast(`Welcome! You joined ${r.class_name}.`); location.hash = 'classes'; }
+        if (r.request) { ui.toast('Thank you! The Askolar team will contact you about your school.'); location.hash = 'dashboard'; }
+        else if (r.role === 'educator') { ui.toast('Welcome! Create your first class and share its code with your students.'); location.hash = 'my/academy'; }
+        else if (r.role === 'teacher') { ui.toast('Welcome! Your teacher account is ready. Create your first class.'); location.hash = 'my/academy'; }
+        else if (r.role === 'pending') { try { sessionStorage.removeItem('branaSignupSchool'); } catch (er) {} ui.toast('Account created. The school\'s admin will approve it soon.'); location.hash = 'dashboard'; }
+        else if (r.class_name) { ui.toast(`Welcome! You joined ${r.class_name}.`); location.hash = 'my/academy'; }
+        else { ui.toast('Welcome to Askolar! Start with a lab.'); location.hash = 'my/studio'; }
       } catch (er) { msg.textContent = ui.err(er); } };
   }
 });

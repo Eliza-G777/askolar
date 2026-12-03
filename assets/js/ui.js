@@ -15,8 +15,15 @@ const ui = STEM.ui = {
   onColor: hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#fff'; const n = parseInt(m[1], 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#141a2c' : '#fff'; },
   icon: id => STEM.ICONS[id] || STEM.ICONS.default,
   bar: (v, max, color) => `<div class="meter" role="img" aria-label="${ui.pct(v, max)}%"><i style="width:${Math.min(100, ui.pct(v, max))}%;${color ? 'background:' + color : ''}"></i></div>`,
-  isStaff: () => !!STEM.state.user && ['teacher', 'admin'].includes(STEM.state.user.role),
+  // isStaff: anyone who teaches (school teachers, admins, independent teachers). The database limits an independent
+  // teacher to their own classes and students. isSchoolStaff: school teachers and admins only (notices, moderation).
+  isStaff: () => !!STEM.state.user && ['teacher', 'admin', 'educator'].includes(STEM.state.user.role),
+  isSchoolStaff: () => !!STEM.state.user && ['teacher', 'admin'].includes(STEM.state.user.role),
+  isEducator: () => !!STEM.state.user && STEM.state.user.role === 'educator',
   isAdmin: () => !!STEM.state.user && STEM.state.user.role === 'admin',
+  // a school admin: manages their school's site, pages and people (the platform admin is one for their own school)
+  isSchoolAdmin: () => !!STEM.state.mySchool && !!STEM.state.mySchool.admin,
+  inSchool: () => !!STEM.state.mySchool,
   levelName: (sub, l) => sub === 'all' ? STEM.LEVELS.scholar.name : (STEM.LEVELS[l] || {}).name || '',
   levelColor: (sub, l) => sub === 'all' ? STEM.LEVELS.scholar.color : (STEM.LEVELS[l] || {}).color || '#888',
   grades: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
@@ -73,6 +80,9 @@ const ui = STEM.ui = {
   },
   async loadSiteData() {
     const st = STEM.state, KEY = 'branaSiteData';
+    // the signed-in person's school (with admin: true for its school admins), for "My school"
+    st.mySchool = null; if (st.user && st.user.school_id && STEM.store.mySchool) { try { st.mySchool = await STEM.store.mySchool(); } catch (e) {} }
+    if (STEM.shell && STEM.shell.applySchool) STEM.shell.applySchool();
     // Never wait forever on a slow or broken connection: after 8 s use the last good copy, or the built-in list.
     const wait = (p, ms = 8000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
     let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}

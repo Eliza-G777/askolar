@@ -10,7 +10,7 @@ const initials = n => ui.initials ? ui.initials(n) : (n || '?')[0];
 
 /* ---------- edit ---------- */
 STEM.pages.push({
-  name: 'profile', match: r => r === 'profile' ? {} : null, roles: ['student', 'teacher', 'admin'],
+  name: 'profile', match: r => r === 'profile' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el) {
     const me = STEM.state.user;
     el.innerHTML = ui.band('My profile', 'Your STEM CV: what you can do, what you have made and the certificates you have earned. Share it with a link or print it.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;

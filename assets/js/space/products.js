@@ -21,7 +21,7 @@ try { SW = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {
 const OWN = [
   ['studio', r => r === 'studio' || r === 'projects' || r.startsWith('projects/') || r === 'profile' || r.startsWith('project-') || r.startsWith('u-') || r === 'library' || r === 'code' || r === 'ai' || r === 'reports' || r.startsWith('report-') || STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r)],
   ['tutors', r => r === 'tutors' || r.startsWith('tutors/')],
-  ['academy', r => r === 'academy' || r.startsWith('academy/') || r === 'classes' || r.startsWith('class-') || r === 'learn' || /^(course|lesson|assignment|exam|results|edit)-/.test(r) || r === 'exams' || r === 'students' || r.startsWith('student-')],
+  ['academy', r => r === 'academy' || r.startsWith('academy/') || r.startsWith('s/') || r === 'classes' || r.startsWith('class-') || r === 'learn' || /^(course|lesson|assignment|exam|results|edit)-/.test(r) || r === 'exams' || r === 'students' || r.startsWith('student-')],
   ['challenges', r => r === 'challenges' || r.startsWith('challenges/')],
   ['community', r => r === 'community' || r.startsWith('community/') || r === 'blog' || r === 'about' || r === 'club' || r === 'write' || /^(post|blog|write)-/.test(r)]
 ];

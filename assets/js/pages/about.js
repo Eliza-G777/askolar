@@ -56,7 +56,7 @@ STEM.renderFooter = async (force) => {
 STEM.pages.push({
   name: 'about', match: r => r === 'about' || r === 'community/' + STEM.DEFAULT_CLUB.slug ? {} : null,   // the Brana STEM Club's page
   async render(el) {
-    el.innerHTML = ui.band(E(STEM.DEFAULT_CLUB.name), 'The STEM Club of Dangila General Secondary School', '#0891b2', '<p class="eyebrow"><a href="#community">Askolar Community</a> · <a href="#academy/dangila-gss">Dangila General Secondary School</a></p>') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+    el.innerHTML = ui.band(E(STEM.DEFAULT_CLUB.name), 'The STEM Club of Dangila General Secondary School', '#0891b2', '<p class="eyebrow"><a href="#community">Askolar Community</a> · <a href="#s/dangila-gss">Dangila General Secondary School</a></p>') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const { about: a, team } = await loadAbout(true);
     const facts = [['School', a.school], ['Where', a.place], ['We meet', a.meets], ['Founded', a.founded], ['Email', a.email && `<a href="mailto:${E(a.email)}">${E(a.email)}</a>`], ['Phone', a.phone]].filter(x => x[1]);
     const pub = team.filter(m => m.published !== false);

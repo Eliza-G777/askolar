@@ -98,7 +98,7 @@ page('projects', async (el, p) => {
 });
 
 /* ---------- Askolar Academy ---------- */
-const schoolCard = s => `<a class="pcard school" href="#academy/${E(s.slug)}" style="--pc:#7c3aed">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : icon('academy')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
+const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : icon('academy')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const u = me(), staff = ui.isStaff();
   el.innerHTML = hero(p, 'Each school has its own space for classes, courses, assignments, exams and notices. Teachers see their classes; students see their own work.') +
@@ -109,51 +109,13 @@ page('academy', async (el, p) => {
       ${staff ? tile('#students', 'Students', 'Progress and reports for each student.') : tile('#certificates', 'Certificates', 'Your certificates and their codes.')}
     </div>`) : '') +
     section('Schools on Askolar', `<div class="pcards schools">${ui.loading}</div>`) +
-    section('', coming(['More schools, each in its own private space', 'Academic years, terms, grades and sections', 'Attendance and a gradebook across classes', 'Report cards and parent access', 'School branding and settings'])) +
+    section('Bring your school', `<div class="ptiles">${tile('#signup-school', 'We are a school', 'Your own school space at askolar.com/your-school, with your own pages, teachers and admin dashboard.')}${tile('#signup-teacher', 'I teach at a school on Askolar', 'Join your school with its teacher code, or ask its admin.')}${tile('#signup-educator', 'I teach on my own', 'Your own classes, courses and exams, without a school.')}</div>`) +
+    section('', coming(['Academic years, terms, grades and sections', 'Attendance and a gradebook across classes', 'Report cards and parent access', 'Each school at its own web address (school.askolar.com)'])) +
     others('academy');
   const box = el.querySelector('.schools');
   try { const list = await store().listSchools(); box.innerHTML = list.length ? list.map(schoolCard).join('') : '<p class="empty">No schools yet.</p>'; }
   catch (e) { box.innerHTML = schoolCard(STEM.DEFAULT_SCHOOL); }
 });
-
-/* ---------- A school's page ---------- */
-STEM.pages.push({
-  name: 'school', match: r => r.startsWith('academy/') && r.length > 8 ? { slug: r.slice(8) } : null,
-  async render(el, { slug }) {
-    let s = null; try { s = await store().getSchool(slug); } catch (e) {}
-    if (!s && slug === STEM.DEFAULT_SCHOOL.slug) s = STEM.DEFAULT_SCHOOL;
-    if (!s) { el.innerHTML = ui.band('School not found', 'That school is not on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#academy">All schools</a></div></div>'; return; }
-    const p = STEM.products.get('academy'), canEdit = ui.isAdmin();
-    el.innerHTML = `<div class="band phero" style="--pc:${p.color}"><div class="wrap"><p class="eyebrow">${icon('academy')}<a href="#academy">Askolar Academy</a></p>
-        <h2>${E(s.name)}</h2>${s.name_am ? `<p class="am" lang="am">${E(s.name_am)}</p>` : ''}<p class="plead">${E([s.city, s.region, 'Ethiopia'].filter(Boolean).join(', '))}</p>
-        ${canEdit ? '<div class="ctas"><button class="btn ghost editSchool">Edit this page</button></div>' : ''}</div></div>
-      <div class="band"><div class="wrap pgrid">
-        <section class="card"><h3>About the school</h3>${ui.richText(s.about || 'No description yet.')}</section>
-        <section class="card"><h3>Clubs</h3><div class="clubs">${ui.loading}</div></section>
-      </div></div>
-      ${isMember() ? section('For students and teachers', `<div class="ptiles">${tile('#classes', 'Classes', 'Your classes and their classwork.')}${tile('#learn', 'Courses', 'Lessons and assignments.')}${tile('#exams', 'Exams', 'Timed exams and results.')}</div>`) : ''}
-      ${section('Notices', '<div class="notices snews"><p class="empty">Loading notices…</p></div>', '')}`;
-    const clubs = el.querySelector('.clubs');
-    try { const list = await store().listCommunities(s.id); clubs.innerHTML = list.length ? `<ul class="plain">${list.map(c => `<li><a href="#community/${E(c.slug)}"><b>${E(c.name)}</b></a><br><small class="muted">${E(c.description)}</small></li>`).join('')}</ul>` : '<p class="empty">No clubs yet.</p>'; }
-    catch (e) { clubs.innerHTML = '<p class="empty">Clubs could not be loaded.</p>'; }
-    const nb = el.querySelector('.snews');
-    try { const n = (await store().getNews()).filter(x => !x.school_id || x.school_id === s.id).slice(0, 5); nb.innerHTML = n.length ? n.map(STEM.noticeHTML).join('') + '<p><a href="#club">All notices →</a></p>' : '<p class="empty">No notices yet.</p>'; }
-    catch (e) { nb.innerHTML = '<p class="empty">Notices could not be loaded.</p>'; }
-    const eb = el.querySelector('.editSchool'); if (eb) eb.onclick = () => editSchool(s);
-  }
-});
-const editSchool = s => {
-  const m = ui.modal(`<h3>Edit the school page</h3><form class="stackform sform">
-    <label>Name<input name="name" required maxlength="120" value="${E(s.name)}"></label>
-    <label>Name in Amharic<input name="name_am" maxlength="120" lang="am" value="${E(s.name_am || '')}"></label>
-    <div class="row"><label>City<input name="city" maxlength="80" value="${E(s.city || '')}"></label><label>Region<input name="region" maxlength="80" value="${E(s.region || '')}"></label></div>
-    <label>About the school<textarea name="about" rows="5" maxlength="4000">${E(s.about || '')}</textarea></label>
-    <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Save</button></div><p class="formmsg" aria-live="polite"></p></form>`);
-  const f = m.el.querySelector('.sform'); m.el.querySelector('.c').onclick = () => m.close();
-  f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'); msg.textContent = 'Saving…';
-    try { await store().saveSchool(s.id, { name: f.elements.name.value, name_am: f.name_am.value, city: f.city.value, region: f.region.value, about: f.about.value }); m.close(); ui.toast('Saved'); STEM.route({ keepScroll: true }); }
-    catch (err) { msg.textContent = ui.err(err); } };
-};
 
 /* ---------- Askolar Challenges ---------- */
 page('challenges', async (el, p) => {

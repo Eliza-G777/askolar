@@ -11,7 +11,7 @@ const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 
 /* ---------- #my/<product>/<section> ---------- */
 STEM.pages.push({
-  name: 'my', match: r => r === 'my' || r.startsWith('my/') ? { parts: r.split('/').slice(1) } : null, roles: ['student', 'teacher', 'admin', 'pending'],
+  name: 'my', match: r => r === 'my' || r.startsWith('my/') ? { parts: r.split('/').slice(1) } : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator'],
   async render(el, { parts }) {
     const [app, sec = 'overview'] = parts;
     el.classList.add('dash');
@@ -20,7 +20,7 @@ STEM.pages.push({
     if (app === 'projects') { location.replace('#my/studio/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
     const A = STEM.APPS[app], u = me();
     if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
-    if (A.roles && !A.roles.includes(u.role)) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
+    if ((A.roles && !A.roles.includes(u.role)) || (A.when && !A.when())) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
     if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Askolar is switched off at the moment.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
     const item = STEM.shell.groupsFor(A).flatMap(g => g.items).find(i => i.key === sec) || ((A.extra || []).includes(sec) ? { key: sec } : null);
     const f = P[app][sec];

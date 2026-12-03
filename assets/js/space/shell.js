@@ -25,16 +25,21 @@ const I = STEM.UI_ICONS = {
   school: 'M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5', bookmark: 'M6 3h12v18l-6-4-6 4z', megaphone: 'M3 11v2l13 5V6zM16 9a3 3 0 0 1 0 6M6 14l1 5h3l-1-4',
   inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5', star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.7l6.2-.9z',
   pen: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', key: 'M15 7a4 4 0 1 1-3.9 5H8v3H5v-3H3V9h8.1A4 4 0 0 1 15 7z', out: 'M10 17l5-5-5-5M15 12H3M14 4h6v16h-6',
-  menu: 'M4 7h16M4 12h16M4 17h16', sidebar: 'M4 4h16v16H4zM9.5 4v16M6 8h1.5M6 11h1.5', chev: 'M9 6l6 6-6 6', switch: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', arrow: 'M5 12h14M13 6l6 6-6 6', dot: 'M12 12h.01'
+  menu: 'M4 7h16M4 12h16M4 17h16', sidebar: 'M4 4h16v16H4zM9.5 4v16M6 8h1.5M6 11h1.5', chev: 'M9 6l6 6-6 6', switch: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', arrow: 'M5 12h14M13 6l6 6-6 6', dot: 'M12 12h.01',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z', eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', up: 'M12 19V5M5 12l7-7 7 7', down: 'M12 5v14M5 12l7 7 7-7', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 1 0 0-.01', copy: 'M8 8h12v12H8zM4 16V4h12', mail: 'M3 6h18v12H3zM3 6l9 7 9-7', phone: 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2', pin: 'M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'
 };
 Object.assign(I, STEM.PRODUCT_ICONS || {});
 const ico = STEM.ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.dot}"/></svg>`;
 
 /* ---------- Which sections each dashboard has, by role ---------- */
-const ALL = ['student', 'teacher', 'admin', 'pending'], LEARN = ['student', 'teacher', 'admin'], STAFF = ['teacher', 'admin'], STUDENT = ['student'], ADMIN = ['admin'];
+// educator = an independent teacher: teaches like school staff, but only their own classes (the database enforces it)
+const ALL = ['student', 'teacher', 'admin', 'pending', 'educator'], LEARN = ['student', 'teacher', 'admin', 'educator'], STAFF = ['teacher', 'admin', 'educator'],
+  SCHOOL = ['teacher', 'admin'], STUDENT = ['student'], LEARNER = ['student', 'pending'], ADMIN = ['admin'];
 const it = (key, label, icon, href, roles = LEARN, x = {}) => ({ key, label, icon, href, roles, ...x });
 const soon = (key, label, icon, phase, roles = ALL) => ({ key, label, icon, roles, soon: phase });
 const isStudio = r => STEM.STUDIOS.some(x => x.id === r);
+// "when" limits an app, group or item further than its roles: in a school, a school admin
+const inSchool = () => !!STEM.state.mySchool, isSA = () => !!STEM.state.mySchool && !!STEM.state.mySchool.admin;
 const isSubject = r => STEM.state.subjects.some(s => s.id === r), isLab = r => STEM.state.labs.some(l => l.id === r);
 const APPS = STEM.APPS = {
   home: { name: 'My Askolar', color: '#1d4ed8', icon: 'home', roles: ALL, groups: [
@@ -43,7 +48,7 @@ const APPS = STEM.APPS = {
   studio: { roles: ALL, extra: ['allprojects'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/studio', ALL)] },
     { title: 'Labs', items: [it('labs', 'Explore labs', 'compass', '#my/studio/labs', ALL, { match: r => isLab(r) && !isStudio(r) }),
-      it('subjects', 'Subjects', 'layers', '#my/studio/subjects', ALL, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/studio/mylabs', ALL),
+      it('subjects', 'Subjects', 'layers', '#my/studio/subjects', ALL, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/studio/mylabs', LEARNER), it('teach', 'Use labs in class', 'users', '#my/studio/teach', STAFF),
       it('reports', 'Lab reports', 'file', '#reports', ALL, { match: r => r.startsWith('report-') })] },
     { title: 'Projects', items: [it('projects', 'My projects', 'folder', '#my/studio/projects', LEARN, { match: r => r.startsWith('project-') || r === 'my/studio/allprojects' }),
       it('create', 'Create a project', 'plus', '#my/studio/create', LEARN), it('studios', 'Project studios', 'cube', '#my/studio/studios', ALL, { match: r => isStudio(r) }),
@@ -63,17 +68,26 @@ const APPS = STEM.APPS = {
       it('students', 'Students', 'user', '#students', STAFF, { match: r => r.startsWith('student-') }), it('courses', 'Courses and assignments', 'book', '#learn', STAFF, { match: r => /^(course|lesson|assignment)-/.test(r) }),
       it('questions', 'Question bank', 'list', '#my/academy/questions', STAFF), it('exams', 'Exams', 'edit', '#exams', STAFF, { match: r => /^(exam|results|edit)-/.test(r) }),
       it('marking', 'Marking', 'check', '#my/academy/marking', STAFF), it('reports', 'Reports', 'chart', '#my/academy/reports', STAFF), it('calendar', 'Calendar', 'calendar', '#my/academy/calendar', STAFF)] },
-    { title: 'School', roles: ADMIN, items: [it('school', 'School overview', 'school', '#my/academy/school', ADMIN), it('teachers', 'Teachers', 'users', '#my/academy/teachers', ADMIN), it('settings', 'School settings', 'gear', '#my/academy/settings', ADMIN)] }] },
+    { title: 'School', roles: SCHOOL, when: inSchool, items: [it('school', 'My school', 'school', '#my/school', SCHOOL), it('teachers', 'Teachers and students', 'users', '#my/school/people', SCHOOL),
+      it('settings', 'School settings', 'gear', '#my/school/settings', SCHOOL, { when: isSA })] }] },
+  // A school's own space: its public site, pages, notices and people (school admins manage it; teachers see it)
+  school: { name: 'My school', color: '#7c3aed', icon: 'school', roles: SCHOOL, when: inSchool, groups: [
+    { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL)] },
+    { title: 'School site', items: [it('site', 'Customize the site', 'pen', '#my/school/site', SCHOOL, { when: isSA }), it('pages', 'Pages', 'file', '#my/school/pages', SCHOOL, { when: isSA }),
+      it('news', 'Notices', 'megaphone', '#my/school/news', SCHOOL), it('public', 'Open the site', 'globe', '#my/school/public', SCHOOL, { match: r => !!STEM.state.mySchool && (r === 's/' + STEM.state.mySchool.slug || r.startsWith('s/' + STEM.state.mySchool.slug + '/')) })] },
+    { title: 'People', items: [it('people', 'Teachers and students', 'users', '#my/school/people', SCHOOL), it('join', 'How people join', 'key', '#my/school/join', SCHOOL, { when: isSA }),
+      it('classes', 'Classes', 'school', '#my/school/classes', SCHOOL)] },
+    { title: 'Settings', when: isSA, items: [it('settings', 'School settings', 'gear', '#my/school/settings', SCHOOL), it('activity', 'Activity log', 'list', '#my/school/activity', SCHOOL)] }] },
   challenges: { roles: LEARN, groups: [
-    { items: [it('overview', 'Overview', 'grid', '#my/challenges'), it('available', 'Available', 'compass', '#my/challenges/available'), it('active', 'In progress', 'clock', '#my/challenges/active'),
-      it('submissions', 'My submissions', 'inbox', '#my/challenges/submissions'), it('results', 'Results', 'check', '#my/challenges/results'), it('leaderboards', 'Leaderboards', 'trophy', '#my/challenges/leaderboards'),
-      it('achievements', 'Badges', 'award', '#my/challenges/achievements'), soon('history', 'Competition history', 'flag', 6, LEARN)] },
+    { items: [it('overview', 'Overview', 'grid', '#my/challenges'), it('available', 'Available', 'compass', '#my/challenges/available', STUDENT), it('active', 'In progress', 'clock', '#my/challenges/active', STUDENT),
+      it('submissions', 'My submissions', 'inbox', '#my/challenges/submissions', STUDENT), it('results', 'Results', 'check', '#my/challenges/results', STUDENT), it('leaderboards', 'Leaderboards', 'trophy', '#my/challenges/leaderboards'),
+      it('achievements', 'Badges', 'award', '#my/challenges/achievements', STUDENT), soon('history', 'Competition history', 'flag', 6, STUDENT)] },
     { title: 'Teaching', roles: STAFF, items: [it('create', 'Set a challenge', 'plus', '#my/challenges/create', STAFF), it('review', 'Review submissions', 'check', '#my/challenges/review', STAFF), soon('competitions', 'Competitions', 'flag', 6, STAFF)] }] },
   community: { roles: ALL, groups: [
     { items: [it('feed', 'Feed', 'list', '#my/community', ALL), it('clubs', 'Clubs', 'users', '#my/community/clubs', ALL), soon('discussions', 'Discussions', 'message', 6),
       it('stories', 'Stories (blog)', 'book', '#blog', ALL, { match: r => /^(post|blog)-/.test(r) }), soon('events', 'Events', 'calendar', 6),
       it('mine', 'My posts', 'pen', '#my/community/mine', ALL, { match: r => r === 'write' || r.startsWith('write-') }), soon('saved', 'Saved', 'bookmark', 6), it('notifications', 'Notifications', 'bell', '#my/community/notifications', ALL)] },
-    { title: 'Moderation', roles: STAFF, items: [it('moderation', 'Reports to review', 'shield', '#my/community/moderation', STAFF), it('notices', 'Notices', 'megaphone', '#my/community/notices', STAFF)] }] },
+    { title: 'Moderation', roles: SCHOOL, items: [it('moderation', 'Reports to review', 'shield', '#my/community/moderation', SCHOOL), it('notices', 'Notices', 'megaphone', '#my/community/notices', SCHOOL)] }] },
   admin: { name: 'Administration', color: '#475569', icon: 'shield', roles: ADMIN, groups: [
     { title: 'People and places', items: [it('users', 'Users', 'users', '#my/admin/users', ADMIN), it('schools', 'Schools', 'school', '#my/admin/schools', ADMIN), soon('tutors', 'Tutors', 'user', 3, ADMIN)] },
     { title: 'Platform', items: [it('products', 'Products', 'switch', '#my/admin/products', ADMIN), soon('payments', 'Payments', 'key', 3, ADMIN), it('moderation', 'Moderation', 'shield', '#my/admin/reports', ADMIN),
@@ -84,9 +98,11 @@ const APPS = STEM.APPS = {
 Object.entries(APPS).forEach(([id, a]) => { const p = (STEM.PRODUCTS || []).find(x => x.id === id); a.id = id; if (p) { a.name = a.name || p.name; a.color = a.color || p.color; a.icon = a.icon || id; } });
 
 const role = () => (STEM.state.user || {}).role;
-const allowed = (x, r = role()) => !x.roles || x.roles.includes(r);
+const allowed = (x, r = role()) => (!x.roles || x.roles.includes(r)) && (!x.when || x.when());
 const groupsFor = (app, r = role()) => app.groups.filter(g => allowed(g, r)).map(g => ({ ...g, items: g.items.filter(i => allowed(i, r)) })).filter(g => g.items.length);
-STEM.shell = { APPS, groupsFor };
+STEM.shell = { APPS, groupsFor, allowed };
+// "My school" takes the school's name and colour
+STEM.shell.applySchool = () => { const sc = STEM.state.mySchool; APPS.school.name = sc ? sc.name : 'My school'; APPS.school.color = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#7c3aed'; };
 // The products this person can open in the switcher (switched-off products are left out; preview ones show "soon")
 const appsFor = (r = role()) => ['studio', 'tutors', 'academy', 'challenges', 'community'].filter(id => allowed(APPS[id], r) && STEM.products.state(id) !== 'off').map(id => APPS[id]);
 
@@ -94,6 +110,7 @@ const appsFor = (r = role()) => ['studio', 'tutors', 'academy', 'challenges', 'c
 const OWNER = [
   ['home', r => r === 'dashboard' || r.startsWith('my/home')],
   ['admin', r => r === 'admin' || r === 'setup' || r.startsWith('my/admin')],
+  ['school', r => r.startsWith('my/school')],
   ['studio', r => r.startsWith('my/studio') || r.startsWith('my/projects') || r === 'profile' || r.startsWith('project-') || (r.startsWith('u-') && STEM.state.user && r === 'u-' + STEM.state.user.username) || r === 'library' || r === 'code' || r === 'ai' || r === 'reports' || r.startsWith('report-') || r === 'certificates' || isSubject(r) || isLab(r)],
   ['academy', r => r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],
   ['challenges', r => r.startsWith('my/challenges')],
@@ -128,7 +145,7 @@ const switcherHTML = ctx => `<button class="pswitch" type="button" aria-haspopup
 const switcherPanel = () => {
   const list = appsFor(), u = STEM.state.user;
   return `<div class="ppanel" role="menu"><p class="ptitle">Switch product</p><div class="pgrid2">${list.map(a => `<a role="menuitem" href="#my/${a.id}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(STEM.products.state(a.id) === 'preview' ? 'Coming soon' : (STEM.PRODUCTS.find(p => p.id === a.id) || {}).line || '')}</small></span></a>`).join('')}</div>
-    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}My Askolar</a>${u && u.role === 'admin' ? `<a role="menuitem" href="#my/admin/users">${ico('shield')}Administration</a>` : ''}<a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
+    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}My Askolar</a>${STEM.state.mySchool && allowed(APPS.school) ? `<a role="menuitem" href="#my/school">${ico('school')}${E(STEM.state.mySchool.name)}</a>` : ''}${u && u.role === 'admin' ? `<a role="menuitem" href="#my/admin/users">${ico('shield')}Administration</a>` : ''}<a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
 };
 const crumbsHTML = (ctx, title) => {
   const parts = [`<a href="#dashboard">Askolar</a>`];

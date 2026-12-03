@@ -10,14 +10,14 @@ STEM.pages.push({
     const demo = store().mode === 'demo';
     el.innerHTML = `<div class="band loginband"><div class="wrap narrow">
       <form class="card login" autocomplete="on">
-        <h2>Log in</h2><p class="note">Use the username and password your teacher gave you.</p>
+        <h2>Log in to Askolar</h2><p class="note">Use your username and password. Students: your teacher may have given you one.</p>
         <label>Username <small class="muted">(or your full login email)</small><input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>Password<input name="p" type="password" required autocomplete="current-password"></label>
         <button class="btn y" type="submit">Log in</button><p class="formmsg" aria-live="polite"></p>
         <div class="ordiv gwrap" hidden><span>or</span></div>
         <button type="button" class="btn ghost gbtn" hidden><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continue with Google (Gmail)</button>
         <p class="note">Forgot your password? Ask your teacher to reset it.</p>
-        <p class="signupcta">New here? <a href="#signup">Student sign-up with your class code</a> · <a href="#signup-teacher">Teacher sign-up</a></p>
+        <p class="signupcta">New here? <a href="#signup">Create an account</a>: students, teachers and schools.</p>
         <p class="note">Admin: trouble logging in? Open the <a href="#setup">setup check</a>.</p>
         <details class="diag"><summary>Login help (for the admin)</summary><div class="diagout note">Checking…</div></details>
       </form>
@@ -98,7 +98,7 @@ STEM.progressReport = ({ status, progress, attempts, certs, exams, self }) => {
 
 /* ---------- Dashboard ---------- */
 STEM.pages.push({
-  name: 'dashboard', match: r => r === 'dashboard' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending'],
+  name: 'dashboard', match: r => r === 'dashboard' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator'],
   async render(el) {
     const me = STEM.state.user;
     if (me.role === 'pending' && me.via) { // signed up by themselves (e.g. with Google): finish with a class code
@@ -109,6 +109,16 @@ STEM.pages.push({
         <div class="row"><button class="btn y">Finish</button><a class="btn ghost" href="#physics">Try the labs first</a></div><p class="formmsg" aria-live="polite"></p></form></div></div>`;
       const f = el.querySelector('.finish'); f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'); msg.textContent = 'Checking…';
         try { const role = await store().finishSignup(f.code.value); const u = await store().refreshMe(); STEM.state.user = u; STEM.renderNav(); ui.toast(role === 'teacher' ? 'Welcome, teacher!' : 'Welcome! You joined the class.'); location.hash = role === 'teacher' ? 'classes' : 'dashboard'; STEM.route(); } catch (er) { msg.textContent = ui.err(er); } };
+      return;
+    }
+    const req = me.role === 'pending' && store().mySchoolRequest ? await store().mySchoolRequest().catch(() => null) : null;
+    if (req) {  // signed up as "We are a school"
+      const st = { new: 'We have your request and will contact you soon.', contacted: 'We are in touch with you about your school.', approved: 'Your school is approved. We are setting up your school space with you.', declined: 'We could not take your school on at the moment. Please write to us if anything has changed.' }[req.status] || '';
+      el.innerHTML = ui.band(`Welcome, ${E(me.full_name || me.username)}`, `Your request for ${E(req.school_name)}`, '#e11d48') + `<div class="band"><div class="wrap narrow"><div class="card pendingcard">
+        <p class="lead">🏫 ${E(st)}</p>
+        <p>When your school is ready, it gets its own space at <b>askolar.com/your-school</b>, with an admin dashboard for its teachers, students, classes and pages. This account becomes the school's first admin.</p>
+        <p>Meanwhile, you can try every lab, project studio and the Python playground.</p>
+        <div class="row"><a class="btn y" href="#studio">Explore Askolar Studio</a><a class="btn ghost" href="#academy">What Askolar Academy does</a></div></div></div></div>`;
       return;
     }
     if (me.role === 'pending') {
@@ -145,7 +155,7 @@ STEM.pages.push({
 
 /* ---------- Certificates list ---------- */
 STEM.pages.push({
-  name: 'certificates', match: r => r === 'certificates' ? {} : null, roles: ['student', 'teacher', 'admin'],
+  name: 'certificates', match: r => r === 'certificates' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el) {
     el.innerHTML = ui.band('My certificates', 'Earn certificates by completing labs and passing exams.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     let certs = [], status = [];
@@ -179,7 +189,7 @@ const certHTML = (c, name) => {
 };
 STEM.certHTML = certHTML;
 STEM.pages.push({
-  name: 'cert', match: r => r.startsWith('cert-') ? { id: r.slice(5) } : null, roles: ['student', 'teacher', 'admin'],
+  name: 'cert', match: r => r.startsWith('cert-') ? { id: r.slice(5) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { id }) {
     const certs = ui.isStaff() ? await store().allCertificates() : await store().myCertificates();
     const c = certs.find(x => x.id === id);

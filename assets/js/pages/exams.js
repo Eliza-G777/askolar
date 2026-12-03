@@ -7,7 +7,7 @@ STEM.onLeave.push(() => { clearInterval(timerId); timerId = null; });
 
 /* ---------- Exams list ---------- */
 STEM.pages.push({
-  name: 'exams', match: r => r === 'exams' ? {} : null, roles: ['student', 'teacher', 'admin'],
+  name: 'exams', match: r => r === 'exams' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el) {
     const staff = ui.isStaff();
     el.innerHTML = ui.band(staff ? 'Exam builder' : 'Exams', staff ? 'Create exams, publish them to students and read the results.' : 'Exams are marked straight away. Passing them moves you towards your certificates.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
@@ -51,7 +51,7 @@ STEM.pages.push({
 
 /* ---------- Take an exam ---------- */
 STEM.pages.push({
-  name: 'exam', match: r => r.startsWith('exam-') && r !== 'exam-builder' ? { id: r.slice(5) } : null, roles: ['student', 'teacher', 'admin'],
+  name: 'exam', match: r => r.startsWith('exam-') && r !== 'exam-builder' ? { id: r.slice(5) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { id }) {
     el.innerHTML = `<div class="band"><div class="wrap narrow">${ui.loading}</div></div>`;
     const wrap = el.querySelector('.wrap');
@@ -118,7 +118,7 @@ const parseText = txt => txt.split(/\n\s*\n/).map(b => b.split('\n').map(s => s.
 });
 
 STEM.pages.push({
-  name: 'edit', match: r => r.startsWith('edit-') ? { id: r.slice(5) } : null, roles: ['teacher', 'admin'],
+  name: 'edit', match: r => r.startsWith('edit-') ? { id: r.slice(5) } : null, roles: ['teacher', 'admin', 'educator'],
   async render(el, { id }) {
     let exam = { title: '', subject_id: STEM.state.subjects[0] ? STEM.state.subjects[0].id : '', grade: '', description: '', time_limit: 20, pass_mark: 60, max_attempts: 1, published: false }, qs = [];
     if (id !== 'new') { const d = await store().getExamForEdit(id); if (!d.exam) { el.innerHTML = ui.band('Exam not found'); return; } exam = d.exam; qs = d.questions.map(q => ({ question: q.question, options: [...q.options], answer: q.answer, points: q.points })); }
@@ -213,7 +213,7 @@ STEM.pages.push({
 
 /* ---------- Exam results (teachers) ---------- */
 STEM.pages.push({
-  name: 'results', match: r => r.startsWith('results-') ? { id: r.slice(8) } : null, roles: ['teacher', 'admin'],
+  name: 'results', match: r => r.startsWith('results-') ? { id: r.slice(8) } : null, roles: ['teacher', 'admin', 'educator'],
   async render(el, { id }) {
     el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const [{ exam, questions }, atts, people] = await Promise.all([store().getExamForEdit(id), store().allAttempts(), store().listProfiles()]);
