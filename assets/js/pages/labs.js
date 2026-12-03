@@ -46,7 +46,7 @@ const Tracker = STEM.tracker = {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Tracker.flush(); });
 
 /* ---------- Home: lab cards and search ---------- */
-// Subject cards, project studios and the lab search. Used on the home page and on the Askolar Studio page;
+// Subject cards, project studios and the lab search. Used on the home page and on the Labs page;
 // `at` says where to draw (each part is skipped when its box is not on the page).
 STEM.renderHomeLabs = (progress = [], at = {}) => {
   const root = at.root || document, $ = s => (s ? root.querySelector(s) : null);

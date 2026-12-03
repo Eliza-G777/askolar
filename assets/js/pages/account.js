@@ -3,31 +3,54 @@
 const ui = STEM.ui, { E, subj, fmtDate, fmtDur, bar } = ui, store = () => STEM.store;
 
 /* ---------- Log in ---------- */
+// Who is logging in: the same username and password for everyone; the choice only changes the help on the page
+const WHO = [['student', 'Student'], ['teacher', 'Teacher'], ['tutor', 'Tutor'], ['parent', 'Parent']];
+const HINT = { student: 'Use the username and password you made, or the ones your teacher gave you.', teacher: 'School teachers and independent teachers use their own username and password.',
+  tutor: 'Log in to see your requests and your tutor profile.', parent: 'Log in to find a tutor and follow your requests.' };
+const FORGOT = { student: 'Forgot your password? Ask your teacher to reset it.', teacher: 'Forgot your password? Ask your school admin, or the Askolar team.',
+  tutor: 'Forgot your password? Write to the Askolar team.', parent: 'Forgot your password? Write to the Askolar team.' };
+const SIGN = { student: 'Create a student account', teacher: 'Create a teacher account', tutor: 'Become a tutor', parent: 'Create a parent account' };
+// Where each person starts after logging in: their own home
+STEM.homeFor = async u => {
+  if (!u) return 'home';
+  if (u.role === 'tutor' || u.role === 'parent') return 'my/tutors';
+  if (u.role === 'teacher') { let sc = STEM.state.mySchool; if (!sc && u.school_id && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } return sc && sc.admin ? 'my/school' : 'my/academy'; }
+  if (u.role === 'educator') return 'my/academy';
+  return 'dashboard';
+};
 STEM.pages.push({
   name: 'login', match: r => r === 'login' ? {} : null,
   render(el) {
-    if (STEM.state.user) { location.hash = 'dashboard'; return; }
+    if (STEM.state.user) { STEM.homeFor(STEM.state.user).then(h => { location.hash = h; }); return; }
+    let who = 'student'; try { who = WHO.some(([k]) => k === localStorage.getItem('askolarWho')) ? localStorage.getItem('askolarWho') : 'student'; } catch (e) {}
     const demo = store().mode === 'demo';
     el.innerHTML = `<div class="band loginband"><div class="wrap narrow">
       <form class="card login" autocomplete="on">
-        <h2>Log in to Askolar</h2><p class="note">Use your username and password. Students: your teacher may have given you one.</p>
+        <h2>Log in to Askolar</h2>
+        <div class="whoami" role="radiogroup" aria-label="I am">${WHO.map(([k, t]) => `<button type="button" role="radio" data-w="${k}" aria-checked="${k === who}" class="${k === who ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <p class="note whohint">${E(HINT[who])}</p>
         <label>Username <small class="muted">(or your full login email)</small><input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>Password<input name="p" type="password" required autocomplete="current-password"></label>
         <button class="btn y" type="submit">Log in</button><p class="formmsg" aria-live="polite"></p>
         <div class="ordiv gwrap" hidden><span>or</span></div>
         <button type="button" class="btn ghost gbtn" hidden><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continue with Google (Gmail)</button>
-        <p class="note">Forgot your password? Ask your teacher to reset it.</p>
-        <p class="signupcta">New here? <a href="#signup">Create an account</a>: students, teachers and schools.</p>
+        <p class="note forgot">${E(FORGOT[who])}</p>
+        <p class="signupcta">New here? <a class="signlink" href="#signup-${who === 'school' ? 'school' : who}">${E(SIGN[who])}</a> · <a href="#academy">Find your school</a></p>
         <p class="note">Admin: trouble logging in? Open the <a href="#setup">setup check</a>.</p>
         <details class="diag"><summary>Login help (for the admin)</summary><div class="diagout note">Checking…</div></details>
       </form>
       ${demo ? `<div class="card demohelp"><h3>Demo accounts</h3><p class="note">This site is in demo mode, so data is saved only in this browser. Try each role:</p>
-        <div class="row">${[['elizabeth', 'admin123', 'Admin'], ['teacher', 'teacher123', 'Teacher'], ['abebe', 'student123', 'Student']].map(([u, p, r]) => `<button class="btn ghost quick" data-u="${u}" data-p="${p}">${r}: ${u}</button>`).join('')}</div></div>` : ''}
+        <div class="row">${[['elizabeth', 'admin123', 'Admin'], ['teacher', 'teacher123', 'Teacher'], ['abebe', 'student123', 'Student'], ['mekdes', 'tutor123', 'Tutor']].map(([u, p, r]) => `<button class="btn ghost quick" data-u="${u}" data-p="${p}">${r}: ${u}</button>`).join('')}</div></div>` : ''}
     </div></div>`;
     const f = el.querySelector('form'), msg = f.querySelector('.formmsg');
+    el.querySelectorAll('.whoami button').forEach(b => b.onclick = () => { const w = b.dataset.w; try { localStorage.setItem('askolarWho', w); } catch (e) {}
+      el.querySelectorAll('.whoami button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+      el.querySelector('.whohint').textContent = HINT[w]; el.querySelector('.forgot').textContent = FORGOT[w];
+      const a = el.querySelector('.signlink'); a.textContent = SIGN[w]; a.setAttribute('href', '#signup-' + w); });
     const go = async (u, p) => {
       msg.textContent = 'Logging in…';
-      try { const me = await store().signIn(u, p); ui.toast(`Welcome, ${me.full_name || me.username}`); location.hash = 'dashboard'; }
+      let next = null; try { next = sessionStorage.getItem('dscNext'); sessionStorage.removeItem('dscNext'); } catch (e) {}
+      try { const me = await store().signIn(u, p); ui.toast(`Welcome, ${me.full_name || me.username}`); location.hash = next && next !== 'login' ? next : await STEM.homeFor(me); }
       catch (e) { msg.textContent = ui.err(e); if (el.querySelector('.diag').open) showDiag(); }
     };
     f.onsubmit = e => { e.preventDefault(); go(f.u.value, f.p.value); };
@@ -98,9 +121,10 @@ STEM.progressReport = ({ status, progress, attempts, certs, exams, self }) => {
 
 /* ---------- Dashboard ---------- */
 STEM.pages.push({
-  name: 'dashboard', match: r => r === 'dashboard' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator'],
+  name: 'dashboard', match: r => r === 'dashboard' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'],
   async render(el) {
     const me = STEM.state.user;
+    if (['tutor', 'parent'].includes(me.role)) { location.replace('#my/tutors'); return; }   // their home is Tutors
     if (me.role === 'pending' && me.via) { // signed up by themselves (e.g. with Google): finish with a class code
       el.innerHTML = ui.band(`Welcome, ${E(me.full_name || me.username)}`, 'One last step to finish signing up.', '#0e6b5c') + `<div class="band"><div class="wrap narrow"><form class="card stackform finish">
         <p class="lead">Type the <b>class code</b> your teacher gave you. You will join that class as a student.</p>
@@ -118,7 +142,7 @@ STEM.pages.push({
         <p class="lead">🏫 ${E(st)}</p>
         <p>When your school is ready, it gets its own space at <b>askolar.com/your-school</b>, with an admin dashboard for its teachers, students, classes and pages. This account becomes the school's first admin.</p>
         <p>Meanwhile, you can try every lab, project studio and the Python playground.</p>
-        <div class="row"><a class="btn y" href="#studio">Explore Askolar Studio</a><a class="btn ghost" href="#academy">What Askolar Academy does</a></div></div></div></div>`;
+        <div class="row"><a class="btn y" href="#labs">Explore the labs</a><a class="btn ghost" href="#academy">What Academy does</a></div></div></div></div>`;
       return;
     }
     if (me.role === 'pending') {

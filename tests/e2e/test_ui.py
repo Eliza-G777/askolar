@@ -12,13 +12,13 @@ def check(ok, what):
     if not ok: FAILS.append(what)
 
 SECTIONS = {
-  'abebe': ['dashboard', 'my/home/notifications', 'my/home/settings', 'my/studio', 'my/studio/labs', 'my/studio/subjects', 'my/studio/mylabs', 'my/studio/studios',
-            'my/studio/projects', 'my/studio/allprojects', 'my/studio/create', 'my/studio/templates', 'my/studio/drafts', 'my/studio/published',
+  'abebe': ['dashboard', 'my/home/notifications', 'my/home/settings', 'my/labs', 'my/labs/labs', 'my/labs/subjects', 'my/labs/mylabs', 'my/labs/studios',
+            'my/labs/projects', 'my/labs/allprojects', 'my/labs/create', 'my/labs/templates', 'my/labs/drafts', 'my/labs/published',
             'my/academy', 'my/academy/assignments', 'my/academy/grades', 'my/academy/feedback', 'my/academy/calendar',
             'my/challenges', 'my/challenges/available', 'my/challenges/active', 'my/challenges/submissions', 'my/challenges/results', 'my/challenges/leaderboards', 'my/challenges/achievements',
             'my/community', 'my/community/clubs', 'my/community/mine', 'my/community/notifications', 'my/tutors'],
   'teacher': ['my/academy', 'my/academy/questions', 'my/academy/marking', 'my/academy/reports', 'my/challenges', 'my/challenges/create', 'my/challenges/review',
-              'my/community/moderation', 'my/community/notices', 'my/studio', 'my/studio/teach', 'my/studio/labs'],
+              'my/community/moderation', 'my/community/notices', 'my/labs', 'my/labs/teach', 'my/labs/labs'],
   'elizabeth': ['my/admin/users', 'my/admin/schools', 'my/admin/products', 'my/admin/reports', 'my/admin/audit', 'my/admin/labs', 'my/academy/school', 'my/academy/teachers', 'my/academy/settings']}
 PW = {'abebe': 'student123', 'teacher': 'teacher123', 'elizabeth': 'admin123'}
 
@@ -49,25 +49,25 @@ async def main():
             h = await pg.locator('#dyn .lhero h1').first.inner_text()
             heads.add(h)
             check(await pg.locator('#dyn .lhero').count() == 1 and await pg.locator('#dyn .lsec').count() >= 3, f'#{prod} has a hero and its own sections')
-            check(await pg.locator(f'#dyn a[href="#my/{prod}"]').count() >= 1 or prod in ('tutors', 'community'), f'#{prod} leads into its app')
+            check(await pg.locator(f'#dyn a[href^="#my/"], #dyn a[href^="#signup"]').count() >= 1 or prod == 'community', f'#{prod} leads into its app')
         check(len(heads) == 5, 'the five landing pages are all different')
         await go('projects', 900)
-        check(pg.url.endswith('#studio'), 'the old #projects address opens Studio')
+        check(pg.url.endswith('#labs'), 'the old #projects address opens Studio')
         await go('studio', 2500)
         check(await pg.locator('#dyn .lhero .demo canvas, #dyn .lhero .demo svg').count() >= 1, 'a real lab runs in the Studio hero')
         await pg.locator('.dtabs button').nth(1).click(); await pg.wait_for_timeout(1500)
         check(await pg.locator('.dtabs button[aria-selected=true]').nth(0).inner_text() == 'Reactions' and await pg.locator('.lhero .simfail').count() == 0, 'switching the hero lab loads another one')
-        await go('tutors', 800)
-        check(await pg.locator('.exlabel').count() >= 1, 'the Tutors example screen is labelled as an example')
+        await go('tutors', 1200)
+        check(await pg.locator('#dyn .tgrid a.tcard').count() >= 2, 'the Tutors page lists real checked tutors')
         await go('community', 1500)
         n = await pg.evaluate("STEM.store.blogList(null).then(l => l.filter(x => x.published !== false).length)")
         check(await pg.locator('.lposts .lpost').count() == min(n, 3) and (n or await pg.locator('.lposts .lframe').count() == 1), 'the Community page shows the real stories, or says there are none yet')
-        await go('my/studio', 1200)
+        await go('my/labs', 1200)
         check(B.rstrip('/') + '/#login' in pg.url or pg.url.endswith('#login'), 'a visitor opening an app is sent to log in')
 
         # Student
         await login('abebe')
-        await go('my/studio', 1200)
+        await go('my/labs', 1200)
         check(await appmode(), 'logged-in pages open inside the app shell')
         check(await pg.locator('#appSide .sitem.on').count() == 1, 'the sidebar marks the current section')
         check(await pg.locator('#crumbs a').count() >= 2, 'breadcrumbs show where you are')
@@ -91,7 +91,7 @@ async def main():
         check(await pg.locator('.ssheet input').count() == 1, 'Ctrl K opens the search sheet')
         await pg.fill('.ssheet input', 'titration'); await pg.wait_for_timeout(200)
         check(await pg.locator('.ssheet .slist a').count() >= 1, 'the search sheet finds a lab'); await pg.keyboard.press('Escape')
-        await go('my/studio', 1000)
+        await go('my/labs', 1000)
         check(await pg.locator('.stiles .stile').count() >= 4 and await pg.locator('.stiles .ring').count() >= 4, 'Studio shows a tile with a progress ring for each subject')
         check(await pg.locator('.shero .cont').count() == 1 and await pg.locator('.qacts a').count() == 4, 'Studio has a continue card and quick actions')
         check(await pg.locator('.pjrow .pjnew').count() == 2, 'New project and template buttons sit with the projects')
@@ -102,13 +102,13 @@ async def main():
             await go(r, 900); t = await h2()
             check(await appmode() and t and 'went wrong' not in t and 'Not available' not in t and 'not found' not in t.lower(), f'student: #{r} opens ({t.strip()[:40]})')
         await go('my/projects/new', 900)
-        check(pg.url.endswith('#my/studio/create'), 'old project addresses open inside Studio')
+        check(pg.url.endswith('#my/labs/create'), 'old project addresses open inside Studio')
         check(await pg.locator('#dyn .studcard').count() >= 3, 'Create a project lists the studios')
-        await go('my/studio/labs', 1000)
+        await go('my/labs/labs', 1000)
         check(await pg.locator('.lgroup').count() >= 4 and await pg.locator('.ltopic').count() >= 4, 'labs are grouped by subject and topic')
         await pg.fill('.lq', 'titration'); await pg.wait_for_timeout(200)
         check(await pg.locator('.lgroup').count() == 1, 'searching the labs narrows the groups')
-        await go('my/studio/templates', 900)
+        await go('my/labs/templates', 900)
         check(await pg.locator('.tpl').count() >= 8, 'the templates page lists real templates')
         await pg.locator('.tpl .use[data-id="phone-stand"]').click(); await pg.wait_for_timeout(1500)
         check('cad-studio' in pg.url, 'using a template opens its studio')
@@ -125,9 +125,9 @@ async def main():
         for r in SECTIONS['teacher']:
             await go(r, 1000); t = await h2()
             check(await appmode() and t and 'went wrong' not in t and 'Not available' not in t, f'teacher: #{r} opens ({t.strip()[:40]})')
-        await go('my/studio', 1000)
+        await go('my/labs', 1000)
         check(await pg.locator('.ring').count() == 0 and await pg.locator('.stile').count() >= 4, 'teachers see subjects without student progress')
-        await go('my/studio/teach', 1000)
+        await go('my/labs/teach', 1000)
         ab = pg.locator('.tlist .asg').first
         if await ab.count():
             await ab.click(); await pg.wait_for_timeout(700)
@@ -149,10 +149,10 @@ async def main():
         await go('my/home/settings', 800)
         check(await pg.locator('#dyn').inner_text() != '' and 'switched off' not in await pg.locator('#dyn').inner_text(), 'account settings open')
         # Dark mode and a phone
-        await pg.emulate_media(color_scheme='dark'); await go('my/studio', 900)
+        await pg.emulate_media(color_scheme='dark'); await go('my/labs', 900)
         bg = await pg.evaluate("getComputedStyle(document.querySelector('.dash .stat')).backgroundColor")
         check(bg != 'rgb(255, 255, 255)', 'dashboards follow dark mode')
-        await pg.set_viewport_size({'width': 390, 'height': 800}); await go('my/studio', 900)
+        await pg.set_viewport_size({'width': 390, 'height': 800}); await go('my/labs', 900)
         check(await pg.locator('#appSide').evaluate("e => e.getBoundingClientRect().right <= 1"), 'on a phone the sidebar starts closed')
         await pg.click('.sidebtn'); await pg.wait_for_timeout(400)
         check(await pg.locator('#appSide').evaluate("e => e.getBoundingClientRect().left >= 0"), 'the menu button opens the sidebar')

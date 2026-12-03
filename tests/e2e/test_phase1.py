@@ -32,15 +32,15 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         check(await pg.title() == 'Askolar', 'the site is called Askolar')
         nav = (await pg.inner_text('#nav')).replace('\n', ' ')
-        check(all(w in nav for w in ['Home', 'Studio', 'Tutors', 'Academy', 'Challenges', 'Community']) and 'Projects' not in nav, 'the top menu lists the five products (Projects is part of Studio)')
+        check(all(w in nav for w in ['Home', 'Labs', 'Tutors', 'Academy', 'Challenges', 'Community']) and 'Projects' not in nav and 'Askolar' not in nav, 'the top menu lists the five products by their short names')
         check(await pg.locator('#productCards .pcard').count() == 5, 'the home page shows five product cards')
         check(await pg.locator('#labCards .lab').count() >= 5, 'the home page still shows the Studio subjects')
         check(await pg.locator('#bellBtn .bell').count() == 0, 'no bell for visitors')
 
         # product pages and old links
-        for r, h, cur in [('studio', 'Askolar Studio', 'studio'), ('tutors', 'Askolar Tutors', 'tutors'), ('projects', 'Askolar Studio', 'studio'),
-                          ('academy', 'Askolar Academy', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'academy'),
-                          ('challenges', 'Askolar Challenges', 'challenges'), ('community', 'Askolar Community', 'community'),
+        for r, h, cur in [('studio', 'Labs', 'studio'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'tutors'), ('projects', 'Labs', 'studio'),
+                          ('academy', 'Academy', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'academy'),
+                          ('challenges', 'Challenges', 'challenges'), ('community', 'Community', 'community'),
                           ('community/brana-stem-club', 'Brana STEM Club', 'community'), ('about', 'Brana STEM Club', 'community'),
                           ('blog', 'Blog', 'community'), ('physics', 'Physics lab', 'studio'), ('library', 'Simulation library', 'studio'),
                           ('verify', 'Check a certificate', ''), ('club', 'Club notices and ideas', 'community')]:
@@ -59,12 +59,12 @@ async def main():
 
         # Amharic
         await go('home'); await pg.click('header .langbtn'); await pg.wait_for_timeout(200); await pg.click('.langmenu [data-setlang=am]'); await pg.wait_for_timeout(700)
-        check('ስቱዲዮ' in await pg.inner_text('#nav'), 'the product menu switches to Amharic')
+        check('ቤተ ሙከራዎች' in await pg.inner_text('#nav'), 'the product menu switches to Amharic')
         check(await pg.inner_text('.view.on h1') == 'አንድ ቦታ። ብዙ የመማሪያ መንገዶች።', 'the tagline switches to Amharic')
         await pg.click('header .langbtn'); await pg.wait_for_timeout(200); await pg.click('.langmenu [data-setlang=om]'); await pg.wait_for_timeout(600)
-        check(await pg.inner_text('.view.on h1') == 'Bakka Tokko. Karaa Barumsaa Hedduu.' and 'Istuudiyoo' in await pg.inner_text('#nav'), 'Afaan Oromoo can be chosen too')
+        check(await pg.inner_text('.view.on h1') == 'Bakka Tokko. Karaa Barumsaa Hedduu.' and 'Laaboraatorii' in await pg.inner_text('#nav'), 'Afaan Oromoo can be chosen too')
         await pg.click('header .langbtn'); await pg.wait_for_timeout(200); await pg.click('.langmenu [data-setlang=en]'); await pg.wait_for_timeout(500)
-        check('Studio' in await pg.inner_text('#nav') and await pg.inner_text('.view.on h1') == 'One Space. Many Ways to Learn.', 'back to English')
+        check('Labs' in await pg.inner_text('#nav') and await pg.inner_text('.view.on h1') == 'One Space. Many Ways to Learn.', 'back to English')
 
         # teacher actions create notifications
         await login('teacher', 'teacher123')

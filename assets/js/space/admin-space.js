@@ -8,7 +8,7 @@ const LABEL = { on: 'On', preview: 'Preview (page only, marked “coming soon”
 /* ---------- Products ---------- */
 tabs.push({ key: 'products', name: 'Products', async render(el) {
   let sw = STEM.products.switches(); try { sw = { ...STEM.DEFAULT_PRODUCT_SWITCHES, ...(await store().getProducts() || {}) }; } catch (e) {}
-  el.innerHTML = `<p class="note">Choose which parts of Askolar people can use. “Preview” shows only the product’s page, which explains what is coming. Askolar Studio is always on. Changes are saved in the audit log.</p>
+  el.innerHTML = `<p class="note">Choose which parts of Askolar people can use. “Preview” shows only the product’s page, which explains what is coming. Labs is always on. Changes are saved in the audit log.</p>
     <form class="stackform pform">${STEM.PRODUCTS.map(p => `<div class="card" style="border-left:5px solid ${p.color}"><div class="row between"><div><b>${E(p.name)}</b><br><small class="muted">${E(p.line)}</small></div>
       <select name="${p.id}" aria-label="${E(p.name)}" ${p.id === 'studio' ? 'disabled' : ''}>${['on', 'preview', 'off'].map(v => `<option value="${v}" ${sw[p.id] === v ? 'selected' : ''}>${LABEL[v]}</option>`).join('')}</select></div></div>`).join('')}
       <div class="row end"><button class="btn y">Save</button></div><p class="formmsg" aria-live="polite"></p></form>`;

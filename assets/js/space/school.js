@@ -58,8 +58,8 @@ STEM.pages.push({
     const [pages, stats] = await Promise.all([safe(() => store().listSchoolPages(sc.id), []), sc.home && sc.home.stats === false ? null : safe(() => store().schoolStats(sc.id), null)]);
     const u = me(), mine = !!u && !!STEM.state.mySchool && STEM.state.mySchool.id === sc.id;
     const home = { stats: true, news: true, clubs: true, join: true, ...(sc.home || {}) };
-    const nav = [['', 'Home'], ...pages.filter(p => p.in_nav).map(p => [p.slug, p.title]), ['news', 'Notices'], ...(home.join ? [['join', 'Join']] : [])];
-    const page = sub && !['news', 'join'].includes(sub) ? pages.find(p => p.slug === sub) : null;
+    const nav = [['', 'Home'], ...pages.filter(p => p.in_nav).map(p => [p.slug, p.title]), ['news', 'Notices'], ...(home.join ? [['join', 'Join']] : []), ...(u ? [] : [['login', 'Log in']])];
+    const page = sub && !['news', 'join', 'login'].includes(sub) ? pages.find(p => p.slug === sub) : null;
     const place = [sc.city, sc.region, sc.country].filter(Boolean).join(', ');
     el.innerHTML = `<div class="ssite" style="--sc:${hex(sc.color)};--sa:${hex(sc.accent || '#f59e0b')};--son:${ui.onColor(hex(sc.color))}">
       <header class="shero2${sc.cover ? ' hascover' : ''}"${sc.cover ? ` style="--cover:url('${E(sc.cover)}')"` : ''}><div class="wrap">
@@ -69,7 +69,7 @@ STEM.pages.push({
       </div></header>
       <nav class="snav" aria-label="${E(sc.name)}"><div class="wrap">${nav.map(([k, t]) => `<a href="#s/${E(sc.slug)}${k ? '/' + E(k) : ''}" ${k === sub ? 'aria-current="page"' : ''}>${E(t)}</a>`).join('')}</div></nav>
       <main class="sbody"><div class="wrap">${!sub ? homeHTML(sc, pages, stats, home) : sub === 'news' ? `<section><h3>Notices</h3><div class="snews">${ui.loading}</div></section>`
-        : sub === 'join' ? joinHTML(sc, mine) : page ? `<article class="spage"><h2>${E(page.title)}</h2>${pageText(page.body)}</article>` : `<p class="empty">That page does not exist. <a href="#s/${E(sc.slug)}">Back to ${E(sc.name)}</a></p>`}</div></main>
+        : sub === 'join' ? joinHTML(sc, mine) : sub === 'login' ? loginHTML(sc) : page ? `<article class="spage"><h2>${E(page.title)}</h2>${pageText(page.body)}</article>` : `<p class="empty">That page does not exist. <a href="#s/${E(sc.slug)}">Back to ${E(sc.name)}</a></p>`}</div></main>
       <footer class="sfoot2"><div class="wrap"><div><b>${E(sc.name)}</b>${sc.address ? `<p>${ico('pin')}${E(sc.address)}</p>` : ''}${sc.phone ? `<p>${ico('phone')}<a href="tel:${E(sc.phone.replace(/\s/g, ''))}">${E(sc.phone)}</a></p>` : ''}${sc.email ? `<p>${ico('mail')}<a href="mailto:${E(sc.email)}">${E(sc.email)}</a></p>` : ''}${sc.website ? `<p>${ico('globe')}<a href="${E(sc.website)}" target="_blank" rel="noopener">${E(sc.website.replace(/^https:\/\//, ''))}</a></p>` : ''}</div>
         <p class="spow">A school on <a href="#academy">Askolar</a></p></div></footer></div>`;
     const nb = el.querySelector('.snews');
@@ -77,8 +77,28 @@ STEM.pages.push({
     const cb = el.querySelector('.sclubs');
     if (cb) { const list = await safe(() => store().listCommunities(sc.id), []); cb.innerHTML = list.length ? `<ul class="plain">${list.map(c => `<li><a href="#community/${E(c.slug)}"><b>${E(c.name)}</b></a><br><small class="muted">${E(c.description || '')}</small></li>`).join('')}</ul>` : '<p class="empty">No clubs yet.</p>'; }
     el.querySelectorAll('[data-jointeach]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaSignupSchool', sc.slug); } catch (e) {} });
+    if (sub === 'login') wireLogin(el, sc);
   }
 });
+/* ---------- The school's own login: students and teachers of the school ---------- */
+const loginHTML = sc => me() ? `<section class="spage"><h2>You are logged in</h2><a class="btn y" href="#dashboard">Open my Askolar</a></section>` : `
+  <section class="slogin"><form class="card login slf">
+    <div class="slhead">${sc.logo ? `<img src="${E(sc.logo)}" alt="">` : `<span class="slogo2 none">${E((sc.name || '?').charAt(0))}</span>`}<div><h2>Log in</h2><p class="muted">${E(sc.name)}</p></div></div>
+    <div class="whoami" role="radiogroup" aria-label="I am"><button type="button" role="radio" data-w="student" aria-checked="true" class="on">Student</button><button type="button" role="radio" data-w="teacher" aria-checked="false">Teacher</button></div>
+    <label>Username<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label>Password<input name="p" type="password" required autocomplete="current-password"></label>
+    <button class="btn y" type="submit">Log in</button><p class="formmsg" aria-live="polite"></p>
+    <p class="note slhint">Your teacher gave you your username, or you made it with your class code. Forgot your password? Ask your teacher.</p>
+    <p class="note">New to ${E(sc.name)}? <a href="#s/${E(sc.slug)}/join">How to join</a></p></form></section>`;
+const wireLogin = (el, sc) => {
+  const f = el.querySelector('.slf'); if (!f) return;
+  const HINTS = { student: 'Your teacher gave you your username, or you made it with your class code. Forgot your password? Ask your teacher.', teacher: `Use your own username and password. Forgot it? Ask an admin of ${sc.name}.` };
+  f.querySelectorAll('.whoami button').forEach(b => b.onclick = () => { f.querySelectorAll('.whoami button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); f.querySelector('.slhint').textContent = HINTS[b.dataset.w]; });
+  f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Logging in…';
+    try { try { sessionStorage.removeItem('dscNext'); } catch (er) {} const u = await store().signIn(f.u.value, f.p.value);
+      if (u.school_id !== sc.id && u.role !== 'admin') ui.toast(`Welcome, ${u.full_name || u.username}. Your account is not part of ${sc.name}.`); else ui.toast(`Welcome, ${u.full_name || u.username}`);
+      location.hash = await STEM.homeFor(u); } catch (er) { m.textContent = ui.err(er); } };
+};
 const homeHTML = (sc, pages, stats, home) => `
   <div class="shome">
     <section class="sabout"><h3>About the school</h3>${sc.about ? pageText(sc.about) : '<p class="muted">The school has not written about itself yet.</p>'}
@@ -290,7 +310,7 @@ add('join', async el => {
         <label class="check"><input type="checkbox" class="treq" ${sc.teacher_requests !== false ? 'checked' : ''}> Teachers without the code may ask to join (you approve them in Teachers and students)</label>
         <p>Sign-up link for teachers: <a href="#signup-teacher" data-jointeach>${E(SITE())}/#signup-teacher</a></p>`)}
       ${D.panel('Students', `<p>Each class has its own <b>class code</b>. A student who signs up with it joins the class and ${E(sc.name)}.</p>
-        ${mine.length ? `<div class="scroll">${ui.table([{ h: 'Class', v: c => `<a href="#class-${E(c.id)}"><b>${E(c.name)}</b></a>` }, { h: 'Students', v: c => String(+c.member_count || 0) }, { h: 'Code', v: c => `<code>${E(c.code || '')}</code>` }], mine)}</div>` : D.empty('No classes yet. Teachers create them in Askolar Academy.', '<a class="btn sm" href="#classes">Create a class</a>')}
+        ${mine.length ? `<div class="scroll">${ui.table([{ h: 'Class', v: c => `<a href="#class-${E(c.id)}"><b>${E(c.name)}</b></a>` }, { h: 'Students', v: c => String(+c.member_count || 0) }, { h: 'Code', v: c => `<code>${E(c.code || '')}</code>` }], mine)}</div>` : D.empty('No classes yet. Teachers create them in Academy.', '<a class="btn sm" href="#classes">Create a class</a>')}
         <p class="muted">You can also make student logins yourself in Teachers and students → Add students, and print login slips.</p>`)}
       ${D.panel('Your school\'s address', `<p class="saddr"><a href="#s/${E(sc.slug)}"><b>${E(SITE())}/${E(sc.slug)}</b></a></p><p class="muted">The site has a Join page that explains all of this to visitors.</p><button class="btn ghost sm cpaddr">${ico('copy')} Copy the address</button>`)}</div>`;
   el.querySelector('.cpc').onclick = () => code && ui.copy(code);

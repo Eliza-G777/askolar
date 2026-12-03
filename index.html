@@ -52,7 +52,7 @@
     </div>
     <div class="lhvis" aria-hidden="true">
       <div class="device"><div class="dscreen">
-        <div class="dtop"><b>Askolar Studio</b><span></span></div>
+        <div class="dtop"><b>Labs</b><span></span></div>
         <div class="dcard"><small>Physics · Mechanics</small><b>Pendulum and energy</b><svg viewBox="0 0 200 90"><line x1="100" y1="6" x2="146" y2="70" stroke="currentColor" stroke-width="2"/><circle cx="146" cy="72" r="10" fill="#f2b705"/><path d="M40 6h120" stroke="currentColor" stroke-width="3"/><path d="M100 6 A66 66 0 0 0 54 70" fill="none" stroke="#93b4ff" stroke-dasharray="3 4"/></svg><i class="dprog"><em style="width:68%"></em></i><small>68% · keep going</small></div>
         <div class="drow"><span style="--c:#e5483a">Chemistry</span><span style="--c:#2c9a59">Biology</span><span style="--c:#3d6fe6">Maths</span></div>
         <div class="dcard s"><small>Challenge</small><b>Find g with a pendulum</b><span class="dpts">+30 pts</span></div>
@@ -70,10 +70,10 @@
   <section class="lsec tint"><div class="lwrap">
     <div class="lsh"><h2>A learner’s journey</h2><p>The same account follows a student from the first experiment to a portfolio.</p></div>
     <ol class="journey">
-      <li style="--pc:#2563eb"><span>1</span><b>Explore</b><p>Try a lab in Askolar Studio, as often as you like.</p><a href="#studio">Studio →</a></li>
-      <li style="--pc:#7c3aed"><span>2</span><b>Learn</b><p>Classes, courses and exams with your school in Askolar Academy.</p><a href="#academy">Academy →</a></li>
+      <li style="--pc:#2563eb"><span>1</span><b>Explore</b><p>Try a lab in Labs, as often as you like.</p><a href="#labs">Labs →</a></li>
+      <li style="--pc:#7c3aed"><span>2</span><b>Learn</b><p>Classes, courses and exams with your school in Academy.</p><a href="#academy">Academy →</a></li>
       <li style="--pc:#e11d48"><span>3</span><b>Compete</b><p>Pass challenges, earn badges and climb the leaderboard.</p><a href="#challenges">Challenges →</a></li>
-      <li style="--pc:#2563eb"><span>4</span><b>Build</b><p>Make something in a project studio and keep it on your portfolio.</p><a href="#studio">Studio projects →</a></li>
+      <li style="--pc:#2563eb"><span>4</span><b>Build</b><p>Make something in a project studio and keep it on your portfolio.</p><a href="#labs">Studio projects →</a></li>
       <li style="--pc:#0891b2"><span>5</span><b>Share</b><p>Tell the story in the community and show your portfolio.</p><a href="#community">Community →</a></li>
     </ol>
   </div></section>
@@ -87,7 +87,7 @@
     </div>
   </div></section>
   <section class="lsec"><div class="lwrap">
-    <div class="lsh row2"><div><h2>Start in Askolar Studio</h2><p>Each subject has its own lab benches, from quick experiments to full projects.</p></div><a href="#studio">All of Askolar Studio →</a></div>
+    <div class="lsh row2"><div><h2>Start in Labs</h2><p>Each subject has its own lab benches, from quick experiments to full projects.</p></div><a href="#labs">All labs →</a></div>
     <div class="labs" id="labCards"></div>
   </div></section>
   <section class="lsec"><div class="lwrap">
@@ -109,7 +109,7 @@
     <div class="lsh row2"><div><h2>Notice board</h2><p>News from schools and clubs on Askolar.</p></div><a href="#club">All notices and forms →</a></div>
     <div class="notices" id="homeNews"><p class="empty">Loading notices…</p></div>
   </div></section>
-  <section class="lsec"><div class="lwrap"><div class="lcta"><div><h2>Your space is ready.</h2><p>Create a free account, or open the labs straight away: no account needed to experiment.</p></div><div class="lctas"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#studio">Open the labs</a></div></div></div></section>
+  <section class="lsec"><div class="lwrap"><div class="lcta"><div><h2>Your space is ready.</h2><p>Create a free account, or open the labs straight away: no account needed to experiment.</p></div><div class="lctas"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Open the labs</a></div></div></div></section>
 </section>
 <section class="view" data-view="club">
   <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Club notices and ideas</h2><p>News from the Brana STEM Club, a place to join, and a place to suggest the next experiment.</p></div></div>
@@ -209,7 +209,7 @@ SIMS.push({
       <p>Virtual labs, projects, school learning, challenges and a learning community, for learners and schools everywhere.</p>
     </div>
     <div class="fcol"><h4>Products</h4><ul id="fProducts"></ul></div>
-    <div class="fcol"><h4>Studio</h4><ul id="fSubjects"></ul></div>
+    <div class="fcol"><h4>Labs</h4><ul id="fSubjects"></ul></div>
     <div class="fcol"><h4>Community</h4><ul>
       <li><a href="#community">Clubs and stories</a></li><li><a href="#blog">Blog</a></li><li><a href="#club">Notices</a></li><li><a href="#community/brana-stem-club">Brana STEM Club</a></li>
     </ul></div>
@@ -235,6 +235,7 @@ SIMS.push({
 <script src="assets/js/store.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/space/store-space.js"></script>
+<script src="assets/js/space/store-tutors.js"></script>
 <script src="assets/js/space/products.js"></script>
 <script src="assets/js/ratings.js"></script>
 <script src="assets/js/logos.js"></script>
@@ -265,6 +266,7 @@ SIMS.push({
 <script src="assets/js/space/studio-dash.js"></script>
 <script src="assets/js/space/landing.js"></script>
 <script src="assets/js/space/school.js"></script>
+<script src="assets/js/space/tutors.js"></script>
 <script src="assets/js/pwa.js"></script>
 <script src="assets/js/app.js"></script>
 <script>document.getElementById('copyBtn').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('snippet').textContent);e.target.textContent='Copied'}catch(err){e.target.textContent='Select the code to copy'}}</script>

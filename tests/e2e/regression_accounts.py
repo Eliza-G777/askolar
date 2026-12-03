@@ -27,7 +27,7 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
 
         await go('signup', 800)
-        check(await pg.locator('.kindcard').count() == 4, 'the sign-up page offers four kinds of account')
+        check(await pg.locator('.kindcard').count() == 6, 'the sign-up page offers six kinds of account')
 
         # Independent teacher
         await go('signup-educator', 700)
@@ -43,9 +43,9 @@ async def main():
         check(n == 1, 'the independent teacher sees only their own class')
         n = await pg.evaluate("STEM.store.listProfiles().then(l => l.filter(p => p.role === 'student').length)")
         check(n == 0, 'the independent teacher sees no students before anyone joins')
-        await go('my/studio', 1000)
+        await go('my/labs', 1000)
         check(await pg.locator('.ring').count() == 0 and await pg.locator('.stile').count() >= 4, 'their Studio shows subjects without student progress')
-        await go('my/studio/mylabs', 800)
+        await go('my/labs/mylabs', 800)
         check('Not available' in await pg.evaluate("(document.querySelector('#dyn')||{}).textContent||''"), 'teachers have no "My labs" to submit')
         await logout()
 
@@ -58,7 +58,7 @@ async def main():
         await pg.click('form.signform button.y'); await pg.wait_for_timeout(1800)
         u = await pg.evaluate("STEM.state.user && {role: STEM.state.user.role, ind: STEM.state.user.independent}")
         check(u and u['role'] == 'student' and u['ind'] is True, 'an independent student account is created')
-        check('my/studio' in pg.url, 'the independent student lands in Studio')
+        check('my/labs' in pg.url, 'the independent student lands in Studio')
         m = await pg.evaluate("STEM.store.myMemberships ? STEM.store.myMemberships().then(l => l.length) : 0")
         check(m == 0, 'an independent student belongs to no school')
         await pg.evaluate(f"STEM.store.joinClass('{code}')"); await pg.wait_for_timeout(300)

@@ -3,6 +3,8 @@
 //   educator  an independent teacher: their own classes, courses and exams, and only the students who join them
 //   teacher   a teacher at a school on Askolar (school: its address): the school's teacher code, or wait for the school admin's approval
 //   school    a school that wants Askolar: the account waits, and a school request goes to the platform admin
+//   tutor     a private tutor: writes a profile, which the Askolar team checks (Fayda ID and a reference) before listing it
+//   parent    a parent who looks for a tutor (parents ask for in-person sessions; students only online)
 // POST /api/signup { as, code, independent, full_name, grade, subject, username, password, school: {...} | 'school-address' }
 //   → { ok, username, role, class_name?, request? }
 // Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, LOGIN_DOMAIN. The admin can switch each kind of sign-up off in Admin → Users.
@@ -22,9 +24,9 @@ const handler = async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   if (!URL_ || !KEY) return json({ error: 'Sign-up is not set up yet. Ask your teacher for a login.' }, 503);
   let b; try { b = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
-  const kind = ['student', 'teacher', 'educator', 'school'].includes(b.as) ? b.as : 'student';
-  const asTeacher = kind === 'teacher' || kind === 'educator' || kind === 'school';
-  const independent = kind === 'educator' || (kind === 'student' && !!b.independent && !cleanCode(b.code));
+  const kind = ['student', 'teacher', 'educator', 'school', 'tutor', 'parent'].includes(b.as) ? b.as : 'student';
+  const asTeacher = kind !== 'student';   // adults: a longer password
+  const independent = ['educator', 'tutor', 'parent'].includes(kind) || (kind === 'student' && !!b.independent && !cleanCode(b.code));
 
   const code = cleanCode(b.code);
   const full_name = String(b.full_name || '').trim().slice(0, 80);
@@ -33,7 +35,11 @@ const handler = async (req) => {
   const password = String(b.password || '');
 
   let role = 'student', cls = null, ind = independent, school = null, school_id = null;
-  if (kind === 'educator') {
+  if (kind === 'tutor' || kind === 'parent') {
+    const t = await setting(kind + '_signup');
+    if (t && t.enabled === false) return json({ error: kind === 'tutor' ? 'Sign-up for tutors is closed at the moment.' : 'Sign-up for parents is closed at the moment.' }, 403);
+    role = kind;
+  } else if (kind === 'educator') {
     const t = await setting('educator_signup');
     if (t && t.enabled === false) return json({ error: 'Sign-up for independent teachers is closed at the moment.' }, 403);
     role = 'educator';

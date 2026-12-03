@@ -1,4 +1,4 @@
-/* Askolar product pages: #studio, #tutors, #projects, #academy, #challenges, #community, a school's page
+/* Askolar product pages: #labs, #tutors, #projects, #academy, #challenges, #community, a school's page
    (#academy/<school>) and a community's page (#community/<community>), plus the product cards on the home page.
    Each page says plainly what works today and what is still being built: nothing here pretends to work. */
 (() => {
@@ -40,7 +40,7 @@ const page = (id, render) => STEM.pages.push({
   async render(el) { const p = STEM.products.get(id); if (STEM.products.state(id) === 'off') return offPage(el, p); await render(el, p); }
 });
 
-/* ---------- Askolar Studio ---------- */
+/* ---------- Labs ---------- */
 page('studio', async (el, p) => {
   const u = me();
   el.innerHTML = hero(p, 'Run experiments on screen, build circuits and 3D parts, write Python and watch maths move. Once the app is installed, the labs work without internet.',
@@ -61,7 +61,7 @@ page('studio', async (el, p) => {
   if (sessionStorage.getItem('branaFocusSearch')) { sessionStorage.removeItem('branaFocusSearch'); const i = el.querySelector('.sq'); if (i) { i.closest('.band').scrollIntoView({ behavior: 'smooth' }); i.focus({ preventScroll: true }); } }
 });
 
-/* ---------- Askolar Tutors (being built: honest preview, no buttons that do nothing) ---------- */
+/* ---------- Tutors (being built: honest preview, no buttons that do nothing) ---------- */
 page('tutors', async (el, p) => {
   el.innerHTML = hero(p, 'Parents and students in Ethiopia will find checked tutors for kindergarten to grade 12, for lessons at home or online.') +
     `<div class="band"><div class="wrap pgrid">
@@ -78,11 +78,11 @@ page('tutors', async (el, p) => {
         <li>Messages stay on Askolar, and phone numbers are hidden until a booking is confirmed.</li>
         <li>Anyone can report a problem, and an admin reviews it.</li></ul></section>
     </div></div>` +
-    (STEM.products.state('tutors') === 'preview' ? `<div class="band" style="padding-top:0"><div class="wrap"><p class="note">Askolar Tutors is not open yet. When it opens, this page becomes the tutor search.</p></div></div>` : '') +
+    (STEM.products.state('tutors') === 'preview' ? `<div class="band" style="padding-top:0"><div class="wrap"><p class="note">Tutors is not open yet. When it opens, this page becomes the tutor search.</p></div></div>` : '') +
     others('tutors');
 });
 
-/* ---------- Askolar Projects ---------- */
+/* ---------- Projects ---------- */
 page('projects', async (el, p) => {
   const u = me();
   el.innerHTML = hero(p, 'Build something in the studios, save it as a project, and keep your best work on your profile. Projects stay private unless you choose to share them.') +
@@ -97,7 +97,7 @@ page('projects', async (el, p) => {
   STEM.renderHomeLabs([], { root: el, cards: null, stats: null, studios: '.pstudios', q: null, filter: null, list: null });
 });
 
-/* ---------- Askolar Academy ---------- */
+/* ---------- Academy ---------- */
 const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : icon('academy')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const u = me(), staff = ui.isStaff();
@@ -117,7 +117,7 @@ page('academy', async (el, p) => {
   catch (e) { box.innerHTML = schoolCard(STEM.DEFAULT_SCHOOL); }
 });
 
-/* ---------- Askolar Challenges ---------- */
+/* ---------- Challenges ---------- */
 page('challenges', async (el, p) => {
   const u = me(), staff = ui.isStaff();
   el.innerHTML = hero(p, 'Teachers set challenges inside a lab: find a value, finish a mission or write a report. Students who pass earn badges and climb their class leaderboard.') +
@@ -131,7 +131,7 @@ page('challenges', async (el, p) => {
     others('challenges');
 });
 
-/* ---------- Askolar Community ---------- */
+/* ---------- Community ---------- */
 const clubCard = c => `<a class="pcard" href="#community/${E(c.slug)}" style="--pc:#0891b2">${icon('community')}<span class="pctext"><b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}<span>${E(c.description)}</span></span></a>`;
 page('community', async (el, p) => {
   el.innerHTML = hero(p, 'Clubs, stories and notices from learners and teachers. Posts by students are checked by teachers, and anyone can report something that is not right.') +
@@ -153,7 +153,7 @@ STEM.pages.push({
   async render(el, { slug }) {
     let c = null; try { c = await store().getCommunity(slug); } catch (e) {}
     if (!c) { el.innerHTML = ui.band('Not found', 'That club or group is not on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#community">All clubs</a></div></div>'; return; }
-    el.innerHTML = `<div class="band phero" style="--pc:#0891b2"><div class="wrap"><p class="eyebrow">${icon('community')}<a href="#community">Askolar Community</a></p><h2>${E(c.name)}</h2>${c.name_am ? `<p class="am" lang="am">${E(c.name_am)}</p>` : ''}<p class="plead">${E(c.description)}</p></div></div>`;
+    el.innerHTML = `<div class="band phero" style="--pc:#0891b2"><div class="wrap"><p class="eyebrow">${icon('community')}<a href="#community">Community</a></p><h2>${E(c.name)}</h2>${c.name_am ? `<p class="am" lang="am">${E(c.name_am)}</p>` : ''}<p class="plead">${E(c.description)}</p></div></div>`;
   }
 });
 })();

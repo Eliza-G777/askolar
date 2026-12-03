@@ -13,7 +13,7 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # Askolar foundation
           'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports',
           # accounts and schools
-          'school_requests', 'school_pages', 'school_secrets']
+          'school_requests', 'school_pages', 'school_secrets', 'tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================

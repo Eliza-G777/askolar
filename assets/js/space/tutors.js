@@ -1,0 +1,335 @@
+/* Tutors: tutors offer lessons, families find a checked tutor and ask for sessions.
+   Public:  #tutors (find a tutor), #tutor/<username> (a tutor's page)
+   Tutors:  #my/tutors (overview), /profile, /requests, /reviews, /page
+   Families (students and parents): #my/tutors (find), /mine (my requests and messages), /safety
+   Askolar team: #my/admin/tutors (check the ID and a reference, then list; the agreement texts)
+   Safety (also in the database): students ask for online sessions, parents for in-person ones; only an area, never an address. */
+(() => {
+const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
+const P = STEM.appPages, add = (k, f) => { (P.tutors = P.tutors || {})[k] = f; };
+const me = () => STEM.state.user, role = () => (me() || {}).role;
+const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#059669';
+
+// What tutors can teach: the Askolar subjects plus common school subjects
+const EXTRA = [['english', 'English'], ['amharic', 'Amharic'], ['oromo', 'Afaan Oromoo'], ['general-science', 'General science'], ['geography', 'Geography'], ['history', 'History'],
+  ['civics', 'Civics'], ['economics', 'Economics'], ['ict', 'ICT'], ['exam-prep', 'National exam preparation'], ['reading', 'Reading and writing (early grades)']];
+const SUBJECTS = () => [...STEM.state.subjects.filter(s => s.published !== false).map(s => [s.id, s.name]), ...EXTRA];
+const subjName = id => (SUBJECTS().find(([k]) => k === id) || [id, id])[1];
+const GRADES = ['KG', 'Grade 1-4', 'Grade 5-8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'University'];
+const LANGS = ['Amharic', 'English', 'Afaan Oromoo', 'Tigrinya', 'Somali'];
+const DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
+const SLOTS = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
+const STATUS = { requested: ['Waiting for the tutor', 'amber'], accepted: ['Accepted', 'green'], declined: ['Declined', 'red'], cancelled: ['Cancelled', ''], completed: ['Finished', ''] };
+const PSTATUS = { draft: ['Draft', ''], submitted: ['Being checked', 'amber'], approved: ['Listed', 'green'], rejected: ['Needs changes', 'red'], suspended: ['Paused', 'red'] };
+const stars = n => n == null ? '' : `<span class="stars" aria-label="${n} of 5 stars">${'★'.repeat(Math.round(n))}${'☆'.repeat(5 - Math.round(n))}</span>`;
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+const photo = (t, cls = 'tphoto') => t.photo ? `<img class="${cls}" src="${E(t.photo)}" alt="">` : `<span class="${cls} none" style="--tc:${hex(t.color)}">${E(initials(t.full_name))}</span>`;
+const modes = t => [t.online ? 'Online' : '', t.in_person ? 'In person' + (t.areas ? ' · ' + t.areas : '') : ''].filter(Boolean).join(' · ');
+const rules = async () => (await safe(() => store().tutorRules(), STEM.TUTOR_RULES_DEFAULT)) || STEM.TUTOR_RULES_DEFAULT;
+const readImage = (file, max = 400) => new Promise((res, rej) => {
+  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) { rej(new Error('Choose a PNG, JPEG or WebP photo.')); return; }
+  const fr = new FileReader(); fr.onerror = () => rej(new Error('That photo could not be read.'));
+  fr.onload = () => { const img = new Image(); img.onerror = () => rej(new Error('That photo could not be opened.'));
+    img.onload = () => { const side = Math.min(img.width, img.height), c = document.createElement('canvas'), n = Math.min(max, side); c.width = c.height = n;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, n, n);
+      let d = c.toDataURL('image/webp', 0.85); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', 0.85); res(d); };
+    img.src = fr.result; };
+  fr.readAsDataURL(file);
+});
+
+/* ---------- A tutor's card (the list, the preview in the editor) ---------- */
+const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard" style="--tc:${hex(t.color)}">
+  <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b>${t.verified ? `<span class="tver" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}
+    <small>${E(t.headline || 'Your headline')}</small></div></div>
+  <div class="tchips">${(t.subjects || []).slice(0, 5).map(s => `<span>${E(subjName(s))}</span>`).join('')}</div>
+  <p class="tmeta">${ico('globe')} ${E(modes(t) || 'Online or in person')}</p>
+  <p class="tmeta">${t.reviews ? `${stars(t.stars)} <small>${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</small>` : '<small>New on Askolar</small>'}${t.rate_note ? ` · <small>${E(t.rate_note)}</small>` : ''}</p>
+</${link ? 'a' : 'div'}>`;
+
+/* ---------- Find a tutor (public page and the families' dashboard) ---------- */
+const finder = async (box, { inApp = false } = {}) => {
+  box.innerHTML = ui.loading;
+  const list = await safe(() => store().tutorDirectory(), []);
+  const subs = [...new Set(list.flatMap(t => t.subjects || []))];
+  box.innerHTML = `<div class="filters tfilters"><div class="fsearch">${ico('search')}<input type="search" class="tq" placeholder="Search a name, subject or town" aria-label="Search tutors"></div>
+      <div class="row"><select class="ts" aria-label="Subject"><option value="">Any subject</option>${subs.map(s => `<option value="${E(s)}">${E(subjName(s))}</option>`).join('')}</select>
+      <select class="tg" aria-label="Grade"><option value="">Any grade</option>${GRADES.map(g => `<option>${g}</option>`).join('')}</select>
+      <select class="tm" aria-label="How"><option value="">Online or in person</option><option value="online">Online</option><option value="in_person">In person</option></select></div></div>
+    <div class="tgrid"></div>`;
+  const grid = box.querySelector('.tgrid'), v = c => box.querySelector(c).value;
+  const draw = () => { const q = v('.tq').toLowerCase().trim();
+    const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')])
+      && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
+    grid.innerHTML = m.length ? m.map(t => card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Askolar team checks them.'); };
+  box.querySelectorAll('input,select').forEach(x => x.oninput = draw); draw();
+  return list;
+};
+const overrideLanding = () => {
+  const i = STEM.pages.findIndex(x => x.name === 'product-tutors'); if (i >= 0) STEM.pages.splice(i, 1);
+  STEM.pages.push({ name: 'product-tutors', match: r => r === 'tutors' ? {} : null, title: () => 'Tutors', async render(el) {
+    const p = STEM.products.get('tutors'), u = me(), L = STEM.lp;
+    if (STEM.products.state('tutors') === 'off') { el.innerHTML = ui.band('Tutors', 'This part of Askolar is switched off at the moment.'); return; }
+    const list = await safe(() => store().tutorDirectory(), []);
+    const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#signup-tutor">I want to tutor</a>'
+      : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a><a class="btn ghost" href="#my/tutors/mine">My requests</a>`;
+    const visual = list.length ? L.frame(`<div class="tgrid one">${list.slice(0, 2).map(t => card(t)).join('')}</div>`, '') : L.frame(`<div class="dempty"><p>Tutors appear here after the Askolar team checks them.</p></div>`, '');
+    el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Askolar team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
+        visual: visual + `<div class="lfloat a">${ico('shield')}<span><b>ID and reference checked</b><small>by the Askolar team</small></span></div>` }) +
+      L.sec('Find a tutor', `${list.length} checked tutor${list.length === 1 ? '' : 's'}`, '<div class="tfind"></div>') +
+      L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
+        ['Agree', 'When the tutor accepts, you write to each other in Askolar and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
+      L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Askolar team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
+        ['users', 'Parents decide in person', 'Only a parent account can ask for an in-person session. Students ask for online ones.'], ['key', 'No home addresses', 'A request names only an area. Parents arrange in-person details by phone.'],
+        ['message', 'Messages on Askolar', 'You write only after the tutor accepts. The Askolar team can read messages to keep children safe.'], ['file', 'A tutor agreement', 'Every tutor accepts the safety rules before they can be listed.'],
+        ['flag', 'Report and pause', 'Report a profile at any time; the Askolar team can pause a tutor at once.']])) +
+      L.sec('Questions', '', L.faq([['Does Askolar take payments?', 'No. A tutor may show a price for information; you agree on it with the tutor.'], ['How do I become a tutor?', 'Create a tutor account, write your profile and accept the tutor agreement. The Askolar team then meets you to check your ID and calls a reference.'],
+        ['Can my child ask for a tutor?', 'Yes, for online sessions. For in-person sessions, a parent makes an Askolar account and asks.']])) + L.others('tutors');
+    finder(el.querySelector('.tfind'));
+  } });
+};
+overrideLanding();
+
+/* ---------- A tutor's public page ---------- */
+STEM.pages.push({
+  name: 'tutor', match: r => { const m = /^tutor\/([a-z0-9._-]{2,40})$/.exec(r); return m ? { username: m[1] } : null; },
+  title: () => (STEM.state.tutorPage || {}).full_name || 'Tutor',
+  async render(el, { username }) {
+    el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+    const t = await safe(() => store().tutorPage(username), null);
+    if (!t) { el.innerHTML = ui.band('Tutor not found', 'This tutor is not listed on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
+    STEM.state.tutorPage = t;
+    const u = me(), own = u && u.id === t.user_id, canAsk = u && ['student', 'parent'].includes(u.role);
+    const av = t.availability || {}, hasAv = DAYS.some(([d]) => (av[d] || []).length);
+    el.innerHTML = `<div class="tpage" style="--tc:${hex(t.color)}"><div class="tbanner"><div class="wrap">
+        <div class="tid">${photo(t, 'tphoto big')}<div><h2>${E(t.full_name)}</h2><p class="thead">${E(t.headline)}</p>
+          <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Askolar</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Askolar</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p></div></div>
+        <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}</div>
+        ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Askolar team lists your profile.</p>` : ''}</div></div>
+      <div class="band"><div class="wrap tcols">
+        <section><h3>About</h3>${ui.richText(t.bio || '')}
+          ${t.review_list && t.review_list.length ? `<h3>Reviews</h3><div class="treviews">${t.review_list.map(r => `<article>${stars(r.stars)}<p>${E(r.comment || '')}</p><small>${E(r.author)} · ${E(ui.fmtDate(r.created_at))}</small></article>`).join('')}</div>` : ''}</section>
+        <aside class="tfacts">
+          <div><span>Teaches</span><p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p></div>
+          ${(t.grades || []).length ? `<div><span>Grades</span><p>${E(t.grades.join(', '))}</p></div>` : ''}
+          <div><span>How</span><p>${E(modes(t))}</p></div>
+          ${(t.languages || []).length ? `<div><span>Languages</span><p>${E(t.languages.join(', '))}</p></div>` : ''}
+          ${t.rate_note ? `<div><span>Price</span><p>${E(t.rate_note)}<br><small class="muted">Agreed with the tutor. Askolar takes no payments.</small></p></div>` : ''}
+          ${hasAv ? `<div><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+          <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
+        </aside></div></div></div>`;
+    const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
+    el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });
+    el.querySelector('.rep').onclick = () => STEM.reportDialog ? STEM.reportDialog({ target_type: 'tutor_profile', target_id: t.user_id, target_label: t.full_name, target_link: '#tutor/' + t.username }) : ui.toast('Write to the Askolar team about this profile.');
+  }
+});
+
+/* ---------- Asking for a session ---------- */
+const requestDialog = async t => {
+  const u = me(), parent = u.role === 'parent', R = await rules();
+  const canIn = t.in_person && parent, first = String(u.full_name || '').split(' ')[0];
+  const m = ui.modal(`<h3>Ask ${E(t.full_name)} for sessions</h3><form class="stackform reqf">
+    <label>Subject<select name="subject" required>${(t.subjects || []).map(s => `<option value="${E(subjName(s))}">${E(subjName(s))}</option>`).join('')}</select></label>
+    <fieldset class="choice"><legend>How</legend>${t.online ? '<label class="opt"><input type="radio" name="mode" value="online" checked><span><b>Online</b><small>Video call</small></span></label>' : ''}
+      ${t.in_person ? `<label class="opt${canIn ? '' : ' off'}"><input type="radio" name="mode" value="in_person" ${canIn ? (t.online ? '' : 'checked') : 'disabled'}><span><b>In person</b><small>${canIn ? E(t.areas || 'Agree on the place') : 'A parent asks for in-person sessions'}</small></span></label>` : ''}</fieldset>
+    <label class="areaf" hidden>Your area <small class="muted">(town or sub-city only, never your home address)</small><input name="area" maxlength="120" placeholder="e.g. Bahir Dar, Kebele 4"></label>
+    <div class="row2"><label>${parent ? 'Your child\'s first name' : 'Your first name'}<input name="learner_name" maxlength="40" value="${parent ? '' : E(first)}" ${parent ? 'required' : ''}></label>
+      <label>Grade<select name="learner_grade"><option value="">Choose…</option>${ui.grades.concat(['Grade 1-4', 'Grade 5-8', 'KG', 'University']).map(g => `<option ${!parent && u.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label></div>
+    <label>Good times <small class="muted">(e.g. Saturday mornings)</small><input name="times" maxlength="300"></label>
+    <label>What do you need help with?<textarea name="message" rows="3" maxlength="1000"></textarea></label>
+    <details class="trules" open><summary>${ico('shield')} Safety rules</summary><div>${ui.richText(R.family_rules)}</div></details>
+    <label class="check"><input type="checkbox" name="agree" required> I have read the safety rules</label>
+    ${!t.online && !canIn ? `<p class="badbox">This tutor only teaches in person, which a parent asks for. Ask a parent to make an Askolar account.</p>` : ''}
+    <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y" ${!t.online && !canIn ? 'disabled' : ''}>Send the request</button></div><p class="formmsg" aria-live="polite"></p></form>`, { wide: true });
+  const f = m.el.querySelector('.reqf'); m.el.querySelector('.c').onclick = () => m.close();
+  const sync = () => { const r = f.querySelector('input[name=mode]:checked'); f.querySelector('.areaf').hidden = !(r && r.value === 'in_person'); };
+  f.querySelectorAll('input[name=mode]').forEach(x => x.onchange = sync); sync();
+  f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'), mode = (f.querySelector('input[name=mode]:checked') || {}).value;
+    if (!mode) { msg.textContent = 'Choose how you want to learn.'; return; }
+    msg.textContent = 'Sending…';
+    try { await store().requestTutor({ tutor_id: t.user_id, subject: f.subject.value, mode, area: f.area.value, learner_name: f.learner_name.value, learner_grade: f.learner_grade.value, times: f.times.value, message: f.message.value, agree: f.agree.checked });
+      m.close(); ui.toast('Request sent. You will get a notification when the tutor answers.'); location.hash = 'my/tutors/mine'; }
+    catch (er) { msg.textContent = ui.err(er); } };
+};
+
+/* ---------- Conversations (after the tutor accepts) ---------- */
+const thread = async (box, r) => {
+  const u = me(), open = ['accepted', 'completed'].includes(r.status);
+  box.innerHTML = ui.loading;
+  const msgs = open ? await safe(() => store().tutorMessages(r.id), []) : [];
+  box.innerHTML = `<div class="tthread">${open ? (msgs.length ? msgs.map(x => `<div class="tmsg ${x.sender_id === u.id ? 'mine' : ''}"><p>${E(x.body)}</p><small>${E(D.ago(x.created_at))}</small></div>`).join('') : '<p class="muted">No messages yet. Say hello and agree on the first session.</p>')
+      : '<p class="muted">You can write to each other once the tutor accepts.</p>'}</div>
+    ${open ? `<form class="tsend"><textarea name="body" rows="2" maxlength="2000" placeholder="Write a message" aria-label="Message"></textarea><button class="btn y sm">Send</button></form>
+      <p class="tsafe">${ico('shield')} Never write a home address here. The Askolar team can read messages to keep children safe.</p>` : ''}`;
+  const f = box.querySelector('.tsend');
+  if (f) { const t = box.querySelector('.tthread'); t.scrollTop = t.scrollHeight;
+    f.onsubmit = async e => { e.preventDefault(); try { await store().sendTutorMessage(r.id, f.body.value); thread(box, r); } catch (er) { ui.toast(ui.err(er), 'bad'); } }; }
+};
+const reqCard = (r, side) => { const who = side === 'tutor' ? r.requester : r.tutor, [st, tone] = STATUS[r.status] || [r.status, ''];
+  return `<article class="treq" data-id="${E(r.id)}"><header><div><b>${E(r.subject)}</b> ${D.chip(r.mode === 'online' ? 'Online' : 'In person', '')} ${D.chip(st, tone)}</div><small>${E(D.ago(r.created_at))}</small></header>
+    <dl class="kv">${side === 'tutor' ? `<dt>From</dt><dd>${E((who || {}).name || '')} <small class="muted">(${E((who || {}).role === 'parent' ? 'parent' : 'student')})</small></dd>` : `<dt>Tutor</dt><dd><a href="#tutor/${E(r.tutor_username || '')}">${E((who || {}).name || '')}</a></dd>`}
+      ${r.learner_name ? `<dt>Learner</dt><dd>${E(r.learner_name)}${r.learner_grade ? ' · ' + E(r.learner_grade) : ''}</dd>` : ''}${r.area ? `<dt>Area</dt><dd>${E(r.area)}</dd>` : ''}${r.times ? `<dt>Times</dt><dd>${E(r.times)}</dd>` : ''}</dl>
+    ${r.message ? `<blockquote>${E(r.message)}</blockquote>` : ''}${r.tutor_note ? `<p class="note">${side === 'tutor' ? 'Your note' : 'The tutor wrote'}: ${E(r.tutor_note)}</p>` : ''}
+    <div class="row tacts"></div><div class="tconv"></div></article>`; };
+
+/* =================================================================== Dashboards */
+// Tutors: overview with the steps to be listed
+const steps = (t, R) => { const s = t ? t.status : 'draft';
+  return [[!!t && t.headline && (t.subjects || []).length && (t.bio || '').length >= 40, 'Write your profile', 'A headline, your subjects, how you teach and a few sentences about you.', '#my/tutors/profile'],
+    [!!t && !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), 'Accept the tutor agreement', 'The safety rules every tutor on Askolar follows.', '#my/tutors/profile#agree'],
+    [['submitted', 'approved'].includes(s), 'Send it for checking', 'One button at the end of your profile.', '#my/tutors/profile'],
+    [s === 'approved', 'Meet the Askolar team', 'They check your Fayda ID in person and call one reference. Your ID number is never stored.', ''],
+    [s === 'approved' && t.listed, 'Families can find you', 'You get a notification for every request.', '#my/tutors/page']]; };
+const tutorOverview = async el => {
+  el.innerHTML = D.head('My tutoring') + ui.loading;
+  const [t, reqs, R] = await Promise.all([safe(() => store().myTutorProfile(), null), safe(() => store().incomingTutorRequests(), []), rules()]);
+  const S = steps(t, R), s = t ? t.status : 'draft', next = S.find(x => !x[0]);
+  const waiting = reqs.filter(r => r.status === 'requested'), active = reqs.filter(r => r.status === 'accepted');
+  el.innerHTML = D.head(`Hello, ${E((me().full_name || '').split(' ')[0])}`, 'Your tutoring on Askolar.', `${t && s === 'approved' ? `<a class="btn ghost sm" href="#tutor/${E(me().username)}">${ico('globe')} My public page</a>` : ''}<a class="btn y sm" href="#my/tutors/profile">${ico('pen')} Edit my profile</a>`) +
+    (t && t.review_note && ['rejected', 'suspended'].includes(s) ? `<div class="badbox">${ico('message')} <b>From the Askolar team:</b> ${E(t.review_note)}</div>` : '') +
+    D.stats([{ label: 'Profile', value: (PSTATUS[s] || [s])[0], icon: 'user', tone: s === 'approved' ? '#16a34a' : '#d97706', href: '#my/tutors/profile' }, { label: 'New requests', value: waiting.length, icon: 'inbox', tone: waiting.length ? '#d97706' : '#64748b', href: '#my/tutors/requests' },
+      { label: 'Active', value: active.length, icon: 'users', tone: '#059669', href: '#my/tutors/requests' }, { label: 'Finished', value: reqs.filter(r => r.status === 'completed').length, icon: 'check', tone: '#7c3aed', href: '#my/tutors/requests' }]) +
+    `<div class="dgrid">${D.panel('Getting listed', `<ol class="tstepper">${S.map(([done, title, sub, href], i) => `<li class="${done ? 'done' : next && next[1] === title ? 'now' : ''}"><span>${done ? ico('check') : i + 1}</span><div>${href && !done ? `<a href="${href}"><b>${E(title)}</b></a>` : `<b>${E(title)}</b>`}<small>${E(sub)}</small></div></li>`).join('')}</ol>`)}
+      ${D.panel('New requests', waiting.length ? D.rows(waiting.slice(0, 5).map(r => D.row({ href: '#my/tutors/requests', icon: 'inbox', tone: '#d97706', title: `${r.subject} · ${r.mode === 'online' ? 'online' : 'in person'}`, sub: `${(r.requester || {}).name || ''} · ${D.ago(r.created_at)}` }))) : D.empty(s === 'approved' ? 'No new requests. Families see your profile in Find a tutor.' : 'Requests arrive here once you are listed.'), '<a href="#my/tutors/requests">All →</a>')}</div>`;
+};
+
+// Tutors: the profile editor with a live preview
+add('profile', async el => {
+  if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
+  el.innerHTML = D.head('My tutor profile') + ui.loading;
+  const [t0, R] = await Promise.all([safe(() => store().myTutorProfile(), null), rules()]);
+  const t = { headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', availability: {}, color: '#059669', listed: true, status: 'draft', ...(t0 || {}) };
+  let pic = t.photo || '';
+  const agreed = !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), s = t.status;
+  const chip = (name, val, on) => `<label class="tchip"><input type="checkbox" name="${name}" value="${E(val)}" ${on ? 'checked' : ''}><span>${E(name === 'subjects' ? subjName(val) : val)}</span></label>`;
+  el.innerHTML = D.head('My tutor profile', 'What families see. Changes save when you press Save.', `${D.chip((PSTATUS[s] || [s])[0], (PSTATUS[s] || [])[1] || '')}`) +
+    `<form class="tform"><div class="scols"><div class="scol">
+      ${D.panel('About you', `<div class="row tphotorow"><span class="tpp"></span><label class="btn ghost sm upl">${ico('image')} Choose a photo<input type="file" accept="image/png,image/jpeg,image/webp" class="fphoto" hidden></label><button type="button" class="btn ghost sm rmp">Remove</button></div>
+        <label>Headline<input name="headline" maxlength="120" placeholder="e.g. Maths and physics for grades 9 to 12" value="${E(t.headline)}"></label>
+        <label>About you <small class="muted">(your studies, experience and how you teach; at least 40 letters)</small><textarea name="bio" rows="6" maxlength="4000">${E(t.bio)}</textarea></label>
+        <label>Profile colour<input name="color" type="color" value="${E(hex(t.color))}"></label>`)}
+      ${D.panel('What you teach', `<p class="lbl">Subjects</p><div class="tchoose">${SUBJECTS().map(([k]) => chip('subjects', k, t.subjects.includes(k))).join('')}</div>
+        <p class="lbl">Grades</p><div class="tchoose">${GRADES.map(g => chip('grades', g, t.grades.includes(g))).join('')}</div>
+        <p class="lbl">Languages</p><div class="tchoose">${LANGS.map(g => chip('languages', g, t.languages.includes(g))).join('')}</div>`)}
+      ${D.panel('How and when', `<label class="check"><input type="checkbox" name="online" ${t.online ? 'checked' : ''}> Online sessions</label>
+        <label class="check"><input type="checkbox" name="in_person" ${t.in_person ? 'checked' : ''}> In-person sessions <small class="muted">(asked for by parents)</small></label>
+        <label class="areasf">Where you go <small class="muted">(towns or sub-cities only)</small><input name="areas" maxlength="200" placeholder="e.g. Bahir Dar, Dangila" value="${E(t.areas)}"></label>
+        <label>Price <small class="muted">(optional, information only: Askolar takes no payments)</small><input name="rate_note" maxlength="80" placeholder="e.g. 250 birr per hour" value="${E(t.rate_note)}"></label>
+        <p class="lbl">When you are usually free</p><table class="tav edit"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([sl]) => `<td><input type="checkbox" name="av" value="${d}:${sl}" aria-label="${l} ${sl}" ${((t.availability || {})[d] || []).includes(sl) ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}</table>
+        <label class="check"><input type="checkbox" name="listed" ${t.listed !== false ? 'checked' : ''}> Show my profile in Find a tutor (once checked)</label>`)}
+    </div><div class="scol">
+      ${D.panel('Preview', '<div class="tprev"></div><p class="muted small">This is how families see you in Find a tutor.</p>')}
+      ${D.panel('Tutor agreement', `<div id="agree" class="trules"><div>${ui.richText(R.tutor_agreement)}</div></div>${agreed ? `<p class="okline">${ico('check')} You accepted it on ${E(ui.fmtDate(t.agreed_at))}.</p>` : '<button type="button" class="btn y sm agreeb">I accept the tutor agreement</button>'}`)}
+      ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Askolar team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Askolar team will contact you to see your Fayda ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
+        : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>When your profile is ready and you accepted the agreement, send it to the Askolar team. They check your Fayda ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed ? '' : 'disabled'}>Send for checking</button>${agreed ? '' : '<p class="muted small">Accept the agreement first.</p>'}`)}
+    </div></div><div class="row end sticky-save"><p class="formmsg" aria-live="polite"></p><button class="btn y">Save</button></div></form>`;
+  const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
+  const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
+    return { headline: f.headline.value, bio: f.bio.value, color: f.color.value, subjects: all('subjects'), grades: all('grades'), languages: all('languages'), online: f.online.checked, in_person: f.in_person.checked,
+      areas: f.in_person.checked ? f.areas.value : '', rate_note: f.rate_note.value, availability: av, listed: f.listed.checked, photo: pic }; };
+  const preview = () => { el.querySelector('.tpp').innerHTML = photo({ photo: pic, color: f.color.value, full_name: me().full_name }); f.querySelector('.areasf').hidden = !f.in_person.checked;
+    el.querySelector('.tprev').innerHTML = card({ ...fields(), full_name: me().full_name, verified: s === 'approved' }, false); };
+  f.oninput = preview; preview();
+  f.querySelector('.fphoto').onchange = async e => { try { pic = await readImage(e.target.files[0]); preview(); } catch (er) { ui.toast(ui.err(er), 'bad'); } e.target.value = ''; };
+  f.querySelector('.rmp').onclick = () => { pic = ''; preview(); };
+  const save = async (quiet) => { const m = f.querySelector('.formmsg'); m.textContent = 'Saving…'; try { await store().saveTutorProfile(fields()); m.textContent = ''; if (!quiet) ui.toast('Saved'); return true; } catch (er) { m.textContent = ui.err(er); return false; } };
+  f.onsubmit = async e => { e.preventDefault(); await save(); };
+  const ag = f.querySelector('.agreeb'); if (ag) ag.onclick = async () => { if (!await save(true)) return; try { await store().acceptTutorAgreement(); ui.toast('Thank you. You accepted the tutor agreement.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
+  const sb = f.querySelector('.subm'); if (sb) sb.onclick = async () => { if (!await save(true)) return; try { await store().submitTutorProfile(); ui.toast('Sent. The Askolar team will contact you.'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
+  const wd = f.querySelector('.wd'); if (wd) wd.onclick = async () => { try { await store().withdrawTutorProfile(); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
+  if (location.hash.endsWith('#agree')) setTimeout(() => { const a = el.querySelector('#agree'); if (a) a.scrollIntoView({ block: 'center' }); }, 50);
+});
+
+// Tutors: incoming requests
+let rtab = 'new';
+add('requests', async el => {
+  if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
+  el.innerHTML = D.head('Requests', 'Families who asked you for sessions.') + ui.loading;
+  const reqs = await safe(() => store().incomingTutorRequests(), []);
+  const G = { new: reqs.filter(r => r.status === 'requested'), active: reqs.filter(r => r.status === 'accepted'), past: reqs.filter(r => ['declined', 'cancelled', 'completed'].includes(r.status)) };
+  el.innerHTML = D.head('Requests', 'Families who asked you for sessions. Accept to start writing to each other.') +
+    `<div class="tabs" role="tablist">${[['new', 'New'], ['active', 'Active'], ['past', 'Past']].map(([k, l]) => `<button role="tab" data-t="${k}" class="${k === rtab ? 'on' : ''}" aria-selected="${k === rtab}">${l} <span class="badge">${G[k].length}</span></button>`).join('')}</div><div class="tlist2"></div>`;
+  const box = el.querySelector('.tlist2');
+  const draw = () => { const list = G[rtab];
+    box.innerHTML = list.length ? list.map(r => reqCard(r, 'tutor')).join('') : D.empty({ new: 'No new requests.', active: 'No active families yet.', past: 'Nothing here yet.' }[rtab]);
+    box.querySelectorAll('.treq').forEach(a => { const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
+      const act = async (st, note) => { try { await store().setTutorRequest(r.id, st, note); ui.toast({ accepted: 'Accepted. You can now write to each other.', declined: 'Declined', completed: 'Marked as finished', cancelled: 'Cancelled' }[st]); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+      if (r.status === 'requested') { acts.innerHTML = '<input class="tnote" maxlength="500" placeholder="A short note (optional)" aria-label="Note"><button class="btn y sm ac">Accept</button><button class="btn ghost sm dc">Decline</button>';
+        acts.querySelector('.ac').onclick = () => act('accepted', acts.querySelector('.tnote').value); acts.querySelector('.dc').onclick = () => act('declined', acts.querySelector('.tnote').value); }
+      if (r.status === 'accepted') { acts.innerHTML = '<button class="btn ghost sm cv">Messages</button><button class="btn ghost sm fin">Mark as finished</button><button class="btn ghost sm cn">Cancel</button>';
+        acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.fin').onclick = () => act('completed'); acts.querySelector('.cn').onclick = async () => { if (await ui.confirm('Cancel these sessions?', 'Cancel sessions', true)) act('cancelled'); }; }
+      if (r.status === 'completed') { acts.innerHTML = '<button class="btn ghost sm cv">Messages</button>'; acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); } }); };
+  el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { rtab = b.dataset.t; el.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); draw(); });
+  draw();
+});
+add('reviews', async el => {
+  if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
+  const t = await safe(() => store().tutorPage(me().username), null), list = (t && t.review_list) || [];
+  el.innerHTML = D.head('Reviews', 'What families wrote after finished sessions.') + (list.length ? `<div class="treviews">${list.map(r => `<article>${stars(r.stars)}<p>${E(r.comment || '')}</p><small>${E(r.author)} · ${E(ui.fmtDate(r.created_at))}</small></article>`).join('')}</div>` : D.empty('No reviews yet. Families can review after you mark sessions as finished.'));
+});
+add('page', async () => { location.replace('#tutor/' + me().username); });
+
+// Families: find a tutor, my requests, safety
+const familyOverview = async el => {
+  el.innerHTML = D.head('Find a tutor', role() === 'student' ? 'Ask a checked tutor for online sessions. For in-person sessions, a parent asks.' : role() === 'parent' ? 'Ask a checked tutor for sessions online or at home.' : 'Tutors checked by the Askolar team.', ['student', 'parent'].includes(role()) ? `<a class="btn ghost sm" href="#my/tutors/mine">${ico('inbox')} My requests</a>` : '') + '<div class="tfind"></div>';
+  finder(el.querySelector('.tfind'), { inApp: true });
+};
+add('overview', async el => role() === 'tutor' ? tutorOverview(el) : familyOverview(el));
+add('mine', async el => {
+  el.innerHTML = D.head('My requests') + ui.loading;
+  const [reqs, revs, dir] = await Promise.all([safe(() => store().myTutorRequests(), []), safe(() => store().myTutorReviews(), []), safe(() => store().tutorDirectory(), [])]);
+  const uname = Object.fromEntries(dir.map(t => [t.user_id, t.username])); reqs.forEach(r => { r.tutor_username = uname[r.tutor_id] || ''; });
+  const done = new Set(revs.map(r => r.request_id));
+  el.innerHTML = D.head('My requests', 'Your requests to tutors. When a tutor accepts, you can write to each other here.', `<a class="btn y sm" href="#my/tutors">${ico('search')} Find a tutor</a>`) +
+    (reqs.length ? `<div class="tlist2">${reqs.map(r => reqCard(r, 'family')).join('')}</div>` : D.empty('You have not asked a tutor yet.', '<a class="btn sm" href="#my/tutors">Find a tutor</a>'));
+  el.querySelectorAll('.treq').forEach(a => { const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
+    if (['accepted', 'completed'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cv">Messages</button>'); acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); }
+    if (['requested', 'accepted'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cn">Cancel</button>');
+      acts.querySelector('.cn').onclick = async () => { if (!await ui.confirm('Cancel this request?', 'Cancel request', true)) return; try { await store().setTutorRequest(r.id, 'cancelled'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } }; }
+    if (r.status === 'completed' && !done.has(r.id)) { acts.insertAdjacentHTML('beforeend', '<button class="btn y sm rv">Write a review</button>'); acts.querySelector('.rv').onclick = () => reviewDialog(r); }
+    if (done.has(r.id)) acts.insertAdjacentHTML('beforeend', `<span class="okline">${ico('check')} Reviewed</span>`);
+    if (r.status === 'accepted') thread(a.querySelector('.tconv'), r); });
+});
+const reviewDialog = r => {
+  const m = ui.modal(`<h3>Review ${E((r.tutor || {}).name || 'the tutor')}</h3><form class="stackform rvf"><fieldset class="starpick" aria-label="Stars">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === 5 ? 'checked' : ''}><span>${'★'.repeat(n)}</span></label>`).join('')}</fieldset>
+    <label>A few words for other families <small class="muted">(optional)</small><textarea name="comment" rows="3" maxlength="1000"></textarea></label><div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Post the review</button></div><p class="formmsg"></p></form>`);
+  const f = m.el.querySelector('.rvf'); m.el.querySelector('.c').onclick = () => m.close();
+  f.onsubmit = async e => { e.preventDefault(); try { await store().reviewTutor(r.id, r.tutor_id, +f.querySelector('input[name=stars]:checked').value, f.comment.value); m.close(); ui.toast('Thank you for your review'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
+};
+add('safety', async el => {
+  const R = await rules();
+  el.innerHTML = D.head('Safety', 'The rules every family and tutor on Askolar follows.') + `<div class="dgrid2">${D.panel('For families', `<div class="trules">${ui.richText(R.family_rules)}</div>`)}${D.panel('What every tutor agrees to', `<div class="trules">${ui.richText(R.tutor_agreement)}</div>`)}</div>
+    <p class="note">${ico('shield')} Something worrying? Use <b>Report</b> on the tutor's page, or tell a teacher or the Askolar team at once.</p>`;
+});
+
+/* =================================================================== Admin → Tutors (the Askolar team) */
+let afilter = 'submitted';
+const adminTutors = async el => {
+  if (!ui.isAdmin()) { el.innerHTML = D.head('Not available'); return; }
+  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their Fayda ID in person and one reference. Never write an ID number here.') + ui.loading;
+  const [list, R] = await Promise.all([safe(() => store().listTutorProfiles(), []), rules()]);
+  const F = [['submitted', 'Waiting'], ['approved', 'Listed'], ['rejected', 'Needs changes'], ['suspended', 'Paused'], ['draft', 'Drafts']];
+  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their Fayda ID in person and one reference. Never write an ID number here.') +
+    `<div class="tabs" role="tablist">${F.map(([k, l]) => `<button role="tab" data-f="${k}" class="${k === afilter ? 'on' : ''}">${l} <span class="badge">${list.filter(t => t.status === k).length}</span></button>`).join('')}</div>
+    <div class="alist">${list.filter(t => t.status === afilter).map(t => `<article class="treq" data-id="${E(t.user_id)}"><header><div class="row">${photo(t, 'tphoto sm')}<div><b>${E(t.full_name)}</b> <small class="muted">${E(t.username)}</small><br><small>${E(t.headline)}</small></div></div>${D.chip((PSTATUS[t.status] || [t.status])[0], (PSTATUS[t.status] || [])[1] || '')}</header>
+      <p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p><p class="muted small">${E(modes(t))}${t.submitted_at ? ' · sent ' + E(D.ago(t.submitted_at)) : ''}${t.agreed_at ? ' · agreement accepted' : ' · agreement not accepted'}</p>
+      <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their Fayda ID in person, and it matches the name</label>
+        <label class="check"><input type="checkbox" class="rfc" ${t.reference_checked ? 'checked' : ''}> I called a reference (a school, an employer or a family they taught)</label>
+        <label>Note to the tutor <small class="muted">(they see it)</small><input class="rnote" maxlength="1000" value="${E(t.review_note || '')}"></label></div>
+      <div class="row"><a class="btn ghost sm" href="#tutor/${E(t.username)}">See the profile</a>${t.status !== 'approved' ? '<button class="btn y sm ap">List the tutor</button>' : ''}${['submitted', 'approved'].includes(t.status) ? '<button class="btn ghost sm rj">Needs changes</button>' : ''}${t.status === 'approved' ? '<button class="btn ghost sm sp">Pause</button>' : ''}<button class="btn ghost sm sv">Save the checks</button></div></article>`).join('') || D.empty('Nobody here.')}</div>
+    ${D.panel('Agreement texts', `${R.starter ? `<p class="badbox">${ico('clock')} These are starter texts. Check them, and replace them with your own agreement, before you open Tutors to families.</p>` : ''}
+      <form class="stackform agf"><label>Tutor agreement (tutors accept it before they can be listed)<textarea name="tutor_agreement" rows="8">${E(R.tutor_agreement)}</textarea></label>
+      <label>Safety rules for families (shown when they ask for a session)<textarea name="family_rules" rows="6">${E(R.family_rules)}</textarea></label>
+      <p class="muted small">Changing the tutor agreement asks every tutor to accept it again.</p><div class="row end"><button class="btn y">Save the texts</button></div><p class="formmsg"></p></form>`)}`;
+  el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { afilter = b.dataset.f; STEM.route({ keepScroll: true }); });
+  el.querySelectorAll('.alist .treq').forEach(a => { const id = a.dataset.id, val = () => ({ id_checked: a.querySelector('.idc').checked, reference_checked: a.querySelector('.rfc').checked, review_note: a.querySelector('.rnote').value.trim() });
+    const go = async (f, msg) => { try { await store().adminSetTutor(id, { ...val(), ...f }); ui.toast(msg); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+    const b = s => a.querySelector(s);
+    if (b('.ap')) b('.ap').onclick = () => go({ status: 'approved' }, 'Listed: families can now find this tutor');
+    if (b('.rj')) b('.rj').onclick = () => { if (!val().review_note) { ui.toast('Write a note so the tutor knows what to change', 'bad'); return; } go({ status: 'rejected' }, 'Sent back with your note'); };
+    if (b('.sp')) b('.sp').onclick = async () => { if (await ui.confirm('Pause this tutor? Families no longer see the profile.', 'Pause', true)) go({ status: 'suspended' }, 'Paused'); };
+    b('.sv').onclick = () => go({}, 'Saved'); });
+  const f = el.querySelector('.agf');
+  f.onsubmit = async e => { e.preventDefault(); try { await store().saveTutorRules({ tutor_agreement: f.tutor_agreement.value.trim(), family_rules: f.family_rules.value.trim() }); ui.toast('Saved'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
+};
+(P.admin = P.admin || {}).tutors = adminTutors;
+})();

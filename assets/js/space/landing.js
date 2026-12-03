@@ -1,4 +1,4 @@
-/* Askolar product landing pages: #studio, #tutors, #projects, #academy, #challenges and #community.
+/* Askolar product landing pages: #labs, #tutors, #projects, #academy, #challenges and #community.
    They replace the simpler pages in pages.js (the school and club pages there stay).
    Each page has its own shape: a hero with a real or example preview, what it does, who it is for, how it works,
    and a way into the app (#my/<product>). Anything shown as an example is labelled "Example screen":
@@ -30,16 +30,18 @@ const counts = () => { const pub = STEM.state.labs.filter(l => l.published !== f
   return { labs: pub.length, subjects: STEM.state.subjects.filter(s => s.published !== false).length, studios: STEM.STUDIOS.filter(x => pub.some(l => l.id === x.id)).length }; };
 
 // Replace the simple product pages from pages.js with these
+// Studio is now Labs: the old address opens the new one
+STEM.pages.push({ name: 'studio-alias', match: r => r === 'studio' ? {} : null, render() { location.replace('#labs'); } });
 const page = (id, render) => {
   const i = STEM.pages.findIndex(x => x.name === 'product-' + id); if (i >= 0) STEM.pages.splice(i, 1);
-  STEM.pages.push({ name: 'product-' + id, match: r => r === id ? {} : null, title: () => STEM.products.get(id).name, async render(el) {
+  STEM.pages.push({ name: 'product-' + id, match: r => r === STEM.productPath(id) ? {} : null, title: () => STEM.products.get(id).name, async render(el) {
     const p = STEM.products.get(id);
     if (STEM.products.state(id) === 'off') { el.innerHTML = ui.band(E(p.name), 'This part of Askolar is switched off at the moment.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; return; }
     el.classList.add('landing'); el.style.setProperty('--pc', p.color); await render(el, p);
   } });
 };
 
-/* ---------- Askolar Studio: a real lab runs in the hero ---------- */
+/* ---------- Labs: a real lab runs in the hero ---------- */
 const pj = (t, k, c, st) => `<div class="pjcard" style="--c:${c}"><span class="pjthumb">${ico(k)}</span><b>${t}</b><small>${st}</small></div>`;
 const DEMOS = [['pendulum-energy', 'Pendulum'], ['reaction-mixer', 'Reactions'], ['unit-circle', 'Unit circle'], ['heart-detail', 'Heart']];
 page('studio', async (el, p) => {
@@ -80,37 +82,13 @@ page('studio', async (el, p) => {
   if (demos.length) show(demos[0][0]); else box.innerHTML = '<p class="empty">No labs are published yet.</p>';
 });
 
-/* ---------- Askolar Tutors: an example of the booking screen, and the safety rules ---------- */
-const days = () => { const out = [], d = new Date(); for (let i = 0; i < 6; i++) { const x = new Date(d.getTime() + i * 864e5); out.push([x.toLocaleDateString('en', { weekday: 'short' }), x.getDate()]); } return out; };
-const tcard = (n, s, w, r, star) => `<div class="tcard2"><span class="avatar">${initials(n)}</span><div><b>${n}</b><small>${s}</small><small>${ico('compass')} ${w}</small></div><div class="tside"><b>${r}</b><small>${ico('star')} ${star}</small></div></div>`;
-page('tutors', async (el, p) => {
-  const ds = days(), preview = STEM.products.state('tutors') === 'preview';
-  const mock = L.frame(`<div class="bk"><p class="bkh"><b>Book a session</b><small>Mathematics · Grade 10</small></p>
-      <div class="dstrip">${ds.map(([w, n], i) => `<span class="${i === 1 ? 'on' : ''}"><small>${w}</small><b>${n}</b></span>`).join('')}</div>
-      <div class="slots">${['9:00', '10:30', '14:00', '16:00'].map((t, i) => `<span class="${i === 2 ? 'on' : ''}">${t}</span>`).join('')}</div>
-      ${tcard('Hana T.', 'Mathematics · Grades 9–12', 'Bahir Dar · home or online', '350 Br/h', '4.9')}${tcard('Dawit M.', 'Physics · Grades 11–12', 'Adama · online', '300 Br/h', '4.8')}
-      <p class="bkfoot">${ico('shield')} Guardian approval needed · Pay after the tutor accepts</p></div>`);
-  el.innerHTML = L.hero({ p, title: 'The right tutor, checked and close by.', lead: 'Parents and students will find approved tutors for kindergarten to grade 12, for lessons at home or online, with a guardian in charge of every booking for a child.',
-      ctas: preview ? `${me() ? `<a class="btn y" href="#my/tutors">See what is coming ${ico('arrow')}</a>` : '<a class="btn y" href="#signup">Create a free account</a>'}<a class="btn ghost" href="#studio">Meanwhile, try Askolar Studio</a>` : open(p),
-      visual: mock + `<div class="lfloat a">${ico('shield')}<span><b>Fayda ID checked</b><small>and references</small></span></div>` }) +
-    (preview ? `<div class="lband soonb"><div class="lwrap"><p>${ico('clock')} <b>Askolar Tutors is not open yet.</b> The screens above are examples. Bookings and payments open in Phase 3, after the safety checks are in place.</p></div></div>` : '') +
-    L.sec('How it will work', '', L.steps([['Search', 'By subject, grade, language and area: region, city, sub-city or neighbourhood.'], ['Compare', 'Checked qualifications, prices in Birr and reviews from real lessons only.'],
-      ['Request', 'A trial, one lesson or weekly lessons, at home or online.'], ['Approve and pay', 'A guardian approves a child’s booking. Pay with telebirr, CBE Birr or a card; a booking is confirmed only when the payment is checked.']])) +
-    L.sec('Safety comes first', 'Lessons often happen in a family’s home, so every rule below is built in, not optional.', L.feats([['shield', 'Approved tutors only', 'Askolar checks each tutor’s Fayda ID, documents and references before their profile appears.'],
-      ['key', 'Addresses stay private', 'A home address is shared only after a booking is confirmed, and only with that tutor.'], ['message', 'Messages on Askolar', 'Phone numbers stay hidden until a booking is confirmed.'],
-      ['users', 'Guardians decide', 'A parent or guardian approves every booking for a child and can see the messages.'], ['file', 'A safety agreement', 'The guardian and the tutor both accept it before a home visit.'], ['flag', 'Report a problem', 'Anyone can report a tutor or a lesson; an admin reviews every report.']])) +
-    L.sec('For families and for tutors', '', L.uses([['Parents and guardians', 'users', ['Find checked tutors near you', 'Approve and pay for each booking', 'See lessons, notes and reviews']],
-      ['Students', 'user', ['Help with the subject you find hard', 'Lessons at home or online', 'Practise in Askolar Studio between lessons']],
-      ['Tutors', 'school', ['A profile with your checked qualifications', 'Set your own hours and prices', 'Get paid for confirmed lessons']]])) +
-    L.sec('Questions', '', L.faq([['When does it open?', 'In Phase 3, once tutor approval, guardian approval and payments are all working and checked.'], ['How do I become a tutor?', 'When it opens you apply with your Fayda ID, documents and two references. Askolar approves each tutor by hand.'],
-      ['Is it only for one city?', 'No. Tutors and families anywhere will be able to use it, with search by region, city and neighbourhood.']])) + L.others('tutors');
-});
+/* ---------- Tutors: see tutors.js (real tutors, not examples) ---------- */
 
-/* ---------- Projects are part of Askolar Studio now: the old address opens Studio ---------- */
+/* ---------- Projects are part of Labs now: the old address opens Studio ---------- */
 { const i = STEM.pages.findIndex(x => x.name === 'product-projects'); if (i >= 0) STEM.pages.splice(i, 1);
-  STEM.pages.push({ name: 'product-projects', match: r => r === 'projects' ? {} : null, render() { location.replace('#studio'); } }); }
+  STEM.pages.push({ name: 'product-projects', match: r => r === 'projects' ? {} : null, render() { location.replace('#labs'); } }); }
 
-/* ---------- Askolar Academy ---------- */
+/* ---------- Academy ---------- */
 const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const st = (v, l, c) => `<div class="mstat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
@@ -132,12 +110,12 @@ page('academy', async (el, p) => {
   box.innerHTML = (list && list.length ? list : [STEM.DEFAULT_SCHOOL]).map(schoolCard).join('');
 });
 
-/* ---------- Askolar Challenges: bold, with an example table and leaderboard ---------- */
+/* ---------- Challenges: bold, with an example table and leaderboard ---------- */
 page('challenges', async (el, p) => {
   const c = counts(), row = (t, l, k, pts, st) => `<tr><td><b>${t}</b><small>${l}</small></td><td><span class="chip2">${k}</span></td><td><b>${pts}</b></td><td>${st}</td></tr>`;
   const lb = (n, pts, i) => `<li><span class="rank r${i}">${i}</span><span class="avatar sm">${initials(n)}</span><span class="bname">${n}</span><b>${pts}</b></li>`;
   el.innerHTML = L.hero({ p, tone: 'dark', title: 'Think it. Test it. <span class="hl">Win it.</span>', lead: 'Teachers set challenges inside the labs: find a value, finish a mission or write a report. Pass them to earn points and badges and climb your class leaderboard.',
-      ctas: `${open(p, 'See my challenges')}<a class="btn ghost" href="#studio">Practise in the labs</a>`,
+      ctas: `${open(p, 'See my challenges')}<a class="btn ghost" href="#labs">Practise in the labs</a>`,
       visual: L.frame(`<table class="mtable"><thead><tr><th>Challenge</th><th>Kind</th><th>Points</th><th></th></tr></thead><tbody>
         ${row('Find g with a pendulum', 'Pendulum and energy', 'Find a value', 30, '<span class="chip2 green">Passed</span>')}${row('Neutralise the acid', 'Titration lab', 'Lab mission', 20, '<span class="chip2 amber">Open</span>')}${row('Ohm’s law report', 'Ohm’s law', 'Lab report', 40, '<span class="chip2">New</span>')}</tbody></table>`) }) +
     `<div class="lband dark"><div class="lwrap">${L.stats([[c.labs, 'labs to set challenges in'], ['3', 'kinds of challenge'], ['Instant', 'marking when the answer is a value'], ['✓', 'answer keys stay on the server']])}</div></div>` +
@@ -148,7 +126,7 @@ page('challenges', async (el, p) => {
     L.cta(p, 'Ready for the next one?') + L.others('challenges');
 });
 
-/* ---------- Askolar Community: real stories, notices and clubs ---------- */
+/* ---------- Community: real stories, notices and clubs ---------- */
 page('community', async (el, p) => {
   el.innerHTML = L.hero({ p, title: 'Learn together, safely.', lead: 'Clubs, stories and notices from students and teachers. Students’ posts are checked by teachers, and anyone can report something that is not right.',
       ctas: `${me() ? `<a class="btn y" href="#my/community">Open the community ${ico('arrow')}</a><a class="btn ghost" href="#write">Write a story</a>` : '<a class="btn y" href="#signup">Join Askolar</a><a class="btn ghost" href="#blog">Read the blog</a>'}`,

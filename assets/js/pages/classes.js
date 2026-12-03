@@ -21,7 +21,7 @@ async function myStatus(posts) {
 }
 
 /* dashboard: upcoming classwork */
-// All classwork for the logged-in student, with its status (also used by the Askolar Academy dashboard)
+// All classwork for the logged-in student, with its status (also used by the Academy dashboard)
 STEM.classWork = async () => {
   const classes = await store().listClasses(), all = [];
   for (const c of classes) { const d = await store().getClass(c.id); const st = await myStatus(d.posts); d.posts.filter(p => st[p.id]).forEach(p => all.push({ p, c, s: st[p.id], link: linkFor(p) || '#class-' + c.id })); }
@@ -240,20 +240,23 @@ const ACCOUNT_KINDS = {
   student:  { icon: 'user', title: 'I am a student', line: 'Join your class with a code, or learn on your own with the labs, projects and challenges.', tone: '#2563eb' },
   educator: { icon: 'pen', title: 'I teach on my own', line: 'An independent teacher or tutor: make your own classes, courses and exams, and invite your students.', tone: '#059669' },
   teacher:  { icon: 'school', title: 'I teach at a school on Askolar', line: 'Your school already uses Askolar. Use the school teacher code, or wait for approval.', tone: '#7c3aed' },
-  school:   { icon: 'users', title: 'We are a school', line: 'Bring Askolar to your whole school. Tell us about your school and we will set it up with you.', tone: '#e11d48' }
+  school:   { icon: 'users', title: 'We are a school', line: 'Bring Askolar to your whole school. Tell us about your school and we will set it up with you.', tone: '#e11d48' },
+  tutor:    { icon: 'star', title: 'I tutor', line: 'Offer lessons online or at home. The Askolar team checks your ID and a reference, then families can find you.', tone: '#0891b2' },
+  parent:   { icon: 'home', title: 'I am a parent', line: 'Find a checked tutor for your child, and follow their learning.', tone: '#d97706' }
 };
 const pwField = n => `<label>Choose a password<input name="password" type="password" required minlength="${n}" autocomplete="new-password"><small class="note">At least ${n} characters.</small></label>
   <label>Type the password again<input name="password2" type="password" required minlength="${n}" autocomplete="new-password"></label>`;
 const userField = ph => `<label>Choose a username<input name="username" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="letters and numbers, e.g. ${ph}"></label>`;
 STEM.pages.push({
-  name: 'signup', match: r => r === 'signup' ? { kind: null } : /^signup-(student|educator|teacher|school)$/.test(r) ? { kind: r.slice(7) } : null,
+  name: 'signup', match: r => r === 'signup' ? { kind: null } : /^signup-(student|educator|teacher|school|tutor|parent)$/.test(r) ? { kind: r.slice(7) } : null,
   title: () => 'Create an account',
   render(el, { kind }) {
     if (STEM.state.user) { location.hash = 'dashboard'; return; }
     const ico = STEM.ico || (() => '');
     if (!kind) {
       el.innerHTML = `<div class="band loginband"><div class="wrap signwrap"><div class="signhead"><h2>Create your Askolar account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
-        <div class="kindgrid">${Object.entries(ACCOUNT_KINDS).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span><em>Continue ${ico('arrow')}</em></a>`).join('')}</div>
+        ${[['To learn', ['student', 'parent']], ['To teach', ['teacher', 'educator', 'tutor']], ['For a whole school', ['school']]].map(([h, ks]) => `<p class="kindh">${h}</p>
+        <div class="kindgrid">${ks.map(k => [k, ACCOUNT_KINDS[k]]).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span><em>Continue ${ico('arrow')}</em></a>`).join('')}</div>`).join('')}
         <p class="note center">Already have an account? <a href="#login">Log in</a></p></div></div>`;
       return;
     }
@@ -276,6 +279,13 @@ STEM.pages.push({
         <label>Full name<input name="full_name" required maxlength="80" autocomplete="name" placeholder="e.g. Ato Tesfaye Alemu"></label>
         <label>Subject(s) you teach<input name="subject" maxlength="40" placeholder="e.g. Physics, Maths"></label>
         ${userField('tesfaye.a')}${pwField(n)}`,
+      tutor: `<label>Full name <small class="muted">(as on your Fayda ID: the Askolar team checks it)</small><input name="full_name" required maxlength="80" autocomplete="name"></label>
+        <label>What you teach<input name="subject" maxlength="40" placeholder="e.g. Maths and physics, grades 9–12"></label>
+        ${userField('mekdes.a')}${pwField(n)}
+        <p class="note">Next you write your tutor profile. Families see it only after the Askolar team checks your ID in person and one reference.</p>`,
+      parent: `<label>Full name<input name="full_name" required maxlength="80" autocomplete="name"></label>
+        ${userField('tsehay.w')}${pwField(n)}
+        <p class="note">Parents can ask tutors for sessions online or at home. Your children keep their own student accounts.</p>`,
       school: `<h3 class="fsub">The school</h3>
         <label>School name<input name="sname" required maxlength="120" placeholder="e.g. Bahir Dar Academy"></label>
         <div class="row2"><label>City or town<input name="city" maxlength="80"></label><label>Region<input name="region" maxlength="80"></label></div>
@@ -314,11 +324,13 @@ STEM.pages.push({
       try { const r = await store().signup(data);
         msg.textContent = 'Account created. Logging in…'; await store().signIn(r.username, f.password.value);
         if (r.request) { ui.toast('Thank you! The Askolar team will contact you about your school.'); location.hash = 'dashboard'; }
+        else if (r.role === 'tutor') { ui.toast('Welcome! Write your tutor profile next.'); location.hash = 'my/tutors/profile'; }
+        else if (r.role === 'parent') { ui.toast('Welcome! Find a tutor for your child.'); location.hash = 'my/tutors'; }
         else if (r.role === 'educator') { ui.toast('Welcome! Create your first class and share its code with your students.'); location.hash = 'my/academy'; }
         else if (r.role === 'teacher') { ui.toast('Welcome! Your teacher account is ready. Create your first class.'); location.hash = 'my/academy'; }
         else if (r.role === 'pending') { try { sessionStorage.removeItem('branaSignupSchool'); } catch (er) {} ui.toast('Account created. The school\'s admin will approve it soon.'); location.hash = 'dashboard'; }
         else if (r.class_name) { ui.toast(`Welcome! You joined ${r.class_name}.`); location.hash = 'my/academy'; }
-        else { ui.toast('Welcome to Askolar! Start with a lab.'); location.hash = 'my/studio'; }
+        else { ui.toast('Welcome to Askolar! Start with a lab.'); location.hash = 'my/labs'; }
       } catch (er) { msg.textContent = ui.err(er); } };
   }
 });

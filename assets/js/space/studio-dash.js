@@ -1,4 +1,4 @@
-/* Askolar Studio dashboard: labs and projects together.
+/* Labs dashboard: labs and projects together.
    Students: a "continue" card, quick actions, subjects as tiles with progress rings, projects, and the next certificate.
    Teachers (school or independent): labs to use in class, with "Assign to a class", and no student-only progress.
    Labs: grouped by subject and topic, with search and filters. Templates: real starting projects that open in their studio.
@@ -29,7 +29,7 @@ const subjectTiles = (subs, labs, byLab, teach) => `<div class="stiles">${subs.m
   return `<div class="stile" style="--c:${E(s.color)}"><a class="stmain" href="#${E(s.id)}"><span class="stico">${ico(SUBICON[s.id] || 'layers')}</span>
       <span class="sttext"><b>${E(s.name)}</b><small>${all.length} labs${topics.length ? ' · ' + topics.map(E).join(', ') : ''}</small></span>
       ${teach ? '' : ring(p, s.color, `${s.name}: ${p}% completed`)}</a>
-    <div class="stfoot">${teach ? `<a href="#my/studio/teach" data-subject="${E(s.id)}">Assign a lab ${ico('arrow')}</a>` : next ? `<a href="#${E(next.id)}" title="${E(next.title)}">${byLab[next.id] ? 'Continue' : 'Next'}: ${E(next.title)}</a>` : '<span>All labs done ✓</span>'}</div></div>`; }).join('')}</div>`;
+    <div class="stfoot">${teach ? `<a href="#my/labs/teach" data-subject="${E(s.id)}">Assign a lab ${ico('arrow')}</a>` : next ? `<a href="#${E(next.id)}" title="${E(next.title)}">${byLab[next.id] ? 'Continue' : 'Next'}: ${E(next.title)}</a>` : '<span>All labs done ✓</span>'}</div></div>`; }).join('')}</div>`;
 
 /* ---------- Next certificate: the closest level still to reach ---------- */
 const nextCert = (subs, labs, byLab, certs) => {
@@ -49,50 +49,50 @@ const nextCert = (subs, labs, byLab, certs) => {
 add('overview', async (el, u) => {
   if (staff()) return teacherOverview(el, u);
   const first = E((u.full_name || u.username || '').split(' ')[0]);
-  el.innerHTML = D.head(`Hello, ${first}`, 'Your labs, projects and progress in Askolar Studio.') + ui.loading;
+  el.innerHTML = D.head(`Hello, ${first}`, 'Your labs, projects and progress in Labs.') + ui.loading;
   const { prog, certs, projects, labs, subs, byLab } = await data();
   const done = prog.filter(p => p.completed).length;
   const recent = prog.filter(p => labs.some(l => l.id === p.lab_id)).sort((a, b) => String(b.last_at || '').localeCompare(String(a.last_at || '')));
   const cur = recent.find(p => !p.completed) || recent[0], curLab = cur && labs.find(l => l.id === cur.lab_id), cs = curLab && subj(curLab.subject_id);
   const firstLab = labs.find(l => l.id === 'pendulum-energy') || labs[0];
   const nc = nextCert(subs, labs, byLab, certs);
-  el.innerHTML = D.head(`Hello, ${first}`, 'Your labs, projects and progress in Askolar Studio.') +
+  el.innerHTML = D.head(`Hello, ${first}`, 'Your labs, projects and progress in Labs.') +
     `<div class="shero">
       ${curLab ? `<a class="cont" href="#${E(curLab.id)}" style="--c:${E(cs.color)}"><span class="ckick">${cur.completed ? 'Open again' : 'Continue where you left off'}</span><b>${E(curLab.title)}</b>
           <span class="cmeta">${E(cs.name)}${curLab.branch ? ' · ' + E(curLab.branch) : ''} · ${E(hm(cur.seconds))} so far · ${E(D.ago(cur.last_at))}</span>
           <span class="cbtn">${cur.completed ? 'Open the lab' : 'Resume'} ${ico('arrow')}</span></a>`
         : `<a class="cont" href="#${E(firstLab.id)}" style="--c:${E(subj(firstLab.subject_id).color)}"><span class="ckick">Start here</span><b>${E(firstLab.title)}</b><span class="cmeta">${E(firstLab.blurb || '')}</span><span class="cbtn">Open your first lab ${ico('arrow')}</span></a>`}
       <div class="qacts">
-        <a href="#my/studio/labs">${ico('compass')}<span><b>Explore labs</b><small>${labs.length} labs in ${subs.length} subjects</small></span></a>
-        <a href="#my/studio/create">${ico('plus')}<span><b>New project</b><small>Open a project studio</small></span></a>
-        <a href="#my/studio/templates">${ico('bookmark')}<span><b>Start from a template</b><small>A ready brief and starting setup</small></span></a>
+        <a href="#my/labs/labs">${ico('compass')}<span><b>Explore labs</b><small>${labs.length} labs in ${subs.length} subjects</small></span></a>
+        <a href="#my/labs/create">${ico('plus')}<span><b>New project</b><small>Open a project studio</small></span></a>
+        <a href="#my/labs/templates">${ico('bookmark')}<span><b>Start from a template</b><small>A ready brief and starting setup</small></span></a>
         <a href="#code">${ico('code')}<span><b>Coding lab</b><small>Real Python in the browser</small></span></a>
       </div></div>` +
     `<div class="sstrip"><div><b>${done}</b><span>labs completed</span></div><div><b>${prog.length}</b><span>labs opened</span></div><div><b>${E(hm(prog.reduce((a, p) => a + (+p.seconds || 0), 0)))}</b><span>in the labs</span></div><div><b>${projects.length}</b><span>projects</span></div><div><b>${certs.length}</b><span>certificates</span></div></div>` +
-    `<section class="ssec"><div class="ssh"><h3>Your subjects</h3><a href="#my/studio/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, byLab, false)}</section>` +
-    `<section class="ssec"><div class="ssh"><h3>Your projects</h3><a href="#my/studio/projects">All projects ${ico('arrow')}</a></div><div class="pjrow">
-      <a class="pjnew" href="#my/studio/create">${ico('plus')}<b>New project</b><small>Pick a studio</small></a>
-      <a class="pjnew tpl" href="#my/studio/templates">${ico('bookmark')}<b>From a template</b><small>${TEMPLATES.length} ready briefs</small></a>
+    `<section class="ssec"><div class="ssh"><h3>Your subjects</h3><a href="#my/labs/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, byLab, false)}</section>` +
+    `<section class="ssec"><div class="ssh"><h3>Your projects</h3><a href="#my/labs/projects">All projects ${ico('arrow')}</a></div><div class="pjrow">
+      <a class="pjnew" href="#my/labs/create">${ico('plus')}<b>New project</b><small>Pick a studio</small></a>
+      <a class="pjnew tpl" href="#my/labs/templates">${ico('bookmark')}<b>From a template</b><small>${TEMPLATES.length} ready briefs</small></a>
       ${projects.slice(0, 4).map(p => { const k = KIND[p.kind] || KIND.other; return `<a class="pjc" href="#project-${E(p.id)}" style="--c:${E(k[2])}"><span class="pjthumb">${ico(k[3])}</span><b>${E(p.title || 'Untitled project')}</b><small>${E(k[0])} · ${p.is_public ? 'Published' : 'Draft'} · ${E(D.ago(p.updated_at))}</small></a>`; }).join('')}
     </div></section>` +
-    `<div class="dgrid">${D.panel('Recently opened', recent.length ? D.rows(recent.slice(0, 5).map(p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id); return D.row({ href: '#' + l.id, icon: SUBICON[s.id] || 'flask', tone: s.color, title: l.title, sub: `${s.name} · ${D.ago(p.last_at)}`, side: D.chip(...status(p)) }); })) : D.empty('You have not opened a lab yet.'), '<a href="#my/studio/mylabs">All →</a>')}
+    `<div class="dgrid">${D.panel('Recently opened', recent.length ? D.rows(recent.slice(0, 5).map(p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id); return D.row({ href: '#' + l.id, icon: SUBICON[s.id] || 'flask', tone: s.color, title: l.title, sub: `${s.name} · ${D.ago(p.last_at)}`, side: D.chip(...status(p)) }); })) : D.empty('You have not opened a lab yet.'), '<a href="#my/labs/mylabs">All →</a>')}
       ${D.panel('Next certificate', nc ? `<div class="ncert" style="--c:${E(nc.s.color)}">${ico('award')}<div><b>${E(nc.lv)} in ${E(nc.s.name)}</b><p>${nc.left > 0 ? `${nc.left} more ${E(nc.what)}.` : 'Ready: open My certificates to claim it.'}</p><a class="btn ghost sm" href="#${E(nc.s.id)}">Go to ${E(nc.s.name)}</a></div></div>` : D.empty('You have every certificate you can earn so far. Well done!'), '<a href="#certificates">Certificates →</a>')}</div>`;
 });
 
 /* ---------- Teachers: labs to use in class ---------- */
 const teacherOverview = async (el, u) => {
-  el.innerHTML = D.head('Askolar Studio for teachers', 'Use the labs in class, assign them to your classes, and set challenges in any lab.') + ui.loading;
+  el.innerHTML = D.head('Labs for teachers', 'Use the labs in class, assign them to your classes, and set challenges in any lab.') + ui.loading;
   const classes = await safe(() => store().listClasses(), []), mine = classes.filter(c => !u || c.owner_id === u.id || ui.isSchoolStaff());
   const labs = pub(), subs = subjects();
-  el.innerHTML = D.head('Askolar Studio for teachers', 'Use the labs in class, assign them to your classes, and set challenges in any lab.', '<a class="btn y sm" href="#my/studio/teach">' + ico('plus') + ' Assign a lab</a>') +
-    D.stats([{ label: 'Labs ready to use', value: labs.length, icon: 'flask', href: '#my/studio/labs' }, { label: 'Subjects', value: subs.length, icon: 'layers', tone: '#7c3aed', href: '#my/studio/subjects' },
-      { label: 'Project studios', value: STEM.STUDIOS.filter(x => labs.some(l => l.id === x.id)).length, icon: 'cube', tone: '#0891b2', href: '#my/studio/studios' }, { label: 'Your classes', value: mine.length, icon: 'users', tone: '#059669', href: '#classes' }]) +
-    `<section class="ssec"><div class="ssh"><h3>Subjects</h3><a href="#my/studio/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, {}, true)}</section>` +
+  el.innerHTML = D.head('Labs for teachers', 'Use the labs in class, assign them to your classes, and set challenges in any lab.', '<a class="btn y sm" href="#my/labs/teach">' + ico('plus') + ' Assign a lab</a>') +
+    D.stats([{ label: 'Labs ready to use', value: labs.length, icon: 'flask', href: '#my/labs/labs' }, { label: 'Subjects', value: subs.length, icon: 'layers', tone: '#7c3aed', href: '#my/labs/subjects' },
+      { label: 'Project studios', value: STEM.STUDIOS.filter(x => labs.some(l => l.id === x.id)).length, icon: 'cube', tone: '#0891b2', href: '#my/labs/studios' }, { label: 'Your classes', value: mine.length, icon: 'users', tone: '#059669', href: '#classes' }]) +
+    `<section class="ssec"><div class="ssh"><h3>Subjects</h3><a href="#my/labs/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, {}, true)}</section>` +
     `<div class="dgrid2">${D.panel('In class', `<ul class="checks"><li>Open any lab on the projector: it works full screen and offline.</li><li><b>Assign a lab</b> to a class: it appears in the class's classwork.</li><li>Set a <b>challenge</b> in a lab: a value to find, a mission or a lab report.</li><li>Students' lab reports come to you for marking.</li></ul>`)}
-      ${D.panel('Make a teaching project', `<p>Build a circuit, a 3D part or a molecule in a project studio to show the class, then publish it as an example.</p><a class="btn ghost sm" href="#my/studio/create">Open a project studio</a>`)}</div>`;
+      ${D.panel('Make a teaching project', `<p>Build a circuit, a 3D part or a molecule in a project studio to show the class, then publish it as an example.</p><a class="btn ghost sm" href="#my/labs/create">Open a project studio</a>`)}</div>`;
 };
 add('teach', async (el, u) => {
-  if (!staff()) { location.replace('#my/studio'); return; }
+  if (!staff()) { location.replace('#my/labs'); return; }
   el.innerHTML = D.head('Assign a lab to a class', 'Pick a class and the labs. Each one appears in the class\'s classwork, where students open it.') + ui.loading;
   const classes = (await safe(() => store().listClasses(), [])).filter(c => !c.archived && (ui.isSchoolStaff() || c.owner_id === u.id));
   const labs = pub(), subs = subjects();
@@ -115,7 +115,7 @@ add('teach', async (el, u) => {
   el.querySelectorAll('.lsubs button').forEach(b => b.onclick = () => { f.s = b.dataset.s; el.querySelectorAll('.lsubs button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
   draw();
 });
-document.addEventListener('click', e => { const a = e.target.closest('a[data-subject][href="#my/studio/teach"]'); if (a) try { sessionStorage.setItem('branaTeachSubject', a.dataset.subject); } catch (er) {} });
+document.addEventListener('click', e => { const a = e.target.closest('a[data-subject][href="#my/labs/teach"]'); if (a) try { sessionStorage.setItem('branaTeachSubject', a.dataset.subject); } catch (er) {} });
 
 /* ---------- Labs: by subject, then by topic ---------- */
 const labRow = (l, p, teach) => { const [st, tone] = status(p); return `<a class="lrow" href="#${E(l.id)}"><span class="lrtitle"><b>${E(l.title)}</b><small>${E(l.blurb || '')}</small></span>
@@ -185,7 +185,7 @@ add('create', async el => {
     `<div class="studgrid">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); if (!l) return ''; const kind = Object.keys(KIND).find(k => KIND[k][1] === s.id), k = KIND[kind] || KIND.other;
       const n = TEMPLATES.filter(t => t.kind === kind).length;
       return `<div class="studcard" style="--c:${E(k[2])}"><span class="pjthumb">${ico(k[3])}</span><b>${E(l.title)}</b><small>${E(s.tag)}</small><p>${E(l.blurb || '')}</p>
-        <div class="row"><a class="btn y sm" href="#${E(l.id)}">Start from scratch</a>${n ? `<a class="btn ghost sm" href="#my/studio/templates" data-tk="${E(kind)}">${n} template${n > 1 ? 's' : ''}</a>` : ''}</div></div>`; }).join('')}</div>`;
+        <div class="row"><a class="btn y sm" href="#${E(l.id)}">Start from scratch</a>${n ? `<a class="btn ghost sm" href="#my/labs/templates" data-tk="${E(kind)}">${n} template${n > 1 ? 's' : ''}</a>` : ''}</div></div>`; }).join('')}</div>`;
 });
 add('templates', async el => {
   const want = sessionStorage.getItem('branaTplKind') || ''; sessionStorage.removeItem('branaTplKind');
@@ -203,7 +203,7 @@ add('templates', async el => {
 });
 document.addEventListener('click', e => { const a = e.target.closest('a[data-tk]'); if (a) try { sessionStorage.setItem('branaTplKind', a.dataset.tk); } catch (er) {} });
 add('studios', async el => {
-  el.innerHTML = D.head('Project studios', 'Open-ended spaces to design and build. Saved work becomes a project on your profile.', '<a class="btn ghost sm" href="#my/studio/templates">' + ico('bookmark') + ' Templates</a>');
+  el.innerHTML = D.head('Project studios', 'Open-ended spaces to design and build. Saved work becomes a project on your profile.', '<a class="btn ghost sm" href="#my/labs/templates">' + ico('bookmark') + ' Templates</a>');
   const tmp = document.createElement('div'); await P.studio.create(tmp); el.insertAdjacentHTML('beforeend', tmp.querySelector('.studgrid').outerHTML);
 });
 })();

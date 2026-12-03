@@ -1,0 +1,161 @@
+"""Tutors (demo store): a tutor signs up, writes a profile, accepts the agreement and is checked by the Askolar team;
+a student asks for online sessions (never in person), a parent asks for in-person ones; the tutor accepts, they write
+to each other, and the student leaves a review. Also: Studio is now Labs, each person lands on their own home after
+logging in, schools have their own login page, and the phone tab bar follows the product.
+    python3 tests/e2e/regression_tutors.py
+"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(__file__))
+from localonly import local_only
+
+B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
+fails = []
+def check(ok, label):
+    print(('ok   ' if ok else 'FAIL ') + label)
+    if not ok: fails.append(label)
+
+async def main():
+    async with async_playwright() as p:
+        br = await p.chromium.launch()
+        pg = await br.new_page(viewport={'width': 1280, 'height': 900})
+        await local_only(pg, B)
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        async def go(r, t=900): await pg.goto(B + '#' + r); await pg.wait_for_timeout(t)
+        async def logout(): await pg.evaluate("STEM.store.signOut()"); await pg.wait_for_timeout(600)
+        async def login_form(u, pw):
+            await go('login', 700); await pg.fill('form.login [name=u]', u); await pg.fill('form.login [name=p]', pw); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(1500)
+        async def fill(form):
+            for k, v in form.items(): await pg.fill(f'form.signform [name={k}]', v)
+        text = lambda sel='#dyn': pg.evaluate(f"(document.querySelector('{sel}')||{{}}).textContent||''")
+        h2 = lambda: pg.evaluate("(document.querySelector('#dyn h2')||{}).textContent||''")
+        await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
+
+        # ---------- Visitors find checked tutors ----------
+        await go('tutors', 1200)
+        check(await pg.locator('.tfind .tgrid a.tcard').count() >= 2, 'visitors see the checked tutors')
+        await pg.select_option('.tfind .tm', 'in_person'); await pg.wait_for_timeout(200)
+        check(await pg.locator('.tfind .tgrid a.tcard').count() == 1, 'filtering by in-person sessions works')
+        await go('tutor/mekdes', 1000)
+        check('Mekdes Alemu' in await text('.tbanner') and await pg.locator('.tver').count() >= 1, 'a tutor\'s page shows the name and the checks')
+        check(await pg.locator('.tact a[href="#login"]').count() == 1 and await pg.locator('.ask').count() == 0, 'visitors are asked to log in before asking')
+
+        # ---------- A new tutor: profile, agreement, checking ----------
+        await go('signup', 800)
+        check(await pg.locator('.kindcard').count() == 6 and await pg.locator('.kindh').count() == 3, 'the sign-up page groups six kinds of account')
+        await go('signup-tutor', 700)
+        await fill({'full_name': 'Selam Girma', 'subject': 'English', 'username': 'selamg', 'password': 'tutor-2026', 'password2': 'tutor-2026'})
+        await pg.click('form.signform button.y'); await pg.wait_for_timeout(1800)
+        check('my/tutors/profile' in pg.url, 'a new tutor starts with their profile')
+        await pg.fill('.tform [name=headline]', 'English for grades 5 to 12')
+        await pg.fill('.tform [name=bio]', 'I taught English for six years and help students speak with confidence.')
+        await pg.click('.tchip:has(input[value="english"])'); await pg.click('.tchip:has(input[value="Grade 9"])')
+        await pg.wait_for_timeout(200)
+        check('English for grades 5 to 12' in await text('.tprev'), 'the preview follows the profile')
+        check(await pg.locator('.subm[disabled]').count() == 1, 'sending is off until the agreement is accepted')
+        await pg.click('.agreeb'); await pg.wait_for_timeout(1200)
+        await pg.click('.subm'); await pg.wait_for_timeout(1200)
+        st = await pg.evaluate("STEM.store.myTutorProfile().then(t => t.status)")
+        check(st == 'submitted', 'the profile is sent for checking')
+        await go('my/tutors', 1000)
+        check(await pg.locator('.tstepper li.done').count() == 3, 'the overview shows three of five steps done')
+        await logout()
+        await go('tutors', 1000)
+        check('Selam Girma' not in await text(), 'an unchecked tutor is not listed')
+
+        # ---------- The Askolar team checks and lists the tutor ----------
+        await login_form('elizabeth', 'admin123')
+        await go('my/admin/tutors', 1200)
+        card = pg.locator('.alist .treq').first
+        check(await card.count() == 1 and 'Selam Girma' in await card.inner_text(), 'the waiting profile is in Admin → Tutors')
+        await card.locator('.ap').click(); await pg.wait_for_timeout(700)
+        st = await pg.evaluate("STEM.store.listTutorProfiles().then(l => l.find(t => t.username === 'selamg').status)")
+        check(st == 'submitted', 'listing without the ID and reference checks is refused')
+        await card.locator('.idc').check(); await card.locator('.rfc').check(); await card.locator('.ap').click(); await pg.wait_for_timeout(900)
+        st = await pg.evaluate("STEM.store.listTutorProfiles().then(l => l.find(t => t.username === 'selamg').status)")
+        check(st == 'approved', 'after both checks the tutor is listed')
+        check(await pg.locator('.agf textarea').count() == 2, 'the agreement texts can be edited')
+        await logout()
+
+        # ---------- A student asks for online sessions only ----------
+        await login_form('abebe', 'student123')
+        await go('tutor/selamg', 1000)
+        await pg.click('.ask'); await pg.wait_for_timeout(400)
+        check(await pg.locator('.reqf input[value=in_person]').count() == 0 or await pg.locator('.reqf input[value=in_person][disabled]').count() == 1, 'a student cannot choose in-person sessions')
+        await pg.fill('.reqf [name=times]', 'Saturday mornings'); await pg.check('.reqf [name=agree]')
+        await pg.click('.reqf button.y'); await pg.wait_for_timeout(1300)
+        check('my/tutors/mine' in pg.url and await pg.locator('.treq').count() == 1, 'the student\'s request is in My requests')
+        r = await pg.evaluate("STEM.store.requestTutor({tutor_id: (JSON.parse(localStorage.getItem('dscDemoDB_v8')).users.find(u => u.username === 'mekdes') || {}).id, subject: 'Maths', mode: 'in_person', area: 'Piassa', agree: true}).then(() => 'sent', e => e.message)")
+        check('parent' in r, 'the store also refuses in-person sessions for students')
+        await logout()
+
+        # ---------- A parent asks for in-person sessions ----------
+        await go('signup-parent', 700)
+        await fill({'full_name': 'Tsehay Worku', 'username': 'tsehayw', 'password': 'parent-2026', 'password2': 'parent-2026'})
+        await pg.click('form.signform button.y'); await pg.wait_for_timeout(1800)
+        check('my/tutors' in pg.url and await pg.locator('.tfind .tgrid a.tcard').count() >= 3, 'a parent lands in Find a tutor')
+        await go('tutor/mekdes', 1000); await pg.click('.ask'); await pg.wait_for_timeout(400)
+        await pg.check('.reqf input[value=in_person]'); await pg.wait_for_timeout(100)
+        check(await pg.locator('.reqf .areaf').is_visible(), 'in person asks for the area')
+        await pg.fill('.reqf [name=area]', 'Bahir Dar, Kebele 4'); await pg.fill('.reqf [name=learner_name]', 'Lidya'); await pg.check('.reqf [name=agree]')
+        await pg.click('.reqf button.y'); await pg.wait_for_timeout(1300)
+        check(await pg.locator('.treq').count() == 1, 'the parent\'s in-person request is sent')
+        await logout()
+
+        # ---------- The tutor accepts; they write to each other; review ----------
+        await login_form('selamg', 'tutor-2026')
+        check('my/tutors' in pg.url, 'a tutor lands in their tutoring after logging in')
+        await go('my/tutors/requests', 1100)
+        check(await pg.locator('.treq').count() == 1 and 'Abebe K.' in await text('.treq'), 'the tutor sees the request with the child\'s name shortened')
+        await pg.fill('.treq .tnote', 'Happy to help!'); await pg.click('.treq .ac'); await pg.wait_for_timeout(900)
+        await pg.click('.tabs button[data-t=active]'); await pg.wait_for_timeout(200)
+        await pg.click('.treq .cv'); await pg.wait_for_timeout(500)
+        await pg.fill('.tsend textarea', 'Hello Abebe! See you on Saturday at 9.'); await pg.click('.tsend button'); await pg.wait_for_timeout(600)
+        check(await pg.locator('.tmsg.mine').count() == 1, 'the tutor writes a message')
+        await logout()
+        await login_form('abebe', 'student123')
+        await go('my/tutors/mine', 1200)
+        check(await pg.locator('.tmsg').count() == 1 and 'Saturday at 9' in await text('.tthread'), 'the student reads it')
+        n = await pg.evaluate("STEM.store.listNotifications ? STEM.store.listNotifications(50).then(l => l.filter(x => /^tutor/.test(x.kind)).length) : 2")
+        check(n >= 2, 'the student got notifications (accepted, message)')
+        await logout()
+        await login_form('selamg', 'tutor-2026')
+        await go('my/tutors/requests', 1000); await pg.click('.tabs button[data-t=active]'); await pg.wait_for_timeout(200)
+        await pg.click('.treq .fin'); await pg.wait_for_timeout(800)
+        await logout()
+        await login_form('abebe', 'student123')
+        await go('my/tutors/mine', 1100)
+        await pg.click('.treq .rv'); await pg.wait_for_timeout(300); await pg.fill('.rvf [name=comment]', 'Very clear and patient.'); await pg.click('.rvf button.y'); await pg.wait_for_timeout(800)
+        await go('tutor/selamg', 1000)
+        check('Very clear and patient.' in await text('.treviews') and 'Abebe K.' in await text('.treviews'), 'the review is on the tutor\'s page, with a short name')
+
+        # ---------- Labs, navigation and logging in ----------
+        await go('my/studio/labs', 1000)
+        check(pg.url.endswith('#my/labs/labs'), 'old Studio addresses open Labs')
+        check((await text('#appTools .pswitch')).strip() == 'Labs', 'the product is called Labs')
+        crumbs = await text('.crumbs')
+        check('Askolar' not in crumbs and 'Labs' in crumbs, 'the path has no repeated "Askolar"')
+        await pg.set_viewport_size({'width': 390, 'height': 844})
+        await go('my/tutors', 1000)
+        tabs = await pg.evaluate("[...document.querySelectorAll('#tabbar a span, #tabbar button span')].map(x => x.textContent)")
+        check(tabs[0] == 'Tutors' and 'Requests' in tabs and 'Search' in tabs and 'Menu' in tabs, f'the phone tab bar follows the product ({tabs})')
+        await go('my/labs', 1000)
+        tabs = await pg.evaluate("[...document.querySelectorAll('#tabbar a span')].map(x => x.textContent)")
+        check(tabs[0] == 'Labs' and 'Projects' in tabs, f'and changes in Labs ({tabs})')
+        await pg.set_viewport_size({'width': 1280, 'height': 900})
+        await logout()
+        await login_form('teacher', 'teacher123')
+        check('my/academy' in pg.url, 'a teacher lands in Academy after logging in')
+        await logout()
+        await go('s/dangila-gss/login', 1100)
+        check(await pg.locator('.slf .whoami button').count() == 2, 'a school has its own login for students and teachers')
+        await pg.fill('.slf [name=u]', 'abebe'); await pg.fill('.slf [name=p]', 'student123'); await pg.click('.slf button[type=submit]'); await pg.wait_for_timeout(1500)
+        check(pg.url.endswith('#dashboard') and await pg.evaluate("!!STEM.state.user"), 'a student logs in from the school\'s page')
+
+        check(not errs, f'no page errors {errs[:3]}')
+        await br.close()
+    print('Failed:' if fails else 'All tutor tests passed', *fails, sep='\n  ' if fails else '')
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())

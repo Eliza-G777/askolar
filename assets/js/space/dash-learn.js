@@ -1,4 +1,4 @@
-/* Dashboards, part 1: the #my/... router, My Askolar (notifications, account settings), Askolar Studio and Askolar Academy.
+/* Dashboards, part 1: the #my/... router, My Askolar (notifications, account settings), Labs and Academy.
    Every number and list comes from the existing data functions (STEM.store): nothing here is made up. */
 (() => {
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico;
@@ -11,13 +11,15 @@ const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 
 /* ---------- #my/<product>/<section> ---------- */
 STEM.pages.push({
-  name: 'my', match: r => r === 'my' || r.startsWith('my/') ? { parts: r.split('/').slice(1) } : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator'],
+  name: 'my', match: r => r === 'my' || r.startsWith('my/') ? { parts: r.split('/').slice(1) } : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'],
   async render(el, { parts }) {
-    const [app, sec = 'overview'] = parts;
+    // addresses use the product's path (#my/labs is the Labs app, kept as "studio" inside); old #my/studio links still work
+    if (parts[0] === 'studio') { location.replace('#' + ['my', 'labs', ...parts.slice(1)].join('/')); return; }
+    const app = parts[0] === 'labs' ? 'studio' : parts[0], sec = parts[1] || 'overview';
     el.classList.add('dash');
-    if (!app) { location.replace('#my/' + (STEM.shell.lastApp() || 'studio')); return; }
+    if (!app) { location.replace('#my/' + STEM.productPath(STEM.shell.lastApp() || 'studio')); return; }
     // Projects moved into Studio: old addresses still work
-    if (app === 'projects') { location.replace('#my/studio/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
+    if (app === 'projects') { location.replace('#my/labs/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
     const A = STEM.APPS[app], u = me();
     if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
     if ((A.roles && !A.roles.includes(u.role)) || (A.when && !A.when())) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
@@ -58,7 +60,7 @@ add('home', 'settings', async (el, u) => {
   el.querySelector('.sout').onclick = async () => { await store().signOut(); location.hash = 'home'; };
 });
 
-/* ---------- Askolar Studio ---------- */
+/* ---------- Labs ---------- */
 const studioData = async () => {
   const [prog, certs] = await Promise.all([safe(() => store().myProgress(), []), safe(() => store().myCertificates(), [])]);
   const labs = STEM.state.labs.filter(l => l.published !== false), subs = STEM.state.subjects.filter(s => s.published !== false);
@@ -74,18 +76,18 @@ const subjectProgress = (subs, labs, byLab) => `<ul class="sprog2">${subs.map(s 
 const status = p => !p ? ['Not started', ''] : p.completed ? ['Completed', 'green'] : ['In progress', 'amber'];
 const labCard = (l, p) => { const s = subj(l.subject_id), [st, tone] = status(p); return `<a class="lcard" href="#${E(l.id)}" style="--c:${E(s.color)}"><span class="lsub">${E(s.name)}</span><b>${E(l.title)}</b><small>${E(l.blurb || l.level || '')}</small><span class="lfoot">${D.chip(st, tone)}${l.kind === 'code' ? D.chip('Coding') : l.kind === 'embed' ? D.chip('Outside simulation') : l.kind === 'guide' ? D.chip('Hands-on') : ''}</span></a>`; };
 add('studio', 'overview', async (el, u) => {
-  el.innerHTML = D.head(`Hello, ${E((u.full_name || u.username || '').split(' ')[0])}`, 'Your labs, progress and achievements in Askolar Studio.', '<a class="btn y sm" href="#my/studio/labs">' + ico('compass') + ' Explore labs</a>') + ui.loading;
+  el.innerHTML = D.head(`Hello, ${E((u.full_name || u.username || '').split(' ')[0])}`, 'Your labs, progress and achievements in Labs.', '<a class="btn y sm" href="#my/labs/labs">' + ico('compass') + ' Explore labs</a>') + ui.loading;
   const { prog, certs, labs, subs, byLab } = await studioData();
   const done = prog.filter(p => p.completed).length, recent = prog.filter(p => byLab[p.lab_id] && labs.some(l => l.id === p.lab_id)).sort((a, b) => String(b.last_at || '').localeCompare(String(a.last_at || ''))).slice(0, 5);
-  el.innerHTML = D.head(`Hello, ${E((u.full_name || u.username || '').split(' ')[0])}`, 'Your labs, progress and achievements in Askolar Studio.', '<a class="btn y sm" href="#my/studio/labs">' + ico('compass') + ' Explore labs</a>') +
-    D.stats([{ label: 'Labs opened', value: prog.length, icon: 'flask', sub: `of ${labs.length} labs`, href: '#my/studio/mylabs' }, { label: 'Labs completed', value: done, icon: 'check', tone: '#16a34a', sub: `${pct(done, labs.length)}% of all labs` },
+  el.innerHTML = D.head(`Hello, ${E((u.full_name || u.username || '').split(' ')[0])}`, 'Your labs, progress and achievements in Labs.', '<a class="btn y sm" href="#my/labs/labs">' + ico('compass') + ' Explore labs</a>') +
+    D.stats([{ label: 'Labs opened', value: prog.length, icon: 'flask', sub: `of ${labs.length} labs`, href: '#my/labs/mylabs' }, { label: 'Labs completed', value: done, icon: 'check', tone: '#16a34a', sub: `${pct(done, labs.length)}% of all labs` },
       { label: 'Time in the labs', value: hm(prog.reduce((a, p) => a + (+p.seconds || 0), 0)), icon: 'clock', tone: '#d97706' }, { label: 'Certificates', value: certs.length, icon: 'award', tone: '#7c3aed', href: '#certificates' }]) +
     `<div class="dgrid">
-      ${D.panel('Continue where you left off', recent.length ? D.rows(recent.map(p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id); return D.row({ href: '#' + l.id, icon: 'flask', tone: s.color, title: l.title, sub: `${s.name} · ${D.ago(p.last_at)}`, side: D.chip(...status(p)) }); })) : D.empty('You have not opened a lab yet.', '<a class="btn sm" href="#my/studio/labs">Find a lab</a>'), '<a href="#my/studio/mylabs">All →</a>')}
-      ${D.panel('Progress by subject', subjectProgress(subs, labs, byLab), '<a href="#my/studio/subjects">All →</a>', 'sprogpanel')}
+      ${D.panel('Continue where you left off', recent.length ? D.rows(recent.map(p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id); return D.row({ href: '#' + l.id, icon: 'flask', tone: s.color, title: l.title, sub: `${s.name} · ${D.ago(p.last_at)}`, side: D.chip(...status(p)) }); })) : D.empty('You have not opened a lab yet.', '<a class="btn sm" href="#my/labs/labs">Find a lab</a>'), '<a href="#my/labs/mylabs">All →</a>')}
+      ${D.panel('Progress by subject', subjectProgress(subs, labs, byLab), '<a href="#my/labs/subjects">All →</a>', 'sprogpanel')}
     </div><div class="dgrid">
       ${D.panel('Achievements', certs.length ? D.rows(certs.sort((a, b) => b.issued_at.localeCompare(a.issued_at)).slice(0, 5).map(c => D.row({ href: '#certificates', icon: 'award', tone: '#7c3aed', title: `${c.level[0].toUpperCase() + c.level.slice(1)} · ${subj(c.subject_id).name}`, sub: 'Code ' + c.code, side: E(D.date(c.issued_at)) }))) : D.empty('Open every lab in a subject to earn your first certificate: Explorer.'), '<a href="#certificates">All →</a>')}
-      ${D.panel('Make something', `<div class="minis">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a href="#${E(l.id)}" class="mini">${ico('cube')}<span><b>${E(l.title)}</b><small>${E(s.tag)}</small></span></a>` : ''; }).join('')}</div>`, '<a href="#my/studio/studios">Studios →</a>')}
+      ${D.panel('Make something', `<div class="minis">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a href="#${E(l.id)}" class="mini">${ico('cube')}<span><b>${E(l.title)}</b><small>${E(s.tag)}</small></span></a>` : ''; }).join('')}</div>`, '<a href="#my/labs/studios">Studios →</a>')}
     </div>`;
 });
 add('studio', 'labs', async el => {
@@ -112,14 +114,14 @@ add('studio', 'mylabs', async el => {
   const rows = prog.map(p => ({ p, l: labs.find(x => x.id === p.lab_id) })).filter(x => x.l).sort((a, b) => String(b.p.last_at || '').localeCompare(String(a.p.last_at || '')));
   el.innerHTML = D.head('My labs', 'Every lab you have opened. A lab counts as completed after 2 minutes of active use.') + (rows.length ? `<div class="panel"><div class="scroll">${ui.table([
     { h: 'Lab', v: x => `<a href="#${E(x.l.id)}"><b>${E(x.l.title)}</b></a>` }, { h: 'Subject', v: x => E(subj(x.l.subject_id).name) }, { h: 'Status', v: x => D.chip(...status(x.p)) },
-    { h: 'Time', v: x => E(hm(x.p.seconds)) }, { h: 'Last opened', v: x => E(D.ago(x.p.last_at)) }], rows)}</div></div>` : D.empty('You have not opened a lab yet.', '<a class="btn sm" href="#my/studio/labs">Explore labs</a>'));
+    { h: 'Time', v: x => E(hm(x.p.seconds)) }, { h: 'Last opened', v: x => E(D.ago(x.p.last_at)) }], rows)}</div></div>` : D.empty('You have not opened a lab yet.', '<a class="btn sm" href="#my/labs/labs">Explore labs</a>'));
 });
 add('studio', 'studios', async el => {
   el.innerHTML = D.head('Project studios', 'Open-ended spaces to design, build and save your own work. Saved work becomes a project on your profile.') + `<div class="subgrid">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); if (!l) return ''; const sb = subj(l.subject_id);
     return `<a class="subcard" href="#${E(l.id)}" style="--c:${E(sb.color)}"><span class="subtop">${ico('cube')}<b>${E(l.title)}</b></span><p>${E(l.blurb || '')}</p><span class="subfoot"><span>${E(s.tag)}</span><span>Open →</span></span></a>`; }).join('')}</div>`;
 });
 
-/* ---------- Askolar Academy ---------- */
+/* ---------- Academy ---------- */
 // Everything due from my classes and courses, for students: { title, kind, due, done, text, href, cls }
 const studentWork = async () => {
   const out = [], classes = await safe(() => store().listClasses(), []);

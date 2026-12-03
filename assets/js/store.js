@@ -323,12 +323,13 @@ function demoStore() {
     deleteComment: id => run(() => { need(); const c = db.post_comments.find(x => x.id === id); if (c && (teaches((db.class_posts.find(p => p.id === c.post_id) || {}).class_id) || c.author_id === me.id)) db.post_comments = db.post_comments.filter(x => x.id !== id); save(); }),
     signup: d => run(() => {
       // the same rules as netlify/functions/signup.mjs
-      const kind = ['student', 'teacher', 'educator', 'school'].includes(d.as) ? d.as : 'student';
+      const kind = ['student', 'teacher', 'educator', 'school', 'tutor', 'parent'].includes(d.as) ? d.as : 'student';
       const clean = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       const username = String(d.username || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '');
       const adult = kind !== 'student', full_name = String(d.full_name || '').trim();
       let role = 'student', independent = false, cls = null, request = null, school_id = null;
-      if (kind === 'educator') { if ((db.settings.educator_signup || {}).enabled === false) throw new Error('Sign-up for independent teachers is closed at the moment.'); role = 'educator'; independent = true; }
+      if (kind === 'tutor' || kind === 'parent') { if ((db.settings[kind + '_signup'] || {}).enabled === false) throw new Error(kind === 'tutor' ? 'Sign-up for tutors is closed at the moment.' : 'Sign-up for parents is closed at the moment.'); role = kind; independent = true; }
+      else if (kind === 'educator') { if ((db.settings.educator_signup || {}).enabled === false) throw new Error('Sign-up for independent teachers is closed at the moment.'); role = 'educator'; independent = true; }
       else if (kind === 'school') {
         if ((db.settings.school_signup || {}).enabled === false) throw new Error('School sign-up is closed at the moment. Please write to us instead.');
         const sc = d.school || {}; request = { school_name: String(sc.name || '').trim(), city: String(sc.city || '').trim(), region: String(sc.region || '').trim(), country: String(sc.country || '').trim(),

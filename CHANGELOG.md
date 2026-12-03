@@ -1,5 +1,29 @@
 # Changelog
 
+## Tutors, Labs and simpler navigation (December 2026)
+
+**One database migration:** `20261203130000_askolar_tutors.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`). Redeploy so the updated `signup.mjs` (tutor and parent sign-up) goes live.
+
+- **Tutors is open.**
+  - **Tutors** sign up and write a profile: photo, colour, headline, subjects, grades, languages, online or in person, areas, availability and a price note. A live preview shows how families see it.
+  - The tutor accepts the tutor agreement, then sends the profile for checking. The Askolar team sees the tutor's Fayda ID in person and calls one reference (Admin → Tutors). Only then is the tutor listed. ID numbers are never stored.
+  - **Families** find tutors by subject, grade and way of learning, and ask for sessions.
+    - Students may ask only for online sessions; in-person sessions must come from a parent account. The database enforces this.
+    - A request names an area, never a home address.
+  - When the tutor accepts, both sides write to each other in Askolar; the Askolar team can read messages for safety.
+  - After the sessions, the family leaves a review. Children's names show shortened (Abebe K.).
+  - Askolar takes no payments: the price is information only.
+  - The agreement and family safety rules are editable in Admin → Tutors. They start as **starter texts to replace with your own**.
+- **New accounts: parent and tutor.** The sign-up page groups six account types into "To learn", "To teach" and "For a whole school".
+- **Studio is now Labs**, and products are named without "Askolar" (Labs, Tutors, Academy, Challenges, Community). New addresses are `#labs` and `#my/labs`; old Studio links still work. The page path starts with "Home".
+- **One layout for every product.** On phones, the tab bar shows the product you are in plus its own main sections (Tutors: Requests, Safety; Labs: Explore, Projects …), always with Search and Menu.
+- **Logging in.**
+  - The login page asks "Student, Teacher, Tutor or Parent" to show the right help.
+  - Each person lands on their own home: teachers in Academy, school admins in My school, tutors and parents in Tutors.
+  - Each school has its own login page: `askolar.com/<school>` → Log in.
+- **Logo alignment.** The header logo now lines up with the page content on the website, and with the side menu in the apps.
+- Tests: `tests/sql/tutors_test.sql` and `tests/e2e/regression_tutors.py` (36 checks).
+
 ## Askolar schools (December 2026)
 
 **One database migration:** `20261203120000_askolar_schools.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`). Redeploy so the updated `signup.mjs` and `users.mjs` go live.

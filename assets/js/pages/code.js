@@ -55,7 +55,7 @@ STEM.mountCodeLab = (article, l) => wire(article.querySelector('.codepanel'), {
 
 /* ---------- Playground ---------- */
 const EXAMPLES = [
-  ['Hello and input', 'name = input("What is your name? ")\nprint("Selam,", name + "!")\nprint("Welcome to the Askolar Studio coding lab.")\n', 'Abebe'],
+  ['Hello and input', 'name = input("What is your name? ")\nprint("Selam,", name + "!")\nprint("Welcome to the Askolar coding lab.")\n', 'Abebe'],
   ['Times table (loops)', 'n = 7\nfor i in range(1, 11):\n    print(n, "x", i, "=", n * i)\n', ''],
   ['Falling ball (physics graph)', 'import matplotlib.pyplot as plt\n\ng = 9.8          # m/s²\ntimes = [t / 10 for t in range(0, 31)]   # 0 to 3 seconds\ndistance = [0.5 * g * t**2 for t in times]\n\nfor t, d in zip(times[::5], distance[::5]):\n    print(f"after {t:.1f} s the ball has fallen {d:.1f} m")\n\nplt.plot(times, distance)\nplt.xlabel("Time (s)")\nplt.ylabel("Distance fallen (m)")\nplt.title("A ball dropped from rest")\nplt.show()\n', ''],
   ['Rolling two dice (probability)', 'import random\nimport matplotlib.pyplot as plt\n\nrolls = 1000\ncounts = {total: 0 for total in range(2, 13)}\nfor _ in range(rolls):\n    counts[random.randint(1, 6) + random.randint(1, 6)] += 1\n\nfor total, c in counts.items():\n    print(total, "#" * (c // 10))\n\nplt.bar(list(counts.keys()), list(counts.values()))\nplt.xlabel("Total of two dice")\nplt.ylabel("How many times")\nplt.show()\n', ''],
