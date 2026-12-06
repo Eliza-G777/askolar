@@ -29,10 +29,11 @@ STEM.renderNav = () => {
   $('#acctBtn').innerHTML = u ? `<a class="btn y sm" href="#dashboard">${E((u.full_name || u.username).split(' ')[0])}</a>` : `<a class="btn y sm" href="#login">Log in</a>`;
   // "My space": what each kind of account uses most (pages still check the role themselves)
   const links = !u ? [] : u.role === 'pending' ? [['dashboard', 'My account'], ['code', 'Python playground']]
-    : u.role === 'student' ? [['dashboard', 'My learning'], ['classes', 'My classes'], ['learn', 'Courses'], ['exams', 'Exams'], ['profile', 'My projects'], ['certificates', 'My certificates'], ['reports', 'Lab reports'], ['ai', 'AI Studio']]
-    : u.role === 'teacher' || u.role === 'admin' ? [['dashboard', 'Overview'], ['classes', 'My classes'], ['students', 'Students'], ['learn', 'Courses'], ['exams', 'Exam builder'], ['ai', 'AI Studio'], ['admin', u.role === 'admin' ? 'Admin' : 'Notices and reports'], ['profile', 'Profile']]
-    : u.role === 'educator' ? [['my/academy', 'Teaching'], ['classes', 'My classes'], ['students', 'My students'], ['learn', 'Courses'], ['exams', 'Exam builder'], ['my/labs', 'Labs']]
-    : [['profile', 'My profile']];   // parent and tutor accounts get their own pages with Tutors
+    : u.role === 'student' ? [['dashboard', 'My learning'], ['classes', 'My classes'], ['my/academy/grades', 'Grades'], ['exams', 'Exams'], ['profile', 'My projects'], ['certificates', 'My certificates'], ['reports', 'Lab reports'], ['my/home/family', 'My family']]
+    : u.role === 'teacher' || u.role === 'admin' ? [['dashboard', 'Overview'], ['classes', 'My classes'], ['my/academy/gradebook', 'Gradebook'], ['students', 'Students'], ['learn', 'Courses'], ['exams', 'Exam builder'], [u.role === 'admin' ? 'my/admin' : 'admin', u.role === 'admin' ? 'Administration' : 'Notices and reports'], ['profile', 'Profile']]
+    : u.role === 'educator' ? [['my/academy', 'Teaching'], ['classes', 'My classes'], ['my/academy/gradebook', 'Gradebook'], ['students', 'My students'], ['learn', 'Courses'], ['exams', 'Exam builder'], ['my/labs', 'Labs']]
+    : u.role === 'parent' ? [['my/family', 'My children'], ['my/family/link', 'Link a child'], ['my/tutors', 'Find a tutor'], ['my/labs', 'Labs']]
+    : [['my/tutors', 'My tutoring'], ['profile', 'My profile']];
   if (STEM.state.mySchool && ['teacher', 'admin'].includes(u && u.role)) links.splice(1, 0, ['my/school', STEM.state.mySchool.name]);
   $('#acct').hidden = !u;
   $('#acct').innerHTML = u ? `<div class="wrap"><span class="who">${E(u.full_name || u.username)} <small>${E(u.role)}${u.grade ? ' · ' + E(u.grade) : ''}</small></span><nav>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}<button class="linkbtn out">Log out</button></nav></div>` : '';

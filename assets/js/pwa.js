@@ -107,7 +107,7 @@ STEM.renderTabbar = () => {
     items = [t[0], t[1], '@search', t[2], '@menu'].filter(Boolean);
   } else if (!u) items = [T('#home', 'Home', 'home'), T('#sims', 'Labs', 'flask'), '@search', T('#tutors', 'Tutors', 'users'), T('#login', 'Log in', 'user')];
   else if (u.role === 'tutor') items = [T('#my/tutors', 'Tutoring', 'grid'), T('#my/tutors/requests', 'Requests', 'inbox'), '@search', T('#my/labs', 'Labs', 'flask'), '@menu'];
-  else if (u.role === 'parent') items = [T('#my/tutors', 'Find', 'search'), T('#my/tutors/mine', 'Requests', 'inbox'), '@search', T('#my/labs', 'Labs', 'flask'), '@menu'];
+  else if (u.role === 'parent') items = [T('#my/family', 'Family', 'users'), T('#my/tutors', 'Tutors', 'search'), '@search', T('#my/labs', 'Labs', 'flask'), '@menu'];
   else if (u.role === 'pending') items = [T('#dashboard', 'Home', 'home'), T('#my/labs', 'Labs', 'flask'), '@search', T('#code', 'Code', 'code'), '@menu'];
   else items = [T('#dashboard', 'Home', 'home'), T('#my/labs', 'Labs', 'flask'), '@search', T('#my/academy', ['teacher', 'admin', 'educator'].includes(u.role) ? 'Teaching' : 'Academy', 'school'), '@menu'];
   let bar = $('#tabbar');

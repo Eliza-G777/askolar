@@ -94,7 +94,7 @@ async def main():
         await go('signup-parent', 700)
         await fill({'full_name': 'Tsehay Worku', 'username': 'tsehayw', 'password': 'parent-2026', 'password2': 'parent-2026'})
         await pg.click('form.signform button.y'); await pg.wait_for_timeout(1800)
-        check('my/tutors' in pg.url and await pg.locator('.tfind .tgrid a.tcard').count() >= 3, 'a parent lands in Find a tutor')
+        check('my/family' in pg.url and await pg.locator('#appSide a[href="#my/tutors"]').count() == 1, 'a parent lands in My family, with Find a tutor in the menu')
         await go('tutor/mekdes', 1000); await pg.click('.ask'); await pg.wait_for_timeout(400)
         await pg.check('.reqf input[value=in_person]'); await pg.wait_for_timeout(100)
         check(await pg.locator('.reqf .areaf').is_visible(), 'in person asks for the area')

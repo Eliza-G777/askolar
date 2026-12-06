@@ -4,13 +4,17 @@ const { E, subj, onColor, icon, labsOf } = STEM.ui;
 const $ = STEM.$;
 const ui = STEM.ui, store = () => STEM.store;
 let QUIZ = null;
+// Who sees what in a lab: students keep progress, the "I did this" button and lab reports; teachers get class tools;
+// visitors, tutors and parents use the labs freely (nothing is saved for them)
+const learner = STEM.labLearner = () => !!STEM.state.user && ['student', 'pending'].includes(STEM.state.user.role);
+const teacher = STEM.labTeacher = () => !!STEM.state.user && ['teacher', 'admin', 'educator'].includes(STEM.state.user.role);
 
 /* ---------- Progress tracker: counts active time and interactions in each lab ---------- */
 const Tracker = STEM.tracker = {
   labs: new Map(), timer: null, flushTimer: null, lastActive: 0, onUpdate: null,
   start(articles) {
     this.stop();
-    if (!STEM.state.user) return;
+    if (!learner()) return;
     const io = this.io = new IntersectionObserver(es => es.forEach(e => { const t = this.labs.get(e.target.id); if (t) t.visible = e.isIntersecting; }), { threshold: 0.35 });
     articles.forEach(a => {
       const lab = STEM.state.labs.find(l => l.id === a.id); if (!lab) return;
@@ -28,7 +32,7 @@ const Tracker = STEM.tracker = {
     this.flushTimer = setInterval(() => this.flush(), 20000);
   },
   async flush() {
-    if (!STEM.state.user) return;
+    if (!learner()) return;
     for (const [id, t] of this.labs) {
       if (t.secs < 1 && t.inter < 1) continue;
       const secs = Math.min(t.secs, 60), inter = t.inter; t.secs -= secs; t.inter = 0;
@@ -57,7 +61,7 @@ STEM.renderHomeLabs = (progress = [], at = {}) => {
     const branches = [...new Set(labs.map(STEM.branchOf).filter(Boolean))];
     return `<a class="lab" href="#${s.id}" style="--c:${s.color}">${icon(s.id)}<b>${E(s.name)}</b><small>${E(s.am || '')}</small><span>${E(s.description)}</span>
       ${branches.length ? `<div class="branches">${branches.map(b => `<em>${E(b)}</em>`).join('')}</div>` : ''}
-      ${STEM.state.user ? `<div class="labprog">${ui.bar(c, labs.length, s.color)}<small>${c} of ${labs.length} labs completed</small></div>` : `<div class="labgo">${labs.length} labs →</div>`}</a>`;
+      ${learner() ? `<div class="labprog">${ui.bar(c, labs.length, s.color)}<small>${c} of ${labs.length} labs completed</small></div>` : `<div class="labgo">${labs.length} labs →</div>`}</a>`;
   }).join('');
   const pub = STEM.state.labs.filter(l => l.published && STEM.state.subjects.some(s => s.id === l.subject_id && s.published !== false));
   const hs = $(S.stats); if (hs) hs.innerHTML = `<div><b>${pub.length}</b><span>interactive labs</span></div><div><b>${STEM.state.subjects.filter(s => s.published !== false).length}</b><span>subjects</span></div><div><b>${STEM.STUDIOS.filter(x => pub.some(l => l.id === x.id)).length}</b><span>project studios</span></div><div><b>✓</b><span>labs work without internet</span></div>`;
@@ -101,14 +105,14 @@ const wireBranches = (el, sid) => {
 };
 const labCard = (l, prog) => {
   const p = prog.find(x => x.lab_id === l.id);
-  const badge = !STEM.state.user ? '' : p && p.completed ? '<span class="badge ok">✓ Completed</span>' : p ? `<span class="badge">In progress · ${ui.fmtDur(p.seconds)}</span>` : '<span class="badge soft">Not started</span>';
+  const badge = !learner() ? '' : p && p.completed ? '<span class="badge ok">✓ Completed</span>' : p ? `<span class="badge">In progress · ${ui.fmtDur(p.seconds)}</span>` : '<span class="badge soft">Not started</span>';
   let body;
   if (l.kind === 'embed') {
     const safe = /^https:\/\//i.test(l.embed_url || '') ? E(l.embed_url) : '';
     body = `${l.instructions ? `<div class="out task"><b>Your task</b>${ui.richText(l.instructions)}</div>` : ''}
       ${safe ? `<div class="embed"><iframe src="${safe}" title="${E(l.title)}" loading="lazy" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe></div><p class="note"><a href="${safe}" target="_blank" rel="noopener">Open full screen ↗</a></p>` : '<p class="empty">This lab has no valid link yet.</p>'}`;
   } else if (l.kind === 'guide') {
-    body = `<div class="guide">${ui.richText(l.instructions)}</div>${STEM.state.user ? `<button class="btn ghost doneBtn">I did this experiment</button>` : ''}`;
+    body = `<div class="guide">${ui.richText(l.instructions)}</div>${learner() ? `<button class="btn ghost doneBtn">I did this experiment</button>` : ''}`;
   } else if (l.kind === 'code') {
     body = STEM.codeLabHTML(l);
   } else {
@@ -116,7 +120,7 @@ const labCard = (l, prog) => {
   }
   const kindTag = l.kind === 'embed' ? '<span class="lvl">Outside simulation</span>' : l.kind === 'guide' ? '<span class="lvl">Hands-on</span>' : l.kind === 'code' ? '<span class="lvl">Python</span>' : '';
   const s = subj(l.subject_id), ask = STEM.state.user && (s.ai_enabled !== false || ui.isStaff()) && l.kind !== 'code' ? `<button class="linkbtn askBtn" data-lab="${E(l.id)}">✦ Ask the tutor about this lab</button>` : '';
-  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}</div></header>${body}</article>`;
+  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a><button type="button" class="linkbtn fullBtn">⤢ Full screen</button></span>` : ''}</div></header>${body}</article>`;
 };
 
 const quizHTML = (id) => {
@@ -139,12 +143,15 @@ STEM.pages.push({
   match: r => { const s = STEM.state.subjects.find(x => x.id === r); if (s) return { s }; const l = STEM.state.labs.find(x => x.id === r && x.published); return l ? { s: subj(l.subject_id), target: l.id } : null; },
   async render(el, { s, target }) {
     if (!QUIZ) { try { const r = await fetch('content/quizzes.json'); QUIZ = r.ok ? await r.json() : null; } catch (e) { QUIZ = null; } if (!QUIZ) { try { QUIZ = JSON.parse(document.getElementById('quizFallback').textContent); } catch (e) { QUIZ = {}; } } }
-    let prog = []; if (STEM.state.user) { try { prog = await store().myProgress(); } catch (e) {} }
+    let prog = []; if (learner()) { try { prog = await store().myProgress(); } catch (e) {} }
     const labs = labsOf(s.id), col = s.color, on = onColor(col);
     const done = labs.filter(l => (prog.find(p => p.lab_id === l.id) || {}).completed).length;
     el.innerHTML = `<div style="--c:${col};--on:${on}">
       <div class="band subhead"><div class="wrap"><p class="am">${E(s.am || '')}</p><h2>${E(s.name)} lab</h2><p>${E(s.description)}</p>
-        ${STEM.state.user ? `<div class="subprog">${ui.bar(done, labs.length, on)}<span>${done} of ${labs.length} labs completed. A lab counts as completed after ${STEM.COMPLETE.seconds / 60} minutes of real use.</span></div>` : `<p class="note on"><a href="#login">Log in</a> to save your progress and earn certificates.</p>`}</div></div>
+        ${learner() ? `<div class="subprog">${ui.bar(done, labs.length, on)}<span>${done} of ${labs.length} labs completed. A lab counts as completed after ${STEM.COMPLETE.seconds / 60} minutes of real use.</span></div>`
+          : teacher() ? `<p class="note on">Teaching with these labs: open one full screen for the class, assign it to a class, or set a challenge in it. <a href="#my/labs/teach" data-subject="${E(s.id)}">Assign labs from ${E(s.name)} →</a></p>`
+          : STEM.state.user ? `<p class="note on">Every lab is free to use. Progress and certificates are for student accounts.</p>`
+          : `<p class="note on">Every lab is free to use, no account needed. <a href="#login">Log in</a> as a student to save your progress, write lab reports and earn certificates.</p>`}</div></div>
       <div class="band"><div class="wrap sims">${groupLabs(labs, prog) || '<p class="empty">No labs in this subject yet.</p>'}${quizHTML(s.id)}</div></div></div>`;
     wireBranches(el, s.id);
     const active = [], builtins = labs.filter(l => l.kind === 'builtin');
@@ -166,7 +173,10 @@ STEM.pages.push({
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     });
     wireQuiz(el, s.id);
-    if (STEM.reports) el.querySelectorAll('article.sim[id]').forEach(a => { const lab = labs.find(l => l.id === a.id); if (lab && lab.kind !== 'code') STEM.reports.attach(a, lab); });
+    // Teachers: show one lab full screen to the class; open the "assign" page with this lab picked
+    el.querySelectorAll('.fullBtn').forEach(b => b.onclick = () => { const a = b.closest('article'); if (a.requestFullscreen) a.requestFullscreen().catch(() => ui.toast('Full screen is not available in this browser', 'bad')); else ui.toast('Full screen is not available in this browser', 'bad'); });
+    el.querySelectorAll('[data-teachlab]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaTeachLab', a.dataset.teachlab); } catch (e) {} });
+    if (STEM.reports && learner()) el.querySelectorAll('article.sim[id]').forEach(a => { const lab = labs.find(l => l.id === a.id); if (lab && lab.kind !== 'code') STEM.reports.attach(a, lab); });
     STEM.stars.fill(el);
     Tracker.onUpdate = row => { const a = el.querySelector('#' + CSS.escape(row.lab_id) + ' .pbadge'); if (a) a.innerHTML = row.completed ? '<span class="badge ok">✓ Completed</span>' : `<span class="badge">In progress · ${ui.fmtDur(row.seconds)}</span>`; };
     Tracker.start([...el.querySelectorAll('article.sim[id]')]);

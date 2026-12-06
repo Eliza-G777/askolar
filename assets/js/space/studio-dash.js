@@ -97,6 +97,7 @@ add('teach', async (el, u) => {
   const classes = (await safe(() => store().listClasses(), [])).filter(c => !c.archived && (ui.isSchoolStaff() || c.owner_id === u.id));
   const labs = pub(), subs = subjects();
   const want = sessionStorage.getItem('branaTeachSubject'); sessionStorage.removeItem('branaTeachSubject');
+  let one = null; try { one = labs.find(l => l.id === sessionStorage.getItem('branaTeachLab')) || null; sessionStorage.removeItem('branaTeachLab'); } catch (e) {}
   if (!classes.length) { el.innerHTML = D.head('Assign a lab to a class') + D.empty('Create a class first, then share its code with your students.', '<a class="btn sm" href="#classes">Create a class</a>'); return; }
   el.innerHTML = D.head('Assign a lab to a class', 'Pick a class and the labs. Each one appears in the class\'s classwork, where students open it.') +
     `<div class="panel tform"><header><h3>1. Class</h3></header><div class="pbody"><select class="tcls" aria-label="Class">${classes.map(c => `<option value="${E(c.id)}">${E(c.name)}</option>`).join('')}</select>
@@ -104,7 +105,8 @@ add('teach', async (el, u) => {
     <div class="filters"><div class="fsearch">${ico('search')}<input type="search" class="lq" placeholder="Search labs" aria-label="Search labs"></div>
       <div class="chips2 lsubs" role="group" aria-label="Subject"><button data-s="" class="${want ? '' : 'on'}">All</button>${subs.map(s => `<button data-s="${E(s.id)}" class="${want === s.id ? 'on' : ''}">${E(s.name)}</button>`).join('')}</div></div>
     <div class="tlist"></div>`;
-  let f = { q: '', s: want || '' };
+  let f = { q: one ? one.title.toLowerCase() : '', s: want || '' };
+  if (one) el.querySelector('.lq').value = one.title;
   const list = el.querySelector('.tlist');
   const draw = () => { const m = labs.filter(l => (!f.s || l.subject_id === f.s) && (!f.q || (l.title + ' ' + (l.blurb || '')).toLowerCase().includes(f.q)));
     list.innerHTML = m.length ? `<ul class="drows">${m.map(l => { const s = subj(l.subject_id); return `<li><div><span class="ricon" style="--tone:${E(s.color)}">${ico(SUBICON[s.id] || 'flask')}</span><span class="rtext"><b>${E(l.title)}</b><small>${E(s.name)} · ${E(branchOf(l))}${l.level ? ' · ' + E(l.level) : ''}</small></span><span class="rside"><a class="btn ghost sm" href="#${E(l.id)}">Preview</a><button class="btn y sm asg" data-id="${E(l.id)}">Assign</button></span></div></li>`; }).join('')}</ul>` : D.empty('No lab matches.');

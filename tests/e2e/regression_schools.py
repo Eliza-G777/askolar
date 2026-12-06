@@ -57,7 +57,7 @@ async def main():
         await go('my/school', 1200)
         check('Bahir Dar Academy' in await h2(), 'My school opens with the school\'s name')
         check(await pg.locator('#appSide a[href="#my/school/site"]').count() == 1, 'the school admin has Customize the site in the menu')
-        check(await pg.locator('.setup li').count() == 5, 'the overview has a set-up checklist')
+        check(await pg.locator('.setup li').count() == 8, 'the overview has a set-up checklist (site, people and the school year)')
         await go('my/school/site', 1000)
         await pg.fill('.sform2 [name=tagline]', 'Learning by doing')
         await pg.fill('.sform2 [name=about]', 'A secondary school by Lake Tana.\n\n- Grades 9 to 12\n- A strong science club')

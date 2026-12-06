@@ -162,7 +162,7 @@ function demoStore() {
 
   return {
     mode: 'demo',
-    _space: { db: () => db, me: () => me, save, uid, nowISO, schoolOf: u => uSchool(u), staffIn: sid => staffIn(sid) },   // for assets/js/space/store-space.js (Askolar shared services)
+    _space: { db: () => db, me: () => me, save, uid, nowISO, schoolOf: u => uSchool(u), staffIn: sid => staffIn(sid), teaches: id => teaches(id), seesUser: id => seesUser(id), classSchool: id => classSchool(id) },   // for assets/js/space/store-space.js (Askolar shared services)
     async init() { return pub(me); },
     async refreshMe() { if (me) me = db.users.find(u => u.id === me.id) || null; return pub(me); },
     user: () => pub(me),

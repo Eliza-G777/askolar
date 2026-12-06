@@ -1,5 +1,26 @@
 # Changelog
 
+## School administration, families and an admin overview (December 2026)
+
+**One database migration:** `20261206120000_askolar_school_admin.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`, now 7 migrations and 56 tables). No new Netlify functions or settings.
+
+- **School administration (My school → Academics).**
+  - **Academic year:** the school's terms (semesters), one marked as current.
+  - **Sections:** homerooms such as 9A, each with a homeroom teacher. Every student is in one section; the admin ticks students in a searchable list.
+  - **School calendar:** holidays, exam weeks, meetings and events. Public dates also show on the school's site under "Coming up".
+  - **Report cards:** for each term and section, every student's result per class (the weighted gradebook average) and attendance. Homeroom teachers write a comment; the school's admins add the principal's comment and publish. Publishing tells the student and their linked parents. Cards print or save as PDF; the list downloads as CSV.
+  - **Families:** the school (or the student) makes a one-time family code, with a printable slip for parents.
+  - The overview's set-up checklist now includes the school year's first steps.
+- **Teachers (Academy → Marks and records).**
+  - **Gradebook:** tests, quizzes and other tasks per class and term, each with points and a weight. Type marks in a grid (Enter moves down); marks above the maximum are flagged. Results and class averages update; download as CSV. Works for independent teachers' classes too.
+  - **Attendance:** the register for a section and a day, P / L / A / E with an optional note, "Everyone present", and the last 30 days per student. Days in the future, or more than 60 days ago, are refused.
+- **Students (Academy → My results):** class marks in Grades, Report cards, and their own Attendance. **My Askolar → My family** makes a family code and shows linked parents (who can be removed).
+- **Parents** now land in **My family**: link a child with the code, then see each child's report cards, absences and late days, class results, recent exams and labs completed. Find a tutor stays one click away.
+- **Labs per role.** The labs are open to everyone. Only students keep progress, the "I did this experiment" button, lab reports and certificates. Teachers get class tools on every lab instead (Assign to a class, Set a challenge, Full screen) and no lab report drawer. Visitors, parents and tutors simply use the labs.
+- **Administration overview.** The Askolar team lands on "Askolar at a glance": people, schools, active learners, listed tutors, a "Needs attention" queue (schools asking to join, tutor profiles to check, accounts waiting, open safety reports), people by account, recent changes. The menu is grouped into People, Learning content, Communication, Safety and Settings; the "Payments (soon)" item is gone.
+- **Menus with categories everywhere.** Academy: Teaching, Content, Marks and records, School (teachers); My learning and My results (students). My school: Academics, People, School site, Settings. Labs: Labs, Teaching with labs (teachers), Projects, Tools.
+- Tests: `tests/sql/school_admin_test.sql` and `tests/e2e/regression_school_admin.py` (51 checks).
+
 ## Tutors, Labs and simpler navigation (December 2026)
 
 **One database migration:** `20261203130000_askolar_tutors.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`). Redeploy so the updated `signup.mjs` (tutor and parent sign-up) goes live.

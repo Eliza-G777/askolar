@@ -325,7 +325,7 @@ STEM.pages.push({
         msg.textContent = 'Account created. Logging in…'; await store().signIn(r.username, f.password.value);
         if (r.request) { ui.toast('Thank you! The Askolar team will contact you about your school.'); location.hash = 'dashboard'; }
         else if (r.role === 'tutor') { ui.toast('Welcome! Write your tutor profile next.'); location.hash = 'my/tutors/profile'; }
-        else if (r.role === 'parent') { ui.toast('Welcome! Find a tutor for your child.'); location.hash = 'my/tutors'; }
+        else if (r.role === 'parent') { ui.toast('Welcome! Link your child with a family code, or find a tutor.'); location.hash = 'my/family'; }
         else if (r.role === 'educator') { ui.toast('Welcome! Create your first class and share its code with your students.'); location.hash = 'my/academy'; }
         else if (r.role === 'teacher') { ui.toast('Welcome! Your teacher account is ready. Create your first class.'); location.hash = 'my/academy'; }
         else if (r.role === 'pending') { try { sessionStorage.removeItem('branaSignupSchool'); } catch (er) {} ui.toast('Account created. The school\'s admin will approve it soon.'); location.hash = 'dashboard'; }

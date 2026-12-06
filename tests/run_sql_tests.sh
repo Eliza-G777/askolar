@@ -18,6 +18,7 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/foundation_test.sql | grep 
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/accounts_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/schools_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutors_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/school_admin_test.sql | grep -v "^$"
 echo "--- second run of every migration (must change nothing) ---"
 before=$(psql -At -d "$DB" -c "select (select count(*) from memberships) || '/' || (select count(*) from schools) || '/' || (select count(*) from communities) || '/' || (select count(*) from app_settings)")
 for f in supabase/migrations/*.sql; do run "$f"; done

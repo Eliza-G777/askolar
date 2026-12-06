@@ -6,16 +6,18 @@ const ui = STEM.ui, { E, subj, fmtDate, fmtDur, bar } = ui, store = () => STEM.s
 // Who is logging in: the same username and password for everyone; the choice only changes the help on the page
 const WHO = [['student', 'Student'], ['teacher', 'Teacher'], ['tutor', 'Tutor'], ['parent', 'Parent']];
 const HINT = { student: 'Use the username and password you made, or the ones your teacher gave you.', teacher: 'School teachers and independent teachers use their own username and password.',
-  tutor: 'Log in to see your requests and your tutor profile.', parent: 'Log in to find a tutor and follow your requests.' };
+  tutor: 'Log in to see your requests and your tutor profile.', parent: 'Log in to follow your children\'s report cards and attendance, and to find a tutor.' };
 const FORGOT = { student: 'Forgot your password? Ask your teacher to reset it.', teacher: 'Forgot your password? Ask your school admin, or the Askolar team.',
   tutor: 'Forgot your password? Write to the Askolar team.', parent: 'Forgot your password? Write to the Askolar team.' };
 const SIGN = { student: 'Create a student account', teacher: 'Create a teacher account', tutor: 'Become a tutor', parent: 'Create a parent account' };
 // Where each person starts after logging in: their own home
 STEM.homeFor = async u => {
   if (!u) return 'home';
-  if (u.role === 'tutor' || u.role === 'parent') return 'my/tutors';
+  if (u.role === 'tutor') return 'my/tutors';
+  if (u.role === 'parent') return 'my/family';
   if (u.role === 'teacher') { let sc = STEM.state.mySchool; if (!sc && u.school_id && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } return sc && sc.admin ? 'my/school' : 'my/academy'; }
   if (u.role === 'educator') return 'my/academy';
+  if (u.role === 'admin') return 'my/admin';   // the Askolar team starts with what needs them
   return 'dashboard';
 };
 STEM.pages.push({
@@ -124,7 +126,8 @@ STEM.pages.push({
   name: 'dashboard', match: r => r === 'dashboard' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'],
   async render(el) {
     const me = STEM.state.user;
-    if (['tutor', 'parent'].includes(me.role)) { location.replace('#my/tutors'); return; }   // their home is Tutors
+    if (me.role === 'tutor') { location.replace('#my/tutors'); return; }   // their home is Tutors
+    if (me.role === 'parent') { location.replace('#my/family'); return; }  // their home is their children
     if (me.role === 'pending' && me.via) { // signed up by themselves (e.g. with Google): finish with a class code
       el.innerHTML = ui.band(`Welcome, ${E(me.full_name || me.username)}`, 'One last step to finish signing up.', '#0e6b5c') + `<div class="band"><div class="wrap narrow"><form class="card stackform finish">
         <p class="lead">Type the <b>class code</b> your teacher gave you. You will join that class as a student.</p>

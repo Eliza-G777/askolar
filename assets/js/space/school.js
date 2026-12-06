@@ -74,6 +74,9 @@ STEM.pages.push({
         <p class="spow">A school on <a href="#academy">Askolar</a></p></div></footer></div>`;
     const nb = el.querySelector('.snews');
     if (nb) { const n = await safe(() => store().getNews(sc.id), []); nb.innerHTML = n.length ? n.slice(0, sub === 'news' ? 50 : 3).map(STEM.noticeHTML).join('') + (sub === 'news' || n.length <= 3 ? '' : `<p><a href="#s/${E(sc.slug)}/news">All notices →</a></p>`) : '<p class="empty">No notices yet.</p>'; }
+    const ev = el.querySelector('.sevents');
+    if (ev && store().listEvents) { const t = new Date().toISOString().slice(0, 10), list = (await safe(() => store().listEvents(sc.id, t), [])).filter(e => e.public);
+      if (list.length && STEM.eventRow) { ev.innerHTML = list.slice(0, 5).map(e => STEM.eventRow(e, false)).join(''); ev.closest('.sevwrap').hidden = false; } }
     const cb = el.querySelector('.sclubs');
     if (cb) { const list = await safe(() => store().listCommunities(sc.id), []); cb.innerHTML = list.length ? `<ul class="plain">${list.map(c => `<li><a href="#community/${E(c.slug)}"><b>${E(c.name)}</b></a><br><small class="muted">${E(c.description || '')}</small></li>`).join('')}</ul>` : '<p class="empty">No clubs yet.</p>'; }
     el.querySelectorAll('[data-jointeach]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaSignupSchool', sc.slug); } catch (e) {} });
@@ -108,6 +111,7 @@ const homeHTML = (sc, pages, stats, home) => `
       ${home.join ? `<div class="sjoinbox"><b>Part of ${E(sc.name)}?</b><p>Students join with a class code from their teacher. Teachers ask to join the school.</p><a class="btn sm" href="#s/${E(sc.slug)}/join">How to join</a></div>` : ''}
     </aside>
   </div>
+  <section class="ssect sevwrap" hidden><h3>Coming up</h3><ul class="drows evlist sevents"></ul></section>
   ${home.news ? `<section class="ssect"><h3>Latest notices</h3><div class="snews">${ui.loading}</div></section>` : ''}
   ${home.clubs ? `<section class="ssect"><h3>Clubs</h3><div class="sclubs">${ui.loading}</div></section>` : ''}`;
 const joinHTML = (sc, mine) => mine ? `<section class="spage"><h2>You are part of ${E(sc.name)}</h2><p>Your classes, courses and exams are in your Askolar.</p><a class="btn y" href="#dashboard">Open my Askolar</a></section>` : `
