@@ -87,7 +87,7 @@ STEM.addUsersDialog = (role = 'student') => {
   };
 };
 STEM.showSlips = (created, failed = []) => {
-  const url = location.origin && location.origin !== 'null' ? location.origin + location.pathname + '#login' : 'the club website';
+  const url = location.origin && location.origin !== 'null' ? location.origin + location.pathname + '#login' : 'the Askolar website';
   const text = created.map(c => `${c.full_name}\tusername: ${c.username}\tpassword: ${c.password}`).join('\n');
   const m = ui.modal(`<h3>${created.length} login${created.length === 1 ? '' : 's'} created</h3>
     <p class="note">Save or print these now. Passwords are not shown again (you can reset them later).</p>

@@ -416,6 +416,8 @@ const childPage = async (el, id) => {
 add('family', 'child', async (el, u, rest) => { if (rest && rest[0]) return childPage(el, rest[0]); location.replace('#my/family'); });
 // the old address of the school settings
 add('academy', 'settings', async () => { location.replace('#my/school/settings'); });
+add('academy', 'school', async () => { location.replace('#my/school'); });
+add('academy', 'teachers', async () => { location.replace('#my/school/people'); });
 add('family', 'tutors', async () => { location.replace('#my/tutors'); });
 add('family', 'notifications', async () => { location.replace('#my/home/notifications'); });
 })();

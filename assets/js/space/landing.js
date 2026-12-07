@@ -94,7 +94,7 @@ page('academy', async (el, p) => {
   const st = (v, l, c) => `<div class="mstat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
   const act = (n, t, w) => `<li><span class="avatar sm">${initials(n)}</span><span><b>${n}</b> ${t}</span><small>${w}</small></li>`;
   el.innerHTML = L.hero({ p, title: 'Your whole school, in one calm place.', lead: 'Classes, courses, assignments, exams and notices for each school. Teachers see their classes and marking; students see their own work and grades.',
-      ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#s/${E(STEM.DEFAULT_SCHOOL.slug)}">See a school's site</a>`,
+      ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#schools">See the schools</a>`,
       visual: L.frame(`<div class="mdash"><p class="bkh"><b>Good morning, teacher</b><small>Grade 10 · Physics</small></p><div class="mstats">${st('42', 'Students', '#7c3aed')}${st('7', 'To mark', '#d97706')}${st('86%', 'Average', '#16a34a')}</div>
         <ul class="mact">${act('Abebe K.', 'sent a lab report', '2 min')}${act('Meron A.', 'passed the circuits exam', '1 h')}${act('Yared T.', 'joined Grade 10 A', 'today')}</ul></div>`) +
         `<div class="lfloat a">${ico('check')}<span><b>Marked at once</b><small>timed exams</small></span></div>` }) +
@@ -104,10 +104,10 @@ page('academy', async (el, p) => {
     L.sec('What is inside', '', L.feats([['users', 'Classes', 'Announcements, classwork and a class leaderboard.'], ['book', 'Courses', 'Lessons, labs and assignments in order.'], ['edit', 'Exams', 'Timed, shuffled, marked at once, with question analysis.'],
       ['chart', 'Results', 'Each student’s progress, ready to export.'], ['award', 'Certificates', 'With a code anyone can check.'], ['bell', 'Notifications', 'Marked work and new class posts, as they happen.']])) +
     L.sec('Schools on Askolar', '', `<div class="pcards lschools">${ui.loading}</div>`) +
-    L.sec('Coming next', '', `<div class="roadmap">${['Academic years, terms and sections', 'Attendance and a gradebook', 'Report cards and parent access', 'School branding'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
+    L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own address (school.askolar.com)'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
     L.cta(p, 'Bring your school to Askolar.') + L.others('academy');
   const box = el.querySelector('.lschools'), list = await safe(() => store().listSchools(), null);
-  box.innerHTML = (list && list.length ? list : [STEM.DEFAULT_SCHOOL]).map(schoolCard).join('');
+  box.innerHTML = list && list.length ? list.map(schoolCard).join('') + `<a class="pcard more" href="#schools">${ico('arrow', 'picon')}<span class="pctext"><b>All schools</b><span>Search by name or town</span></span></a>` : '<p class="empty">No schools listed yet.</p>';
 });
 
 /* ---------- Challenges: bold, with an example table and leaderboard ---------- */
@@ -132,15 +132,15 @@ page('community', async (el, p) => {
       ctas: `${me() ? `<a class="btn y" href="#my/community">Open the community ${ico('arrow')}</a><a class="btn ghost" href="#write">Write a story</a>` : '<a class="btn y" href="#signup">Join Askolar</a><a class="btn ghost" href="#blog">Read the blog</a>'}`,
       visual: `<div class="lstack lposts">${ui.loading}</div>` }) +
     L.sec('Clubs', '', `<div class="pcards lclubs">${ui.loading}</div>`) +
-    L.sec('Latest notices', 'News from schools and clubs on Askolar.', '<div class="notices lnews"></div><p><a href="#club">All notices and the join form →</a></p>') +
+    L.sec('Latest notices', 'News from schools and clubs on Askolar.', '<div class="notices lnews"></div><p><a href="#club">All notices and ideas →</a></p>') +
     L.sec('Safe by design', '', L.feats([['shield', 'Checked posts', 'Teachers see students’ posts and can hide them.'], ['flag', 'Report anything', 'Every post and comment has a Report link; staff review each one.'], ['key', 'Private details stay private', 'No phone numbers or home addresses, ever.'], ['user', 'First names only', 'Visitors see a student’s first name and initial.']])) +
     L.sec('Coming next', '', `<div class="roadmap">${['Discussions in each club', 'Events and workshops', 'Mentors, with guardian approval', 'A moderation queue for every school'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) + L.others('community');
-  const [posts, clubs, news] = await Promise.all([safe(() => store().blogList(null), []), safe(() => store().listCommunities(), [STEM.DEFAULT_CLUB]), safe(() => store().getNews(), [])]);
+  const [posts, clubs, news] = await Promise.all([safe(() => store().blogList(null), []), safe(() => store().listCommunities(), []), safe(() => store().getNews(), [])]);
   if (!el.isConnected) return;
   const pub = posts.filter(x => x.published !== false).slice(0, 3);
   el.querySelector('.lposts').innerHTML = pub.length ? pub.map(x => `<a class="lpost" href="#post-${E(x.id)}"><span class="avatar">${E(initials(x.author_name))}</span><span><small>${E(x.author_name || '')} · ${E(ui.fmtDate(x.created_at))}</small><b>${E(x.title)}</b><span>${E(String(x.excerpt || '').slice(0, 110))}</span></span></a>`).join('')
     : L.frame(`<p class="empty">No stories yet. The first ones will appear here.</p>`, '');
-  el.querySelector('.lclubs').innerHTML = (clubs.length ? clubs : [STEM.DEFAULT_CLUB]).map(c => `<a class="pcard" href="#community/${E(c.slug)}" style="--pc:#0891b2">${ico('community', 'picon')}<span class="pctext"><b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}<span>${E(c.description || '')}</span></span></a>`).join('');
+  el.querySelector('.lclubs').innerHTML = clubs.map(c => `<a class="pcard" href="#community/${E(c.slug)}" style="--pc:#0891b2">${ico('community', 'picon')}<span class="pctext"><b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}<span>${E(c.description || '')}</span></span></a>`).join('');
   el.querySelector('.lnews').innerHTML = news.length ? news.slice(0, 3).map(STEM.noticeHTML).join('') : '<p class="empty">No notices yet.</p>';
 });
 })();

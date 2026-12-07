@@ -37,7 +37,7 @@ async def main():
         async with pg.expect_file_chooser() as fc: await pg.click('.modal .pick')
         await (await fc.value).set_files(os.path.join(os.path.dirname(__file__),'fixtures','face.jpg')); await pg.wait_for_timeout(600)
         await pg.fill('.modal input[name=name]','Tigist Alemu'); await pg.fill('.modal input[name=title]','Robotics lead'); await pg.select_option('.modal select[name=grp]','leader'); await pg.click('.modal form button.y'); await pg.wait_for_timeout(800)
-        await pg.fill('.aboutform input[name=meets]','Saturdays 9:00, Physics lab'); await pg.fill('.aboutform input[name=email]','brana.stem@example.com'); await pg.click('.aboutform button.y'); await pg.wait_for_timeout(600)
+        await pg.fill('.aboutform input[name=place]','Bahir Dar, Ethiopia'); await pg.fill('.aboutform input[name=email]','hello@example.com'); await pg.click('.aboutform button.y'); await pg.wait_for_timeout(600)
         await go('about',1500); print('leaders:', [ (await x.inner_text()).replace('\n',' ') for x in await pg.locator('.aboutgroup >> nth=0 >> .person').all()])
         # the footer is Askolar's now (the club's contact and team are on the club page)
         print('footer columns:', await pg.locator('footer.site .fcol h4').all_inner_texts())

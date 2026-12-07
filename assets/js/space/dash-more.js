@@ -120,12 +120,15 @@ add('community', 'feed', async el => {
     .sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 20);
   el.innerHTML = D.head('Community', 'Stories from students and teachers, and notices from the school and clubs.', '<a class="btn y sm" href="#write">' + ico('pen') + ' Write a story</a>') +
     `<div class="fgrid"><div class="feed">${items.length ? items.map(i => i.html).join('') : D.empty('Nothing posted yet. Be the first to write a story.')}</div>
-     <aside>${D.panel('Clubs', `<div class="minis one"><a class="mini" href="#community/${E(STEM.DEFAULT_CLUB.slug)}">${ico('users')}<span><b>${E(STEM.DEFAULT_CLUB.name)}</b><small>School club</small></span></a></div>`, '<a href="#my/community/clubs">All →</a>')}
+     <aside>${D.panel('Clubs', `<div class="minis one myclubs">${ui.loading}</div>`, '<a href="#my/community/clubs">All →</a>')}
        ${D.panel('Be kind and safe', '<ul class="checks"><li>Teachers check students’ posts.</li><li>Use the Report link if something is not right.</li><li>Never share a phone number or home address.</li></ul>')}</aside></div>`;
+  // clubs of my school first, then others
+  const clubs = await safe(() => store().listCommunities(), []), mine = (STEM.state.mySchool || {}).id, box = el.querySelector('.myclubs');
+  if (box) box.innerHTML = clubs.length ? clubs.sort((a, b) => (b.school_id === mine) - (a.school_id === mine)).slice(0, 5).map(c => `<a class="mini" href="#community/${E(c.slug)}">${ico('users')}<span><b>${E(c.name)}</b><small>${c.school_id && c.school_id === mine ? 'Your school' : 'Club'}</small></span></a>`).join('') : '<p class="muted">No clubs yet.</p>';
 });
 P.community.overview = P.community.feed;
 add('community', 'clubs', async el => {
-  const list = await safe(() => store().listCommunities(), [STEM.DEFAULT_CLUB]);
+  const list = await safe(() => store().listCommunities(), []);
   el.innerHTML = D.head('Clubs', 'Clubs and groups on Askolar.') + `<div class="subgrid">${list.map(c => `<a class="subcard" href="#community/${E(c.slug)}" style="--c:#0891b2"><span class="subtop">${ico('users')}<b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}</span><p>${E(c.description)}</p><span class="subfoot"><span>${E(c.kind === 'club' ? 'School club' : 'Group')}</span><span>Open →</span></span></a>`).join('')}</div>` + '<p class="note">Joining clubs, discussions and events arrive in Phase 6. Until then, use the <a href="#club">join form on the notices page</a>.</p>';
 });
 add('community', 'mine', async (el, u) => {

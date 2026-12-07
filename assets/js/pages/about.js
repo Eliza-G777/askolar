@@ -1,8 +1,10 @@
-/* About & team: the #about page, the site footer, and the admin editor (Admin → About & team).
+/* About Askolar and its team: the #about page, the site footer, and the admin editor (Administration → About Askolar and team).
+   Clubs (such as a school's STEM club) have their own pages in Community, like every other club.
    Also STEM.pickImage(): choose a photo, crop it square and make it small, so pages stay fast. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
-const GROUPS = [['leader', 'Club leaders'], ['advisor', 'Teacher advisors'], ['member', 'Members']];
+const GROUPS = [['leader', 'Founders and leaders'], ['advisor', 'Advisors'], ['member', 'Contributors']];
+const missionOf = a => (a && a.mission && !STEM.oldClubText(a.mission)) ? a.mission : STEM.DEFAULT_ABOUT.mission;
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
 const photo = (m, cls = 'ph') => m.photo ? `<span class="${cls}" style="background-image:url('${E(m.photo)}')" role="img" aria-label="${E(m.name)}"></span>` : `<span class="${cls}" aria-hidden="true">${E(initials(m.name))}</span>`;
 STEM.ui.initials = initials;
@@ -43,40 +45,43 @@ STEM.renderFooter = async (force) => {
   const y = document.getElementById('fYear'); if (y) y.textContent = new Date().getFullYear();
   let d; try { d = await loadAbout(force); } catch (e) { return; }
   const a = d.about, fa = document.getElementById('fAbout');
-  if (fa) fa.textContent = (a.mission || '').split(/(?<=\.)\s/)[0] || STEM.DEFAULT_ABOUT.mission;
+  if (fa) fa.textContent = missionOf(a).split(/(?<=\.)\s/)[0];
   const fc = document.getElementById('fContact');
-  if (fc) fc.innerHTML = [a.school && `<li>${E(a.school)}</li>`, a.place && `<li>${E(a.place)}</li>`, a.meets && `<li>Meets: ${E(a.meets)}</li>`,
+  if (fc) fc.innerHTML = [a.place && `<li>${E(a.place)}</li>`,
     a.email && `<li><a href="mailto:${E(a.email)}">${E(a.email)}</a></li>`, a.phone && `<li><a href="tel:${E(a.phone.replace(/\s/g, ''))}">${E(a.phone)}</a></li>`].filter(Boolean).join('');
   const ft = document.getElementById('fTeam');
   if (ft) { const lead = d.team.filter(m => m.grp === 'leader' && m.published !== false).slice(0, 6);
     ft.innerHTML = lead.map(m => m.photo ? `<span title="${E(m.name)}" style="background-image:url('${E(m.photo)}')"></span>` : `<span title="${E(m.name)}">${E(initials(m.name))}</span>`).join('') + (lead.length ? `<a href="#about" style="margin-inline-start:16px;align-self:center;font-size:13px">Meet the team →</a>` : ''); }
 };
 
-/* ---------- #about ---------- */
+/* ---------- #about: About Askolar ---------- */
 STEM.pages.push({
-  name: 'about', match: r => r === 'about' || r === 'community/' + STEM.DEFAULT_CLUB.slug ? {} : null,   // the Brana STEM Club's page
+  name: 'about', match: r => r === 'about' ? {} : null,
   async render(el) {
-    el.innerHTML = ui.band(E(STEM.DEFAULT_CLUB.name), 'The STEM Club of Dangila General Secondary School', '#0891b2', '<p class="eyebrow"><a href="#community">Community</a> · <a href="#s/dangila-gss">Dangila General Secondary School</a></p>') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
-    const { about: a, team } = await loadAbout(true);
-    const facts = [['School', a.school], ['Where', a.place], ['We meet', a.meets], ['Founded', a.founded], ['Email', a.email && `<a href="mailto:${E(a.email)}">${E(a.email)}</a>`], ['Phone', a.phone]].filter(x => x[1]);
+    const nm = STEM.CONFIG.clubName || 'Askolar';
+    el.innerHTML = ui.band('About ' + E(nm), 'One Space. Many Ways to Learn.', '#1d4ed8') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+    const [{ about: a, team }, schools] = await Promise.all([loadAbout(true), store().listSchools().catch(() => [])]);
+    const facts = [['Based in', a.place], ['Founded', a.founded], ['Schools', schools.length ? String(schools.length) : ''], ['Email', a.email && `<a href="mailto:${E(a.email)}">${E(a.email)}</a>`], ['Phone', a.phone]].filter(x => x[1]);
     const pub = team.filter(m => m.published !== false);
     const group = ([g, title]) => { const list = pub.filter(m => m.grp === g); if (!list.length) return '';
       return `<section class="aboutgroup"><h3>${title} <span>${list.length}</span></h3><div class="teamgrid ${g === 'member' ? 'members' : ''}">${list.map(m => `<article class="person">${photo(m)}<b>${E(m.name)}</b>${m.title ? `<span class="t">${E(m.title)}</span>` : ''}${m.grade ? `<small>${E(m.grade)}</small>` : ''}${m.bio ? `<p>${E(m.bio)}</p>` : ''}</article>`).join('')}</div></section>`; };
     el.querySelector('.band:last-child .wrap').innerHTML = `
-      <div class="abouthero"><div><p class="eyebrow">Our mission</p>${ui.richText(a.mission || STEM.DEFAULT_ABOUT.mission)}
-        <div class="row" style="margin-top:14px"><a class="btn y" href="#club">Join the club</a>${STEM.state.user ? '' : '<a class="btn ghost" href="#signup">Create an account</a>'}${ui.isAdmin() ? '<a class="btn ghost" href="#admin" onclick="sessionStorage.setItem(\'dscAdminTab\',\'about\')">Edit this page</a>' : ''}</div></div>
+      <div class="abouthero"><div><p class="eyebrow">Our mission</p>${ui.richText(missionOf(a))}
+        <div class="row" style="margin-top:14px"><a class="btn y" href="#schools">See the schools</a><a class="btn ghost" href="#labs">Try the labs</a>${STEM.state.user ? '' : '<a class="btn ghost" href="#signup-school">Bring your school</a>'}${ui.isAdmin() ? '<a class="btn ghost" href="#my/admin/about">Edit this page</a>' : ''}</div></div>
         ${facts.length ? `<dl class="factlist">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${k === 'Email' ? v : E(v)}</dd></div>`).join('')}</dl>` : ''}</div>
-      ${GROUPS.map(group).join('') || `<p class="empty" style="margin-top:28px">${ui.isAdmin() ? 'Add your leaders and members in Admin → About & team.' : 'The team list is coming soon.'}</p>`}`;
+      <section class="aboutgroup"><h3>How Askolar works</h3><ul class="checks"><li><b>Labs are free for everyone</b>, no account needed.</li><li><b>Every school gets its own space</b>: its own site, teachers, students, classes, report cards and parent access.</li><li><b>Independent teachers and learners</b> can use Askolar on their own.</li><li><b>Clubs</b> belong to their school and have their own pages in <a href="#community">Community</a>.</li></ul></section>
+      ${GROUPS.map(group).join('')}`;
   }
 });
 
-/* ---------- Admin → About & team ---------- */
+/* ---------- Administration → About Askolar and team ---------- */
 STEM.aboutAdminTab = async el => {
   const { about: a, team } = await loadAbout(true);
-  el.innerHTML = `<form class="card stackform aboutform"><h3>About the club</h3>
-      <label>Mission (shown on the About page; the first sentence also appears in the footer)<textarea name="mission" rows="4" maxlength="1200">${E(a.mission || '')}</textarea></label>
-      <div class="grid2"><label>School<input name="school" maxlength="80" value="${E(a.school || '')}"></label><label>Place<input name="place" maxlength="80" value="${E(a.place || '')}"></label>
-      <label>When and where you meet<input name="meets" maxlength="80" placeholder="e.g. Saturdays 9:00, Physics lab" value="${E(a.meets || '')}"></label><label>Founded<input name="founded" maxlength="40" placeholder="e.g. 2024" value="${E(a.founded || '')}"></label>
+  el.innerHTML = `<form class="card stackform aboutform"><h3>About Askolar</h3>
+      <label>Mission (shown on the About page; the first sentence also appears in the footer)<textarea name="mission" rows="4" maxlength="1200">${E(STEM.oldClubText(a.mission) ? STEM.DEFAULT_ABOUT.mission : (a.mission || ''))}</textarea></label>
+      <p class="note">Clubs have their own pages in Community. A school's club is edited by that school.</p>
+      <input type="hidden" name="school" value=""><input type="hidden" name="meets" value="">
+      <div class="grid2"><label>Based in<input name="place" maxlength="80" value="${E(a.place || '')}"></label><label>Founded<input name="founded" maxlength="40" placeholder="e.g. 2026" value="${E(a.founded || '')}"></label>
       <label>Email<input name="email" type="email" maxlength="80" value="${E(a.email || '')}"></label><label>Phone<input name="phone" maxlength="30" value="${E(a.phone || '')}"></label></div>
       <div class="row"><button class="btn y">Save</button><a class="btn ghost" href="#about">View the About page</a></div></form>
     <div class="row between" style="margin:26px 0 10px"><h3 style="margin:0">Team: leaders, advisors and members</h3><button class="btn y addm">Add a person</button></div>
@@ -99,7 +104,7 @@ function personDialog(p) {
   const m = ui.modal(`<h3>${isNew ? 'Add a person' : 'Edit ' + E(p.name)}</h3><form class="stackform">
     <div class="photorow"><span class="phprev">${pic ? '' : E(initials(p.name))}</span><div class="row"><button type="button" class="btn ghost sm pick">Choose photo</button><button type="button" class="btn ghost sm nopic"${pic ? '' : ' hidden'}>Remove photo</button></div></div>
     <label>Full name<input name="name" required maxlength="80" value="${E(p.name)}"></label>
-    <label>Role in the club<input name="title" maxlength="80" placeholder="e.g. President, Secretary, Physics advisor" value="${E(p.title)}"></label>
+    <label>Role<input name="title" maxlength="80" placeholder="e.g. Founder, Physics advisor, Designer" value="${E(p.title)}"></label>
     <div class="grid2"><label>Group<select name="grp">${GROUPS.map(([g, t]) => `<option value="${g}" ${p.grp === g ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label>Grade or subject<input name="grade" maxlength="40" placeholder="e.g. Grade 11, or Chemistry teacher" value="${E(p.grade)}"></label></div>
     <label>Short bio (optional)<textarea name="bio" rows="2" maxlength="400">${E(p.bio)}</textarea></label>

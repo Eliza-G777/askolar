@@ -18,6 +18,8 @@ STEM.homeFor = async u => {
   if (u.role === 'teacher') { let sc = STEM.state.mySchool; if (!sc && u.school_id && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } return sc && sc.admin ? 'my/school' : 'my/academy'; }
   if (u.role === 'educator') return 'my/academy';
   if (u.role === 'admin') return 'my/admin';   // the Askolar team starts with what needs them
+  // a student of a school goes straight into the school's portal
+  if (u.role === 'student' && u.school_id) { let sc = STEM.state.mySchool; if (!sc && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } if (sc) return 'my/school'; }
   return 'dashboard';
 };
 STEM.pages.push({
@@ -52,7 +54,10 @@ STEM.pages.push({
     const go = async (u, p) => {
       msg.textContent = 'Logging in…';
       let next = null; try { next = sessionStorage.getItem('dscNext'); sessionStorage.removeItem('dscNext'); } catch (e) {}
-      try { const me = await store().signIn(u, p); ui.toast(`Welcome, ${me.full_name || me.username}`); location.hash = next && next !== 'login' ? next : await STEM.homeFor(me); }
+      try { const me = await store().signIn(u, p); const dest = next && next !== 'login' ? next : await STEM.homeFor(me);
+        // show which school the account belongs to
+        let sc = STEM.state.mySchool; if (!sc && me.school_id && store().mySchool) { try { sc = await store().mySchool(); } catch (e) {} }
+        ui.toast(sc ? `Welcome, ${me.full_name || me.username} · ${sc.name}` : `Welcome, ${me.full_name || me.username}`); location.hash = dest; }
       catch (e) { msg.textContent = ui.err(e); if (el.querySelector('.diag').open) showDiag(); }
     };
     f.onsubmit = e => { e.preventDefault(); go(f.u.value, f.p.value); };
@@ -132,7 +137,7 @@ STEM.pages.push({
       el.innerHTML = ui.band(`Welcome, ${E(me.full_name || me.username)}`, 'One last step to finish signing up.', '#0e6b5c') + `<div class="band"><div class="wrap narrow"><form class="card stackform finish">
         <p class="lead">Type the <b>class code</b> your teacher gave you. You will join that class as a student.</p>
         <label>Class code<input name="code" required maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="e.g. AB12CD" style="text-transform:uppercase;letter-spacing:2px"></label>
-        <p class="note">Teachers: type the school teacher code instead. No code? Ask the club admin to approve you (your username is <b>${E(me.username)}</b>).</p>
+        <p class="note">Teachers: type the school teacher code instead. No code? Ask your school admin to approve you (your username is <b>${E(me.username)}</b>).</p>
         <div class="row"><button class="btn y">Finish</button><a class="btn ghost" href="#physics">Try the labs first</a></div><p class="formmsg" aria-live="polite"></p></form></div></div>`;
       const f = el.querySelector('.finish'); f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'); msg.textContent = 'Checking…';
         try { const role = await store().finishSignup(f.code.value); const u = await store().refreshMe(); STEM.state.user = u; STEM.renderNav(); ui.toast(role === 'teacher' ? 'Welcome, teacher!' : 'Welcome! You joined the class.'); location.hash = role === 'teacher' ? 'classes' : 'dashboard'; STEM.route(); } catch (er) { msg.textContent = ui.err(er); } };
@@ -150,14 +155,17 @@ STEM.pages.push({
     }
     if (me.role === 'pending') {
       el.innerHTML = ui.band(`Welcome, ${E(me.full_name || me.username)}`, 'Your teacher account is waiting for approval.', '#0e6b5c') + `<div class="band"><div class="wrap narrow"><div class="card pendingcard">
-        <p class="lead">⏳ The club admin needs to approve your teacher account before you can create classes and see student work.</p>
-        <p>This usually takes a day. Tell the admin your username: <b>${E(me.username)}</b>. If the admin gives you the school teacher code, they can approve you at once.</p>
+        <p class="lead">⏳ Your school admin needs to approve your teacher account before you can create classes and see student work.</p>
+        <p>This usually takes a day. Tell your school admin your username: <b>${E(me.username)}</b>. If the admin gives you the school teacher code, they can approve you at once.</p>
         <p>While you wait, you can try every lab and the Python playground.</p>
         <div class="row"><a class="btn y" href="#physics">Open the labs</a><a class="btn ghost" href="#code">Python playground</a><button class="btn ghost chk">Check again</button></div></div></div></div>`;
       el.querySelector('.chk').onclick = async () => { try { const u = await store().refreshMe(); STEM.state.user = u; STEM.renderNav(); if (u && u.role !== 'pending') { ui.toast('Approved! Welcome.'); location.hash = 'classes'; } else { ui.toast('Not approved yet'); } } catch (e) { ui.toast(ui.err(e), 'bad'); } };
       return;
     }
     if (ui.isStaff()) return STEM.renderStaffHome(el);
+    // students: a school's students have their school portal; students on their own get the same friendly home here
+    if (me.role === 'student' && STEM.state.mySchool) { location.replace('#my/school'); return; }
+    if (me.role === 'student' && STEM.studentHome) return STEM.studentHome(el, null);
     el.innerHTML = ui.band(`Hello, ${E(me.full_name || me.username)}`, `${E(me.grade || '')}${me.grade ? ' · ' : ''}Your labs, exams and certificates in one place.`) + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const [status, progress, attempts, certs, exams] = await Promise.all([store().certStatus(), store().myProgress(), store().myAttempts(), store().myCertificates(), store().listExams()]);
     const doneIds = new Set(progress.filter(p => p.completed).map(p => p.lab_id));
@@ -204,14 +212,14 @@ const certHTML = (c, name) => {
   const rule = c.subject_id === 'all' ? STEM.LEVELS.scholar.rule : STEM.LEVELS[c.level].rule;
   return `<div class="certificate" style="--lc:${color}">
     <div class="cinner">
-      <div class="ctop"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="4" fill="var(--lc)"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(120 20 20)"/></svg><span>${E(STEM.brand ? STEM.brand.issuer() : STEM.CONFIG.clubName + ' · Brana STEM Club · ' + STEM.CONFIG.schoolName)}</span></div>
+      <div class="ctop"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="4" fill="var(--lc)"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(120 20 20)"/></svg><span>${E(STEM.brand ? STEM.brand.issuer() : STEM.CONFIG.clubName)}</span></div>
       <p class="ckind">Certificate of achievement</p>
       <p class="clevel">${E(lvl)}${c.subject_id === 'all' ? '' : ` <span>in ${E(S.name)}</span>`}</p>
       <p class="cto">awarded to</p><p class="cname">${E(name)}</p>
-      <p class="crule">for meeting the club standard: ${E(rule.charAt(0).toLowerCase() + rule.slice(1))}.</p>
+      <p class="crule">for meeting the Askolar standard: ${E(rule.charAt(0).toLowerCase() + rule.slice(1))}.</p>
       <div class="cfoot"><div><b>${fmtDate(c.issued_at)}</b><small>Date issued</small></div>
         <div class="cseal"><svg viewBox="0 0 120 120"><defs><path id="ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="var(--lc)"/><circle cx="60" cy="60" r="48" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3"/><text font-size="9.5" fill="#fff" letter-spacing="2"><textPath href="#ring">${E((STEM.CONFIG.clubName || 'Askolar').toUpperCase())} · ${E(lvl.toUpperCase())} ·</textPath></text><text x="60" y="68" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${c.subject_id === 'all' ? '★' : c.level}</text></svg></div>
-        <div><b>${E(c.code)}</b><small>Check at ${E(location.host || 'the club website')}/#verify</small></div></div>
+        <div><b>${E(c.code)}</b><small>Check at ${E(location.host || 'askolar.com')}/#verify</small></div></div>
     </div></div>`;
 };
 STEM.certHTML = certHTML;

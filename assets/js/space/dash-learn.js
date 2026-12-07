@@ -231,8 +231,8 @@ add('academy', 'reports', async el => {
 });
 add('academy', 'school', async el => {
   el.innerHTML = D.head('School overview', 'Your school on Askolar.') + ui.loading;
-  const [people, classes, courses, exams, school] = await Promise.all([safe(() => store().listProfiles(), []), safe(() => store().listClasses(), []), safe(() => store().listCourses(), []), safe(() => store().listExams(), []), safe(() => store().getSchool(STEM.DEFAULT_SCHOOL.slug), STEM.DEFAULT_SCHOOL)]);
-  const n = r => people.filter(p => p.role === r).length, s = school || STEM.DEFAULT_SCHOOL;
+  const [people, classes, courses, exams, school] = await Promise.all([safe(() => store().listProfiles(), []), safe(() => store().listClasses(), []), safe(() => store().listCourses(), []), safe(() => store().listExams(), []), safe(() => store().getSchool((STEM.state.mySchool || {}).slug), null)]);
+  const n = r => people.filter(p => p.role === r).length, s = school || STEM.state.mySchool || { name: 'My school', slug: '' };
   el.innerHTML = D.head(E(s.name), E([s.city, s.region, 'Ethiopia'].filter(Boolean).join(', ')), '<a class="btn ghost sm" href="#my/academy/settings">School settings</a><a class="btn ghost sm" href="#academy/' + E(s.slug) + '">Public page</a>') +
     D.stats([{ label: 'Students', value: n('student'), icon: 'user', href: '#students' }, { label: 'Teachers', value: n('teacher') + n('admin'), icon: 'users', tone: '#0891b2', href: '#my/academy/teachers' },
       { label: 'Classes', value: classes.length, icon: 'school', tone: '#7c3aed', href: '#classes' }, { label: 'Waiting for approval', value: n('pending'), icon: 'clock', tone: n('pending') ? '#d97706' : '#16a34a', href: '#my/admin/users' }]) +
@@ -244,7 +244,7 @@ add('academy', 'teachers', async el => {
   el.innerHTML = D.head('Teachers', 'Teachers and admins of the school, and sign-ups waiting for approval.', '<a class="btn y sm" href="#my/admin/users">' + ico('plus') + ' Add teachers</a>') + D.panel(`${people.length} people`, `<div class="scroll">${ui.table([{ h: 'Name', v: p => `<b>${E(p.full_name)}</b>` }, { h: 'Username', v: p => `<code>${E(p.username)}</code>` }, { h: 'Role', v: p => D.chip({ teacher: 'Teacher', admin: 'Admin', pending: 'Waiting for approval' }[p.role], p.role === 'pending' ? 'amber' : '') }, { h: 'Joined', v: p => E(D.date(p.created_at)) }], people)}</div>`);
 });
 add('academy', 'settings', async el => {
-  const s = (await safe(() => store().getSchool(STEM.DEFAULT_SCHOOL.slug), null)) || STEM.DEFAULT_SCHOOL;
+  const s = (await safe(() => store().getSchool((STEM.state.mySchool || {}).slug), null)) || STEM.state.mySchool || { name: '', slug: '' };
   el.innerHTML = D.head('School settings', 'How the school appears on Askolar. Saved changes show on the public school page.') + D.panel('School details', `<form class="stackform sset">
     <label>Name<input name="sname" required maxlength="120" value="${E(s.name)}"></label><label>Name in Amharic<input name="name_am" maxlength="120" lang="am" value="${E(s.name_am || '')}"></label>
     <div class="row"><label>City<input name="city" maxlength="80" value="${E(s.city || '')}"></label><label>Region<input name="region" maxlength="80" value="${E(s.region || '')}"></label></div>

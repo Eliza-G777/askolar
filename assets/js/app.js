@@ -6,6 +6,7 @@
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
 STEM.configSource = await STEM.resolveConfig();
 STEM.store = STEM.makeStore();
+{ const signIn = STEM.store.signIn; if (signIn) STEM.store.signIn = (...a) => { if (STEM.labsMenu) STEM.labsMenu.forget(); return signIn.apply(STEM.store, a); }; }
 const store = STEM.store;
 STEM.onLeave = STEM.onLeave || [];
 
@@ -19,14 +20,14 @@ STEM.renderNav = () => {
   const pstate = id => STEM.products.state(id), others = STEM.products.visible().filter(p => p.id !== 'studio');
   $('#nav').innerHTML = `<a href="#home">Home</a>
     <div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">Labs <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <div class="ddmenu" hidden>
-        <div class="ddcol ddsubs"><p class="ddlabel">Subjects</p><div class="ddtiles">${subs.map(s => { const ls = pub.filter(l => l.subject_id === s.id), n = ls.length, tp = [...new Set(ls.map(l => STEM.branchOf(l)).filter(Boolean))].slice(0, 2); return `<a class="ddtile" href="#${E(s.id)}" style="--c:${E(s.color)}"><span class="ddtn"><b>${E(s.name)}</b><em>${n}</em></span><small>${n} lab${n === 1 ? '' : 's'}${tp.length ? ' · ' + tp.map(E).join(', ') : ''}</small></a>`; }).join('')}</div><a class="ddall" href="#my/labs/labs">All labs by subject →</a></div>
-        <div class="ddcol">${studios.length ? `<p class="ddlabel">Project studios</p>${studios.map(l => { const sub = STEM.ui.subj(l.subject_id); return `<a href="#${E(l.id)}" style="--c:${E(sub.color)}"><i></i><span><b>${E(l.title)}</b><small>${E((STEM.STUDIOS.find(x => x.id === l.id) || {}).tag || sub.name)}</small></span></a>`; }).join('')}` : ''}${u ? '<a class="ddall" href="#my/labs/projects">My projects →</a>' : ''}<a class="ddall" href="#labs" data-to="studio-search">Search all labs →</a><a class="ddall" href="#code">Python playground →</a><a class="ddall" href="#library">Simulation library (PhET and more) →</a><a class="ddall" href="#labs">Everything in Labs →</a></div>
-      </div></div>
-    ${others.map(p => `<a href="#${p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}`;
+      <div class="ddmenu lm" hidden>${STEM.labsMenu.html(u)}</div></div>
+    ${others.map(p => `<a href="#${p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}<a href="#schools" data-p="schools" style="--pc:#7c3aed">Schools</a>`;
   wireDropdown();
+  STEM.labsMenu.wire($('#nav .ddmenu'), u);
   requestAnimationFrame(STEM.fitNav);
-  $('#acctBtn').innerHTML = u ? `<a class="btn y sm" href="#dashboard">${E((u.full_name || u.username).split(' ')[0])}</a>` : `<a class="btn y sm" href="#login">Log in</a>`;
+  // the school the person belongs to, next to their name (students: their school portal)
+  const sc = u && STEM.state.mySchool, scol = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#7c3aed';
+  $('#acctBtn').innerHTML = u ? `${sc ? `<a class="schip" href="#my/school" title="${E(sc.name)}" style="--sc:${scol};--son:${ui.onColor(scol)}">${sc.logo ? `<img src="${E(sc.logo)}" alt="">` : `<span class="schipl">${E((sc.name || '?').trim().charAt(0))}</span>`}<span class="schipn">${E(sc.name)}</span></a>` : ''}<a class="btn y sm" href="${u.role === 'student' && sc ? '#my/school' : '#dashboard'}">${E((u.full_name || u.username).split(' ')[0])}</a>` : `<a class="btn y sm" href="#login">Log in</a>`;
   // "My space": what each kind of account uses most (pages still check the role themselves)
   const links = !u ? [] : u.role === 'pending' ? [['dashboard', 'My account'], ['code', 'Python playground']]
     : u.role === 'student' ? [['dashboard', 'My learning'], ['classes', 'My classes'], ['my/academy/grades', 'Grades'], ['exams', 'Exams'], ['profile', 'My projects'], ['certificates', 'My certificates'], ['reports', 'Lab reports'], ['my/home/family', 'My family']]
@@ -34,7 +35,7 @@ STEM.renderNav = () => {
     : u.role === 'educator' ? [['my/academy', 'Teaching'], ['classes', 'My classes'], ['my/academy/gradebook', 'Gradebook'], ['students', 'My students'], ['learn', 'Courses'], ['exams', 'Exam builder'], ['my/labs', 'Labs']]
     : u.role === 'parent' ? [['my/family', 'My children'], ['my/family/link', 'Link a child'], ['my/tutors', 'Find a tutor'], ['my/labs', 'Labs']]
     : [['my/tutors', 'My tutoring'], ['profile', 'My profile']];
-  if (STEM.state.mySchool && ['teacher', 'admin'].includes(u && u.role)) links.splice(1, 0, ['my/school', STEM.state.mySchool.name]);
+  if (STEM.state.mySchool && ['teacher', 'admin', 'student'].includes(u && u.role)) links.splice(u.role === 'student' ? 0 : 1, 0, ['my/school', STEM.state.mySchool.name]);
   $('#acct').hidden = !u;
   $('#acct').innerHTML = u ? `<div class="wrap"><span class="who">${E(u.full_name || u.username)} <small>${E(u.role)}${u.grade ? ' · ' + E(u.grade) : ''}</small></span><nav>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}<button class="linkbtn out">Log out</button></nav></div>` : '';
   const out = $('#acct .out'); if (out) out.onclick = async () => { await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
@@ -65,7 +66,8 @@ STEM.markNav = r => {
   const isSim = STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r);
   const sub = STEM.state.subjects.find(s => s.id === r) || STEM.ui.subj((STEM.state.labs.find(l => l.id === r) || {}).subject_id);
   const pid = STEM.products ? STEM.products.of(r) : '';
-  document.querySelectorAll('#nav > a[data-p]').forEach(a => a.dataset.p === pid ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const here = r === 'schools' || /^s\//.test(r) ? 'schools' : pid;
+  document.querySelectorAll('#nav > a[data-p]').forEach(a => a.dataset.p === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   dd.classList.toggle('cur', isSim || pid === 'studio'); if (isSim && sub) dd.style.setProperty('--cur', sub.color); else dd.style.removeProperty('--cur');
   dd.querySelectorAll('.ddmenu a:not(.ddall)').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (STEM.closeDD) STEM.closeDD();
@@ -91,9 +93,9 @@ STEM.renderDrawer = (u, links) => {
       : `<div class="dauth"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#login">Log in</a></div>`}
     <button type="button" class="dsearch searchbtn">${ico('search')}<span>Search labs, pages and subjects</span></button>
     <p class="dlabel">Products</p><nav class="dprods">${STEM.products.visible().map(p => `<a href="#${u ? 'my/' : ''}${p.id}" style="--pc:${p.color}">${ico(p.id)}<span>${E(p.short)}</span>${STEM.products.state(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}</nav>
-    ${u ? `<p class="dlabel">My Askolar</p><nav class="dlinks"><a href="#dashboard">${ico('grid')}Overview</a><a href="#my/home/notifications">${ico('bell')}Notifications</a><a href="#profile">${ico('user')}Profile and portfolio</a>${u.role === 'admin' ? `<a href="#my/admin/users">${ico('shield')}Administration</a>` : staff ? `<a href="#my/community/moderation">${ico('shield')}Reports to review</a>` : ''}<a href="#my/home/settings">${ico('gear')}Account settings</a></nav>` : ''}
+    ${u ? `<p class="dlabel">My Askolar</p><nav class="dlinks">${STEM.state.mySchool ? `<a href="#my/school">${ico('academy')}${E(STEM.state.mySchool.name)}</a>` : ''}<a href="#dashboard">${ico('grid')}Overview</a><a href="#my/home/notifications">${ico('bell')}Notifications</a><a href="#profile">${ico('user')}Profile and portfolio</a>${u.role === 'admin' ? `<a href="#my/admin">${ico('shield')}Administration</a>` : staff ? `<a href="#my/community/moderation">${ico('shield')}Reports to review</a>` : ''}<a href="#my/home/settings">${ico('gear')}Account settings</a></nav>` : ''}
     <p class="dlabel">Studio subjects</p><nav class="dchips">${subjects.map(s => `<a href="#${E(s.id)}" style="--c:${E(s.color)}"><i></i>${E(s.name)}</a>`).join('')}<a href="#library" style="--c:#64748b"><i></i>Simulation library</a></nav>
-    <p class="dlabel">Community</p><nav class="dlinks"><a href="#community">${ico('community')}Clubs and stories</a><a href="#blog">${ico('book')}Blog</a><a href="#club">${ico('megaphone')}Notices</a></nav>
+    <p class="dlabel">Community</p><nav class="dlinks"><a href="#community">${ico('community')}Clubs and stories</a><a href="#blog">${ico('book')}Blog</a><a href="#club">${ico('megaphone')}Notices</a><a href="#schools">${ico('academy')}Schools</a><a href="#about">${ico('community')}About Askolar</a></nav>
     <p class="dlabel">Settings</p>
     <div class="dset"><span>Language</span>${seg('data-setlang', (STEM.i18n.LANGS || []).map(x => [x[0], x[2]]), STEM.i18n.lang)}</div>
     <div class="dset"><span>Theme</span>${seg('data-settheme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], STEM.theme.mode)}</div>

@@ -62,9 +62,8 @@ const handler = async (req) => {
     if (!found.length) return json({ error: 'That school is not on Askolar.' }, 404);
     const sc = found[0]; school_id = sc.id;
     const sec = await svc(`/rest/v1/school_secrets?school_id=eq.${sc.id}&select=teacher_code`).then(r => r.ok ? r.json() : []);
-    const ok = code && ((sec[0] && same(code, cleanCode(sec[0].teacher_code)))
-      // the old club-wide teacher code still works for school 1
-      || (sc.id === 'a0000000-0000-4000-8000-000000000001' && t && t.code && same(code, cleanCode(t.code))));
+    // every school has its own teacher code (My school → How people join); no school is special
+    const ok = !!(code && sec[0] && same(code, cleanCode(sec[0].teacher_code)));
     if (code && !ok) return json({ error: 'That teacher code is not right. Check it with your school admin, or leave it empty to ask to join.' }, 400);
     if (!ok && sc.teacher_requests === false) return json({ error: `${sc.name} adds teachers with its teacher code only. Ask your school admin for it.` }, 403);
     role = ok ? 'teacher' : 'pending';

@@ -120,7 +120,7 @@ const labCard = (l, prog) => {
   }
   const kindTag = l.kind === 'embed' ? '<span class="lvl">Outside simulation</span>' : l.kind === 'guide' ? '<span class="lvl">Hands-on</span>' : l.kind === 'code' ? '<span class="lvl">Python</span>' : '';
   const s = subj(l.subject_id), ask = STEM.state.user && (s.ai_enabled !== false || ui.isStaff()) && l.kind !== 'code' ? `<button class="linkbtn askBtn" data-lab="${E(l.id)}">✦ Ask the tutor about this lab</button>` : '';
-  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a><button type="button" class="linkbtn fullBtn">⤢ Full screen</button></span>` : ''}</div></header>${body}</article>`;
+  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">⤢ Focus</button>${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
 };
 
 const quizHTML = (id) => {
@@ -137,6 +137,31 @@ const wireQuiz = (el, id) => {
     box.querySelector('.score').textContent = `Score: ${Object.values(done).filter(Boolean).length} of ${qs.length}`;
   });
 };
+
+/* ---------- Focus mode: one lab at a time, nothing else on the screen ---------- */
+STEM.labFocus = {
+  open(art) {
+    if (!art) return; this.close(true);
+    const all = [...document.querySelectorAll('#dyn article.sim[id], .view.on article.sim[id]')].filter((a, i, l) => l.indexOf(a) === i);
+    document.body.classList.add('labfocus'); art.classList.add('focused');
+    const i = all.indexOf(art), bar = document.createElement('div'); bar.className = 'focusbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Focus mode');
+    bar.innerHTML = `<button type="button" class="fprev" ${i <= 0 ? 'disabled' : ''} aria-label="Previous lab">‹</button><b>${E(art.querySelector('h3') ? art.querySelector('h3').textContent : '')}</b><small>${i + 1} of ${all.length}</small><button type="button" class="fnext" ${i >= all.length - 1 ? 'disabled' : ''} aria-label="Next lab">›</button>
+      <span class="fsp"></span><button type="button" class="ffull">⛶ Full screen</button><button type="button" class="fexit">✕ Exit focus</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector('.fprev').onclick = () => this.open(all[i - 1]); bar.querySelector('.fnext').onclick = () => this.open(all[i + 1]);
+    bar.querySelector('.fexit').onclick = () => this.close();
+    bar.querySelector('.ffull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => ui.toast('Full screen is not available in this browser', 'bad')); };
+    scrollTo(0, 0); dispatchEvent(new Event('resize'));
+  },
+  close(quiet) {
+    const was = document.querySelector('article.sim.focused');
+    document.body.classList.remove('labfocus'); document.querySelectorAll('article.sim.focused').forEach(a => a.classList.remove('focused'));
+    document.querySelectorAll('.focusbar').forEach(b => b.remove());
+    if (!quiet) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (was) was.scrollIntoView({ block: 'start' }); dispatchEvent(new Event('resize')); }
+  }
+};
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('labfocus') && !document.querySelector('.modal')) STEM.labFocus.close(); });
+addEventListener('hashchange', () => { if (document.body.classList.contains('labfocus')) STEM.labFocus.close(true); });
 
 STEM.pages.push({
   name: 'subject',
@@ -173,8 +198,8 @@ STEM.pages.push({
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     });
     wireQuiz(el, s.id);
-    // Teachers: show one lab full screen to the class; open the "assign" page with this lab picked
-    el.querySelectorAll('.fullBtn').forEach(b => b.onclick = () => { const a = b.closest('article'); if (a.requestFullscreen) a.requestFullscreen().catch(() => ui.toast('Full screen is not available in this browser', 'bad')); else ui.toast('Full screen is not available in this browser', 'bad'); });
+    // Focus: one lab, as big as the screen (for a projector, or to work without distractions); teachers: "assign" opens with this lab picked
+    el.querySelectorAll('.focusBtn').forEach(b => b.onclick = () => STEM.labFocus.open(b.closest('article')));
     el.querySelectorAll('[data-teachlab]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaTeachLab', a.dataset.teachlab); } catch (e) {} });
     if (STEM.reports && learner()) el.querySelectorAll('article.sim[id]').forEach(a => { const lab = labs.find(l => l.id === a.id); if (lab && lab.kind !== 'code') STEM.reports.attach(a, lab); });
     STEM.stars.fill(el);

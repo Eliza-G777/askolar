@@ -12,7 +12,6 @@ STEM.CONFIG = {
   loginDomain: 'dangila-stem.netlify.app', // must match LOGIN_DOMAIN in Netlify (usernames become name@this-domain)
   usersApi: '/api/users',      // the Netlify function that creates accounts
   tutorApi: '/api/tutor',      // the Netlify function for the AI tutor
-  schoolName: 'Dangila General Secondary School',
   clubName: 'Askolar'
 };
 
@@ -73,11 +72,13 @@ STEM.DEFAULT_AI_MODELS = [
 // Which part of a subject each built-in lab belongs to (an admin can change it in Admin → Labs)
 STEM.LAB_BRANCH = {"circuit-builder": "Electricity", "ohms-law": "Electricity", "phet-circuit-kit": "Electricity", "circuit-studio": "Electricity", "projectile-motion": "Mechanics", "pendulum-energy": "Mechanics", "forces-motion": "Mechanics", "cad-studio": "Mechanics", "reaction-mixer": "Reactions", "collision-theory": "Reactions", "balance-equations": "Reactions", "hands-on-fizz": "Reactions", "ph-scale": "Acids and bases", "titration-lab": "Acids and bases", "molecule-studio": "Organic chemistry", "body-explorer": "Human body", "heart-detail": "Human body", "dissection-lab": "Human body", "cell-explorer": "Cells and molecules", "membrane-diffusion": "Cells and molecules", "enzyme-lab": "Cells and molecules", "predator-prey": "Ecology", "graph-transformer": "Functions", "unit-circle": "Trigonometry", "dice-probability": "Probability", "calculus-motion": "Calculus", "math-studio": "Calculus", "advanced-calculus": "Calculus", "applied-math": "Modelling", "optics-bench": "Waves and optics", "genetics-lab": "Genetics"};
 
-// Shown on the About page and in the footer until the admin changes it in Admin → About & team
+// Shown on the About Askolar page and in the footer until the admin changes it in Administration → About Askolar and team
 STEM.DEFAULT_ABOUT = {
-  mission: 'The Brana STEM Club is the STEM club of Dangila General Secondary School. We learn science, technology, engineering and mathematics by doing: real experiments, simulations, coding and projects.',
-  school: 'Dangila General Secondary School', place: 'Dangila, Ethiopia', meets: '', email: '', phone: '', founded: ''
+  mission: 'Askolar is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Askolar gets its own space, and every lab is free for everyone.',
+  school: '', place: 'Ethiopia', meets: '', email: '', phone: '', founded: '2026'
 };
+// Text saved before Askolar described one club; it is not used for Askolar's own About page
+STEM.oldClubText = t => /Brana STEM|STEM [Cc]lub of /.test(String(t || ''));
 
 STEM.branchOf = l => (l && (l.branch || STEM.LAB_BRANCH[l.id])) || '';
 // Project studios (shown on the home page). Icons are simple line drawings.

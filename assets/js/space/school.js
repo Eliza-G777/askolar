@@ -65,7 +65,7 @@ STEM.pages.push({
       <header class="shero2${sc.cover ? ' hascover' : ''}"${sc.cover ? ` style="--cover:url('${E(sc.cover)}')"` : ''}><div class="wrap">
         <div class="sid">${sc.logo ? `<img class="slogo2" src="${E(sc.logo)}" alt="">` : `<span class="slogo2 none">${E((sc.name || '?').trim().charAt(0))}</span>`}
           <div><h2>${E(sc.name)}</h2>${sc.name_am ? `<p class="am" lang="am">${E(sc.name_am)}</p>` : ''}${sc.tagline ? `<p class="stag">${E(sc.tagline)}</p>` : ''}${place ? `<p class="splace">${ico('pin')}${E(place)}</p>` : ''}</div></div>
-        ${mine ? `<a class="btn ghost sm smanage" href="#my/school">${ico('gear')} ${STEM.state.mySchool.admin ? 'Manage the site' : 'My school'}</a>` : ''}
+        ${mine ? `<a class="btn ghost sm smanage" href="#my/school">${ico(u.role === 'student' ? 'home' : 'gear')} ${u.role === 'student' ? 'Open my portal' : STEM.state.mySchool.admin ? 'Manage the site' : 'My school'}</a>` : ''}
       </div></header>
       <nav class="snav" aria-label="${E(sc.name)}"><div class="wrap">${nav.map(([k, t]) => `<a href="#s/${E(sc.slug)}${k ? '/' + E(k) : ''}" ${k === sub ? 'aria-current="page"' : ''}>${E(t)}</a>`).join('')}</div></nav>
       <main class="sbody"><div class="wrap">${!sub ? homeHTML(sc, pages, stats, home) : sub === 'news' ? `<section><h3>Notices</h3><div class="snews">${ui.loading}</div></section>`
@@ -84,7 +84,7 @@ STEM.pages.push({
   }
 });
 /* ---------- The school's own login: students and teachers of the school ---------- */
-const loginHTML = sc => me() ? `<section class="spage"><h2>You are logged in</h2><a class="btn y" href="#dashboard">Open my Askolar</a></section>` : `
+const loginHTML = sc => me() ? `<section class="spage"><h2>You are logged in</h2>${STEM.state.mySchool && STEM.state.mySchool.id === sc.id ? `<a class="btn y" href="#my/school">${me().role === 'student' ? 'Open my portal' : 'Open my school'}</a>` : '<a class="btn y" href="#dashboard">Open my Askolar</a>'}</section>` : `
   <section class="slogin"><form class="card login slf">
     <div class="slhead">${sc.logo ? `<img src="${E(sc.logo)}" alt="">` : `<span class="slogo2 none">${E((sc.name || '?').charAt(0))}</span>`}<div><h2>Log in</h2><p class="muted">${E(sc.name)}</p></div></div>
     <div class="whoami" role="radiogroup" aria-label="I am"><button type="button" role="radio" data-w="student" aria-checked="true" class="on">Student</button><button type="button" role="radio" data-w="teacher" aria-checked="false">Teacher</button></div>

@@ -151,7 +151,7 @@ async def main():
         await go('s/dangila-gss/login', 1100)
         check(await pg.locator('.slf .whoami button').count() == 2, 'a school has its own login for students and teachers')
         await pg.fill('.slf [name=u]', 'abebe'); await pg.fill('.slf [name=p]', 'student123'); await pg.click('.slf button[type=submit]'); await pg.wait_for_timeout(1500)
-        check(pg.url.endswith('#dashboard') and await pg.evaluate("!!STEM.state.user"), 'a student logs in from the school\'s page')
+        check(pg.url.endswith('#my/school') and await pg.evaluate("!!STEM.state.user"), 'a student logs in from the school\'s page and lands in the school portal')
 
         check(not errs, f'no page errors {errs[:3]}')
         await br.close()

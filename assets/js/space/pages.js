@@ -2,7 +2,7 @@
    (#academy/<school>) and a community's page (#community/<community>), plus the product cards on the home page.
    Each page says plainly what works today and what is still being built: nothing here pretends to work. */
 (() => {
-const ui = STEM.ui, { E } = ui, store = () => STEM.store;
+const ui = STEM.ui, { E } = ui, store = () => STEM.store, safe = async (f, d) => { try { return await f(); } catch (e) { return d; } };
 const ICONS = STEM.PRODUCT_ICONS = {
   studio: 'M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 9V3M7.5 15h9',
   tutors: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 21v-1a6 6 0 0 1 12 0v1M15 4h7v8h-4M17 8h3',
@@ -110,11 +110,11 @@ page('academy', async (el, p) => {
     </div>`) : '') +
     section('Schools on Askolar', `<div class="pcards schools">${ui.loading}</div>`) +
     section('Bring your school', `<div class="ptiles">${tile('#signup-school', 'We are a school', 'Your own school space at askolar.com/your-school, with your own pages, teachers and admin dashboard.')}${tile('#signup-teacher', 'I teach at a school on Askolar', 'Join your school with its teacher code, or ask its admin.')}${tile('#signup-educator', 'I teach on my own', 'Your own classes, courses and exams, without a school.')}</div>`) +
-    section('', coming(['Academic years, terms, grades and sections', 'Attendance and a gradebook across classes', 'Report cards and parent access', 'Each school at its own web address (school.askolar.com)'])) +
+    section('', coming(['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own web address (school.askolar.com)'])) +
     others('academy');
   const box = el.querySelector('.schools');
   try { const list = await store().listSchools(); box.innerHTML = list.length ? list.map(schoolCard).join('') : '<p class="empty">No schools yet.</p>'; }
-  catch (e) { box.innerHTML = schoolCard(STEM.DEFAULT_SCHOOL); }
+  catch (e) { box.innerHTML = '<p class="empty">The list of schools could not be loaded.</p>'; }
 });
 
 /* ---------- Challenges ---------- */
@@ -144,16 +144,23 @@ page('community', async (el, p) => {
     others('community');
   const box = el.querySelector('.clubs');
   try { const list = await store().listCommunities(); box.innerHTML = list.length ? list.map(clubCard).join('') : '<p class="empty">No clubs yet.</p>'; }
-  catch (e) { box.innerHTML = clubCard(STEM.DEFAULT_CLUB); }
+  catch (e) { box.innerHTML = '<p class="empty">The list of clubs could not be loaded.</p>'; }
 });
 
-/* ---------- Any other community (the Brana STEM Club has its own page in about.js) ---------- */
+/* ---------- A club or group's page (every club is equal) ---------- */
 STEM.pages.push({
-  name: 'community-page', match: r => r.startsWith('community/') && r.length > 10 && r !== 'community/' + STEM.DEFAULT_CLUB.slug ? { slug: r.slice(10) } : null,
+  name: 'community-page', match: r => r.startsWith('community/') && r.length > 10 ? { slug: r.slice(10) } : null,
   async render(el, { slug }) {
     let c = null; try { c = await store().getCommunity(slug); } catch (e) {}
     if (!c) { el.innerHTML = ui.band('Not found', 'That club or group is not on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#community">All clubs</a></div></div>'; return; }
-    el.innerHTML = `<div class="band phero" style="--pc:#0891b2"><div class="wrap"><p class="eyebrow">${icon('community')}<a href="#community">Community</a></p><h2>${E(c.name)}</h2>${c.name_am ? `<p class="am" lang="am">${E(c.name_am)}</p>` : ''}<p class="plead">${E(c.description)}</p></div></div>`;
+    const sc = c.school_id ? (await safe(() => store().listSchools(), [])).find(x => x.id === c.school_id) : null;
+    const mine = !!sc && !!STEM.state.mySchool && STEM.state.mySchool.id === sc.id;
+    el.innerHTML = `<div class="band phero" style="--pc:#0891b2"><div class="wrap"><p class="eyebrow">${icon('community')}<a href="#community">Community</a>${sc ? ` · <a href="#s/${E(sc.slug)}">${E(sc.name)}</a>` : ''}</p><h2>${E(c.name)}</h2>${c.name_am ? `<p class="am" lang="am">${E(c.name_am)}</p>` : ''}<p class="plead">${E(c.description)}</p></div></div>
+      <div class="band"><div class="wrap"><div class="ptiles">
+        ${sc ? tile('#s/' + sc.slug, mine ? 'Your school' : 'The school', `${sc.name}${sc.city ? ', ' + sc.city : ''}. Clubs meet at their school; ask a teacher there how to join.`) : tile('#community', 'An open group', 'Anyone on Askolar can follow this group.')}
+        ${tile('#blog', 'Stories', 'Project write-ups and stories from students and teachers.')}
+        ${tile('#labs', 'Labs', 'Every Askolar lab is free to use, for members and visitors.')}
+      </div></div></div>`;
   }
 });
 })();

@@ -80,8 +80,8 @@ STEM.brand = {
     if (document.body) { fixTree(document.body); watch(); }
     document.title = swap(document.title);
   },
-  // Certificate issuer line (default: "<name> · Brana STEM Club · <school>")
-  issuer: () => B.issuer || `${B.name || DEF.name} · Brana STEM Club · ${STEM.CONFIG.schoolName}`,
+  // Certificate issuer line (default: the platform's name; the learner's school is printed on the certificate itself when they have one)
+  issuer: () => B.issuer || (B.name || DEF.name),
   async load() {
     try { const b = await Promise.race([STEM.store.getBrand(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 8000))]); if (b) STEM.brand.apply(b); } catch (e) { /* keep the saved copy */ }
   }

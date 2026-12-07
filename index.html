@@ -112,26 +112,11 @@
   <section class="lsec"><div class="lwrap"><div class="lcta"><div><h2>Your space is ready.</h2><p>Create a free account, or open the labs straight away: no account needed to experiment.</p></div><div class="lctas"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Open the labs</a></div></div></div></section>
 </section>
 <section class="view" data-view="club">
-  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Club notices and ideas</h2><p>News from the Brana STEM Club, a place to join, and a place to suggest the next experiment.</p></div></div>
+  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Notices and ideas</h2><p>Notices from Askolar, schools and clubs, and a place to suggest the next experiment.</p></div></div>
   <div class="band"><div class="wrap clubgrid">
     <div><h3>Notice board</h3><div class="notices" id="allNews"><p class="empty">Loading notices…</p></div></div>
     <div class="forms">
-      <form name="join-club" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="card">
-        <input type="hidden" name="form-name" value="join-club">
-        <input type="hidden" name="subject" value="New STEM club member (%{submissionId})">
-        <p hidden><label>Leave empty <input name="bot-field"></label></p>
-        <h3>Join the club</h3>
-        <label>Your name<input name="name" required autocomplete="name"></label>
-        <label>Grade<select name="grade" required><option value="">Choose…</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>Teacher</option></select></label>
-        <fieldset><legend>I am most interested in</legend><div class="checks">
-          <label><input type="checkbox" name="interests[]" value="Chemistry"> Chemistry</label>
-          <label><input type="checkbox" name="interests[]" value="Electricity"> Electricity</label>
-          <label><input type="checkbox" name="interests[]" value="Biology"> Biology</label>
-          <label><input type="checkbox" name="interests[]" value="Mathematics"> Mathematics</label>
-          <label><input type="checkbox" name="interests[]" value="Coding"> Coding</label>
-        </div></fieldset>
-        <button class="btn y" type="submit">Join</button><p class="formmsg note" aria-live="polite"></p>
-      </form>
+      <div class="card"><h3>Join a club</h3><p>Clubs belong to their school. Find your school's clubs on its page, or browse every club in Community.</p><div class="row"><a class="btn y" href="#schools">Find my school</a><a class="btn ghost" href="#community">All clubs</a></div></div>
       <form name="suggest-experiment" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="card">
         <input type="hidden" name="form-name" value="suggest-experiment">
         <input type="hidden" name="subject" value="New experiment idea (%{submissionId})">
@@ -146,7 +131,7 @@
   </div></div>
 </section>
 <section class="view" data-view="guide">
-  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Guide for teachers and admins</h2><p>How the club website works, how to run a session, and how to grow it.</p></div></div>
+  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Guide for teachers and admins</h2><p>How Askolar works, how to run a lab session, and how to grow.</p></div></div>
   <div class="band"><div class="wrap teach">
     <div>
       <h3>Who can do what</h3>
@@ -211,10 +196,10 @@ SIMS.push({
     <div class="fcol"><h4>Products</h4><ul id="fProducts"></ul></div>
     <div class="fcol"><h4>Labs</h4><ul id="fSubjects"></ul></div>
     <div class="fcol"><h4>Community</h4><ul>
-      <li><a href="#community">Clubs and stories</a></li><li><a href="#blog">Blog</a></li><li><a href="#club">Notices</a></li><li><a href="#community/brana-stem-club">Brana STEM Club</a></li>
+      <li><a href="#community">Clubs and stories</a></li><li><a href="#blog">Blog</a></li><li><a href="#club">Notices</a></li><li><a href="#schools">Schools</a></li>
     </ul></div>
     <div class="fcol"><h4>Askolar</h4><ul>
-      <li><a href="#academy">For schools</a></li><li><a href="#tutors">For parents and tutors</a></li><li><a href="#verify">Check a certificate</a></li><li><a href="#app">Get the app</a></li>
+      <li><a href="#about">About Askolar</a></li><li><a href="#academy">For schools</a></li><li><a href="#tutors">For parents and tutors</a></li><li><a href="#verify">Check a certificate</a></li><li><a href="#app">Get the app</a></li>
     </ul></div>
   </div>
   <div class="fbottom"><span>© <span id="fYear">2026</span> Askolar</span><span><a href="#guide">Guide</a> · <a href="#app">Use offline</a><button type="button" class="installbtn installlink" hidden> · Install the app</button><a class="adminonly" href="#setup" hidden> · Site setup</a></span></div>
@@ -262,6 +247,7 @@ SIMS.push({
 <script src="assets/js/space/notify.js"></script>
 <script src="assets/js/space/admin-space.js"></script>
 <script src="assets/js/space/shell.js"></script>
+<script src="assets/js/space/labsmenu.js"></script>
 <script src="assets/js/space/dash-learn.js"></script>
 <script src="assets/js/space/dash-more.js"></script>
 <script src="assets/js/space/studio-dash.js"></script>
@@ -270,6 +256,7 @@ SIMS.push({
 <script src="assets/js/space/tutors.js"></script>
 <script src="assets/js/space/school-admin.js"></script>
 <script src="assets/js/space/admin-home.js"></script>
+<script src="assets/js/space/portal.js"></script>
 <script src="assets/js/pwa.js"></script>
 <script src="assets/js/app.js"></script>
 <script>document.getElementById('copyBtn').onclick=async e=>{try{await navigator.clipboard.writeText(document.getElementById('snippet').textContent);e.target.textContent='Copied'}catch(err){e.target.textContent='Select the code to copy'}}</script>

@@ -2,14 +2,15 @@
    reports (moderation), the audit log and age bands. Adds the same functions to both versions of STEM.store:
    LIVE (Supabase, where row-level security decides what each person may see or change) and DEMO (this browser only). */
 (() => {
-const SCHOOL = STEM.DEFAULT_SCHOOL = {
+// The demo (this browser only) starts with one example school and one club. In the live version every school is equal.
+const SCHOOL = STEM.DEMO_SCHOOL = {
   id: 'a0000000-0000-4000-8000-000000000001', slug: 'dangila-gss', name: 'Dangila General Secondary School',
   name_am: 'ዳንግላ አጠቃላይ ሁለተኛ ደረጃ ትምህርት ቤት', city: 'Dangila', region: 'Amhara',
   about: 'The first school on Askolar and home of the Brana STEM Club.', logo: '', status: 'active',
   tagline: 'Home of the Brana STEM Club', color: '#1d4ed8', accent: '#f59e0b', cover: '', country: 'Ethiopia', email: '', phone: '', address: '', website: '',
   listed: true, home: { stats: true, news: true, clubs: true, join: true }, teacher_requests: true
 };
-const CLUB = STEM.DEFAULT_CLUB = {
+const CLUB = STEM.DEMO_CLUB = {
   id: 'b0000000-0000-4000-8000-000000000001', slug: 'brana-stem-club', name: 'Brana STEM Club', name_am: 'ብራና STEM ክበብ',
   kind: 'club', school_id: SCHOOL.id, visibility: 'public', status: 'active',
   description: 'The STEM Club of Dangila General Secondary School. We learn science, technology, engineering and mathematics by doing.'
@@ -52,8 +53,8 @@ const live = s => {
     async getProducts() { const rows = await q(sb().from('app_settings').select('value').eq('key', 'products')); return (rows[0] || {}).value || null; },
     async saveProducts(v) { await q(sb().from('app_settings').upsert({ key: 'products', value: productsOk(v) })); },
     // listSchools(): the schools listed on Askolar; listSchools(true): every school this person may see (platform admin: all)
-    async listSchools(all = false) { try { let x = sb().from('schools').select('id,slug,name,name_am,city,region,country,about,logo,color,tagline,status,listed,created_at').order('name'); if (!all) x = x.eq('status', 'active').eq('listed', true); return await q(x); } catch (e) { return [SCHOOL]; } },
-    async getSchool(slug) { try { const rows = await q(sb().from('schools').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return slug === SCHOOL.slug ? SCHOOL : null; } },
+    async listSchools(all = false) { try { let x = sb().from('schools').select('id,slug,name,name_am,city,region,country,about,logo,color,tagline,status,listed,created_at').order('name'); if (!all) x = x.eq('status', 'active').eq('listed', true); return await q(x); } catch (e) { return []; } },
+    async getSchool(slug) { try { const rows = await q(sb().from('schools').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return null; } },
     async getSchoolById(id) { const rows = await q(sb().from('schools').select('*').eq('id', id)); return rows[0] || null; },
     async saveSchool(id, f) { await q(sb().from('schools').update(schoolOk(pick(f, SCHOOL_FIELDS))).eq('id', id)); },
     async setSchoolStatus(id, status) { if (!['active', 'suspended'].includes(status)) throw new Error('Unknown status'); await q(sb().from('schools').update({ status }).eq('id', id)); },
@@ -74,8 +75,8 @@ const live = s => {
     async resetTeacherCode(schoolId) { return rpc('reset_teacher_code', { p_school: schoolId }); },
     async approveSchoolRequest(id, slug, name) { if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); return rpc('approve_school_request', { p_request: id, p_slug: slug, p_name: name || null }); },
     async schoolAudit(schoolId) { const rows = await q(sb().from('audit_log').select('*').eq('school_id', schoolId).order('id', { ascending: false }).limit(150)); return rows; },
-    async listCommunities(schoolId) { try { let x = sb().from('communities').select('*').eq('status', 'active').order('name'); if (schoolId) x = x.eq('school_id', schoolId); return await q(x); } catch (e) { return [CLUB]; } },
-    async getCommunity(slug) { try { const rows = await q(sb().from('communities').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return slug === CLUB.slug ? CLUB : null; } },
+    async listCommunities(schoolId) { try { let x = sb().from('communities').select('*').eq('status', 'active').order('name'); if (schoolId) x = x.eq('school_id', schoolId); return await q(x); } catch (e) { return []; } },
+    async getCommunity(slug) { try { const rows = await q(sb().from('communities').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return null; } },
     async myMemberships() { if (!me()) return []; try { return await q(sb().from('memberships').select('role,school_id,status').eq('user_id', me().id)); } catch (e) { return []; } },
     async listNotifications(limit = 30) { if (!me()) return []; return q(sb().from('notifications').select('*').order('created_at', { ascending: false }).limit(limit)); },
     async unreadCount() { if (!me()) return 0; const { count, error } = await sb().from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null); if (error) throw new Error(error.message); return count || 0; },

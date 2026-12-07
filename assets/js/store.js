@@ -128,7 +128,7 @@ function demoStore() {
   const pub = u => u && ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, independent: !!u.independent, school_id: uSchool(u), created_at: u.created_at });
   // Schools (the same rules as the database): each person is in at most one school; staff see only their own school.
   // Older demo data has no school on its rows: those belong to school 1.
-  const S1 = () => (STEM.DEFAULT_SCHOOL || {}).id || 'school-1';
+  const S1 = () => (STEM.DEMO_SCHOOL || {}).id || 'school-1';   // the demo's example school
   const schOf = x => !x ? null : x.school_id === undefined || x.school_id === 'school-1' ? S1() : x.school_id;
   const uSchool = u => !u ? null : u.school_id !== undefined ? u.school_id
     : (u.independent || !['student', 'teacher', 'admin', 'pending'].includes(u.role) || (u.role === 'pending' && (db.school_requests || []).some(r => r.user_id === u.id))) ? null : S1();
@@ -183,8 +183,8 @@ function demoStore() {
     getLabs: () => ok(db.labs.filter(l => l.published || isStaff()).sort((a, b) => a.position - b.position)),
     saveLab: l => run(() => { need('admin'); const i = db.labs.findIndex(x => x.id === l.id); if (i >= 0) db.labs[i] = { ...db.labs[i], ...l }; else db.labs.push({ kind: 'builtin', level: '', blurb: '', instructions: '', embed_url: '', published: true, position: 99, ...l }); save(); return l; }),
     deleteLab: id => run(() => { need('admin'); db.labs = db.labs.filter(l => l.id !== id); save(); }),
-    // getNews(): Askolar's own notices (and school 1's, as before); getNews(schoolId): one school's notices
-    getNews: schoolId => ok(db.news.filter(n => schoolId ? schOf(n) === schoolId : (schOf(n) === null || schOf(n) === S1())).sort((a, b) => String(b.date).localeCompare(String(a.date)))),
+    // getNews(): notices from Askolar and every school, newest first; getNews(schoolId): one school's notices
+    getNews: schoolId => ok(db.news.filter(n => schoolId ? schOf(n) === schoolId : true).sort((a, b) => String(b.date).localeCompare(String(a.date)))),
     saveNews: n => run(() => { need('staff'); if (n.id) { const i = db.news.findIndex(x => x.id === n.id); if (i < 0 || !staffIn(schOf(db.news[i]))) throw new Error('Not allowed'); db.news[i] = { ...db.news[i], ...n, school_id: db.news[i].school_id }; }
       else { const sid = n.school_id !== undefined ? n.school_id : mySchool(); if (!staffIn(sid)) throw new Error('Not allowed'); db.news.push({ date: nowISO().slice(0, 10), tag: '', body: '', link: '', link_text: '', ...n, school_id: sid, created_by: me.id, id: uid() }); } save(); }),
     deleteNews: id => run(() => { need('staff'); const x = db.news.find(n => n.id === id); if (x && !staffIn(schOf(x))) throw new Error('Not allowed'); db.news = db.news.filter(n => n.id !== id); save(); }),
@@ -339,10 +339,10 @@ function demoStore() {
         role = 'pending';
       } else if (kind === 'teacher') {
         const t = db.settings.teacher_code || {}; if (t.enabled === false) throw new Error('Teacher sign-up is closed. Ask your school admin to create your account.');
-        const sc = (db.schools || []).find(x => x.slug === String(d.school || '').trim() && x.status === 'active') || (String(d.school || '') === (STEM.DEFAULT_SCHOOL || {}).slug ? STEM.DEFAULT_SCHOOL : null);
+        const sc = (db.schools || []).find(x => x.slug === String(d.school || '').trim() && x.status === 'active') || null;
         if (!sc) throw new Error(d.school ? 'That school is not on Askolar.' : 'Choose your school.');
         const code = clean(d.code), sec = (db.school_secrets || {})[sc.id];
-        const ok = !!code && ((sec && code === sec) || (sc.id === S1() && !!t.code && code === clean(t.code)));
+        const ok = !!code && !!sec && code === sec;
         if (code && !ok) throw new Error('That teacher code is not right. Check it with your school admin, or leave it empty to ask to join.');
         if (!ok && sc.teacher_requests === false) throw new Error(`${sc.name} adds teachers with its teacher code only. Ask your school admin for it.`);
         role = ok ? 'teacher' : 'pending'; school_id = sc.id;
@@ -543,7 +543,7 @@ function liveStore() {
     getLabs: () => q(sb.from('labs').select('*').order('position')),
     saveLab: l => q(sb.from('labs').upsert(l)),
     deleteLab: id => q(sb.from('labs').delete().eq('id', id)),
-    getNews: schoolId => { let x = sb.from('news').select('*').order('date', { ascending: false }).limit(100); x = schoolId ? x.eq('school_id', schoolId) : x.or('school_id.is.null,school_id.eq.' + STEM.DEFAULT_SCHOOL.id); return q(x); },
+    getNews: schoolId => { let x = sb.from('news').select('*').order('date', { ascending: false }).limit(100); if (schoolId) x = x.eq('school_id', schoolId); return q(x); },   // no school: notices from Askolar and every school
     saveNews: n => { const { id, ...rest } = n; return id ? q(sb.from('news').update(rest).eq('id', id)) : q(sb.from('news').insert(rest)); },
     deleteNews: id => q(sb.from('news').delete().eq('id', id)),
 

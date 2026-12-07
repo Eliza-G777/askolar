@@ -772,3 +772,119 @@ a.tcard:hover{border-color:var(--tc);box-shadow:0 8px 22px rgba(15,23,42,.08)}
 /* labs: teacher tools, full screen */
 .labacts .ltools{display:inline-flex;flex-wrap:wrap;gap:2px}.labacts .ltools .linkbtn{text-decoration:none;color:var(--ac);font-weight:550}
 article.sim:fullscreen{background:var(--bg);overflow:auto;padding:24px}
+
+/* ---------- The person's school in the top bar ---------- */
+@media(min-width:761px){#acctBtn{display:flex;align-items:center;gap:8px}}
+.schip{margin-inline-end:8px;vertical-align:middle;display:inline-flex;align-items:center;gap:7px;max-width:220px;padding:3px 10px 3px 3px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:550;min-height:36px}
+.schip:hover{border-color:var(--sc)}
+.schip img,.schipl{width:28px;height:28px;border-radius:50%;object-fit:contain;flex:none;background:var(--panel)}
+.schipl{display:grid;place-items:center;background:var(--sc);color:var(--son);font-weight:700;font-size:14px}
+.schipn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1100px){.schipn{display:none}.schip{padding:3px}}
+
+/* ---------- Labs menu: ask, search, grade filter, progress ---------- */
+.ddmenu.lm{display:block;position:fixed;top:calc(var(--hh,64px) - 4px);left:50%;transform:translateX(-50%);width:min(780px,94vw);max-width:none;max-height:calc(100vh - var(--hh,64px) - 12px);overflow:auto;padding:14px}
+.ddmenu.lm::before{top:-12px;height:12px}
+.lmbody .ddsubs{grid-column:auto}
+nav.main .ddmenu.lm .ddtile,.ddmenu.lm .ddtile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 10px}
+.ddmenu.lm .ddtile .ddtn{display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+.ddmenu.lm .ddtile .lmbar{display:block}
+.lmask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:color-mix(in srgb,var(--brand,#2563eb) 8%,var(--bg))}
+.lmask.done{background:none;padding:0 4px 4px}
+.lmq{margin:0;font-weight:650;font-size:15px}.lmask.done .lmq{font-weight:500;font-size:13px;color:var(--mut)}
+.lmchips{display:flex;flex-wrap:wrap;gap:6px}
+.ddmenu .lmchip,nav.main .ddmenu .lmchip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:550;padding:7px 12px;min-height:36px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+.lmchip .ico{width:16px;height:16px;color:var(--mut)}
+nav.main .ddmenu .lmchip[aria-pressed=true],.ddmenu .lmchip[aria-pressed=true]{background:var(--brand,#2563eb);border-color:var(--brand,#2563eb);color:#fff}.ddmenu .lmchip[aria-pressed=true] .ico{color:#fff}
+.lmchip:hover{border-color:var(--brand,#2563eb)}
+.lmfind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.lmsearch{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);min-height:40px}
+.lmsearch .ico{width:17px;height:17px;color:var(--mut)}.lmsearch input{flex:1;border:0;background:none;font:inherit;font-size:14.5px;color:var(--ink);outline:none;min-width:0;padding:8px 0}
+.lmsearch:focus-within{outline:2px solid var(--brand,#2563eb);outline-offset:1px}
+.lmgrades{display:flex;gap:4px;flex-wrap:wrap}
+.lmgrades button{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;min-height:34px}
+.lmgrades button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lmbody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px 16px;min-height:120px}
+.lmbody .ddtiles{width:auto}
+.lmbar{display:block;height:5px;border-radius:9px;background:var(--line2);overflow:hidden;margin:4px 0 2px}.lmbar i{display:block;height:100%;background:var(--c)}
+.ddmenu a .lmok{margin-inline-start:auto;color:#16a34a;display:grid}.lmok .ico{width:16px;height:16px}
+.lmres{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.lmres .ddlabel{grid-column:1/-1}.lmres .lmnone,.lmres .ddall{grid-column:1/-1}
+.lmnone{margin:4px 8px 8px;color:var(--mut);font-size:13.5px}
+.lmfoot{display:flex;flex-wrap:wrap;gap:4px 16px;border-top:1px solid var(--line2);margin-top:8px;padding-top:6px}.lmfoot .ddall{margin-top:0}
+@media(max-width:760px){.lmbody,.lmres{grid-template-columns:1fr}}
+
+/* ---------- Side menu: categories open and close; a narrow menu on large screens ---------- */
+button.sgroup{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 4px);margin:10px 2px 2px;padding:7px 8px;border:0;border-radius:8px;background:none;font:inherit;font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);cursor:pointer;min-height:34px}
+button.sgroup:hover{background:var(--soft);color:var(--ink)}
+.schev{width:15px;height:15px;transition:transform .15s;transform:rotate(90deg)}
+.sgrp:not(.open) .schev{transform:rotate(0)}
+.sgrp .sgitems[hidden]{display:none}
+@media(min-width:1024px){
+  .appmode .sidebtn{display:inline-grid!important;place-items:center}
+  body.sidemini{--side:68px}
+  .sidemini .appside{padding:14px 8px}
+  .sidemini .appside .sidehead div,.sidemini .appside .sitem span,.sidemini .appside .sitem small,.sidemini .appside button.sgroup{display:none}
+  .sidemini .appside .sgitems[hidden]{display:block}
+  .sidemini .appside .sitem{justify-content:center;padding:8px}
+  .sidemini .appside .sidehead{justify-content:center;padding:4px 0 12px}
+  .sidemini .appside .sgrp{border-top:1px solid var(--line2);margin-top:6px;padding-top:6px}
+  .sidemini header.top .brand{width:auto}
+}
+/* work tools use the whole width */
+body[data-layout=wide].appmode #dyn .wrap,body[data-layout=wide].appmode .crumbs{max-width:none}
+body[data-layout=wide].appmode #dyn>div>.band,body[data-layout=wide].appmode #dyn>div>div>.band{padding-inline:20px}
+body[data-layout=wide] .gbwrap{max-height:calc(100vh - 260px)}
+
+/* ---------- Lab focus mode ---------- */
+body.labfocus header.top,body.labfocus footer.site,body.labfocus .demobar,body.labfocus .tabbar,body.labfocus #acct,body.labfocus .subhead,body.labfocus .branchbar,body.labfocus .tutorfab,body.labfocus #appSide,body.labfocus .crumbs{display:none!important}
+body.labfocus .sims article.sim:not(.focused),body.labfocus .branchgroup>:not(article.focused){display:none!important}
+body.labfocus .branchgroup:has(.focused){display:block!important}
+body.labfocus .sims{padding-top:58px}
+body.labfocus #dyn .band{padding:0 12px 12px!important}
+body.labfocus #dyn .wrap{max-width:none!important}
+body.labfocus article.sim.focused{margin:0;min-height:calc(100vh - 70px)}
+body.labfocus main{margin-inline-start:0!important}
+.focusbar{position:fixed;z-index:80;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line2);box-shadow:var(--sh1)}
+.focusbar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.focusbar small{color:var(--mut);white-space:nowrap}.focusbar .fsp{flex:1}
+.focusbar button{font:inherit;font-size:14px;min-height:38px;min-width:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer}
+.focusbar button:disabled{opacity:.4;cursor:default}.focusbar .fexit{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:640px){.focusbar small,.focusbar .ffull{display:none}}
+
+/* ---------- Schools on Askolar ---------- */
+.schfind{margin-bottom:6px}.scount{margin:6px 0 14px}
+.schgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.schcard{position:relative;display:flex;gap:12px;align-items:flex-start;padding:18px 16px 16px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);text-decoration:none;color:var(--ink);overflow:hidden;box-shadow:var(--sh1)}
+.schcard:hover{box-shadow:var(--sh2);border-color:var(--sc)}.schcard[hidden]{display:none}
+.schcard .schtop{position:absolute;left:0;right:0;top:0;height:5px;background:var(--sc)}
+.schcard.mine{border-color:var(--sc)}
+.slg{width:52px;height:52px;border-radius:12px;object-fit:contain;flex:none;background:var(--panel);border:1px solid var(--line2)}
+.slg.none{display:grid;place-items:center;background:var(--sc);color:var(--son);font-size:24px;font-weight:700;border:0}
+.schtext{display:grid;gap:2px;flex:1;min-width:0}.schtext b{font-size:16.5px;line-height:1.25}.schtext small{color:var(--mut);display:flex;align-items:center;gap:4px}.schtext small .ico{width:14px;height:14px}
+.schtext span{font-size:14px;margin-top:4px;color:var(--ink2,var(--ink))}
+.schcard .chip2{position:absolute;right:12px;top:14px}
+.schcta{margin-top:26px}
+.pcard.more{border-style:dashed}
+
+/* ---------- Student home (school portal) ---------- */
+.sthome{display:grid;gap:18px}
+.shhero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding:26px 26px 22px;border-radius:20px;color:var(--son,#fff);background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 62%,#0b1020));box-shadow:var(--sh1)}
+.shhero.hascover{background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 88%,transparent),color-mix(in srgb,var(--sc) 40%,transparent)),var(--cover) center/cover}
+.shid{display:flex;gap:16px;align-items:center;min-width:0}
+.shlogo{width:68px;height:68px;border-radius:16px;object-fit:contain;background:#fff;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.shlogo.none{display:grid;place-items:center;background:rgba(255,255,255,.18);color:inherit;font-size:30px;font-weight:700}
+.shschool{margin:0;font-size:14px;opacity:.9;font-weight:600}.shhero h2{margin:2px 0 6px;font-size:clamp(24px,3vw,32px);color:inherit}
+.shmeta{display:flex;flex-wrap:wrap;gap:6px;margin:0}.shmeta span{font-size:13px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.shacts{display:flex;gap:8px;flex-wrap:wrap}
+.btn.shbtn{background:rgba(255,255,255,.16);color:inherit;border:1px solid rgba(255,255,255,.35)}.btn.shbtn:hover{background:rgba(255,255,255,.26)}.btn.shbtn .ico{width:16px;height:16px}
+.shnext{margin:0}.todocard.big{grid-column:span 2}@media(max-width:640px){.todocard.big{grid-column:auto}}
+.shgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}.shgrid>div{display:grid;gap:18px}
+@media(max-width:900px){.shgrid{grid-template-columns:1fr}}
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ringcard{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;text-decoration:none;color:var(--ink)}.ringcard:hover{background:var(--soft)}
+.ringcard span{display:grid}.ringcard small{color:var(--mut)}
+.ring{width:54px;height:54px;flex:none}.ring text{font-size:12px;font-weight:700;fill:var(--ink)}
+.attbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.attbig b{font-size:34px;color:#16a34a}.attbig span{color:var(--mut)}
+.shtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.shtiles a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);text-decoration:none;color:var(--ink);font-weight:550;font-size:14px;text-align:center}
+.shtiles a:hover{border-color:var(--sc);box-shadow:var(--sh1)}.shtiles .ico{width:24px;height:24px;color:var(--sc)}
+.shall summary{cursor:pointer;padding:14px 18px;font-weight:600}

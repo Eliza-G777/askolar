@@ -1,5 +1,26 @@
 # Changelog
 
+## Every school equal, school portals, an interactive Labs menu and page styles (December 2026)
+
+**No database migration.** One Netlify function changed (`signup.mjs`), so redeploy.
+
+- **Every school is equal.** Nothing in Askolar treats one school or one club as special anymore:
+  - **About** is now **About Askolar**: the mission, how Askolar works, and the team. Older text about one club is not used there. Edit it in Administration → About Askolar and team.
+  - The Brana STEM Club has a normal club page in Community, which links to its school, like every other club.
+  - The footer links to **Schools** and About Askolar instead of one club. The Notices page and its join form are for every school and club.
+  - Teachers join a school only with **that school's own teacher code**. The old club-wide code is gone from Administration → Users; the switch for teacher sign-up stays.
+  - Certificates say "Askolar" instead of one club and school. Home-page notices come from every school.
+- **Schools for everyone.** A new **Schools** page (top menu and footer) lists every school, with search and a region filter. Each school keeps its own page at `#s/<school>`.
+- **Your school, after you log in.** The top bar shows your school's logo and name; the welcome message names it; the phone menu links to it.
+- **The school portal.** A student of a school now lands in **their school's portal**, in the school's logo and colours: greeting, section and current term, what to continue, exams waiting, due soon, school notices, latest marks, lab progress rings, the school calendar, attendance and quick links. Logging in from the school's own page lands there too. Students on their own get the same friendly home at My Askolar.
+- **The Labs menu is interactive.**
+  - Everyone: search every lab and filter by grade (9–12), right in the menu.
+  - After logging in it asks **"What would you like to do today?"** Students: do an experiment, learn a topic, build a project, continue. Teachers: show a lab in class, find a lab, assign to a class, set a challenge. The menu shapes itself to the answer and asks again at the next login.
+  - Students see their progress in each subject inside the menu.
+- **Menus with categories that open and close.** Each category in the side menus opens and closes like a drop-down; the one with the page you are on is always open, and your choices are remembered. On large screens the menu button makes the side menu narrow (icons only).
+- **Page styles.** Work pages (gradebook, attendance, report cards, marking, reports, users, audit log) use the whole width. Every lab has a **Focus** button: one lab as big as the screen, previous and next, full screen, Escape to leave. Good for a projector.
+- Tests: `tests/e2e/regression_portal.py` (34 checks); older tests updated for the new pages.
+
 ## School administration, families and an admin overview (December 2026)
 
 **One database migration:** `20261206120000_askolar_school_admin.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`, now 7 migrations and 56 tables). No new Netlify functions or settings.

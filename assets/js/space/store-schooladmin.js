@@ -88,7 +88,7 @@ const demo = s => {
     const rc = T().report_cards.find(r => r.term_id === termId && r.user_id === userId);
     if (!(staffIn(t.school_id) || (rc && rc.published && (userId === (me() || {}).id || guardianOf(userId))))) return null;
     const sm = T().section_members.find(m => m.user_id === userId), sec = sm && T().school_sections.find(x => x.id === sm.section_id);
-    const sc = (db().schools || []).find(x => x.id === t.school_id) || STEM.DEFAULT_SCHOOL;
+    const sc = (db().schools || []).find(x => x.id === t.school_id) || STEM.DEMO_SCHOOL;
     const classes = (db().classes || []).filter(c => S.classSchool(c.id) === t.school_id && isStudentIn(c.id, userId));
     return { student: { id: st.id, full_name: st.full_name, grade: st.grade, section: sec ? sec.name : null }, school: { name: sc.name, logo: sc.logo, color: sc.color, city: sc.city }, term: { id: t.id, name: t.name, starts_on: t.starts_on, ends_on: t.ends_on },
       subjects: classes.sort((a, b) => a.name.localeCompare(b.name)).map(c => { const as = T().assessments.filter(a => a.class_id === c.id && a.term_id === termId && a.published);
@@ -157,12 +157,12 @@ const demo = s => {
       return { student_id: fc.student_id, full_name: U(fc.student_id).full_name }; }),
     unlinkFamily: (guardianId, studentId) => run(() => { const u = need(); if (![guardianId, studentId].includes(u.id) && !isPA()) throw new Error('Not allowed'); T().guardianships.forEach(g => { if (g.guardian_id === guardianId && g.student_id === studentId) g.status = 'revoked'; }); }),
     myFamily: () => run(() => { const u = need(); const sec = id => { const m = T().section_members.find(x => x.user_id === id); return m ? (T().school_sections.find(x => x.id === m.section_id) || {}).name : null; };
-      const sname = id => ((db().schools || []).find(x => x.id === schoolOf(U(id))) || (schoolOf(U(id)) ? STEM.DEFAULT_SCHOOL : {})).name || null;
+      const sname = id => ((db().schools || []).find(x => x.id === schoolOf(U(id))) || (schoolOf(U(id)) ? STEM.DEMO_SCHOOL : {})).name || null;
       return { children: T().guardianships.filter(g => g.guardian_id === u.id && g.status === 'active').map(g => U(g.student_id)).filter(x => x.id).map(c => ({ id: c.id, full_name: c.full_name, grade: c.grade, school: sname(c.id), section: sec(c.id) })),
         parents: T().guardianships.filter(g => g.student_id === u.id && g.status === 'active').map(g => U(g.guardian_id)).filter(x => x.id).map(p => ({ id: p.id, full_name: p.full_name })) }; }),
     childOverview: id => run(() => { if (!guardianOf(id)) throw new Error('Not linked to this child'); const st = U(id), since = iso(Date.now() - 30 * 864e5);
       const exams = (db().attempts || []).filter(a => a.user_id === id).sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at))).slice(0, 5).map(a => ({ title: ((db().exams || []).find(e => e.id === a.exam_id) || {}).title || 'Exam', percent: a.percent, passed: a.passed, at: a.submitted_at }));
-      return { student: { id, full_name: st.full_name, grade: st.grade, school: (schoolOf(st) ? (((db().schools || []).find(x => x.id === schoolOf(st))) || STEM.DEFAULT_SCHOOL).name : null) },
+      return { student: { id, full_name: st.full_name, grade: st.grade, school: (schoolOf(st) ? (((db().schools || []).find(x => x.id === schoolOf(st))) || STEM.DEMO_SCHOOL).name : null) },
         attendance: counts(T().attendance.filter(a => a.user_id === id && a.day > since)), absences: T().attendance.filter(a => a.user_id === id && a.status !== 'present').sort((a, b) => b.day.localeCompare(a.day)).slice(0, 10).map(a => ({ day: a.day, status: a.status, note: a.note })),
         report_cards: T().report_cards.filter(r => r.user_id === id && r.published).map(r => ({ term_id: r.term_id, term: (T().school_terms.find(t => t.id === r.term_id) || {}).name, published_at: r.published_at })),
         classes: (db().classes || []).filter(c => !c.archived && isStudentIn(c.id, id)).map(c => ({ name: c.name, subject_id: c.subject_id, percent: percent(c.id, id, null) })),
@@ -173,7 +173,7 @@ const demo = s => {
     deleteEvent: id => run(() => { const e = T().school_events.find(x => x.id === id); if (!e || !SA(e.school_id)) throw new Error('Not allowed'); T().school_events = T().school_events.filter(x => x.id !== id); }),
     platformStats: () => run(() => { if (!isPA()) throw new Error('Admins only'); const d = db(), users = {}; d.users.forEach(u => { users[u.role] = (users[u.role] || 0) + 1; }); const week = Date.now() - 7 * 864e5;
       const prog = d.progress || [];
-      return { users, schools: (d.schools || [STEM.DEFAULT_SCHOOL]).filter(x => x.status === 'active').length, school_requests: (d.school_requests || []).filter(r => r.status === 'new').length,
+      return { users, schools: (d.schools || [STEM.DEMO_SCHOOL]).filter(x => x.status === 'active').length, school_requests: (d.school_requests || []).filter(r => r.status === 'new').length,
         tutors_listed: (d.tutor_profiles || []).filter(t => t.status === 'approved').length, tutors_waiting: (d.tutor_profiles || []).filter(t => t.status === 'submitted').length,
         reports_open: (d.reports || []).filter(r => r.status === 'open').length, pending: d.users.filter(u => u.role === 'pending').length,
         active_week: new Set(prog.filter(p => new Date(p.last_at).getTime() > week).map(p => p.user_id)).size, labs_completed: prog.filter(p => p.completed).length,

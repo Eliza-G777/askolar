@@ -81,20 +81,24 @@ const APPS = STEM.APPS = {
       it('students', 'Students', 'user', '#students', STAFF, { match: r => r.startsWith('student-') }), it('calendar', 'Calendar', 'calendar', '#my/academy/calendar', STAFF)] },
     { title: 'Content', roles: STAFF, items: [it('courses', 'Courses and assignments', 'book', '#learn', STAFF, { match: r => /^(course|lesson|assignment)-/.test(r) }),
       it('exams', 'Exams', 'edit', '#exams', STAFF, { match: r => /^(exam|results|edit)-/.test(r) }), it('questions', 'Question bank', 'list', '#my/academy/questions', STAFF)] },
-    { title: 'Marks and records', roles: STAFF, items: [it('marking', 'Marking', 'check', '#my/academy/marking', STAFF), it('gradebook', 'Gradebook', 'chart', '#my/academy/gradebook', STAFF),
-      it('attendance', 'Attendance', 'clock', '#my/academy/attendance', SCHOOL, { when: inSchool }), it('reports', 'Reports', 'layers', '#my/academy/reports', STAFF)] },
+    { title: 'Marks and records', roles: STAFF, items: [it('marking', 'Marking', 'check', '#my/academy/marking', STAFF, { layout: 'wide' }), it('gradebook', 'Gradebook', 'chart', '#my/academy/gradebook', STAFF, { layout: 'wide' }),
+      it('attendance', 'Attendance', 'clock', '#my/academy/attendance', SCHOOL, { when: inSchool, layout: 'wide' }), it('reports', 'Reports', 'layers', '#my/academy/reports', STAFF, { layout: 'wide' })] },
     { title: 'School', roles: SCHOOL, when: inSchool, items: [it('school', 'My school', 'school', '#my/school', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL),
       it('teachers', 'Teachers and students', 'users', '#my/school/people', SCHOOL)] }] },
   // A school's own space: its public site, pages, notices and people (school admins manage it; teachers see it)
-  school: { name: 'My school', color: '#7c3aed', icon: 'school', roles: SCHOOL, when: inSchool, groups: [
-    { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL)] },
-    { title: 'Academics', items: [it('year', 'Academic year', 'calendar', '#my/school/year', SCHOOL), it('sections', 'Sections', 'layers', '#my/school/sections', SCHOOL),
-      it('classes', 'Classes', 'school', '#my/school/classes', SCHOOL), it('calendar', 'School calendar', 'flag', '#my/school/calendar', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL)] },
-    { title: 'People', items: [it('people', 'Teachers and students', 'users', '#my/school/people', SCHOOL), it('families', 'Families', 'user', '#my/school/families', SCHOOL),
+  school: { name: 'My school', color: '#7c3aed', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, groups: [
+    { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL), it('overview', 'Home', 'home', '#my/school', STUDENT)] },
+    { title: 'My school', roles: STUDENT, items: [it('calendar', 'School calendar', 'calendar', '#my/school/calendar', STUDENT), it('notices', 'Notices', 'megaphone', '#my/school/notices', STUDENT),
+      it('site', 'The school\'s site', 'globe', '#my/school/public', STUDENT), it('clubs', 'Clubs', 'users', '#my/school/clubs', STUDENT)] },
+    { title: 'My school work', roles: STUDENT, items: [it('classes', 'Classes', 'users', '#classes', STUDENT), it('grades', 'Grades', 'chart', '#my/academy/grades', STUDENT),
+      it('reportcards', 'Report cards', 'award', '#my/academy/reportcards', STUDENT), it('attendance', 'Attendance', 'check', '#my/academy/attendance', STUDENT)] },
+    { title: 'Academics', roles: SCHOOL, items: [it('year', 'Academic year', 'calendar', '#my/school/year', SCHOOL), it('sections', 'Sections', 'layers', '#my/school/sections', SCHOOL),
+      it('classes', 'Classes', 'school', '#my/school/classes', SCHOOL), it('calendar', 'School calendar', 'flag', '#my/school/calendar', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL, { layout: 'wide' })] },
+    { title: 'People', roles: SCHOOL, items: [it('people', 'Teachers and students', 'users', '#my/school/people', SCHOOL), it('families', 'Families', 'user', '#my/school/families', SCHOOL),
       it('join', 'How people join', 'key', '#my/school/join', SCHOOL, { when: isSA })] },
-    { title: 'School site', items: [it('site', 'Customize the site', 'pen', '#my/school/site', SCHOOL, { when: isSA }), it('pages', 'Pages', 'file', '#my/school/pages', SCHOOL, { when: isSA }),
+    { title: 'School site', roles: SCHOOL, items: [it('site', 'Customize the site', 'pen', '#my/school/site', SCHOOL, { when: isSA }), it('pages', 'Pages', 'file', '#my/school/pages', SCHOOL, { when: isSA }),
       it('news', 'Notices', 'megaphone', '#my/school/news', SCHOOL), it('public', 'Open the site', 'globe', '#my/school/public', SCHOOL, { match: r => !!STEM.state.mySchool && (r === 's/' + STEM.state.mySchool.slug || r.startsWith('s/' + STEM.state.mySchool.slug + '/')) })] },
-    { title: 'Settings', when: isSA, items: [it('settings', 'School settings', 'gear', '#my/school/settings', SCHOOL), it('activity', 'Activity log', 'list', '#my/school/activity', SCHOOL)] }] },
+    { title: 'Settings', roles: SCHOOL, when: isSA, items: [it('settings', 'School settings', 'gear', '#my/school/settings', SCHOOL), it('activity', 'Activity log', 'list', '#my/school/activity', SCHOOL)] }] },
   challenges: { roles: LEARN, groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/challenges'), it('available', 'Available', 'compass', '#my/challenges/available', STUDENT), it('active', 'In progress', 'clock', '#my/challenges/active', STUDENT),
       it('submissions', 'My submissions', 'inbox', '#my/challenges/submissions', STUDENT), it('results', 'Results', 'check', '#my/challenges/results', STUDENT), it('leaderboards', 'Leaderboards', 'trophy', '#my/challenges/leaderboards'),
@@ -107,10 +111,10 @@ const APPS = STEM.APPS = {
     { title: 'Moderation', roles: SCHOOL, items: [it('moderation', 'Reports to review', 'shield', '#my/community/moderation', SCHOOL), it('notices', 'Notices', 'megaphone', '#my/community/notices', SCHOOL)] }] },
   admin: { name: 'Administration', color: '#475569', icon: 'shield', roles: ADMIN, groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/admin', ADMIN)] },
-    { title: 'People', items: [it('users', 'Users', 'users', '#my/admin/users', ADMIN), it('schools', 'Schools', 'school', '#my/admin/schools', ADMIN), it('tutors', 'Tutors', 'user', '#my/admin/tutors', ADMIN)] },
+    { title: 'People', items: [it('users', 'Users', 'users', '#my/admin/users', ADMIN, { layout: 'wide' }), it('schools', 'Schools', 'school', '#my/admin/schools', ADMIN), it('tutors', 'Tutors', 'user', '#my/admin/tutors', ADMIN)] },
     { title: 'Learning content', items: [it('labs', 'Labs', 'flask', '#my/admin/labs', ADMIN), it('subjects', 'Subjects', 'layers', '#my/admin/subjects', ADMIN), it('ai', 'AI tutor', 'spark', '#my/admin/ai', ADMIN)] },
-    { title: 'Communication', items: [it('news', 'Notices', 'megaphone', '#my/admin/news', ADMIN), it('about', 'Club page and team', 'users', '#my/admin/about', ADMIN)] },
-    { title: 'Safety', items: [it('moderation', 'Moderation', 'shield', '#my/admin/reports', ADMIN), it('audit', 'Audit log', 'list', '#my/admin/audit', ADMIN)] },
+    { title: 'Communication', items: [it('news', 'Notices', 'megaphone', '#my/admin/news', ADMIN), it('about', 'About Askolar and team', 'users', '#my/admin/about', ADMIN)] },
+    { title: 'Safety', items: [it('moderation', 'Moderation', 'shield', '#my/admin/reports', ADMIN), it('audit', 'Audit log', 'list', '#my/admin/audit', ADMIN, { layout: 'wide' })] },
     { title: 'Settings', items: [it('products', 'Products', 'switch', '#my/admin/products', ADMIN), it('brand', 'Site and branding', 'gear', '#my/admin/brand', ADMIN), it('setup', 'Setup check', 'check', '#setup', ADMIN)] }] }
 };
 Object.entries(APPS).forEach(([id, a]) => { const p = (STEM.PRODUCTS || []).find(x => x.id === id); a.id = id; if (p) { a.name = a.name || p.name; a.color = a.color || p.color; a.icon = a.icon || id; } });
@@ -171,9 +175,20 @@ const sideHTML = ctx => {
     ? `<span class="sitem soon" aria-disabled="true" title="Arrives in Phase ${i.soon}">${ico(i.icon)}<span>${E(i.label)}</span><small>Soon</small></span>`
     : `<a class="sitem${ctx.section && ctx.section.key === i.key ? ' on' : ''}" href="${E(i.href)}" ${ctx.section && ctx.section.key === i.key ? 'aria-current="page"' : ''}>${ico(i.icon)}<span>${E(i.label)}</span></a>`;
   return `<div class="sidehead" style="--pc:${app.color}"><span class="sidelogo">${ico(app.icon)}</span><div><b>${E(app.name)}</b><small>${E(STEM.products.state(app.id) === 'preview' ? 'Coming soon' : roleName())}</small></div></div>
-    <nav class="sidenav" aria-label="${E(app.name)}">${groups.map(g => `${g.title ? `<p class="sgroup">${E(g.title)}</p>` : ''}${g.items.map(link).join('')}`).join('')}</nav>
+    <nav class="sidenav" aria-label="${E(app.name)}">${groups.map(g => { if (!g.title) return g.items.map(link).join('');
+      // each category opens and closes; the one with the page you are on is always open
+      const here = !!ctx.section && g.items.some(i => i.key === ctx.section.key && i.href === ctx.section.href), open = here || sideOpen(app.id, g.title, groups.filter(x => x.title).length <= 2);
+      return `<div class="sgrp${open ? ' open' : ''}" data-g="${E(g.title)}"><button type="button" class="sgroup" aria-expanded="${open}">${E(g.title)}${ico('chev', 'schev')}</button><div class="sgitems"${open ? '' : ' hidden'}>${g.items.map(link).join('')}</div></div>`; }).join('')}</nav>
     <div class="sidefoot"><a class="sitem" href="#dashboard">${ico('home')}<span>My Askolar</span></a><a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
 };
+// which categories of the side menu are open (remembered in this browser)
+const SIDEKEY = 'askolarSideOpen';
+const sideState = () => { try { return JSON.parse(localStorage.getItem(SIDEKEY) || '{}'); } catch (e) { return {}; } };
+const sideOpen = (app, title, dflt) => { const v = (sideState()[app] || {})[title]; return v === undefined ? dflt : !!v; };
+const setSideOpen = (app, title, v) => { const st = sideState(); (st[app] = st[app] || {})[title] = v; try { localStorage.setItem(SIDEKEY, JSON.stringify(st)); } catch (e) {} };
+document.addEventListener('click', e => { const b = e.target.closest('#appSide .sgroup'); if (!b || !current) return;
+  const g = b.closest('.sgrp'), open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open)); g.classList.toggle('open', open); g.querySelector('.sgitems').hidden = !open; setSideOpen(current.app.id, g.dataset.g, open); });
 const roleName = () => ({ student: 'Student', teacher: 'Teacher', admin: 'Admin', pending: 'Waiting for approval', parent: 'Parent', tutor: 'Tutor', educator: 'Independent teacher' }[role()] || '');
 const switcherHTML = ctx => `<button class="pswitch" type="button" aria-haspopup="true" aria-expanded="false" style="--pc:${ctx.app.color}">${ico(ctx.app.icon)}<span>${E(ctx.app.name)}</span>${ico('chev', 'down')}</button>`;
 const switcherPanel = () => {
@@ -267,6 +282,7 @@ document.addEventListener('keydown', e => {
 // the sidebar starts under the top bar, whose height changes with the screen width
 const setHH = () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); };
 addEventListener('resize', () => requestAnimationFrame(setHH));
+try { if (localStorage.getItem('askolarSideMini')) document.body.classList.add('sidemini'); } catch (e) {}
 const closeSide = () => { document.body.classList.remove('sideopen'); const b = document.querySelector('.sidebtn'); if (b) b.setAttribute('aria-expanded', 'false'); };
 STEM.shell.apply = r => {
   const ctx = STEM.shell.context(r);
@@ -275,13 +291,18 @@ STEM.shell.apply = r => {
   document.body.classList.toggle('appmode', !!ctx);
   closeSide();
   const tools = document.getElementById('appTools');
-  if (!ctx) { if (tools) tools.innerHTML = ''; return null; }
+  if (!ctx) { if (tools) tools.innerHTML = ''; document.body.dataset.layout = ''; return null; }
   if (!['home', 'admin', 'family', 'school'].includes(ctx.app.id)) { lastApp = ctx.app.id; try { localStorage.setItem('branaLastApp', lastApp); } catch (e) {} }
   side().innerHTML = sideHTML(ctx);
+  // page style: work tools (gradebook, registers, long tables) use the full width
+  document.body.dataset.layout = (ctx.section && ctx.section.layout) || '';
   side().style.setProperty('--pc', ctx.app.color);
   document.body.style.setProperty('--pc', ctx.app.color);
   if (tools) {
-    if (!tools.querySelector('.gsearch')) { tools.innerHTML = `<button class="iconbtn sidebtn" type="button" aria-label="Open the product menu" aria-expanded="false" aria-controls="appSide">${ico('sidebar')}</button><div class="pswrap"></div>${searchHTML}`; wireSearch(tools); tools.querySelector('.sidebtn').onclick = () => { const o = document.body.classList.toggle('sideopen'); tools.querySelector('.sidebtn').setAttribute('aria-expanded', String(o)); }; }
+    if (!tools.querySelector('.gsearch')) { tools.innerHTML = `<button class="iconbtn sidebtn" type="button" aria-label="Open the product menu" aria-expanded="false" aria-controls="appSide">${ico('sidebar')}</button><div class="pswrap"></div>${searchHTML}`; wireSearch(tools); tools.querySelector('.sidebtn').onclick = () => {
+      // phones and tablets: slide the menu in; large screens: make it narrow (icons only) or wide again
+      if (innerWidth >= 1024) { const m = document.body.classList.toggle('sidemini'); try { localStorage.setItem('askolarSideMini', m ? '1' : ''); } catch (e) {} tools.querySelector('.sidebtn').setAttribute('aria-expanded', String(!m)); return; }
+      const o = document.body.classList.toggle('sideopen'); tools.querySelector('.sidebtn').setAttribute('aria-expanded', String(o)); }; }
     const pw = tools.querySelector('.pswrap'); pw.innerHTML = switcherHTML(ctx);
     const b = pw.querySelector('.pswitch');
     b.onclick = e => { e.stopPropagation(); const open = pw.querySelector('.ppanel'); if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; } pw.insertAdjacentHTML('beforeend', switcherPanel()); b.setAttribute('aria-expanded', 'true'); pw.querySelectorAll('.ppanel a').forEach(a => a.onclick = () => { pw.querySelector('.ppanel').remove(); }); };

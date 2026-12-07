@@ -39,11 +39,11 @@ async def main():
 
         # product pages and old links
         for r, h, cur in [('studio', 'Labs', 'studio'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'tutors'), ('projects', 'Labs', 'studio'),
-                          ('academy', 'Academy', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'academy'),
+                          ('academy', 'Academy', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'schools'),
                           ('challenges', 'Challenges', 'challenges'), ('community', 'Community', 'community'),
-                          ('community/brana-stem-club', 'Brana STEM Club', 'community'), ('about', 'Brana STEM Club', 'community'),
+                          ('community/brana-stem-club', 'Brana STEM Club', 'community'), ('about', 'About Askolar', 'community'), ('schools', 'Schools on Askolar', 'schools'),
                           ('blog', 'Blog', 'community'), ('physics', 'Physics lab', 'studio'), ('library', 'Simulation library', 'studio'),
-                          ('verify', 'Check a certificate', ''), ('club', 'Club notices and ideas', 'community')]:
+                          ('verify', 'Check a certificate', ''), ('club', 'Notices and ideas', 'community')]:
             await go(r)
             got = await heading()
             mark = await pg.evaluate("(() => { const a = document.querySelector('#nav > a[data-p][aria-current=page]'); return a ? a.dataset.p : (document.querySelector('#nav .navdd.cur') ? 'studio' : ''); })()")
