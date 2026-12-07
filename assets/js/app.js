@@ -21,7 +21,7 @@ STEM.renderNav = () => {
   $('#nav').innerHTML = `<a href="#home">Home</a>
     <div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">Labs <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <div class="ddmenu lm" hidden>${STEM.labsMenu.html(u)}</div></div>
-    ${others.map(p => `<a href="#${p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}<a href="#schools" data-p="schools" style="--pc:#7c3aed">Schools</a>`;
+    ${others.map(p => `<a href="#${p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}`;
   wireDropdown();
   STEM.labsMenu.wire($('#nav .ddmenu'), u);
   requestAnimationFrame(STEM.fitNav);
@@ -66,7 +66,7 @@ STEM.markNav = r => {
   const isSim = STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r);
   const sub = STEM.state.subjects.find(s => s.id === r) || STEM.ui.subj((STEM.state.labs.find(l => l.id === r) || {}).subject_id);
   const pid = STEM.products ? STEM.products.of(r) : '';
-  const here = r === 'schools' || /^s\//.test(r) ? 'schools' : pid;
+  const here = r === 'schools' || /^s\//.test(r) ? 'academy' : pid;   // schools live in Academy
   document.querySelectorAll('#nav > a[data-p]').forEach(a => a.dataset.p === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   dd.classList.toggle('cur', isSim || pid === 'studio'); if (isSim && sub) dd.style.setProperty('--cur', sub.color); else dd.style.removeProperty('--cur');
   dd.querySelectorAll('.ddmenu a:not(.ddall)').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));

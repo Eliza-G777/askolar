@@ -39,9 +39,9 @@ async def main():
 
         # product pages and old links
         for r, h, cur in [('studio', 'Labs', 'studio'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'tutors'), ('projects', 'Labs', 'studio'),
-                          ('academy', 'Academy', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'schools'),
+                          ('academy', 'Academy', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'academy'),
                           ('challenges', 'Challenges', 'challenges'), ('community', 'Community', 'community'),
-                          ('community/brana-stem-club', 'Brana STEM Club', 'community'), ('about', 'About Askolar', 'community'), ('schools', 'Schools on Askolar', 'schools'),
+                          ('community/brana-stem-club', 'Brana STEM Club', 'community'), ('about', 'About Askolar', 'community'), ('schools', 'Schools on Askolar', 'academy'),
                           ('blog', 'Blog', 'community'), ('physics', 'Physics lab', 'studio'), ('library', 'Simulation library', 'studio'),
                           ('verify', 'Check a certificate', ''), ('club', 'Notices and ideas', 'community')]:
             await go(r)

@@ -8,6 +8,7 @@
 - The database keeps it that way: making someone a platform admin takes them out of their school.
 - Platform admins still see and manage everything. **Administration → Schools → Manage** opens any school's own dashboard (terms, sections, people, report cards, calendar, site), with a bar that says which school you are managing and a **Stop managing** button. Opening "My school" without a school takes the Askolar team to the list of schools to manage.
 - A school's own admins (teachers of the school with the school admin role) are unchanged.
+- The top menu no longer has a separate **Schools** link: schools are part of Academy (its "Schools on Askolar" list and the full list at `#schools`, also linked in the footer). A school's pages mark Academy in the menu.
 - Tests: `tests/sql/platform_admin_test.sql`; more checks in `tests/e2e/regression_portal.py`.
 
 ## Every school equal, school portals, an interactive Labs menu and page styles (December 2026)
