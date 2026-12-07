@@ -71,7 +71,7 @@ const APPS = STEM.APPS = {
     { roles: FAMILY, items: [it('overview', 'Find a tutor', 'search', '#my/tutors', FAMILY, { match: r => r.startsWith('tutor/') }), it('mine', 'My requests', 'inbox', '#my/tutors/mine', FAMILY),
       it('safety', 'Safety', 'shield', '#my/tutors/safety', FAMILY)] },
     { roles: VIEWER, items: [it('overview', 'Find a tutor', 'search', '#my/tutors', VIEWER, { match: r => r.startsWith('tutor/') }), it('safety', 'Safety', 'shield', '#my/tutors/safety', VIEWER)] }] },
-  academy: { roles: LEARN, extra: ['settings'], groups: [
+  academy: { roles: LEARN, extra: ['settings', 'school', 'teachers'], groups: [
     { title: 'My learning', roles: STUDENT, items: [it('overview', 'Overview', 'grid', '#my/academy', STUDENT), it('classes', 'Classes', 'users', '#classes', STUDENT, { match: r => r.startsWith('class-') }),
       it('courses', 'Courses', 'book', '#learn', STUDENT, { match: r => /^(course|lesson)-/.test(r) }), it('assignments', 'Assignments', 'file', '#my/academy/assignments', STUDENT, { match: r => r.startsWith('assignment-') }),
       it('exams', 'Exams', 'edit', '#exams', STUDENT, { match: r => /^(exam|results)-/.test(r) }), it('calendar', 'Calendar', 'calendar', '#my/academy/calendar', STUDENT)] },
@@ -291,7 +291,7 @@ STEM.shell.apply = r => {
   document.body.classList.toggle('appmode', !!ctx);
   closeSide();
   const tools = document.getElementById('appTools');
-  if (!ctx) { if (tools) tools.innerHTML = ''; document.body.dataset.layout = ''; return null; }
+  if (!ctx) { if (tools) tools.innerHTML = ''; document.body.dataset.layout = ''; const mb = document.getElementById('manageBar'); if (mb) mb.hidden = true; return null; }
   if (!['home', 'admin', 'family', 'school'].includes(ctx.app.id)) { lastApp = ctx.app.id; try { localStorage.setItem('branaLastApp', lastApp); } catch (e) {} }
   side().innerHTML = sideHTML(ctx);
   // page style: work tools (gradebook, registers, long tables) use the full width
@@ -308,6 +308,13 @@ STEM.shell.apply = r => {
     b.onclick = e => { e.stopPropagation(); const open = pw.querySelector('.ppanel'); if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; } pw.insertAdjacentHTML('beforeend', switcherPanel()); b.setAttribute('aria-expanded', 'true'); pw.querySelectorAll('.ppanel a').forEach(a => a.onclick = () => { pw.querySelector('.ppanel').remove(); }); };
   }
   document.getElementById('crumbs').innerHTML = crumbsHTML(ctx, '');
+  // the Askolar team managing a school sees whose dashboard this is
+  let mb = document.getElementById('manageBar'); const sc = STEM.state.mySchool;
+  if (ctx.app.id === 'school' && sc && sc.managing) {
+    if (!mb) { mb = document.createElement('div'); mb.id = 'manageBar'; mb.className = 'managebar'; document.getElementById('crumbs').after(mb); }
+    mb.innerHTML = `${ico('shield')}<span>You are managing <b>${E(sc.name)}</b> as the Askolar team.</span><a href="#my/admin/schools">Another school</a><button type="button" class="linkbtn mstop">Stop managing</button>`;
+    mb.querySelector('.mstop').onclick = () => STEM.manageSchool(null); mb.hidden = false;
+  } else if (mb) mb.hidden = true;
   setHH();
   return ctx;
 };

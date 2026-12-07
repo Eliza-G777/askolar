@@ -22,6 +22,8 @@ STEM.pages.push({
     if (app === 'projects') { location.replace('#my/labs/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
     const A = STEM.APPS[app], u = me();
     if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
+    // the Askolar team has no school of its own: choose one to manage
+    if (app === 'school' && u.role === 'admin' && !STEM.state.mySchool) { ui.toast('The Askolar team belongs to no school. Choose a school to manage.'); location.replace('#my/admin/schools'); return; }
     if ((A.roles && !A.roles.includes(u.role)) || (A.when && !A.when())) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
     if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Askolar is switched off at the moment.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
     const item = STEM.shell.groupsFor(A).flatMap(g => g.items).find(i => i.key === sec) || ((A.extra || []).includes(sec) ? { key: sec } : null);

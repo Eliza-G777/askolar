@@ -41,7 +41,7 @@ select pg_temp.is_true($$ select (select role from profiles where username = 'el
 select pg_temp.is_true($$ select (select role from profiles where username = 'teacher') = 'teacher' $$, 'teacher is still teacher');
 select pg_temp.is_true($$ select (select role from profiles where username = 'abebe') = 'student' $$, 'student is still student');
 select pg_temp.is_true($$ select (select role from profiles where username = 'gmailer') = 'pending' $$, 'Google sign-up is still pending');
-select pg_temp.count_is($$ select 1 from memberships m join profiles p on p.id = m.user_id where p.username = 'elizabeth' and m.role in ('platform_admin','school_admin') $$, 2, 'admin is platform admin and school admin of school 1');
+select pg_temp.count_is($$ select 1 from memberships m join profiles p on p.id = m.user_id where p.username = 'elizabeth' and m.role in ('platform_admin','school_admin') $$, 1, 'the admin is a platform admin, in no school');
 select pg_temp.count_is($$ select 1 from memberships m join profiles p on p.id = m.user_id where p.username = 'abebe' and m.role = 'student' and m.school_id = default_school() $$, 1, 'student belongs to school 1');
 select pg_temp.count_is($$ select 1 from memberships m join profiles p on p.id = m.user_id where p.username = 'gmailer' $$, 0, 'pending account has no membership');
 select pg_temp.count_is($$ select 1 from memberships m join profiles p on p.id = m.user_id where p.username = 'parent1' and m.role = 'parent' and m.school_id is null $$, 1, 'parent role gives a platform parent membership');

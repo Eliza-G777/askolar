@@ -19,7 +19,7 @@ SECTIONS = {
             'my/community', 'my/community/clubs', 'my/community/mine', 'my/community/notifications', 'my/tutors'],
   'teacher': ['my/academy', 'my/academy/questions', 'my/academy/marking', 'my/academy/reports', 'my/challenges', 'my/challenges/create', 'my/challenges/review',
               'my/community/moderation', 'my/community/notices', 'my/labs', 'my/labs/teach', 'my/labs/labs'],
-  'elizabeth': ['my/admin/users', 'my/admin/schools', 'my/admin/products', 'my/admin/reports', 'my/admin/audit', 'my/admin/labs', 'my/academy/school', 'my/academy/teachers', 'my/academy/settings']}
+  'elizabeth': ['my/admin/users', 'my/admin/schools', 'my/admin/products', 'my/admin/reports', 'my/admin/audit', 'my/admin/labs', 'my/admin', 'my/school']}
 PW = {'abebe': 'student123', 'teacher': 'teacher123', 'elizabeth': 'admin123'}
 
 async def main():

@@ -9,7 +9,7 @@ const me = () => STEM.state.user;
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c3aed';
 const SITE = () => location.origin && location.origin !== 'null' ? location.origin.replace(/^https?:\/\//, '') : 'askolar.com';
 const siteUrl = sc => `${location.origin && location.origin !== 'null' ? location.origin : 'https://askolar.com'}/${sc.slug}`;
-const refreshSchool = async () => { try { STEM.state.mySchool = await store().mySchool(); } catch (e) {} STEM.shell.applySchool(); STEM.renderNav(); };
+const refreshSchool = async () => { await STEM.reloadMySchool(); STEM.renderNav(); };
 
 /* ---------- Simple, safe formatting for school pages ----------
    ## Heading   ### Smaller heading   - list item   1. numbered item   **bold**   [link text](https://…)   blank line = new paragraph */
@@ -388,7 +388,10 @@ const schoolsTab = { key: 'schools', name: 'Schools', async render(el) {
     <div class="scroll">${ui.table([{ h: 'School', v: s => `<a href="#s/${E(s.slug)}"><b>${E(s.name)}</b></a>${s.name_am ? `<br><small lang="am">${E(s.name_am)}</small>` : ''}` },
       { h: 'Address', v: s => `<code>/${E(s.slug)}</code>` }, { h: 'Where', v: s => E([s.city, s.region].filter(Boolean).join(', ')) },
       { h: 'Listed', v: s => s.listed === false ? 'Hidden' : 'Yes' },
-      { h: 'Status', v: s => `<select class="sst" data-id="${E(s.id)}" aria-label="Status of ${E(s.name)}">${[['active', 'Open'], ['suspended', 'Suspended']].map(([k, t]) => `<option value="${k}" ${k === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select>` }], list)}</div>`;
+      { h: 'Status', v: s => `<select class="sst" data-id="${E(s.id)}" aria-label="Status of ${E(s.name)}">${[['active', 'Open'], ['suspended', 'Suspended']].map(([k, t]) => `<option value="${k}" ${k === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select>` },
+      { h: '', v: s => `<button class="btn sm ghost mng" data-id="${E(s.id)}">${ico('gear')} Manage</button>` }], list)}</div>
+    <p class="note">The Askolar team belongs to no school. <b>Manage</b> opens a school's own dashboard (terms, sections, people, report cards, site) for you, until you stop.</p>`;
+  el.querySelectorAll('.mng').forEach(b => b.onclick = () => STEM.manageSchool(b.dataset.id));
   el.querySelectorAll('.rqs').forEach(sel => sel.onchange = async () => { try { await store().setSchoolRequestStatus(sel.dataset.id, sel.value); ui.toast('Saved'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
   el.querySelectorAll('.sst').forEach(sel => sel.onchange = async () => { const s = list.find(x => x.id === sel.dataset.id);
     if (sel.value === 'suspended' && !await ui.confirm(`Suspend ${s.name}? Its site closes and only its admins can see it until it is opened again.`, 'Suspend', true)) { sel.value = s.status; return; }

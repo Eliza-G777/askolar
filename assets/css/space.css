@@ -888,3 +888,9 @@ body.labfocus main{margin-inline-start:0!important}
 .shtiles a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);text-decoration:none;color:var(--ink);font-weight:550;font-size:14px;text-align:center}
 .shtiles a:hover{border-color:var(--sc);box-shadow:var(--sh1)}.shtiles .ico{width:24px;height:24px;color:var(--sc)}
 .shall summary{cursor:pointer;padding:14px 18px;font-weight:600}
+/* the Askolar team managing a school */
+.managebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;box-sizing:border-box;width:calc(100% - 56px);max-width:1264px;margin:10px auto 0;padding:10px 14px;border-radius:12px;background:light-dark(#fef3c7,#3a2a07);border:1px solid light-dark(#fcd34d,#7c5a10);font-size:14px}
+.managebar .ico{width:18px;height:18px;color:#b45309}.managebar span{flex:1;min-width:200px}
+.managebar[hidden]{display:none}
+@media(max-width:1023px){.managebar{width:calc(100% - 32px)}}
+.schip.managing{border-style:dashed}

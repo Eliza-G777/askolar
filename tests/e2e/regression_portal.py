@@ -109,8 +109,23 @@ async def main():
         check(not await pg.evaluate("document.body.classList.contains('sidemini')"), 'and wide again')
         await logout()
 
-        # ---------- Categories in the side menu open and close ----------
+        # ---------- The Askolar team belongs to no school, and can manage any school ----------
         await login('elizabeth', 'admin123')
+        check(await pg.evaluate("STEM.state.mySchool === null") and await pg.locator('#acctBtn .schip').count() == 0, 'the platform admin belongs to no school')
+        await go('my/school', 1500)
+        check(pg.url.endswith('#my/admin/schools') and await pg.locator('.mng').count() >= 1, 'My school takes the platform admin to the list of schools to manage')
+        people = await pg.evaluate("STEM.store.schoolPeople(STEM.DEMO_SCHOOL.id).then(l => l.map(p => p.username))")
+        check('elizabeth' not in people and 'teacher' in people, 'the platform admin is not listed among a school\'s people')
+        await go('my/admin/schools', 1500)
+        await pg.locator('.mng').first.click(); await pg.wait_for_timeout(1500)
+        check(pg.url.endswith('#my/school') and await pg.locator('#manageBar:not([hidden])').count() == 1, 'Manage opens the school\'s dashboard with a "managing" bar')
+        await go('my/school/year', 1000)
+        check(await pg.locator('.addt').count() >= 1, 'the platform admin can change the managed school')
+        await shot('admin_managing')
+        await pg.click('#manageBar .mstop'); await pg.wait_for_timeout(1200)
+        check(await pg.evaluate("STEM.state.mySchool === null") and 'my/admin/schools' in pg.url, 'Stop managing leaves the school')
+
+        # ---------- Categories in the side menu open and close ----------
         await go('my/admin', 1300)
         closed = await pg.locator('#appSide .sgrp:not(.open)').count()
         check(closed >= 4, 'the admin menu shows its categories closed, like drop-downs')

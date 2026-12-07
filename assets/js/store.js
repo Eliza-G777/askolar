@@ -130,7 +130,7 @@ function demoStore() {
   // Older demo data has no school on its rows: those belong to school 1.
   const S1 = () => (STEM.DEMO_SCHOOL || {}).id || 'school-1';   // the demo's example school
   const schOf = x => !x ? null : x.school_id === undefined || x.school_id === 'school-1' ? S1() : x.school_id;
-  const uSchool = u => !u ? null : u.school_id !== undefined ? u.school_id
+  const uSchool = u => !u || u.role === 'admin' ? null : u.school_id !== undefined ? u.school_id
     : (u.independent || !['student', 'teacher', 'admin', 'pending'].includes(u.role) || (u.role === 'pending' && (db.school_requests || []).some(r => r.user_id === u.id))) ? null : S1();
   const mySchool = () => uSchool(me);
   const staffIn = sid => isAdmin() || (isStaff() && !!sid && sid === mySchool());

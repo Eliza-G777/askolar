@@ -81,8 +81,7 @@ const ui = STEM.ui = {
   async loadSiteData() {
     const st = STEM.state, KEY = 'branaSiteData';
     // the signed-in person's school (with admin: true for its school admins), for "My school"
-    st.mySchool = null; if (st.user && st.user.school_id && STEM.store.mySchool) { try { st.mySchool = await STEM.store.mySchool(); } catch (e) {} }
-    if (STEM.shell && STEM.shell.applySchool) STEM.shell.applySchool();
+    await STEM.reloadMySchool();
     // Never wait forever on a slow or broken connection: after 8 s use the last good copy, or the built-in list.
     const wait = (p, ms = 8000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
     let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
@@ -132,3 +131,23 @@ new MutationObserver(ms => {
   if (labelPending) return;
   for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.tagName === 'TABLE' || n.tagName === 'TR' || n.tagName === 'TBODY' || n.querySelector('td'))) { labelPending = true; setTimeout(labelCells, 30); return; }
 }).observe(document.documentElement, { childList: true, subtree: true });
+
+/* ---------- "My school" ----------
+   Teachers and students: the school their account belongs to (with admin: true for its school admins).
+   The Askolar team (platform admins) belongs to no school; they can "Manage" any school from Administration → Schools,
+   which opens that school's dashboard for them until they stop (kept for this browser tab only). */
+const MANAGE = 'askolarManageSchool';
+STEM.reloadMySchool = async () => {
+  const st = STEM.state, u = st.user; st.mySchool = null;
+  if (u && u.role === 'admin') {
+    let id = null; try { id = sessionStorage.getItem(MANAGE); } catch (e) {}
+    if (id && STEM.store.getSchoolById) { try { const sc = await STEM.store.getSchoolById(id); if (sc) st.mySchool = { ...sc, admin: true, managing: true }; } catch (e) {} }
+  } else if (u && u.school_id && STEM.store.mySchool) { try { st.mySchool = await STEM.store.mySchool(); } catch (e) {} }
+  if (STEM.shell && STEM.shell.applySchool) STEM.shell.applySchool();
+  return st.mySchool;
+};
+STEM.manageSchool = async id => {
+  try { if (id) sessionStorage.setItem(MANAGE, id); else sessionStorage.removeItem(MANAGE); } catch (e) {}
+  const sc = await STEM.reloadMySchool(); STEM.renderNav();
+  if (id && sc) { STEM.ui.toast(`Managing ${sc.name}`); location.hash = 'my/school'; } else { STEM.ui.toast('Stopped managing the school'); location.hash = 'my/admin/schools'; }
+};

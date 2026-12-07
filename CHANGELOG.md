@@ -1,5 +1,15 @@
 # Changelog
 
+## The Askolar team belongs to no school (December 2026)
+
+**One database migration:** `20261207120000_askolar_platform_admin.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`, now 8 migrations).
+
+- A platform admin (the Askolar team) is no longer part of Dangila General Secondary School, or of any school. Their account names no school and has only the platform role. They are not listed among a school's people, and the top bar shows no school for them.
+- The database keeps it that way: making someone a platform admin takes them out of their school.
+- Platform admins still see and manage everything. **Administration → Schools → Manage** opens any school's own dashboard (terms, sections, people, report cards, calendar, site), with a bar that says which school you are managing and a **Stop managing** button. Opening "My school" without a school takes the Askolar team to the list of schools to manage.
+- A school's own admins (teachers of the school with the school admin role) are unchanged.
+- Tests: `tests/sql/platform_admin_test.sql`; more checks in `tests/e2e/regression_portal.py`.
+
 ## Every school equal, school portals, an interactive Labs menu and page styles (December 2026)
 
 **No database migration.** One Netlify function changed (`signup.mjs`), so redeploy.
