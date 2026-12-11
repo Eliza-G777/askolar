@@ -125,7 +125,7 @@ function demoStore() {
   if (!db || !db.users) { db = seed(); save(); }
   let me = null;
   try { const s = localStorage.getItem(SKEY); me = db.users.find(u => u.id === s) || null; } catch (e) {}
-  const pub = u => u && ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, independent: !!u.independent, school_id: uSchool(u), created_at: u.created_at });
+  const pub = u => u && ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, independent: !!u.independent, school_id: uSchool(u), created_at: u.created_at, via: u.via || '', interests: u.interests === undefined ? (STEM.defaultInterests ? STEM.defaultInterests(u.role) : null) : u.interests });
   // Schools (the same rules as the database): each person is in at most one school; staff see only their own school.
   // Older demo data has no school on its rows: those belong to school 1.
   const S1 = () => (STEM.DEMO_SCHOOL || {}).id || 'school-1';   // the demo's example school
@@ -599,7 +599,7 @@ function liveStore() {
     async googleSignIn() {
       const prov = await this.authProviders();
       if (!prov.google) throw new Error('Sign in with Google is not switched on for this site yet. Log in with your username and password, or ask the admin (SETUP.md, “Sign in with Google”).');
-      try { sessionStorage.setItem('dscNext', 'dashboard'); } catch (e) {}
+      try { sessionStorage.setItem('dscNext', 'welcome'); } catch (e) {}
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
       if (error) throw new Error(/not enabled|provider/i.test(error.message) ? 'Sign in with Google is not switched on for this site yet.' : error.message);
     },

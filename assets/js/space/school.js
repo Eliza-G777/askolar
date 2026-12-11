@@ -58,17 +58,21 @@ STEM.pages.push({
     const [pages, stats] = await Promise.all([safe(() => store().listSchoolPages(sc.id), []), sc.home && sc.home.stats === false ? null : safe(() => store().schoolStats(sc.id), null)]);
     const u = me(), mine = !!u && !!STEM.state.mySchool && STEM.state.mySchool.id === sc.id;
     const home = { stats: true, news: true, clubs: true, join: true, ...(sc.home || {}) };
-    const nav = [['', 'Home'], ...pages.filter(p => p.in_nav).map(p => [p.slug, p.title]), ['news', 'Notices'], ...(home.join ? [['join', 'Join']] : []), ...(u ? [] : [['login', 'Log in']])];
-    const page = sub && !['news', 'join', 'login'].includes(sub) ? pages.find(p => p.slug === sub) : null;
+    const nav = [['', 'Home'], ...pages.filter(p => p.in_nav).map(p => [p.slug, p.title]), ['news', 'Notices'], ['calendar', 'Calendar'], ...(home.clubs ? [['clubs', 'Clubs']] : []), ['compete', 'Competitions'], ...(home.join && !mine ? [['join', 'Join']] : []), ...(u ? [] : [['login', 'Log in']])];
+    const SUBS = ['news', 'join', 'login', 'calendar', 'clubs', 'compete'];
+    const page = sub && !SUBS.includes(sub) ? pages.find(p => p.slug === sub) : null;
     const place = [sc.city, sc.region, sc.country].filter(Boolean).join(', ');
     el.innerHTML = `<div class="ssite" style="--sc:${hex(sc.color)};--sa:${hex(sc.accent || '#f59e0b')};--son:${ui.onColor(hex(sc.color))}">
       <header class="shero2${sc.cover ? ' hascover' : ''}"${sc.cover ? ` style="--cover:url('${E(sc.cover)}')"` : ''}><div class="wrap">
         <div class="sid">${sc.logo ? `<img class="slogo2" src="${E(sc.logo)}" alt="">` : `<span class="slogo2 none">${E((sc.name || '?').trim().charAt(0))}</span>`}
           <div><h2>${E(sc.name)}</h2>${sc.name_am ? `<p class="am" lang="am">${E(sc.name_am)}</p>` : ''}${sc.tagline ? `<p class="stag">${E(sc.tagline)}</p>` : ''}${place ? `<p class="splace">${ico('pin')}${E(place)}</p>` : ''}</div></div>
-        ${mine ? `<a class="btn ghost sm smanage" href="#my/school">${ico(u.role === 'student' ? 'home' : 'gear')} ${u.role === 'student' ? 'Open my portal' : STEM.state.mySchool.admin ? 'Manage the site' : 'My school'}</a>` : ''}
+        <div class="sctas">${mine ? `<a class="btn y sm smanage" href="#my/school">${ico(u.role === 'student' ? 'home' : 'gear')} ${u.role === 'student' ? 'Open my portal' : STEM.state.mySchool.admin ? 'Manage the school' : 'My school'}</a>` : u ? '' : `<a class="btn y sm" href="#s/${E(sc.slug)}/login">${ico('key')} Students and teachers: log in</a>${home.join ? `<a class="btn ghost sm" href="#s/${E(sc.slug)}/join">Join</a>` : ''}`}</div>
       </div></header>
       <nav class="snav" aria-label="${E(sc.name)}"><div class="wrap">${nav.map(([k, t]) => `<a href="#s/${E(sc.slug)}${k ? '/' + E(k) : ''}" ${k === sub ? 'aria-current="page"' : ''}>${E(t)}</a>`).join('')}</div></nav>
-      <main class="sbody"><div class="wrap">${!sub ? homeHTML(sc, pages, stats, home) : sub === 'news' ? `<section><h3>Notices</h3><div class="snews">${ui.loading}</div></section>`
+      <main class="sbody"><div class="wrap">${!sub ? memberHTML(sc, mine) + homeHTML(sc, pages, stats, home) : sub === 'news' ? `<section><h3>Notices</h3><div class="snews">${ui.loading}</div></section>`
+        : sub === 'calendar' ? `<section class="ssect"><h3>School calendar</h3><ul class="drows evlist scal">${ui.loading}</ul></section>`
+        : sub === 'clubs' ? `<section class="ssect"><h3>Clubs</h3><div class="sclubs">${ui.loading}</div></section>`
+        : sub === 'compete' ? competeHTML(sc, mine)
         : sub === 'join' ? joinHTML(sc, mine) : sub === 'login' ? loginHTML(sc) : page ? `<article class="spage"><h2>${E(page.title)}</h2>${pageText(page.body)}</article>` : `<p class="empty">That page does not exist. <a href="#s/${E(sc.slug)}">Back to ${E(sc.name)}</a></p>`}</div></main>
       <footer class="sfoot2"><div class="wrap"><div><b>${E(sc.name)}</b>${sc.address ? `<p>${ico('pin')}${E(sc.address)}</p>` : ''}${sc.phone ? `<p>${ico('phone')}<a href="tel:${E(sc.phone.replace(/\s/g, ''))}">${E(sc.phone)}</a></p>` : ''}${sc.email ? `<p>${ico('mail')}<a href="mailto:${E(sc.email)}">${E(sc.email)}</a></p>` : ''}${sc.website ? `<p>${ico('globe')}<a href="${E(sc.website)}" target="_blank" rel="noopener">${E(sc.website.replace(/^https:\/\//, ''))}</a></p>` : ''}</div>
         <p class="spow">A school on <a href="#academy">Askolar</a></p></div></footer></div>`;
@@ -79,10 +83,27 @@ STEM.pages.push({
       if (list.length && STEM.eventRow) { ev.innerHTML = list.slice(0, 5).map(e => STEM.eventRow(e, false)).join(''); ev.closest('.sevwrap').hidden = false; } }
     const cb = el.querySelector('.sclubs');
     if (cb) { const list = await safe(() => store().listCommunities(sc.id), []); cb.innerHTML = list.length ? `<ul class="plain">${list.map(c => `<li><a href="#community/${E(c.slug)}"><b>${E(c.name)}</b></a><br><small class="muted">${E(c.description || '')}</small></li>`).join('')}</ul>` : '<p class="empty">No clubs yet.</p>'; }
+    const cal = el.querySelector('.scal');
+    if (cal) { const list = (await safe(() => store().listEvents(sc.id, new Date().toISOString().slice(0, 10)), [])).filter(e => e.public || mine); cal.innerHTML = list.length && STEM.eventRow ? list.map(e => STEM.eventRow(e, false)).join('') : '<li class="empty">Nothing on the calendar yet.</li>'; }
+    const cp = el.querySelector('.scomp');
+    if (cp && store().listCompetitions) { const all = await safe(() => store().listCompetitions(), []), ph = STEM.competitionPhase;
+      const hosted = all.filter(c => c.school_id === sc.id), open = all.filter(c => c.visibility === 'public' && c.school_id !== sc.id && ph(c) !== 'past').slice(0, 6);
+      cp.innerHTML = `${hosted.length ? `<h4>Hosted by ${E(sc.name)}</h4><div class="kgrid">${hosted.map(STEM.competitionCard).join('')}</div>` : ''}<h4>${hosted.length ? 'More to join' : 'Open competitions'}</h4><div class="kgrid">${open.map(STEM.competitionCard).join('') || '<p class="empty">No open competition right now.</p>'}</div>`; }
+    const mh = el.querySelector('.smhome');
+    if (mh && store().listCompetitions) { const open = (await safe(() => store().listCompetitions(), [])).filter(c => STEM.competitionPhase(c) === 'open' && (c.school_id === sc.id || c.visibility === 'public'));
+      if (open.length) { mh.hidden = false; mh.querySelector('.kgrid').innerHTML = open.slice(0, 3).map(STEM.competitionCard).join(''); } }
     el.querySelectorAll('[data-jointeach]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaSignupSchool', sc.slug); } catch (e) {} });
     if (sub === 'login') wireLogin(el, sc);
   }
 });
+/* ---------- For the school's own people: what to open next ---------- */
+const memberHTML = (sc, mine) => { const u = me(); if (!u) return '';
+  if (!mine) return `<div class="smember visit">${ico('globe')}<span>You are visiting <b>${E(sc.name)}</b>.</span><a href="#competitions">Competitions</a><a href="${u.role === 'student' && STEM.state.mySchool ? '#my/school' : '#dashboard'}">My Askolar</a></div>`;
+  const tiles = u.role === 'student' ? [['#my/school', 'home', 'My portal'], ['#classes', 'users', 'My classes'], ['#my/academy/grades', 'chart', 'My marks'], ['#my/challenges/competitions', 'trophy', 'Compete']]
+    : [['#my/school', 'gear', STEM.state.mySchool && STEM.state.mySchool.admin ? 'Run the school' : 'My school'], ['#classes', 'users', 'My classes'], ['#my/academy/gradebook', 'chart', 'Gradebook'], ['#my/academy/attendance', 'check', 'Attendance']];
+  return `<section class="smember"><div><b>Welcome back, ${E((u.full_name || u.username).split(' ')[0])}</b><small>${E(sc.name)} · ${E({ student: 'Student', teacher: 'Teacher', admin: 'Askolar team' }[u.role] || u.role)}</small></div>
+    <nav>${tiles.map(([h, i, t]) => `<a href="${h}">${ico(i)}<span>${E(t)}</span></a>`).join('')}</nav></section>`; };
+const competeHTML = (sc, mine) => `<section class="ssect"><div class="scompete">${ico('trophy')}<div><h3>Compete for ${E(sc.name)}</h3><p>Students who join a competition can compete for the school. The five best scores count on the school board.</p></div>${mine ? '<a class="btn sm" href="#my/challenges/competitions">Find a competition</a>' : '<a class="btn ghost sm" href="#competitions">All competitions</a>'}</div><div class="scomp">${ui.loading}</div></section>`;
 /* ---------- The school's own login: students and teachers of the school ---------- */
 const loginHTML = sc => me() ? `<section class="spage"><h2>You are logged in</h2>${STEM.state.mySchool && STEM.state.mySchool.id === sc.id ? `<a class="btn y" href="#my/school">${me().role === 'student' ? 'Open my portal' : 'Open my school'}</a>` : '<a class="btn y" href="#dashboard">Open my Askolar</a>'}</section>` : `
   <section class="slogin"><form class="card login slf">
@@ -100,7 +121,7 @@ const wireLogin = (el, sc) => {
   f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Logging in…';
     try { try { sessionStorage.removeItem('dscNext'); } catch (er) {} const u = await store().signIn(f.u.value, f.p.value);
       if (u.school_id !== sc.id && u.role !== 'admin') ui.toast(`Welcome, ${u.full_name || u.username}. Your account is not part of ${sc.name}.`); else ui.toast(`Welcome, ${u.full_name || u.username}`);
-      location.hash = await STEM.homeFor(u); } catch (er) { m.textContent = ui.err(er); } };
+      location.hash = STEM.afterLogin ? await STEM.afterLogin(u, null) : await STEM.homeFor(u); } catch (er) { m.textContent = ui.err(er); } };
 };
 const homeHTML = (sc, pages, stats, home) => `
   <div class="shome">
@@ -112,6 +133,7 @@ const homeHTML = (sc, pages, stats, home) => `
     </aside>
   </div>
   <section class="ssect sevwrap" hidden><h3>Coming up</h3><ul class="drows evlist sevents"></ul></section>
+  <section class="ssect smhome" hidden><h3>Competitions open now</h3><div class="kgrid"></div><p><a href="#s/${E(sc.slug)}/compete">Competitions →</a></p></section>
   ${home.news ? `<section class="ssect"><h3>Latest notices</h3><div class="snews">${ui.loading}</div></section>` : ''}
   ${home.clubs ? `<section class="ssect"><h3>Clubs</h3><div class="sclubs">${ui.loading}</div></section>` : ''}`;
 const joinHTML = (sc, mine) => mine ? `<section class="spage"><h2>You are part of ${E(sc.name)}</h2><p>Your classes, courses and exams are in your Askolar.</p><a class="btn y" href="#dashboard">Open my Askolar</a></section>` : `

@@ -128,13 +128,13 @@ Students open the login page and choose **Create an account with your class code
 
 ## Sign in with Google (Gmail)
 
-Students and teachers can log in with their Google account. It takes about 10 minutes to turn on:
+Everyone (students, teachers, parents, tutors and school admins) can sign up and log in with their Google account. Askolar's code is ready; you only switch it on (about 10 minutes):
 
 1. Go to **console.cloud.google.com** → make a project (e.g. "Askolar") → **APIs & Services → OAuth consent screen**: choose *External*, app name "Askolar", your email, then **Publish app**.
-2. **APIs & Services → Credentials → Create credentials → OAuth client ID** → *Web application*. Under **Authorised redirect URIs** add: `https://YOUR-PROJECT.supabase.co/auth/v1/callback` (your Supabase URL + `/auth/v1/callback`). Copy the **Client ID** and **Client secret**.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID** → *Web application*. Under **Authorised redirect URIs** add: `https://ujxnvyfkckujucqqvmiv.supabase.co/auth/v1/callback` (your Supabase URL + `/auth/v1/callback`). Copy the **Client ID** and **Client secret**.
 3. In Supabase: **Authentication → Sign In / Providers → Google**: turn it on, paste the Client ID and secret, Save. On the same page turn **on** "Allow new users to sign up".
-4. **Authentication → URL Configuration**: Site URL = `https://branastudio.com`, and add `https://branastudio.com/**` (and your staging address with `/**`) under Redirect URLs.
-5. Done: the login page shows **Continue with Google**. A new Google user is asked for their **class code** (they join that class as a student) or the **teacher code** (they become a teacher). Without a code they wait in **Admin → Users → Waiting for approval**, where you can approve them as a student or a teacher.
+4. **Authentication → URL Configuration**: Site URL = your site's address (for example `https://dangila-stem.netlify.app`), and add that address with `/**` (and any other address you use, with `/**`) under Redirect URLs.
+5. Done: the login page (and "Create an account") show **Continue with Google** as soon as Google is on. After Google, a new person lands on **Welcome**: they choose *student* (with a class code, or on their own), *teacher at a school* (with the school's teacher code, or asking to join), *independent teacher*, *parent*, *tutor* or *a school*. The database applies the same rules as the sign-up form (and your switches in Admin → Users). Then they pick the products they want.
 
 ## Site & Branding
 

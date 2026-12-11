@@ -17,11 +17,15 @@ STEM.renderNav = () => {
   document.querySelectorAll('.adminonly').forEach(a => { a.hidden = !(u && u.role === 'admin'); });
   const subs = STEM.state.subjects.filter(s => s.published !== false), pub = STEM.state.labs.filter(l => l.published !== false);
   const studios = STEM.STUDIOS.map(x => pub.find(l => l.id === x.id)).filter(Boolean);
-  const pstate = id => STEM.products.state(id), others = STEM.products.visible().filter(p => p.id !== 'studio');
+  const pstate = id => STEM.products.state(id);
+  // logged in: the products the person chose; the others wait under "More" (guests see every product)
+  const mine = u && STEM.interestsOf ? STEM.interestsOf(u) : null, wants = id => !mine || mine.includes(id);
+  const others = STEM.products.visible().filter(p => p.id !== 'studio' && wants(p.id)), more = mine ? STEM.products.visible().filter(p => !wants(p.id)) : [];
   $('#nav').innerHTML = `<a href="#home">Home</a>
-    <div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">Labs <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div class="navdd" data-p="studio"${wants('studio') ? '' : ' hidden'}><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">Labs <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <div class="ddmenu lm" hidden>${STEM.labsMenu.html(u)}</div></div>
-    ${others.map(p => `<a href="#${p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}`;
+    ${others.map(p => `<a href="#${u ? 'my/' + STEM.productPath(p.id) : p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}
+    ${more.length ? `<details class="navmore"><summary>More</summary><div class="nmlist">${more.map(p => `<a href="#my/${STEM.productPath(p.id)}" data-p="${p.id}" style="--pc:${p.color}">${STEM.ico ? STEM.ico(p.id) : ''}${E(p.short)}</a>`).join('')}<a class="nmset" href="#my/home/settings">Choose my products</a></div></details>` : ''}`;
   wireDropdown();
   STEM.labsMenu.wire($('#nav .ddmenu'), u);
   requestAnimationFrame(STEM.fitNav);
@@ -60,6 +64,7 @@ function wireDropdown() {
   STEM.closeDD = () => open(false);
 }
 document.addEventListener('click', e => { if (STEM.closeDD && !e.target.closest('.navdd')) STEM.closeDD(); });
+document.addEventListener('click', e => { document.querySelectorAll('details.navmore[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.nmlist a')) d.open = false; }); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && STEM.closeDD) STEM.closeDD(); });
 STEM.markNav = r => {
   const dd = $('#nav .navdd'); if (!dd) return;

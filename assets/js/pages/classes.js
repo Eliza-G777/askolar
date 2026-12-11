@@ -257,7 +257,10 @@ STEM.pages.push({
       el.innerHTML = `<div class="band loginband"><div class="wrap signwrap"><div class="signhead"><h2>Create your Askolar account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
         ${[['To learn', ['student', 'parent']], ['To teach', ['teacher', 'educator', 'tutor']], ['For a whole school', ['school']]].map(([h, ks]) => `<p class="kindh">${h}</p>
         <div class="kindgrid">${ks.map(k => [k, ACCOUNT_KINDS[k]]).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span><em>Continue ${ico('arrow')}</em></a>`).join('')}</div>`).join('')}
+        <div class="gsign" hidden><div class="ordiv"><span>or</span></div><button type="button" class="btn ghost gbtn2">${STEM.GOOGLE_G || ''} Sign up with Google</button><p class="note center">Then you choose student, teacher, parent, tutor or school.</p></div>
         <p class="note center">Already have an account? <a href="#login">Log in</a></p></div></div>`;
+      store().authProviders().then(p => { if (p && p.google) el.querySelector('.gsign').hidden = false; }).catch(() => {});
+      el.querySelector('.gbtn2').onclick = async () => { try { await store().googleSignIn(); } catch (er) { ui.toast(ui.err(er)); } };
       return;
     }
     const K = ACCOUNT_KINDS[kind], adult = kind !== 'student', n = adult ? 8 : 6;

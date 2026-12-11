@@ -114,16 +114,19 @@ page('academy', async (el, p) => {
 page('challenges', async (el, p) => {
   const c = counts(), row = (t, l, k, pts, st) => `<tr><td><b>${t}</b><small>${l}</small></td><td><span class="chip2">${k}</span></td><td><b>${pts}</b></td><td>${st}</td></tr>`;
   const lb = (n, pts, i) => `<li><span class="rank r${i}">${i}</span><span class="avatar sm">${initials(n)}</span><span class="bname">${n}</span><b>${pts}</b></li>`;
-  el.innerHTML = L.hero({ p, tone: 'dark', title: 'Think it. Test it. <span class="hl">Win it.</span>', lead: 'Teachers set challenges inside the labs: find a value, finish a mission or write a report. Pass them to earn points and badges and climb your class leaderboard.',
-      ctas: `${open(p, 'See my challenges')}<a class="btn ghost" href="#labs">Practise in the labs</a>`,
+  el.innerHTML = L.hero({ p, tone: 'dark', title: 'Think it. Test it. <span class="hl">Win it.</span>', lead: 'Competitions in every subject, open to everyone with a free account: quizzes marked at once, and hackathons judged by people. Compete alone or for your school. Teachers also set challenges inside the labs.',
+      ctas: `<a class="btn y" href="#competitions">See the competitions</a>${open(p, 'My challenges')}`,
       visual: L.frame(`<table class="mtable"><thead><tr><th>Challenge</th><th>Kind</th><th>Points</th><th></th></tr></thead><tbody>
         ${row('Find g with a pendulum', 'Pendulum and energy', 'Find a value', 30, '<span class="chip2 green">Passed</span>')}${row('Neutralise the acid', 'Titration lab', 'Lab mission', 20, '<span class="chip2 amber">Open</span>')}${row('Ohm’s law report', 'Ohm’s law', 'Lab report', 40, '<span class="chip2">New</span>')}</tbody></table>`) }) +
     `<div class="lband dark"><div class="lwrap">${L.stats([[c.labs, 'labs to set challenges in'], ['3', 'kinds of challenge'], ['Instant', 'marking when the answer is a value'], ['✓', 'answer keys stay on the server']])}</div></div>` +
-    L.sec('Three kinds of challenge', '', L.feats([['compass', 'Find a value', 'Measure a number in a lab. The answer key stays on the server, so marking is instant and fair.'], ['flag', 'Lab mission', 'Finish one of the lab’s built-in missions.'], ['file', 'Lab report', 'Write up the experiment; your teacher marks it.']])) +
+    L.sec('Open now', 'Join one today. Your school climbs the school board with you.', '<div class="kgrid lcomp"><p class="note">Loading…</p></div><p><a class="btn ghost sm" href="#competitions">Every competition →</a></p>') +
+    L.sec('Three kinds of class challenge', '', L.feats([['compass', 'Find a value', 'Measure a number in a lab. The answer key stays on the server, so marking is instant and fair.'], ['flag', 'Lab mission', 'Finish one of the lab’s built-in missions.'], ['file', 'Lab report', 'Write up the experiment; your teacher marks it.']])) +
     `<section class="lsec"><div class="lwrap lsplit"><div><h2>Climb the leaderboard</h2><p>Points from labs, lessons, exams and certificates. Teachers can switch a class’s leaderboard off.</p><ul class="checks"><li>10 points for each completed lab</li><li>20 points for a passed exam</li><li>30 points for a certificate</li><li>Badges for the challenges that give them</li></ul></div>
       ${L.frame(`<ol class="board">${lb('Meron A.', 420, 1)}${lb('Abebe K.', 385, 2)}${lb('Hana T.', 340, 3)}${lb('Yared T.', 290, 4)}</ol>`)}</div></section>` +
-    L.sec('For teachers', '', L.uses([['Set', 'plus', ['Pick a class and a lab', 'Choose the kind and the points', 'Add a due date and a badge']], ['Review', 'check', ['Values mark themselves', 'Reports wait for you', 'Students see the result at once']], ['Coming next', 'clock', ['School-wide competitions', 'Rounds and results pages', 'School-against-school rankings']]])) +
+    L.sec('For teachers', '', L.uses([['Set', 'plus', ['Pick a class and a lab', 'Choose the kind and the points', 'Add a due date and a badge']], ['Review', 'check', ['Values mark themselves', 'Reports wait for you', 'Students see the result at once']], ['Compete', 'trophy', ['Host a quiz or hackathon in any subject', 'For your school or for every school', 'School-against-school leaderboards']]])) +
     L.cta(p, 'Ready for the next one?') + L.others('challenges');
+  const box = el.querySelector('.lcomp'); if (box && STEM.store.listCompetitions) { const list = (await STEM.ds.safe(() => STEM.store.listCompetitions(), [])).filter(x => STEM.competitionPhase(x) !== 'past').slice(0, 3);
+    box.innerHTML = list.length ? list.map(STEM.competitionCard).join('') : '<p class="empty">New competitions are on the way.</p>'; }
 });
 
 /* ---------- Community: real stories, notices and clubs ---------- */

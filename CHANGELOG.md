@@ -1,5 +1,22 @@
 # Changelog
 
+## A smoother start, products for each person, school websites and open competitions (December 2026)
+
+**One database migration:** `20261211120000_askolar_open_platform.sql` (also in `ALL_IN_ONE.sql`, now 9 migrations and 60 tables). No new Netlify functions or settings. To let people use Google, switch Google on in Supabase (SETUP.md, "Sign in with Google").
+
+- **Sign in with Google, for everyone.** "Continue with Google" sits at the top of the login page and on "Create an account" (it shows as soon as Google is switched on in Supabase). The login page also has a **School** choice, and links to each school's own login page.
+- **Welcome.** A person who arrives with Google chooses what they are: student (with a class code, or on their own), teacher at a school (with its teacher code, or asking to join), independent teacher, parent, tutor, or a school. The database applies the same rules and switches as the sign-up form.
+- **The right products for each person.** After the first login everyone picks the products they want. The top bar and the product switcher show those; the others wait under **More**. Change it any time in **Account settings → My products**. Sensible starting choices per account: the Askolar team, for example, starts without Academy (classes).
+- **Administration in the switcher.** The product switcher has three parts: My products, **Administration** (your school's own dashboard, and Askolar administration for the Askolar team) and More products. A school is not a top-bar link.
+- **A real website for every school.** Each school's site (`#s/<school>`) now has Calendar, Clubs and **Competitions** pages, clear "log in" and "join" buttons for visitors, shortcuts for the school's own students and teachers (portal, classes, marks, gradebook, attendance), and the competitions open now.
+- **Competitions in any subject, open to everyone.** Competitions are no longer tied to a class or a lab:
+  - **Quizzes** (multiple choice, optional time limit, marked by the database at once; the answers are never sent to entrants) and **projects or hackathons** (entrants share a link; organizers judge from 0 to 100 with feedback).
+  - Anyone with an account can join a public competition (guests are invited to sign up); students can **compete for their school**. Leaderboards for people (first name and initial only) and for schools (the five best scores of each school).
+  - A public page (`#competitions`) with Open now / Coming / Finished, subject filters and how it works; a page for each competition with a countdown, rules, prize and leaderboards; a one-question-at-a-time quiz with a timer and a result screen.
+  - **Organize** (Competitions → Organize): school admins and the Askolar team run public competitions; teachers run competitions for their own school. Questions editor, entries list, judging and CSV download.
+  - The product is now called **Competitions** ("Compete" in the top bar); class challenges in the labs are still there.
+- Tests: `tests/sql/open_platform_test.sql`, `tests/e2e/regression_open.py`.
+
 ## The Askolar team belongs to no school (December 2026)
 
 **One database migration:** `20261207120000_askolar_platform_admin.sql` (already applied to the live Supabase project; also in `ALL_IN_ONE.sql`, now 8 migrations).

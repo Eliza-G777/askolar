@@ -99,11 +99,15 @@ const APPS = STEM.APPS = {
     { title: 'School site', roles: SCHOOL, items: [it('site', 'Customize the site', 'pen', '#my/school/site', SCHOOL, { when: isSA }), it('pages', 'Pages', 'file', '#my/school/pages', SCHOOL, { when: isSA }),
       it('news', 'Notices', 'megaphone', '#my/school/news', SCHOOL), it('public', 'Open the site', 'globe', '#my/school/public', SCHOOL, { match: r => !!STEM.state.mySchool && (r === 's/' + STEM.state.mySchool.slug || r.startsWith('s/' + STEM.state.mySchool.slug + '/')) })] },
     { title: 'Settings', roles: SCHOOL, when: isSA, items: [it('settings', 'School settings', 'gear', '#my/school/settings', SCHOOL), it('activity', 'Activity log', 'list', '#my/school/activity', SCHOOL)] }] },
-  challenges: { roles: LEARN, groups: [
-    { items: [it('overview', 'Overview', 'grid', '#my/challenges'), it('available', 'Available', 'compass', '#my/challenges/available', STUDENT), it('active', 'In progress', 'clock', '#my/challenges/active', STUDENT),
-      it('submissions', 'My submissions', 'inbox', '#my/challenges/submissions', STUDENT), it('results', 'Results', 'check', '#my/challenges/results', STUDENT), it('leaderboards', 'Leaderboards', 'trophy', '#my/challenges/leaderboards'),
-      it('achievements', 'Badges', 'award', '#my/challenges/achievements', STUDENT), soon('history', 'Competition history', 'flag', 6, STUDENT)] },
-    { title: 'Teaching', roles: STAFF, items: [it('create', 'Set a challenge', 'plus', '#my/challenges/create', STAFF), it('review', 'Review submissions', 'check', '#my/challenges/review', STAFF), soon('competitions', 'Competitions', 'flag', 6, STAFF)] }] },
+  // Challenges: class challenges (students and teachers) and competitions (anyone with an account, any subject)
+  challenges: { roles: EVERY, extra: ['play'], groups: [
+    { items: [it('overview', 'Overview', 'grid', '#my/challenges', LEARN)] },
+    { title: 'Competitions', items: [it('competitions', 'All competitions', 'trophy', '#my/challenges/competitions', EVERY, { match: r => /^competition\//.test(r) || r === 'competitions' }),
+      it('entries', 'My entries', 'inbox', '#my/challenges/entries', EVERY), it('organize', 'Organize', 'flag', '#my/challenges/organize', [...SCHOOL, 'educator'], { when: () => role() === 'admin' || inSchool() })] },
+    { title: 'Class challenges', roles: STUDENT, items: [it('available', 'Available', 'compass', '#my/challenges/available', STUDENT), it('active', 'In progress', 'clock', '#my/challenges/active', STUDENT),
+      it('submissions', 'My submissions', 'check', '#my/challenges/submissions', STUDENT), it('results', 'Results', 'chart', '#my/challenges/results', STUDENT), it('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STUDENT),
+      it('achievements', 'Badges', 'award', '#my/challenges/achievements', STUDENT)] },
+    { title: 'Class challenges', roles: STAFF, items: [it('create', 'Set a challenge', 'plus', '#my/challenges/create', STAFF), it('review', 'Review submissions', 'check', '#my/challenges/review', STAFF), it('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STAFF)] }] },
   community: { roles: ALL, groups: [
     { items: [it('feed', 'Feed', 'list', '#my/community', ALL), it('clubs', 'Clubs', 'users', '#my/community/clubs', ALL), soon('discussions', 'Discussions', 'message', 6),
       it('stories', 'Stories (blog)', 'book', '#blog', ALL, { match: r => /^(post|blog)-/.test(r) }), soon('events', 'Events', 'calendar', 6),
@@ -128,10 +132,10 @@ STEM.shell.applySchool = () => { const sc = STEM.state.mySchool; APPS.school.nam
 // The products this person can open in the switcher (switched-off products are left out; preview ones show "soon")
 // The phone tab bar: the product itself, two of its main sections, Search and Menu (the same layout in every product)
 const TABS = { home: ['overview', 'notifications', 'settings'], studio: ['labs', 'projects', 'teach', 'mylabs'], tutors: ['requests', 'profile', 'mine', 'safety'],
-  academy: ['classes', 'marking', 'exams', 'assignments'], challenges: ['available', 'create', 'review', 'leaderboards'], community: ['clubs', 'mine', 'stories'],
+  academy: ['classes', 'marking', 'exams', 'assignments'], challenges: ['competitions', 'available', 'entries', 'create'], community: ['clubs', 'mine', 'stories'],
   school: ['people', 'calendar', 'news'], admin: ['users', 'schools', 'moderation'], family: ['link', 'tutors'] };
 const SHORT = { overview: 'Home', notifications: 'Alerts', settings: 'Settings', labs: 'Explore', projects: 'Projects', teach: 'Teach', mylabs: 'My labs', requests: 'Requests', profile: 'Profile',
-  mine: 'Requests', safety: 'Safety', classes: 'Classes', marking: 'Marking', exams: 'Exams', assignments: 'Work', available: 'Open', create: 'Set one', review: 'Review', leaderboards: 'Ranks',
+  mine: 'Requests', safety: 'Safety', classes: 'Classes', marking: 'Marking', exams: 'Exams', assignments: 'Work', available: 'Open', create: 'Set one', competitions: 'Compete', entries: 'Entries', organize: 'Organize', review: 'Review', leaderboards: 'Ranks',
   clubs: 'Clubs', stories: 'Stories', people: 'People', news: 'Notices', users: 'Users', schools: 'Schools', tutors: 'Tutors', feed: 'Feed', calendar: 'Calendar', link: 'Link', moderation: 'Safety', gradebook: 'Grades', attendance: 'Attend.' };
 STEM.shell.tabsFor = app => {
   const items = groupsFor(app).flatMap(g => g.items).filter(i => !i.soon && i.href);
@@ -141,7 +145,19 @@ STEM.shell.tabsFor = app => {
   rest.forEach(i => { if (pick.length < 2 && !pick.includes(i)) pick.push(i); });
   return [first, ...pick].filter(Boolean).map(i => ({ ...i, short: i.short || SHORT[i.key] || i.label }));
 };
-const appsFor = (r = role()) => ['studio', 'tutors', 'academy', 'challenges', 'community'].filter(id => allowed(APPS[id], r) && STEM.products.state(id) !== 'off').map(id => APPS[id]).concat(r === 'parent' ? [APPS.family] : []);
+// The products this person can open; "mine" are the ones they chose (Account settings → My products), the rest are "more"
+const ORDER = ['studio', 'academy', 'challenges', 'community', 'tutors'];
+const appsFor = (r = role()) => ORDER.filter(id => allowed(APPS[id], r) && STEM.products.state(id) !== 'off').map(id => APPS[id]).concat(r === 'parent' ? [APPS.family] : []);
+const chosen = () => STEM.interestsOf ? STEM.interestsOf() : ORDER;
+const myApps = () => appsFor().filter(a => a.id === 'family' || chosen().includes(a.id));
+const moreApps = () => appsFor().filter(a => a.id !== 'family' && !chosen().includes(a.id));
+// administration lives in the switcher, not the top bar: a school's own dashboard, and the Askolar team's
+const adminApps = () => { const u = STEM.state.user, out = []; if (!u) return out;
+  if (STEM.state.mySchool && allowed(APPS.school) && u.role !== 'student') out.push({ id: 'school', href: '#my/school', icon: 'school', name: STEM.state.mySchool.name, line: STEM.state.mySchool.admin ? 'Run your school: people, year, report cards, site' : 'Your school: people, calendar, notices', color: APPS.school.color });
+  if (STEM.state.mySchool && u.role === 'student') out.push({ id: 'school', href: '#my/school', icon: 'school', name: STEM.state.mySchool.name, line: 'Your school portal', color: APPS.school.color });
+  if (u.role === 'admin') out.push({ id: 'admin', href: '#my/admin', icon: 'shield', name: 'Askolar administration', line: 'Every school, user and product', color: APPS.admin.color });
+  return out; };
+STEM.shell.myApps = myApps; STEM.shell.moreApps = moreApps; STEM.shell.adminApps = adminApps;
 
 /* ---------- Which product and section a route belongs to ---------- */
 const OWNER = [
@@ -151,7 +167,7 @@ const OWNER = [
   ['family', r => r.startsWith('my/family')],
   ['studio', r => r.startsWith('my/labs') || r.startsWith('my/projects') || r === 'profile' || r.startsWith('project-') || (r.startsWith('u-') && STEM.state.user && r === 'u-' + STEM.state.user.username) || r === 'library' || r === 'code' || r === 'ai' || r === 'reports' || r.startsWith('report-') || r === 'certificates' || isSubject(r) || isLab(r)],
   ['academy', r => r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],
-  ['challenges', r => r.startsWith('my/challenges')],
+  ['challenges', r => r.startsWith('my/challenges') || r === 'competitions' || r.startsWith('competition/')],
   ['community', r => r.startsWith('my/community') || r === 'blog' || r === 'write' || /^(post|blog|write)-/.test(r)],
   ['tutors', r => r.startsWith('my/tutors') || r.startsWith('tutor/')]
 ];
@@ -192,9 +208,12 @@ document.addEventListener('click', e => { const b = e.target.closest('#appSide .
 const roleName = () => ({ student: 'Student', teacher: 'Teacher', admin: 'Admin', pending: 'Waiting for approval', parent: 'Parent', tutor: 'Tutor', educator: 'Independent teacher' }[role()] || '');
 const switcherHTML = ctx => `<button class="pswitch" type="button" aria-haspopup="true" aria-expanded="false" style="--pc:${ctx.app.color}">${ico(ctx.app.icon)}<span>${E(ctx.app.name)}</span>${ico('chev', 'down')}</button>`;
 const switcherPanel = () => {
-  const list = appsFor(), u = STEM.state.user;
-  return `<div class="ppanel" role="menu"><p class="ptitle">Switch product</p><div class="pgrid2">${list.map(a => `<a role="menuitem" href="#my/${STEM.productPath(a.id)}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(STEM.products.state(a.id) === 'preview' ? 'Coming soon' : (STEM.PRODUCTS.find(p => p.id === a.id) || {}).line || '')}</small></span></a>`).join('')}</div>
-    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}My Askolar</a>${STEM.state.mySchool && allowed(APPS.school) ? `<a role="menuitem" href="#my/school">${ico('school')}${E(STEM.state.mySchool.name)}</a>` : ''}${u && u.role === 'admin' ? `<a role="menuitem" href="#my/admin">${ico('shield')}Administration</a>` : ''}<a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
+  const card = a => `<a role="menuitem" href="#my/${STEM.productPath(a.id)}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(STEM.products.state(a.id) === 'preview' ? 'Coming soon' : (STEM.PRODUCTS.find(p => p.id === a.id) || {}).line || '')}</small></span></a>`;
+  const mine = myApps(), more = moreApps(), adm = adminApps();
+  return `<div class="ppanel" role="menu"><p class="ptitle">My products</p><div class="pgrid2">${mine.map(card).join('') || '<p class="note">No products chosen yet.</p>'}</div>
+    ${adm.length ? `<p class="ptitle">${(STEM.state.user || {}).role === 'student' ? 'My school' : 'Administration'}</p><div class="pgrid2 padm">${adm.map(a => `<a role="menuitem" href="${a.href}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(a.line)}</small></span></a>`).join('')}</div>` : ''}
+    ${more.length ? `<p class="ptitle">More products</p><div class="pmore">${more.map(a => `<a role="menuitem" href="#my/${STEM.productPath(a.id)}" style="--pc:${a.color}">${ico(a.icon)}${E(a.name)}</a>`).join('')}</div>` : ''}
+    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}My Askolar</a><a role="menuitem" href="#my/home/settings">${ico('switch')}Choose my products</a><a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
 };
 const crumbsHTML = (ctx, title) => {
   const parts = [`<a href="#dashboard">Home</a>`];

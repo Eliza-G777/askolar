@@ -8,7 +8,7 @@ const P = STEM.PRODUCTS = [
   { id: 'studio',     path: 'labs',       name: 'Labs',       short: 'Labs',       am: 'ቤተ ሙከራዎች', color: '#2563eb', line: 'Virtual labs and project studios: experiment, build and keep your work.' },
   { id: 'tutors',     path: 'tutors',     name: 'Tutors',     short: 'Tutors',     am: 'አስጠኚዎች',   color: '#059669', line: 'Find a checked tutor for lessons online or at home.' },
   { id: 'academy',    path: 'academy',    name: 'Academy',    short: 'Academy',    am: 'አካዳሚ',     color: '#7c3aed', line: 'Your school’s classes, courses and exams in one place.' },
-  { id: 'challenges', path: 'challenges', name: 'Challenges', short: 'Challenges', am: 'ውድድሮች',    color: '#e11d48', line: 'Solve problems, earn badges and compete.' },
+  { id: 'challenges', path: 'challenges', name: 'Competitions', short: 'Compete', am: 'ውድድሮች',    color: '#e11d48', line: 'Quizzes and hackathons in any subject, for you or your school.' },
   { id: 'community',  path: 'community',  name: 'Community',  short: 'Community',  am: 'ማኅበረሰብ',   color: '#0891b2', line: 'Clubs, stories and learning together, safely.' }
 ];
 STEM.productPath = id => (P.find(p => p.id === id) || {}).path || id;
@@ -24,7 +24,7 @@ const OWN = [
   ['studio', r => r === 'labs' || r === 'studio' || r === 'projects' || r.startsWith('projects/') || r === 'profile' || r.startsWith('project-') || r.startsWith('u-') || r === 'library' || r === 'code' || r === 'ai' || r === 'reports' || r.startsWith('report-') || STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r)],
   ['tutors', r => r === 'tutors' || r.startsWith('tutors/')],
   ['academy', r => r === 'academy' || r.startsWith('academy/') || r.startsWith('s/') || r === 'classes' || r.startsWith('class-') || r === 'learn' || /^(course|lesson|assignment|exam|results|edit)-/.test(r) || r === 'exams' || r === 'students' || r.startsWith('student-')],
-  ['challenges', r => r === 'challenges' || r.startsWith('challenges/')],
+  ['challenges', r => r === 'challenges' || r.startsWith('challenges/') || r === 'competitions' || r.startsWith('competition/')],
   ['community', r => r === 'community' || r.startsWith('community/') || r === 'blog' || r === 'about' || r === 'club' || r === 'write' || /^(post|blog|write)-/.test(r)]
 ];
 
