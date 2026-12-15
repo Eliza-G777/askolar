@@ -38,12 +38,15 @@ const readImage = (file, max = 400) => new Promise((res, rej) => {
 });
 
 /* ---------- A tutor's card (the list, the preview in the editor) ---------- */
-const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard" style="--tc:${hex(t.color)}">
-  <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b>${t.verified ? `<span class="tver" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}
-    <small>${E(t.headline || 'Your headline')}</small></div></div>
-  <div class="tchips">${(t.subjects || []).slice(0, 5).map(s => `<span>${E(subjName(s))}</span>`).join('')}</div>
-  <p class="tmeta">${ico('globe')} ${E(modes(t) || 'Online or in person')}</p>
-  <p class="tmeta">${t.reviews ? `${stars(t.stars)} <small>${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</small>` : '<small>New on Askolar</small>'}${t.rate_note ? ` · <small>${E(t.rate_note)}</small>` : ''}</p>
+// a marketplace card: who, what they teach, how they are checked and rated, and the price per hour
+const price = t => t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
+const top = t => (+t.stars || 0) >= 4.5 && (+t.reviews || 0) >= 3;
+const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
+  <div class="tbadges">${t.verified ? `<span class="tb ok" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
+  <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
+  <p class="thead">${E(t.headline || 'Your headline')}</p>
+  <div class="tstats"><span>${ico('users')} ${+t.sessions || 0} session${+t.sessions === 1 ? '' : 's'}</span><span>${ico('star')} ${+t.reviews || 0} review${+t.reviews === 1 ? '' : 's'}</span><span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
+  <div class="tfoot">${price(t)}<span class="btn sm tview">View more</span></div>
 </${link ? 'a' : 'div'}>`;
 
 /* ---------- Find a tutor (public page and the families' dashboard) ---------- */
@@ -54,12 +57,15 @@ const finder = async (box, { inApp = false } = {}) => {
   box.innerHTML = `<div class="filters tfilters"><div class="fsearch">${ico('search')}<input type="search" class="tq" placeholder="Search a name, subject or town" aria-label="Search tutors"></div>
       <div class="row"><select class="ts" aria-label="Subject"><option value="">Any subject</option>${subs.map(s => `<option value="${E(s)}">${E(subjName(s))}</option>`).join('')}</select>
       <select class="tg" aria-label="Grade"><option value="">Any grade</option>${GRADES.map(g => `<option>${g}</option>`).join('')}</select>
-      <select class="tm" aria-label="How"><option value="">Online or in person</option><option value="online">Online</option><option value="in_person">In person</option></select></div></div>
+      <select class="tm" aria-label="How"><option value="">Online or in person</option><option value="online">Online</option><option value="in_person">In person</option></select>
+      <select class="to" aria-label="Sort"><option value="">Best for you</option><option value="stars">Best rated</option><option value="cheap">Lowest price</option><option value="sessions">Most sessions</option></select></div></div>
     <div class="tgrid"></div>`;
   const grid = box.querySelector('.tgrid'), v = c => box.querySelector(c).value;
   const draw = () => { const q = v('.tq').toLowerCase().trim();
     const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')])
       && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
+    const o = v('.to'), r = x => x.hour_rate == null ? 1e9 : +x.hour_rate;
+    m.sort((a, b) => o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (top(b) - top(a)) || (!!b.verified - !!a.verified));
     grid.innerHTML = m.length ? m.map(t => card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Askolar team checks them.'); };
   box.querySelectorAll('input,select').forEach(x => x.oninput = draw); draw();
   return list;
@@ -113,7 +119,7 @@ STEM.pages.push({
           ${(t.grades || []).length ? `<div><span>Grades</span><p>${E(t.grades.join(', '))}</p></div>` : ''}
           <div><span>How</span><p>${E(modes(t))}</p></div>
           ${(t.languages || []).length ? `<div><span>Languages</span><p>${E(t.languages.join(', '))}</p></div>` : ''}
-          ${t.rate_note ? `<div><span>Price</span><p>${E(t.rate_note)}<br><small class="muted">Agreed with the tutor. Askolar takes no payments.</small></p></div>` : ''}
+          ${t.hour_rate != null || t.rate_note ? `<div><span>Price</span><p>${t.hour_rate != null ? `<b>${Number(t.hour_rate).toLocaleString()} birr per hour</b><br>` : ''}${E(t.rate_note || '')}<br><small class="muted">Agreed with the tutor. Askolar takes no payments.</small></p></div>` : ''}
           ${hasAv ? `<div><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
@@ -213,7 +219,8 @@ add('profile', async el => {
       ${D.panel('How and when', `<label class="check"><input type="checkbox" name="online" ${t.online ? 'checked' : ''}> Online sessions</label>
         <label class="check"><input type="checkbox" name="in_person" ${t.in_person ? 'checked' : ''}> In-person sessions <small class="muted">(asked for by parents)</small></label>
         <label class="areasf">Where you go <small class="muted">(towns or sub-cities only)</small><input name="areas" maxlength="200" placeholder="e.g. Bahir Dar, Dangila" value="${E(t.areas)}"></label>
-        <label>Price <small class="muted">(optional, information only: Askolar takes no payments)</small><input name="rate_note" maxlength="80" placeholder="e.g. 250 birr per hour" value="${E(t.rate_note)}"></label>
+        <div class="grid2"><label>Price per hour, in birr <small class="muted">(optional)</small><input name="hour_rate" type="number" min="0" max="100000" step="10" inputmode="numeric" value="${t.hour_rate == null ? '' : E(t.hour_rate)}"></label>
+        <label>Price note <small class="muted">(optional, e.g. "groups of 3: 150 each")</small><input name="rate_note" maxlength="80" value="${E(t.rate_note)}"></label></div><p class="note">Information only: families and you agree the price. Askolar takes no payments yet.</p>
         <p class="lbl">When you are usually free</p><table class="tav edit"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([sl]) => `<td><input type="checkbox" name="av" value="${d}:${sl}" aria-label="${l} ${sl}" ${((t.availability || {})[d] || []).includes(sl) ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}</table>
         <label class="check"><input type="checkbox" name="listed" ${t.listed !== false ? 'checked' : ''}> Show my profile in Find a tutor (once checked)</label>`)}
     </div><div class="scol">
@@ -225,7 +232,7 @@ add('profile', async el => {
   const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
   const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
     return { headline: f.headline.value, bio: f.bio.value, color: f.color.value, subjects: all('subjects'), grades: all('grades'), languages: all('languages'), online: f.online.checked, in_person: f.in_person.checked,
-      areas: f.in_person.checked ? f.areas.value : '', rate_note: f.rate_note.value, availability: av, listed: f.listed.checked, photo: pic }; };
+      areas: f.in_person.checked ? f.areas.value : '', rate_note: f.rate_note.value, hour_rate: f.hour_rate.value, availability: av, listed: f.listed.checked, photo: pic }; };
   const preview = () => { el.querySelector('.tpp').innerHTML = photo({ photo: pic, color: f.color.value, full_name: me().full_name }); f.querySelector('.areasf').hidden = !f.in_person.checked;
     el.querySelector('.tprev').innerHTML = card({ ...fields(), full_name: me().full_name, verified: s === 'approved' }, false); };
   f.oninput = preview; preview();

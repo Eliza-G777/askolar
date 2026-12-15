@@ -57,7 +57,7 @@ const timeline = (ev, maxWeeks = 10) => {
 const studentHome = async (el, u) => {
   el.innerHTML = `<div class="uhome">${ui.loading}</div>`;
   const [J, work] = await Promise.all([STEM.journeyData(), STEM.studentWork ? safe(() => STEM.studentWork(), { out: [] }) : { out: [] }]);
-  const sc = STEM.state.mySchool, labs = J.labs.filter(l => l.published !== false), done = J.prog.filter(p => p.completed).length;
+  const sc = STEM.state.mySchool, labs = J.labs.filter(l => l.published !== false && !l.open), done = J.prog.filter(p => p.completed && labs.some(l => l.id === p.lab_id)).length;
   const recent = J.prog.filter(p => labs.some(l => l.id === p.lab_id)).sort((a, b) => String(b.last_at).localeCompare(String(a.last_at)));
   const last = recent[0] && labs.find(l => l.id === recent[0].lab_id);
   const todo = (work.out || []).filter(w => !w.done).sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
@@ -137,7 +137,7 @@ P.home.journey = async (el, u) => {
   el.innerHTML = D.head('My Journey', 'Everything you opened, finished, made and won, on one line.') + ui.loading;
   const [J, work] = await Promise.all([STEM.journeyData(), STEM.studentWork ? safe(() => STEM.studentWork(), { out: [] }) : { out: [] }]);
   const todo = (work.out || []).filter(w => !w.done && w.due).sort((a, b) => String(a.due).localeCompare(String(b.due))), next = todo[0];
-  const subs = STEM.state.subjects.filter(s => s.published !== false), labs = J.labs.filter(l => l.published !== false);
+  const subs = STEM.state.subjects.filter(s => s.published !== false), labs = J.labs.filter(l => l.published !== false && !l.open);
   const bySub = subs.map(s => { const ls = labs.filter(l => l.subject_id === s.id), d = ls.filter(l => J.prog.some(p => p.lab_id === l.id && p.completed)).length; return { s, n: ls.length, d }; }).filter(x => x.n);
   const counts = [['flask', J.prog.length, 'labs opened'], ['check', J.prog.filter(p => p.completed).length, 'finished'], ['cube', J.projects.length, 'projects'], ['award', J.certs.length, 'certificates'], ['trophy', J.comps.filter(c => c.mine).length, 'competitions']];
   const days = next ? Math.max(0, Math.round((Date.parse(next.due) - Date.now()) / 864e5)) : null;

@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (10 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (11 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 61.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses supabase/migrations.)
@@ -4462,6 +4462,20 @@ begin
 end $$;
 revoke execute on function public.submit_activity(uuid, text, jsonb, jsonb) from public, anon;
 grant execute on function public.submit_activity(uuid, text, jsonb, jsonb) to authenticated, service_role;
+notify pgrst, 'reload schema';
+
+-- >>> 20261215130000_askolar_tutor_market.sql
+-- =====================================================================
+-- Askolar 2.0: tutors show a price per hour (in birr), so families can compare tutors.
+-- Information only: families and tutors agree the price; Askolar takes no payments yet.
+-- Safe to run more than once.
+-- =====================================================================
+alter table public.tutor_profiles add column if not exists hour_rate int;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'tutor_profiles_hour_rate') then
+    alter table public.tutor_profiles add constraint tutor_profiles_hour_rate check (hour_rate is null or hour_rate between 0 and 100000);
+  end if;
+end $$;
 notify pgrst, 'reload schema';
 
 -- Check: this should say 61.

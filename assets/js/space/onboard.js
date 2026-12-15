@@ -73,7 +73,7 @@ const whoStep = async (el, u) => {
     try { const role = await store().chooseAccount(kind, v('code'), slug, details); const nu = await store().refreshMe(); STEM.state.user = nu; await STEM.reloadMySchool(); STEM.renderNav();
       if (role === 'pending') { ui.toast(kind === 'school' ? 'Thank you! We will contact you about your school.' : 'Your school\'s admins will approve you soon.'); location.hash = 'dashboard'; return; }
       ui.toast('Welcome! Your space is ready.'); location.hash = await STEM.homeFor(nu); }
-    catch (er) { msg.textContent = ui.err(er); } };
+    catch (er) { const m = ui.err(er); msg.textContent = /choose_account|function|schema cache|PGRST202/i.test(m) ? 'This step needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase, then try again.' : m; } };
 };
 
 STEM.pages.push({

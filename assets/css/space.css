@@ -1182,3 +1182,111 @@ body.labfocus main{margin-inline-start:0!important}
 .actbuild .qorow,.abq .qorow{display:flex;align-items:center;gap:10px;margin:4px 0}
 .actbuild input.ac{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:#16a34a}
 .actbuild .ao{flex:1}.actbuild .iconbtn{opacity:.8}
+
+/* ===================== Askolar 2.0: subject pages with their own feel ===================== */
+.subhero{position:relative;overflow:hidden;padding:44px 0 34px;background:radial-gradient(700px 300px at 85% 20%,rgba(255,255,255,.16),transparent 60%),linear-gradient(125deg,color-mix(in srgb,var(--c) 92%,#000),color-mix(in srgb,var(--c) 70%,#0b1020))}
+.subhero .wrap{position:relative;z-index:1}.subhero h2{font-size:clamp(2rem,4.5vw,3rem);margin:2px 0}
+.subtag{font-weight:700;opacity:.9;font-size:1.05rem!important;margin:0 0 8px}
+.subart{position:absolute;right:-30px;top:50%;transform:translateY(-50%);width:min(520px,55vw);aspect-ratio:4/3;background-repeat:no-repeat;background-size:contain;opacity:.95;pointer-events:none;animation:subfloat 9s ease-in-out infinite}
+@keyframes subfloat{50%{transform:translateY(-53%) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.subart{animation:none}}
+@media(max-width:760px){.subart{opacity:.35;width:90vw;right:-20vw}}
+.s-physics .subart{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cg%20stroke%3D%22white%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20opacity%3D%22.55%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22150%22%20rx%3D%22150%22%20ry%3D%2252%22%20transform%3D%22rotate%28-20%20200%20150%29%22/%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22150%22%20rx%3D%22150%22%20ry%3D%2252%22%20transform%3D%22rotate%2840%20200%20150%29%22/%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22150%22%20rx%3D%22150%22%20ry%3D%2252%22%20transform%3D%22rotate%28100%20200%20150%29%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22150%22%20r%3D%2216%22%20fill%3D%22white%22%20opacity%3D%22.85%22/%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22108%22%20r%3D%227%22%20fill%3D%22%23fde68a%22/%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22250%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3Cpath%20d%3D%22M0%20270%20Q%2050%20230%20100%20270%20T%20200%20270%20T%20300%20270%20T%20400%20270%22%20stroke%3D%22white%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20opacity%3D%22.35%22/%3E%3C/svg%3E")}
+.s-chemistry .subart{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cg%20stroke%3D%22white%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M120%2060l40%2023v46l-40%2023-40-23V83z%22/%3E%3Cpath%20d%3D%22M160%20129l40%2023v46l-40%2023-40-23v-46%22/%3E%3Cpath%20d%3D%22M200%20152l40-23%2040%2023v46%22/%3E%3Cpath%20d%3D%22M280%20198l40%2023%22/%3E%3C/g%3E%3Cg%20fill%3D%22white%22%20opacity%3D%22.5%22%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%2270%22%20r%3D%2214%22/%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2240%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22110%22%20r%3D%229%22/%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%22250%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%22230%22%20r%3D%226%22/%3E%3C/g%3E%3Cpath%20d%3D%22M300%20150h40v60a20%2020%200%200%201-40%200z%22%20stroke%3D%22white%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3C/svg%3E")}
+.s-biology .subart{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cg%20stroke%3D%22white%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20opacity%3D%22.55%22%3E%3Cellipse%20cx%3D%22200%22%20cy%3D%22140%22%20rx%3D%22120%22%20ry%3D%2290%22/%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22135%22%20r%3D%2232%22/%3E%3Cellipse%20cx%3D%22130%22%20cy%3D%22110%22%20rx%3D%2222%22%20ry%3D%2210%22%20transform%3D%22rotate%2830%20130%20110%29%22/%3E%3Cellipse%20cx%3D%22270%22%20cy%3D%22200%22%20rx%3D%2222%22%20ry%3D%2210%22%20transform%3D%22rotate%28-20%20270%20200%29%22/%3E%3Cpath%20d%3D%22M60%20280c20-30%2040%2030%2060%200s40%2030%2060%200%2040%2030%2060%200%2040%2030%2060%200%2040%2030%2060%200%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22215%22%20cy%3D%22135%22%20r%3D%2210%22%20fill%3D%22white%22%20opacity%3D%22.8%22/%3E%3Cg%20fill%3D%22%23bbf7d0%22%20opacity%3D%22.8%22%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22180%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%2290%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%2270%22%20r%3D%224%22/%3E%3C/g%3E%3C/svg%3E")}
+.s-math .subart{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cg%20stroke%3D%22white%22%20opacity%3D%22.18%22%3E%3Cpath%20d%3D%27M0%200v300%27/%3E%3Cpath%20d%3D%27M40%200v300%27/%3E%3Cpath%20d%3D%27M80%200v300%27/%3E%3Cpath%20d%3D%27M120%200v300%27/%3E%3Cpath%20d%3D%27M160%200v300%27/%3E%3Cpath%20d%3D%27M200%200v300%27/%3E%3Cpath%20d%3D%27M240%200v300%27/%3E%3Cpath%20d%3D%27M280%200v300%27/%3E%3Cpath%20d%3D%27M320%200v300%27/%3E%3Cpath%20d%3D%27M360%200v300%27/%3E%3Cpath%20d%3D%27M400%200v300%27/%3E%3Cpath%20d%3D%27M0%200h400%27/%3E%3Cpath%20d%3D%27M0%2040h400%27/%3E%3Cpath%20d%3D%27M0%2080h400%27/%3E%3Cpath%20d%3D%27M0%20120h400%27/%3E%3Cpath%20d%3D%27M0%20160h400%27/%3E%3Cpath%20d%3D%27M0%20200h400%27/%3E%3Cpath%20d%3D%27M0%20240h400%27/%3E%3Cpath%20d%3D%27M0%20280h400%27/%3E%3C/g%3E%3Cpath%20d%3D%22M0%20150h400M200%200v300%22%20stroke%3D%22white%22%20opacity%3D%22.5%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M0%20220%20C%2080%2040%2C%20160%2040%2C%20200%20150%20S%20320%20260%2C%20400%2080%22%20stroke%3D%22white%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke-width%3D%224%22%20opacity%3D%22.9%22/%3E%3Ctext%20x%3D%22300%22%20y%3D%2260%22%20fill%3D%22white%22%20opacity%3D%22.7%22%20font-size%3D%2234%22%20font-family%3D%22serif%22%3E%CF%80%3C/text%3E%3Ctext%20x%3D%2260%22%20y%3D%2280%22%20fill%3D%22white%22%20opacity%3D%22.6%22%20font-size%3D%2226%22%20font-family%3D%22serif%22%3E%E2%88%AB%3C/text%3E%3Ctext%20x%3D%22320%22%20y%3D%22250%22%20fill%3D%22%23fde68a%22%20font-size%3D%2224%22%20font-family%3D%22serif%22%3Ex%C2%B2%3C/text%3E%3C/svg%3E")}
+.s-coding .subart{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cg%20stroke%3D%22white%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke-width%3D%225%22%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22M130%2090l-60%2060%2060%2060M270%2090l60%2060-60%2060M225%2070l-50%20160%22/%3E%3C/g%3E%3Cg%20fill%3D%22white%22%20opacity%3D%22.35%22%3E%3Crect%20x%3D%2240%22%20y%3D%22250%22%20width%3D%22120%22%20height%3D%228%22%20rx%3D%224%22/%3E%3Crect%20x%3D%22170%22%20y%3D%22250%22%20width%3D%2270%22%20height%3D%228%22%20rx%3D%224%22/%3E%3Crect%20x%3D%2240%22%20y%3D%22268%22%20width%3D%2280%22%20height%3D%228%22%20rx%3D%224%22/%3E%3C/g%3E%3Crect%20x%3D%22300%22%20y%3D%2240%22%20width%3D%2210%22%20height%3D%2220%22%20fill%3D%22%2386efac%22/%3E%3C/svg%3E")}
+.s-coding.subhero{background:linear-gradient(125deg,#0f172a,#14532d)}
+.substats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.substats span{display:inline-flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)}
+.substats b{font-size:1.2rem}
+.subhero .branchbar button{background:rgba(255,255,255,.14);color:inherit;border-color:rgba(255,255,255,.3)}
+.subhero .branchbar button.on{background:#fff;color:color-mix(in srgb,var(--c) 85%,#000)}
+/* open-source labs: a cover until the student starts them */
+.oslab{display:grid;gap:8px}
+.oscover{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;min-height:190px;padding:24px;border-radius:18px;color:#fff;background:linear-gradient(125deg,color-mix(in srgb,var(--c) 90%,#000),color-mix(in srgb,var(--c) 55%,#fff))}
+.oscover b{display:block;font-size:1.3rem;margin:6px 0 4px}.oscover p{margin:0 0 14px;opacity:.92;max-width:58ch}
+.ostag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.2)}
+.osart{position:relative;width:120px;height:120px;flex:none}.osart i{position:absolute;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
+.osart i:nth-child(1){inset:0}.osart i:nth-child(2){inset:22px;border-style:dashed;animation:osspin 12s linear infinite}.osart i:nth-child(3){inset:46px;background:rgba(255,255,255,.75);border:0}
+@keyframes osspin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.osart{display:none}}
+.oscredit{margin:0}.ostagsm{background:color-mix(in srgb,#16a34a 14%,transparent)!important;color:#15803d!important}
+
+/* ===================== Askolar 2.0: product menus in the top bar ===================== */
+.navdd.pdd{align-items:center}
+.navdd.pdd>.ddlink{padding-right:2px}
+.navdd.pdd>.ddchev{padding:8px 6px 8px 2px;min-height:40px}
+.navdd.pdd.open>.ddlink{background:var(--surface);color:var(--ink)}
+.ddmenu.pm{display:block;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:min(640px,94vw);padding:0;border-radius:20px;border:1px solid var(--line2);background:var(--panel);box-shadow:0 30px 70px -24px rgba(15,23,42,.35);z-index:70;overflow:hidden}
+.ddmenu.pm[hidden]{display:none}
+.ddmenu.pm::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px}
+.pmwrap{--pc:#4f46e5}
+.pmhead{display:grid;gap:2px;padding:16px 20px 12px;background:linear-gradient(120deg,color-mix(in srgb,var(--pc) 12%,var(--panel)),var(--panel));border-bottom:1px solid var(--line2)}
+.pmhead b{font-size:1.05rem;color:color-mix(in srgb,var(--pc) 80%,var(--ink))}.pmhead small{color:var(--mut)}
+.pmgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0}
+@media(max-width:620px){.pmgrid{grid-template-columns:1fr}.pmfeat{display:none}}
+.pmlist{display:grid;padding:8px}
+nav.main .ddmenu.pm a.pmrow,.ddmenu.pm a.pmrow{display:flex;align-items:center;gap:12px;padding:9px 12px;min-height:0;border-radius:12px;color:var(--ink);text-decoration:none}
+.ddmenu.pm a.pmrow:hover,.ddmenu.pm a.pmrow:focus-visible{background:color-mix(in srgb,var(--pc) 9%,var(--panel))}
+.pmi{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:color-mix(in srgb,var(--pc) 13%,transparent);color:var(--pc);flex:none}.pmi .ico{width:19px;height:19px}
+.pmrow>span:last-child{display:grid;gap:1px}.pmrow b{font-size:.95rem}.pmrow small{color:var(--mut);font-size:.8rem;font-weight:400}
+.pmfeat{display:grid;align-content:start;gap:8px;padding:18px;margin:10px;border-radius:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--pc) 92%,#000),color-mix(in srgb,var(--pc) 60%,#fff));color:#fff}
+.pmfeat b{display:flex;align-items:center;gap:6px}.pmfeat .ico{width:18px;height:18px}.pmfeat p{margin:0;opacity:.92;font-size:.88rem;line-height:1.45}
+.pmcode{margin:0;padding:12px;border-radius:12px;background:#0f172a;color:#e2e8f0;font-size:.85rem}
+nav.main .ddmenu.pm a.pmgo,.ddmenu.pm a.pmgo{display:inline-flex;align-items:center;gap:6px;padding:6px 0;min-height:0;color:#fff;font-weight:700;text-decoration:none}
+nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{display:grid;gap:1px;padding:10px 12px;min-height:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;border-left:4px solid #fff}
+.pmcomp span{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.85}.pmcomp small{opacity:.85}
+.pmlive .note{color:#fff;opacity:.85}
+
+/* ===================== Askolar 2.0: the tutor marketplace ===================== */
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))!important;gap:16px!important}
+.tcard.tcard2{display:grid;gap:10px;align-content:start;padding:18px;border-radius:20px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.tcard.tcard2:hover{transform:translateY(-3px);box-shadow:0 18px 40px -20px rgba(15,23,42,.35)}
+.tcard.tcard2.dark{background:#111827;color:#f8fafc;border-color:#111827}
+.tcard.tcard2.dark small,.tcard.tcard2.dark .tstats{color:#cbd5e1}
+.tbadges{display:flex;flex-wrap:wrap;gap:6px}
+.tb{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px}.tb .ico{width:13px;height:13px}
+.tb.ok{background:#dcfce7;color:#166534}.tb.top{background:#fef3c7;color:#92400e}.tb.new{background:#e0e7ff;color:#3730a3}.tb.star{background:#fff7ed;color:#c2410c}
+.tcard2 .ttop{display:flex;align-items:center;gap:12px}.tcard2 .tname{display:grid}.tcard2 .tname b{font-size:1.05rem}
+.thead{margin:0;font-size:.92rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tstats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--mut)}.tstats span{display:inline-flex;align-items:center;gap:5px}.tstats .ico{width:14px;height:14px}
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.tprice b{font-size:1.45rem;font-weight:800}.tprice small{opacity:.7;margin-left:2px}.tprice.note2{font-size:.85rem;opacity:.8}
+.tcard2 .tview{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:12px}
+.tcard2.dark .tview{background:#fff;color:#111827;border-color:#fff}
+.tprice{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.tprice small{margin-left:0}
+
+/* ===================== Askolar 2.0: one login for everyone ===================== */
+.lb2{background:radial-gradient(900px 420px at 10% 0%,color-mix(in srgb,#6d5dfc 16%,transparent),transparent 60%),light-dark(#f3f4fc,#0b1222);min-height:80vh}
+.lgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start;max-width:1080px;margin:0 auto}
+@media(max-width:860px){.lgrid{grid-template-columns:1fr}.lside{display:none}}
+.lside{position:sticky;top:calc(var(--hh,64px) + 20px);overflow:hidden;padding:34px;border-radius:26px;color:#fff;background:linear-gradient(140deg,#6d5dfc,#4f46e5 55%,#312e81);box-shadow:0 30px 60px -30px rgba(49,46,129,.7)}
+.lside h2{color:#fff;font-size:2.1rem;margin:4px 0 8px}.lside p{opacity:.9}.lside .hkick{color:#c7d2fe;opacity:1}
+.lsart i{position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}.lsart i:nth-child(1){width:220px;height:220px;right:-70px;top:-60px}.lsart i:nth-child(2){width:120px;height:120px;right:40px;bottom:-50px}.lsart i:nth-child(3){width:26px;height:26px;right:46px;top:120px;background:#fbbf24}
+.lsroles{list-style:none;margin:20px 0;padding:0;display:grid;gap:8px;position:relative}
+.lsroles li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.12);font-weight:600}.lsroles .ico{width:18px;height:18px}
+.lsnote{font-size:.88rem}
+.lmain{display:grid;gap:16px}
+.card.login{padding:28px;border-radius:24px;box-shadow:0 20px 50px -30px rgba(15,23,42,.35);display:grid;gap:12px;max-width:none}
+.card.login h2{margin:0}
+.gbtn{width:100%;justify-content:center;gap:10px;min-height:48px;border-radius:14px;font-weight:700}
+.gbtn.off{opacity:.55}
+.lfield{display:grid;gap:6px;font-weight:600}
+.lin{position:relative;display:flex;align-items:center}
+.lin>.ico{position:absolute;left:13px;width:18px;height:18px;color:var(--mut);pointer-events:none}
+.lin input{width:100%;padding:12px 44px 12px 40px!important;border-radius:14px!important;min-height:48px}
+.lpeek{position:absolute;right:6px;display:grid;place-items:center;width:36px;height:36px;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:10px}.lpeek:hover{background:var(--soft)}.lpeek .ico{width:18px;height:18px}
+.lpeek[aria-pressed=true]{color:#4f46e5}
+.lcaps{color:#b45309;margin:-4px 0 0}
+.lsubmit{min-height:50px;border-radius:14px;justify-content:center;font-size:1.02rem;display:flex;align-items:center;gap:8px}.lsubmit .ico{width:18px;height:18px}
+.card.login.shake{animation:lshake .35s}@keyframes lshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.card.login.shake{animation:none}}
+.forgotd summary,.diag summary{cursor:pointer;color:#4f46e5;font-weight:600}
+.lnew{padding:20px;border-radius:22px;background:var(--panel);border:1px solid var(--line2)}.lnew h3{margin:0 0 12px}
+.lkinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.lkind{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line2);color:var(--ink);text-decoration:none;transition:border-color .12s,transform .12s}
+.lkind:hover{border-color:#4f46e5;transform:translateY(-1px)}.lkind>.ico{width:22px;height:22px;color:#4f46e5;flex:none}.lkind span{display:grid}.lkind small{color:var(--mut);font-size:.78rem}
+.lsubmit{width:100%}
+.lsroles{display:flex;flex-wrap:wrap;gap:8px}.lsroles li{padding:6px 12px;border-radius:999px;font-size:.88rem;font-weight:600}
+.lsart i:nth-child(3){top:auto;bottom:70px;right:150px}

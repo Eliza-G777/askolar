@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "15f8c68b63";
+const VERSION = "a161566ba5";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -88,6 +88,7 @@ const FILES = [
  "/assets/js/space/i18n-space.js",
  "/assets/js/space/labsmenu.js",
  "/assets/js/space/landing.js",
+ "/assets/js/space/navmenus.js",
  "/assets/js/space/notify.js",
  "/assets/js/space/onboard.js",
  "/assets/js/space/pages.js",

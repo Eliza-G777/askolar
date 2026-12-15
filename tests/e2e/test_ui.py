@@ -114,7 +114,7 @@ async def main():
         check('cad-studio' in pg.url, 'using a template opens its studio')
         n = await pg.evaluate("STEM.store.listProjects().then(l => l.filter(p => p.title === 'Phone stand' && /Goal:/.test(p.notes)).length)")
         check(n >= 1, 'the template is saved as a draft project with its brief')
-        await go('home', 600); await pg.locator('#nav .ddbtn').click(); await pg.wait_for_timeout(250)
+        await go('home', 600); await pg.locator('#nav .navdd[data-p=studio] .ddbtn').click(); await pg.wait_for_timeout(250)
         check(await pg.locator('#nav .ddtile').count() >= 4 and await pg.locator('#nav .ddtile em').count() >= 4, 'the Studio menu shows subject tiles with lab counts')
         await logout()
 

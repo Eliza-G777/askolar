@@ -1,10 +1,11 @@
 /* Tutors in the data layer, for both versions of STEM.store: LIVE (Supabase, where the database checks
    every rule) and DEMO (this browser, which copies the same rules). See supabase/migrations/*_askolar_tutors.sql. */
 (() => {
-const FIELDS = ['headline', 'bio', 'photo', 'subjects', 'grades', 'languages', 'online', 'in_person', 'areas', 'rate_note', 'availability', 'color', 'listed'];
+const FIELDS = ['headline', 'bio', 'photo', 'subjects', 'grades', 'languages', 'online', 'in_person', 'areas', 'rate_note', 'hour_rate', 'availability', 'color', 'listed'];
 const HIDDEN = ['id_checked', 'reference_checked', 'review_note', 'reviewed_by', 'reviewed_at', 'agreed_at', 'agreement_version', 'submitted_at'];
 const pick = o => Object.fromEntries(FIELDS.filter(k => o[k] !== undefined).map(k => [k, typeof o[k] === 'string' ? o[k].trim() : o[k]]));
 const profileOk = f => {
+  if (f.hour_rate !== undefined) { const n = f.hour_rate === '' || f.hour_rate === null ? null : Math.round(+f.hour_rate); if (n !== null && !(n >= 0 && n <= 100000)) throw new Error('Give the price per hour in birr (0 to 100,000), or leave it empty.'); f.hour_rate = n; }
   if (f.headline !== undefined && f.headline.length > 120) throw new Error('The headline is too long (120 letters at most).');
   if (f.bio !== undefined && f.bio.length > 4000) throw new Error('The text about you is too long.');
   if (f.photo && !/^https:\/\//.test(f.photo) && !/^data:image\/(png|jpeg|webp);base64,/.test(f.photo)) throw new Error('Choose a photo from your device.');
@@ -58,8 +59,8 @@ const demo = s => {
     // two checked example tutors, so the demo has someone to find
     if (!d.tutor_seeded) { d.tutor_seeded = true; const add = (username, full_name, p) => { if (d.users.some(u => u.username === username)) return; const id = uid(); d.users.push({ id, username, password: 'tutor123', full_name, role: 'tutor', independent: true, school_id: null, grade: '', created_at: nowISO() });
         d.tutor_profiles.push({ user_id: id, photo: '', languages: ['Amharic', 'English'], availability: {}, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), ...p }); };
-      add('mekdes', 'Mekdes Alemu', { headline: 'Maths and physics for grades 9 to 12', bio: 'I studied physics at Bahir Dar University and have helped students prepare for the national exam for five years. I explain step by step and give short practice after each session.', subjects: ['math', 'physics'], grades: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'], online: true, in_person: true, areas: 'Bahir Dar', rate_note: 'Agreed with each family', availability: { sat: ['morning', 'afternoon'], sun: ['afternoon'], wed: ['evening'] } });
-      add('dawit.t', 'Dawit Tesfaye', { headline: 'Chemistry and biology, online', bio: 'Chemistry teacher for eight years. I like using Askolar labs in sessions so students can see the reactions, not just read about them.', subjects: ['chemistry', 'biology'], grades: ['Grade 11', 'Grade 12'], online: true, in_person: false, areas: '', color: '#7c3aed', availability: { mon: ['evening'], thu: ['evening'] } }); }
+      add('mekdes', 'Mekdes Alemu', { hour_rate: 250, headline: 'Maths and physics for grades 9 to 12', bio: 'I studied physics at Bahir Dar University and have helped students prepare for the national exam for five years. I explain step by step and give short practice after each session.', subjects: ['math', 'physics'], grades: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'], online: true, in_person: true, areas: 'Bahir Dar', rate_note: 'Agreed with each family', availability: { sat: ['morning', 'afternoon'], sun: ['afternoon'], wed: ['evening'] } });
+      add('dawit.t', 'Dawit Tesfaye', { hour_rate: 200, headline: 'Chemistry and biology, online', bio: 'Chemistry teacher for eight years. I like using Askolar labs in sessions so students can see the reactions, not just read about them.', subjects: ['chemistry', 'biology'], grades: ['Grade 11', 'Grade 12'], online: true, in_person: false, areas: '', color: '#7c3aed', availability: { mon: ['evening'], thu: ['evening'] } }); }
     return d; };
   try { T(); save(); } catch (e) {}   // the example tutors exist from the start, so their demo logins work
   const U = id => db().users.find(u => u.id === id) || {};

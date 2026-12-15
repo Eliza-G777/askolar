@@ -29,7 +29,7 @@ async def main():
             if OUT: await pg.screenshot(path=os.path.join(OUT, name + '.png'), full_page=False)
         async def open_labs():
             await pg.mouse.move(5, 500); await pg.wait_for_timeout(250)
-            await pg.hover('#nav .ddbtn'); await pg.wait_for_timeout(500)
+            await pg.hover('#nav .navdd[data-p=studio] .ddbtn'); await pg.wait_for_timeout(500)
         text = lambda sel='#dyn': pg.evaluate(f"(document.querySelector('{sel}')||{{}}).innerText||''")
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
 

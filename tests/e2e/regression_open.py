@@ -41,11 +41,11 @@ async def main():
         await go('challenges', 1400)
         check(await pg.locator('.lcomp .kcard').count() >= 1, 'the product page shows live competitions')
         await go('login', 700)
-        check(await pg.locator('.whoami button[data-w="school"]').count() == 1, 'the login page has a School choice')
+        check(await pg.locator('.lkind[href="#signup-school"]').count() == 1 and await pg.locator('.whoami').count() == 0, 'one login for everyone, and a School account to create')
 
         # ---------- A student competes for the school ----------
         await login('abebe', 'student123')
-        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p]')].map(a => a.dataset.p)")
+        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p], #nav > .navdd > a[data-p]')].map(a => a.dataset.p)")
         check('explore' in nav and 'tutors' not in nav and 'challenges' not in nav, 'competitions and tutors live in Explore, not the top bar')
         check(await pg.locator('#nav a[data-p="explore"]').count() == 1, 'Explore is in the top bar')
         url = await pg.evaluate("location.hash")
@@ -72,7 +72,7 @@ async def main():
         await pg.click('.ppcard[data-p="explore"]'); await pg.click('.ssave'); await pg.wait_for_timeout(700)
         check(await pg.locator('#nav details.navmore a[data-p="explore"]').count() == 1, 'a product left out moves under More')
         await pg.click('.ppcard[data-p="explore"]'); await pg.click('.ssave'); await pg.wait_for_timeout(700)
-        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p]')].map(a => a.dataset.p)")
+        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p], #nav > .navdd > a[data-p]')].map(a => a.dataset.p)")
         check('explore' in nav, 'choosing a product adds it back to the top bar')
         await pg.click('.pswitch'); await pg.wait_for_timeout(300)
         check(await pg.locator('.ppanel .pgrid2 a[href="#my/school"]').count() == 1, 'the switcher has the school as a product')
@@ -93,7 +93,7 @@ async def main():
 
         # ---------- The Askolar team organizes a public quiz; a parent enters ----------
         await login('elizabeth', 'admin123')
-        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p]')].map(a => a.dataset.p)")
+        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p], #nav > .navdd > a[data-p]')].map(a => a.dataset.p)")
         check('academy' not in nav, 'the Askolar team does not get Academy (classes) unless they choose it')
         await go('my/challenges/organize/new', 1300)
         await pg.fill('.cedit [name=title]', 'Coding sprint'); await pg.fill('.cedit [name=subject]', 'Coding')

@@ -1,5 +1,18 @@
 # Changelog
 
+## Askolar 2.0: open-source labs, subject pages, product menus, tutor marketplace, one login (December 2026)
+
+**One small database migration:** `20261215130000_askolar_tutor_market.sql` (a price per hour for tutors; in `ALL_IN_ONE.sql`).
+
+- **85 open-source labs inside the subjects.** The simulation library (PhET from the University of Colorado Boulder, CC BY 4.0, and Falstad's circuit simulator) now has 85 simulations, each checked against PhET's own list, and every one appears in its subject under its topic (Electricity, Mechanics, Space, Acids and bases, Algebra…). Each waits behind a cover until a student presses Start, so pages stay fast; each credits its authors and licence. A lab an admin already added by hand is not added twice; an admin can still hide or change any of them. Progress rings count Askolar's own labs.
+- **Subject pages with their own feel:** a hero for each subject with its own drawing (orbits for Physics, molecules and bubbles for Chemistry, a cell for Biology, a graph for Mathematics, code for Coding), its numbers (Askolar labs, open-source labs, topics, finished) and topic tabs.
+- **A menu for every product in the top bar**, like the Labs menu: Learn, Studio, Explore and School each open on hover (or with the arrow) to show what is inside for this person, with a live card (open competitions in Explore). Parts of Explore switched off in Admin → Products are left out.
+- **Tutor marketplace:** tutor cards show Checked, Top tutor (4.5★ or more with 3 reviews) and New tutor badges, the rating, sessions, how they teach and a **price per hour in birr** (a new optional field in the tutor profile; information only, Askolar takes no payments yet). Sort by best rated, lowest price or most sessions.
+- **One login for everyone:** username and password (with show password and a Caps Lock warning) or Google; no role choice to log in. The kinds of account (student, teacher, parent, tutor, school) appear only under "New to Askolar?". If Google sign-in is not switched on, the page says so.
+- **Google sign-in help:** the Setup check (`#setup`) shows whether Google is on and the exact Site URL and Redirect URL Supabase needs for the site you are on (the site moved to askolar.netlify.app). The Welcome step explains when the database update is missing.
+- The account bar and phone menu use the 2.0 names (Home, Learn, Labs, Studio, Explore, School, My Space).
+- Tests: `tests/e2e/regression_v2_extras.py`.
+
 ## Askolar 2.0b and 2.0c: homes, the Journey, activities and the AI helper (December 2026)
 
 **One new database migration:** `20261215120000_askolar_activities.sql` (also in `ALL_IN_ONE.sql`, now 10 migrations and 61 tables).

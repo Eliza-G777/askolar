@@ -3,7 +3,7 @@
    The admin can add any of them to a subject with one click (it becomes an "outside simulation" lab). */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
-const phet = (slug, title, subject, branch, blurb) => ({ id: 'phet-' + slug, url: `https://phet.colorado.edu/sims/html/${slug}/latest/${slug}_all.html`, title, subject, branch, blurb, source: 'PhET, University of Colorado Boulder' });
+const phet = (slug, title, subject, branch, blurb) => ({ id: 'phet-' + slug, url: `https://phet.colorado.edu/sims/html/${slug}/latest/${slug}_all.html`, title, subject, branch, blurb, source: 'PhET Interactive Simulations, University of Colorado Boulder', license: 'CC BY 4.0' });
 const LIB = [
   phet('circuit-construction-kit-dc', 'Circuit Construction Kit: DC', 'physics', 'Electricity', 'Build circuits with batteries, wires, bulbs, resistors and switches. Measure with a voltmeter and ammeter.'),
   phet('circuit-construction-kit-ac', 'Circuit Construction Kit: AC', 'physics', 'Electricity', 'Add capacitors, inductors and an AC source; watch current change direction.'),
@@ -41,9 +41,71 @@ const LIB = [
   phet('calculus-grapher', 'Calculus Grapher', 'math', 'Calculus', 'Draw a curve and see its derivative and integral.'),
   phet('plinko-probability', 'Plinko Probability', 'math', 'Probability', 'Drop balls through pegs: the binomial distribution.'),
   phet('least-squares-regression', 'Least-Squares Regression', 'math', 'Modelling', 'Fit a line to data and see the correlation.'),
-  phet('area-model-algebra', 'Area Model Algebra', 'math', 'Algebra', 'Multiply and factorise with area models.')
+  phet('area-model-algebra', 'Area Model Algebra', 'math', 'Algebra', 'Multiply and factorise with area models.'),
+  // Askolar 2.0: more open-source labs, every one checked against PhET's list of HTML5 simulations
+  phet('capacitor-lab-basics', 'Capacitor Lab: Basics', 'physics', 'Electricity', 'Charge a capacitor and change the plates: capacitance and stored energy.'),
+  phet('charges-and-fields', 'Charges and Fields', 'physics', 'Electricity', 'Place charges and map the electric field and the voltage around them.'),
+  phet('balloons-and-static-electricity', 'Balloons and Static Electricity', 'physics', 'Electricity', 'Rub a balloon on a sweater and see the charges move.'),
+  phet('resistance-in-a-wire', 'Resistance in a Wire', 'physics', 'Electricity', 'Length, area and material: what sets a wire’s resistance?'),
+  phet('magnets-and-electromagnets', 'Magnets and Electromagnets', 'physics', 'Electricity', 'Build an electromagnet and compare it with a bar magnet.'),
+  phet('generator', 'Generator', 'physics', 'Electricity', 'Spin a turbine to make electricity, like a hydro power station.'),
+  phet('energy-forms-and-changes', 'Energy Forms and Changes', 'physics', 'Energy', 'Follow energy as it changes form: heat, light, motion, electricity.'),
+  phet('energy-skate-park', 'Energy Skate Park', 'physics', 'Energy', 'Build tracks, add friction and graph kinetic, potential and thermal energy.'),
+  phet('friction', 'Friction', 'physics', 'Mechanics', 'Rub two surfaces and watch the atoms heat up.'),
+  phet('hookes-law', 'Hooke’s Law', 'physics', 'Mechanics', 'Stretch springs and find the spring constant.'),
+  phet('collision-lab', 'Collision Lab', 'physics', 'Mechanics', 'Crash balls together: momentum and elastic or inelastic collisions.'),
+  phet('gravity-force-lab', 'Gravity Force Lab', 'physics', 'Mechanics', 'Change the masses and the distance and measure the force of gravity.'),
+  phet('keplers-laws', 'Kepler’s Laws', 'physics', 'Space', 'Draw orbits and test Kepler’s three laws.'),
+  phet('my-solar-system', 'My Solar System', 'physics', 'Space', 'Design your own system of planets and moons.'),
+  phet('greenhouse-effect', 'The Greenhouse Effect', 'physics', 'Space', 'How greenhouse gases and clouds change Earth’s temperature.'),
+  phet('under-pressure', 'Under Pressure', 'physics', 'Fluids', 'Pressure in air and water, with different liquids and shapes.'),
+  phet('density', 'Density', 'physics', 'Fluids', 'Why do some blocks float and others sink?'),
+  phet('buoyancy', 'Buoyancy', 'physics', 'Fluids', 'Measure the buoyant force on objects in liquids: Archimedes’ principle.'),
+  phet('wave-on-a-string', 'Wave on a String', 'physics', 'Waves and optics', 'Wiggle a string: amplitude, frequency, damping and tension.'),
+  phet('waves-intro', 'Waves Intro', 'physics', 'Waves and optics', 'Water, sound and light waves for beginners.'),
+  phet('sound-waves', 'Sound Waves', 'physics', 'Waves and optics', 'See and hear sound: pitch, loudness and how it travels.'),
+  phet('color-vision', 'Color Vision', 'physics', 'Waves and optics', 'Mix red, green and blue light and see what the eye sees.'),
+  phet('fourier-making-waves', 'Fourier: Making Waves', 'physics', 'Waves and optics', 'Build any wave from sine waves.'),
+  phet('blackbody-spectrum', 'Blackbody Spectrum', 'physics', 'Modern physics', 'The colour of hot objects, from a lamp to the Sun.'),
+  phet('models-of-the-hydrogen-atom', 'Models of the Hydrogen Atom', 'physics', 'Modern physics', 'From Bohr to Schrödinger: test each model against experiment.'),
+  phet('rutherford-scattering', 'Rutherford Scattering', 'physics', 'Modern physics', 'Fire alpha particles at gold atoms and discover the nucleus.'),
+  phet('isotopes-and-atomic-mass', 'Isotopes and Atomic Mass', 'chemistry', 'Atoms', 'Add neutrons to make isotopes and find the average atomic mass.'),
+  phet('build-a-nucleus', 'Build a Nucleus', 'chemistry', 'Atoms', 'Build nuclei and watch the unstable ones decay.'),
+  phet('molarity', 'Molarity', 'chemistry', 'Solutions', 'Change the solute and the water: moles per litre.'),
+  phet('beers-law-lab', 'Beer’s Law Lab', 'chemistry', 'Solutions', 'Shine light through solutions and measure what is absorbed.'),
+  phet('molecule-polarity', 'Molecule Polarity', 'chemistry', 'Bonding', 'Electronegativity, bond dipoles and polar molecules.'),
+  phet('molecules-and-light', 'Molecules and Light', 'chemistry', 'Bonding', 'Shine microwaves, infrared and UV on molecules and see them respond.'),
+  phet('atomic-interactions', 'Atomic Interactions', 'chemistry', 'Particles', 'The forces between two atoms as they come close.'),
+  phet('diffusion', 'Diffusion', 'chemistry', 'Particles', 'Particles spreading out: temperature, mass and size.'),
+  phet('gases-intro', 'Gases Intro', 'chemistry', 'Particles', 'Pump gas into a box and explore pressure, volume and temperature.'),
+  phet('ph-scale-basics', 'pH Scale: Basics', 'chemistry', 'Acids and bases', 'Is it an acid or a base? Test drinks, soap and more.'),
+  phet('fractions-intro', 'Fractions: Intro', 'math', 'Number', 'See fractions as parts of shapes and on a number line.'),
+  phet('fractions-equality', 'Fractions: Equality', 'math', 'Number', 'Find fractions that are equal.'),
+  phet('number-line-integers', 'Number Line: Integers', 'math', 'Number', 'Negative numbers on a number line, with temperatures and money.'),
+  phet('ratio-and-proportion', 'Ratio and Proportion', 'math', 'Number', 'Move two hands to keep a ratio, and hear when you are right.'),
+  phet('unit-rates', 'Unit Rates', 'math', 'Number', 'Shopping, racing and the price of one.'),
+  phet('equality-explorer', 'Equality Explorer', 'math', 'Algebra', 'Balance a scale to solve equations.'),
+  phet('expression-exchange', 'Expression Exchange', 'math', 'Algebra', 'Collect like terms with coins and variables.'),
+  phet('graphing-slope-intercept', 'Graphing Slope-Intercept', 'math', 'Functions', 'Slope and y-intercept, step by step.'),
+  phet('curve-fitting', 'Curve Fitting', 'math', 'Modelling', 'Fit lines and curves to data points.'),
+  phet('center-and-variability', 'Center and Variability', 'math', 'Probability', 'Mean, median and spread with kicked balls.'),
+  phet('projectile-data-lab', 'Projectile Data Lab', 'math', 'Probability', 'Launch many projectiles and study the data.'),
+  phet('area-builder', 'Area Builder', 'math', 'Geometry', 'Build shapes and find their area and perimeter.'),
+  phet('quadrilateral', 'Quadrilateral', 'math', 'Geometry', 'Move the corners and discover the properties of quadrilaterals.')
 ];
 STEM.LIBRARY = LIB;
+// Askolar 2.0: every library simulation also appears in its subject, under its topic, as an open-source lab
+// (an admin can still hide or change one in Admin → Labs; one already added by hand is not added twice)
+const slug = u => (/\/sims\/html\/([^/]+)\//.exec(u || '') || [])[1] || u;
+// grade levels for the open-source labs (most fit grades 9 to 12)
+const HIGH = ['calculus-grapher', 'curve-fitting', 'least-squares-regression', 'models-of-the-hydrogen-atom', 'blackbody-spectrum', 'rutherford-scattering', 'fourier-making-waves', 'beers-law-lab', 'molecule-polarity', 'gene-expression-essentials', 'circuit-construction-kit-ac', 'build-a-nucleus'];
+const LOW = ['fractions-intro', 'fractions-equality', 'number-line-integers', 'area-builder', 'unit-rates', 'ratio-and-proportion', 'balloons-and-static-electricity', 'waves-intro', 'gases-intro', 'ph-scale-basics', 'density', 'forces-and-motion-basics', 'energy-skate-park-basics', 'color-vision'];
+const LEVEL = sl => HIGH.includes(sl) ? 'Grade 11–12' : LOW.includes(sl) ? 'Grade 7–9' : 'Grade 9–12';
+STEM.openLabs = (labs, subjects) => {
+  const urls = new Set(labs.filter(l => l.kind === 'embed').map(l => slug(l.embed_url)));
+  return LIB.filter(x => subjects.some(s => s.id === x.subject) && !labs.some(l => l.id === x.id) && !urls.has(slug(x.url)))
+    .map((x, i) => ({ id: x.id, subject_id: x.subject, kind: 'embed', embed_url: x.url, title: x.title, level: x.level || LEVEL(slug(x.url)), blurb: x.blurb, branch: x.branch, source: x.source, license: x.license || '', position: 500 + i, published: true, open: true }));
+};
 STEM.pages.push({
   name: 'library', match: r => r === 'library' ? {} : null,
   async render(el) {

@@ -26,7 +26,7 @@ async def main():
             await go('login', 700); await pg.fill('form.login [name=u]', u); await pg.fill('form.login [name=p]', pw); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(t)
         async def shot(name):
             if OUT: await pg.screenshot(path=os.path.join(OUT, name + '.png'))
-        nav = lambda: pg.evaluate("[...document.querySelectorAll('#nav > a, #nav > .navdd > button')].map(a => a.textContent.trim())")
+        nav = lambda: pg.evaluate("[...document.querySelectorAll('#nav > a, #nav > .navdd > a.ddlink, #nav > .navdd:not(.pdd) > button')].map(a => a.textContent.trim())")
         side = lambda: pg.evaluate("(document.querySelector('.sidehead b')||{}).textContent||''")
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
 

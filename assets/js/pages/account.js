@@ -4,13 +4,6 @@ const ui = STEM.ui, { E, subj, fmtDate, fmtDur, bar } = ui, store = () => STEM.s
 
 /* ---------- Log in ---------- */
 STEM.GOOGLE_G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
-// Who is logging in: the same username and password for everyone; the choice only changes the help on the page
-const WHO = [['student', 'Student'], ['teacher', 'Teacher'], ['school', 'School'], ['parent', 'Parent'], ['tutor', 'Tutor']];
-const HINT = { student: 'Use the username and password you made, or the ones your teacher gave you.', teacher: 'School teachers and independent teachers use their own username and password.',
-  tutor: 'Log in to see your requests and your tutor profile.', parent: 'Log in to follow your children\'s report cards and attendance, and to find a tutor.', school: 'School admins log in with their own account. Your school also has its own login page: find it below.' };
-const FORGOT = { student: 'Forgot your password? Ask your teacher to reset it.', teacher: 'Forgot your password? Ask your school admin, or the Askolar team.',
-  tutor: 'Forgot your password? Write to the Askolar team.', parent: 'Forgot your password? Write to the Askolar team.', school: 'Forgot your password? Another admin of your school, or the Askolar team, can reset it.' };
-const SIGN = { student: 'Create a student account', teacher: 'Create a teacher account', tutor: 'Become a tutor', parent: 'Create a parent account', school: 'Bring your school to Askolar' };
 // Where each person starts after logging in: their own home
 STEM.homeFor = async u => {
   if (!u) return 'home';
@@ -27,31 +20,34 @@ STEM.pages.push({
   name: 'login', match: r => r === 'login' ? {} : null,
   render(el) {
     if (STEM.state.user) { STEM.homeFor(STEM.state.user).then(h => { location.hash = h; }); return; }
-    let who = 'student'; try { who = WHO.some(([k]) => k === localStorage.getItem('askolarWho')) ? localStorage.getItem('askolarWho') : 'student'; } catch (e) {}
     const demo = store().mode === 'demo';
-    el.innerHTML = `<div class="band loginband"><div class="wrap narrow">
-      <form class="card login" autocomplete="on">
-        <h2>Log in to Askolar</h2>
-        <div class="whoami" role="radiogroup" aria-label="I am">${WHO.map(([k, t]) => `<button type="button" role="radio" data-w="${k}" aria-checked="${k === who}" class="${k === who ? 'on' : ''}">${t}</button>`).join('')}</div>
-        <p class="note whohint">${E(HINT[who])}</p>
-        <button type="button" class="btn ghost gbtn" hidden>${STEM.GOOGLE_G} Continue with Google (Gmail)</button>
-        <div class="ordiv gwrap" hidden><span>or with your username</span></div>
-        <label>Username <small class="muted">(or your full login email)</small><input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-        <label>Password<input name="p" type="password" required autocomplete="current-password"></label>
-        <button class="btn y" type="submit">Log in</button><p class="formmsg" aria-live="polite"></p>
-        <p class="note forgot">${E(FORGOT[who])}</p>
-        <p class="signupcta">New here? <a class="signlink" href="#signup-${who}">${E(SIGN[who])}</a> · <a href="#schools">Find your school's page</a></p>
-        <p class="note">Admin: trouble logging in? Open the <a href="#setup">setup check</a>.</p>
-        <details class="diag"><summary>Login help (for the admin)</summary><div class="diagout note">Checking…</div></details>
+    // Askolar 2.0: one login for everyone. Being a student, teacher, parent, tutor or school matters only when creating an account.
+    const KINDS = [['student', 'user', 'Student', 'Learn, do labs, compete'], ['teacher', 'users', 'Teacher', 'Teach your classes'], ['parent', 'home', 'Parent', 'Follow your children'], ['tutor', 'star', 'Tutor', 'Offer lessons'], ['school', 'school', 'School', 'Bring your school']];
+    const ic = n => STEM.ico ? STEM.ico(n) : '';
+    el.innerHTML = `<div class="band loginband lb2"><div class="wrap"><div class="lgrid">
+      <aside class="lside"><div class="lsart" aria-hidden="true"><i></i><i></i><i></i></div><p class="hkick">Askolar</p><h2>Welcome back.</h2><p>One account opens everything: labs, classes, your school, competitions and tutors.</p>
+        <ul class="lsroles">${KINDS.map(([, i, t]) => `<li>${ic(i)}${t}</li>`).join('')}</ul><p class="lsnote">Students, teachers, parents, tutors and school admins all log in here.</p></aside>
+      <div class="lmain"><form class="card login" autocomplete="on" novalidate>
+        <h2>Log in</h2><p class="note">With your username and password, or with Google.</p>
+        <button type="button" class="btn ghost gbtn"${demo ? ' hidden' : ''}>${STEM.GOOGLE_G} Continue with Google</button>
+        <p class="note gstate" hidden></p>
+        <div class="ordiv gwrap"${demo ? ' hidden' : ''}><span>or</span></div>
+        <label class="lfield">Username <small class="muted">(or your full login email)</small><span class="lin">${ic('user')}<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. abebe.k"></span></label>
+        <label class="lfield">Password<span class="lin">${ic('key')}<input name="p" type="password" required autocomplete="current-password" placeholder="Your password"><button type="button" class="lpeek" aria-label="Show the password" aria-pressed="false">${ic('eye')}</button></span></label>
+        <p class="note lcaps" hidden>Caps Lock is on.</p>
+        <button class="btn y lsubmit" type="submit">Log in ${ic('arrow')}</button><p class="formmsg" aria-live="polite"></p>
+        <details class="forgotd"><summary>Forgot your password?</summary><p class="note">Students: ask your teacher to reset it. Teachers and parents: ask your school's admin. Tutors and school admins: write to the Askolar team. If you use Google, just press “Continue with Google”.</p></details>
+        <details class="diag"><summary>Login help (for the admin)</summary><div class="diagout note">Checking…</div><p class="note">More in the <a href="#setup">setup check</a>.</p></details>
       </form>
+      <section class="lnew"><h3>New to Askolar?</h3><div class="lkinds">${KINDS.map(([k, i, t, d]) => `<a class="lkind" href="#signup-${k}">${ic(i)}<span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
+        <p class="note">Looking for your school? <a href="#schools">Find its page and login</a>.</p></section>
       ${demo ? `<div class="card demohelp"><h3>Demo accounts</h3><p class="note">This site is in demo mode, so data is saved only in this browser. Try each role:</p>
         <div class="row">${[['elizabeth', 'admin123', 'Admin'], ['teacher', 'teacher123', 'Teacher'], ['abebe', 'student123', 'Student'], ['mekdes', 'tutor123', 'Tutor']].map(([u, p, r]) => `<button class="btn ghost quick" data-u="${u}" data-p="${p}">${r}: ${u}</button>`).join('')}</div></div>` : ''}
-    </div></div>`;
+      </div></div></div></div>`;
     const f = el.querySelector('form'), msg = f.querySelector('.formmsg');
-    el.querySelectorAll('.whoami button').forEach(b => b.onclick = () => { const w = b.dataset.w; try { localStorage.setItem('askolarWho', w); } catch (e) {}
-      el.querySelectorAll('.whoami button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
-      el.querySelector('.whohint').textContent = HINT[w]; el.querySelector('.forgot').textContent = FORGOT[w];
-      const a = el.querySelector('.signlink'); a.textContent = SIGN[w]; a.setAttribute('href', '#signup-' + w); });
+    const pw = f.querySelector('[name=p]'), peek = f.querySelector('.lpeek');
+    peek.onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; peek.setAttribute('aria-pressed', String(show)); peek.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password'); pw.focus(); };
+    pw.onkeyup = e => { f.querySelector('.lcaps').hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
     const go = async (u, p) => {
       msg.textContent = 'Logging in…';
       let next = null; try { next = sessionStorage.getItem('dscNext'); sessionStorage.removeItem('dscNext'); } catch (e) {}
@@ -59,12 +55,13 @@ STEM.pages.push({
         // show which school the account belongs to
         let sc = STEM.state.mySchool; if (!sc && me.school_id && store().mySchool) { try { sc = await store().mySchool(); } catch (e) {} }
         ui.toast(sc ? `Welcome, ${me.full_name || me.username} · ${sc.name}` : `Welcome, ${me.full_name || me.username}`); location.hash = dest; }
-      catch (e) { msg.textContent = ui.err(e); if (el.querySelector('.diag').open) showDiag(); }
+      catch (e) { msg.textContent = ui.err(e); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); if (el.querySelector('.diag').open) showDiag(); }
     };
-    f.onsubmit = e => { e.preventDefault(); go(f.u.value, f.p.value); };
-    // Show "Continue with Google" only when Google sign-in is really switched on in Supabase
-    store().authProviders().then(p => { if (p && p.google) { f.querySelector('.gbtn').hidden = false; f.querySelector('.gwrap').hidden = false; } }).catch(() => {});
-    f.querySelector('.gbtn').onclick = async () => { msg.textContent = 'Opening Google…'; try { const w = el.querySelector('.whoami .on'); if (w) localStorage.setItem('askolarWho', w.dataset.w); } catch (e) {} try { await store().googleSignIn(); } catch (e) { msg.textContent = ui.err(e); } };
+    f.onsubmit = e => { e.preventDefault(); if (!f.u.value.trim() || !f.p.value) { msg.textContent = 'Type your username and password.'; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); return; } go(f.u.value, f.p.value); };
+    // "Continue with Google" is always offered on the live site; if Google is not switched on yet, the page says so plainly
+    if (!demo) store().authProviders().then(p => { const st = f.querySelector('.gstate'); if (p && p.google) return;
+      f.querySelector('.gbtn').classList.add('off'); st.hidden = false; st.textContent = 'Google sign-in is not switched on for this site yet. Use your username and password for now.'; }).catch(() => {});
+    f.querySelector('.gbtn').onclick = async () => { msg.textContent = 'Opening Google…'; try { await store().googleSignIn(); } catch (e) { msg.textContent = ui.err(e); } };
     const showDiag = async () => {
       const box = el.querySelector('.diagout'); if (!box) return;
       let d; try { d = await store().diag(); } catch (e) { d = { error: ui.err(e) }; }

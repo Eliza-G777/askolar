@@ -46,7 +46,7 @@ async def main():
                           ('verify', 'Check a certificate', ''), ('club', 'Notices and ideas', 'explore')]:
             await go(r)
             got = await heading()
-            mark = await pg.evaluate("(() => { const a = document.querySelector('#nav > a[data-p][aria-current=page]'); return a ? a.dataset.p : (document.querySelector('#nav .navdd.cur') ? 'studio' : ''); })()")
+            mark = await pg.evaluate("(() => { const a = document.querySelector('#nav > a[data-p][aria-current=page], #nav > .navdd > a[data-p][aria-current=page]'); return a ? a.dataset.p : (document.querySelector('#nav .navdd[data-p=studio].cur') ? 'studio' : ''); })()")
             check(got.startswith(h) and mark == cur, f'#{r} opens "{h}" with {cur or "no product"} marked (got "{got[:40]}", {mark})')
         check('switched off' not in await pg.inner_text('#dyn'), 'no product is switched off by default')
 

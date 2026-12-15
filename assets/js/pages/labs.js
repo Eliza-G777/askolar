@@ -107,7 +107,13 @@ const labCard = (l, prog) => {
   const p = prog.find(x => x.lab_id === l.id);
   const badge = !learner() ? '' : p && p.completed ? '<span class="badge ok">✓ Completed</span>' : p ? `<span class="badge">In progress · ${ui.fmtDur(p.seconds)}</span>` : '<span class="badge soft">Not started</span>';
   let body;
-  if (l.kind === 'embed') {
+  if (l.kind === 'embed' && l.open) {
+    // an open-source lab: a cover first, so a subject with many of them stays fast; the simulation starts on a click
+    const safe = /^https:\/\//i.test(l.embed_url || '') ? E(l.embed_url) : '', s = subj(l.subject_id);
+    body = `<div class="oslab" style="--c:${E(s.color)}"><div class="oscover"><span class="osart" aria-hidden="true"><i></i><i></i><i></i></span><div><span class="ostag">Open source</span><b>${E(l.title)}</b><p>${E(l.blurb || '')}</p>
+      <button type="button" class="btn y osgo" data-src="${safe}">▶ Start the simulation</button></div></div><div class="embed" hidden><iframe title="${E(l.title)}" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe></div>
+      <p class="note oscredit">By ${E(l.source || 'its authors')}${l.license ? ' · ' + E(l.license) : ''} · <a href="${safe}" target="_blank" rel="noopener">Open in a new tab ↗</a>${navigator.onLine === false ? ' · ⚠ needs the internet' : ''}</p></div>`;
+  } else if (l.kind === 'embed') {
     const safe = /^https:\/\//i.test(l.embed_url || '') ? E(l.embed_url) : '';
     body = `${l.instructions ? `<div class="out task"><b>Your task</b>${ui.richText(l.instructions)}</div>` : ''}
       ${safe ? `<div class="embed"><iframe src="${safe}" title="${E(l.title)}" loading="lazy" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe></div><p class="note"><a href="${safe}" target="_blank" rel="noopener">Open full screen ↗</a></p>` : '<p class="empty">This lab has no valid link yet.</p>'}`;
@@ -118,7 +124,7 @@ const labCard = (l, prog) => {
   } else {
     body = STEM.SIMS.find(x => x.id === l.id) ? '<div class="simbody"></div>' : '<p class="empty">The simulation file for this lab is missing.</p>';
   }
-  const kindTag = l.kind === 'embed' ? '<span class="lvl">Outside simulation</span>' : l.kind === 'guide' ? '<span class="lvl">Hands-on</span>' : l.kind === 'code' ? '<span class="lvl">Python</span>' : '';
+  const kindTag = l.kind === 'embed' && l.open ? '<span class="lvl ostagsm">Open source</span>' : l.kind === 'embed' ? '<span class="lvl">Outside simulation</span>' : l.kind === 'guide' ? '<span class="lvl">Hands-on</span>' : l.kind === 'code' ? '<span class="lvl">Python</span>' : '';
   const s = subj(l.subject_id), ask = STEM.state.user && (s.ai_enabled !== false || ui.isStaff()) && l.kind !== 'code' ? `<button class="linkbtn askBtn" data-lab="${E(l.id)}">✦ Ask the tutor about this lab</button>` : '';
   return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">⤢ Focus</button>${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
 };
@@ -170,10 +176,12 @@ STEM.pages.push({
     if (!QUIZ) { try { const r = await fetch('content/quizzes.json'); QUIZ = r.ok ? await r.json() : null; } catch (e) { QUIZ = null; } if (!QUIZ) { try { QUIZ = JSON.parse(document.getElementById('quizFallback').textContent); } catch (e) { QUIZ = {}; } } }
     let prog = []; if (learner()) { try { prog = await store().myProgress(); } catch (e) {} }
     const labs = labsOf(s.id), col = s.color, on = onColor(col);
-    const done = labs.filter(l => (prog.find(p => p.lab_id === l.id) || {}).completed).length;
+    const own = labs.filter(l => !l.open), opened = labs.filter(l => l.open), done = own.filter(l => (prog.find(p => p.lab_id === l.id) || {}).completed).length;
+    const TAG = { physics: 'Forces, energy, electricity, waves and space', chemistry: 'Atoms, bonds, reactions and solutions', biology: 'Cells, bodies, genes and ecosystems', math: 'Numbers, functions, shapes and chance', coding: 'Write code that runs, draws and solves' };
     el.innerHTML = `<div style="--c:${col};--on:${on}">
-      <div class="band subhead"><div class="wrap"><p class="am">${E(s.am || '')}</p><h2>${E(s.name)} lab</h2><p>${E(s.description)}</p>
-        ${learner() ? `<div class="subprog">${ui.bar(done, labs.length, on)}<span>${done} of ${labs.length} labs completed. A lab counts as completed after ${STEM.COMPLETE.seconds / 60} minutes of real use.</span></div>`
+      <div class="band subhead subhero s-${E(s.id)}"><span class="subart" aria-hidden="true"></span><div class="wrap"><p class="am">${E(s.am || '')}</p><h2>${E(s.name)} lab</h2><p class="subtag">${E(TAG[s.id] || '')}</p><p>${E(s.description)}</p>
+        <div class="substats"><span><b>${own.length}</b> Askolar labs</span>${opened.length ? `<span><b>${opened.length}</b> open-source labs</span>` : ''}<span><b>${new Set(labs.map(STEM.branchOf).filter(Boolean)).size}</b> topics</span>${learner() ? `<span><b>${done}</b> finished</span>` : ''}</div>
+        ${learner() ? `<div class="subprog">${ui.bar(done, own.length, on)}<span>${done} of ${own.length} Askolar labs completed. A lab counts as completed after ${STEM.COMPLETE.seconds / 60} minutes of real use.</span></div>`
           : teacher() ? `<p class="note on">Teaching with these labs: open one full screen for the class, assign it to a class, or set a challenge in it. <a href="#my/labs/teach" data-subject="${E(s.id)}">Assign labs from ${E(s.name)} →</a></p>`
           : STEM.state.user ? `<p class="note on">Every lab is free to use. Progress and certificates are for student accounts.</p>`
           : `<p class="note on">Every lab is free to use, no account needed. <a href="#login">Log in</a> as a student to save your progress, write lab reports and earn certificates.</p>`}</div></div>
@@ -197,6 +205,8 @@ STEM.pages.push({
       try { await store().trackLab(lab.id, lab.subject_id, 'guide', 60, 1); await store().trackLab(lab.id, lab.subject_id, 'guide', 60, 1); ui.toast('Marked as done. Well done!'); b.disabled = true; b.textContent = '✓ Recorded'; }
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     });
+    el.querySelectorAll('.osgo').forEach(b => b.onclick = () => { const w = b.closest('.oslab'), f = w.querySelector('iframe'); if (!b.dataset.src) return;
+      f.src = b.dataset.src; w.querySelector('.embed').hidden = false; w.querySelector('.oscover').hidden = true; f.focus(); });
     wireQuiz(el, s.id);
     // Focus: one lab, as big as the screen (for a projector, or to work without distractions); teachers: "assign" opens with this lab picked
     el.querySelectorAll('.focusBtn').forEach(b => b.onclick = () => STEM.labFocus.open(b.closest('article')));

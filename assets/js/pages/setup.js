@@ -56,6 +56,12 @@ STEM.pages.push({
         <button class="btn y">Create or repair admin</button><p class="formmsg" aria-live="polite"></p>
       </form>
       <p class="note">Everything green? <a href="#login">Go to the login page</a>.</p>`;
+    // Sign in with Google: is it on, and which addresses must Supabase allow? (the site's address changes when the site moves)
+    wrap.querySelector('.checklist').insertAdjacentHTML('afterend', `<div class="card gcheck"><h3>Sign in with Google</h3><ul class="checklist"><li class="ck unk"><span class="ic">?</span><div><b>Checking…</b></div></li></ul>
+      <p class="note">In Supabase → Authentication → URL Configuration, the <b>Site URL</b> must be <code>${E(location.origin)}</code>, and <b>Redirect URLs</b> must include <code>${E(location.origin)}/**</code>. If the site moved (for example from an old Netlify address), Google sends people back to the old address until you change this.</p>
+      <p class="note">In Google Cloud → Credentials, the OAuth client's <b>Authorised redirect URI</b> must be your Supabase address followed by <code>/auth/v1/callback</code>. The full steps are in SETUP.md, “Sign in with Google”.</p></div>`);
+    STEM.store.authProviders().then(p => { const ul = wrap.querySelector('.gcheck .checklist');
+      ul.innerHTML = row(!!(p && p.google), p && p.google ? 'Google sign-in is switched on in Supabase' : 'Google sign-in is switched off', p && p.google ? '' : 'Supabase → Authentication → Sign In / Providers → Google: switch it on and paste the Client ID and Client secret from Google Cloud.'); }).catch(() => {});
     const f = wrap.querySelector('.adminform');
     f.onsubmit = async e => {
       e.preventDefault(); const msg = f.querySelector('.formmsg'); msg.textContent = 'Working…';
