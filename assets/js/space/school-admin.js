@@ -18,7 +18,7 @@ const gradeText = g => !g ? '' : /^\d+$/.test(String(g).trim()) ? 'grade ' + g :
 const pctText = p => p == null ? '—' : (Math.round(+p * 10) / 10) + '%';
 const avg = list => { const v = list.filter(x => x != null).map(Number); return v.length ? Math.round(10 * v.reduce((a, b) => a + b, 0) / v.length) / 10 : null; };
 const attRate = a => { const n = (a.present || 0) + (a.late || 0) + (a.absent || 0) + (a.excused || 0); return n ? Math.round(100 * ((a.present || 0) + (a.late || 0)) / n) : null; };
-const noSchool = el => { el.innerHTML = D.head('Not available') + D.empty('This page is for schools on Askolar. Your account is not part of a school.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); };
+const noSchool = el => { el.innerHTML = D.head('Not available') + D.empty('This page is for schools on Askolar. Your account is not part of a school.', '<a class="btn" href="#dashboard">Go home</a>'); };
 const needSchool = (el, admin) => { const sc = school(); if (!sc) { noSchool(el); return null; }
   if (admin && !sc.admin) { el.innerHTML = D.head('Not available', 'Only the school\'s admins can change this.') + D.empty('', '<a class="btn" href="#my/school">Back to my school</a>'); return null; } return sc; };
 const pickTerm = terms => terms.find(t => t.is_current) || terms.find(t => t.starts_on <= today() && t.ends_on >= today()) || terms[0] || null;

@@ -64,15 +64,15 @@ add('overview', async (el, u) => {
         : `<a class="cont" href="#${E(firstLab.id)}" style="--c:${E(subj(firstLab.subject_id).color)}"><span class="ckick">Start here</span><b>${E(firstLab.title)}</b><span class="cmeta">${E(firstLab.blurb || '')}</span><span class="cbtn">Open your first lab ${ico('arrow')}</span></a>`}
       <div class="qacts">
         <a href="#my/labs/labs">${ico('compass')}<span><b>Explore labs</b><small>${labs.length} labs in ${subs.length} subjects</small></span></a>
-        <a href="#my/labs/create">${ico('plus')}<span><b>New project</b><small>Open a project studio</small></span></a>
-        <a href="#my/labs/templates">${ico('bookmark')}<span><b>Start from a template</b><small>A ready brief and starting setup</small></span></a>
+        <a href="#my/studio/create">${ico('plus')}<span><b>New project</b><small>Open a project studio</small></span></a>
+        <a href="#my/studio/templates">${ico('bookmark')}<span><b>Start from a template</b><small>A ready brief and starting setup</small></span></a>
         <a href="#code">${ico('code')}<span><b>Coding lab</b><small>Real Python in the browser</small></span></a>
       </div></div>` +
     `<div class="sstrip"><div><b>${done}</b><span>labs completed</span></div><div><b>${prog.length}</b><span>labs opened</span></div><div><b>${E(hm(prog.reduce((a, p) => a + (+p.seconds || 0), 0)))}</b><span>in the labs</span></div><div><b>${projects.length}</b><span>projects</span></div><div><b>${certs.length}</b><span>certificates</span></div></div>` +
     `<section class="ssec"><div class="ssh"><h3>Your subjects</h3><a href="#my/labs/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, byLab, false)}</section>` +
-    `<section class="ssec"><div class="ssh"><h3>Your projects</h3><a href="#my/labs/projects">All projects ${ico('arrow')}</a></div><div class="pjrow">
-      <a class="pjnew" href="#my/labs/create">${ico('plus')}<b>New project</b><small>Pick a studio</small></a>
-      <a class="pjnew tpl" href="#my/labs/templates">${ico('bookmark')}<b>From a template</b><small>${TEMPLATES.length} ready briefs</small></a>
+    `<section class="ssec"><div class="ssh"><h3>Your projects</h3><a href="#my/studio/projects">All projects ${ico('arrow')}</a></div><div class="pjrow">
+      <a class="pjnew" href="#my/studio/create">${ico('plus')}<b>New project</b><small>Pick a studio</small></a>
+      <a class="pjnew tpl" href="#my/studio/templates">${ico('bookmark')}<b>From a template</b><small>${TEMPLATES.length} ready briefs</small></a>
       ${projects.slice(0, 4).map(p => { const k = KIND[p.kind] || KIND.other; return `<a class="pjc" href="#project-${E(p.id)}" style="--c:${E(k[2])}"><span class="pjthumb">${ico(k[3])}</span><b>${E(p.title || 'Untitled project')}</b><small>${E(k[0])} · ${p.is_public ? 'Published' : 'Draft'} · ${E(D.ago(p.updated_at))}</small></a>`; }).join('')}
     </div></section>` +
     `<div class="dgrid">${D.panel('Recently opened', recent.length ? D.rows(recent.slice(0, 5).map(p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id); return D.row({ href: '#' + l.id, icon: SUBICON[s.id] || 'flask', tone: s.color, title: l.title, sub: `${s.name} · ${D.ago(p.last_at)}`, side: D.chip(...status(p)) }); })) : D.empty('You have not opened a lab yet.'), '<a href="#my/labs/mylabs">All →</a>')}
@@ -86,10 +86,10 @@ const teacherOverview = async (el, u) => {
   const labs = pub(), subs = subjects();
   el.innerHTML = D.head('Labs for teachers', 'Use the labs in class, assign them to your classes, and set challenges in any lab.', '<a class="btn y sm" href="#my/labs/teach">' + ico('plus') + ' Assign a lab</a>') +
     D.stats([{ label: 'Labs ready to use', value: labs.length, icon: 'flask', href: '#my/labs/labs' }, { label: 'Subjects', value: subs.length, icon: 'layers', tone: '#7c3aed', href: '#my/labs/subjects' },
-      { label: 'Project studios', value: STEM.STUDIOS.filter(x => labs.some(l => l.id === x.id)).length, icon: 'cube', tone: '#0891b2', href: '#my/labs/studios' }, { label: 'Your classes', value: mine.length, icon: 'users', tone: '#059669', href: '#classes' }]) +
+      { label: 'Project studios', value: STEM.STUDIOS.filter(x => labs.some(l => l.id === x.id)).length, icon: 'cube', tone: '#0891b2', href: '#my/studio/studios' }, { label: 'Your classes', value: mine.length, icon: 'users', tone: '#059669', href: '#classes' }]) +
     `<section class="ssec"><div class="ssh"><h3>Subjects</h3><a href="#my/labs/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, {}, true)}</section>` +
     `<div class="dgrid2">${D.panel('In class', `<ul class="checks"><li>Open any lab on the projector: it works full screen and offline.</li><li><b>Assign a lab</b> to a class: it appears in the class's classwork.</li><li>Set a <b>challenge</b> in a lab: a value to find, a mission or a lab report.</li><li>Students' lab reports come to you for marking.</li></ul>`)}
-      ${D.panel('Make a teaching project', `<p>Build a circuit, a 3D part or a molecule in a project studio to show the class, then publish it as an example.</p><a class="btn ghost sm" href="#my/labs/create">Open a project studio</a>`)}</div>`;
+      ${D.panel('Make a teaching project', `<p>Build a circuit, a 3D part or a molecule in a project studio to show the class, then publish it as an example.</p><a class="btn ghost sm" href="#my/studio/create">Open a project studio</a>`)}</div>`;
 };
 add('teach', async (el, u) => {
   if (!staff()) { location.replace('#my/labs'); return; }
@@ -187,7 +187,7 @@ add('create', async el => {
     `<div class="studgrid">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); if (!l) return ''; const kind = Object.keys(KIND).find(k => KIND[k][1] === s.id), k = KIND[kind] || KIND.other;
       const n = TEMPLATES.filter(t => t.kind === kind).length;
       return `<div class="studcard" style="--c:${E(k[2])}"><span class="pjthumb">${ico(k[3])}</span><b>${E(l.title)}</b><small>${E(s.tag)}</small><p>${E(l.blurb || '')}</p>
-        <div class="row"><a class="btn y sm" href="#${E(l.id)}">Start from scratch</a>${n ? `<a class="btn ghost sm" href="#my/labs/templates" data-tk="${E(kind)}">${n} template${n > 1 ? 's' : ''}</a>` : ''}</div></div>`; }).join('')}</div>`;
+        <div class="row"><a class="btn y sm" href="#${E(l.id)}">Start from scratch</a>${n ? `<a class="btn ghost sm" href="#my/studio/templates" data-tk="${E(kind)}">${n} template${n > 1 ? 's' : ''}</a>` : ''}</div></div>`; }).join('')}</div>`;
 });
 add('templates', async el => {
   const want = sessionStorage.getItem('branaTplKind') || ''; sessionStorage.removeItem('branaTplKind');
@@ -205,7 +205,7 @@ add('templates', async el => {
 });
 document.addEventListener('click', e => { const a = e.target.closest('a[data-tk]'); if (a) try { sessionStorage.setItem('branaTplKind', a.dataset.tk); } catch (er) {} });
 add('studios', async el => {
-  el.innerHTML = D.head('Project studios', 'Open-ended spaces to design and build. Saved work becomes a project on your profile.', '<a class="btn ghost sm" href="#my/labs/templates">' + ico('bookmark') + ' Templates</a>');
+  el.innerHTML = D.head('Project studios', 'Open-ended spaces to design and build. Saved work becomes a project on your profile.', '<a class="btn ghost sm" href="#my/studio/templates">' + ico('bookmark') + ' Templates</a>');
   const tmp = document.createElement('div'); await P.studio.create(tmp); el.insertAdjacentHTML('beforeend', tmp.querySelector('.studgrid').outerHTML);
 });
 })();

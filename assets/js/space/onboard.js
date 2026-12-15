@@ -6,17 +6,17 @@
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const me = () => STEM.state.user;
-const PRODUCT_IDS = ['studio', 'academy', 'challenges', 'community', 'tutors'];
+const PRODUCT_IDS = ['academy', 'studio', 'create', 'explore', 'school'];
 // what each product means for each kind of account (one short line)
 const LINE = {
-  student: { studio: 'Do experiments and build projects', academy: 'Your classes, homework, exams and marks', challenges: 'Compete in quizzes and hackathons, for yourself or your school', community: 'Clubs, stories and friends who learn', tutors: 'Find a checked tutor' },
-  teacher: { studio: 'Show labs in class and assign them', academy: 'Classes, courses, exams, marking and the gradebook', challenges: 'Run challenges and school competitions', community: 'Clubs and notices for your students', tutors: 'See the tutors your students can find' },
-  parent: { studio: 'Try the labs with your child', academy: 'What your child learns', challenges: 'Competitions your child can join', community: 'School stories and clubs', tutors: 'Find a checked tutor for your child' },
-  tutor: { studio: 'Use labs in your lessons', academy: 'Teaching tools', challenges: 'Competitions for your learners', community: 'Meet learners and share stories', tutors: 'Your tutor profile and requests' },
-  admin: { studio: 'The labs everyone uses', academy: 'Classes and courses (most of the Askolar team does not need this)', challenges: 'Run public competitions for every school', community: 'Clubs, stories and moderation', tutors: 'Tutors and their checks' }
+  student: { academy: 'Your classes, courses, homework, exams and marks', studio: 'Experiments and simulations in every science', create: 'Python, projects and your portfolio', explore: 'Competitions, tutors, clubs and the community', school: 'Your school: calendar, notices, report cards' },
+  teacher: { academy: 'Classes, courses, exams and marking', studio: 'Show labs in class and assign them', create: 'Python and projects with your students', explore: 'Competitions, clubs and tutors', school: 'Attendance, gradebook, report cards and your school' },
+  parent: { academy: 'What your child learns', studio: 'Try the labs with your child', create: 'Projects your child can make', explore: 'Find a checked tutor, competitions and clubs', school: 'Your children: marks, attendance and report cards' },
+  tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', create: 'Python and projects', explore: 'Your tutor profile, requests and the community', school: 'Schools on Askolar' },
+  admin: { academy: 'Classes and courses (most of the Askolar team does not need this)', studio: 'The labs everyone uses', create: 'Projects and Python', explore: 'Competitions, tutors, clubs and moderation', school: 'Manage a school' }
 };
 const lineFor = (id, role) => ((LINE[role === 'educator' ? 'teacher' : role] || LINE.student)[id]) || (STEM.products.get(id) || {}).line || '';
-STEM.interestsOf = (u = me()) => u ? (Array.isArray(u.interests) ? u.interests : STEM.defaultInterests(u.role)) : [];
+STEM.interestsOf = (u = me()) => { if (!u) return []; const n = STEM.normalizeInterests(u.interests); return n && n.length ? n : STEM.defaultInterests(u.role); };
 // a product grid people tick (used here and in Account settings)
 STEM.productPicker = (box, chosen, role) => {
   const list = STEM.PRODUCTS.filter(p => PRODUCT_IDS.includes(p.id) && STEM.products.state(p.id) !== 'off');
@@ -54,7 +54,7 @@ const steps = (n, of) => `<ol class="wsteps" aria-label="Step ${n} of ${of}">${A
 const whoStep = async (el, u) => {
   let pre = ''; try { pre = localStorage.getItem('askolarWho') || ''; } catch (e) {}
   const schools = await safe(() => store().listSchools(), []);
-  el.innerHTML = `<div class="band welcomeband"><div class="wrap narrow"><div class="card welcome">${steps(1, 2)}
+  el.innerHTML = `<div class="band welcomeband"><div class="wrap narrow"><div class="card welcome">${steps(1, 1)}
     <h2>Welcome to Askolar, ${E((u.full_name || u.username || '').split(' ')[0])}!</h2><p class="lead">What brings you here? Choose one. It decides what you see.</p>
     <div class="wkinds" role="radiogroup" aria-label="I am">${KINDS.map(([k, i, t, s]) => `<button type="button" role="radio" class="wkind${k === pre ? ' on' : ''}" data-k="${k}" aria-checked="${k === pre}">${ico(i)}<b>${t}</b><small>${s}</small></button>`).join('')}</div>
     <form class="wform stackform" hidden><div class="wfields"></div><div class="row"><button class="btn y">Continue</button></div><p class="formmsg" aria-live="polite"></p></form>
@@ -72,21 +72,8 @@ const whoStep = async (el, u) => {
     const details = kind === 'school' ? { name: v('name'), city: v('city'), region: v('region'), role: v('role'), phone: v('phone'), email: v('email'), message: v('message') } : kind === 'student' ? { grade: v('grade') } : {};
     try { const role = await store().chooseAccount(kind, v('code'), slug, details); const nu = await store().refreshMe(); STEM.state.user = nu; await STEM.reloadMySchool(); STEM.renderNav();
       if (role === 'pending') { ui.toast(kind === 'school' ? 'Thank you! We will contact you about your school.' : 'Your school\'s admins will approve you soon.'); location.hash = 'dashboard'; return; }
-      ui.toast('Welcome!'); STEM.route(); }
+      ui.toast('Welcome! Your space is ready.'); location.hash = await STEM.homeFor(nu); }
     catch (er) { msg.textContent = ui.err(er); } };
-};
-
-/* ---------- Which products? ---------- */
-const productStep = (el, u, first) => {
-  const of = u.via && first ? 2 : 1;
-  el.innerHTML = `<div class="band welcomeband"><div class="wrap narrow"><div class="card welcome">${of === 2 ? steps(2, 2) : ''}
-    <h2>Make Askolar yours</h2><p class="lead">Which products do you want? Your menus show these. You can change this any time in Account settings.</p>
-    <div class="wpick"></div><div class="row"><button type="button" class="btn y wgo">Start</button><button type="button" class="btn ghost wall">I want everything</button></div><p class="formmsg" aria-live="polite"></p></div></div></div>`;
-  const get = STEM.productPicker(el.querySelector('.wpick'), STEM.interestsOf(u), u.role), msg = el.querySelector('.formmsg');
-  const save = async list => { if (!list.length) { msg.textContent = 'Choose at least one.'; return; } msg.textContent = 'Saving…';
-    try { await store().setInterests(list); STEM.state.user.interests = list; STEM.renderNav(); location.hash = await STEM.homeFor(STEM.state.user); } catch (er) { msg.textContent = ui.err(er); } };
-  el.querySelector('.wgo').onclick = () => save(get());
-  el.querySelector('.wall').onclick = () => save(PRODUCT_IDS.filter(id => STEM.products.state(id) !== 'off'));
 };
 
 STEM.pages.push({
@@ -95,15 +82,15 @@ STEM.pages.push({
     const u = me();
     if (u.role === 'pending' && u.via && !only) return whoStep(el, u);
     if (u.role === 'pending') { location.replace('#dashboard'); return; }
-    if (Array.isArray(u.interests) && !only) { location.replace('#' + await STEM.homeFor(u)); return; }
-    productStep(el, u, !only);
+    // products are set up from the role; people change them in My Space
+    if (only) { location.replace('#my/home/settings'); return; }
+    location.replace('#' + await STEM.homeFor(u));
   }
 });
 
 // Where to go after signing in: finish the account first, then choose products once, then the person's home
 STEM.afterLogin = async (u, next) => {
   if (u.role === 'pending' && u.via) return 'welcome';
-  if (!Array.isArray(u.interests) && u.role !== 'pending') return 'welcome';
   return next && next !== 'login' && next !== 'welcome' ? next : STEM.homeFor(u);
 };
 
@@ -112,7 +99,7 @@ const P = STEM.appPages = STEM.appPages || {};
 const wrap = () => { const base = P.home && P.home.settings; if (!base || base._products) return; const f = async (el, u, rest) => { await base(el, u, rest);
   if (u.role === 'pending') return;
   const grid = el.querySelector('.dgrid2'); if (!grid) return;
-  grid.insertAdjacentHTML('afterbegin', D.panel('My products', '<p class="note">Your menus show the products you choose. Everything else stays one click away under “More”.</p><div class="spick"></div><div class="row"><button type="button" class="btn sm ssave">Save my products</button></div><p class="formmsg" aria-live="polite"></p>', '', 'span2'));
+  grid.insertAdjacentHTML('afterbegin', D.panel('My products', '<p class="note">Askolar set these up for your role. Your menus show the products you choose; the rest stay one click away under “More”.</p><div class="spick"></div><div class="row"><button type="button" class="btn sm ssave">Save my products</button></div><p class="formmsg" aria-live="polite"></p>', '', 'span2'));
   const get = STEM.productPicker(grid.querySelector('.spick'), STEM.interestsOf(u), u.role), msg = grid.querySelector('.formmsg');
   grid.querySelector('.ssave').onclick = async () => { const list = get(); if (!list.length) { msg.textContent = 'Choose at least one.'; return; }
     try { await store().setInterests(list); STEM.state.user.interests = list; STEM.renderNav(); msg.textContent = ''; ui.toast('Saved'); } catch (er) { msg.textContent = ui.err(er); } }; };

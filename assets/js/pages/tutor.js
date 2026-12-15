@@ -48,7 +48,7 @@ function draw(thinking) {
     state.msgs.map(m => `<div class="tmsg ${m.role === 'user' ? 'me' : m.error ? 'bot err' : 'bot'}">${m.role === 'user' ? E(m.content).replace(/\n/g, '<br>') : fmt(m.content)}</div>`).join('') +
     (thinking ? '<div class="tmsg bot thinking"><i></i><i></i><i></i></div>' : '');
   box.scrollTop = box.scrollHeight;
-  const chips = lab ? ['Explain this lab simply', 'Give me a hint', 'Quiz me with one question', 'Why does this happen?'] : ['Explain the main ideas', 'Quiz me with one question', 'Give me a real-life example'];
+  const chips = lab ? ['Explain this lab simply', 'Give me a hint', 'Check my thinking', 'Why does this happen?'] : ['Explain the main ideas', 'Give me a hint', 'Quiz me with one question', 'Give me a real-life example'];
   panel.querySelector('.tchips').innerHTML = state.msgs.length > 2 ? '' : chips.map(c => `<button type="button">${c}</button>`).join('');
   panel.querySelectorAll('.tchips button').forEach(b => b.onclick = () => ask(b.textContent));
 }

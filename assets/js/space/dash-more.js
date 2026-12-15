@@ -20,20 +20,20 @@ const IDEAS = { 'circuit-studio': ['A traffic light with three bulbs and a switc
   'math-studio': ['The volume of a vase by rotating a curve', 'Approximate sin x with a Taylor series', 'Model a falling object with a slope field'] };
 add('studio', 'projects', async el => {
   const list = await projects(), cv = await safe(() => store().myCV(), null);
-  el.innerHTML = D.head('My projects', 'Make things in the studios, keep them as projects, and choose what goes on your portfolio.', '<a class="btn y sm" href="#my/labs/create">' + ico('plus') + ' New project</a>') +
-    D.stats([{ label: 'Projects', value: list.length, icon: 'folder', href: '#my/labs/allprojects' }, { label: 'Published', value: list.filter(p => p.is_public).length, icon: 'check', tone: '#16a34a', href: '#my/labs/published' },
-      { label: 'Drafts', value: list.filter(p => !p.is_public).length, icon: 'pen', tone: '#d97706', href: '#my/labs/drafts' }, { label: 'Portfolio', value: cv && cv.is_public ? 'Shared' : 'Private', icon: 'user', tone: '#7c3aed', href: '#profile' }]) +
-    `<div class="dgrid">${D.panel('Recent projects', list.length ? D.rows(list.slice(0, 6).map(projRow)) : D.empty('No projects yet. Open a studio, make something and press Save.', '<a class="btn sm" href="#my/labs/create">Start a project</a>'), '<a href="#my/labs/allprojects">All →</a>')}
+  el.innerHTML = D.head('My projects', 'Make things in the studios, keep them as projects, and choose what goes on your portfolio.', '<a class="btn y sm" href="#my/studio/create">' + ico('plus') + ' New project</a>') +
+    D.stats([{ label: 'Projects', value: list.length, icon: 'folder', href: '#my/studio/allprojects' }, { label: 'Published', value: list.filter(p => p.is_public).length, icon: 'check', tone: '#16a34a', href: '#my/studio/published' },
+      { label: 'Drafts', value: list.filter(p => !p.is_public).length, icon: 'pen', tone: '#d97706', href: '#my/studio/drafts' }, { label: 'Portfolio', value: cv && cv.is_public ? 'Shared' : 'Private', icon: 'user', tone: '#7c3aed', href: '#profile' }]) +
+    `<div class="dgrid">${D.panel('Recent projects', list.length ? D.rows(list.slice(0, 6).map(projRow)) : D.empty('No projects yet. Open a studio, make something and press Save.', '<a class="btn sm" href="#my/studio/create">Start a project</a>'), '<a href="#my/studio/allprojects">All →</a>')}
       ${D.panel('Start from a studio', `<div class="minis">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a class="mini" href="#${E(l.id)}">${ico('cube')}<span><b>${E(l.title)}</b><small>${E(s.tag)}</small></span></a>` : ''; }).join('')}</div>`)}</div>
     ${D.panel('Who can see your work', `<p>Projects are <b>drafts</b> until you publish them on your profile. Your portfolio (profile and CV) is ${cv && cv.is_public ? '<b>shared</b>: anyone with the link can see it' : '<b>private</b>: only you and your teachers can see it'}. Visitors see a student’s first name and initial only.</p><a class="btn ghost sm" href="#profile">Manage my portfolio</a>`)}`;
 });
 const projList = filter => async el => {
   const all = await projects(), list = all.filter(filter.f);
-  el.innerHTML = D.head(filter.t, filter.s, '<a class="btn y sm" href="#my/labs/create">' + ico('plus') + ' New project</a>') + (list.length ? `<div class="panel"><div class="scroll">${ui.table([
+  el.innerHTML = D.head(filter.t, filter.s, '<a class="btn y sm" href="#my/studio/create">' + ico('plus') + ' New project</a>') + (list.length ? `<div class="panel"><div class="scroll">${ui.table([
     { h: 'Project', v: p => `<a href="#project-${E(p.id)}"><b>${E(p.title || 'Untitled project')}</b></a>${p.notes ? `<br><small class="muted">${E(String(p.notes).slice(0, 90))}</small>` : ''}` },
     { h: 'Kind', v: p => E((KIND[p.kind] || KIND.other)[0]) }, { h: 'Status', v: p => p.is_public ? D.chip('Published', 'green') : D.chip('Draft') }, { h: 'Updated', v: p => E(D.ago(p.updated_at)) },
     { h: '', v: p => (KIND[p.kind] || KIND.other)[1] ? `<a class="btn ghost sm" href="#${E((KIND[p.kind] || KIND.other)[1])}">Open the studio</a>` : '' }], list)}</div></div>`
-    : D.empty(filter.e, '<a class="btn sm" href="#my/labs/create">Start a project</a>')) + (filter.k === 'mine' || filter.k === 'drafts' ? '<p class="note">To publish a project or delete it, use <a href="#profile">My profile</a>.</p>' : '');
+    : D.empty(filter.e, '<a class="btn sm" href="#my/studio/create">Start a project</a>')) + (filter.k === 'mine' || filter.k === 'drafts' ? '<p class="note">To publish a project or delete it, use <a href="#profile">My profile</a>.</p>' : '');
 };
 add('studio', 'allprojects', projList({ k: 'mine', t: 'All my projects', s: 'Everything you saved from the studios.', f: () => true, e: 'No projects yet.' }));
 add('studio', 'drafts', projList({ k: 'drafts', t: 'Drafts', s: 'Projects only you and your teachers can see.', f: p => !p.is_public, e: 'No drafts.' }));

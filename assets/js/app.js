@@ -20,12 +20,13 @@ STEM.renderNav = () => {
   const pstate = id => STEM.products.state(id);
   // logged in: the products the person chose; the others wait under "More" (guests see every product)
   const mine = u && STEM.interestsOf ? STEM.interestsOf(u) : null, wants = id => !mine || mine.includes(id);
-  const others = STEM.products.visible().filter(p => p.id !== 'studio' && wants(p.id)), more = mine ? STEM.products.visible().filter(p => !wants(p.id)) : [];
-  $('#nav').innerHTML = `<a href="#home">Home</a>
+  const vis = STEM.products.visible(), others = vis.filter(p => p.id !== 'studio' && wants(p.id)), more = mine ? vis.filter(p => !wants(p.id)) : [];
+  const link = p => `<a href="${STEM.productHref(p, u)}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`;
+  $('#nav').innerHTML = `<a href="${u ? '#dashboard' : '#home'}">Home</a>${others.filter(p => p.id === 'academy').map(link).join('')}
     <div class="navdd" data-p="studio"${wants('studio') ? '' : ' hidden'}><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">Labs <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <div class="ddmenu lm" hidden>${STEM.labsMenu.html(u)}</div></div>
-    ${others.map(p => `<a href="#${u ? 'my/' + STEM.productPath(p.id) : p.id}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}
-    ${more.length ? `<details class="navmore"><summary>More</summary><div class="nmlist">${more.map(p => `<a href="#my/${STEM.productPath(p.id)}" data-p="${p.id}" style="--pc:${p.color}">${STEM.ico ? STEM.ico(p.id) : ''}${E(p.short)}</a>`).join('')}<a class="nmset" href="#my/home/settings">Choose my products</a></div></details>` : ''}`;
+    ${others.filter(p => p.id !== 'academy').map(link).join('')}
+    ${more.length ? `<details class="navmore"><summary>More</summary><div class="nmlist">${more.map(p => `<a href="${STEM.productHref(p, u)}" data-p="${p.id}" style="--pc:${p.color}">${STEM.ico ? STEM.ico(p.id) : ''}${E(p.short)}</a>`).join('')}<a class="nmset" href="#my/home/settings">Change in My Space</a></div></details>` : ''}`;
   wireDropdown();
   STEM.labsMenu.wire($('#nav .ddmenu'), u);
   requestAnimationFrame(STEM.fitNav);
@@ -71,7 +72,7 @@ STEM.markNav = r => {
   const isSim = STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r);
   const sub = STEM.state.subjects.find(s => s.id === r) || STEM.ui.subj((STEM.state.labs.find(l => l.id === r) || {}).subject_id);
   const pid = STEM.products ? STEM.products.of(r) : '';
-  const here = r === 'schools' || /^s\//.test(r) ? 'academy' : pid;   // schools live in Academy
+  const here = r === 'schools' || /^s\//.test(r) ? 'school' : pid;   // schools live in Academy
   document.querySelectorAll('#nav > a[data-p]').forEach(a => a.dataset.p === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   dd.classList.toggle('cur', isSim || pid === 'studio'); if (isSim && sub) dd.style.setProperty('--cur', sub.color); else dd.style.removeProperty('--cur');
   dd.querySelectorAll('.ddmenu a:not(.ddall)').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -97,7 +98,7 @@ STEM.renderDrawer = (u, links) => {
     ${u ? `<a class="dwho" href="#my/home/settings"><span class="avatar">${E((u.full_name || u.username || '?').split(' ').map(x => x[0]).join('').slice(0, 2))}</span><div><b>${E(u.full_name || u.username)}</b><small>${E(u.role === 'pending' ? 'waiting for approval' : u.role)}${u.grade ? ' · ' + E(u.grade) : ''}</small></div></a>`
       : `<div class="dauth"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#login">Log in</a></div>`}
     <button type="button" class="dsearch searchbtn">${ico('search')}<span>Search labs, pages and subjects</span></button>
-    <p class="dlabel">Products</p><nav class="dprods">${STEM.products.visible().map(p => `<a href="#${u ? 'my/' : ''}${p.id}" style="--pc:${p.color}">${ico(p.id)}<span>${E(p.short)}</span>${STEM.products.state(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}</nav>
+    <p class="dlabel">Products</p><nav class="dprods">${STEM.products.visible().map(p => `<a href="${STEM.productHref(p, u)}" style="--pc:${p.color}">${ico(p.id)}<span>${E(p.short)}</span>${STEM.products.state(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}</nav>
     ${u ? `<p class="dlabel">My Askolar</p><nav class="dlinks">${STEM.state.mySchool ? `<a href="#my/school">${ico('academy')}${E(STEM.state.mySchool.name)}</a>` : ''}<a href="#dashboard">${ico('grid')}Overview</a><a href="#my/home/notifications">${ico('bell')}Notifications</a><a href="#profile">${ico('user')}Profile and portfolio</a>${u.role === 'admin' ? `<a href="#my/admin">${ico('shield')}Administration</a>` : staff ? `<a href="#my/community/moderation">${ico('shield')}Reports to review</a>` : ''}<a href="#my/home/settings">${ico('gear')}Account settings</a></nav>` : ''}
     <p class="dlabel">Studio subjects</p><nav class="dchips">${subjects.map(s => `<a href="#${E(s.id)}" style="--c:${E(s.color)}"><i></i>${E(s.name)}</a>`).join('')}<a href="#library" style="--c:#64748b"><i></i>Simulation library</a></nav>
     <p class="dlabel">Community</p><nav class="dlinks"><a href="#community">${ico('community')}Clubs and stories</a><a href="#blog">${ico('book')}Blog</a><a href="#club">${ico('megaphone')}Notices</a><a href="#schools">${ico('academy')}Schools</a><a href="#about">${ico('community')}About Askolar</a></nav>

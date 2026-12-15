@@ -59,7 +59,8 @@ async def main():
 
         # ---------- A student of a school lands in the school portal ----------
         await login('abebe', 'student123')
-        check(pg.url.endswith('#my/school'), 'a student of a school lands in the school portal')
+        check(pg.url.endswith('#dashboard') and await pg.locator('.hhero').count() == 1, 'a student of a school lands on their own home')
+        await pg.goto(B + '#my/school'); await pg.wait_for_timeout(1500)
         sname = await pg.evaluate("STEM.state.mySchool.name")
         check(sname in await text('.shhero') and 'Abebe' in await text('.shhero h2'), 'the portal shows the school and greets the student')
         check(await pg.locator('#acctBtn .schip').count() == 1 and await pg.locator('#acctBtn .schip').get_attribute('title') == sname, 'the top bar shows the student\'s school')
@@ -67,8 +68,8 @@ async def main():
         groups = await pg.evaluate("[...document.querySelectorAll('#appSide .sgroup')].map(x => x.textContent.trim())")
         check(groups == ['My school', 'My school work'], 'the portal menu has My school and My school work')
         await shot('portal')
-        await go('dashboard', 900)
-        check(pg.url.endswith('#my/school'), 'My Askolar takes a school\'s student to the portal')
+        await go('dashboard', 1300)
+        check(sname.upper() in (await text('.hhero')).upper(), 'the student home names the school')
         await go('my/school/notices', 900)
         check((await text('#dyn h2')).startswith('Notices'), 'students read their school\'s notices')
         await go('home', 800); await open_labs()
@@ -141,7 +142,8 @@ async def main():
         # ---------- Phone ----------
         await logout(); await pg.set_viewport_size({'width': 390, 'height': 820})
         await login('abebe', 'student123'); await pg.wait_for_timeout(500)
-        check(pg.url.endswith('#my/school') and await pg.locator('.shhero').is_visible(), 'the portal works on a phone')
+        await pg.goto(B + '#my/school'); await pg.wait_for_timeout(1500)
+        check(await pg.locator('.shhero').is_visible(), 'the portal works on a phone')
         await shot('portal_phone')
 
         check(not errs, 'no script errors' + ('' if not errs else ': ' + ' | '.join(errs[:3])))

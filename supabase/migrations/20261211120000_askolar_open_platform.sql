@@ -17,8 +17,10 @@ language plpgsql security definer set search_path = public as $$
 declare v text[];
 begin
   if auth.uid() is null then raise exception 'Log in first'; end if;
-  select coalesce(array_agg(distinct x), '{}') into v from unnest(coalesce(p_list, '{}')) x
-   where x in ('studio', 'tutors', 'academy', 'challenges', 'community');
+  -- Askolar 2.0 products (Learn = academy, Labs = studio, Studio = create, Explore, School); the old names now mean Explore
+  select coalesce(array_agg(distinct y order by y), '{}') into v from (
+    select case when x in ('tutors', 'challenges', 'community') then 'explore' else x end y from unnest(coalesce(p_list, '{}')) x) z
+   where y in ('academy', 'studio', 'create', 'explore', 'school');
   update profiles set interests = v where id = auth.uid();
   return v;
 end $$;

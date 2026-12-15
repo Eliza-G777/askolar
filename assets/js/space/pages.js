@@ -20,10 +20,10 @@ const isMember = () => { const u = me(); return !!u && ['student', 'teacher', 'a
 
 // Product cards (home page and the "Everything in Askolar" strip)
 STEM.productCards = (skip = '') => STEM.products.visible().filter(p => p.id !== skip).map(p => `
-  <a class="pcard" href="#${p.id}" style="--pc:${p.color}">${icon(p.id)}<span class="pctext"><b>${E(pname(p))}</b><small lang="am">${E(p.am)}</small><span>${E(p.line)}</span></span>${soon(p.id)}</a>`).join('');
+  <a class="pcard" href="${STEM.products.pub(p.id)}" style="--pc:${p.color}">${icon(p.id)}<span class="pctext"><b>${E(pname(p))}</b><small lang="am">${E(p.am)}</small><span>${E(p.line)}</span></span>${soon(p.id)}</a>`).join('');
 STEM.renderHomeProducts = () => {
   const box = document.getElementById('productCards'); if (box) box.innerHTML = STEM.productCards();
-  const f = document.getElementById('fProducts'); if (f) f.innerHTML = STEM.products.visible().map(p => `<li><a href="#${p.id}">${E(p.name)}</a></li>`).join('');
+  const f = document.getElementById('fProducts'); if (f) f.innerHTML = STEM.products.visible().map(p => `<li><a href="${STEM.products.pub(p.id)}">${E(p.name)}</a></li>`).join('');
 };
 
 const hero = (p, lead, extra = '') => `<div class="band phero" style="--pc:${p.color}"><div class="wrap">

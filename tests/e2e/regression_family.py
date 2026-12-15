@@ -1,0 +1,103 @@
+"""Askolar 2.0a: five products (Learn, Labs, Studio, Explore, School), My Space, the automatic setup and the phone bar (demo store).
+    python3 tests/e2e/regression_family.py
+"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(__file__))
+from localonly import local_only
+
+B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
+OUT = os.environ.get('BRANA_SHOTS', '')
+fails = []
+def check(ok, label):
+    print(('ok   ' if ok else 'FAIL ') + label)
+    if not ok: fails.append(label)
+
+async def main():
+    async with async_playwright() as p:
+        br = await p.chromium.launch()
+        pg = await br.new_page(viewport={'width': 1366, 'height': 900})
+        await local_only(pg, B)
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        async def go(r, t=1100): await pg.goto(B + '#' + r); await pg.wait_for_timeout(t)
+        async def logout(): await pg.evaluate("STEM.store.signOut()"); await pg.wait_for_timeout(600)
+        async def login(u, pw, t=1800):
+            await go('login', 700); await pg.fill('form.login [name=u]', u); await pg.fill('form.login [name=p]', pw); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(t)
+        async def shot(name):
+            if OUT: await pg.screenshot(path=os.path.join(OUT, name + '.png'))
+        nav = lambda: pg.evaluate("[...document.querySelectorAll('#nav > a, #nav > .navdd > button')].map(a => a.textContent.trim())")
+        side = lambda: pg.evaluate("(document.querySelector('.sidehead b')||{}).textContent||''")
+        await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
+
+        # guests see the five products
+        n = await nav()
+        check(n[:6] == ['Home', 'Learn', 'Labs', 'Studio', 'Explore', 'School'], 'guests see Home, Learn, Labs, Studio, Explore, School: ' + ', '.join(n))
+        await go('studio', 1200)
+        check('build it' in (await pg.inner_text('#dyn')).lower(), 'the public Studio page')
+        await go('explore', 1400)
+        check(await pg.locator('.ftile').count() == 4, 'the public Explore page has four ways in')
+        await shot('explore_public')
+
+        # a student: everything in five products
+        await login('abebe', 'student123')
+        n = await nav()
+        check('Studio' in n and 'Explore' in n and 'Tutors' not in n and 'Compete' not in n, 'logged-in menus use the five products')
+        await go('my/studio', 1400)
+        check(await side() == 'Studio' and await pg.locator('.ftile').count() == 4, 'Studio has its own home and menu')
+        await go('my/labs/projects', 1400)
+        check('#my/studio/projects' in pg.url and await side() == 'Studio', 'old project addresses open in Studio')
+        await go('my/labs', 1200)
+        check(await side() == 'Labs' and await pg.locator('.sidenav a[href="#my/studio/projects"]').count() == 0, 'Labs keeps only labs')
+        await go('my/explore', 1400)
+        check(await side() == 'Explore' and await pg.locator('.ftile').count() >= 3, 'Explore has its own home')
+        await go('my/challenges/competitions', 1300)
+        check(await side() == 'Explore', 'competitions sit inside Explore')
+        await go('my/tutors', 1300)
+        check(await side() == 'Explore', 'tutors sit inside Explore')
+        await go('my/home/space', 1200)
+        check(await pg.locator('.spacehead').count() == 1 and await pg.locator('.ftile').count() >= 4, 'My Space is a page of its own')
+        await pg.click('.pswitch'); await pg.wait_for_timeout(300)
+        names = await pg.evaluate("[...document.querySelectorAll('.ppanel .pgrid2 b')].map(b => b.textContent)")
+        check(names[:5] == ['Learn', 'Labs', 'Studio', 'Explore', 'School'] or len(names) >= 4, 'the switcher lists the products: ' + ', '.join(names))
+        await pg.keyboard.press('Escape')
+        await shot('student_explore')
+
+        # phone: one bar everywhere
+        await pg.set_viewport_size({'width': 390, 'height': 800}); await go('my/explore', 1300)
+        tabs = await pg.evaluate("[...document.querySelectorAll('#tabbar a, #tabbar button')].map(a => a.innerText.trim())")
+        check(tabs == ['Home', 'Learn', 'Explore', 'My Space', 'More'], 'the phone bar is Home, Learn, Explore, My Space, More: ' + ', '.join(tabs))
+        cur = await pg.evaluate("(document.querySelector('#tabbar [aria-current=page]')||{}).innerText||''")
+        check(cur.strip() == 'Explore', 'the phone bar marks Explore')
+        await shot('phone_bar')
+        await pg.set_viewport_size({'width': 1366, 'height': 900})
+        await logout()
+
+        # a parent: School is the family space
+        await go('signup-parent', 700)
+        for k, v in {'full_name': 'Almaz Kebede', 'username': 'almazk2', 'password': 'parent-2026', 'password2': 'parent-2026'}.items(): await pg.fill(f'form.signform [name={k}]', v)
+        await pg.click('form.signform button.y'); await pg.wait_for_timeout(1800)
+        n = await nav()
+        check('School' in n and 'Learn' not in n, 'a parent starts with School and Explore: ' + ', '.join(n))
+        await go('my/school', 1300)
+        check('#my/family' in pg.url, 'a parent\'s School opens the family space')
+        await logout()
+
+        # a new Google account: chooses a role, then lands in its space with no product picker
+        await pg.evaluate("""(() => { const k = Object.keys(localStorage).find(x => x.startsWith('dscDemoDB')); const d = JSON.parse(localStorage.getItem(k));
+          d.users.push({ id: 'g-2', username: 'liya.g', password: 'google-only-123', full_name: 'Liya Kebede', role: 'pending', via: 'google', interests: null, created_at: new Date().toISOString() });
+          localStorage.setItem(k, JSON.stringify(d)); })()""")
+        await pg.reload(); await pg.wait_for_timeout(1200)
+        await login('liya.g', 'google-only-123', 2000)
+        await pg.click('.wkind[data-k="student"]'); await pg.wait_for_timeout(200)
+        await pg.click('.wform button.btn.y'); await pg.wait_for_timeout(1800)
+        check('#welcome' not in pg.url and await pg.locator('.ppcard').count() == 0, 'the setup asks only the role, then opens the space')
+        n = await nav()
+        check('Learn' in n and 'Studio' in n, 'and the products are set up for a student')
+
+        check(not errs, 'no script errors' + (': ' + '; '.join(errs[:3]) if errs else ''))
+        await br.close()
+    if fails: print(f'\n{len(fails)} failed'); sys.exit(1)
+    print('\nAll passed')
+
+asyncio.run(main())

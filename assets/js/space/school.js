@@ -150,7 +150,7 @@ STEM.pages.unshift({ name: 'oldschool', match: r => /^academy\/[a-z0-9-]{3,50}$/
 /* =================================================================== My school */
 const need = (el, admin = false) => {
   const sc = STEM.state.mySchool;
-  if (!sc) { el.innerHTML = D.head('My school') + D.empty('Your account is not part of a school.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return null; }
+  if (!sc) { el.innerHTML = D.head('My school') + D.empty('Your account is not part of a school.', '<a class="btn" href="#dashboard">Go home</a>'); return null; }
   if (admin && !sc.admin) { el.innerHTML = D.head('Not available', 'Only the school\'s admins can open this page.') + D.empty('', '<a class="btn" href="#my/school">Back to my school</a>'); return null; }
   return sc;
 };

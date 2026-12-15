@@ -1,5 +1,30 @@
 # Changelog
 
+## Askolar 2.0b and 2.0c: homes, the Journey, activities and the AI helper (December 2026)
+
+**One new database migration:** `20261215120000_askolar_activities.sql` (also in `ALL_IN_ONE.sql`, now 10 migrations and 61 tables).
+
+- **A home for each role** (`#dashboard`), in a calmer design: soft lavender workspace, white rounded cards, an indigo hero.
+  - **Students:** a hero that says where to pick up (the last lab, or the next thing due), the four products with what waits in each, "Continue learning" cards with progress, "Coming up" with due dates, and a side rail with overall progress, this week's activity in bars, and open competitions. School students start here; their school portal is one click away in School.
+  - **Teachers and independent teachers:** today's marking and attendance, classes, students who scored under 50% on an exam, the school calendar and what is waiting to be marked. School admins still start in their school's dashboard.
+- **My Journey** (My Space): one curved timeline of every step (labs opened and finished, projects, work handed in, exams, certificates, competitions), with skills by subject, next things to do and a countdown to the nearest deadline. Made only from what Askolar already records.
+- **Activities with several steps:** on any assignment, a teacher adds steps: a reading, a lab, a Python exercise and a quiz. Students go through them in one flow with a progress line and hand in once. The database marks the quiz from answer keys students never receive, checks lab steps against real lab visits, and students cannot change the automatic mark. The teacher sees the steps done and the quiz score, and fills the grade with one click.
+- **The AI helper in context:** "Ask the AI helper" on every activity step tells the tutor what the student is doing; the tutor panel has a new look and a "Check my thinking" prompt. It gives hints, not answers.
+- Tests: `tests/sql/activities_test.sql`, `tests/e2e/regression_experience.py`.
+
+## Askolar 2.0a: five products, one app (December 2026)
+
+**No new database migration.** The open-platform migration (`20261211120000_askolar_open_platform.sql`, in `ALL_IN_ONE.sql`) now also accepts the new product names; apply it if you have not yet.
+
+- **Five products with clear names:** **Learn** (classes, courses, assignments, exams; was Academy), **Labs** (simulations and experiments only), **Studio** (projects, project studios, Python playground, AI studio, portfolio; new, from parts of Labs), **Explore** (competitions, tutors, clubs and community in one place) and **School** (the school's own space; the family space for parents). Teacher, parent, tutor and admin stay roles, not products.
+- **My Space:** each person's own page: portfolio, certificates, notifications, family, settings and products.
+- **One app shell everywhere:** the top bar reads Home, Learn, Labs, Studio, Explore, School. Each product opens its own short side menu. The product switcher lists the five products, with Askolar administration for the Askolar team.
+- **On phones:** one bottom bar everywhere: Home, Learn (School for parents, Studio for tutors), Explore, My Space and More. Search moved to the top bar.
+- **A simpler setup:** after choosing a role (and a school or class code), Askolar sets up each person's products for their role. There is no product picker at the first login; products change later in My Space → Settings. Choices saved under the old names move to Explore.
+- **Design system:** soft white background, deep indigo as the main colour, navy text; each product keeps one accent colour and icon.
+- Old addresses still work: `#my/labs/projects` and the other project pages open in Studio (`#my/studio/…`); competitions, tutors and community pages keep their addresses and show inside Explore.
+- Tests: `tests/e2e/regression_family.py`; earlier tests updated for the new names.
+
 ## A smoother start, products for each person, school websites and open competitions (December 2026)
 
 **One database migration:** `20261211120000_askolar_open_platform.sql` (also in `ALL_IN_ONE.sql`, now 9 migrations and 60 tables). No new Netlify functions or settings. To let people use Google, switch Google on in Supabase (SETUP.md, "Sign in with Google").

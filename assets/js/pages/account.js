@@ -16,11 +16,11 @@ STEM.homeFor = async u => {
   if (!u) return 'home';
   if (u.role === 'tutor') return 'my/tutors';
   if (u.role === 'parent') return 'my/family';
-  if (u.role === 'teacher') { let sc = STEM.state.mySchool; if (!sc && u.school_id && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } return sc && sc.admin ? 'my/school' : 'my/academy'; }
-  if (u.role === 'educator') return 'my/academy';
+  if (u.role === 'teacher') { let sc = STEM.state.mySchool; if (!sc && u.school_id && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } return sc && sc.admin ? 'my/school' : 'dashboard'; }
+  if (u.role === 'educator') return 'dashboard';
   if (u.role === 'admin') return 'my/admin';   // the Askolar team starts with what needs them
   // a student of a school goes straight into the school's portal
-  if (u.role === 'student' && u.school_id) { let sc = STEM.state.mySchool; if (!sc && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } if (sc) return 'my/school'; }
+  // students start on their own home: where to pick up, what is due, their school's news in Learn and School
   return 'dashboard';
 };
 STEM.pages.push({

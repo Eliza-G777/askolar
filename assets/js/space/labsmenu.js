@@ -45,7 +45,7 @@ STEM.labsMenu = {
     const studios = () => STEM.STUDIOS.map(x => labs().find(l => l.id === x.id)).filter(Boolean).filter(l => fits(l, st.g));
     const side = () => {
       const i = st.intent || (u ? (kind(u) === 'staff' ? 'find' : 'experiment') : 'experiment');
-      if (i === 'project') return `<p class="ddlabel">Project studios</p>${studios().map(l => labLink(l, (STEM.STUDIOS.find(x => x.id === l.id) || {}).tag)).join('')}${u ? '<a class="ddall" href="#my/labs/projects">My projects →</a><a class="ddall" href="#my/labs/create">Start a new project →</a>' : ''}`;
+      if (i === 'project') return `<p class="ddlabel">Project studios</p>${studios().map(l => labLink(l, (STEM.STUDIOS.find(x => x.id === l.id) || {}).tag)).join('')}${u ? '<a class="ddall" href="#my/studio/projects">My projects →</a><a class="ddall" href="#my/studio/create">Start a new project →</a>' : ''}`;
       if (i === 'continue') { const rows = (prog || []).filter(p => !p.completed).sort((a, b) => String(b.last_at).localeCompare(String(a.last_at))).map(p => labs().find(l => l.id === p.lab_id)).filter(Boolean).slice(0, 5);
         return `<p class="ddlabel">Continue where you left off</p>${rows.length ? rows.map(l => labLink(l)).join('') : `<p class="lmnone">Nothing half-done. Pick a subject to start a new lab.</p>`}<a class="ddall" href="#my/labs/mylabs">My labs →</a><a class="ddall" href="#reports">My lab reports →</a>`; }
       if (i === 'learn') return `<p class="ddlabel">Learn a topic</p>${subs().slice(0, 6).map(s => { const tp = [...new Set(labs().filter(l => l.subject_id === s.id).map(l => STEM.branchOf(l)).filter(Boolean))].slice(0, 3);

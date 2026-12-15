@@ -29,6 +29,7 @@ const I = STEM.UI_ICONS = {
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z', eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', up: 'M12 19V5M5 12l7-7 7 7', down: 'M12 5v14M5 12l7 7 7-7', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 1 0 0-.01', copy: 'M8 8h12v12H8zM4 16V4h12', mail: 'M3 6h18v12H3zM3 6l9 7 9-7', phone: 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2', pin: 'M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'
 };
 Object.assign(I, STEM.PRODUCT_ICONS || {});
+I.create = I.create || I.cube; I.explore = I.explore || I.compass; I.school = I.school || I.academy;
 const ico = STEM.ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.dot}"/></svg>`;
 
 /* ---------- Which sections each dashboard has, by role ---------- */
@@ -46,23 +47,27 @@ const inSchool = () => !!STEM.state.mySchool, isSA = () => !!STEM.state.mySchool
 const inSchool2 = () => !!STEM.state.mySchool || !!(STEM.state.user && STEM.state.user.school_id);
 const isSubject = r => STEM.state.subjects.some(s => s.id === r), isLab = r => STEM.state.labs.some(l => l.id === r);
 const APPS = STEM.APPS = {
-  home: { name: 'My Askolar', color: '#1d4ed8', icon: 'home', roles: EVERY, groups: [
-    { items: [it('overview', 'Overview', 'grid', '#dashboard', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
-      it('profile', 'Profile and portfolio', 'user', '#profile'), it('family', 'My family', 'users', '#my/home/family', STUDENT), it('settings', 'Account settings', 'gear', '#my/home/settings', EVERY)] }] },
+  home: { name: 'My Space', color: '#4338ca', icon: 'user', roles: EVERY, groups: [
+    { items: [it('overview', 'Home', 'home', '#dashboard', EVERY), it('space', 'My Space', 'user', '#my/home/space', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
+      it('profile', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username) }), it('achievements', 'Certificates', 'award', '#certificates', LEARNER), it('family', 'My family', 'users', '#my/home/family', STUDENT), it('settings', 'Account settings', 'gear', '#my/home/settings', EVERY)] }] },
   // Parents: their children's report cards, attendance and classes (linked with a family code), and tutoring
   family: { name: 'My family', color: '#0f766e', icon: 'users', roles: PARENT, extra: ['child'], groups: [
     { items: [it('overview', 'My children', 'users', '#my/family', PARENT, { match: r => r.startsWith('my/family/child') }), it('link', 'Link a child', 'link', '#my/family/link', PARENT)] },
     { title: 'More', items: [it('tutors', 'Find a tutor', 'search', '#my/tutors', PARENT), it('notifications', 'Notifications', 'bell', '#my/home/notifications', PARENT)] }] },
-  studio: { roles: EVERY, extra: ['allprojects'], groups: [
+  // Labs: simulations and experiments (projects and coding moved to Studio; their old #my/labs/… addresses forward there)
+  studio: { roles: EVERY, groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/labs', EVERY)] },
     { title: 'Labs', items: [it('labs', 'Explore labs', 'compass', '#my/labs/labs', EVERY, { match: r => isLab(r) && !isStudio(r) }),
-      it('subjects', 'Subjects', 'layers', '#my/labs/subjects', EVERY, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/labs/mylabs', LEARNER), it('reports', 'Lab reports', 'file', '#reports', LEARNER, { match: r => r.startsWith('report-') })] },
-    { title: 'Teaching with labs', roles: STAFF, items: [it('teach', 'Assign a lab to a class', 'users', '#my/labs/teach', STAFF), it('challenge', 'Set a challenge', 'trophy', '#my/challenges/create', STAFF)] },
-    { title: 'Projects', items: [it('projects', 'My projects', 'folder', '#my/labs/projects', LEARN, { match: r => r.startsWith('project-') || r === 'my/labs/allprojects' }),
-      it('create', 'Create a project', 'plus', '#my/labs/create', LEARN), it('studios', 'Project studios', 'cube', '#my/labs/studios', EVERY, { match: r => isStudio(r) }),
-      it('templates', 'Templates', 'bookmark', '#my/labs/templates', LEARN), it('drafts', 'Drafts', 'pen', '#my/labs/drafts', LEARN), it('published', 'Published', 'check', '#my/labs/published', LEARN),
-      it('portfolio', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || r.startsWith('u-') })] },
-    { title: 'Tools', items: [it('achievements', 'Achievements', 'award', '#certificates', LEARNER), it('code', 'Coding lab', 'code', '#code', EVERY), it('library', 'Simulation library', 'book', '#library', EVERY), it('ai', 'AI Studio', 'spark', '#ai')] }] },
+      it('subjects', 'Subjects', 'layers', '#my/labs/subjects', EVERY, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/labs/mylabs', LEARNER), it('reports', 'Lab reports', 'file', '#reports', LEARNER, { match: r => r.startsWith('report-') }),
+      it('library', 'Simulation library', 'book', '#library', EVERY)] },
+    { title: 'Teaching with labs', roles: STAFF, items: [it('teach', 'Assign a lab to a class', 'users', '#my/labs/teach', STAFF), it('challenge', 'Set a challenge', 'trophy', '#my/challenges/create', STAFF)] }] },
+  // Studio: build things. Projects, project studios, Python and the AI studio, and the portfolio they end up in
+  create: { roles: EVERY, extra: ['allprojects'], groups: [
+    { items: [it('overview', 'Overview', 'grid', '#my/studio', EVERY)] },
+    { title: 'Projects', items: [it('projects', 'My projects', 'folder', '#my/studio/projects', LEARN, { match: r => r.startsWith('project-') || r === 'my/studio/allprojects' }),
+      it('create', 'Start a project', 'plus', '#my/studio/create', LEARN), it('studios', 'Project studios', 'cube', '#my/studio/studios', EVERY, { match: r => isStudio(r) }),
+      it('templates', 'Templates', 'bookmark', '#my/studio/templates', LEARN), it('drafts', 'Drafts', 'pen', '#my/studio/drafts', LEARN), it('published', 'Published', 'check', '#my/studio/published', LEARN)] },
+    { title: 'Make', items: [it('code', 'Python playground', 'code', '#code', EVERY), it('ai', 'AI studio', 'spark', '#ai'), it('portfolio', 'My portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' })] }] },
   // Tutors: tutors run their profile and requests; students and parents find a tutor; teachers can look
   tutors: { roles: EVERY, groups: [
     { title: 'My tutoring', roles: TUTOR, items: [it('overview', 'Overview', 'grid', '#my/tutors', TUTOR), it('profile', 'My tutor profile', 'user', '#my/tutors/profile', TUTOR),
@@ -113,6 +118,7 @@ const APPS = STEM.APPS = {
       it('stories', 'Stories (blog)', 'book', '#blog', ALL, { match: r => /^(post|blog)-/.test(r) }), soon('events', 'Events', 'calendar', 6),
       it('mine', 'My posts', 'pen', '#my/community/mine', ALL, { match: r => r === 'write' || r.startsWith('write-') }), soon('saved', 'Saved', 'bookmark', 6), it('notifications', 'Notifications', 'bell', '#my/community/notifications', ALL)] },
     { title: 'Moderation', roles: SCHOOL, items: [it('moderation', 'Reports to review', 'shield', '#my/community/moderation', SCHOOL), it('notices', 'Notices', 'megaphone', '#my/community/notices', SCHOOL)] }] },
+  explore: { roles: EVERY, groups: [] },
   admin: { name: 'Administration', color: '#475569', icon: 'shield', roles: ADMIN, groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/admin', ADMIN)] },
     { title: 'People', items: [it('users', 'Users', 'users', '#my/admin/users', ADMIN, { layout: 'wide' }), it('schools', 'Schools', 'school', '#my/admin/schools', ADMIN), it('tutors', 'Tutors', 'user', '#my/admin/tutors', ADMIN)] },
@@ -121,7 +127,15 @@ const APPS = STEM.APPS = {
     { title: 'Safety', items: [it('moderation', 'Moderation', 'shield', '#my/admin/reports', ADMIN), it('audit', 'Audit log', 'list', '#my/admin/audit', ADMIN, { layout: 'wide' })] },
     { title: 'Settings', items: [it('products', 'Products', 'switch', '#my/admin/products', ADMIN), it('brand', 'Site and branding', 'gear', '#my/admin/brand', ADMIN), it('setup', 'Setup check', 'check', '#setup', ADMIN)] }] }
 };
-Object.entries(APPS).forEach(([id, a]) => { const p = (STEM.PRODUCTS || []).find(x => x.id === id); a.id = id; if (p) { a.name = a.name || p.name; a.color = a.color || p.color; a.icon = a.icon || id; } });
+// Explore = four parts with their own short menus: Competitions, Tutors, Clubs and Community
+APPS.explore.groups = [
+  { items: [it('overview', 'Overview', 'compass', '#my/explore', EVERY)] },
+  ...APPS.challenges.groups.filter(g => g.title).map(g => ({ ...g, title: g.title === 'Competitions' ? 'Competitions' : g.title })),
+  ...APPS.tutors.groups.map(g => ({ ...g, title: 'Tutors', items: g.items.map(i => i.key === 'overview' ? { ...i, label: i.label === 'Overview' ? 'My tutoring' : i.label } : i) })),
+  ...APPS.community.groups.map(g => ({ ...g, title: g.title || 'Clubs and community' }))
+];
+APPS.challenges.groups[0].items[0].label = 'Class challenges';
+Object.entries(APPS).forEach(([id, a]) => { const p = (STEM.PRODUCTS || []).find(x => x.id === id); a.id = id; if (p) { a.name = a.name || p.name; a.color = a.color || p.color; a.icon = a.icon || ({ create: 'cube', explore: 'compass', school: 'school' }[id] || id); } });
 
 const role = () => (STEM.state.user || {}).role;
 const allowed = (x, r = role()) => (!x.roles || x.roles.includes(r)) && (!x.when || x.when());
@@ -146,15 +160,17 @@ STEM.shell.tabsFor = app => {
   return [first, ...pick].filter(Boolean).map(i => ({ ...i, short: i.short || SHORT[i.key] || i.label }));
 };
 // The products this person can open; "mine" are the ones they chose (Account settings → My products), the rest are "more"
-const ORDER = ['studio', 'academy', 'challenges', 'community', 'tutors'];
-const appsFor = (r = role()) => ORDER.filter(id => allowed(APPS[id], r) && STEM.products.state(id) !== 'off').map(id => APPS[id]).concat(r === 'parent' ? [APPS.family] : []);
+const ORDER = ['academy', 'studio', 'create', 'explore', 'school'];
+// "School" is the school's own space for its people, and the family space for parents
+const appOf = (id, r = role()) => id === 'school' ? (r === 'parent' ? APPS.family : APPS.school) : APPS[id];
+const appsFor = (r = role()) => ORDER.filter(id => STEM.products.state(id) !== 'off').map(id => appOf(id, r)).filter(a => a && allowed(a, r));
 const chosen = () => STEM.interestsOf ? STEM.interestsOf() : ORDER;
-const myApps = () => appsFor().filter(a => a.id === 'family' || chosen().includes(a.id));
-const moreApps = () => appsFor().filter(a => a.id !== 'family' && !chosen().includes(a.id));
-// administration lives in the switcher, not the top bar: a school's own dashboard, and the Askolar team's
+const pid = a => a.id === 'family' ? 'school' : a.id;
+const myApps = () => appsFor().filter(a => chosen().includes(pid(a)));
+const moreApps = () => appsFor().filter(a => !chosen().includes(pid(a)));
+STEM.shell.appOf = appOf;
+// the Askolar team's administration lives in the switcher, not the top bar
 const adminApps = () => { const u = STEM.state.user, out = []; if (!u) return out;
-  if (STEM.state.mySchool && allowed(APPS.school) && u.role !== 'student') out.push({ id: 'school', href: '#my/school', icon: 'school', name: STEM.state.mySchool.name, line: STEM.state.mySchool.admin ? 'Run your school: people, year, report cards, site' : 'Your school: people, calendar, notices', color: APPS.school.color });
-  if (STEM.state.mySchool && u.role === 'student') out.push({ id: 'school', href: '#my/school', icon: 'school', name: STEM.state.mySchool.name, line: 'Your school portal', color: APPS.school.color });
   if (u.role === 'admin') out.push({ id: 'admin', href: '#my/admin', icon: 'shield', name: 'Askolar administration', line: 'Every school, user and product', color: APPS.admin.color });
   return out; };
 STEM.shell.myApps = myApps; STEM.shell.moreApps = moreApps; STEM.shell.adminApps = adminApps;
@@ -162,14 +178,17 @@ STEM.shell.myApps = myApps; STEM.shell.moreApps = moreApps; STEM.shell.adminApps
 /* ---------- Which product and section a route belongs to ---------- */
 const OWNER = [
   ['home', r => r === 'dashboard' || r.startsWith('my/home')],
+  ['explore', r => r.startsWith('my/explore')],
   ['admin', r => r === 'admin' || r === 'setup' || r.startsWith('my/admin')],
   ['school', r => r.startsWith('my/school')],
   ['family', r => r.startsWith('my/family')],
-  ['studio', r => r.startsWith('my/labs') || r.startsWith('my/projects') || r === 'profile' || r.startsWith('project-') || (r.startsWith('u-') && STEM.state.user && r === 'u-' + STEM.state.user.username) || r === 'library' || r === 'code' || r === 'ai' || r === 'reports' || r.startsWith('report-') || r === 'certificates' || isSubject(r) || isLab(r)],
+  ['create', r => r.startsWith('my/studio') || r.startsWith('my/projects') || r.startsWith('project-') || r === 'code' || r === 'ai' || isStudio(r)],
+  ['home', r => r === 'profile' || r === 'certificates' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username)],
+  ['studio', r => r.startsWith('my/labs') || r === 'library' || r === 'reports' || r.startsWith('report-') || r === 'certificates' || isSubject(r) || isLab(r)],
   ['academy', r => r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],
-  ['challenges', r => r.startsWith('my/challenges') || r === 'competitions' || r.startsWith('competition/')],
-  ['community', r => r.startsWith('my/community') || r === 'blog' || r === 'write' || /^(post|blog|write)-/.test(r)],
-  ['tutors', r => r.startsWith('my/tutors') || r.startsWith('tutor/')]
+  ['explore', r => r.startsWith('my/challenges') || r === 'competitions' || r.startsWith('competition/')],
+  ['explore', r => r.startsWith('my/community') || r === 'blog' || r === 'write' || /^(post|blog|write)-/.test(r)],
+  ['explore', r => r.startsWith('my/tutors') || r.startsWith('tutor/')]
 ];
 STEM.shell.context = (r, u = STEM.state.user) => {
   if (!u) return null;
@@ -195,7 +214,7 @@ const sideHTML = ctx => {
       // each category opens and closes; the one with the page you are on is always open
       const here = !!ctx.section && g.items.some(i => i.key === ctx.section.key && i.href === ctx.section.href), open = here || sideOpen(app.id, g.title, groups.filter(x => x.title).length <= 2);
       return `<div class="sgrp${open ? ' open' : ''}" data-g="${E(g.title)}"><button type="button" class="sgroup" aria-expanded="${open}">${E(g.title)}${ico('chev', 'schev')}</button><div class="sgitems"${open ? '' : ' hidden'}>${g.items.map(link).join('')}</div></div>`; }).join('')}</nav>
-    <div class="sidefoot"><a class="sitem" href="#dashboard">${ico('home')}<span>My Askolar</span></a><a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
+    <div class="sidefoot"><a class="sitem" href="#dashboard">${ico('home')}<span>Home</span></a><a class="sitem" href="#my/home/settings">${ico('user')}<span>My Space</span></a><a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
 };
 // which categories of the side menu are open (remembered in this browser)
 const SIDEKEY = 'askolarSideOpen';
@@ -211,9 +230,9 @@ const switcherPanel = () => {
   const card = a => `<a role="menuitem" href="#my/${STEM.productPath(a.id)}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(STEM.products.state(a.id) === 'preview' ? 'Coming soon' : (STEM.PRODUCTS.find(p => p.id === a.id) || {}).line || '')}</small></span></a>`;
   const mine = myApps(), more = moreApps(), adm = adminApps();
   return `<div class="ppanel" role="menu"><p class="ptitle">My products</p><div class="pgrid2">${mine.map(card).join('') || '<p class="note">No products chosen yet.</p>'}</div>
-    ${adm.length ? `<p class="ptitle">${(STEM.state.user || {}).role === 'student' ? 'My school' : 'Administration'}</p><div class="pgrid2 padm">${adm.map(a => `<a role="menuitem" href="${a.href}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(a.line)}</small></span></a>`).join('')}</div>` : ''}
+    ${adm.length ? `<p class="ptitle">Administration</p><div class="pgrid2 padm">${adm.map(a => `<a role="menuitem" href="${a.href}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(a.line)}</small></span></a>`).join('')}</div>` : ''}
     ${more.length ? `<p class="ptitle">More products</p><div class="pmore">${more.map(a => `<a role="menuitem" href="#my/${STEM.productPath(a.id)}" style="--pc:${a.color}">${ico(a.icon)}${E(a.name)}</a>`).join('')}</div>` : ''}
-    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}My Askolar</a><a role="menuitem" href="#my/home/settings">${ico('switch')}Choose my products</a><a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
+    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}Home</a><a role="menuitem" href="#my/home/settings">${ico('user')}My Space</a><a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
 };
 const crumbsHTML = (ctx, title) => {
   const parts = [`<a href="#dashboard">Home</a>`];

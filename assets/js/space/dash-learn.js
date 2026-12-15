@@ -14,18 +14,22 @@ STEM.pages.push({
   name: 'my', match: r => r === 'my' || r.startsWith('my/') ? { parts: r.split('/').slice(1) } : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'],
   async render(el, { parts }) {
     // addresses use the product's path (#my/labs is the Labs app, kept as "studio" inside); old #my/studio links still work
-    if (parts[0] === 'studio') { location.replace('#' + ['my', 'labs', ...parts.slice(1)].join('/')); return; }
-    const app = parts[0] === 'labs' ? 'studio' : parts[0], sec = parts[1] || 'overview';
+    // Projects and coding moved from Labs to Studio (#my/studio); their old Labs addresses still work
+    const MOVED = ['projects', 'allprojects', 'create', 'studios', 'templates', 'drafts', 'published'];
+    if (parts[0] === 'labs' && MOVED.includes(parts[1])) { location.replace('#' + ['my', 'studio', ...parts.slice(1)].join('/')); return; }
+    // parents' School is their family space
+    if (parts[0] === 'school' && me() && me().role === 'parent') { location.replace('#my/family'); return; }
+    const app = parts[0] === 'labs' ? 'studio' : parts[0] === 'studio' ? 'create' : parts[0], sec = parts[1] || 'overview';
     el.classList.add('dash');
     if (!app) { location.replace('#my/' + STEM.productPath(STEM.shell.lastApp() || 'studio')); return; }
     // Projects moved into Studio: old addresses still work
-    if (app === 'projects') { location.replace('#my/labs/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
+    if (app === 'projects') { location.replace('#my/studio/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
     const A = STEM.APPS[app], u = me();
-    if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
+    if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     // the Askolar team has no school of its own: choose one to manage
     if (app === 'school' && u.role === 'admin' && !STEM.state.mySchool) { ui.toast('The Askolar team belongs to no school. Choose a school to manage.'); location.replace('#my/admin/schools'); return; }
-    if ((A.roles && !A.roles.includes(u.role)) || (A.when && !A.when())) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
-    if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Askolar is switched off at the moment.', '<a class="btn" href="#dashboard">Go to My Askolar</a>'); return; }
+    if ((A.roles && !A.roles.includes(u.role)) || (A.when && !A.when())) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go home</a>'); return; }
+    if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Askolar is switched off at the moment.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     const item = STEM.shell.groupsFor(A).flatMap(g => g.items).find(i => i.key === sec) || ((A.extra || []).includes(sec) ? { key: sec } : null);
     const f = P[app][sec];
     if (!f || (app !== 'admin' && !item && sec !== 'overview')) { el.innerHTML = D.head('Not available', 'This page is not part of your ' + E(A.name) + '.') + D.empty('', `<a class="btn" href="#my/${app}">Back to ${E(A.name)}</a>`); return; }
@@ -89,7 +93,7 @@ add('studio', 'overview', async (el, u) => {
       ${D.panel('Progress by subject', subjectProgress(subs, labs, byLab), '<a href="#my/labs/subjects">All →</a>', 'sprogpanel')}
     </div><div class="dgrid">
       ${D.panel('Achievements', certs.length ? D.rows(certs.sort((a, b) => b.issued_at.localeCompare(a.issued_at)).slice(0, 5).map(c => D.row({ href: '#certificates', icon: 'award', tone: '#7c3aed', title: `${c.level[0].toUpperCase() + c.level.slice(1)} · ${subj(c.subject_id).name}`, sub: 'Code ' + c.code, side: E(D.date(c.issued_at)) }))) : D.empty('Open every lab in a subject to earn your first certificate: Explorer.'), '<a href="#certificates">All →</a>')}
-      ${D.panel('Make something', `<div class="minis">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a href="#${E(l.id)}" class="mini">${ico('cube')}<span><b>${E(l.title)}</b><small>${E(s.tag)}</small></span></a>` : ''; }).join('')}</div>`, '<a href="#my/labs/studios">Studios →</a>')}
+      ${D.panel('Make something', `<div class="minis">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a href="#${E(l.id)}" class="mini">${ico('cube')}<span><b>${E(l.title)}</b><small>${E(s.tag)}</small></span></a>` : ''; }).join('')}</div>`, '<a href="#my/studio/studios">Studios →</a>')}
     </div>`;
 });
 add('studio', 'labs', async el => {
@@ -138,6 +142,7 @@ const studentWork = async () => {
   }
   return { out, classes };
 };
+STEM.studentWork = () => studentWork();
 const KIND = { assignment: ['file', 'Assignment'], exam: ['edit', 'Exam'], lab: ['flask', 'Lab'], course: ['book', 'Course'], challenge: ['trophy', 'Challenge'] };
 const dueText = d => { if (!d) return 'No due date'; const days = Math.round((Date.parse(d) - Date.now()) / 864e5); return days < 0 ? `Overdue by ${-days} d` : days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `Due in ${days} d`; };
 const workRow = w => D.row({ href: w.href, icon: (KIND[w.kind] || KIND.assignment)[0], title: w.title, sub: `${(KIND[w.kind] || KIND.assignment)[1]} · ${w.cls || ''}${w.due ? ' · ' + D.date(w.due) : ''}`, side: w.done ? D.chip(w.text || 'Done', 'green') : D.chip(dueText(w.due), w.due && Date.parse(w.due) < Date.now() ? 'red' : 'amber') });

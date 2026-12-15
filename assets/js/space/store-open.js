@@ -4,10 +4,14 @@
    - chooseAccount: finishing an account made with Google (student, teacher, parent, tutor, school…).
    - Competitions: any subject, open to everyone with an account, alone or for their school. */
 (() => {
-const PRODUCT_IDS = ['studio', 'tutors', 'academy', 'challenges', 'community'];
+const PRODUCT_IDS = ['academy', 'studio', 'create', 'explore', 'school'];
+// choices saved before Askolar 2.0 named the old products: they now live in Explore
+const OLD = { tutors: 'explore', challenges: 'explore', community: 'explore' };
+STEM.normalizeInterests = list => Array.isArray(list) ? [...new Set(list.map(x => OLD[x] || x).filter(x => PRODUCT_IDS.includes(x)))] : null;
 // what each kind of account starts with before choosing (Askolar admins: no classes; parents: their family)
-STEM.defaultInterests = role => ({ student: ['studio', 'academy', 'challenges', 'community'], teacher: ['academy', 'studio', 'challenges', 'community'],
-  educator: ['academy', 'studio', 'challenges'], parent: ['tutors', 'studio'], tutor: ['tutors', 'community'], admin: ['community', 'challenges'], pending: ['studio', 'challenges'] }[role] || ['studio', 'challenges']).slice();
+// what each kind of account starts with: Askolar sets this up from the role; people change it later in My Space
+STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'create', 'explore', 'school'], teacher: ['school', 'academy', 'create', 'studio', 'explore'],
+  educator: ['academy', 'studio', 'create', 'explore'], parent: ['school', 'explore'], tutor: ['explore', 'academy', 'create'], admin: ['explore', 'school'], pending: ['studio', 'create', 'explore'] }[role] || ['studio', 'create', 'explore']).slice();
 const KINDS = ['quiz', 'project'];
 const SUBJECTS = STEM.COMPETITION_SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Coding', 'Engineering', 'English', 'Amharic', 'History', 'Geography', 'Art and design', 'General knowledge'];
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#e11d48';
