@@ -52,7 +52,7 @@ const AM = {
 
   // coding
   '▶ Run': '▶ አሂድ', 'Check my answer': 'መልሴን አረጋግጥ', 'Stop': 'አቁም', 'Reset code': 'ኮዱን መልስ', 'Ask the tutor': 'አስጠኚውን ይጠይቁ',
-  'Ctrl + Enter runs your code': 'Ctrl + Enter ኮድዎን ያሄዳል', 'Program input': 'የፕሮግራም ግብዓት', 'Python playground': 'የፓይተን መለማመጃ',
+  'Ctrl + Enter runs your code': 'Ctrl + Enter ኮድዎን ያሄዳል', 'Program input': 'የፕሮግራም ግብዓት', 'Python playground': 'የፓይተን መለማመጃ', 'Code playground': 'የኮድ መለማመጃ',
   'Open the Python playground': 'የፓይተን መለማመጃውን ክፈት', 'Save my code': 'ኮዴን አስቀምጥ', 'Download .py': '.py አውርድ', 'Coding exercises': 'የኮድ ልምምዶች', 'Example': 'ምሳሌ',
 
   // tutor and AI

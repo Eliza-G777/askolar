@@ -12,6 +12,7 @@ const usable = () => STEM.state.user && STEM.store && typeof STEM.store.unreadCo
 const btn = () => document.querySelector('#bellBtn .bell');
 const paint = () => { const b = btn(); if (!b) return; const c = b.querySelector('.count'); c.hidden = !count; c.textContent = count > 9 ? '9+' : String(count); b.setAttribute('aria-label', count ? `Notifications: ${count} new` : 'Notifications'); };
 const refresh = async () => { if (!usable()) return; try { count = await store().unreadCount(); paint(); } catch (e) { /* offline, or the database is not updated yet: keep quiet */ } };
+STEM.bellRefresh = () => refresh();
 const stop = () => { if (timer) clearInterval(timer); timer = null; };
 const close = () => { if (!panel) return; panel.remove(); panel = null; const b = btn(); if (b) { b.setAttribute('aria-expanded', 'false'); } };
 const item = (n, wasUnread) => `<li class="${wasUnread ? 'unread' : ''}" data-id="${E(n.id)}">${n.link ? `<a href="${E(n.link)}">${E(n.title)}</a>` : `<span class="t">${E(n.title)}</span>`}

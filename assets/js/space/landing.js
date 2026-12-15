@@ -47,7 +47,7 @@ const DEMOS = [['pendulum-energy', 'Pendulum'], ['reaction-mixer', 'Reactions'],
 page('studio', async (el, p) => {
   const c = counts(), u = me();
   const demos = DEMOS.filter(([id]) => STEM.SIMS.some(s => s.id === id) && STEM.state.labs.some(l => l.id === id && l.published !== false));
-  el.innerHTML = L.hero({ p, title: 'Do the experiment, not just read about it.', lead: `${c.labs} interactive labs in ${c.subjects} subjects, project studios that save your work as projects, real Python and an AI study helper. Once the app is installed, the labs work without internet.`,
+  el.innerHTML = L.hero({ p, title: 'Do the experiment, not just read about it.', lead: `${c.labs} interactive labs in ${c.subjects} subjects, project studios that save your work as projects, real code in four languages and an AI study helper. Once the app is installed, the labs work without internet.`,
       ctas: `${open(p, 'Open my Studio')}<a class="btn ghost" href="#physics">Try the physics lab</a>`,
       visual: `<div class="lframe live"><div class="lbar"><i></i><i></i><i></i><div class="dtabs" role="tablist" aria-label="Try a lab">${demos.map(([id, n], k) => `<button role="tab" data-id="${id}" aria-selected="${k === 0}">${n}</button>`).join('')}</div></div><div class="lfbody demo"><p class="empty">Loading a lab…</p></div></div>
         <div class="lfloat a">${ico('check')}<span><b>Works offline</b><small>after the first visit</small></span></div><div class="lfloat b">${ico('award')}<span><b>Certificates</b><small>anyone can check the code</small></span></div>` }) +

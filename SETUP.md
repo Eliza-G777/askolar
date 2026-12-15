@@ -30,7 +30,7 @@ In **each** project:
 
 The first run on a database that was set up by pasting `ALL_IN_ONE.sql` re-runs the first migration. That is safe: it was written to run again and keeps all data.
 
-**B. By hand.** **SQL Editor → New query**, paste **all** of `supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 40**. Safe to run again; run it again after every update that changes the database.
+**B. By hand.** **SQL Editor → New query**, paste **all** of `supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 61**. Safe to run again; run it again after every update that changes the database. It also turns on live updates: it adds the tables pages listen to into Supabase Realtime (on by default in every Supabase project; nothing to switch on).
 
 You do **not** need to create users in Supabase. The site does that.
 

@@ -1,4 +1,4 @@
-/* Coding: exercise cards inside lab pages (kind "code") and the free Python playground (#code). */
+/* Coding: Python exercise cards inside lab pages (kind "code") and the code playground (#code, #code/<language>). */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
 const draftKey = id => `dscCode_${(STEM.state.user || {}).id || 'guest'}_${id}`;
@@ -53,40 +53,64 @@ STEM.mountCodeLab = (article, l) => wire(article.querySelector('.codepanel'), {
   }
 });
 
-/* ---------- Playground ---------- */
-const EXAMPLES = [
-  ['Hello and input', 'name = input("What is your name? ")\nprint("Selam,", name + "!")\nprint("Welcome to the Askolar coding lab.")\n', 'Abebe'],
-  ['Times table (loops)', 'n = 7\nfor i in range(1, 11):\n    print(n, "x", i, "=", n * i)\n', ''],
-  ['Falling ball (physics graph)', 'import matplotlib.pyplot as plt\n\ng = 9.8          # m/s²\ntimes = [t / 10 for t in range(0, 31)]   # 0 to 3 seconds\ndistance = [0.5 * g * t**2 for t in times]\n\nfor t, d in zip(times[::5], distance[::5]):\n    print(f"after {t:.1f} s the ball has fallen {d:.1f} m")\n\nplt.plot(times, distance)\nplt.xlabel("Time (s)")\nplt.ylabel("Distance fallen (m)")\nplt.title("A ball dropped from rest")\nplt.show()\n', ''],
-  ['Rolling two dice (probability)', 'import random\nimport matplotlib.pyplot as plt\n\nrolls = 1000\ncounts = {total: 0 for total in range(2, 13)}\nfor _ in range(rolls):\n    counts[random.randint(1, 6) + random.randint(1, 6)] += 1\n\nfor total, c in counts.items():\n    print(total, "#" * (c // 10))\n\nplt.bar(list(counts.keys()), list(counts.values()))\nplt.xlabel("Total of two dice")\nplt.ylabel("How many times")\nplt.show()\n', ''],
-  ['Savings that grow (compound interest)', 'birr = 1000      # starting savings\nrate = 0.07      # 7% interest each year\n\nfor year in range(1, 11):\n    birr = birr * (1 + rate)\n    print("Year", year, ":", round(birr, 2), "birr")\n', ''],
-  ['Lake Tana fish population (biology)', '# A simple model: fish grow by 30% a year, but the lake can hold at most 5000.\nimport matplotlib.pyplot as plt\n\nfish = 200\ncapacity = 5000\nyears, sizes = [], []\nfor year in range(25):\n    years.append(year)\n    sizes.append(fish)\n    fish = fish + 0.3 * fish * (1 - fish / capacity)\n\nprint("After 25 years:", round(fish), "fish")\nplt.plot(years, sizes)\nplt.xlabel("Year")\nplt.ylabel("Number of fish")\nplt.show()\n', '']
-];
-
+/* ---------- Playground: Python, JavaScript, web pages and SQL ---------- */
+const BADGE = { python: 'Py', javascript: 'JS', web: '</>', sql: 'SQL' };
+const pgKey = id => id === 'python' ? 'playground' : 'playground-' + id;
+let pgStop = null;
+STEM.onLeave.push(() => { if (pgStop) { pgStop(); pgStop = null; } });
+const savedKey = id => id === 'python' ? 'playground-saved' : 'playground-saved-' + id;
 STEM.pages.push({
-  name: 'code', match: r => r === 'code' ? {} : null,
-  render(el) {
+  name: 'code', match: r => { if (r === 'code') return { lang: load('dscCodeLang', 'python') }; const m = /^code\/([a-z]+)$/.exec(r); return m && STEM.langs[m[1]] ? { lang: m[1] } : null; },
+  title: () => 'Code playground',
+  render(el, { lang: id }) {
+    const L = STEM.langs[id] || STEM.langs.python; id = L.id; save('dscCodeLang', id);
     const subj = STEM.state.subjects.find(s => s.id === 'coding');
-    el.innerHTML = ui.band('Python playground', 'Write and run real Python code in your browser. Try an example, change it, and see what happens.', subj ? subj.color : '#0e8a8a') + `<div class="band"><div class="wrap">
-      <div class="row between"><label class="inline">Example <select class="ex">${EXAMPLES.map((x, i) => `<option value="${i}">${E(x[0])}</option>`).join('')}<option value="mine">My saved code</option></select></label>
-        <div class="row"><button class="btn ghost sv">Save my code</button><button class="btn ghost dl">Download .py</button>${subj ? `<a class="btn ghost" href="#coding">Coding exercises</a>` : ''}</div></div>
-      <div class="codepanel big">${panelHTML(false)}</div>
-      <p class="note">Python runs on your own device, so nothing is sent away. The first run downloads Python (about 10 MB), so it can be slow on a weak connection. After that it is fast.</p>
+    el.innerHTML = ui.band('Code playground', 'Write and run real code in your browser: Python, JavaScript, web pages and SQL. Pick a language, try an example, change it and see what happens.', subj ? subj.color : '#0e8a8a') + `<div class="band"><div class="wrap">
+      <nav class="langtabs" aria-label="Language">${STEM.langList.map(k => { const x = STEM.langs[k]; return `<a href="#code/${k}" class="langtab${k === id ? ' on' : ''}" style="--lc:${x.color}" ${k === id ? 'aria-current="page"' : ''}><span class="lb">${E(BADGE[k])}</span><span><b>${E(x.name)}</b><small>${E(x.note)}</small></span></a>`; }).join('')}</nav>
+      <div class="row between pgbar"><label class="inline">Example <select class="ex">${L.examples.map((x, i) => `<option value="${i}">${E(x[0])}</option>`).join('')}<option value="mine">My saved code</option></select></label>
+        <div class="row"><button class="btn ghost sv">Save my code</button><button class="btn ghost dl">Download .${L.ext}</button>${subj && id === 'python' ? `<a class="btn ghost" href="#coding">Coding exercises</a>` : ''}</div></div>
+      <div class="codepanel big lang-${id}">
+        ${L.page ? `<div class="websplit"><div class="codebox"></div><div class="webpane"><div class="webbar"><b>Preview</b><label class="inline"><input type="checkbox" class="livep" checked> Update as I type</label></div><iframe class="webframe" title="Preview of your web page"></iframe></div></div>` : '<div class="codebox"></div>'}
+        <div class="row coderow"><button class="btn y run">▶ Run</button><button class="btn ghost stop" hidden>Stop</button><button class="btn ghost rst">Reset code</button><button class="btn ghost ask">Ask the tutor</button><span class="note kbd">Ctrl + Enter runs your code</span></div>
+        ${L.input ? `<details class="inbox"><summary>Program input <small class="muted">(for ${id === 'python' ? 'input()' : 'prompt()'}, one answer per line)</small></summary><textarea class="pin" rows="3" spellcheck="false"></textarea></details>` : ''}
+        <pre class="console" aria-live="polite" data-status=""></pre><div class="plots"></div>
+      </div>
+      <p class="note">${E(L.first)} Your code runs on your own device, so nothing is sent away.</p>
     </div></div>`;
-    const box = el.querySelector('.codepanel');
-    const mine = load(draftKey('playground-saved'), '');
-    const w = wire(box, { id: 'playground', starter: EXAMPLES[0][1], subjectId: 'coding' });
-    if (!load(draftKey('playground'), '')) { w.editor.set(EXAMPLES[0][1]); box.querySelector('.pin').value = EXAMPLES[0][2]; }
+    const box = el.querySelector('.codepanel'), out = STEM.codeOutput(box), b = sel => box.querySelector(sel), pin = b('.pin'), frame = b('.webframe');
+    const starter = L.examples[0][1];
+    const ed = STEM.editor(b('.codebox'), { value: load(draftKey(pgKey(id)), starter), lang: id, onRun: () => go(), onChange: v => { save(draftKey(pgKey(id)), v); if (L.page) livePreview(); } });
+    if (pin && !load(draftKey(pgKey(id)), '')) pin.value = L.examples[0][2] || '';
+    const busy = on => { b('.run').disabled = on; b('.stop').hidden = !on; };
+    let t = null;
+    const showPage = scripts => STEM.webPreview(frame, ed.get(), { scripts, onOut: x => out.out(x), onErr: x => out.out(x, 'err') });
+    const livePreview = () => { if (!b('.livep').checked) return; clearTimeout(t); t = setTimeout(() => showPage(false), 500); };
+    async function go() {
+      if (L.page) { out.clear(); showPage(true); out.status('Running your page. Messages from console.log() appear here.'); return; }
+      if (L.busy) { ui.toast('Another program is still running. Press Stop first.'); return; }
+      out.clear(); busy(true); out.status('Starting…');
+      const r = await L.run({ code: ed.get(), input: pin ? pin.value : '', onOut: x => out.out(x), onErr: x => out.out(x, 'err'), onStatus: x => out.status(x) });
+      busy(false); out.status('');
+      if (r.error) out.out(r.error, 'err');
+      out.images(r.images);
+      if ((r.tables || []).length) b('.plots').insertAdjacentHTML('beforeend', STEM.renderTables(r.tables));
+      if (!r.error && !out.text().trim() && !(r.images || []).length && !(r.tables || []).length) out.out(id === 'javascript' ? '(Your program ran but showed nothing. Use console.log() to show results.)' : '(Your program ran but printed nothing. Use print() to show results.)', 'muted');
+    }
+    if (L.page) { showPage(false); out.status('Press Run to run the scripts on your page.'); }
+    b('.run').onclick = () => go();
+    b('.stop').onclick = () => L.stop && L.stop('Stopped by you.');
+    b('.rst').onclick = async () => { if (await ui.confirm('Go back to the starting code? Your changes will be lost.', 'Reset')) { ed.set(starter); save(draftKey(pgKey(id)), starter); out.clear(); if (L.page) showPage(false); } };
+    b('.ask').onclick = () => STEM.tutor.open({ subjectId: 'coding', code: { code: ed.get(), output: out.text(), language: L.name } });
     el.querySelector('.ex').onchange = e => {
       const v = e.target.value;
-      if (v === 'mine') { if (!load(draftKey('playground-saved'), '')) { ui.toast('You have not saved any code yet'); return; } w.editor.set(load(draftKey('playground-saved'), '')); }
-      else { w.editor.set(EXAMPLES[+v][1]); box.querySelector('.pin').value = EXAMPLES[+v][2]; if (EXAMPLES[+v][2]) box.querySelector('.inbox').open = true; }
-      save(draftKey('playground'), w.editor.get());
+      if (v === 'mine') { const m = load(draftKey(savedKey(id)), ''); if (!m) { ui.toast('You have not saved any code yet'); return; } ed.set(m); }
+      else { const x = L.examples[+v]; ed.set(x[1]); if (pin) { pin.value = x[2] || ''; if (x[2]) b('.inbox').open = true; } }
+      save(draftKey(pgKey(id)), ed.get()); out.clear(); if (L.page) showPage(false);
     };
-    el.querySelector('.sv').onclick = () => { save(draftKey('playground-saved'), w.editor.get()); ui.toast('Saved on this device. Choose “My saved code” to open it again.'); };
-    el.querySelector('.dl').onclick = () => ui.download('my_program.py', w.editor.get(), 'text/x-python');
+    el.querySelector('.sv').onclick = () => { save(draftKey(savedKey(id)), ed.get()); ui.toast('Saved on this device. Choose “My saved code” to open it again.'); };
+    el.querySelector('.dl').onclick = () => ui.download((L.page ? 'my_page.' : 'my_program.') + L.ext, ed.get(), L.mime);
+    pgStop = () => { if (L.busy && L.stop) L.stop('Stopped.'); };
     STEM.tutor.showFab('coding');
-    void mine;
   }
 });
 })();

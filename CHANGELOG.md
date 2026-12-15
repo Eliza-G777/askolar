@@ -1,5 +1,14 @@
 # Changelog
 
+## Askolar 2.0: coding in four languages, and pages that update themselves (December 2026)
+
+**One small database migration:** `20261216120000_askolar_live.sql` (adds 22 tables to Supabase Realtime; no policy changes, nothing deleted; answer keys, secrets, family codes, the audit log, AI usage, settings and profiles are left out; in `ALL_IN_ONE.sql`).
+
+- **Code playground in four languages** (`#code`, `#code/python`, `#code/javascript`, `#code/web`, `#code/sql`): Python as before; JavaScript in a worker that can be stopped (console.log, prompt() reads the program input, await works, errors name the line); Web page (HTML, CSS and JavaScript) with a preview that updates as you type, scripts only on Run, inside a sandboxed frame that cannot reach the account or storage; SQL with SQLite (sql.js 1.10.3 from jsDelivr), results as tables, a fresh database each run. Each language has its own examples, drafts, saved code and download; the editor indents the way each language expects. The AI tutor is told which language it is reading. "Python playground" is now "Code playground" in every menu.
+- **Pages update themselves** (`assets/js/live.js`): when the database reports a change this person may see (Supabase Realtime applies row-level security), the page redraws in place without jumping or blinking. Also on returning to the tab, coming back online and every few minutes as a fallback. Never while typing, with a dialog open or a lab running; if the person changed something on the page, "New updates · Show" appears instead. Labs, code, exams and the AI studio are never redrawn. A pending account switches to the real one by itself when approved.
+- **New versions switch on by themselves:** the site checks for an update every 10 minutes and when the tab comes back, and switches over at a safe moment or on the next page change.
+- Tests: `tests/e2e/regression_code_live.py` (29 checks) and `tests/sql/live_test.sql`.
+
 ## Askolar 2.0: open-source labs, subject pages, product menus, tutor marketplace, one login (December 2026)
 
 **One small database migration:** `20261215130000_askolar_tutor_market.sql` (a price per hour for tutors; in `ALL_IN_ONE.sql`).

@@ -8,25 +8,32 @@ const app = STEM.app = {
   canRegister: () => { try { return !!navigator.serviceWorker && (location.protocol === 'https:' && !/claudeusercontent|claude\.ai/.test(location.host) || location.hostname === 'localhost'); } catch (e) { return false; } }
 };
 
-/* ---------- Offline support ---------- */
+/* ---------- Offline support and automatic updates ----------
+   A new version of the site installs itself in the background. It is switched on straight away when nothing would be
+   lost (no typing, no running lab, no exam), otherwise on the next page change, so nobody has to press reload. */
+let updateReady = false;
+const applyUpdate = () => {
+  updateReady = true;
+  if (STEM.live && STEM.live.quiet()) { location.reload(); return; }
+  showUpdate();
+};
+window.addEventListener('hashchange', () => { if (updateReady) location.reload(); }, true);
 if (app.canRegister()) try {
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'brana-updated') showUpdate(); });
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) { hadController = true; return; } applyUpdate(); });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then(reg => {
-      reg.addEventListener('updatefound', () => {
-        const w = reg.installing; if (!w) return;
-        w.addEventListener('statechange', () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
-        });
-      });
-      setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+      const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+      navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'brana-updated') check(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 10 * 60 * 1000);
     }).catch(e => console.warn('Offline support is off:', e));
   });
 } catch (e) { console.warn('Offline support is off:', e); }
 const showUpdate = () => {
   if ($('#updbar')) return;
   const b = document.createElement('div'); b.id = 'updbar'; b.className = 'appbar';
-  b.innerHTML = `<span>A new version of Askolar is ready.</span><button class="btn y sm">Update now</button><button class="linkbtn">Later</button>`;
+  b.innerHTML = `<span>A new version of Askolar is ready. It will switch on when you open another page.</span><button class="btn y sm">Update now</button><button class="linkbtn">Later</button>`;
   b.querySelector('.btn').onclick = () => location.reload();
   b.querySelector('.linkbtn').onclick = () => b.remove();
   document.body.appendChild(b);

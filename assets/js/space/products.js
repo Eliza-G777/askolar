@@ -25,7 +25,7 @@ try { SW = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {
 
 // Which product a page belongs to, so the right menu item is marked
 const OWN = [
-  ['create', r => r === 'studio' || r === 'projects' || r.startsWith('projects/') || r === 'profile' || r.startsWith('project-') || r.startsWith('u-') || r === 'code' || r === 'ai'],
+  ['create', r => r === 'studio' || r === 'projects' || r.startsWith('projects/') || r === 'profile' || r.startsWith('project-') || r.startsWith('u-') || r === 'code' || r.startsWith('code/') || r === 'ai'],
   ['school', r => r === 'schools' || r.startsWith('s/')],
   ['explore', r => r === 'explore' || r === 'tutors' || r.startsWith('tutors/') || r === 'challenges' || r.startsWith('challenges/') || r === 'competitions' || r.startsWith('competition/') || r === 'community' || r.startsWith('community/') || r === 'blog' || r === 'club' || r === 'write' || /^(post|blog|write)-/.test(r)],
   ['studio', r => r === 'labs' || r === 'library' || r === 'reports' || r.startsWith('report-') || STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r)],

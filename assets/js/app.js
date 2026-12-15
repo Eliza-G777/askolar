@@ -178,21 +178,24 @@ STEM.route = async (opts = {}) => {
     const dyn = $('#dyn'); dyn.classList.add('on');
     let page = null, params = null;
     for (const p of STEM.pages) { params = p.match(r); if (params) { page = p; break; } }
-    const holder = document.createElement('div'); dyn.replaceChildren(holder);
+    // opts.soft (live updates): draw the new copy out of sight next to the old one, then swap, so the page does not blink or jump
+    const old = opts.soft && page && dyn.firstElementChild && (!page.roles || (u && page.roles.includes(u.role))) ? dyn.firstElementChild : null;
+    const holder = document.createElement('div'); if (old) { holder.className = 'softnext'; dyn.appendChild(holder); } else dyn.replaceChildren(holder);
     if (!page) { holder.innerHTML = ui.band('Page not found', 'That page does not exist.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; }
     else if (page.roles && !u && !STEM.authReady.done) { holder.innerHTML = ui.loading; await STEM.authReady; if (no === routeNo) return STEM.route(opts); return; }
     else if (page.roles && !u) { try { sessionStorage.setItem('dscNext', r); } catch (e) {} location.hash = 'login'; return; }
     else if (page.roles && !page.roles.includes(u.role)) { holder.innerHTML = ui.band('Not available', 'Your account does not have access to this page.') + '<div class="band"><div class="wrap"><a class="btn" href="#dashboard">Go to my dashboard</a></div></div>'; }
     else {
       const slow = setTimeout(() => {
-        if (no !== routeNo || !holder.isConnected) return;
+        if (old || no !== routeNo || !holder.isConnected) return;
         const w = document.createElement('div'); w.className = 'slowbar';
         w.innerHTML = `<span>This page is taking longer than usual. The internet may be slow.</span><button class="btn sm">Try again</button><a class="btn ghost sm" href="#home">Go home</a>`;
         w.querySelector('button').onclick = () => STEM.route(); holder.prepend(w);
       }, 10000);
-      try { await page.render(holder, params); } catch (e) { console.error(e); holder.innerHTML = ui.band('Something went wrong', E(ui.err(e))) + '<div class="band"><div class="wrap"><button class="btn" onclick="STEM.route()">Try again</button> <a class="btn ghost" href="#home">Go home</a></div></div>'; }
+      try { await page.render(holder, params); } catch (e) { console.error(e); if (old) { holder.remove(); return; } holder.innerHTML = ui.band('Something went wrong', E(ui.err(e))) + '<div class="band"><div class="wrap"><button class="btn" onclick="STEM.route()">Try again</button> <a class="btn ghost" href="#home">Go home</a></div></div>'; }
       clearTimeout(slow); const sb = holder.querySelector('.slowbar'); if (sb) sb.remove();
-      if (no !== routeNo) return;
+      if (no !== routeNo) { if (old) holder.remove(); return; }
+      if (old) { const y = window.scrollY; old.remove(); holder.className = ''; window.scrollTo(0, y); }
       title = page.title ? page.title(params) : page.name === 'subject' ? params.s.name : (holder.querySelector('h2') || {}).textContent || '';
     }
   }
@@ -201,6 +204,8 @@ STEM.route = async (opts = {}) => {
   if (STEM.renderTabbar) STEM.renderTabbar();
   if (STEM.markDrawer) STEM.markDrawer(); if (STEM.closeMenu) STEM.closeMenu();
   if (!opts.keepScroll) window.scrollTo(0, 0);
+  STEM.current = { r, page: fixed ? r : ((STEM.pages.find(p => { try { return p.match(r); } catch (e) { return false; } }) || {}).name || '') };
+  if (STEM.live) STEM.live.rendered(opts);
 };
 window.addEventListener('hashchange', () => STEM.route());
 // Clicking the link of the page you are already on reloads that page (no full reload needed if it got stuck).

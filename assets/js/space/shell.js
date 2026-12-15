@@ -67,7 +67,7 @@ const APPS = STEM.APPS = {
     { title: 'Projects', items: [it('projects', 'My projects', 'folder', '#my/studio/projects', LEARN, { match: r => r.startsWith('project-') || r === 'my/studio/allprojects' }),
       it('create', 'Start a project', 'plus', '#my/studio/create', LEARN), it('studios', 'Project studios', 'cube', '#my/studio/studios', EVERY, { match: r => isStudio(r) }),
       it('templates', 'Templates', 'bookmark', '#my/studio/templates', LEARN), it('drafts', 'Drafts', 'pen', '#my/studio/drafts', LEARN), it('published', 'Published', 'check', '#my/studio/published', LEARN)] },
-    { title: 'Make', items: [it('code', 'Python playground', 'code', '#code', EVERY), it('ai', 'AI studio', 'spark', '#ai'), it('portfolio', 'My portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' })] }] },
+    { title: 'Make', items: [it('code', 'Code playground', 'code', '#code', EVERY, { match: r => r === 'code' || r.startsWith('code/') }), it('ai', 'AI studio', 'spark', '#ai'), it('portfolio', 'My portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' })] }] },
   // Tutors: tutors run their profile and requests; students and parents find a tutor; teachers can look
   tutors: { roles: EVERY, groups: [
     { title: 'My tutoring', roles: TUTOR, items: [it('overview', 'Overview', 'grid', '#my/tutors', TUTOR), it('profile', 'My tutor profile', 'user', '#my/tutors/profile', TUTOR),
@@ -182,7 +182,7 @@ const OWNER = [
   ['admin', r => r === 'admin' || r === 'setup' || r.startsWith('my/admin')],
   ['school', r => r.startsWith('my/school')],
   ['family', r => r.startsWith('my/family')],
-  ['create', r => r.startsWith('my/studio') || r.startsWith('my/projects') || r.startsWith('project-') || r === 'code' || r === 'ai' || isStudio(r)],
+  ['create', r => r.startsWith('my/studio') || r.startsWith('my/projects') || r.startsWith('project-') || r === 'code' || r.startsWith('code/') || r === 'ai' || isStudio(r)],
   ['home', r => r === 'profile' || r === 'certificates' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username)],
   ['studio', r => r.startsWith('my/labs') || r === 'library' || r === 'reports' || r.startsWith('report-') || r === 'certificates' || isSubject(r) || isLab(r)],
   ['academy', r => r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],

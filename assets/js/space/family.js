@@ -14,12 +14,12 @@ P.create = P.create || {};
 ['projects', 'allprojects', 'create', 'studios', 'templates', 'drafts', 'published'].forEach(k => Object.defineProperty(P.create, k, { get: () => P.studio && P.studio[k], enumerable: true, configurable: true }));
 P.create.overview = async (el, u, rest) => {
   if (!['student', 'teacher', 'admin', 'educator'].includes(u.role)) {
-    el.innerHTML = D.head('Studio', 'Write and run Python, and try the project studios.') + tiles([['#code', 'code', 'Python playground', 'Write code and run it in the browser', '#ea580c'], ['#my/studio/studios', 'cube', 'Project studios', 'Build circuits, models and more', '#2563eb']]);
+    el.innerHTML = D.head('Studio', 'Write and run code in four languages, and try the project studios.') + tiles([['#code', 'code', 'Code playground', 'Python, JavaScript, web pages and SQL', '#ea580c'], ['#my/studio/studios', 'cube', 'Project studios', 'Build circuits, models and more', '#2563eb']]);
     return;
   }
   await P.studio.projects(el, u, rest);
   const head = el.querySelector('.dhead, h2'); const box = document.createElement('div');
-  box.innerHTML = tiles([['#my/studio/create', 'plus', 'Start a project', 'From a studio or a template', '#ea580c'], ['#code', 'code', 'Python playground', 'Write and run code', '#0f766e'],
+  box.innerHTML = tiles([['#my/studio/create', 'plus', 'Start a project', 'From a studio or a template', '#ea580c'], ['#code', 'code', 'Code playground', 'Python, JavaScript, web pages, SQL', '#0f766e'],
     ['#ai', 'spark', 'AI studio', 'Make practice and ideas with AI', '#7c3aed'], ['#profile', 'user', 'My portfolio', 'What you choose to show', '#4338ca']]);
   const after = el.querySelector('.dstats') || (head && head.closest('.dhead')) || el.firstElementChild;
   if (after && after.parentNode === el) after.insertAdjacentElement('afterend', box.firstElementChild); else el.prepend(box.firstElementChild);
@@ -68,9 +68,9 @@ const landing = (id, render) => {
 };
 const go = (p, label) => me() ? `<a class="btn y" href="#my/${p.path}">${label} ${ico('arrow')}</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#login">Log in</a>`;
 landing('create', (el, p) => {
-  el.innerHTML = L.hero({ p, title: 'Learn it. Then <span class="hl">build it.</span>', lead: 'Studio is where ideas become things: write Python, build circuits and models in the project studios, and keep your best work in a portfolio you can share.',
+  el.innerHTML = L.hero({ p, title: 'Learn it. Then <span class="hl">build it.</span>', lead: 'Studio is where ideas become things: write code in Python, JavaScript, HTML or SQL, build circuits and models in the project studios, and keep your best work in a portfolio you can share.',
     ctas: go(p, 'Open Studio'), visual: L.frame(`<pre class="lcode">import math\n\n# How long does a pendulum swing?\nL = 1.2   # metres\ng = 9.81\nT = 2 * math.pi * math.sqrt(L / g)\nprint(round(T, 2), "seconds")</pre><p class="lout">2.2 seconds</p>`) }) +
-    L.sec('What you can make', '', L.feats([['code', 'Python playground', 'Write and run real Python in the browser, even on a slow connection.'], ['cube', 'Project studios', 'Build circuits, models and experiments, and save them as projects.'],
+    L.sec('What you can make', '', L.feats([['code', 'Code playground', 'Python, JavaScript, web pages and SQL, run right in the browser, even on a slow connection.'], ['cube', 'Project studios', 'Build circuits, models and experiments, and save them as projects.'],
       ['spark', 'AI studio', 'Ask for practice, ideas and explanations, checked by you.'], ['user', 'Portfolio', 'Choose what to show: projects, certificates and competition results.']])) +
     L.cta(p, 'Make your first project today.') + L.others('create');
 });

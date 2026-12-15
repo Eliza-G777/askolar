@@ -40,7 +40,7 @@ async def main():
 
         # product menus
         await go('home', 1200)
-        for pid, word in [('academy', 'Courses'), ('create', 'Python playground'), ('explore', 'Competitions'), ('school', 'Find your school')]:
+        for pid, word in [('academy', 'Courses'), ('create', 'Code playground'), ('explore', 'Competitions'), ('school', 'Find your school')]:
             await pg.hover(f'#nav .pdd[data-p="{pid}"]'); await pg.wait_for_timeout(500)
             t = await pg.inner_text(f'#nav .pdd[data-p="{pid}"] .ddmenu')
             check(word in t, f'the {pid} menu shows what is inside')

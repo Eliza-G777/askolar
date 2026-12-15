@@ -9,7 +9,7 @@ const me = () => STEM.state.user;
 const PRODUCT_IDS = ['academy', 'studio', 'create', 'explore', 'school'];
 // what each product means for each kind of account (one short line)
 const LINE = {
-  student: { academy: 'Your classes, courses, homework, exams and marks', studio: 'Experiments and simulations in every science', create: 'Python, projects and your portfolio', explore: 'Competitions, tutors, clubs and the community', school: 'Your school: calendar, notices, report cards' },
+  student: { academy: 'Your classes, courses, homework, exams and marks', studio: 'Experiments and simulations in every science', create: 'Coding, projects and your portfolio', explore: 'Competitions, tutors, clubs and the community', school: 'Your school: calendar, notices, report cards' },
   teacher: { academy: 'Classes, courses, exams and marking', studio: 'Show labs in class and assign them', create: 'Python and projects with your students', explore: 'Competitions, clubs and tutors', school: 'Attendance, gradebook, report cards and your school' },
   parent: { academy: 'What your child learns', studio: 'Try the labs with your child', create: 'Projects your child can make', explore: 'Find a checked tutor, competitions and clubs', school: 'Your children: marks, attendance and report cards' },
   tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', create: 'Python and projects', explore: 'Your tutor profile, requests and the community', school: 'Schools on Askolar' },

@@ -57,7 +57,7 @@ async function ask(q, codeCtx) {
   state.msgs.push({ role: 'user', content: q }); persist(); draw(true);
   const form = panel.querySelector('.tform button'); form.disabled = true;
   try {
-    const body = codeCtx ? { mode: 'code', subject_id: state.subjectId, lab_id: state.labId, code: codeCtx.code, output: codeCtx.output, question: q }
+    const body = codeCtx ? { mode: 'code', subject_id: state.subjectId, lab_id: state.labId, code: codeCtx.code, output: codeCtx.output, language: codeCtx.language || 'Python', question: q }
       : { mode: 'tutor', subject_id: state.subjectId, lab_id: state.labId, context: state.context, messages: state.msgs.filter(m => !m.error).map(({ role, content }) => ({ role, content })) };
     const r = await store().ai(body);
     state.msgs.push({ role: 'assistant', content: r.reply });

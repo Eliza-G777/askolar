@@ -121,9 +121,12 @@ STEM.python = {
 };
 
 /* ---------- Editor ---------- */
-STEM.editor = (host, { value = '', onRun, onChange, rows = 14 } = {}) => {
+STEM.editor = (host, { value = '', onRun, onChange, rows = 14, lang = 'python' } = {}) => {
+  // lang: a key of STEM.langs (assets/js/coderun.js) for the indent size and the "indent the next line" rule
+  let L = (STEM.langs && STEM.langs[lang]) || { name: 'Python', tab: 4, indentAfter: /:\s*$/ };
+  let IND = ' '.repeat(L.tab || 4);
   host.classList.add('ed');
-  host.innerHTML = `<div class="gutter" aria-hidden="true"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code" rows="${rows}"></textarea>`;
+  host.innerHTML = `<div class="gutter" aria-hidden="true"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="${L.name} code" rows="${rows}"></textarea>`;
   const ta = host.querySelector('textarea'), gut = host.querySelector('.gutter');
   ta.value = value;
   const nums = () => { const n = ta.value.split('\n').length; if (gut.childElementCount !== n) gut.innerHTML = Array.from({ length: n }, (_, i) => `<span>${i + 1}</span>`).join(''); gut.scrollTop = ta.scrollTop; };
@@ -137,23 +140,24 @@ STEM.editor = (host, { value = '', onRun, onChange, rows = 14 } = {}) => {
     if (e.key === 'Tab') {
       e.preventDefault();
       const ls = v.lastIndexOf('\n', s - 1) + 1;
-      if (e.shiftKey) { const m = /^ {1,4}/.exec(v.slice(ls)); if (m) { ta.setRangeText('', ls, ls + m[0].length, 'start'); ta.selectionStart = ta.selectionEnd = Math.max(ls, s - m[0].length); ta.dispatchEvent(new Event('input', { bubbles: true })); } }
+      if (e.shiftKey) { const m = new RegExp('^ {1,' + IND.length + '}').exec(v.slice(ls)); if (m) { ta.setRangeText('', ls, ls + m[0].length, 'start'); ta.selectionStart = ta.selectionEnd = Math.max(ls, s - m[0].length); ta.dispatchEvent(new Event('input', { bubbles: true })); } }
       else if (s !== en && v.slice(s, en).includes('\n')) {
-        const block = v.slice(ls, en).split('\n').map(l => '    ' + l).join('\n'); ta.setRangeText(block, ls, en, 'select'); ta.dispatchEvent(new Event('input', { bubbles: true }));
-      } else insert('    ', s, en);
+        const block = v.slice(ls, en).split('\n').map(l => IND + l).join('\n'); ta.setRangeText(block, ls, en, 'select'); ta.dispatchEvent(new Event('input', { bubbles: true }));
+      } else insert(IND, s, en);
       return;
     }
     if (e.key === 'Enter' && !e.shiftKey) {
       const ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s), ind = /^\s*/.exec(line)[0];
-      e.preventDefault(); insert('\n' + ind + (/:\s*$/.test(line) ? '    ' : ''), s, en);
+      e.preventDefault(); insert('\n' + ind + (L.indentAfter && L.indentAfter.test(line) ? IND : ''), s, en);
     }
     if (e.key === 'Backspace' && s === en) {
       const ls = v.lastIndexOf('\n', s - 1) + 1, before = v.slice(ls, s);
-      if (before.length && /^ +$/.test(before) && before.length % 4 === 0) { e.preventDefault(); ta.setRangeText('', s - 4, s, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (before.length && /^ +$/.test(before) && before.length % IND.length === 0) { e.preventDefault(); ta.setRangeText('', s - IND.length, s, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
     }
   });
   nums(); requestAnimationFrame(fit);
-  return { get: () => ta.value, set: v => { ta.value = v; nums(); fit(); }, focus: () => ta.focus(), el: ta };
+  return { get: () => ta.value, set: v => { ta.value = v; nums(); fit(); }, focus: () => ta.focus(), el: ta,
+    setLang(k) { L = (STEM.langs && STEM.langs[k]) || L; IND = ' '.repeat(L.tab || 4); ta.setAttribute('aria-label', L.name + ' code'); ta.style.tabSize = L.tab || 4; } };
 };
 
 /* ---------- Output panel helper ---------- */

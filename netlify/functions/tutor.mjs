@@ -193,7 +193,8 @@ Reply with JSON only: {"questions":[{"question":"...","options":["...","...","..
 
     let messages;
     if (mode === 'code') {
-      messages = [{ role: 'user', content: `I am working on this Python code:\n\`\`\`python\n${clip(body.code, 6000)}\n\`\`\`\nWhen I run it, I get:\n\`\`\`\n${clip(body.output, 2500) || '(no output)'}\n\`\`\`\n${clip(body.question, 600) || 'Please help me understand what is wrong and give me a hint to fix it. Do not rewrite the whole program for me.'}` }];
+      const LANG = { Python: 'python', JavaScript: 'javascript', 'Web page': 'html', SQL: 'sql' }, lang = Object.prototype.hasOwnProperty.call(LANG, body.language) ? body.language : 'Python';
+      messages = [{ role: 'user', content: `I am working on this ${lang === 'Web page' ? 'web page (HTML, CSS and JavaScript)' : lang} code:\n\`\`\`${LANG[lang]}\n${clip(body.code, 6000)}\n\`\`\`\nWhen I run it, I get:\n\`\`\`\n${clip(body.output, 2500) || '(no output)'}\n\`\`\`\n${clip(body.question, 600) || 'Please help me understand what is wrong and give me a hint to fix it. Do not rewrite the whole program for me.'}` }];
     } else {
       messages = cleanMessages(body.messages);
       if (!messages.length || messages[messages.length - 1].role !== 'user') return json({ error: 'Type a question first.' }, 400);

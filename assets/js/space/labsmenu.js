@@ -31,7 +31,7 @@ STEM.labsMenu = {
     return `${ask}<div class="lmfind"><label class="lmsearch">${ico('search')}<input type="search" class="lmq2" placeholder="Search all labs" aria-label="Search all labs" autocomplete="off"></label>
       <div class="lmgrades" role="group" aria-label="Grade">${['', 9, 10, 11, 12].map(g => `<button type="button" data-g="${g}" aria-pressed="${g === ''}">${g === '' ? 'All grades' : 'Grade ' + g}</button>`).join('')}</div></div>
       <div class="lmbody"></div>
-      <div class="lmfoot"><a class="ddall" href="#my/labs/labs">All labs by subject</a><a class="ddall" href="#code">Python playground</a><a class="ddall" href="#library">Simulation library</a><a class="ddall" href="#labs">Everything in Labs →</a></div>`;
+      <div class="lmfoot"><a class="ddall" href="#my/labs/labs">All labs by subject</a><a class="ddall" href="#code">Code playground</a><a class="ddall" href="#library">Simulation library</a><a class="ddall" href="#labs">Everything in Labs →</a></div>`;
   },
   async wire(menu, u) {
     const st = { q: '', g: 0, intent: u ? getIntent(u) : null };
