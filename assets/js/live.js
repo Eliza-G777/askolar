@@ -12,11 +12,11 @@ const ui = STEM.ui;
 // Pages that show shared information that changes while you look at it. Labs, code, exams being taken, the AI
 // studio and editors are left out on purpose: those are workspaces, not views.
 const LIVE = new Set(['dashboard', 'my', 'class', 'classes', 'competitions', 'competition', 'community-page', 'reports', 'results', 'students', 'student',
-  'admin', 'schools', 'course-report', 'certificates', 'product-tutors', 'assignment', 'learn', 'exams', 'course', 'schoolsite', 'post']);
+  'admin', 'schools', 'course-report', 'certificates', 'product-tutors', 'assignment', 'learn', 'exams', 'course', 'schoolsite', 'post', 'lectures']);
 // Tables whose changes are worth a redraw. Answer keys, secrets, audit logs and usage counters are never listened to.
 const TABLES = ['class_posts', 'post_comments', 'assignments', 'submissions', 'attendance', 'assessment_scores', 'report_cards', 'attempts', 'exams',
   'competitions', 'competition_entries', 'tutor_requests', 'tutor_messages', 'school_events', 'school_requests', 'memberships', 'class_members',
-  'news', 'lab_reports', 'projects', 'certificates'];
+  'news', 'lab_reports', 'projects', 'certificates', 'course_announcements', 'lecture_questions', 'lessons', 'course_units'];
 const POLL_MS = 60000, STALE_MS = 3 * 60000, SAFE_MS = 15 * 60000;
 
 let touched = false, pending = false, lastDraw = Date.now(), hiddenAt = 0, channel = null, rtOK = false, debounce = null, pill = null, chUser = '';

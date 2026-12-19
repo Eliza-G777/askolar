@@ -4,16 +4,6 @@ const cc = c => (STEM.ui.subj(c.subject_id) || {}).color && c.subject_id ? STEM.
 const ui = STEM.ui, { E, subj, fmtDate } = ui, store = () => STEM.store;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// YouTube links become privacy-friendly embeds; other https links embed as they are
-const embedURL = u => {
-  u = String(u || '').trim(); if (!/^https:\/\//i.test(u)) return '';
-  const y = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i.exec(u);
-  return y ? `https://www.youtube-nocookie.com/embed/${y[1]}` : u;
-};
-const resourcesHTML = t => {
-  const rows = String(t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [a, b] = l.includes('|') ? l.split('|').map(x => x.trim()) : [l, l]; return /^https:\/\//i.test(b) ? `<li><a href="${E(b)}" target="_blank" rel="noopener">${E(a)} ↗</a></li>` : `<li>${E(a)}</li>`; });
-  return rows.length ? `<h3 class="sec">Resources</h3><ul class="res">${rows.join('')}</ul>` : '';
-};
 const pctOf = (done, total) => total ? Math.round(100 * done / total) : 0;
 
 /* used on the student dashboard */
@@ -43,9 +33,9 @@ STEM.pages.push({
     const grades = [...new Set(courses.map(c => c.grade).filter(Boolean))].sort();
     const st = learnFilter;
     const card = (c, i) => { const n = details[i].lessons.length, done = prog.filter(p => p.course_id === c.id).length, col = cc(c);
-      return `<a class="ccard" href="#course-${E(c.id)}" style="--c:${E(col)}">${STEM.logos.html(c.logo, col, c.subject_id, 'logo')}<div class="cmeta"><small>${c.grade ? E(c.grade) : 'All grades'}${c.published ? '' : ' · <b>Draft</b>'}${done && done >= n ? ' · <b class="okc">Completed</b>' : done ? ' · In progress' : ''}</small><b>${E(c.title)}</b></div>
+      return `<a class="ccard" href="#course-${E(c.id)}" style="--c:${E(col)}">${STEM.logos.html(c.logo, col, c.subject_id, 'logo')}<div class="cmeta"><small>${c.code ? '<b class="ccode">' + E(c.code) + '</b> · ' : ''}${c.grade ? E(c.grade) : 'All grades'}${c.published ? '' : ' · <b>Draft</b>'}${done && done >= n ? ' · <b class="okc">Completed</b>' : done ? ' · In progress' : ''}</small><b>${E(c.title)}</b></div>
         <span class="cdesc">${E(c.description)}</span><span class="rsum" data-rsum="course:${E(c.id)}" data-title="${E(c.title)}"></span>
-        <div class="cfoot"><small>${n} lesson${n === 1 ? '' : 's'}${details[i].assignments.length ? ` · ${details[i].assignments.length} assignment${details[i].assignments.length > 1 ? 's' : ''}` : ''}</small>${ui.bar(done, n || 1, col)}</div></a>`; };
+        <div class="cfoot"><small>${n} lecture${n === 1 ? '' : 's'}${details[i].assignments.length ? ` · ${details[i].assignments.length} assignment${details[i].assignments.length > 1 ? 's' : ''}` : ''}</small>${ui.bar(done, n || 1, col)}</div></a>`; };
     const draw = () => {
       const q = st.q.toLowerCase();
       const pick = courses.map((c, i) => [c, i]).filter(([c]) => (!st.subject || (st.subject === '_' ? !subjects.some(sb => sb.id === c.subject_id) : c.subject_id === st.subject)) && (!st.grade || c.grade === st.grade) && (!q || (c.title + ' ' + c.description).toLowerCase().includes(q)));
@@ -65,64 +55,7 @@ STEM.pages.push({
   }
 });
 
-/* ---------- Course page ---------- */
-STEM.pages.push({
-  name: 'course', match: r => r.startsWith('course-') && !r.startsWith('course-edit-') && !r.startsWith('course-report-') ? { id: r.slice(7) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
-  async render(el, { id }) {
-    const staff = ui.isStaff();
-    let d; try { d = await store().getCourse(id); } catch (e) { el.innerHTML = ui.band('Course not found') + '<div class="band"><div class="wrap"><a href="#learn">All courses</a></div></div>'; return; }
-    const { course: c, lessons, assignments } = d;
-    const [prog, subs] = await Promise.all([store().myLessonProgress(), store().mySubmissions()]);
-    const done = new Set(prog.filter(p => p.course_id === id).map(p => p.lesson_id)), next = lessons.find(l => !done.has(l.id)) || lessons[0];
-    const sub = aid => subs.find(s => s.assignment_id === aid);
-    el.innerHTML = ui.band(E(c.title), `${E(subj(c.subject_id).name)}${c.grade ? ' · ' + E(c.grade) : ''}${c.published ? '' : ' · Draft'}`, cc(c)) + `<div class="band"><div class="wrap">
-      <div class="row between"><a class="btn ghost" href="#learn">← All courses</a>${staff ? `<div class="row"><a class="btn ghost" href="#course-report-${E(id)}">Progress report</a><a class="btn" href="#course-edit-${E(id)}">Edit course</a><button class="btn ghost del">Delete</button></div>` : ''}</div>
-      <div class="coursehead"><div><p class="lead">${E(c.description)}</p><div class="row"><span class="rsum" data-rsum="course:${E(id)}" data-title="${E(c.title)}"></span>${staff ? '' : STEM.stars.button('course', id, c.title)}</div>${ui.bar(done.size, lessons.length, cc(c))}<p class="note">${done.size} of ${lessons.length} lessons done</p></div>
-        ${next ? `<a class="btn y big" href="#lesson-${E(id)}-${E(next.id)}">${done.size ? 'Continue' : 'Start course'}</a>` : ''}</div>
-      <h3 class="sec">Lessons</h3>
-      <ol class="lessonlist">${lessons.map(l => `<li class="${done.has(l.id) ? 'done' : ''}"><a href="#lesson-${E(id)}-${E(l.id)}"><span class="lk">${done.has(l.id) ? '✓' : ''}</span><b>${E(l.title)}</b><small>${l.minutes} min${l.video_url ? ' · video' : ''}${l.lab_id ? ' · lab' : ''}${l.exam_id ? ' · exam' : ''}</small></a></li>`).join('') || '<li class="empty">No lessons yet.</li>'}</ol>
-      ${assignments.length ? `<h3 class="sec">Assignments</h3><div class="alist">${assignments.map(a => { const s = sub(a.id);
-        return `<a class="acard" href="#assignment-${E(a.id)}"><b>${E(a.title)}</b><small>${a.points} points${a.due_date ? ' · Due ' + fmtDate(a.due_date) : ''}${a.published ? '' : ' · hidden'}</small>${staff ? '<span class="badge soft">Mark work →</span>' : s ? (s.grade != null ? `<span class="badge ok">Graded ${s.grade}/${a.points}</span>` : '<span class="badge">Submitted</span>') : '<span class="badge soft">Not submitted</span>'}</a>`; }).join('')}</div>` : ''}
-    </div></div>`;
-    STEM.stars.fill(el);
-    const del = el.querySelector('.del');
-    if (del) del.onclick = async () => { if (!await ui.confirm('Delete this course with all its lessons, assignments and student work?', 'Delete', true)) return; try { await store().deleteCourse(id); ui.toast('Course deleted'); location.hash = 'learn'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };
-  }
-});
-
-/* ---------- Lesson ---------- */
-STEM.pages.push({
-  name: 'lesson', match: r => { if (!r.startsWith('lesson-')) return null; const rest = r.slice(7); return UUID.test(rest.slice(0, 36)) && rest[36] === '-' ? { cid: rest.slice(0, 36), lid: rest.slice(37) } : null; }, roles: ['student', 'teacher', 'admin', 'educator'],
-  async render(el, { cid, lid }) {
-    let d; try { d = await store().getCourse(cid); } catch (e) { el.innerHTML = ui.band('Lesson not found'); return; }
-    const { course: c, lessons } = d, i = lessons.findIndex(l => l.id === lid), l = lessons[i];
-    if (!l) { el.innerHTML = ui.band('Lesson not found') + `<div class="band"><div class="wrap"><a href="#course-${E(cid)}">Back to the course</a></div></div>`; return; }
-    const prog = await store().myLessonProgress(); const done = new Set(prog.map(p => p.lesson_id));
-    const lab = l.lab_id && STEM.state.labs.find(x => x.id === l.lab_id);
-    let exam = null; if (l.exam_id) { try { exam = (await store().listExams()).find(e => e.id === l.exam_id && (e.published || ui.isStaff())); } catch (e) {} }
-    const vid = embedURL(l.video_url), prev = lessons[i - 1], next = lessons[i + 1];
-    el.innerHTML = `<div class="band lessonband" style="--c:${E(cc(c))}"><div class="wrap lessonwrap">
-      <aside class="lside"><a href="#course-${E(cid)}" class="ctitle">← ${E(c.title)}</a><ol>${lessons.map(x => `<li class="${x.id === lid ? 'cur' : ''} ${done.has(x.id) ? 'done' : ''}"><a href="#lesson-${E(cid)}-${E(x.id)}"><span class="lk">${done.has(x.id) ? '✓' : ''}</span>${E(x.title)}</a></li>`).join('')}</ol></aside>
-      <article class="lmain">
-        <small class="muted">Lesson ${i + 1} of ${lessons.length} · ${l.minutes} min</small><h2>${E(l.title)}</h2>
-        ${vid ? `<div class="embed video"><iframe src="${E(vid)}" title="${E(l.title)}" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>` : ''}
-        <div class="lbody">${ui.richText(l.body)}</div>
-        ${lab ? `<a class="linkcard" href="#${E(lab.id)}" style="--c:${E(subj(lab.subject_id).color)}"><small>Lab for this lesson</small><b>${E(lab.title)}</b><span>Open the lab →</span></a>` : ''}
-        ${exam ? `<a class="linkcard" href="#exam-${E(exam.id)}" style="--c:#5a3fa8"><small>Check your understanding</small><b>${E(exam.title)}</b><span>Take the exam →</span></a>` : ''}
-        ${resourcesHTML(l.resources)}
-        <div class="row between lnav"><div>${prev ? `<a class="btn ghost" href="#lesson-${E(cid)}-${E(prev.id)}">← Previous lesson</a>` : ''}</div>
-          <div class="row"><button class="btn ghost askl">✦ Ask the tutor</button><button class="btn ${done.has(l.id) ? 'ghost' : 'y'} mk">${done.has(l.id) ? '✓ Lesson complete' : 'Mark as complete'}</button>${next ? `<a class="btn" href="#lesson-${E(cid)}-${E(next.id)}">Next lesson →</a>` : `<a class="btn" href="#course-${E(cid)}">Back to the course</a>`}</div></div>
-      </article></div></div>`;
-    el.querySelector('.mk').onclick = async e => {
-      try {
-        if (done.has(l.id)) { await store().uncompleteLesson(l.id); done.delete(l.id); }
-        else { await store().completeLesson(l.id, cid); done.add(l.id); ui.toast(next ? 'Lesson complete. On to the next one!' : 'Course finished. Well done!'); }
-        STEM.route({ keepScroll: true });
-      } catch (er) { ui.toast(ui.err(er), 'bad'); }
-    };
-    el.querySelector('.askl').onclick = () => STEM.tutor.open({ subjectId: c.subject_id || null, labId: l.lab_id || null, context: `${l.title}\n${l.body}` });
-  }
-});
+/* The course page, the lecture theatre and the course editor are in pages/lectures.js (Lecture Hall). */
 
 /* ---------- Assignment (students answer, teachers mark) ---------- */
 STEM.pages.push({
@@ -166,78 +99,6 @@ STEM.pages.push({
 });
 
 /* ---------- Course editor (teachers) ---------- */
-STEM.pages.push({
-  name: 'course-edit', match: r => r.startsWith('course-edit-') ? { id: r.slice(12) } : null, roles: ['teacher', 'admin', 'educator'],
-  async render(el, { id }) {
-    let c = { title: '', subject_id: STEM.state.subjects[0] ? STEM.state.subjects[0].id : '', grade: '', description: '', color: '#1f3f99', published: false, position: 0 }, lessons = [], asg = [];
-    if (id !== 'new') { try { const d = await store().getCourse(id); c = d.course; lessons = d.lessons.map(x => ({ ...x })); asg = d.assignments.map(x => ({ ...x })); } catch (e) { el.innerHTML = ui.band('Course not found'); return; } }
-    if (!lessons.length) lessons.push({ title: '', body: '', video_url: '', resources: '', lab_id: '', exam_id: null, minutes: 10 });
-    const exams = await store().listExams().catch(() => []);
-    el.innerHTML = ui.band(id === 'new' ? 'New course' : 'Edit course', 'Lessons can have text, a video, links, a lab and an exam. Students mark each lesson complete.') + `<div class="band"><div class="wrap">
-      <form class="card editor cform"><div class="grid2">
-        <label>Title<input name="title" required maxlength="120"></label>
-        <label>Subject<select name="subject_id"><option value="">General</option>${STEM.state.subjects.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select></label>
-        <label>For grade<input name="grade" maxlength="30" placeholder="e.g. Grade 9–10"></label>
-        <input name="color" type="hidden"></div>
-        <div class="field"><span class="flabel">Course logo (the colour comes from the subject, like the labs)</span><div class="logobox"></div></div>
-        <label>Short description<textarea name="description" rows="2" maxlength="500"></textarea></label>
-        <label class="check"><input type="checkbox" name="published"> Published (students can see it)</label></form>
-      <div class="row between"><h3 class="sec">Lessons</h3><button class="btn ghost addl">+ Add lesson</button></div><ol class="qedit les"></ol>
-      <div class="row between"><h3 class="sec">Assignments</h3><button class="btn ghost adda">+ Add assignment</button></div><ol class="qedit asg"></ol>
-      <div class="row end"><a class="btn ghost" href="${id === 'new' ? '#learn' : '#course-' + E(id)}">Cancel</a><button class="btn y save">Save course</button></div>
-    </div></div>`;
-    const f = el.querySelector('.cform');
-    ['title', 'subject_id', 'grade', 'description', 'color'].forEach(k => f[k].value = c[k] || ''); f.published.checked = !!c.published;
-    const lp = STEM.logos.picker(el.querySelector('.logobox'), { logo: c.logo || '', color: cc(c), subjectId: c.subject_id, withColor: false });
-    f.subject_id.addEventListener('change', () => lp.setSubject(f.subject_id.value, cc({ subject_id: f.subject_id.value, color: c.color })));
-    const labOpts = sel => `<option value="">None</option>${STEM.state.subjects.map(s => `<optgroup label="${E(s.name)}">${ui.labsOf(s.id, true).map(l => `<option value="${E(l.id)}" ${l.id === sel ? 'selected' : ''}>${E(l.title)}</option>`).join('')}</optgroup>`).join('')}`;
-    const examOpts = sel => `<option value="">None</option>${exams.map(e => `<option value="${E(e.id)}" ${e.id === sel ? 'selected' : ''}>${E(e.title)}${e.published ? '' : ' (draft)'}</option>`).join('')}`;
-    const move = (arr, i, d, draw) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; draw(); };
-    const drawL = () => {
-      const box = el.querySelector('.les');
-      box.innerHTML = lessons.map((l, i) => `<li class="card qitem" data-i="${i}"><div class="row between"><b>Lesson ${i + 1}</b><div class="row tight"><button class="btn ghost sm up" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="btn ghost sm dn" ${i < lessons.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="btn ghost sm rm">Remove</button></div></div>
-        <div class="grid2"><label>Title<input class="lt" value="${E(l.title)}"></label><label>Minutes<input class="lm" type="number" min="1" max="240" value="${l.minutes || 10}"></label></div>
-        <label>Lesson text <small class="muted">(lines starting 1. 2. make numbered steps; lines starting - make bullets)</small><textarea class="lb" rows="6">${E(l.body || '')}</textarea></label>
-        <div class="grid2"><label>Video link (YouTube or https)<input class="lv" value="${E(l.video_url || '')}" placeholder="https://www.youtube.com/watch?v=…"></label>
-          <label>Lab for this lesson<select class="ll">${labOpts(l.lab_id)}</select></label>
-          <label>Exam for this lesson<select class="le">${examOpts(l.exam_id)}</select></label>
-          <label>Resources <small class="muted">(one per line: Title | https://link)</small><textarea class="lr" rows="2">${E(l.resources || '')}</textarea></label></div></li>`).join('');
-      box.querySelectorAll('.qitem').forEach(li => { const i = +li.dataset.i, l = lessons[i];
-        li.querySelector('.lt').oninput = e => l.title = e.target.value; li.querySelector('.lm').oninput = e => l.minutes = +e.target.value || 10;
-        li.querySelector('.lb').oninput = e => l.body = e.target.value; li.querySelector('.lv').oninput = e => l.video_url = e.target.value.trim();
-        li.querySelector('.ll').onchange = e => l.lab_id = e.target.value; li.querySelector('.le').onchange = e => l.exam_id = e.target.value || null;
-        li.querySelector('.lr').oninput = e => l.resources = e.target.value;
-        li.querySelector('.up').onclick = () => move(lessons, i, -1, drawL); li.querySelector('.dn').onclick = () => move(lessons, i, 1, drawL);
-        li.querySelector('.rm').onclick = async () => { if (l.id && !await ui.confirm('Remove this lesson? Students’ progress on it will be lost when you save.', 'Remove', true)) return; lessons.splice(i, 1); drawL(); }; });
-    };
-    const drawA = () => {
-      const box = el.querySelector('.asg');
-      box.innerHTML = asg.map((a, i) => `<li class="card qitem" data-i="${i}"><div class="row between"><b>Assignment ${i + 1}</b><div class="row tight"><button class="btn ghost sm up" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="btn ghost sm dn" ${i < asg.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="btn ghost sm rm">Remove</button></div></div>
-        <label>Title<input class="at" value="${E(a.title)}"></label><label>Instructions<textarea class="ai" rows="4">${E(a.instructions || '')}</textarea></label>
-        <div class="grid2"><label>Due date (optional)<input class="ad" type="date" value="${E(a.due_date || '')}"></label><label>Points<input class="ap" type="number" min="1" max="100" value="${a.points || 10}"></label></div>
-        <label class="check"><input type="checkbox" class="apub" ${a.published !== false ? 'checked' : ''}> Visible to students</label></li>`).join('') || '<p class="empty">No assignments. They are optional.</p>';
-      box.querySelectorAll('.qitem').forEach(li => { const i = +li.dataset.i, a = asg[i];
-        li.querySelector('.at').oninput = e => a.title = e.target.value; li.querySelector('.ai').oninput = e => a.instructions = e.target.value;
-        li.querySelector('.ad').onchange = e => a.due_date = e.target.value || null; li.querySelector('.ap').oninput = e => a.points = +e.target.value || 10;
-        li.querySelector('.apub').onchange = e => a.published = e.target.checked;
-        li.querySelector('.up').onclick = () => move(asg, i, -1, drawA); li.querySelector('.dn').onclick = () => move(asg, i, 1, drawA);
-        li.querySelector('.rm').onclick = async () => { if (a.id && !await ui.confirm('Remove this assignment and all student answers to it when you save?', 'Remove', true)) return; asg.splice(i, 1); drawA(); }; });
-    };
-    drawL(); drawA();
-    el.querySelector('.addl').onclick = () => { lessons.push({ title: '', body: '', video_url: '', resources: '', lab_id: '', exam_id: null, minutes: 10 }); drawL(); el.querySelector('.les').lastElementChild.querySelector('.lt').focus(); };
-    el.querySelector('.adda').onclick = () => { asg.push({ title: '', instructions: '', due_date: null, points: 10, published: true }); drawA(); el.querySelector('.asg').lastElementChild.querySelector('.at').focus(); };
-    el.querySelector('.save').onclick = async () => {
-      const data = { id: id === 'new' ? null : id, title: f.title.value.trim(), subject_id: f.subject_id.value, grade: f.grade.value.trim(), description: f.description.value.trim(), color: cc({ subject_id: f.subject_id.value, color: c.color }), logo: lp.get().logo, published: f.published.checked, position: c.position || 0 };
-      if (!data.title) { ui.toast('Give the course a title', 'bad'); f.title.focus(); return; }
-      const ls = lessons.filter(l => (l.title || '').trim()), as = asg.filter(a => (a.title || '').trim());
-      if (!ls.length) { ui.toast('Add at least one lesson with a title', 'bad'); return; }
-      const bad = ls.find(l => l.video_url && !/^https:\/\//i.test(l.video_url)); if (bad) { ui.toast(`The video link in "${bad.title}" must start with https://`, 'bad'); return; }
-      try { const nid = await store().saveCourse(data, ls, as); ui.toast(data.published ? 'Course saved and published' : 'Course saved as draft'); location.hash = 'course-' + nid; }
-      catch (e) { ui.toast(ui.err(e), 'bad'); }
-    };
-  }
-});
-
 /* ---------- Course progress report (teachers) ---------- */
 STEM.pages.push({
   name: 'course-report', match: r => r.startsWith('course-report-') ? { id: r.slice(14) } : null, roles: ['teacher', 'admin', 'educator'],

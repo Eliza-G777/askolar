@@ -43,28 +43,28 @@ const live = s => {
     async setInterests(list) { const v = await rpc('set_interests', { p_list: (list || []).filter(x => PRODUCT_IDS.includes(x)) }); if (STEM.state.user) STEM.state.user.interests = v; return v; },
     chooseAccount: (kind, code = '', school = '', details = {}) => rpc('choose_account', { p_kind: kind, p_code: String(code || '').trim(), p_school: String(school || '').trim(), p_details: details || {} }),
     listCompetitions: () => rpc('competition_list'),
-    async getCompetition(id) { const [row] = await q(sb.from('competitions').select('*').eq('id', id)); if (!row) return null; const meta = ((await rpc('competition_list')) || []).find(x => x.id === id) || {}; return { ...meta, ...row }; },
+    async getCompetition(id) { const [row] = await q(sb().from('competitions').select('*').eq('id', id)); if (!row) return null; const meta = ((await rpc('competition_list')) || []).find(x => x.id === id) || {}; return { ...meta, ...row }; },
     async competitionQuestions(id, withKeys = false) {
-      const qs = await q(sb.from('competition_questions').select('*').eq('competition_id', id).order('position'));
-      if (withKeys && qs.length) { const keys = await q(sb.from('competition_keys').select('*').in('question_id', qs.map(x => x.id))); qs.forEach(x => { const k = keys.find(y => y.question_id === x.id); x.correct = k ? k.correct : 0; }); }
+      const qs = await q(sb().from('competition_questions').select('*').eq('competition_id', id).order('position'));
+      if (withKeys && qs.length) { const keys = await q(sb().from('competition_keys').select('*').in('question_id', qs.map(x => x.id))); qs.forEach(x => { const k = keys.find(y => y.question_id === x.id); x.correct = k ? k.correct : 0; }); }
       return qs;
     },
     async saveCompetition(c, questions) {
       const f = compOk(c); let id = c.id;
-      if (id) await q(sb.from('competitions').update(f).eq('id', id)); else { const r = await q(sb.from('competitions').insert({ ...f, created_by: me().id }).select('id')); id = r[0].id; }
+      if (id) await q(sb().from('competitions').update(f).eq('id', id)); else { const r = await q(sb().from('competitions').insert({ ...f, created_by: me().id }).select('id')); id = r[0].id; }
       if (f.kind === 'quiz' && questions) {
         const qs = questionsOk(questions);
-        await q(sb.from('competition_questions').delete().eq('competition_id', id));
-        if (qs.length) { const made = await q(sb.from('competition_questions').insert(qs.map(({ correct, ...x }) => ({ ...x, competition_id: id }))).select('id,position'));
-          await q(sb.from('competition_keys').insert(made.map(m => ({ question_id: m.id, correct: qs.find(x => x.position === m.position).correct })))); }
+        await q(sb().from('competition_questions').delete().eq('competition_id', id));
+        if (qs.length) { const made = await q(sb().from('competition_questions').insert(qs.map(({ correct, ...x }) => ({ ...x, competition_id: id }))).select('id,position'));
+          await q(sb().from('competition_keys').insert(made.map(m => ({ question_id: m.id, correct: qs.find(x => x.position === m.position).correct })))); }
       }
       return id;
     },
-    deleteCompetition: id => q(sb.from('competitions').delete().eq('id', id)),
+    deleteCompetition: id => q(sb().from('competitions').delete().eq('id', id)),
     joinCompetition: (id, forSchool = false) => rpc('join_competition', { p_comp: id, p_for_school: !!forSchool }),
     startCompetition: id => rpc('start_competition', { p_comp: id }),
     submitCompetition: (id, answers = {}, link = '', note = '') => rpc('submit_competition', { p_comp: id, p_answers: answers, p_link: link, p_note: note }),
-    async myCompetitionEntry(id) { if (!me()) return null; const r = await q(sb.from('competition_entries').select('*').eq('competition_id', id).eq('user_id', me().id)); return r[0] || null; },
+    async myCompetitionEntry(id) { if (!me()) return null; const r = await q(sb().from('competition_entries').select('*').eq('competition_id', id).eq('user_id', me().id)); return r[0] || null; },
     competitionBoard: id => rpc('competition_board', { p_comp: id }),
     competitionSchoolBoard: id => rpc('competition_school_board', { p_comp: id }),
     competitionEntries: id => rpc('competition_entries_for', { p_comp: id }),

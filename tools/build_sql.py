@@ -18,7 +18,9 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # competitions
           'competitions', 'competition_questions', 'competition_keys', 'competition_entries',
           # activities
-          'assignment_keys']
+          'assignment_keys',
+          # lecture hall
+          'course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================

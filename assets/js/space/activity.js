@@ -21,8 +21,8 @@ const keysOf = steps => Object.fromEntries(steps.map((s, i) => s.kind === 'quiz'
 /* ---------- data: LIVE and DEMO ---------- */
 const live = s => { const { sb, q, rpc } = s._space; return {
   async saveActivity(aid, steps) { const st = clean(steps), keys = keysOf(steps);
-    await q(sb.from('assignments').update({ steps: st }).eq('id', aid)); await q(sb.from('assignment_keys').upsert({ assignment_id: aid, answers: keys })); return st; },
-  async activityKey(aid) { const r = await q(sb.from('assignment_keys').select('answers').eq('assignment_id', aid)); return (r[0] || {}).answers || {}; },
+    await q(sb().from('assignments').update({ steps: st }).eq('id', aid)); await q(sb().from('assignment_keys').upsert({ assignment_id: aid, answers: keys })); return st; },
+  async activityKey(aid) { const r = await q(sb().from('assignment_keys').select('answers').eq('assignment_id', aid)); return (r[0] || {}).answers || {}; },
   submitActivity: (aid, answer, quiz, done) => rpc('submit_activity', { p_assignment: aid, p_answer: answer, p_quiz: quiz || {}, p_done: done || {} })
 }; };
 const demo = s => { const S = s._space, { db, save } = S, me = () => S.me();

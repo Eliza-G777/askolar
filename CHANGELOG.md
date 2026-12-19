@@ -1,5 +1,23 @@
 # Changelog
 
+## Askolar 2.1: Lecture Hall, school courses that work like university courses (December 2026)
+
+**One database migration:** `20261219120000_askolar_lecture_hall.sql` (6 new tables, new columns on courses and lessons; nothing deleted; in `ALL_IN_ONE.sql`, now 13 migrations and 67 tables).
+
+- **Courses like a university course** (`#course-<id>`): a course code (PHYS 101), an instructor, a term, when and where it meets, and a syllabus (what students will learn, grading, textbook, office hours, rules). Tabs for Overview, Lectures, Assignments, Announcements and Syllabus. The overview shows the next class, this week's lectures and the latest announcement.
+- **Weeks and lectures:** a course is organised in weeks (or units). Each lecture, lesson, tutorial, lab session or reading has a lecturer, a time, a room and a length.
+- **Lectures open on time:** a lecture opens now, when it is given, or from a time the teacher chooses. Before then, students see only its title, time and room; the database does not send its content, and it cannot be marked as attended.
+- **The lecture theatre** (`#lesson-<course>-<lecture>`): slides typed in Askolar (a line of `---` between slides; works offline, with arrow keys, swipe and full screen), a recording (YouTube or any https link), slides kept elsewhere (Google Slides or a PDF), lecture notes, a transcript, key points, readings, the lab and the quiz. Next to it: the course outline and **My notes**, private to each student and saved as they type.
+- **Questions and answers under every lecture:** students ask; others press "I have this question too"; the course's teachers answer, pin or hide. Students see other students' first name and initial only. The asker is told when the answer comes.
+- **Announcements** to everyone taking the course, as notifications.
+- **Courses for some sections:** a school course can be limited to sections (9A, 9B…); without sections it is for the whole school, as before.
+- **Lectures this week** (`#lectures`): a timetable of every lecture, tutorial and lab session in your courses, day by day, with the lecture happening now highlighted. In Learn and in My school.
+- **Course editor:** course details, syllabus, weeks, and lectures that fold open one at a time.
+- Older courses keep working: their lessons are listed without weeks and open in the theatre.
+- **Security fixes:** `save_course` ran with full rights and did not check whose course it was, so a teacher of one school could change another school's course, or move a lesson in from another course. Only a course's own teachers can change it now (`save_course` and the new `save_course_v2`).
+- **Live-site fix:** competitions (opening one, its questions, saving, deleting, your entry) and saving activity steps called the database the wrong way on the live site (`sb.from` instead of `sb().from`) and would have failed there. Demo mode hid the problem.
+- Tests: `tests/sql/lecture_hall_test.sql`, `tests/e2e/regression_lecture_hall.py`.
+
 ## Askolar 2.0: coding in four languages, and pages that update themselves (December 2026)
 
 **One small database migration:** `20261216120000_askolar_live.sql` (adds 22 tables to Supabase Realtime; no policy changes, nothing deleted; answer keys, secrets, family codes, the audit log, AI usage, settings and profiles are left out; in `ALL_IN_ONE.sql`).
