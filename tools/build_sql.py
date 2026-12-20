@@ -24,7 +24,12 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # community feed
           'community_requests', 'community_posts', 'community_comments', 'community_likes',
           # competition teams
-          'competition_teams']
+          'competition_teams',
+          # competition arena
+          'competition_lab_keys', 'competition_prizes', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks',
+          'competition_attempts', 'competition_awards',
+          # tutor studio
+          'studio_files', 'lesson_boards', 'lesson_items']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================

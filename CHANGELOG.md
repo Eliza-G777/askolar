@@ -1,5 +1,45 @@
 # Changelog
 
+## Askolar 3.2, stage 3: the Tutor Studio (December 2026)
+
+**One new database migration, not applied anywhere:** `supabase/migrations/20261228120000_askolar_studio.sql` (rerunnable, never deletes data, every new table has row-level security; `supabase/ALL_IN_ONE.sql` now holds 22 migrations and expects 88 tables). It adds `lessons.free_preview`, `courses.shared_for_reuse`, `tutor_profiles.intro_file`, the tables `studio_files`, `lesson_boards` and `lesson_items`, the private Storage bucket `studio-files` with its rules, rules for the Realtime channel `class:<lecture id>`, and the functions `register_file`, `can_view_file`, `set_file_published`, `attach_file_to_lesson`, `delete_file`, `set_tutor_intro`, `set_free_preview`, `lesson_files`, `my_files`, `save_board`, `lesson_board`, `class_channel_role`, `library_search`, `tutor_front` and `purge_expired_files`. Visitors can run only `can_view_file` and `tutor_front` (a listed tutor's introduction and free preview).
+
+**What it adds**
+- **Recorder** (`assets/js/space/recorder.js`): screen + microphone + optional face in a corner, 720p at most, about 1 Mbps, 300 MB and 50 minutes at most, pause and resume, and a red **Recording** bar that stays on every page while it runs. On a phone, which cannot share its screen, it records the camera and microphone. After stopping you set where the lesson starts and ends, name it and choose what it is: a class recording, a lesson recorded alone, or your introduction video.
+- **Where files go:** the private bucket `studio-files`. Only the owner, or someone the database says may watch, gets a short-lived link. **Class recordings** are only for that course's students and linked parents and are **deleted after 30 days** (`purge_expired_files()`, scheduled daily with pg_cron when the extension is on); only a lesson **recorded alone** can be published.
+- **Askolar inside the live room** (`studio-room.js`): "Show to class" opens any lab, simulation, quiz or the lecture's slides on every student's screen. Students can follow the teacher or look around and go back. It uses a private Realtime channel only that class can join; only the teacher can send.
+- **Whiteboard:** pen, line, box, circle, text, undo and clear, drawn on a plain canvas (no library), shown to students live and **saved to the lecture when the class ends**.
+- **Low-bandwidth mode:** "Audio and slides only" turns the video off for that person; the teacher's slides, lab or whiteboard stay in step.
+- **Library picker** in the lecture editor: add Askolar labs, your quizzes, your files and recordings, and your own courses and lectures. Other people's courses and lectures only if the owner ticked "Let other tutors and teachers reuse this course". The database refuses anything else.
+- **Tutor's front door:** introduction video, checked badge, reviews, a free preview lesson (one per course) and "Copy the link" and a **QR poster** (`#poster/tutor/<name>`). **My studio** (`#my/tutors/studio`) lists recordings and files.
+- Amharic and Afaan Oromoo for the main headings and buttons (`i18n-studio.js`, first version; needs a native reader).
+- Browser demo copies the rules: files live in this browser (IndexedDB), the class channel is a BroadcastChannel between windows of this browser.
+
+**Tests:** `tests/sql/studio_test.sql` (in `run_sql_tests.sh`; storage and realtime stand-ins added to `tests/sql/mock_supabase.sql`), `tests/e2e/regression_studio.py`.
+**Limits (stated plainly):** trimming stores start and end marks and the player skips the rest; the file itself is not cut, and the review step says so. The video call itself (Jitsi) is not recorded by Askolar: the teacher records the class from their own screen with the recorder. Whiteboard and "Show to class" messages are not stored; a late student catches up from the teacher's page, which repeats its state every 3 seconds. Students can watch a class recording only on a device that can reach the bucket; demo files stay in the browser that made them.
+
+## Askolar 3.2, stage 2: the Competition Arena (December 2026)
+
+**One new database migration, not applied anywhere:** `supabase/migrations/20261227120000_askolar_arena.sql` (rerunnable, never deletes data, all new tables have row-level security; `supabase/ALL_IN_ONE.sql` now holds 21 migrations and expects 85 tables). Apply it to **staging first**; nothing was applied to staging or production. Exact steps are in the stage report.
+
+**What it adds**
+- **Public competition page** (`#competition/<id>`, no account needed): banner, subject, who can enter, a live countdown (uses the database clock), prizes and sponsors listed before entry, rules, rounds, the rubric, live leaderboards (People, Teams, Clubs, Schools: people as first name and initial, schools and clubs in full), winners, past winners on `#competitions`, a share link, a share picture (PNG made on the phone, with a QR code) and a printable QR poster (`#poster/competition/<id>`). The data comes from `competition_public()`, a `security definer` function that returns public fields only (never an answer key or a lab target).
+- **Join in one step:** "Continue with Google", "Create an account" or "Log in" on the page return straight to the entry form (`#competition/<id>/enter`), also after Google's redirect. Entrants choose to compete for themselves, a club or their school; a school entry needs the school to allow it (school admins: My school → Settings → Competitions; `schools.allow_competitions`).
+- **Teams of 3 to 5** with a teacher as coach: a team for a school or club starts only after a teacher of the school (or the club's leader) confirms it (`#my/challenges/entries/confirm`). Rankings for people, teams, clubs and schools.
+- **Rounds:** an online quiz qualifier, a **lab challenge** (an Askolar lab with a target number the organizer keeps secret, a tolerance, limited tries spaced 10 seconds apart; the database scores it), then a project or hackathon final judged with a **rubric**. Move entrants on by rank or by the organizer's pick.
+- **Fair play (all in the database):** quiz questions in a different order for each entrant; one entry per person; at most 5 attempt starts per 10 minutes; nobody judges entries from their own school or club or a team they coach; judges see entries without names; a judge cannot be an entrant.
+- **Prizes and recognition:** certificates (printable, public check code), badges on profiles, "Our wins" on school and club pages. A prize for someone under 18 goes through the school or a linked parent, never straight to the child; adults get it themselves.
+- **Organizer tools:** start from a template (quiz contest, lab challenge, hackathon, three-round cup), add sponsors, prizes, a rubric and judges, open and close rounds, **publish results and certificates in one step**, mark prizes handed over, export results as CSV (cells that start with = + - @ are made safe for spreadsheets). Judges have their own page (`#my/challenges/judge`).
+- **Browser demo** copies every rule and holds a sample cup ("Askolar Schools Cup 2026": quiz, lab, project final) with entrants from three schools and four people without a school, plus a finished 2025 maths cup.
+- Amharic and Afaan Oromoo for the new headings and buttons in `assets/js/space/i18n-arena.js` (first version; needs a native reader).
+
+**Changed behaviour in older tests (on purpose)**
+- `tests/sql/competitions_test.sql`: a school team now needs a teacher's confirmation before it starts; in a public competition, judging an entry of your own school is refused (the Askolar admin judges it instead); one more audit action (`competition.team_confirm`).
+- `tests/e2e/regression_competitions.py`: teams are on the Teams board; "Publish the results" is one button (`.cpublish`), and on the last round it also gives the certificates.
+
+**Tests:** `tests/sql/arena_test.sql` (in `run_sql_tests.sh`), `tests/e2e/regression_arena.py`.
+**Limits:** the share link is the page address (`#competition/<id>`), so a chat app shows the site's own preview, not a per-competition picture; the share picture is saved or shared from the phone. Google sign-in only works on a live site with Google switched on; the demo says so. Judges are teachers or Askolar staff; there is no judge account for people outside Askolar. Prizes are recorded and routed, not paid: Askolar does not move money.
+
 ## Askolar 3.2, stage 1: products of their own (December 2026)
 
 **One new database migration, not applied anywhere:** `supabase/migrations/20261226120000_askolar_products_own.sql` replaces the `set_interests` function (rerunnable, no tables). It now keeps the order a person chose, allows all seven product ids (`academy, studio, create, explore, school, tutors, challenges`) and keeps `community` as `explore`. Same rules as before: signed-in people only, `anon` has no execute, fixed search path, a person can only change their own row. Until it is applied, the site keeps the exact list in the browser (`askolarProducts:<id>`), so nothing breaks. Apply it to staging first. Nothing was applied to production.

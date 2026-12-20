@@ -21,7 +21,7 @@ STEM.sameProducts = (a, b) => { const f = l => [...new Set((l || []).map(fold))]
 // what each kind of account starts with: Askolar sets this up from the role; people change it later in My Space
 STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'create', 'challenges', 'tutors', 'school', 'explore'], teacher: ['school', 'academy', 'studio', 'create', 'challenges', 'explore'],
   educator: ['academy', 'studio', 'create', 'challenges', 'explore'], parent: ['school', 'tutors', 'explore'], tutor: ['tutors', 'studio', 'create', 'challenges', 'explore'], admin: ['school', 'challenges', 'tutors', 'explore'], pending: ['studio', 'create', 'challenges', 'explore'] }[role] || ['studio', 'create', 'explore']).slice();
-const KINDS = ['quiz', 'project'];
+const KINDS = ['quiz', 'project', 'lab'];
 const SUBJECTS = STEM.COMPETITION_SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Coding', 'Engineering', 'English', 'Amharic', 'History', 'Geography', 'Art and design', 'General knowledge'];
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#e11d48';
 const compOk = c => {
@@ -31,9 +31,12 @@ const compOk = c => {
   const m = c.minutes === '' || c.minutes == null ? null : parseInt(c.minutes, 10); if (m !== null && !(m >= 1 && m <= 600)) throw new Error('The time limit is from 1 to 600 minutes');
   const visibility = c.visibility === 'school' ? 'school' : 'public';
   if (visibility === 'school' && !c.school_id) throw new Error('A competition for one school needs a school');
-  return { title: title.slice(0, 120), subject: String(c.subject || '').trim().slice(0, 60), kind: KINDS.includes(c.kind) ? c.kind : 'quiz', summary: String(c.summary || '').trim().slice(0, 300),
+  const team_max = Math.max(1, Math.min(10, parseInt(c.team_max, 10) || 1)), team_min = Math.max(1, Math.min(team_max, parseInt(c.team_min, 10) || 1));
+  const banner = String(c.banner_url || '').trim(); if (banner && !/^(https:\/\/\S{4,255}|\/assets\/[\w\-./]{1,200})$/i.test(banner)) throw new Error('The banner picture must be a link that starts with https://');
+  return { ...(STEM.arenaReady || banner || team_min > 1 || c.eligibility || c.kind === 'lab' || c.lab_id || c.lab_goal ? { banner_url: banner, eligibility: String(c.eligibility || '').trim().slice(0, 200), team_min, lab_id: String(c.lab_id || '').trim().slice(0, 60), lab_goal: String(c.lab_goal || '').trim().slice(0, 600),
+      lab_unit: String(c.lab_unit || '').trim().slice(0, 20), lab_tries: Math.max(1, Math.min(10, parseInt(c.lab_tries, 10) || 3)) } : {}), title: title.slice(0, 120), subject: String(c.subject || '').trim().slice(0, 60), kind: KINDS.includes(c.kind) ? c.kind : 'quiz', summary: String(c.summary || '').trim().slice(0, 300),
     details: String(c.details || '').slice(0, 5000), prize: String(c.prize || '').trim().slice(0, 200), color: hex(c.color), starts_at: s.toISOString(), ends_at: e.toISOString(), minutes: m,
-    visibility, school_id: c.school_id || null, for_schools: c.for_schools !== false, team_max: Math.max(1, Math.min(10, parseInt(c.team_max, 10) || 1)), previous_id: c.previous_id || null, status: ['draft', 'published', 'closed'].includes(c.status) ? c.status : 'draft' };
+    visibility, school_id: c.school_id || null, for_schools: c.for_schools !== false, team_max, previous_id: c.previous_id || null, status: ['draft', 'published', 'closed'].includes(c.status) ? c.status : 'draft' };
 };
 const questionsOk = list => (list || []).map((q, i) => {
   const prompt = String(q.prompt || '').trim(), options = (q.options || []).map(o => String(o || '').trim()).filter(Boolean);
@@ -54,7 +57,7 @@ const live = s => {
       const out = STEM.sameProducts(v, want) ? want : v; if (STEM.state.user) STEM.state.user.interests = out; return out; },
     chooseAccount: (kind, code = '', school = '', details = {}) => rpc('choose_account', { p_kind: kind, p_code: String(code || '').trim(), p_school: String(school || '').trim(), p_details: details || {} }),
     // the list comes from the function; teams, rounds and results are columns the row-level security already allows
-    async listCompetitions() { const [list, more] = await Promise.all([rpc('competition_list'), q(sb().from('competitions').select('id,team_max,previous_id,results_at,certs_at')).catch(() => [])]); return (list || []).map(c => ({ team_max: 1, previous_id: null, ...c, ...(more.find(x => x.id === c.id) || {}) })); },
+    async listCompetitions() { const [list, more] = await Promise.all([rpc('competition_list'), q(sb().from('competitions').select('id,team_max,previous_id,results_at,certs_at,banner_url,team_min,eligibility,kind')).catch(() => q(sb().from('competitions').select('id,team_max,previous_id,results_at,certs_at')).catch(() => []))]); return (list || []).map(c => ({ team_max: 1, team_min: 1, banner_url: '', eligibility: '', previous_id: null, ...c, ...(more.find(x => x.id === c.id) || {}) })); },
     competitionRounds: id => rpc('competition_rounds', { p_comp: id }),
     createTeam: (id, name, forSchool = false) => rpc('create_competition_team', { p_comp: id, p_name: name, p_for_school: !!forSchool }),
     joinTeam: code => rpc('join_competition_team', { p_code: code }),
@@ -136,8 +139,9 @@ const demo = s => {
     return units(id).slice(0, 50).map(e => { const u = db().users.find(x => x.id === e.user_id) || {}; return { rank: e.place, name: e.team_id ? (team(e.team_id) || {}).name || '' : short(u.full_name || u.username), school: (school(e.school_id) || {}).name || null, score: e.score, max_score: e.max_score, is_me: !!me() && (e.team_id ? (myE(id) || {}).team_id === e.team_id : e.user_id === me().id) }; }); };
   const orgOnly = id => { const c = C(id); if (!organizes(c)) throw new Error('Only the organizers can do this'); return c; };
   const canCompete = c => { if (!me()) throw new Error('Log in or create an account to join'); if (!c || c.status !== 'published' || !visible(c)) throw new Error('This competition is not open'); if (new Date(c.ends_at) <= Date.now()) throw new Error('This competition has finished');
-    if (c.previous_id) throw new Error('People reach this round from the round before'); if (organizes(c)) throw new Error('You run this competition, so you cannot compete in it'); };
-  const addEntry = (id, user_id, school_id, team_id = null) => { const e = { id: uid(), competition_id: id, user_id, school_id, team_id, answers: {}, link: '', note: '', score: null, max_score: null, status: 'joined', feedback: '', started_at: nowISO(), submitted_at: null }; T().competition_entries.push(e); return e; };
+    if (c.previous_id) throw new Error('People reach this round from the round before'); if (organizes(c)) throw new Error('You run this competition, so you cannot compete in it');
+    if ((T().competition_judges || []).some(j => j.competition_id === c.id && j.user_id === me().id)) throw new Error('You are a judge of this competition, so you cannot compete in it'); };
+  const addEntry = (id, user_id, school_id, team_id = null, community_id = null) => { const e = { id: uid(), competition_id: id, user_id, school_id, community_id, team_id, answers: {}, link: '', note: '', score: null, max_score: null, status: 'joined', feedback: '', started_at: nowISO(), submitted_at: null }; T().competition_entries.push(e); return e; };
   // the rows that share one result: my own, or my team's (then I must be its captain)
   const myRows = id => { const e = myE(id); if (!e) throw new Error('Join the competition first'); if (!e.team_id) return [e]; if ((team(e.team_id) || {}).captain_id !== me().id) throw new Error('Only the team\'s captain can do this'); return E_(id).filter(x => x.team_id === e.team_id); };
   const newCode = () => Array.from({ length: 8 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
@@ -147,7 +151,7 @@ const demo = s => {
     const prev = f.previous_id && C(f.previous_id), any = old && E_(old.id).length;
     if (old) {
       if (old.results_at && (f.status !== 'closed' || +new Date(f.starts_at) !== +new Date(old.starts_at) || +new Date(f.ends_at) !== +new Date(old.ends_at))) throw new Error('The results are published, so the dates and status can no longer change');
-      if (any && (f.kind !== old.kind || f.team_max !== (old.team_max || 1) || f.previous_id !== (old.previous_id || null))) throw new Error('People have joined, so the kind, teams and rounds can no longer change');
+      if (any && (f.kind !== old.kind || f.team_max !== (old.team_max || 1) || (f.team_min || 1) !== (old.team_min || 1) || f.previous_id !== (old.previous_id || null))) throw new Error('People have joined, so the kind, teams and rounds can no longer change');
       if (f.minutes !== old.minutes && E_(old.id).some(begun)) throw new Error('Someone has started, so the time limit can no longer change');
       if (f.status === 'draft' && old.status !== 'draft' && any) throw new Error('People have joined, so it cannot become a draft again');
       if (T().competitions.some(x => x.previous_id === old.id && new Date(x.starts_at) < new Date(f.ends_at))) throw new Error('The next round starts before this one would end');
@@ -158,8 +162,9 @@ const demo = s => {
     if (!old && T().competitions.some(x => x.previous_id === prev.id)) throw new Error('This round already has a next round');
     const end = Math.min(+new Date(prev.ends_at), prev.results_at ? +new Date(prev.results_at) : Infinity);
     if (new Date(f.starts_at) < end && (!old || +new Date(f.starts_at) !== +new Date(old.starts_at))) throw new Error('A round starts after the round before it ends');
-    Object.assign(f, { team_max: prev.team_max || 1, visibility: prev.visibility, school_id: prev.school_id, for_schools: prev.for_schools });
+    Object.assign(f, { team_max: prev.team_max || 1, team_min: prev.team_min || 1, visibility: prev.visibility, school_id: prev.school_id, for_schools: prev.for_schools });
   };
+  s._arena = { S, T, C, E_, myE, units, team, organizes, visible, school, schools, short, begun, addEntry, myRows, tell, log, chain, newCode, orgOnly, canCompete, row, run, isPA, SA, mayHost, copy };   // Askolar 3.2: the arena's demo rules (store-arena.js) build on these
   return {
     setInterests: list => run(() => { const u = me(); if (!u) throw new Error('Log in first'); const v = [...new Set((list || []).filter(x => PRODUCT_IDS.includes(x)))]; const du = db().users.find(x => x.id === u.id); du.interests = v; u.interests = v; if (STEM.state.user) STEM.state.user.interests = v; return v; }),
     chooseAccount: (kind, code = '', slug = '', details = {}) => run(() => {
@@ -183,7 +188,7 @@ const demo = s => {
       if (!organizes(c) && !(mine && begun(mine) && new Date(c.starts_at) <= Date.now() && c.status !== 'draft')) return [];
       return T().competition_questions.filter(x => x.competition_id === id).sort((a, b) => a.position - b.position).map(x => withKeys && organizes(c) ? { ...x, correct: (T().competition_keys.find(k => k.question_id === x.id) || {}).correct || 0 } : { ...x }); }),
     saveCompetition: (c, questions) => run(() => { if (!me()) throw new Error('Log in first'); const f = compOk(c); let id = c.id; if (!id || organizes(C(id))) guardSave(f, id ? C(id) : null);
-      if (id) { const old = C(id); if (!organizes(old)) throw new Error('Only the organizers can change it'); if (!(mayHost(f.school_id, f.visibility) || f.visibility === 'school')) throw new Error('Only school admins and the Askolar team can run a public competition'); Object.assign(old, f); chain(id).forEach((x, i, l) => { if (i) Object.assign(x, { team_max: l[0].team_max || 1, visibility: l[0].visibility, school_id: l[0].school_id, for_schools: l[0].for_schools }); }); }
+      if (id) { const old = C(id); if (!organizes(old)) throw new Error('Only the organizers can change it'); if (!(mayHost(f.school_id, f.visibility) || f.visibility === 'school')) throw new Error('Only school admins and the Askolar team can run a public competition'); Object.assign(old, f); chain(id).forEach((x, i, l) => { if (i) Object.assign(x, { team_max: l[0].team_max || 1, team_min: l[0].team_min || 1, visibility: l[0].visibility, school_id: l[0].school_id, for_schools: l[0].for_schools }); }); }
       else { if (!mayHost(f.school_id, f.visibility)) throw new Error(f.visibility === 'public' ? 'Only school admins and the Askolar team can run a public competition. Teachers can run one for their own school.' : 'Only the school\'s teachers can run a competition for it'); id = uid(); T().competitions.push({ ...f, id, created_by: me().id, created_at: nowISO() }); }
       if (f.kind === 'quiz' && questions) { if (E_(id).some(begun)) throw new Error('Someone has started, so the questions can no longer change'); const qs = questionsOk(questions), old = T().competition_questions.filter(x => x.competition_id === id).map(x => x.id);
         T().competition_questions = T().competition_questions.filter(x => x.competition_id !== id); T().competition_keys = T().competition_keys.filter(k => !old.includes(k.question_id));
@@ -223,7 +228,7 @@ const demo = s => {
     advanceCompetition: (id, top) => run(() => { const c = orgOnly(id), nx = T().competitions.find(x => x.previous_id === id), n = parseInt(top, 10); if (!c.results_at) throw new Error('Publish the results of this round first'); if (!nx) throw new Error('Make the next round first');
       if (nx.status !== 'published' || new Date(nx.ends_at) <= Date.now()) throw new Error('The next round is not open. Publish it first.'); if (!(n >= 1)) throw new Error('Choose how many go on'); let sent = 0;
       units(id).filter(u => u.place <= n).forEach(u => { let t2 = null; if (u.team_id) { const t = team(u.team_id); t2 = T().competition_teams.find(x => x.competition_id === nx.id && x.name.toLowerCase() === t.name.toLowerCase()); if (!t2) { t2 = { ...t, id: uid(), competition_id: nx.id, code: newCode(), created_at: nowISO() }; T().competition_teams.push(t2); } }
-        const add = E_(id).filter(e => e.id === u.id || (u.team_id && e.team_id === u.team_id)).filter(e => !E_(nx.id).some(x => x.user_id === e.user_id)); add.forEach(e => { addEntry(nx.id, e.user_id, e.school_id, t2 && t2.id); tell(e.user_id, 'competition.advanced', 'You are in the next round!', nx.title, '#competition/' + nx.id); }); if (add.length) sent++; });
+        const add = E_(id).filter(e => e.id === u.id || (u.team_id && e.team_id === u.team_id)).filter(e => !E_(nx.id).some(x => x.user_id === e.user_id)); add.forEach(e => { addEntry(nx.id, e.user_id, e.school_id, t2 && t2.id, e.community_id); tell(e.user_id, 'competition.advanced', 'You are in the next round!', nx.title, '#competition/' + nx.id); }); if (add.length) sent++; });
       log('competition.advance', c, { to: nx.id, top: n, sent }); return sent; }),
     issueCompetitionCertificates: id => run(() => { const c = orgOnly(id), l = chain(id); if (l[l.length - 1].id !== id) throw new Error('Give the certificates from the last round'); if (!c.results_at) throw new Error('Publish the results first'); if (c.certs_at) return 0;
       const sub = 'competition:' + l[0].id, done = new Set(); let n = 0;

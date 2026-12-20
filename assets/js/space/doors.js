@@ -66,9 +66,11 @@ if (L && L.hero) { const hero = L.hero; L.hero = o => { const id = o.p && o.p.id
 const FIRST = { studio: 'my/labs', academy: 'my/academy', tutors: 'my/tutors', challenges: 'competitions', school: 'my/school', create: 'my/studio' };
 // r: what the sign-up returned ({ role }). Returns the place to go to, or '' when nothing was remembered.
 STEM.signupFrom = async r => {
-  const id = STEM.from.get(); if (!id) return ''; STEM.from.clear();
-  const role = r && r.role; if (!role || role === 'pending' || (r && r.request)) return '';
+  const enter = STEM.enterNow ? STEM.enterNow(r) : '';          // from a competition page: the entry form comes first
+  const id = STEM.from.get(); if (!id) return enter; STEM.from.clear();
+  const role = r && r.role; if (!role || role === 'pending' || (r && r.request)) return enter;
   try { await store().setInterests([id]); const u = STEM.state.user; if (u) u.interests = [id]; STEM.renderNav(); } catch (e) { /* the menus still work from the role */ }
+  if (enter) return enter;
   if (id === 'tutors') return role === 'tutor' ? 'my/tutors/profile' : role === 'parent' ? 'my/tutors' : 'my/tutors';
   if (id === 'school') return STEM.state.mySchool ? 'my/school' : 'schools';
   return FIRST[id] || '';

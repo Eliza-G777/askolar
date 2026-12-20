@@ -114,7 +114,7 @@ STEM.pages.push({
     const crumbs = `<nav class="lhcrumb"><a href="#course-${E(cid)}">${E(c.code || c.title)}</a>${unit ? ` › <a href="#course-${E(cid)}/lectures">${E(unit.title.split(':')[0])}</a>` : ''} › <span>${E(label(o, outline))}</span></nav>`;
     if (!l) {   // not released yet: the database did not send its content
       el.innerHTML = `<div class="band lhlocked" style="--c:${E(col)}"><div class="wrap">${crumbs}<div class="clsbox"></div><div class="lhlock">${ico('key')}<h2>${E(o.title)}</h2><p>This ${E((KIND[o.kind] || 'lecture').toLowerCase())} opens on <b>${E(when(o.release_at))}</b>.</p>${o.scheduled_at ? `<p class="muted">${ico('clock')} ${E(when(o.scheduled_at))}${o.room ? ' · ' + E(o.room) : ''}</p>` : ''}<a class="btn" href="#course-${E(cid)}/lectures">See all lectures</a></div></div></div>`;
-      if (STEM.classroom) STEM.classroom.mount(el.querySelector('.clsbox'), { lid });
+      if (STEM.classroom) STEM.classroom.mount(el.querySelector('.clsbox'), { lid, title: o.title });
       return;
     }
     const [prog, note, lexams] = await Promise.all([store().myLessonProgress(), store().lectureNote(lid).catch(() => null), l.exam_id ? store().listExams().catch(() => []) : []]);
@@ -123,7 +123,7 @@ STEM.pages.push({
     const stages = [slides.length && ['slides', 'Slides', 'layers'], vid && ['video', 'Recording', 'eye'], deck && ['deck', 'Slide deck', 'image'], ['notes', 'Lecture notes', 'book'], l.transcript && ['transcript', 'Transcript', 'list']].filter(Boolean);
     const lecturer = teachers[l.lecturer_id] || teachers[c.instructor_id];
     el.innerHTML = `<div class="lhtheatre" style="--c:${E(col)}"><div class="wrap">
-      ${crumbs}<div class="clsbox"></div>
+      ${crumbs}<div class="clsbox"></div><div class="stdbox"></div>
       <header class="lhth"><div><p class="lhkick">${E(label(o, outline))}${unit ? ' · ' + E(unit.title) : ''}</p><h1>${E(l.title)}</h1>
         <p class="lhmeta">${lecturer ? `${ico('user')} ${E(lecturer)}` : ''}${l.scheduled_at ? ` <span>${ico('calendar')} ${E(when(l.scheduled_at))}</span>` : ''}${l.room ? ` <span>${ico('pin')} ${E(l.room)}</span>` : ''} <span>${ico('clock')} ${l.minutes} min</span></p></div>
         <div class="row tight"><button type="button" class="btn ghost lhfocusb" aria-pressed="false">${ico('eye')} Focus</button><button class="btn ${done.has(lid) ? 'ghost' : 'y'} mk">${done.has(lid) ? ico('check') + ' Attended' : 'Mark as attended'}</button></div></header>
@@ -151,7 +151,8 @@ STEM.pages.push({
           ${groups(units, outline).map(({ u, items }) => `<div class="lhog"><small>${E(u.title)}</small><ol>${items.map(x => `<li class="${x.id === lid ? 'cur' : ''} ${done.has(x.id) ? 'done' : ''} ${x.open ? '' : 'locked'}">${x.open ? `<a href="#lesson-${E(cid)}-${E(x.id)}">` : '<span>'}<i>${done.has(x.id) ? '✓' : x.open ? '' : '🔒'}</i>${E(x.title)}${x.open ? '</a>' : '</span>'}</li>`).join('')}</ol></div>`).join('')}</section>
       </aside></div></div></div>`;
 
-    if (STEM.classroom) STEM.classroom.mount(el.querySelector('.clsbox'), { lid });
+    if (STEM.classroom) STEM.classroom.mount(el.querySelector('.clsbox'), { lid, slides: l.slides, title: l.title });
+    if (STEM.studio) STEM.studio.lessonExtras(el.querySelector('.stdbox'), { lid, cid, edit, title: l.title });
     // Focus: only the lecture; notes and questions stay under it. Remembered in this browser; Esc leaves it.
     const fb = el.querySelector('.lhfocusb'), fset = on => { document.body.classList.toggle('lhfocus', on); fb.setAttribute('aria-pressed', on); fb.lastChild.textContent = on ? ' Leave focus' : ' Focus'; try { sessionStorage.setItem('askolarFocus', on ? '1' : ''); } catch (e) {} };
     fb.onclick = () => fset(!document.body.classList.contains('lhfocus')); try { if (sessionStorage.getItem('askolarFocus')) fset(true); } catch (e) {}
@@ -268,6 +269,7 @@ STEM.pages.push({
         <div class="grid2"><label>Recording (YouTube or https link)<input class="lv" value="${E(l.video_url || '')}" placeholder="https://www.youtube.com/watch?v=…"></label><label>Or slides elsewhere (Google Slides, PDF: https link)<input class="lsu" value="${E(l.slides_url || '')}" placeholder="https://docs.google.com/presentation/…"></label></div>
         <label>Lecture notes<textarea class="lb" rows="5">${E(l.body || '')}</textarea></label>
         <div class="grid2"><label>Key points<textarea class="lkp" rows="3" placeholder="- one line per point">${E(l.takeaways || '')}</textarea></label><label>Readings and resources <small class="muted">(Title | https://link)</small><textarea class="lr" rows="3">${E(l.resources || '')}</textarea></label></div>
+        <div class="stdtools"></div>
         <details><summary>${own ? 'Transcript and lab' : 'Transcript, lab and quiz'}</summary><label>Transcript<textarea class="ltr" rows="4">${E(l.transcript || '')}</textarea></label>
           <div class="grid2"><label>Lab<select class="ll">${labOpts(l.lab_id)}</select></label>${own ? '' : `<label>Quiz (an exam)<select class="le">${examOpts(l.exam_id)}</select></label>`}</div></details></div></li>`).join('');
       box.querySelectorAll('.qitem').forEach(li => { const i = +li.dataset.i, l = lessons[i], on = (s, ev, fn) => { const x = li.querySelector(s); if (x) x[ev] = e => fn(e.target.value, e.target); };
@@ -277,6 +279,7 @@ STEM.pages.push({
         on('.llec', 'onchange', v => l.lecturer_id = v || null); on('.lrel', 'onchange', v => { l.release_mode = v; li.querySelector('.lrelat').hidden = v !== 'at'; }); on('.lra', 'onchange', v => l.release_at = v ? new Date(v).toISOString() : null);
         on('.lsl', 'oninput', v => l.slides = v); on('.lv', 'oninput', v => l.video_url = v.trim()); on('.lsu', 'oninput', v => l.slides_url = v.trim()); on('.lb', 'oninput', v => l.body = v);
         on('.lkp', 'oninput', v => l.takeaways = v); on('.lr', 'oninput', v => l.resources = v); on('.ltr', 'oninput', v => l.transcript = v); on('.ll', 'onchange', v => l.lab_id = v); on('.le', 'onchange', v => l.exam_id = v || null);
+        if (STEM.studio) STEM.studio.editorTools(li.querySelector('.stdtools'), l, id);
         li.querySelector('.up').onclick = () => move(lessons, i, -1, drawL); li.querySelector('.dn').onclick = () => move(lessons, i, 1, drawL);
         li.querySelector('.rm').onclick = async () => { if (l.id && !await ui.confirm('Remove this lecture? Its questions, notes and attendance go too when you save.', 'Remove', true)) return; lessons.splice(i, 1); drawL(); }; }); };
     const drawA = () => { const box = el.querySelector('.asg');

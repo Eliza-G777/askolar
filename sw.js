@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "af7e9eb44c";
+const VERSION = "773a7b00f1";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -19,6 +19,7 @@ const FILES = [
  "/assets/icons/logo.svg",
  "/assets/icons/maskable-192.png",
  "/assets/icons/maskable-512.png",
+ "/assets/img/arena-cup.svg",
  "/assets/js/app.js",
  "/assets/js/brand.js",
  "/assets/js/coderun.js",
@@ -84,6 +85,8 @@ const FILES = [
  "/assets/js/space/activity.js",
  "/assets/js/space/admin-home.js",
  "/assets/js/space/admin-space.js",
+ "/assets/js/space/arena-org.js",
+ "/assets/js/space/arena.js",
  "/assets/js/space/classroom-ui.js",
  "/assets/js/space/community.js",
  "/assets/js/space/compete.js",
@@ -92,9 +95,11 @@ const FILES = [
  "/assets/js/space/doors.js",
  "/assets/js/space/family.js",
  "/assets/js/space/home.js",
+ "/assets/js/space/i18n-arena.js",
  "/assets/js/space/i18n-doors.js",
  "/assets/js/space/i18n-om.js",
  "/assets/js/space/i18n-space.js",
+ "/assets/js/space/i18n-studio.js",
  "/assets/js/space/labsmenu.js",
  "/assets/js/space/landing.js",
  "/assets/js/space/nav.js",
@@ -106,9 +111,11 @@ const FILES = [
  "/assets/js/space/pilot-data.js",
  "/assets/js/space/portal.js",
  "/assets/js/space/products.js",
+ "/assets/js/space/recorder.js",
  "/assets/js/space/school-admin.js",
  "/assets/js/space/school.js",
  "/assets/js/space/shell.js",
+ "/assets/js/space/store-arena.js",
  "/assets/js/space/store-classroom.js",
  "/assets/js/space/store-community.js",
  "/assets/js/space/store-lectures.js",
@@ -117,9 +124,12 @@ const FILES = [
  "/assets/js/space/store-pilot.js",
  "/assets/js/space/store-schooladmin.js",
  "/assets/js/space/store-space.js",
+ "/assets/js/space/store-studio.js",
  "/assets/js/space/store-tutor-courses.js",
  "/assets/js/space/store-tutors.js",
  "/assets/js/space/studio-dash.js",
+ "/assets/js/space/studio-room.js",
+ "/assets/js/space/studio-ui.js",
  "/assets/js/space/tutor-courses.js",
  "/assets/js/space/tutors.js",
  "/assets/js/store.js",

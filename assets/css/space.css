@@ -1514,3 +1514,70 @@ header.top{z-index:50}
 .lprow .lpi .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}.lprow span:last-child{display:grid}.lprow small{color:var(--mut)}
 .landing .doorlist .schgrid,.landing .doorlist .kgrid{margin-top:12px}
 .landing .doorlist .band{padding:0;background:none}.landing .doorlist .wrap{padding:0;max-width:none;width:100%}
+
+
+/* ===== Askolar 3.2 stage 2: the Competition Arena ===== */
+.ahero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--cc,#4338ca) 85%,#000),color-mix(in srgb,var(--cc,#4338ca) 45%,#0f172a));padding:34px 0 30px}
+.ahero.small{padding:20px 0}
+.ahero .abanner{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.ahero .ashade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,42,.82),rgba(15,23,42,.35))}
+.ahero .wrap{position:relative;display:grid;gap:12px}
+.ahero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;margin:0;color:#fff;max-width:24ch}
+.ahero a{color:#fff}.ahero .ckick{margin:0;opacity:.9}.ahero .asum{max-width:62ch;margin:0;font-size:1.05rem;opacity:.95}
+.ahero .btn.ghost{border-color:rgba(255,255,255,.55);color:#fff;background:rgba(255,255,255,.08)}
+.acount{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acount .alabel{font-weight:600;margin-right:4px}
+.abox{display:grid;place-items:center;min-width:58px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+.abox b{font-size:1.5rem;line-height:1;font-variant-numeric:tabular-nums}.abox small{font-size:.7rem;opacity:.85}
+.acount.over{font-weight:600}
+.ah{font-size:1.15rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}.ah .ico{width:20px;height:20px}
+.ah2{font-size:.95rem;margin:14px 0 6px;color:var(--mut)}
+.alive{margin-left:auto;font-size:.72rem;font-weight:600;color:#16a34a;display:inline-flex;gap:4px;align-items:center}.alive .ico{width:13px;height:13px}
+.aprizes,.awin,.awins,.aaward{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.aprizes li,.awin li,.awins li,.aaward li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.aprizes li div,.awin li div,.awins li div,.aaward li div{display:grid;flex:1;min-width:0}.aprizes small,.awin small,.awins small,.aaward small{color:var(--mut)}
+.pmedal{font-size:1.6rem;min-width:2rem;text-align:center;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.asponsors{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.asponsors a,.asponsors .sp{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--panel)}
+.asponsors img{width:28px;height:28px;object-fit:contain}.asponsors .ico{width:20px;height:20px;color:#b45309}
+.afacts{list-style:none;margin:0;padding:0;display:grid;gap:10px}.afacts li{display:flex;gap:12px;align-items:flex-start}.afacts .ico{width:20px;height:20px;flex:none;margin-top:2px;color:var(--cc,#4338ca)}.afacts span{display:grid}
+.arules{margin-top:10px}.arubric{list-style:none;margin:0;padding:0;display:grid;gap:8px}.arubric li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--soft)}.arubric small{grid-column:1/-1;color:var(--mut)}
+.asides .opt.off{opacity:.6}.asides .opt.off small{color:#b45309}
+.aguest{margin:10px 0}.ahold{display:flex;gap:8px;align-items:center}.ahold .ico{width:18px;height:18px}
+.ashareb .row{flex-wrap:wrap}
+.apast{margin-top:26px}.apastc{display:grid;gap:8px;align-content:start}
+.owinsband .awins{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.alab .csteps{margin-bottom:14px}.cdone.near .ico{color:#b45309}
+.tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tplc{display:grid;gap:4px}.tplc .ico{width:26px;height:26px;color:#4338ca}.tplc em{font-style:normal;font-size:.8rem;color:var(--mut)}
+.rrows{display:grid;gap:8px}.rrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr)) auto;gap:8px;align-items:end}
+.jentry{display:grid;gap:8px;margin-bottom:12px}.jentry header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.aaward li .btn{flex:none}.tconf{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media (max-width:760px){.cone{grid-template-columns:minmax(0,1fr)}.ahero{padding:22px 0}.abox{min-width:50px}.abox b{font-size:1.25rem}.rrow{grid-template-columns:1fr 1fr auto}}
+@media print{.poster .psum{font-size:18px}}
+.poster .psum{font-size:1.1rem;margin:0}
+
+/* the menu icon tiles: ".ddmenu a span" made them a column, which pushed the icon to the left */
+.ddmenu a .pmi,nav.main .ddmenu a .pmi{display:grid;place-items:center;flex-direction:initial;line-height:0}
+
+/* ---- Askolar 3.2 stage 3: tutor studio ---- */
+.recsign{position:fixed;inset-inline:0;bottom:0;z-index:2000;display:flex;gap:12px;align-items:center;justify-content:center;padding:10px 14px;background:#7f1d1d;color:#fff;font-weight:700;box-shadow:0 -4px 18px rgba(0,0,0,.3)}
+.recsign[hidden]{display:none}.recsign .recdot{width:14px;height:14px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 4px rgba(255,59,48,.35);animation:recpulse 1.2s infinite}
+.recsign.paused .recdot{animation:none;background:#fbbf24;box-shadow:none}.recsign .rectime{font-variant-numeric:tabular-nums}
+@keyframes recpulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.recsign .recdot{animation:none}}
+.recprev,.studvid{width:100%;max-height:60vh;background:#000;border-radius:12px}.rectrim{border:1px solid var(--line,#d1d5db);border-radius:12px;padding:10px 14px}
+.rectrim label{display:inline-grid;margin-inline-end:14px}
+.stfiles,.stlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.stfile,.stlist li{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;background:var(--card,#fff)}
+.stlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stplayer{margin-top:8px}.stplayer:empty{display:none}
+.stdset{border:1px solid var(--line,#d1d5db);border-radius:12px;margin:12px 0;padding:10px 14px;display:grid;gap:10px}
+.stroomc .stabs{margin:10px 0}.stscreen{min-height:220px}.stscreen h4{margin:6px 0}.stframe{width:100%;height:min(70vh,560px);border:1px solid var(--line,#d1d5db);border-radius:12px;background:#fff}
+.stslide{padding:18px;border:1px solid var(--line,#d1d5db);border-radius:12px;min-height:200px;background:var(--card,#fff)}
+.stboard{width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line,#d1d5db);border-radius:12px;background:#fff;touch-action:none}
+.stbar{margin:8px 0;align-items:center;flex-wrap:wrap}.stbar .tool.on{outline:2px solid currentColor}.stcol{display:inline-flex;gap:6px;margin-inline:6px}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #6b7280;cursor:pointer}.swatch.on{box-shadow:0 0 0 3px #2563eb}
+.clslow .clsframe iframe{height:120px}.stdboard canvas{width:100%;height:auto;border:1px solid var(--line,#d1d5db);border-radius:12px;background:#fff}
+.tfintro,.tfprev,.tfshare{margin:16px 0;display:grid;gap:10px}
+.embedded header.top,.embedded footer.site,.embedded #crumbs,.embedded .appside,.embedded #appSide,.embedded .recsign{display:none!important}
+@media print{.recsign{display:none}}

@@ -18,3 +18,18 @@ alter default privileges in schema public grant all on functions to anon, authen
 
 -- Supabase creates an empty publication for Realtime
 do $$ begin if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then create publication supabase_realtime; end if; end $$;
+
+-- Supabase Storage and Realtime, as far as the studio migration uses them (private bucket, rules on objects, rules on channel messages)
+create schema if not exists storage;
+create table if not exists storage.buckets(id text primary key, name text, public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
+create table if not exists storage.objects(id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid, created_at timestamptz default now());
+create or replace function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;
+alter table storage.objects enable row level security;
+grant usage on schema storage to anon, authenticated, service_role;
+grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
+create schema if not exists realtime;
+create table if not exists realtime.messages(id uuid primary key default gen_random_uuid(), topic text, extension text, event text, payload jsonb);
+create or replace function realtime.topic() returns text language sql stable as $$ select nullif(current_setting('realtime.topic', true), '') $$;
+alter table realtime.messages enable row level security;
+grant usage on schema realtime to anon, authenticated, service_role;
+grant all on realtime.messages to authenticated, service_role;

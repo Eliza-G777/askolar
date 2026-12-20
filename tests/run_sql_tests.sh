@@ -31,6 +31,8 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutor_courses_test.sql | gr
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/payments_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/classroom_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/products_own_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/arena_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/studio_test.sql | grep -v "^$"
 # the demo loader must stop when its address belongs to a real school
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "insert into schools (slug, name) values ('demo-tana-secondary', 'A real school')"
 if psql -v ON_ERROR_STOP=1 -q -d "$DB" -f supabase/demo/load_demo_schools.sql > /dev/null 2>&1; then echo "The demo loader overwrote a real school"; exit 1; fi

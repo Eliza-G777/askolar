@@ -115,6 +115,7 @@ STEM.pages.push({
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Askolar team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
         <section><h3>About</h3>${ui.richText(t.bio || '')}
+          <div class="tfront"></div>
           <div class="tcbox"></div>
           ${t.review_list && t.review_list.length ? `<h3>Reviews</h3><div class="treviews">${t.review_list.map(r => `<article>${stars(r.stars)}<p>${E(r.comment || '')}</p><small>${E(r.author)} · ${E(ui.fmtDate(r.created_at))}</small></article>`).join('')}</div>` : ''}</section>
         <aside class="tfacts">
@@ -127,6 +128,7 @@ STEM.pages.push({
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
     const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
+    if (STEM.studio) STEM.studio.front(el.querySelector('.tfront'), t);
     if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcbox'), { username, title: '<h3>Courses</h3>' });
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });
     el.querySelector('.rep').onclick = () => STEM.reportDialog ? STEM.reportDialog({ target_type: 'tutor_profile', target_id: t.user_id, target_label: t.full_name, target_link: '#tutor/' + t.username }) : ui.toast('Write to the Askolar team about this profile.');

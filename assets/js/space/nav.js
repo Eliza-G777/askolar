@@ -54,6 +54,7 @@ const NAV = STEM.NAV = {
       i('lectures', 'Live classes', 'live', '#lectures', TUTOR, { line: 'Your timetable and live rooms', match: r => r.startsWith('lectures') }), i('requests', 'Students', 'users', '#my/tutors/requests', TUTOR, { line: 'Requests and the people you teach' }),
       i('payments', 'Earnings', 'wallet', '#my/tutors/payments', TUTOR, { line: 'Payments to confirm and received' }),
       i('overview', 'Overview', 'grid', '#my/tutors', TUTOR, { side: true }), i('reviews', 'Reviews', 'star', '#my/tutors/reviews', TUTOR, { side: true }),
+      i('studio', 'My studio', 'video', '#my/tutors/studio', TUTOR, { side: true, line: 'Record lessons, add videos and files' }),
       i('page', 'My public page', 'globe', '#my/tutors/page', TUTOR, { side: true, match: r => !!STEM.state.user && r === 'tutor/' + STEM.state.user.username })], { roles: TUTOR })] },
   // ---------- Compete ----------
   challenges: { app: 'challenges', head: ['Compete', 'Quizzes and hackathons in any subject.'], signup: ['Join a competition', '#signup'], groups: [
@@ -66,8 +67,8 @@ const NAV = STEM.NAV = {
       i('available', 'Available', 'compass', '#my/challenges/available', STUDENT, { side: true }), i('active', 'In progress', 'clock', '#my/challenges/active', STUDENT, { side: true }),
       i('submissions', 'My submissions', 'check', '#my/challenges/submissions', STUDENT, { side: true }), i('results', 'Results', 'chart', '#my/challenges/results', STUDENT, { side: true }),
       i('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STUDENT, { side: true }), i('achievements', 'Badges', 'award', '#my/challenges/achievements', STUDENT, { side: true })]),
-    g('Organize', [i('organize-new', 'New competition', 'plus', '#my/challenges/organize/new', [...SCHOOL, 'educator'], { when: canOrganize, line: 'A quiz takes five minutes', match: r => r === 'my/challenges/organize/new' }),
-      i('organize', 'Judging', 'check', '#my/challenges/organize/judging', [...SCHOOL, 'educator'], { when: canOrganize, line: 'Open the entries and mark them', match: r => r.startsWith('my/challenges/organize') && r !== 'my/challenges/organize/new' && r !== 'my/challenges/organize/results' }),
+    g('Organize', [i('organize-new', 'Start a competition', 'plus', '#my/challenges/organize/start', [...SCHOOL, 'educator'], { when: canOrganize, line: 'From a template: quiz, lab or hackathon', match: r => r === 'my/challenges/organize/start' || r === 'my/challenges/organize/new' }),
+      i('organize', 'Judging', 'check', '#my/challenges/organize/judging', [...SCHOOL, 'educator'], { when: canOrganize, line: 'Open the entries and mark them', match: r => r.startsWith('my/challenges/organize') && r !== 'my/challenges/organize/new' && r !== 'my/challenges/organize/start' && r !== 'my/challenges/organize/results' }),
       i('organize-results', 'Publish results', 'flag', '#my/challenges/organize/results', [...SCHOOL, 'educator'], { when: canOrganize, line: 'Close a competition and show the winners', match: r => r === 'my/challenges/organize/results' }),
       i('create', 'Set a challenge', 'plus', '#my/challenges/create', STAFF, { side: true }), i('review', 'Review submissions', 'check', '#my/challenges/review', STAFF, { side: true }), i('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STAFF, { side: true })], { roles: STAFF })] },
   // ---------- Schools ----------
@@ -113,7 +114,7 @@ Object.values(NAV).forEach(p => { const app = A[p.app]; if (!app) return;
 // Learn's pages for the school group live under #my/academy
 A.academy.extra = [...new Set([...(A.academy.extra || []), 'attendance', 'reportcards', 'settings', 'school', 'teachers'])];
 A.studio.extra = [...(A.studio.extra || []), 'results'];
-A.challenges.extra = [...new Set([...(A.challenges.extra || []), 'play', 'create', 'review', 'leaderboards'])];
+A.challenges.extra = [...new Set([...(A.challenges.extra || []), 'play', 'create', 'review', 'leaderboards', 'judge'])];
 A.home.extra = [...(A.home.extra || []), 'products'];
 A.family.extra = [...new Set([...(A.family.extra || []), 'child', 'reportcards'])];
 

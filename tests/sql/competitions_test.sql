@@ -29,7 +29,8 @@ end $$;
 
 insert into schools (id, slug, name) values ('e0a00000-0000-4000-8000-000000000001', 'comp-a', 'Comp School A'), ('e0b00000-0000-4000-8000-000000000001', 'comp-b', 'Comp School B');
 insert into auth.users (email, raw_user_meta_data, raw_app_meta_data)
-select n || '@test.local', jsonb_build_object('username', n, 'full_name', initcap(replace(n, 'k_', '')) || ' Surname'), '{"brana":true}' from unnest(array['k_head', 'k_ann', 'k_ben', 'k_cal', 'k_dee', 'k_eve', 'k_bhead']) n;
+select n || '@test.local', jsonb_build_object('username', n, 'full_name', initcap(replace(n, 'k_', '')) || ' Surname'), '{"brana":true}' from unnest(array['k_head', 'k_ann', 'k_ben', 'k_cal', 'k_dee', 'k_eve', 'k_bhead', 'k_admin']) n;
+update profiles set role = 'admin' where username = 'k_admin';
 update profiles set role = 'teacher', school_id = 'e0a00000-0000-4000-8000-000000000001' where username = 'k_head';
 update profiles set role = 'teacher', school_id = 'e0b00000-0000-4000-8000-000000000001' where username = 'k_bhead';
 update profiles set role = 'student', school_id = 'e0a00000-0000-4000-8000-000000000001' where username in ('k_ann', 'k_ben', 'k_cal');
@@ -75,6 +76,9 @@ select pg_temp.is_true($$select jsonb_array_length(my_competition_team('e1000000
 select pg_temp.login('k_cal');
 select pg_temp.refused(format('select join_competition_team(%L)', pg_temp.code('The Atoms')), 'a full team');
 select null from (select create_competition_team('e1000000-0000-4000-8000-000000000001', 'Solo')) x;
+-- (Askolar 3.2: a team that competes for a school is confirmed by a teacher of that school before it starts)
+select pg_temp.login('k_head');
+select confirm_competition_team((select id from competition_teams where name = 'The Atoms'));
 
 -- ---------- The clock, the questions, handing in ----------
 select pg_temp.login('k_ann');
@@ -143,6 +147,8 @@ select null from (select submit_competition('e1000000-0000-4000-8000-00000000000
 select pg_temp.login('k_head');
 update competitions set status = 'closed' where id = 'e1000000-0000-4000-8000-000000000002';
 select pg_temp.refused($$select finish_competition('e1000000-0000-4000-8000-000000000002')$$, 'results before everything is judged');
+select pg_temp.refused($$select judge_competition_entry((select e.id from competition_entries e join profiles p on p.id = e.user_id where p.username = 'k_ben' and e.competition_id = 'e1000000-0000-4000-8000-000000000002'), 70, 'Good')$$, 'judging an entry of your own school in a public competition (Askolar 3.2)');
+select pg_temp.login('k_admin');
 select null from (select judge_competition_entry((select e.id from competition_entries e join profiles p on p.id = e.user_id where p.username = 'k_ben' and e.competition_id = 'e1000000-0000-4000-8000-000000000002'), 70, 'Good')) x;
 select null from (select judge_competition_entry(id, 90, 'Better') from competition_entries_for('e1000000-0000-4000-8000-000000000002') where username = 'k_dee') x;
 select null from (select finish_competition('e1000000-0000-4000-8000-000000000002')) x;
@@ -166,7 +172,7 @@ create temp table code_is as select code from certificates c join profiles p on 
 select pg_temp.login(null); set role anon;
 select pg_temp.is_true($$select (verify_certificate(code)->>'valid')::boolean and verify_certificate(code)->>'title' = 'Team cup' and verify_certificate(code)->>'place' = '2' from code_is$$, 'anyone can check the code');
 reset role;
-select pg_temp.is_true($$select count(distinct action) = 4 from audit_log where action like 'competition.%' and school_id = 'e0a00000-0000-4000-8000-000000000001'$$, 'judging, results, sending on and certificates are written down');
+select pg_temp.is_true($$select count(distinct action) = 5 from audit_log where action like 'competition.%' and school_id = 'e0a00000-0000-4000-8000-000000000001'$$, 'confirming a team, judging, results, sending on and certificates are written down');
 select pg_temp.is_true($$select bool_and(link ~ '^#[A-Za-z0-9/_.-]{1,200}$') and count(distinct kind) >= 5 from notifications where kind like 'competition.%' and user_id in (select id from profiles where username like 'k\_%')$$, 'people are told');
 
 -- ---------- Leaving gives the team a new captain; deleting keeps the certificates ----------

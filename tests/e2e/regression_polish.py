@@ -251,7 +251,8 @@ async def main():
             keys: k('competition_keys').filter(r => k('competition_questions').some(q => q.id === r.question_id && cids.has(q.competition_id))).length, teams: k('competition_teams').filter(r => cids.has(r.competition_id)).length,
             entries: k('competition_entries').filter(r => cids.has(r.competition_id)).length, guard: k('guardianships').length, tutors: k('tutor_profiles').filter(r => (k('users').find(u => u.id === r.user_id) || {}).is_demo).length}; }"""
         c0 = await pg.evaluate(COUNT)
-        check(c0['classes'] == 2 and c0['comps'] == 3 and c0['teams'] == 1 and c0['guard'] >= 2 and c0['users'] == 15 and c0['tutors'] == 1, f'the sample data loads with the app: {c0}')
+        # 19 = 15 school people + 4 people without a school in the sample cup
+        check(c0['classes'] == 2 and c0['comps'] == 3 and c0['teams'] == 1 and c0['guard'] >= 2 and c0['users'] == 19 and c0['tutors'] == 1, f'the sample data loads with the app: {c0}')
         demo = await pg.evaluate("""() => { const d = STEM.store._space.db(); const ids = new Set(STEM.PILOT.map(x => x.id)); return {
           comps: d.competitions.filter(c => ids.has(c.school_id)).map(c => [c.title, c.visibility]), classes: d.classes.filter(c => ids.has(c.school_id)).map(c => c.name),
           people: d.users.filter(u => u.is_demo).map(u => [u.username, u.full_name, u.role]) }; }""")

@@ -22,6 +22,7 @@ const I = STEM.UI_ICONS = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', folder: 'M3 6h6l2 2h10v11H3z',
   plus: 'M12 5v14M5 12h14', trophy: 'M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', flag: 'M5 21V4h11l-1 4 1 4H5', shield: 'M12 3l8 3v6c0 4.5-3.4 8.5-8 9-4.6-.5-8-4.5-8-9V6z',
+  video: 'M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3zM16 11l5-3v8l-5-3', upload: 'M12 16V4M7 9l5-5 5 5M4 18v2h16v-2', minus: 'M5 12h14',
   school: 'M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5', bookmark: 'M6 3h12v18l-6-4-6 4z', megaphone: 'M3 11v2l13 5V6zM16 9a3 3 0 0 1 0 6M6 14l1 5h3l-1-4',
   inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5', star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.7l6.2-.9z',
   pen: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', key: 'M15 7a4 4 0 1 1-3.9 5H8v3H5v-3H3V9h8.1A4 4 0 0 1 15 7z', out: 'M10 17l5-5-5-5M15 12H3M14 4h6v16h-6',

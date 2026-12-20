@@ -87,13 +87,14 @@ STEM.pages.push({
     if (u.role === 'pending') { location.replace('#dashboard'); return; }
     // products are set up from the role; people change them in My Space
     if (only) { location.replace('#my/home/settings'); return; }
-    location.replace('#' + await STEM.homeFor(u));
+    location.replace('#' + ((STEM.enterNow && STEM.enterNow(u)) || await STEM.homeFor(u)));
   }
 });
 
 // Where to go after signing in: finish the account first, then choose products once, then the person's home
 STEM.afterLogin = async (u, next) => {
   if (u.role === 'pending' && u.via) return 'welcome';
+  const enter = STEM.enterNow && STEM.enterNow(u); if (enter) return enter;        // they came from a competition page: back to its entry form
   return next && next !== 'login' && next !== 'welcome' ? next : STEM.homeFor(u);
 };
 
