@@ -234,7 +234,7 @@ const NUMERIC = /^[\s\d.,:;%+\-−–×÷=°()]*\d[\s\d.,:;%+\-−–×÷=°()]*
 const tr0 = k => {
   const D = DICTS[lang] || {};
   if (Object.prototype.hasOwnProperty.call(D, k)) return D[k];
-  if (lang === 'am') for (const [re, out] of PATTERNS) { const m = re.exec(k); if (m) return out.replace(/\$(\d)/g, (_, i) => AM[m[i]] || m[i]); }
+  if (lang === 'am') for (const [re, out] of PATTERNS.concat(STEM.AM_PATTERNS || [])) { const m = re.exec(k); if (m) return out.replace(/\$(\d)/g, (_, i) => AM[m[i]] || m[i]); }
   if (lang === 'om') for (const [re, out] of (STEM.OM_PATTERNS || [])) { const m = re.exec(k); if (m) return out.replace(/\$(\d)/g, (_, i) => D[m[i]] || m[i]); }
   return null;
 };
