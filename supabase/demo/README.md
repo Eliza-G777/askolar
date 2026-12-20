@@ -53,3 +53,7 @@ week. It stops, changing nothing, if one of its addresses belongs to a school th
 
 Run `remove_demo_schools.sql` in the SQL Editor. **CHANGES THE DATABASE**: deletes the demo schools, everything in them
 and the demo accounts. Real schools are not touched, and it stops if a real person has been put in a demo school.
+
+## The demo tutor and the sample cup (Askolar 3.2)
+
+`load_demo_tutor_and_cup.sql` adds the sample "Askolar Schools Cup 2026" (quiz, lab challenge, project final) and a finished 2025 maths cup, made by the first admin account, and, if an account with the username `demo.tutor` exists, a listed tutor profile with one published course and a free preview lesson. It invents no entries or scores and adds no video. Run it **on staging first**, in the SQL editor, after the migrations up to `20261228120000_askolar_studio.sql`. It **CHANGES THE DATABASE** you run it on. It is safe to run again (fixed ids). `remove_demo_tutor_and_cup.sql` removes only what it made. To make the tutor account, sign up on staging as a tutor with the username `demo.tutor`; the demo schools' people come from `tools/pilot/accounts.mjs` as above.
