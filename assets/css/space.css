@@ -1355,3 +1355,13 @@ nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{display:grid;gap:1px;padding:10
 .tufoot{margin-top:auto;flex-wrap:wrap;gap:8px;align-items:center}.tuacts{margin-top:16px;flex-wrap:wrap;gap:8px;align-items:center}
 .tupeople,.tukids{list-style:none;margin:0;padding:0}.tupeople li,.tukids li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line2)}.tupeople li:first-child,.tukids li:first-child{border-top:0}.tupeople q{font-size:14px;color:var(--mut)}
 .tuweek h4{margin:14px 0 2px}.tuweek ol{margin:4px 0 0;padding-inline-start:22px}.tuweek li{padding:3px 0}.tupast{margin-top:18px}.tupast summary{cursor:pointer}
+
+/* ---------- v3: next action, trust badges, focus mode ---------- */
+.nexta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:18px 20px;margin-bottom:16px;border-radius:16px;background:linear-gradient(135deg,light-dark(#eef2ff,#1a2347),light-dark(#ecfdf5,#10261f));border:1px solid var(--line2)}
+.nexta>div{display:grid;gap:2px;min-width:0}.nexta small{text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:700;color:var(--mut)}.nexta b{font-size:19px}.nexta span{color:var(--mut)}
+.trustrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.trustb{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:650;background:light-dark(#f1f5f9,#1e293b);color:var(--ink);border:1px solid var(--line2)}.trustb .ico{width:13px;height:13px}
+.trustb.checked{background:light-dark(#dcfce7,#12331f);color:light-dark(#166534,#86efac)}.trustb.demo{background:light-dark(#f3e8ff,#2b1745);color:light-dark(#6b21a8,#d8b4fe)}.trustb.school{background:light-dark(#e0f2fe,#0c2a3d);color:light-dark(#075985,#7dd3fc)}
+body.lhfocus .lhside,body.lhfocus .lhcrumb,body.lhfocus .lhlinks,body.lhfocus #appSide,body.lhfocus .lnav .btn.askl{display:none!important}
+body.lhfocus .lhstagegrid{grid-template-columns:minmax(0,1fr)!important}body.lhfocus .lhmain{max-width:980px;margin-inline:auto}
+@media(max-width:600px){.nexta{padding:14px}.nexta .btn{width:100%;justify-content:center}}
+.lhhead .trustrow{grid-column:1/-1}

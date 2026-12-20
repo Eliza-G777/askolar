@@ -125,7 +125,7 @@ STEM.pages.push({
       ${crumbs}
       <header class="lhth"><div><p class="lhkick">${E(label(o, outline))}${unit ? ' · ' + E(unit.title) : ''}</p><h1>${E(l.title)}</h1>
         <p class="lhmeta">${lecturer ? `${ico('user')} ${E(lecturer)}` : ''}${l.scheduled_at ? ` <span>${ico('calendar')} ${E(when(l.scheduled_at))}</span>` : ''}${l.room ? ` <span>${ico('pin')} ${E(l.room)}</span>` : ''} <span>${ico('clock')} ${l.minutes} min</span></p></div>
-        <button class="btn ${done.has(lid) ? 'ghost' : 'y'} mk">${done.has(lid) ? ico('check') + ' Attended' : 'Mark as attended'}</button></header>
+        <div class="row tight"><button type="button" class="btn ghost lhfocusb" aria-pressed="false">${ico('eye')} Focus</button><button class="btn ${done.has(lid) ? 'ghost' : 'y'} mk">${done.has(lid) ? ico('check') + ' Attended' : 'Mark as attended'}</button></div></header>
       <div class="lhstagegrid"><div class="lhmain">
         <div class="lhstage"><div class="lhstabs" role="tablist">${stages.map(([k, t, ic], n) => `<button role="tab" data-k="${k}" aria-selected="${n === 0}" class="${n === 0 ? 'on' : ''}">${ico(ic)} ${t}</button>`).join('')}</div>
           ${slides.length ? `<div class="lhpane" data-k="slides"><div class="lhdeck" tabindex="0" aria-label="Slides: use the arrow keys">${slides.map((s, n) => `<section class="lhslide ${n ? '' : 'on'}" aria-hidden="${!!n}"><div class="lhmd">${md(s)}</div></section>`).join('')}</div>
@@ -150,6 +150,11 @@ STEM.pages.push({
           ${groups(units, outline).map(({ u, items }) => `<div class="lhog"><small>${E(u.title)}</small><ol>${items.map(x => `<li class="${x.id === lid ? 'cur' : ''} ${done.has(x.id) ? 'done' : ''} ${x.open ? '' : 'locked'}">${x.open ? `<a href="#lesson-${E(cid)}-${E(x.id)}">` : '<span>'}<i>${done.has(x.id) ? '✓' : x.open ? '' : '🔒'}</i>${E(x.title)}${x.open ? '</a>' : '</span>'}</li>`).join('')}</ol></div>`).join('')}</section>
       </aside></div></div></div>`;
 
+    // Focus: only the lecture; notes and questions stay under it. Remembered in this browser; Esc leaves it.
+    const fb = el.querySelector('.lhfocusb'), fset = on => { document.body.classList.toggle('lhfocus', on); fb.setAttribute('aria-pressed', on); fb.lastChild.textContent = on ? ' Leave focus' : ' Focus'; try { sessionStorage.setItem('askolarFocus', on ? '1' : ''); } catch (e) {} };
+    fb.onclick = () => fset(!document.body.classList.contains('lhfocus')); try { if (sessionStorage.getItem('askolarFocus')) fset(true); } catch (e) {}
+    STEM.leaveFocus = () => document.body.classList.remove('lhfocus');
+    document.addEventListener('keydown', function esc(e) { if (!document.body.contains(fb)) { document.removeEventListener('keydown', esc); document.body.classList.remove('lhfocus'); return; } if (e.key === 'Escape' && document.body.classList.contains('lhfocus') && !document.fullscreenElement) fset(false); });
     // stage tabs
     const show = k => { el.querySelectorAll('.lhstabs button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); el.querySelectorAll('.lhpane').forEach(p => p.hidden = p.dataset.k !== k); };
     el.querySelectorAll('.lhstabs button').forEach(b => b.onclick = () => show(b.dataset.k)); show(stages[0][0]);

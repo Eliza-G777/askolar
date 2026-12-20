@@ -8,6 +8,10 @@
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const me = () => STEM.state.user;
 const P = STEM.appPages = STEM.appPages || {};
+// Trust badges, one set for the whole site (they say who may see a thing; never personal data)
+const TRUST = { demo: ['flask', 'Demo', 'Example data, not a real school'], school: ['school', 'School only', 'Only people of this school can see this'], public: ['globe', 'Public', 'Anyone can see this'],
+  checked: ['check', 'Checked tutor', 'The Askolar team checked this tutor\'s ID and a reference'], online: ['globe', 'Online', 'Taught online'], place: ['key', 'Place needed', 'Only students with a place can open the lectures'] };
+STEM.trust = (...kinds) => kinds.filter(k => TRUST[k]).map(k => `<span class="trustb ${k}" title="${E(TRUST[k][2])}">${ico(TRUST[k][0])} ${TRUST[k][1]}</span>`).join('');
 const first = u => E(((u.full_name || u.username || '').split(' ')[0]) || '');
 const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
@@ -121,6 +125,23 @@ const teacherHome = async (el, u) => {
     </aside></div>`;
 };
 
+// The one next thing, at the top of the home of roles that had only menus (parents, tutors, the Askolar team)
+const nextAction = async (el, u) => {
+  if (!['parent', 'tutor', 'admin'].includes(u.role)) return;
+  let a;
+  if (u.role === 'tutor') { const [reqs, t] = await Promise.all([safe(() => store().incomingTutorRequests(), []), safe(() => store().myTutorProfile(), null)]), w = reqs.filter(r => r.status === 'requested').length;
+    a = w ? [`${w} request${w === 1 ? '' : 's'} to answer`, 'Families are waiting for your reply.', '#my/tutors/requests', 'Answer them']
+      : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Askolar team can check it.', '#my/tutors/profile', 'Open my profile'] : ['Build a course', 'Weekly online lectures that families can ask to join.', '#my/tutors/courses', 'My courses']; }
+  else if (u.role === 'parent') { const f = await safe(() => store().myFamily(), { children: [] }), kids = (f && f.children) || [];
+    a = kids.length ? ['See how your children are doing', `${kids.length} linked child${kids.length === 1 ? '' : 'ren'}`, '#my/family', 'My children'] : ['Link your child', 'Use the family code your child makes in My family.', '#my/family/link', 'Link a child']; }
+  else { const list = await safe(() => store().listTutorProfiles(), []), w = list.filter(t => t.status === 'submitted').length;
+    a = w ? [`${w} tutor profile${w === 1 ? '' : 's'} to check`, 'Check the ID and a reference, then list them.', '#my/admin/tutors', 'Check them'] : ['Everything is checked', 'Nothing is waiting for the Askolar team.', '#my/admin', 'Open administration']; }
+  const box = document.createElement('section'); box.className = 'nexta'; box.innerHTML = `<div><small>Next</small><b>${E(a[0])}</b><span>${E(a[1])}</span></div><a class="btn y" href="${E(a[2])}">${E(a[3])} ${ico('arrow')}</a>`;
+  el.prepend(box);
+};
+
+STEM.nextAction = nextAction;
+
 // #dashboard is each role's home
 const old = STEM.pages.findIndex(p => p.name === 'dashboard'); const prev = old >= 0 ? STEM.pages[old] : null;
 if (old >= 0) STEM.pages.splice(old, 1);
@@ -129,7 +150,8 @@ STEM.pages.push({ name: 'dashboard', match: r => r === 'dashboard' ? {} : null, 
     if (u.role === 'pending' && u.via) { location.replace('#welcome'); return; }
     if (u.role === 'student') return studentHome(el, u);
     if (u.role === 'teacher' || u.role === 'educator') return teacherHome(el, u);
-    return prev ? prev.render(el, params) : null; } });
+    if (prev) await prev.render(el, params);
+    return nextAction(el, u); } });
 
 /* ---------- My Space → Journey ---------- */
 P.home = P.home || {};
