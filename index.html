@@ -108,14 +108,14 @@
   </div></section>
   <section class="lsec"><div class="lwrap">
     <div class="lsh row2"><div><h2>Notice board</h2><p>News from schools and clubs on Askolar.</p></div><a href="#club">All notices and forms →</a></div>
-    <div class="notices" id="homeNews"><p class="empty">Loading notices…</p></div>
+    <div class="notices" id="homeNews"><span class="skel" role="status" aria-live="polite" aria-busy="true"><span class="sr">Loading notices…</span><span class="skbar sktitle" aria-hidden="true"></span><span class="skbar" style="--w:92%" aria-hidden="true"></span><span class="skbar" style="--w:70%" aria-hidden="true"></span></span></div>
   </div></section>
   <section class="lsec"><div class="lwrap"><div class="lcta"><div><h2>Your space is ready.</h2><p>Create a free account, or open the labs straight away: no account needed to experiment.</p></div><div class="lctas"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Open the labs</a></div></div></div></section>
 </section>
 <section class="view" data-view="club">
   <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Notices and ideas</h2><p>Notices from Askolar, schools and clubs, and a place to suggest the next experiment.</p></div></div>
   <div class="band"><div class="wrap clubgrid">
-    <div><h3>Notice board</h3><div class="notices" id="allNews"><p class="empty">Loading notices…</p></div></div>
+    <div><h3>Notice board</h3><div class="notices" id="allNews"><span class="skel" role="status" aria-live="polite" aria-busy="true"><span class="sr">Loading notices…</span><span class="skbar sktitle" aria-hidden="true"></span><span class="skbar" style="--w:92%" aria-hidden="true"></span><span class="skbar" style="--w:70%" aria-hidden="true"></span></span></div></div>
     <div class="forms">
       <div class="card"><h3>Join a club</h3><p>Clubs belong to their school. Find your school's clubs on its page, or browse every club in Community.</p><div class="row"><a class="btn y" href="#schools">Find my school</a><a class="btn ghost" href="#community">All clubs</a></div></div>
       <form name="suggest-experiment" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="card">
@@ -214,6 +214,7 @@ SIMS.push({
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/space/i18n-space.js"></script>
 <script src="assets/js/space/i18n-om.js"></script>
+<script src="assets/js/space/i18n-doors.js"></script>
 <script src="assets/js/brand.js"></script>
 <script src="assets/js/sound.js"></script>
 <!-- Built-in simulations: the list loads now, each one's code when it is first opened (see tools/build.py) -->
@@ -276,6 +277,9 @@ SIMS.push({
 <script src="assets/js/space/family.js"></script>
 <script src="assets/js/space/home.js"></script>
 <script src="assets/js/space/activity.js"></script>
+<script src="assets/js/qr.js"></script>
+<script src="assets/js/space/nav.js"></script>
+<script src="assets/js/space/doors.js"></script>
 <script src="assets/js/space/navmenus.js"></script>
 <script src="assets/js/live.js"></script>
 <script src="assets/js/pwa.js"></script>

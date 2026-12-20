@@ -329,10 +329,12 @@ const adminTutors = async el => {
         <label class="check"><input type="checkbox" class="rfc" ${t.reference_checked ? 'checked' : ''}> I called a reference (a school, an employer or a family they taught)</label>
         <label>Note to the tutor <small class="muted">(they see it)</small><input class="rnote" maxlength="1000" value="${E(t.review_note || '')}"></label></div>
       <div class="row"><a class="btn ghost sm" href="#tutor/${E(t.username)}">See the profile</a>${t.status !== 'approved' ? '<button class="btn y sm ap">List the tutor</button>' : ''}${['submitted', 'approved'].includes(t.status) ? '<button class="btn ghost sm rj">Needs changes</button>' : ''}${t.status === 'approved' ? '<button class="btn ghost sm sp">Pause</button>' : ''}<button class="btn ghost sm sv">Save the checks</button></div></article>`).join('') || D.empty('Nobody here.')}</div>
-    ${D.panel('Agreement texts', `${R.starter ? `<p class="badbox">${ico('clock')} These are starter texts. Check them, and replace them with your own agreement, before you open Tutors to families.</p>` : ''}
-      <form class="stackform agf"><label>Tutor agreement (tutors accept it before they can be listed)<textarea name="tutor_agreement" rows="8">${E(R.tutor_agreement)}</textarea></label>
-      <label>Safety rules for families (shown when they ask for a session)<textarea name="family_rules" rows="6">${E(R.family_rules)}</textarea></label>
-      <p class="muted small">Changing the tutor agreement asks every tutor to accept it again.</p><div class="row end"><button class="btn y">Save the texts</button></div><p class="formmsg"></p></form>`)}`;
+    ${D.panel('Agreement and safety texts', `${R.starter ? `<div class="starterbox" role="note"><b>${ico('clock')} These are starter texts, not yours yet</b>
+        <ul><li><b>What:</b> example wording, so the page is not empty.</li><li><b>Do:</b> read both texts below and change them to match your rules, before you open Tutors to families.</li><li><b>Then:</b> save once. This notice goes away.</li></ul></div>` : ''}
+      <form class="stackform agf" novalidate><label><span class="lbl">Tutor agreement ${R.starter ? '<span class="chip amber tstate">Starter text</span>' : '<span class="chip green tstate">Saved by you</span>'}</span><small class="muted">Tutors accept it before they can be listed.</small><textarea name="tutor_agreement" rows="8">${E(R.tutor_agreement)}</textarea></label>
+      <label><span class="lbl">Safety rules for families ${R.starter ? '<span class="chip amber tstate">Starter text</span>' : '<span class="chip green tstate">Saved by you</span>'}</span><small class="muted">Shown when a family asks for a session.</small><textarea name="family_rules" rows="6">${E(R.family_rules)}</textarea></label>
+      <p class="muted small">Changing the tutor agreement asks every tutor to accept it again.</p>
+      <div class="row end savebar"><span class="formmsg" role="status" aria-live="polite"></span><button type="button" class="btn ghost sm undo" disabled>Undo changes</button><button class="btn y sv2" disabled>Save the texts</button></div></form>`)}`;
   el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { afilter = b.dataset.f; STEM.route({ keepScroll: true }); });
   el.querySelectorAll('.alist .treq').forEach(a => { const id = a.dataset.id, val = () => ({ id_checked: a.querySelector('.idc').checked, reference_checked: a.querySelector('.rfc').checked, review_note: a.querySelector('.rnote').value.trim() });
     const go = async (f, msg) => { try { await store().adminSetTutor(id, { ...val(), ...f }); ui.toast(msg); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
@@ -341,8 +343,22 @@ const adminTutors = async el => {
     if (b('.rj')) b('.rj').onclick = () => { if (!val().review_note) { ui.toast('Write a note so the tutor knows what to change', 'bad'); return; } go({ status: 'rejected' }, 'Sent back with your note'); };
     if (b('.sp')) b('.sp').onclick = async () => { if (await ui.confirm('Pause this tutor? Families no longer see the profile.', 'Pause', true)) go({ status: 'suspended' }, 'Paused'); };
     b('.sv').onclick = () => go({}, 'Saved'); });
-  const f = el.querySelector('.agf');
-  f.onsubmit = async e => { e.preventDefault(); try { await store().saveTutorRules({ tutor_agreement: f.tutor_agreement.value.trim(), family_rules: f.family_rules.value.trim() }); ui.toast('Saved'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
+  // The two texts: Save is only possible when something changed, a save keeps you where you are, and the result is said next to the button.
+  const f = el.querySelector('.agf'), msg = f.querySelector('.formmsg'), saveBtn = f.querySelector('.sv2'), undo = f.querySelector('.undo');
+  let base = { tutor_agreement: f.tutor_agreement.value, family_rules: f.family_rules.value };
+  const dirty = () => f.tutor_agreement.value !== base.tutor_agreement || f.family_rules.value !== base.family_rules;
+  const sync = () => { const d = dirty(); saveBtn.disabled = !d && !R.starter; undo.disabled = !d; if (d) { msg.className = 'formmsg'; msg.textContent = 'Unsaved changes'; } else if (msg.textContent === 'Unsaved changes') msg.textContent = ''; };
+  f.addEventListener('input', sync); sync();
+  undo.onclick = () => { f.tutor_agreement.value = base.tutor_agreement; f.family_rules.value = base.family_rules; sync(); };
+  f.onsubmit = async e => { e.preventDefault(); if (saveBtn.disabled) return;
+    const next = { tutor_agreement: f.tutor_agreement.value.trim(), family_rules: f.family_rules.value.trim() };
+    if (!next.tutor_agreement || !next.family_rules) { msg.className = 'formmsg bad'; msg.textContent = 'Both texts need some words.'; return; }
+    if (!R.starter && next.tutor_agreement !== base.tutor_agreement.trim() && !await ui.confirm('Changing the tutor agreement asks every tutor to accept it again. Save it?', 'Save', false)) return;
+    saveBtn.disabled = true; undo.disabled = true; msg.className = 'formmsg'; msg.textContent = 'Saving…';
+    try { await store().saveTutorRules(next); f.tutor_agreement.value = next.tutor_agreement; f.family_rules.value = next.family_rules; base = { ...next }; R.starter = false;
+      el.querySelectorAll('.starterbox').forEach(x => x.remove()); f.querySelectorAll('.tstate').forEach(c => { c.className = 'chip green tstate'; c.textContent = 'Saved by you'; });
+      msg.className = 'formmsg ok'; msg.textContent = 'Saved just now'; saveBtn.disabled = true; ui.toast('Saved'); }
+    catch (er) { msg.className = 'formmsg bad'; msg.textContent = ui.err(er); saveBtn.disabled = false; undo.disabled = false; } };
 };
 (P.admin = P.admin || {}).tutors = adminTutors;
 })();

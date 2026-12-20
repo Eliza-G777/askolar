@@ -76,13 +76,68 @@ def build():
             for row in [c, *c['units'], *c['lessons'], *c['assignments'], *c['announcements']]:
                 for k, n in LIMITS.items():
                     check(len(row.get(k, '')) <= n, f'{at}: {k} is too long')
+        # parents, classes and competitions (v3.2)
+        for p in s['people']:
+            if p['role'] == 'parent':
+                check(people.get(p.get('parent_of'), {}).get('role') == 'student', f"{p['ref']}: a parent is linked to a student of the school")
+            else:
+                check('parent_of' not in p, f"{p['ref']}: only a parent has parent_of")
+        for c in s.get('classes', []):
+            ck, at = (sk, 'class', c['key']), f"{sk}/class {c['key']}"
+            c['id'] = pid(*ck)
+            c['code'] = 'DM' + c['id'].replace('-', '')[:6].upper()
+            check(c['name'].startswith('Demo '), f'{at}: the name must start with Demo')
+            check(people[c['teacher']]['role'] == 'teacher', f'{at}: the teacher must be a teacher')
+            check(c['members'] and all(people[k]['role'] == 'student' for k in c['members']), f'{at}: members are students of the school')
+        comps = {x['key']: x for x in s.get('competitions', [])}
+        for x in comps.values():
+            xk, at = (sk, 'competition', x['key']), f"{sk}/competition {x['key']}"
+            x['id'] = pid(*xk)
+            check(x['title'].startswith('Demo ') and 'demo school' in x['summary'], f'{at}: the title must start with Demo and the summary say it belongs to a demo school')
+            check(x['to'] > x['from'] and x['kind'] in ('quiz', 'project') and 1 <= x.get('team_max', 1) <= 10, f'{at}: dates, kind or team size')
+            check(len(x['title']) <= 120 and len(x['summary']) <= 300 and len(x['details']) <= 5000, f'{at}: text too long')
+            check(x['kind'] == 'project' or len(x['questions']) >= 1, f'{at}: a quiz needs questions')
+            x['previous_id'] = None
+            if x.get('previous'):
+                prev = comps.get(x['previous']); check(prev is not None and prev['to'] <= x['from'], f'{at}: a later round starts after the round before ends')
+                x['previous_id'] = pid(sk, 'competition', x['previous'])
+            for n, qn in enumerate(x['questions']):
+                qn['id'] = pid(*xk, 'q', str(n))
+                check(2 <= len(qn['options']) <= 6 and 0 <= qn['correct'] < len(qn['options']), f'{at}: question {n + 1}')
+            for t in x['teams']:
+                t['id'] = pid(*xk, 'team', t['key'])
+                t['code'] = 'DM' + t['id'].replace('-', '')[:6].upper()
+                check(t['captain'] in t['members'] and len(t['members']) <= x['team_max'] and all(people[k]['role'] == 'student' for k in t['members']), f"{at}/{t['key']}: team members are students, no more than team_max")
+            by = [e['by'] for e in x['entries']]
+            check(len(by) == len(set(by)) and all(people[k]['role'] == 'student' for k in by), f'{at}: one entry for each student')
+            for t in x['teams']:
+                check(all(k in by for k in t['members']), f"{at}/{t['key']}: every team member has an entry")
+            for e in x['entries']:
+                e['id'] = pid(*xk, 'entry', e['by'])
+                e['team_id'] = next((t['id'] for t in x['teams'] if t['key'] == e.get('team')), None)
+                check(not e.get('team') or e['team_id'], f"{at}: unknown team {e.get('team')}")
+                if x['kind'] == 'quiz' and e['status'] == 'submitted':
+                    check(len(e['answers']) == len(x['questions']), f"{at}/{e['by']}: one answer for each question")
+                    e['score'] = sum(q.get('points', 1) for q, a in zip(x['questions'], e['answers']) if a == q['correct'])
+                    e['max_score'] = sum(q.get('points', 1) for q in x['questions'])
+                    e['answers'] = {q['id']: a for q, a in zip(x['questions'], e['answers'])}
+                if x['kind'] == 'project' and e['status'] != 'joined':
+                    check(re.match(r'https://\S{4,}$', e.get('link', '')), f"{at}/{e['by']}: a project entry has an https:// link")
+                    check(e['status'] != 'judged' or 0 <= e.get('score', -1) <= 100, f"{at}/{e['by']}: judged marks are 0 to 100")
     check(len(names) == len(set(names)), 'two demo accounts have the same username')
+    codes = [c['code'] for s in src['schools'] for c in s.get('classes', [])] + [t['code'] for s in src['schools'] for x in s.get('competitions', []) for t in x['teams']]
+    check(len(codes) == len(set(codes)), 'two classes or teams have the same code')
+    for p in src['demo_only']['people']:
+        p['id'], p['ref'] = pid('demo_only', 'person', p['key']), f"demo_only/{p['key']}"
+        names.append(p['username'])
+        check(p['username'].startswith('demo.') and 'Demo-' in p['name'], f"{p['ref']}: a demo account must say so in its username and name")
+    check(len(names) == len(set(names)), 'a browser-only demo account has the same username as another')
     text = json.dumps(src, ensure_ascii=False)
     check(not re.search(r'lorem|ipsum|todo|\bxxx\b', text, re.I), 'placeholder text found')
     check('$pilot$' not in text, 'the text must not contain $pilot$')
     if bad:
         sys.exit('tools/pilot/pilot.json:\n  ' + '\n  '.join(bad))
-    return src['schools']
+    return src['schools'], src['demo_only']
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -90,8 +145,8 @@ def write(path, text):
     print(path.relative_to(ROOT).as_posix(), len(text))
 
 if __name__ == '__main__':
-    schools = build()
+    schools, only = build()   # the live file gets the schools only; what is in demo_only never leaves the browser
     tpl = (ROOT / 'tools' / 'pilot' / 'load.template.sql').read_text(encoding='utf-8')
     write(ROOT / 'supabase/demo/load_demo_schools.sql', tpl.replace('__PILOT__', json.dumps(schools, ensure_ascii=False, indent=1)))
     write(ROOT / 'assets/js/space/pilot-data.js', '/* Made by tools/build_pilot.py from tools/pilot/pilot.json: do not edit by hand.\n'
-          '   The demo schools, for demo mode only (store-pilot.js loads this file). */\nSTEM.PILOT = ' + json.dumps(schools, ensure_ascii=False, separators=(',', ':')) + ';\n')
+          '   The demo schools, for demo mode only (store-pilot.js loads this file). */\nSTEM.PILOT = ' + json.dumps(schools, ensure_ascii=False, separators=(',', ':')) + ';\nSTEM.PILOT_ONLY = ' + json.dumps(only, ensure_ascii=False, separators=(',', ':')) + ';\n')

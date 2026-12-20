@@ -99,6 +99,15 @@ insert into pilot_in values ($pilot$[
     "section": "9A",
     "id": "9659c401-13d7-5f34-b9fa-48a30530d719",
     "ref": "tana/yared"
+   },
+   {
+    "key": "tigist",
+    "username": "demo.tigist",
+    "name": "Tigist Demo-Girma",
+    "role": "parent",
+    "parent_of": "liya",
+    "id": "325ae18a-96f4-5c59-9661-96af5161e05a",
+    "ref": "tana/tigist"
    }
   ],
   "sections": [
@@ -226,6 +235,216 @@ insert into pilot_in values ($pilot$[
      }
     ],
     "id": "25627151-3652-5284-bfa9-a88492fa5387"
+   }
+  ],
+  "classes": [
+   {
+    "key": "physlab",
+    "name": "Demo Grade 11 physics lab group",
+    "subject": "physics",
+    "grade": "Grade 11",
+    "color": "#e9a400",
+    "teacher": "almaz",
+    "members": [
+     "liya",
+     "natnael",
+     "ruth"
+    ],
+    "description": "A small group that meets in the physics lab on Wednesdays. This is a class of a demo school.",
+    "id": "b61055b0-df54-5d2c-a445-e1a171552e07",
+    "code": "DMB61055"
+   }
+  ],
+  "competitions": [
+   {
+    "key": "cup1",
+    "title": "Demo Tana Science Quiz Cup: round 1",
+    "subject": "Physics",
+    "kind": "quiz",
+    "color": "#e9a400",
+    "from": -2,
+    "to": 5,
+    "minutes": 10,
+    "team_max": 3,
+    "summary": "Five questions on motion and forces. Compete alone or in a team of up to three. This competition belongs to a demo school.",
+    "details": "Open to the students of Tana Demo Secondary School.\nYou have 10 minutes after you open the questions.\nA team hands in once, and every member carries the team's score.",
+    "questions": [
+     {
+      "prompt": "A car speeds up from rest. Which quantity is the rate of change of its velocity?",
+      "options": [
+       "Displacement",
+       "Acceleration",
+       "Momentum",
+       "Force"
+      ],
+      "correct": 1,
+      "points": 1,
+      "id": "d60be955-0b52-506a-950b-7284d4b71044"
+     },
+     {
+      "prompt": "What is the unit of force?",
+      "options": [
+       "Joule",
+       "Watt",
+       "Newton",
+       "Pascal"
+      ],
+      "correct": 2,
+      "points": 1,
+      "id": "8b509521-118e-5d4d-a042-8532073fd8c4"
+     },
+     {
+      "prompt": "A 2 kg trolley is pushed with a net force of 6 N. What is its acceleration?",
+      "options": [
+       "3 m/s²",
+       "12 m/s²",
+       "0.33 m/s²",
+       "4 m/s²"
+      ],
+      "correct": 0,
+      "points": 2,
+      "id": "707c0eb3-04e0-505a-b75c-68a79f32af2e"
+     },
+     {
+      "prompt": "Which is a vector quantity?",
+      "options": [
+       "Speed",
+       "Distance",
+       "Mass",
+       "Velocity"
+      ],
+      "correct": 3,
+      "points": 1,
+      "id": "0f50633c-975e-590e-8581-e94a96ab397a"
+     },
+     {
+      "prompt": "An object moves at a steady speed in a straight line. The net force on it is…",
+      "options": [
+       "Zero",
+       "Equal to its weight",
+       "Equal to its speed",
+       "Always upward"
+      ],
+      "correct": 0,
+      "points": 1,
+      "id": "1e312c7a-ce67-58ca-8581-401286c105b0"
+     }
+    ],
+    "teams": [
+     {
+      "key": "atoms",
+      "name": "Demo Atoms",
+      "captain": "liya",
+      "members": [
+       "liya",
+       "natnael"
+      ],
+      "id": "54b52473-10d2-5c31-bc18-9ed610b6a189",
+      "code": "DM54B524"
+     }
+    ],
+    "entries": [
+     {
+      "by": "liya",
+      "team": "atoms",
+      "status": "submitted",
+      "answers": {
+       "d60be955-0b52-506a-950b-7284d4b71044": 1,
+       "8b509521-118e-5d4d-a042-8532073fd8c4": 2,
+       "707c0eb3-04e0-505a-b75c-68a79f32af2e": 0,
+       "0f50633c-975e-590e-8581-e94a96ab397a": 0,
+       "1e312c7a-ce67-58ca-8581-401286c105b0": 1
+      },
+      "day": -1,
+      "hour": 10,
+      "id": "e767a8a0-36e4-520d-a3f2-b17fa5ca3fd3",
+      "team_id": "54b52473-10d2-5c31-bc18-9ed610b6a189",
+      "score": 4,
+      "max_score": 6
+     },
+     {
+      "by": "natnael",
+      "team": "atoms",
+      "status": "submitted",
+      "answers": {
+       "d60be955-0b52-506a-950b-7284d4b71044": 1,
+       "8b509521-118e-5d4d-a042-8532073fd8c4": 2,
+       "707c0eb3-04e0-505a-b75c-68a79f32af2e": 0,
+       "0f50633c-975e-590e-8581-e94a96ab397a": 0,
+       "1e312c7a-ce67-58ca-8581-401286c105b0": 1
+      },
+      "day": -1,
+      "hour": 10,
+      "id": "22e0fa09-5de0-5e36-a5f6-18551678893d",
+      "team_id": "54b52473-10d2-5c31-bc18-9ed610b6a189",
+      "score": 4,
+      "max_score": 6
+     },
+     {
+      "by": "ruth",
+      "status": "joined",
+      "id": "e3faaf9c-effd-53c3-9bd1-33ae4829029d",
+      "team_id": null
+     }
+    ],
+    "id": "67dd862d-e6ee-55bf-85ee-67bdf67c9ac6",
+    "previous_id": null
+   },
+   {
+    "key": "cup2",
+    "previous": "cup1",
+    "title": "Demo Tana Science Quiz Cup: round 2 (final)",
+    "subject": "Physics",
+    "kind": "quiz",
+    "color": "#e9a400",
+    "from": 7,
+    "to": 12,
+    "minutes": 10,
+    "team_max": 3,
+    "summary": "The final round, for the teams and students the organizers send on from round 1. This competition belongs to a demo school.",
+    "details": "Nobody joins this round directly: the best of round 1 are sent on by the organizers.\nPoints start again from zero.",
+    "questions": [
+     {
+      "prompt": "What does a velocity-time graph's slope show?",
+      "options": [
+       "Distance",
+       "Acceleration",
+       "Mass",
+       "Energy"
+      ],
+      "correct": 1,
+      "points": 1,
+      "id": "c3dcfa10-84f9-5d31-8f17-23bcb1246682"
+     },
+     {
+      "prompt": "Two forces of 5 N and 3 N pull in opposite directions on one object. The net force is…",
+      "options": [
+       "8 N",
+       "15 N",
+       "2 N",
+       "0 N"
+      ],
+      "correct": 2,
+      "points": 1,
+      "id": "d35ac195-d767-579a-a0d0-da0d7d4abd96"
+     },
+     {
+      "prompt": "Kinetic energy depends on mass and…",
+      "options": [
+       "Speed squared",
+       "Height",
+       "Time only",
+       "Colour"
+      ],
+      "correct": 0,
+      "points": 2,
+      "id": "a4b0e42e-f972-5f50-867d-7dda9ee51066"
+     }
+    ],
+    "teams": [],
+    "entries": [],
+    "id": "d2779593-f4a1-54e9-9571-26a41fa39c1a",
+    "previous_id": "67dd862d-e6ee-55bf-85ee-67bdf67c9ac6"
    }
   ],
   "courses": [
@@ -568,6 +787,15 @@ insert into pilot_in values ($pilot$[
     "section": "9B",
     "id": "885c692f-00c7-5a59-be35-d08d89633b3a",
     "ref": "addis/hermela"
+   },
+   {
+    "key": "hiwot",
+    "username": "demo.hiwot",
+    "name": "Hiwot Demo-Abate",
+    "role": "parent",
+    "parent_of": "bethel",
+    "id": "b70671ec-156e-54b8-a880-c8776e4abfac",
+    "ref": "addis/hiwot"
    }
   ],
   "sections": [
@@ -680,6 +908,72 @@ insert into pilot_in values ($pilot$[
      }
     ],
     "id": "70220539-4f95-5f8d-a5fa-2141a4d7c7d3"
+   }
+  ],
+  "classes": [
+   {
+    "key": "codeclub",
+    "name": "Demo Python practice group",
+    "subject": "coding",
+    "grade": "Grade 9",
+    "color": "#0e8a8a",
+    "teacher": "dawit",
+    "members": [
+     "hermela",
+     "bethel",
+     "kaleb"
+    ],
+    "description": "Practice problems for the Programming with Python course. This is a class of a demo school.",
+    "id": "421ade5b-25bc-516b-a923-058739aa1935",
+    "code": "DM421ADE"
+   }
+  ],
+  "competitions": [
+   {
+    "key": "build",
+    "title": "Demo Entoto Build-a-solution Challenge",
+    "subject": "Engineering",
+    "kind": "project",
+    "color": "#16a34a",
+    "from": -5,
+    "to": 16,
+    "team_max": 1,
+    "summary": "Build or draw something that solves a small problem at school or at home, and share a link. This competition belongs to a demo school.",
+    "details": "Share a link that starts with https:// (a video, photos, a document or code).\nJudges look at the idea, how well it works and how clearly you explain it.",
+    "questions": [],
+    "teams": [],
+    "entries": [
+     {
+      "by": "bethel",
+      "status": "judged",
+      "link": "https://example.org/demo/rain-gauge",
+      "note": "A rain gauge from a plastic bottle, with a scale in millimetres. We measured the rain for one week.",
+      "score": 84,
+      "feedback": "Clear idea and a careful week of readings. Next time, compare with the school's official gauge.",
+      "day": -2,
+      "hour": 15,
+      "id": "9ab74aca-c6af-5bec-b151-2e7f03bd4641",
+      "team_id": null
+     },
+     {
+      "by": "kaleb",
+      "status": "submitted",
+      "link": "https://example.org/demo/solar-lamp",
+      "note": "A small lamp that charges in the sun and lights a desk in the evening.",
+      "day": -1,
+      "hour": 16,
+      "id": "5a07f950-e152-5dea-b592-bc01b1726c92",
+      "team_id": null
+     },
+     {
+      "by": "hermela",
+      "status": "joined",
+      "id": "ff7989a4-38fa-5327-9bbd-f953e82f62d6",
+      "team_id": null
+     }
+    ],
+    "id": "b7028b78-e160-5eae-9517-2be1e2317903",
+    "previous_id": null
    }
   ],
   "courses": [
@@ -934,7 +1228,7 @@ begin
     for x in select jsonb_array_elements(sc->'people') loop
       select u.id into who from auth.users u where u.raw_app_meta_data->>'askolar_demo' = x->>'ref' limit 1;
       continue when who is null;
-      update profiles set full_name = x->>'name', grade = coalesce(x->>'grade', ''), role = x->>'role', school_id = sid, independent = false, is_demo = true
+      update profiles set full_name = x->>'name', grade = coalesce(x->>'grade', ''), role = x->>'role', school_id = case when x->>'role' = 'parent' then null else sid end, independent = false, is_demo = true
        where id = who and role <> 'admin';
       if not found then raise exception 'The demo account % has no profile, or is an Askolar admin. Nothing was changed.', x->>'username'; end if;
       people := people || jsonb_build_object(x->>'key', who);
@@ -1020,6 +1314,56 @@ begin
       on conflict (id) do update set title = excluded.title, body = excluded.body, pinned = excluded.pinned;
       perform set_config('request.jwt.claims', '', true);
     end loop;
+
+    -- parents: linked to their child, the way a family code would link them (only when both accounts exist)
+    for x in select jsonb_array_elements(sc->'people') loop
+      continue when x->>'parent_of' is null or not (people ? (x->>'key')) or not (people ? (x->>'parent_of'));
+      insert into guardianships (guardian_id, student_id, relation, status) values ((people->>(x->>'key'))::uuid, (people->>(x->>'parent_of'))::uuid, 'parent', 'active')
+      on conflict (guardian_id, student_id) do update set status = 'active';
+    end loop;
+
+    -- classes (with a join code that starts with DM): the teacher and the students of the demo school
+    for x in select jsonb_array_elements(sc->'classes') loop
+      insert into classes (id, name, subject_id, grade, description, color, code, owner_id, school_id, archived)
+      values ((x->>'id')::uuid, x->>'name', x->>'subject', x->>'grade', x->>'description', x->>'color', x->>'code', (people->>(x->>'teacher'))::uuid, sid, false)
+      on conflict (id) do update set name = excluded.name, subject_id = excluded.subject_id, grade = excluded.grade, description = excluded.description, color = excluded.color,
+        owner_id = excluded.owner_id, archived = false where classes.school_id = sid;
+      insert into class_members (class_id, user_id, role)
+      select (x->>'id')::uuid, (people->>z.k)::uuid, z.r
+      from (select x->>'teacher' k, 'teacher' r union all select jsonb_array_elements_text(x->'members'), 'student') z where people ? z.k
+      on conflict (class_id, user_id) do update set role = excluded.role;
+    end loop;
+
+    -- competitions: for the demo school only (visibility 'school'), so nobody outside it sees them. Rounds follow each other, in the order of the file.
+    -- The competition guards check dates against what is already saved, so they are stepped over here: build_pilot.py has checked the same rules.
+    perform set_config('askolar.compete', '1', true);
+    for c in select jsonb_array_elements(sc->'competitions') loop
+      insert into competitions (id, title, subject, kind, summary, details, prize, color, starts_at, ends_at, minutes, visibility, school_id, for_schools, status, created_by, team_max, previous_id)
+      values ((c->>'id')::uuid, c->>'title', c->>'subject', c->>'kind', c->>'summary', c->>'details', coalesce(c->>'prize', ''), c->>'color',
+        (monday + (c->>'from')::int)::timestamptz, (monday + (c->>'to')::int)::timestamptz + interval '23 hours', nullif(c->>'minutes', '')::int, 'school', sid, true, 'published',
+        (select (people->>(p->>'key'))::uuid from jsonb_array_elements(sc->'people') p where coalesce((p->>'admin')::boolean, false) limit 1), coalesce((c->>'team_max')::int, 1), nullif(c->>'previous_id', '')::uuid)
+      on conflict (id) do update set title = excluded.title, subject = excluded.subject, summary = excluded.summary, details = excluded.details, color = excluded.color,
+        starts_at = excluded.starts_at, ends_at = excluded.ends_at, minutes = excluded.minutes, status = 'published', team_max = excluded.team_max where competitions.school_id = sid;
+      -- the questions are written once: a competition that someone has started can no longer change them (and their answer keys stay in competition_keys)
+      insert into competition_questions (id, competition_id, position, prompt, options, points)
+      select (q->>'id')::uuid, (c->>'id')::uuid, n, q->>'prompt', array(select jsonb_array_elements_text(q->'options')), coalesce((q->>'points')::int, 1)
+      from jsonb_array_elements(c->'questions') with ordinality t(q, n) where not exists (select 1 from competition_questions where id = (q->>'id')::uuid);
+      insert into competition_keys (question_id, correct) select (q->>'id')::uuid, (q->>'correct')::int from jsonb_array_elements(c->'questions') q where not exists (select 1 from competition_keys where question_id = (q->>'id')::uuid);
+      for x in select jsonb_array_elements(c->'teams') loop
+        insert into competition_teams (id, competition_id, name, code, captain_id, school_id)
+        values ((x->>'id')::uuid, (c->>'id')::uuid, x->>'name', x->>'code', (people->>(x->>'captain'))::uuid, sid)
+        on conflict (id) do update set name = excluded.name, captain_id = excluded.captain_id;
+      end loop;
+      insert into competition_entries (id, competition_id, user_id, school_id, team_id, answers, link, note, score, max_score, status, feedback, started_at, submitted_at)
+      select (e->>'id')::uuid, (c->>'id')::uuid, (people->>(e->>'by'))::uuid, sid, nullif(e->>'team_id', '')::uuid, coalesce(e->'answers', '{}'), coalesce(e->>'link', ''), coalesce(e->>'note', ''),
+        (e->>'score')::numeric, (e->>'max_score')::numeric, e->>'status', coalesce(e->>'feedback', ''),
+        case when e ? 'day' then (monday + (e->>'day')::int)::timestamptz + make_interval(hours => (e->>'hour')::int) - interval '8 minutes' else (monday + (c->>'from')::int)::timestamptz end,
+        case when e->>'status' = 'joined' then null else (monday + (e->>'day')::int)::timestamptz + make_interval(hours => (e->>'hour')::int) end
+      from jsonb_array_elements(c->'entries') e where people ? (e->>'by')
+      on conflict (competition_id, user_id) do update set team_id = excluded.team_id, answers = excluded.answers, link = excluded.link, note = excluded.note, score = excluded.score,
+        max_score = excluded.max_score, status = excluded.status, feedback = excluded.feedback, started_at = excluded.started_at, submitted_at = excluded.submitted_at;
+    end loop;
+    perform set_config('askolar.compete', '', true);
   end loop;
 end $$;
 
@@ -1027,6 +1371,8 @@ end $$;
 select s.name as demo_school, s.slug as address,
   (select count(*) from profiles p where p.school_id = s.id and p.is_demo) as demo_people,
   (select count(*) from courses c where c.school_id = s.id) as courses,
-  (select count(*) from lessons l join courses c on c.id = l.course_id where c.school_id = s.id) as lectures
+  (select count(*) from lessons l join courses c on c.id = l.course_id where c.school_id = s.id) as lectures,
+  (select count(*) from classes c where c.school_id = s.id) as classes,
+  (select count(*) from competitions c where c.school_id = s.id) as competitions
 from schools s where s.is_demo order by s.name;
 commit;

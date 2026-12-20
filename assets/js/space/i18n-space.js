@@ -205,6 +205,7 @@ Object.assign(STEM.i18n.dict, {
   'Nobody yet.': 'ገና ማንም የለም።', 'Parent': 'ወላጅ', 'Opening the class…': 'ክፍሉን በመክፈት ላይ…',
   'Starting…': 'በመጀመር ላይ…', 'Open in a new window': 'በአዲስ መስኮት ክፈት', 'End the class for everyone?': 'ክፍሉ ለሁሉም ይብቃ?',
   'The class has ended': 'ክፍሉ አብቅቷል', 'The class is live': 'ክፍሉ በቀጥታ ላይ ነው', 'Watch': 'ተመልከት',
+  'Loading competitions…': 'ውድድሮችን በመጫን ላይ…',
 });
 STEM.AM_PATTERNS.push([/^(\d+) payments? to confirm$/, '$1 የሚያረጋግጡት ክፍያዎች'], [/^Fee for (.+)$/, 'የ$1 ክፍያ'], [/^(\d+) in the room$/, '$1 በክፍሉ ውስጥ']);
 })();

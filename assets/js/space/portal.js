@@ -16,6 +16,7 @@ STEM.pages.push({
   name: 'schools', match: r => r === 'schools' ? {} : null, title: () => 'Schools',
   async render(el) {
     el.innerHTML = ui.band('Schools on Askolar', 'Every school has its own page: notices, calendar, clubs and how to join.', '#7c3aed') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+    if (STEM.doorBar) el.querySelector('.band').insertAdjacentHTML('afterend', STEM.doorBar('school'));
     const list = await safe(() => store().listSchools(), []), mine = (STEM.state.mySchool || {}).id;
     const regions = [...new Set(list.map(s => s.region).filter(Boolean))].sort();
     const card = s => `<a class="schcard${s.id === mine ? ' mine' : ''}" href="#s/${E(s.slug)}" style="--sc:${hex(s.color)}" data-q="${E([s.name, s.name_am, s.city, s.region, s.tagline].join(' ').toLowerCase())}" data-r="${E(s.region || '')}">

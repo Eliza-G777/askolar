@@ -66,7 +66,7 @@ async def main():
         check(await pg.locator('#acctBtn .schip').count() == 1 and await pg.locator('#acctBtn .schip').get_attribute('title') == sname, 'the top bar shows the student\'s school')
         check(await pg.locator('.sthome .ring').count() >= 3 and await pg.locator('.shtiles a').count() >= 8, 'the portal has progress rings and quick links')
         groups = await pg.evaluate("[...document.querySelectorAll('#appSide .sgroup')].map(x => x.textContent.trim())")
-        check(groups == ['My school', 'My school work'], 'the portal menu has My school and My school work')
+        check(groups == ['My school'], 'the portal menu has one group, My school')
         await shot('portal')
         await go('dashboard', 1300)
         check(sname.upper() in (await text('.hhero')).upper(), 'the student home names the school')

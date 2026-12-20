@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "7c12f120d5";
+const VERSION = "4449584304";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -48,6 +48,7 @@ const FILES = [
  "/assets/js/pages/tutor.js",
  "/assets/js/pwa.js",
  "/assets/js/python.js",
+ "/assets/js/qr.js",
  "/assets/js/ratings.js",
  "/assets/js/sims/biology-body-explorer.js",
  "/assets/js/sims/biology-cell-explorer.js",
@@ -88,12 +89,15 @@ const FILES = [
  "/assets/js/space/compete.js",
  "/assets/js/space/dash-learn.js",
  "/assets/js/space/dash-more.js",
+ "/assets/js/space/doors.js",
  "/assets/js/space/family.js",
  "/assets/js/space/home.js",
+ "/assets/js/space/i18n-doors.js",
  "/assets/js/space/i18n-om.js",
  "/assets/js/space/i18n-space.js",
  "/assets/js/space/labsmenu.js",
  "/assets/js/space/landing.js",
+ "/assets/js/space/nav.js",
  "/assets/js/space/navmenus.js",
  "/assets/js/space/notify.js",
  "/assets/js/space/onboard.js",
@@ -121,6 +125,12 @@ const FILES = [
  "/assets/js/store.js",
  "/assets/js/theme-boot.js",
  "/assets/js/ui.js",
+ "/assets/share/academy.png",
+ "/assets/share/challenges.png",
+ "/assets/share/create.png",
+ "/assets/share/school.png",
+ "/assets/share/studio.png",
+ "/assets/share/tutors.png",
  "/content/quizzes.json"
 ];
 

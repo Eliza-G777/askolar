@@ -42,7 +42,7 @@ begin
     for x in select jsonb_array_elements(sc->'people') loop
       select u.id into who from auth.users u where u.raw_app_meta_data->>'askolar_demo' = x->>'ref' limit 1;
       continue when who is null;
-      update profiles set full_name = x->>'name', grade = coalesce(x->>'grade', ''), role = x->>'role', school_id = sid, independent = false, is_demo = true
+      update profiles set full_name = x->>'name', grade = coalesce(x->>'grade', ''), role = x->>'role', school_id = case when x->>'role' = 'parent' then null else sid end, independent = false, is_demo = true
        where id = who and role <> 'admin';
       if not found then raise exception 'The demo account % has no profile, or is an Askolar admin. Nothing was changed.', x->>'username'; end if;
       people := people || jsonb_build_object(x->>'key', who);
@@ -128,6 +128,56 @@ begin
       on conflict (id) do update set title = excluded.title, body = excluded.body, pinned = excluded.pinned;
       perform set_config('request.jwt.claims', '', true);
     end loop;
+
+    -- parents: linked to their child, the way a family code would link them (only when both accounts exist)
+    for x in select jsonb_array_elements(sc->'people') loop
+      continue when x->>'parent_of' is null or not (people ? (x->>'key')) or not (people ? (x->>'parent_of'));
+      insert into guardianships (guardian_id, student_id, relation, status) values ((people->>(x->>'key'))::uuid, (people->>(x->>'parent_of'))::uuid, 'parent', 'active')
+      on conflict (guardian_id, student_id) do update set status = 'active';
+    end loop;
+
+    -- classes (with a join code that starts with DM): the teacher and the students of the demo school
+    for x in select jsonb_array_elements(sc->'classes') loop
+      insert into classes (id, name, subject_id, grade, description, color, code, owner_id, school_id, archived)
+      values ((x->>'id')::uuid, x->>'name', x->>'subject', x->>'grade', x->>'description', x->>'color', x->>'code', (people->>(x->>'teacher'))::uuid, sid, false)
+      on conflict (id) do update set name = excluded.name, subject_id = excluded.subject_id, grade = excluded.grade, description = excluded.description, color = excluded.color,
+        owner_id = excluded.owner_id, archived = false where classes.school_id = sid;
+      insert into class_members (class_id, user_id, role)
+      select (x->>'id')::uuid, (people->>z.k)::uuid, z.r
+      from (select x->>'teacher' k, 'teacher' r union all select jsonb_array_elements_text(x->'members'), 'student') z where people ? z.k
+      on conflict (class_id, user_id) do update set role = excluded.role;
+    end loop;
+
+    -- competitions: for the demo school only (visibility 'school'), so nobody outside it sees them. Rounds follow each other, in the order of the file.
+    -- The competition guards check dates against what is already saved, so they are stepped over here: build_pilot.py has checked the same rules.
+    perform set_config('askolar.compete', '1', true);
+    for c in select jsonb_array_elements(sc->'competitions') loop
+      insert into competitions (id, title, subject, kind, summary, details, prize, color, starts_at, ends_at, minutes, visibility, school_id, for_schools, status, created_by, team_max, previous_id)
+      values ((c->>'id')::uuid, c->>'title', c->>'subject', c->>'kind', c->>'summary', c->>'details', coalesce(c->>'prize', ''), c->>'color',
+        (monday + (c->>'from')::int)::timestamptz, (monday + (c->>'to')::int)::timestamptz + interval '23 hours', nullif(c->>'minutes', '')::int, 'school', sid, true, 'published',
+        (select (people->>(p->>'key'))::uuid from jsonb_array_elements(sc->'people') p where coalesce((p->>'admin')::boolean, false) limit 1), coalesce((c->>'team_max')::int, 1), nullif(c->>'previous_id', '')::uuid)
+      on conflict (id) do update set title = excluded.title, subject = excluded.subject, summary = excluded.summary, details = excluded.details, color = excluded.color,
+        starts_at = excluded.starts_at, ends_at = excluded.ends_at, minutes = excluded.minutes, status = 'published', team_max = excluded.team_max where competitions.school_id = sid;
+      -- the questions are written once: a competition that someone has started can no longer change them (and their answer keys stay in competition_keys)
+      insert into competition_questions (id, competition_id, position, prompt, options, points)
+      select (q->>'id')::uuid, (c->>'id')::uuid, n, q->>'prompt', array(select jsonb_array_elements_text(q->'options')), coalesce((q->>'points')::int, 1)
+      from jsonb_array_elements(c->'questions') with ordinality t(q, n) where not exists (select 1 from competition_questions where id = (q->>'id')::uuid);
+      insert into competition_keys (question_id, correct) select (q->>'id')::uuid, (q->>'correct')::int from jsonb_array_elements(c->'questions') q where not exists (select 1 from competition_keys where question_id = (q->>'id')::uuid);
+      for x in select jsonb_array_elements(c->'teams') loop
+        insert into competition_teams (id, competition_id, name, code, captain_id, school_id)
+        values ((x->>'id')::uuid, (c->>'id')::uuid, x->>'name', x->>'code', (people->>(x->>'captain'))::uuid, sid)
+        on conflict (id) do update set name = excluded.name, captain_id = excluded.captain_id;
+      end loop;
+      insert into competition_entries (id, competition_id, user_id, school_id, team_id, answers, link, note, score, max_score, status, feedback, started_at, submitted_at)
+      select (e->>'id')::uuid, (c->>'id')::uuid, (people->>(e->>'by'))::uuid, sid, nullif(e->>'team_id', '')::uuid, coalesce(e->'answers', '{}'), coalesce(e->>'link', ''), coalesce(e->>'note', ''),
+        (e->>'score')::numeric, (e->>'max_score')::numeric, e->>'status', coalesce(e->>'feedback', ''),
+        case when e ? 'day' then (monday + (e->>'day')::int)::timestamptz + make_interval(hours => (e->>'hour')::int) - interval '8 minutes' else (monday + (c->>'from')::int)::timestamptz end,
+        case when e->>'status' = 'joined' then null else (monday + (e->>'day')::int)::timestamptz + make_interval(hours => (e->>'hour')::int) end
+      from jsonb_array_elements(c->'entries') e where people ? (e->>'by')
+      on conflict (competition_id, user_id) do update set team_id = excluded.team_id, answers = excluded.answers, link = excluded.link, note = excluded.note, score = excluded.score,
+        max_score = excluded.max_score, status = excluded.status, feedback = excluded.feedback, started_at = excluded.started_at, submitted_at = excluded.submitted_at;
+    end loop;
+    perform set_config('askolar.compete', '', true);
   end loop;
 end $$;
 
@@ -135,6 +185,8 @@ end $$;
 select s.name as demo_school, s.slug as address,
   (select count(*) from profiles p where p.school_id = s.id and p.is_demo) as demo_people,
   (select count(*) from courses c where c.school_id = s.id) as courses,
-  (select count(*) from lessons l join courses c on c.id = l.course_id where c.school_id = s.id) as lectures
+  (select count(*) from lessons l join courses c on c.id = l.course_id where c.school_id = s.id) as lectures,
+  (select count(*) from classes c where c.school_id = s.id) as classes,
+  (select count(*) from competitions c where c.school_id = s.id) as competitions
 from schools s where s.is_demo order by s.name;
 commit;

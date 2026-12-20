@@ -5,8 +5,13 @@ const $ = STEM.$;
 STEM.pages = [];                 // each page file adds { name, match(route) → params|null, roles, render(el, params) }
 STEM.state = { subjects: [], labs: [], user: null };
 
+// A loading screen is a skeleton of the page (not a bare "Loading…"): grey bars where the text will be, announced once to a screen reader.
+// After a few seconds on a slow network it says so and offers "Try again" (the watcher at the bottom of this file). Spans only, so it is valid anywhere.
+const skeleton = (label = 'Loading…', rows = 3) => `<span class="skel" role="status" aria-live="polite" aria-busy="true"><span class="sr">${E(label)}</span><span class="skbar sktitle" aria-hidden="true"></span>${Array.from({ length: rows }, (_, i) => `<span class="skbar" style="--w:${[92, 78, 64, 85][i % 4]}%" aria-hidden="true"></span>`).join('')}<span class="skslow" hidden><span>This page is taking longer than usual. The internet may be slow.</span> <button type="button" class="btn sm skretry">Try again</button></span></span>`;
+
 const ui = STEM.ui = {
   E,
+  skeleton,
   fmtDate: d => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T12:00:00' : d); return isNaN(t) ? E(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); },
   fmtDur: s => { s = Math.round(s || 0); if (s < 60) return s + ' s'; const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; },
   pct: (a, b) => b ? Math.round(100 * a / b) : 0,
@@ -67,7 +72,8 @@ const ui = STEM.ui = {
   band: (title, sub = '', color = 'var(--blue)', extra = '') =>
     `<div class="band subhead" style="--c:${color};--on:${ui.onColor(color.startsWith('#') ? color : '')}"><div class="wrap">${extra}<h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div></div>`,
   err: e => (e && e.message) || String(e),
-  loading: '<p class="empty">Loading…</p>',
+  loading: skeleton(),
+  slowMs: 8000,
 
   // subjects + labs from the database, falling back to the built-in list
   // Instant first paint: last good copy from this browser, or the built-in list
@@ -149,8 +155,16 @@ STEM.reloadMySchool = async () => {
   if (STEM.shell && STEM.shell.applySchool) STEM.shell.applySchool();
   return st.mySchool;
 };
-STEM.manageSchool = async id => {
+STEM.manageSchool = async (id, stay) => {
+  if (id && !(STEM.state.user && STEM.state.user.role === 'admin')) return null;   // only the Askolar team can work in a school it does not belong to
   try { if (id) sessionStorage.setItem(MANAGE, id); else sessionStorage.removeItem(MANAGE); } catch (e) {}
   const sc = await STEM.reloadMySchool(); STEM.renderNav();
+  if (stay) return sc;   // the Site Admin hub changes the school context and stays where it is
   if (id && sc) { STEM.ui.toast(`Managing ${sc.name}`); location.hash = 'my/school'; } else { STEM.ui.toast('Stopped managing the school'); location.hash = 'my/admin/schools'; }
 };
+// Skeletons still on screen after ui.slowMs show their "taking longer" line and a Try again button (which draws the page again).
+setInterval(() => {
+  document.querySelectorAll('.skel:not([data-t])').forEach(s => { s.dataset.t = Date.now(); });
+  document.querySelectorAll('.skel[data-t]').forEach(s => { const slow = s.querySelector('.skslow'); if (slow && slow.hidden && Date.now() - s.dataset.t > STEM.ui.slowMs) slow.hidden = false; });
+}, 1000);
+document.addEventListener('click', e => { if (e.target.closest('.skretry') && STEM.route) STEM.route(); });

@@ -1,0 +1,136 @@
+/* Askolar 3.2: front doors.
+   Each product has a public address that works without an account: #labs, #learn, #tutors, #competitions, #schools, #studio.
+   A front door has a clear headline, what you can do, ONE main button, a link to share it and a printable poster with a QR code.
+   Signing up from a door remembers the product (?from=<id> or a click on a door button) and makes it the person's first product.
+   Also here: the small public pages the menus point to (Labs by subject and by grade, Tutor courses, How tutoring works, Help)
+   and the printable poster page (#poster/<product>). */
+(() => {
+const ui = STEM.ui, { E } = ui, ico = STEM.ico, store = () => STEM.store;
+const me = () => STEM.state.user;
+const safe = async (f, d) => { try { return await f(); } catch (e) { return d; } };
+
+/* ---------- The six doors ---------- */
+// main: the one button a visitor sees. go: where it leads for a visitor (sign-up keeps the product); 'find' focuses the search box on the page.
+STEM.DOORS = {
+  studio: { route: 'labs', name: 'Labs', head: 'Do the experiment, not just read about it.', can: ['Run real labs in your browser, free', 'Practise any lab as often as you like', 'Works offline once installed'], main: 'Try a lab', go: '#physics', signup: false },
+  academy: { route: 'learn', name: 'Learn', head: 'Your lessons, assignments and marks in one place.', can: ['Join your class with a code', 'See what is due and your marks', 'Take exams and earn certificates'], main: 'Start learning', go: '#signup-student', signup: true },
+  tutors: { route: 'tutors', name: 'Tutors', head: 'A checked tutor, online or at home.', can: ['Find a tutor who is checked by Askolar', 'Join a tutor course for a weekly lecture', 'Parents see and agree to everything'], main: 'Find a tutor', go: '#signup-parent', signup: true },
+  challenges: { route: 'competitions', name: 'Compete', head: 'Compete. Learn. Represent your school.', can: ['Join quizzes and hackathons', 'Compete alone, in a team, or for your school', 'Climb the board and earn certificates'], main: 'Join a competition', go: '#signup-student', signup: true },
+  school: { route: 'schools', name: 'Schools', head: 'Every school has its own page.', can: ['Find a school and read its notices', 'Log in to your school portal', 'Bring your own school to Askolar'], main: 'Find your school', go: 'find', signup: false },
+  create: { route: 'studio', name: 'Studio', head: 'Learn it. Then build it.', can: ['Write and run code in four languages', 'Save circuits, models and maths as projects', 'Show your work on your portfolio'], main: 'Open the code playground', go: '#code', signup: false }
+};
+const ROUTES = Object.fromEntries(Object.entries(STEM.DOORS).map(([id, d]) => [d.route, id]));
+const valid = id => id && STEM.DOORS[id] ? id : '';
+
+/* ---------- Where a person came from ---------- */
+const FROM = 'askolarFrom';
+const remember = id => { id = valid(id); try { if (id) sessionStorage.setItem(FROM, id); } catch (e) {} };
+STEM.from = { get: () => { try { return valid(sessionStorage.getItem(FROM)); } catch (e) { return ''; } }, set: remember, clear: () => { try { sessionStorage.removeItem(FROM); } catch (e) {} } };
+// ?from=tutors (from a shared link or a poster): keep it, and open that product's door when nothing else is asked for
+(() => { let q = ''; try { q = new URLSearchParams(location.search).get('from') || ''; } catch (e) {}
+  q = valid(q); if (!q) return; remember(q);
+  const h = location.hash.replace(/^#/, ''); if (!h || h === 'home') history.replaceState(null, '', location.pathname + '#' + STEM.DOORS[q].route);
+  else history.replaceState(null, '', location.pathname + location.hash); })();
+// a click on a sign-up button on a door (data-from="tutors") or in a product menu or the bar (data-from-here): the product is remembered
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-from],[data-from-here]'); if (!a) return;
+  const id = a.dataset.from || STEM.products.of(location.hash.replace(/^#/, ''));
+  remember(id);
+}, true);
+
+/* ---------- Share and poster ---------- */
+const base = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+STEM.doorUrl = id => `${base()}share/${id}.html`;                  // the short address: a small page with the share picture that opens the door
+STEM.doorShare = async id => { const d = STEM.DOORS[id], url = STEM.doorUrl(id);
+  try { if (navigator.share) { await navigator.share({ title: 'Askolar ' + d.name, text: d.head, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); ui.toast('Link copied. Paste it in a message.'); } catch (e) { prompt('Copy this link', url); } };
+document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) { e.preventDefault(); STEM.doorShare(b.dataset.share); } });
+
+// the one main button, with the small links under it
+STEM.doorCtas = id => { const d = STEM.DOORS[id]; if (!d) return '';
+  const main = d.go === 'find' ? `<button type="button" class="btn y" data-find>${E(d.main)} ${ico('arrow')}</button>` : `<a class="btn y" href="${d.go}"${d.signup ? ` data-from="${id}"` : ''}>${E(d.main)} ${ico('arrow')}</a>`;
+  return `<div class="doorcta">${main}<p class="doorlinks"><a href="#login" data-from="${id}">Log in</a><button type="button" class="linkbtn" data-share="${id}">${ico('link')} Share this page</button><a href="#poster/${id}">${ico('file')} Print a poster</a></p></div>`; };
+STEM.doorCan = id => { const d = STEM.DOORS[id]; return d ? `<ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>` : ''; };
+// the same, as a slim bar for pages that already have their own heading
+STEM.doorBar = id => { const d = STEM.DOORS[id]; if (!d || me()) return '';
+  return `<section class="doorbar" style="--pc:${(STEM.products.get(id) || {}).color || '#4338ca'}"><div class="lwrap"><div><b>${E(d.head)}</b><ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>${STEM.doorCtas(id)}</div></section>`; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-find]'); if (!b) return; const q = document.querySelector('#dyn .sq, #dyn input[type=search]'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } });
+
+// visitors see one main button on every product landing page (they are built with STEM.lp.hero)
+const L = STEM.lp;
+if (L && L.hero) { const hero = L.hero; L.hero = o => { const id = o.p && o.p.id;
+  if (!me() && STEM.DOORS[id]) { const d = STEM.DOORS[id]; o = { ...o, ctas: STEM.doorCtas(id) + `<ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>` }; }
+  return hero(o); }; }
+
+/* ---------- After sign-up: the product they came for is their first product ---------- */
+const FIRST = { studio: 'my/labs', academy: 'my/academy', tutors: 'my/tutors', challenges: 'competitions', school: 'my/school', create: 'my/studio' };
+// r: what the sign-up returned ({ role }). Returns the place to go to, or '' when nothing was remembered.
+STEM.signupFrom = async r => {
+  const id = STEM.from.get(); if (!id) return ''; STEM.from.clear();
+  const role = r && r.role; if (!role || role === 'pending' || (r && r.request)) return '';
+  try { await store().setInterests([id]); const u = STEM.state.user; if (u) u.interests = [id]; STEM.renderNav(); } catch (e) { /* the menus still work from the role */ }
+  if (id === 'tutors') return role === 'tutor' ? 'my/tutors/profile' : role === 'parent' ? 'my/tutors' : 'my/tutors';
+  if (id === 'school') return STEM.state.mySchool ? 'my/school' : 'schools';
+  return FIRST[id] || '';
+};
+
+/* ---------- Pages ---------- */
+const add = p => STEM.pages.unshift(p);
+const pageHead = (title, lead, color) => `<section class="lsec"><div class="lwrap"><div class="lsh"><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</div></div></section>`;
+
+// #learn for visitors: the Learn landing page (signed-in people keep their courses list, which is in learn.js)
+add({ name: 'learn-door', match: r => r === 'learn' && !me() && STEM.authReady && STEM.authReady.done ? {} : null, title: () => 'Learn', async render(el) {
+  const pg = STEM.pages.find(x => x.name === 'product-academy'); if (pg) return pg.render(el, {});
+  el.innerHTML = ui.band('Learn', STEM.DOORS.academy.head) + `<div class="band"><div class="wrap">${STEM.doorCtas('academy')}</div></div>`; } });
+
+// Labs by subject and by grade (public)
+const labCards = labs => `<div class="lgrid">${labs.map(l => { const s = ui.subj(l.subject_id); return `<a class="lcard" href="#${E(l.id)}" style="--c:${E(s.color)}"><span class="lsub">${E(s.name)}</span><b>${E(l.title)}</b><small>${E(l.blurb || l.level || '')}</small></a>`; }).join('')}</div>`;
+const publicLabs = () => STEM.state.labs.filter(l => l.published !== false && STEM.state.subjects.some(s => s.id === l.subject_id && s.published !== false));
+add({ name: 'labs-subjects', match: r => r === 'labs/subjects' && !me() ? {} : r === 'labs/subjects' ? { signed: true } : null, title: () => 'Labs by subject', async render(el, p) {
+  if (p.signed) { location.replace('#my/labs/subjects'); return; }
+  const subs = STEM.state.subjects.filter(s => s.published !== false), labs = publicLabs();
+  el.innerHTML = ui.band('Labs by subject', 'Pick a subject to open its lab benches. No account needed.', '#2563eb') + `<div class="band"><div class="wrap"><div class="subgrid">${subs.map(s => `<a class="subcard" href="#${E(s.id)}" style="--c:${E(s.color)}"><span class="subtop"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}</span><p>${E(s.description || s.blurb || '')}</p><span class="subfoot"><span>${labs.filter(l => l.subject_id === s.id).length} labs</span></span></a>`).join('')}</div>${me() ? '' : STEM.doorBar('studio')}</div></div>`; } });
+add({ name: 'labs-grade', match: r => r === 'labs/grade' ? {} : null, title: () => 'Labs by grade', async render(el) {
+  const labs = publicLabs(), by = {};
+  labs.forEach(l => { const k = (l.level || 'Any grade').trim(); (by[k] = by[k] || []).push(l); });
+  const keys = Object.keys(by).sort((a, b) => (parseInt(a.replace(/\D+/, '')) || 99) - (parseInt(b.replace(/\D+/, '')) || 99) || a.localeCompare(b));
+  el.innerHTML = ui.band('Labs by grade', 'Find labs that fit your grade. Labs for a range of grades are listed under that range.', '#2563eb') + `<div class="band"><div class="wrap">${keys.map(k => `<h2 class="dh2">${E(k)}</h2>${labCards(by[k])}`).join('') || '<p class="empty">No labs yet.</p>'}</div></div>`; } });
+
+// Tutors: the courses anyone can see, and how it works
+add({ name: 'tutors-courses', match: r => r === 'tutors/courses' ? {} : null, title: () => 'Tutor courses', async render(el) {
+  el.innerHTML = ui.band('Tutor courses', 'Weekly lectures with a checked tutor. Ask for a place; the tutor and (for children) a parent say yes.', '#059669') + `<div class="band"><div class="wrap"><div class="tcbox">${ui.loading}</div>${me() ? '' : STEM.doorBar('tutors')}</div></div>`;
+  const box = el.querySelector('.tcbox'); await (STEM.tutorCourses ? STEM.tutorCourses.list(box, { limit: 60 }) : null);
+  if (!box.querySelector('.tugrid')) box.innerHTML = '<p class="empty">No tutor course is open right now. Check again soon, or find a tutor for private lessons.</p><p><a class="btn" href="#tutors">Find a tutor</a></p>'; } });
+add({ name: 'tutors-how', match: r => r === 'tutors/how' ? {} : null, title: () => 'How tutoring works', async render(el) {
+  el.innerHTML = ui.band('How tutoring works', 'Four steps, and a parent is always in the loop for children.', '#059669') + `<div class="band"><div class="wrap narrow">${L.steps([
+    ['Find', 'Look at tutors the Askolar team has checked: their subjects, grades, languages and prices.'], ['Ask', 'Send a request. The tutor answers in the app, and you can ask a question first.'],
+    ['Agree', 'Agree on the time, the place (online or at home) and the price. A parent says yes for a child.'], ['Review', 'After the lessons, say how it went. Reviews help other families.']])}
+    <p class="note">${ico('shield')} Every tutor shows an ID check and a reference to the Askolar team before families can find them. The Askolar team never sees your payment details.</p>
+    <div class="row"><a class="btn y" href="${me() ? '#my/tutors' : '#signup-parent'}"${me() ? '' : ' data-from="tutors"'}>Find a tutor</a><a class="btn ghost" href="${me() ? '#my/tutors/profile' : '#signup-tutor'}"${me() ? '' : ' data-from="tutors"'}>Become a tutor</a></div></div></div>`; } });
+
+// Help
+add({ name: 'help', match: r => r === 'help' ? {} : null, title: () => 'Help', async render(el) {
+  el.innerHTML = ui.band('Help', 'Answers to the questions people ask most.', '#4338ca') + `<div class="band"><div class="wrap narrow">${L.faq([
+    ['I forgot my password', 'Ask your teacher or school admin to reset it, or use the Askolar team if you are on your own. Your username stays the same.'],
+    ['Do I need the internet?', 'Install Askolar on your phone or computer from the Install page. Labs you have opened work without internet.'],
+    ['Is it free?', 'Labs, the code playground and competitions are free for everyone. Some tutors and courses ask a fee, shown before you agree.'],
+    ['Is it safe for children?', 'Children are shown by first name and an initial. Under-18s cannot pay. A parent must say yes before a tutor can teach a child.'],
+    ['How do I join my school?', 'Ask your school for its code, or find the school on the Schools page.'],
+    ['In which languages?', 'English, Amharic and Afaan Oromoo. Change the language in the account menu or the globe button.']])}
+    <div class="row"><a class="btn" href="#about">About Askolar</a><a class="btn ghost" href="#app">Install the app</a><a class="btn ghost" href="#schools">Find your school</a></div></div></div>`; } });
+
+// The printable poster: #poster/<product>
+add({ name: 'poster', match: r => { const m = /^poster\/([a-z]+)$/.exec(r); return m && STEM.DOORS[m[1]] ? { id: m[1] } : null; }, title: p => 'Poster', async render(el, { id }) {
+  const d = STEM.DOORS[id], p = STEM.products.get(id) || {}, url = STEM.doorUrl(id);
+  let qr = ''; try { qr = STEM.qr.svg(url, { label: 'QR code that opens ' + d.name + ' on Askolar' }); } catch (e) { qr = ''; }
+  el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#${d.route}">${ico('arrow', 'flip')} Back to ${E(d.name)}</a><h2>Poster: ${E(d.name)}</h2><p class="muted">Print this page (A4, portrait) and put it on a notice board. Anyone who scans the code opens ${E(d.name)} on Askolar.</p>
+    <div class="row"><button type="button" class="btn y" id="posterPrint">${ico('file')} Print the poster</button><button type="button" class="btn ghost" data-share="${id}">${ico('link')} Share the link</button></div></div></div>
+    <article class="poster" style="--pc:${p.color || '#4338ca'}"><p class="pkick">Askolar · ${E(d.name)}</p><h1>${E(d.head)}</h1>
+      <ul>${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>
+      <div class="pscan"><div class="pqr">${qr}</div><div><b>Scan to start</b><p>Free. Works on a phone, even with slow internet.</p><p class="purl">${E(url.replace(/^https?:\/\//, ''))}</p></div></div>
+      <p class="pfoot">English · አማርኛ · Afaan Oromoo</p></article>`;
+  el.querySelector('#posterPrint').onclick = () => window.print(); } });
+
+// the Competitions and Schools pages (compete.js, portal.js) add the door bar themselves through STEM.doorBar
+STEM.doorRoutes = ROUTES;
+})();

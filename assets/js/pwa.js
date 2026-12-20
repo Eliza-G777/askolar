@@ -102,31 +102,41 @@ const ICON = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', menu: 'M4 7h16M4 12h16M4 17h16',
   academy: 'M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5', community: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20a6 6 0 0 1 12 0M15.5 14.2A5 5 0 0 1 21 19'
 };
-// Phone tab bar: the four places people use most, search in the middle, and the menu for everything else.
-// data-app marks the tab of the product you are in, also on pages inside the app shell.
+// Phone tab bar (Askolar 3.2): Home, the product you are in, Search, Notifications, Me.
+// Visitors: Home, the product, Search, Log in, Menu. The full menu of the product opens from its name (tap it again while you are in it).
+const currentProduct = (u, r) => {
+  let id = STEM.products.of(r);
+  if (!id && u && STEM.shell) { const ctx = STEM.shell.context(r); const app = ctx && ctx.app ? ctx.app.id : ''; id = app === 'family' ? 'school' : ['studio', 'academy', 'tutors', 'challenges', 'school', 'create'].includes(app) ? app : app === 'community' ? 'explore' : ''; }
+  if (id === 'community') id = 'explore';
+  if (!id) id = u ? (STEM.interestsOf(u)[0] || 'studio') : 'studio';
+  if (id === 'explore' && !u) id = 'studio';
+  return id;
+};
 STEM.renderTabbar = () => {
   const u = STEM.state.user, r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
-  const ctx = u && STEM.shell ? STEM.shell.context(r) : null;
+  const id = currentProduct(u, r), pr = STEM.products.get(id) || STEM.products.get('studio');
   const T = (href, short, icon, key = '') => ({ href, short, icon, key });
-  let items;
-  // Askolar 2.0: the same bar everywhere once logged in: Home, the person's main product, Explore, My Space and More
-  if (!u) items = [T('#home', 'Home', 'home'), T('#sims', 'Labs', 'flask'), '@search', T('#explore', 'Explore', 'compass'), T('#login', 'Log in', 'user')];
-  else {
-    const main = u.role === 'parent' ? T('#my/family', 'School', 'school', 'school') : u.role === 'tutor' ? T('#my/studio', 'Studio', 'cube', 'create') : u.role === 'pending' ? T('#my/labs', 'Labs', 'flask', 'studio') : T('#my/academy', 'Learn', 'academy', 'academy');
-    items = [T('#dashboard', 'Home', 'home', 'home'), main, T('#my/explore', u.role === 'tutor' ? 'Tutoring' : 'Explore', 'compass', 'explore'), T('#my/home/space', 'My Space', 'user', 'space'), '@menu'];
-  }
+  const prod = { ...T(STEM.productHref(pr, u), pr.short, pr.id, 'product'), product: pr.id };
+  const items = u ? [T('#dashboard', 'Home', 'home', 'home'), prod, '@search', '@bell', T('#my/home/space', 'Me', 'user', 'space')]
+    : [T('#home', 'Home', 'home', 'home'), prod, '@search', T('#login', 'Log in', 'user'), '@menu'];
   let bar = $('#tabbar');
   if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Quick menu'); document.body.appendChild(bar); }
-  const key = items.map(x => typeof x === 'string' ? x : x.href).join('|');
+  const key = items.map(x => typeof x === 'string' ? x : x.href + x.short).join('|');
   if (bar.dataset.key !== key) {
     bar.dataset.key = key;
-    bar.innerHTML = items.map(x => x === '@search' || x === '@menu'
-      ? `<button type="button" class="tb${x === '@search' ? ' tbsearch' : ''}" data-do="${x.slice(1)}">${STEM.ico(x === '@search' ? 'search' : 'menu')}<span>${x === '@search' ? 'Search' : STEM.state.user ? 'More' : 'Menu'}</span></button>`
-      : `<a href="${E(x.href)}" data-key="${E(x.key || '')}">${STEM.ico(x.icon || 'dot')}<span>${E(x.short)}</span></a>`).join('');
-    const sb = bar.querySelector('a[href="#sims"]'); if (sb) sb.onclick = e => { e.preventDefault(); simSheet(); };
-    bar.querySelectorAll('button[data-do]').forEach(b => b.onclick = () => b.dataset.do === 'search' ? STEM.search.open() : STEM.openMenu());
+    const names = { '@search': ['search', 'Search'], '@menu': ['menu', 'Menu'], '@bell': ['bell', 'Alerts'] };
+    bar.innerHTML = items.map(x => typeof x === 'string'
+      ? `<button type="button" class="tb${x === '@search' ? ' tbsearch' : ''}" data-do="${x.slice(1)}">${STEM.ico(names[x][0])}<span>${names[x][1]}</span></button>`
+      : `<a href="${E(x.href)}" data-key="${E(x.key || '')}"${x.product ? ` data-product="${E(x.product)}"` : ''}>${STEM.ico(x.icon || 'dot')}<span>${E(x.short)}</span></a>`).join('');
+    bar.querySelectorAll('button[data-do]').forEach(b => b.onclick = () => { const d = b.dataset.do;
+      if (d === 'search') STEM.search.open(); else if (d === 'bell') { const bell = document.querySelector('#bellBtn .bell'); if (bell) bell.click(); else STEM.openMenu(); } else STEM.openMenu(); });
+    const pa = bar.querySelector('a[data-product]');
+    // tapping the product you are already in opens its full menu
+    if (pa) pa.onclick = e => { const cur = decodeURIComponent((location.hash || '#home').slice(1)) || 'home', now = STEM.state.user;
+      if (currentProduct(now, cur) !== pa.dataset.product || (!now && !STEM.products.of(cur))) return;
+      e.preventDefault(); e.stopPropagation(); const sb = document.querySelector('.sidebtn'); if (now && sb) sb.click(); else STEM.openMenu(); };
   }
-  STEM.markTabbar(ctx);
+  STEM.markTabbar();
 };
 // Phone "Labs" button: a sheet with every subject's simulations, the project studios and the library
 const simSheet = () => {
@@ -137,13 +147,11 @@ const simSheet = () => {
     <nav class="sheetlist"><a href="#library" style="--c:#64748b"><i></i><b>Simulation library (PhET and more)</b></a></nav>`);
   m.el.classList.add('sheet'); m.el.querySelectorAll('a').forEach(a => a.addEventListener('click', () => m.close()));
 };
-STEM.markTabbar = ctx => {
+STEM.markTabbar = () => {
   const r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
-  const isSim = STEM.state.subjects.some(x => x.id === r) || STEM.state.labs.some(l => l.id === r) || r === 'library' || r === 'labs';
   const links = [...document.querySelectorAll('#tabbar a')];
-  // logged in: the tab of the product you are in (Learn, Explore…); My Space for its own pages; Home for the dashboard
-  const app = ctx && ctx.app ? ctx.app.id : '', key = r === 'dashboard' ? 'home' : app === 'home' ? 'space' : app === 'family' ? 'school' : ['challenges', 'tutors', 'community'].includes(app) ? 'explore' : app;
-  let hit = links.find(a => a.getAttribute('href') === '#' + r) || (key && links.find(a => a.dataset.key === key)) || (!STEM.state.user && isSim && links.find(a => a.getAttribute('href') === '#sims'));
+  const key = r === 'dashboard' || r === 'home' ? 'home' : r.startsWith('my/home') ? 'space' : 'product';
+  const hit = links.find(a => a.getAttribute('href') === '#' + r && a.dataset.key !== 'product') || links.find(a => a.dataset.key === key);
   links.forEach(a => a === hit ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 };
 window.addEventListener('hashchange', () => STEM.renderTabbar && STEM.renderTabbar());

@@ -1376,3 +1376,122 @@ body.lhfocus .lhstagegrid{grid-template-columns:minmax(0,1fr)!important}body.lhf
 .nexta.clslive{border-color:#16a34a}.nexta.clslive+.nexta.clslive{margin-top:-8px}
 .clsbox:empty{display:none}.clsbox{margin:10px 0}
 @media(max-width:600px){.clsroom .clsframe iframe{height:60vh}}
+
+/* ===================== Polish: one icon size and stroke scale, readable buttons, steady header (3.1.1) ===================== */
+/* Every inline SVG icon in the top bar, menus, left rail and cards draws from these tokens: stroke 1.75 to 2px, a few sizes. */
+:root{--ico-stroke:1.85;--ico-xs:14px;--ico-sm:16px;--ico-md:18px;--ico-lg:20px;--ico-tile:44px}
+.ico,.picon{stroke-width:var(--ico-stroke);stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tabbar svg{stroke-width:var(--ico-stroke)}
+.sitem .ico,.pswitch .ico,header.top .iconbtn .ico,.themebtn .ico,.drawer .dlinks a .ico,.ricon .ico{width:var(--ico-md);height:var(--ico-md)}
+.pmi .ico,.pmfeat .ico{width:var(--ico-md);height:var(--ico-md)}
+.pcard>.picon{width:var(--ico-tile);height:var(--ico-tile)}
+/* Amber buttons carry dark text. White on amber was about 1.6 to 1, below the 4.5 to 1 a button label needs. */
+.btn.y,.subhead .btn.y,.btn.y:visited{color:#1b1503}
+.btn.y:hover{background:#ffd25c;color:#1b1503}
+.btn.y:focus-visible{outline:3px solid #1b1503;outline-offset:2px}
+/* The name in the top bar may be long: it shortens with an ellipsis, and the school chip gives way first. */
+#acctBtn{min-width:0;max-width:min(42vw,360px)}
+#acctBtn .btn{min-width:0;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:24px}
+#acctBtn .schip{min-width:0;flex:0 1 auto}
+@media(max-width:1280px){#acctBtn .schip .schipn{max-width:12ch}}
+/* The menu card's text sits on the product colour, darkened, so white labels stay readable at the light end of the gradient. */
+.pmfeat{background:linear-gradient(150deg,color-mix(in srgb,var(--pc) 88%,#000),color-mix(in srgb,var(--pc) 66%,#000))}
+.pmfeat small,.pmcomp small,.pmlive .note{opacity:1;color:#fff}
+/* A menu always opens above the cards beside the page: the top bar sits over sticky side cards and rails, under dialogs. */
+header.top{z-index:50}
+
+/* Subject banners (Mathematics, Physics, ...): a deep version of the subject colour with white text. The old rule kept the dark page text
+   from .subhead on the coloured band (about 2 to 1), and its padding rule removed the side space, so the text touched the screen edge. */
+.subhead.subhero{color:#fff;padding:44px max(5vw,16px) 34px;border-top-color:rgba(255,255,255,.4);border-bottom:0;
+  background:radial-gradient(700px 300px at 85% 20%,rgba(255,255,255,.12),transparent 60%),linear-gradient(125deg,color-mix(in srgb,var(--c) 50%,#050a1f),color-mix(in srgb,var(--c) 34%,#0b1020))}
+.subhead.subhero h2,.subhead.subhero p,.subhead.subhero .am,.subhead.subhero .subtag,.subhead.subhero .note,.subhead.subhero .note.on,.subhead.subhero .subprog span,.subhead.subhero .stat small{color:#fff}
+.subhead.subhero .am{opacity:.92}
+.subhead.subhero a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.subhead.subhero .substats span{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.34)}
+.subhead.subhero .branchbar button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+.subhead.subhero .branchbar button.on{background:#fff;color:#14213d}
+.subhead.subhero .branchbar button:hover:not(.on){background:rgba(255,255,255,.24)}
+.s-coding.subhead.subhero{background:linear-gradient(125deg,#0f172a,#14532d)}
+.appmode #dyn .band.subhead.subhero{padding-inline:26px}
+@media(max-width:1023px){.appmode #dyn .band.subhead.subhero{padding-inline:16px}}
+
+/* Loading skeletons (ui.loading): grey bars in the shape of the page, with a retry line if the network is slow */
+.skel{display:grid;gap:10px;padding:14px 0;max-width:720px;color:inherit}
+.skbar{display:block;height:14px;width:var(--w,100%);border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 9%,transparent) 25%,color-mix(in srgb,currentColor 18%,transparent) 45%,color-mix(in srgb,currentColor 9%,transparent) 65%);background-size:300% 100%;animation:skshine 1.4s ease-in-out infinite}
+.skbar.sktitle{height:22px;width:42%;margin-bottom:4px}
+@keyframes skshine{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.skbar{animation:none}}
+.skslow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:14.5px}
+.skslow[hidden]{display:none}
+
+/* Site Admin hub (Administration → Overview) */
+.ctxbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line2)}
+.ctxbar label{display:inline;margin:0}.ctxbar select{width:auto;flex:0 1 340px;min-width:min(240px,100%);max-width:100%}.ctxbar+.note{margin:8px 0 0;max-width:none}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.hubcard{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none;min-height:88px}
+.hubcard:hover,.hubcard:focus-visible{border-color:var(--brand);box-shadow:var(--sh1)}
+.hubic{display:grid;place-items:center;width:var(--ico-tile);height:var(--ico-tile);flex:none;border-radius:12px;background:color-mix(in srgb,var(--brand) 11%,var(--panel));color:var(--brand-ink,var(--brand))}
+.hubic .ico{width:var(--ico-lg);height:var(--ico-lg)}
+.hubt{display:grid;gap:2px;min-width:0}.hubt b{font-size:15.5px}.hubt small{color:var(--mut);font-size:13px;line-height:1.4}.hubt em{font-style:normal;font-size:12.5px;font-weight:650;color:var(--brand-ink,var(--brand))}
+.hubcard.off{opacity:.62;background:var(--soft);cursor:not-allowed}.hubcard.off:hover{border-color:var(--line2);box-shadow:none}
+.chip.amber{background:#fff1cc;color:#5c3b00}
+
+/* Administration → Tutors: the starter-text notice and the save bar */
+.starterbox{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fff7e0;border:1px solid #f0c75e;color:#4a3200}
+.starterbox>b{display:flex;align-items:center;gap:6px;font-size:15px}.starterbox ul{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:3px;font-size:14px}.starterbox li{display:block}
+.agf .lbl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}.agf textarea{width:100%}
+.savebar{align-items:center;gap:10px;position:sticky;bottom:0;padding:8px 0;background:var(--panel)}.savebar .formmsg{margin-inline-end:auto;font-size:14px;color:var(--mut)}
+.formmsg.ok{color:#047857;font-weight:600}.formmsg.bad{color:#b91c1c;font-weight:600}
+.chip.green{background:#dcfce7;color:#14532d}
+
+/* ---- Askolar 3.2: one naming scheme for the product menus, and the account menu ---- */
+.ddmenu.pm .pmgrp{display:grid;gap:2px;padding-block:4px}.ddmenu.pm .pmgrp+.pmgrp{border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.ddmenu.pm .pmgt{margin:0 12px 2px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.ddmenu.pm a.pmsign{display:flex;align-items:center;gap:6px;margin:6px 4px 2px;padding:10px 12px;border-radius:12px;font-weight:700;color:var(--pc,var(--brand-ink));text-decoration:none}
+.ddmenu.pm a.pmsign:hover,.ddmenu.pm a.pmsign:focus-visible{background:color-mix(in srgb,var(--pc,var(--brand)) 10%,var(--panel))}
+.lmnav{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.acctmenu{position:relative}
+.acctb{display:inline-flex;align-items:center;gap:8px;max-width:none!important;padding:4px 10px 4px 4px!important}
+.acctav{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1e293b;color:#fff;font-size:.8rem;font-weight:700}
+.acctn{max-width:11ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acctpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:60;min-width:260px;display:grid;gap:2px;padding:8px;background:var(--panel,var(--bg));color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+.acctpanel[hidden]{display:none}
+.acctwho{display:grid;margin:0;padding:8px 12px 10px;border-bottom:1px solid var(--line)}.acctwho small{color:var(--mut)}
+.acctpanel a,.acctpanel .acctout{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;text-align:start;width:100%}
+.acctpanel a:hover,.acctpanel .acctout:hover,.acctpanel a:focus-visible,.acctpanel .acctout:focus-visible{background:var(--surface)}
+.acctset{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 12px}.acctset>span:first-child{display:flex;align-items:center;gap:10px}
+.acctset .seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--surface)}
+.acctset .seg button{border:0;border-radius:8px;min-width:40px;min-height:34px;background:none;color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.acctset .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.acctdark{position:relative;width:46px;height:26px;border:0;border-radius:99px;background:var(--line);cursor:pointer;padding:0}
+.acctdark i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.acctdark[aria-checked=true]{background:#4338ca}.acctdark[aria-checked=true] i{transform:translateX(20px)}
+[dir=rtl] .acctdark[aria-checked=true] i{transform:translateX(-20px)}
+.acctpanel .acctout{color:#b91c1c}
+@media(min-width:761px){#acctBtn{display:flex;align-items:center;gap:8px;max-width:none}}
+#acctBtn .acctn{max-width:10ch}
+@media(max-width:1180px){#acctBtn .schip{display:none}}
+:focus-visible{outline-offset:2px}
+
+/* ---- Askolar 3.2: front doors and the printable poster ---- */
+.doorcta{display:grid;gap:10px;justify-items:start}
+.doorlinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;font-size:.95rem}
+.doorlinks a,.doorlinks .linkbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.doorlinks .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lhero .lctas{display:block}
+.doorcan{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:1rem}
+.doorcan li{display:flex;gap:8px;align-items:flex-start}.doorcan li:before{content:"\2713";font-weight:700;color:var(--pc,currentColor)}
+.lhero .doorcan li:before{color:#86efac}
+.doorbar{border-block:1px solid var(--line);background:color-mix(in srgb,var(--pc,#4338ca) 6%,var(--bg))}
+.doorbar>.lwrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;padding-block:20px}
+.doorbar b{font-size:1.15rem}
+.poster{max-width:720px;margin:24px auto;padding:48px;border:6px solid var(--pc,#4338ca);border-radius:24px;background:#fff;color:#0f172a;display:grid;gap:20px}
+.poster .pkick{margin:0;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pc,#4338ca)}
+.poster h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;color:#0f172a}
+.poster ul{margin:0;padding-inline-start:22px;display:grid;gap:8px;font-size:1.25rem}
+.pscan{display:flex;gap:24px;align-items:center;margin-top:8px}.pqr{width:220px;flex:none}.pqr svg{display:block;width:100%;height:auto}
+.pscan b{font-size:1.5rem}.purl{font-family:ui-monospace,Menlo,monospace;font-size:.9rem;word-break:break-all;color:#334155}
+.pfoot{margin:0;color:#475569;font-size:.95rem}
+@media(max-width:520px){.poster{padding:24px;margin:12px}.pscan{flex-direction:column;align-items:flex-start}.pqr{width:180px}}
+@media print{.poster{margin:0 auto;border-width:8px;max-width:none;break-inside:avoid;box-shadow:none}.poster .pqr{width:300px}
+  header.top,#appTools,#appSide,#tabbar,.demobar,footer,.noprint,.toast{display:none!important}body{background:#fff}}

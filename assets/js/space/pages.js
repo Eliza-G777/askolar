@@ -8,10 +8,18 @@ const ICONS = STEM.PRODUCT_ICONS = {
   tutors: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 21v-1a6 6 0 0 1 12 0v1M15 4h7v8h-4M17 8h3',
   projects: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
   academy: 'M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5M21 9v6',
+  // Studio (id "create"), Explore and School had no entry here, so their cards drew an empty icon. School is a building, so it differs from Learn's cap.
+  create: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',
+  explore: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
+  school: 'M3 21h18M5 21V9l7-5 7 5v12M9 21v-5h6v5M9 11.5h.01M15 11.5h.01M12 8.5h.01',
+  live: 'M12 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12h.01',
   challenges: 'M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5',
   community: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20a6 6 0 0 1 12 0M15.5 14.2A5 5 0 0 1 21 19'
 };
-const icon = id => `<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[id] || ''}"/></svg>`;
+// every product has a drawn icon; STEM.hasIcon lets a test (tests/e2e/regression_polish.py) prove it
+STEM.hasIcon = n => !!(ICONS[n] || (STEM.UI_ICONS && STEM.UI_ICONS[n] && n !== 'dot'));
+const icon = id => `<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[id] || (STEM.UI_ICONS && STEM.UI_ICONS[id]) || ICONS.community}"/></svg>`;
 const am = () => STEM.i18n && STEM.i18n.lang === 'am';
 const pname = p => p.name;
 const soon = id => STEM.products.state(id) === 'preview' ? '<span class="pill soon">Coming soon</span>' : '';

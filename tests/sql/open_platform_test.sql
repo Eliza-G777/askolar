@@ -38,8 +38,9 @@ select pg_temp.count_is($$ select 1 from profiles where id::text like '9a000000%
 set role authenticated;
 -- ---------- products a person chose ----------
 select pg_temp.login('33333333-3333-4333-8333-333333333333');
-select pg_temp.is_true($$ select set_interests(array['studio','challenges','nonsense','studio','create']) = array['create','explore','studio'] $$, 'interests keep known products only, once');
-select pg_temp.is_true($$ select interests = array['create','explore','studio'] from profiles where id = auth.uid() $$, 'interests are saved');
+-- Askolar 3.2 (20261226120000_askolar_products_own.sql): Compete ("challenges") is a product of its own and the order is kept; this used to be folded into "explore" and sorted
+select pg_temp.is_true($$ select set_interests(array['studio','challenges','nonsense','studio','create']) = array['studio','challenges','create'] $$, 'interests keep known products only, once, in the order given');
+select pg_temp.is_true($$ select interests = array['studio','challenges','create'] from profiles where id = auth.uid() $$, 'interests are saved');
 select pg_temp.login(null);
 select pg_temp.refused($$ select set_interests(array['studio']) $$, 'a visitor saves interests');
 

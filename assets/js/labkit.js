@@ -9,6 +9,16 @@
 const E = STEM.escapeHTML, $ = STEM.$;
 const K = STEM.kit = {};
 
+// Maths text: clean formulas from numbers. A zero term is left out, a coefficient of 1 is not written, and a minus is a real minus sign.
+// poly([-1, 0, 3, 0]) is "−x³ + 3x"; poly([0, 0, 0, 0]) is "0". The labs add "f(x) = " themselves, so every lab words its formulas alike.
+const SUP = { 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const abs2 = v => String(Math.round(Math.abs(v) * 100) / 100);
+K.coef = v => Math.abs(Math.abs(v) - 1) < 0.005 ? '' : abs2(v);
+K.sum = parts => { const live = parts.filter(([v]) => Math.abs(v) >= 0.005); return live.length ? live.map(([v, t], i) => (v < 0 ? (i ? ' − ' : '−') : (i ? ' + ' : '')) + t).join('') : '0'; };
+K.poly = (cs, x = 'x') => K.sum(cs.map((c, i) => { const n = cs.length - 1 - i; return [c, n === 0 ? abs2(c) : K.coef(c) + x + (n === 1 ? '' : SUP[n] || '^' + n)]; }));
+K.arg = (b, x = 'x') => (b < 0 ? '−' : '') + K.coef(b) + x;   // "2x", "−x", "0.5x" for the inside of sin( ), e^( )
+K.shift = (x, b) => Math.abs(b) < 0.005 ? x : b < 0 ? `${x} + ${abs2(b)}` : `${x} − ${abs2(b)}`;  // x − b, written as x + |b| when b is negative
+
 K.views = (el, names, onChange) => {
   const box = $('.kviews', el);
   box.innerHTML = names.map((n, i) => `<button type="button" role="tab" aria-selected="${!i}" class="${i ? '' : 'on'}" data-v="${i}">${E(n)}</button>`).join('');

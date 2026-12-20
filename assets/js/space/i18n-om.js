@@ -177,6 +177,10 @@ Object.assign(STEM.i18n.dicts.om, {
   'Opening the class…': 'Kutaa banaa jira…', 'Starting…': 'Jalqabaa jira…', 'Open in a new window': 'Foddaa haaraa keessatti bani',
   'End the class for everyone?': 'Kutaa hundaaf xumuruu?', 'The class has ended': 'Kutaan xumurameera', 'The class is live': 'Kutaan kallattiin jira',
   'Watch': 'Ilaali',
+  // product names on the home cards (School had no line)
+  'School': 'Mana Barumsaa',
+  // loading screens that are slow
+  'Try again': 'Irra deebi’ii yaali', 'This page is taking longer than usual. The internet may be slow.': 'Fuulli kun yeroo idilee caalaa turaa jira. Interneetiin suuta jiraachuu danda’a.', 'Loading competitions…': 'Dorgommiiwwan fe’aa jira…',
 });
 STEM.OM_PATTERNS.push([/^(\d+) payments? to confirm$/, 'Kaffaltiiwwan mirkaneessuu qabdu $1'], [/^Fee for (.+)$/, 'Kaffaltii $1 f'], [/^(\d+) in the room$/, 'Kutaa keessa $1']);
 })();

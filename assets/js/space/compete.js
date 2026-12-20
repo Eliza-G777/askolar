@@ -20,13 +20,13 @@ const card = c => `<a class="kcard ${phase(c)}" href="#competition/${E(c.id)}" s
   <span class="ccfoot"><span class="ccwhen">${ico('clock')}${E(when(c))}</span><span>${ico('users')}${c.entrants} joined</span>${c.mine ? D.chip(STATE[c.mine][0], STATE[c.mine][1]) : ''}${c.status === 'draft' ? D.chip('Draft', 'amber') : ''}</span></a>`;
 
 // the list, with subject chips and Open / Coming / Finished tabs (used on the public page and in the dashboard)
-const listInto = async (box, { only } = {}) => {
+const listInto = async (box, { only, tab: first } = {}) => {
   box.innerHTML = ui.loading;
   let all = await safe(() => store().listCompetitions(), []);
   all = all.filter(c => !c.previous_id || c.mine || c.organizer);   // later rounds are reached from the first one
   if (only) all = all.filter(only);
   const subs = [...new Set(all.map(c => c.subject).filter(Boolean))].sort();
-  let tab = all.some(c => phase(c) === 'open') ? 'open' : all.some(c => phase(c) === 'soon') ? 'soon' : 'past', sub = '';
+  let tab = first || all.some(c => phase(c) === 'open') ? 'open' : all.some(c => phase(c) === 'soon') ? 'soon' : 'past', sub = '';
   const draw = () => {
     const list = all.filter(c => phase(c) === tab && (!sub || c.subject === sub));
     box.innerHTML = `<div class="ctabs" role="tablist">${[['open', 'Open now'], ['soon', 'Coming'], ['past', 'Finished']].map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${all.filter(c => phase(c) === k).length}</small></button>`).join('')}</div>
@@ -39,16 +39,16 @@ const listInto = async (box, { only } = {}) => {
 };
 
 /* ---------- The public page: an invitation ---------- */
-STEM.pages.push({ name: 'competitions', match: r => r === 'competitions' ? {} : null, title: () => 'Competitions', async render(el) {
+STEM.pages.push({ name: 'competitions', match: r => r === 'competitions' ? {} : r === 'competitions/soon' ? { tab: 'soon' } : r === 'competitions/past' ? { tab: 'past' } : null, title: () => 'Competitions', async render(el, p = {}) {
   const u = me();
   el.innerHTML = `<section class="chero"><div class="wrap"><p class="ckick">${ico('trophy')} Askolar competitions</p><h2>Compete. Learn. Represent your school.</h2>
     <p>Quizzes and hackathons in every subject, from maths and coding to history and art. Anyone with a free account can join, alone or for their school.</p>
-    <div class="row">${u ? '<a class="btn y" href="#my/challenges/entries">My entries</a>' : '<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#login">Log in</a>'}</div>
+    ${u ? '<div class="row"><a class="btn y" href="#my/challenges/entries">My entries</a></div>' : STEM.doorCtas('challenges') + STEM.doorCan('challenges')}
     <div class="cstats"></div></div></section>
     <div class="band"><div class="wrap"><div class="clist"></div>
     <div class="chow"><div>${ico('user')}<b>1. Join</b><p>Log in and press Join. Students of a school can compete for it.</p></div><div>${ico('edit')}<b>2. Take part</b><p>Answer the quiz before the time runs out, or hand in your project.</p></div><div>${ico('trophy')}<b>3. Rise</b><p>Climb the board for yourself and for your school.</p></div></div>
     <div class="chost">${ico('school')}<div><b>Run a competition for your school, or for every school</b><p>School admins and the Askolar team can host public competitions; teachers can host one for their own school.</p></div>${u && (u.role === 'admin' || (STEM.state.mySchool && ['teacher'].includes(u.role))) ? '<a class="btn sm" href="#my/challenges/organize">Organize</a>' : '<a class="btn ghost sm" href="#signup-school">Bring your school</a>'}</div></div></div>`;
-  const all = await listInto(el.querySelector('.clist'));
+  const all = await listInto(el.querySelector('.clist'), { tab: p.tab });
   const open = all.filter(c => phase(c) === 'open');
   el.querySelector('.cstats').innerHTML = `<span><b>${open.length}</b> open now</span><span><b>${all.reduce((n, c) => n + (c.entrants || 0), 0)}</b> entries</span><span><b>${new Set(all.map(c => c.subject).filter(Boolean)).size}</b> subjects</span>`;
 } });
@@ -156,12 +156,22 @@ STEM.pages.push({ name: 'competition-play', match: r => { const m = /^competitio
 
 /* ---------- Dashboard: Challenges → Competitions, My entries, Organize ---------- */
 add('competitions', async el => { el.innerHTML = D.head('Competitions', 'Quizzes and projects in every subject. Join alone or for your school.', '<a class="btn ghost sm" href="#competitions">Public page</a>') + '<div class="clist"></div>'; await listInto(el.querySelector('.clist')); });
-add('entries', async el => {
+add('entries', async (el, u, rest = []) => {
+  if (rest[0] === 'team') return teamPage(el);
   el.innerHTML = D.head('My entries', 'The competitions you joined.') + `<div class="ebox">${ui.loading}</div>`;
   const list = (await safe(() => store().listCompetitions(), [])).filter(c => c.mine);
   el.querySelector('.ebox').innerHTML = list.length ? D.rows(list.map(c => D.row({ href: '#competition/' + c.id, icon: 'trophy', tone: hex(c.color), title: c.title, sub: `${c.subject || 'Any subject'} · ${when(c)}`, side: D.chip(STATE[c.mine][0], STATE[c.mine][1]) })))
     : D.empty('You have not joined a competition yet.', '<a class="btn" href="#my/challenges/competitions">Find one</a>');
 });
+// My team: the teams in the competitions you joined
+const teamPage = async el => {
+  el.innerHTML = D.head('My team', 'Your team in each competition that is played in teams.') + `<div class="ebox">${ui.loading}</div>`;
+  const list = (await safe(() => store().listCompetitions(), [])).filter(c => c.mine && c.team_max > 1);
+  const teams = await Promise.all(list.map(async c => [c, await safe(() => store().myTeam(c.id), null)]));
+  const have = teams.filter(([, t]) => t);
+  el.querySelector('.ebox').innerHTML = have.length ? D.rows(have.map(([c, t]) => D.row({ href: '#competition/' + c.id, icon: 'users', tone: hex(c.color), title: t.name || 'Your team', sub: `${c.title}${t.members ? ' · ' + t.members.length + ' in the team' : ''}`, side: t.captain ? D.chip('Captain') : '' })))
+    : D.empty('You are not in a team yet. Open a competition played in teams to make or join one.', '<a class="btn" href="#competitions">Open now</a>');
+};
 // students and teachers keep the class challenges overview; everyone else starts with the competitions
 const wrapOverview = () => { const base = P.challenges && P.challenges.overview; if (!base || base._c) return;
   const f = async (el, u, rest) => { if (!['student', 'teacher', 'admin', 'educator'].includes(u.role) || (u.role === 'admin' && !STEM.state.mySchool)) return P.challenges.competitions(el, u, rest);
@@ -170,9 +180,18 @@ const wrapOverview = () => { const base = P.challenges && P.challenges.overview;
 wrapOverview(); setTimeout(wrapOverview, 0);
 
 const localDT = iso => { const d = iso ? new Date(iso) : new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+// Judging: entries waiting for marks. Publish results: rounds that are over.
+const judgePage = async (el, mode) => {
+  const judging = mode === 'judging';
+  el.innerHTML = D.head(judging ? 'Judging' : 'Publish results', judging ? 'Open the entries and mark them.' : 'Close a round, tell everyone and show the winners.') + `<div class="obox">${ui.loading}</div>`;
+  const list = (await safe(() => store().listCompetitions(), [])).filter(c => c.organizer && !c.results_at && c.status !== 'draft' && (judging ? c.entrants > 0 : phase(c) === 'past'));
+  el.querySelector('.obox').innerHTML = list.length ? D.rows(list.map(c => D.row({ href: '#my/challenges/organize/' + c.id + '/entries', icon: KIND[c.kind][1], tone: hex(c.color), title: c.title, sub: `${when(c)} · ${c.entrants} joined`, side: D.chip(judging ? 'Mark entries' : 'Publish', 'amber') })))
+    : D.empty(judging ? 'No entries are waiting for you.' : 'No round is waiting for its results.', '<a class="btn ghost" href="#my/challenges/organize">All my competitions</a>');
+};
 add('organize', async (el, u, rest = []) => {
   const sc = STEM.state.mySchool, canPublic = u.role === 'admin' || !!(sc && sc.admin);
   if (rest[0] && rest[1] === 'entries') return entriesPage(el, rest[0]);
+  if (rest[0] === 'judging' || rest[0] === 'results') return judgePage(el, rest[0]);
   if (rest[0] === 'new' && rest[1]) return editor(el, u, null, canPublic, rest[1]);   // the next round of that competition
   if (rest[0]) return editor(el, u, rest[0] === 'new' ? null : rest[0], canPublic);
   el.innerHTML = D.head('Organize', canPublic ? 'Host quizzes and projects for every school, or for your own.' : `Host competitions for ${E(sc ? sc.name : 'your school')}.`, '<a class="btn sm" href="#my/challenges/organize/new">' + ico('plus') + ' New competition</a>') + `<div class="obox">${ui.loading}</div>`;

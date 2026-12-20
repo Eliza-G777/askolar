@@ -3,10 +3,10 @@
 (() => {
 const { $, clamp, fit, slider, SIMS, T, kit } = STEM;
 const FN = {
-  poly: { name: 'Polynomial', show: (a, b, c, d) => `f(x) = ${a}x³ + ${b}x² + ${c}x + ${d}`, f: (x, a, b, c, d) => a * x ** 3 + b * x * x + c * x + d, d1: (x, a, b, c) => 3 * a * x * x + 2 * b * x + c, d2: (x, a, b) => 6 * a * x + 2 * b, F: (x, a, b, c, d) => a * x ** 4 / 4 + b * x ** 3 / 3 + c * x * x / 2 + d * x, labels: ['a (x³)', 'b (x²)', 'c (x)', 'd'] },
-  sine: { name: 'Sine wave', show: (a, b, c) => `f(x) = ${a}·sin(${b}x) + ${c}`, f: (x, a, b, c) => a * Math.sin(b * x) + c, d1: (x, a, b) => a * b * Math.cos(b * x), d2: (x, a, b) => -a * b * b * Math.sin(b * x), F: (x, a, b, c) => (b ? -a / b * Math.cos(b * x) : 0) + c * x, labels: ['a (height)', 'b (frequency)', 'c (shift up)', '–'] },
-  exp: { name: 'Exponential', show: (a, b, c) => `f(x) = ${a}·e^(${b}x) + ${c}`, f: (x, a, b, c) => a * Math.exp(b * x) + c, d1: (x, a, b) => a * b * Math.exp(b * x), d2: (x, a, b) => a * b * b * Math.exp(b * x), F: (x, a, b, c) => (b ? a / b * Math.exp(b * x) : a * x) + c * x, labels: ['a', 'b (growth)', 'c (shift up)', '–'] },
-  rat: { name: 'Rational (has an asymptote)', show: (a, b, c) => `f(x) = ${a} ÷ (x − ${b}) + ${c}`, f: (x, a, b, c) => Math.abs(x - b) < 1e-9 ? NaN : a / (x - b) + c, d1: (x, a, b) => -a / (x - b) ** 2, d2: (x, a, b) => 2 * a / (x - b) ** 3, F: (x, a, b, c) => a * Math.log(Math.abs(x - b)) + c * x, labels: ['a', 'b (asymptote at x = b)', 'c (shift up)', '–'], pole: (a, b) => b }
+  poly: { name: 'Polynomial', show: (a, b, c, d) => `f(x) = ${kit.poly([a, b, c, d])}`, f: (x, a, b, c, d) => a * x ** 3 + b * x * x + c * x + d, d1: (x, a, b, c) => 3 * a * x * x + 2 * b * x + c, d2: (x, a, b) => 6 * a * x + 2 * b, F: (x, a, b, c, d) => a * x ** 4 / 4 + b * x ** 3 / 3 + c * x * x / 2 + d * x, labels: ['a (x³)', 'b (x²)', 'c (x)', 'd'] },
+  sine: { name: 'Sine wave', show: (a, b, c) => `f(x) = ${kit.sum([[Math.abs(b) < 0.005 ? 0 : a, kit.coef(a) + `sin(${kit.arg(b)})`], [c, String(Math.abs(c))]])}`, f: (x, a, b, c) => a * Math.sin(b * x) + c, d1: (x, a, b) => a * b * Math.cos(b * x), d2: (x, a, b) => -a * b * b * Math.sin(b * x), F: (x, a, b, c) => (b ? -a / b * Math.cos(b * x) : 0) + c * x, labels: ['a (height)', 'b (frequency)', 'c (shift up)', '–'] },
+  exp: { name: 'Exponential', show: (a, b, c) => `f(x) = ${kit.sum([[a, (kit.coef(a) + (Math.abs(b) < 0.005 ? '' : `e^(${kit.arg(b)})`)) || '1'], [c, String(Math.abs(c))]])}`, f: (x, a, b, c) => a * Math.exp(b * x) + c, d1: (x, a, b) => a * b * Math.exp(b * x), d2: (x, a, b) => a * b * b * Math.exp(b * x), F: (x, a, b, c) => (b ? a / b * Math.exp(b * x) : a * x) + c * x, labels: ['a', 'b (growth)', 'c (shift up)', '–'] },
+  rat: { name: 'Rational (has an asymptote)', show: (a, b, c) => `f(x) = ${kit.sum([[a, `${String(Math.abs(a))} ÷ (${kit.shift('x', b) === 'x' ? 'x' : kit.shift('x', b)})`], [c, String(Math.abs(c))]])}`, f: (x, a, b, c) => Math.abs(x - b) < 1e-9 ? NaN : a / (x - b) + c, d1: (x, a, b) => -a / (x - b) ** 2, d2: (x, a, b) => 2 * a / (x - b) ** 3, F: (x, a, b, c) => a * Math.log(Math.abs(x - b)) + c * x, labels: ['a', 'b (asymptote at x = b)', 'c (shift up)', '–'], pole: (a, b) => b }
 };
 const DEF = { poly: [-1, 0, 3, 0], sine: [2, 1, 0, 0], exp: [1, 0.5, -1, 0], rat: [1, 1, 0, 0] };
 SIMS.push({ id: 'calculus-motion', subject: 'math', position: 0, title: 'Calculus in motion', level: 'Grade 11–12',
@@ -31,7 +31,7 @@ SIMS.push({ id: 'calculus-motion', subject: 'math', position: 0, title: 'Calculu
     $('.fn', el).onchange = () => setFn($('.fn', el).value); setFn('poly'); ['xp', 'rn', 'lo', 'hi'].forEach(k => setv(k, g(k)));
     kit.views(el, ['Function view', 'Car on a track'], v => { view = v; carT = 0; });
     $('.home', el).onclick = () => { cam = { cx: 0, cy: 0, s: 50 }; };
-    const log = kit.logger(el, ['x', 'f(x)', "f'(x)", 'Riemann area', 'Exact area', 'Error (%)'], { name: 'calculus-points' });
+    const log = kit.logger(el, ['x', 'f(x)', 'f′(x)', 'Riemann area', 'Exact area', 'Error (%)'], { name: 'calculus-points' });
     const C = () => [g('ca'), g('cb'), g('cc'), g('cd')];
     const f = x => FN[kind].f(x, ...C()), d1 = x => FN[kind].d1(x, ...C()), d2 = x => FN[kind].d2(x, ...C());
     const pole = () => FN[kind].pole ? FN[kind].pole(...C()) : null;

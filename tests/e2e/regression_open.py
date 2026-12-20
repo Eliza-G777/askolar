@@ -45,9 +45,9 @@ async def main():
 
         # ---------- A student competes for the school ----------
         await login('abebe', 'student123')
-        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p], #nav > .navdd > a[data-p]')].map(a => a.dataset.p)")
-        check('explore' in nav and 'tutors' not in nav and 'challenges' not in nav, 'competitions and tutors live in Explore, not the top bar')
-        check(await pg.locator('#nav a[data-p="explore"]').count() == 1, 'Explore is in the top bar')
+        nav = await pg.evaluate("[...document.querySelectorAll('#nav .ddlink[data-p]')].map(a => a.dataset.p)")
+        check('tutors' in nav and 'challenges' in nav, 'Tutors and Compete are products of their own in the top bar')
+        check(await pg.locator('#nav .navdd[data-p="challenges"]').count() == 1 and await pg.locator('#nav .navdd[data-p="explore"]').count() == 0, 'Compete is in the top bar and Community and clubs are under More')
         url = await pg.evaluate("location.hash")
         cid = await pg.evaluate("STEM.store.listCompetitions().then(l => l.find(c => c.title === 'Askolar Science Cup').id)")
         await go('competition/' + cid, 1300)
@@ -69,11 +69,11 @@ async def main():
         check('Askolar Science Cup' in await text(), 'My entries lists the competition')
         await go('my/home/settings', 1300)
         check(await pg.locator('.ppcard').count() >= 4, 'Account settings has My products')
-        await pg.click('.ppcard[data-p="explore"]'); await pg.click('.ssave'); await pg.wait_for_timeout(700)
-        check(await pg.locator('#nav details.navmore a[data-p="explore"]').count() == 1, 'a product left out moves under More')
-        await pg.click('.ppcard[data-p="explore"]'); await pg.click('.ssave'); await pg.wait_for_timeout(700)
-        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p], #nav > .navdd > a[data-p]')].map(a => a.dataset.p)")
-        check('explore' in nav, 'choosing a product adds it back to the top bar')
+        await pg.click('.ppcard[data-p="tutors"]'); await pg.click('.ssave'); await pg.wait_for_timeout(700)
+        check(await pg.locator('#nav .navdd[data-p="tutors"]').count() == 0 and 'Tutors' in await pg.evaluate("document.querySelector('#nav .navdd[data-p=more] .ddmenu').textContent"), 'a product left out moves under More')
+        await pg.click('.ppcard[data-p="tutors"]'); await pg.click('.ssave'); await pg.wait_for_timeout(700)
+        nav = await pg.evaluate("[...document.querySelectorAll('#nav .ddlink[data-p]')].map(a => a.dataset.p)")
+        check('tutors' in nav, 'choosing a product adds it back to the top bar')
         await pg.click('.pswitch'); await pg.wait_for_timeout(300)
         check(await pg.locator('.ppanel .pgrid2 a[href="#my/school"]').count() == 1, 'the switcher has the school as a product')
         await pg.keyboard.press('Escape')
@@ -93,7 +93,7 @@ async def main():
 
         # ---------- The Askolar team organizes a public quiz; a parent enters ----------
         await login('elizabeth', 'admin123')
-        nav = await pg.evaluate("[...document.querySelectorAll('#nav > a[data-p], #nav > .navdd > a[data-p]')].map(a => a.dataset.p)")
+        nav = await pg.evaluate("[...document.querySelectorAll('#nav .ddlink[data-p]')].map(a => a.dataset.p)")
         check('academy' not in nav, 'the Askolar team does not get Academy (classes) unless they choose it')
         await go('my/challenges/organize/new', 1300)
         await pg.fill('.cedit [name=title]', 'Coding sprint'); await pg.fill('.cedit [name=subject]', 'Coding')

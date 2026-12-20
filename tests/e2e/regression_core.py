@@ -40,7 +40,7 @@ async def main():
         await go('cert-'+cid[0].split('|')[0],1000); await shot('cert_view')
         code=cid[-1].split('|')[2]
         # logout, verify
-        await pg.click('#acct .out'); await pg.wait_for_timeout(600)
+        await pg.click('#acctBtn .acctb'); await pg.click('#acctBtn .acctout'); await pg.wait_for_timeout(600)
         await go('verify'); await pg.fill('input[name=c]',code); await pg.click('#dyn form button'); await pg.wait_for_timeout(500)
         print('verify:', (await pg.inner_text('.vres'))[:80])
         # teacher
@@ -60,7 +60,7 @@ async def main():
         sid=await pg.evaluate("(async()=>(await STEM.store.listProfiles()).find(p=>p.username==='abebe').id)()")
         await go('student-'+sid,1200); await shot('student_report')
         await go('admin',900); await shot('teacher_admin')
-        await pg.click('#acct .out'); await pg.wait_for_timeout(500)
+        await pg.click('#acctBtn .acctb'); await pg.click('#acctBtn .acctout'); await pg.wait_for_timeout(500)
         # admin
         await go('login'); await pg.click('.quick[data-u=elizabeth]'); await pg.wait_for_timeout(1200)
         await go('admin',1000); await shot('admin_labs')

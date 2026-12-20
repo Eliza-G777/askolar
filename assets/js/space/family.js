@@ -31,7 +31,7 @@ P.explore.overview = async (el, u) => {
   const parts = STEM.products.parts('explore').map(p => p.id);
   const T = [
     parts.includes('challenges') && ['#my/challenges/competitions', 'trophy', 'Competitions', 'Quizzes and hackathons in any subject', '#e11d48'],
-    parts.includes('tutors') && ['#my/tutors', 'search', u.role === 'tutor' ? 'My tutoring' : 'Tutors', u.role === 'tutor' ? 'Your profile, requests and reviews' : 'Find a checked tutor', '#059669'],
+    parts.includes('tutors') && ['#my/tutors', 'tutors', u.role === 'tutor' ? 'My tutoring' : 'Tutors', u.role === 'tutor' ? 'Your profile, requests and reviews' : 'Find a checked tutor', '#059669'],
     parts.includes('community') && ['#my/community/clubs', 'users', 'Clubs', 'Join a club at your school', '#0891b2'],
     parts.includes('community') && ['#my/community', 'list', 'Community', 'Stories and posts from learners', '#4338ca']].filter(Boolean);
   el.innerHTML = D.head('Explore', 'Competitions, tutors, clubs and the community: where learning meets other people.') + tiles(T) + `<div class="fopen">${ui.loading}</div>`;
@@ -76,8 +76,8 @@ landing('create', (el, p) => {
 });
 landing('explore', async (el, p) => {
   el.innerHTML = L.hero({ p, title: 'Learning is better <span class="hl">together.</span>', lead: 'Explore brings people into your learning: compete for yourself or your school, find a checked tutor, join a club, and share what you made.',
-    ctas: go(p, 'Open Explore'), visual: '<div class="kgrid lcompx"><p class="note">Loading…</p></div>' }) +
-    L.sec('Four ways in', '', tiles([['#competitions', 'trophy', 'Competitions', 'Quizzes and hackathons in any subject', '#e11d48'], ['#tutors', 'search', 'Tutors', 'Checked tutors, online or at home', '#059669'],
+    ctas: go(p, 'Open Explore'), visual: `<div class="kgrid lcompx">${ui.skeleton('Loading…', 2)}</div>` }) +
+    L.sec('Four ways in', '', tiles([['#competitions', 'trophy', 'Competitions', 'Quizzes and hackathons in any subject', '#e11d48'], ['#tutors', 'tutors', 'Tutors', 'Checked tutors, online or at home', '#059669'],
       ['#community', 'users', 'Clubs and community', 'Clubs, stories and learning together, safely', '#0891b2'], ['#schools', 'school', 'Schools', 'Every school on Askolar', '#0f766e']])) +
     L.cta(p, 'One account opens everything.') + L.others('explore');
   const box = el.querySelector('.lcompx');

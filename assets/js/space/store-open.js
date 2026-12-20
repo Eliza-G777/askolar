@@ -4,14 +4,23 @@
    - chooseAccount: finishing an account made with Google (student, teacher, parent, tutor, school…).
    - Competitions: any subject, open to everyone with an account, alone or for their school. */
 (() => {
-const PRODUCT_IDS = ['academy', 'studio', 'create', 'explore', 'school'];
-// choices saved before Askolar 2.0 named the old products: they now live in Explore
-const OLD = { tutors: 'explore', challenges: 'explore', community: 'explore' };
-STEM.normalizeInterests = list => Array.isArray(list) ? [...new Set(list.map(x => OLD[x] || x).filter(x => PRODUCT_IDS.includes(x)))] : null;
-// what each kind of account starts with before choosing (Askolar admins: no classes; parents: their family)
+// Askolar 3.2: Tutors ("tutors") and Compete ("challenges") are products of their own again; Community stays part of Explore
+const PRODUCT_IDS = ['academy', 'studio', 'create', 'explore', 'school', 'tutors', 'challenges'];
+// choices saved before Askolar 3.2 named Explore as the home of tutors and competitions: those people keep both
+const OLD = { community: 'explore' };
+const fold = x => x === 'tutors' || x === 'challenges' ? 'explore' : x;
+STEM.normalizeInterests = list => { if (!Array.isArray(list)) return null;
+  const v = [...new Set(list.map(x => OLD[x] || x).filter(x => PRODUCT_IDS.includes(x)))];
+  return v.includes('explore') && !v.includes('tutors') && !v.includes('challenges') ? [...v, 'tutors', 'challenges'] : v; };
+// The exact choice is kept in the database once the 3.2 update is applied. Until then the database keeps only the old five
+// products, so this browser keeps the exact list next to it, and uses it while it says the same thing.
+const mineKey = u => 'askolarProducts:' + (u && u.id);
+STEM.rememberProducts = (u, list) => { try { if (u) localStorage.setItem(mineKey(u), JSON.stringify(list)); } catch (e) {} };
+STEM.recalledProducts = u => { try { const v = JSON.parse(localStorage.getItem(mineKey(u)) || 'null'); return Array.isArray(v) ? v.filter(x => PRODUCT_IDS.includes(x)) : null; } catch (e) { return null; } };
+STEM.sameProducts = (a, b) => { const f = l => [...new Set((l || []).map(fold))].sort().join(','); return f(a) === f(b); };
 // what each kind of account starts with: Askolar sets this up from the role; people change it later in My Space
-STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'create', 'explore', 'school'], teacher: ['school', 'academy', 'create', 'studio', 'explore'],
-  educator: ['academy', 'studio', 'create', 'explore'], parent: ['school', 'explore'], tutor: ['explore', 'academy', 'create'], admin: ['explore', 'school'], pending: ['studio', 'create', 'explore'] }[role] || ['studio', 'create', 'explore']).slice();
+STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'create', 'challenges', 'tutors', 'school', 'explore'], teacher: ['school', 'academy', 'studio', 'create', 'challenges', 'explore'],
+  educator: ['academy', 'studio', 'create', 'challenges', 'explore'], parent: ['school', 'tutors', 'explore'], tutor: ['tutors', 'studio', 'create', 'challenges', 'explore'], admin: ['school', 'challenges', 'tutors', 'explore'], pending: ['studio', 'create', 'challenges', 'explore'] }[role] || ['studio', 'create', 'explore']).slice();
 const KINDS = ['quiz', 'project'];
 const SUBJECTS = STEM.COMPETITION_SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Coding', 'Engineering', 'English', 'Amharic', 'History', 'Geography', 'Art and design', 'General knowledge'];
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#e11d48';
@@ -40,7 +49,9 @@ STEM.COMPETE = { KINDS, SUBJECTS, compOk, questionsOk };
 const live = s => {
   const { sb, q, rpc } = s._space, me = () => s._space.me();
   return {
-    async setInterests(list) { const v = await rpc('set_interests', { p_list: (list || []).filter(x => PRODUCT_IDS.includes(x)) }); if (STEM.state.user) STEM.state.user.interests = v; return v; },
+    async setInterests(list) { const want = [...new Set((list || []).filter(x => PRODUCT_IDS.includes(x)))]; const v = await rpc('set_interests', { p_list: want }); STEM.rememberProducts(STEM.state.user, want);
+      // the updated database returns the exact list; one that is not updated yet returns the old five products, so this browser's list is the exact one
+      const out = STEM.sameProducts(v, want) ? want : v; if (STEM.state.user) STEM.state.user.interests = out; return out; },
     chooseAccount: (kind, code = '', school = '', details = {}) => rpc('choose_account', { p_kind: kind, p_code: String(code || '').trim(), p_school: String(school || '').trim(), p_details: details || {} }),
     // the list comes from the function; teams, rounds and results are columns the row-level security already allows
     async listCompetitions() { const [list, more] = await Promise.all([rpc('competition_list'), q(sb().from('competitions').select('id,team_max,previous_id,results_at,certs_at')).catch(() => [])]); return (list || []).map(c => ({ team_max: 1, previous_id: null, ...c, ...(more.find(x => x.id === c.id) || {}) })); },
@@ -150,7 +161,7 @@ const demo = s => {
     Object.assign(f, { team_max: prev.team_max || 1, visibility: prev.visibility, school_id: prev.school_id, for_schools: prev.for_schools });
   };
   return {
-    setInterests: list => run(() => { const u = me(); if (!u) throw new Error('Log in first'); const v = [...new Set((list || []).filter(x => PRODUCT_IDS.includes(x)))].sort(); const du = db().users.find(x => x.id === u.id); du.interests = v; u.interests = v; if (STEM.state.user) STEM.state.user.interests = v; return v; }),
+    setInterests: list => run(() => { const u = me(); if (!u) throw new Error('Log in first'); const v = [...new Set((list || []).filter(x => PRODUCT_IDS.includes(x)))]; const du = db().users.find(x => x.id === u.id); du.interests = v; u.interests = v; if (STEM.state.user) STEM.state.user.interests = v; return v; }),
     chooseAccount: (kind, code = '', slug = '', details = {}) => run(() => {
       const u = me(); if (!u) throw new Error('Log in first'); const du = db().users.find(x => x.id === u.id);
       if (du.role !== 'pending' || !du.via) return du.role;

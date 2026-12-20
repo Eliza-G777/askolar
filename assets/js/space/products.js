@@ -4,16 +4,17 @@
    Hiding a menu link is only for convenience: the database and the server check every request on their own. */
 (() => {
 const P = STEM.PRODUCTS = [
-  // The Askolar family (2.0): five products. id: kept in saved settings; path: the address (#my/<path>); pub: the public page
-  { id: 'academy',  path: 'academy', pub: '#academy', name: 'Learn',   short: 'Learn',   am: 'ትምህርት',    color: '#4f46e5', line: 'Courses, lessons, assignments, exams and the AI tutor.' },
-  { id: 'studio',   path: 'labs',    pub: '#labs',    name: 'Labs',    short: 'Labs',    am: 'ቤተ ሙከራዎች', color: '#2563eb', line: 'Interactive simulations and experiments in every science.' },
-  { id: 'create',   path: 'studio',  pub: '#studio',  name: 'Studio',  short: 'Studio',  am: 'ስቱዲዮ',     color: '#ea580c', line: 'Python, projects and your portfolio: build something.' },
-  { id: 'explore',  path: 'explore', pub: '#explore', name: 'Explore', short: 'Explore', am: 'ያስሱ',      color: '#e11d48', line: 'Competitions, tutors, clubs and the community.' },
-  { id: 'school',   path: 'school',  pub: '#schools', name: 'School',  short: 'School',  am: 'ትምህርት ቤት', color: '#0f766e', line: 'Your school: classes, attendance, grades, report cards and parents.' },
-  // Parts of Explore: they keep their own pages and switches, but are not separate products in the menus
-  { id: 'challenges', path: 'challenges', pub: '#competitions', sub: 'explore', name: 'Competitions', short: 'Compete', am: 'ውድድሮች', color: '#e11d48', line: 'Quizzes and hackathons in any subject, for you or your school.' },
-  { id: 'tutors',     path: 'tutors',     pub: '#tutors',       sub: 'explore', name: 'Tutors',       short: 'Tutors',  am: 'አስጠኚዎች', color: '#059669', line: 'Find a checked tutor for lessons online or at home.' },
-  { id: 'community',  path: 'community',  pub: '#community',    sub: 'explore', name: 'Community',    short: 'Community', am: 'ማኅበረሰብ', color: '#0891b2', line: 'Clubs, stories and learning together, safely.' }
+  // Askolar 3.2: six products with a front door each, in the order of the top bar (Labs, Learn, Tutors, Compete, Schools, Studio).
+  // id: kept in saved settings; path: the address (#my/<path>); pub: the public front door; bar: shown in the top bar (Explore sits under "More")
+  { id: 'studio',     path: 'labs',       pub: '#labs',         bar: 1, name: 'Labs',     short: 'Labs',     am: 'ቤተ ሙከራዎች', color: '#2563eb', line: 'Interactive simulations and experiments in every science.' },
+  { id: 'academy',    path: 'academy',    pub: '#learn',        bar: 1, name: 'Learn',    short: 'Learn',    am: 'ትምህርት',    color: '#4f46e5', line: 'Courses, lectures, assignments and exams.' },
+  { id: 'tutors',     path: 'tutors',     pub: '#tutors',       bar: 1, name: 'Tutors',   short: 'Tutors',   am: 'አስጠኚዎች',   color: '#059669', line: 'Find a checked tutor for lessons online or at home.' },
+  { id: 'challenges', path: 'challenges', pub: '#competitions', bar: 1, name: 'Compete',  short: 'Compete',  am: 'ውድድሮች',    color: '#e11d48', line: 'Quizzes and hackathons in any subject, for you or your school.' },
+  { id: 'school',     path: 'school',     pub: '#schools',      bar: 1, name: 'Schools',  short: 'Schools',  am: 'ትምህርት ቤቶች', color: '#0f766e', line: 'Your school: classes, attendance, marks, report cards and parents.' },
+  { id: 'create',     path: 'studio',     pub: '#studio',       bar: 1, name: 'Studio',   short: 'Studio',   am: 'ስቱዲዮ',     color: '#ea580c', line: 'Python, projects and your portfolio: build something.' },
+  { id: 'explore',    path: 'explore',    pub: '#explore',               name: 'Explore',  short: 'Explore',  am: 'ያስሱ',      color: '#0891b2', line: 'Clubs, stories and learning together, safely.' },
+  // Part of Explore: it keeps its own page and switch, but is not a separate product in the menus
+  { id: 'community',  path: 'community',  pub: '#community',    sub: 'explore', name: 'Community', short: 'Community', am: 'ማኅበረሰብ', color: '#0891b2', line: 'Clubs, stories and learning together, safely.' }
 ];
 STEM.productPath = id => (P.find(p => p.id === id) || {}).path || id;
 // Projects became part of Studio (labs and projects together). Old #projects links still work.
@@ -27,12 +28,11 @@ try { SW = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {
 const OWN = [
   ['create', r => r === 'studio' || r === 'projects' || r.startsWith('projects/') || r === 'profile' || r.startsWith('project-') || r.startsWith('u-') || r === 'code' || r.startsWith('code/') || r === 'ai'],
   ['school', r => r === 'schools' || r.startsWith('s/')],
-  ['explore', r => r === 'explore' || r === 'tutors' || r.startsWith('tutors/') || r === 'challenges' || r.startsWith('challenges/') || r === 'competitions' || r.startsWith('competition/') || r === 'community' || r.startsWith('community/') || r === 'blog' || r === 'club' || r === 'write' || /^(post|blog|write)-/.test(r)],
-  ['studio', r => r === 'labs' || r === 'library' || r === 'reports' || r.startsWith('report-') || STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r)],
-  ['tutors', r => r === 'tutors' || r.startsWith('tutors/')],
-  ['academy', r => r === 'academy' || r.startsWith('academy/') || r.startsWith('s/') || r === 'classes' || r.startsWith('lectures') || r.startsWith('class-') || r === 'learn' || /^(course|lesson|assignment|exam|results|edit)-/.test(r) || r === 'exams' || r === 'students' || r.startsWith('student-')],
-  ['challenges', r => r === 'challenges' || r.startsWith('challenges/') || r === 'competitions' || r.startsWith('competition/')],
-  ['community', r => r === 'community' || r.startsWith('community/') || r === 'blog' || r === 'about' || r === 'club' || r === 'write' || /^(post|blog|write)-/.test(r)]
+  ['tutors', r => r === 'tutors' || r.startsWith('tutors/') || r.startsWith('tutor/') || r.startsWith('tutor-course/')],
+  ['challenges', r => r === 'challenges' || r.startsWith('challenges/') || r === 'competitions' || r.startsWith('competitions/') || r.startsWith('competition/')],
+  ['explore', r => r === 'explore' || r === 'community' || r.startsWith('community/') || r === 'blog' || r === 'club' || r === 'write' || /^(post|blog|write)-/.test(r)],
+  ['studio', r => r === 'labs' || r.startsWith('labs/') || r === 'library' || r === 'reports' || r.startsWith('report-') || STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r)],
+  ['academy', r => r === 'academy' || r.startsWith('academy/') || r === 'classes' || r.startsWith('lectures') || r.startsWith('class-') || r === 'learn' || /^(course|lesson|assignment|exam|results|edit)-/.test(r) || r === 'exams' || r === 'students' || r.startsWith('student-')]
 ];
 
 // where a product opens: your own space when logged in (School only if you have a school, or children), its public page otherwise
@@ -46,6 +46,8 @@ STEM.products = {
   state: id => SW[id] || 'off',
   isOn: id => SW[id] === 'on',
   visible: () => P.filter(p => !p.sub && SW[p.id] !== 'off'),
+  // the products of the top bar, in its order (Explore is not one of them: it sits under "More")
+  bar: () => P.filter(p => p.bar && SW[p.id] !== 'off'),
   parts: id => P.filter(p => p.sub === id && SW[p.id] !== 'off'),
   pub: id => { const p = P.find(x => x.id === id); return p ? p.pub || '#' + p.path : '#home'; },
   switches: () => ({ ...SW }),

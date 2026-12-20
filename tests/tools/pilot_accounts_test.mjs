@@ -20,16 +20,17 @@ const run = (...a) => new Promise(f => { const p = spawn(process.execPath, ['too
   p.on('close', code => { assert(!out.includes('test-key'), 'the key is never printed'); f({ code, out }); }); });
 
 let r = await run();
-assert.equal(r.code, 0); assert.equal((r.out.match(/would make/g) || []).length, 11); assert.equal(writes, 0, 'looking changes nothing');
+assert.equal(r.code, 0); assert.equal((r.out.match(/would make/g) || []).length, 13); assert.equal(writes, 0, 'looking changes nothing');
+assert(r.out.includes('demo.tigist') && r.out.includes('demo.hiwot'), 'the two demo parents are made'); assert(!r.out.includes('demo.platform') && !r.out.includes('demo.tutor'), 'the browser-only tutor and Askolar-team account are never made on a live project');
 r = await run('--apply'); assert.equal(r.code, 1); assert.match(r.out, /Nothing was changed/); assert.equal(writes, 0, '--apply needs the project');
 r = await run('--apply', '--project', 'other'); assert.equal(r.code, 1); assert.equal(writes, 0, 'the wrong project is refused');
 admins = []; r = await run('--apply', '--project', '127'); assert.equal(r.code, 1); assert.match(r.out, /no admin yet/); assert.equal(writes, 0); admins = [{ id: 'a' }];
 users = [{ id: 'real', email: 'demo.liya@test.local', app_metadata: {} }];
 r = await run('--apply', '--project', '127'); assert.equal(r.code, 1); assert.match(r.out, /not demo accounts: demo.liya/); assert.equal(writes, 0, 'a real account is never taken over');
 users = [{ id: 'real', email: 'someone@test.local', app_metadata: {} }];
-r = await run('--apply', '--project', '127'); assert.equal(r.code, 0, r.out); assert.equal(users.length, 12);
-assert(users.slice(1).every(u => u.app_metadata.brana === true && u.app_metadata.askolar_demo && u.password.length >= 12)); assert.equal(new Set(users.slice(1).map(u => u.password)).size, 11);
-r = await run('--apply', '--project', '127'); assert.equal((r.out.match(/exists/g) || []).length, 11); assert.equal(users.length, 12, 'running it again makes nothing new');
-const before = writes; r = await run('--remove'); assert.equal((r.out.match(/would delete/g) || []).length, 11); assert.equal(writes, before);
+r = await run('--apply', '--project', '127'); assert.equal(r.code, 0, r.out); assert.equal(users.length, 14);
+assert(users.slice(1).every(u => u.app_metadata.brana === true && u.app_metadata.askolar_demo && u.password.length >= 12)); assert.equal(new Set(users.slice(1).map(u => u.password)).size, 13);
+r = await run('--apply', '--project', '127'); assert.equal((r.out.match(/exists/g) || []).length, 13); assert.equal(users.length, 14, 'running it again makes nothing new');
+const before = writes; r = await run('--remove'); assert.equal((r.out.match(/would delete/g) || []).length, 13); assert.equal(writes, before);
 r = await run('--remove', '--apply', '--project', '127'); assert.deepEqual(users.map(u => u.id), ['real'], 'only the demo accounts go');
 server.close(); console.log('Pilot accounts script tests passed');

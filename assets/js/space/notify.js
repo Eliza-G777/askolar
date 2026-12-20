@@ -20,7 +20,7 @@ const item = (n, wasUnread) => `<li class="${wasUnread ? 'unread' : ''}" data-id
 const open = async () => {
   const box = document.getElementById('bellBtn'); if (!box) return;
   panel = document.createElement('div'); panel.className = 'bellpanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Notifications');
-  panel.innerHTML = `<header><b>Notifications</b><button class="linkbtn mall">Mark all as read</button></header><div class="nlist"><p class="empty">Loading…</p></div>`;
+  panel.innerHTML = `<header><b>Notifications</b><button class="linkbtn mall">Mark all as read</button></header><div class="nlist">${STEM.ui.skeleton('Loading…', 3)}</div>`;
   box.appendChild(panel); btn().setAttribute('aria-expanded', 'true');
   let list = [];
   try { list = await store().listNotifications(30); } catch (e) { panel.querySelector('.nlist').innerHTML = `<p class="empty">${E(ui.err(e))}</p>`; return; }

@@ -1,10 +1,17 @@
 # Demo schools: how to review, load and remove them
 
 Two invented schools, **Tana Demo Secondary School** and **Entoto Demo Academy**, with four complete courses, a club
-each, and eleven demo people. Every school, account and person says "Demo", in its name and in a label on the site.
+each, a class each, three school-only competitions, and thirteen demo people (including two parents). Every school, account and person says "Demo", in its name and in a label on the site.
 Their numbers are left out of the platform statistics, and their notices stay off the public notice board.
 
 Everything comes from `tools/pilot/pilot.json`. After changing it, run `python3 tools/build_pilot.py`.
+
+## What is only in the browser
+
+The demo mode also has a demo tutor (`demo.tutor`) and a demo Askolar-team account (`demo.platform`), both password `demo1234`. They are
+**not** in `load_demo_schools.sql` or `accounts.mjs`: a live tutor needs real checks, and a live Askolar-team account is
+a real admin. In the Administration hub, a "Demo sample data" panel shows the counts and a Reload button; reloading never
+adds a second copy. The demo quizzes are invented, and their answer keys ship in `assets/js/space/pilot-data.js` and in the SQL file.
 
 ## Review without touching any database
 
@@ -21,7 +28,7 @@ Try every step on the staging project first. Steps marked **CHANGES THE DATABASE
 | 2 | Run the migrations: GitHub → Actions → the migrations workflow, with production chosen. | **CHANGES THE DATABASE**: adds columns, tables, functions and rules. Existing rows stay. |
 | 3 | Deploy the site (Netlify) from the same commit. | Changes the live site, not the data. |
 | 4 | Look first: `node tools/pilot/accounts.mjs` | No, it only reads. |
-| 5 | Make the accounts: `node tools/pilot/accounts.mjs --apply --project <ref>` | **CHANGES THE DATABASE**: adds up to 11 logins. Passwords are shown once: keep them. |
+| 5 | Make the accounts: `node tools/pilot/accounts.mjs --apply --project <ref>` | **CHANGES THE DATABASE**: adds up to 13 logins. Passwords are shown once: keep them. |
 | 6 | Rehearse: open `load_demo_schools.sql`, change the last word `commit` to `rollback`, run it in the SQL Editor. | No, everything is undone. |
 | 7 | Load: run `load_demo_schools.sql` unchanged. | **CHANGES THE DATABASE**: adds or refreshes only the two demo schools. |
 

@@ -6,20 +6,23 @@
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const me = () => STEM.state.user;
-const PRODUCT_IDS = ['academy', 'studio', 'create', 'explore', 'school'];
+const PRODUCT_IDS = ['studio', 'academy', 'tutors', 'challenges', 'school', 'create', 'explore'];
 // what each product means for each kind of account (one short line)
 const LINE = {
-  student: { academy: 'Your classes, courses, homework, exams and marks', studio: 'Experiments and simulations in every science', create: 'Coding, projects and your portfolio', explore: 'Competitions, tutors, clubs and the community', school: 'Your school: calendar, notices, report cards' },
-  teacher: { academy: 'Classes, courses, exams and marking', studio: 'Show labs in class and assign them', create: 'Python and projects with your students', explore: 'Competitions, clubs and tutors', school: 'Attendance, gradebook, report cards and your school' },
-  parent: { academy: 'What your child learns', studio: 'Try the labs with your child', create: 'Projects your child can make', explore: 'Find a checked tutor, competitions and clubs', school: 'Your children: marks, attendance and report cards' },
-  tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', create: 'Python and projects', explore: 'Your tutor profile, requests and the community', school: 'Schools on Askolar' },
-  admin: { academy: 'Classes and courses (most of the Askolar team does not need this)', studio: 'The labs everyone uses', create: 'Projects and Python', explore: 'Competitions, tutors, clubs and moderation', school: 'Manage a school' }
+  student: { academy: 'Your courses, lectures, homework, exams and marks', studio: 'Experiments and simulations in every science', create: 'Coding, projects and your portfolio', tutors: 'Find a checked tutor and join tutor courses', challenges: 'Quizzes and hackathons, for you or your school', explore: 'Clubs, stories and learning together', school: 'Your school: calendar, notices, report cards' },
+  teacher: { academy: 'Classes, courses, exams and marking', studio: 'Show labs in class and assign them', create: 'Python and projects with your students', tutors: 'Find a tutor for a student', challenges: 'Run a competition for your school', explore: 'Clubs and the community', school: 'Attendance, marks, report cards and your school' },
+  parent: { academy: 'What your child learns', studio: 'Try the labs with your child', create: 'Projects your child can make', tutors: 'Find a checked tutor for your child', challenges: 'Competitions your child can join', explore: 'Clubs and stories', school: 'Your children: marks, attendance and report cards' },
+  tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', create: 'Python and projects', tutors: 'Your tutor profile, requests and courses', challenges: 'Competitions for your students', explore: 'Clubs and the community', school: 'Schools on Askolar' },
+  admin: { academy: 'Classes and courses (most of the Askolar team does not need this)', studio: 'The labs everyone uses', create: 'Projects and Python', tutors: 'Check tutors and read reports', challenges: 'Competitions and judging', explore: 'Clubs, stories and moderation', school: 'Manage a school' }
 };
 const lineFor = (id, role) => ((LINE[role === 'educator' ? 'teacher' : role] || LINE.student)[id]) || (STEM.products.get(id) || {}).line || '';
-STEM.interestsOf = (u = me()) => { if (!u) return []; const n = STEM.normalizeInterests(u.interests); return n && n.length ? n : STEM.defaultInterests(u.role); };
+// The products a person chose, first one first. The database keeps the order; until the 3.2 update is applied it keeps only the old five products,
+// so this browser's own copy is used while it says the same thing.
+STEM.interestsOf = (u = me()) => { if (!u) return []; const n = STEM.normalizeInterests(u.interests); if (!n || !n.length) return STEM.defaultInterests(u.role);
+  const mine = STEM.recalledProducts(u); return mine && mine.length && STEM.sameProducts(mine, u.interests) ? mine : n; };
 // a product grid people tick (used here and in Account settings)
 STEM.productPicker = (box, chosen, role) => {
-  const list = STEM.PRODUCTS.filter(p => PRODUCT_IDS.includes(p.id) && STEM.products.state(p.id) !== 'off');
+  const list = PRODUCT_IDS.map(id => STEM.products.get(id)).filter(p => p && STEM.products.state(p.id) !== 'off');
   box.innerHTML = `<div class="ppick" role="group" aria-label="Products">${list.map(p => `<button type="button" class="ppcard${chosen.includes(p.id) ? ' on' : ''}" data-p="${p.id}" aria-pressed="${chosen.includes(p.id)}" style="--pc:${p.color}">
     <span class="ppicon">${ico(p.id)}</span><span class="pptext"><b>${E(p.name)}</b><small>${E(lineFor(p.id, role))}</small></span><span class="pptick" aria-hidden="true">${ico('check')}</span></button>`).join('')}</div>`;
   box.querySelectorAll('.ppcard').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -72,7 +75,7 @@ const whoStep = async (el, u) => {
     const details = kind === 'school' ? { name: v('name'), city: v('city'), region: v('region'), role: v('role'), phone: v('phone'), email: v('email'), message: v('message') } : kind === 'student' ? { grade: v('grade') } : {};
     try { const role = await store().chooseAccount(kind, v('code'), slug, details); const nu = await store().refreshMe(); STEM.state.user = nu; await STEM.reloadMySchool(); STEM.renderNav();
       if (role === 'pending') { ui.toast(kind === 'school' ? 'Thank you! We will contact you about your school.' : 'Your school\'s admins will approve you soon.'); location.hash = 'dashboard'; return; }
-      ui.toast('Welcome! Your space is ready.'); location.hash = await STEM.homeFor(nu); }
+      ui.toast('Welcome! Your space is ready.'); location.hash = (STEM.signupFrom ? await STEM.signupFrom({ role }) : '') || await STEM.homeFor(nu); }
     catch (er) { const m = ui.err(er); msg.textContent = /choose_account|function|schema cache|PGRST202/i.test(m) ? 'This step needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase, then try again.' : m; } };
 };
 

@@ -13,7 +13,8 @@
         { "key": "liya", "username": "demo.liya", "name": "Liya Demo-Girma", "role": "student", "grade": "Grade 11", "section": "11A" },
         { "key": "natnael", "username": "demo.natnael", "name": "Natnael Demo-Assefa", "role": "student", "grade": "Grade 11", "section": "11A" },
         { "key": "ruth", "username": "demo.ruth", "name": "Ruth Demo-Haile", "role": "student", "grade": "Grade 11", "section": "11B" },
-        { "key": "yared", "username": "demo.yared", "name": "Yared Demo-Mulu", "role": "student", "grade": "Grade 9", "section": "9A" }
+        { "key": "yared", "username": "demo.yared", "name": "Yared Demo-Mulu", "role": "student", "grade": "Grade 9", "section": "9A" },
+        { "key": "tigist", "username": "demo.tigist", "name": "Tigist Demo-Girma", "role": "parent", "parent_of": "liya" }
       ],
       "sections": [{ "name": "9A", "grade": "Grade 9", "homeroom": "bekele" }, { "name": "11A", "grade": "Grade 11", "homeroom": "almaz" }, { "name": "11B", "grade": "Grade 11", "homeroom": "bekele" }],
       "events": [
@@ -30,6 +31,8 @@
           { "key": "pendulum", "by": "liya", "kind": "question", "title": "Does a heavier pendulum swing faster?", "body": "We timed 20 swings with a small stone and with a big one. The times were almost the same. Did we measure badly, or is that right?", "day": -3,
             "replies": [{ "key": "r1", "by": "natnael", "body": "We got the same. When we made the string longer, it did get slower.", "day": -3 }, { "key": "r2", "by": "bekele", "body": "Your measurement is right: for small swings the time depends on the length, not on the mass. Try four lengths and draw a graph.", "day": -2 }] }
         ] }],
+      "classes": [{"key": "physlab", "name": "Demo Grade 11 physics lab group", "subject": "physics", "grade": "Grade 11", "color": "#e9a400", "teacher": "almaz", "members": ["liya", "natnael", "ruth"], "description": "A small group that meets in the physics lab on Wednesdays. This is a class of a demo school."}],
+      "competitions": [{"key": "cup1", "title": "Demo Tana Science Quiz Cup: round 1", "subject": "Physics", "kind": "quiz", "color": "#e9a400", "from": -2, "to": 5, "minutes": 10, "team_max": 3, "summary": "Five questions on motion and forces. Compete alone or in a team of up to three. This competition belongs to a demo school.", "details": "Open to the students of Tana Demo Secondary School.\nYou have 10 minutes after you open the questions.\nA team hands in once, and every member carries the team's score.", "questions": [{"prompt": "A car speeds up from rest. Which quantity is the rate of change of its velocity?", "options": ["Displacement", "Acceleration", "Momentum", "Force"], "correct": 1, "points": 1}, {"prompt": "What is the unit of force?", "options": ["Joule", "Watt", "Newton", "Pascal"], "correct": 2, "points": 1}, {"prompt": "A 2 kg trolley is pushed with a net force of 6 N. What is its acceleration?", "options": ["3 m/s²", "12 m/s²", "0.33 m/s²", "4 m/s²"], "correct": 0, "points": 2}, {"prompt": "Which is a vector quantity?", "options": ["Speed", "Distance", "Mass", "Velocity"], "correct": 3, "points": 1}, {"prompt": "An object moves at a steady speed in a straight line. The net force on it is…", "options": ["Zero", "Equal to its weight", "Equal to its speed", "Always upward"], "correct": 0, "points": 1}], "teams": [{"key": "atoms", "name": "Demo Atoms", "captain": "liya", "members": ["liya", "natnael"]}], "entries": [{"by": "liya", "team": "atoms", "status": "submitted", "answers": [1, 2, 0, 0, 1], "day": -1, "hour": 10}, {"by": "natnael", "team": "atoms", "status": "submitted", "answers": [1, 2, 0, 0, 1], "day": -1, "hour": 10}, {"by": "ruth", "status": "joined"}]}, {"key": "cup2", "previous": "cup1", "title": "Demo Tana Science Quiz Cup: round 2 (final)", "subject": "Physics", "kind": "quiz", "color": "#e9a400", "from": 7, "to": 12, "minutes": 10, "team_max": 3, "summary": "The final round, for the teams and students the organizers send on from round 1. This competition belongs to a demo school.", "details": "Nobody joins this round directly: the best of round 1 are sent on by the organizers.\nPoints start again from zero.", "questions": [{"prompt": "What does a velocity-time graph's slope show?", "options": ["Distance", "Acceleration", "Mass", "Energy"], "correct": 1, "points": 1}, {"prompt": "Two forces of 5 N and 3 N pull in opposite directions on one object. The net force is…", "options": ["8 N", "15 N", "2 N", "0 N"], "correct": 2, "points": 1}, {"prompt": "Kinetic energy depends on mass and…", "options": ["Speed squared", "Height", "Time only", "Colour"], "correct": 0, "points": 2}], "teams": [], "entries": []}],
       "courses": [
         {
           "key": "phys", "code": "PHYS 111", "title": "Physics: motion, forces and energy", "subject": "physics", "grade": "Grade 11", "color": "#e9a400", "teacher": "almaz", "term": "t1", "sections": ["11A"],
@@ -119,7 +122,8 @@
         { "key": "dawit", "username": "demo.dawit", "name": "Dawit Demo-Lemma", "role": "teacher" },
         { "key": "bethel", "username": "demo.bethel", "name": "Bethel Demo-Abate", "role": "student", "grade": "Grade 10", "section": "10A" },
         { "key": "kaleb", "username": "demo.kaleb", "name": "Kaleb Demo-Negash", "role": "student", "grade": "Grade 10", "section": "10A" },
-        { "key": "hermela", "username": "demo.hermela", "name": "Hermela Demo-Tadesse", "role": "student", "grade": "Grade 9", "section": "9B" }
+        { "key": "hermela", "username": "demo.hermela", "name": "Hermela Demo-Tadesse", "role": "student", "grade": "Grade 9", "section": "9B" },
+        { "key": "hiwot", "username": "demo.hiwot", "name": "Hiwot Demo-Abate", "role": "parent", "parent_of": "bethel" }
       ],
       "sections": [{ "name": "9B", "grade": "Grade 9", "homeroom": "dawit" }, { "name": "10A", "grade": "Grade 10", "homeroom": "selam" }],
       "events": [
@@ -135,6 +139,8 @@
           { "key": "loop", "by": "hermela", "kind": "question", "title": "My loop never stops", "body": "I use while guess != number and it keeps asking even when the guess is right. I read the guess with input().", "day": -4,
             "replies": [{ "key": "r1", "by": "bethel", "body": "input() gives text, not a number. Put int() around it.", "day": -4 }, { "key": "r2", "by": "dawit", "body": "Exactly. '7' and 7 are not equal in Python. Print type(guess) to see it yourself.", "day": -3 }] }
         ] }],
+      "classes": [{"key": "codeclub", "name": "Demo Python practice group", "subject": "coding", "grade": "Grade 9", "color": "#0e8a8a", "teacher": "dawit", "members": ["hermela", "bethel", "kaleb"], "description": "Practice problems for the Programming with Python course. This is a class of a demo school."}],
+      "competitions": [{"key": "build", "title": "Demo Entoto Build-a-solution Challenge", "subject": "Engineering", "kind": "project", "color": "#16a34a", "from": -5, "to": 16, "team_max": 1, "summary": "Build or draw something that solves a small problem at school or at home, and share a link. This competition belongs to a demo school.", "details": "Share a link that starts with https:// (a video, photos, a document or code).\nJudges look at the idea, how well it works and how clearly you explain it.", "questions": [], "teams": [], "entries": [{"by": "bethel", "status": "judged", "link": "https://example.org/demo/rain-gauge", "note": "A rain gauge from a plastic bottle, with a scale in millimetres. We measured the rain for one week.", "score": 84, "feedback": "Clear idea and a careful week of readings. Next time, compare with the school's official gauge.", "day": -2, "hour": 15}, {"by": "kaleb", "status": "submitted", "link": "https://example.org/demo/solar-lamp", "note": "A small lamp that charges in the sun and lights a desk in the evening.", "day": -1, "hour": 16}, {"by": "hermela", "status": "joined"}]}],
       "courses": [
         {
           "key": "bio", "code": "BIOL 102", "title": "Biology: cells and how they work", "subject": "biology", "grade": "Grade 10", "color": "#16a34a", "teacher": "selam", "term": "t1", "sections": ["10A"],
@@ -198,5 +204,39 @@
         }
       ]
     }
-  ]
+  ],
+  "demo_only": {
+    "note": "Browser demo mode only. These are never sent to a live database: a tutor would be listed to real families, and an Askolar-team account must never be a demo.",
+    "people": [
+      {
+        "key": "team",
+        "username": "demo.platform",
+        "name": "Askolar Demo-Team",
+        "role": "admin"
+      },
+      {
+        "key": "tutor",
+        "username": "demo.tutor",
+        "name": "Meseret Demo-Tutor",
+        "role": "tutor",
+        "tutor": {
+          "headline": "Demo tutor: maths and physics, grades 9 to 12",
+          "bio": "This is a demo tutor. The profile, its checks and its reviews are invented, so you can see what a listed tutor looks like. It never appears on a live site.",
+          "subjects": [
+            "math",
+            "physics"
+          ],
+          "grades": [
+            "Grade 9",
+            "Grade 10",
+            "Grade 11"
+          ],
+          "online": true,
+          "in_person": false,
+          "areas": "",
+          "rate_note": "Demo only"
+        }
+      }
+    ]
+  }
 }

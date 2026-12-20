@@ -11,58 +11,73 @@ const store = STEM.store;
 STEM.onLeave = STEM.onLeave || [];
 
 /* ---------- Menus ---------- */
+// The person's own products (in their order) and the rest (they sit under More). Visitors: every product on the bar, none under More.
+STEM.productSplit = u => {
+  const canOpen = p => !u || p.id === 'school' || (STEM.shell && STEM.shell.allowed(STEM.shell.appOf(p.id, u.role), u.role));
+  const barAll = STEM.products.bar().filter(canOpen);
+  const mineIds = u && STEM.interestsOf ? STEM.interestsOf(u) : null;
+  const mine = mineIds ? mineIds.map(id => barAll.find(p => p.id === id)).filter(Boolean) : barAll, rest = mineIds ? barAll.filter(p => !mine.includes(p)) : [];
+  return { mine, rest };
+};
 STEM.renderNav = () => {
   const u = STEM.state.user;
   // Admin-only links (site setup) are shown to admins only; the server checks again on every request
   document.querySelectorAll('.adminonly').forEach(a => { a.hidden = !(u && u.role === 'admin'); });
-  const subs = STEM.state.subjects.filter(s => s.published !== false), pub = STEM.state.labs.filter(l => l.published !== false);
-  const studios = STEM.STUDIOS.map(x => pub.find(l => l.id === x.id)).filter(Boolean);
   const pstate = id => STEM.products.state(id);
-  // logged in: the products the person chose; the others wait under "More" (guests see every product)
-  const mine = u && STEM.interestsOf ? STEM.interestsOf(u) : null, wants = id => !mine || mine.includes(id);
-  const vis = STEM.products.visible(), others = vis.filter(p => p.id !== 'studio' && wants(p.id)), more = mine ? vis.filter(p => !wants(p.id)) : [];
   const chev = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  // each product: its name goes there; hovering (or the arrow) opens a menu of what is inside, like Labs
-  const link = p => { const a = `<a class="ddlink" href="${STEM.productHref(p, u)}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`;
-    const menu = STEM.productMenu ? STEM.productMenu(p.id, u) : '';
-    return menu ? `<div class="navdd pdd" data-p="${p.id}">${a}<button type="button" class="ddbtn ddchev" aria-expanded="false" aria-haspopup="true" aria-label="What is in ${E(p.name)}">${chev}</button><div class="ddmenu pm" hidden>${menu}</div></div>` : a; };
-  $('#nav').innerHTML = `<a href="${u ? '#dashboard' : '#home'}">Home</a>${others.filter(p => p.id === 'academy').map(link).join('')}
-    <div class="navdd" data-p="studio"${wants('studio') ? '' : ' hidden'}><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">Labs <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <div class="ddmenu lm" hidden>${STEM.labsMenu.html(u)}</div></div>
-    ${others.filter(p => p.id !== 'academy').map(link).join('')}
-    ${more.length ? `<details class="navmore"><summary>More</summary><div class="nmlist">${more.map(p => `<a href="${STEM.productHref(p, u)}" data-p="${p.id}" style="--pc:${p.color}">${STEM.ico ? STEM.ico(p.id) : ''}${E(p.short)}</a>`).join('')}<a class="nmset" href="#my/home/settings">Change in My Space</a></div></details>` : ''}`;
+  // Askolar 3.2: Labs · Learn · Tutors · Compete · Schools · Studio · More. Logged in: the person's own products come first (the one they came for is first), the rest sit under More.
+  const { mine, rest } = STEM.productSplit(u);
+  const link = p => { const soon = pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : '';
+    if (p.id === 'studio') return `<div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">${E(p.short)} ${chev}</button><div class="ddmenu lm" hidden>${STEM.labsMenu.html(u)}</div></div>`;
+    return `<div class="navdd pdd" data-p="${p.id}"><a class="ddlink" href="${STEM.productHref(p, u)}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${soon}</a><button type="button" class="ddbtn ddchev" aria-expanded="false" aria-haspopup="true" aria-label="What is in ${E(p.name)}">${chev}</button><div class="ddmenu pm" hidden>${STEM.productMenu(p.id, u)}</div></div>`; };
+  $('#nav').innerHTML = `${mine.map(link).join('')}<div class="navdd pdd" data-p="more"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">More ${chev}</button><div class="ddmenu pm" hidden>${STEM.moreMenu(u, rest)}</div></div>`;
   wireDropdown();
-  STEM.labsMenu.wire($('#nav .navdd[data-p="studio"] .ddmenu'), u);
+  const labs = $('#nav .navdd[data-p="studio"] .ddmenu'); if (labs) STEM.labsMenu.wire(labs, u);
   requestAnimationFrame(STEM.fitNav);
   // the school the person belongs to, next to their name (students: their school portal)
   const sc = u && STEM.state.mySchool, scol = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#7c3aed';
-  $('#acctBtn').innerHTML = u ? `${sc ? `<a class="schip${sc.managing ? ' managing' : ''}" href="#my/school" title="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" style="--sc:${scol};--son:${ui.onColor(scol)}">${sc.logo ? `<img src="${E(sc.logo)}" alt="">` : `<span class="schipl">${E((sc.name || '?').trim().charAt(0))}</span>`}<span class="schipn">${E(sc.name)}</span></a>` : ''}<a class="btn y sm" href="${u.role === 'admin' ? '#my/admin' : u.role === 'parent' ? '#my/family' : u.role === 'tutor' ? '#my/tutors' : '#dashboard'}">${E((u.full_name || u.username).split(' ')[0])}</a>` : `<a class="btn y sm" href="#login">Log in</a>`;
-  // Askolar 2.0: the same places as the top bar and the switcher, for each kind of account (pages still check the role themselves)
-  const isSA = !!(STEM.state.mySchool && STEM.state.mySchool.admin), school = STEM.state.mySchool ? [['my/school', isSA ? 'School: ' + STEM.state.mySchool.name : STEM.state.mySchool.name]] : [];
-  const links = !u ? [] : u.role === 'pending' ? [['dashboard', 'Home'], ['my/labs', 'Labs'], ['my/studio', 'Studio'], ['my/home/space', 'My Space']]
-    : u.role === 'student' ? [['dashboard', 'Home'], ['my/academy', 'Learn'], ['my/labs', 'Labs'], ['my/studio', 'Studio'], ['my/explore', 'Explore'], ...school, ['my/home/journey', 'My Journey'], ['my/home/space', 'My Space']]
-    : u.role === 'teacher' ? [['dashboard', 'Home'], ...school, ['my/academy', 'Learn'], ['my/academy/gradebook', 'Gradebook'], ['learn', 'Courses and activities'], ['exams', 'Exams'], ['my/labs', 'Labs'], ['my/explore', 'Explore'], ['my/home/space', 'My Space']]
-    : u.role === 'admin' ? [['my/admin', 'Administration'], ...school, ['my/explore', 'Explore'], ['my/labs', 'Labs'], ['my/home/space', 'My Space']]
-    : u.role === 'educator' ? [['dashboard', 'Home'], ['my/academy', 'Learn'], ['my/academy/gradebook', 'Gradebook'], ['learn', 'Courses and activities'], ['exams', 'Exams'], ['my/labs', 'Labs'], ['my/studio', 'Studio'], ['my/home/space', 'My Space']]
-    : u.role === 'parent' ? [['my/family', 'My children'], ['my/family/link', 'Link a child'], ['my/tutors', 'Find a tutor'], ['my/explore', 'Explore'], ['my/home/space', 'My Space']]
-    : [['my/tutors', 'My tutoring'], ['my/tutors/requests', 'Requests'], ['my/studio', 'Studio'], ['my/explore', 'Explore'], ['my/home/space', 'My Space']];
-  const roleName = { student: 'Student', teacher: isSA ? 'School admin' : 'Teacher', admin: 'Askolar team', pending: 'Waiting for approval', educator: 'Independent teacher', parent: 'Parent', tutor: 'Tutor' };
-  $('#acct').hidden = !u;
-  $('#acct').innerHTML = u ? `<div class="wrap"><span class="who">${E(u.full_name || u.username)} <small>${E(roleName[u.role] || u.role)}${u.grade ? ' · ' + E(u.grade) : ''}</small></span><nav>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}<button class="linkbtn out">Log out</button></nav></div>` : '';
-  const out = $('#acct .out'); if (out) out.onclick = async () => { await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
+  const first = u ? (u.full_name || u.username).split(' ')[0] : '', inits = u ? (u.full_name || u.username || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase() : '';
+  const profile = !u ? '' : u.role === 'tutor' ? '#my/tutors/profile' : u.role === 'parent' ? '#my/home/space' : '#profile';
+  const dark = STEM.theme && STEM.theme.mode === 'dark';
+  $('#acctBtn').innerHTML = u ? `${sc ? `<a class="schip${sc.managing ? ' managing' : ''}" href="#my/school" title="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" style="--sc:${scol};--son:${ui.onColor(scol)}">${sc.logo ? `<img src="${E(sc.logo)}" alt="">` : `<span class="schipl">${E((sc.name || '?').trim().charAt(0))}</span>`}<span class="schipn">${E(sc.name)}</span></a>` : ''}
+    <div class="acctmenu"><button type="button" class="acctb btn y sm" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${E(first)}"><span class="acctav" aria-hidden="true">${E(inits)}</span><span class="acctn">${E(first)}</span>${chev}</button>
+      <div class="acctpanel" role="menu" hidden><p class="acctwho"><b>${E(u.full_name || u.username)}</b><small>${E({ student: 'Student', teacher: 'Teacher', admin: 'Askolar team', pending: 'Waiting for approval', educator: 'Independent teacher', parent: 'Parent', tutor: 'Tutor' }[u.role] || u.role)}</small></p>
+        <a role="menuitem" href="${profile}">${STEM.ico('user')}My profile</a><a role="menuitem" href="#my/home/settings">${STEM.ico('grid')}My products</a><a role="menuitem" href="#my/home/settings">${STEM.ico('gear')}Settings</a>
+        <div class="acctset" role="group" aria-label="Language"><span>${STEM.ico('globe')}Language</span><span class="seg">${(STEM.i18n.LANGS || []).map(x => `<button type="button" data-setlang="${x[0]}" lang="${x[0]}" aria-pressed="${x[0] === STEM.i18n.lang}">${x[2]}</button>`).join('')}</span></div>
+        <div class="acctset"><span>${STEM.ico('eye')}Dark mode</span><button type="button" class="acctdark" role="switch" aria-checked="${dark}" aria-label="Dark mode"><i></i></button></div>
+        <button type="button" role="menuitem" class="acctout">${STEM.ico('out')}Log out</button></div></div>`
+    : `<a class="btn ghost sm" href="#login">Log in</a><a class="btn y sm" href="#signup" data-from-here>Sign up</a>`;
+  wireAccount();
+  // the old second bar of links is gone: the account menu and the product menus replace it
+  $('#acct').hidden = true; $('#acct').innerHTML = '';
   if (STEM.renderTabbar) STEM.renderTabbar();
-  STEM.renderDrawer(u, links);
+  STEM.renderDrawer(u, []);
   if (STEM.renderFooter) STEM.renderFooter();
   $('#heroCtas').innerHTML = (u ? `<a class="btn y" href="#dashboard">Open my Askolar</a><a class="btn ghost" href="#my/labs/labs">Explore labs</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Try a lab now</a><a class="btn ghost" href="#login">Log in</a>`);
   if (STEM.renderHomeProducts) STEM.renderHomeProducts();
   if (STEM.renderBell) STEM.renderBell();
 };
+// The account menu (the avatar at the right of the bar)
+function wireAccount() {
+  const box = document.querySelector('#acctBtn .acctmenu'); if (!box) return;
+  const b = box.querySelector('.acctb'), panel = box.querySelector('.acctpanel');
+  const set = v => { panel.hidden = !v; b.setAttribute('aria-expanded', String(v)); };
+  STEM.closeAccount = () => set(false);
+  b.onclick = e => { e.stopPropagation(); set(panel.hidden); if (!panel.hidden && e.detail === 0) { const f = panel.querySelector('a'); if (f) f.focus(); } };
+  panel.onclick = e => { e.stopPropagation(); if (e.target.closest('a')) set(false);
+    const dk = e.target.closest('.acctdark'); if (dk) { const on = dk.getAttribute('aria-checked') !== 'true'; STEM.theme.set(on ? 'dark' : 'light'); dk.setAttribute('aria-checked', String(on)); }
+    const lg = e.target.closest('[data-setlang]'); if (lg) setTimeout(() => { STEM.renderNav(); const p = document.querySelector('#acctBtn .acctpanel'); if (p) { p.hidden = false; document.querySelector('#acctBtn .acctb').setAttribute('aria-expanded', 'true'); } }, 60); };
+  panel.querySelector('.acctout').onclick = async () => { set(false); await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
+  panel.onkeydown = e => { if (e.key === 'Escape') { set(false); b.focus(); } };
+}
+document.addEventListener('click', e => { if (!e.target.closest('.acctmenu') && STEM.closeAccount) STEM.closeAccount(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && STEM.closeAccount) STEM.closeAccount(); });
 
 /* ---------- Simulations drop-down ---------- */
 function wireDropdown() {
   const all = [...document.querySelectorAll('#nav .navdd')]; if (!all.length) return;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const set = (dd, v) => { const menu = dd.querySelector('.ddmenu'), btn = dd.querySelector('.ddbtn'); menu.hidden = !v; btn.setAttribute('aria-expanded', String(v)); dd.classList.toggle('open', v);
+  const set = (dd, v) => { const menu = dd.querySelector('.ddmenu'), btn = dd.querySelector('.ddbtn'); menu.hidden = !v; btn.setAttribute('aria-expanded', String(v)); dd.classList.toggle('open', v); if (v) { menu.style.marginInlineStart = ''; const r = menu.getBoundingClientRect(); const dx = r.left < 8 ? 8 - r.left : r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0; if (dx) menu.style.marginInlineStart = Math.round(dx) + 'px'; }
     if (v && dd.classList.contains('pdd') && STEM.productMenuFill) STEM.productMenuFill(menu); };
   all.forEach(dd => {
     const btn = dd.querySelector('.ddbtn'), menu = dd.querySelector('.ddmenu');
@@ -104,15 +119,18 @@ const drawer = $('#drawer'), back = document.querySelector('.drawerback'), menuB
 STEM.renderDrawer = (u, links) => {
   const subjects = STEM.state.subjects.filter(s => s.published !== false), ico = STEM.ico || (() => '');
   const staff = u && (u.role === 'teacher' || u.role === 'admin');
+  const split = STEM.productSplit(u), pl = p => `<a href="${STEM.productHref(p, u)}" style="--pc:${p.color}">${ico(p.id)}<span>${E(p.short)}</span>${STEM.products.state(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`;
+  const showLabs = !u || split.mine.some(p => p.id === 'studio');
   const seg = (attr, list, cur) => `<div class="seg" role="group">${list.map(([k, t]) => `<button type="button" ${attr}="${k}" aria-pressed="${k === cur}"${attr === 'data-setlang' ? ` lang="${k}"` : ''}>${t}</button>`).join('')}</div>`;
   drawer.innerHTML = `<div class="dhead"><a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logoMark"/></svg><span class="bname"><b>${E(STEM.CONFIG.clubName)}</b></span></a><button class="iconbtn dclose" aria-label="Close menu">✕</button></div>
     ${u ? `<a class="dwho" href="#my/home/settings"><span class="avatar">${E((u.full_name || u.username || '?').split(' ').map(x => x[0]).join('').slice(0, 2))}</span><div><b>${E(u.full_name || u.username)}</b><small>${E(u.role === 'pending' ? 'waiting for approval' : u.role)}${u.grade ? ' · ' + E(u.grade) : ''}</small></div></a>`
       : `<div class="dauth"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#login">Log in</a></div>`}
     <button type="button" class="dsearch searchbtn">${ico('search')}<span>Search labs, pages and subjects</span></button>
-    <p class="dlabel">Products</p><nav class="dprods">${STEM.products.visible().map(p => `<a href="${STEM.productHref(p, u)}" style="--pc:${p.color}">${ico(p.id)}<span>${E(p.short)}</span>${STEM.products.state(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`).join('')}</nav>
+    <p class="dlabel">${u ? 'My products' : 'Products'}</p><nav class="dprods">${split.mine.map(pl).join('')}</nav>
+    ${split.rest.length ? `<p class="dlabel">More products</p><nav class="dprods">${split.rest.map(pl).join('')}</nav>` : ''}
     ${u ? `<p class="dlabel">My Askolar</p><nav class="dlinks">${STEM.state.mySchool ? `<a href="#my/school">${ico('academy')}${E(STEM.state.mySchool.name)}</a>` : ''}<a href="#dashboard">${ico('grid')}Overview</a><a href="#my/home/notifications">${ico('bell')}Notifications</a><a href="#profile">${ico('user')}Profile and portfolio</a>${u.role === 'admin' ? `<a href="#my/admin">${ico('shield')}Administration</a>` : staff ? `<a href="#my/community/moderation">${ico('shield')}Reports to review</a>` : ''}<a href="#my/home/settings">${ico('gear')}Account settings</a></nav>` : ''}
-    <p class="dlabel">Studio subjects</p><nav class="dchips">${subjects.map(s => `<a href="#${E(s.id)}" style="--c:${E(s.color)}"><i></i>${E(s.name)}</a>`).join('')}<a href="#library" style="--c:#64748b"><i></i>Simulation library</a></nav>
-    <p class="dlabel">Community</p><nav class="dlinks"><a href="#community">${ico('community')}Clubs and stories</a><a href="#blog">${ico('book')}Blog</a><a href="#club">${ico('megaphone')}Notices</a><a href="#schools">${ico('academy')}Schools</a><a href="#about">${ico('community')}About Askolar</a></nav>
+    ${showLabs ? `<p class="dlabel">Lab subjects</p><nav class="dchips">${subjects.map(s => `<a href="#${E(s.id)}" style="--c:${E(s.color)}"><i></i>${E(s.name)}</a>`).join('')}<a href="#library" style="--c:#64748b"><i></i>Simulation library</a></nav>` : ''}
+    <p class="dlabel">More</p><nav class="dlinks"><a href="#community">${ico('community')}Community and clubs</a><a href="#blog">${ico('book')}Blog</a><a href="#about">${ico('community')}About Askolar</a><a href="#help">${ico('flag')}Help</a></nav>
     <p class="dlabel">Settings</p>
     <div class="dset"><span>Language</span>${seg('data-setlang', (STEM.i18n.LANGS || []).map(x => [x[0], x[2]]), STEM.i18n.lang)}</div>
     <div class="dset"><span>Theme</span>${seg('data-settheme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], STEM.theme.mode)}</div>
@@ -187,7 +205,7 @@ STEM.route = async (opts = {}) => {
     else if (page.roles && !page.roles.includes(u.role)) { holder.innerHTML = ui.band('Not available', 'Your account does not have access to this page.') + '<div class="band"><div class="wrap"><a class="btn" href="#dashboard">Go to my dashboard</a></div></div>'; }
     else {
       const slow = setTimeout(() => {
-        if (old || no !== routeNo || !holder.isConnected) return;
+        if (old || no !== routeNo || !holder.isConnected || holder.querySelector('.skslow:not([hidden])')) return;
         const w = document.createElement('div'); w.className = 'slowbar';
         w.innerHTML = `<span>This page is taking longer than usual. The internet may be slow.</span><button class="btn sm">Try again</button><a class="btn ghost sm" href="#home">Go home</a>`;
         w.querySelector('button').onclick = () => STEM.route(); holder.prepend(w);

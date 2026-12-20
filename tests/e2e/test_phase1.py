@@ -32,21 +32,21 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         check(await pg.title() == 'Askolar', 'the site is called Askolar')
         nav = (await pg.inner_text('#nav')).replace('\n', ' ')
-        check(all(w in nav for w in ['Home', 'Learn', 'Labs', 'Studio', 'Explore', 'School']) and 'Tutors' not in nav and 'Askolar' not in nav, 'the top menu lists the five Askolar products')
-        check(await pg.locator('#productCards .pcard').count() == 5, 'the home page shows five product cards')
+        check(all(w in nav for w in ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'Studio', 'More']) and 'Askolar' not in nav, 'the top menu lists the products: Labs, Learn, Tutors, Compete, Schools, Studio, More')
+        check(await pg.locator('#productCards .pcard').count() == 7, 'the home page shows seven product cards')
         check(await pg.locator('#labCards .lab').count() >= 5, 'the home page still shows the Studio subjects')
         check(await pg.locator('#bellBtn .bell').count() == 0, 'no bell for visitors')
 
         # product pages and old links
-        for r, h, cur in [('studio', 'Studio', 'create'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'explore'), ('projects', 'Labs', 'studio'), ('explore', 'Explore', 'explore'),
+        for r, h, cur in [('studio', 'Studio', 'create'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'tutors'), ('projects', 'Labs', 'studio'), ('explore', 'Explore', ''),
                           ('academy', 'Learn', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'school'),
-                          ('challenges', 'Competitions', 'explore'), ('community', 'Community', 'explore'),
-                          ('community/brana-stem-club', 'Brana STEM Club', 'explore'), ('about', 'About Askolar', ''), ('schools', 'Schools on Askolar', 'school'),
-                          ('blog', 'Blog', 'explore'), ('physics', 'Physics lab', 'studio'), ('library', 'Simulation library', 'studio'),
-                          ('verify', 'Check a certificate', ''), ('club', 'Notices and ideas', 'explore')]:
+                          ('challenges', 'Competitions', 'challenges'), ('community', 'Community', ''),
+                          ('community/brana-stem-club', 'Brana STEM Club', ''), ('about', 'About Askolar', ''), ('schools', 'Schools on Askolar', 'school'),
+                          ('blog', 'Blog', ''), ('physics', 'Physics lab', 'studio'), ('library', 'Simulation library', 'studio'),
+                          ('verify', 'Check a certificate', ''), ('club', 'Notices and ideas', '')]:
             await go(r)
             got = await heading()
-            mark = await pg.evaluate("(() => { const a = document.querySelector('#nav > a[data-p][aria-current=page], #nav > .navdd > a[data-p][aria-current=page]'); return a ? a.dataset.p : (document.querySelector('#nav .navdd[data-p=studio].cur') ? 'studio' : ''); })()")
+            mark = await pg.evaluate("(() => { const a = document.querySelector('#nav .ddlink[data-p][aria-current=page]'); return a ? a.dataset.p : (document.querySelector('#nav .navdd[data-p=studio].cur') ? 'studio' : ''); })()")
             check(got.startswith(h) and mark == cur, f'#{r} opens "{h}" with {cur or "no product"} marked (got "{got[:40]}", {mark})')
         check('switched off' not in await pg.inner_text('#dyn'), 'no product is switched off by default')
 

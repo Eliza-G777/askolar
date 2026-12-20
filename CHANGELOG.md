@@ -1,5 +1,40 @@
 # Changelog
 
+## Askolar 3.2, stage 1: products of their own (December 2026)
+
+**One new database migration, not applied anywhere:** `supabase/migrations/20261226120000_askolar_products_own.sql` replaces the `set_interests` function (rerunnable, no tables). It now keeps the order a person chose, allows all seven product ids (`academy, studio, create, explore, school, tutors, challenges`) and keeps `community` as `explore`. Same rules as before: signed-in people only, `anon` has no execute, fixed search path, a person can only change their own row. Until it is applied, the site keeps the exact list in the browser (`askolarProducts:<id>`), so nothing breaks. Apply it to staging first. Nothing was applied to production.
+
+**Changed behaviour in an older test:** `tests/sql/open_platform_test.sql` expected `set_interests` to fold and sort (`['create','explore','studio']`). It now expects the order kept (`['studio','challenges','create']`).
+
+- **Tutors and Compete are products.** The top bar is `Labs · Learn · Tutors · Compete · Schools · Studio · More`, then Log in and Sign up. Signed in, the person's own products come first and the rest sit under More. Community and clubs live under More.
+- **One naming scheme** (`assets/js/space/nav.js`, one table): every dropdown and the left menu use the same groups in the same order (anyone, "My …", role tools), at most 8 links, sentence case, three words or fewer, one name for one page. Visitors see a sign-up link last (Become a tutor, Join a competition, Bring your school). Parents see My children under Schools. The account menu (avatar) holds My profile, My products, Settings, Language, Dark mode, Log out.
+- **Front doors** (`assets/js/space/doors.js`): `#labs`, `#learn`, `#tutors`, `#competitions`, `#schools`, `#studio` each have a headline, three things you can do, one main button, Log in, Share this page and Print a poster. Share pages with a picture live in `share/<product>.html` and `assets/share/<product>.png` (made by `tools/make_share.py`; set `ASKOLAR_SITE` if the site is not `https://askolar.netlify.app`). The poster is `#poster/<product>`, with a QR code made by a small plain-JavaScript encoder (`assets/js/qr.js`; checked by decoding it with OpenCV).
+- **Sign up from a door** keeps the product (`?from=<id>` or a click) and makes it the first product; the top bar then shows only that product and More.
+- **Products work alone:** a tutor with no school, a competitor with no class and a Labs-only visitor see no school pages or join-a-school walls. New public pages the menus need: `#labs/subjects`, `#labs/grade`, `#tutors/courses`, `#tutors/how`, `#competitions/soon`, `#competitions/past`, `#help`, My team, Judging and Publish results.
+- **Phones:** the bottom bar is Home · current product · Search · Alerts · Me (visitors: Home · product · Search · Log in · Menu); tapping the product you are in opens its full menu. The drawer lists the person's products first.
+- Amharic and Afaan Oromoo for the new names and texts in `assets/js/space/i18n-doors.js` (first version; needs a native reader).
+- Tests: `tests/sql/products_own_test.sql`, `tests/e2e/regression_products.py`; older browser tests updated where the navigation names changed on purpose.
+- Limits: the AI studio link is hidden for visitors because the page needs an account; "By grade" groups labs by their existing level text; share pictures are plain colour cards, and the QR needs the site's real address (it uses the address of the page that draws it).
+
+## Askolar 3.1.1: polish, a Site Admin hub, and fuller demo data (December 2026)
+
+**No database migration.** Browser, build and test changes, and a larger **hand-run** demo loader (see `supabase/demo/README.md`). Nothing here has been applied to any live database.
+
+**Polish**
+- Every product card, mega-menu row, the left rail and the switcher now draw an icon (Studio, Explore and School had none). Tutors uses its own icon, not a magnifier. One icon size and stroke scale for all of them.
+- Buttons and banners are readable: amber buttons use dark text (11.5:1), subject banners use white on a deeper colour (5.0:1 or better), menus sit above the page, and a long name in the account button no longer pushes the header out.
+- Maths: formulas read `f(x) = −x³ + 3x`, `2sin(x)`, `e^(0.5x) − 1`, with `f′(x)` in the log; no more `-1x³ + 0x²`.
+- Loading: a labelled placeholder with a "taking longer than usual" message and **Try again** after 8 seconds, instead of a bare "Loading…".
+
+**Site Admin hub and Tutors admin**
+- `#my/admin` opens with a hub of ten cards (people, schools, tutors, courses, competitions, classes, notices, products, brand, setup) and a school chooser that points the school cards at one school. Administration only; the other roles see none of it.
+- Tutors admin: a plain starter-text warning, "Starter text" / "Saved by you" labels, Save only when something changed, Undo, an empty text refused, and a question before a changed agreement is saved (tutors must accept it again).
+
+**Demo sample data (browser demo mode; the live file is separate and gated)**
+- Two parents (each linked to one student), a class in each demo school, three school-only **Demo** competitions (a quiz cup with two rounds, a team and scored entries; a project challenge with a judged entry), a browser-only demo tutor and a demo Askolar-team account. All say "Demo". Reloading never makes a copy.
+- `supabase/demo/load_demo_schools.sql` now also loads the parents, classes and competitions for the two demo schools. It is run by hand and not by CI; the browser-only tutor and Askolar-team account are left out of it.
+- Tests: `tests/e2e/regression_polish.py`, and `tests/sql/pilot_test.sql` (extended).
+
 ## Askolar 3.1: tutor fees and payments, and the live classroom (December 2026)
 
 **Two database migrations (new, rerunnable):** `20261224120000_askolar_payments.sql` (Phase 14) and `20261225120000_askolar_classroom.sql` (Phase 15). Four new tables with row-level security (`course_prices`, `payments`, `lesson_rooms`, `classroom_visits`; `ALL_IN_ONE.sql` now has 19 migrations and 77 tables). No existing policy was weakened. **Not applied to production**: pushing to `main` runs them on staging; production only by "Database migrations" → Run workflow → production, after approval.

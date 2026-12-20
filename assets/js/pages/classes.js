@@ -326,14 +326,15 @@ STEM.pages.push({
         : { ...base, code: v('code'), subject: v('subject'), ...(kind === 'teacher' ? { school: v('school') } : {}) };
       try { const r = await store().signup(data);
         msg.textContent = 'Account created. Logging in…'; await store().signIn(r.username, f.password.value);
-        if (r.request) { ui.toast('Thank you! The Askolar team will contact you about your school.'); location.hash = 'dashboard'; }
-        else if (r.role === 'tutor') { ui.toast('Welcome! Write your tutor profile next.'); location.hash = 'my/tutors/profile'; }
-        else if (r.role === 'parent') { ui.toast('Welcome! Link your child with a family code, or find a tutor.'); location.hash = 'my/family'; }
-        else if (r.role === 'educator') { ui.toast('Welcome! Create your first class and share its code with your students.'); location.hash = 'my/academy'; }
-        else if (r.role === 'teacher') { ui.toast('Welcome! Your teacher account is ready. Create your first class.'); location.hash = 'my/academy'; }
-        else if (r.role === 'pending') { try { sessionStorage.removeItem('branaSignupSchool'); } catch (er) {} ui.toast('Account created. The school\'s admin will approve it soon.'); location.hash = 'dashboard'; }
-        else if (r.class_name) { ui.toast(`Welcome! You joined ${r.class_name}.`); location.hash = 'my/academy'; }
-        else { ui.toast('Welcome to Askolar! Start with a lab.'); location.hash = 'my/labs'; }
+        const door = STEM.signupFrom ? await STEM.signupFrom(r) : '', go = h => { location.hash = door || h; };
+        if (r.request) { ui.toast('Thank you! The Askolar team will contact you about your school.'); go('dashboard'); }
+        else if (r.role === 'tutor') { ui.toast('Welcome! Write your tutor profile next.'); go('my/tutors/profile'); }
+        else if (r.role === 'parent') { ui.toast('Welcome! Link your child with a family code, or find a tutor.'); go('my/family'); }
+        else if (r.role === 'educator') { ui.toast('Welcome! Create your first class and share its code with your students.'); go('my/academy'); }
+        else if (r.role === 'teacher') { ui.toast('Welcome! Your teacher account is ready. Create your first class.'); go('my/academy'); }
+        else if (r.role === 'pending') { try { sessionStorage.removeItem('branaSignupSchool'); } catch (er) {} ui.toast('Account created. The school\'s admin will approve it soon.'); go('dashboard'); }
+        else if (r.class_name) { ui.toast(`Welcome! You joined ${r.class_name}.`); go('my/academy'); }
+        else { ui.toast('Welcome to Askolar! Start with a lab.'); go('my/labs'); }
       } catch (er) { msg.textContent = ui.err(er); } };
   }
 });

@@ -40,13 +40,13 @@ async def main():
 
         # product menus
         await go('home', 1200)
-        for pid, word in [('academy', 'Courses'), ('create', 'Code playground'), ('explore', 'Competitions'), ('school', 'Find your school')]:
+        for pid, word in [('academy', 'Courses'), ('create', 'Code playground'), ('challenges', 'Open now'), ('tutors', 'Find a tutor'), ('school', 'Find your school')]:
             await pg.hover(f'#nav .pdd[data-p="{pid}"]'); await pg.wait_for_timeout(500)
             t = await pg.inner_text(f'#nav .pdd[data-p="{pid}"] .ddmenu')
             check(word in t, f'the {pid} menu shows what is inside')
             await pg.mouse.move(5, 800); await pg.wait_for_timeout(300)
-        await pg.hover('#nav .pdd[data-p="explore"]'); await pg.wait_for_timeout(900)
-        check(await pg.locator('#nav .pdd[data-p="explore"] .pmcomp').count() >= 1, 'the Explore menu shows live competitions')
+        await pg.hover('#nav .pdd[data-p="challenges"]'); await pg.wait_for_timeout(900)
+        check(await pg.locator('#nav .pdd[data-p="challenges"] .pmcomp').count() >= 1, 'the Compete menu shows live competitions')
         await pg.mouse.move(5, 800); await pg.wait_for_timeout(300)
         await pg.hover('#nav .navdd[data-p="studio"]'); await pg.wait_for_timeout(500)
         check(await pg.locator('#nav .navdd[data-p="studio"] .ddmenu:not([hidden]) .lmq2, #nav .navdd[data-p="studio"] .ddmenu:not([hidden]) input').count() >= 1, 'the Labs menu still works')

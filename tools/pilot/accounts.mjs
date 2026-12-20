@@ -28,7 +28,7 @@ const api = async (path, opt = {}) => {
 const users = [];
 for (let page = 1; ; page++) { const b = await api(`/auth/v1/admin/users?page=${page}&per_page=200`); users.push(...(b.users || [])); if ((b.users || []).length < 200) break; }
 const mark = u => (u.app_metadata || {}).askolar_demo;
-const people = JSON.parse(readFileSync(new URL('./pilot.json', import.meta.url), 'utf8')).schools.flatMap(s => s.people.map(p => ({ ...p, ref: `${s.key}/${p.key}`, school: s.name })));
+const people = JSON.parse(readFileSync(new URL('./pilot.json', import.meta.url), 'utf8')).schools.flatMap(s => s.people.map(p => ({ ...p, ref: `${s.key}/${p.key}`, school: s.name })));   // demo_only people (a tutor, an Askolar-team account) are browser-only and never made here
 console.log(`Project ${ref}${apply ? '' : ' (only looking: nothing is changed)'}`);
 
 if (has('--remove')) {
