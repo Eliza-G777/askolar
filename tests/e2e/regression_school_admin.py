@@ -201,7 +201,7 @@ async def main():
         check('already' in r, 'a family code works only once')
         await pg.set_viewport_size({'width': 390, 'height': 800}); await go('my/family', 900)
         tabs = await pg.evaluate("[...document.querySelectorAll('.tabbar a')].map(a => a.getAttribute('href'))")
-        check('#my/family' in tabs, 'the phone tab bar has the family space as the product tab')
+        check('#my/school' in tabs, 'the phone tab bar has Schools as the product tab (it opens the family space for a parent)')
         await pg.set_viewport_size({'width': 1280, 'height': 900})
         await go('physics', 1600)
         check(await pg.locator('.lreport').count() == 0 and await pg.locator('.doneBtn').count() == 0, 'parents use the labs without lab reports')

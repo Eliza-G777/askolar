@@ -22,7 +22,7 @@ const L = STEM.lp = {
   faq: list => `<div class="lfaq">${list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`,
   frame: (body, label = 'Example screen') => `<div class="lframe"><div class="lbar"><i></i><i></i><i></i>${label ? `<span class="exlabel">${label}</span>` : ''}</div><div class="lfbody">${body}</div></div>`,
   cta: (p, line, extra = '') => `<section class="lsec"><div class="lwrap"><div class="lcta" style="--pc:${p.color}"><div><h2>${line}</h2><p>One Askolar account opens every product. Switch between them without logging in again.</p></div><div class="lctas">${open(p)}${extra}</div></div></div></section>`,
-  others: id => L.sec('Everything in Askolar', 'Five products, one account.', `<div class="pcards">${STEM.productCards(id)}</div>`),
+  others: id => L.sec('Everything in Askolar', 'Every product, one account.', `<div class="pcards">${STEM.productCards(id)}</div>`),
   stats: list => `<div class="lstats">${list.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`
 };
 const open = (p, label) => me() ? `<a class="btn y" href="#my/${p.id}">${label || 'Open ' + E(p.name)} ${ico('arrow')}</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#my/${p.id}">Log in to ${E(p.short)}</a>`;

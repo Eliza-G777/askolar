@@ -1495,3 +1495,22 @@ header.top{z-index:50}
 @media(max-width:520px){.poster{padding:24px;margin:12px}.pscan{flex-direction:column;align-items:flex-start}.pqr{width:180px}}
 @media print{.poster{margin:0 auto;border-width:8px;max-width:none;break-inside:avoid;box-shadow:none}.poster .pqr{width:300px}
   header.top,#appTools,#appSide,#tabbar,.demobar,footer,.noprint,.toast{display:none!important}body{background:#fff}}
+
+/* account button and school chip in the top bar: one line, logo only for the school */
+#acctBtn .acctb{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;max-width:none;line-height:1;padding:4px 12px 4px 4px}
+#acctBtn .acctb .acctn{display:inline-block;max-width:10ch;line-height:1.2}
+#acctBtn .acctb svg{flex:none}
+#acctBtn .schip .schipn{display:none}
+#acctBtn .schip{padding:4px;min-width:0;justify-content:center}
+.acctpanel .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.acctpanel a,.acctpanel .acctout,.acctset>span:first-child{align-items:center}
+.acctpanel{min-width:290px}.acctset{gap:16px}
+@media(min-width:761px){#acctBtn{flex-wrap:nowrap;flex-direction:row}#acctBtn .schip{display:inline-flex!important;flex:none;align-items:center}#acctBtn .schip .schipl,#acctBtn .schip img{width:30px;height:30px}}
+@media(min-width:761px){#acctBtn{display:flex!important;align-items:center;gap:8px}}
+
+/* front-page preview rows (Compete, Schools) */
+.lplist{display:grid;gap:10px}.lprow{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.lprow .lpi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--pc,#4338ca) 14%,var(--bg));color:var(--pc,#4338ca);flex:none}
+.lprow .lpi .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}.lprow span:last-child{display:grid}.lprow small{color:var(--mut)}
+.landing .doorlist .schgrid,.landing .doorlist .kgrid{margin-top:12px}
+.landing .doorlist .band{padding:0;background:none}.landing .doorlist .wrap{padding:0;max-width:none;width:100%}

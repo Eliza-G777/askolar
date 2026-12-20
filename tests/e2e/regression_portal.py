@@ -24,7 +24,7 @@ async def main():
         async def go(r, t=1100): await pg.goto(B + '#' + r); await pg.wait_for_timeout(t)
         async def logout(): await pg.evaluate("STEM.store.signOut()"); await pg.wait_for_timeout(600)
         async def login(u, pw):
-            await go('login', 700); await pg.fill('form.login [name=u]', u); await pg.fill('form.login [name=p]', pw); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(1800)
+            await pg.mouse.move(5, 500); await go('login', 700); await pg.fill('form.login [name=u]', u); await pg.fill('form.login [name=p]', pw); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(1800)
         async def shot(name):
             if OUT: await pg.screenshot(path=os.path.join(OUT, name + '.png'), full_page=False)
         async def open_labs():

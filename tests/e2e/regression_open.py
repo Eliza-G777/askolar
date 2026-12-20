@@ -31,7 +31,7 @@ async def main():
 
         # ---------- Guests: competitions invite them in ----------
         await go('competitions')
-        check(await pg.locator('.kcard').count() >= 1 and 'Represent your school' in await text('.chero'), 'guests see open competitions on a promotional page')
+        check(await pg.locator('.kcard').count() >= 1 and 'Represent your school' in await text('#dyn .lhero'), 'guests see open competitions on a promotional page')
         await pg.click('.ctabs button[data-t="soon"]'); await pg.wait_for_timeout(150)
         check('History and Amharic bee' in await text('.clist'), 'the Coming tab lists what opens later')
         await pg.click('.ctabs button[data-t="open"]'); await pg.wait_for_timeout(150)

@@ -134,3 +134,48 @@ add({ name: 'poster', match: r => { const m = /^poster\/([a-z]+)$/.exec(r); retu
 // the Competitions and Schools pages (compete.js, portal.js) add the door bar themselves through STEM.doorBar
 STEM.doorRoutes = ROUTES;
 })();
+
+/* ---------- Guests: Compete and Schools get the same kind of front page as Labs, Learn, Tutors and Studio ----------
+   A hero with a live preview and one main button, what you can do, how it works, then the live list. Signed-in people keep their own pages. */
+(() => {
+const ui = STEM.ui, { E } = ui, ico = STEM.ico, L = STEM.lp, store = () => STEM.store;
+const safe = async (f, d) => { try { return await f(); } catch (e) { return d; } };
+const wrap = (name, build) => { const pg = STEM.pages.find(x => x.name === name); if (!pg || pg._door) return; const base = pg.render;
+  pg.render = async function (el, p) {
+    if (STEM.state.user) return base.call(this, el, p);
+    const id = name === 'competitions' ? 'challenges' : 'school', pr = STEM.products.get(id);
+    el.classList.add('landing'); el.style.setProperty('--pc', pr.color);
+    const holder = document.createElement('div'); await base.call(this, holder, p);      // the live list, built by the page itself
+    await build(el, holder, pr);
+  }; pg._door = true; };
+const when = c => { const d = Math.ceil((new Date(c.ends_at) - Date.now()) / 864e5); return d > 0 ? `Ends in ${d} day${d === 1 ? '' : 's'}` : 'Open'; };
+const row = (t, s, i) => `<div class="lprow"><span class="lpi">${ico(i)}</span><span><b>${E(t)}</b><small>${E(s)}</small></span></div>`;
+
+wrap('competitions', async (el, holder, p) => {
+  const all = (await safe(() => store().listCompetitions(), [])).filter(c => c.status !== 'draft' && !c.previous_id), open = all.filter(c => new Date(c.starts_at) <= Date.now() && new Date(c.ends_at) > Date.now());
+  const shown = (open.length ? open : all).slice(0, 3);
+  const visual = L.frame(shown.length ? `<div class="lplist">${shown.map(c => row(c.title, `${c.subject || 'Any subject'} · ${when(c)}`, c.kind === 'project' ? 'cube' : 'edit')).join('')}</div>` : '<div class="dempty"><p>The next competition will show here.</p></div>', 'Open now');
+    el.innerHTML = L.hero({ p, title: 'Compete. Learn. Represent your school.', lead: 'Quizzes and hackathons in every subject, from maths and coding to history and art. Anyone with a free account can join, alone, in a team or for their school.', ctas: '', visual }) +
+    `<div class="lband"><div class="lwrap">${L.stats([[open.length, 'open now'], [all.reduce((n, c) => n + (c.entrants || 0), 0), 'entries'], [new Set(all.map(c => c.subject).filter(Boolean)).size, 'subjects'], [new Set(all.map(c => c.school_id).filter(Boolean)).size || '—', 'schools hosting']])}</div></div>` +
+    L.sec('Find a competition', 'Open now, coming soon, and finished. Pick a subject to narrow it down.', '<div class="doorlist"></div>') +
+    L.sec('How it works', '', L.steps([['Join', 'Log in and press Join. Students of a school can compete for it.'], ['Take part', 'Answer the quiz before the time runs out, or hand in your project.'], ['Rise', 'Climb the board for yourself and for your school, then earn a certificate.']])) +
+    L.sec('Who it is for', '', L.uses([['Students', 'user', ['Join alone or in a team', 'Practise with real questions', 'Keep every certificate on your profile']], ['Teachers', 'school', ['Host a quiz for your own school', 'See who took part', 'Share the results']], ['Schools', 'trophy', ['Climb the school board', 'Host public competitions', 'Show your school to everyone']]])) +
+    L.cta(p, 'Your first competition is waiting.') + L.others('challenges');
+  const box = el.querySelector('.doorlist'); box.appendChild(holder); const ch = holder.querySelector('.chero'); if (ch) ch.remove(); holder.querySelectorAll('.chow, .chost').forEach(x => { x.hidden = true; });
+  const heroCta = el.querySelector('.lctas'); if (heroCta) heroCta.innerHTML = STEM.doorCtas('challenges') + STEM.doorCan('challenges');
+});
+
+wrap('schools', async (el, holder, p) => {
+  const list = (await safe(() => store().listSchools(), [])), pick = list.slice(0, 3);
+  const visual = L.frame(`<div class="lplist">${pick.map(s => row(s.name, [s.city, s.region].filter(Boolean).join(', ') || 'Askolar school', 'school')).join('') || '<p class="empty">Schools appear here when they join.</p>'}</div>`, 'Schools on Askolar');
+  const dir = holder.querySelector('.band:last-child');
+  el.innerHTML = L.hero({ p, title: 'Every school has its own page.', lead: 'Notices, calendar, clubs and how to join, in one place for students, teachers and parents. Find your school, or bring it to Askolar.', ctas: '', visual }) +
+    `<div class="lband"><div class="lwrap">${L.stats([[list.length, 'schools'], [new Set(list.map(s => s.region).filter(Boolean)).size || '—', 'regions'], ['3', 'languages: English, Amharic, Afaan Oromoo']])}</div></div>` +
+    L.sec('Find your school', 'Search by name or town.', '<div class="doorlist"></div>') +
+    L.sec('What a school gets', '', L.feats([['school', 'Its own site', 'Colours, logo, pages and news, at askolar.com/your-school.'], ['calendar', 'Terms and attendance', 'Classes by grade and term, with who was there.'], ['award', 'Report cards', 'Marks in one table and a printed card for each term.'], ['users', 'Parents in the loop', 'A family code links a parent to their child.']])) +
+    L.sec('Who it is for', '', L.uses([['Students', 'user', ['See your school’s notices', 'Open your classes and marks', 'Compete for your school']], ['Teachers', 'school', ['Run classes and marking', 'Post to your class', 'Take attendance']], ['School leaders', 'shield', ['Run the school site', 'Manage people and terms', 'Print report cards']]])) +
+    L.cta(p, 'Bring your school to Askolar.', '<a class="btn ghost" href="#signup-school" data-from="school">Bring your school</a>') + L.others('school');
+  const box = el.querySelector('.doorlist'); box.appendChild(holder); const head = holder.querySelector('.band'); if (head && head !== dir) head.hidden = true; holder.querySelectorAll('.schcta').forEach(x => { x.hidden = true; });
+  const heroCta = el.querySelector('.lctas'); if (heroCta) heroCta.innerHTML = STEM.doorCtas('school') + STEM.doorCan('school');
+});
+})();
