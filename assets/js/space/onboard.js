@@ -53,7 +53,7 @@ const kindForm = async (kind, schools) => ({
 const steps = (n, of) => `<ol class="wsteps" aria-label="Step ${n} of ${of}">${Array.from({ length: of }, (_, i) => `<li class="${i + 1 < n ? 'done' : i + 1 === n ? 'on' : ''}"></li>`).join('')}</ol>`;
 const whoStep = async (el, u) => {
   let pre = ''; try { pre = localStorage.getItem('askolarWho') || ''; } catch (e) {}
-  const schools = await safe(() => store().listSchools(), []);
+  const schools = STEM.joinable(await safe(() => store().listSchools(), []));
   el.innerHTML = `<div class="band welcomeband"><div class="wrap narrow"><div class="card welcome">${steps(1, 1)}
     <h2>Welcome to Askolar, ${E((u.full_name || u.username || '').split(' ')[0])}!</h2><p class="lead">What brings you here? Choose one. It decides what you see.</p>
     <div class="wkinds" role="radiogroup" aria-label="I am">${KINDS.map(([k, i, t, s]) => `<button type="button" role="radio" class="wkind${k === pre ? ' on' : ''}" data-k="${k}" aria-checked="${k === pre}">${ico(i)}<b>${t}</b><small>${s}</small></button>`).join('')}</div>

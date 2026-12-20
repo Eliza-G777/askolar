@@ -1,7 +1,7 @@
 -- ============================================================
--- Askolar: the whole database in one file (13 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (17 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
--- Safe to run again: it keeps your data. The last result should say tables_found = 67.
+-- Safe to run again: it keeps your data. The last result should say tables_found = 73.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses supabase/migrations.)
 -- ============================================================
 -- >>> 20261128120000_brana_stem_base.sql
@@ -5062,6 +5062,1349 @@ begin
   end loop;
 end $$;
 
--- Check: this should say 67.
+-- >>> 20261220120000_askolar_pilot.sql
+-- =====================================================================
+-- Askolar v3, phase 10: pilot schools. Safe to run again.
+--
+--  • A school or an account can be marked as a demo (is_demo), and the site labels it everywhere.
+--  • Only the Askolar team, or the server, can set or remove the mark. A real school can never be turned into
+--    a demo by its own admins, and a demo can never pass as a real school.
+--  • This file adds no demo data. The demo schools are in supabase/demo/ and are loaded by hand only.
+-- =====================================================================
+
+alter table public.schools  add column if not exists is_demo boolean not null default false;
+alter table public.profiles add column if not exists is_demo boolean not null default false;
+create index if not exists schools_demo  on public.schools (id)  where is_demo;
+create index if not exists profiles_demo on public.profiles (id) where is_demo;
+
+-- Security invoker on purpose: current_user is the caller for a direct change from the browser
+-- (the same way protect_independent works).
+create or replace function public.guard_demo_mark() returns trigger
+language plpgsql security invoker set search_path = public as $$
+begin
+  if current_user in ('authenticated', 'anon') and not public.is_platform_admin()
+     and new.is_demo is distinct from (case when tg_op = 'INSERT' then false else old.is_demo end) then
+    raise exception 'Only the Askolar team can mark a demo';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.guard_demo_mark() from public, anon, authenticated;
+drop trigger if exists schools_demo_guard on public.schools;
+create trigger schools_demo_guard before insert or update on public.schools
+  for each row execute function public.guard_demo_mark();
+drop trigger if exists profiles_demo_guard on public.profiles;
+create trigger profiles_demo_guard before insert or update on public.profiles
+  for each row execute function public.guard_demo_mark();
+
+-- ---------- The Askolar team's numbers count real schools and people only ----------
+create or replace function public.platform_stats() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_platform_admin() then raise exception 'Admins only'; end if;
+  return jsonb_build_object(
+    'users', (select jsonb_object_agg(role, n) from (select role, count(*) n from profiles where not is_demo group by role) x),
+    'schools', (select count(*) from schools where status = 'active' and not is_demo),
+    'demo_schools', (select count(*) from schools where is_demo),
+    'school_requests', (select count(*) from school_requests where status = 'new'),
+    'tutors_listed', (select count(*) from tutor_profiles where status = 'approved'),
+    'tutors_waiting', (select count(*) from tutor_profiles where status = 'submitted'),
+    'reports_open', (select count(*) from reports where status = 'open'),
+    'pending', (select count(*) from profiles where role = 'pending'),
+    'active_week', (select count(distinct l.user_id) from lab_progress l join profiles p on p.id = l.user_id where l.last_at > now() - interval '7 days' and not p.is_demo),
+    'labs_completed', (select count(*) from lab_progress l join profiles p on p.id = l.user_id where l.completed and not p.is_demo),
+    'classes', (select count(*) from classes c where not c.archived and not exists (select 1 from schools s where s.id = c.school_id and s.is_demo)),
+    'tutor_requests', (select count(*) from tutor_requests where created_at > now() - interval '30 days'));
+end $$;
+
+notify pgrst, 'reload schema';
+
+-- >>> 20261221120000_askolar_community.sql
+-- =====================================================================
+-- Askolar v3, phase 11: the community feed, on the clubs and groups that already exist. Safe to run again.
+--
+--  • People join a club: at once, by asking its leaders, or only when a leader adds them (join_rule).
+--    A school's club is for people of that school. Groups with no school are for students and teachers.
+--  • Members write posts and questions and comment; leaders also post announcements and events.
+--  • Who reads: members read everything; others of the same school see announcements and events; a visitor sees
+--    only the announcements and events a leader made public, never who wrote, joined, liked or commented.
+--  • A child's name is shortened for people outside their school (display_name, as everywhere).
+--  • Leaders, the school's teachers and the Askolar team can hide a post or comment (the author is told, and it is
+--    written in the audit log). Reports about a club's post go to the club's own school.
+--  • Phone numbers and email addresses are refused in posts and comments, to keep children safe.
+-- Stories (blog_posts) and notices (news) stay as they are; the feed page shows them together with these posts.
+-- =====================================================================
+
+alter table public.communities add column if not exists join_rule text not null default 'ask';
+do $$ begin
+  alter table public.communities add constraint communities_join_rule check (join_rule in ('open', 'ask', 'closed'));
+exception when duplicate_object then null; end $$;
+
+-- ---------- What a person may do in a club: 0 nothing, 1 read announcements and events, 2 take part, 3 lead and moderate ----------
+create or replace function public.community_access(p_community uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce((
+    select case
+      when public.is_platform_admin() or public.staff_in(c.school_id) then 3
+      when c.school_id is not null and c.school_id is distinct from me.school_id then 0   -- a school's club is for its own people
+      when m.role = 'leader' then 3
+      when m.role = 'member' then 2
+      when c.school_id is not null and c.visibility in ('public', 'school') then 1
+      when c.school_id is null and c.visibility = 'public' and me.role in ('student', 'teacher', 'educator') then 1
+      else 0 end
+    from communities c join profiles me on me.id = auth.uid() and me.role <> 'pending'
+    left join community_members m on m.community_id = c.id and m.user_id = me.id
+    where c.id = p_community), 0)
+$$;
+
+-- ---------- Members ----------
+create or replace function public.may_join_community(p_community uuid, p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from communities c, profiles p where c.id = p_community and p.id = p_user and (p.role = 'admin'
+    or (c.school_id is not null and p.school_id = c.school_id and p.role in ('student', 'teacher'))
+    or (c.school_id is null and p.role in ('student', 'teacher', 'educator'))))
+$$;
+create or replace function public.guard_community_member() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.may_join_community(new.community_id, new.user_id) then raise exception 'This club is only for people of its school'; end if;
+  return new;
+end $$;
+drop trigger if exists community_members_guard on public.community_members;
+create trigger community_members_guard before insert on public.community_members for each row execute function public.guard_community_member();
+
+create table if not exists public.community_requests (
+  community_id uuid not null references public.communities on delete cascade,
+  user_id      uuid not null references public.profiles on delete cascade,
+  created_at   timestamptz not null default now(),
+  primary key (community_id, user_id)
+);
+alter table public.community_requests enable row level security;
+drop policy if exists "community requests read" on public.community_requests;
+create policy "community requests read" on public.community_requests for select using (user_id = auth.uid() or public.community_access(community_id) = 3);
+revoke all on public.community_requests from anon, authenticated;   -- changed only through the functions below
+grant select on public.community_requests to authenticated;
+grant all on public.community_requests to service_role;
+
+-- Whoever makes a club leads it (school admins and the Askolar team make clubs: see "communities create")
+create or replace function public.community_first_leader() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and public.may_join_community(new.id, auth.uid()) then
+    insert into community_members (community_id, user_id, role) values (new.id, auth.uid(), 'leader') on conflict do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists communities_first_leader on public.communities;
+create trigger communities_first_leader after insert on public.communities for each row execute function public.community_first_leader();
+
+-- A person who leaves a school also leaves its clubs
+create or replace function public.leave_school_communities() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.school_id is not null and new.school_id is distinct from old.school_id and new.role <> 'admin' then
+    delete from community_members m using communities c where c.id = m.community_id and m.user_id = new.id and c.school_id = old.school_id;
+    delete from community_requests r using communities c where c.id = r.community_id and r.user_id = new.id and c.school_id = old.school_id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_leave_communities on public.profiles;
+create trigger profiles_leave_communities after update of school_id on public.profiles for each row execute function public.leave_school_communities();
+
+create or replace function public.join_community(p_community uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare c communities;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  select * into c from communities where id = p_community and status = 'active';
+  if c.id is null or c.visibility = 'members' or not public.may_join_community(p_community, auth.uid()) then raise exception 'This club is only for people of its school'; end if;
+  if public.is_community_member(p_community) then return 'member'; end if;
+  if c.join_rule = 'open' then
+    insert into community_members (community_id, user_id) values (p_community, auth.uid()) on conflict do nothing;
+    delete from community_requests where community_id = p_community and user_id = auth.uid();
+    return 'member';
+  elsif c.join_rule = 'ask' then
+    insert into community_requests (community_id, user_id) values (p_community, auth.uid()) on conflict do nothing;
+    if found then
+      perform notify(m.user_id, 'community.request', 'Someone asked to join ' || left(c.name, 120), display_name(auth.uid()), '#community/' || c.slug)
+        from community_members m where m.community_id = c.id and m.role = 'leader';
+    end if;
+    return 'asked';
+  end if;
+  raise exception 'Only the club''s leaders can add people';
+end $$;
+
+create or replace function public.leave_community(p_community uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if exists (select 1 from community_members where community_id = p_community and user_id = auth.uid() and role = 'leader')
+     and not exists (select 1 from community_members where community_id = p_community and user_id <> auth.uid() and role = 'leader') then
+    raise exception 'A club needs a leader. Make someone else a leader first.';
+  end if;
+  delete from community_members where community_id = p_community and user_id = auth.uid();
+  delete from community_requests where community_id = p_community and user_id = auth.uid();
+end $$;
+
+-- Leaders: accept or decline a request, remove a member, make or unmake a leader
+create or replace function public.set_community_member(p_community uuid, p_user uuid, p_action text) returns void
+language plpgsql security definer set search_path = public as $$
+declare c communities;
+begin
+  if public.community_access(p_community) < 3 then raise exception 'Only the club''s leaders can do this'; end if;
+  select * into c from communities where id = p_community;
+  if p_action in ('accept', 'decline') then
+    delete from community_requests where community_id = p_community and user_id = p_user;
+    if not found then raise exception 'That request is no longer open'; end if;
+    if p_action = 'accept' then
+      insert into community_members (community_id, user_id) values (p_community, p_user) on conflict do nothing;
+      perform notify(p_user, 'community.joined', 'You are now a member of ' || left(c.name, 150), '', '#community/' || c.slug);
+    end if;
+  elsif p_action in ('leader', 'member', 'remove') then
+    if not exists (select 1 from community_members where community_id = p_community and user_id = p_user) then raise exception 'That person is not a member'; end if;
+    if p_action <> 'leader' and exists (select 1 from community_members where community_id = p_community and user_id = p_user and role = 'leader')
+       and not exists (select 1 from community_members where community_id = p_community and user_id <> p_user and role = 'leader') then
+      raise exception 'A club needs a leader. Make someone else a leader first.';
+    end if;
+    if p_action = 'remove' then delete from community_members where community_id = p_community and user_id = p_user;
+    else update community_members set role = p_action where community_id = p_community and user_id = p_user; end if;
+  else raise exception 'Unknown action'; end if;
+  perform audit('community.' || p_action, 'community', p_community::text, jsonb_build_object('user_id', p_user, 'name', c.name), c.school_id);
+end $$;
+
+-- The people of a club, for its leaders only (everyone else sees a number)
+create or replace function public.community_people(p_community uuid)
+returns table (user_id uuid, name text, grade text, account text, role text, asked boolean, since timestamptz)
+language sql stable security definer set search_path = public as $$
+  select p.id, display_name(p.id), p.grade, p.role, m.role, false, m.joined_at from community_members m join profiles p on p.id = m.user_id
+   where m.community_id = p_community and public.community_access(p_community) = 3
+  union all
+  select p.id, display_name(p.id), p.grade, p.role, '', true, r.created_at from community_requests r join profiles p on p.id = r.user_id
+   where r.community_id = p_community and public.community_access(p_community) = 3
+  order by 6 desc, 5, 2
+$$;
+
+-- A school's admins already make and delete its clubs; they can edit them too. Nobody moves a club to another school.
+drop policy if exists "communities school admin update" on public.communities;
+create policy "communities school admin update" on public.communities for update to authenticated
+  using (public.has_school_role(school_id, array['school_admin'])) with check (public.has_school_role(school_id, array['school_admin']));
+create or replace function public.guard_community_school() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and not public.is_platform_admin() then new.school_id := old.school_id; end if;
+  return new;
+end $$;
+drop trigger if exists communities_school_guard on public.communities;
+create trigger communities_school_guard before update on public.communities for each row execute function public.guard_community_school();
+
+-- What the club's page and the list need to know about me and the club
+create or replace function public.community_status(p_ids uuid[] default null)
+returns table (id uuid, members int, access int, role text, asked boolean, can_join boolean)
+language sql stable security definer set search_path = public as $$
+  select c.id, (select count(*)::int from community_members m where m.community_id = c.id), public.community_access(c.id),
+    (select m.role from community_members m where m.community_id = c.id and m.user_id = auth.uid()),
+    exists (select 1 from community_requests r where r.community_id = c.id and r.user_id = auth.uid()),
+    auth.uid() is not null and c.join_rule <> 'closed' and c.visibility <> 'members' and public.may_join_community(c.id, auth.uid())
+  from communities c where c.status = 'active' and (p_ids is null or c.id = any(p_ids)) and (c.visibility = 'public' or public.community_access(c.id) > 0)
+$$;
+
+-- ---------- Posts, comments and likes ----------
+create table if not exists public.community_posts (
+  id           uuid primary key default gen_random_uuid(),
+  community_id uuid not null references public.communities on delete cascade,
+  author_id    uuid references public.profiles on delete cascade default auth.uid(),
+  kind         text not null default 'post' check (kind in ('post', 'question', 'announcement', 'event')),
+  title        text not null default '' check (length(title) <= 140),
+  body         text not null default '' check (length(body) <= 5000),
+  starts_at    timestamptz,
+  ends_at      timestamptz,
+  place        text not null default '' check (length(place) <= 120),
+  is_public    boolean not null default false,          -- announcements and events only: visitors may read it
+  pinned       boolean not null default false,
+  locked       boolean not null default false,          -- no more comments
+  hidden       boolean not null default false,
+  created_at   timestamptz not null default now(),
+  edited_at    timestamptz,
+  constraint community_posts_text check (length(trim(title)) + length(trim(body)) > 0),
+  constraint community_posts_event check ((kind = 'event') = (starts_at is not null) and (ends_at is null or ends_at >= starts_at)),
+  constraint community_posts_public check (not is_public or kind in ('announcement', 'event'))
+);
+create index if not exists community_posts_list on public.community_posts (community_id, created_at desc);
+create index if not exists community_posts_events on public.community_posts (starts_at) where kind = 'event';
+create table if not exists public.community_comments (
+  id         uuid primary key default gen_random_uuid(),
+  post_id    uuid not null references public.community_posts on delete cascade,
+  author_id  uuid references public.profiles on delete cascade default auth.uid(),
+  body       text not null check (length(trim(body)) between 1 and 2000),
+  hidden     boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists community_comments_post on public.community_comments (post_id, created_at);
+create table if not exists public.community_likes (       -- for an event it means "I am going"
+  post_id    uuid not null references public.community_posts on delete cascade,
+  user_id    uuid not null references public.profiles on delete cascade default auth.uid(),
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+
+-- Ethiopian phone numbers and email addresses
+create or replace function public.has_contact_details(p text) returns boolean
+language sql immutable as $$
+  select coalesce(p, '') ~* '[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}' or coalesce(p, '') ~ '(\+?251|(^|[^0-9.])0)[ .-]?[79]([ .-]?[0-9]){8}([^0-9]|$)'
+$$;
+
+create or replace function public.guard_community_post() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare a int := public.community_access(new.community_id);
+begin
+  if auth.uid() is null then return new; end if;   -- the server (for example the demo loader)
+  if tg_op = 'INSERT' then
+    if has_contact_details(new.title || ' ' || new.body || ' ' || new.place) then raise exception 'Please do not share phone numbers or email addresses here'; end if;
+    new.author_id := auth.uid(); new.created_at := now(); new.edited_at := null; new.hidden := false; new.locked := false;
+    if a < 2 then raise exception 'Join the club to post in it'; end if;
+    if a < 3 and new.kind in ('announcement', 'event') then raise exception 'Only the club''s leaders can post announcements and events'; end if;
+    if a < 3 then new.pinned := false; new.is_public := false; end if;
+    if (select count(*) from community_posts where author_id = auth.uid() and created_at > now() - interval '1 hour') >= 20 then
+      raise exception 'You have posted many times in the last hour. Please wait a little.';
+    end if;
+    return new;
+  end if;
+  new.id := old.id; new.community_id := old.community_id; new.author_id := old.author_id; new.created_at := old.created_at; new.kind := old.kind; new.edited_at := old.edited_at;
+  if coalesce(current_setting('askolar.moderate', true), '') <> '1' then new.hidden := old.hidden; end if;   -- only through moderate_community, which records it
+  if a < 3 then new.pinned := old.pinned; new.locked := old.locked; new.is_public := old.is_public; end if;
+  if old.author_id is distinct from auth.uid() then   -- a leader may pin, lock and publish, but not rewrite someone's words
+    new.title := old.title; new.body := old.body; new.starts_at := old.starts_at; new.ends_at := old.ends_at; new.place := old.place;
+  elsif (new.title, new.body, new.place) is distinct from (old.title, old.body, old.place) then
+    if has_contact_details(new.title || ' ' || new.body || ' ' || new.place) then raise exception 'Please do not share phone numbers or email addresses here'; end if;
+    new.edited_at := now();
+  end if;
+  return new;
+end $$;
+drop trigger if exists community_posts_guard on public.community_posts;
+create trigger community_posts_guard before insert or update on public.community_posts for each row execute function public.guard_community_post();
+
+create or replace function public.guard_community_comment() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return new; end if;
+  if has_contact_details(new.body) then raise exception 'Please do not share phone numbers or email addresses here'; end if;
+  new.author_id := auth.uid(); new.created_at := now(); new.hidden := false;
+  if (select count(*) from community_comments where author_id = auth.uid() and created_at > now() - interval '1 hour') >= 60 then
+    raise exception 'You have commented many times in the last hour. Please wait a little.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists community_comments_guard on public.community_comments;
+create trigger community_comments_guard before insert on public.community_comments for each row execute function public.guard_community_comment();
+
+-- What this person may do with one post: 0 nothing, 1 read it, 2 read the replies and answer, 3 moderate
+create or replace function public.community_post_access(p_post uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce((select case when x.a = 3 then 3 when p.hidden then case when p.author_id = auth.uid() and x.a > 0 then 1 else 0 end
+      when x.a = 2 then 2 when x.a = 1 and p.kind in ('announcement', 'event') then 1 else 0 end
+    from community_posts p, lateral (select public.community_access(p.community_id) a) x where p.id = p_post), 0)
+$$;
+
+alter table public.community_posts    enable row level security;
+alter table public.community_comments enable row level security;
+alter table public.community_likes    enable row level security;
+drop policy if exists "community posts read" on public.community_posts;
+create policy "community posts read" on public.community_posts for select to authenticated
+  using (public.community_access(community_id) = 3 or (not hidden and public.community_access(community_id) = 2)
+    or (not hidden and kind in ('announcement', 'event') and public.community_access(community_id) = 1) or (author_id = auth.uid() and public.community_access(community_id) > 0));
+drop policy if exists "community posts add" on public.community_posts;
+create policy "community posts add" on public.community_posts for insert to authenticated
+  with check (author_id = auth.uid() and public.community_access(community_id) >= 2 and exists (select 1 from communities c where c.id = community_id and c.status = 'active'));
+drop policy if exists "community posts change" on public.community_posts;
+create policy "community posts change" on public.community_posts for update to authenticated
+  using ((author_id = auth.uid() and not hidden and public.community_access(community_id) >= 2) or public.community_access(community_id) = 3)
+  with check ((author_id = auth.uid() and public.community_access(community_id) >= 2) or public.community_access(community_id) = 3);
+drop policy if exists "community posts remove" on public.community_posts;
+create policy "community posts remove" on public.community_posts for delete to authenticated using (author_id = auth.uid() or public.community_access(community_id) = 3);
+
+drop policy if exists "community comments read" on public.community_comments;
+create policy "community comments read" on public.community_comments for select to authenticated
+  using (public.community_post_access(post_id) = 3 or (public.community_post_access(post_id) = 2 and (not hidden or author_id = auth.uid())));
+drop policy if exists "community comments add" on public.community_comments;
+create policy "community comments add" on public.community_comments for insert to authenticated
+  with check (author_id = auth.uid() and public.community_post_access(post_id) >= 2
+    and exists (select 1 from community_posts p join communities c on c.id = p.community_id where p.id = post_id and not p.hidden and c.status = 'active' and (not p.locked or public.community_access(c.id) = 3)));
+drop policy if exists "community comments remove" on public.community_comments;
+create policy "community comments remove" on public.community_comments for delete to authenticated using (author_id = auth.uid() or public.community_post_access(post_id) = 3);
+
+drop policy if exists "community likes own" on public.community_likes;
+create policy "community likes own" on public.community_likes for select to authenticated using (user_id = auth.uid());
+drop policy if exists "community likes add" on public.community_likes;
+create policy "community likes add" on public.community_likes for insert to authenticated with check (user_id = auth.uid() and public.community_post_access(post_id) >= 1);
+drop policy if exists "community likes remove" on public.community_likes;
+create policy "community likes remove" on public.community_likes for delete to authenticated using (user_id = auth.uid());
+
+revoke all on public.community_posts, public.community_comments, public.community_likes from anon, authenticated;
+grant select, insert, update, delete on public.community_posts to authenticated;
+grant select, insert, delete on public.community_comments, public.community_likes to authenticated;
+grant all on public.community_posts, public.community_comments, public.community_likes to service_role;
+
+-- ---------- Reading the feed ----------
+-- Without p_community: my school's clubs and the clubs I am in. The database decides what each person gets.
+create or replace function public.community_feed(p_community uuid default null, p_kinds text[] default null, p_post uuid default null, p_before timestamptz default null, p_limit int default 30)
+returns table (id uuid, community_id uuid, club text, slug text, kind text, title text, body text, starts_at timestamptz, ends_at timestamptz, place text, is_public boolean, pinned boolean, locked boolean,
+  hidden boolean, created_at timestamptz, edited_at timestamptz, author text, author_staff boolean, mine boolean, likes int, liked boolean, comments int, access int)
+language sql stable security definer set search_path = public as $$
+  with c as materialized (select k.id, k.name, k.slug, public.community_access(k.id) a from communities k
+      where k.status = 'active' and (k.id = p_community or (p_community is null and (p_post is not null or k.school_id = public.my_school() or public.is_community_member(k.id)))))
+  select p.id, c.id, c.name, c.slug, p.kind, p.title, p.body, p.starts_at, p.ends_at, p.place, p.is_public, p.pinned, p.locked, p.hidden, p.created_at, p.edited_at,
+    display_name(p.author_id), coalesce(u.role in ('teacher', 'admin', 'educator'), false), p.author_id = auth.uid(),
+    (select count(*)::int from community_likes l where l.post_id = p.id), exists (select 1 from community_likes l where l.post_id = p.id and l.user_id = auth.uid()),
+    case when c.a >= 2 then (select count(*)::int from community_comments x where x.post_id = p.id and not x.hidden) else 0 end, c.a
+  from community_posts p join c on c.id = p.community_id and c.a > 0 left join profiles u on u.id = p.author_id
+  where auth.uid() is not null and (p_kinds is null or p.kind = any(p_kinds)) and (p_post is null or p.id = p_post) and (p_before is null or p.created_at < p_before)
+    and (c.a >= 2 or p.kind in ('announcement', 'event')) and (not p.hidden or c.a = 3 or p.author_id = auth.uid())
+  order by (p_community is not null and p.pinned) desc, p.created_at desc limit least(greatest(coalesce(p_limit, 30), 1), 100)
+$$;
+create or replace function public.community_thread(p_post uuid)
+returns table (id uuid, body text, created_at timestamptz, hidden boolean, author text, author_staff boolean, mine boolean)
+language sql stable security definer set search_path = public as $$
+  select x.id, x.body, x.created_at, x.hidden, display_name(x.author_id), coalesce(u.role in ('teacher', 'admin', 'educator'), false), x.author_id = auth.uid()
+  from community_comments x left join profiles u on u.id = x.author_id
+  where x.post_id = p_post and public.community_post_access(p_post) >= 2 and (not x.hidden or x.author_id = auth.uid() or public.community_post_access(p_post) = 3)
+  order by x.created_at limit 500
+$$;
+-- For anyone, logged in or not: what a public club chose to show. No names, no numbers of people.
+create or replace function public.community_public(p_community uuid)
+returns table (id uuid, kind text, title text, body text, starts_at timestamptz, ends_at timestamptz, place text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.kind, p.title, p.body, p.starts_at, p.ends_at, p.place, p.created_at from community_posts p join communities c on c.id = p.community_id
+  where c.id = p_community and c.status = 'active' and c.visibility = 'public' and p.is_public and not p.hidden
+  order by p.created_at desc limit 20
+$$;
+
+-- ---------- Moderation ----------
+create or replace function public.moderate_community(p_type text, p_id uuid, p_hidden boolean, p_reason text default '') returns void
+language plpgsql security definer set search_path = public as $$
+declare p community_posts; x community_comments; c communities; who uuid;
+begin
+  if p_type = 'community_comment' then select * into x from community_comments where id = p_id; end if;
+  select * into p from community_posts where id = case p_type when 'community_comment' then x.post_id when 'community_post' then p_id end;
+  if p.id is null or public.community_access(p.community_id) < 3 then raise exception 'Only the club''s leaders and the school''s teachers can do this'; end if;
+  select * into c from communities where id = p.community_id;
+  who := case p_type when 'community_comment' then x.author_id else p.author_id end;
+  if p_type = 'community_comment' then update community_comments set hidden = p_hidden where id = p_id;
+  else
+    perform set_config('askolar.moderate', '1', true);
+    update community_posts set hidden = p_hidden where id = p_id;
+    perform set_config('askolar.moderate', '', true);
+  end if;
+  perform audit(case when p_hidden then 'community.hide' else 'community.show' end, p_type, p_id::text, jsonb_build_object('owner', who, 'reason', left(coalesce(p_reason, ''), 300)), c.school_id);
+  if p_hidden and who is distinct from auth.uid() then
+    perform notify(who, 'community.hidden', 'Something you wrote in ' || left(c.name, 120) || ' was hidden', left(coalesce(nullif(trim(p_reason), ''), 'Talk to a club leader or a teacher if you have a question.'), 500), '#community/' || c.slug);
+  end if;
+end $$;
+
+alter table public.reports drop constraint if exists reports_target_type_check;
+alter table public.reports add constraint reports_target_type_check
+  check (target_type in ('blog_post','blog_comment','class_post','post_comment','profile','lab_report','project','tutor_profile','tutor_message','tutor_request','community_post','community_comment','other'));
+-- A report about a club goes to the club's school, wherever the person who reports is; and only about something they can see
+create or replace function public.route_community_report() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare pid uuid;
+begin
+  if new.target_type not in ('community_post', 'community_comment') then return new; end if;
+  begin pid := new.target_id::uuid; exception when others then raise exception 'That post no longer exists'; end;
+  if new.target_type = 'community_comment' then select post_id into pid from community_comments where id = pid; end if;
+  if pid is null or public.community_post_access(pid) = 0 then raise exception 'That post no longer exists'; end if;
+  select c.school_id, '#community/' || c.slug || '/' || p.id into new.school_id, new.target_link from community_posts p join communities c on c.id = p.community_id where p.id = pid;
+  return new;
+end $$;
+drop trigger if exists reports_community on public.reports;
+create trigger reports_community before insert on public.reports for each row execute function public.route_community_report();
+
+-- ---------- Notifications ----------
+create or replace function public.notify_community_post() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare c communities;
+begin
+  if new.kind not in ('announcement', 'event') or auth.uid() is null then return new; end if;
+  select * into c from communities where id = new.community_id;
+  insert into notifications (user_id, kind, title, body, link)
+  select m.user_id, 'community.' || new.kind, left(c.name || ': ' || coalesce(nullif(new.title, ''), new.kind), 200), left(regexp_replace(new.body, '\s+', ' ', 'g'), 1000), '#community/' || c.slug || '/' || new.id
+  from community_members m where m.community_id = new.community_id and m.user_id is distinct from new.author_id limit 5000;
+  return new;
+end $$;
+drop trigger if exists community_posts_notify on public.community_posts;
+create trigger community_posts_notify after insert on public.community_posts for each row execute function public.notify_community_post();
+create or replace function public.notify_community_comment() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare p community_posts; c communities;
+begin
+  if auth.uid() is null then return new; end if;
+  select * into p from community_posts where id = new.post_id;
+  select * into c from communities where id = p.community_id;
+  if p.author_id is distinct from new.author_id then
+    perform notify(p.author_id, 'community.comment', 'New reply in ' || left(c.name, 150), left(new.body, 140), '#community/' || c.slug || '/' || p.id);
+  end if;
+  return new;
+end $$;
+drop trigger if exists community_comments_notify on public.community_comments;
+create trigger community_comments_notify after insert on public.community_comments for each row execute function public.notify_community_comment();
+
+-- ---------- Permissions ----------
+revoke execute on function public.join_community(uuid), public.leave_community(uuid), public.set_community_member(uuid, uuid, text), public.community_people(uuid),
+  public.community_feed(uuid, text[], uuid, timestamptz, int), public.community_thread(uuid), public.moderate_community(text, uuid, boolean, text) from public, anon;
+grant execute on function public.join_community(uuid), public.leave_community(uuid), public.set_community_member(uuid, uuid, text), public.community_people(uuid),
+  public.community_feed(uuid, text[], uuid, timestamptz, int), public.community_thread(uuid), public.moderate_community(text, uuid, boolean, text) to authenticated, service_role;
+grant execute on function public.community_status(uuid[]), public.community_public(uuid), public.community_access(uuid), public.community_post_access(uuid) to anon, authenticated, service_role;
+revoke execute on function public.may_join_community(uuid, uuid), public.guard_community_school(), public.guard_community_member(), public.community_first_leader(), public.leave_school_communities(), public.guard_community_post(),
+  public.guard_community_comment(), public.route_community_report(), public.notify_community_post(), public.notify_community_comment() from public, anon, authenticated;
+
+-- ---------- Live updates (see 20261216120000_askolar_live.sql) ----------
+do $$
+declare t text; pub record;
+begin
+  select * into pub from pg_publication where pubname = 'supabase_realtime';
+  if not found or pub.puballtables then return; end if;
+  foreach t in array array['community_posts', 'community_comments'] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+notify pgrst, 'reload schema';
+
+-- >>> 20261222120000_askolar_competitions.sql
+-- =====================================================================
+-- Askolar v3, phase 12: teams, rounds, results and certificates for competitions. Safe to run again.
+--
+--  • Teams: a competition may be for teams (team_max > 1). Someone makes a team and shares its code; the captain opens
+--    the questions and hands in, once, for everyone. Every member keeps an entry, and all of them carry the team's
+--    one result, so a team counts once on the boards.
+--  • Rounds: a round is a competition linked to the one before it (previous_id), with its own dates, questions and
+--    judging. Nobody joins a later round: the organizers send the best of the round before. Points start again in
+--    every round; the last round decides.
+--  • Results: finish_competition closes a round, checks that everything is judged, and freezes the scores.
+--  • Certificates: in the same table as every other certificate, with a code anyone can check. They say what was
+--    true when they were issued, also if the competition is deleted later.
+--  • Closed here: questions were readable before the clock started; an entrant could leave and join again to get a
+--    new clock; questions could change after someone had started; an organizer could compete in their own quiz.
+-- Judging, publishing results, sending people on and certificates are all written in the audit log.
+-- =====================================================================
+
+-- ---------- Tables ----------
+alter table public.competitions add column if not exists team_max int not null default 1;
+alter table public.competitions add column if not exists previous_id uuid references public.competitions on delete cascade;
+alter table public.competitions add column if not exists results_at timestamptz;   -- set only by finish_competition
+alter table public.competitions add column if not exists certs_at timestamptz;     -- set only by issue_competition_certificates
+do $$ begin
+  alter table public.competitions add constraint competitions_team_max check (team_max between 1 and 10);
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.competitions add constraint competitions_not_itself check (previous_id is distinct from id);
+exception when duplicate_object then null; end $$;
+create unique index if not exists competitions_one_next on public.competitions (previous_id) where previous_id is not null;
+
+create table if not exists public.competition_teams (
+  id             uuid primary key default gen_random_uuid(),
+  competition_id uuid not null references public.competitions on delete cascade,
+  name           text not null check (length(trim(name)) between 2 and 40),
+  code           text not null unique,
+  captain_id     uuid references public.profiles on delete set null,
+  school_id      uuid references public.schools on delete set null,
+  created_at     timestamptz not null default now()
+);
+create unique index if not exists competition_teams_name on public.competition_teams (competition_id, lower(trim(name)));
+alter table public.competition_entries add column if not exists team_id uuid references public.competition_teams on delete set null;
+create index if not exists competition_entries_team on public.competition_entries (team_id);
+
+create or replace function public.in_competition_team(p_team uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from competition_entries where team_id = p_team and user_id = auth.uid())
+$$;
+alter table public.competition_teams enable row level security;
+drop policy if exists "competition teams read" on public.competition_teams;
+create policy "competition teams read" on public.competition_teams for select to authenticated using (public.in_competition_team(id) or public.organizes_competition(competition_id));
+revoke all on public.competition_teams from anon, authenticated;   -- made and joined only through the functions below
+grant select on public.competition_teams to authenticated;
+grant all on public.competition_teams to service_role;
+
+-- ---------- What may change, and when ----------
+-- an entry has begun when its questions were opened or it was handed in
+create or replace function public.entry_begun(e public.competition_entries) returns boolean
+language sql immutable as $$ select e.status <> 'joined' or e.answers ? '_started' $$;
+create or replace function public.competition_begun(p_comp uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from competition_entries e where e.competition_id = p_comp and public.entry_begun(e))
+$$;
+
+create or replace function public.guard_competition() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare prev competitions;
+begin
+  if coalesce(current_setting('askolar.compete', true), '') = '1' then return new; end if;   -- the functions below
+  if tg_op = 'INSERT' then new.results_at := null; new.certs_at := null;
+  else
+    new.results_at := old.results_at; new.certs_at := old.certs_at; new.created_at := old.created_at;
+    if new.created_by is not null then new.created_by := old.created_by; end if;   -- (it becomes empty when that account is deleted)
+    if old.results_at is not null and (new.status <> 'closed' or new.ends_at <> old.ends_at or new.starts_at <> old.starts_at) then raise exception 'The results are published, so the dates and status can no longer change'; end if;
+    if (new.kind, new.team_max, new.previous_id) is distinct from (old.kind, old.team_max, old.previous_id) and exists (select 1 from competition_entries where competition_id = old.id) then
+      raise exception 'People have joined, so the kind, teams and rounds can no longer change';
+    end if;
+    if new.minutes is distinct from old.minutes and public.competition_begun(old.id) then raise exception 'Someone has started, so the time limit can no longer change'; end if;
+    if new.status = 'draft' and old.status <> 'draft' and exists (select 1 from competition_entries where competition_id = old.id) then raise exception 'People have joined, so it cannot become a draft again'; end if;
+  end if;
+  if tg_op = 'UPDATE' and exists (select 1 from competitions where previous_id = new.id and starts_at < new.ends_at) then raise exception 'The next round starts before this one would end'; end if;
+  if new.previous_id is not null and (tg_op = 'INSERT' or new.previous_id is distinct from old.previous_id) then
+    select * into prev from competitions where id = new.previous_id;
+    if prev.id is null or (auth.uid() is not null and not public.organizes_competition(prev.id)) then raise exception 'Only the organizers can add a round'; end if;
+    if prev.certs_at is not null then raise exception 'The certificates are given, so this competition is over'; end if;
+  elsif new.previous_id is not null then select * into prev from competitions where id = new.previous_id; end if;
+  if prev.id is not null then
+    if new.starts_at < least(prev.ends_at, coalesce(prev.results_at, prev.ends_at)) and (tg_op = 'INSERT' or new.starts_at <> old.starts_at or old.previous_id is null) then raise exception 'A round starts after the round before it ends'; end if;
+    new.team_max := prev.team_max; new.visibility := prev.visibility; new.school_id := prev.school_id; new.for_schools := prev.for_schools;   -- the same competition, so the same people
+  end if;
+  return new;
+end $$;
+drop trigger if exists competitions_guard on public.competitions;
+create trigger competitions_guard before insert or update on public.competitions for each row execute function public.guard_competition();
+
+-- later rounds follow the first: who may take part, and the size of the teams
+create or replace function public.follow_first_round() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (new.visibility, new.school_id, new.for_schools, new.team_max) is distinct from (old.visibility, old.school_id, old.for_schools, old.team_max) then
+    update competitions set previous_id = new.id where previous_id = new.id;
+  end if;
+  return null;
+end $$;
+drop trigger if exists competitions_follow on public.competitions;
+create trigger competitions_follow after update on public.competitions for each row execute function public.follow_first_round();
+
+create or replace function public.guard_competition_questions() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare cid uuid;
+begin
+  if tg_table_name = 'competition_keys' then select q.competition_id into cid from competition_questions q where q.id = case when tg_op = 'DELETE' then old.question_id else new.question_id end;
+  else cid := case when tg_op = 'DELETE' then old.competition_id else new.competition_id end; end if;
+  -- when the whole competition is being deleted it is already gone here, and the questions may go too
+  if exists (select 1 from competitions where id = cid) and public.competition_begun(cid) then raise exception 'Someone has started, so the questions can no longer change'; end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+drop trigger if exists competition_questions_guard on public.competition_questions;
+create trigger competition_questions_guard before insert or update or delete on public.competition_questions for each row execute function public.guard_competition_questions();
+drop trigger if exists competition_keys_guard on public.competition_keys;
+create trigger competition_keys_guard before insert or update or delete on public.competition_keys for each row execute function public.guard_competition_questions();
+
+-- Questions open only when the clock has started (for a team: when its captain opened them)
+drop policy if exists "competition questions read" on public.competition_questions;
+create policy "competition questions read" on public.competition_questions for select using (
+  public.organizes_competition(competition_id)
+  or exists (select 1 from competition_entries e join competitions c on c.id = e.competition_id
+             where e.competition_id = competition_questions.competition_id and e.user_id = auth.uid() and public.entry_begun(e) and c.starts_at <= now() and c.status <> 'draft'));
+-- Leaving is possible only before the questions are open
+drop policy if exists "competition entries remove" on public.competition_entries;
+create policy "competition entries remove" on public.competition_entries for delete to authenticated
+  using ((public.organizes_competition(competition_id) and exists (select 1 from competitions c where c.id = competition_id and c.results_at is null))
+    or (user_id = auth.uid() and not public.entry_begun(competition_entries)));
+
+-- When someone leaves, the team gets a new captain; an empty team goes
+create or replace function public.tidy_competition_team() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.team_id is null then return null; end if;
+  if not exists (select 1 from competition_entries where team_id = old.team_id) then delete from competition_teams where id = old.team_id;
+  else update competition_teams t set captain_id = (select e.user_id from competition_entries e where e.team_id = t.id order by e.started_at, e.id limit 1)
+    where t.id = old.team_id and (t.captain_id is null or t.captain_id = old.user_id); end if;
+  return null;
+end $$;
+drop trigger if exists competition_entries_tidy on public.competition_entries;
+create trigger competition_entries_tidy after delete on public.competition_entries for each row execute function public.tidy_competition_team();
+
+-- ---------- Joining, alone or as a team ----------
+create or replace function public.check_can_compete(c public.competitions) returns void
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not exists (select 1 from profiles where id = auth.uid()) then raise exception 'Log in or create an account to join'; end if;
+  if c.id is null or c.status <> 'published' or not public.competition_visible(c.id) then raise exception 'This competition is not open'; end if;
+  if c.ends_at <= now() then raise exception 'This competition has finished'; end if;
+  if c.previous_id is not null then raise exception 'People reach this round from the round before'; end if;
+  if public.organizes_competition(c.id) then raise exception 'You run this competition, so you cannot compete in it'; end if;
+end $$;
+
+create or replace function public.join_competition(p_comp uuid, p_for_school boolean default false) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare c competitions; eid uuid;
+begin
+  select * into c from competitions where id = p_comp;
+  select id into eid from competition_entries where competition_id = p_comp and user_id = auth.uid();
+  if eid is not null then return eid; end if;
+  perform public.check_can_compete(c);
+  if c.team_max > 1 then raise exception 'This competition is for teams: make a team, or join one with its code'; end if;
+  insert into competition_entries (competition_id, user_id, school_id)
+  select c.id, p.id, case when p_for_school and c.for_schools then p.school_id end from profiles p where p.id = auth.uid()
+  on conflict (competition_id, user_id) do nothing returning id into eid;
+  if eid is null then select id into eid from competition_entries where competition_id = c.id and user_id = auth.uid(); end if;
+  return eid;
+end $$;
+
+create or replace function public.new_team_code() returns text
+language sql volatile set search_path = public as $$
+  select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + get_byte(b, i) % 31, 1), '') from (select uuid_send(gen_random_uuid()) b) r, unnest(array[0, 1, 2, 3, 4, 5, 10, 11]) i
+$$;
+
+create or replace function public.create_competition_team(p_comp uuid, p_name text, p_for_school boolean default false) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare c competitions; tid uuid; sid uuid; nm text := regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g');
+begin
+  select * into c from competitions where id = p_comp;
+  perform public.check_can_compete(c);
+  if c.team_max < 2 then raise exception 'This competition is not for teams'; end if;
+  if exists (select 1 from competition_entries where competition_id = c.id and user_id = auth.uid()) then raise exception 'You are already in this competition'; end if;
+  if length(nm) not between 2 and 40 then raise exception 'Give the team a name of 2 to 40 letters'; end if;
+  if public.has_contact_details(nm) then raise exception 'Please do not share phone numbers or email addresses here'; end if;
+  if p_for_school and c.for_schools then select school_id into sid from profiles where id = auth.uid(); end if;
+  begin
+    insert into competition_teams (competition_id, name, code, captain_id, school_id) values (c.id, nm, public.new_team_code(), auth.uid(), sid) returning id into tid;
+  exception when unique_violation then raise exception 'Another team already has this name'; end;
+  insert into competition_entries (competition_id, user_id, school_id, team_id) values (c.id, auth.uid(), sid, tid);
+  return tid;
+end $$;
+
+create or replace function public.join_competition_team(p_code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare t competition_teams; c competitions;
+begin
+  if auth.uid() is null then raise exception 'Log in or create an account to join'; end if;
+  select * into t from competition_teams where code = upper(regexp_replace(coalesce(p_code, ''), '[\s-]', '', 'g')) for update;   -- one at a time, so a team never gets too many
+  if t.id is null then raise exception 'No team has this code'; end if;
+  select * into c from competitions where id = t.competition_id;
+  if exists (select 1 from competition_entries where team_id = t.id and user_id = auth.uid()) then return c.id; end if;
+  perform public.check_can_compete(c);
+  if exists (select 1 from competition_entries where competition_id = c.id and user_id = auth.uid()) then raise exception 'You are already in this competition'; end if;
+  if exists (select 1 from competition_entries e where e.team_id = t.id and public.entry_begun(e)) then raise exception 'This team has already started'; end if;
+  if (select count(*) from competition_entries where team_id = t.id) >= c.team_max then raise exception 'This team is full'; end if;
+  if t.school_id is not null and t.school_id is distinct from (select school_id from profiles where id = auth.uid()) then raise exception 'This team competes for its school, so only people of that school can join it'; end if;
+  insert into competition_entries (competition_id, user_id, school_id, team_id) values (c.id, auth.uid(), t.school_id, t.id);
+  if t.captain_id is distinct from auth.uid() then perform notify(t.captain_id, 'competition.team', public.display_name_for(auth.uid(), t.captain_id) || ' joined your team', t.name, '#competition/' || c.id); end if;
+  return c.id;
+end $$;
+
+-- how one person is shown to another (display_name is always for the person who is asking now)
+create or replace function public.display_name_for(p_user uuid, p_viewer uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select case when v.role = 'admin' or (p.school_id is not null and p.school_id = v.school_id) then p.full_name
+    else split_part(trim(p.full_name), ' ', 1) || case when position(' ' in trim(p.full_name)) > 0 then ' ' || left(split_part(trim(p.full_name), ' ', 2), 1) || '.' else '' end end
+  from profiles p left join profiles v on v.id = p_viewer where p.id = p_user
+$$;
+
+-- my team in a competition: its code (for the captain to share) and who is in it
+create or replace function public.my_competition_team(p_comp uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', t.id, 'name', t.name, 'code', t.code, 'school', s.name, 'captain', t.captain_id = auth.uid(),
+    'members', (select jsonb_agg(jsonb_build_object('name', public.display_name(e.user_id), 'captain', e.user_id = t.captain_id, 'me', e.user_id = auth.uid()) order by e.user_id <> t.captain_id, e.started_at)
+                from competition_entries e where e.team_id = t.id))
+  from competition_teams t join competition_entries m on m.team_id = t.id and m.user_id = auth.uid() left join schools s on s.id = t.school_id
+  where t.competition_id = p_comp
+$$;
+
+create or replace function public.leave_competition(p_comp uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare e competition_entries;
+begin
+  select * into e from competition_entries where competition_id = p_comp and user_id = auth.uid();
+  if e.id is null then return; end if;
+  if public.entry_begun(e) then raise exception 'You have started, so you can no longer leave'; end if;
+  delete from competition_entries where id = e.id;
+end $$;
+
+-- ---------- Starting and handing in ----------
+-- the rows that share one result: my own, or my team's (then I must be its captain)
+create or replace function public.my_entry_rows(p_comp uuid) returns uuid[]
+language plpgsql stable security definer set search_path = public as $$
+declare e competition_entries;
+begin
+  select * into e from competition_entries where competition_id = p_comp and user_id = auth.uid();
+  if e.id is null then raise exception 'Join the competition first'; end if;
+  if e.team_id is null then return array[e.id]; end if;
+  if not exists (select 1 from competition_teams where id = e.team_id and captain_id = auth.uid()) then raise exception 'Only the team''s captain can do this'; end if;
+  return array(select id from competition_entries where team_id = e.team_id);
+end $$;
+
+create or replace function public.start_competition(p_comp uuid) returns timestamptz
+language plpgsql security definer set search_path = public as $$
+declare e competition_entries; c competitions; ids uuid[];
+begin
+  select * into c from competitions where id = p_comp;
+  select * into e from competition_entries where competition_id = p_comp and user_id = auth.uid() for update;
+  if e.id is null then raise exception 'Join the competition first'; end if;
+  if public.entry_begun(e) then return e.started_at; end if;
+  if now() < c.starts_at then raise exception 'The competition has not started yet'; end if;
+  if now() > c.ends_at or c.status <> 'published' then raise exception 'The competition has finished'; end if;
+  ids := public.my_entry_rows(p_comp);
+  if e.team_id is not null then perform 1 from competition_teams where id = e.team_id for update; ids := public.my_entry_rows(p_comp); end if;   -- nobody joins while it opens
+  update competition_entries set started_at = now(), answers = '{"_started":"1"}'::jsonb where id = any(ids);
+  return now();
+end $$;
+
+create or replace function public.submit_competition(p_comp uuid, p_answers jsonb default '{}', p_link text default '', p_note text default '') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c competitions; e competition_entries; ids uuid[]; sc numeric := 0; mx numeric := 0; q record; lnk text := trim(coalesce(p_link, ''));
+begin
+  select * into c from competitions where id = p_comp;
+  select * into e from competition_entries where competition_id = p_comp and user_id = auth.uid();
+  if c.id is null or e.id is null then raise exception 'Join the competition first'; end if;
+  ids := public.my_entry_rows(p_comp);
+  perform 1 from competition_entries where id = any(ids) order by id for update;
+  select * into e from competition_entries where id = e.id;
+  if e.status <> 'joined' then raise exception 'You have already handed in'; end if;
+  if now() < c.starts_at then raise exception 'The competition has not started yet'; end if;
+  if now() > c.ends_at + interval '2 minutes' or c.status <> 'published' then raise exception 'The competition has finished'; end if;
+  if c.kind = 'quiz' then
+    if not public.entry_begun(e) then raise exception 'Open the questions first'; end if;
+    if c.minutes is not null and now() > e.started_at + make_interval(mins => c.minutes + 1) then raise exception 'Your time is up'; end if;
+    for q in select qq.id, qq.points, k.correct from competition_questions qq join competition_keys k on k.question_id = qq.id where qq.competition_id = c.id loop
+      mx := mx + q.points;
+      if coalesce(p_answers->>q.id::text, '') ~ '^\d$' and (p_answers->>q.id::text)::int = q.correct then sc := sc + q.points; end if;
+    end loop;
+    update competition_entries set answers = coalesce(p_answers, '{}'), score = sc, max_score = mx, status = 'submitted', submitted_at = now() where id = any(ids);
+    return jsonb_build_object('score', sc, 'max_score', mx,
+      'rank', (select count(distinct coalesce(x.team_id, x.id)) + 1 from competition_entries x where x.competition_id = c.id and x.score > sc));
+  end if;
+  if lnk !~* '^https://[^\s]{4,}$' then raise exception 'Add a link to your project (it starts with https://)'; end if;
+  update competition_entries set link = left(lnk, 300), note = left(coalesce(p_note, ''), 2000), status = 'submitted', submitted_at = now() where id = any(ids);
+  return jsonb_build_object('submitted', true);
+end $$;
+
+-- ---------- Judging ----------
+create or replace function public.judge_competition_entry(p_entry uuid, p_score numeric, p_feedback text default '') returns void
+language plpgsql security definer set search_path = public as $$
+declare e competition_entries; c competitions; m record;
+begin
+  select * into e from competition_entries where id = p_entry;
+  if e.id is null or not public.organizes_competition(e.competition_id) then raise exception 'Only the organizers can judge'; end if;
+  select * into c from competitions where id = e.competition_id;
+  if c.kind <> 'project' then raise exception 'A quiz is marked by its answers'; end if;
+  if c.results_at is not null then raise exception 'The results are published, so the marks can no longer change'; end if;
+  if e.status = 'joined' then raise exception 'This entry has not been handed in'; end if;
+  if p_score is null or p_score < 0 or p_score > 100 then raise exception 'Give marks from 0 to 100'; end if;
+  for m in select * from competition_entries where id = e.id or (e.team_id is not null and team_id = e.team_id) loop
+    update competition_entries set score = p_score, max_score = 100, feedback = left(coalesce(p_feedback, ''), 1000), status = 'judged' where id = m.id;
+    perform notify(m.user_id, 'competition.judged', 'Your entry was judged', c.title, '#competition/' || c.id);
+  end loop;
+  perform audit('competition.judge', 'competition_entry', e.id::text, jsonb_build_object('competition', c.title, 'from', e.score, 'to', p_score), c.school_id);
+end $$;
+
+-- ---------- Boards: a team counts once ----------
+-- one row for each person or team with a result (inside the database only)
+create or replace function public.competition_units(p_comp uuid)
+returns table (place int, unit uuid, team_id uuid, user_id uuid, school_id uuid, score numeric, max_score numeric, submitted_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select (rank() over (order by u.score desc))::int, u.unit, u.team_id, u.user_id, u.school_id, u.score, u.max_score, u.submitted_at
+  from (select distinct on (coalesce(e.team_id, e.id)) coalesce(e.team_id, e.id) unit, e.team_id, e.user_id, e.school_id, e.score, e.max_score, e.submitted_at
+        from competition_entries e where e.competition_id = p_comp and e.score is not null order by coalesce(e.team_id, e.id), e.id) u
+$$;
+create or replace function public.competition_board(p_comp uuid)
+returns table (rank int, name text, school text, score numeric, max_score numeric, is_me boolean)
+language sql stable security definer set search_path = public as $$
+  select u.place, case when u.team_id is not null then coalesce(t.name, '') else
+      split_part(trim(p.full_name), ' ', 1) || case when position(' ' in trim(p.full_name)) > 0 then ' ' || left(split_part(trim(p.full_name), ' ', 2), 1) || '.' else '' end end,
+    s.name, u.score, u.max_score, coalesce(case when u.team_id is not null then public.in_competition_team(u.team_id) else u.user_id = auth.uid() end, false)
+  from competition_units(p_comp) u join profiles p on p.id = u.user_id left join competition_teams t on t.id = u.team_id left join schools s on s.id = u.school_id
+  where public.competition_visible(p_comp)
+  order by u.score desc, u.submitted_at
+  limit 50
+$$;
+create or replace function public.competition_school_board(p_comp uuid)
+returns table (rank int, school text, slug text, entrants int, points numeric)
+language sql stable security definer set search_path = public as $$
+  with r as (select u.school_id, u.score, row_number() over (partition by u.school_id order by u.score desc) n
+             from competition_units(p_comp) u where u.school_id is not null and public.competition_visible(p_comp)),
+       t as (select school_id, count(*)::int entrants, sum(score) filter (where n <= 5) points from r group by school_id)
+  select (rank() over (order by t.points desc))::int, s.name, s.slug, t.entrants, t.points from t join schools s on s.id = t.school_id order by t.points desc limit 20
+$$;
+
+-- ---------- Results, the next round, certificates ----------
+create or replace function public.finish_competition(p_comp uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare c competitions; n int;
+begin
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can do this'; end if;
+  select * into c from competitions where id = p_comp for update;
+  if c.results_at is not null then return; end if;
+  if c.status = 'draft' then raise exception 'This is still a draft'; end if;
+  if c.status = 'published' and c.ends_at > now() then raise exception 'People can still hand in. Wait until it ends, or close it first.'; end if;
+  select count(distinct coalesce(team_id, id)) into n from competition_entries where competition_id = c.id and status = 'submitted' and score is null;
+  if n > 0 then raise exception 'Some entries are not judged yet (%)', n; end if;
+  perform set_config('askolar.compete', '1', true);
+  update competitions set status = 'closed', results_at = now() where id = c.id;
+  perform set_config('askolar.compete', '', true);
+  perform audit('competition.results', 'competition', c.id::text, jsonb_build_object('title', c.title, 'results', (select count(*) from competition_units(c.id))), c.school_id);
+  insert into notifications (user_id, kind, title, body, link)
+  select user_id, 'competition.results', 'The results are out', c.title, '#competition/' || c.id from competition_entries where competition_id = c.id and score is not null;
+end $$;
+
+-- the best p_top places go on to the next round (people or teams; equal scores at the edge all go on)
+create or replace function public.advance_competition(p_comp uuid, p_top int) returns int
+language plpgsql security definer set search_path = public as $$
+declare c competitions; nx competitions; u record; tid uuid; n int := 0; got int;
+begin
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can do this'; end if;
+  select * into c from competitions where id = p_comp;
+  select * into nx from competitions where previous_id = p_comp for update;
+  if c.results_at is null then raise exception 'Publish the results of this round first'; end if;
+  if nx.id is null then raise exception 'Make the next round first'; end if;
+  if nx.status <> 'published' or nx.ends_at <= now() then raise exception 'The next round is not open. Publish it first.'; end if;
+  if p_top is null or p_top < 1 then raise exception 'Choose how many go on'; end if;
+  for u in select * from competition_units(p_comp) where place <= p_top loop
+    tid := null;
+    if u.team_id is not null then
+      select t2.id into tid from competition_teams t1 join competition_teams t2 on t2.competition_id = nx.id and lower(trim(t2.name)) = lower(trim(t1.name)) where t1.id = u.team_id;
+      if tid is null then insert into competition_teams (competition_id, name, code, captain_id, school_id) select nx.id, name, public.new_team_code(), captain_id, school_id from competition_teams where id = u.team_id returning id into tid; end if;
+    end if;
+    with added as (insert into competition_entries (competition_id, user_id, school_id, team_id) select nx.id, e.user_id, e.school_id, tid from competition_entries e
+        where e.competition_id = p_comp and (e.id = u.unit or (u.team_id is not null and e.team_id = u.team_id)) on conflict (competition_id, user_id) do nothing returning user_id),
+      told as (insert into notifications (user_id, kind, title, body, link) select user_id, 'competition.advanced', 'You are in the next round!', nx.title, '#competition/' || nx.id from added)
+    select count(*) into got from added;
+    if got > 0 then n := n + 1; end if;
+  end loop;
+  perform audit('competition.advance', 'competition', p_comp::text, jsonb_build_object('title', c.title, 'to', nx.id, 'top', p_top, 'sent', n), c.school_id);
+  return n;
+end $$;
+
+-- the rounds of a competition, first to last (for anyone who may see them)
+create or replace function public.competition_rounds(p_comp uuid)
+returns table (id uuid, round int, title text, kind text, starts_at timestamptz, ends_at timestamptz, status text, results_at timestamptz, mine boolean)
+language sql stable security definer set search_path = public as $$
+  with recursive up as (select c.id, c.previous_id, 0 n from competitions c where c.id = p_comp union all select c.id, c.previous_id, up.n + 1 from competitions c join up on c.id = up.previous_id where up.n < 50),
+    down as (select (select id from up order by n desc limit 1) id, 1 round union all select c.id, down.round + 1 from competitions c join down on c.previous_id = down.id where down.round < 50)
+  select c.id, d.round, c.title, c.kind, c.starts_at, c.ends_at, c.status, c.results_at, exists (select 1 from competition_entries e where e.competition_id = c.id and e.user_id = auth.uid())
+  from down d join competitions c on c.id = d.id where public.competition_visible(c.id) order by d.round
+$$;
+
+alter table public.certificates add column if not exists competition_id uuid references public.competitions on delete set null;
+alter table public.certificates add column if not exists title text not null default '';   -- the competition, as it was called
+alter table public.certificates add column if not exists place int;                        -- 1, 2 or 3 in the last round
+alter table public.certificates add column if not exists team text not null default '';
+
+-- Once, for the whole competition: everyone who handed in, in the furthest round they reached.
+-- level 3: a place from 1 to 3 · level 2: took part in the last of several rounds · level 1: took part
+create or replace function public.issue_competition_certificates(p_comp uuid) returns int
+language plpgsql security definer set search_path = public as $$
+declare c competitions; n int;
+begin
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can do this'; end if;
+  select * into c from competitions where id = p_comp for update;
+  if exists (select 1 from competitions where previous_id = c.id) then raise exception 'Give the certificates from the last round'; end if;
+  if c.results_at is null then raise exception 'Publish the results first'; end if;
+  if c.certs_at is not null then return 0; end if;
+  with recursive up as (select x.id, x.previous_id, x.title, 1 back from competitions x where x.id = c.id union all select x.id, x.previous_id, x.title, up.back + 1 from competitions x join up on x.id = up.previous_id),
+    info as (select (select up.id from up order by back desc limit 1) root, (select max(back) from up) rounds, (select up.title from up order by back desc limit 1) name),
+    best as (select distinct on (e.user_id) e.user_id, up.back, u.place, t.name team
+      from up join competition_entries e on e.competition_id = up.id and e.score is not null
+      join lateral (select z.place from competition_units(up.id) z where z.unit = coalesce(e.team_id, e.id)) u on true
+      left join competition_teams t on t.id = e.team_id order by e.user_id, up.back),
+    made as (insert into certificates (user_id, subject_id, level, code, competition_id, title, place, team)
+      select b.user_id, 'competition:' || i.root, case when b.back = 1 and b.place <= 3 then 3 when b.back = 1 and i.rounds > 1 then 2 else 1 end,
+        'ASK-COMP-' || upper(substr(md5(gen_random_uuid()::text), 1, 10)), c.id, i.name, case when b.back = 1 and b.place <= 3 then b.place end, coalesce(b.team, '')
+      from best b, info i where not exists (select 1 from certificates x where x.user_id = b.user_id and x.subject_id = 'competition:' || i.root)
+      returning user_id, title),
+    told as (insert into notifications (user_id, kind, title, body, link) select user_id, 'competition.certificate', 'You have a new certificate', title, '#certificates' from made)
+  select count(*) into n from made;
+  perform set_config('askolar.compete', '1', true);
+  update competitions set certs_at = now() where id = c.id;
+  perform set_config('askolar.compete', '', true);
+  perform audit('competition.certificates', 'competition', c.id::text, jsonb_build_object('title', c.title, 'certificates', n), c.school_id);
+  return n;
+end $$;
+
+-- Checking a code works for both kinds of certificate
+create or replace function public.verify_certificate(p_code text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('valid', true, 'full_name', p.full_name, 'subject_id', c.subject_id,
+                   'subject_name', coalesce(s.name, 'All subjects'), 'level', c.level, 'issued_at', c.issued_at, 'code', c.code)
+                     || case when c.subject_id like 'competition:%' then jsonb_build_object('title', c.title, 'place', c.place, 'team', c.team) else '{}'::jsonb end
+                   from certificates c join profiles p on p.id = c.user_id left join subjects s on s.id = c.subject_id
+                   where upper(c.code) = upper(trim(p_code))),
+                  jsonb_build_object('valid', false))
+$$;
+
+-- Deleting a competition is written down
+create or replace function public.audit_competition_delete() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform audit('competition.delete', 'competition', old.id::text, jsonb_build_object('title', old.title, 'results', old.results_at is not null, 'certificates', old.certs_at is not null), (select id from schools where id = old.school_id));
+  return old;
+end $$;
+drop trigger if exists competitions_audit_delete on public.competitions;
+create trigger competitions_audit_delete before delete on public.competitions for each row execute function public.audit_competition_delete();
+
+-- ---------- Permissions ----------
+revoke execute on function public.create_competition_team(uuid, text, boolean), public.join_competition_team(text), public.my_competition_team(uuid), public.leave_competition(uuid),
+  public.finish_competition(uuid), public.advance_competition(uuid, int), public.issue_competition_certificates(uuid) from public, anon;
+grant execute on function public.create_competition_team(uuid, text, boolean), public.join_competition_team(text), public.my_competition_team(uuid), public.leave_competition(uuid),
+  public.finish_competition(uuid), public.advance_competition(uuid, int), public.issue_competition_certificates(uuid) to authenticated, service_role;
+grant execute on function public.competition_rounds(uuid), public.in_competition_team(uuid), public.entry_begun(public.competition_entries) to anon, authenticated, service_role;
+revoke execute on function public.competition_units(uuid), public.check_can_compete(public.competitions), public.new_team_code(), public.my_entry_rows(uuid), public.competition_begun(uuid), public.display_name_for(uuid, uuid),
+  public.guard_competition(), public.follow_first_round(), public.guard_competition_questions(), public.tidy_competition_team(), public.audit_competition_delete() from public, anon, authenticated;
+notify pgrst, 'reload schema';
+
+-- >>> 20261223120000_askolar_tutor_courses.sql
+-- =====================================================================
+-- Askolar Tutor courses (phase 13). Run after 20261222120000_askolar_competitions.sql. Safe to run again.
+-- A tutor builds a course with the same weeks, lectures, theatre, notes, questions and timetable as a school course.
+--  • courses.tutor_id says the course is a tutor's. The database sets it; nobody can give it away or take it.
+--  • Only the tutor (while not paused) and the Askolar team run it. Only students with an active place can open it,
+--    and only while the Askolar team lists the tutor: pausing a tutor closes their courses at once.
+--  • A place: the student (or a linked parent) asks and the tutor accepts, or the tutor invites a student whose
+--    request for sessions they accepted and the student says yes. The student, a linked parent or the tutor can end it.
+--  • Visitors see a course's description and titles, never its content or who is in it.
+--  • Online only: in-person sessions stay with the parents' requests. No payments of any kind.
+-- =====================================================================
+
+alter table public.courses add column if not exists tutor_id uuid references public.profiles on delete cascade;
+create index if not exists courses_tutor on public.courses (tutor_id) where tutor_id is not null;
+
+-- ---------- Places ----------
+create table if not exists public.course_members (
+  course_id     uuid not null references public.courses on delete cascade,
+  user_id       uuid not null references public.profiles on delete cascade,
+  status        text not null check (status in ('requested', 'invited', 'active', 'declined', 'left', 'removed', 'stopped')),
+                -- declined: no to a request or an invitation · left: by the student · removed: by the tutor · stopped: by a linked parent
+  note          text not null default '' check (length(note) <= 500),
+  agreed_at     timestamptz,                                              -- the safety rules were read (by the student or a parent)
+  changed_by    uuid references public.profiles on delete set null,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  primary key (course_id, user_id)
+);
+create index if not exists course_members_user on public.course_members (user_id, status);
+
+-- ---------- Who runs and who may open a tutor's course ----------
+-- this tutor is listed by the Askolar team (their students may open the courses)
+create or replace function public.tutor_is_open(p_tutor uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from tutor_profiles t join profiles p on p.id = t.user_id where t.user_id = p_tutor and t.status = 'approved' and p.role = 'tutor')
+$$;
+-- the person logged in is a tutor the Askolar team has not paused
+create or replace function public.tutor_not_paused() returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_tutor() and not exists (select 1 from tutor_profiles where user_id = auth.uid() and status = 'suspended')
+$$;
+create or replace function public.staff_of_course(p_course uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from courses c where c.id = p_course
+    and (public.staff_in(c.school_id)
+         or (c.tutor_id is null and c.created_by = auth.uid() and public.is_teacher_role())
+         or (c.tutor_id = auth.uid() and public.tutor_not_paused())))
+$$;
+create or replace function public.course_visible(p_course uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.staff_of_course(p_course) or exists (
+    select 1 from courses c where c.id = p_course and c.published and c.tutor_id is null
+      and (c.school_id is null or c.school_id = public.my_school())
+      and (not exists (select 1 from course_sections cs where cs.course_id = c.id)
+           or public.staff_in(c.school_id)
+           or exists (select 1 from course_sections cs join section_members sm on sm.section_id = cs.section_id
+                      where cs.course_id = c.id and sm.user_id = auth.uid())))
+  or exists (
+    select 1 from courses c join course_members m on m.course_id = c.id and m.user_id = auth.uid() and m.status = 'active'
+    where c.id = p_course and c.published and c.tutor_id is not null and public.tutor_is_open(c.tutor_id))
+$$;
+-- announcements go to the students with a place
+create or replace function public.course_students(p_course uuid) returns setof uuid
+language sql stable security definer set search_path = public as $$
+  select p.id from courses c join profiles p on p.role = 'student'
+  where c.id = p_course and c.published and c.school_id is not null and p.school_id = c.school_id
+    and (not exists (select 1 from course_sections cs where cs.course_id = c.id)
+         or exists (select 1 from course_sections cs join section_members sm on sm.section_id = cs.section_id where cs.course_id = c.id and sm.user_id = p.id))
+  union
+  select distinct lp.user_id from courses c join lesson_progress lp on lp.course_id = c.id
+  where c.id = p_course and c.published and c.school_id is null and c.tutor_id is null
+  union
+  select m.user_id from courses c join course_members m on m.course_id = c.id and m.status = 'active'
+  where c.id = p_course and c.published and c.tutor_id is not null
+$$;
+revoke execute on function public.course_students(uuid) from public, anon, authenticated;
+
+create or replace function public.course_teacher_names(p_course uuid) returns table (id uuid, full_name text)
+language sql stable security definer set search_path = public as $$
+  select p.id, coalesce(nullif(p.full_name, ''), p.username) from profiles p
+  where auth.uid() is not null and public.course_visible(p_course) and p.role in ('teacher', 'admin', 'educator', 'tutor')
+    and (p.id in (select unnest(array[c.instructor_id, c.tutor_id]) from courses c where c.id = p_course)
+         or p.id in (select lecturer_id from lessons where course_id = p_course and lecturer_id is not null))
+$$;
+revoke execute on function public.course_teacher_names(uuid) from public, anon;
+grant execute on function public.course_teacher_names(uuid) to authenticated;
+
+-- ---------- Ownership: set by the database, never by the page ----------
+create or replace function public.guard_tutor_course() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare trusted boolean := coalesce(auth.jwt()->>'role', '') = 'service_role' or auth.uid() is null;
+begin
+  if tg_op = 'UPDATE' then new.tutor_id := old.tutor_id;         -- a course never changes between a tutor's and a school's
+  elsif public.is_tutor() then new.tutor_id := auth.uid();
+  elsif not trusted then new.tutor_id := null; end if;
+  if new.tutor_id is null then return new; end if;
+  new.school_id := null; new.term_id := null;
+  if tg_op = 'INSERT' or new.created_by is not null then new.created_by := new.tutor_id; end if;          -- empty only while the account is being deleted
+  if tg_op = 'INSERT' or new.instructor_id is not null then new.instructor_id := new.tutor_id; end if;
+  if not trusted and public.is_tutor() and not public.tutor_not_paused() then raise exception 'Your tutor profile is paused'; end if;
+  if new.published and (tg_op = 'INSERT' or not old.published) and not public.tutor_is_open(new.tutor_id) then
+    raise exception 'You can publish a course once the Askolar team lists your tutor profile. Save it as a draft until then.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists courses_a_tutor_guard on public.courses;       -- "a": before the other guards of this table
+create trigger courses_a_tutor_guard before insert or update on public.courses for each row execute function public.guard_tutor_course();
+
+-- a tutor's lectures are online, so they have no room
+create or replace function public.guard_tutor_lesson() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.room <> '' and exists (select 1 from courses where id = new.course_id and tutor_id is not null) then
+    raise exception 'Tutor courses are online. In-person sessions are asked for by a parent in My requests.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists lessons_tutor_guard on public.lessons;
+create trigger lessons_tutor_guard before insert or update of room, course_id on public.lessons for each row execute function public.guard_tutor_lesson();
+
+create or replace function public.tutor_course_changed() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'DELETE' then
+    if old.tutor_id is not null and exists (select 1 from profiles where id = old.tutor_id) then
+      insert into notifications (user_id, kind, title, body, link)
+        select m.user_id, 'tutor.course.closed', 'A tutor course was closed', left(old.title, 200), '#my/tutors/places'
+        from course_members m where m.course_id = old.id and m.status in ('active', 'requested', 'invited');
+      perform audit('tutor.course.delete', 'course', old.id::text, jsonb_build_object('title', old.title), null);
+    end if;
+    return old;
+  end if;
+  if new.tutor_id is not null and ((tg_op = 'INSERT' and new.published) or (tg_op = 'UPDATE' and new.published is distinct from old.published)) then
+    perform audit(case when new.published then 'tutor.course.publish' else 'tutor.course.unpublish' end, 'course', new.id::text, jsonb_build_object('title', new.title), null);
+  end if;
+  return new;
+end $$;
+drop trigger if exists courses_tutor_changed on public.courses;
+create trigger courses_tutor_changed after insert or update on public.courses for each row execute function public.tutor_course_changed();
+drop trigger if exists courses_tutor_deleted on public.courses;
+create trigger courses_tutor_deleted before delete on public.courses for each row execute function public.tutor_course_changed();
+
+-- ---------- Row-level security ----------
+drop policy if exists "courses tutor" on public.courses;
+create policy "courses tutor" on public.courses for all to authenticated
+  using (tutor_id = auth.uid() and public.tutor_not_paused()) with check (tutor_id = auth.uid() and public.tutor_not_paused());
+
+alter table public.course_members enable row level security;
+drop policy if exists "course members read" on public.course_members;
+create policy "course members read" on public.course_members for select to authenticated
+  using (user_id = auth.uid() or public.is_guardian_of(user_id) or public.staff_of_course(course_id));
+revoke all on public.course_members from anon, authenticated;          -- changes only through the functions below
+grant select on public.course_members to authenticated;
+grant all on public.course_members to service_role;
+
+-- work in a tutor's course can be handed in only by its students
+create or replace function public.can_hand_in(p_assignment uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from assignments a join courses c on c.id = a.course_id
+    where a.id = p_assignment and c.tutor_id is not null and not (a.published and public.course_visible(c.id)) and not public.staff_of_course(c.id))
+$$;
+drop policy if exists "submissions tutor course" on public.submissions;
+create policy "submissions tutor course" on public.submissions as restrictive for insert to authenticated with check (public.can_hand_in(assignment_id));
+drop policy if exists "submissions tutor course edit" on public.submissions;
+create policy "submissions tutor course edit" on public.submissions as restrictive for update to authenticated
+  using (public.can_hand_in(assignment_id)) with check (public.can_hand_in(assignment_id));
+
+-- ---------- Saving and marking: the same functions, now also for the course's tutor ----------
+create or replace function public._askolar_patch(p_fn regprocedure, p_pairs text[]) returns void
+language plpgsql as $$
+declare def text := pg_get_functiondef(p_fn); i int;
+begin
+  for i in 1 .. array_length(p_pairs, 1) / 2 loop
+    if position(p_pairs[2*i] in def) > 0 then continue; end if;   -- already done
+    if position(p_pairs[2*i-1] in def) = 0 then raise exception 'Cannot patch %: text not found: %', p_fn, p_pairs[2*i-1]; end if;
+    def := replace(def, p_pairs[2*i-1], p_pairs[2*i]);
+  end loop;
+  execute def;
+end $$;
+select public._askolar_patch('public.save_course_v2(jsonb,jsonb,jsonb,jsonb,jsonb)',
+  array['(is_staff() or is_educator())', '(is_staff() or is_educator() or tutor_not_paused())']);
+-- the mark of the course's own teacher is kept (an independent teacher's marks were dropped since the activities update)
+select public._askolar_patch('public.guard_submission()', array['if public.is_staff() then',
+  'if public.is_staff() or exists (select 1 from assignments a where a.id = new.assignment_id and public.staff_of_course(a.course_id)) then']);
+drop function public._askolar_patch(regprocedure, text[]);
+
+-- ---------- What everyone may read about a tutor's course ----------
+create or replace function public.tutor_course_card(c public.courses) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', c.id, 'title', c.title, 'subject_id', c.subject_id, 'grade', c.grade, 'description', c.description, 'color', c.color, 'logo', to_jsonb(c)->'logo',
+    'meets', c.meets, 'published', c.published, 'tutor_id', c.tutor_id, 'tutor_username', p.username, 'tutor_name', p.full_name,
+    'open', c.published and public.tutor_is_open(c.tutor_id),
+    'weeks', (select count(*) from course_units u where u.course_id = c.id), 'lectures', (select count(*) from lessons l where l.course_id = c.id),
+    'students', (select count(*) from course_members m where m.course_id = c.id and m.status = 'active'))
+  from profiles p where p.id = c.tutor_id
+$$;
+-- the published courses of listed tutors (of one tutor, when named)
+create or replace function public.tutor_courses(p_username text default null) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(public.tutor_course_card(c) order by c.created_at desc), '[]'::jsonb)
+  from courses c join profiles p on p.id = c.tutor_id join tutor_profiles t on t.user_id = c.tutor_id
+  where c.published and t.status = 'approved' and t.listed and p.role = 'tutor' and (p_username is null or p.username = lower(trim(p_username)))
+$$;
+-- one course: its syllabus and the titles of its weeks and lectures, and the visitor's own (or children's) places
+create or replace function public.tutor_course_page(p_course uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select public.tutor_course_card(c) || jsonb_build_object('syllabus', c.syllabus, 'mine', public.staff_of_course(c.id),
+    'units', coalesce((select jsonb_agg(jsonb_build_object('id', u.id, 'title', u.title, 'summary', u.summary, 'starts_on', u.starts_on) order by u.position) from course_units u where u.course_id = c.id), '[]'::jsonb),
+    'lessons', coalesce((select jsonb_agg(jsonb_build_object('unit_id', l.unit_id, 'title', l.title, 'kind', l.kind, 'minutes', l.minutes) order by l.position) from lessons l where l.course_id = c.id), '[]'::jsonb),
+    'places', coalesce((select jsonb_agg(jsonb_build_object('user_id', m.user_id, 'status', m.status)) from course_members m
+                        where m.course_id = c.id and auth.uid() is not null and (m.user_id = auth.uid() or public.is_guardian_of(m.user_id))), '[]'::jsonb))
+  from courses c left join tutor_profiles t on t.user_id = c.tutor_id
+  where c.id = p_course and c.tutor_id is not null and ((c.published and t.listed and public.tutor_is_open(c.tutor_id)) or public.staff_of_course(c.id)
+    or (c.published and exists (select 1 from course_members m where m.course_id = c.id and auth.uid() is not null and (m.user_id = auth.uid() or public.is_guardian_of(m.user_id))
+                 and m.status in ('requested', 'invited', 'active'))))
+$$;
+
+-- ---------- Places: asking, inviting, answering, ending ----------
+create or replace function public.tell_guardians(p_student uuid, p_kind text, p_title text, p_body text) returns void
+language plpgsql security definer set search_path = public as $$
+declare g record;
+begin
+  for g in select guardian_id from guardianships where student_id = p_student and status = 'active' and guardian_id is distinct from auth.uid() loop
+    perform notify(g.guardian_id, p_kind, p_title, p_body, '#my/tutors/places');
+  end loop;
+end $$;
+
+-- A student asks for a place, or a parent asks for a linked child
+create or replace function public.ask_tutor_course(p_course uuid, p_agree boolean default false, p_note text default '', p_student uuid default null) returns text
+language plpgsql security definer set search_path = public as $$
+declare c courses; m course_members; s uuid := coalesce(p_student, auth.uid()); by_parent boolean; st text;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  by_parent := s <> auth.uid();
+  if by_parent and not is_guardian_of(s) then raise exception 'You can ask only for yourself or a child linked to your account'; end if;
+  if not exists (select 1 from profiles where id = s and role = 'student') then raise exception 'Courses are for students. A parent asks for a linked child.'; end if;
+  if not coalesce(p_agree, false) then raise exception 'Read and accept the safety rules first'; end if;
+  perform pg_advisory_xact_lock(hashtext('tutor-place-' || s::text));
+  select * into c from courses where id = p_course and published and tutor_id is not null;
+  select * into m from course_members where course_id = p_course and user_id = s;
+  -- a tutor who hides their profile takes no new requests, but an invitation still counts
+  if c.id is null or not tutor_is_open(c.tutor_id) or (m.status is distinct from 'invited' and not exists (select 1 from tutor_profiles where user_id = c.tutor_id and listed)) then
+    raise exception 'This course is not open';
+  end if;
+  if m.status = 'active' then raise exception 'This student already has a place'; end if;
+  if m.status = 'requested' then raise exception 'You already asked. Wait for the tutor to answer.'; end if;
+  if m.status = 'removed' then raise exception 'The tutor ended this place. Ask the tutor to invite you again.'; end if;
+  if m.status = 'stopped' and not by_parent then raise exception 'A parent ended this place, so a parent has to ask again'; end if;
+  if m.status is distinct from 'invited' and (select count(*) from course_members where user_id = s and status = 'requested') >= 5 then
+    raise exception 'You have 5 requests waiting for an answer. Wait for a tutor to reply first.';
+  end if;
+  st := case when m.status = 'invited' then 'active' else 'requested' end;        -- an invitation is the tutor's yes
+  insert into course_members (course_id, user_id, status, note, agreed_at, changed_by) values (c.id, s, st, left(trim(coalesce(p_note, '')), 500), now(), auth.uid())
+  on conflict (course_id, user_id) do update set status = excluded.status, note = excluded.note, agreed_at = now(), changed_by = auth.uid(), updated_at = now();
+  perform notify(c.tutor_id, case st when 'active' then 'tutor.course.joined' else 'tutor.course.request' end,
+    case st when 'active' then 'A student accepted your invitation' else 'A student asks for a place in your course' end, c.title, '#my/tutors/courses/' || c.id);
+  perform tell_guardians(s, 'tutor.course.guardian', case st when 'active' then 'Your child joined a tutor course' else 'Your child asked for a place in a tutor course' end, c.title);
+  if by_parent then perform notify(s, 'tutor.course.asked', 'A parent asked for a place for you', c.title, '#my/tutors/places'); end if;
+  return st;
+end $$;
+
+-- The tutor invites someone whose request for sessions they accepted. A student gets an invitation; a parent gets
+-- a message with the course, and asks for the child themself.
+create or replace function public.invite_tutor_course(p_course uuid, p_request uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare c courses; r tutor_requests; m course_members;
+begin
+  select * into c from courses where id = p_course and tutor_id = auth.uid();
+  if c.id is null or not tutor_not_paused() then raise exception 'Course not found'; end if;
+  if not c.published then raise exception 'Publish the course first'; end if;
+  if not tutor_is_open(c.tutor_id) then raise exception 'This course is not open'; end if;
+  select * into r from tutor_requests where id = p_request and tutor_id = auth.uid() and status in ('accepted', 'completed');
+  if r.id is null then raise exception 'You can invite only people whose request for sessions you accepted'; end if;
+  if (select role from profiles where id = r.requester_id) <> 'student' then
+    if exists (select 1 from notifications where user_id = r.requester_id and kind = 'tutor.course.invited' and link = '#tutor-course/' || c.id and created_at > now() - interval '7 days') then
+      raise exception 'You told this family about the course in the last 7 days';
+    end if;
+    perform notify(r.requester_id, 'tutor.course.invited', 'A tutor invites your child to a course', c.title, '#tutor-course/' || c.id);
+    return 'told';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('tutor-place-' || r.requester_id::text));
+  select * into m from course_members where course_id = c.id and user_id = r.requester_id;
+  if m.status = 'active' then raise exception 'This student already has a place'; end if;
+  if m.status = 'invited' then raise exception 'You already invited this student'; end if;
+  if m.status = 'requested' then raise exception 'This student already asked: accept the request'; end if;
+  if m.status = 'stopped' then raise exception 'A parent ended this place, so a parent has to ask again'; end if;
+  if m.status = 'declined' and m.changed_by = m.user_id and m.updated_at > now() - interval '7 days' then raise exception 'This student said no. You can invite again after 7 days.'; end if;
+  insert into course_members (course_id, user_id, status, changed_by) values (c.id, r.requester_id, 'invited', auth.uid())
+  on conflict (course_id, user_id) do update set status = 'invited', note = '', agreed_at = null, changed_by = auth.uid(), updated_at = now();
+  perform notify(r.requester_id, 'tutor.course.invited', 'A tutor invites you to a course', c.title, '#tutor-course/' || c.id);
+  perform tell_guardians(r.requester_id, 'tutor.course.guardian', 'A tutor invited your child to a course', c.title);
+  return 'invited';
+end $$;
+
+-- Answering and ending. The tutor: accept, decline, take back an invitation, remove. The student: say no, leave. A linked parent: stop.
+create or replace function public.set_course_place(p_course uuid, p_user uuid, p_status text) returns void
+language plpgsql security definer set search_path = public as $$
+declare c courses; m course_members; side text;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  select * into m from course_members where course_id = p_course and user_id = p_user for update;
+  select * into c from courses where id = p_course;
+  side := case when m.user_id is null then null when m.user_id = auth.uid() then 'student'
+    when c.tutor_id = auth.uid() and tutor_not_paused() then 'tutor' when is_guardian_of(m.user_id) then 'parent' when is_platform_admin() then 'tutor' end;
+  if side is null then raise exception 'Place not found'; end if;
+  if not coalesce(case side
+    when 'tutor' then (m.status = 'requested' and p_status in ('active', 'declined')) or (m.status = 'invited' and p_status = 'declined') or (m.status = 'active' and p_status = 'removed')
+    when 'student' then (m.status = 'invited' and p_status = 'declined') or (m.status in ('active', 'requested') and p_status = 'left')
+    else m.status in ('active', 'requested', 'invited') and p_status = 'stopped' end, false) then
+    raise exception 'That change is not possible now';
+  end if;
+  if p_status = 'active' and not (c.published and tutor_is_open(c.tutor_id)) then raise exception 'This course is not open'; end if;
+  update course_members set status = p_status, changed_by = auth.uid(), updated_at = now() where course_id = p_course and user_id = p_user;
+  if side = 'tutor' then
+    perform notify(p_user, case p_status when 'active' then 'tutor.course.accepted' when 'declined' then 'tutor.course.declined' else 'tutor.course.ended' end,
+      case when p_status = 'active' then 'You have a place in a tutor course' when m.status = 'invited' then 'A tutor took back an invitation' when p_status = 'declined' then 'The tutor could not give you a place' else 'Your place in a tutor course ended' end,
+      c.title, case when p_status = 'active' then '#course-' || c.id else '#my/tutors/places' end);
+    if m.status <> 'invited' then
+      perform tell_guardians(p_user, 'tutor.course.guardian', case p_status when 'active' then 'Your child has a place in a tutor course' when 'declined' then 'The tutor could not give your child a place' else 'Your child''s place in a tutor course ended' end, c.title);
+    end if;
+  else
+    perform notify(c.tutor_id, 'tutor.course.ended', case when p_status = 'declined' then 'A student said no to your invitation' when m.status = 'requested' then 'A student took back a request' else 'A student left your course' end, c.title, '#my/tutors/courses/' || c.id);
+    if side = 'parent' then perform notify(p_user, 'tutor.course.ended', 'A parent ended your place in a tutor course', c.title, '#my/tutors/places'); end if;
+  end if;
+  if p_status in ('removed', 'stopped') then perform audit('tutor.course.' || p_status, 'course', c.id::text, jsonb_build_object('user', p_user, 'was', m.status), null); end if;
+end $$;
+
+-- The students of one course, for its tutor: a child's name is shortened, as everywhere for tutors
+create or replace function public.tutor_course_people(p_course uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select case when public.staff_of_course(p_course) and exists (select 1 from courses where id = p_course and tutor_id is not null) then
+    coalesce((select jsonb_agg(jsonb_build_object('user_id', m.user_id, 'name', display_name(m.user_id), 'grade', p.grade, 'status', m.status, 'note', m.note, 'updated_at', m.updated_at,
+        'done', (select count(*) from lesson_progress lp where lp.course_id = p_course and lp.user_id = m.user_id)) order by m.updated_at desc)
+      from course_members m join profiles p on p.id = m.user_id where m.course_id = p_course), '[]'::jsonb) end
+$$;
+-- My places (a student), or my linked children's (a parent)
+create or replace function public.my_course_places() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(public.tutor_course_card(c) || jsonb_build_object('user_id', m.user_id, 'student', display_name(m.user_id), 'status', m.status, 'updated_at', m.updated_at,
+      'done', (select count(*) from lesson_progress lp where lp.course_id = c.id and lp.user_id = m.user_id)) order by m.updated_at desc), '[]'::jsonb)
+  from course_members m join courses c on c.id = m.course_id
+  where auth.uid() is not null and (m.user_id = auth.uid() or public.is_guardian_of(m.user_id))
+$$;
+-- The tutor's own courses, with how many people wait for an answer
+create or replace function public.my_tutor_courses() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(public.tutor_course_card(c) || jsonb_build_object('waiting', (select count(*) from course_members m where m.course_id = c.id and m.status = 'requested')) order by c.created_at desc), '[]'::jsonb)
+  from courses c where c.tutor_id = auth.uid() and public.tutor_not_paused()
+$$;
+
+-- ---------- Permissions ----------
+grant execute on function public.staff_of_course(uuid), public.course_visible(uuid), public.tutor_courses(text), public.tutor_course_page(uuid) to anon, authenticated, service_role;
+revoke execute on function public.tutor_not_paused(), public.can_hand_in(uuid), public.ask_tutor_course(uuid, boolean, text, uuid), public.invite_tutor_course(uuid, uuid),
+  public.set_course_place(uuid, uuid, text), public.tutor_course_people(uuid), public.my_course_places(), public.my_tutor_courses() from public, anon;
+grant execute on function public.tutor_not_paused(), public.can_hand_in(uuid), public.ask_tutor_course(uuid, boolean, text, uuid), public.invite_tutor_course(uuid, uuid),
+  public.set_course_place(uuid, uuid, text), public.tutor_course_people(uuid), public.my_course_places(), public.my_tutor_courses() to authenticated, service_role;
+revoke execute on function public.tutor_course_card(public.courses), public.tutor_is_open(uuid), public.tell_guardians(uuid, text, text, text),
+  public.guard_tutor_course(), public.guard_tutor_lesson(), public.tutor_course_changed() from public, anon, authenticated;
+notify pgrst, 'reload schema';
+
+-- Check: this should say 73.
 select count(*) as tables_found from information_schema.tables
- where table_schema = 'public' and table_name in ('profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam_questions', 'attempts', 'certificates', 'app_settings', 'ai_usage', 'courses', 'lessons', 'assignments', 'submissions', 'classes', 'class_members', 'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports', 'challenges', 'challenge_keys', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes', 'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports', 'school_requests', 'school_pages', 'school_secrets', 'tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews', 'school_terms', 'school_sections', 'section_members', 'attendance', 'assessments', 'assessment_scores', 'report_cards', 'family_codes', 'school_events', 'competitions', 'competition_questions', 'competition_keys', 'competition_entries', 'assignment_keys', 'course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements');
+ where table_schema = 'public' and table_name in ('profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam_questions', 'attempts', 'certificates', 'app_settings', 'ai_usage', 'courses', 'lessons', 'assignments', 'submissions', 'classes', 'class_members', 'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports', 'challenges', 'challenge_keys', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes', 'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports', 'school_requests', 'school_pages', 'school_secrets', 'tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews', 'school_terms', 'school_sections', 'section_members', 'attendance', 'assessments', 'assessment_scores', 'report_cards', 'family_codes', 'school_events', 'competitions', 'competition_questions', 'competition_keys', 'competition_entries', 'assignment_keys', 'course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements', 'course_members', 'community_requests', 'community_posts', 'community_comments', 'community_likes', 'competition_teams');

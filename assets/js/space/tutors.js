@@ -82,6 +82,7 @@ const overrideLanding = () => {
     el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Askolar team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
         visual: visual + `<div class="lfloat a">${ico('shield')}<span><b>ID and reference checked</b><small>by the Askolar team</small></span></div>` }) +
       L.sec('Find a tutor', `${list.length} checked tutor${list.length === 1 ? '' : 's'}`, '<div class="tfind"></div>') +
+      '<div class="tcland"></div>' +
       L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
         ['Agree', 'When the tutor accepts, you write to each other in Askolar and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
       L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Askolar team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
@@ -91,6 +92,7 @@ const overrideLanding = () => {
       L.sec('Questions', '', L.faq([['Does Askolar take payments?', 'No. A tutor may show a price for information; you agree on it with the tutor.'], ['How do I become a tutor?', 'Create a tutor account, write your profile and accept the tutor agreement. The Askolar team then meets you to check your ID and calls a reference.'],
         ['Can my child ask for a tutor?', 'Yes, for online sessions. For in-person sessions, a parent makes an Askolar account and asks.']])) + L.others('tutors');
     finder(el.querySelector('.tfind'));
+    if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcland'), { wrap: h => L.sec('Online courses by tutors', 'Weekly lectures you follow in your own time. Read what a course covers, then ask for a place.', h) });
   } });
 };
 overrideLanding();
@@ -113,6 +115,7 @@ STEM.pages.push({
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Askolar team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
         <section><h3>About</h3>${ui.richText(t.bio || '')}
+          <div class="tcbox"></div>
           ${t.review_list && t.review_list.length ? `<h3>Reviews</h3><div class="treviews">${t.review_list.map(r => `<article>${stars(r.stars)}<p>${E(r.comment || '')}</p><small>${E(r.author)} · ${E(ui.fmtDate(r.created_at))}</small></article>`).join('')}</div>` : ''}</section>
         <aside class="tfacts">
           <div><span>Teaches</span><p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p></div>
@@ -124,6 +127,7 @@ STEM.pages.push({
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
     const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
+    if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcbox'), { username, title: '<h3>Courses</h3>' });
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });
     el.querySelector('.rep').onclick = () => STEM.reportDialog ? STEM.reportDialog({ target_type: 'tutor_profile', target_id: t.user_id, target_label: t.full_name, target_link: '#tutor/' + t.username }) : ui.toast('Write to the Askolar team about this profile.');
   }
@@ -262,7 +266,7 @@ add('requests', async el => {
       const act = async (st, note) => { try { await store().setTutorRequest(r.id, st, note); ui.toast({ accepted: 'Accepted. You can now write to each other.', declined: 'Declined', completed: 'Marked as finished', cancelled: 'Cancelled' }[st]); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
       if (r.status === 'requested') { acts.innerHTML = '<input class="tnote" maxlength="500" placeholder="A short note (optional)" aria-label="Note"><button class="btn y sm ac">Accept</button><button class="btn ghost sm dc">Decline</button>';
         acts.querySelector('.ac').onclick = () => act('accepted', acts.querySelector('.tnote').value); acts.querySelector('.dc').onclick = () => act('declined', acts.querySelector('.tnote').value); }
-      if (r.status === 'accepted') { acts.innerHTML = '<button class="btn ghost sm cv">Messages</button><button class="btn ghost sm fin">Mark as finished</button><button class="btn ghost sm cn">Cancel</button>';
+      if (r.status === 'accepted') { acts.innerHTML = '<button class="btn ghost sm cv">Messages</button><a class="btn ghost sm" href="#my/tutors/courses">Invite to a course</a><button class="btn ghost sm fin">Mark as finished</button><button class="btn ghost sm cn">Cancel</button>';
         acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.fin').onclick = () => act('completed'); acts.querySelector('.cn').onclick = async () => { if (await ui.confirm('Cancel these sessions?', 'Cancel sessions', true)) act('cancelled'); }; }
       if (r.status === 'completed') { acts.innerHTML = '<button class="btn ghost sm cv">Messages</button>'; acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); } }); };
   el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { rtab = b.dataset.t; el.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); draw(); });

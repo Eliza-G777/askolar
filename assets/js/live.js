@@ -16,7 +16,7 @@ const LIVE = new Set(['dashboard', 'my', 'class', 'classes', 'competitions', 'co
 // Tables whose changes are worth a redraw. Answer keys, secrets, audit logs and usage counters are never listened to.
 const TABLES = ['class_posts', 'post_comments', 'assignments', 'submissions', 'attendance', 'assessment_scores', 'report_cards', 'attempts', 'exams',
   'competitions', 'competition_entries', 'tutor_requests', 'tutor_messages', 'school_events', 'school_requests', 'memberships', 'class_members',
-  'news', 'lab_reports', 'projects', 'certificates', 'course_announcements', 'lecture_questions', 'lessons', 'course_units'];
+  'news', 'lab_reports', 'projects', 'certificates', 'course_announcements', 'lecture_questions', 'lessons', 'course_units', 'community_posts', 'community_comments'];
 const POLL_MS = 60000, STALE_MS = 3 * 60000, SAFE_MS = 15 * 60000;
 
 let touched = false, pending = false, lastDraw = Date.now(), hiddenAt = 0, channel = null, rtOK = false, debounce = null, pill = null, chUser = '';

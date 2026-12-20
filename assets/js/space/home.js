@@ -26,7 +26,7 @@ STEM.journeyData = async () => {
   prog.forEach(p => { const l = lab(p.lab_id); if (!l) return; const s = subj(l.subject_id);
     ev.push({ at: p.first_at || p.last_at, kind: 'lab', icon: 'flask', color: s.color, title: `Opened ${l.title}`, sub: s.name, href: '#' + l.id });
     if (p.completed) ev.push({ at: p.last_at, kind: 'done', icon: 'check', color: '#16a34a', title: `Finished ${l.title}`, sub: s.name, href: '#' + l.id, big: true }); });
-  certs.forEach(c => ev.push({ at: c.issued_at, kind: 'cert', icon: 'award', color: '#7c3aed', title: `Certificate: ${c.level ? c.level[0].toUpperCase() + c.level.slice(1) : ''} ${subj(c.subject_id).name}`, sub: 'Code ' + c.code, href: '#certificates', big: true }));
+  certs.forEach(c => ev.push({ at: c.issued_at, kind: 'cert', icon: 'award', color: '#7c3aed', title: `Certificate: ${ui.levelName(c.subject_id, c.level)} · ${c.title || subj(c.subject_id).name}`, sub: 'Code ' + c.code, href: '#certificates', big: true }));
   projects.forEach(p => ev.push({ at: p.created_at || p.updated_at, kind: 'project', icon: 'cube', color: '#ea580c', title: `Made ${p.title || 'a project'}`, sub: p.is_public ? 'Published' : 'Draft', href: '#project-' + p.id }));
   subs.forEach(s => ev.push({ at: s.submitted_at, kind: 'work', icon: 'file', color: '#4f46e5', title: s.grade != null ? 'Work marked' : 'Handed in work', sub: s.grade != null ? `Grade ${s.grade}` : 'Waiting for the teacher', href: '#assignment-' + s.assignment_id }));
   attempts.forEach(a => ev.push({ at: a.submitted_at || a.created_at, kind: 'exam', icon: 'edit', color: '#0891b2', title: `Exam: ${Math.round(+a.percent || pct(a.score, a.max_score))}%`, sub: a.passed ? 'Passed' : 'Keep practising', href: '#exams', big: !!a.passed }));
@@ -73,7 +73,7 @@ const studentHome = async (el, u) => {
     return `<a class="ccont" href="#${E(l.id)}" style="--pc:${s.color}"><span class="ccvis">${ico('flask')}<i></i><i></i></span><span class="cctag">${E(s.name)}</span><b>${E(l.title)}</b><span class="pbar"><i style="width:${q}%"></i></span><small>${p.completed ? 'Finished' : 'Opened ' + E(ago(p.last_at))}</small></a>`; };
   const tile = (href, icon, color, top2, name) => `<a class="htile" href="${href}" style="--pc:${color}"><span class="hti">${ico(icon)}</span><span><small>${top2}</small><b>${name}</b></span>${ico('arrow', 'hta')}</a>`;
   el.innerHTML = `<div class="uhome"><div class="hmain">
-    <section class="hhero"><div><p class="hkick">${E(u.grade ? u.grade + ' · ' : '')}${sc ? E(sc.name) : 'Your learning space'}</p><h2>${hello()}, ${first(u)}!</h2>
+    <section class="hhero"><div><p class="hkick">${E(u.grade ? u.grade + ' · ' : '')}${sc ? E(sc.name) + STEM.demoTag(sc) : 'Your learning space'}</p><h2>${hello()}, ${first(u)}!</h2>
       <div class="hpick"><small>${hero.kick}</small><b>${hero.title}</b><span>${hero.sub}</span></div><a class="btn hbtn" href="${E(hero.href)}">${hero.cta} ${ico('arrow')}</a></div>
       <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('flask')}</div></section>
     <div class="htiles">${tile('#my/academy', 'academy', '#4f46e5', `${todo.length} to do`, 'Learn')}${tile('#my/labs', 'flask', '#2563eb', `${done}/${labs.length} labs finished`, 'Labs')}
@@ -102,7 +102,7 @@ const teacherHome = async (el, u) => {
   const people = low.length ? await safe(() => store().listProfiles(), []) : [], who = id => (people.find(p => p.id === id) || {}).full_name || 'A student';
   const mine = classes.filter(c => !c.archived);
   el.innerHTML = `<div class="uhome"><div class="hmain">
-    <section class="hhero teach"><div><p class="hkick">${sc ? E(sc.name) : 'Your classroom'}</p><h2>${hello()}, ${first(u)}!</h2>
+    <section class="hhero teach"><div><p class="hkick">${sc ? E(sc.name) + STEM.demoTag(sc) : 'Your classroom'}</p><h2>${hello()}, ${first(u)}!</h2>
       <div class="hpick"><small>Today</small><b>${tomark.length ? `${tomark.length} piece${tomark.length === 1 ? '' : 's'} of work to mark` : 'All work is marked'}</b><span>${mine.length} class${mine.length === 1 ? '' : 'es'}${events.length ? ` · next: ${E(events[0].title)}` : ''}</span></div>
       <div class="row">${tomark.length ? `<a class="btn hbtn" href="#my/academy/marking">Mark work ${ico('arrow')}</a>` : ''}${sc ? `<a class="btn hbtn2" href="#my/academy/attendance">Take attendance</a>` : `<a class="btn hbtn2" href="#learn">Build an activity</a>`}</div></div>
       <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('users')}</div></section>

@@ -10,7 +10,7 @@ const ui = STEM.ui = {
   fmtDate: d => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T12:00:00' : d); return isNaN(t) ? E(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); },
   fmtDur: s => { s = Math.round(s || 0); if (s < 60) return s + ' s'; const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; },
   pct: (a, b) => b ? Math.round(100 * a / b) : 0,
-  subj: id => STEM.state.subjects.find(s => s.id === (id === 'electricity' ? 'physics' : id)) || { id, name: id === 'all' ? 'All subjects' : (id || 'General'), color: '#5a6278', am: '' },
+  subj: id => String(id).startsWith('competition:') ? { id, name: 'Competition', color: '#e11d48', am: '' } : STEM.state.subjects.find(s => s.id === (id === 'electricity' ? 'physics' : id)) || { id, name: id === 'all' ? 'All subjects' : (id || 'General'), color: '#5a6278', am: '' },
   // readable text colour on a background colour
   onColor: hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#fff'; const n = parseInt(m[1], 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#141a2c' : '#fff'; },
   icon: id => STEM.ICONS[id] || STEM.ICONS.default,
@@ -24,7 +24,7 @@ const ui = STEM.ui = {
   // a school admin: manages their school's site, pages and people (the platform admin is one for their own school)
   isSchoolAdmin: () => !!STEM.state.mySchool && !!STEM.state.mySchool.admin,
   inSchool: () => !!STEM.state.mySchool,
-  levelName: (sub, l) => sub === 'all' ? STEM.LEVELS.scholar.name : (STEM.LEVELS[l] || {}).name || '',
+  levelName: (sub, l) => String(sub).startsWith('competition:') ? { 1: 'Took part', 2: 'Finalist', 3: 'Prize winner' }[l] || '' : sub === 'all' ? STEM.LEVELS.scholar.name : (STEM.LEVELS[l] || {}).name || '',
   levelColor: (sub, l) => sub === 'all' ? STEM.LEVELS.scholar.color : (STEM.LEVELS[l] || {}).color || '#888',
   grades: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
 

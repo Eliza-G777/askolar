@@ -92,11 +92,16 @@ const demo = s => {
   const cSchool = c => !c ? null : c.school_id === undefined || c.school_id === 'school-1' ? S1() : c.school_id;
   const U = id => (db().users || []).find(u => u.id === id) || {};
   const isTeach = () => !!me() && ['teacher', 'admin', 'educator'].includes(me().role);
-  const staffOf = c => !!c && isTeach() && (S.staffIn(cSchool(c)) || c.created_by === me().id);
+  const staffOf = c => !!c && !!c.tutor_id ? S.ownsCourse(c) || (!!me() && me().role === 'admin') : !!c && isTeach() && (S.staffIn(cSchool(c)) || c.created_by === me().id);
   const sectionOk = c => { const secs = T().course_sections.filter(x => x.course_id === c.id).map(x => x.section_id);
     return !secs.length || staffOf(c) || S.staffIn(cSchool(c)) || (db().section_members || []).some(m => m.user_id === (me() || {}).id && secs.includes(m.section_id)); };
   const course = id => (db().courses || []).find(c => c.id === id);
-  const visible = c => !!c && !!me() && (staffOf(c) || (c.published && (cSchool(c) === null || cSchool(c) === S.schoolOf(me())) && sectionOk(c)));
+  // a tutor's course is online, and is published only once the Askolar team lists the tutor
+  const checkTutorCourse = (c, old, ls) => { const t = (db().tutor_profiles || []).find(x => x.user_id === (old ? old.tutor_id : me().id)) || {};
+    if (me().role === 'tutor' && t.status === 'suspended') throw new Error('Your tutor profile is paused');
+    if (ls.some(l => l.room)) throw new Error('Tutor courses are online. In-person sessions are asked for by a parent in My requests.');
+    if (c.published && !(old && old.published) && t.status !== 'approved') throw new Error('You can publish a course once the Askolar team lists your tutor profile. Save it as a draft until then.'); };
+  const visible = c => !!c && !!me() && (c.tutor_id ? S.courseVisible(c) : staffOf(c) || (c.published && (cSchool(c) === null || cSchool(c) === S.schoolOf(me())) && sectionOk(c)));
   const lesson = id => (db().lessons || []).find(l => l.id === id);
   const isOpen = l => !!l && (staffOf(course(l.course_id)) || ((!l.release_at || new Date(l.release_at) <= Date.now()) && visible(course(l.course_id))));
   const short = u => { const p = String(u.full_name || u.username || '').trim().split(/\s+/); return p[0] + (p[1] ? ' ' + p[1][0] + '.' : ''); };
@@ -160,7 +165,8 @@ const demo = s => {
       T(); const old = courseIn.id && course(courseIn.id);
       if (old && !staffOf(old)) throw new Error('You can only change your own school\'s courses');
       const us = unitsOk(units), ids = new Set(us.map(u => u.id)), ls = lessons.map(l => lessonOk(l, ids)), f = courseFields(courseIn);
-      if (f.instructor_id && !(U(f.instructor_id).role && ['teacher', 'admin', 'educator'].includes(U(f.instructor_id).role))) throw new Error('The instructor must be a teacher of this school');
+      if ((me() || {}).role === 'tutor' || (old && old.tutor_id)) { f.instructor_id = old ? old.tutor_id : me().id; f.term_id = null; sections = null; checkTutorCourse(courseIn, old, ls); }
+      else if (f.instructor_id && !(U(f.instructor_id).role && ['teacher', 'admin', 'educator'].includes(U(f.instructor_id).role))) throw new Error('The instructor must be a teacher of this school');
       if (us.some(u => T().course_units.some(x => x.id === u.id && x.course_id !== courseIn.id))) throw new Error('That unit belongs to another course');
       if (ls.some(l => (db().lessons || []).some(x => x.id === l.id && x.course_id !== courseIn.id))) throw new Error('That lesson belongs to another course');
       const id = await base.saveCourse(courseIn, ls, assignments);
@@ -203,6 +209,7 @@ const demo = s => {
     courseAnnouncements: courseId => run(() => { const c = course(courseId); if (!visible(c)) return []; return T().course_announcements.filter(a => a.course_id === courseId).sort((a, b) => (b.pinned - a.pinned) || String(b.created_at).localeCompare(String(a.created_at))); }),
     postAnnouncement: (courseId, a) => run(() => { const c = course(courseId); if (!staffOf(c)) throw new Error('Only the course\'s teachers can post announcements'); const title = String(a.title || '').trim(); if (!title) throw new Error('Give the announcement a title');
       T().course_announcements.push({ id: uid(), course_id: courseId, author_id: me().id, title: title.slice(0, 120), body: String(a.body || '').slice(0, 5000), pinned: !!a.pinned, created_at: nowISO() });
+      if (c.tutor_id) { if (c.published) (db().course_members || []).filter(m => m.course_id === c.id && m.status === 'active').forEach(m => STEM.demoNotify(m.user_id, 'course.announcement', title, String(a.body || '').slice(0, 1000), '#course-' + courseId)); return; }
       const sc = cSchool(c), secs = T().course_sections.filter(x => x.course_id === courseId).map(x => x.section_id);
       (db().users || []).filter(u => u.role === 'student' && u.id !== me().id && (sc ? S.schoolOf(u) === sc : (db().lesson_progress || []).some(p => p.user_id === u.id && p.course_id === courseId))
         && (!secs.length || (db().section_members || []).some(m => m.user_id === u.id && secs.includes(m.section_id))))

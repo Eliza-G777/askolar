@@ -8,7 +8,7 @@ const ui = STEM.ui, { E, subj, fmtDate } = ui, store = () => STEM.store, ico = (
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cc = c => c && c.subject_id && (subj(c.subject_id) || {}).color ? subj(c.subject_id).color : ((c && c.color) || '#1b3a8c');
 const me = () => STEM.state.user || {};
-const canEdit = c => ui.isStaff() && (me().role === 'admin' || c.created_by === me().id || (!!c.school_id && c.school_id === me().school_id) || (c.school_id === undefined && me().role === 'teacher'));
+const canEdit = c => c.tutor_id ? me().role === 'admin' || (me().role === 'tutor' && c.tutor_id === me().id) : ui.isStaff() && (me().role === 'admin' || c.created_by === me().id || (!!c.school_id && c.school_id === me().school_id) || (c.school_id === undefined && me().role === 'teacher'));
 const KIND = Object.fromEntries(STEM.LECTURE_KINDS);
 const KICO = { lecture: 'megaphone', lesson: 'book', tutorial: 'users', lab: 'flask', reading: 'file' };
 
@@ -43,17 +43,20 @@ const groups = (units, outline) => { const g = units.map(u => ({ u, items: outli
 /* ================= Course home ================= */
 const TABS = [['overview', 'Overview', 'grid'], ['lectures', 'Lectures', 'megaphone'], ['assignments', 'Assignments', 'file'], ['announcements', 'Announcements', 'bell'], ['syllabus', 'Syllabus', 'book']];
 STEM.pages.push({
-  name: 'course', roles: ['student', 'teacher', 'admin', 'educator'],
+  name: 'course', roles: ['student', 'teacher', 'admin', 'educator', 'tutor'],
   match: r => { const m = /^course-([0-9a-f-]{36})(?:\/(\w+))?$/i.exec(r); return m && UUID.test(m[1]) ? { id: m[1], tab: TABS.some(t => t[0] === m[2]) ? m[2] : 'overview' } : null; },
   async render(el, { id, tab }) {
-    let d; try { d = await store().getCourse(id); } catch (e) { el.innerHTML = ui.band('Course not found') + '<div class="band"><div class="wrap"><a href="#learn">All courses</a></div></div>'; return; }
+    let d; try { d = await store().getCourse(id); } catch (e) {
+      // a tutor's course without a place: show what it is and how to ask for a place
+      const tc = store().tutorCoursePage && await store().tutorCoursePage(id).catch(() => null); if (tc) { location.replace('#tutor-course/' + id); return; }
+      el.innerHTML = ui.band('Course not found') + '<div class="band"><div class="wrap"><a href="#learn">All courses</a></div></div>'; return; }
     const { course: c, assignments, units, outline, teachers } = d, edit = canEdit(c), col = cc(c);
     const [prog, subs, news, terms] = await Promise.all([store().myLessonProgress(), store().mySubmissions().catch(() => []), store().courseAnnouncements(id), c.term_id && store().listTerms ? store().listTerms(c.school_id).catch(() => []) : []]);
     const done = new Set(prog.filter(p => p.course_id === id).map(p => p.lesson_id)), term = (terms || []).find(t => t.id === c.term_id);
     const now = Date.now(), next = outline.find(o => o.scheduled_at && new Date(o.scheduled_at).getTime() + (o.minutes || 45) * 6e4 > now);
     const resume = outline.find(o => o.open && !done.has(o.id)), openN = outline.filter(o => o.open).length;
     const thisUnit = units.filter(u => u.starts_on && u.starts_on <= new Date().toISOString().slice(0, 10)).pop() || units[0];
-    const instructor = teachers[c.instructor_id];
+    const instructor = teachers[c.instructor_id], tutors = !c.tutor_id ? '#learn' : me().role === 'tutor' ? '#my/tutors/courses' : me().role === 'student' ? '#my/tutors/places' : '#learn';
     const sub = aid => subs.find(s => s.assignment_id === aid);
     const row = o => { const st = done.has(o.id) ? 'done' : o.open ? 'open' : 'locked';
       const inner = `<span class="lhk">${ico(st === 'done' ? 'check' : st === 'locked' ? 'key' : KICO[o.kind] || 'book')}</span><span class="lhrt"><b>${E(o.title)}</b><small>${E(label(o, outline))} · ${o.minutes || 45} min${o.scheduled_at ? ' · ' + E(when(o.scheduled_at)) : ''}${o.room ? ' · ' + E(o.room) : ''}${o.lecturer_id && o.lecturer_id !== c.instructor_id && teachers[o.lecturer_id] ? ' · ' + E(teachers[o.lecturer_id]) : ''}</small></span>
@@ -81,17 +84,17 @@ STEM.pages.push({
       syllabus: sylHTML(true) || `<p class="empty">The syllabus has not been written yet.${edit ? ` <a href="#course-edit-${E(id)}">Write it</a>` : ''}</p>`
     };
     el.innerHTML = `<div class="lhhero" style="--c:${E(col)}"><div class="wrap">
-        <a class="lhback" href="#learn">${ico('arrow', 'flip')} All courses</a>
-        <div class="lhhead"><div>${STEM.logos ? STEM.logos.html(c.logo, col, c.subject_id, 'logo') : ''}<p class="lhkick">${[c.code, subj(c.subject_id).name, term && term.name].filter(Boolean).map(E).join(' · ')}${c.published ? '' : ' · <b>Draft</b>'}</p>
+        <a class="lhback" href="${tutors}">${ico('arrow', 'flip')} ${c.tutor_id ? 'Tutor courses' : 'All courses'}</a>
+        <div class="lhhead"><div>${STEM.logos ? STEM.logos.html(c.logo, col, c.subject_id, 'logo') : ''}<p class="lhkick">${[c.code, subj(c.subject_id).name, term && term.name].filter(Boolean).map(E).join(' · ')}${c.tutor_id ? ' · Tutor course' : ''}${c.published ? '' : ' · <b>Draft</b>'}</p>
           <h1>${E(c.title)}</h1><p class="lhmeta">${instructor ? `${ico('user')} ${E(instructor)}` : ''}${c.meets ? ` <span>${ico('clock')} ${E(c.meets)}</span>` : ''}</p></div>
           <div class="lhprog"><div class="ring" style="--p:${outline.length ? Math.round(100 * done.size / outline.length) : 0}"><b>${done.size}</b><small>of ${outline.length}</small></div><span>${openN < outline.length ? `${openN} open · ${outline.length - openN} coming` : 'lectures attended'}</span>
             ${resume ? `<a class="btn y" href="#lesson-${E(id)}-${E(resume.id)}">${done.size ? 'Continue' : 'Start'}: ${E(resume.title)}</a>` : ''}</div></div>
-        ${edit ? `<div class="row lhstaff"><a class="btn sm" href="#course-edit-${E(id)}">${ico('edit')} Edit course</a><a class="btn ghost sm" href="#course-report-${E(id)}">${ico('chart')} Progress report</a><button class="btn ghost sm del">${ico('trash')} Delete</button></div>` : ''}
+        ${edit ? `<div class="row lhstaff"><a class="btn sm" href="#course-edit-${E(id)}">${ico('edit')} Edit course</a>${c.tutor_id && me().role === 'tutor' ? `<a class="btn ghost sm" href="#my/tutors/courses/${E(id)}">${ico('users')} Students</a>` : ''}<a class="btn ghost sm" href="#course-report-${E(id)}">${ico('chart')} Progress report</a><button class="btn ghost sm del">${ico('trash')} Delete</button></div>` : ''}
         <nav class="lhtabs" role="tablist">${TABS.map(([k, t, i]) => `<a role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" href="#course-${E(id)}${k === 'overview' ? '' : '/' + k}">${ico(i)} ${t}${k === 'announcements' && news.length ? ` <span class="ct">${news.length}</span>` : k === 'assignments' && assignments.length ? ` <span class="ct">${assignments.length}</span>` : ''}</a>`).join('')}</nav>
       </div></div>
       <div class="band lhbody" style="--c:${E(col)}"><div class="wrap">${panes[tab]}</div></div>`;
     const del = el.querySelector('.del');
-    if (del) del.onclick = async () => { if (!await ui.confirm('Delete this course with all its lectures, assignments, questions and student work?', 'Delete', true)) return; try { await store().deleteCourse(id); ui.toast('Course deleted'); location.hash = 'learn'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+    if (del) del.onclick = async () => { if (!await ui.confirm('Delete this course with all its lectures, assignments, questions and student work?', 'Delete', true)) return; try { await store().deleteCourse(id); ui.toast('Course deleted'); location.hash = tutors.slice(1); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
     const post = el.querySelector('.lhpost');
     if (post) post.onsubmit = async e => { e.preventDefault(); try { await store().postAnnouncement(id, { title: post.title.value, body: post.body.value, pinned: post.pinned.checked }); ui.toast('Posted. Students have been told.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
     el.querySelectorAll('.delnews').forEach(b => b.onclick = async () => { if (!await ui.confirm('Delete this announcement?', 'Delete', true)) return; try { await store().deleteAnnouncement(b.dataset.id); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
@@ -100,7 +103,7 @@ STEM.pages.push({
 
 /* ================= The lecture theatre ================= */
 STEM.pages.push({
-  name: 'lesson', roles: ['student', 'teacher', 'admin', 'educator'],
+  name: 'lesson', roles: ['student', 'teacher', 'admin', 'educator', 'tutor'],
   match: r => { if (!r.startsWith('lesson-')) return null; const rest = r.slice(7); return UUID.test(rest.slice(0, 36)) && rest[36] === '-' ? { cid: rest.slice(0, 36), lid: rest.slice(37) } : null; },
   async render(el, { cid, lid }) {
     let d; try { d = await store().getCourse(cid); } catch (e) { el.innerHTML = ui.band('Lecture not found'); return; }
@@ -190,17 +193,17 @@ STEM.pages.push({
 /* ================= The course editor ================= */
 const blankLesson = unit => ({ title: '', kind: 'lecture', unit_id: unit || null, minutes: 45, body: '', video_url: '', slides_url: '', slides: '', transcript: '', takeaways: '', resources: '', lab_id: '', exam_id: null, room: '', lecturer_id: null, scheduled_at: null, release_at: null, release_mode: 'now', _open: true });
 STEM.pages.push({
-  name: 'course-edit', match: r => r.startsWith('course-edit-') ? { id: r.slice(12) } : null, roles: ['teacher', 'admin', 'educator'],
+  name: 'course-edit', match: r => r.startsWith('course-edit-') ? { id: r.slice(12) } : null, roles: ['teacher', 'admin', 'educator', 'tutor'],
   async render(el, { id }) {
-    let c = { title: '', code: '', subject_id: STEM.state.subjects[0] ? STEM.state.subjects[0].id : '', grade: '', description: '', color: '#1f3f99', published: false, position: 0, meets: '', syllabus: {}, instructor_id: me().id, term_id: null, school_id: me().role === 'educator' ? null : me().school_id };
+    let c = { title: '', code: '', subject_id: STEM.state.subjects[0] ? STEM.state.subjects[0].id : '', grade: '', description: '', color: '#1f3f99', published: false, position: 0, meets: '', syllabus: {}, instructor_id: me().id, term_id: null, school_id: me().role === 'educator' || me().role === 'tutor' ? null : me().school_id, tutor_id: me().role === 'tutor' ? me().id : null };
     let units = [], lessons = [], asg = [], sections = [];
     if (id !== 'new') { try { const d = await store().getCourse(id); c = d.course; units = d.units.map(u => ({ ...u })); sections = d.sections.slice(); asg = d.assignments.map(x => ({ ...x }));
       lessons = d.lessons.map(x => ({ ...x, release_mode: !x.release_at ? 'now' : x.release_at === x.scheduled_at ? 'given' : 'at' })); } catch (e) { el.innerHTML = ui.band('Course not found'); return; }
       if (!canEdit(c)) { el.innerHTML = ui.band('Only the course\'s teachers can edit it') + `<div class="band"><div class="wrap"><a href="#course-${E(id)}">Back to the course</a></div></div>`; return; } }
     if (!units.length && id === 'new') units.push({ id: STEM.newId(), title: 'Week 1', summary: '', starts_on: null });
     if (!lessons.length) lessons.push(blankLesson(units[0] && units[0].id));
-    const school = c.school_id || (me().role === 'educator' ? null : me().school_id);
-    const [exams, people, terms, secs] = await Promise.all([store().listExams().catch(() => []), store().listProfiles ? store().listProfiles().catch(() => []) : [],
+    const own = !!c.tutor_id, school = own ? null : c.school_id || (me().role === 'educator' ? null : me().school_id);   // own: a tutor's course, online and taught by the tutor alone
+    const [exams, people, terms, secs] = await Promise.all([own ? [] : store().listExams().catch(() => []), own ? [] : store().listProfiles ? store().listProfiles().catch(() => []) : [],
       school && store().listTerms ? store().listTerms(school).catch(() => []) : [], school && store().listSections ? store().listSections(school).catch(() => []) : []]);
     const teachersList = people.filter(p => ['teacher', 'admin', 'educator'].includes(p.role) && (p.role === 'educator' ? p.id === me().id : !school || p.school_id === school || p.school_id === undefined));
     if (!teachersList.some(p => p.id === me().id) && STEM.state.user) teachersList.unshift(STEM.state.user);
@@ -211,20 +214,21 @@ STEM.pages.push({
         <label>Course code<input name="code" maxlength="20" placeholder="e.g. PHYS 101"></label>
         <label>Subject<select name="subject_id"><option value="">General</option>${STEM.state.subjects.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select></label>
         <label>For grade<input name="grade" maxlength="30" placeholder="e.g. Grade 11"></label>
-        <label>Instructor<select name="instructor_id">${tOpts(c.instructor_id)}</select></label>
+        ${own ? '' : `<label>Instructor<select name="instructor_id">${tOpts(c.instructor_id)}</select></label>`}
         ${terms.length ? `<label>Term<select name="term_id"><option value="">—</option>${terms.map(t => `<option value="${E(t.id)}" ${t.id === c.term_id ? 'selected' : ''}>${E(t.name)}${t.is_current ? ' (current)' : ''}</option>`).join('')}</select></label>` : '<span></span>'}
-        <label class="span2">When and where it meets<input name="meets" maxlength="160" placeholder="e.g. Mon and Wed, 10:00–11:30 · Physics hall"></label></div>
+        ${own ? `<label class="span2">When you teach<input name="meets" maxlength="160" placeholder="e.g. Saturdays, 10:00, online"></label>` : `<label class="span2">When and where it meets<input name="meets" maxlength="160" placeholder="e.g. Mon and Wed, 10:00–11:30 · Physics hall"></label>`}</div>
+        ${own ? `<p class="note">${ico('shield')} Tutor courses are online. Everyone can read the title, the text about the course, the syllabus and the titles of your lectures; only students you give a place can open the lectures.</p>` : ''}
         ${secs.length ? `<fieldset class="lhsecs"><legend>Sections that take this course <small class="muted">(none ticked: the whole school)</small></legend>${secs.map(s => `<label class="check"><input type="checkbox" name="sec" value="${E(s.id)}" ${sections.includes(s.id) ? 'checked' : ''}> ${E(s.name)}${s.grade ? ' · ' + E(s.grade) : ''}</label>`).join('')}</fieldset>` : ''}
         <input name="color" type="hidden">
         <div class="field"><span class="flabel">Course logo</span><div class="logobox"></div></div>
         <label>About the course<textarea name="description" rows="3" maxlength="2000"></textarea></label>
-        <label class="check"><input type="checkbox" name="published"> Published (students can see it)</label></form>
+        <label class="check"><input type="checkbox" name="published"> ${own ? 'Published (families can find it and ask for a place)' : 'Published (students can see it)'}</label></form>
       <details class="card lhsyl" ${Object.keys(c.syllabus || {}).length ? '' : 'open'}><summary><b>Syllabus</b> <small class="muted">What students read before the first lecture</small></summary>
         ${STEM.SYLLABUS_FIELDS.map(([k, t]) => `<label>${E(t)}<textarea data-syl="${k}" rows="3" maxlength="4000" placeholder="${k === 'grading' ? '- Problem sets: 20%\n- Final exam: 40%' : ''}">${E((c.syllabus || {})[k] || '')}</textarea></label>`).join('')}</details>
       <div class="row between"><h3 class="sec">Weeks and units</h3><button class="btn ghost addu">+ Add a week</button></div><ol class="qedit uni"></ol>
       <div class="row between"><h3 class="sec">Lectures and lessons</h3><button class="btn ghost addl">+ Add a lecture</button></div><ol class="qedit les"></ol>
       <div class="row between"><h3 class="sec">Assignments</h3><button class="btn ghost adda">+ Add assignment</button></div><ol class="qedit asg"></ol>
-      <div class="row end lhsave"><a class="btn ghost" href="${id === 'new' ? '#learn' : '#course-' + E(id)}">Cancel</a><button class="btn y save">Save course</button></div>
+      <div class="row end lhsave"><a class="btn ghost" href="${id !== 'new' ? '#course-' + E(id) : own ? '#my/tutors/courses' : '#learn'}">Cancel</a><button class="btn y save">Save course</button></div>
     </div></div>`;
     const f = el.querySelector('.cform');
     ['title', 'code', 'subject_id', 'grade', 'description', 'color', 'meets'].forEach(k => f[k].value = c[k] || ''); f.published.checked = !!c.published;
@@ -249,17 +253,17 @@ STEM.pages.push({
         <div class="lhlecbody" ${l._open ? '' : 'hidden'}>
         <div class="grid3"><label>Title<input class="lt" value="${E(l.title)}" maxlength="160"></label><label>Kind<select class="lk2">${STEM.LECTURE_KINDS.map(([k, t]) => `<option value="${k}" ${k === (l.kind || 'lesson') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
           <label>Week<select class="lu"><option value="">—</option>${units.map((u, k) => `<option value="${E(u.id)}" ${u.id === l.unit_id ? 'selected' : ''}>${E(u.title || 'Week ' + (k + 1))}</option>`).join('')}</select></label>
-          <label>Given on<input class="lsch" type="datetime-local" value="${E(local(l.scheduled_at))}"></label><label>Minutes<input class="lm" type="number" min="1" max="600" value="${l.minutes || 45}"></label><label>Room<input class="lroom" value="${E(l.room || '')}" maxlength="60" placeholder="e.g. Physics hall"></label>
-          <label>Lecturer<select class="llec">${tOpts(l.lecturer_id)}</select></label>
+          <label>Given on<input class="lsch" type="datetime-local" value="${E(local(l.scheduled_at))}"></label><label>Minutes<input class="lm" type="number" min="1" max="600" value="${l.minutes || 45}"></label>${own ? '' : `<label>Room<input class="lroom" value="${E(l.room || '')}" maxlength="60" placeholder="e.g. Physics hall"></label>
+          <label>Lecturer<select class="llec">${tOpts(l.lecturer_id)}</select></label>`}
           <label>Students can open it<select class="lrel"><option value="now" ${l.release_mode === 'now' ? 'selected' : ''}>Now</option><option value="given" ${l.release_mode === 'given' ? 'selected' : ''}>When it is given</option><option value="at" ${l.release_mode === 'at' ? 'selected' : ''}>From a time I choose</option></select></label>
           <label class="lrelat" ${l.release_mode === 'at' ? '' : 'hidden'}>Opens at<input class="lra" type="datetime-local" value="${E(local(l.release_at))}"></label></div>
         <label>Slides <small class="muted">(one slide per block; put a line with --- between slides; # for a title, - for bullets, **bold**)</small><textarea class="lsl mono" rows="6" placeholder="# Title of the lecture&#10;---&#10;## First idea&#10;- a point&#10;- another point">${E(l.slides || '')}</textarea></label>
         <div class="grid2"><label>Recording (YouTube or https link)<input class="lv" value="${E(l.video_url || '')}" placeholder="https://www.youtube.com/watch?v=…"></label><label>Or slides elsewhere (Google Slides, PDF: https link)<input class="lsu" value="${E(l.slides_url || '')}" placeholder="https://docs.google.com/presentation/…"></label></div>
         <label>Lecture notes<textarea class="lb" rows="5">${E(l.body || '')}</textarea></label>
         <div class="grid2"><label>Key points<textarea class="lkp" rows="3" placeholder="- one line per point">${E(l.takeaways || '')}</textarea></label><label>Readings and resources <small class="muted">(Title | https://link)</small><textarea class="lr" rows="3">${E(l.resources || '')}</textarea></label></div>
-        <details><summary>Transcript, lab and quiz</summary><label>Transcript<textarea class="ltr" rows="4">${E(l.transcript || '')}</textarea></label>
-          <div class="grid2"><label>Lab<select class="ll">${labOpts(l.lab_id)}</select></label><label>Quiz (an exam)<select class="le">${examOpts(l.exam_id)}</select></label></div></details></div></li>`).join('');
-      box.querySelectorAll('.qitem').forEach(li => { const i = +li.dataset.i, l = lessons[i], on = (s, ev, fn) => { const x = li.querySelector(s); x[ev] = e => fn(e.target.value, e.target); };
+        <details><summary>${own ? 'Transcript and lab' : 'Transcript, lab and quiz'}</summary><label>Transcript<textarea class="ltr" rows="4">${E(l.transcript || '')}</textarea></label>
+          <div class="grid2"><label>Lab<select class="ll">${labOpts(l.lab_id)}</select></label>${own ? '' : `<label>Quiz (an exam)<select class="le">${examOpts(l.exam_id)}</select></label>`}</div></details></div></li>`).join('');
+      box.querySelectorAll('.qitem').forEach(li => { const i = +li.dataset.i, l = lessons[i], on = (s, ev, fn) => { const x = li.querySelector(s); if (x) x[ev] = e => fn(e.target.value, e.target); };
         li.querySelector('.lhtog').onclick = () => { l._open = !l._open; li.querySelector('.lhlecbody').hidden = !l._open; li.querySelector('.lhtog').setAttribute('aria-expanded', l._open); };
         on('.lt', 'oninput', v => { l.title = v; li.querySelector('.lhtog b').textContent = v || 'New lecture'; }); on('.lk2', 'onchange', v => l.kind = v); on('.lu', 'onchange', v => l.unit_id = v || null);
         on('.lsch', 'onchange', v => l.scheduled_at = v ? new Date(v).toISOString() : null); on('.lm', 'oninput', v => l.minutes = +v || 45); on('.lroom', 'oninput', v => l.room = v);
@@ -285,7 +289,7 @@ STEM.pages.push({
     el.querySelector('.save').onclick = async () => {
       const syllabus = {}; el.querySelectorAll('[data-syl]').forEach(t => { if (t.value.trim()) syllabus[t.dataset.syl] = t.value.trim(); });
       const data = { id: id === 'new' ? null : id, title: f.title.value.trim(), code: f.code.value, subject_id: f.subject_id.value, grade: f.grade.value.trim(), description: f.description.value.trim(), color: cc({ subject_id: f.subject_id.value, color: c.color }),
-        logo: lp.get().logo, published: f.published.checked, position: c.position || 0, meets: f.meets.value, syllabus, instructor_id: f.instructor_id.value || null, term_id: f.term_id ? f.term_id.value || null : c.term_id || null };
+        logo: lp.get().logo, published: f.published.checked, position: c.position || 0, meets: f.meets.value, syllabus, instructor_id: f.instructor_id ? f.instructor_id.value || null : c.tutor_id, term_id: f.term_id ? f.term_id.value || null : c.term_id || null };
       if (!data.title) { ui.toast('Give the course a title', 'bad'); f.title.focus(); return; }
       const ls = lessons.filter(l => (l.title || '').trim()).map(({ _open, ...l }) => l), as = asg.filter(a => (a.title || '').trim());
       if (!ls.length) { ui.toast('Add at least one lecture with a title', 'bad'); return; }
@@ -302,7 +306,7 @@ STEM.pages.push({
 const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 STEM.pages.push({
-  name: 'lectures', roles: ['student', 'teacher', 'admin', 'educator'],
+  name: 'lectures', roles: ['student', 'teacher', 'admin', 'educator', 'tutor'],
   match: r => { const m = /^lectures(?:\/(\d{4}-\d{2}-\d{2}))?$/.exec(r); return m ? { from: m[1] || '' } : null; },
   async render(el, { from }) {
     const start = monday(from ? from + 'T12:00:00' : new Date()), end = new Date(start); end.setDate(end.getDate() + 7);
@@ -314,7 +318,7 @@ STEM.pages.push({
       return x.open ? `<a class="tt ${live ? 'live' : ''} k-${E(x.kind)}" style="--c:${E(col)}" href="#lesson-${E(x.course_id)}-${E(x.lesson_id)}">${inner}</a>` : `<a class="tt locked k-${E(x.kind)}" style="--c:${E(col)}" href="#course-${E(x.course_id)}/lectures">${inner}</a>`; };
     el.innerHTML = ui.band('Lectures this week', 'Every lecture, tutorial and lab session in your courses, by day.', '#4f46e5') + `<div class="band"><div class="wrap">
       <div class="row between ttbar"><a class="btn ghost sm" href="#lectures/${ymd(prevW)}">← Previous week</a><b>${E(fmtDate(ymd(start)))} – ${E(fmtDate(ymd(new Date(end.getTime() - 864e5))))}</b><div class="row"><a class="btn ghost sm" href="#lectures">This week</a><a class="btn ghost sm" href="#lectures/${ymd(end)}">Next week →</a></div></div>
-      ${list.length ? '' : `<p class="empty">No lectures scheduled this week.${ui.isStaff() ? ' Give your lectures a time in the course editor and they appear here.' : ''}</p>`}
+      ${list.length ? '' : `<p class="empty">No lectures scheduled this week.${ui.isStaff() || me().role === 'tutor' ? ' Give your lectures a time in the course editor and they appear here.' : ''}</p>`}
       <div class="ttgrid">${days.map(d => { const k = ymd(d), items = list.filter(x => ymd(new Date(x.scheduled_at)) === k);
         return `<section class="ttday ${k === today ? 'today' : ''} ${items.length ? '' : 'empty'}"><h3>${d.toLocaleDateString('en-GB', { weekday: 'short' })} <small>${d.getDate()}</small></h3>${items.map(item).join('')}</section>`; }).join('')}</div>
     </div></div>`;

@@ -314,7 +314,7 @@ STEM.pages.push({
     }
     if (kind === 'teacher') {
       let want = ''; try { want = sessionStorage.getItem('branaSignupSchool') || ''; } catch (e) {}
-      store().listSchools().then(list => { f.school.innerHTML = list.length ? '<option value="">Choose your school…</option>' + list.map(x => `<option value="${E(x.slug)}" ${x.slug === want ? 'selected' : ''}>${E(x.name)}${x.city ? ' · ' + E(x.city) : ''}</option>`).join('') : '<option value="">No school is on Askolar yet</option>'; })
+      store().listSchools().then(STEM.joinable).then(list => { f.school.innerHTML = list.length ? '<option value="">Choose your school…</option>' + list.map(x => `<option value="${E(x.slug)}" ${x.slug === want ? 'selected' : ''}>${E(x.name)}${x.city ? ' · ' + E(x.city) : ''}</option>`).join('') : '<option value="">No school is on Askolar yet</option>'; })
         .catch(() => { f.school.innerHTML = '<option value="">The schools could not be loaded</option>'; });
     }
     f.onsubmit = async e => { e.preventDefault();

@@ -15,7 +15,7 @@ const KIND = { quiz: ['Quiz', 'edit'], project: ['Project', 'cube'] };
 const STATE = { joined: ['Joined', 'amber'], submitted: ['Handed in', 'green'], judged: ['Judged', 'green'] };
 
 const card = c => `<a class="kcard ${phase(c)}" href="#competition/${E(c.id)}" style="--cc:${hex(c.color)}">
-  <span class="cctop"><span class="ccsub">${E(c.subject || 'Any subject')}</span><span class="cckind">${ico(KIND[c.kind][1])}${KIND[c.kind][0]}</span></span>
+  <span class="cctop"><span class="ccsub">${E(c.subject || 'Any subject')}</span><span class="cckind">${ico(KIND[c.kind][1])}${KIND[c.kind][0]}${c.team_max > 1 ? ' · Teams' : ''}</span></span>
   <b class="cctitle">${E(c.title)}</b><span class="ccsum">${E(c.summary || '')}</span>
   <span class="ccfoot"><span class="ccwhen">${ico('clock')}${E(when(c))}</span><span>${ico('users')}${c.entrants} joined</span>${c.mine ? D.chip(STATE[c.mine][0], STATE[c.mine][1]) : ''}${c.status === 'draft' ? D.chip('Draft', 'amber') : ''}</span></a>`;
 
@@ -23,6 +23,7 @@ const card = c => `<a class="kcard ${phase(c)}" href="#competition/${E(c.id)}" s
 const listInto = async (box, { only } = {}) => {
   box.innerHTML = ui.loading;
   let all = await safe(() => store().listCompetitions(), []);
+  all = all.filter(c => !c.previous_id || c.mine || c.organizer);   // later rounds are reached from the first one
   if (only) all = all.filter(only);
   const subs = [...new Set(all.map(c => c.subject).filter(Boolean))].sort();
   let tab = all.some(c => phase(c) === 'open') ? 'open' : all.some(c => phase(c) === 'soon') ? 'soon' : 'past', sub = '';
@@ -64,27 +65,43 @@ STEM.pages.push({ name: 'competition', match: r => { const m = /^competition\/([
   if (!c) { el.innerHTML = ui.band('Competition not found', 'It may have been removed, or it is only for one school.') + '<div class="band"><div class="wrap"><a class="btn" href="#competitions">All competitions</a></div></div>'; return; }
   STEM.state.comp = c; if (STEM.shell && STEM.shell.title) STEM.shell.title(c.title);
   const u = me(), [entry, rows, schools] = await Promise.all([u ? safe(() => store().myCompetitionEntry(id), null) : null, safe(() => store().competitionBoard(id), []), safe(() => store().competitionSchoolBoard(id), [])]);
-  const ph = phase(c), sc = STEM.state.mySchool;
+  const ph = phase(c), sc = STEM.state.mySchool, teams = c.team_max > 1, [rounds, team] = await Promise.all([safe(() => store().competitionRounds(id), []), u && entry && teams ? safe(() => store().myTeam(id), null) : null]);
+  const captain = !team || team.captain, school = c.for_schools && sc && u && u.role !== 'admin' ? `<label class="chk"><input type="checkbox" class="forschool" checked> Compete for <b>${E(sc.name)}</b></label>` : '';
   const action = () => {
     if (c.status === 'draft') return '<p class="note">This is a draft: only the organizers see it. Publish it in Organize.</p>';
     if (!u) return ph === 'past' ? '' : `<p><b>Log in or create a free account to join.</b></p><div class="row"><a class="btn y" href="#signup" data-next>Create a free account</a><a class="btn ghost" href="#login" data-next>Log in</a></div>`;
-    if (!entry) return ph === 'past' ? '<p class="note">This competition has finished.</p>' : `${c.for_schools && sc && u.role !== 'admin' ? `<label class="chk"><input type="checkbox" class="forschool" checked> Compete for <b>${E(sc.name)}</b></label>` : ''}<button class="btn y cjoin">${ico('plus')} Join the competition</button>`;
+    if (!entry && ph !== 'past' && c.organizer) return '<p class="note">You run this competition, so you cannot compete in it.</p>';
+    if (!entry && ph !== 'past' && c.previous_id) return '<p class="note">People reach this round from the round before.</p>';
+    if (!entry && ph !== 'past' && teams) return `<div class="cteam2"><form class="stackform ctnew"><h3>Make a team</h3><label>Team name<input name="name" required minlength="2" maxlength="40"></label>${school}<button class="btn y">Make the team</button><p class="formmsg" aria-live="polite"></p></form>
+      <form class="stackform ctjoin"><h3>Join a team</h3><label>Team code<input name="code" required maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button class="btn ghost">Join the team</button><p class="formmsg" aria-live="polite"></p></form></div><p class="note">Teams have up to ${+c.team_max} people. You can also take part on your own: make a team and do not share the code.</p>`;
+    if (!entry) return ph === 'past' ? '<p class="note">This competition has finished.</p>' : `${school}<button class="btn y cjoin">${ico('plus')} Join the competition</button>`;
     if (entry.status !== 'joined') return `<div class="cdone">${ico('check')}<div><b>${entry.status === 'judged' || c.kind === 'quiz' ? `Your score: ${+entry.score} / ${+entry.max_score}` : 'Handed in. The organizers will judge it.'}</b>${entry.feedback ? `<p>${E(entry.feedback)}</p>` : ''}${entry.link ? `<p><a href="${E(entry.link)}" target="_blank" rel="noopener">Your project</a></p>` : ''}</div></div>`;
     if (ph === 'soon') return `<p class="note">You are in! It starts ${ui.fmtDate(c.starts_at)}. Come back then.</p>`;
     if (ph === 'past') return '<p class="note">This competition has finished.</p>';
-    return c.kind === 'quiz' ? `<a class="btn y" href="#competition/${E(c.id)}/play">${ico('arrow')} Start the quiz</a><p class="note">${c.questions} questions${c.minutes ? ` · ${c.minutes} minutes once you start` : ''}. You can hand in once.</p>`
+    if (!captain && !(c.kind === 'quiz' && (entry.answers || {})._started || entry._started)) return '<p class="note">Your captain opens the questions and hands in for the team.</p>';
+    if (!captain) return c.kind === 'quiz' ? `<a class="btn y" href="#competition/${E(c.id)}/play">See the questions</a><p class="note">Your captain hands in for the team.</p>` : '';
+    return c.kind === 'quiz' ? `<a class="btn y" href="#competition/${E(c.id)}/play">${ico('arrow')} Start the quiz</a><p class="note">${c.questions} questions${c.minutes ? ` · ${c.minutes} minutes once you start` : ''}. ${team ? 'You hand in once, for the whole team. Nobody can join the team after you start.' : 'You can hand in once.'}</p>`
       : `<form class="stackform cproj"><label>Link to your project <small class="muted">(video, photos, document or code; starts with https://)</small><input name="link" type="url" required placeholder="https://"></label><label>Tell the judges about it<textarea name="note" rows="3" maxlength="2000"></textarea></label><button class="btn y">Hand in</button><p class="formmsg" aria-live="polite"></p></form>`;
   };
   el.innerHTML = `<section class="chero one" style="--cc:${hex(c.color)}"><div class="wrap"><p class="ckick"><a href="#competitions">${ico('trophy')} Competitions</a> · ${E(c.subject || 'Any subject')} · ${KIND[c.kind][0]}</p>
     <h2>${E(c.title)}</h2>${c.summary ? `<p>${E(c.summary)}</p>` : ''}<div class="cmeta"><span>${ico('clock')}${E(when(c))}</span><span>${ico('users')}${c.entrants} joined</span><span>${ico('flag')}Hosted by ${host(c)}</span>${c.prize ? `<span>${ico('award')}${E(c.prize)}</span>` : ''}</div>
     ${c.organizer ? `<a class="btn ghost sm" href="#my/challenges/organize/${E(c.id)}">${ico('gear')} Manage</a>` : ''}</div></section>
-    <div class="band"><div class="wrap cone"><div class="cmain"><div class="card cact">${action()}</div>
+    <div class="band"><div class="wrap cone"><div class="cmain">${rounds.length > 1 ? `<ol class="crounds" aria-label="Rounds">${rounds.map(r => `<li class="${r.id === c.id ? 'on' : ''}"><a href="#competition/${E(r.id)}"${r.id === c.id ? ' aria-current="step"' : ''}><small>Round ${r.round}${r.round === rounds.length ? ' · last' : ''}</small><b>${E(r.title)}</b><small>${r.results_at ? 'Results are out' : when(r)}${r.mine ? ' · you are in' : ''}</small></a></li>`).join('')}</ol>` : ''}
+      ${c.results_at ? `<div class="card cfinal">${ico('award')}<div><b>The results are out</b><p>${c.certs_at ? 'Certificates are with everyone who took part.' : rounds.length && rounds[rounds.length - 1].id !== c.id ? 'The best go on to the next round.' : 'These results are final.'}${c.certs_at && entry && entry.score != null ? ' <a href="#certificates">My certificates</a>' : ''}</p></div></div>` : ''}
+      <div class="card cact">${action()}</div>
+      ${team ? `<section class="card cteam"><h3>${E(team.name)}</h3>${team.school ? `<p class="note">Competes for ${E(team.school)}</p>` : ''}<ul class="plain">${team.members.map(m => `<li>${ico('user')} ${E(m.name)}${m.captain ? ' ' + D.chip('Captain') : ''}${m.me ? ' ' + D.chip('You', 'green') : ''}</li>`).join('')}</ul>${entry.status === 'joined' && ph !== 'past' && !c.previous_id ? `<p>Team code: <b class="tcode">${E(team.code)}</b> <button type="button" class="btn ghost sm tcopy">Copy</button></p><p class="note">Give it only to people you want in the team (up to ${+c.team_max}).</p>` : ''}</section>` : ''}
+      ${entry && entry.status === 'joined' && !entry._started && !(entry.answers || {})._started && ph !== 'past' ? '<p><button type="button" class="linkbtn cleave">Leave the competition</button></p>' : ''}
       ${c.details ? `<section class="card"><h3>How it works</h3>${STEM.schoolText ? STEM.schoolText(c.details) : `<p>${E(c.details)}</p>`}</section>` : ''}
       <p class="note">${ui.fmtDate(c.starts_at)} to ${ui.fmtDate(c.ends_at)}${c.visibility === 'school' ? ` · only for ${E(c.school_name || 'one school')}` : ' · open to everyone with an account'}</p></div>
       <aside class="card cside"><h3>Leaderboard</h3>${boardHTML(rows, schools)}</aside></div></div>`;
   wireBoards(el);
   el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', 'competition/' + c.id); } catch (e) {} });
   const j = el.querySelector('.cjoin'); if (j) j.onclick = async () => { j.disabled = true; try { const fs = el.querySelector('.forschool'); await store().joinCompetition(c.id, !!(fs && fs.checked)); ui.toast('You joined. Good luck!'); STEM.route(); } catch (e) { ui.toast(ui.err(e)); j.disabled = false; } };
+  const form = (sel, go) => { const x = el.querySelector(sel); if (x) x.onsubmit = async e => { e.preventDefault(); const b = x.querySelector('.btn'); b.disabled = true; try { await go(x); STEM.route(); } catch (er) { x.querySelector('.formmsg').textContent = ui.err(er); b.disabled = false; } }; };
+  form('.ctnew', async x => { const fs = x.querySelector('.forschool'); await store().createTeam(c.id, x.elements.name.value, !!(fs && fs.checked)); ui.toast('Your team is ready. Share its code.'); });
+  form('.ctjoin', async x => { const to = await store().joinTeam(x.code.value); ui.toast('You are in the team!'); if (to !== c.id) location.hash = 'competition/' + to; });
+  const cp = el.querySelector('.tcopy'); if (cp) cp.onclick = () => ui.copy(team.code);
+  const lv = el.querySelector('.cleave'); if (lv) lv.onclick = async () => { if (!await ui.confirm('Leave this competition?', 'Leave', true)) return; try { await store().leaveCompetition(c.id); STEM.route(); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
   const f = el.querySelector('.cproj'); if (f) f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Handing in…';
     try { await store().submitCompetition(c.id, {}, f.link.value, f.note.value); ui.toast('Handed in. Well done!'); STEM.route(); } catch (er) { m.textContent = ui.err(er); } };
 } });
@@ -96,6 +113,7 @@ STEM.pages.push({ name: 'competition-play', match: r => { const m = /^competitio
   const c = await safe(() => store().getCompetition(id), null), entry = c && await safe(() => store().myCompetitionEntry(id), null);
   if (!c || !entry || c.kind !== 'quiz') { el.innerHTML = ui.band('Join first', 'Join the competition, then start the quiz.') + `<div class="band"><div class="wrap">${back}</div></div>`; return; }
   if (entry.status !== 'joined') { location.replace('#competition/' + id); return; }
+  const team = c.team_max > 1 ? await safe(() => store().myTeam(id), null) : null, captain = !team || team.captain;
   let started; try { started = await store().startCompetition(id); } catch (e) { el.innerHTML = ui.band(E(c.title), E(ui.err(e))) + `<div class="band"><div class="wrap">${back}</div></div>`; return; }
   const qs = await safe(() => store().competitionQuestions(id), []);
   if (!qs.length) { el.innerHTML = ui.band(E(c.title), 'The questions are not ready yet.') + `<div class="band"><div class="wrap">${back}</div></div>`; return; }
@@ -106,6 +124,7 @@ STEM.pages.push({ name: 'competition-play', match: r => { const m = /^competitio
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {} };
   const finish = async (auto = false) => {
     if (done) return;
+    if (!captain) { done = true; clearInterval(timer); card.innerHTML = `<p class="lead">Time is up. Your captain hands in for the team.</p>${back}`; return; }
     done = true; clearInterval(timer); card.innerHTML = `<p>${ui.loading}</p>`;
     try { const r = await store().submitCompetition(id, ans); try { sessionStorage.removeItem(KEY); } catch (e) {}
       const pct = r.max_score ? Math.round(100 * r.score / r.max_score) : 0;
@@ -119,7 +138,7 @@ STEM.pages.push({ name: 'competition-play', match: r => { const m = /^competitio
     el.querySelector('.qprog i').style.width = (100 * Object.keys(ans).filter(k => qs.some(x => x.id === k)).length / qs.length) + '%';
     card.innerHTML = `<p class="qnum">Question ${i + 1} of ${qs.length}${q.points > 1 ? ` · ${q.points} points` : ''}</p><h3 class="qprompt">${E(q.prompt)}</h3>
       <div class="qopts" role="radiogroup">${q.options.map((o, k) => `<button type="button" role="radio" class="qopt${String(ans[q.id]) === String(k) ? ' on' : ''}" aria-checked="${String(ans[q.id]) === String(k)}" data-k="${k}"><span>${'ABCDEF'[k]}</span>${E(o)}</button>`).join('')}</div>
-      <div class="row qnav"><button type="button" class="btn ghost qprev" ${i ? '' : 'disabled'}>Back</button>${i < qs.length - 1 ? '<button type="button" class="btn y qnext">Next</button>' : '<button type="button" class="btn y qsend">Hand in</button>'}</div>
+      <div class="row qnav"><button type="button" class="btn ghost qprev" ${i ? '' : 'disabled'}>Back</button>${i < qs.length - 1 ? '<button type="button" class="btn y qnext">Next</button>' : captain ? `<button type="button" class="btn y qsend">${team ? 'Hand in for the team' : 'Hand in'}</button>` : ''}</div>${captain ? '' : '<p class="note">Only your captain’s answers count. Use this page to work them out together.</p>'}
       ${i === qs.length - 1 && qs.some(x => ans[x.id] === undefined) ? `<p class="note">${qs.filter(x => ans[x.id] === undefined).length} question(s) still without an answer. You can go back, or hand in anyway.</p>` : ''}`;
     dots.innerHTML = qs.map((x, k) => `<button type="button" class="${k === i ? 'on' : ''}${ans[x.id] !== undefined ? ' ok' : ''}" data-i="${k}" aria-label="Question ${k + 1}">${k + 1}</button>`).join('');
     card.querySelectorAll('.qopt').forEach(b => b.onclick = () => { ans[q.id] = String(b.dataset.k); save(); if (i < qs.length - 1) { i++; } draw(); });
@@ -154,23 +173,27 @@ const localDT = iso => { const d = iso ? new Date(iso) : new Date(); const p = n
 add('organize', async (el, u, rest = []) => {
   const sc = STEM.state.mySchool, canPublic = u.role === 'admin' || !!(sc && sc.admin);
   if (rest[0] && rest[1] === 'entries') return entriesPage(el, rest[0]);
+  if (rest[0] === 'new' && rest[1]) return editor(el, u, null, canPublic, rest[1]);   // the next round of that competition
   if (rest[0]) return editor(el, u, rest[0] === 'new' ? null : rest[0], canPublic);
   el.innerHTML = D.head('Organize', canPublic ? 'Host quizzes and projects for every school, or for your own.' : `Host competitions for ${E(sc ? sc.name : 'your school')}.`, '<a class="btn sm" href="#my/challenges/organize/new">' + ico('plus') + ' New competition</a>') + `<div class="obox">${ui.loading}</div>`;
   const list = (await safe(() => store().listCompetitions(), [])).filter(c => c.organizer);
   el.querySelector('.obox').innerHTML = list.length ? D.rows(list.map(c => D.row({ href: '#my/challenges/organize/' + c.id, icon: KIND[c.kind][1], tone: hex(c.color), title: c.title,
-    sub: `${c.status === 'draft' ? 'Draft' : when(c)} · ${c.entrants} joined · ${c.visibility === 'public' ? 'Everyone' : 'Only ' + (c.school_name || 'the school')}`, side: `<span class="row"><a class="btn ghost sm" href="#my/challenges/organize/${E(c.id)}/entries">Entries</a></span>` })))
+    sub: `${c.status === 'draft' ? 'Draft' : when(c)} · ${c.entrants} joined · ${c.visibility === 'public' ? 'Everyone' : 'Only ' + (c.school_name || 'the school')}${c.previous_id ? ' · later round' : ''}${c.results_at ? ' · results are out' : ''}`, side: `<span class="row"><a class="btn ghost sm" href="#my/challenges/organize/${E(c.id)}/entries">Entries</a></span>` })))
     : D.empty('No competitions yet. Make the first one: a quiz takes five minutes.', '<a class="btn" href="#my/challenges/organize/new">New competition</a>');
 });
 
-const editor = async (el, u, id, canPublic) => {
+const editor = async (el, u, id, canPublic, prevId = null) => {
   const sc = STEM.state.mySchool, C = STEM.COMPETE;
   let c = id ? await safe(() => store().getCompetition(id), null) : null;
   if (id && (!c || !c.organizer)) { el.innerHTML = D.head('Not found') + D.empty('This competition does not exist, or you do not organize it.', '<a class="btn" href="#my/challenges/organize">Back</a>'); return; }
+  const prev = prevId || (c && c.previous_id) ? await safe(() => store().getCompetition(prevId || c.previous_id), null) : null;
+  if (prevId && (!prev || !prev.organizer)) return editor(el, u, prevId, canPublic);
+  if (prevId) { const a = Math.max(now(), prev.results_at ? 0 : t(prev.ends_at)); c = { ...prev, id: null, title: (prev.title + ': next round').slice(0, 120), previous_id: prev.id, starts_at: new Date(a + 864e5).toISOString(), ends_at: new Date(a + 8 * 864e5).toISOString(), status: 'draft', results_at: null, certs_at: null, entrants: 0 }; }
   let qs = id ? await safe(() => store().competitionQuestions(id, true), []) : [];
-  c = c || { title: '', subject: '', kind: 'quiz', summary: '', details: '', prize: '', color: '#e11d48', starts_at: new Date().toISOString(), ends_at: new Date(now() + 14 * 864e5).toISOString(), minutes: 20, visibility: canPublic ? 'public' : 'school', school_id: sc ? sc.id : null, for_schools: true, status: 'draft' };
+  c = c || { title: '', subject: '', kind: 'quiz', summary: '', details: '', prize: '', color: '#e11d48', starts_at: new Date().toISOString(), ends_at: new Date(now() + 14 * 864e5).toISOString(), minutes: 20, visibility: canPublic ? 'public' : 'school', school_id: sc ? sc.id : null, for_schools: true, team_max: 1, status: 'draft' };
   if (!qs.length) qs = [{ prompt: '', options: ['', ''], correct: 0, points: 1 }];
   const locked = id && c.entrants > 0;
-  el.innerHTML = D.head(id ? 'Edit competition' : 'New competition', id ? `${c.entrants} joined so far` : 'Any subject, for everyone or for your school.', id ? `<a class="btn ghost sm" href="#competition/${E(id)}">Open its page</a><a class="btn ghost sm" href="#my/challenges/organize/${E(id)}/entries">Entries</a>` : '') + `
+  el.innerHTML = D.head(id ? 'Edit competition' : prev ? 'Next round' : 'New competition', prev ? `After “${E(prev.title)}”. The same people and teams; points start again.` : id ? `${c.entrants} joined so far` : 'Any subject, for everyone or for your school.', id ? `<a class="btn ghost sm" href="#competition/${E(id)}">Open its page</a><a class="btn ghost sm" href="#my/challenges/organize/${E(id)}/entries">Entries</a>` : '') + `
     <form class="panel stackform cedit"><div class="pbody">
       <div class="grid2"><label>Title<input name="title" required maxlength="120" value="${E(c.title)}" placeholder="e.g. Grade 10 maths cup"></label>
       <label>Subject<input name="subject" list="csubs" maxlength="60" value="${E(c.subject)}" placeholder="Any subject"><datalist id="csubs">${C.SUBJECTS.map(s => `<option value="${E(s)}">`).join('')}</datalist></label></div>
@@ -180,7 +203,8 @@ const editor = async (el, u, id, canPublic) => {
       <div class="grid2"><label>Starts<input name="starts_at" type="datetime-local" required value="${localDT(c.starts_at)}"></label><label>Ends<input name="ends_at" type="datetime-local" required value="${localDT(c.ends_at)}"></label>
       <label class="qonly">Time limit, minutes <small class="muted">(empty: none)</small><input name="minutes" type="number" min="1" max="600" value="${c.minutes || ''}"></label><label>Prize <small class="muted">(optional)</small><input name="prize" maxlength="200" value="${E(c.prize || '')}"></label>
       <label>Colour<input name="color" type="color" value="${hex(c.color)}"></label>
-      <label>Who can take part<select name="visibility">${canPublic ? `<option value="public" ${c.visibility === 'public' ? 'selected' : ''}>Everyone with an account</option>` : ''}${sc ? `<option value="school" ${c.visibility === 'school' ? 'selected' : ''}>Only ${E(sc.name)}</option>` : ''}</select></label></div>
+      <label>People in a team <small class="muted">(1: everyone competes alone)</small><input name="team_max" type="number" min="1" max="10" value="${+c.team_max || 1}" ${locked || prev ? 'disabled' : ''}></label>
+      <label>Who can take part<select name="visibility" ${prev ? 'disabled' : ''}>${canPublic ? `<option value="public" ${c.visibility === 'public' ? 'selected' : ''}>Everyone with an account</option>` : ''}${sc ? `<option value="school" ${c.visibility === 'school' ? 'selected' : ''}>Only ${E(sc.name)}</option>` : ''}</select></label></div>
       <label class="chk"><input type="checkbox" name="for_schools" ${c.for_schools ? 'checked' : ''}> Students may compete for their school (school leaderboard)</label>
       <label>Status<select name="status">${[['draft', 'Draft: only organizers see it'], ['published', 'Published: open to join'], ['closed', 'Closed']].map(([k, t2]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${t2}</option>`).join('')}</select></label>
       <section class="qedit qonly"><h3>Questions</h3>${locked ? '<p class="note">People have joined, so the questions can no longer change.</p>' : ''}<div class="qlist"></div>${locked ? '' : '<button type="button" class="btn ghost sm qadd">' + ico('plus') + ' Add a question</button>'}</section>
@@ -200,21 +224,36 @@ const editor = async (el, u, id, canPublic) => {
   f.onsubmit = async e => { e.preventDefault(); msg.textContent = 'Saving…';
     const v = n => f.elements[n].value, vis = v('visibility');
     const data = { id, title: v('title'), subject: v('subject'), kind: kindNow(), summary: v('summary'), details: v('details'), prize: v('prize'), color: v('color'), starts_at: new Date(v('starts_at')).toISOString(), ends_at: new Date(v('ends_at')).toISOString(),
-      minutes: kindNow() === 'quiz' ? v('minutes') : null, visibility: vis, school_id: vis === 'school' ? (sc && sc.id) : (c.school_id || (u.role === 'admin' ? null : sc && sc.id)), for_schools: f.for_schools.checked, status: v('status') };
+      minutes: kindNow() === 'quiz' ? v('minutes') : null, visibility: vis, school_id: vis === 'school' ? (sc && sc.id) : (c.school_id || (u.role === 'admin' ? null : sc && sc.id)), for_schools: f.for_schools.checked, team_max: v('team_max'), previous_id: c.previous_id || null, status: v('status') };
+    if (prev) Object.assign(data, { visibility: prev.visibility, school_id: prev.school_id });
     try { if (data.kind === 'quiz' && !locked) C.questionsOk(read()); const nid = await store().saveCompetition(data, data.kind === 'quiz' && !locked ? read() : null); ui.toast('Saved'); location.hash = 'my/challenges/organize/' + nid; if (nid === id) STEM.route(); }
     catch (er) { msg.textContent = ui.err(er); } };
-  const del = f.querySelector('.cdel'); if (del) del.onclick = async () => { if (!confirm('Delete this competition and every entry?')) return; try { await store().deleteCompetition(id); ui.toast('Deleted'); location.hash = 'my/challenges/organize'; } catch (er) { msg.textContent = ui.err(er); } };
+  const del = f.querySelector('.cdel'); if (del) del.onclick = async () => { if (!await ui.confirm('Delete this competition, its later rounds and every entry? Certificates already given stay valid.', 'Delete', true)) return; try { await store().deleteCompetition(id); ui.toast('Deleted'); location.hash = 'my/challenges/organize'; } catch (er) { msg.textContent = ui.err(er); } };
 };
 
 const entriesPage = async (el, id) => {
   const c = await safe(() => store().getCompetition(id), null);
   if (!c || !c.organizer) { el.innerHTML = D.head('Not found') + D.empty('', '<a class="btn" href="#my/challenges/organize">Back</a>'); return; }
   el.innerHTML = D.head('Entries: ' + E(c.title), `${c.entrants} joined`, `<a class="btn ghost sm" href="#my/challenges/organize/${E(id)}">Edit</a><button class="btn ghost sm ecsv">Download CSV</button>`) + `<div class="ebox">${ui.loading}</div>`;
-  const list = await safe(() => store().competitionEntries(id), []);
-  el.querySelector('.ebox').innerHTML = list.length ? `<div class="panel"><div class="pbody"><table class="tbl"><thead><tr><th>Name</th><th>School</th><th>Status</th><th class="num">Score</th><th>${c.kind === 'project' ? 'Project and judging' : 'Handed in'}</th></tr></thead><tbody>${list.map(e => `<tr><td><b>${E(e.full_name || e.username)}</b><br><small class="muted">${E(e.username)}</small></td><td>${E(e.school_name || '—')}</td><td>${D.chip(STATE[e.status][0], STATE[e.status][1])}</td><td class="num">${e.score == null ? '—' : +e.score + (e.max_score ? ' / ' + +e.max_score : '')}</td>
-    <td>${c.kind === 'project' && e.status !== 'joined' ? `${e.link ? `<a href="${E(e.link)}" target="_blank" rel="noopener">Open the project</a>` : ''}${e.note ? `<p class="small">${E(e.note)}</p>` : ''}<form class="jform" data-e="${E(e.id)}"><input name="score" type="number" min="0" max="100" required value="${e.score == null ? '' : +e.score}" placeholder="0–100" aria-label="Marks"><input name="fb" maxlength="1000" placeholder="Feedback" value="${E(e.feedback || '')}" aria-label="Feedback"><button class="btn sm">Save</button></form>` : e.submitted_at ? ui.fmtDate(e.submitted_at) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : D.empty('Nobody has joined yet. Share the competition\'s page.');
-  el.querySelectorAll('.jform').forEach(f => f.onsubmit = async ev => { ev.preventDefault(); try { await store().judgeEntry(f.dataset.e, f.score.value, f.fb.value); ui.toast('Saved'); } catch (er) { ui.toast(ui.err(er)); } });
-  el.querySelector('.ecsv').onclick = () => { const rows = [['Name', 'Username', 'School', 'Status', 'Score', 'Out of', 'Link', 'Handed in'], ...list.map(e => [e.full_name, e.username, e.school_name || '', e.status, e.score ?? '', e.max_score ?? '', e.link || '', e.submitted_at || ''])];
+  const all = await safe(() => store().competitionEntries(id), []), rounds = await safe(() => store().competitionRounds(id), []);
+  // a team is one row: its members share one result
+  const list = []; all.forEach(e => { const t0 = e.team_id && list.find(x => x.team_id === e.team_id); if (t0) t0.people.push(e.full_name || e.username); else list.push({ ...e, people: [e.full_name || e.username] }); });
+  const at = rounds.findIndex(r => r.id === c.id), next = rounds[at + 1], waiting = list.filter(e => e.status === 'submitted' && e.score == null).length, scored = list.filter(e => e.score != null).length;
+  const step = (n, title, text, act, done) => `<li class="${done ? 'done' : ''}"><span class="snum" aria-hidden="true">${done ? '✓' : n}</span><div><b>${title}</b><p>${text}</p>${act}</div></li>`;
+  const over = phase(c) === 'past';
+  el.querySelector('.ebox').insertAdjacentHTML('beforebegin', c.status === 'draft' ? '' : D.panel('From entries to certificates', `<ol class="csteps">
+    ${step(1, 'Collect and judge', c.kind === 'quiz' ? 'Quizzes are marked by the database when people hand in.' : waiting ? `${waiting} still to judge, in the list below.` : scored ? 'Everything handed in is judged.' : 'Projects to judge appear in the list below.', '', over && !waiting)}
+    ${step(2, 'Publish the results', c.results_at ? `Published ${ui.fmtDate(c.results_at)}. The marks can no longer change.` : over ? 'This closes the round, tells everyone and freezes the marks.' : 'You can do this when the competition has ended.', !c.results_at && over ? `<button type="button" class="btn y sm cfinish" ${waiting ? 'disabled' : ''}>Publish the results</button>` : '', !!c.results_at)}
+    ${next ? step(3, 'Send the best to the next round', `Next: ${E(next.title)}.`, c.results_at && !next.results_at ? `<form class="row cadv"><label>How many ${c.team_max > 1 ? 'teams' : 'people'} <input name="top" type="number" min="1" max="500" value="${Math.max(1, Math.ceil(scored / 2))}" required></label><button class="btn y sm">Send them on</button></form><p class="note">Equal scores at the edge all go on. You can do it again to send more.</p>` : '', !!next.results_at)
+      : step(3, 'Give certificates, or add a round', c.certs_at ? `Given ${ui.fmtDate(c.certs_at)}. Each has a code anyone can check.` : 'Everyone who took part in any round gets one; the first three places are named on theirs.', c.certs_at ? '' : `<div class="row">${c.results_at ? '<button type="button" class="btn y sm ccert">Give the certificates</button>' : ''}<a class="btn ghost sm" href="#my/challenges/organize/new/${E(id)}">Add a round</a></div>`, !!c.certs_at)}</ol>`));
+  el.querySelector('.ebox').innerHTML = list.length ? `<div class="panel"><div class="pbody"><table class="tbl"><thead><tr><th>Name</th><th>School</th><th>Status</th><th class="num">Score</th><th>${c.kind === 'project' ? 'Project and judging' : 'Handed in'}</th></tr></thead><tbody>${list.map(e => `<tr><td><b>${E(e.team_id ? e.team : e.full_name || e.username)}</b><br><small class="muted">${E(e.team_id ? e.people.join(', ') : e.username)}</small></td><td>${E(e.school_name || '—')}</td><td>${D.chip(STATE[e.status][0], STATE[e.status][1])}</td><td class="num">${e.score == null ? '—' : +e.score + (e.max_score ? ' / ' + +e.max_score : '')}</td>
+    <td>${c.kind === 'project' && e.status !== 'joined' ? `${e.link ? `<a href="${E(e.link)}" target="_blank" rel="noopener">Open the project</a>` : ''}${e.note ? `<p class="small">${E(e.note)}</p>` : ''}${c.results_at ? e.feedback ? `<p class="small">“${E(e.feedback)}”</p>` : '' : `<form class="jform" data-e="${E(e.id)}"><input name="score" type="number" min="0" max="100" required value="${e.score == null ? '' : +e.score}" placeholder="0–100" aria-label="Marks"><input name="fb" maxlength="1000" placeholder="Feedback" value="${E(e.feedback || '')}" aria-label="Feedback"><button class="btn sm">Save</button></form>`}` : e.submitted_at ? ui.fmtDate(e.submitted_at) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : D.empty('Nobody has joined yet. Share the competition\'s page.');
+  el.querySelectorAll('.jform').forEach(f => f.onsubmit = async ev => { ev.preventDefault(); try { await store().judgeEntry(f.dataset.e, f.score.value, f.fb.value); ui.toast('Saved'); f.closest('tr').querySelector('.num').textContent = +f.score.value + ' / 100'; } catch (er) { ui.toast(ui.err(er)); } });
+  const act = (sel, ask, yes, go) => { const b = el.querySelector(sel); if (b) b.onclick = async () => { if (!await ui.confirm(ask, yes)) return; b.disabled = true; try { ui.toast(await go()); entriesPage(el, id); } catch (er) { ui.toast(ui.err(er), 'bad'); b.disabled = false; } }; };
+  act('.cfinish', 'Publish the results? The marks can no longer change after this.', 'Publish', async () => { await store().finishCompetition(id); return 'The results are out'; });
+  act('.ccert', 'Give the certificates? After this, no round can be added.', 'Give them', async () => `${await store().issueCompetitionCertificates(id)} certificates given`);
+  const av = el.querySelector('.cadv'); if (av) av.onsubmit = async e => { e.preventDefault(); try { ui.toast(`${await store().advanceCompetition(id, av.top.value)} sent to the next round`); entriesPage(el, id); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
+  el.querySelector('.ecsv').onclick = () => { const rows = [['Name', 'Username', 'Team', 'School', 'Status', 'Score', 'Out of', 'Link', 'Handed in'], ...all.map(e => [e.full_name, e.username, e.team || '', e.school_name || '', e.status, e.score ?? '', e.max_score ?? '', e.link || '', e.submitted_at || ''])];
     const csv = rows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n'), a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'competition-entries.csv'; a.click(); };
 };

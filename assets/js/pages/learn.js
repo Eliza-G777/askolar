@@ -33,7 +33,7 @@ STEM.pages.push({
     const grades = [...new Set(courses.map(c => c.grade).filter(Boolean))].sort();
     const st = learnFilter;
     const card = (c, i) => { const n = details[i].lessons.length, done = prog.filter(p => p.course_id === c.id).length, col = cc(c);
-      return `<a class="ccard" href="#course-${E(c.id)}" style="--c:${E(col)}">${STEM.logos.html(c.logo, col, c.subject_id, 'logo')}<div class="cmeta"><small>${c.code ? '<b class="ccode">' + E(c.code) + '</b> · ' : ''}${c.grade ? E(c.grade) : 'All grades'}${c.published ? '' : ' · <b>Draft</b>'}${done && done >= n ? ' · <b class="okc">Completed</b>' : done ? ' · In progress' : ''}</small><b>${E(c.title)}</b></div>
+      return `<a class="ccard" href="#course-${E(c.id)}" style="--c:${E(col)}">${STEM.logos.html(c.logo, col, c.subject_id, 'logo')}<div class="cmeta"><small>${c.code ? '<b class="ccode">' + E(c.code) + '</b> · ' : ''}${c.grade ? E(c.grade) : 'All grades'}${c.tutor_id ? ' · Tutor course' : ''}${c.published ? '' : ' · <b>Draft</b>'}${done && done >= n ? ' · <b class="okc">Completed</b>' : done ? ' · In progress' : ''}</small><b>${E(c.title)}</b></div>
         <span class="cdesc">${E(c.description)}</span><span class="rsum" data-rsum="course:${E(c.id)}" data-title="${E(c.title)}"></span>
         <div class="cfoot"><small>${n} lecture${n === 1 ? '' : 's'}${details[i].assignments.length ? ` · ${details[i].assignments.length} assignment${details[i].assignments.length > 1 ? 's' : ''}` : ''}</small>${ui.bar(done, n || 1, col)}</div></a>`; };
     const draw = () => {
@@ -58,17 +58,21 @@ STEM.pages.push({
 /* The course page, the lecture theatre and the course editor are in pages/lectures.js (Lecture Hall). */
 
 /* ---------- Assignment (students answer, teachers mark) ---------- */
+// who marks: in a tutor's course its tutor (and the Askolar team), in every other course the teachers
+const teaches = STEM.teachesCourse = c => { const u = STEM.state.user || {}; return c && c.tutor_id ? u.role === 'admin' || (u.role === 'tutor' && c.tutor_id === u.id) : ui.isStaff(); };
+// the students of a tutor's course come from its places (a child's name is shortened); elsewhere from the school's people
+const peopleOf = async c => c && c.tutor_id ? (await store().tutorCoursePeople(c.id)).filter(m => m.status === 'active' || m.done || m.status === 'left' || m.status === 'removed' || m.status === 'stopped').map(m => ({ id: m.user_id, full_name: m.name, username: '', grade: m.grade, role: 'student', place: m.status === 'active' })) : store().listProfiles();
 STEM.pages.push({
-  name: 'assignment', match: r => r.startsWith('assignment-') ? { id: r.slice(11) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
+  name: 'assignment', match: r => r.startsWith('assignment-') ? { id: r.slice(11) } : null, roles: ['student', 'teacher', 'admin', 'educator', 'tutor'],
   async render(el, { id }) {
     let d; try { d = await store().getAssignment(id); } catch (e) { el.innerHTML = ui.band('Assignment not found'); return; }
     const { assignment: a, course: c } = d;
     const head = ui.band(E(a.title), `${E(c ? c.title : '')} · ${a.points} points${a.due_date ? ' · Due ' + fmtDate(a.due_date) : ''}`, c ? cc(c) : undefined);
     const back = c ? `<a class="btn ghost" href="#course-${E(c.id)}">← ${E(c.title)}</a>` : '';
-    if (ui.isStaff()) {
-      const [subs, people] = await Promise.all([store().submissionsFor(id), store().listProfiles()]);
+    if (teaches(c)) {
+      const [subs, people] = await Promise.all([store().submissionsFor(id), peopleOf(c)]);
       const who = u => people.find(p => p.id === u) || { full_name: 'Deleted user', grade: '' };
-      const students = people.filter(p => p.role === 'student').length;
+      const students = people.filter(p => p.role === 'student' && p.place !== false).length;
       el.innerHTML = head + `<div class="band"><div class="wrap">${back}
         <div class="out task"><b>Instructions</b>${ui.richText(a.instructions)}</div>
         <div class="stats four"><div class="stat"><small>Submitted</small><b>${subs.length} / ${students}</b></div><div class="stat"><small>Marked</small><b>${subs.filter(s => s.grade != null).length}</b></div><div class="stat"><small>Average</small><b>${subs.some(s => s.grade != null) ? Math.round(10 * subs.filter(s => s.grade != null).reduce((t, s) => t + s.grade, 0) / subs.filter(s => s.grade != null).length) / 10 + ' / ' + a.points : '—'}</b></div><div class="stat"><small>Points</small><b>${a.points}</b></div></div>
@@ -101,10 +105,11 @@ STEM.pages.push({
 /* ---------- Course editor (teachers) ---------- */
 /* ---------- Course progress report (teachers) ---------- */
 STEM.pages.push({
-  name: 'course-report', match: r => r.startsWith('course-report-') ? { id: r.slice(14) } : null, roles: ['teacher', 'admin', 'educator'],
+  name: 'course-report', match: r => r.startsWith('course-report-') ? { id: r.slice(14) } : null, roles: ['teacher', 'admin', 'educator', 'tutor'],
   async render(el, { id }) {
     let d; try { d = await store().getCourse(id); } catch (e) { el.innerHTML = ui.band('Course not found'); return; }
-    const [prog, subs, people] = await Promise.all([store().allLessonProgress(), store().allSubmissions(), store().listProfiles()]);
+    if (!teaches(d.course)) { el.innerHTML = ui.band('Only the course\'s teachers can see this report'); return; }
+    const [prog, subs, people] = await Promise.all([store().allLessonProgress(), store().allSubmissions(), peopleOf(d.course)]);
     const { course: c, lessons, assignments } = d, aIds = new Set(assignments.map(a => a.id));
     const rows = people.filter(p => p.role === 'student').map(p => { const lp = prog.filter(x => x.user_id === p.id && x.course_id === id), ss = subs.filter(s => s.user_id === p.id && aIds.has(s.assignment_id)), g = ss.filter(s => s.grade != null);
       const pts = g.reduce((t, s) => t + s.grade, 0), max = g.reduce((t, s) => t + ((assignments.find(a => a.id === s.assignment_id) || {}).points || 0), 0);
@@ -112,7 +117,7 @@ STEM.pages.push({
     el.innerHTML = ui.band(`Progress: ${E(c.title)}`, `${lessons.length} lessons · ${assignments.length} assignments`, cc(c)) + `<div class="band"><div class="wrap">
       <div class="row between"><a class="btn ghost" href="#course-${E(id)}">← Course</a><button class="btn ghost csv">Download CSV</button></div>
       <div class="stats four"><div class="stat"><small>Students started</small><b>${rows.filter(r => r.done).length} / ${rows.length}</b></div><div class="stat"><small>Finished all lessons</small><b>${rows.filter(r => lessons.length && r.done >= lessons.length).length}</b></div><div class="stat"><small>Assignments submitted</small><b>${subs.filter(s => aIds.has(s.assignment_id)).length}</b></div><div class="stat"><small>Waiting to be marked</small><b>${subs.filter(s => aIds.has(s.assignment_id) && s.grade == null).length}</b></div></div>
-      ${ui.table([{ h: 'Student', v: r => `<a href="#student-${E(r.p.id)}">${E(r.p.full_name)}</a>` }, { h: 'Grade', v: r => E(r.p.grade) },
+      ${ui.table([{ h: 'Student', v: r => c.tutor_id ? E(r.p.full_name) : `<a href="#student-${E(r.p.id)}">${E(r.p.full_name)}</a>` }, { h: 'Grade', v: r => E(r.p.grade) },
         { h: 'Lessons done', v: r => `${ui.bar(r.done, lessons.length || 1, cc(c))}<small>${r.done} / ${lessons.length}</small>` },
         { h: 'Assignments', v: r => `${r.subs} / ${assignments.length}${r.marked ? ` (${r.marked} marked)` : ''}`, cls: 'num' }, { h: 'Assignment score', v: r => r.pct == null ? '—' : r.pct + '%', cls: 'num' }], rows, 'No students yet.')}
       ${assignments.length ? `<h3 class="sec">Mark assignments</h3><div class="alist">${assignments.map(a => `<a class="acard" href="#assignment-${E(a.id)}"><b>${E(a.title)}</b><small>${subs.filter(s => s.assignment_id === a.id).length} submitted · ${subs.filter(s => s.assignment_id === a.id && s.grade == null).length} to mark</small></a>`).join('')}</div>` : ''}

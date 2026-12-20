@@ -132,7 +132,7 @@ async def main():
         await pg.fill(f'.atlist li[data-u="{abebe}"] .atnote', 'Bus was late')
         await pg.click('.asave'); await pg.wait_for_timeout(1300)
         check('Taken for this day' in await text('.filters') and await pg.locator(f'.atlist li[data-u="{abebe}"] button[data-s=late][aria-pressed=true]').count() == 1, 'the register is saved, with Abebe late')
-        r = await pg.evaluate(f"STEM.store.saveAttendance(STEM.state.mySchool && (JSON.parse(localStorage.getItem('dscDemoDB_v8')).school_sections[0].id), '{today + datetime.timedelta(days=3)}', []).then(() => 'saved', e => e.message)")
+        r = await pg.evaluate(f"STEM.store.saveAttendance(STEM.state.mySchool && (JSON.parse(localStorage.getItem('dscDemoDB_v8')).school_sections.find(x => x.school_id === STEM.state.mySchool.id).id), '{today + datetime.timedelta(days=3)}', []).then(() => 'saved', e => e.message)")
         check('future' in r, 'attendance for a future day is refused')
         await shot('attendance')
 

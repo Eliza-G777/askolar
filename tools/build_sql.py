@@ -20,7 +20,11 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # activities
           'assignment_keys',
           # lecture hall
-          'course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements']
+          'course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements', 'course_members',
+          # community feed
+          'community_requests', 'community_posts', 'community_comments', 'community_likes',
+          # competition teams
+          'competition_teams']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================

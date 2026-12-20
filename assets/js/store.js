@@ -136,12 +136,18 @@ function demoStore() {
   const staffIn = sid => isAdmin() || (isStaff() && !!sid && sid === mySchool());
   const schoolAdmin = () => isAdmin() || (!!me && !!mySchool() && me.role === 'teacher' && (db.memberships || []).some(m => m.user_id === me.id && m.role === 'school_admin' && m.school_id === mySchool()));
   const classSchool = id => schOf(db.classes.find(c => c.id === id));
-  const visibleTo = x => staffIn(schOf(x)) || (!!me && x.created_by === me.id) || (x.published && (schOf(x) === null || schOf(x) === mySchool()));
+  // a tutor's course (phase 13): run by the tutor while not paused, open to students with a place while the tutor is listed
+  const tutorStatus = id => ((db.tutor_profiles || []).find(t => t.user_id === id) || {}).status;
+  const owns = c => !!me && (c.tutor_id ? c.tutor_id === me.id && me.role === 'tutor' && tutorStatus(me.id) !== 'suspended' : c.created_by === me.id);
+  const hasPlace = c => !!me && !!c.published && tutorStatus(c.tutor_id) === 'approved' && (db.course_members || []).some(m => m.course_id === c.id && m.user_id === me.id && m.status === 'active');
+  const visibleTo = x => x.tutor_id ? isAdmin() || owns(x) || hasPlace(x) : staffIn(schOf(x)) || (!!me && x.created_by === me.id) || (x.published && (schOf(x) === null || schOf(x) === mySchool()));
   // 'staff' = anyone who teaches: school teachers and admins see the whole school; an independent teacher ('educator')
   // sees only their own classes, courses and exams and the students in their classes (the database does the same).
-  const need = r => { if (!me) throw new Error('Please log in'); if (r === 'staff' && !['teacher', 'admin', 'educator'].includes(me.role)) throw new Error('Teachers only'); if (r === 'admin' && me.role !== 'admin') throw new Error('Admin only'); };
+  const need = r => { if (!me) throw new Error('Please log in'); if (r === 'course' && me.role === 'tutor') return; if ((r === 'staff' || r === 'course') && !['teacher', 'admin', 'educator'].includes(me.role)) throw new Error('Teachers only'); if (r === 'admin' && me.role !== 'admin') throw new Error('Admin only'); };
   const isStaff = () => me && ['teacher', 'admin'].includes(me.role);
   const isEdu = () => !!me && me.role === 'educator';
+  const isTutor = () => !!me && me.role === 'tutor';
+  const courseOf = aid => db.courses.find(c => c.id === (db.assignments.find(a => a.id === aid) || {}).course_id) || {};
   const ownsClass = id => !!me && db.classes.some(c => c.id === id && c.owner_id === me.id);
   const teaches = id => staffIn(classSchool(id)) || ownsClass(id);
   const myStudents = () => new Set(db.class_members.filter(m => m.role === 'student' && ownsClass(m.class_id)).map(m => m.user_id));
@@ -162,7 +168,7 @@ function demoStore() {
 
   return {
     mode: 'demo',
-    _space: { db: () => db, me: () => me, save, uid, nowISO, schoolOf: u => uSchool(u), staffIn: sid => staffIn(sid), teaches: id => teaches(id), seesUser: id => seesUser(id), classSchool: id => classSchool(id) },   // for assets/js/space/store-space.js (Askolar shared services)
+    _space: { db: () => db, me: () => me, save, uid, nowISO, schoolOf: u => uSchool(u), staffIn: sid => staffIn(sid), teaches: id => teaches(id), seesUser: id => seesUser(id), classSchool: id => classSchool(id), ownsCourse: c => owns(c), courseVisible: c => visibleTo(c) },   // for assets/js/space/store-space.js (Askolar shared services)
     async init() { return pub(me); },
     async refreshMe() { if (me) me = db.users.find(u => u.id === me.id) || null; return pub(me); },
     user: () => pub(me),
@@ -366,12 +372,12 @@ function demoStore() {
 
     listCourses: () => run(() => { need(); return db.courses.filter(visibleTo).sort((a, b) => a.position - b.position); }),
     getCourse: id => run(() => { need(); const course = db.courses.find(c => c.id === id && visibleTo(c)); if (!course) throw new Error('Course not found');
-      return { course, lessons: db.lessons.filter(l => l.course_id === id).sort((a, b) => a.position - b.position), assignments: db.assignments.filter(a => a.course_id === id && (a.published || staffIn(schOf(course)) || course.created_by === me.id)).sort((a, b) => a.position - b.position) }; }),
+      return { course, lessons: db.lessons.filter(l => l.course_id === id).sort((a, b) => a.position - b.position), assignments: db.assignments.filter(a => a.course_id === id && (a.published || staffIn(schOf(course)) || owns(course))).sort((a, b) => a.position - b.position) }; }),
     saveCourse: (course, lessons, assignments) => run(() => {
-      need('staff'); let id = course.id && db.courses.some(c => c.id === course.id) ? course.id : uid();
-      if (isEdu() && db.courses.some(c => c.id === id && c.created_by !== me.id)) throw new Error('You can only change your own courses');
+      need('course'); let id = course.id && db.courses.some(c => c.id === course.id) ? course.id : uid();
+      if ((isEdu() || isTutor()) && db.courses.some(c => c.id === id && !owns(c))) throw new Error('You can only change your own courses');
       const fields = { title: course.title, subject_id: course.subject_id || '', grade: course.grade || '', description: course.description || '', color: course.color || '#1f3f99', published: !!course.published, position: course.position || 0, ...(course.logo !== undefined ? { logo: course.logo } : {}) };
-      const i = db.courses.findIndex(c => c.id === id); if (i >= 0) db.courses[i] = { ...db.courses[i], ...fields }; else db.courses.push({ ...fields, id, created_by: me.id, school_id: isEdu() ? null : mySchool(), created_at: nowISO() });
+      const i = db.courses.findIndex(c => c.id === id); if (i >= 0) db.courses[i] = { ...db.courses[i], ...fields }; else db.courses.push({ ...fields, id, created_by: me.id, school_id: isEdu() || isTutor() ? null : mySchool(), ...(isTutor() ? { tutor_id: me.id } : {}), created_at: nowISO() });
       const ls = lessons.map((l, k) => ({ id: l.id || uid(), course_id: id, position: k + 1, title: l.title, body: l.body || '', video_url: l.video_url || '', resources: l.resources || '', lab_id: l.lab_id || '', exam_id: l.exam_id || null, minutes: +l.minutes || 10 }));
       const keepL = new Set(ls.map(l => l.id));
       db.lesson_progress = db.lesson_progress.filter(p => p.course_id !== id || keepL.has(p.lesson_id));
@@ -382,20 +388,20 @@ function demoStore() {
       db.assignments = db.assignments.filter(a => a.course_id !== id).concat(as);
       save(); return id;
     }),
-    deleteCourse: id => run(() => { need('staff'); const ls = new Set(db.lessons.filter(l => l.course_id === id).map(l => l.id)), as = new Set(db.assignments.filter(a => a.course_id === id).map(a => a.id));
+    deleteCourse: id => run(() => { need('course'); if (isTutor() && !db.courses.some(c => c.id === id && owns(c))) throw new Error('Not allowed'); const ls = new Set(db.lessons.filter(l => l.course_id === id).map(l => l.id)), as = new Set(db.assignments.filter(a => a.course_id === id).map(a => a.id));
       db.courses = db.courses.filter(c => c.id !== id); db.lessons = db.lessons.filter(l => !ls.has(l.id)); db.lesson_progress = db.lesson_progress.filter(p => !ls.has(p.lesson_id)); db.assignments = db.assignments.filter(a => !as.has(a.id)); db.submissions = db.submissions.filter(s => !as.has(s.assignment_id)); save(); }),
     myLessonProgress: () => run(() => { need(); return db.lesson_progress.filter(p => p.user_id === me.id); }),
-    allLessonProgress: () => run(() => { need('staff'); return db.lesson_progress.filter(l => db.courses.some(c => c.id === l.course_id && (staffIn(schOf(c)) || c.created_by === me.id))); }),
+    allLessonProgress: () => run(() => { need('course'); return db.lesson_progress.filter(l => db.courses.some(c => c.id === l.course_id && (staffIn(schOf(c)) || owns(c)))); }),
     completeLesson: (lessonId, courseId) => run(() => { need(); if (!db.lesson_progress.some(p => p.user_id === me.id && p.lesson_id === lessonId)) db.lesson_progress.push({ user_id: me.id, lesson_id: lessonId, course_id: courseId, completed_at: nowISO() }); save(); }),
     uncompleteLesson: lessonId => run(() => { need(); db.lesson_progress = db.lesson_progress.filter(p => !(p.user_id === me.id && p.lesson_id === lessonId)); save(); }),
-    getAssignment: id => run(() => { need(); const assignment = db.assignments.find(a => { const c = db.courses.find(x => x.id === a.course_id); return a.id === id && !!c && (staffIn(schOf(c)) || c.created_by === me.id || (a.published && visibleTo(c))); }); if (!assignment) throw new Error('Assignment not found'); return { assignment, course: db.courses.find(c => c.id === assignment.course_id) }; }),
+    getAssignment: id => run(() => { need(); const assignment = db.assignments.find(a => { const c = db.courses.find(x => x.id === a.course_id); return a.id === id && !!c && (staffIn(schOf(c)) || owns(c) || (a.published && visibleTo(c))); }); if (!assignment) throw new Error('Assignment not found'); return { assignment, course: db.courses.find(c => c.id === assignment.course_id) }; }),
     mySubmissions: () => run(() => { need(); return db.submissions.filter(s => s.user_id === me.id); }),
-    submissionsFor: aid => run(() => { need('staff'); return db.submissions.filter(s => s.assignment_id === aid); }),
-    allSubmissions: () => run(() => { need('staff'); return db.submissions.filter(s => db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || c.created_by === me.id)))); }),
-    submitAssignment: (aid, answer) => run(() => { need(); let s = db.submissions.find(x => x.assignment_id === aid && x.user_id === me.id);
+    submissionsFor: aid => run(() => { need('course'); if (isTutor() && !owns(courseOf(aid))) return []; return db.submissions.filter(s => s.assignment_id === aid); }),
+    allSubmissions: () => run(() => { need('course'); return db.submissions.filter(s => db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || owns(c))))); }),
+    submitAssignment: (aid, answer) => run(() => { need(); const tc = courseOf(aid); if (tc.tutor_id && !visibleTo(tc)) throw new Error('You do not have a place in this course'); let s = db.submissions.find(x => x.assignment_id === aid && x.user_id === me.id);
       if (s && s.grade != null) throw new Error('This assignment is already marked, so the answer cannot be changed.');
       if (s) { s.answer = answer; s.submitted_at = nowISO(); } else db.submissions.push({ id: uid(), assignment_id: aid, user_id: me.id, answer, submitted_at: nowISO(), grade: null, feedback: '', graded_at: null }); save(); }),
-    gradeSubmission: (id, grade, feedback) => run(() => { need('staff'); const s = db.submissions.find(x => x.id === id); s.grade = grade; s.feedback = feedback; s.graded_at = nowISO(); s.graded_by = me.id; save(); }),
+    gradeSubmission: (id, grade, feedback) => run(() => { need('course'); const s = db.submissions.find(x => x.id === id); if (isTutor() && !owns(courseOf(s.assignment_id))) throw new Error('Not allowed'); s.grade = grade; s.feedback = feedback; s.graded_at = nowISO(); s.graded_by = me.id; save(); }),
 
     listExams: () => run(() => { need(); return db.exams.filter(visibleTo).map(e => ({ ...e, question_count: db.questions.filter(q => q.exam_id === e.id).length })).sort((a, b) => b.created_at.localeCompare(a.created_at)); }),
     getExamForEdit: id => run(() => { need('staff'); return { exam: db.exams.find(e => e.id === id), questions: db.questions.filter(q => q.exam_id === id).sort((a, b) => a.position - b.position) }; }),
@@ -438,7 +444,7 @@ function demoStore() {
     verifyCertificate: c => run(() => {
       const x = db.certificates.find(k => k.code.toUpperCase() === String(c).trim().toUpperCase()); if (!x) return { valid: false };
       const u = db.users.find(k => k.id === x.user_id) || {}; const s = db.subjects.find(k => k.id === x.subject_id);
-      return { valid: true, full_name: u.full_name, subject_id: x.subject_id, subject_name: s ? s.name : 'All subjects', level: x.level, issued_at: x.issued_at, code: x.code };
+      return { valid: true, full_name: u.full_name, subject_id: x.subject_id, subject_name: s ? s.name : 'All subjects', level: x.level, issued_at: x.issued_at, code: x.code, ...(x.title ? { title: x.title, place: x.place, team: x.team } : {}) };
     }),
 
     listProfiles: () => run(() => { need('staff'); return db.users.filter(u => seesUser(u.id)).map(u => ({ ...pub(u), age_band: u.age_band || null })); }),

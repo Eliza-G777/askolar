@@ -28,11 +28,12 @@ const live = s => { const { sb, q, rpc } = s._space; return {
 const demo = s => { const S = s._space, { db, save } = S, me = () => S.me();
   const run = f => { try { const v = f(); save(); return Promise.resolve(JSON.parse(JSON.stringify(v === undefined ? null : v))); } catch (e) { return Promise.reject(e); } };
   const A = id => (db().assignments || []).find(a => a.id === id);
+  const tutorCourse = a => a && (db().courses || []).find(c => c.id === a.course_id && c.tutor_id);
   return {
-    saveActivity: (aid, steps) => run(() => { if (!me() || !['teacher', 'admin', 'educator'].includes(me().role)) throw new Error('Only teachers can build activities'); const a = A(aid); if (!a) throw new Error('Assignment not found');
+    saveActivity: (aid, steps) => run(() => { const a = A(aid), tc = tutorCourse(a); if (!me() || !(tc ? S.ownsCourse(tc) || me().role === 'admin' : ['teacher', 'admin', 'educator'].includes(me().role))) throw new Error('Only teachers can build activities'); if (!a) throw new Error('Assignment not found');
       a.steps = clean(steps); (db().assignment_keys = db().assignment_keys || {})[aid] = keysOf(steps); return a.steps; }),
     activityKey: aid => run(() => ((db().assignment_keys || {})[aid]) || {}),
-    submitActivity: (aid, answer, quiz = {}, done = {}) => run(() => { const u = me(); if (!u) throw new Error('Log in first'); const a = A(aid); if (!a) throw new Error('Activity not found');
+    submitActivity: (aid, answer, quiz = {}, done = {}) => run(() => { const u = me(); if (!u) throw new Error('Log in first'); const a = A(aid), tc = tutorCourse(a); if (!a || (tc && !S.courseVisible(tc))) throw new Error('Activity not found');
       const subs = db().submissions; let sub = subs.find(x => x.assignment_id === aid && x.user_id === u.id); if (sub && sub.grade != null) throw new Error('This work has been marked, so it can no longer be changed');
       const key = (db().assignment_keys || {})[aid] || {}; let sc = 0, mx = 0; const d = {};
       (a.steps || []).forEach((st, i) => { if (st.kind === 'quiz') { st.questions.forEach((_, j) => { mx++; if (quiz[i] && quiz[i][j] != null && +quiz[i][j] === +(key[i] || [])[j]) sc++; }); d[i] = !!quiz[i]; }
@@ -145,9 +146,10 @@ const wrap = () => { const i = STEM.pages.findIndex(p => p.name === 'assignment'
   STEM.pages[i] = { ...base, _act: true, async render(el, params) {
     let d = null; try { d = await store().getAssignment(params.id); } catch (e) {}
     const a = d && d.assignment;
-    if (a && !ui.isStaff() && (a.steps || []).length) { const mine = (await STEM.ds.safe(() => store().mySubmissions(), [])).find(s => s.assignment_id === a.id); return flow(el, a, d.course, mine); }
+    const teaches = a && (STEM.teachesCourse ? STEM.teachesCourse(d.course) : ui.isStaff());
+    if (a && !teaches && (a.steps || []).length) { const mine = (await STEM.ds.safe(() => store().mySubmissions(), [])).find(s => s.assignment_id === a.id); return flow(el, a, d.course, mine); }
     await base.render(el, params);
-    if (!a || !ui.isStaff()) return;
+    if (!a || !teaches) return;
     const wrapEl = el.querySelector('.band:last-of-type .wrap'), box = document.createElement('section'); box.className = 'card actbuild';
     const task = wrapEl && wrapEl.querySelector('.out.task'); if (task) task.insertAdjacentElement('afterend', box); else if (wrapEl) wrapEl.prepend(box);
     builder(box, a);

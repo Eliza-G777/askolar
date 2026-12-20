@@ -1,0 +1,202 @@
+{
+  "note": "The demo schools of the Askolar pilot. Every school, person and event here is invented. Days are counted from the Monday of the week it is loaded (0 = that Monday, -7 = the Monday before). Run python3 tools/build_pilot.py after changing this file.",
+  "schools": [
+    {
+      "key": "tana", "slug": "demo-tana-secondary", "name": "Tana Demo Secondary School", "name_am": "ጣና ማሳያ ሁለተኛ ደረጃ ትምህርት ቤት",
+      "city": "Bahir Dar", "region": "Amhara", "color": "#1d4ed8", "accent": "#f59e0b",
+      "tagline": "A demo school: see how Askolar works for a secondary school",
+      "about": "This is a demo school. Its people and results are invented, so you can look around freely.\n\nTana Demo Secondary School shows a school with grades 9 to 12 that teaches science and mathematics with lectures, labs and weekly problem sets.",
+      "terms": [{ "key": "t1", "name": "Semester 1", "from": -42, "to": 84, "current": true }, { "key": "t2", "name": "Semester 2", "from": 98, "to": 224 }],
+      "people": [
+        { "key": "almaz", "username": "demo.almaz", "name": "Almaz Demo-Tesfaye", "role": "teacher", "admin": true },
+        { "key": "bekele", "username": "demo.bekele", "name": "Bekele Demo-Worku", "role": "teacher" },
+        { "key": "liya", "username": "demo.liya", "name": "Liya Demo-Girma", "role": "student", "grade": "Grade 11", "section": "11A" },
+        { "key": "natnael", "username": "demo.natnael", "name": "Natnael Demo-Assefa", "role": "student", "grade": "Grade 11", "section": "11A" },
+        { "key": "ruth", "username": "demo.ruth", "name": "Ruth Demo-Haile", "role": "student", "grade": "Grade 11", "section": "11B" },
+        { "key": "yared", "username": "demo.yared", "name": "Yared Demo-Mulu", "role": "student", "grade": "Grade 9", "section": "9A" }
+      ],
+      "sections": [{ "name": "9A", "grade": "Grade 9", "homeroom": "bekele" }, { "name": "11A", "grade": "Grade 11", "homeroom": "almaz" }, { "name": "11B", "grade": "Grade 11", "homeroom": "bekele" }],
+      "events": [
+        { "key": "fair", "title": "Science fair", "kind": "event", "from": 18, "details": "Each section shows two projects in the main hall. Families are welcome from 14:00.", "public": true },
+        { "key": "mid", "title": "Mid-term exams", "kind": "exam", "from": 28, "to": 32, "details": "The timetable for each section is with the homeroom teacher.", "public": true },
+        { "key": "staff", "title": "Teachers' planning meeting", "kind": "meeting", "from": 9, "details": "Staff room, 15:30.", "public": false }
+      ],
+      "news": [{ "key": "welcome", "tag": "Notice", "title": "Semester 1 courses are open", "body": "Every course has its syllabus, weekly lectures and first assignment online. Read the syllabus before your first class." }],
+      "clubs": [{ "key": "science", "slug": "demo-tana-science-club", "name": "Tana Demo Science Club", "name_am": "ጣና ማሳያ የሳይንስ ክበብ", "join": "open", "leader": "bekele", "members": ["liya", "natnael"],
+        "description": "We build and test things after school every Wednesday. This is the club of a demo school.",
+        "posts": [
+          { "key": "fair", "by": "bekele", "kind": "announcement", "title": "Teams for the science fair", "body": "Work in teams of two or three. By next Wednesday, write one question you can answer with a measurement, and list what you need to measure it.", "day": -5, "public": true, "pinned": true },
+          { "key": "bridge", "by": "bekele", "kind": "event", "title": "Paper bridge challenge", "body": "Each team gets ten sheets of paper and some tape. The bridge that holds the most coins over a 30 cm gap wins. Come with a sketch.", "day": -2, "starts": 9, "hour": 15, "hours": 2, "place": "Physics lab", "public": true },
+          { "key": "pendulum", "by": "liya", "kind": "question", "title": "Does a heavier pendulum swing faster?", "body": "We timed 20 swings with a small stone and with a big one. The times were almost the same. Did we measure badly, or is that right?", "day": -3,
+            "replies": [{ "key": "r1", "by": "natnael", "body": "We got the same. When we made the string longer, it did get slower.", "day": -3 }, { "key": "r2", "by": "bekele", "body": "Your measurement is right: for small swings the time depends on the length, not on the mass. Try four lengths and draw a graph.", "day": -2 }] }
+        ] }],
+      "courses": [
+        {
+          "key": "phys", "code": "PHYS 111", "title": "Physics: motion, forces and energy", "subject": "physics", "grade": "Grade 11", "color": "#e9a400", "teacher": "almaz", "term": "t1", "sections": ["11A"],
+          "meets": "Mon and Wed, 10:00–10:45 · Physics lab",
+          "description": "How things move and why. You describe motion with numbers and graphs, explain it with Newton's laws, then solve the same problems again with energy. Each week has two lectures, and most weeks use an Askolar lab.",
+          "syllabus": {
+            "objectives": "- Describe motion with displacement, velocity and acceleration\n- Read and draw velocity–time graphs\n- Use Newton's three laws to predict what an object will do\n- Solve problems with work, kinetic energy and potential energy\n- Plan a fair experiment, record results and explain the uncertainty",
+            "grading": "- Weekly problem sets: 20%\n- Two lab reports: 20%\n- Mid-term exam: 25%\n- Final exam: 35%",
+            "textbook": "Your Grade 11 Physics student textbook: the chapters on motion, dynamics, and work and energy. Extra reading: OpenStax College Physics, chapters 2, 4 and 7 (free online).",
+            "office_hours": "Tuesday and Thursday, 14:00–15:00, Physics lab. You can also ask under any lecture.",
+            "policies": "- Write the units in every answer\n- Work together on problem sets, but write your own solution\n- Late work loses 10% a day, up to three days\n- If you miss a lab, agree a new time with your teacher within a week"
+          },
+          "units": [
+            { "key": "w1", "title": "Week 1: Describing motion", "summary": "Position, displacement, velocity and acceleration.", "day": -7 },
+            { "key": "w2", "title": "Week 2: Forces and Newton's laws", "summary": "What makes motion change.", "day": 0 },
+            { "key": "w3", "title": "Week 3: Work and energy", "summary": "A second way to solve motion problems.", "day": 7 }
+          ],
+          "lessons": [
+            { "key": "l1", "unit": "w1", "kind": "lecture", "title": "Displacement and velocity", "minutes": 45, "room": "Physics lab", "day": -7, "hour": 10,
+              "slides": "# Displacement and velocity\nPHYS 111 · Lecture 1\n---\n## Distance or displacement?\n- **Distance** is the length of the path\n- **Displacement** goes straight from start to finish, with a direction\n---\n## Average velocity\nvelocity = displacement ÷ time\n\nA cyclist goes 900 m north in 180 s: **5 m/s north**\n---\n## Try it\nYou walk 30 m east, then 10 m west, in 20 s.\n1. What is your distance?\n2. What is your displacement?\n3. What is your average velocity?",
+              "body": "## Two different questions\n**Distance** answers \"how far did you travel?\" It is a scalar: it has only a size. **Displacement** answers \"how far are you from where you started, and in which direction?\" It is a vector.\n\nIf you walk 30 m east and 10 m back west, your distance is 40 m and your displacement is 20 m east.\n\n## Speed and velocity\n- Average speed = distance ÷ time\n- Average velocity = displacement ÷ time\n\nFor that walk, in 20 s, the average speed is 2 m/s and the average velocity is 1 m/s east.",
+              "takeaways": "- Distance is a scalar; displacement is a vector\n- Average velocity = displacement ÷ time\n- Going back to the start gives zero displacement",
+              "resources": "OpenStax College Physics, chapter 2 | https://openstax.org/details/books/college-physics-2e" },
+            { "key": "l2", "unit": "w1", "kind": "lecture", "title": "Acceleration and velocity–time graphs", "minutes": 45, "room": "Physics lab", "day": -5, "hour": 10, "lab": "projectile-motion",
+              "slides": "# Acceleration\nPHYS 111 · Lecture 2\n---\n## What it means\na = (v − u) ÷ t\n\nA bus goes from 4 m/s to 16 m/s in 6 s: **a = 2 m/s²**\n---\n## Reading a velocity–time graph\n- The **slope** is the acceleration\n- The **area** under the line is the displacement\n---\n## In the lab\nLaunch at 30°, 45° and 60°. Which part of the velocity stays the same?",
+              "body": "Acceleration tells you how quickly velocity changes. Its unit is metres per second, per second: m/s².\n\n## A worked example\nA bus speeds up from 4 m/s to 16 m/s in 6 s.\n1. Write what you know: u = 4 m/s, v = 16 m/s, t = 6 s\n2. Use a = (v − u) ÷ t = 12 ÷ 6\n3. Answer with the unit: 2 m/s²\n\n## How far did it go?\nThe area under the graph is a trapezium: ½ × (4 + 16) × 6 = 60 m.",
+              "takeaways": "- a = (v − u) ÷ t\n- The slope of a velocity–time graph is the acceleration\n- The area under it is the displacement", "resources": "" },
+            { "key": "l3", "unit": "w2", "kind": "lecture", "title": "Newton's first and second laws", "minutes": 45, "room": "Physics lab", "day": 0, "hour": 10, "lab": "forces-motion",
+              "slides": "# Newton's first and second laws\nPHYS 111 · Lecture 3\n---\n## First law\nWith no resultant force, velocity does not change.\n---\n## Second law\n**F = m × a**\n\nA resultant force of 12 N on a 3 kg trolley gives **4 m/s²**\n---\n## Draw the forces first\n1. Draw the object as a box\n2. Draw every force as an arrow\n3. Find the resultant\n4. Then use F = ma",
+              "body": "When a bus brakes, you lurch forward. Nothing pushed you: your body kept its velocity while the bus lost its own. That is the first law.\n\nThe second law gives the size of the change: the resultant force equals mass times acceleration. **Resultant** is the important word. A 3 kg trolley pulled with 15 N against 3 N of friction has a resultant of 12 N, so it accelerates at 4 m/s².",
+              "takeaways": "- No resultant force means constant velocity\n- F = ma uses the resultant force\n- Draw the forces before you calculate", "resources": "OpenStax College Physics, chapter 4 | https://openstax.org/details/books/college-physics-2e" },
+            { "key": "l4", "unit": "w2", "kind": "tutorial", "title": "Tutorial: forces on a slope", "minutes": 45, "room": "Room 12", "day": 2, "hour": 10, "open": true,
+              "body": "Bring problem set 1. We will work through the questions most people found hard, then solve this one together.\n\nA 2 kg box rests on a slope of 30°.\n1. Draw the forces on the box.\n2. Find the part of its weight along the slope. Use g = 10 m/s².\n3. How big is the friction that holds it still?",
+              "takeaways": "- Split the weight into a part along the slope and a part into it", "resources": "" },
+            { "key": "l5", "unit": "w3", "kind": "lecture", "title": "Work, kinetic energy and power", "minutes": 45, "room": "Physics lab", "day": 7, "hour": 10, "lab": "pendulum-energy",
+              "slides": "# Work and energy\nPHYS 111 · Lecture 4\n---\n## Work\nwork = force × distance moved in the direction of the force\n---\n## Kinetic energy\nEₖ = ½ m v²\n\nTwice the speed, **four times** the energy\n---\n## Power\npower = work ÷ time",
+              "body": "Work is energy moved by a force. Lifting a 5 kg bag by 2 m needs 5 × 10 × 2 = 100 J.\n\nKinetic energy grows with the square of speed. That is why a car at 80 km/h needs about four times the braking distance of a car at 40 km/h.\n\nPower is how quickly work is done. Lifting that bag in 4 s takes 25 W.",
+              "takeaways": "- Work is measured in joules\n- Kinetic energy depends on speed squared\n- Power = work ÷ time", "resources": "" }
+          ],
+          "assignments": [
+            { "key": "a1", "title": "Problem set 1: describing motion", "points": 20, "day": 3, "instructions": "Show your working and write the units.\n1. A runner covers 400 m, one full lap of a track, in 80 s. Find the average speed and the average velocity. Explain the difference. (6)\n2. A motorbike speeds up from 5 m/s to 20 m/s in 5 s. Find its acceleration. (4)\n3. Sketch its velocity–time graph and use it to find the distance covered. (6)\n4. Give an example where an object has zero velocity but is accelerating. (4)" },
+            { "key": "a2", "title": "Lab report: force and acceleration", "points": 25, "day": 14, "instructions": "Use the forces and motion lab.\n- Keep the mass the same and change the force at least five times\n- Record your results in a table\n- Draw a graph of acceleration against force\n- Use the slope to find the mass, and compare it with the true value\n- Give one reason why a real experiment would not match perfectly" }
+          ],
+          "announcements": [
+            { "key": "n1", "title": "Welcome to PHYS 111", "day": -8, "pinned": true, "body": "Read the syllabus before Monday and bring a ruler and a calculator. If something in a lecture is not clear, ask under it: other students are probably wondering too." },
+            { "key": "n2", "title": "Problem set 1 is due this week", "day": -1, "body": "Question 3 is easier if you draw the graph first. We will talk about it in the tutorial." }
+          ]
+        },
+        {
+          "key": "math", "code": "MATH 101", "title": "Mathematics: linear equations and functions", "subject": "math", "grade": "Grade 9", "color": "#2563eb", "teacher": "bekele", "term": "t1", "sections": ["9A"],
+          "meets": "Tue and Thu, 08:30–09:15 · Room 4",
+          "description": "From solving one equation to describing a whole relationship. You solve linear equations, draw straight-line graphs and use them for real questions about prices, journeys and phone plans.",
+          "syllabus": {
+            "objectives": "- Solve linear equations with the unknown on one or both sides\n- Find the slope and intercept of a straight line\n- Move between an equation, a table and a graph\n- Write an equation for a real situation and check that the answer makes sense",
+            "grading": "- Weekly exercises: 25%\n- Short quizzes: 20%\n- Mid-term exam: 25%\n- Final exam: 30%",
+            "textbook": "Your Grade 9 Mathematics student textbook: the chapters on equations and on functions. You need squared paper and a ruler.",
+            "office_hours": "Wednesday, 13:30–14:30, Room 4.",
+            "policies": "- Show every step: the method earns marks even when the answer is wrong\n- Check answers by putting them back in the equation\n- Calculators are allowed only when the question says so"
+          },
+          "units": [
+            { "key": "w1", "title": "Week 1: Linear equations", "summary": "Keeping both sides balanced.", "day": -7 },
+            { "key": "w2", "title": "Week 2: Straight-line graphs", "summary": "Slope, intercept and y = mx + c.", "day": 0 }
+          ],
+          "lessons": [
+            { "key": "l1", "unit": "w1", "kind": "lecture", "title": "Solving an equation step by step", "minutes": 45, "room": "Room 4", "day": -6, "hour": 8,
+              "slides": "# Solving an equation\nMATH 101 · Lecture 1\n---\n## The idea\nDo the **same thing to both sides**\n---\n## Example\n3x + 5 = 20\n1. Take away 5: 3x = 15\n2. Divide by 3: x = 5\n---\n## Check\n3 × 5 + 5 = 20 ✓",
+              "body": "An equation is like a balance. Whatever you do to one side, do to the other.\n\n## Unknown on both sides\nSolve 5x − 4 = 2x + 8.\n1. Take 2x from both sides: 3x − 4 = 8\n2. Add 4 to both sides: 3x = 12\n3. Divide by 3: x = 4\n\nCheck: 5 × 4 − 4 = 16 and 2 × 4 + 8 = 16.",
+              "takeaways": "- Do the same to both sides\n- Collect the unknown on one side first\n- Always check", "resources": "" },
+            { "key": "l2", "unit": "w2", "kind": "lecture", "title": "Slope and intercept", "minutes": 45, "room": "Room 4", "day": 1, "hour": 8, "lab": "graph-transformer",
+              "slides": "# Slope and intercept\nMATH 101 · Lecture 2\n---\n## y = mx + c\n- **m** is the slope: how much y changes when x grows by 1\n- **c** is the intercept: the value of y when x is 0\n---\n## A taxi fare\n20 birr to start, then 12 birr for each kilometre\n\ny = 12x + 20",
+              "body": "Every straight line that is not vertical can be written as y = mx + c.\n\nA taxi costs 20 birr to start and 12 birr per kilometre. After x kilometres the fare is y = 12x + 20. The slope, 12, is the price of one more kilometre. The intercept, 20, is what you pay before moving.\n\nFor 92 birr: 12x + 20 = 92, so x = 6 km.",
+              "takeaways": "- m is the slope, c is the intercept\n- In a real question, say what m and c mean", "resources": "" }
+          ],
+          "assignments": [{ "key": "a1", "title": "Exercise 1: equations you can check", "points": 15, "day": 4, "instructions": "Solve each equation and check your answer.\n1. 4x + 7 = 31 (3)\n2. 6x − 5 = 2x + 11 (4)\n3. 3(x − 2) = 15 (4)\n4. Sara has 50 birr and buys pens at 8 birr each. She has 10 birr left. Write an equation and find how many pens she bought. (4)" }],
+          "announcements": [{ "key": "n1", "title": "Bring squared paper next week", "day": -2, "pinned": false, "body": "We start drawing straight-line graphs. One sheet of squared paper and a ruler are enough." }]
+        }
+      ]
+    },
+    {
+      "key": "addis", "slug": "demo-entoto-academy", "name": "Entoto Demo Academy", "name_am": "እንጦጦ ማሳያ አካዳሚ",
+      "city": "Addis Ababa", "region": "Addis Ababa", "color": "#0f766e", "accent": "#e11d48",
+      "tagline": "A demo school: biology and coding, with project work",
+      "about": "This is a demo school. Its people and results are invented, so you can look around freely.\n\nEntoto Demo Academy shows a smaller school where students learn biology and programming, and finish each term with a project.",
+      "terms": [{ "key": "t1", "name": "Term 1", "from": -35, "to": 56, "current": true }],
+      "people": [
+        { "key": "selam", "username": "demo.selamawit", "name": "Selamawit Demo-Kassa", "role": "teacher", "admin": true },
+        { "key": "dawit", "username": "demo.dawit", "name": "Dawit Demo-Lemma", "role": "teacher" },
+        { "key": "bethel", "username": "demo.bethel", "name": "Bethel Demo-Abate", "role": "student", "grade": "Grade 10", "section": "10A" },
+        { "key": "kaleb", "username": "demo.kaleb", "name": "Kaleb Demo-Negash", "role": "student", "grade": "Grade 10", "section": "10A" },
+        { "key": "hermela", "username": "demo.hermela", "name": "Hermela Demo-Tadesse", "role": "student", "grade": "Grade 9", "section": "9B" }
+      ],
+      "sections": [{ "name": "9B", "grade": "Grade 9", "homeroom": "dawit" }, { "name": "10A", "grade": "Grade 10", "homeroom": "selam" }],
+      "events": [
+        { "key": "open", "title": "Open afternoon for families", "kind": "event", "from": 11, "details": "Visit a biology lesson and see the students' programs, from 14:00 to 16:30.", "public": true },
+        { "key": "proj", "title": "Project week", "kind": "event", "from": 35, "to": 39, "details": "Normal lessons stop, and every student finishes and presents a project.", "public": true }
+      ],
+      "news": [{ "key": "project", "tag": "Notice", "title": "Choose your term project", "body": "Talk to your teacher about an idea before project week. Small and finished is better than big and half done." }],
+      "clubs": [{ "key": "code", "slug": "demo-entoto-coding-club", "name": "Entoto Demo Coding Club", "name_am": "እንጦጦ ማሳያ የኮዲንግ ክበብ", "join": "ask", "leader": "dawit", "members": ["bethel", "hermela"],
+        "description": "We write small programs and games in Python and help each other fix them. This is the club of a demo school.",
+        "posts": [
+          { "key": "welcome", "by": "dawit", "kind": "announcement", "title": "What we make this semester", "body": "First a number-guessing game, then a quiz program that keeps the score, and last a project you choose. You do not need to know any Python to start.", "day": -6, "public": true, "pinned": true },
+          { "key": "show", "by": "dawit", "kind": "event", "title": "Show your game", "body": "Five minutes each: show your game, then show one line of code you are proud of.", "day": -1, "starts": 10, "hour": 15, "hours": 2, "place": "Computer room", "public": true },
+          { "key": "loop", "by": "hermela", "kind": "question", "title": "My loop never stops", "body": "I use while guess != number and it keeps asking even when the guess is right. I read the guess with input().", "day": -4,
+            "replies": [{ "key": "r1", "by": "bethel", "body": "input() gives text, not a number. Put int() around it.", "day": -4 }, { "key": "r2", "by": "dawit", "body": "Exactly. '7' and 7 are not equal in Python. Print type(guess) to see it yourself.", "day": -3 }] }
+        ] }],
+      "courses": [
+        {
+          "key": "bio", "code": "BIOL 102", "title": "Biology: cells and how they work", "subject": "biology", "grade": "Grade 10", "color": "#16a34a", "teacher": "selam", "term": "t1", "sections": ["10A"],
+          "meets": "Mon and Thu, 11:00–11:45 · Biology room",
+          "description": "Everything alive is made of cells. You learn the parts of a cell, how substances move in and out, and how enzymes control the reactions that keep it alive.",
+          "syllabus": {
+            "objectives": "- Name the main parts of animal and plant cells and say what each does\n- Compare diffusion, osmosis and active transport\n- Explain how temperature and pH change an enzyme's work\n- Read a results table, draw a graph and write a conclusion",
+            "grading": "- Lab notebook: 30%\n- Short quizzes: 20%\n- Term project: 20%\n- Final exam: 30%",
+            "textbook": "Your Grade 10 Biology student textbook: the chapters on cells and on enzymes. Extra reading: OpenStax Concepts of Biology, chapters 3 and 4 (free online).",
+            "office_hours": "Friday, 12:30–13:30, Biology room.",
+            "policies": "- Draw with a sharp pencil and label with a ruler\n- Write results down during the experiment, not afterwards\n- Wash your hands after practical work; no food in the Biology room"
+          },
+          "units": [
+            { "key": "w1", "title": "Week 1: Inside a cell", "summary": "The parts of a cell and their jobs.", "day": -7 },
+            { "key": "w2", "title": "Week 2: In and out of the cell", "summary": "Diffusion, osmosis and active transport.", "day": 0 },
+            { "key": "w3", "title": "Week 3: Enzymes", "summary": "How cells control their reactions.", "day": 7 }
+          ],
+          "lessons": [
+            { "key": "l1", "unit": "w1", "kind": "lecture", "title": "The parts of a cell", "minutes": 45, "room": "Biology room", "day": -7, "hour": 11, "lab": "cell-explorer",
+              "slides": "# The parts of a cell\nBIOL 102 · Lecture 1\n---\n## In both animal and plant cells\n- **Nucleus**: holds the DNA\n- **Mitochondria**: release energy\n- **Cell membrane**: controls what goes in and out\n- **Ribosomes**: make proteins\n---\n## Only in plant cells\n- Cell wall\n- Chloroplasts\n- A large permanent vacuole",
+              "body": "Think of a cell as a small workshop. The nucleus keeps the instructions, ribosomes build proteins from them, and mitochondria release the energy the work needs. The membrane is the door: it decides what comes in and goes out.\n\nPlant cells have three extra parts: a stiff **cell wall** for support, **chloroplasts** that catch light, and a large **vacuole** that keeps the cell firm.",
+              "takeaways": "- Structure fits function\n- Plant cells also have a wall, chloroplasts and a large vacuole", "resources": "OpenStax Concepts of Biology, chapter 3 | https://openstax.org/details/books/concepts-biology" },
+            { "key": "l2", "unit": "w2", "kind": "lecture", "title": "Diffusion and osmosis", "minutes": 45, "room": "Biology room", "day": 0, "hour": 11, "lab": "membrane-diffusion",
+              "slides": "# Diffusion and osmosis\nBIOL 102 · Lecture 2\n---\n## Diffusion\nParticles spread from **high** to **low** concentration\n---\n## Osmosis\nWater moves through a partly permeable membrane towards the more concentrated solution\n---\n## Predict\nA potato strip is left in very salty water. Will it get longer or shorter?",
+              "body": "**Diffusion** needs no energy from the cell: particles move at random, so more of them leave a crowded place than enter it.\n\n**Osmosis** is the diffusion of water through a partly permeable membrane. In salty water, water leaves a potato's cells and the strip becomes shorter and soft.\n\n**Active transport** is different. It moves substances from low to high concentration, so it needs energy. Root hairs use it to take in minerals.",
+              "takeaways": "- Diffusion and osmosis need no energy from the cell\n- Active transport goes against the concentration and needs energy", "resources": "" },
+            { "key": "l3", "unit": "w3", "kind": "lab", "title": "Lab session: enzymes and temperature", "minutes": 60, "room": "Biology room", "day": 7, "hour": 11, "lab": "enzyme-lab",
+              "body": "You will measure how fast an enzyme works at six temperatures.\n1. Keep the pH and the amount of enzyme the same\n2. Change only the temperature\n3. Repeat each reading twice and find the average\n4. Draw a graph and mark the best temperature\n\nAbove the best temperature the enzyme's shape changes and it stops working: it is **denatured**.",
+              "takeaways": "- Change one thing at a time\n- Too much heat denatures an enzyme", "resources": "" }
+          ],
+          "assignments": [{ "key": "a1", "title": "Potato strips: explain the results", "points": 20, "day": 4, "instructions": "Three potato strips, each 50 mm long, were left for an hour. In pure water the strip grew to 53 mm, in weak salt water it stayed at 50 mm, and in strong salt water it shrank to 46 mm.\n1. Find the percentage change in length for each strip. (6)\n2. Explain each result with the word osmosis. (9)\n3. Which solution is closest to the inside of the potato cells? Say why. (5)" }],
+          "announcements": [{ "key": "n1", "title": "Bring your lab notebook", "day": -6, "pinned": true, "body": "You need it for every Thursday lesson. Put the date, the aim and a results table ready before we start." }]
+        },
+        {
+          "key": "code", "code": "CODE 100", "title": "Programming with Python", "subject": "coding", "grade": "Grade 9", "color": "#0e8a8a", "teacher": "dawit", "term": "t1", "sections": ["9B"],
+          "meets": "Tue and Fri, 09:30–10:15 · Computer room",
+          "description": "Write real programs from the first lesson. You start with short instructions and finish with a program that solves a problem you chose yourself. Everything runs in the browser.",
+          "syllabus": {
+            "objectives": "- Store and change values with variables\n- Make decisions with if, elif and else\n- Repeat work with loops\n- Split a program into functions and test each one\n- Find and correct your own mistakes",
+            "grading": "- Weekly programs: 40%\n- Two short tests: 20%\n- Term project: 40%",
+            "textbook": "No book to buy. We use the lecture notes and the free Python tutorial at docs.python.org.",
+            "office_hours": "Tuesday, 13:00–14:00, Computer room.",
+            "policies": "- You may look things up, but you must be able to explain every line you hand in\n- Save your work at the end of each lesson\n- Help a classmate with questions, not by typing for them"
+          },
+          "units": [
+            { "key": "w1", "title": "Week 1: First programs", "summary": "Output, input and variables.", "day": -7 },
+            { "key": "w2", "title": "Week 2: Decisions", "summary": "Programs that choose.", "day": 0 }
+          ],
+          "lessons": [
+            { "key": "l1", "unit": "w1", "kind": "lecture", "title": "Variables and input", "minutes": 45, "room": "Computer room", "day": -6, "hour": 9,
+              "slides": "# Variables and input\nCODE 100 · Lecture 1\n---\n## A variable is a name for a value\n`price = 12`\n---\n## Ask the user\n`name = input('Your name? ')`\n---\n## Watch out\n`input()` always gives **text**. Use `int()` to get a whole number.",
+              "body": "A program is a list of instructions that run from top to bottom.\n\nTry these lines in the Python playground:\n1. `price = 12`\n2. `count = int(input('How many pens? '))`\n3. `print('You pay', price * count, 'birr')`\n\nWithout `int()`, Python keeps the answer as text, and 12 times the text \"3\" repeats it twelve times. Try it and see.",
+              "takeaways": "- A variable is a name for a value\n- input() gives text; int() turns it into a whole number", "resources": "The Python tutorial | https://docs.python.org/3/tutorial/" },
+            { "key": "l2", "unit": "w2", "kind": "lecture", "title": "Making decisions with if", "minutes": 45, "room": "Computer room", "day": 1, "hour": 9,
+              "slides": "# Making decisions\nCODE 100 · Lecture 2\n---\n## if, elif, else\nPython checks from the top and runs only the **first** block that is true\n---\n## Compare\n- `==` is equal to\n- `>=` is at least\n- `!=` is not equal to",
+              "body": "Programs become useful when they can choose.\n\nTo turn a mark into a message, check the highest mark first: `if mark >= 85`, then `elif mark >= 50`, then `else`. If you check for 50 first, a mark of 90 stops there and never reaches the better message.\n\nThe lines inside each block must be indented by the same amount.",
+              "takeaways": "- The order of the checks matters\n- One = stores a value; two == compare", "resources": "" }
+          ],
+          "assignments": [{ "key": "a1", "title": "Program 1: the shop bill", "points": 20, "day": 8, "instructions": "Write a program that asks for the price of one item and how many the customer buys, then prints the total.\n- If the total is 500 birr or more, take off 10%\n- Print a clear message with the unit, birr\n- Test it with at least three different inputs and paste what it printed\n- Write one sentence about a mistake you made and how you found it" }],
+          "announcements": [{ "key": "n1", "title": "Your project idea", "day": -1, "pinned": false, "body": "Start a list of small problems a program could solve at home or at school. We choose one each in week 4." }]
+        }
+      ]
+    }
+  ]
+}

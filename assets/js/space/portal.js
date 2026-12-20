@@ -19,7 +19,7 @@ STEM.pages.push({
     const list = await safe(() => store().listSchools(), []), mine = (STEM.state.mySchool || {}).id;
     const regions = [...new Set(list.map(s => s.region).filter(Boolean))].sort();
     const card = s => `<a class="schcard${s.id === mine ? ' mine' : ''}" href="#s/${E(s.slug)}" style="--sc:${hex(s.color)}" data-q="${E([s.name, s.name_am, s.city, s.region, s.tagline].join(' ').toLowerCase())}" data-r="${E(s.region || '')}">
-      <span class="schtop"></span>${logo(s)}<span class="schtext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}${place(s) ? `<small>${ico('pin')}${E(place(s))}</small>` : ''}${s.tagline ? `<span>${E(s.tagline)}</span>` : ''}</span>${s.id === mine ? '<span class="chip2 green">Your school</span>' : ''}</a>`;
+      <span class="schtop"></span>${logo(s)}<span class="schtext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}${place(s) ? `<small>${ico('pin')}${E(place(s))}</small>` : ''}${s.tagline ? `<span>${E(s.tagline)}</span>` : ''}</span>${s.id === mine ? '<span class="chip2 green">Your school</span>' : ''}</a>`;
     el.querySelector('.band:last-child .wrap').innerHTML = `
       <div class="filters schfind"><div class="fsearch">${ico('search')}<input type="search" class="sq" placeholder="Search by school name or town" aria-label="Search schools"></div>
         ${regions.length > 1 ? `<div class="chips2 sreg" role="group" aria-label="Region"><button type="button" class="on" data-r="">All regions</button>${regions.map(r => `<button type="button" data-r="${E(r)}">${E(r)}</button>`).join('')}</div>` : ''}</div>
@@ -76,7 +76,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
   const tiles = [['#classes', 'users', 'Classes'], ['#my/academy/assignments', 'file', 'Assignments'], ['#exams', 'edit', 'Exams'], ['#my/academy/grades', 'chart', 'Grades'],
     ...(sc ? [['#my/academy/reportcards', 'award', 'Report cards'], ['#my/academy/attendance', 'check', 'Attendance']] : []), ['#my/labs', 'flask', 'Labs'], ['#my/challenges', 'trophy', 'Challenges'], ['#certificates', 'star', 'Certificates'], ['#my/home/family', 'user', 'My family']];
   const hero = sc ? `<section class="shhero school${sc.cover ? ' hascover' : ''}"${sc.cover ? ` style="--cover:url('${E(sc.cover)}')"` : ''}>
-      <div class="shid">${logo(sc, 'shlogo')}<div><p class="shschool">${E(sc.name)}</p><h2>${greet()}, ${E(first)}</h2>
+      <div class="shid">${logo(sc, 'shlogo')}<div><p class="shschool">${E(sc.name)}${STEM.demoTag(sc)}</p><h2>${greet()}, ${E(first)}</h2>
         <p class="shmeta">${[u.grade, sec && 'Section ' + sec.name, term && term.name].filter(Boolean).map(x => `<span>${E(x)}</span>`).join('')}</p></div></div>
       <div class="shacts"><a class="btn sm shbtn" href="#s/${E(sc.slug)}">${ico('globe')} School site</a><a class="btn sm shbtn" href="#my/school/calendar">${ico('calendar')} Calendar</a></div></section>`
     : `<section class="shhero"><div class="shid"><span class="shlogo none">${E(first.charAt(0))}</span><div><p class="shschool">My Askolar</p><h2>${greet()}, ${E(first)}</h2><p class="shmeta">${u.grade ? `<span>${E(u.grade)}</span>` : ''}<span>${totalDone} of ${total} labs done</span></p></div></div>
@@ -108,7 +108,7 @@ P.school.clubs = async el => {
   const sc = STEM.state.mySchool; if (!sc) { location.replace('#dashboard'); return; }
   el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}.`) + ui.loading;
   const list = await safe(() => store().listCommunities(sc.id), []);
-  el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}. Ask a teacher how to join one.`) + (list.length ? D.rows(list.map(c => D.row({ href: '#community/' + c.slug, icon: 'users', tone: '#0891b2', title: c.name, sub: c.description || '' }))) : D.empty('Your school has no clubs on Askolar yet.'));
+  el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}. Open one to join it and take part.`) + (list.length ? D.rows(list.map(c => D.row({ href: '#community/' + c.slug, icon: 'users', tone: '#0891b2', title: c.name, sub: c.description || '' }))) : D.empty('Your school has no clubs on Askolar yet.'));
 };
 
 /* ---------- Students of a school: My school is their portal ---------- */

@@ -24,6 +24,14 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/open_platform_test.sql | gr
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/activities_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/live_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/lecture_hall_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/pilot_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/community_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/competitions_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutor_courses_test.sql | grep -v "^$"
+# the demo loader must stop when its address belongs to a real school
+psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "insert into schools (slug, name) values ('demo-tana-secondary', 'A real school')"
+if psql -v ON_ERROR_STOP=1 -q -d "$DB" -f supabase/demo/load_demo_schools.sql > /dev/null 2>&1; then echo "The demo loader overwrote a real school"; exit 1; fi
+psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "delete from schools where slug = 'demo-tana-secondary'"
 echo "--- second run of every migration (must change nothing) ---"
 before=$(psql -At -d "$DB" -c "select (select count(*) from memberships) || '/' || (select count(*) from schools) || '/' || (select count(*) from communities) || '/' || (select count(*) from app_settings)")
 for f in supabase/migrations/*.sql; do run "$f"; done

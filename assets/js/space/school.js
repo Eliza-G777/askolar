@@ -65,11 +65,11 @@ STEM.pages.push({
     el.innerHTML = `<div class="ssite" style="--sc:${hex(sc.color)};--sa:${hex(sc.accent || '#f59e0b')};--son:${ui.onColor(hex(sc.color))}">
       <header class="shero2${sc.cover ? ' hascover' : ''}"${sc.cover ? ` style="--cover:url('${E(sc.cover)}')"` : ''}><div class="wrap">
         <div class="sid">${sc.logo ? `<img class="slogo2" src="${E(sc.logo)}" alt="">` : `<span class="slogo2 none">${E((sc.name || '?').trim().charAt(0))}</span>`}
-          <div><h2>${E(sc.name)}</h2>${sc.name_am ? `<p class="am" lang="am">${E(sc.name_am)}</p>` : ''}${sc.tagline ? `<p class="stag">${E(sc.tagline)}</p>` : ''}${place ? `<p class="splace">${ico('pin')}${E(place)}</p>` : ''}</div></div>
+          <div><h2>${E(sc.name)}${STEM.demoTag(sc)}</h2>${sc.name_am ? `<p class="am" lang="am">${E(sc.name_am)}</p>` : ''}${sc.tagline ? `<p class="stag">${E(sc.tagline)}</p>` : ''}${place ? `<p class="splace">${ico('pin')}${E(place)}</p>` : ''}</div></div>
         <div class="sctas">${mine ? `<a class="btn y sm smanage" href="#my/school">${ico(u.role === 'student' ? 'home' : 'gear')} ${u.role === 'student' ? 'Open my portal' : STEM.state.mySchool.admin ? 'Manage the school' : 'My school'}</a>` : u ? '' : `<a class="btn y sm" href="#s/${E(sc.slug)}/login">${ico('key')} Students and teachers: log in</a>${home.join ? `<a class="btn ghost sm" href="#s/${E(sc.slug)}/join">Join</a>` : ''}`}</div>
       </div></header>
       <nav class="snav" aria-label="${E(sc.name)}"><div class="wrap">${nav.map(([k, t]) => `<a href="#s/${E(sc.slug)}${k ? '/' + E(k) : ''}" ${k === sub ? 'aria-current="page"' : ''}>${E(t)}</a>`).join('')}</div></nav>
-      <main class="sbody"><div class="wrap">${!sub ? memberHTML(sc, mine) + homeHTML(sc, pages, stats, home) : sub === 'news' ? `<section><h3>Notices</h3><div class="snews">${ui.loading}</div></section>`
+      <main class="sbody"><div class="wrap">${STEM.demoNote(sc)}${u || !sc.is_demo ? '' : STEM.demoLogins(sc)}${!sub ? memberHTML(sc, mine) + homeHTML(sc, pages, stats, home) : sub === 'news' ? `<section><h3>Notices</h3><div class="snews">${ui.loading}</div></section>`
         : sub === 'calendar' ? `<section class="ssect"><h3>School calendar</h3><ul class="drows evlist scal">${ui.loading}</ul></section>`
         : sub === 'clubs' ? `<section class="ssect"><h3>Clubs</h3><div class="sclubs">${ui.loading}</div></section>`
         : sub === 'compete' ? competeHTML(sc, mine)
@@ -407,7 +407,7 @@ const schoolsTab = { key: 'schools', name: 'Schools', async render(el) {
         : `${chip(r.status)}<br><select class="rqs" data-id="${E(r.id)}" aria-label="Status of ${E(r.school_name)}">${['new', 'contacted', 'declined'].map(k => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${RSTATUS[k][0]}</option>`).join('')}</select>` },
       { h: '', v: r => r.school_id || r.status === 'declined' ? '' : `<button class="btn y sm mk" data-id="${E(r.id)}">Create the school</button>` }], reqs)}</div>` : '<p class="empty">No school has asked to join yet.</p>'}
     <div class="row between" style="margin-top:28px"><h3 style="margin:0">Schools on Askolar <span class="badge">${list.length}</span></h3></div>
-    <div class="scroll">${ui.table([{ h: 'School', v: s => `<a href="#s/${E(s.slug)}"><b>${E(s.name)}</b></a>${s.name_am ? `<br><small lang="am">${E(s.name_am)}</small>` : ''}` },
+    <div class="scroll">${ui.table([{ h: 'School', v: s => `<a href="#s/${E(s.slug)}"><b>${E(s.name)}</b></a>${STEM.demoTag(s)}${s.name_am ? `<br><small lang="am">${E(s.name_am)}</small>` : ''}` },
       { h: 'Address', v: s => `<code>/${E(s.slug)}</code>` }, { h: 'Where', v: s => E([s.city, s.region].filter(Boolean).join(', ')) },
       { h: 'Listed', v: s => s.listed === false ? 'Hidden' : 'Yes' },
       { h: 'Status', v: s => `<select class="sst" data-id="${E(s.id)}" aria-label="Status of ${E(s.name)}">${[['active', 'Open'], ['suspended', 'Suspended']].map(([k, t]) => `<option value="${k}" ${k === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select>` },

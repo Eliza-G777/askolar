@@ -98,7 +98,7 @@ page('projects', async (el, p) => {
 });
 
 /* ---------- Academy ---------- */
-const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : icon('academy')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
+const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : icon('academy')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const u = me(), staff = ui.isStaff();
   el.innerHTML = hero(p, 'Each school has its own space for classes, courses, assignments, exams and notices. Teachers see their classes; students see their own work.') +
@@ -127,7 +127,6 @@ page('challenges', async (el, p) => {
       ${u ? tile('#profile', 'My badges', 'Badges you earned from challenges appear on your profile.') : ''}
       ${tile('#verify', 'Check a certificate', 'Every certificate and award has a code anyone can check.')}
     </div>`) +
-    section('', coming(['Competitions for the whole school or the whole platform', 'Registration, rounds and results pages', 'School-against-school rankings', 'Sponsored competitions with certificates'])) +
     others('challenges');
 });
 
@@ -140,27 +139,11 @@ page('community', async (el, p) => {
       ${tile('#blog', 'Blog', 'Stories, project write-ups and ideas from students and teachers.')}
       ${tile('#club', 'Notices and joining', 'News, ways to join a club, and ideas for the next experiment.')}
     </div>`) +
-    section('', coming(['Discussions in each club', 'Events and workshops', 'Mentors for students, with guardian approval', 'A moderation queue for every school'])) +
     others('community');
   const box = el.querySelector('.clubs');
   try { const list = await store().listCommunities(); box.innerHTML = list.length ? list.map(clubCard).join('') : '<p class="empty">No clubs yet.</p>'; }
   catch (e) { box.innerHTML = '<p class="empty">The list of clubs could not be loaded.</p>'; }
 });
 
-/* ---------- A club or group's page (every club is equal) ---------- */
-STEM.pages.push({
-  name: 'community-page', match: r => r.startsWith('community/') && r.length > 10 ? { slug: r.slice(10) } : null,
-  async render(el, { slug }) {
-    let c = null; try { c = await store().getCommunity(slug); } catch (e) {}
-    if (!c) { el.innerHTML = ui.band('Not found', 'That club or group is not on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#community">All clubs</a></div></div>'; return; }
-    const sc = c.school_id ? (await safe(() => store().listSchools(), [])).find(x => x.id === c.school_id) : null;
-    const mine = !!sc && !!STEM.state.mySchool && STEM.state.mySchool.id === sc.id;
-    el.innerHTML = `<div class="band phero" style="--pc:#0891b2"><div class="wrap"><p class="eyebrow">${icon('community')}<a href="#community">Community</a>${sc ? ` · <a href="#s/${E(sc.slug)}">${E(sc.name)}</a>` : ''}</p><h2>${E(c.name)}</h2>${c.name_am ? `<p class="am" lang="am">${E(c.name_am)}</p>` : ''}<p class="plead">${E(c.description)}</p></div></div>
-      <div class="band"><div class="wrap"><div class="ptiles">
-        ${sc ? tile('#s/' + sc.slug, mine ? 'Your school' : 'The school', `${sc.name}${sc.city ? ', ' + sc.city : ''}. Clubs meet at their school; ask a teacher there how to join.`) : tile('#community', 'An open group', 'Anyone on Askolar can follow this group.')}
-        ${tile('#blog', 'Stories', 'Project write-ups and stories from students and teachers.')}
-        ${tile('#labs', 'Labs', 'Every Askolar lab is free to use, for members and visitors.')}
-      </div></div></div>`;
-  }
-});
+/* A club or group's page: see community.js */
 })();

@@ -171,13 +171,13 @@ const demo = s => {
     saveEvent: e => run(() => { const sid = e.id ? (T().school_events.find(x => x.id === e.id) || {}).school_id : e.school_id; if (!SA(sid)) throw new Error('Only the school\'s admins can change the calendar'); const f = eventOk(e);
       if (e.id) Object.assign(T().school_events.find(x => x.id === e.id), f); else T().school_events.push({ ...f, id: uid(), school_id: sid, created_by: me().id, created_at: nowISO() }); }),
     deleteEvent: id => run(() => { const e = T().school_events.find(x => x.id === id); if (!e || !SA(e.school_id)) throw new Error('Not allowed'); T().school_events = T().school_events.filter(x => x.id !== id); }),
-    platformStats: () => run(() => { if (!isPA()) throw new Error('Admins only'); const d = db(), users = {}; d.users.forEach(u => { users[u.role] = (users[u.role] || 0) + 1; }); const week = Date.now() - 7 * 864e5;
-      const prog = d.progress || [];
-      return { users, schools: (d.schools || [STEM.DEMO_SCHOOL]).filter(x => x.status === 'active').length, school_requests: (d.school_requests || []).filter(r => r.status === 'new').length,
+    platformStats: () => run(() => { if (!isPA()) throw new Error('Admins only'); const d = db(), users = {}, demo = new Set(d.users.filter(u => u.is_demo).map(u => u.id)), demoSchools = new Set((d.schools || []).filter(x => x.is_demo).map(x => x.id)); d.users.filter(u => !u.is_demo).forEach(u => { users[u.role] = (users[u.role] || 0) + 1; }); const week = Date.now() - 7 * 864e5;
+      const prog = (d.progress || []).filter(p => !demo.has(p.user_id));
+      return { users, schools: (d.schools || [STEM.DEMO_SCHOOL]).filter(x => x.status === 'active' && !x.is_demo).length, demo_schools: demoSchools.size, school_requests: (d.school_requests || []).filter(r => r.status === 'new').length,
         tutors_listed: (d.tutor_profiles || []).filter(t => t.status === 'approved').length, tutors_waiting: (d.tutor_profiles || []).filter(t => t.status === 'submitted').length,
         reports_open: (d.reports || []).filter(r => r.status === 'open').length, pending: d.users.filter(u => u.role === 'pending').length,
         active_week: new Set(prog.filter(p => new Date(p.last_at).getTime() > week).map(p => p.user_id)).size, labs_completed: prog.filter(p => p.completed).length,
-        classes: (d.classes || []).filter(c => !c.archived).length, tutor_requests: (d.tutor_requests || []).length }; })
+        classes: (d.classes || []).filter(c => !c.archived && !demoSchools.has(c.school_id)).length, tutor_requests: (d.tutor_requests || []).length }; })
   };
 };
 

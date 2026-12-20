@@ -1319,3 +1319,39 @@ nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{display:grid;gap:1px;padding:10
 @media (min-width:900px){.livepill{bottom:24px}}
 #dyn{position:relative}
 #dyn>.softnext{position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none}
+
+/* ---------- Demo schools: labelled everywhere ---------- */
+.chip2.demotag{position:static!important;background:light-dark(#f3e8ff,#2b1745);color:light-dark(#6b21a8,#d8b4fe);border-color:transparent;font-size:11.5px;vertical-align:middle;margin-inline-start:6px}
+.demonote{display:flex;flex-wrap:wrap;gap:4px 8px;padding:10px 14px;border-radius:10px;background:light-dark(#f3e8ff,#2b1745);color:light-dark(#581c87,#e9d5ff);margin-bottom:14px}
+.demologins{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
+.demologins small{opacity:.75}
+
+/* ---------- Community: feed, clubs and club pages ---------- */
+.cpmain{flex:1;min-width:0}.fitem>div{min-width:0}.ctext{white-space:pre-wrap;overflow-wrap:anywhere}.cpost h2{font-size:22px;margin:4px 0 6px}
+.cpchips{display:flex;gap:6px;flex-wrap:wrap}.cpchips:empty{display:none}.cwhen{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.cwhen .ico{width:16px;height:16px;vertical-align:-3px;margin-inline-end:4px}
+.cacts{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin-top:6px!important}.cacts .linkbtn,.cacts .reportlink{font-size:13.5px;color:var(--mut);display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:6px 8px;text-decoration:none}.cacts .linkbtn:hover,.cacts .reportlink:hover{text-decoration:underline}.cacts .ico{width:16px;height:16px}
+.ishidden{opacity:.65;border-style:dashed}
+.cfilter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.cfilter [aria-pressed=true]{background:var(--soft);border-color:currentColor;font-weight:650}
+.cform .ckinds{display:flex;flex-wrap:wrap;gap:6px 18px;border:0;padding:0;margin:0}.cform .ckinds legend{font-weight:500;font-size:15px;padding:0;margin-bottom:4px}.cform .opt{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:450}.cform .opt input{width:auto;flex:none}.cform [hidden]{display:none!important}
+.csec{margin:24px 0 10px;font-size:17px}.cclub .subtop a{color:inherit;text-decoration:none}.cclub .subtop a:hover{text-decoration:underline}.clubjoin{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cback{margin:0}.clubhero .ctas{margin-top:14px}.cthread{max-width:760px}.cthread h3{margin:22px 0 10px}
+.creplies{list-style:none;margin:0;padding:0;display:grid}.creplies li{display:flex;gap:12px;padding:12px 4px;border-top:1px solid var(--line2)}.creplies p{margin:0 0 2px}.creply{margin-top:14px}
+.cpeople li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 0}.cpeople .rside{display:flex;gap:4px;flex-wrap:wrap}
+@media(max-width:600px){.fitem{padding:14px;gap:10px}.cpost .avatar{width:34px;height:34px;font-size:12px}}
+.wrap.dash.fgrid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);max-width:1152px;padding:0}.wrap.dash .phead{margin-bottom:14px}
+@media(max-width:900px){.wrap.dash.fgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Competitions: rounds, teams, results ---------- */
+.crounds{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.crounds li{flex:1 1 180px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}.crounds li.on{border-color:#e11d48;box-shadow:inset 0 3px 0 #e11d48}.crounds a{display:grid;gap:2px;padding:12px 14px;text-decoration:none;color:inherit}.crounds small{color:var(--mut)}
+.cteam2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:22px}.cteam2 h3,.cteam h3{margin:0 0 4px}.cteam ul{display:grid;gap:8px}.cteam .ico{width:17px;height:17px;vertical-align:-3px}.tcode{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;font-size:18px}
+.cfinal{display:flex;gap:12px;align-items:center;margin-bottom:14px}.cfinal p{margin:0}.cfinal .ico{width:28px;height:28px;color:#b45309;flex:none}
+.csteps{list-style:none;margin:0;padding:0;display:grid;gap:16px}.csteps li{display:flex;gap:12px}.csteps p{margin:2px 0 8px;color:var(--mut)}.snum{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:650;font-size:14px}.csteps .done .snum{background:light-dark(#e9f7ef,#0f2a1b);color:light-dark(#15703d,#86e0ab)}.cadv label{display:inline-flex;align-items:center;gap:8px}.cadv input{width:90px}
+
+/* ---------- Tutor courses ---------- */
+.tugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px;margin:8px 0 16px}
+.tucard{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line2);border-top:4px solid var(--c);border-radius:16px;background:var(--panel);color:var(--ink)}
+.tucard .tumain{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}.tucard .tumain>span{min-width:0;display:grid}.tucard .tumain:hover b{text-decoration:underline}.tucard .tumain small{color:var(--mut)}
+.tucard>p{margin:0;font-size:14.5px}.tucard>p:not([class]){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tumeta,.tuby{color:var(--mut);font-size:13.5px!important}.tumeta .ico,.tuby .ico{width:14px;height:14px;vertical-align:-2px}
+.tufoot{margin-top:auto;flex-wrap:wrap;gap:8px;align-items:center}.tuacts{margin-top:16px;flex-wrap:wrap;gap:8px;align-items:center}
+.tupeople,.tukids{list-style:none;margin:0;padding:0}.tupeople li,.tukids li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line2)}.tupeople li:first-child,.tukids li:first-child{border-top:0}.tupeople q{font-size:14px;color:var(--mut)}
+.tuweek h4{margin:14px 0 2px}.tuweek ol{margin:4px 0 0;padding-inline-start:22px}.tuweek li{padding:3px 0}.tupast{margin-top:18px}.tupast summary{cursor:pointer}

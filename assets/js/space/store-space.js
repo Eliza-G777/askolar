@@ -16,7 +16,7 @@ const CLUB = STEM.DEMO_CLUB = {
   description: 'The STEM Club of Dangila General Secondary School. We learn science, technology, engineering and mathematics by doing.'
 };
 const REASONS = STEM.REPORT_REASONS = [['unsafe', 'Unsafe or harmful'], ['bullying', 'Bullying or unkind'], ['inappropriate', 'Not suitable for school'], ['spam', 'Spam or advertising'], ['privacy', 'Shares private information'], ['other', 'Something else']];
-const TYPES = ['blog_post', 'blog_comment', 'class_post', 'post_comment', 'profile', 'lab_report', 'project', 'other'];
+const TYPES = ['blog_post', 'blog_comment', 'class_post', 'post_comment', 'profile', 'lab_report', 'project', 'community_post', 'community_comment', 'other'];
 const SCHOOL_FIELDS = ['name', 'name_am', 'city', 'region', 'about', 'logo', 'tagline', 'color', 'accent', 'cover', 'country', 'email', 'phone', 'address', 'website', 'listed', 'home', 'teacher_requests'];
 const HEX = /^#[0-9a-fA-F]{6}$/, SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, PAGE_SLUG = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/;
 // The same checks as the database, so a mistake shows at once with a clear message
@@ -53,7 +53,9 @@ const live = s => {
     async getProducts() { const rows = await q(sb().from('app_settings').select('value').eq('key', 'products')); return (rows[0] || {}).value || null; },
     async saveProducts(v) { await q(sb().from('app_settings').upsert({ key: 'products', value: productsOk(v) })); },
     // listSchools(): the schools listed on Askolar; listSchools(true): every school this person may see (platform admin: all)
-    async listSchools(all = false) { try { let x = sb().from('schools').select('id,slug,name,name_am,city,region,country,about,logo,color,tagline,status,listed,created_at').order('name'); if (!all) x = x.eq('status', 'active').eq('listed', true); return await q(x); } catch (e) { return []; } },
+    async listSchools(all = false) {
+      const get = cols => { let x = sb().from('schools').select(cols).order('name'); if (!all) x = x.eq('status', 'active').eq('listed', true); return q(x); }, cols = 'id,slug,name,name_am,city,region,country,about,logo,color,tagline,status,listed,created_at';
+      try { return await get(cols + ',is_demo'); } catch (e) { try { return await get(cols); } catch (er) { return []; } } },   // the second one: a database without the pilot update
     async getSchool(slug) { try { const rows = await q(sb().from('schools').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return null; } },
     async getSchoolById(id) { const rows = await q(sb().from('schools').select('*').eq('id', id)); return rows[0] || null; },
     async saveSchool(id, f) { await q(sb().from('schools').update(schoolOk(pick(f, SCHOOL_FIELDS))).eq('id', id)); },

@@ -89,7 +89,7 @@ page('studio', async (el, p) => {
   STEM.pages.push({ name: 'product-projects', match: r => r === 'projects' ? {} : null, render() { location.replace('#labs'); } }); }
 
 /* ---------- Academy ---------- */
-const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
+const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const st = (v, l, c) => `<div class="mstat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
   const act = (n, t, w) => `<li><span class="avatar sm">${initials(n)}</span><span><b>${n}</b> ${t}</span><small>${w}</small></li>`;
@@ -131,13 +131,13 @@ page('challenges', async (el, p) => {
 
 /* ---------- Community: real stories, notices and clubs ---------- */
 page('community', async (el, p) => {
-  el.innerHTML = L.hero({ p, title: 'Learn together, safely.', lead: 'Clubs, stories and notices from students and teachers. Students’ posts are checked by teachers, and anyone can report something that is not right.',
+  el.innerHTML = L.hero({ p, title: 'Learn together, safely.', lead: 'Join a club, ask questions, hear about events and read stories. Club leaders and teachers look after every club, and anyone can report something that is not right.',
       ctas: `${me() ? `<a class="btn y" href="#my/community">Open the community ${ico('arrow')}</a><a class="btn ghost" href="#write">Write a story</a>` : '<a class="btn y" href="#signup">Join Askolar</a><a class="btn ghost" href="#blog">Read the blog</a>'}`,
       visual: `<div class="lstack lposts">${ui.loading}</div>` }) +
     L.sec('Clubs', '', `<div class="pcards lclubs">${ui.loading}</div>`) +
     L.sec('Latest notices', 'News from schools and clubs on Askolar.', '<div class="notices lnews"></div><p><a href="#club">All notices and ideas →</a></p>') +
-    L.sec('Safe by design', '', L.feats([['shield', 'Checked posts', 'Teachers see students’ posts and can hide them.'], ['flag', 'Report anything', 'Every post and comment has a Report link; staff review each one.'], ['key', 'Private details stay private', 'No phone numbers or home addresses, ever.'], ['user', 'First names only', 'Visitors see a student’s first name and initial.']])) +
-    L.sec('Coming next', '', `<div class="roadmap">${['Discussions in each club', 'Events and workshops', 'Mentors, with guardian approval', 'A moderation queue for every school'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) + L.others('community');
+    L.sec('Safe by design', '', L.feats([['shield', 'Looked after', 'Leaders and teachers can hide a post, and every step is recorded.'], ['flag', 'Report anything', 'Every post and comment has a Report link; staff review each one.'], ['key', 'Private details stay private', 'No phone numbers or home addresses, ever.'], ['user', 'First names only', 'Visitors see a student’s first name and initial.']])) +
+    L.others('community');
   const [posts, clubs, news] = await Promise.all([safe(() => store().blogList(null), []), safe(() => store().listCommunities(), []), safe(() => store().getNews(), [])]);
   if (!el.isConnected) return;
   const pub = posts.filter(x => x.published !== false).slice(0, 3);
