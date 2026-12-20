@@ -139,7 +139,9 @@ function demoStore() {
   // a tutor's course (phase 13): run by the tutor while not paused, open to students with a place while the tutor is listed
   const tutorStatus = id => ((db.tutor_profiles || []).find(t => t.user_id === id) || {}).status;
   const owns = c => !!me && (c.tutor_id ? c.tutor_id === me.id && me.role === 'tutor' && tutorStatus(me.id) !== 'suspended' : c.created_by === me.id);
-  const hasPlace = c => !!me && !!c.published && tutorStatus(c.tutor_id) === 'approved' && (db.course_members || []).some(m => m.course_id === c.id && m.user_id === me.id && m.status === 'active');
+  // a tutor's fee (phase 14): a course with no fee, or a payment that is paid (or waived), is met
+  const feeMet = (cid, uid) => !(db.course_prices || []).some(p => p.course_id === cid) || (db.payments || []).some(p => p.course_id === cid && p.user_id === uid && p.status === 'paid');
+  const hasPlace = c => !!me && !!c.published && tutorStatus(c.tutor_id) === 'approved' && feeMet(c.id, me.id) && (db.course_members || []).some(m => m.course_id === c.id && m.user_id === me.id && m.status === 'active');
   const visibleTo = x => x.tutor_id ? isAdmin() || owns(x) || hasPlace(x) : staffIn(schOf(x)) || (!!me && x.created_by === me.id) || (x.published && (schOf(x) === null || schOf(x) === mySchool()));
   // 'staff' = anyone who teaches: school teachers and admins see the whole school; an independent teacher ('educator')
   // sees only their own classes, courses and exams and the students in their classes (the database does the same).

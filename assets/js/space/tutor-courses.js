@@ -3,7 +3,7 @@
    Public:   #tutor-course/<id>            what the course covers, and asking for a place
    Tutors:   #my/tutors/courses[/<id>]     my courses; one course's requests and students, inviting
    Families: #my/tutors/places             a student's places; a parent sees their linked children's and can end them
-   The database decides who may open a course (supabase/migrations/*_askolar_tutor_courses.sql). No payments. */
+   The database decides who may open a course (supabase/migrations/*_askolar_tutor_courses.sql). Fees and payments: payments-ui.js. */
 (() => {
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const add = (k, f) => { const P = STEM.appPages; (P.tutors = P.tutors || {})[k] = f; };
@@ -17,7 +17,7 @@ const children = () => safe(async () => ((await store().myFamily()) || {}).child
 
 /* ---------- A course card, used on the tutors page, a tutor's page and in the app ---------- */
 const card = (c, href = '#tutor-course/' + c.id, foot = '') => `<article class="tucard" style="--c:${E(hue(c))}"><a class="tumain" href="${E(href)}">${STEM.logos ? STEM.logos.html(c.logo, hue(c), c.subject_id, 'logo') : ''}<span><small>${E([c.subject_id && (subj(c.subject_id) || {}).name, c.grade].filter(Boolean).join(' · ') || 'Course')}${c.published ? '' : ' · <b>Draft</b>'}</small><b>${E(c.title)}</b></span></a>
-  ${c.description ? `<p>${E(c.description)}</p>` : ''}<p class="tumeta">${ico('megaphone')} ${n(c.lectures, 'lecture')}${c.meets ? ` · ${ico('clock')} ${E(c.meets)}` : ''}</p>${foot}</article>`;
+  ${c.description ? `<p>${E(c.description)}</p>` : ''}<p class="tumeta">${ico('megaphone')} ${n(c.lectures, 'lecture')}${c.meets ? ` · ${ico('clock')} ${E(c.meets)}` : ''}${c.price && STEM.pay ? ` · ${ico('wallet')} ${STEM.pay.money(c.price)}` : ''}</p>${foot}</article>`;
 // fills box with the open courses (of one tutor, when named); leaves it empty when there are none
 const list = async (box, { username = null, title = '', wrap = h => h, limit = 12 } = {}) => {
   if (!box || !store().tutorCourses) return; const all = await safe(() => store().tutorCourses(username), []);
@@ -50,13 +50,14 @@ STEM.pages.push({
   title: () => (STEM.state.tutorCourse || {}).title || 'Tutor course',
   async render(el, { id }) {
     const u = me(), [c, kids] = await Promise.all([safe(() => store().tutorCoursePage(id), null), u && u.role === 'parent' ? children() : []]);
+    const fees = c && STEM.pay ? await STEM.pay.status(c, u, kids) : [], owes = STEM.pay && STEM.pay.owed(fees);
     if (!c) { el.innerHTML = ui.band('Course not found', 'This course is not open on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
     STEM.state.tutorCourse = c;
     const mine = u && u.role === 'student' ? (c.places.find(p => p.user_id === u.id) || {}).status : null;
     const free = kids.filter(k => !c.places.some(p => p.user_id === k.id && ['active', 'requested', 'removed'].includes(p.status)));
     const button = !u ? `<a class="btn y" href="#login" data-next="tutor-course/${E(id)}">Log in to ask for a place</a><a class="btn ghost" href="#signup">Create a free account</a>`
       : c.mine ? `<a class="btn y" href="#course-${E(id)}">Open the course</a>${u.id === c.tutor_id ? `<a class="btn ghost" href="#my/tutors/courses/${E(id)}">Students</a>` : ''}`
-      : mine === 'active' ? `<a class="btn y" href="#course-${E(id)}">Open the course ${ico('arrow')}</a>`
+      : mine === 'active' ? (owes ? `<a class="btn y" href="#tutor-course/${E(id)}" data-pay="1">Pay to open the course</a>` : `<a class="btn y" href="#course-${E(id)}">Open the course ${ico('arrow')}</a>`)
       : mine === 'requested' ? `<span class="chip2 amber">${E(PLACE.requested[0])}</span><button class="btn ghost tuleave">Take back my request</button>`
       : mine === 'invited' ? '<button class="btn y tujoin" data-inv="1">Accept the invitation</button><button class="btn ghost tuno">No, thank you</button>'
       : mine === 'removed' ? '<p class="note">The tutor ended your place. Write to the tutor if you would like to come back.</p>'
@@ -71,13 +72,16 @@ STEM.pages.push({
           <p class="lhmeta">${ico('user')} <a href="#tutor/${E(c.tutor_username)}">${E(c.tutor_name)}</a>${c.meets ? ` <span>${ico('clock')} ${E(c.meets)}</span>` : ''} </p><p class="trustrow">${STEM.trust ? STEM.trust('checked', 'online', 'place') : ''}</p></div></div>
         <div class="row tuacts">${button}</div></div></div>
       <div class="band lhbody" style="--c:${E(hue(c))}"><div class="wrap"><div class="lhgrid"><div class="lhcol">
+          ${fees.length ? STEM.pay.html(c, fees) : ''}
           ${kidRows.length ? `<section class="lhcard"><h3>${ico('users')} My children in this course</h3><ul class="tukids">${kidRows.map(([k, st]) => `<li data-u="${E(k.id)}"><b>${E(k.full_name)}</b> ${D.chip(KID[st][0], KID[st][1])}${['active', 'requested', 'invited'].includes(st) ? '<button class="btn ghost sm tustop">End the place</button>' : ''}</li>`).join('')}</ul></section>` : ''}
           ${c.description ? `<section class="lhcard"><h3>About this course</h3>${ui.richText(c.description)}</section>` : ''}
           <section class="lhcard"><h3>${ico('list')} What you will study</h3>${weeks.length ? weeks.map(([w, ls]) => `<div class="tuweek"><h4>${E(w.title)}</h4>${w.summary ? `<p class="muted">${E(w.summary)}</p>` : ''}<ol>${ls.map(l => `<li>${E(l.title)} <small class="muted">${l.minutes || 45} min</small></li>`).join('')}</ol></div>`).join('') : '<p class="muted">The tutor has not added lectures yet.</p>'}</section>
-        </div><aside class="lhcol"><section class="lhcard lhinfo"><h3>Course information</h3><dl><dt>Tutor</dt><dd><a href="#tutor/${E(c.tutor_username)}">${E(c.tutor_name)}</a></dd><dt>Lectures</dt><dd>${+c.lectures}</dd><dt>Weeks</dt><dd>${+c.weeks || 1}</dd><dt>Students</dt><dd>${+c.students}</dd><dt>How</dt><dd>Online</dd></dl></section>
+        </div><aside class="lhcol"><section class="lhcard lhinfo"><h3>Course information</h3><dl><dt>Tutor</dt><dd><a href="#tutor/${E(c.tutor_username)}">${E(c.tutor_name)}</a></dd><dt>Lectures</dt><dd>${+c.lectures}</dd><dt>Weeks</dt><dd>${+c.weeks || 1}</dd><dt>Students</dt><dd>${+c.students}</dd><dt>How</dt><dd>Online</dd>${c.price && STEM.pay ? `<dt>Fee</dt><dd>${STEM.pay.money(c.price)}</dd>` : ''}</dl></section>
           ${STEM.SYLLABUS_FIELDS.filter(([k]) => syl[k]).map(([k, t]) => `<section class="lhcard"><h3>${E(t)}</h3>${ui.richText(syl[k])}</section>`).join('')}
           <p class="muted small"><button class="linkbtn turep">Report this course</button></p></aside></div></div></div>`;
     const on = (s, f) => { const b = el.querySelector(s); if (b) b.onclick = f; };
+    if (fees.length) STEM.pay.wire(el, c, u);
+    const pb = el.querySelector('[data-pay]'); if (pb) pb.onclick = e => { e.preventDefault(); const t = el.querySelector('.paycard'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });
     on('.tujoin', e => askDialog(c, { invited: !!e.currentTarget.dataset.inv })); on('.tukid', () => askDialog(c, { kids: free }));
     on('.tuno', () => act(() => store().setCoursePlace(id, u.id, 'declined'), 'The tutor has been told')); on('.tuleave', () => act(() => store().setCoursePlace(id, u.id, 'left'), 'Your request was taken back'));
@@ -92,12 +96,12 @@ const coursesHome = async el => {
   const [all, t] = await Promise.all([safe(() => store().myTutorCourses(), []), safe(() => store().myTutorProfile(), null)]), st = t ? t.status : 'draft';
   el.innerHTML = D.head('My courses', 'Online courses with weekly lectures. You decide who gets a place.', st === 'suspended' ? '' : `<a class="btn y sm" href="#course-edit-new">${ico('plus')} New course</a>`) +
     (st === 'suspended' ? `<div class="badbox">${ico('clock')} Your tutor profile is paused, so your courses are closed. The Askolar team wrote to you in My tutoring.</div>` : st !== 'approved' ? `<p class="note">${ico('clock')} You can build courses now and save them as drafts. You can publish them once the Askolar team lists your profile. <a href="#my/tutors">See the steps</a></p>` : '') +
-    (all.length ? `<div class="tugrid">${all.map(c => card(c, '#course-' + c.id, `<div class="row tufoot">${c.waiting ? `<a class="btn y sm" href="#my/tutors/courses/${E(c.id)}">${n(c.waiting, 'request')} to answer</a>` : ''}<a class="btn ghost sm" href="#my/tutors/courses/${E(c.id)}">${ico('users')} ${n(c.students, 'student')}</a><a class="btn ghost sm" href="#course-edit-${E(c.id)}">${ico('edit')} Edit</a></div>`)).join('')}</div>`
+    (all.length ? `<div class="tugrid">${all.map(c => card(c, '#course-' + c.id, `<div class="row tufoot">${c.waiting ? `<a class="btn y sm" href="#my/tutors/courses/${E(c.id)}">${n(c.waiting, 'request')} to answer</a>` : ''}${c.to_confirm ? `<a class="btn y sm" href="#my/tutors/courses/${E(c.id)}">${n(c.to_confirm, 'payment')} to confirm</a>` : ''}<a class="btn ghost sm" href="#my/tutors/courses/${E(c.id)}">${ico('users')} ${n(c.students, 'student')}</a><a class="btn ghost sm" href="#course-edit-${E(c.id)}">${ico('edit')} Edit</a></div>`)).join('')}</div>`
       : st === 'suspended' ? '' : D.empty('No courses yet. A course has weeks, and each week has lectures with slides, notes, a recording and questions.', '<a class="btn sm" href="#course-edit-new">Build my first course</a>'));
 };
 const courseHome = async (el, id) => {
   el.innerHTML = D.head('Students') + ui.loading;
-  const [all, people, reqs] = await Promise.all([safe(() => store().myTutorCourses(), []), safe(() => store().tutorCoursePeople(id), []), safe(() => store().incomingTutorRequests(), [])]), c = all.find(x => x.id === id);
+  const [all, people, reqs, pays, provs] = await Promise.all([safe(() => store().myTutorCourses(), []), safe(() => store().tutorCoursePeople(id), []), safe(() => store().incomingTutorRequests(), []), safe(() => store().coursePayments(id), null), safe(() => store().paymentProviders(), ['manual'])]), c = all.find(x => x.id === id);
   if (!c) { el.innerHTML = D.head('Course not found') + D.empty('', '<a class="btn" href="#my/tutors/courses">My courses</a>'); return; }
   const by = s => people.filter(p => s.includes(p.status)), waiting = by(['requested']), active = by(['active']), invited = by(['invited']), past = by(['declined', 'left', 'removed', 'stopped']);
   // people whose request for sessions was accepted, once each, without a place, invitation or request in this course
@@ -106,11 +110,13 @@ const courseHome = async (el, id) => {
   const people2 = (rows, btns, none) => rows.length ? `<ul class="tupeople">${rows.map(p => person(p, btns)).join('')}</ul>` : D.empty(none);
   el.innerHTML = D.head(E(c.title), `${c.published ? (c.open ? 'Published: families can find it.' : 'Closed until the Askolar team lists your profile.') : 'Draft: only you can see it.'}`, `<a class="btn ghost sm" href="#my/tutors/courses">My courses</a><a class="btn ghost sm" href="#course-report-${E(id)}">${ico('chart')} Progress</a><a class="btn sm" href="#course-${E(id)}">Open the course</a>`) +
     `<div class="dgrid2">${D.panel('Waiting for your answer', people2(waiting, () => '<button class="btn y sm tuok">Give a place</button><button class="btn ghost sm tudec">No</button>', 'Nobody is waiting.'))}
-      ${D.panel(`Students (${active.length})`, people2(active, p => `<small>${+p.done} of ${n(c.lectures, 'lecture')}</small><button class="btn ghost sm turm">End the place</button>`, c.published ? 'No students yet. Families find your course on your page and in Find a tutor.' : 'Publish the course so families can ask for a place.'))}
+      ${D.panel(`Students (${active.length})`, people2(active, p => `${p.fee_met === false ? `${D.chip('Fee unpaid', 'amber')}<button class="btn ghost sm tuwaive">Waive the fee</button>` : ''}<small>${+p.done} of ${n(c.lectures, 'lecture')}</small><button class="btn ghost sm turm">End the place</button>`, c.published ? 'No students yet. Families find your course on your page and in Find a tutor.' : 'Publish the course so families can ask for a place.'))}
       ${D.panel('Invite', `<p class="muted">You can invite people whose request for sessions you accepted. They choose whether to join.</p>${can.length ? `<ul class="tupeople">${can.map(r => `<li data-r="${E(r.id)}"><span><b>${E(r.requester.name)}</b> <small class="muted">${r.requester.role === 'parent' ? 'parent' : 'student'} · ${E(r.subject)}</small></span><button class="btn ghost sm tuinv"${c.open ? '' : ' disabled'}>${r.requester.role === 'parent' ? 'Tell them' : 'Invite'}</button></li>`).join('')}</ul>` : D.empty('Nobody to invite now.')}
         ${invited.length ? `<h4>Invited</h4><ul class="tupeople">${invited.map(p => person(p, () => '<button class="btn ghost sm tudec">Take back</button>')).join('')}</ul>` : ''}`)}
+      ${STEM.pay && store().coursePayments ? D.panel('Fee and payments', STEM.pay.tutorHtml(c, pays, (provs || []).includes('chapa'))) : ''}
       ${past.length ? D.panel('Before', `<ul class="tupeople">${past.map(p => person(p, x => D.chip({ declined: 'No place', left: 'Left', removed: 'Ended by you', stopped: 'Ended by a parent' }[x.status]))).join('')}</ul>`) : ''}</div>`;
-  el.querySelectorAll('.tupeople li').forEach(li => { const b = s => li.querySelector(s), uId = li.dataset.u;
+  if (STEM.pay) STEM.pay.tutorWire(el, c);
+  el.querySelectorAll('.tupeople:not(.payrows) li').forEach(li => { const b = s => li.querySelector(s), uId = li.dataset.u;
     if (b('.tuok')) b('.tuok').onclick = () => act(() => store().setCoursePlace(id, uId, 'active'), 'The student can now open the course');
     if (b('.tudec')) b('.tudec').onclick = () => act(() => store().setCoursePlace(id, uId, 'declined'), 'Done');
     if (b('.turm')) b('.turm').onclick = () => stopDialog(c, uId, 'removed', 'End this student\'s place? They can no longer open the course. Their work stays with you.', 'End the place', 'The place was ended');
@@ -124,9 +130,9 @@ add('places', async (el, u) => {
   el.innerHTML = D.head('Tutor courses') + ui.loading;
   const parent = u.role === 'parent', places = await safe(() => store().myCoursePlaces(), []), now = places.filter(p => ['active', 'requested', 'invited'].includes(p.status)), past = places.filter(p => !now.includes(p)), L = parent ? KID : PLACE;
   const foot = p => `<p class="tuby">${ico('user')} <a href="#tutor/${E(p.tutor_username)}">${E(p.tutor_name)}</a></p><div class="row tufoot" data-c="${E(p.id)}" data-u="${E(p.user_id)}">${parent ? `<b>${E(p.student)}</b>` : ''}${p.published && !p.open ? D.chip('Closed for now', '') : D.chip(L[p.status][0], L[p.status][1])}
-    ${p.status === 'active' ? `<small>${+p.done} of ${n(p.lectures, 'lecture')}</small>` : ''}${!parent && p.status === 'active' && p.open ? `<a class="btn y sm" href="#course-${E(p.id)}">Open</a>` : ''}${!parent && p.status === 'invited' && p.open ? `<a class="btn y sm" href="#tutor-course/${E(p.id)}">Answer</a>` : ''}
+    ${p.status === 'active' ? `<small>${+p.done} of ${n(p.lectures, 'lecture')}</small>` : ''}${p.status === 'active' && p.price && p.fee_met === false ? `${D.chip('Fee unpaid', 'amber')}<a class="btn y sm" href="#tutor-course/${E(p.id)}">${parent ? 'See the fee' : 'Pay to open'}</a>` : !parent && p.status === 'active' && p.open ? `<a class="btn y sm" href="#course-${E(p.id)}">Open</a>` : ''}${!parent && p.status === 'invited' && p.open ? `<a class="btn y sm" href="#tutor-course/${E(p.id)}">Answer</a>` : ''}
     ${now.includes(p) ? `<button class="btn ghost sm tuend">${parent ? 'End the place' : p.status === 'active' ? 'Leave' : p.status === 'invited' ? 'No, thank you' : 'Take back'}</button>` : ''}</div>`;
-  const cards = rows => `<div class="tugrid">${rows.map(p => card(p, !parent && p.status === 'active' && p.open ? '#course-' + p.id : '#tutor-course/' + p.id, foot(p))).join('')}</div>`;
+  const cards = rows => `<div class="tugrid">${rows.map(p => card(p, !parent && p.status === 'active' && p.open && !(p.price && p.fee_met === false) ? '#course-' + p.id : '#tutor-course/' + p.id, foot(p))).join('')}</div>`;
   el.innerHTML = D.head('Tutor courses', parent ? 'Courses your linked children follow with a tutor. You can end a place at any time.' : 'Online courses you follow with a checked tutor.', `<a class="btn ghost sm" href="#my/tutors">${ico('search')} Find a tutor</a>`) +
     (now.length ? cards(now) : D.empty(parent ? 'Your children have no places in tutor courses.' : 'You have no places yet. Choose a course below and ask for one.')) + '<div class="tuopen"></div>' + (past.length ? `<details class="tupast"><summary>Before (${past.length})</summary>${cards(past)}</details>` : '');
   list(el.querySelector('.tuopen'), { title: '<h3 class="sec">Open courses</h3>' });

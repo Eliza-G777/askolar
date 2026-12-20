@@ -1,4 +1,4 @@
-"""Amharic and Afaan Oromoo text for the v3 screens: next action, trust badges, Focus mode, tutor courses, clubs, competitions.
+"""Amharic and Afaan Oromoo text for the v3 screens (next action, trust badges, Focus mode, tutor courses, clubs, competitions) and for v3.1 (fees and payments, the live classroom).
     python3 tests/e2e/regression_i18n_v3.py
 """
 import asyncio, os, re, sys
@@ -13,8 +13,9 @@ def check(ok, label):
     if not ok: fails.append(label)
 
 SAMPLES = ['Next', 'Answer them', 'Open administration', 'Link a child', 'Focus', 'Leave focus', 'Ask to join', 'Join a team',
-           'Hand in', 'Results are out', 'Find a club', 'My courses', 'Welcome to the club!', 'Well done!']
-PATTERN = {'1 request to answer': r'\d', '3 requests to answer': r'3', '2 tutor profiles to check': r'2', '1 linked child': r'1', '2 linked children': r'2'}
+           'Hand in', 'Results are out', 'Find a club', 'My courses', 'Welcome to the club!', 'Well done!',
+           'Pay the tutor directly', 'Pay online', 'Fee unpaid', 'Waive the fee', 'I have paid', 'Live now', 'Join the class', 'Start the live class', 'End the class']
+PATTERN = {'1 request to answer': r'\d', '3 requests to answer': r'3', '2 tutor profiles to check': r'2', '1 linked child': r'1', '2 linked children': r'2', '1 payment to confirm': r'1', '2 payments to confirm': r'2', '3 in the room': r'3'}
 ENGLISH = re.compile(r'\b(the|your|you|and|for|with|are|is|to|Answer|Check|Families|Finish|profile|Open|Link|Join|Next|Checked|School|Public|Online|Place)\b')
 def english(lang, v):  # Amharic uses its own script; Afaan Oromoo uses Latin letters, so look for English words
     return bool(re.search(r'[A-Za-z]{3,}', v)) if lang == 'am' else bool(ENGLISH.search(v))

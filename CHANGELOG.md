@@ -1,5 +1,32 @@
 # Changelog
 
+## Askolar 3.1: tutor fees and payments, and the live classroom (December 2026)
+
+**Two database migrations (new, rerunnable):** `20261224120000_askolar_payments.sql` (Phase 14) and `20261225120000_askolar_classroom.sql` (Phase 15). Four new tables with row-level security (`course_prices`, `payments`, `lesson_rooms`, `classroom_visits`; `ALL_IN_ONE.sql` now has 19 migrations and 77 tables). No existing policy was weakened. **Not applied to production**: pushing to `main` runs them on staging; production only by "Database migrations" → Run workflow → production, after approval.
+
+**Phase 14: fees and payments for tutor courses**
+- A tutor puts a **fee in birr** on a course (`#my/tutors/courses/<id>`), and says in their own words how families pay them. A student with a place (or a linked parent) pays only after the tutor has given the place; the course opens **only when the fee is met**. The database enforces this in `course_visible`, so lectures, notes, questions, work and the live class all stay closed until then, in the page, the API and the offline copy alike.
+- **Pay the tutor directly** (always on): the family pays outside Askolar (mobile money, bank, cash), taps "I have paid", and the tutor confirms "I received it" (or "Not received"). Askolar holds no money and keeps no card, bank or phone details. The tutor's payment instructions are shown only to the student with a place and a linked parent, never on the public page.
+- **Online checkout (Chapa), off until the Askolar team switches it on** (Administration → Payments): hosted payment page; a payment becomes paid **only** when the Netlify function `/api/pay` has asked Chapa itself and the amount and currency match (`record_payment_result` is for the service role only). Nothing is sent to Chapa about a family: no name, email or phone. **Not yet tried against Chapa's live service**, and paying the money on to tutors is the Askolar team's job and is **not tracked in the app**.
+- A payment is a record that nobody edits or deletes: a mistake is a **refund** (the tutor for payments they took directly; the Askolar team for any), which closes the place again and keeps the history. A tutor can **waive** a fee. Places that were open before a fee was set stay open.
+- Families: `#my/tutors/payments` and a "Pay to open" step on the course page. Tutors: "N payments to confirm" on their home and courses. Admin: `#my/admin/payments`.
+- Tests: `tests/sql/payments_test.sql`, `tests/tools/pay_classroom_test.mjs`, `tests/e2e/regression_payments_classroom.py`.
+
+**Phase 15: live classroom**
+- A teacher or tutor **starts a live class** from any lecture (`#lesson-<course>-<lecture>`); students open it in the page, in a video room by **Jitsi** (open source). The room name is a random secret the database keeps; it is handed out **only while a class is live**, a new one for each start, and only to the course's teacher or tutor (host), the course's students (for a tutor course, a place **with the fee met**), and a **linked parent** of a student with a place, who can watch. A class ends by itself after 4 hours. Attendance is recorded; the video is **not recorded or kept** by Askolar, and the page asks the video server not to record.
+- A student sees "Class is live" first on their home page, and a message when the class starts. A child or parent appears in the room with a first name and an initial.
+- **Public Jitsi (`meet.jit.si`) is the default and anyone holding the address can enter**, which is why it is given out only while live. For stronger control run your own Jitsi with token login and set `JITSI_DOMAIN`, `JITSI_APP_ID`, `JITSI_APP_SECRET` (see SETUP.md): the function then signs a short token so only the host moderates. **Not yet tried against a real Jitsi server.**
+- `netlify.toml`: the `Permissions-Policy` header now lets the video server (and only it) use the camera and microphone inside its frame. If you use your own server, put its address there.
+- Tests: `tests/sql/classroom_test.sql`, `tests/tools/pay_classroom_test.mjs`, `tests/e2e/regression_payments_classroom.py`.
+
+Amharic and Afaan Oromoo text for the new screens (first translations; a native speaker should review them). Not built: payouts to tutors, a platform fee, recordings, breakout rooms, a whiteboard, payment by card inside Askolar.
+
+## Askolar 3.0: pilot schools, community, competitions, tutor courses, and a clearer home (December 2026)
+
+**Four database migrations:** `20261220120000_askolar_pilot.sql`, `20261221120000_askolar_community.sql`, `20261222120000_askolar_competitions.sql`, `20261223120000_askolar_tutor_courses.sql` (new, rerunnable, with row-level security and tests in `tests/sql/`). The two demo schools are loaded only by `supabase/demo/load_demo_schools.sql`, never by a migration.
+- **Pilot schools** (two labelled demo schools, kept apart from real data), **clubs and a community feed**, **competitions with teams, rounds and certificates**, and **tutor courses** (weeks, lectures and the theatre for a checked tutor's online course; a place is asked for and given, and the database decides who may open it).
+- **Interface:** a next action on the home of parents, tutors and the Askolar team; trust badges (Demo, Your school, Checked tutor, Online…); Focus mode in the lecture theatre; Amharic and Afaan Oromoo text for those screens.
+
 ## Askolar 2.1: Lecture Hall, school courses that work like university courses (December 2026)
 
 **One database migration:** `20261219120000_askolar_lecture_hall.sql` (6 new tables, new columns on courses and lessons; nothing deleted; in `ALL_IN_ONE.sql`, now 13 migrations and 67 tables).

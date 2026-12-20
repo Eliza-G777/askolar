@@ -387,6 +387,7 @@ add('family', 'overview', async (el, u) => {
   el.innerHTML = D.head(`Hello, ${E((u.full_name || '').split(' ')[0] || u.username)}`, 'Your children\'s school life: report cards, attendance and class results.', `<a class="btn y sm" href="#my/family/link">${ico('plus')} Link a child</a>`) +
     (fam.children.length ? `<div class="kids">${fam.children.map(childCard).join('')}</div>` : D.empty('No child is linked yet. Ask your child, or their school, for a family code.', `<a class="btn y sm" href="#my/family/link">${ico('link')} Link a child</a>`)) +
     `<div class="dgrid2">${D.panel('Find a tutor', '<p>Checked tutors for extra help, online or in person.</p><a class="btn ghost sm" href="#my/tutors">Find a tutor</a>')}${D.panel('Labs at home', '<p>Every Askolar lab is free to try with your child, no account needed.</p><a class="btn ghost sm" href="#labs">Open the labs</a>')}</div>`;
+  if (STEM.classroom) await STEM.classroom.strip(el);          // a class my child is in is live: I can watch
 });
 add('family', 'link', async el => {
   el.innerHTML = D.head('Link a child', 'Type the family code from your child or their school.') + `<div class="dgrid"><div class="panel"><div class="pbody"><form class="stackform lnk">

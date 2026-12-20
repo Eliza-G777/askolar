@@ -129,8 +129,9 @@ const teacherHome = async (el, u) => {
 const nextAction = async (el, u) => {
   if (!['parent', 'tutor', 'admin'].includes(u.role)) return;
   let a;
-  if (u.role === 'tutor') { const [reqs, t] = await Promise.all([safe(() => store().incomingTutorRequests(), []), safe(() => store().myTutorProfile(), null)]), w = reqs.filter(r => r.status === 'requested').length;
+  if (u.role === 'tutor') { const [reqs, t, mine] = await Promise.all([safe(() => store().incomingTutorRequests(), []), safe(() => store().myTutorProfile(), null), safe(() => store().myTutorCourses(), [])]), w = reqs.filter(r => r.status === 'requested').length, pay = mine.reduce((s, c) => s + (+c.to_confirm || 0), 0);
     a = w ? [`${w} request${w === 1 ? '' : 's'} to answer`, 'Families are waiting for your reply.', '#my/tutors/requests', 'Answer them']
+      : pay ? [`${pay} payment${pay === 1 ? '' : 's'} to confirm`, 'Families say they paid you. Confirm when it arrives, and the course opens.', '#my/tutors/courses', 'My courses']
       : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Askolar team can check it.', '#my/tutors/profile', 'Open my profile'] : ['Build a course', 'Weekly online lectures that families can ask to join.', '#my/tutors/courses', 'My courses']; }
   else if (u.role === 'parent') { const f = await safe(() => store().myFamily(), { children: [] }), kids = (f && f.children) || [];
     a = kids.length ? ['See how your children are doing', `${kids.length} linked child${kids.length === 1 ? '' : 'ren'}`, '#my/family', 'My children'] : ['Link your child', 'Use the family code your child makes in My family.', '#my/family/link', 'Link a child']; }
@@ -148,10 +149,11 @@ if (old >= 0) STEM.pages.splice(old, 1);
 STEM.pages.push({ name: 'dashboard', match: r => r === 'dashboard' ? {} : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'], title: () => 'Home',
   async render(el, params) { const u = me(); el.classList.add('dash');
     if (u.role === 'pending' && u.via) { location.replace('#welcome'); return; }
-    if (u.role === 'student') return studentHome(el, u);
-    if (u.role === 'teacher' || u.role === 'educator') return teacherHome(el, u);
+    const live = () => STEM.classroom && STEM.classroom.strip(el);       // a class that is live now comes first
+    if (u.role === 'student') { await studentHome(el, u); return live(); }
+    if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); return live(); }
     if (prev) await prev.render(el, params);
-    return nextAction(el, u); } });
+    await nextAction(el, u); return live(); } });
 
 /* ---------- My Space → Journey ---------- */
 P.home = P.home || {};

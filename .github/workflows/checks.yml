@@ -43,6 +43,8 @@ jobs:
           find assets netlify -name '*.js' -o -name '*.mjs' | while read f; do node --check "$f" || exit 1; done
       - name: Demo schools match their source, and the account script never touches real accounts
         run: python3 tools/build_pilot.py && git diff --exit-code supabase/demo/load_demo_schools.sql assets/js/space/pilot-data.js && node tests/tools/pilot_accounts_test.mjs
+      - name: Payment and classroom functions (signatures, amounts, tokens)
+        run: node tests/tools/pay_classroom_test.mjs
       - name: Install the browser
         run: pip install playwright==1.* && python -m playwright install --with-deps chromium
       - name: Browser tests

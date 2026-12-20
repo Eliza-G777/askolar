@@ -73,7 +73,7 @@ const APPS = STEM.APPS = {
     { title: 'My tutoring', roles: TUTOR, items: [it('overview', 'Overview', 'grid', '#my/tutors', TUTOR), it('profile', 'My tutor profile', 'user', '#my/tutors/profile', TUTOR),
       it('requests', 'Requests', 'inbox', '#my/tutors/requests', TUTOR), it('courses', 'My courses', 'book', '#my/tutors/courses', TUTOR, { match: r => /^(course|lesson|assignment)-/.test(r) }), it('lectures', 'My timetable', 'calendar', '#lectures', TUTOR, { match: r => r.startsWith('lectures') }), it('reviews', 'Reviews', 'star', '#my/tutors/reviews', TUTOR),
       it('page', 'My public page', 'globe', '#my/tutors/page', TUTOR, { match: r => !!STEM.state.user && r === 'tutor/' + STEM.state.user.username })] },
-    { roles: FAMILY, items: [it('overview', 'Find a tutor', 'search', '#my/tutors', FAMILY, { match: r => r.startsWith('tutor/') }), it('places', 'Tutor courses', 'book', '#my/tutors/places', FAMILY, { match: r => r.startsWith('tutor-course/') }), it('mine', 'My requests', 'inbox', '#my/tutors/mine', FAMILY),
+    { roles: FAMILY, items: [it('overview', 'Find a tutor', 'search', '#my/tutors', FAMILY, { match: r => r.startsWith('tutor/') }), it('places', 'Tutor courses', 'book', '#my/tutors/places', FAMILY, { match: r => r.startsWith('tutor-course/') }), it('mine', 'My requests', 'inbox', '#my/tutors/mine', FAMILY), it('payments', 'Payments', 'wallet', '#my/tutors/payments', FAMILY),
       it('safety', 'Safety', 'shield', '#my/tutors/safety', FAMILY)] },
     { roles: VIEWER, items: [it('overview', 'Find a tutor', 'search', '#my/tutors', VIEWER, { match: r => r.startsWith('tutor/') }), it('safety', 'Safety', 'shield', '#my/tutors/safety', VIEWER)] }] },
   academy: { roles: LEARN, extra: ['settings', 'school', 'teachers'], groups: [
@@ -125,7 +125,7 @@ const APPS = STEM.APPS = {
     { title: 'Learning content', items: [it('labs', 'Labs', 'flask', '#my/admin/labs', ADMIN), it('subjects', 'Subjects', 'layers', '#my/admin/subjects', ADMIN), it('ai', 'AI tutor', 'spark', '#my/admin/ai', ADMIN)] },
     { title: 'Communication', items: [it('news', 'Notices', 'megaphone', '#my/admin/news', ADMIN), it('about', 'About Askolar and team', 'users', '#my/admin/about', ADMIN)] },
     { title: 'Safety', items: [it('moderation', 'Moderation', 'shield', '#my/admin/reports', ADMIN), it('audit', 'Audit log', 'list', '#my/admin/audit', ADMIN, { layout: 'wide' })] },
-    { title: 'Settings', items: [it('products', 'Products', 'switch', '#my/admin/products', ADMIN), it('brand', 'Site and branding', 'gear', '#my/admin/brand', ADMIN), it('setup', 'Setup check', 'check', '#setup', ADMIN)] }] }
+    { title: 'Settings', items: [it('products', 'Products', 'switch', '#my/admin/products', ADMIN), it('payments', 'Payments', 'wallet', '#my/admin/payments', ADMIN), it('brand', 'Site and branding', 'gear', '#my/admin/brand', ADMIN), it('setup', 'Setup check', 'check', '#setup', ADMIN)] }] }
 };
 // Explore = four parts with their own short menus: Competitions, Tutors, Clubs and Community
 APPS.explore.groups = [

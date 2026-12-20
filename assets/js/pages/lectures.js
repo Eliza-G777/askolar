@@ -113,7 +113,8 @@ STEM.pages.push({
     const unit = units.find(u => u.id === o.unit_id), i = outline.indexOf(o), prev = outline.slice(0, i).reverse().find(x => x.open), next = outline.slice(i + 1).find(x => x.open);
     const crumbs = `<nav class="lhcrumb"><a href="#course-${E(cid)}">${E(c.code || c.title)}</a>${unit ? ` › <a href="#course-${E(cid)}/lectures">${E(unit.title.split(':')[0])}</a>` : ''} › <span>${E(label(o, outline))}</span></nav>`;
     if (!l) {   // not released yet: the database did not send its content
-      el.innerHTML = `<div class="band lhlocked" style="--c:${E(col)}"><div class="wrap">${crumbs}<div class="lhlock">${ico('key')}<h2>${E(o.title)}</h2><p>This ${E((KIND[o.kind] || 'lecture').toLowerCase())} opens on <b>${E(when(o.release_at))}</b>.</p>${o.scheduled_at ? `<p class="muted">${ico('clock')} ${E(when(o.scheduled_at))}${o.room ? ' · ' + E(o.room) : ''}</p>` : ''}<a class="btn" href="#course-${E(cid)}/lectures">See all lectures</a></div></div></div>`;
+      el.innerHTML = `<div class="band lhlocked" style="--c:${E(col)}"><div class="wrap">${crumbs}<div class="clsbox"></div><div class="lhlock">${ico('key')}<h2>${E(o.title)}</h2><p>This ${E((KIND[o.kind] || 'lecture').toLowerCase())} opens on <b>${E(when(o.release_at))}</b>.</p>${o.scheduled_at ? `<p class="muted">${ico('clock')} ${E(when(o.scheduled_at))}${o.room ? ' · ' + E(o.room) : ''}</p>` : ''}<a class="btn" href="#course-${E(cid)}/lectures">See all lectures</a></div></div></div>`;
+      if (STEM.classroom) STEM.classroom.mount(el.querySelector('.clsbox'), { lid });
       return;
     }
     const [prog, note, lexams] = await Promise.all([store().myLessonProgress(), store().lectureNote(lid).catch(() => null), l.exam_id ? store().listExams().catch(() => []) : []]);
@@ -122,7 +123,7 @@ STEM.pages.push({
     const stages = [slides.length && ['slides', 'Slides', 'layers'], vid && ['video', 'Recording', 'eye'], deck && ['deck', 'Slide deck', 'image'], ['notes', 'Lecture notes', 'book'], l.transcript && ['transcript', 'Transcript', 'list']].filter(Boolean);
     const lecturer = teachers[l.lecturer_id] || teachers[c.instructor_id];
     el.innerHTML = `<div class="lhtheatre" style="--c:${E(col)}"><div class="wrap">
-      ${crumbs}
+      ${crumbs}<div class="clsbox"></div>
       <header class="lhth"><div><p class="lhkick">${E(label(o, outline))}${unit ? ' · ' + E(unit.title) : ''}</p><h1>${E(l.title)}</h1>
         <p class="lhmeta">${lecturer ? `${ico('user')} ${E(lecturer)}` : ''}${l.scheduled_at ? ` <span>${ico('calendar')} ${E(when(l.scheduled_at))}</span>` : ''}${l.room ? ` <span>${ico('pin')} ${E(l.room)}</span>` : ''} <span>${ico('clock')} ${l.minutes} min</span></p></div>
         <div class="row tight"><button type="button" class="btn ghost lhfocusb" aria-pressed="false">${ico('eye')} Focus</button><button class="btn ${done.has(lid) ? 'ghost' : 'y'} mk">${done.has(lid) ? ico('check') + ' Attended' : 'Mark as attended'}</button></div></header>
@@ -150,6 +151,7 @@ STEM.pages.push({
           ${groups(units, outline).map(({ u, items }) => `<div class="lhog"><small>${E(u.title)}</small><ol>${items.map(x => `<li class="${x.id === lid ? 'cur' : ''} ${done.has(x.id) ? 'done' : ''} ${x.open ? '' : 'locked'}">${x.open ? `<a href="#lesson-${E(cid)}-${E(x.id)}">` : '<span>'}<i>${done.has(x.id) ? '✓' : x.open ? '' : '🔒'}</i>${E(x.title)}${x.open ? '</a>' : '</span>'}</li>`).join('')}</ol></div>`).join('')}</section>
       </aside></div></div></div>`;
 
+    if (STEM.classroom) STEM.classroom.mount(el.querySelector('.clsbox'), { lid });
     // Focus: only the lecture; notes and questions stay under it. Remembered in this browser; Esc leaves it.
     const fb = el.querySelector('.lhfocusb'), fset = on => { document.body.classList.toggle('lhfocus', on); fb.setAttribute('aria-pressed', on); fb.lastChild.textContent = on ? ' Leave focus' : ' Focus'; try { sessionStorage.setItem('askolarFocus', on ? '1' : ''); } catch (e) {} };
     fb.onclick = () => fset(!document.body.classList.contains('lhfocus')); try { if (sessionStorage.getItem('askolarFocus')) fset(true); } catch (e) {}

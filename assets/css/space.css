@@ -1365,3 +1365,14 @@ body.lhfocus .lhside,body.lhfocus .lhcrumb,body.lhfocus .lhlinks,body.lhfocus #a
 body.lhfocus .lhstagegrid{grid-template-columns:minmax(0,1fr)!important}body.lhfocus .lhmain{max-width:980px;margin-inline:auto}
 @media(max-width:600px){.nexta{padding:14px}.nexta .btn{width:100%;justify-content:center}}
 .lhhead .trustrow{grid-column:1/-1}
+
+/* v3.1: fees and payments, and the live classroom */
+.money{font-variant-numeric:tabular-nums}
+.paycard p{margin:6px 0}.paycard .row{margin-top:8px}
+.payhow{margin:8px 0;padding:10px 14px;border-inline-start:4px solid var(--c,#059669);background:var(--sf2,rgba(0,0,0,.04));border-radius:0 10px 10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.feeform{margin-bottom:12px}.payrows li{align-items:flex-start;gap:8px 12px;flex-wrap:wrap}.payrows li>span:first-child{min-width:0;flex:1 1 220px}
+.clsroom .clsframe iframe{display:block;width:100%;height:min(70vh,560px);border:1px solid var(--bd,#d6dce3);border-radius:12px;margin-top:10px;background:#0b1220}
+.clsroom .clsframe:empty{display:none}.clsmsg:empty{display:none}.clslist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.nexta.clslive{border-color:#16a34a}.nexta.clslive+.nexta.clslive{margin-top:-8px}
+.clsbox:empty{display:none}.clsbox{margin:10px 0}
+@media(max-width:600px){.clsroom .clsframe iframe{height:60vh}}

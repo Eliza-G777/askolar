@@ -201,6 +201,7 @@ const tutorOverview = async el => {
     `<div class="dgrid">${D.panel('Getting listed', `<ol class="tstepper">${S.map(([done, title, sub, href], i) => `<li class="${done ? 'done' : next && next[1] === title ? 'now' : ''}"><span>${done ? ico('check') : i + 1}</span><div>${href && !done ? `<a href="${href}"><b>${E(title)}</b></a>` : `<b>${E(title)}</b>`}<small>${E(sub)}</small></div></li>`).join('')}</ol>`)}
       ${D.panel('New requests', waiting.length ? D.rows(waiting.slice(0, 5).map(r => D.row({ href: '#my/tutors/requests', icon: 'inbox', tone: '#d97706', title: `${r.subject} · ${r.mode === 'online' ? 'online' : 'in person'}`, sub: `${(r.requester || {}).name || ''} · ${D.ago(r.created_at)}` }))) : D.empty(s === 'approved' ? 'No new requests. Families see your profile in Find a tutor.' : 'Requests arrive here once you are listed.'), '<a href="#my/tutors/requests">All →</a>')}</div>`;
   if (STEM.nextAction) await STEM.nextAction(el, me());
+  if (STEM.classroom) await STEM.classroom.strip(el);
 };
 
 // Tutors: the profile editor with a live preview

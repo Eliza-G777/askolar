@@ -164,6 +164,23 @@ Everyone with an account can write posts (**Blog → Write a post**) with a cove
 - **Age groups** (Admin → Users → Age): students count as children until a teacher or admin sets **Adult**. Visitors and other schools see a child's first name and initial only (for example "Abebe K.") on the blog and shared profiles.
 - **Schools and clubs**: Dangila General Secondary School is school 1 (`#academy/dangila-gss`) and the Brana STEM Club is community 1 (`#community/brana-stem-club`, the old About page). Admins can edit the school page from that page.
 
+## Fees, payments and the live classroom (v3.1)
+
+Nothing here is needed to use the site; each part is off or uses a safe default until you set it.
+
+| Variable (Netlify) | What it is | When |
+|---|---|---|
+| `CHAPA_SECRET_KEY` | your Chapa secret key | to offer **online checkout** |
+| `CHAPA_WEBHOOK_SECRET` | the secret you give Chapa for webhooks | to offer online checkout |
+| `SITE_URL` | the site's address, e.g. `https://askolar.example` | optional (default: the address of the request) |
+| `JITSI_DOMAIN` | your own Jitsi server, e.g. `video.example.org` | optional (default `meet.jit.si`, a public server) |
+| `JITSI_APP_ID`, `JITSI_APP_SECRET` | the token login of your own Jitsi server (HS256) | optional; makes the class need a signed token |
+
+- **Paying the tutor directly** needs nothing: the tutor sets a fee and says how to pay them; the family pays outside Askolar; the tutor confirms.
+- **Online checkout:** set the two Chapa variables, give Chapa `https://YOUR-SITE/api/pay` as the webhook address, then switch it on in **Admin → Payments**. Money paid online goes to **your own Chapa account**; paying it on to tutors is up to you and is not tracked in the app. Refund an online payment in the Chapa dashboard first, then mark it as given back in Askolar. This has not been tried against Chapa's live service: test with a small payment first.
+- **Live classroom:** works with the public server `meet.jit.si` with no setup (anyone holding the address can enter, so it is given out only while a class is live). For your own server, run Jitsi with token authentication, set the three `JITSI_*` variables, and change the address in the `Permissions-Policy` header in `netlify.toml`.
+- Database: run `20261224120000_askolar_payments.sql` and `20261225120000_askolar_classroom.sql` (they are in `ALL_IN_ONE.sql` too).
+
 ## If something goes wrong
 
 **"The server did not answer", "error 401", or students cannot open the site:** Netlify's *Visitor access* is locking the site to your Netlify team. Open Netlify → your project → **Project configuration → Access & security → Visitor access**, and set **Team login protection** to **Non-production deploys only** (or turn it off). Then reload the site. The live site must be open to everyone, because students log in with the club's own accounts.

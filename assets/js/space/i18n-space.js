@@ -173,4 +173,38 @@ Object.assign(STEM.i18n.dict, {
   'Quizzes and projects in every subject. Join alone or for your school.': 'በሁሉም ትምህርት ጥያቄዎችና ፕሮጀክቶች። በግል ወይም ለትምህርት ቤትዎ ይቀላቀሉ።',
 });
 STEM.AM_PATTERNS = [[/^(\d+) requests? to answer$/, '$1 መልስ የሚጠብቁ ጥያቄዎች'], [/^(\d+) tutor profiles? to check$/, '$1 የሚረጋገጡ የአስጠኚ መገለጫዎች'], [/^(\d+) linked child(?:ren)?$/, '$1 የተገናኙ ልጆች']];
+// v3.1: fees and payments, and the live classroom (first translations, to be reviewed by a native speaker)
+Object.assign(STEM.i18n.dict, {
+  'birr': 'ብር', 'Waiting': 'በመጠበቅ ላይ', 'Paid': 'ተከፍሏል',
+  'Not received': 'አልደረሰም', 'Cancelled': 'ተሰርዟል', 'Given back': 'ተመልሷል',
+  'Paid to the tutor directly': 'ለአስጠኚው በቀጥታ የተከፈለ', 'Online checkout': 'በመስመር ላይ ክፍያ', 'No fee': 'ክፍያ የለም',
+  'The tutor opened this place without a fee.': 'አስጠኚው ይህን ቦታ ያለ ክፍያ ከፍተውታል።', 'The fee is paid and the course is open.': 'ክፍያው ተከፍሏል፤ ኮርሱም ክፍት ነው።', 'The tutor did not receive the last payment. Check the details and try again.': 'አስጠኚው የመጨረሻውን ክፍያ አላገኙም። ዝርዝሩን ያረጋግጡና እንደገና ይሞክሩ።',
+  'The last payment was given back.': 'የመጨረሻው ክፍያ ተመልሷል።', 'Pay the tutor directly': 'ለአስጠኚው በቀጥታ ይክፈሉ', 'Pay online': 'በመስመር ላይ ይክፈሉ',
+  'The tutor has not said how to pay them yet. Write to the tutor, or pay online if it is offered.': 'አስጠኚው እንዴት እንደሚከፈላቸው ገና አልነገሩም። ለአስጠኚው ይጻፉ፤ ወይም የመስመር ላይ ክፍያ ካለ በዚያ ይክፈሉ።', 'Pay the tutor this way:': 'ለአስጠኚው በዚህ መንገድ ይክፈሉ፦', 'Askolar does not take part in this payment. The tutor confirms here when it arrives, and then the course opens.': 'አስኮላር በዚህ ክፍያ ውስጥ አይሳተፍም። ክፍያው ሲደርስ አስጠኚው እዚህ ያረጋግጣል፤ ከዚያም ኮርሱ ይከፈታል።',
+  'Waiting for the tutor to confirm': 'አስጠኚው እስኪያረጋግጥ በመጠበቅ ላይ', 'I have paid': 'ከፍያለሁ', 'Cancel this payment': 'ይህን ክፍያ ሰርዝ',
+  'Waiting for the payment': 'ክፍያውን በመጠበቅ ላይ', 'Demo only: pretend the provider confirmed it': 'ለሙከራ ብቻ፦ አቅራቢው እንዳረጋገጠው አስመስል', 'Continue to the payment page': 'ወደ ክፍያ ገጹ ቀጥል',
+  'The fee': 'ክፍያው', 'Now pay the tutor, then tap "I have paid"': 'አሁን ለአስጠኚው ይክፈሉ፤ ከዚያ “ከፍያለሁ” የሚለውን ይንኩ', 'Demo payment confirmed': 'የሙከራ ክፍያ ተረጋግጧል',
+  'The fee was saved': 'ክፍያው ተቀምጧል', 'The course is free': 'ኮርሱ ነጻ ነው', 'Write the fee as a number': 'ክፍያውን በቁጥር ይጻፉ',
+  'The family was told': 'ቤተሰቡ ተነግሮታል', 'Mark this payment as given back? The student can no longer open the course.': 'ይህ ክፍያ እንደተመለሰ ይመዝገብ? ተማሪው ከዚህ በኋላ ኮርሱን መክፈት አይችልም።', 'Mark as given back': 'እንደተመለሰ መዝግብ',
+  'Open this place without a fee?': 'ይህ ቦታ ያለ ክፍያ ይከፈት?', 'Waive the fee': 'ክፍያውን ተው', 'The place is open without a fee': 'ቦታው ያለ ክፍያ ተከፍቷል',
+  'Marked as given back': 'እንደተመለሰ ተመዝግቧል', 'Fee for a place, in birr': 'ለአንድ ቦታ ክፍያ፣ በብር', '(empty or 0 means free)': '(ባዶ ወይም 0 ማለት ነጻ ነው)',
+  'How families pay you': 'ቤተሰቦች እንዴት እንደሚከፍሉዎት', '(shown only to a student with a place and their linked parent)': '(ቦታ ላለው ተማሪና ለተገናኘው ወላጁ ብቻ ይታያል)', 'For example: Telebirr, then write your child\'s name': 'ለምሳሌ፦ ቴሌብር፣ ከዚያ የልጅዎን ስም ይጻፉ',
+  'Do not write anything private beyond how to pay you. Askolar does not hold this money: the family pays you directly, you confirm here when it arrives, and the course opens for that student.': 'እንዴት እንደሚከፈልዎት ከመናገር ባለፈ የግል ነገር አይጻፉ። አስኮላር ይህን ገንዘብ አይይዝም፤ ቤተሰቡ በቀጥታ ይከፍልዎታል፣ ሲደርስ እዚህ ያረጋግጣሉ፣ ከዚያም ኮርሱ ለዚያ ተማሪ ይከፈታል።', 'Online checkout is also on: the Askolar team arranges how that money reaches you.': 'በመስመር ላይ ክፍያም ክፍት ነው፤ ያ ገንዘብ እንዴት እንደሚደርስዎት የአስኮላር ቡድን ያዘጋጃል።', 'Save the fee': 'ክፍያውን አስቀምጥ',
+  'Payments': 'ክፍያዎች', 'No payments yet.': 'ገና ክፍያ የለም።', 'I received it': 'ደርሶኛል',
+  'Says they paid': 'ከፍያለሁ ብለዋል', 'received': 'ደርሷል', 'This course is free.': 'ይህ ኮርስ ነጻ ነው።',
+  'Fee for a place:': 'ለአንድ ቦታ ክፍያ፦', 'What you paid for your children\'s tutor courses.': 'ለልጆችዎ የአስጠኚ ኮርሶች የከፈሉት።', 'What was paid for your tutor courses.': 'ለአስጠኚ ኮርሶችዎ የተከፈለው።',
+  'No payments yet. When a tutor course has a fee, you pay after the tutor gives you a place.': 'ገና ክፍያ የለም። የአስጠኚ ኮርስ ክፍያ ሲኖረው፣ አስጠኚው ቦታ ከሰጠዎት በኋላ ይከፍላሉ።', 'Askolar keeps no card, bank or phone details. When you pay a tutor directly, the payment is between you and the tutor.': 'አስኮላር የካርድ፣ የባንክ ወይም የስልክ ዝርዝር አይይዝም። ለአስጠኚ በቀጥታ ሲከፍሉ ክፍያው በእርስዎና በአስጠኚው መካከል ነው።', 'Fee': 'ክፍያ',
+  'Pay to open the course': 'ኮርሱን ለመክፈት ይክፈሉ', 'Pay to open': 'ለመክፈት ይክፈሉ', 'See the fee': 'ክፍያውን ይመልከቱ',
+  'Fee unpaid': 'ክፍያ አልተከፈለም', 'Fee and payments': 'ክፍያና ክፍያዎች', 'Families say they paid you. Confirm when it arrives, and the course opens.': 'ቤተሰቦች እንደከፈሉዎት ይናገራሉ። ሲደርስ ያረጋግጡ፤ ኮርሱም ይከፈታል።',
+  'Live class': 'የቀጥታ ክፍል', 'Live now': 'አሁን በቀጥታ', 'The class is live. Students with a place can join.': 'ክፍሉ በቀጥታ ላይ ነው። ቦታ ያላቸው ተማሪዎች መቀላቀል ይችላሉ።',
+  'Teach this lecture live. Students with a place are told when you start.': 'ይህን ንግግር በቀጥታ ያስተምሩ። ሲጀምሩ ቦታ ያላቸው ተማሪዎች ይነገራቸዋል።', 'Your child\'s class is live. You can watch.': 'የልጅዎ ክፍል በቀጥታ ላይ ነው። መመልከት ይችላሉ።', 'The class is live. Join now.': 'ክፍሉ በቀጥታ ላይ ነው። አሁን ይቀላቀሉ።',
+  'You can watch your child\'s class when it is live.': 'ክፍሉ በቀጥታ ሲሆን የልጅዎን ክፍል መመልከት ይችላሉ።', 'This lecture is not live yet. You will get a message when the teacher starts.': 'ይህ ንግግር ገና በቀጥታ አይደለም። መምህሩ ሲጀምር መልእክት ይደርስዎታል።', 'Open the class': 'ክፍሉን ክፈት',
+  'End the class': 'ክፍሉን አብቃ', 'Start the live class': 'የቀጥታ ክፍሉን ጀምር', 'Watch the class': 'ክፍሉን ተመልከት',
+  'Join the class': 'ክፍሉን ተቀላቀል', 'The video is not recorded or kept by Askolar. A linked parent of a student can watch the class.': 'ቪዲዮው በአስኮላር አይቀረጽም አይቀመጥምም። የተማሪ የተገናኘ ወላጅ ክፍሉን መመልከት ይችላል።', 'You see and hear the class. Your name is shown with an initial.': 'ክፍሉን ያያሉ ይሰማሉም። ስምዎ በመነሻ ፊደል ይታያል።',
+  'Your name is shown with an initial. The video is not recorded or kept by Askolar.': 'ስምዎ በመነሻ ፊደል ይታያል። ቪዲዮው በአስኮላር አይቀረጽም አይቀመጥምም።', 'This is the demo: nobody else from the demo is in the room.': 'ይህ ሙከራ ነው፦ ከሙከራው ሌላ ማንም በክፍሉ ውስጥ የለም።', 'Who came': 'ማን መጣ',
+  'Nobody yet.': 'ገና ማንም የለም።', 'Parent': 'ወላጅ', 'Opening the class…': 'ክፍሉን በመክፈት ላይ…',
+  'Starting…': 'በመጀመር ላይ…', 'Open in a new window': 'በአዲስ መስኮት ክፈት', 'End the class for everyone?': 'ክፍሉ ለሁሉም ይብቃ?',
+  'The class has ended': 'ክፍሉ አብቅቷል', 'The class is live': 'ክፍሉ በቀጥታ ላይ ነው', 'Watch': 'ተመልከት',
+});
+STEM.AM_PATTERNS.push([/^(\d+) payments? to confirm$/, '$1 የሚያረጋግጡት ክፍያዎች'], [/^Fee for (.+)$/, 'የ$1 ክፍያ'], [/^(\d+) in the room$/, '$1 በክፍሉ ውስጥ']);
 })();
