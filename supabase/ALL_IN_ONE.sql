@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (22 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (24 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 88.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses supabase/migrations.)
@@ -8284,6 +8284,88 @@ grant execute on function public.studio_role(), public.register_file(text, text,
   public.save_board(uuid, jsonb), public.lesson_board(uuid), public.class_channel_role(text), public.library_search(text) to authenticated, service_role;
 grant execute on function public.can_view_file(text), public.tutor_front(text) to anon, authenticated, service_role;     -- visitors may see a listed tutor's introduction and free preview
 grant execute on function public.purge_expired_files() to service_role;
+
+-- >>> 20261229120000_askolar_hardening_visitors.sql
+-- =====================================================================
+-- Askolar 3.2, stage 4 (part 1): visitors can no longer call functions that only make sense after login.
+-- New file, safe to run again. It only removes the right to run a function from signed-out visitors ("anon");
+-- signed-in people (authenticated) and the server (service_role) keep exactly what they had. No data is touched,
+-- no row-level rule is changed. Public pages keep working: the functions they need are not in this list.
+-- =====================================================================
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    -- trigger functions (nobody should call them through the API; later migrations had opened them again)
+    'guard_course_lecture()', 'guard_course_section()', 'guard_lecture_question()', 'guard_lesson_lecture()',
+    'notify_course_announcement()', 'notify_lecture_answer()', 'stamp_announcement()',
+    -- actions that need an account
+    'claim_certificates()', 'complete_code_lab(text)', 'finish_signup(text)', 'get_exam_paper(uuid)', 'join_class(text)',
+    'mark_notifications_read(uuid[])', 'mark_submission(uuid,numeric,boolean,text)', 'rate(text,text,integer,text)',
+    'rating_details(text,text)', 'rating_summary(text,text[])', 'reset_class_code(uuid)', 'resolve_report(uuid,text,text)',
+    'save_course(jsonb,jsonb,jsonb)', 'save_exam(jsonb,jsonb)', 'set_age_band(uuid,text)',
+    'submit_challenge(uuid,text,uuid,text)', 'submit_exam(uuid,jsonb,timestamptz)', 'track_lab(text,text,text,integer,integer)',
+    -- reads that need an account
+    'class_leaderboard(uuid)', 'class_people(uuid)', 'certificate_status(uuid)', 'my_role()'
+  ] loop
+    if to_regprocedure('public.' || f) is not null then
+      execute format('revoke execute on function public.%s from public, anon', f);
+    end if;
+  end loop;
+end $$;
+notify pgrst, 'reload schema';
+
+-- >>> 20261230120000_askolar_hardening_speed.sql
+-- =====================================================================
+-- Askolar 3.2, stage 4 (part 2): faster rules and indexes. New file, safe to run again. No data is changed or removed and no
+-- rule gets weaker: every rule keeps the same meaning.
+--  1. Row-level rules that call auth.uid() now call (select auth.uid()), so Postgres works it out once per query and not
+--     once per row. (select auth.uid()) is the same value for the whole query, so who may see what does not change.
+--     Only the USING / WITH CHECK text changes; the command, the roles and the name of every rule stay as they are.
+--  2. Every foreign key in the public schema that has no index starting with its columns gets one (joins and deletes of
+--     the parent row no longer scan the whole table).
+-- Production note: creating an index briefly blocks writes to that table. The tables are small today; run it at a quiet time.
+-- =====================================================================
+do $$
+declare p record; q text; w text; changed int := 0;
+  marker constant text := '@@WRAPPED_UID@@';
+begin
+  for p in select schemaname, tablename, policyname, qual, with_check from pg_policies
+           where schemaname = 'public' and (coalesce(qual, '') like '%auth.uid()%' or coalesce(with_check, '') like '%auth.uid()%') loop
+    q := p.qual; w := p.with_check;
+    if q is not null then
+      q := replace(replace(replace(q, '( SELECT auth.uid() AS uid)', marker), 'auth.uid()', '( SELECT auth.uid() AS uid)'), marker, '( SELECT auth.uid() AS uid)');
+    end if;
+    if w is not null then
+      w := replace(replace(replace(w, '( SELECT auth.uid() AS uid)', marker), 'auth.uid()', '( SELECT auth.uid() AS uid)'), marker, '( SELECT auth.uid() AS uid)');
+    end if;
+    if q is not distinct from p.qual and w is not distinct from p.with_check then continue; end if;
+    execute format('alter policy %I on %I.%I%s%s', p.policyname, p.schemaname, p.tablename,
+      case when q is not null then ' using (' || q || ')' else '' end,
+      case when w is not null then ' with check (' || w || ')' else '' end);
+    changed := changed + 1;
+  end loop;
+  raise notice 'Askolar hardening: % rules now use (select auth.uid())', changed;
+end $$;
+
+do $$
+declare f record; made int := 0;
+begin
+  for f in
+    select c.conrelid::regclass as tbl, c.conname, c.conkey, c.conrelid,
+           (select string_agg(quote_ident(a.attname), ', ' order by k.ord) from unnest(c.conkey) with ordinality k(attnum, ord) join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum) as cols,
+           (select string_agg(a.attname, '_' order by k.ord) from unnest(c.conkey) with ordinality k(attnum, ord) join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum) as nm
+    from pg_constraint c join pg_class t on t.oid = c.conrelid join pg_namespace n on n.oid = t.relnamespace
+    where c.contype = 'f' and n.nspname = 'public' and t.relkind = 'r'
+      and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indisvalid and i.indpred is null
+                      and (string_to_array(i.indkey::text, ' ')::int2[])[1:cardinality(c.conkey)] = c.conkey)
+  loop
+    execute format('create index if not exists %I on %s (%s)', left('fk_' || (select relname from pg_class where oid = f.conrelid) || '_' || f.nm, 63), f.tbl, f.cols);
+    made := made + 1;
+  end loop;
+  raise notice 'Askolar hardening: % foreign-key indexes added', made;
+end $$;
+notify pgrst, 'reload schema';
 
 -- Check: this should say 88.
 select count(*) as tables_found from information_schema.tables

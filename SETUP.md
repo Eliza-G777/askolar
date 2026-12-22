@@ -30,7 +30,7 @@ In **each** project:
 
 The first run on a database that was set up by pasting `ALL_IN_ONE.sql` re-runs the first migration. That is safe: it was written to run again and keeps all data.
 
-**B. By hand.** **SQL Editor → New query**, paste **all** of `supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 61**. Safe to run again; run it again after every update that changes the database. It also turns on live updates: it adds the tables pages listen to into Supabase Realtime (on by default in every Supabase project; nothing to switch on).
+**B. By hand.** **SQL Editor → New query**, paste **all** of `supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 88**. Safe to run again; run it again after every update that changes the database. It also turns on live updates: it adds the tables pages listen to into Supabase Realtime (on by default in every Supabase project; nothing to switch on).
 
 You do **not** need to create users in Supabase. The site does that.
 
@@ -181,6 +181,33 @@ Nothing here is needed to use the site; each part is off or uses a safe default 
 - **Live classroom:** works with the public server `meet.jit.si` with no setup (anyone holding the address can enter, so it is given out only while a class is live). For your own server, run Jitsi with token authentication, set the three `JITSI_*` variables, and change the address in the `Permissions-Policy` header in `netlify.toml`.
 - Database: run `20261224120000_askolar_payments.sql` and `20261225120000_askolar_classroom.sql` (they are in `ALL_IN_ONE.sql` too).
 
+## Updating the database safely (staging first, then production)
+
+Every database change is a new file in `supabase/migrations/`. Each one is written to run again, never deletes data, and keeps row-level security on. Nothing reaches production until you approve it.
+
+**The order, every time**
+1. Merge the change. GitHub's **Checks** run the SQL tests and the browser tests (**Actions → Checks**). Do not go on if they are red.
+2. **Staging:** **Actions → Database migrations → Run workflow → staging** (it also runs by itself on every push to `main` that changes migrations). Or paste `supabase/ALL_IN_ONE.sql` in the staging project's SQL Editor.
+3. Try it on the staging site: open a public page while signed out (a tutor page, a competition page, certificate checking), then sign in as a student, a teacher and an admin. Check the thing that changed.
+4. **Production:** **Actions → Database migrations → Run workflow → production**, then approve it. If a migration says it briefly blocks writes (adding indexes does), run it when few people are online.
+
+**If you pasted SQL by hand, the migration history is out of date.** The GitHub workflow uses the Supabase CLI, which keeps a list of the migrations it has run. A migration you pasted yourself is not on that list, so the CLI would try to run it again. That is harmless here (every file is safe to run again), but you can tell the CLI the truth instead. On your computer, with the Supabase CLI installed and the **staging** session pooler address from **Connect** (never the production one by mistake):
+
+```
+supabase migration list --db-url "<session pooler address>"
+supabase migration repair --status applied 20261229120000 --db-url "<session pooler address>"
+```
+
+Use the number at the start of the file name of each migration you pasted by hand. `supabase migration list` shows which ones the CLI thinks are missing. Repair changes only the CLI's list, not your data. Do the same for production only after the same steps worked on staging.
+
+**Leaked-password protection (Supabase's own switch, please turn it on).** **Authentication → Sign In / Providers → Email** (the password settings): turn on **Prevent use of leaked passwords**, and keep the minimum length at 8 or more. Supabase then refuses passwords that appear in public breach lists. It applies to new passwords. It is a setting in each project, so do it in staging and in production. It can need a paid Supabase plan; if the switch is greyed out, the plan does not include it.
+
+**Backups.** **Supabase → Database → Backups.** Paid plans keep daily backups and can restore to a point in time; the free plan has no downloadable backups, so on the free plan export your data yourself (the Students page has CSV downloads) before every production update. Before a production migration, make sure a backup or an export from the same day exists. Check once that you know how to restore: restoring replaces the whole database, so practise on staging, not on production.
+
+**Recordings.** Class recordings made in the Tutor Studio are deleted after 30 days. Turn on **Database → Extensions → pg_cron** once, then run `supabase/migrations/20261228120000_askolar_studio.sql` again (or run `select public.purge_expired_files();` by hand now and then) so the clean-up is scheduled.
+
+**Error reporting (optional, off by default).** To see crashes, add the Netlify variable `ERROR_REPORTING` with the value `on` and redeploy. Reports (kind of error, a short message with personal details cut out, file and line) go only to **Netlify → Logs → Functions** (search `[askolar-error]`). They hold no names, student work, messages or IP addresses. Remove the variable to turn it off.
+
 ## If something goes wrong
 
 **"The server did not answer", "error 401", or students cannot open the site:** Netlify's *Visitor access* is locking the site to your Netlify team. Open Netlify → your project → **Project configuration → Access & security → Visitor access**, and set **Team login protection** to **Non-production deploys only** (or turn it off). Then reload the site. The live site must be open to everyone, because students log in with the club's own accounts.
@@ -193,7 +220,7 @@ Log in as an admin and open **/#setup** first: it checks every connection.
 - **"The setup code is wrong"**: type exactly the `SETUP_CODE` value from Netlify (it is case-sensitive).
 - **"The AI service is not active yet"**: do one production deploy and check the plan has AI features.
 - **Python never finishes loading**: the network may block cdn.jsdelivr.net. Try another network once.
-- **Backups**: Supabase → Database → Backups. Also download CSVs from the Students page now and then.
+- **Backups**: see "Updating the database safely" above. Also download CSVs from the Students page now and then.
 
 ## Keeping it safe
 

@@ -9,6 +9,7 @@
 //   { action: "role",   user_id, role }        (admin only)
 //   { action: "delete", user_id }              (admin only)
 
+import { logError } from '../lib/report.mjs';
 const normUrl = u => { u = String(u || '').trim(); const m = /https?:\/\/([a-z0-9-]+)\.supabase\.co/i.exec(u); if (m) return `https://${m[1].toLowerCase()}.supabase.co`; const d = /supabase\.com\/dashboard\/project\/([a-z0-9]+)/i.exec(u); if (d) return `https://${d[1].toLowerCase()}.supabase.co`; return u.replace(/\/+$/, ''); };
 const SB_URL = normUrl(process.env.SUPABASE_URL);
 const KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
@@ -162,7 +163,7 @@ const handler = async (req) => {
 // Always answer with JSON, even when something unexpected breaks
 export default async (req) => {
   try { return await handler(req); }
-  catch (e) { return new Response(JSON.stringify({ error: 'Server error: ' + (e && e.message ? e.message : String(e)) }), { status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); }
+  catch (e) { logError('users', e); return new Response(JSON.stringify({ error: 'Server error: ' + (e && e.message ? e.message : String(e)) }), { status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); }
 };
 
 export const config = { path: '/api/users' };

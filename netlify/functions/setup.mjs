@@ -5,6 +5,7 @@
 // POST /api/setup { code, username, full_name, password }
 //      → creates the first admin account. Once an admin exists, it also needs an admin session
 //        (so a leaked SETUP_CODE alone cannot take over the site). Needs SETUP_CODE in Netlify.
+import { logError } from '../lib/report.mjs';
 import { timingSafeEqual } from 'node:crypto';
 const normUrl = u => { u = String(u || '').trim(); const m = /https?:\/\/([a-z0-9-]+)\.supabase\.co/i.exec(u); if (m) return `https://${m[1].toLowerCase()}.supabase.co`; const d = /supabase\.com\/dashboard\/project\/([a-z0-9]+)/i.exec(u); if (d) return `https://${d[1].toLowerCase()}.supabase.co`; return u.replace(/\/+$/, ''); };
 const URL_ = normUrl(process.env.SUPABASE_URL);
@@ -126,7 +127,7 @@ const handler = async (req) => {
 // Always answer with JSON, even when something unexpected breaks
 export default async (req) => {
   try { return await handler(req); }
-  catch (e) { return new Response(JSON.stringify({ error: 'Server error: ' + (e && e.message ? e.message : String(e)) }), { status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); }
+  catch (e) { logError('setup', e); return new Response(JSON.stringify({ error: 'Server error: ' + (e && e.message ? e.message : String(e)) }), { status: 500, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); }
 };
 
 export const config = { path: '/api/setup' };

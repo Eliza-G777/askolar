@@ -6,6 +6,7 @@
 //           JITSI_AUD (default "jitsi").
 //
 // POST /api/classroom  X-Brana-Auth: <Supabase access token>   { action: "join" | "start", lesson_id }  → { url, room, role, name, started_at, public_server }
+import { logError } from '../lib/report.mjs';
 import { createHmac } from 'node:crypto';
 
 const normUrl = u => { u = String(u || '').trim(); const m = /https?:\/\/([a-z0-9-]+)\.supabase\.co/i.exec(u); if (m) return `https://${m[1].toLowerCase()}.supabase.co`; const d = /supabase\.com\/dashboard\/project\/([a-z0-9]+)/i.exec(u); if (d) return `https://${d[1].toLowerCase()}.supabase.co`; return u.replace(/\/+$/, ''); };
@@ -42,6 +43,6 @@ export const handle = async (req, env = process.env, fetchFn = fetch) => {
 
 export default async req => {
   try { return await handle(req); }
-  catch (e) { return json({ error: 'Server error: ' + (e && e.message ? e.message : String(e)) }, 500); }
+  catch (e) { logError('classroom', e); return json({ error: 'Server error: ' + (e && e.message ? e.message : String(e)) }, 500); }
 };
 export const config = { path: '/api/classroom' };
