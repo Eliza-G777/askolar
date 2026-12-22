@@ -49,7 +49,15 @@ jobs:
         with:
           python-version: '3.12'
       - name: Generated files are up to date (simulation list, offline file list)
-        run: python3 tools/build.py && git diff --exit-code assets/js/sims/index.js sw.js
+        run: |
+          python3 --version
+          python3 tools/build.py || { echo "::error::build.py failed"; exit 1; }
+          if ! git diff --exit-code --quiet assets/js/sims/index.js sw.js; then
+            echo "::error::generated files differ: $(git diff --stat assets/js/sims/index.js sw.js | tr '\n' ' ')"
+            echo "::error::first lines: $(git diff assets/js/sims/index.js sw.js | grep '^[-+]' | head -8 | cut -c1-160 | tr '\n' '|')"
+            git diff assets/js/sims/index.js sw.js | head -60
+            exit 1
+          fi
       - name: Every script parses
         run: |
           find assets netlify -name '*.js' -o -name '*.mjs' | while read f; do node --check "$f" || exit 1; done
