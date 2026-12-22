@@ -41,7 +41,7 @@ def sims_index():
     out = ('/* Made by tools/build.py from the files in this folder: do not edit by hand.\n'
            '   The list of built-in simulations; each one\'s code loads when it is first opened (STEM.loadSim). */\n'
            'STEM.SIMS.push(...' + json.dumps(items, ensure_ascii=False, indent=1) + ');\n')
-    (SIMS / 'index.js').write_text(out, encoding='utf-8')
+    (SIMS / 'index.js').write_text(out, encoding='utf-8', newline='\n')   # LF on every machine, so the hash below is the same on Windows and Linux
     print(f'assets/js/sims/index.js: {len(items)} simulations')
 
 def service_worker():
@@ -55,7 +55,7 @@ def service_worker():
         h.update((ROOT / f.lstrip('/')).read_bytes())
     version = h.hexdigest()[:10]
     tpl = (ROOT / 'sw.template.js').read_text()
-    (ROOT / 'sw.js').write_text(tpl.replace("'__VERSION__'", json.dumps(version)).replace("'__FILES__'", json.dumps(files, indent=1)))
+    (ROOT / 'sw.js').write_text(newline='\n', encoding='utf-8', data=tpl.replace("'__VERSION__'", json.dumps(version)).replace("'__FILES__'", json.dumps(files, indent=1)))
     print('sw.js version', version, 'files', len(files))
 
 if __name__ == '__main__':
