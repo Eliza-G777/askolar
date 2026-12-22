@@ -81,7 +81,7 @@ const studentHome = async (el, u) => {
       <div class="hpick"><small>${hero.kick}</small><b>${hero.title}</b><span>${hero.sub}</span></div><a class="btn hbtn" href="${E(hero.href)}">${hero.cta} ${ico('arrow')}</a></div>
       <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('flask')}</div></section>
     <div class="htiles">${tile('#my/academy', 'academy', '#4f46e5', `${todo.length} to do`, 'Learn')}${tile('#my/labs', 'flask', '#2563eb', `${done}/${labs.length} labs finished`, 'Labs')}
-      ${tile('#my/studio', 'cube', '#ea580c', `${J.projects.length} project${J.projects.length === 1 ? '' : 's'}`, 'Studio')}${tile('#my/explore', 'compass', '#e11d48', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Explore')}</div>
+      ${tile('#my/labs', 'cube', '#ea580c', `${J.projects.length} project${J.projects.length === 1 ? '' : 's'}`, 'Studio')}${tile('#my/explore', 'compass', '#e11d48', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Explore')}</div>
     <section class="hsec"><div class="hsh"><h3>Continue learning</h3><a href="#my/labs/mylabs">All →</a></div>
       ${recent.length ? `<div class="hconts">${recent.slice(0, 3).map(card).join('')}</div>` : D.empty('Labs you open appear here, with your progress.', '<a class="btn sm" href="#my/labs/labs">Find a lab</a>')}</section>
     <section class="hsec"><div class="hsh"><h3>Coming up</h3><a href="#my/academy/assignments">View all →</a></div>

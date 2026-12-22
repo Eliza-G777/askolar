@@ -55,20 +55,13 @@ const APPS = STEM.APPS = {
   family: { name: 'My family', color: '#0f766e', icon: 'users', roles: PARENT, extra: ['child'], groups: [
     { items: [it('overview', 'My children', 'users', '#my/family', PARENT, { match: r => r.startsWith('my/family/child') }), it('link', 'Link a child', 'link', '#my/family/link', PARENT)] },
     { title: 'More', items: [it('tutors', 'Find a tutor', 'tutors', '#my/tutors', PARENT), it('notifications', 'Notifications', 'bell', '#my/home/notifications', PARENT)] }] },
-  // Labs: simulations and experiments (projects and coding moved to Studio; their old #my/labs/… addresses forward there)
-  studio: { roles: EVERY, groups: [
+  // Labs: simulations, experiments, code and project studios (Studio was merged in; the menu comes from nav.js)
+  studio: { roles: EVERY, extra: ['allprojects'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/labs', EVERY)] },
     { title: 'Labs', items: [it('labs', 'Explore labs', 'compass', '#my/labs/labs', EVERY, { match: r => isLab(r) && !isStudio(r) }),
       it('subjects', 'Subjects', 'layers', '#my/labs/subjects', EVERY, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/labs/mylabs', LEARNER), it('reports', 'Lab reports', 'file', '#reports', LEARNER, { match: r => r.startsWith('report-') }),
       it('library', 'Simulation library', 'book', '#library', EVERY)] },
     { title: 'Teaching with labs', roles: STAFF, items: [it('teach', 'Assign a lab to a class', 'users', '#my/labs/teach', STAFF), it('challenge', 'Set a challenge', 'target', '#my/challenges/create', STAFF)] }] },
-  // Studio: build things. Projects, project studios, Python and the AI studio, and the portfolio they end up in
-  create: { roles: EVERY, extra: ['allprojects'], groups: [
-    { items: [it('overview', 'Overview', 'grid', '#my/studio', EVERY)] },
-    { title: 'Projects', items: [it('projects', 'My projects', 'folder', '#my/studio/projects', LEARN, { match: r => r.startsWith('project-') || r === 'my/studio/allprojects' }),
-      it('create', 'Start a project', 'plus', '#my/studio/create', LEARN), it('studios', 'Project studios', 'cube', '#my/studio/studios', EVERY, { match: r => isStudio(r) }),
-      it('templates', 'Templates', 'bookmark', '#my/studio/templates', LEARN), it('drafts', 'Drafts', 'pen', '#my/studio/drafts', LEARN), it('published', 'Published', 'check', '#my/studio/published', LEARN)] },
-    { title: 'Make', items: [it('code', 'Code playground', 'code', '#code', EVERY, { match: r => r === 'code' || r.startsWith('code/') }), it('ai', 'AI studio', 'spark', '#ai'), it('portfolio', 'My portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' })] }] },
   // Tutors: tutors run their profile and requests; students and parents find a tutor; teachers can look
   tutors: { roles: EVERY, groups: [
     { title: 'My tutoring', roles: TUTOR, items: [it('overview', 'Overview', 'grid', '#my/tutors', TUTOR), it('profile', 'My tutor profile', 'user', '#my/tutors/profile', TUTOR),
@@ -162,7 +155,7 @@ STEM.shell.tabsFor = app => {
   return [first, ...pick].filter(Boolean).map(i => ({ ...i, short: i.short || SHORT[i.key] || i.label }));
 };
 // The products this person can open; "mine" are the ones they chose (Account settings → My products), the rest are "more"
-const ORDER = ['studio', 'academy', 'tutors', 'challenges', 'school', 'create', 'explore'];
+const ORDER = ['studio', 'academy', 'tutors', 'challenges', 'school', 'explore'];
 // "School" is the school's own space for its people, and the family space for parents
 const appOf = (id, r = role()) => id === 'school' ? (r === 'parent' ? APPS.family : APPS.school) : APPS[id];
 const appsFor = (r = role()) => ORDER.filter(id => STEM.products.state(id) !== 'off').map(id => appOf(id, r)).filter(a => a && allowed(a, r));
@@ -185,7 +178,7 @@ const OWNER = [
   ['admin', r => r === 'admin' || r === 'setup' || r.startsWith('my/admin')],
   ['school', r => r.startsWith('my/school')],
   ['family', r => r.startsWith('my/family')],
-  ['create', r => r.startsWith('my/studio') || r.startsWith('my/projects') || r.startsWith('project-') || r === 'code' || r.startsWith('code/') || r === 'ai' || isStudio(r)],
+  ['studio', r => r.startsWith('my/studio') || r.startsWith('my/projects') || r.startsWith('project-') || r === 'code' || r.startsWith('code/') || r === 'ai' || isStudio(r)],
   ['home', r => r === 'profile' || r === 'certificates' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username)],
   ['studio', r => r.startsWith('my/labs') || r === 'library' || r.startsWith('labs/') || r === 'reports' || r.startsWith('report-') || isSubject(r) || isLab(r)],
   // attendance and report cards are listed in Schools, so they open there

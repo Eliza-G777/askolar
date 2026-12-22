@@ -3,11 +3,18 @@
 ## Askolar 3.2 in one page (December 2026)
 
 Four stages, each with its own entry below. **Four migrations are waiting to be applied, none applied anywhere:** `20261226120000_askolar_products_own.sql` (stage 1), `20261227120000_askolar_arena.sql` (stage 2), `20261228120000_askolar_studio.sql` (stage 3), then the two stage 4 files `20261229120000_askolar_hardening_visitors.sql` and `20261230120000_askolar_hardening_speed.sql`. Apply them in that order, staging first (see SETUP.md, "Updating the database safely"). `supabase/ALL_IN_ONE.sql` holds all 24 migrations and expects 88 tables.
-1. **Six front doors** (Labs, Learn, Tutors, Compete, Schools, Studio) as products of their own.
+1. **Five front doors** (Labs, Learn, Tutors, Compete, Schools) as products of their own. Studio was merged into Labs (see the next entry).
 2. **Competition Arena:** public competition pages, teams, rounds, lab challenges, rubric judging, prizes, certificates.
 3. **Tutor Studio:** screen recorder, private recordings, whiteboard, "show to class", library, tutor front door.
 4. **Hardening:** visitors lose 29 account-only functions, 99 rules use `(select auth.uid())`, every foreign key is indexed, error reporting (off by default), checks with time limits, setup guide.
 Not finished or not tried live: see the final report (live Storage and Realtime, Chapa, Jitsi recording, native-reader review of Amharic and Afaan Oromoo, overlapping-rule merge).
+
+## Askolar 3.2: Studio merged into Labs (December 2026)
+
+**No database change.** Labs is now one product with one menu: the code playground, the project studios (circuit designer, mini CAD, molecule builder), AI studio, My projects, templates, drafts, published and the portfolio moved from the separate Studio product into it. The Tutor Studio (recorder and whiteboard) stays inside Tutors.
+- The top bar and the front doors are five: Labs, Learn, Tutors, Compete, Schools (More holds Explore). The Labs menu shows at most eight links, each with its own icon; the rest sit in the side menu.
+- Old links keep working: `#studio` opens Labs, `#my/studio` and `#my/studio/...` open the same page under `#my/labs/...`, `#my/projects/...` too, `?from=create` and `share/create.html` open Labs, and a saved "Studio" choice in My products counts as Labs (the database keeps accepting `create`, so nothing is rewritten).
+- Test: `tests/e2e/regression_merge.py` (19 checks); `regression_products.py`, `regression_polish.py`, `regression_family.py`, `regression_v2_extras.py`, `regression_tutors.py`, `test_phase1.py` and `test_ui.py` now expect five doors and the merged menu.
 
 ## Askolar 3.2, stage 4 (part 1): visitors lose account-only functions (December 2026)
 

@@ -24,7 +24,7 @@ MENUS = """[...document.querySelectorAll('#nav > .navdd')].map(d => ({ p: d.data
   sign: [...d.querySelectorAll('.ddmenu a.pmsign')].map(a => ({ label: a.textContent.trim(), href: a.getAttribute('href'), last: a === [...d.querySelectorAll('.ddmenu .pmlist a')].pop() })),
   count: d.querySelectorAll('.ddmenu .pmgrp a.pmrow').length }))"""
 
-TOP = ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'Studio']
+TOP = ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools']
 GROUP3 = ['Teach', 'Tutor', 'Organize', 'Run the school']
 CAPS_OK = {'AI', 'Askolar'}
 BAD_WORDS = re.compile(r'\b(manage|hub|center|centre)\b', re.I)
@@ -115,7 +115,7 @@ async def main():
         await pg.keyboard.press('Escape')
 
         # ---------- front doors ----------
-        doors = {'labs': 'Try a lab', 'learn': 'Start learning', 'tutors': 'Find a tutor', 'competitions': 'Join a competition', 'schools': 'Find your school', 'studio': 'Open the code playground'}
+        doors = {'labs': 'Try a lab', 'learn': 'Start learning', 'tutors': 'Find a tutor', 'competitions': 'Join a competition', 'schools': 'Find your school'}
         for route, label in doors.items():
             await go(route, 1300)
             main = pg.locator('#dyn .doorcta .btn.y')
@@ -125,7 +125,8 @@ async def main():
             await shot('door_' + route)
             check(await hash_() == '#' + route, f'#{route}: stays on its own address without an account')
         # the share pages and pictures exist, carry og tags and send people to the door
-        for pid, route in [('studio', 'labs'), ('academy', 'learn'), ('tutors', 'tutors'), ('challenges', 'competitions'), ('school', 'schools'), ('create', 'studio')]:
+        await go('studio', 1200); check(await hash_() == '#labs', 'the old #studio door opens Labs')
+        for pid, route in [('studio', 'labs'), ('academy', 'learn'), ('tutors', 'tutors'), ('challenges', 'competitions'), ('school', 'schools')]:
             f = os.path.join(ROOT, 'share', pid + '.html'); png = os.path.join(ROOT, 'assets', 'share', pid + '.png')
             t = open(f, encoding='utf-8').read() if os.path.exists(f) else ''
             check('og:image' in t and 'og:title' in t and f'?from={pid}#{route}' in t and os.path.exists(png) and os.path.getsize(png) > 2000, f'share/{pid}.html has its picture and opens #{route}')

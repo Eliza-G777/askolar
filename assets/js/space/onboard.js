@@ -6,14 +6,14 @@
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const me = () => STEM.state.user;
-const PRODUCT_IDS = ['studio', 'academy', 'tutors', 'challenges', 'school', 'create', 'explore'];
+const PRODUCT_IDS = ['studio', 'academy', 'tutors', 'challenges', 'school', 'explore'];
 // what each product means for each kind of account (one short line)
 const LINE = {
-  student: { academy: 'Your courses, lectures, homework, exams and marks', studio: 'Experiments and simulations in every science', create: 'Coding, projects and your portfolio', tutors: 'Find a checked tutor and join tutor courses', challenges: 'Quizzes and hackathons, for you or your school', explore: 'Clubs, stories and learning together', school: 'Your school: calendar, notices, report cards' },
-  teacher: { academy: 'Classes, courses, exams and marking', studio: 'Show labs in class and assign them', create: 'Python and projects with your students', tutors: 'Find a tutor for a student', challenges: 'Run a competition for your school', explore: 'Clubs and the community', school: 'Attendance, marks, report cards and your school' },
-  parent: { academy: 'What your child learns', studio: 'Try the labs with your child', create: 'Projects your child can make', tutors: 'Find a checked tutor for your child', challenges: 'Competitions your child can join', explore: 'Clubs and stories', school: 'Your children: marks, attendance and report cards' },
-  tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', create: 'Python and projects', tutors: 'Your tutor profile, requests and courses', challenges: 'Competitions for your students', explore: 'Clubs and the community', school: 'Schools on Askolar' },
-  admin: { academy: 'Classes and courses (most of the Askolar team does not need this)', studio: 'The labs everyone uses', create: 'Projects and Python', tutors: 'Check tutors and read reports', challenges: 'Competitions and judging', explore: 'Clubs, stories and moderation', school: 'Manage a school' }
+  student: { academy: 'Your courses, lectures, homework, exams and marks', studio: 'Experiments and simulations in every science', tutors: 'Find a checked tutor and join tutor courses', challenges: 'Quizzes and hackathons, for you or your school', explore: 'Clubs, stories and learning together', school: 'Your school: calendar, notices, report cards' },
+  teacher: { academy: 'Classes, courses, exams and marking', studio: 'Show labs in class and assign them', tutors: 'Find a tutor for a student', challenges: 'Run a competition for your school', explore: 'Clubs and the community', school: 'Attendance, marks, report cards and your school' },
+  parent: { academy: 'What your child learns', studio: 'Try the labs with your child', tutors: 'Find a checked tutor for your child', challenges: 'Competitions your child can join', explore: 'Clubs and stories', school: 'Your children: marks, attendance and report cards' },
+  tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', tutors: 'Your tutor profile, requests and courses', challenges: 'Competitions for your students', explore: 'Clubs and the community', school: 'Schools on Askolar' },
+  admin: { academy: 'Classes and courses (most of the Askolar team does not need this)', studio: 'The labs everyone uses', tutors: 'Check tutors and read reports', challenges: 'Competitions and judging', explore: 'Clubs, stories and moderation', school: 'Manage a school' }
 };
 const lineFor = (id, role) => ((LINE[role === 'educator' ? 'teacher' : role] || LINE.student)[id]) || (STEM.products.get(id) || {}).line || '';
 // The products a person chose, first one first. The database keeps the order; until the 3.2 update is applied it keeps only the old five products,

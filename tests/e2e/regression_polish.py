@@ -45,13 +45,13 @@ async def main():
             if lang != 'en':
                 await pg.evaluate(f"STEM.i18n.set('{lang}')"); await pg.wait_for_timeout(300)
             cards = await pg.evaluate(PROBE, await pg.evaluate_handle("document.getElementById('productCards')"))
-            check(len(cards) == 7 and not bad_icons(cards), f'{name}: the seven product cards each draw an icon (bad: {bad_icons(cards)})')
-            check(len({c['d'] for c in cards}) == 7, f'{name}: the seven product cards use seven different icons')
+            check(len(cards) == 6 and not bad_icons(cards), f'{name}: the six product cards each draw an icon (bad: {bad_icons(cards)})')
+            check(len({c['d'] for c in cards}) == 6, f'{name}: the six product cards use six different icons')
             labels = await pg.evaluate("[...document.querySelectorAll('#productCards .pcard b')].map(b => b.innerText.trim())")
-            check(len(labels) == 7 and all(labels), f'{name}: every product card has a label {labels}')
+            check(len(labels) == 6 and all(labels), f'{name}: every product card has a label {labels}')
             for who, role in ((None, 'guest'), (('abebe', 'student123'), 'student'), (('teacher', 'teacher123'), 'teacher'), (('mekdes', 'tutor123'), 'tutor'), (('elizabeth', 'admin123'), 'admin')):
                 if who: await as_(*who)
-                html = await pg.evaluate("() => ['academy','studio','tutors','challenges','school','create'].map(id => STEM.productMenu(id))")
+                html = await pg.evaluate("() => ['academy','studio','tutors','challenges','school'].map(id => STEM.productMenu(id))")
                 await pg.evaluate("h => { let b = document.getElementById('menuProbe'); if (!b) { b = document.createElement('div'); b.id = 'menuProbe'; b.style.cssText = 'position:absolute;left:0;top:0;width:700px'; document.body.appendChild(b); } b.innerHTML = h.join(''); }", html)
                 rows = await pg.evaluate(PROBE, await pg.evaluate_handle("document.getElementById('menuProbe')"))
                 check(len(rows) >= 10 and not bad_icons(rows), f'{name}, {role}: every mega-menu row draws an icon ({len(rows)} rows, bad: {bad_icons(rows)})')
@@ -123,7 +123,7 @@ async def main():
         # a menu opens above everything beside the page, at several widths
         for w in (1024, 1280, 1440):
             await pg.set_viewport_size({'width': w, 'height': 900}); await fresh()
-            for pid in ('academy', 'tutors', 'challenges', 'school', 'create'):
+            for pid in ('academy', 'tutors', 'challenges', 'school'):
                 await pg.evaluate(r"""p => { document.querySelector('.pdd[data-p="' + p + '"] .ddchev').click(); }""", pid)
                 try: await pg.wait_for_function(r"""p => { const m = document.querySelector('.pdd[data-p="' + p + '"] .ddmenu'); return m && !m.hidden && m.getBoundingClientRect().width > 100; }""", arg=pid, timeout=3000)
                 except Exception: pass

@@ -40,11 +40,12 @@ async def main():
 
         # product menus
         await go('home', 1200)
-        for pid, word in [('academy', 'Courses'), ('create', 'Code playground'), ('challenges', 'Open now'), ('tutors', 'Find a tutor'), ('school', 'Find your school')]:
+        for pid, word in [('academy', 'Courses'), ('challenges', 'Open now'), ('tutors', 'Find a tutor'), ('school', 'Find your school')]:
             await pg.hover(f'#nav .pdd[data-p="{pid}"]'); await pg.wait_for_timeout(500)
             t = await pg.inner_text(f'#nav .pdd[data-p="{pid}"] .ddmenu')
             check(word in t, f'the {pid} menu shows what is inside')
             await pg.mouse.move(5, 800); await pg.wait_for_timeout(300)
+        t = await pg.evaluate("() => STEM.productGroupsHTML('studio')"); check('Code playground' in t, 'the Labs menu holds the code playground (Studio was merged in)')
         await pg.hover('#nav .pdd[data-p="challenges"]'); await pg.wait_for_timeout(900)
         check(await pg.locator('#nav .pdd[data-p="challenges"] .pmcomp').count() >= 1, 'the Compete menu shows live competitions')
         await pg.mouse.move(5, 800); await pg.wait_for_timeout(300)

@@ -131,8 +131,8 @@ async def main():
         check('Very clear and patient.' in await text('.treviews') and 'Abebe K.' in await text('.treviews'), 'the review is on the tutor\'s page, with a short name')
 
         # ---------- Labs, navigation and logging in ----------
-        await go('my/labs/projects', 1000)
-        check(pg.url.endswith('#my/studio/projects'), 'old project addresses open Studio')
+        await go('my/studio/projects', 1000)
+        check(pg.url.endswith('#my/labs/projects'), 'old Studio addresses open inside Labs')
         await go('my/labs/labs', 1000)
         check((await text('#appTools .pswitch')).strip() == 'Labs', 'the product is called Labs')
         crumbs = await text('.crumbs')

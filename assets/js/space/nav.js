@@ -19,12 +19,18 @@ const any = (label, icon, pub) => i('login', label, icon, pub, [], { pub, visito
 
 const NAV = STEM.NAV = {
   // ---------- Labs ----------
-  studio: { app: 'studio', head: ['Labs', 'Experiments and simulations in every science.'], signup: ['Create an account', '#signup'], groups: [
+  studio: { app: 'studio', head: ['Labs', 'Experiments, simulations, code and projects in every science.'], signup: ['Create an account', '#signup'], groups: [
     g('', [i('labs', 'All labs', 'compass', '#my/labs/labs', EVERY, { pub: '#labs', line: 'Every simulation and experiment', match: r => isLab(r) && !isStudio(r) }),
       i('subjects', 'By subject', 'layers', '#my/labs/subjects', EVERY, { pub: '#labs/subjects', line: 'Physics, chemistry, biology and maths', match: r => isSubject(r) || r === 'labs/subjects' }),
       i('grade', 'By grade', 'list', '#labs/grade', EVERY, { pub: '#labs/grade', line: 'Labs that fit your grade' }),
+      i('code', 'Code playground', 'code', '#code', EVERY, { pub: '#code', line: 'Python, JavaScript, web pages and SQL', match: r => r === 'code' || r.startsWith('code/') }),
+      i('studios', 'Project studios', 'cube', '#my/labs/studios', EVERY, { line: 'Circuits, models and maths you can save', match: r => isStudio(r) }),
+      i('ai', 'AI studio', 'spark', '#ai', LEARN, { line: 'Ideas, practice and explanations' }),
       i('overview', 'Overview', 'grid', '#my/labs', EVERY, { side: true }), i('library', 'Simulation library', 'book', '#library', EVERY, { side: true })]),
     g('My labs', [i('mylabs', 'My progress', 'chart', '#my/labs/mylabs', LEARNER, { line: 'Labs you started and finished' }), i('reports', 'My lab reports', 'file', '#reports', LEARNER, { line: 'Write up what you found', match: r => r.startsWith('report-') })], { roles: LEARNER }),
+    g('My projects', [i('portfolio', 'My portfolio', 'user', '#profile', LEARN, { side: true, match: r => r === 'profile' }),
+      i('projects', 'My projects', 'folder', '#my/labs/projects', LEARN, { side: true, match: r => r.startsWith('project-') || r === 'my/labs/allprojects' }), i('create', 'Start a project', 'plus', '#my/labs/create', LEARN, { side: true }),
+      i('templates', 'Templates', 'bookmark', '#my/labs/templates', LEARN, { side: true }), i('drafts', 'Drafts', 'pen', '#my/labs/drafts', LEARN, { side: true }), i('published', 'Published', 'check', '#my/labs/published', LEARN, { side: true })], { roles: LEARN }),
     g('Teach', [i('teach', 'Assign a lab', 'users', '#my/labs/teach', STAFF, { line: 'Give a lab to a class' }), i('results', 'Class results', 'chart', '#my/labs/results', STAFF, { line: 'Who finished what', layout: 'wide' }),
       i('challenge', 'Set a challenge', 'target', '#my/challenges/create', STAFF, { side: true })], { roles: STAFF })] },
   // ---------- Learn ----------
@@ -93,16 +99,7 @@ const NAV = STEM.NAV = {
   family: { app: 'family', head: ['Schools', 'Your children at school.'], signup: ['Bring your school', '#signup-school'], groups: [
     g('', [i('find', 'Find your school', 'pin', '#schools', PARENT, { pub: '#schools', line: 'Its website, notices and login' })]),
     g('My children', [i('overview', 'My children', 'users', '#my/family', PARENT, { line: 'Marks and attendance', match: r => r.startsWith('my/family/child') }), i('link', 'Link a child', 'link', '#my/family/link', PARENT, { line: 'With the family code from the school' }),
-      i('reportcards', 'Report cards', 'award', '#my/family/reportcards', PARENT, { line: 'Each term, for each child' })], { roles: PARENT })] },
-  // ---------- Studio ----------
-  create: { app: 'create', head: ['Studio', 'Build things: code, projects and your portfolio.'], signup: ['Create an account', '#signup'], groups: [
-    g('', [i('code', 'Code playground', 'code', '#code', EVERY, { pub: '#code', line: 'Python, JavaScript, web pages and SQL', match: r => r === 'code' || r.startsWith('code/') }),
-      i('studios', 'Projects', 'cube', '#my/studio/studios', EVERY, { pub: '#studio', line: 'Circuits, models and maths you can save', match: r => isStudio(r) }),
-      i('ai', 'AI studio', 'spark', '#ai', LEARN, { line: 'Ideas, practice and explanations' }),
-      i('overview', 'Overview', 'grid', '#my/studio', EVERY, { side: true })]),
-    g('My studio', [i('portfolio', 'My portfolio', 'user', '#profile', LEARN, { line: 'Show what you made', match: r => r === 'profile' }),
-      i('projects', 'My projects', 'folder', '#my/studio/projects', LEARN, { side: true, match: r => r.startsWith('project-') || r === 'my/studio/allprojects' }), i('create', 'Start a project', 'plus', '#my/studio/create', LEARN, { side: true }),
-      i('templates', 'Templates', 'bookmark', '#my/studio/templates', LEARN, { side: true }), i('drafts', 'Drafts', 'pen', '#my/studio/drafts', LEARN, { side: true }), i('published', 'Published', 'check', '#my/studio/published', LEARN, { side: true })], { roles: LEARN })] }
+      i('reportcards', 'Report cards', 'award', '#my/family/reportcards', PARENT, { line: 'Each term, for each child' })], { roles: PARENT })] }
 };
 
 /* ---------- the side menus are made from the same table ---------- */
@@ -113,7 +110,7 @@ Object.values(NAV).forEach(p => { const app = A[p.app]; if (!app) return;
 { const c = A.community.groups; A.explore.groups = [{ items: [i('overview', 'Overview', 'compass', '#my/explore', EVERY)] }, ...c.map(gr => ({ ...gr, title: gr.title || undefined }))]; }
 // Learn's pages for the school group live under #my/academy
 A.academy.extra = [...new Set([...(A.academy.extra || []), 'attendance', 'reportcards', 'settings', 'school', 'teachers'])];
-A.studio.extra = [...(A.studio.extra || []), 'results'];
+A.studio.extra = [...(A.studio.extra || []), 'results', 'allprojects'];
 A.challenges.extra = [...new Set([...(A.challenges.extra || []), 'play', 'create', 'review', 'leaderboards', 'judge'])];
 A.home.extra = [...(A.home.extra || []), 'products'];
 A.family.extra = [...new Set([...(A.family.extra || []), 'child', 'reportcards'])];
@@ -123,7 +120,7 @@ const okFor = (x, r) => (!x.roles || x.roles.includes(r)) && (!x.when || x.when(
 // groups for one product: for a visitor only what has a public address; for a person only what their role may open
 STEM.nav = {
   spec: NAV,
-  keyOf: id => ({ studio: 'studio', academy: 'academy', tutors: 'tutors', challenges: 'challenges', school: 'school', create: 'create', explore: null }[id]),
+  keyOf: id => ({ studio: 'studio', academy: 'academy', tutors: 'tutors', challenges: 'challenges', school: 'school', create: 'studio', explore: null }[id]),
   groups(id, u = STEM.state.user) {
     const key = id === 'school' && u && u.role === 'parent' ? 'family' : this.keyOf(id), p = NAV[key]; if (!p) return [];
     if (!u) return [{ title: '', items: p.groups[0].items.filter(x => x.pub && !x.side).map(x => ({ ...x, href: x.pub })) }].filter(gr => gr.items.length);

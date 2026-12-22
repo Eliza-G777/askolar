@@ -5,10 +5,10 @@
    - Competitions: any subject, open to everyone with an account, alone or for their school. */
 (() => {
 // Askolar 3.2: Tutors ("tutors") and Compete ("challenges") are products of their own again; Community stays part of Explore
-const PRODUCT_IDS = ['academy', 'studio', 'create', 'explore', 'school', 'tutors', 'challenges'];
+const PRODUCT_IDS = ['academy', 'studio', 'explore', 'school', 'tutors', 'challenges'];
 // choices saved before Askolar 3.2 named Explore as the home of tutors and competitions: those people keep both
-const OLD = { community: 'explore' };
-const fold = x => x === 'tutors' || x === 'challenges' ? 'explore' : x;
+const OLD = { community: 'explore', create: 'studio' };   // Studio was merged into Labs: a saved "create" now means Labs
+const fold = x => x === 'create' ? 'studio' : x === 'tutors' || x === 'challenges' ? 'explore' : x;
 STEM.normalizeInterests = list => { if (!Array.isArray(list)) return null;
   const v = [...new Set(list.map(x => OLD[x] || x).filter(x => PRODUCT_IDS.includes(x)))];
   return v.includes('explore') && !v.includes('tutors') && !v.includes('challenges') ? [...v, 'tutors', 'challenges'] : v; };
@@ -19,8 +19,8 @@ STEM.rememberProducts = (u, list) => { try { if (u) localStorage.setItem(mineKey
 STEM.recalledProducts = u => { try { const v = JSON.parse(localStorage.getItem(mineKey(u)) || 'null'); return Array.isArray(v) ? v.filter(x => PRODUCT_IDS.includes(x)) : null; } catch (e) { return null; } };
 STEM.sameProducts = (a, b) => { const f = l => [...new Set((l || []).map(fold))].sort().join(','); return f(a) === f(b); };
 // what each kind of account starts with: Askolar sets this up from the role; people change it later in My Space
-STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'create', 'challenges', 'tutors', 'school', 'explore'], teacher: ['school', 'academy', 'studio', 'create', 'challenges', 'explore'],
-  educator: ['academy', 'studio', 'create', 'challenges', 'explore'], parent: ['school', 'tutors', 'explore'], tutor: ['tutors', 'studio', 'create', 'challenges', 'explore'], admin: ['school', 'challenges', 'tutors', 'explore'], pending: ['studio', 'create', 'challenges', 'explore'] }[role] || ['studio', 'create', 'explore']).slice();
+STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'challenges', 'tutors', 'school', 'explore'], teacher: ['school', 'academy', 'studio', 'challenges', 'explore'],
+  educator: ['academy', 'studio', 'challenges', 'explore'], parent: ['school', 'tutors', 'explore'], tutor: ['tutors', 'studio', 'challenges', 'explore'], admin: ['school', 'challenges', 'tutors', 'explore'], pending: ['studio', 'challenges', 'explore'] }[role] || ['studio', 'explore']).slice();
 const KINDS = ['quiz', 'project', 'lab'];
 const SUBJECTS = STEM.COMPETITION_SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Coding', 'Engineering', 'English', 'Amharic', 'History', 'Geography', 'Art and design', 'General knowledge'];
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#e11d48';

@@ -8,23 +8,6 @@ const me = () => STEM.state.user;
 const P = STEM.appPages = STEM.appPages || {};
 const tiles = list => `<div class="ftiles">${list.map(([href, icon, title, line, color]) => `<a class="ftile" href="${href}" style="--pc:${color}"><span class="fti">${ico(icon)}</span><span><b>${E(title)}</b><small>${E(line)}</small></span>${ico('arrow', 'fta')}</a>`).join('')}</div>`;
 
-/* ---------- Studio: build something ---------- */
-P.create = P.create || {};
-// the project pages are the same pages that used to live in Labs
-['projects', 'allprojects', 'create', 'studios', 'templates', 'drafts', 'published'].forEach(k => Object.defineProperty(P.create, k, { get: () => P.studio && P.studio[k], enumerable: true, configurable: true }));
-P.create.overview = async (el, u, rest) => {
-  if (!['student', 'teacher', 'admin', 'educator'].includes(u.role)) {
-    el.innerHTML = D.head('Studio', 'Write and run code in four languages, and try the project studios.') + tiles([['#code', 'code', 'Code playground', 'Python, JavaScript, web pages and SQL', '#ea580c'], ['#my/studio/studios', 'cube', 'Project studios', 'Build circuits, models and more', '#2563eb']]);
-    return;
-  }
-  await P.studio.projects(el, u, rest);
-  const head = el.querySelector('.dhead, h2'); const box = document.createElement('div');
-  box.innerHTML = tiles([['#my/studio/create', 'plus', 'Start a project', 'From a studio or a template', '#ea580c'], ['#code', 'code', 'Code playground', 'Python, JavaScript, web pages, SQL', '#0f766e'],
-    ['#ai', 'spark', 'AI studio', 'Make practice and ideas with AI', '#7c3aed'], ['#profile', 'user', 'My portfolio', 'What you choose to show', '#4338ca']]);
-  const after = el.querySelector('.dstats') || (head && head.closest('.dhead')) || el.firstElementChild;
-  if (after && after.parentNode === el) after.insertAdjacentElement('afterend', box.firstElementChild); else el.prepend(box.firstElementChild);
-};
-
 /* ---------- Explore: competitions, tutors, clubs and community ---------- */
 P.explore = P.explore || {};
 P.explore.overview = async (el, u) => {
@@ -59,7 +42,6 @@ P.home.space = async (el, u) => {
 /* ---------- Public pages: #studio and #explore ---------- */
 const L = STEM.lp;
 const landing = (id, render) => {
-  const i = STEM.pages.findIndex(x => x.name === 'studio-alias'); if (id === 'create' && i >= 0) STEM.pages.splice(i, 1);
   STEM.pages.push({ name: 'product-' + id, match: r => r === STEM.productPath(id) ? {} : null, title: () => STEM.products.get(id).name, async render(el) {
     const p = STEM.products.get(id);
     if (STEM.products.state(id) === 'off') { el.innerHTML = ui.band(E(p.name), 'This part of Askolar is switched off at the moment.'); return; }
@@ -67,13 +49,6 @@ const landing = (id, render) => {
   } });
 };
 const go = (p, label) => me() ? `<a class="btn y" href="#my/${p.path}">${label} ${ico('arrow')}</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#login">Log in</a>`;
-landing('create', (el, p) => {
-  el.innerHTML = L.hero({ p, title: 'Learn it. Then <span class="hl">build it.</span>', lead: 'Studio is where ideas become things: write code in Python, JavaScript, HTML or SQL, build circuits and models in the project studios, and keep your best work in a portfolio you can share.',
-    ctas: go(p, 'Open Studio'), visual: L.frame(`<pre class="lcode">import math\n\n# How long does a pendulum swing?\nL = 1.2   # metres\ng = 9.81\nT = 2 * math.pi * math.sqrt(L / g)\nprint(round(T, 2), "seconds")</pre><p class="lout">2.2 seconds</p>`) }) +
-    L.sec('What you can make', '', L.feats([['code', 'Code playground', 'Python, JavaScript, web pages and SQL, run right in the browser, even on a slow connection.'], ['cube', 'Project studios', 'Build circuits, models and experiments, and save them as projects.'],
-      ['spark', 'AI studio', 'Ask for practice, ideas and explanations, checked by you.'], ['user', 'Portfolio', 'Choose what to show: projects, certificates and competition results.']])) +
-    L.cta(p, 'Make your first project today.') + L.others('create');
-});
 landing('explore', async (el, p) => {
   el.innerHTML = L.hero({ p, title: 'Learning is better <span class="hl">together.</span>', lead: 'Explore brings people into your learning: compete for yourself or your school, find a checked tutor, join a club, and share what you made.',
     ctas: go(p, 'Open Explore'), visual: `<div class="kgrid lcompx">${ui.skeleton('Loading…', 2)}</div>` }) +

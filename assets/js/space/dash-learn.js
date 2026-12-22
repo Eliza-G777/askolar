@@ -13,17 +13,16 @@ const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 STEM.pages.push({
   name: 'my', match: r => r === 'my' || r.startsWith('my/') ? { parts: r.split('/').slice(1) } : null, roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'],
   async render(el, { parts }) {
-    // addresses use the product's path (#my/labs is the Labs app, kept as "studio" inside); old #my/studio links still work
-    // Projects and coding moved from Labs to Studio (#my/studio); their old Labs addresses still work
-    const MOVED = ['projects', 'allprojects', 'create', 'studios', 'templates', 'drafts', 'published'];
-    if (parts[0] === 'labs' && MOVED.includes(parts[1])) { location.replace('#' + ['my', 'studio', ...parts.slice(1)].join('/')); return; }
+    // addresses use the product's path (#my/labs is the Labs app, kept as "studio" inside).
+    // Studio was merged into Labs: old #my/studio links (and the projects pages) open the same page under #my/labs
+    if (parts[0] === 'studio') { location.replace('#my/labs' + (parts[1] ? '/' + parts.slice(1).join('/') : (me() && ['student', 'teacher', 'admin', 'educator'].includes(me().role) ? '/projects' : ''))); return; }
     // parents' School is their family space
     if (parts[0] === 'school' && me() && me().role === 'parent') { location.replace('#my/family'); return; }
-    const app = parts[0] === 'labs' ? 'studio' : parts[0] === 'studio' ? 'create' : parts[0], sec = parts[1] || 'overview';
+    const app = parts[0] === 'labs' ? 'studio' : parts[0], sec = parts[1] || 'overview';
     el.classList.add('dash');
     if (!app) { location.replace('#my/' + STEM.productPath(STEM.shell.lastApp() || 'studio')); return; }
-    // Projects moved into Studio: old addresses still work
-    if (app === 'projects') { location.replace('#my/studio/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
+    // Projects live in Labs: old #my/projects addresses still work
+    if (app === 'projects') { location.replace('#my/labs/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
     const A = STEM.APPS[app], u = me();
     if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     // the Askolar team has no school of its own: choose one to manage

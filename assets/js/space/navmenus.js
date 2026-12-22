@@ -14,7 +14,6 @@ STEM.productGroupsHTML = (id, u = me()) => {
 };
 const FEATURE = {
   academy: () => `<b>${ico('spark')} AI tutor in every lesson</b><p>Stuck? Ask for a hint. It guides you; it does not do the work for you.</p>`,
-  create: () => `<pre class="pmcode">for n in range(1, 6):\n    print(n, n * n)</pre><a class="pmgo" href="#code">Try it ${ico('arrow')}</a>`,
   challenges: () => `<div class="pmlive" data-live="comp">${STEM.ui.skeleton('Loading competitions…', 2)}</div>`,
   tutors: () => `<b>${ico('shield')} Every tutor is checked</b><p>The Askolar team sees each tutor’s ID and calls a reference before families can find them.</p><a class="pmgo" href="#tutors/how">How it works ${ico('arrow')}</a>`,
   school: () => `<b>${ico('school')} Run the whole school</b><p>Terms, sections, attendance, marks, report cards and parents, with a website for every school.</p>`

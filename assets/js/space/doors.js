@@ -9,18 +9,17 @@ const ui = STEM.ui, { E } = ui, ico = STEM.ico, store = () => STEM.store;
 const me = () => STEM.state.user;
 const safe = async (f, d) => { try { return await f(); } catch (e) { return d; } };
 
-/* ---------- The six doors ---------- */
+/* ---------- The five doors ---------- */
 // main: the one button a visitor sees. go: where it leads for a visitor (sign-up keeps the product); 'find' focuses the search box on the page.
 STEM.DOORS = {
   studio: { route: 'labs', name: 'Labs', head: 'Do the experiment, not just read about it.', can: ['Run real labs in your browser, free', 'Practise any lab as often as you like', 'Works offline once installed'], main: 'Try a lab', go: '#physics', signup: false },
   academy: { route: 'learn', name: 'Learn', head: 'Your lessons, assignments and marks in one place.', can: ['Join your class with a code', 'See what is due and your marks', 'Take exams and earn certificates'], main: 'Start learning', go: '#signup-student', signup: true },
   tutors: { route: 'tutors', name: 'Tutors', head: 'A checked tutor, online or at home.', can: ['Find a tutor who is checked by Askolar', 'Join a tutor course for a weekly lecture', 'Parents see and agree to everything'], main: 'Find a tutor', go: '#signup-parent', signup: true },
   challenges: { route: 'competitions', name: 'Compete', head: 'Compete. Learn. Represent your school.', can: ['Join quizzes and hackathons', 'Compete alone, in a team, or for your school', 'Climb the board and earn certificates'], main: 'Join a competition', go: '#signup-student', signup: true },
-  school: { route: 'schools', name: 'Schools', head: 'Every school has its own page.', can: ['Find a school and read its notices', 'Log in to your school portal', 'Bring your own school to Askolar'], main: 'Find your school', go: 'find', signup: false },
-  create: { route: 'studio', name: 'Studio', head: 'Learn it. Then build it.', can: ['Write and run code in four languages', 'Save circuits, models and maths as projects', 'Show your work on your portfolio'], main: 'Open the code playground', go: '#code', signup: false }
+  school: { route: 'schools', name: 'Schools', head: 'Every school has its own page.', can: ['Find a school and read its notices', 'Log in to your school portal', 'Bring your own school to Askolar'], main: 'Find your school', go: 'find', signup: false }
 };
 const ROUTES = Object.fromEntries(Object.entries(STEM.DOORS).map(([id, d]) => [d.route, id]));
-const valid = id => id && STEM.DOORS[id] ? id : '';
+const valid = id => { if (id === 'create') id = 'studio'; return id && STEM.DOORS[id] ? id : ''; };   // Studio was merged into Labs: old ?from=create links open Labs
 
 /* ---------- Where a person came from ---------- */
 const FROM = 'askolarFrom';
@@ -63,7 +62,7 @@ if (L && L.hero) { const hero = L.hero; L.hero = o => { const id = o.p && o.p.id
   return hero(o); }; }
 
 /* ---------- After sign-up: the product they came for is their first product ---------- */
-const FIRST = { studio: 'my/labs', academy: 'my/academy', tutors: 'my/tutors', challenges: 'competitions', school: 'my/school', create: 'my/studio' };
+const FIRST = { studio: 'my/labs', academy: 'my/academy', tutors: 'my/tutors', challenges: 'competitions', school: 'my/school' };
 // r: what the sign-up returned ({ role }). Returns the place to go to, or '' when nothing was remembered.
 STEM.signupFrom = async r => {
   const enter = STEM.enterNow ? STEM.enterNow(r) : '';          // from a competition page: the entry form comes first

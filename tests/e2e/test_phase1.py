@@ -32,13 +32,13 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         check(await pg.title() == 'Askolar', 'the site is called Askolar')
         nav = (await pg.inner_text('#nav')).replace('\n', ' ')
-        check(all(w in nav for w in ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'Studio', 'More']) and 'Askolar' not in nav, 'the top menu lists the products: Labs, Learn, Tutors, Compete, Schools, Studio, More')
-        check(await pg.locator('#productCards .pcard').count() == 7, 'the home page shows seven product cards')
+        check(all(w in nav for w in ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'More']) and 'Studio' not in nav and 'Askolar' not in nav, 'the top menu lists the products: Labs, Learn, Tutors, Compete, Schools, More')
+        check(await pg.locator('#productCards .pcard').count() == 6, 'the home page shows six product cards')
         check(await pg.locator('#labCards .lab').count() >= 5, 'the home page still shows the Studio subjects')
         check(await pg.locator('#bellBtn .bell').count() == 0, 'no bell for visitors')
 
         # product pages and old links
-        for r, h, cur in [('studio', 'Studio', 'create'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'tutors'), ('projects', 'Labs', 'studio'), ('explore', 'Explore', ''),
+        for r, h, cur in [('studio', 'Labs', 'studio'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'tutors'), ('projects', 'Labs', 'studio'), ('explore', 'Explore', ''),
                           ('academy', 'Learn', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'school'),
                           ('challenges', 'Compete', 'challenges'), ('community', 'Community', ''),
                           ('community/brana-stem-club', 'Brana STEM Club', ''), ('about', 'About Askolar', ''), ('schools', 'Schools', 'school'),

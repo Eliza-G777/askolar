@@ -4,21 +4,20 @@
    Hiding a menu link is only for convenience: the database and the server check every request on their own. */
 (() => {
 const P = STEM.PRODUCTS = [
-  // Askolar 3.2: six products with a front door each, in the order of the top bar (Labs, Learn, Tutors, Compete, Schools, Studio).
+  // Askolar 3.2: five products with a front door each, in the order of the top bar (Labs, Learn, Tutors, Compete, Schools). Studio was merged into Labs.
   // id: kept in saved settings; path: the address (#my/<path>); pub: the public front door; bar: shown in the top bar (Explore sits under "More")
-  { id: 'studio',     path: 'labs',       pub: '#labs',         bar: 1, name: 'Labs',     short: 'Labs',     am: 'ቤተ ሙከራዎች', color: '#2563eb', line: 'Interactive simulations and experiments in every science.' },
+  { id: 'studio',     path: 'labs',       pub: '#labs',         bar: 1, name: 'Labs',     short: 'Labs',     am: 'ቤተ ሙከራዎች', color: '#2563eb', line: 'Simulations, experiments, code and project studios: try it, then build it.' },
   { id: 'academy',    path: 'academy',    pub: '#learn',        bar: 1, name: 'Learn',    short: 'Learn',    am: 'ትምህርት',    color: '#4f46e5', line: 'Courses, lectures, assignments and exams.' },
   { id: 'tutors',     path: 'tutors',     pub: '#tutors',       bar: 1, name: 'Tutors',   short: 'Tutors',   am: 'አስጠኚዎች',   color: '#059669', line: 'Find a checked tutor for lessons online or at home.' },
   { id: 'challenges', path: 'challenges', pub: '#competitions', bar: 1, name: 'Compete',  short: 'Compete',  am: 'ውድድሮች',    color: '#e11d48', line: 'Quizzes and hackathons in any subject, for you or your school.' },
   { id: 'school',     path: 'school',     pub: '#schools',      bar: 1, name: 'Schools',  short: 'Schools',  am: 'ትምህርት ቤቶች', color: '#0f766e', line: 'Your school: classes, attendance, marks, report cards and parents.' },
-  { id: 'create',     path: 'studio',     pub: '#studio',       bar: 1, name: 'Studio',   short: 'Studio',   am: 'ስቱዲዮ',     color: '#ea580c', line: 'Python, projects and your portfolio: build something.' },
   { id: 'explore',    path: 'explore',    pub: '#explore',               name: 'Explore',  short: 'Explore',  am: 'ያስሱ',      color: '#0891b2', line: 'Clubs, stories and learning together, safely.' },
   // Part of Explore: it keeps its own page and switch, but is not a separate product in the menus
   { id: 'community',  path: 'community',  pub: '#community',    sub: 'explore', name: 'Community', short: 'Community', am: 'ማኅበረሰብ', color: '#0891b2', line: 'Clubs, stories and learning together, safely.' }
 ];
 STEM.productPath = id => (P.find(p => p.id === id) || {}).path || id;
 // Projects became part of Studio (labs and projects together). Old #projects links still work.
-const DEF = STEM.DEFAULT_PRODUCT_SWITCHES = { academy: 'on', studio: 'on', create: 'on', explore: 'on', school: 'on', tutors: 'on', challenges: 'on', community: 'on' };
+const DEF = STEM.DEFAULT_PRODUCT_SWITCHES = { academy: 'on', studio: 'on', explore: 'on', school: 'on', tutors: 'on', challenges: 'on', community: 'on' };
 const KEY = 'branaProducts';
 const clean = v => { const o = { ...DEF }; if (v && typeof v === 'object') P.forEach(p => { if (['on', 'preview', 'off'].includes(v[p.id])) o[p.id] = v[p.id]; }); if (o.studio === 'off') o.studio = 'on'; return o; };
 let SW = { ...DEF };
@@ -26,7 +25,7 @@ try { SW = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {
 
 // Which product a page belongs to, so the right menu item is marked
 const OWN = [
-  ['create', r => r === 'studio' || r === 'projects' || r.startsWith('projects/') || r === 'profile' || r.startsWith('project-') || r.startsWith('u-') || r === 'code' || r.startsWith('code/') || r === 'ai'],
+  ['studio', r => r === 'studio' || r === 'projects' || r.startsWith('projects/') || r === 'profile' || r.startsWith('project-') || r.startsWith('u-') || r === 'code' || r.startsWith('code/') || r === 'ai'],
   ['school', r => r === 'schools' || r.startsWith('s/')],
   ['tutors', r => r === 'tutors' || r.startsWith('tutors/') || r.startsWith('tutor/') || r.startsWith('tutor-course/')],
   ['challenges', r => r === 'challenges' || r.startsWith('challenges/') || r === 'competitions' || r.startsWith('competitions/') || r.startsWith('competition/')],

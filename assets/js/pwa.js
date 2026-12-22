@@ -106,7 +106,7 @@ const ICON = {
 // Visitors: Home, the product, Search, Log in, Menu. The full menu of the product opens from its name (tap it again while you are in it).
 const currentProduct = (u, r) => {
   let id = STEM.products.of(r);
-  if (!id && u && STEM.shell) { const ctx = STEM.shell.context(r); const app = ctx && ctx.app ? ctx.app.id : ''; id = app === 'family' ? 'school' : ['studio', 'academy', 'tutors', 'challenges', 'school', 'create'].includes(app) ? app : app === 'community' ? 'explore' : ''; }
+  if (!id && u && STEM.shell) { const ctx = STEM.shell.context(r); const app = ctx && ctx.app ? ctx.app.id : ''; id = app === 'family' ? 'school' : ['studio', 'academy', 'tutors', 'challenges', 'school'].includes(app) ? app : app === 'community' ? 'explore' : ''; }
   if (id === 'community') id = 'explore';
   if (!id) id = u ? (STEM.interestsOf(u)[0] || 'studio') : 'studio';
   if (id === 'explore' && !u) id = 'studio';
