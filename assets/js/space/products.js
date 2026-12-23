@@ -6,11 +6,11 @@
 const P = STEM.PRODUCTS = [
   // Askolar 3.2: five products with a front door each, in the order of the top bar (Labs, Learn, Tutors, Compete, Schools). Studio was merged into Labs.
   // id: kept in saved settings; path: the address (#my/<path>); pub: the public front door; bar: shown in the top bar (Explore sits under "More")
-  { id: 'studio',     path: 'labs',       pub: '#labs',         bar: 1, name: 'Labs',     short: 'Labs',     am: 'ቤተ ሙከራዎች', color: '#2563eb', line: 'Simulations, experiments, code and project studios: try it, then build it.' },
-  { id: 'academy',    path: 'academy',    pub: '#learn',        bar: 1, name: 'Learn',    short: 'Learn',    am: 'ትምህርት',    color: '#4f46e5', line: 'Courses, lectures, assignments and exams.' },
-  { id: 'tutors',     path: 'tutors',     pub: '#tutors',       bar: 1, name: 'Tutors',   short: 'Tutors',   am: 'አስጠኚዎች',   color: '#059669', line: 'Find a checked tutor for lessons online or at home.' },
-  { id: 'challenges', path: 'challenges', pub: '#competitions', bar: 1, name: 'Compete',  short: 'Compete',  am: 'ውድድሮች',    color: '#e11d48', line: 'Quizzes and hackathons in any subject, for you or your school.' },
-  { id: 'school',     path: 'school',     pub: '#schools',      bar: 1, name: 'Schools',  short: 'Schools',  am: 'ትምህርት ቤቶች', color: '#0f766e', line: 'Your school: classes, attendance, marks, report cards and parents.' },
+  { id: 'studio',     path: 'labs',       pub: '#labs',         bar: 1, name: 'Labs',     short: 'Labs',     am: 'ቤተ ሙከራዎች', color: '#1b6f8f', line: 'Simulations, experiments, code and project studios: try it, then build it.' },
+  { id: 'academy',    path: 'academy',    pub: '#learn',        bar: 1, name: 'Learn',    short: 'Learn',    am: 'ትምህርት',    color: '#3f51a0', line: 'Courses, lectures, assignments and exams.' },
+  { id: 'tutors',     path: 'tutors',     pub: '#tutors',       bar: 1, name: 'Tutors',   short: 'Tutors',   am: 'አስጠኚዎች',   color: '#2d7a4f', line: 'Find a checked tutor for lessons online or at home.' },
+  { id: 'challenges', path: 'challenges', pub: '#competitions', bar: 1, name: 'Compete',  short: 'Compete',  am: 'ውድድሮች',    color: '#b5452f', line: 'Quizzes and hackathons in any subject, for you or your school.' },
+  { id: 'school',     path: 'school',     pub: '#schools',      bar: 1, name: 'Schools',  short: 'Schools',  am: 'ትምህርት ቤቶች', color: '#8a5a12', line: 'Your school: classes, attendance, marks, report cards and parents.' },
   { id: 'explore',    path: 'explore',    pub: '#explore',               name: 'Explore',  short: 'Explore',  am: 'ያስሱ',      color: '#0891b2', line: 'Clubs, stories and learning together, safely.' },
   // Part of Explore: it keeps its own page and switch, but is not a separate product in the menus
   { id: 'community',  path: 'community',  pub: '#community',    sub: 'explore', name: 'Community', short: 'Community', am: 'ማኅበረሰብ', color: '#0891b2', line: 'Clubs, stories and learning together, safely.' }

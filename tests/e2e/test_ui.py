@@ -161,7 +161,7 @@ async def main():
         await pg.click('header.top .searchbtn'); await pg.wait_for_timeout(300)
         check(await pg.locator('.ssheet').count() == 1, 'the tab bar opens search'); await pg.keyboard.press('Escape')
         await pg.evaluate('STEM.openMenu()'); await pg.wait_for_timeout(400)
-        check(await pg.locator('#drawer .dprods a').count() >= 6 and await pg.locator('#drawer [data-setlang]').count() == 3, 'the phone menu has the products and three languages')
+        check(await pg.locator('#drawer .dprods a').count() >= 5 and await pg.locator('#drawer [data-setlang]').count() == 3, 'the phone menu has the products and three languages')
         await pg.click('#drawer [data-settheme=light]'); await pg.wait_for_timeout(300)
         check(await pg.evaluate("document.documentElement.dataset.theme") == 'light', 'the phone menu switches the theme')
         await pg.evaluate("STEM.closeMenu()"); await pg.wait_for_timeout(300)

@@ -145,6 +145,8 @@ async def main():
                 for x, v in enumerate(row):
                     if v: img[(y + 4) * 10:(y + 5) * 10, (x + 4) * 10:(x + 5) * 10] = 0
             got, _, _ = cv2.QRCodeDetector().detectAndDecode(img)
+            if got != url:   # the older OpenCV reader fails on a few valid codes (for example the port 8817 address); the newer one reads them
+                got, _, _ = cv2.QRCodeDetectorAruco().detectAndDecode(img)
             check(got == url, 'a QR reader decodes the poster code back to the share address')
         except ImportError:
             print('skip a QR reader is not installed (pip install opencv-python-headless): the code was not decoded here')

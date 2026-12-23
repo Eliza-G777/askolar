@@ -1,0 +1,47 @@
+/* Made by tools/build_skins.py: do not edit by hand. The looks of the site (skins), loaded last. The default is "askolar".
+   Only colours, type, corners and shadows change; layout and behaviour are the same in every skin. Amharic keeps its own sans-serif font.
+   Older phones without light-dark() get plain colours. */
+:root[data-skin=askolar],:root:not([data-skin]){--bg:light-dark(#fbf7ee,#0d1712);--ink:light-dark(#1d2a22,#ece8dc);--mut:light-dark(#5b685f,#a6b3a8);--surface:light-dark(#f3ecdd,#122019);--card:light-dark(#f6f0e2,#152a20);--line:light-dark(#e4dac5,#27392e);--glass:light-dark(#fffdf8,#18291f);--brand:light-dark(#0f5a3d,#5fc294);--brand-ink:light-dark(#0f5a3d,#8fdcb4);--ac:light-dark(#0f5a3d,#6fcb9e);--soft:light-dark(#f4eee0,#0f1b15);--panel:light-dark(#fffdf8,#14231b);--line2:light-dark(#e8dfca,#25382c);--yel:#e3a72f;--gold:#b9831a;--red:#b5452f;--navy:#0c2a1f;--navy2:#123d2c;--hero:#1b7a52;--foot:#0c2a1f;--onyel:#1d2a22;--glow:227,167,47;--stripe:#0f5a3d 0 34%,#e3a72f 34% 67%,#b5452f 67%;--weave:repeating-linear-gradient(90deg,#e3a72f 0 18px,#b5452f 18px 36px,#0f5a3d 36px 54px);--font-head:Georgia,"Iowan Old Style","Palatino Linotype","Noto Serif",serif;--r:14px;--shadow:0 1px 2px rgba(60,40,10,.06),0 6px 18px rgba(60,40,10,.07);--sh2:0 1px 2px rgba(60,40,10,.05),0 10px 26px -10px rgba(60,40,10,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=classic]{--bg:light-dark(#ffffff,#0b1120);--ink:light-dark(#0f172a,#e5e9f2);--mut:light-dark(#526077,#9aa6bb);--surface:light-dark(#f5f7fb,#0f1729);--card:light-dark(#f5f7fb,#131d33);--line:light-dark(#e1e6ef,#243049);--glass:light-dark(#ffffff,#16213a);--brand:light-dark(#1d4ed8,#4f7cff);--brand-ink:light-dark(#1d4ed8,#9db8ff);--ac:light-dark(#4f46e5,#7aa2ff);--soft:light-dark(#f6f8fc,#0d1528);--panel:light-dark(#ffffff,#111a2e);--line2:light-dark(#e6eaf2,#223049);--yel:#f2b705;--gold:#c99400;--red:#d64535;--navy:#0b1b4d;--navy2:#12286b;--hero:#4f46e5;--foot:#0f1a33;--onyel:#141a2c;--glow:37,87,214;--stripe:transparent,transparent;--weave:none;--font-head:var(--font);--r:14px;--shadow:0 1px 2px rgba(15,23,42,.06),0 6px 18px rgba(15,23,42,.07);--sh2:0 1px 2px rgba(15,23,42,.05),0 10px 26px -10px rgba(15,23,42,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=lake]{--bg:light-dark(#f6fbfa,#0a1517);--ink:light-dark(#14302f,#e4f0ee);--mut:light-dark(#566e6c,#9bb3b0);--surface:light-dark(#e9f3f1,#0f1d20);--card:light-dark(#eef6f4,#112428);--line:light-dark(#d3e4e1,#223a3e);--glass:light-dark(#fcfffe,#142a2e);--brand:light-dark(#0b6e75,#4fc3cb);--brand-ink:light-dark(#0b6e75,#8adde2);--ac:light-dark(#0e7c86,#5fd0d6);--soft:light-dark(#edf6f4,#0c1a1c);--panel:light-dark(#fcfffe,#102226);--line2:light-dark(#d9e9e6,#213639);--yel:#e8b04a;--gold:#b88428;--red:#d9593d;--navy:#072f33;--navy2:#0b4a50;--hero:#0e7c86;--foot:#072f33;--onyel:#14302f;--glow:95,208,214;--stripe:#0b6e75 0 34%,#e8b04a 34% 67%,#d9593d 67%;--weave:none;--font-head:var(--font);--r:14px;--shadow:0 1px 2px rgba(10,60,60,.06),0 6px 18px rgba(10,60,60,.07);--sh2:0 1px 2px rgba(10,60,60,.05),0 10px 26px -10px rgba(10,60,60,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=sunrise]{--bg:light-dark(#fffaf5,#1a1113);--ink:light-dark(#2b1a1f,#f6e9ea);--mut:light-dark(#6e5a5f,#c0a9ae);--surface:light-dark(#fdf0e6,#22171a);--card:light-dark(#fff3ea,#2a1b1f);--line:light-dark(#f0dccd,#3d292f);--glass:light-dark(#ffffff,#2d1d22);--brand:light-dark(#c2410c,#fb923c);--brand-ink:light-dark(#b3380a,#fdba74);--ac:light-dark(#be185d,#f472b6);--soft:light-dark(#fff1e6,#1f1417);--panel:light-dark(#ffffff,#25181c);--line2:light-dark(#f4e1d3,#3b282d);--yel:#fbbf24;--gold:#d97706;--red:#e11d48;--navy:#3b0d2b;--navy2:#5b1a3f;--hero:#be185d;--foot:#3b0d2b;--onyel:#2b1a1f;--glow:251,146,60;--stripe:#c2410c 0 34%,#fbbf24 34% 67%,#be185d 67%;--weave:repeating-linear-gradient(90deg,#fbbf24 0 14px,#be185d 14px 28px,#c2410c 28px 42px);--font-head:"Trebuchet MS","Segoe UI",var(--font);--r:14px;--shadow:0 1px 2px rgba(120,40,20,.06),0 6px 18px rgba(120,40,20,.07);--sh2:0 1px 2px rgba(120,40,20,.05),0 10px 26px -10px rgba(120,40,20,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+@supports not (color:light-dark(#000,#fff)){
+  :root[data-skin=askolar],:root:not([data-skin]){--bg:#fbf7ee;--ink:#1d2a22;--mut:#5b685f;--surface:#f3ecdd;--card:#f6f0e2;--line:D;--glass:#fffdf8;--brand:#0f5a3d;--brand-ink:#0f5a3d;--ac:#0f5a3d;--soft:#f4eee0;--panel:#fffdf8;--line2:#e8dfca;}
+  :root[data-skin=askolar][data-theme=dark]{--bg:#0d1712;--ink:#ece8dc;--mut:#a6b3a8;--surface:#122019;--card:#152a20;--line:e;--glass:#18291f;--brand:#5fc294;--brand-ink:#8fdcb4;--ac:#6fcb9e;--soft:#0f1b15;--panel:#14231b;--line2:#25382c;}
+  :root:not([data-skin])[data-theme=dark]{--bg:#0d1712;--ink:#ece8dc;--mut:#a6b3a8;--surface:#122019;--card:#152a20;--line:e;--glass:#18291f;--brand:#5fc294;--brand-ink:#8fdcb4;--ac:#6fcb9e;--soft:#0f1b15;--panel:#14231b;--line2:#25382c;}
+  :root[data-skin=classic]{--bg:#ffffff;--ink:#0f172a;--mut:#526077;--surface:#f5f7fb;--card:#f5f7fb;--line:T;--glass:#ffffff;--brand:#1d4ed8;--brand-ink:#1d4ed8;--ac:#4f46e5;--soft:#f6f8fc;--panel:#ffffff;--line2:#e6eaf2;}
+  :root[data-skin=classic][data-theme=dark]{--bg:#0b1120;--ink:#e5e9f2;--mut:#9aa6bb;--surface:#0f1729;--card:#131d33;--line:h;--glass:#16213a;--brand:#4f7cff;--brand-ink:#9db8ff;--ac:#7aa2ff;--soft:#0d1528;--panel:#111a2e;--line2:#223049;}
+  :root[data-skin=lake]{--bg:#f6fbfa;--ink:#14302f;--mut:#566e6c;--surface:#e9f3f1;--card:#eef6f4;--line:C;--glass:#fcfffe;--brand:#0b6e75;--brand-ink:#0b6e75;--ac:#0e7c86;--soft:#edf6f4;--panel:#fcfffe;--line2:#d9e9e6;}
+  :root[data-skin=lake][data-theme=dark]{--bg:#0a1517;--ink:#e4f0ee;--mut:#9bb3b0;--surface:#0f1d20;--card:#112428;--line:a;--glass:#142a2e;--brand:#4fc3cb;--brand-ink:#8adde2;--ac:#5fd0d6;--soft:#0c1a1c;--panel:#102226;--line2:#213639;}
+  :root[data-skin=sunrise]{--bg:#fffaf5;--ink:#2b1a1f;--mut:#6e5a5f;--surface:#fdf0e6;--card:#fff3ea;--line:B;--glass:#ffffff;--brand:#c2410c;--brand-ink:#b3380a;--ac:#be185d;--soft:#fff1e6;--panel:#ffffff;--line2:#f4e1d3;}
+  :root[data-skin=sunrise][data-theme=dark]{--bg:#1a1113;--ink:#f6e9ea;--mut:#c0a9ae;--surface:#22171a;--card:#2a1b1f;--line:r;--glass:#2d1d22;--brand:#fb923c;--brand-ink:#fdba74;--ac:#f472b6;--soft:#1f1417;--panel:#25181c;--line2:#3b282d;}
+}
+::selection{background:var(--yel);color:var(--onyel)}
+/* headings use the skin's heading font, but Amharic keeps its own font (the serif has no Ethiopic letters) */
+h1,h2,h3,.band h1,.lhero h1,.lsh h1,.lsec h2,.dhead h1{font-family:var(--font-head);letter-spacing:-.012em}
+:lang(am) h1,:lang(am) h2,:lang(am) h3,html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{font-family:var(--font);letter-spacing:0}
+.dash h3,.panel h3,.card h3,.ppcard b{font-family:var(--font);font-weight:650}
+.brand b,.bname b{font-family:var(--font-head);letter-spacing:-.01em}
+/* the top bar's stripe */
+header.top{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--stripe)) 1}
+/* front pages */
+.lhero{background:radial-gradient(60% 80% at 100% 0%,color-mix(in srgb,var(--pc,var(--yel)) 40%,transparent) 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,rgba(var(--glow),.22),transparent 70%),linear-gradient(160deg,var(--navy) 0%,color-mix(in srgb,var(--pc,var(--ac)) 45%,var(--navy)) 125%)}
+.lhero.home{--pc:var(--hero)}
+.avatar,.dtop span{background:linear-gradient(135deg,var(--brand),var(--gold))}
+.lhero .hl{background:linear-gradient(90deg,#ffd25c,#f29b6b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lhero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--weave);opacity:.9}
+.lcta{background:radial-gradient(70% 120% at 100% 0%,color-mix(in srgb,var(--pc,var(--yel)) 45%,transparent),transparent 70%),linear-gradient(135deg,var(--navy),var(--navy2))}
+footer.site{background:var(--foot)}
+/* cards and buttons */
+.panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.luse,.bkrow{border-radius:16px}
+.btn{border-radius:12px}
+.btn.y,.btn.on{background:var(--yel);color:var(--onyel)}
+.btn.y:hover{filter:brightness(1.06)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.tabbar a[aria-current=page]{color:var(--brand-ink)}
+/* the admin's look picker */
+.skinpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.skinopt{display:grid;gap:8px;padding:12px;border:2px solid var(--line2);border-radius:16px;background:var(--panel);text-align:start;cursor:pointer;font:inherit;color:inherit}
+.skinopt[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
+.skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}

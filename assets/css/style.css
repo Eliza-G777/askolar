@@ -10,7 +10,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Older phones and school computers (Chrome before 123, Safari before 17.5) do not know light-dark(): give them plain colours */
 @supports not (color:light-dark(#000,#fff)){
-:root{--bg:#fcfcfe;--ink:#0f172a;--mut:#526077;--surface:#f4f5fb;--card:#f4f5fb;--line:#e2e5f0;--glass:#ffffff;--brand:#4338ca;--brand-ink:#4338ca}
+:root{--bg:#fcfcfe;--ink:#0f172a;--mut:#526077;--surface:#f4f5fb;--card:#f4f5fb;--line:#e2e5f0;--glass:#ffffff;--brand:var(--ac);--brand-ink:var(--ac)}
 :root[data-theme=dark]{--bg:#0b1120;--ink:#e5e9f2;--mut:#9aa6bb;--surface:#0f1729;--card:#131d33;--line:#243049;--glass:#16213a;--brand:#818cf8;--brand-ink:#a5b4fc}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1120;--ink:#e5e9f2;--mut:#9aa6bb;--surface:#0f1729;--card:#131d33;--line:#243049;--glass:#16213a;--brand:#818cf8;--brand-ink:#a5b4fc}}
 footer.site{background:#0f1a33}
