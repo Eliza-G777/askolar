@@ -9,7 +9,7 @@ MIG = ROOT / 'supabase' / 'migrations'
 TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam_questions', 'attempts', 'certificates',
           'app_settings', 'ai_usage', 'courses', 'lessons', 'assignments', 'submissions', 'classes', 'class_members',
           'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports',
-          'challenges', 'challenge_keys', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes',
+          'challenges', 'challenge_keys', 'library_books', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes',
           # Askolar foundation
           'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports',
           # accounts and schools

@@ -38,6 +38,7 @@ const NAV = STEM.NAV = {
     g('', [i('courses', 'Courses', 'book', '#learn', LEARN, { pub: '#learn', line: 'Lessons with labs and quizzes', match: r => /^(course|lesson|assignment)-/.test(r) }),
       i('lectures', 'Lectures this week', 'megaphone', '#lectures', LEARN, { line: 'What is on, day by day', match: r => r.startsWith('lectures') }),
       i('exams', 'Exams', 'edit', '#exams', LEARN, { line: 'Practise and get your marks', match: r => /^(exam|results|edit)-/.test(r) }),
+      i('books', 'Books and exams', 'bookmark', '#books', LEARN, { pub: '#books', line: 'Textbooks, national exam information, free guides', match: r => r === 'books' }),
       i('overview', 'Overview', 'grid', '#my/academy', LEARN, { side: true })]),
     g('My work', [i('assignments', 'Assignments', 'file', '#my/academy/assignments', STUDENT, { line: 'Everything your teachers set', match: r => r.startsWith('assignment-') }),
       i('grades', 'Marks', 'chart', '#my/academy/grades', STUDENT, { line: 'Your marks and feedback' }), i('certificates', 'Certificates', 'award', '#certificates', STUDENT, { line: 'What you have earned' }),

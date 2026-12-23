@@ -9,6 +9,14 @@ Four stages, each with its own entry below. **Four migrations are waiting to be 
 4. **Hardening:** visitors lose 29 account-only functions, 99 rules use `(select auth.uid())`, every foreign key is indexed, error reporting (off by default), checks with time limits, setup guide.
 Not finished or not tried live: see the final report (live Storage and Realtime, Chapa, Jitsi recording, native-reader review of Amharic and Afaan Oromoo, overlapping-rule merge).
 
+## Askolar 3.2: the book library, "Books and exams" (December 2026)
+
+**One new database migration, not applied anywhere:** `supabase/migrations/20261231120000_askolar_library_books.sql` (rerunnable). It adds the table `library_books` (everyone reads the published rows; only an Askolar admin writes; links must be https) and fills it with 44 public links. It holds no personal data, but it is seed data, so apply it to staging first.
+- New page `#books` in the Learn menu: filter by country, kind, subject and grade, or search. Ethiopia first: Ministry of Education textbooks and teacher guides for Grades 9 to 12 (maths, physics, chemistry, biology, information technology, technical drawing), Grades 7 and 8 maths and general science, the Grade 12 national exam information desk, the curriculum framework, the English learning portal, and free guides (Khan Academy, OpenStax, LibreTexts, PhET).
+- **Links only.** Askolar does not host the books. Only the curriculum framework, the Grade 9 English textbook, the exam information pages and the guides were checked by a script on 23 December 2026 (their `checked` date). The Ministry eLearn portal could not be reached from the checking machine, so the textbook rows point to its front page and say to choose the subject and grade; check them from Ethiopia before you rely on them. No official archive of past national exam papers was found, so none is listed.
+- To change the list, edit `tools/library/books.json`, run `python3 tools/build_library.py`, `python3 tools/build.py` and `python3 tools/build_sql.py`. Without the migration the site uses the same built-in list.
+- Tests: `tests/sql/library_test.sql` (read for everyone, hidden rows stay hidden, writes refused for visitors and non-admins, https only, rerun keeps one copy); `tests/e2e/regression_books.py` (14 checks, including a 380 px phone).
+
 ## Askolar 3.2: demo logins listed, new Google and email accounts choose who they are (December 2026)
 
 No database change. The login page (demo mode) lists every demo login with its password (`demo1234`) and one-click buttons; the same list is in `supabase/demo/LOGINS.md`. An account made with Google or an email that has not chosen who it is yet is now sent to "Who are you?" from every signed-in page, and nothing is preselected. Test: `tests/e2e/regression_login_help.py`.

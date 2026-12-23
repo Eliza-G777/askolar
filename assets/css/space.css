@@ -1581,3 +1581,14 @@ header.top{z-index:50}
 .tfintro,.tfprev,.tfshare{margin:16px 0;display:grid;gap:10px}
 .embedded header.top,.embedded footer.site,.embedded #crumbs,.embedded .appside,.embedded #appSide,.embedded .recsign{display:none!important}
 @media print{.recsign{display:none}}
+
+/* Books and exams (#books) */
+.bkfilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-bottom:.6rem}
+.bkfilter label{display:grid;gap:.2rem;font-size:.85rem;font-weight:600}
+.bkfilter select,.bkfilter input{width:100%}
+.bkcount{margin:.2rem 0 .6rem;color:var(--muted,#64748b);font-size:.9rem}
+.bklist{display:grid;gap:.6rem;margin:0 0 1rem;padding:0;list-style:none}
+.bkrow{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:.8rem 1rem;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff)}
+.bkmain{display:grid;gap:.25rem;min-width:0}.bkmain small{color:var(--muted,#64748b)}
+.bkchips{display:flex;flex-wrap:wrap;gap:.3rem}.bkchips em{font-style:normal;font-size:.75rem;padding:.1rem .5rem;border-radius:999px;background:var(--soft,#eef2ff)}
+@media (max-width:560px){.bkrow{flex-direction:column;align-items:stretch}.bkrow .btn{justify-content:center}}

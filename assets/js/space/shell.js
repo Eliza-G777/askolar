@@ -183,7 +183,7 @@ const OWNER = [
   ['studio', r => r.startsWith('my/labs') || r === 'library' || r.startsWith('labs/') || r === 'reports' || r.startsWith('report-') || isSubject(r) || isLab(r)],
   // attendance and report cards are listed in Schools, so they open there
   ['school', r => /^my\/academy\/(attendance|reportcards)$/.test(r) && !!STEM.state.mySchool && ['student', 'teacher', 'admin'].includes(role())],
-  ['academy', r => r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r.startsWith('lectures') || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],
+  ['academy', r => r === 'books' || r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r.startsWith('lectures') || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],
   ['challenges', r => r.startsWith('my/challenges') || r === 'competitions' || r.startsWith('competitions/') || r.startsWith('competition/')],
   ['explore', r => r.startsWith('my/community') || r === 'blog' || r === 'write' || /^(post|blog|write)-/.test(r)],
   ['tutors', r => r.startsWith('my/tutors') || r.startsWith('tutor/') || r.startsWith('tutor-course/') || r.startsWith('tutors/')]

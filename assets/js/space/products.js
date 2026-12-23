@@ -31,7 +31,7 @@ const OWN = [
   ['challenges', r => r === 'challenges' || r.startsWith('challenges/') || r === 'competitions' || r.startsWith('competitions/') || r.startsWith('competition/')],
   ['explore', r => r === 'explore' || r === 'community' || r.startsWith('community/') || r === 'blog' || r === 'club' || r === 'write' || /^(post|blog|write)-/.test(r)],
   ['studio', r => r === 'labs' || r.startsWith('labs/') || r === 'library' || r === 'reports' || r.startsWith('report-') || STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r)],
-  ['academy', r => r === 'academy' || r.startsWith('academy/') || r === 'classes' || r.startsWith('lectures') || r.startsWith('class-') || r === 'learn' || /^(course|lesson|assignment|exam|results|edit)-/.test(r) || r === 'exams' || r === 'students' || r.startsWith('student-')]
+  ['academy', r => r === 'books' || r === 'academy' || r.startsWith('academy/') || r === 'classes' || r.startsWith('lectures') || r.startsWith('class-') || r === 'learn' || /^(course|lesson|assignment|exam|results|edit)-/.test(r) || r === 'exams' || r === 'students' || r.startsWith('student-')]
 ];
 
 // where a product opens: your own space when logged in (School only if you have a school, or children), its public page otherwise
