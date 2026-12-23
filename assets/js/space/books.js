@@ -1,31 +1,66 @@
-/* #books: textbooks, national exam information and free guides. Links to official sources; Askolar does not host the books. */
+/* #books: textbooks, national exam information and free guides, with a place for teachers to share their own copy.
+   Links to official sources; Askolar does not host the official books. Shared books are checked by the Askolar team before anyone else sees them. */
 (() => {
-const ui = STEM.ui, { E } = ui, ico = STEM.ico, store = () => STEM.store;
+const ui = STEM.ui, { E } = ui, ico = STEM.ico, store = () => STEM.store, me = () => STEM.state.user;
 const COUNTRY = { ET: 'Ethiopia', ALL: 'Free, for any country' };
 const KIND = { textbook: 'Textbooks', teacher_guide: 'Teacher guides', exam: 'National exam', framework: 'Curriculum', guide: 'Guides' };
 const SUBJECT = { mathematics: 'Mathematics', physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology', ict: 'Information technology', 'technical-drawing': 'Technical drawing', 'general-science': 'General science', english: 'English', all: 'Every subject' };
 const ORDER = Object.keys(SUBJECT), gradeNo = g => parseInt(String(g), 10) || 99;
-const card = b => `<li class="bkrow"><div class="bkmain"><b>${E(b.title)}</b><small>${E(b.source || '')}${b.note ? ' · ' + E(b.note) : ''}</small>
-  <span class="bkchips"><em>${E(KIND[b.kind] || b.kind)}</em><em>${b.grade === 'all' ? 'All grades' : 'Grade ' + E(b.grade)}</em><em>${E(SUBJECT[b.subject] || b.subject)}</em><em>${E(COUNTRY[b.country] || b.country)}</em></span></div>
-  <a class="btn y sm" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">${E(b.how === 'file' ? 'Open the PDF' : 'Open the site')} ${ico('arrow')}</a></li>`;
+const STATUS = { pending: ['Waiting for review', 'amber'], approved: ['Approved', 'green'], rejected: ['Not approved', 'red'] };
+const shared = b => !!b.added_by;
+const card = b => `<li class="bkrow" data-id="${E(b.id)}"><div class="bkmain"><b>${E(b.title)}</b><small>${E(b.source || '')}${b.note ? ' · ' + E(b.note) : ''}${b.review_note ? ' · Team note: ' + E(b.review_note) : ''}</small>
+  <span class="bkchips"><em>${E(KIND[b.kind] || b.kind)}</em><em>${b.grade === 'all' ? 'All grades' : 'Grade ' + E(b.grade)}</em><em>${E(SUBJECT[b.subject] || b.subject)}</em><em>${E(COUNTRY[b.country] || b.country)}</em>${shared(b) ? `<em class="bkshared">Shared by a teacher</em>` : ''}${b.status && b.status !== 'approved' ? `<em class="bkst ${STATUS[b.status][1]}">${STATUS[b.status][0]}</em>` : ''}</span></div>
+  <div class="bkact">${b.file_path ? `<button type="button" class="btn y sm bkfile">${E('Open the PDF')} ${ico('arrow')}</button>` : `<a class="btn y sm" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">${E(b.how === 'file' ? 'Open the PDF' : 'Open the site')} ${ico('arrow')}</a>`}
+  ${b.status === 'pending' && me() && me().role === 'admin' ? '<button type="button" class="btn sm bkok">Approve</button><button type="button" class="btn ghost sm bkno">Turn down</button>' : ''}
+  ${shared(b) && me() && b.added_by === me().id ? '<button type="button" class="btn ghost sm bkback">Take back</button>' : ''}</div></li>`;
+const shareForm = (subs) => `<h3>Share a book</h3><p class="note">Share a link to a book, or a PDF you have the right to share. The Askolar team checks it before others can see it.</p>
+  <form class="stackform bkshare"><label>Title<input name="title" required minlength="3" maxlength="200"></label>
+  <div class="grid2"><label>Kind<select name="kind"><option value="textbook">Textbook</option><option value="teacher_guide">Teacher guide</option><option value="exam">National exam</option><option value="guide" selected>Guide or notes</option></select></label>
+  <label>Subject<select name="subject">${subs.filter(s => s !== 'all').map(s => `<option value="${s}">${E(SUBJECT[s])}</option>`).join('')}</select></label>
+  <label>Grade<select name="grade">${[7, 8, 9, 10, 11, 12].map(g => `<option>${g}</option>`).join('')}<option value="all">All grades</option></select></label></div>
+  <label>Link <small class="muted">(starts with https://)</small><input name="url" type="url" maxlength="500" placeholder="https://"></label>
+  <label>or a PDF file <small class="muted">(up to 20 MB)</small><input name="file" type="file" accept="application/pdf,.pdf"></label>
+  <label>A short note <small class="muted">(optional)</small><input name="note" maxlength="300"></label>
+  <label class="check"><input type="checkbox" name="rights"> I made this, or I am allowed to share it. It has no student names, marks or private information.</label>
+  <div class="row"><button class="btn y">Send for review</button></div><p class="formmsg" aria-live="polite"></p></form>`;
 STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: () => 'Books and exams', async render(el) {
-  el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies. It does not host the books, which belong to their publishers.', '#4f46e5') + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
-  let all = []; try { all = await store().listBooks(); } catch (e) { all = STEM.BOOKS || []; }
+  const u = me(), canShare = !!(u && store().canShare && store().canShare());
+  el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies. It does not host them, because they belong to their publishers. Teachers can share their own copy.', '#4f46e5', canShare ? '<button type="button" class="btn y bkopen">' + ico('plus') + ' Share a book</button>' : '') + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
+  let all = []; const load = async () => { try { all = await store().listBooks(); } catch (e) { all = STEM.BOOKS || []; } };
+  await load();
   const box = el.querySelector('.bkbox'), st = { c: 'ET', k: '', s: '', g: '', q: '' };
-  const countries = [...new Set(all.map(b => b.country))].filter(c => c !== 'ALL'), subs = ORDER.filter(s => all.some(b => b.subject === s)), grades = [...new Set(all.map(b => b.grade))].filter(g => /^\d+$/.test(g)).sort((a, b) => a - b);
+  const countries = [...new Set(all.map(b => b.country))].filter(c => c !== 'ALL'), subs = ORDER.filter(s => s !== 'all');
+  const grades = [...new Set(all.map(b => b.grade))].filter(g => /^\d+$/.test(g)).sort((a, b) => a - b);
   const fits = b => (b.country === st.c || b.country === 'ALL' || !st.c) && (!st.k || b.kind === st.k) && (!st.s || b.subject === st.s || b.subject === 'all') &&
     (!st.g || b.grade === st.g || b.grade === 'all' || (/^\d+-\d+$/.test(b.grade) && +b.grade.split('-')[0] <= +st.g && +st.g <= +b.grade.split('-')[1])) && (!st.q || (b.title + ' ' + (b.note || '')).toLowerCase().includes(st.q));
-  box.innerHTML = `<form class="bkfilter" role="search" aria-label="Find a book"><label>Country<select name="c">${countries.map(c => `<option value="${c}">${E(COUNTRY[c] || c)}</option>`).join('')}<option value="">Every country</option></select></label>
+  box.innerHTML = `<div class="bkpanels"></div><form class="bkfilter" role="search" aria-label="Find a book"><label>Country<select name="c">${countries.map(c => `<option value="${c}">${E(COUNTRY[c] || c)}</option>`).join('')}<option value="">Every country</option></select></label>
     <label>Kind<select name="k"><option value="">All kinds</option>${Object.entries(KIND).map(([k, v]) => `<option value="${k}">${E(v)}</option>`).join('')}</select></label>
-    <label>Subject<select name="s"><option value="">All subjects</option>${subs.filter(s => s !== 'all').map(s => `<option value="${s}">${E(SUBJECT[s])}</option>`).join('')}</select></label>
+    <label>Subject<select name="s"><option value="">All subjects</option>${subs.map(s => `<option value="${s}">${E(SUBJECT[s])}</option>`).join('')}</select></label>
     <label>Grade<select name="g"><option value="">All grades</option>${grades.map(g => `<option value="${g}">Grade ${g}</option>`).join('')}</select></label>
-    <label class="bkq">Search<input name="q" type="search" placeholder="Title or word" autocomplete="off"></label></form><p class="bkcount" aria-live="polite"></p><ul class="bklist plain"></ul>
+    <label class="bkq">Search<input name="q" type="search" placeholder="Title or word" autocomplete="off"></label></form><p class="bkcount" aria-live="polite"></p><ul class="bklist bkall plain"></ul>
     <p class="note">${ico('shield')} Links go to the Ministry of Education and other publishers. If a link does not open, search the title on the publisher's site.</p>`;
   const f = box.querySelector('form'); f.elements.c.value = countries.includes('ET') ? 'ET' : countries[0] || ''; st.c = f.elements.c.value;
-  const draw = () => { const list = all.filter(fits).sort((a, b) => ORDER.indexOf(a.subject) - ORDER.indexOf(b.subject) || gradeNo(a.grade) - gradeNo(b.grade) || (a.position || 0) - (b.position || 0));
+  const wire = root => {
+    root.querySelectorAll('.bkfile').forEach(b => b.onclick = async () => { const id = b.closest('.bkrow').dataset.id, bk = all.find(x => x.id === id); b.disabled = true;
+      try { const url = await store().bookFileUrl(bk); window.open(url, '_blank', 'noopener'); } catch (e) { ui.toast(ui.err(e), 'bad'); } b.disabled = false; });
+    root.querySelectorAll('.bkok,.bkno').forEach(b => b.onclick = async () => { const id = b.closest('.bkrow').dataset.id, yes = b.classList.contains('bkok');
+      try { await store().reviewBook(id, yes, yes ? '' : (prompt('A short reason for the teacher (optional)') || '')); ui.toast(yes ? 'Approved' : 'Turned down'); await load(); draw(); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
+    root.querySelectorAll('.bkback').forEach(b => b.onclick = async () => { try { await store().unshareBook(b.closest('.bkrow').dataset.id); ui.toast('Taken back'); await load(); draw(); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
+  };
+  const draw = () => {
+    const list = all.filter(b => b.status === 'approved' || !b.status).filter(fits).sort((a, b) => ORDER.indexOf(a.subject) - ORDER.indexOf(b.subject) || gradeNo(a.grade) - gradeNo(b.grade) || (a.position || 0) - (b.position || 0));
     box.querySelector('.bkcount').textContent = `${list.length} book${list.length === 1 ? '' : 's'} and guide${list.length === 1 ? '' : 's'}`;
-    box.querySelector('.bklist').innerHTML = list.map(card).join('') || '<li class="empty">Nothing matches. Try another grade or subject.</li>'; };
+    box.querySelector('.bkall').innerHTML = list.map(card).join('') || '<li class="empty">Nothing matches. Try another grade or subject.</li>';
+    const mine = u ? all.filter(b => shared(b) && b.added_by === u.id && b.status !== 'approved') : [], wait = u && u.role === 'admin' ? all.filter(b => b.status === 'pending' && b.added_by !== u.id) : [];
+    box.querySelector('.bkpanels').innerHTML = (wait.length ? `<section class="bkpanel"><h3>Waiting for your review (${wait.length})</h3><ul class="bklist plain">${wait.map(card).join('')}</ul></section>` : '') +
+      (mine.length ? `<section class="bkpanel"><h3>Your shared books</h3><ul class="bklist plain">${mine.map(card).join('')}</ul></section>` : '');
+    wire(box); };
   f.onsubmit = e => e.preventDefault();
   f.oninput = () => { ['c', 'k', 's', 'g'].forEach(k => { st[k] = f.elements[k].value; }); st.q = f.elements.q.value.trim().toLowerCase(); draw(); };
+  const open = el.querySelector('.bkopen');
+  if (open) open.onclick = () => { const m = ui.modal(shareForm(ORDER)), sf = m.el.querySelector('form'), msg = sf.querySelector('.formmsg');
+    sf.onsubmit = async e => { e.preventDefault(); msg.textContent = 'One moment…'; const fl = sf.elements.file.files[0] || null;
+      try { await store().shareBook({ title: sf.elements.title.value, kind: sf.elements.kind.value, subject: sf.elements.subject.value, grade: sf.elements.grade.value, url: sf.elements.url.value, file: fl, note: sf.elements.note.value }, sf.elements.rights.checked);
+        m.close(); ui.toast(u.role === 'admin' ? 'Published' : 'Thank you. The Askolar team will check it first.'); await load(); draw(); } catch (er) { msg.textContent = ui.err(er); } }; };
   draw(); } });
 })();

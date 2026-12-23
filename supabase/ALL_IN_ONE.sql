@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (25 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (26 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 89.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses supabase/migrations.)
@@ -8389,10 +8389,15 @@ create table if not exists public.library_books (
   created_at timestamptz not null default now()
 );
 alter table public.library_books enable row level security;
-drop policy if exists "library read" on public.library_books;
-create policy "library read" on public.library_books for select using (published or public.is_admin());
-drop policy if exists "library admin write" on public.library_books;
-create policy "library admin write" on public.library_books for all using (public.is_admin()) with check (public.is_admin());
+-- the rules are only created when missing, so running this file again never undoes a later, stricter rule (20261231130000 replaces "library read")
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'library_books' and policyname = 'library read') then
+    create policy "library read" on public.library_books for select using (published or public.is_admin());
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'library_books' and policyname = 'library admin write') then
+    create policy "library admin write" on public.library_books for all using (public.is_admin()) with check (public.is_admin());
+  end if;
+end $$;
 revoke all on public.library_books from anon, authenticated;
 grant select on public.library_books to anon, authenticated;
 grant insert, update, delete on public.library_books to authenticated;   -- the policy above lets only an Askolar admin through
@@ -8440,9 +8445,131 @@ insert into public.library_books (id, country, kind, subject, grade, title, lang
   ('ext-khan', 'ALL', 'guide', 'all', 'all', 'Khan Academy: free lessons in maths, physics, chemistry and biology', 'en', 'Khan Academy', 'https://www.khanacademy.org/', 'portal', '2026-12-23'::date, 'Free videos and practice.', 41),
   ('ext-openstax', 'ALL', 'guide', 'all', '11-12', 'OpenStax: free open textbooks for science and maths', 'en', 'OpenStax, Rice University', 'https://openstax.org/', 'portal', '2026-12-23'::date, 'Free textbooks under an open licence. Written for other countries, so use them beside the Ethiopian books.', 42),
   ('ext-libretexts', 'ALL', 'guide', 'all', '11-12', 'LibreTexts: free open textbooks', 'en', 'LibreTexts', 'https://libretexts.org/', 'portal', '2026-12-23'::date, 'Free chemistry, physics, biology and maths texts.', 43),
-  ('ext-phet', 'ALL', 'guide', 'all', 'all', 'PhET: free science and maths simulations', 'en', 'University of Colorado Boulder', 'https://phet.colorado.edu/', 'portal', '2026-12-23'::date, 'Simulations to try beside the Askolar labs.', 44)
+  ('ext-phet', 'ALL', 'guide', 'all', 'all', 'PhET: free science and maths simulations', 'en', 'University of Colorado Boulder', 'https://phet.colorado.edu/', 'portal', '2026-12-23'::date, 'Simulations to try beside the Askolar labs.', 44),
+  ('et-kh-mathematics-g9', 'ET', 'textbook', 'mathematics', '9', 'Mathematics, Grade 9: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-9/mathematics', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 45),
+  ('et-kh-physics-g9', 'ET', 'textbook', 'physics', '9', 'Physics, Grade 9: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-9/physics', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 46),
+  ('et-kh-chemistry-g9', 'ET', 'textbook', 'chemistry', '9', 'Chemistry, Grade 9: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-9/chemistry', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 47),
+  ('et-kh-biology-g9', 'ET', 'textbook', 'biology', '9', 'Biology, Grade 9: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-9/biology', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 48),
+  ('et-kh-ict-g9', 'ET', 'textbook', 'ict', '9', 'Information technology, Grade 9: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-9/information-technology', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 49),
+  ('et-kh-mathematics-g10', 'ET', 'textbook', 'mathematics', '10', 'Mathematics, Grade 10: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-10/mathematics', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 50),
+  ('et-kh-physics-g10', 'ET', 'textbook', 'physics', '10', 'Physics, Grade 10: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-10/physics', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 51),
+  ('et-kh-ict-g10', 'ET', 'textbook', 'ict', '10', 'Information technology, Grade 10: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-10/information-technology', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 52),
+  ('et-kh-mathematics-g11', 'ET', 'textbook', 'mathematics', '11', 'Mathematics, Grade 11: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-11/mathematics', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 53),
+  ('et-kh-chemistry-g11', 'ET', 'textbook', 'chemistry', '11', 'Chemistry, Grade 11: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-11/chemistry', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 54),
+  ('et-kh-biology-g11', 'ET', 'textbook', 'biology', '11', 'Biology, Grade 11: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-11/biology', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 55),
+  ('et-kh-ict-g11', 'ET', 'textbook', 'ict', '11', 'Information technology, Grade 11: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-11/information-technology', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 56),
+  ('et-kh-mathematics-g12', 'ET', 'textbook', 'mathematics', '12', 'Mathematics, Grade 12: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-12/mathematics', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 57),
+  ('et-kh-physics-g12', 'ET', 'textbook', 'physics', '12', 'Physics, Grade 12: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-12/physics', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 58),
+  ('et-kh-chemistry-g12', 'ET', 'textbook', 'chemistry', '12', 'Chemistry, Grade 12: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-12/chemistry', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 59),
+  ('et-kh-biology-g12', 'ET', 'textbook', 'biology', '12', 'Biology, Grade 12: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-12/biology', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 60),
+  ('et-kh-ict-g12', 'ET', 'textbook', 'ict', '12', 'Information technology, Grade 12: student textbook (new curriculum, PDF page)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/student-textbook/new/grade-12/information-technology', 'portal', '2026-12-23'::date, 'A copy of the Ministry book on a third-party site, with a download button. Ministry original: eLearn portal.', 61),
+  ('et-kh-hub-g9', 'ET', 'textbook', 'all', '9', 'Every Grade 9 textbook, all subjects', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/textbook/grade-9', 'portal', '2026-12-23'::date, 'Kehulum lists the Grade 9 books by subject, new and old curriculum.', 62),
+  ('et-kh-hub-g10', 'ET', 'textbook', 'all', '10', 'Every Grade 10 textbook, all subjects', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/textbook/grade-10', 'portal', '2026-12-23'::date, 'Kehulum lists the Grade 10 books by subject, new and old curriculum.', 63),
+  ('et-kh-hub-g11', 'ET', 'textbook', 'all', '11', 'Every Grade 11 textbook, all subjects', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/textbook/grade-11', 'portal', '2026-12-23'::date, 'Kehulum lists the Grade 11 books by subject, new and old curriculum.', 64),
+  ('et-kh-hub-g12', 'ET', 'textbook', 'all', '12', 'Every Grade 12 textbook, all subjects', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/textbook/grade-12', 'portal', '2026-12-23'::date, 'Kehulum lists the Grade 12 books by subject, new and old curriculum.', 65),
+  ('et-kh-entrance', 'ET', 'exam', 'all', '12', 'Grade 12 entrance exam questions and answers (natural and social science)', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/entrance-exam', 'portal', '2026-12-23'::date, 'Older entrance (EUEE) papers with answers, for practice. Not the Ministry site: check the year.', 66),
+  ('et-kh-entrance-model', 'ET', 'exam', 'all', '12', 'Entrance model exams with answers', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/ethio-exam/entrance-model-exams', 'portal', '2026-12-23'::date, 'Model papers for practice.', 67),
+  ('et-kh-mock', 'ET', 'exam', 'all', '12', 'Mock questions with answers', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/ethio-exam/mock-questions', 'portal', '2026-12-23'::date, 'Practice questions.', 68),
+  ('et-kh-g8exam', 'ET', 'exam', 'all', '8', 'Grade 8 exam questions with answers', 'en', 'Kehulum (third-party site)', 'https://kehulum.com/ethio-exam/grade-8-exam', 'portal', '2026-12-23'::date, 'Practice for the Grade 8 exam.', 69)
 on conflict (id) do update set country = excluded.country, kind = excluded.kind, subject = excluded.subject, grade = excluded.grade, title = excluded.title,
   lang = excluded.lang, source = excluded.source, url = excluded.url, how = excluded.how, checked = excluded.checked, note = excluded.note, position = excluded.position;
+notify pgrst, 'reload schema';
+
+-- >>> 20261231130000_askolar_library_shared.sql
+-- Askolar 3.2: teachers can share a book with everyone (a link or a PDF). Nothing shows to others until an Askolar admin approves it.
+-- Rerunnable; changes no existing row. Needs 20261231120000_askolar_library_books.sql first.
+alter table public.library_books add column if not exists added_by uuid references public.profiles(id) on delete set null;
+alter table public.library_books add column if not exists status text not null default 'approved';
+alter table public.library_books add column if not exists file_path text not null default '';
+alter table public.library_books add column if not exists review_note text not null default '';
+alter table public.library_books add column if not exists created_day date not null default current_date;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'library_books_status_check') then
+    alter table public.library_books add constraint library_books_status_check check (status in ('pending', 'approved', 'rejected'));
+    alter table public.library_books add constraint library_books_file_check check (length(file_path) <= 300 and length(review_note) <= 300);
+  end if;
+end $$;
+create index if not exists fk_library_books_added_by on public.library_books (added_by);
+-- the file is the link: a shared book has either one or the other
+alter table public.library_books alter column url drop not null;
+alter table public.library_books drop constraint if exists library_books_url_check;
+alter table public.library_books add constraint library_books_url_check check (url is null or (url ~ '^https://[^[:space:]]+$' and length(url) <= 500));
+alter table public.library_books drop constraint if exists library_books_has_target;
+alter table public.library_books add constraint library_books_has_target check (url is not null or file_path <> '');
+
+-- who may share: teachers, independent teachers, tutors and the Askolar team (never students or parents)
+create or replace function public.library_can_share() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role in ('teacher', 'educator', 'tutor', 'admin')) $$;
+
+-- the rows people may see: published and approved ones, their own, and everything for an Askolar admin
+drop policy if exists "library read" on public.library_books;
+create policy "library read" on public.library_books for select
+  using ((published and status = 'approved') or added_by = (select auth.uid()) or public.is_admin());
+
+-- sharing goes through this function (the table itself stays admin-write)
+create or replace function public.library_submit(p_title text, p_kind text, p_subject text, p_grade text, p_url text, p_file_path text, p_note text, p_rights boolean)
+returns text language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); who text; nm text; nid text; mine int; url_ text := nullif(trim(coalesce(p_url, '')), ''); fp text := trim(coalesce(p_file_path, ''));
+begin
+  if me is null or not public.library_can_share() then raise exception 'Only teachers and tutors can share a book'; end if;
+  if p_rights is not true then raise exception 'Confirm that you may share this book'; end if;
+  if length(trim(coalesce(p_title, ''))) not between 3 and 200 then raise exception 'Give the book a title (3 to 200 letters)'; end if;
+  if p_kind not in ('textbook', 'teacher_guide', 'exam', 'guide') then raise exception 'Choose what kind of book it is'; end if;
+  if coalesce(p_subject, '') !~ '^[a-z-]{2,30}$' then raise exception 'Choose a subject'; end if;
+  if length(coalesce(p_grade, '')) not between 1 and 12 then raise exception 'Choose a grade'; end if;
+  if (url_ is null) = (fp = '') then raise exception 'Give either a link or a PDF file, not both'; end if;
+  if url_ is not null and (url_ !~ '^https://[^[:space:]]+$' or length(url_) > 500) then raise exception 'The link must start with https://'; end if;
+  if fp <> '' and (fp !~ '^[0-9a-f-]{36}/[A-Za-z0-9._-]{1,120}\.pdf$' or split_part(fp, '/', 1) <> me::text) then raise exception 'The file must be a PDF uploaded to your own folder'; end if;
+  select count(*) into mine from public.library_books where added_by = me and created_day = current_date;
+  if mine >= 10 then raise exception 'You can share up to 10 books a day. Try again tomorrow'; end if;
+  select role, split_part(coalesce(nullif(full_name, ''), username), ' ', 1) into who, nm from public.profiles where id = me;
+  nid := 'u-' || replace(gen_random_uuid()::text, '-', '');
+  insert into public.library_books (id, country, kind, subject, grade, title, lang, source, url, how, note, position, published, added_by, status, file_path)
+  values (nid, 'ET', p_kind, p_subject, left(trim(p_grade), 12), left(trim(p_title), 200), 'en', 'Shared by ' || left(nm, 40), url_, case when fp <> '' then 'file' else 'portal' end,
+          left(trim(coalesce(p_note, '')), 300), 1000, who = 'admin', me, case when who = 'admin' then 'approved' else 'pending' end, fp);   -- not published until approved, so even the first migration's simpler rule hides it
+  return nid;
+end $$;
+
+-- an Askolar admin approves or turns down a shared book
+create or replace function public.library_review(p_id text, p_approve boolean, p_note text default '') returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Only the Askolar team can review shared books'; end if;
+  update public.library_books set published = p_approve, status = case when p_approve then 'approved' else 'rejected' end, review_note = left(coalesce(p_note, ''), 300) where id = p_id and added_by is not null;
+  if not found then raise exception 'That shared book does not exist'; end if;
+end $$;
+
+-- the person who shared a book can take it back
+create or replace function public.library_unshare(p_id text) returns void language plpgsql security definer set search_path = public as $$
+declare fp text;
+begin
+  select file_path into fp from public.library_books where id = p_id and added_by = auth.uid();
+  if not found then raise exception 'That is not your book'; end if;
+  delete from public.library_books where id = p_id;
+  if fp <> '' and to_regclass('storage.objects') is not null then execute 'delete from storage.objects where bucket_id = $1 and name = $2' using 'library-files', fp; end if;
+end $$;
+
+revoke execute on function public.library_submit(text, text, text, text, text, text, text, boolean), public.library_review(text, boolean, text), public.library_unshare(text) from public, anon;
+grant execute on function public.library_submit(text, text, text, text, text, text, text, boolean), public.library_review(text, boolean, text), public.library_unshare(text) to authenticated;
+grant execute on function public.library_can_share() to anon, authenticated;
+
+-- the PDF files: private bucket, 20 MB, PDF only. A file can be opened by anyone only while its book is approved.
+do $$ begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('library-files', 'library-files', false, 20971520, array['application/pdf'])
+    on conflict (id) do update set public = false, file_size_limit = 20971520, allowed_mime_types = array['application/pdf'];
+  end if;
+  if to_regclass('storage.objects') is not null then
+    drop policy if exists "library files read" on storage.objects;
+    create policy "library files read" on storage.objects for select to anon, authenticated using (bucket_id = 'library-files' and exists (
+      select 1 from public.library_books b where b.file_path = name and ((b.published and b.status = 'approved') or b.added_by = auth.uid() or public.is_admin())));
+    drop policy if exists "library files upload" on storage.objects;
+    create policy "library files upload" on storage.objects for insert to authenticated
+      with check (bucket_id = 'library-files' and (storage.foldername(name))[1] = auth.uid()::text and public.library_can_share());
+    drop policy if exists "library files remove" on storage.objects;
+    create policy "library files remove" on storage.objects for delete to authenticated using (bucket_id = 'library-files' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+  end if;
+end $$;
 notify pgrst, 'reload schema';
 
 -- Check: this should say 89.

@@ -40,10 +40,15 @@ create table if not exists public.library_books (
   created_at timestamptz not null default now()
 );
 alter table public.library_books enable row level security;
-drop policy if exists "library read" on public.library_books;
-create policy "library read" on public.library_books for select using (published or public.is_admin());
-drop policy if exists "library admin write" on public.library_books;
-create policy "library admin write" on public.library_books for all using (public.is_admin()) with check (public.is_admin());
+-- the rules are only created when missing, so running this file again never undoes a later, stricter rule (20261231130000 replaces "library read")
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'library_books' and policyname = 'library read') then
+    create policy "library read" on public.library_books for select using (published or public.is_admin());
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'library_books' and policyname = 'library admin write') then
+    create policy "library admin write" on public.library_books for all using (public.is_admin()) with check (public.is_admin());
+  end if;
+end $$;
 revoke all on public.library_books from anon, authenticated;
 grant select on public.library_books to anon, authenticated;
 grant insert, update, delete on public.library_books to authenticated;   -- the policy above lets only an Askolar admin through
