@@ -5,6 +5,11 @@ const ui = STEM.ui, { E, subj, fmtDate, fmtDur, bar } = ui, store = () => STEM.s
 /* ---------- Log in ---------- */
 STEM.GOOGLE_G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 // Where each person starts after logging in: their own home
+// every demo person with the shared demo password, grouped by school (browser demo mode only; the people come from tools/pilot/pilot.json)
+const demoList = () => { const roles = { teacher: 'Teacher', student: 'Student', parent: 'Parent', tutor: 'Tutor', admin: 'Askolar team' };
+  const groups = [...(STEM.PILOT || []).map(s => [s.name, s.people || []]), ['No school', ((STEM.PILOT_ONLY || {}).people || [])]].filter(g => g[1].length);
+  if (!groups.length) return '';
+  return `<details class="demolist"><summary>All demo logins (password for each: <b>demo1234</b>)</summary>${groups.map(([n, list]) => `<h4>${E(n)}</h4><ul class="plain">${list.map(p => `<li><button type="button" class="linkbtn quick" data-u="${E(p.username)}" data-p="demo1234"><b>${E(p.username)}</b></button> ${E(p.name)} · ${E(p.admin ? 'School admin and teacher' : roles[p.role] || p.role)}</li>`).join('')}</ul>`).join('')}</details>`; };
 STEM.homeFor = async u => {
   if (!u) return 'home';
   if (u.role === 'tutor') return 'my/tutors';
@@ -42,7 +47,7 @@ STEM.pages.push({
       <section class="lnew"><h3>New to Askolar?</h3><div class="lkinds">${KINDS.map(([k, i, t, d]) => `<a class="lkind" href="#signup-${k}">${ic(i)}<span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
         <p class="note">Looking for your school? <a href="#schools">Find its page and login</a>.</p></section>
       ${demo ? `<div class="card demohelp"><h3>Demo accounts</h3><p class="note">This site is in demo mode, so data is saved only in this browser. Try each role:</p>
-        <div class="row">${[['elizabeth', 'admin123', 'Admin'], ['teacher', 'teacher123', 'Teacher'], ['abebe', 'student123', 'Student'], ['mekdes', 'tutor123', 'Tutor']].map(([u, p, r]) => `<button class="btn ghost quick" data-u="${u}" data-p="${p}">${r}: ${u}</button>`).join('')}</div></div>` : ''}
+        <div class="row">${[['elizabeth', 'admin123', 'Admin'], ['teacher', 'teacher123', 'Teacher'], ['abebe', 'student123', 'Student'], ['mekdes', 'tutor123', 'Tutor']].map(([u, p, r]) => `<button class="btn ghost quick" data-u="${u}" data-p="${p}">${r}: ${u}</button>`).join('')}</div>${demoList()}</div>` : ''}
       </div></div></div></div>`;
     const f = el.querySelector('form'), msg = f.querySelector('.formmsg');
     const pw = f.querySelector('[name=p]'), peek = f.querySelector('.lpeek');

@@ -9,6 +9,10 @@ Four stages, each with its own entry below. **Four migrations are waiting to be 
 4. **Hardening:** visitors lose 29 account-only functions, 99 rules use `(select auth.uid())`, every foreign key is indexed, error reporting (off by default), checks with time limits, setup guide.
 Not finished or not tried live: see the final report (live Storage and Realtime, Chapa, Jitsi recording, native-reader review of Amharic and Afaan Oromoo, overlapping-rule merge).
 
+## Askolar 3.2: demo logins listed, new Google and email accounts choose who they are (December 2026)
+
+No database change. The login page (demo mode) lists every demo login with its password (`demo1234`) and one-click buttons; the same list is in `supabase/demo/LOGINS.md`. An account made with Google or an email that has not chosen who it is yet is now sent to "Who are you?" from every signed-in page, and nothing is preselected. Test: `tests/e2e/regression_login_help.py`.
+
 ## Askolar 3.2: Studio merged into Labs (December 2026)
 
 **No database change.** Labs is now one product with one menu: the code playground, the project studios (circuit designer, mini CAD, molecule builder), AI studio, My projects, templates, drafts, published and the portfolio moved from the separate Studio product into it. The Tutor Studio (recorder and whiteboard) stays inside Tutors.

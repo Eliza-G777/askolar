@@ -202,6 +202,8 @@ STEM.route = async (opts = {}) => {
     if (!page) { holder.innerHTML = ui.band('Page not found', 'That page does not exist.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; }
     else if (page.roles && !u && !STEM.authReady.done) { holder.innerHTML = ui.loading; await STEM.authReady; if (no === routeNo) return STEM.route(opts); return; }
     else if (page.roles && !u) { try { sessionStorage.setItem('dscNext', r); } catch (e) {} location.hash = 'login'; return; }
+    // an account made with Google or an email that has not said who it is yet (pending): always choose first, never land inside a teacher's menus
+    else if (page.roles && u.role === 'pending' && u.via && page.name !== 'welcome') { location.replace('#welcome'); return; }
     else if (page.roles && !page.roles.includes(u.role)) { holder.innerHTML = ui.band('Not available', 'Your account does not have access to this page.') + '<div class="band"><div class="wrap"><a class="btn" href="#dashboard">Go to my dashboard</a></div></div>'; }
     else {
       const slow = setTimeout(() => {
