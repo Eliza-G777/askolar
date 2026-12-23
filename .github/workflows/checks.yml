@@ -70,4 +70,13 @@ jobs:
       - name: Install the browser
         run: pip install playwright==1.* && python -m playwright install --with-deps chromium
       - name: Browser tests
-        run: python3 tests/e2e/run_all.py
+        run: |
+          python3 --version
+          set +e
+          python3 tests/e2e/run_all.py | tee browser-tests.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            echo "::error::browser tests failed: $(grep -E '^(FAIL|Failed:)' browser-tests.log | cut -c1-200 | tr '\n' '|' | cut -c1-900)"
+            echo "::error::details: $(grep -E '^      ' browser-tests.log | head -14 | cut -c1-200 | tr '\n' '|' | cut -c1-1500)"
+          fi
+          exit $code
