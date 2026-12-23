@@ -8,8 +8,12 @@ const SUBJECT = { mathematics: 'Mathematics', physics: 'Physics', chemistry: 'Ch
 const ORDER = Object.keys(SUBJECT), gradeNo = g => parseInt(String(g), 10) || 99;
 const STATUS = { pending: ['Waiting for review', 'amber'], approved: ['Approved', 'green'], rejected: ['Not approved', 'red'] };
 const shared = b => !!b.added_by;
-const card = b => `<li class="bkrow" data-id="${E(b.id)}"><div class="bkmain"><b>${E(b.title)}</b><small>${E(b.source || '')}${b.note ? ' · ' + E(b.note) : ''}${b.review_note ? ' · Team note: ' + E(b.review_note) : ''}</small>
-  <span class="bkchips"><em>${E(KIND[b.kind] || b.kind)}</em><em>${b.grade === 'all' ? 'All grades' : 'Grade ' + E(b.grade)}</em><em>${E(SUBJECT[b.subject] || b.subject)}</em><em>${E(COUNTRY[b.country] || b.country)}</em>${shared(b) ? `<em class="bkshared">Shared by a teacher</em>` : ''}${b.status && b.status !== 'approved' ? `<em class="bkst ${STATUS[b.status][1]}">${STATUS[b.status][0]}</em>` : ''}</span></div>
+const SPINE = { mathematics: '#3d7dca', physics: '#c98a1b', chemistry: '#d0583d', biology: '#3f9b66', ict: '#2a8fb0', 'technical-drawing': '#8f7a63', 'general-science': '#d08a3a', english: '#9a62b3', all: '#7a8a7f' };
+const SHELF = { textbook: 'Student books by subject, STEM first. Ministry books open the eLearn portal: choose the subject and the grade.', teacher_guide: 'Guides that go with the textbooks, for teachers.', exam: 'National exam information and practice, including the Grade 12 exam.', framework: 'How the national curriculum is planned.', guide: 'Free study guides and tools from other publishers.' };
+const gradeName = g => g === 'all' ? 'All grades' : /^\d+-\d+$/.test(String(g)) ? 'Grades ' + String(g).replace('-', ' to ') : 'Grade ' + g;
+const card = b => `<li class="bkrow" data-id="${E(b.id)}" style="--sp:${SPINE[b.subject] || SPINE.all}"><div class="bktop"><span class="bkg">${E(gradeName(b.grade))}</span><span class="bks">${E(SUBJECT[b.subject] || b.subject)}</span></div>
+  <div class="bkmain"><b>${E(b.title)}</b><small>${E(b.source || '')}${b.note && b.how !== 'portal' ? ' · ' + E(b.note) : ''}${b.review_note ? ' · Team note: ' + E(b.review_note) : ''}</small>
+  <span class="bkchips">${shared(b) ? `<em class="bkshared">Shared by a teacher</em>` : ''}${b.status && b.status !== 'approved' ? `<em class="bkst ${STATUS[b.status] ? STATUS[b.status][1] : ''}">${E(STATUS[b.status] ? STATUS[b.status][0] : b.status)}</em>` : ''}${b.country === 'ALL' ? `<em>${E(COUNTRY.ALL)}</em>` : ''}</span></div>
   <div class="bkact">${b.file_path ? `<button type="button" class="btn y sm bkfile">${E('Open the PDF')} ${ico('arrow')}</button>` : `<a class="btn y sm" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">${E(b.how === 'file' ? 'Open the PDF' : 'Open the site')} ${ico('arrow')}</a>`}
   ${b.status === 'pending' && me() && me().role === 'admin' ? '<button type="button" class="btn sm bkok">Approve</button><button type="button" class="btn ghost sm bkno">Turn down</button>' : ''}
   ${shared(b) && me() && b.added_by === me().id ? '<button type="button" class="btn ghost sm bkback">Take back</button>' : ''}</div></li>`;
@@ -25,7 +29,7 @@ const shareForm = (subs) => `<h3>Share a book</h3><p class="note">Share a link t
   <div class="row"><button class="btn y">Send for review</button></div><p class="formmsg" aria-live="polite"></p></form>`;
 STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: () => 'Books and exams', async render(el) {
   const u = me(), canShare = !!(u && store().canShare && store().canShare());
-  el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies. It does not host them, because they belong to their publishers. Teachers can share their own copy.', '#4f46e5', canShare ? '<button type="button" class="btn y bkopen">' + ico('plus') + ' Share a book</button>' : '') + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
+  el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies. It does not host them, because they belong to their publishers. Teachers can share their own copy.', 'var(--ac)', canShare ? '<button type="button" class="btn y bkopen">' + ico('plus') + ' Share a book</button>' : '') + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
   let all = []; const load = async () => { try { all = await store().listBooks(); } catch (e) { all = STEM.BOOKS || []; } };
   await load();
   const box = el.querySelector('.bkbox'), st = { c: 'ET', k: '', s: '', g: '', q: '' };
@@ -37,7 +41,7 @@ STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: (
     <label>Kind<select name="k"><option value="">All kinds</option>${Object.entries(KIND).map(([k, v]) => `<option value="${k}">${E(v)}</option>`).join('')}</select></label>
     <label>Subject<select name="s"><option value="">All subjects</option>${subs.map(s => `<option value="${s}">${E(SUBJECT[s])}</option>`).join('')}</select></label>
     <label>Grade<select name="g"><option value="">All grades</option>${grades.map(g => `<option value="${g}">Grade ${g}</option>`).join('')}</select></label>
-    <label class="bkq">Search<input name="q" type="search" placeholder="Title or word" autocomplete="off"></label></form><p class="bkcount" aria-live="polite"></p><ul class="bklist bkall plain"></ul>
+    <label class="bkq">Search<input name="q" type="search" placeholder="Title or word" autocomplete="off"></label></form><p class="bkcount" aria-live="polite"></p><div class="bklay"><nav class="bkrail" aria-label="Shelves"></nav><div class="bkall"></div></div>
     <p class="note">${ico('shield')} Links go to the Ministry of Education and other publishers. If a link does not open, search the title on the publisher's site.</p>`;
   const f = box.querySelector('form'); f.elements.c.value = countries.includes('ET') ? 'ET' : countries[0] || ''; st.c = f.elements.c.value;
   const wire = root => {
@@ -50,7 +54,13 @@ STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: (
   const draw = () => {
     const list = all.filter(b => b.status === 'approved' || !b.status).filter(fits).sort((a, b) => ORDER.indexOf(a.subject) - ORDER.indexOf(b.subject) || gradeNo(a.grade) - gradeNo(b.grade) || (a.position || 0) - (b.position || 0));
     box.querySelector('.bkcount').textContent = `${list.length} book${list.length === 1 ? '' : 's'} and guide${list.length === 1 ? '' : 's'}`;
-    box.querySelector('.bkall').innerHTML = list.map(card).join('') || '<li class="empty">Nothing matches. Try another grade or subject.</li>';
+    const shelves = Object.keys(KIND).map(k => [k, list.filter(b => b.kind === k)]).filter(x => x[1].length);
+    box.querySelector('.bkall').innerHTML = shelves.map(([k, items]) => `<section class="bkshelf" id="shelf-${k}" data-shelf="${k}"><header><h3>${E(KIND[k])}</h3><span class="bkn">${items.length}</span><p>${E(SHELF[k] || '')}</p></header>` +
+      (k === 'textbook' ? ORDER.filter(s2 => items.some(b => b.subject === s2)).map(s2 => { const g = items.filter(b => b.subject === s2); return `<div class="bksub" style="--sp:${SPINE[s2] || SPINE.all}"><h4><i></i>${E(SUBJECT[s2])} <small>${g.length}</small></h4><ul class="bkgrid plain">${g.map(card).join('')}</ul></div>`; }).join('')
+        : `<ul class="bkgrid plain">${items.map(card).join('')}</ul>`) + '</section>').join('') || '<p class="empty">Nothing matches. Try another grade or subject.</p>';
+    box.querySelector('.bkrail').innerHTML = shelves.length > 1 ? '<h3>Shelves</h3>' + shelves.map(([k, items]) => `<button type="button" data-go="${k}">${E(KIND[k])}<b>${items.length}</b></button>`).join('') : '';
+    box.querySelector('.bklay').classList.toggle('one', shelves.length < 2);
+    box.querySelectorAll('.bkrail button').forEach(b => b.onclick = () => { const t = box.querySelector('#shelf-' + b.dataset.go); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
     const mine = u ? all.filter(b => shared(b) && b.added_by === u.id && b.status !== 'approved') : [], wait = u && u.role === 'admin' ? all.filter(b => b.status === 'pending' && b.added_by !== u.id) : [];
     box.querySelector('.bkpanels').innerHTML = (wait.length ? `<section class="bkpanel"><h3>Waiting for your review (${wait.length})</h3><ul class="bklist plain">${wait.map(card).join('')}</ul></section>` : '') +
       (mine.length ? `<section class="bkpanel"><h3>Your shared books</h3><ul class="bklist plain">${mine.map(card).join('')}</ul></section>` : '');

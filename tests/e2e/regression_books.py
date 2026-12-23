@@ -23,6 +23,23 @@ async def main():
         ok('Physics, Grade 11' in t and 'Chemistry, Grade 11' not in t, 'filtering by subject and grade finds Grade 11 physics')
         await pg.select_option('select[name=s]', ''); await pg.select_option('select[name=g]', ''); await pg.select_option('select[name=k]', 'exam'); await pg.wait_for_timeout(300)
         ok('Grade 12 national exam' in await pg.inner_text('.bkall'), 'the national exam information is listed')
+        await pg.select_option('select[name=k]', ''); await pg.wait_for_timeout(300)
+        ok(await pg.locator('.bkshelf').count() >= 3 and await pg.locator('.bkrail button').count() >= 3, 'the books are on shelves: textbooks, teacher guides, exams, guides')
+        ok(await pg.locator('#shelf-textbook .bksub').count() >= 5, 'textbooks are grouped by subject')
+        await pg.click('.bkrail button[data-go=exam]'); await pg.wait_for_timeout(900)
+        ok(await pg.evaluate("document.querySelector('#shelf-exam').getBoundingClientRect().top < 400"), 'a shelf button scrolls to its shelf')
+        def lum(c):
+            f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+            return .2126 * f(c[0] / 255) + .7152 * f(c[1] / 255) + .0722 * f(c[2] / 255)
+        for theme in ('light', 'dark'):
+            await pg.evaluate("t => { document.documentElement.dataset.theme = t }", theme); await pg.wait_for_timeout(200)
+            cs = await pg.evaluate("() => { const r = document.querySelector('.bkrow'); const bg = getComputedStyle(r).backgroundColor, a = getComputedStyle(r.querySelector('.bkmain b')).color, b = getComputedStyle(r.querySelector('.bkmain small')).color; return [bg, a, b]; }")
+            rgb = lambda x: [int(v) for v in __import__('re').findall(r'\d+', x)[:3]]
+            for name, c in (('title', cs[1]), ('source line', cs[2])):
+                hi, lo = sorted([lum(rgb(c)), lum(rgb(cs[0]))], reverse=True); ok((hi + .05) / (lo + .05) >= 4.5, f'{theme}: the book {name} is easy to read ({(hi + .05) / (lo + .05):.1f})')
+        await pg.set_viewport_size({'width': 380, 'height': 800}); await pg.wait_for_timeout(300)
+        ok(await pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), 'the shelves fit a 380 px phone in the dark theme')
+        await pg.set_viewport_size({'width': 1280, 'height': 860}); await pg.evaluate("() => { document.documentElement.dataset.theme = 'light' }")
         await pg.select_option('select[name=k]', ''); await pg.fill('input[name=q]', 'zzzznothing'); await pg.wait_for_timeout(300)
         ok(await pg.locator('.bkrow').count() == 0 and 'Nothing matches' in await pg.inner_text('.bkall'), 'a search with no match says so')
         await pg.fill('input[name=q]', 'khan'); await pg.select_option('select[name=c]', ''); await pg.wait_for_timeout(300)

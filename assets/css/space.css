@@ -304,7 +304,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .lpost:hover{transform:translateY(-2px)}.lpost>span:last-child{display:grid;gap:2px}.lpost small{color:var(--mut);font-size:12.5px}.lpost b{font-size:15.5px}.lpost span span{color:var(--mut);font-size:13.5px}
 .lstack .empty{color:#cdd7f2}
 /* product cards: quieter, with an icon tile */
-.pcards{gap:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.pcards{gap:16px;grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
 .pcard{flex-direction:column;gap:12px;border-left-width:1px;border-top:3px solid var(--pc);border-radius:16px;background:var(--panel);border-color:var(--line2);border-top-color:var(--pc);box-shadow:var(--sh1);padding:20px}
 @media(max-width:600px){.pcard{flex-direction:row}}
 .pcard>.picon{width:44px;height:44px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--pc) 12%,var(--panel));flex:none;margin:0}
@@ -1586,13 +1586,42 @@ header.top{z-index:50}
 .bkfilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-bottom:.6rem}
 .bkfilter label{display:grid;gap:.2rem;font-size:.85rem;font-weight:600}
 .bkfilter select,.bkfilter input{width:100%}
-.bkcount{margin:.2rem 0 .6rem;color:var(--muted,#64748b);font-size:.9rem}
+.bkcount{margin:.2rem 0 .6rem;color:var(--mut);font-size:.9rem}
 .bklist{display:grid;gap:.6rem;margin:0 0 1rem;padding:0;list-style:none}
 .bkrow{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:.8rem 1rem;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff)}
-.bkmain{display:grid;gap:.25rem;min-width:0}.bkmain small{color:var(--muted,#64748b)}
+.bkmain{display:grid;gap:.25rem;min-width:0}.bkmain small{color:var(--mut)}
 .bkchips{display:flex;flex-wrap:wrap;gap:.3rem}.bkchips em{font-style:normal;font-size:.75rem;padding:.1rem .5rem;border-radius:999px;background:var(--soft,#eef2ff)}
 @media (max-width:560px){.bkrow{flex-direction:column;align-items:stretch}.bkrow .btn{justify-content:center}}
 .bkact{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end;align-items:center}
 .bkpanel{margin-bottom:1rem;padding:.8rem 1rem;border:1px dashed var(--line,#cbd5e1);border-radius:12px}.bkpanel h3{margin:0 0 .5rem;font-size:1rem}
 .bkchips em.bkshared{background:#ecfdf5;color:#047857}.bkchips em.bkst.amber{background:#fffbeb;color:#b45309}.bkchips em.bkst.green{background:#ecfdf5;color:#047857}.bkchips em.bkst.red{background:#fef2f2;color:#b91c1c}
 .bkshare .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
+
+/* books: the reading room (shelf index, shelves by kind, textbooks by subject, a tile with a coloured spine per book) */
+.bklay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start;margin-top:10px}.bklay.one{grid-template-columns:minmax(0,1fr)}.bklay.one .bkrail{display:none}
+.bkrail{position:sticky;top:84px;display:grid;gap:4px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.bkrail h3{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.bkrail button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 11px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:start;cursor:pointer}
+.bkrail button:hover,.bkrail button:focus-visible{background:var(--surface)}
+.bkrail button b{min-width:26px;padding:2px 7px;border-radius:99px;background:var(--surface);color:var(--mut);font-size:12px;text-align:center}
+.bkshelf{margin:0 0 36px;scroll-margin-top:92px}
+.bkshelf>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 16px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.bkshelf>header h3{margin:0;font-size:clamp(21px,2.4vw,28px)}
+.bkshelf>header .bkn{padding:2px 10px;border-radius:99px;background:var(--surface);color:var(--mut);font-size:13px;font-weight:700}
+.bkshelf>header p{flex-basis:100%;margin:2px 0 0;color:var(--mut);font-size:14px}
+.bksub{margin:0 0 24px}
+.bksub h4{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:16px}
+.bksub h4 i{width:12px;height:12px;border-radius:4px;background:var(--sp)}.bksub h4 small{color:var(--mut);font-weight:500}
+.bkgrid,.bkpanel .bklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.bkgrid .bkrow,.bkpanel .bkrow{position:relative;flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;padding:14px 14px 14px 18px;border:1px solid var(--line);border-inline-start:6px solid var(--sp,var(--line));border-radius:6px 14px 14px 6px;background:var(--card);transition:transform .15s,box-shadow .15s}
+.bkgrid .bkrow:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+@media (prefers-reduced-motion:reduce){.bkgrid .bkrow{transition:none}.bkgrid .bkrow:hover{transform:none}}
+.bktop{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bkg{padding:2px 9px;border-radius:99px;background:var(--sp);color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.25)}.bks{color:var(--mut);font-size:12.5px;font-weight:600}
+.bkgrid .bkmain b{font-family:var(--font-head,inherit);font-size:16px;line-height:1.3}.bkgrid .bkmain small{line-height:1.45}
+.bkgrid .bkact,.bkpanel .bkact{justify-content:flex-start}
+.empty.bkempty,.bkall>p.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut)}
+@media (max-width:860px){.bklay{grid-template-columns:1fr;gap:14px}.bkrail{position:sticky;top:56px;z-index:4;display:flex;gap:6px;padding:8px;overflow-x:auto;border-radius:14px}.bkrail h3{display:none}.bkrail button{flex:none;width:auto;white-space:nowrap;padding:8px 12px}}
+.bksub .bks{display:none}
+@media (max-width:560px){.bkgrid .bkrow,.bkpanel .bkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 12px 10px 14px}.bkgrid .bktop,.bkpanel .bktop{grid-column:1/-1}.bkgrid .bkact,.bkpanel .bkact{justify-content:flex-end}.bkgrid .bkmain b{font-size:15px}.bkshelf{margin-bottom:26px}}
+.htiles:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
