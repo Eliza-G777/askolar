@@ -1,0 +1,63 @@
+# The looks of the site (skins): an admin picks one in Site and branding; everyone sees it; a bad value falls back. Run through tests/e2e/run_all.py.
+import os, asyncio
+from playwright.async_api import async_playwright
+B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
+def lum(c):
+    r, g, b = [int(x) / 255 for x in c]; f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
+def ratio(a, b):
+    la, lb = lum(a), lum(b); hi, lo = max(la, lb), min(la, lb); return (hi + .05) / (lo + .05)
+async def main():
+    fails = []
+    def ok(c, m):
+        print(('ok   ' if c else 'FAIL ') + m)
+        if not c: fails.append(m)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1280, 'height': 860}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        async def go(r, ms=1200):
+            await pg.evaluate("r => { location.hash = r }", '#' + r); await pg.wait_for_timeout(ms)
+        css = lambda sel, prop: pg.evaluate("([s, p]) => getComputedStyle(document.querySelector(s))[p]", [sel, prop])
+        rgb = lambda s: [int(x) for x in __import__('re').findall(r'\d+', s)[:3]]
+        await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(2000)
+        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'the default look is Askolar')
+        names = await pg.evaluate("Object.values(STEM.SKINS).map(s => s.name)")
+        ok(len(names) >= 4 and 'Classic blue' in names, 'at least four looks are offered: ' + ', '.join(names))
+        # every look: a readable button, text on paper, and its own colours
+        seen = {}
+        for k in await pg.evaluate("Object.keys(STEM.SKINS)"):
+            await pg.evaluate("k => { document.documentElement.dataset.skin = k }", k); await pg.wait_for_timeout(150)
+            bg = rgb(await css('body', 'backgroundColor')); ink = rgb(await css('body', 'color'))
+            seen[k] = tuple(bg)
+            ok(ratio(bg, ink) >= 7, f'{k}: body text has strong contrast ({ratio(bg, ink):.1f})')
+            for theme in ('light', 'dark'):
+                await pg.evaluate("t => { document.documentElement.dataset.theme = t }", theme); await pg.wait_for_timeout(100)
+                await pg.evaluate("() => { document.querySelector('header.top .btn.y, .btn.y') }")
+                y = await pg.evaluate("() => { const e = document.createElement('button'); e.className = 'btn y'; document.body.appendChild(e); const s = getComputedStyle(e); const r = [s.backgroundColor, s.color]; e.remove(); return r; }")
+                ok(ratio(rgb(y[0]), rgb(y[1])) >= 4.5, f'{k} ({theme}): the gold button text is readable ({ratio(rgb(y[0]), rgb(y[1])):.1f})')
+                bd = await pg.evaluate("() => { const e = document.createElement('button'); e.className = 'btn'; document.body.appendChild(e); const s = getComputedStyle(e); const r = [s.backgroundColor, s.color]; e.remove(); return r; }")
+                ok(ratio(rgb(bd[0]), rgb(bd[1])) >= 4.5, f'{k} ({theme}): the normal button text is readable ({ratio(rgb(bd[0]), rgb(bd[1])):.1f})')
+            await pg.evaluate("() => { document.documentElement.dataset.theme = 'light' }")
+        ok(len(set(seen.values())) == len(seen), 'every look has its own paper colour')
+        # the admin chooses
+        await go('login', 800); await pg.fill('input[name=u]', 'elizabeth'); await pg.fill('input[name=p]', 'admin123'); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(2500)
+        await go('my/admin/brand', 1500)
+        ok(await pg.locator('.skinopt').count() >= 4, 'Site and branding shows the looks')
+        await pg.click('.skinopt[data-skin=lake]'); await pg.wait_for_timeout(300)
+        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'lake', 'choosing one previews it at once')
+        await pg.click('form.brandform button.y'); await pg.wait_for_timeout(1000)
+        ok((await pg.evaluate("STEM.store.getBrand().then(b => b.skin)")) == 'lake', 'saving keeps it in the branding')
+        await pg.reload(); await pg.wait_for_timeout(2000)
+        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'lake', 'it is still there after a reload')
+        await pg.evaluate("STEM.store.signOut()"); await pg.wait_for_timeout(600); await go('home', 800)
+        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'lake', 'a visitor sees the chosen look')
+        await pg.set_viewport_size({'width': 380, 'height': 800}); await go('books', 900)
+        ok(await pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), 'it fits a 380 px phone in the new look')
+        # a bad saved value falls back to the default
+        await pg.evaluate("localStorage.clear(); localStorage.setItem('branaBrand', JSON.stringify({ skin: 'nonsense' }))"); await pg.reload(); await pg.wait_for_timeout(1800)
+        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'an unknown look falls back to Askolar')
+        ok(not errs, 'no script errors ' + str(errs[:2]))
+        await b.close()
+    print('FAILED: ' + ', '.join(fails) if fails else 'All look checks passed')
+    raise SystemExit(1 if fails else 0)
+asyncio.run(main())

@@ -9,6 +9,32 @@ Four stages, each with its own entry below. **Four migrations are waiting to be 
 4. **Hardening:** visitors lose 29 account-only functions, 99 rules use `(select auth.uid())`, every foreign key is indexed, error reporting (off by default), checks with time limits, setup guide.
 Not finished or not tried live: see the final report (live Storage and Realtime, Chapa, Jitsi recording, native-reader review of Amharic and Afaan Oromoo, overlapping-rule merge).
 
+## Askolar 3.2: choose the look of the site (December 2026)
+
+No database change. The admin picks the look in Admin, Site and branding, "Look of the site", and it is saved with the existing branding setting (`app_settings` key `brand`, field `skin`), so demo mode and the live site work the same way.
+- Four looks: **Askolar** (the default, green, gold and clay), **Classic blue** (the look before Askolar), **Lake Tana** (teal and sand) and **Sunrise** (plum and amber). Each has a light and a dark theme.
+- Choosing one previews it at once; "Save branding" keeps it for everyone. An unknown or missing value falls back to Askolar. A small script in the page head applies the saved look before the page draws, so there is no flash of the wrong colours.
+- `tools/build_skins.py` is the source of truth. It writes `assets/css/askolar.css` and `assets/js/skins.js`; run it, then `tools/build.py`, after any change to a look.
+- Tests: new `tests/e2e/regression_skins.py` checks the list of looks, text and button contrast in all four looks in light and dark, that the admin choice previews, saves and survives a reload, that visitors see it, the 380 px layout and the fallback.
+- Not changed: the app icon pictures and the share pictures are still the old blue artwork.
+
+## Askolar 3.2: the Askolar look, "warm Ethiopian classroom" (December 2026)
+
+No database change; colours, type, corners and shadows only. New file `assets/css/askolar.css`, loaded last, plus a few colour swaps in the older style sheets.
+- Deep green, gold and clay red on warm paper (dark theme: deep green-black), a friendly serif for Latin headings (Amharic keeps its own font), a thin green, gold and clay stripe under the top bar and a woven stripe at the foot of every front-page banner. The logo, theme colour and install colour follow. Product colours are retuned to the palette (Labs lake blue, Learn indigo, Tutors green, Compete clay, Schools ochre).
+- The old indigo and purple accents in the style sheets now use the one accent colour, so tiles, charts and links match. Older phones get plain colours (no `light-dark()`), and no new font file is downloaded.
+- Layout and behaviour are unchanged. Not changed: the PWA icon pictures and the share pictures in `assets/share/` are still the old blue artwork; they need new images.
+- Tests: `regression_products.py` now also accepts the newer OpenCV QR reader (the older one cannot read a few valid codes, such as an address with port 8817); `test_ui.py` expects at least five products in the phone menu.
+
+## Askolar 3.2: more book sources, and teachers can share their own copy (December 2026)
+
+**One more new database migration, not applied anywhere:** `supabase/migrations/20261231130000_askolar_library_shared.sql` (rerunnable; run it after `20261231120000_askolar_library_books.sql`). Together the two library migrations make 7 pending migrations in all.
+- **More sources.** 25 more links to Kehulum, a third-party site that copies the Ministry books: the 17 Grade 9 to 12 student textbook pages that have a download file, the four "all books of a grade" pages, and exam practice pages (Grade 12 entrance papers, model and mock exams, Grade 8 exams). They are labelled as third-party. Only pages that had a file were included, so some subjects and the teacher guides are missing there.
+- **Sharing.** Teachers, independent teachers, tutors and the Askolar team get "Share a book": a link (https only) or a PDF (up to 20 MB), a short note, and a tick to say they may share it and that it holds no student names or private information. Students, parents and visitors cannot share. A shared book is hidden from everyone but the sharer and the Askolar admins until an admin approves it; a turned-down book stays hidden, with a note to the teacher; the sharer can take it back. At most 10 shares a day per person.
+- **Files.** PDFs go in a private storage bucket (`library-files`); a file opens only while its book is approved (or for its owner and admins), through a short-lived link. Everything is enforced in the database, and demo mode follows the same rules (its PDFs stay in this browser).
+- **Not tried live:** Supabase Storage uploads and signed links (my test database only imitates Storage). Try one upload on staging before you rely on it.
+- Tests: `tests/sql/library_shared_test.sql` (who may share, hidden until approved, files private until approved, take-back, rerun safe) and 22 more checks in `tests/e2e/regression_books.py`.
+
 ## Askolar 3.2: the book library, "Books and exams" (December 2026)
 
 **One new database migration, not applied anywhere:** `supabase/migrations/20261231120000_askolar_library_books.sql` (rerunnable). It adds the table `library_books` (everyone reads the published rows; only an Askolar admin writes; links must be https) and fills it with 44 public links. It holds no personal data, but it is seed data, so apply it to staging first.

@@ -6,7 +6,7 @@
 const DEF = STEM.DEFAULT_BRAND = {
   name: 'Askolar', name_am: 'አስኮላር',
   tagline: 'One Space. Many Ways to Learn.', tagline_am: 'አንድ ቦታ። ብዙ የመማሪያ መንገዶች።',
-  color: '#1d4ed8', logo: '', issuer: ''
+  color: '#1d4ed8', logo: '', issuer: '', skin: 'askolar'   // skin: the look of the site (assets/js/skins.js)
 };
 const KEY = 'branaBrand';
 let B = { ...DEF };
@@ -18,6 +18,7 @@ const norm = v => {
   const o = { ...DEF, ...v };
   if (!v.name || OLD_NAMES.includes(v.name)) { o.name = DEF.name; o.name_am = DEF.name_am; }
   if (!v.color || ['#1b3a8c', '#1f3f99'].includes(String(v.color).toLowerCase())) o.color = DEF.color;
+  if (!STEM.SKINS || !STEM.SKINS[o.skin]) o.skin = DEF.skin;
   if (!v.tagline || OLD_TAGLINES.includes(v.tagline)) { o.tagline = DEF.tagline; o.tagline_am = DEF.tagline_am; }
   return o;
 };
@@ -66,7 +67,8 @@ STEM.brand = {
       root.style.setProperty('--brand-ink', `light-dark(${c}, ${mix(c, true, .55)})`);
       if (!CSS.supports('color', 'light-dark(#000,#fff)')) { root.style.setProperty('--brand', c); root.style.setProperty('--brand-ink', c); }
     } else { root.style.removeProperty('--brand'); root.style.removeProperty('--brand-ink'); }
-    const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', c);
+    root.dataset.skin = B.skin || DEF.skin;
+    const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', c.toLowerCase() !== DEF.color ? c : ((STEM.SKINS && STEM.SKINS[B.skin]) || {}).theme || c);
     // header and footer logo
     document.querySelectorAll('a.brand').forEach(a => {
       const old = a.querySelector('svg, img.blogo');

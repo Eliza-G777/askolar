@@ -72,6 +72,7 @@ async function brandTab(el) {
     <form class="card form brandform">
       <div class="grid2"><label>Platform name (English)<input name="name" required maxlength="40" value="${E(b.name)}"></label><label>Platform name (Amharic)<input name="name_am" maxlength="40" value="${E(b.name_am)}" lang="am"></label></div>
       <div class="grid2"><label>Tagline (English)<input name="tagline" maxlength="90" value="${E(b.tagline)}"></label><label>Tagline (Amharic)<input name="tagline_am" maxlength="90" value="${E(b.tagline_am)}" lang="am"></label></div>
+      <fieldset class="skinset"><legend>Look of the site</legend><div class="skinpick">${Object.entries(STEM.SKINS).map(([k, s]) => `<button type="button" class="skinopt" data-skin="${k}" aria-pressed="${(b.skin || STEM.DEFAULT_SKIN) === k}"><span class="skinsw">${s.swatch.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${E(s.name)}</b><small>${E(s.line)}</small></button>`).join('')}</div><small class="note">Everyone sees it on their next visit. The colour below, if you change it, is used on top of the look.</small></fieldset>
       <div class="grid2"><label>Brand colour<span class="row tight"><input type="color" name="color" value="${E(b.color || D.color)}"><button type="button" class="btn ghost sm cdef">Default navy</button></span></label>
         <label>Certificate issuer<input name="issuer" maxlength="120" value="${E(b.issuer)}" placeholder="${E(b.name)}"><small class="note">Printed at the top of every certificate. Leave empty for the default.</small></label></div>
       <div class="row"><span class="lbox">${logoBox()}</span><button type="button" class="btn ghost sm lpick">Upload logo</button><button type="button" class="btn ghost sm lclear"${b.logo ? '' : ' hidden'}>Use the default logo</button><small class="note">Square picture, at least 128 × 128 px.</small></div>
@@ -79,8 +80,9 @@ async function brandTab(el) {
       <div class="row"><button class="btn y">Save branding</button><button type="button" class="btn ghost reset">Back to “${E(D.name)}”</button></div>
     </form>`;
   const f = el.querySelector('form');
-  const read = () => ({ name: f.name.value.trim() || D.name, name_am: f.name_am.value.trim(), tagline: f.tagline.value.trim(), tagline_am: f.tagline_am.value.trim(), color: f.color.value, logo: b.logo || '', issuer: f.issuer.value.trim() });
+  const read = () => ({ name: f.name.value.trim() || D.name, name_am: f.name_am.value.trim(), tagline: f.tagline.value.trim(), tagline_am: f.tagline_am.value.trim(), color: f.color.value, logo: b.logo || '', issuer: f.issuer.value.trim(), skin: b.skin || STEM.DEFAULT_SKIN });
   const prev = () => { const x = read(); el.querySelector('.bprev').innerHTML = `<div class="brandprev" style="--bc:${E(x.color)}"><span class="lbox">${logoBox()}</span><div><b>${E(x.name)}</b><small>${E(x.tagline)}</small></div><span class="btn sm" style="background:${E(x.color)};color:#fff">Button</span></div>`; };
+  f.querySelectorAll('.skinopt').forEach(o => o.onclick = () => { b.skin = o.dataset.skin; f.querySelectorAll('.skinopt').forEach(x => x.setAttribute('aria-pressed', String(x === o))); document.documentElement.dataset.skin = b.skin; });   // a preview: it is saved with the button below
   f.addEventListener('input', prev); prev();
   f.querySelector('.cdef').onclick = () => { f.color.value = D.color; prev(); };
   f.querySelector('.lpick').onclick = async () => { try { const img = await STEM.pickImage(192); if (img) { b.logo = img; el.querySelectorAll('.lbox').forEach(x => x.innerHTML = logoBox()); f.querySelector('.lclear').hidden = false; prev(); } } catch (e) { ui.toast(ui.err(e), 'bad'); } };
