@@ -52,7 +52,7 @@ STEM.doorCtas = id => { const d = STEM.DOORS[id]; if (!d) return '';
 STEM.doorCan = id => { const d = STEM.DOORS[id]; return d ? `<ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>` : ''; };
 // the same, as a slim bar for pages that already have their own heading
 STEM.doorBar = id => { const d = STEM.DOORS[id]; if (!d || me()) return '';
-  return `<section class="doorbar" style="--pc:${(STEM.products.get(id) || {}).color || '#4338ca'}"><div class="lwrap"><div><b>${E(d.head)}</b><ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>${STEM.doorCtas(id)}</div></section>`; };
+  return `<section class="doorbar" style="--pc:${(STEM.products.get(id) || {}).color || '#0f5a3d'}"><div class="lwrap"><div><b>${E(d.head)}</b><ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>${STEM.doorCtas(id)}</div></section>`; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-find]'); if (!b) return; const q = document.querySelector('#dyn .sq, #dyn input[type=search]'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } });
 
 // visitors see one main button on every product landing page (they are built with STEM.lp.hero)
@@ -90,12 +90,12 @@ const publicLabs = () => STEM.state.labs.filter(l => l.published !== false && ST
 add({ name: 'labs-subjects', match: r => r === 'labs/subjects' && !me() ? {} : r === 'labs/subjects' ? { signed: true } : null, title: () => 'Labs by subject', async render(el, p) {
   if (p.signed) { location.replace('#my/labs/subjects'); return; }
   const subs = STEM.state.subjects.filter(s => s.published !== false), labs = publicLabs();
-  el.innerHTML = ui.band('Labs by subject', 'Pick a subject to open its lab benches. No account needed.', '#2563eb') + `<div class="band"><div class="wrap"><div class="subgrid">${subs.map(s => `<a class="subcard" href="#${E(s.id)}" style="--c:${E(s.color)}"><span class="subtop"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}</span><p>${E(s.description || s.blurb || '')}</p><span class="subfoot"><span>${labs.filter(l => l.subject_id === s.id).length} labs</span></span></a>`).join('')}</div>${me() ? '' : STEM.doorBar('studio')}</div></div>`; } });
+  el.innerHTML = ui.band('Labs by subject', 'Pick a subject to open its lab benches. No account needed.', '#1b6f8f') + `<div class="band"><div class="wrap"><div class="subgrid">${subs.map(s => `<a class="subcard" href="#${E(s.id)}" style="--c:${E(s.color)}"><span class="subtop"><b>${E(s.name)}</b>${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}</span><p>${E(s.description || s.blurb || '')}</p><span class="subfoot"><span>${labs.filter(l => l.subject_id === s.id).length} labs</span></span></a>`).join('')}</div>${me() ? '' : STEM.doorBar('studio')}</div></div>`; } });
 add({ name: 'labs-grade', match: r => r === 'labs/grade' ? {} : null, title: () => 'Labs by grade', async render(el) {
   const labs = publicLabs(), by = {};
   labs.forEach(l => { const k = (l.level || 'Any grade').trim(); (by[k] = by[k] || []).push(l); });
   const keys = Object.keys(by).sort((a, b) => (parseInt(a.replace(/\D+/, '')) || 99) - (parseInt(b.replace(/\D+/, '')) || 99) || a.localeCompare(b));
-  el.innerHTML = ui.band('Labs by grade', 'Find labs that fit your grade. Labs for a range of grades are listed under that range.', '#2563eb') + `<div class="band"><div class="wrap">${keys.map(k => `<h2 class="dh2">${E(k)}</h2>${labCards(by[k])}`).join('') || '<p class="empty">No labs yet.</p>'}</div></div>`; } });
+  el.innerHTML = ui.band('Labs by grade', 'Find labs that fit your grade. Labs for a range of grades are listed under that range.', '#1b6f8f') + `<div class="band"><div class="wrap">${keys.map(k => `<h2 class="dh2">${E(k)}</h2>${labCards(by[k])}`).join('') || '<p class="empty">No labs yet.</p>'}</div></div>`; } });
 
 // Tutors: the courses anyone can see, and how it works
 add({ name: 'tutors-courses', match: r => r === 'tutors/courses' ? {} : null, title: () => 'Tutor courses', async render(el) {
@@ -111,7 +111,7 @@ add({ name: 'tutors-how', match: r => r === 'tutors/how' ? {} : null, title: () 
 
 // Help
 add({ name: 'help', match: r => r === 'help' ? {} : null, title: () => 'Help', async render(el) {
-  el.innerHTML = ui.band('Help', 'Answers to the questions people ask most.', '#4338ca') + `<div class="band"><div class="wrap narrow">${L.faq([
+  el.innerHTML = ui.band('Help', 'Answers to the questions people ask most.', '#0f5a3d') + `<div class="band"><div class="wrap narrow">${L.faq([
     ['I forgot my password', 'Ask your teacher or school admin to reset it, or use the Askolar team if you are on your own. Your username stays the same.'],
     ['Do I need the internet?', 'Install Askolar on your phone or computer from the Install page. Labs you have opened work without internet.'],
     ['Is it free?', 'Labs, the code playground and competitions are free for everyone. Some tutors and courses ask a fee, shown before you agree.'],
@@ -126,7 +126,7 @@ add({ name: 'poster', match: r => { const m = /^poster\/([a-z]+)$/.exec(r); retu
   let qr = ''; try { qr = STEM.qr.svg(url, { label: 'QR code that opens ' + d.name + ' on Askolar' }); } catch (e) { qr = ''; }
   el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#${d.route}">${ico('arrow', 'flip')} Back to ${E(d.name)}</a><h2>Poster: ${E(d.name)}</h2><p class="muted">Print this page (A4, portrait) and put it on a notice board. Anyone who scans the code opens ${E(d.name)} on Askolar.</p>
     <div class="row"><button type="button" class="btn y" id="posterPrint">${ico('file')} Print the poster</button><button type="button" class="btn ghost" data-share="${id}">${ico('link')} Share the link</button></div></div></div>
-    <article class="poster" style="--pc:${p.color || '#4338ca'}"><p class="pkick">Askolar · ${E(d.name)}</p><h1>${E(d.head)}</h1>
+    <article class="poster" style="--pc:${p.color || '#0f5a3d'}"><p class="pkick">Askolar · ${E(d.name)}</p><h1>${E(d.head)}</h1>
       <ul>${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>
       <div class="pscan"><div class="pqr">${qr}</div><div><b>Scan to start</b><p>Free. Works on a phone, even with slow internet.</p><p class="purl">${E(url.replace(/^https?:\/\//, ''))}</p></div></div>
       <p class="pfoot">English · አማርኛ · Afaan Oromoo</p></article>`;

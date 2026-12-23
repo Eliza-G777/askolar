@@ -62,7 +62,7 @@ page('studio', async (el, p) => {
     L.sec('Project studios', 'Make your own work, save it as a project and keep it on your portfolio.', '<div class="studios lsstudios"></div>') +
     `<section class="lsec"><div class="lwrap lsplit"><div><h2>From idea to portfolio</h2><p>Every studio saves straight into your projects. Projects stay private until you choose to publish them.</p>
       ${L.steps([['Build and save', 'Press Save in any studio: it becomes a draft only you and your teachers see.'], ['Publish', 'Choose the projects that go on your profile.'], ['Share', 'Send your portfolio link with a college or scholarship application.']])}</div>
-      ${L.frame(`<div class="pjgrid">${pj('Traffic light circuit', 'flask', '#d97706', 'Physics · Published')}${pj('Phone stand', 'cube', '#2563eb', 'CAD · Draft')}${pj('Alkanes to octane', 'spark', '#dc2626', 'Chemistry · Draft')}${pj('Volume of a vase', 'chart', '#7c3aed', 'Calculus · Published')}</div>`)}</div></section>` +
+      ${L.frame(`<div class="pjgrid">${pj('Traffic light circuit', 'flask', '#d97706', 'Physics · Published')}${pj('Phone stand', 'cube', '#1b6f8f', 'CAD · Draft')}${pj('Alkanes to octane', 'spark', '#dc2626', 'Chemistry · Draft')}${pj('Volume of a vase', 'chart', '#3f51a0', 'Calculus · Published')}</div>`)}</div></section>` +
     L.sec('Who it is for', '', L.uses([['Students', 'user', ['Practise any lab as often as you like', 'See your progress in every subject', 'Earn certificates and badges']],
       ['Teachers', 'school', ['Use a lab on the projector in class', 'Set challenges and lab reports', 'See which students completed what']],
       ['Schools without a full lab', 'flask', ['Every student gets the same experiments', 'Works on old computers and phones', 'Offline once installed']]])) +
@@ -89,13 +89,13 @@ page('studio', async (el, p) => {
   STEM.pages.push({ name: 'product-projects', match: r => r === 'projects' ? {} : null, render() { location.replace('#labs'); } }); }
 
 /* ---------- Academy ---------- */
-const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
+const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#3f51a0'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const st = (v, l, c) => `<div class="mstat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
   const act = (n, t, w) => `<li><span class="avatar sm">${initials(n)}</span><span><b>${n}</b> ${t}</span><small>${w}</small></li>`;
   el.innerHTML = L.hero({ p, title: 'Your whole school, in one calm place.', lead: 'Classes, courses, assignments, exams and notices for each school. Teachers see their classes and marking; students see their own work and grades.',
       ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#schools">See the schools</a>`,
-      visual: L.frame(`<div class="mdash"><p class="bkh"><b>Good morning, teacher</b><small>Grade 10 · Physics</small></p><div class="mstats">${st('42', 'Students', '#7c3aed')}${st('7', 'To mark', '#d97706')}${st('86%', 'Average', '#16a34a')}</div>
+      visual: L.frame(`<div class="mdash"><p class="bkh"><b>Good morning, teacher</b><small>Grade 10 · Physics</small></p><div class="mstats">${st('42', 'Students', '#3f51a0')}${st('7', 'To mark', '#d97706')}${st('86%', 'Average', '#16a34a')}</div>
         <ul class="mact">${act('Abebe K.', 'sent a lab report', '2 min')}${act('Meron A.', 'passed the circuits exam', '1 h')}${act('Yared T.', 'joined Grade 10 A', 'today')}</ul></div>`) +
         `<div class="lfloat a">${ico('check')}<span><b>Marked at once</b><small>timed exams</small></span></div>` }) +
     L.sec('One space, three views', '', L.uses([['Students', 'user', ['Classes, courses and assignments', 'Timed exams marked straight away', 'Grades, feedback and a calendar']],
@@ -143,7 +143,7 @@ page('community', async (el, p) => {
   const pub = posts.filter(x => x.published !== false).slice(0, 3);
   el.querySelector('.lposts').innerHTML = pub.length ? pub.map(x => `<a class="lpost" href="#post-${E(x.id)}"><span class="avatar">${E(initials(x.author_name))}</span><span><small>${E(x.author_name || '')} · ${E(ui.fmtDate(x.created_at))}</small><b>${E(x.title)}</b><span>${E(String(x.excerpt || '').slice(0, 110))}</span></span></a>`).join('')
     : L.frame(`<p class="empty">No stories yet. The first ones will appear here.</p>`, '');
-  el.querySelector('.lclubs').innerHTML = clubs.map(c => `<a class="pcard" href="#community/${E(c.slug)}" style="--pc:#0891b2">${ico('community', 'picon')}<span class="pctext"><b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}<span>${E(c.description || '')}</span></span></a>`).join('');
+  el.querySelector('.lclubs').innerHTML = clubs.map(c => `<a class="pcard" href="#community/${E(c.slug)}" style="--pc:#8a4a7a">${ico('community', 'picon')}<span class="pctext"><b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}<span>${E(c.description || '')}</span></span></a>`).join('');
   el.querySelector('.lnews').innerHTML = news.length ? news.slice(0, 3).map(STEM.noticeHTML).join('') : '<p class="empty">No notices yet.</p>';
 });
 })();

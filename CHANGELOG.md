@@ -9,6 +9,15 @@ Four stages, each with its own entry below. **Four migrations are waiting to be 
 4. **Hardening:** visitors lose 29 account-only functions, 99 rules use `(select auth.uid())`, every foreign key is indexed, error reporting (off by default), checks with time limits, setup guide.
 Not finished or not tried live: see the final report (live Storage and Realtime, Chapa, Jitsi recording, native-reader review of Amharic and Afaan Oromoo, overlapping-rule merge).
 
+## Askolar 3.2: the library layout and a cleaner day and night (December 2026)
+
+No database change.
+- **Books and exams is arranged like a library.** A shelf index (Textbooks, Teacher guides, National exam, Curriculum, Guides, with counts) sits beside the shelves; on a phone it becomes a row of chips that stays under the header. Textbooks are grouped by subject, STEM first, and each book is a tile with a coloured spine for its subject, a grade badge, the source and one button. The filters, search, sharing and review panels work as before.
+- Tiles no longer repeat the same long note; the Ministry portal hint is said once on the Textbooks shelf. On a phone each book is a compact two-line row.
+- **Day and night.** The small grey text on book tiles used a colour that did not exist, so at night it fell back to a fixed grey that was too faint; it now follows the theme (contrast checked in both themes). The page banner no longer has a stray indigo line (it follows the accent colour). A bug in `tools/build_skins.py` wrote broken border colours (`--line:D`) in the plain-colour fallback for older phones; fixed and regenerated.
+- **Home pages.** The public home and the signed-in home no longer carry the old blue, purple and rose accents: the "learner's journey" steps, the quick tiles, the My Space colour (the left-menu highlight is now green) and the Explore colour use the five product colours plus one plum for Explore. The six product cards on the public home sit in one row. The bell icon was white on the light header and could not be seen in the day theme; it now follows the text colour, and unread notices use the accent instead of a blue tint. Four quick tiles sit in a tidy 2 by 2 grid instead of leaving one on its own.
+- Tests: `regression_books.py` now also checks the shelves, the subject groups, the shelf buttons, text contrast in day and night and the 380 px layout.
+
 ## Askolar 3.2: choose the look of the site (December 2026)
 
 No database change. The admin picks the look in Admin, Site and branding, "Look of the site", and it is saved with the existing branding setting (`app_settings` key `brand`, field `skin`), so demo mode and the live site work the same way.

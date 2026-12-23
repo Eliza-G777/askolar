@@ -1045,15 +1045,15 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 
 /* Notification bell (header) */
 #bellBtn{position:relative}
-.bell{position:relative;width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
-.bell:hover{background:rgba(255,255,255,.12)}.bell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bell{position:relative;width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.bell:hover{background:var(--surface)}.bell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bell .count{position:absolute;top:5px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--yel);color:#141a2c;font-size:11.5px;font-weight:700;display:grid;place-items:center;line-height:1}
 .bellpanel{position:absolute;right:0;top:calc(100% + 8px);width:min(380px,92vw);max-height:min(70vh,520px);overflow:auto;background:var(--glass);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,.18);z-index:30}
 .bellpanel header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--glass)}
 .bellpanel header b{font-size:15px}
 .bellpanel ul{list-style:none;margin:0;padding:0}
 .bellpanel li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.bellpanel li.unread{background:light-dark(#f3f6ff,#17223d)}
+.bellpanel li.unread{background:color-mix(in srgb,var(--ac) 9%,var(--glow2,var(--card)))}
 .bellpanel li a,.bellpanel li .t{text-decoration:none;font-weight:600;font-size:14.5px}
 .bellpanel li p{grid-column:1/-1;margin:0;color:var(--mut);font-size:14px}
 .bellpanel li time{grid-column:1/-1;font-size:12.5px;color:var(--mut)}

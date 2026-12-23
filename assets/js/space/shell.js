@@ -48,7 +48,7 @@ const inSchool = () => !!STEM.state.mySchool, isSA = () => !!STEM.state.mySchool
 const inSchool2 = () => !!STEM.state.mySchool || !!(STEM.state.user && STEM.state.user.school_id);
 const isSubject = r => STEM.state.subjects.some(s => s.id === r), isLab = r => STEM.state.labs.some(l => l.id === r);
 const APPS = STEM.APPS = {
-  home: { name: 'My Space', color: '#4338ca', icon: 'user', roles: EVERY, groups: [
+  home: { name: 'My Space', color: '#0f5a3d', icon: 'user', roles: EVERY, groups: [
     { items: [it('overview', 'Home', 'home', '#dashboard', EVERY), it('space', 'My Space', 'user', '#my/home/space', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
       it('profile', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username) }), it('achievements', 'Certificates', 'award', '#certificates', LEARNER), it('family', 'My family', 'users', '#my/home/family', STUDENT), it('settings', 'Account settings', 'gear', '#my/home/settings', EVERY)] }] },
   // Parents: their children's report cards, attendance and classes (linked with a family code), and tutoring
@@ -85,7 +85,7 @@ const APPS = STEM.APPS = {
     { title: 'School', roles: SCHOOL, when: inSchool, items: [it('school', 'My school', 'school', '#my/school', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL),
       it('teachers', 'Teachers and students', 'users', '#my/school/people', SCHOOL)] }] },
   // A school's own space: its public site, pages, notices and people (school admins manage it; teachers see it)
-  school: { name: 'My school', color: '#7c3aed', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, groups: [
+  school: { name: 'My school', color: '#3f51a0', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL), it('overview', 'Home', 'home', '#my/school', STUDENT)] },
     { title: 'My school', roles: STUDENT, items: [it('calendar', 'School calendar', 'calendar', '#my/school/calendar', STUDENT), it('notices', 'Notices', 'megaphone', '#my/school/notices', STUDENT),
       it('site', 'The school\'s site', 'globe', '#my/school/public', STUDENT), it('clubs', 'Clubs', 'users', '#my/school/clubs', STUDENT)] },
@@ -137,7 +137,7 @@ const allowed = (x, r = role()) => (!x.roles || x.roles.includes(r)) && (!x.when
 const groupsFor = (app, r = role()) => app.groups.filter(g => allowed(g, r)).map(g => ({ ...g, items: g.items.filter(i => allowed(i, r)) })).filter(g => g.items.length);
 STEM.shell = { APPS, groupsFor, allowed };
 // "My school" takes the school's name and colour
-STEM.shell.applySchool = () => { const sc = STEM.state.mySchool; APPS.school.name = sc ? sc.name : 'My school'; APPS.school.color = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#7c3aed'; };
+STEM.shell.applySchool = () => { const sc = STEM.state.mySchool; APPS.school.name = sc ? sc.name : 'My school'; APPS.school.color = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#3f51a0'; };
 // The products this person can open in the switcher (switched-off products are left out; preview ones show "soon")
 // The phone tab bar: the product itself, two of its main sections, Search and Menu (the same layout in every product)
 const TABS = { home: ['overview', 'notifications', 'settings'], studio: ['labs', 'projects', 'teach', 'mylabs'], tutors: ['requests', 'courses', 'mine', 'places'],

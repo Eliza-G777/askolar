@@ -18,7 +18,7 @@ const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 const day = iso => { const d = new Date(iso); return isNaN(d) ? null : d; };
 const ago = iso => D.ago ? D.ago(iso) : ui.fmtDate(iso);
 const due = d => { if (!d) return ['No due date', '']; const n = Math.round((Date.parse(d) - Date.now()) / 864e5); return n < 0 ? [`Overdue ${-n} d`, 'red'] : n === 0 ? ['Due today', 'amber'] : n === 1 ? ['Due tomorrow', 'amber'] : [`Due in ${n} days`, '']; };
-const ring = (p, label, size = 96, color = 'var(--pc,#4f46e5)') => `<span class="hring" style="--p:${p};--rc:${color};width:${size}px;height:${size}px"><b>${label}</b></span>`;
+const ring = (p, label, size = 96, color = 'var(--pc,#3f51a0)') => `<span class="hring" style="--p:${p};--rc:${color};width:${size}px;height:${size}px"><b>${label}</b></span>`;
 
 /* ---------- Everything a learner has done, as dated events (the Journey) ---------- */
 STEM.journeyData = async () => {
@@ -30,11 +30,11 @@ STEM.journeyData = async () => {
   prog.forEach(p => { const l = lab(p.lab_id); if (!l) return; const s = subj(l.subject_id);
     ev.push({ at: p.first_at || p.last_at, kind: 'lab', icon: 'flask', color: s.color, title: `Opened ${l.title}`, sub: s.name, href: '#' + l.id });
     if (p.completed) ev.push({ at: p.last_at, kind: 'done', icon: 'check', color: '#16a34a', title: `Finished ${l.title}`, sub: s.name, href: '#' + l.id, big: true }); });
-  certs.forEach(c => ev.push({ at: c.issued_at, kind: 'cert', icon: 'award', color: '#7c3aed', title: `Certificate: ${ui.levelName(c.subject_id, c.level)} · ${c.title || subj(c.subject_id).name}`, sub: 'Code ' + c.code, href: '#certificates', big: true }));
-  projects.forEach(p => ev.push({ at: p.created_at || p.updated_at, kind: 'project', icon: 'cube', color: '#ea580c', title: `Made ${p.title || 'a project'}`, sub: p.is_public ? 'Published' : 'Draft', href: '#project-' + p.id }));
-  subs.forEach(s => ev.push({ at: s.submitted_at, kind: 'work', icon: 'file', color: '#4f46e5', title: s.grade != null ? 'Work marked' : 'Handed in work', sub: s.grade != null ? `Grade ${s.grade}` : 'Waiting for the teacher', href: '#assignment-' + s.assignment_id }));
-  attempts.forEach(a => ev.push({ at: a.submitted_at || a.created_at, kind: 'exam', icon: 'edit', color: '#0891b2', title: `Exam: ${Math.round(+a.percent || pct(a.score, a.max_score))}%`, sub: a.passed ? 'Passed' : 'Keep practising', href: '#exams', big: !!a.passed }));
-  comps.filter(c => c.mine).forEach(c => ev.push({ at: c.starts_at, kind: 'comp', icon: 'trophy', color: '#e11d48', title: `Competed: ${c.title}`, sub: c.mine === 'joined' ? 'Joined' : 'Handed in', href: '#competition/' + c.id, big: c.mine !== 'joined' }));
+  certs.forEach(c => ev.push({ at: c.issued_at, kind: 'cert', icon: 'award', color: '#3f51a0', title: `Certificate: ${ui.levelName(c.subject_id, c.level)} · ${c.title || subj(c.subject_id).name}`, sub: 'Code ' + c.code, href: '#certificates', big: true }));
+  projects.forEach(p => ev.push({ at: p.created_at || p.updated_at, kind: 'project', icon: 'cube', color: '#c2701b', title: `Made ${p.title || 'a project'}`, sub: p.is_public ? 'Published' : 'Draft', href: '#project-' + p.id }));
+  subs.forEach(s => ev.push({ at: s.submitted_at, kind: 'work', icon: 'file', color: '#3f51a0', title: s.grade != null ? 'Work marked' : 'Handed in work', sub: s.grade != null ? `Grade ${s.grade}` : 'Waiting for the teacher', href: '#assignment-' + s.assignment_id }));
+  attempts.forEach(a => ev.push({ at: a.submitted_at || a.created_at, kind: 'exam', icon: 'edit', color: '#8a4a7a', title: `Exam: ${Math.round(+a.percent || pct(a.score, a.max_score))}%`, sub: a.passed ? 'Passed' : 'Keep practising', href: '#exams', big: !!a.passed }));
+  comps.filter(c => c.mine).forEach(c => ev.push({ at: c.starts_at, kind: 'comp', icon: 'trophy', color: '#b5452f', title: `Competed: ${c.title}`, sub: c.mine === 'joined' ? 'Joined' : 'Handed in', href: '#competition/' + c.id, big: c.mine !== 'joined' }));
   return { ev: ev.filter(e => day(e.at)).sort((a, b) => day(a.at) - day(b.at)), prog, certs, projects, subs, attempts, comps, labs };
 };
 
@@ -52,7 +52,7 @@ const timeline = (ev, maxWeeks = 10) => {
   const dots = pts.map(e => { const px = x(+day(e.at)); return `<a href="${E(e.href)}" class="tdot${e.big ? ' big' : ''}" style="--c:${e.color}" transform="translate(${px.toFixed(1)} ${y(px).toFixed(1)})"><title>${E(e.title)} · ${E(ui.fmtDate(e.at))}</title><circle r="${e.big ? 9 : 6}"/></a>`; }).join('');
   const months = []; for (let t = start; t <= Date.now(); t += 7 * 864e5 * (weeks > 5 ? 2 : 1)) months.push(`<text x="${x(t).toFixed(1)}" y="180" class="tlab">${new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</text>`);
   return `<svg class="jline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your learning over the last ${weeks} weeks: ${pts.length} steps">
-    <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+    <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#3f51a0"/></linearGradient></defs>
     <path d="${d}" class="jpath"/>${months.join('')}${dots}
     <g transform="translate(${nowX.toFixed(1)} ${y(nowX).toFixed(1)})" class="jnow"><circle r="12"/><text y="-20" text-anchor="middle">Today</text></g></svg>`;
 };
@@ -80,8 +80,8 @@ const studentHome = async (el, u) => {
     <section class="hhero"><div><p class="hkick">${E(u.grade ? u.grade + ' · ' : '')}${sc ? E(sc.name) + STEM.demoTag(sc) : 'Your learning space'}</p><h2>${hello()}, ${first(u)}!</h2>
       <div class="hpick"><small>${hero.kick}</small><b>${hero.title}</b><span>${hero.sub}</span></div><a class="btn hbtn" href="${E(hero.href)}">${hero.cta} ${ico('arrow')}</a></div>
       <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('flask')}</div></section>
-    <div class="htiles">${tile('#my/academy', 'academy', '#4f46e5', `${todo.length} to do`, 'Learn')}${tile('#my/labs', 'flask', '#2563eb', `${done}/${labs.length} labs finished`, 'Labs')}
-      ${tile('#my/labs', 'cube', '#ea580c', `${J.projects.length} project${J.projects.length === 1 ? '' : 's'}`, 'Studio')}${tile('#my/explore', 'compass', '#e11d48', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Explore')}</div>
+    <div class="htiles">${tile('#my/academy', 'academy', '#3f51a0', `${todo.length} to do`, 'Learn')}${tile('#my/labs', 'flask', '#1b6f8f', `${done}/${labs.length} labs finished`, 'Labs')}
+      ${tile('#my/labs', 'cube', '#c2701b', `${J.projects.length} project${J.projects.length === 1 ? '' : 's'}`, 'Studio')}${tile('#my/explore', 'compass', '#b5452f', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Explore')}</div>
     <section class="hsec"><div class="hsh"><h3>Continue learning</h3><a href="#my/labs/mylabs">All →</a></div>
       ${recent.length ? `<div class="hconts">${recent.slice(0, 3).map(card).join('')}</div>` : D.empty('Labs you open appear here, with your progress.', '<a class="btn sm" href="#my/labs/labs">Find a lab</a>')}</section>
     <section class="hsec"><div class="hsh"><h3>Coming up</h3><a href="#my/academy/assignments">View all →</a></div>
@@ -110,10 +110,10 @@ const teacherHome = async (el, u) => {
       <div class="hpick"><small>Today</small><b>${tomark.length ? `${tomark.length} piece${tomark.length === 1 ? '' : 's'} of work to mark` : 'All work is marked'}</b><span>${mine.length} class${mine.length === 1 ? '' : 'es'}${events.length ? ` · next: ${E(events[0].title)}` : ''}</span></div>
       <div class="row">${tomark.length ? `<a class="btn hbtn" href="#my/academy/marking">Mark work ${ico('arrow')}</a>` : ''}${sc ? `<a class="btn hbtn2" href="#my/academy/attendance">Take attendance</a>` : `<a class="btn hbtn2" href="#learn">Build an activity</a>`}</div></div>
       <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('users')}</div></section>
-    <div class="htiles">${[['#classes', 'users', '#4f46e5', `${mine.length} active`, 'Classes'], ['#my/academy/marking', 'check', '#d97706', `${tomark.length} waiting`, 'Marking'], ['#learn', 'book', '#0f766e', 'Lessons, labs, quizzes', 'Activities'], ['#my/labs/teach', 'flask', '#2563eb', 'Assign a lab', 'Labs']]
+    <div class="htiles">${[['#classes', 'users', '#3f51a0', `${mine.length} active`, 'Classes'], ['#my/academy/marking', 'check', '#d97706', `${tomark.length} waiting`, 'Marking'], ['#learn', 'book', '#0f766e', 'Lessons, labs, quizzes', 'Activities'], ['#my/labs/teach', 'flask', '#1b6f8f', 'Assign a lab', 'Labs']]
       .map(([h, i, c, a, b]) => `<a class="htile" href="${h}" style="--pc:${c}"><span class="hti">${ico(i)}</span><span><small>${a}</small><b>${b}</b></span>${ico('arrow', 'hta')}</a>`).join('')}</div>
     <section class="hsec"><div class="hsh"><h3>Your classes</h3><a href="#classes">All →</a></div>
-      ${mine.length ? `<div class="hconts">${mine.slice(0, 3).map((c, i) => `<a class="ccont" href="#class-${E(c.id)}" style="--pc:${['#4f46e5', '#0891b2', '#ea580c'][i % 3]}"><span class="ccvis">${ico('users')}<i></i><i></i></span><span class="cctag">${E(c.subject || 'Class')}</span><b>${E(c.name)}</b><small>Code ${E(c.code || '')}</small></a>`).join('')}</div>`
+      ${mine.length ? `<div class="hconts">${mine.slice(0, 3).map((c, i) => `<a class="ccont" href="#class-${E(c.id)}" style="--pc:${['#3f51a0', '#8a4a7a', '#c2701b'][i % 3]}"><span class="ccvis">${ico('users')}<i></i><i></i></span><span class="cctag">${E(c.subject || 'Class')}</span><b>${E(c.name)}</b><small>Code ${E(c.code || '')}</small></a>`).join('')}</div>`
         : D.empty('Make your first class and share its code with your students.', '<a class="btn sm" href="#classes">New class</a>')}</section>
     <section class="hsec"><div class="hsh"><h3>Students who may need help</h3><a href="#my/academy/reports">Reports →</a></div>
       ${low.length ? `<div class="htable">${low.slice(0, 5).map(a => `<a href="#results-${E(a.exam_id)}"><span class="htk">${ico('user')}</span><span><b>${E(who(a.user_id))}</b><small>Exam score</small></span>${D.chip(Math.round(+a.percent || 0) + '%', 'red')}<span class="hst">${E(ago(a.submitted_at || a.created_at))}</span></a>`).join('')}</div>` : D.empty('No low exam scores. Everyone is on track.', '')}</section></div>
@@ -168,7 +168,7 @@ P.home.journey = async (el, u) => {
   el.innerHTML = D.head('My Journey', 'Everything you opened, finished, made and won, on one line.') + `
     <section class="jcard"><div class="jtop"><div><p class="hkick">Your learning, step by step</p><h3>${J.ev.length ? `${J.ev.length} steps on your journey` : 'Your journey starts with your first lab'}</h3></div>
       <div class="jcounts">${counts.map(([i, n, t]) => `<span>${ico(i)}<b>${n}</b><small>${t}</small></span>`).join('')}</div></div>${timeline(J.ev)}
-      <div class="jlegend">${[['#2563eb', 'Opened a lab'], ['#16a34a', 'Finished'], ['#ea580c', 'Project'], ['#4f46e5', 'Work'], ['#0891b2', 'Exam'], ['#7c3aed', 'Certificate'], ['#e11d48', 'Competition']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div></section>
+      <div class="jlegend">${[['#1b6f8f', 'Opened a lab'], ['#16a34a', 'Finished'], ['#c2701b', 'Project'], ['#3f51a0', 'Work'], ['#8a4a7a', 'Exam'], ['#3f51a0', 'Certificate'], ['#b5452f', 'Competition']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div></section>
     <div class="jgrid">
       <section class="jbox"><h3>Next to do</h3>${todo.length ? `<ul class="jtodo">${todo.slice(0, 4).map(w => { const [t, tone] = due(w.due); return `<li><a href="${E(w.href)}"><b>${E(w.title)}</b><small>${E(w.cls || '')}</small></a>${D.chip(t, tone)}</li>`; }).join('')}</ul>` : '<p class="note">Nothing with a due date. Look in Explore for a competition.</p>'}</section>
       <section class="jbox"><h3>Skills by subject</h3><ul class="jskills">${bySub.map(x => `<li style="--pc:${x.s.color}">${ring(pct(x.d, x.n), pct(x.d, x.n) + '%', 52, x.s.color)}<span><b>${E(x.s.name)}</b><small>${x.d} of ${x.n} labs</small></span></li>`).join('')}</ul></section>

@@ -11,9 +11,9 @@ const P = STEM.PRODUCTS = [
   { id: 'tutors',     path: 'tutors',     pub: '#tutors',       bar: 1, name: 'Tutors',   short: 'Tutors',   am: 'አስጠኚዎች',   color: '#2d7a4f', line: 'Find a checked tutor for lessons online or at home.' },
   { id: 'challenges', path: 'challenges', pub: '#competitions', bar: 1, name: 'Compete',  short: 'Compete',  am: 'ውድድሮች',    color: '#b5452f', line: 'Quizzes and hackathons in any subject, for you or your school.' },
   { id: 'school',     path: 'school',     pub: '#schools',      bar: 1, name: 'Schools',  short: 'Schools',  am: 'ትምህርት ቤቶች', color: '#8a5a12', line: 'Your school: classes, attendance, marks, report cards and parents.' },
-  { id: 'explore',    path: 'explore',    pub: '#explore',               name: 'Explore',  short: 'Explore',  am: 'ያስሱ',      color: '#0891b2', line: 'Clubs, stories and learning together, safely.' },
+  { id: 'explore',    path: 'explore',    pub: '#explore',               name: 'Explore',  short: 'Explore',  am: 'ያስሱ',      color: '#8a4a7a', line: 'Clubs, stories and learning together, safely.' },
   // Part of Explore: it keeps its own page and switch, but is not a separate product in the menus
-  { id: 'community',  path: 'community',  pub: '#community',    sub: 'explore', name: 'Community', short: 'Community', am: 'ማኅበረሰብ', color: '#0891b2', line: 'Clubs, stories and learning together, safely.' }
+  { id: 'community',  path: 'community',  pub: '#community',    sub: 'explore', name: 'Community', short: 'Community', am: 'ማኅበረሰብ', color: '#8a4a7a', line: 'Clubs, stories and learning together, safely.' }
 ];
 STEM.productPath = id => (P.find(p => p.id === id) || {}).path || id;
 // Projects became part of Studio (labs and projects together). Old #projects links still work.
