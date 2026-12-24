@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch()
         pg = await br.new_page(viewport={'width': 1366, 'height': 900})
-        await local_only(pg, B)
+        await local_only(pg.context, B)   # the context, not the page: the SQL and Python engines load in workers, which a page-level block does not cover
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         async def go(r, t=1200): await pg.goto(B + '#' + r); await pg.wait_for_timeout(t)
