@@ -2,6 +2,15 @@
 
 ## Askolar 3.3 (in progress): simpler and calmer, review in `docs/review/`
 
+**Part 3, merges and removals (done).** No database change.
+- **One Notices page.** Teachers and school admins get the notice editor at `#my/school/notices`; students get the list. **Old link:** `#my/school/news` redirects there. The menus list "Notices" once.
+- **One Clubs page.** The school's own Clubs page is gone because the Clubs page in Community already lists the school's clubs first. **Old link:** `#my/school/clubs` redirects to `#my/community/clubs`; the separate "Clubs" menu item is removed.
+- **"Set a challenge"** is no longer repeated in the Labs menu; it lives in Compete (the page `#my/challenges/create` is unchanged).
+- **Sign-up switches on the Askolar team's page** (Users): independent teachers, schools, tutors and parents, beside students and teachers. These settings already existed and are read by the sign-up function and the demo; only the screen was missing. No migration.
+- Already true, so not changed: `#my/studio` already redirects into Labs (to `#my/labs/projects`).
+- Not done on purpose: tutor courses and courses keep two pages (public shop window and member classroom); the visible "Brana" leftovers turned out to be one CAD export label and unused dictionary entries, so I left them for the translation clean-up.
+- `tests/e2e/regression_merges3.py` (13 checks).
+
 **Part 2, navigation and homes (done).** No database change.
 - The student home has one greeting, four tiles (Learn, Labs, Compete, Tutors; the stale Studio tile and the Explore tile are gone) and a progress card called "Your progress".
 - "My Space" is gone: the Home menu is called **Home**, the page of links it opened is removed (everything on it is in the Home menu), and the side footer no longer repeats Home and My Space. **Old link:** `#my/home/space` now opens the person's home (`#dashboard`, `#my/family`, `#my/school`, `#my/tutors` or `#my/admin`). The phone "Me" tab opens account settings.
@@ -15,6 +24,15 @@
 - Fixed the unreadable "Create a free account" button on tutor course pages (white text on a cream button).
 - New test `tests/e2e/regression_foundations.py` (15 checks).
 - Not changed: `deleteClass` stays (it is the only way to delete a class); the four stylesheets are not yet merged into layers, buttons are not yet one class, and the design tokens are not yet added. These move to later parts.
+
+### Part 4 (started): more elegant type and theme
+- Headings now prefer Iowan Old Style / Palatino (Georgia as fallback), at weight 600 with balanced line breaks, and body text has a calmer line height, tabular figures and better paragraph wrapping. No new font is downloaded. Amharic keeps its own font. Made in `tools/build_skins.py`; `assets/css/askolar.css` is regenerated.
+- Screen fixes found by looking at every kind of person's main screens (new `tests/e2e/regression_part4.py`, 14 checks):
+  - The challenges card ("Ready for the next one?") had lost its side padding to a second `.chero` style meant for the competitions banner. It now has its own classes (`cdhero`, `cdstats`).
+  - Leaderboard and list avatars show readable initials again (the Askolar gradient stays on the dashboard greeting circle only).
+  - The school badge in the top bar is a rounded square, and it is hidden inside the school product, where the school name is already in the switcher (`body[data-app]` is set by the shell).
+  - Calendar rows wrap their badges under the title instead of squeezing the title to "Teac...".
+  - Settings: a label and its hint sit on two lines. "All →" in panel headers stays on one line on phones.
 
 ## Askolar 3.2 in one page (December 2026)
 

@@ -100,7 +100,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .slabel{grid-area:l;font-size:13.5px;color:var(--mut)}.ssub{grid-area:s;font-size:12.5px;color:var(--mut)}
 .dash .panel{display:block;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh1);overflow:hidden}
 .dash .panel>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
-.dash .panel>header h3{font-size:16px;margin:0;font-weight:650}.dash .panel>header a{font-size:13.5px;text-decoration:none;color:var(--ac);font-weight:550}
+.dash .panel>header h3{font-size:16px;margin:0;font-weight:650}.dash .panel>header a{font-size:13.5px;text-decoration:none;color:var(--ac);font-weight:550;white-space:nowrap;flex:none}.dash .panel>header h3{min-width:0}
 .dash .pbody{padding:16px 18px}.dash .pbody>:last-child{margin-bottom:0}
 .dash .pbody:has(>.drows),.dash .pbody:has(>.scroll),.dash .pbody:has(>.board){padding:6px 8px}
 .dash .panel .scroll table{margin:0}
@@ -159,7 +159,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .fbacks{display:grid;gap:12px}
 .fback{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
 .fback blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--pc);background:var(--soft);border-radius:0 8px 8px 0}
-.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.setrow+.setrow{border-top:1px solid var(--line2)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.setrow+.setrow{border-top:1px solid var(--line2)}.setrow b,.setrow small{display:block}.setrow small{color:var(--mut);font-weight:400;margin-top:2px}
 .sset{display:grid;gap:12px;max-width:560px}.sset label{display:grid;gap:4px;font-size:14px;font-weight:550}
 .sset input,.sset textarea{font:inherit;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
 .soonpanel{border-style:dashed!important}
@@ -167,10 +167,10 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .dash .tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line2)}
 .atab{display:block}
 /* Challenges */
-.chero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:24px 26px;border-radius:16px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#3b1a5a 0%,transparent 55%),linear-gradient(120deg,#0b1b4d,#5b1031 140%)}
-.chero h3{color:#fff;font-size:22px;margin:0 0 4px}.chero p{color:#d8def0;margin:0 0 12px}
-.cstats{display:flex;gap:10px;flex-wrap:wrap}.cstats div{min-width:110px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
-.cstats b{display:block;font-size:24px;font-weight:700}.cstats span{font-size:12.5px;color:#cbd3ea}
+.cdhero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:24px 26px;border-radius:16px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#3b1a5a 0%,transparent 55%),linear-gradient(120deg,#0b1b4d,#5b1031 140%)}
+.cdhero h3{color:#fff;font-size:22px;margin:0 0 4px}.cdhero p{color:#d8def0;margin:0 0 12px}
+.cdstats{display:flex;gap:10px;flex-wrap:wrap}.cdstats div{min-width:110px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.cdstats b{display:block;font-size:24px;font-weight:700}.cdstats span{font-size:12.5px;color:#cbd3ea}
 .pts{color:#e11d48;font-weight:650}
 .board{list-style:none;margin:0;padding:0;display:grid}
 .board li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px}.board li+li{border-top:1px solid var(--line2)}
@@ -314,7 +314,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .sprog>a{display:grid;gap:6px;padding:8px 6px;border-radius:10px;text-decoration:none;--pc:var(--c)}
 .sprog>a:hover{background:var(--soft)}
 .sprog>a>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sprog b{font-weight:550;color:var(--ink);font-size:14.5px}.sprog small{color:var(--mut);font-size:12.5px}
-.chero .btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.cdhero .btn.ghost,.chero .btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .phead .pacts{flex-direction:row;align-items:center;margin:0;border:0;padding:0}
 .lhero .lhvis{margin-bottom:12px}
 
@@ -711,6 +711,8 @@ a.tcard:hover{border-color:var(--tc);box-shadow:0 8px 22px rgba(15,23,42,.08)}
 .plain2{margin:0;padding-left:22px;display:grid;gap:4px}
 .evlist .evdate{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;align-content:center;flex:none;background:color-mix(in srgb,var(--pc,#8a5a12) 11%,var(--panel));color:var(--pc,#8a5a12);line-height:1}
 .evlist .evdate b{font-size:17px}.evlist .evdate small{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.evlist li>div{flex-wrap:wrap}.evlist .rtext{flex:1 1 150px;min-width:0}
+body[data-app=school] #acctBtn .schip{display:none!important}
 .evlist li.past{opacity:.6}.evlist .rside{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .pastev summary{cursor:pointer;padding:12px 16px;font-weight:600}
 .sacad{margin-top:20px}
@@ -777,7 +779,7 @@ article.sim:fullscreen{background:var(--bg);overflow:auto;padding:24px}
 @media(min-width:761px){#acctBtn{display:flex;align-items:center;gap:8px}}
 .schip{margin-inline-end:8px;vertical-align:middle;display:inline-flex;align-items:center;gap:7px;max-width:220px;padding:3px 10px 3px 3px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:550;min-height:36px}
 .schip:hover{border-color:var(--sc)}
-.schip img,.schipl{width:28px;height:28px;border-radius:50%;object-fit:contain;flex:none;background:var(--panel)}
+.schip img,.schipl{width:28px;height:28px;border-radius:8px;object-fit:contain;flex:none;background:var(--panel)}
 .schipl{display:grid;place-items:center;background:var(--sc);color:var(--son);font-weight:700;font-size:14px}
 .schipn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:1100px){.schipn{display:none}.schip{padding:3px}}

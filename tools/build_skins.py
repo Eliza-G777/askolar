@@ -4,7 +4,7 @@
 Each value is (light, dark). The first skin is the default."""
 import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SERIF = 'Georgia,"Iowan Old Style","Palatino Linotype","Noto Serif",serif'
+SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif",serif'
 SKINS = {
  'askolar': dict(name='Askolar', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
    bg=('#fbf7ee','#0d1712'), ink=('#1d2a22','#ece8dc'), mut=('#5b685f','#a6b3a8'), surface=('#f3ecdd','#122019'), card=('#f6f0e2','#152a20'), line=('#e4dac5','#27392e'), glass=('#fffdf8','#18291f'),
@@ -53,7 +53,10 @@ for k, s in SKINS.items():
 out.append('}')
 out.append('''::selection{background:var(--yel);color:var(--onyel)}
 /* headings use the skin's heading font, but Amharic keeps its own font (the serif has no Ethiopic letters) */
-h1,h2,h3,.band h1,.lhero h1,.lsh h1,.lsec h2,.dhead h1{font-family:var(--font-head);letter-spacing:-.012em}
+h1,h2,h3,.band h1,.lhero h1,.lsh h1,.lsec h2,.dhead h1{font-family:var(--font-head);letter-spacing:-.014em;font-weight:600;line-height:1.18;text-wrap:balance}
+body{line-height:1.55;font-variant-numeric:tabular-nums;text-rendering:optimizeLegibility}
+p,li{text-wrap:pretty}
+.muted,.mut,small{letter-spacing:.005em}
 :lang(am) h1,:lang(am) h2,:lang(am) h3,html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{font-family:var(--font);letter-spacing:0}
 .dash h3,.panel h3,.card h3,.ppcard b{font-family:var(--font);font-weight:650}
 .brand b,.bname b{font-family:var(--font-head);letter-spacing:-.01em}
@@ -62,7 +65,7 @@ header.top{border-bottom:3px solid transparent;border-image:linear-gradient(90de
 /* front pages */
 .lhero{background:radial-gradient(60% 80% at 100% 0%,color-mix(in srgb,var(--pc,var(--yel)) 40%,transparent) 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,rgba(var(--glow),.22),transparent 70%),linear-gradient(160deg,var(--navy) 0%,color-mix(in srgb,var(--pc,var(--ac)) 45%,var(--navy)) 125%)}
 .lhero.home{--pc:var(--hero)}
-.avatar,.dtop span{background:linear-gradient(135deg,var(--brand),var(--gold))}
+.dtop span{background:linear-gradient(135deg,var(--brand),var(--gold));color:#fff}
 .lhero .hl{background:linear-gradient(90deg,#ffd25c,#f29b6b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lhero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--weave);opacity:.9}
 .lcta{background:radial-gradient(70% 120% at 100% 0%,color-mix(in srgb,var(--pc,var(--yel)) 45%,transparent),transparent 70%),linear-gradient(135deg,var(--navy),var(--navy2))}
