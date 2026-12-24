@@ -7,6 +7,7 @@ import '../config.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import 'exams.dart';
 
 /// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
 Future<bool> openWebsite(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}/$path'), mode: LaunchMode.externalApplication);
@@ -20,7 +21,7 @@ String dueText(AppState s, DateTime? due, DateTime now) {
   return s.t('dueIn').replaceAll('{n}', '$d');
 }
 
-enum _View { todo, marked, lectures, calendar, attendance, reports, classes }
+enum _View { todo, marked, lectures, calendar, attendance, reports, exams, classes }
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
@@ -70,6 +71,8 @@ class _LearnTabState extends State<LearnTab> {
     final m = e is ActionFailure ? e.message : _st.t('loadError');
     return m == 'locked' ? _st.t('answerLocked') : m;
   }
+
+  void _openExam(ExamInfo e) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamPage(state: s, source: _source, exam: e, onFinished: _refresh)));
 
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
@@ -208,6 +211,10 @@ class _LearnTabState extends State<LearnTab> {
           if (w.reports.isEmpty) EmptyNote(s.t('noReports')),
           for (final r in w.reports) ReportTile(state: s, term: r, onTap: () => _report(r)),
         ],
+      _View.exams => [
+          if (w.exams.isEmpty) EmptyNote(s.t('noExams')),
+          for (final e in w.exams) ExamTile(state: s, exam: e, onTap: () => _openExam(e)),
+        ],
       _View.classes => [
           if (w.classes.isEmpty) EmptyNote(s.t('noClasses')),
           Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
@@ -233,7 +240,7 @@ class _LearnTabState extends State<LearnTab> {
             for (final v in _View.values) Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
-                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.reports => 'reportCards', _View.classes => 'classes' })),
+                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.reports => 'reportCards', _View.exams => 'exams', _View.classes => 'classes' })),
                 selected: _view == v,
                 showCheckmark: false,
                 onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); },

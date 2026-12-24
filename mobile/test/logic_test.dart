@@ -161,6 +161,7 @@ void main() {
   labTests();
   familyTests();
   moreLabTests();
+  examTests();
   test('a username becomes name@domain like the website', () {
     expect(emailFor('  Liya ', 'askolar.app'), 'liya@askolar.app');
     expect(emailFor('liya@school.org', 'askolar.app'), 'liya@school.org');
@@ -495,5 +496,86 @@ void labTests() {
     expect(sims.length, 2);
     expect(sims.first.native, isTrue);
     expect(sims.last.native, isFalse);
+  });
+}
+
+const _stu = Profile(id: 'd', username: 'd', fullName: 'D', role: 'student');
+
+void examTests() {
+  group('exams', () {
+    test('the list row shows tries used, the best score and whether it was ever passed', () {
+      final e = ExamInfo.fromRows({'id': 'e', 'title': 'T', 'time_limit': 10, 'pass_mark': 60, 'max_attempts': 3}, [
+        {'percent': 40, 'passed': false}, {'percent': 72.5, 'passed': true}
+      ]);
+      expect(e.attemptsUsed, 2);
+      expect(e.bestPercent, 72.5);
+      expect(e.attemptsLeft, 1);
+      expect(e.canStart, isTrue);
+      expect(e.everPassed, isTrue);
+    });
+    test('no tries left, and 0 means unlimited practice', () {
+      final used = ExamInfo.fromRows({'id': 'e', 'title': 'T', 'max_attempts': 1}, [{'percent': 10, 'passed': false}]);
+      expect(used.canStart, isFalse);
+      expect(used.attemptsLeft, 0);
+      final free = ExamInfo.fromRows({'id': 'p', 'title': 'P', 'max_attempts': 0}, List.generate(9, (_) => {'percent': 5, 'passed': false}));
+      expect(free.unlimited, isTrue);
+      expect(free.canStart, isTrue);
+    });
+    test('get_exam_paper JSON becomes a paper without any answers', () {
+      final p = ExamPaper.fromJson({
+        'exam': {'id': 'e', 'title': 'T', 'time_limit': 5, 'pass_mark': 50, 'max_attempts': 2},
+        'attempts_used': 1,
+        'questions': [{'id': 'q1', 'question': 'Q?', 'options': ['a', 'b'], 'points': 3}, {'id': 'q2', 'question': 'R?', 'options': ['c', 'd']}],
+      });
+      expect(p.questions.length, 2);
+      expect(p.totalPoints, 4);
+      expect(p.exam.attemptsUsed, 1);
+      expect(p.exam.canStart, isTrue);
+    });
+    test('submit_exam JSON: chosen, right or wrong, and the key only when sent', () {
+      final r = ExamResult.fromJson({
+        'score': 2, 'max_score': 4, 'percent': 50.0, 'passed': false,
+        'detail': [{'id': 'q1', 'chosen': 1, 'correct': true}, {'id': 'q2', 'chosen': null, 'correct': false}],
+        'answers_key': {},
+      });
+      expect(r.rightCount, 1);
+      expect(r.chosen['q2'], isNull);
+      expect(r.showsAnswers, isFalse);
+      final k = ExamResult.fromJson({'score': 4, 'max_score': 4, 'percent': 100, 'passed': true, 'detail': [], 'answers_key': {'q1': 1, 'q2': 0}});
+      expect(k.showsAnswers, isTrue);
+      expect(k.key['q2'], 0);
+    });
+    test('sample exams: grading, tries, and answers shown only after the last try', () async {
+      final src = DemoSchoolWork(DateTime(2026, 12, 24));
+      var w = await src.load(_stu);
+      expect(w.exams.length, 2);
+      final paper = await src.examPaper('e1');
+      expect(paper.questions.length, 3);
+      // 3 questions worth 2 + 2 + 1: answer the first two right, the last wrong
+      final first = await src.submitExam('e1', {'q0': 1, 'q1': 2, 'q2': 0}, DateTime.now());
+      expect(first.score, 4);
+      expect(first.max, 5);
+      expect(first.percent, 80.0);
+      expect(first.passed, isTrue);
+      expect(first.showsAnswers, isFalse);   // 2 tries allowed: the key waits for the last one
+      final second = await src.submitExam('e1', {}, DateTime.now());
+      expect(second.percent, 0);
+      expect(second.passed, isFalse);
+      expect(second.showsAnswers, isTrue);
+      await expectLater(src.submitExam('e1', {}, DateTime.now()), throwsA(isA<ActionFailure>()));
+      w = await src.load(_stu);
+      final e1 = w.exams.firstWhere((e) => e.id == 'e1');
+      expect(e1.attemptsUsed, 2);
+      expect(e1.bestPercent, 80.0);
+      expect(e1.canStart, isFalse);
+    });
+    test('an unlimited practice exam always shows the answers', () async {
+      final src = DemoSchoolWork(DateTime(2026, 12, 24));
+      final r = await src.submitExam('e2', {'q0': 1}, DateTime.now());
+      expect(r.showsAnswers, isTrue);
+      expect(r.percent, 50.0);
+      expect(r.passed, isTrue);   // pass mark 50
+      expect((await src.load(_stu)).exams.firstWhere((e) => e.id == 'e2').canStart, isTrue);
+    });
   });
 }

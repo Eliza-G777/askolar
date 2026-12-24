@@ -129,6 +129,10 @@ abstract class SchoolWorkSource {
   Future<void> askLecture(Lecture l, String question);
   /// One published report card (null when it is not available to this person).
   Future<ReportCardData?> reportCard(Profile who, String termId);
+  /// The exam paper without its answers (the database refuses when the exam is not published or not for this person).
+  Future<ExamPaper> examPaper(String examId);
+  /// Hands in the answers (question id to the chosen option number). The database grades it and decides what to reveal.
+  Future<ExamResult> submitExam(String examId, Map<String, int> answers, DateTime started);
 }
 
 /// The person's own classes, assignments and hand-ins, read with their own login: the database rules decide what a student may see,
@@ -182,7 +186,33 @@ class LiveSchoolWork implements SchoolWorkSource {
         ]..sort((a, b) => (b.startsOn ?? DateTime(2000)).compareTo(a.startsOn ?? DateTime(2000)));
       }
     } catch (_) {}
-    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures, events: events, attendance: attendance, reports: reports);
+    var exams = <ExamInfo>[];
+    try {
+      final rows = List<Map<String, dynamic>>.from(await c.from('exams').select('id,title,subject_id,grade,description,time_limit,pass_mark,max_attempts').eq('published', true).order('created_at', ascending: false));
+      final tries = List<Map<String, dynamic>>.from(await c.from('attempts').select('exam_id,percent,passed').eq('user_id', who.id));
+      exams = [for (final e in rows) ExamInfo.fromRows(e, [for (final a in tries) if ('${a['exam_id']}' == '${e['id']}') a])];
+    } catch (_) {}
+    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures, events: events, attendance: attendance, reports: reports, exams: exams);
+  }
+
+  @override
+  Future<ExamPaper> examPaper(String examId) async {
+    try {
+      final r = await Supabase.instance.client.rpc('get_exam_paper', params: {'p_exam': examId});
+      return ExamPaper.fromJson(Map<String, dynamic>.from(r as Map));
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<ExamResult> submitExam(String examId, Map<String, int> answers, DateTime started) async {
+    try {
+      final r = await Supabase.instance.client.rpc('submit_exam', params: {'p_exam': examId, 'p_answers': answers, 'p_started': started.toUtc().toIso8601String()});
+      return ExamResult.fromJson(Map<String, dynamic>.from(r as Map));
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
   }
 
   @override
@@ -248,7 +278,56 @@ class DemoSchoolWork implements SchoolWorkSource {
   bool get isDemo => true;
   final List<String> questions = [];
   @override
-  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures(), events: _events(), attendance: _attendance(), reports: _reports());
+  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures(), events: _events(), attendance: _attendance(), reports: _reports(), exams: _examList());
+
+  // Sample exams. The sample answers stay in this class, as the real ones stay in the database.
+  static const _sample = {
+    'e1': (title: 'Motion and forces: quick check', minutes: 10, pass: 60, tries: 2, qs: [
+      ('What is the unit of force?', ['Joule', 'Newton', 'Watt', 'Pascal'], 1, 2),
+      ('A car speeds up from rest. Its acceleration is...', ['zero', 'constant speed', 'change in speed per second', 'distance per hour'], 2, 2),
+      ('Which is a vector?', ['Mass', 'Speed', 'Velocity', 'Time'], 2, 1),
+    ]),
+    'e2': (title: 'Algebra practice (unlimited)', minutes: 0, pass: 50, tries: 0, qs: [
+      ('Solve 2x + 3 = 11. x =', ['3', '4', '5', '7'], 1, 1),
+      ('Factorise x² − 9', ['(x − 3)(x + 3)', '(x − 9)(x + 1)', '(x − 3)²', 'x(x − 9)'], 0, 1),
+    ]),
+  };
+  final Map<String, List<Map<String, dynamic>>> _tries = {};
+  List<ExamInfo> _examList() => [
+        for (final e in _sample.entries)
+          ExamInfo.fromRows({'id': e.key, 'title': e.value.title, 'time_limit': e.value.minutes, 'pass_mark': e.value.pass, 'max_attempts': e.value.tries, 'description': 'Sample exam. Nothing here is saved to a real account.'}, _tries[e.key] ?? const [])
+      ];
+
+  @override
+  Future<ExamPaper> examPaper(String examId) async {
+    final e = _sample[examId];
+    if (e == null) throw const ActionFailure('This exam is not available');
+    final info = _examList().firstWhere((x) => x.id == examId);
+    return ExamPaper(exam: info, attemptsUsed: info.attemptsUsed, questions: [for (var i = 0; i < e.qs.length; i++) ExamQuestion(id: 'q$i', text: e.qs[i].$1, options: e.qs[i].$2, points: e.qs[i].$4)]);
+  }
+
+  @override
+  Future<ExamResult> submitExam(String examId, Map<String, int> answers, DateTime started) async {
+    final e = _sample[examId];
+    final info = _examList().where((x) => x.id == examId).firstOrNull;
+    if (e == null || info == null) throw const ActionFailure('This exam is not available');
+    if (!info.canStart) throw const ActionFailure('You have no attempts left for this exam');
+    final reveal = info.unlimited || info.attemptsUsed + 1 >= info.maxAttempts;
+    var s = 0, m = 0;
+    final chosen = <String, int?>{}, correct = <String, bool>{}, key = <String, int>{};
+    for (var i = 0; i < e.qs.length; i++) {
+      final q = e.qs[i], id = 'q$i', a = answers[id];
+      final ok = a != null && a == q.$3;
+      m += q.$4;
+      if (ok) s += q.$4;
+      chosen[id] = a;
+      correct[id] = ok;
+      if (reveal) key[id] = q.$3;
+    }
+    final pct = m == 0 ? 0.0 : (1000.0 * s / m).round() / 10;
+    (_tries[examId] ??= []).add({'percent': pct, 'passed': pct >= e.pass});
+    return ExamResult(score: s, max: m, percent: pct, passed: pct >= e.pass, chosen: chosen, correct: correct, key: key);
+  }
 
   List<ReportTerm> _reports() => [
         ReportTerm(termId: 't2', name: 'Term 2', startsOn: DateTime(_now.year, _now.month, 1).subtract(const Duration(days: 20)), publishedAt: _now.subtract(const Duration(days: 3))),

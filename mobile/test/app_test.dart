@@ -6,7 +6,7 @@ import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons, TextField;
+import 'package:material_ui/material_ui.dart' show AlertDialog, FilledButton, Icons, TextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -170,6 +170,80 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Grade 11 physics lab group'), findsOneWidget);
     expect(find.text('Physics · Grade 11'), findsOneWidget);
+  });
+
+  testWidgets('exams: list, rules, answer one at a time, hand in, see the result and the review', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Exams').last);
+    await t.tap(find.text('Exams').last);
+    await t.pumpAndSettle();
+    expect(find.text('Motion and forces: quick check'), findsOneWidget);
+    expect(find.text('Algebra practice (unlimited)'), findsOneWidget);
+    await t.tap(find.text('Motion and forces: quick check'));
+    await t.pumpAndSettle();
+    expect(find.text('Start exam'), findsOneWidget);
+    expect(find.text('10 min'), findsWidgets);
+    expect(find.text('60%'), findsOneWidget);
+    await t.tap(find.text('Start exam'));
+    await t.pumpAndSettle();
+    expect(find.text('What is the unit of force?'), findsOneWidget);
+    expect(find.text('Question 1 / 3  ·  2 points'), findsOneWidget);
+    expect(find.byKey(const Key('examClock')), findsOneWidget);
+    await t.tap(find.text('Newton'));
+    await t.pump();
+    await t.tap(find.text('Next'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('change in speed per second'));
+    await t.pump();
+    await t.tap(find.text('Next'));
+    await t.pumpAndSettle();
+    expect(find.text('Hand in exam'), findsOneWidget);
+    await t.tap(find.text('Mass'));   // wrong answer on the last question
+    await t.pump();
+    await t.tap(find.text('Hand in exam'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Hand in now?'), findsOneWidget);
+    await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Hand in exam')));
+    await t.pumpAndSettle();
+    expect(find.text('Your result'), findsOneWidget);
+    expect(find.byKey(const Key('examPercent')), findsOneWidget);
+    expect(find.text('80%'), findsOneWidget);
+    expect(find.text('Passed'), findsOneWidget);
+    // two tries are allowed, so the right answers are held back until the last one
+    expect(find.text('The right answers are shown after your last try.'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Back to exams'), 300);
+    await t.tap(find.text('Back to exams'));
+    await t.pumpAndSettle();
+    expect(find.text('80%'), findsOneWidget);   // best score now on the list row
+    expect(find.textContaining('Tries left: 1'), findsOneWidget);
+  });
+
+  testWidgets('leaving a running exam asks first, and nothing is handed in', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Exams').last);
+    await t.tap(find.text('Exams').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Algebra practice (unlimited)'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Start exam'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('examClock')), findsNothing);   // 0 minutes: no time limit, no clock
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('Leave the exam?'), findsOneWidget);
+    await t.tap(find.text('Keep going'));
+    await t.pumpAndSettle();
+    expect(find.text('Solve 2x + 3 = 11. x ='), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Leave'));
+    await t.pumpAndSettle();
+    expect(find.text('Algebra practice (unlimited)'), findsOneWidget);
+    expect(find.text('Start exam'), findsNothing);
   });
 
   testWidgets('tapping work opens its details: marks and feedback, or a hand-in button', (t) async {

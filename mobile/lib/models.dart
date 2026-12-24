@@ -175,13 +175,14 @@ class AttendanceSummary {
 }
 
 class SchoolWork {
-  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const [], this.events = const [], this.attendance = const [], this.reports = const []});
+  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const [], this.events = const [], this.attendance = const [], this.reports = const [], this.exams = const []});
   final List<ClassInfo> classes;
   final List<Work> work;
   final List<Lecture> lectures;
   final List<SchoolEvent> events;
   final List<AttendanceDay> attendance;
   final List<ReportTerm> reports;
+  final List<ExamInfo> exams;
 
   List<SchoolEvent> coming(DateTime now) => events.where((e) => e.isCurrentOrNext(now)).toList()..sort((a, b) => a.startsOn.compareTo(b.startsOn));
   AttendanceSummary get attendanceSummary => AttendanceSummary.of(attendance);
@@ -442,4 +443,94 @@ class TeacherData {
   final int publishedExams, attempts;
   final List<ExamAttemptRow> recent;
   int get students => classes.fold(0, (a, c) => a + c.students);
+}
+
+
+/// A published exam as the student sees it in the list: the rules, and how many tries are used and the best score so far.
+class ExamInfo {
+  const ExamInfo({required this.id, required this.title, this.subject = '', this.grade = '', this.description = '', this.minutes = 20, this.passMark = 60, this.maxAttempts = 1, this.attemptsUsed = 0, this.bestPercent, this.lastPassed = false});
+  final String id, title, subject, grade, description;
+  final int minutes, passMark, maxAttempts, attemptsUsed;
+  final double? bestPercent;
+  final bool lastPassed;
+
+  /// 0 means unlimited practice.
+  bool get unlimited => maxAttempts == 0;
+  bool get canStart => unlimited || attemptsUsed < maxAttempts;
+  int get attemptsLeft => unlimited ? -1 : (maxAttempts - attemptsUsed).clamp(0, maxAttempts);
+  bool get everPassed => bestPercent != null && bestPercent! >= passMark;
+
+  /// Builds the list row from an exam row and the person's own attempts of it.
+  static ExamInfo fromRows(Map<String, dynamic> e, List<Map<String, dynamic>> attempts) {
+    double? best;
+    var passed = false;
+    for (final a in attempts) {
+      final p = (a['percent'] as num?)?.toDouble();
+      if (p != null && (best == null || p > best)) best = p;
+      if (a['passed'] == true) passed = true;
+    }
+    return ExamInfo(
+      id: '${e['id']}', title: '${e['title'] ?? ''}', subject: '${e['subject_id'] ?? ''}', grade: '${e['grade'] ?? ''}', description: '${e['description'] ?? ''}',
+      minutes: (e['time_limit'] as num?)?.toInt() ?? 20, passMark: (e['pass_mark'] as num?)?.toInt() ?? 60, maxAttempts: (e['max_attempts'] as num?)?.toInt() ?? 1,
+      attemptsUsed: attempts.length, bestPercent: best, lastPassed: passed,
+    );
+  }
+}
+
+/// One question on the paper. The database never sends the right answer with the paper.
+class ExamQuestion {
+  const ExamQuestion({required this.id, required this.text, required this.options, this.points = 1});
+  final String id, text;
+  final List<String> options;
+  final int points;
+}
+
+class ExamPaper {
+  const ExamPaper({required this.exam, required this.questions, this.attemptsUsed = 0});
+  final ExamInfo exam;
+  final List<ExamQuestion> questions;
+  final int attemptsUsed;
+  int get totalPoints => questions.fold(0, (a, q) => a + q.points);
+
+  static ExamPaper fromJson(Map<String, dynamic> j) {
+    final e = Map<String, dynamic>.from(j['exam'] as Map);
+    final used = (j['attempts_used'] as num?)?.toInt() ?? 0;
+    return ExamPaper(
+      exam: ExamInfo.fromRows(e, const []).copyWithUsed(used),
+      attemptsUsed: used,
+      questions: [
+        for (final q in (j['questions'] as List? ?? const []))
+          ExamQuestion(id: '${q['id']}', text: '${q['question']}', options: [for (final o in (q['options'] as List? ?? const [])) '$o'], points: (q['points'] as num?)?.toInt() ?? 1)
+      ],
+    );
+  }
+}
+
+extension on ExamInfo {
+  ExamInfo copyWithUsed(int used) => ExamInfo(id: id, title: title, subject: subject, grade: grade, description: description, minutes: minutes, passMark: passMark, maxAttempts: maxAttempts, attemptsUsed: used, bestPercent: bestPercent, lastPassed: lastPassed);
+}
+
+/// What the database returns when an exam is handed in. [key] holds the right answers only after the last allowed try (or for practice exams).
+class ExamResult {
+  const ExamResult({required this.score, required this.max, required this.percent, required this.passed, required this.chosen, required this.correct, this.key = const {}});
+  final int score, max;
+  final double percent;
+  final bool passed;
+  final Map<String, int?> chosen;
+  final Map<String, bool> correct;
+  final Map<String, int> key;
+  bool get showsAnswers => key.isNotEmpty;
+  int get rightCount => correct.values.where((v) => v).length;
+
+  static ExamResult fromJson(Map<String, dynamic> j) {
+    final chosen = <String, int?>{}, correct = <String, bool>{};
+    for (final d in (j['detail'] as List? ?? const [])) {
+      chosen['${d['id']}'] = (d['chosen'] as num?)?.toInt();
+      correct['${d['id']}'] = d['correct'] == true;
+    }
+    final key = <String, int>{};
+    final k = j['answers_key'];
+    if (k is Map) k.forEach((a, b) { if (b is num) key['$a'] = b.toInt(); });
+    return ExamResult(score: (j['score'] as num?)?.toInt() ?? 0, max: (j['max_score'] as num?)?.toInt() ?? 0, percent: (j['percent'] as num?)?.toDouble() ?? 0, passed: j['passed'] == true, chosen: chosen, correct: correct, key: key);
+  }
 }
