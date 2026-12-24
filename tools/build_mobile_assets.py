@@ -1,4 +1,4 @@
-"""Copies the book list and the simulation catalogue the website uses into the mobile app, so both show with no internet.
+"""Copies the book list, the simulation catalogue and the route table the website uses into the mobile app, so all three work with no internet.
     python3 tools/build_mobile_assets.py
 Source of truth: tools/library/books.json (edit that, then run this and tools/build_library.py)."""
 import json, pathlib
@@ -19,3 +19,10 @@ out = [{k: x.get(k, '') for k in keep} for x in sims]
 dst = ROOT / 'mobile' / 'assets' / 'sims.json'
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 print('mobile/assets/sims.json:', len(out), 'simulations')
+
+# the route table: one list of every website address and the app screen that opens it (tools/routes.json; tests/e2e/regression_routes.py checks it against the website)
+routes = (ROOT / 'tools' / 'routes.json').read_text(encoding='utf-8')
+json.loads(routes)
+dst = ROOT / 'mobile' / 'assets' / 'routes.json'
+dst.write_text(routes if routes.endswith('\n') else routes + '\n', encoding='utf-8', newline='\n')
+print('mobile/assets/routes.json:', len(json.loads(routes)['routes']), 'routes')

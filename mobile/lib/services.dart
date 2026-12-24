@@ -508,10 +508,10 @@ class DemoCompete implements CompeteSource {
   DemoCompete([DateTime? now]) : _now = now ?? DateTime.now() {
     DateTime d(int days) => _now.add(Duration(days: days));
     _all = [
-      Competition(id: 'c1', title: 'Demo Askolar Schools Cup 2026', subject: 'Mixed STEM', kind: 'quiz', prize: 'Certificates', summary: 'A sample cup for trying the app. It is labelled as a demo.', startsAt: d(-3), endsAt: d(12), entrants: 41, minutes: 30),
-      Competition(id: 'c2', title: 'Demo Physics Lab Round', subject: 'Physics', kind: 'project', prize: 'Certificates', summary: 'Swing a pendulum for 2.0 seconds and send in your result.', startsAt: d(-1), endsAt: d(6), entrants: 12, teamMax: 3),
-      Competition(id: 'c3', title: 'Demo Chemistry Sprint', subject: 'Chemistry', prize: 'Certificates', summary: 'A short quiz that opens next week.', startsAt: d(5), endsAt: d(9), entrants: 0, minutes: 20),
-      Competition(id: 'c4', title: 'Demo Maths Open 2025', subject: 'Mathematics', prize: 'Certificates', summary: 'Last year\'s open round.', startsAt: d(-90), endsAt: d(-80), entrants: 120, mine: 'submitted'),
+      Competition(id: 'demo-cup-2026', title: 'Demo Askolar Schools Cup 2026', subject: 'Mixed STEM', kind: 'quiz', prize: 'Certificates', summary: 'A sample cup for trying the app. It is labelled as a demo.', startsAt: d(-3), endsAt: d(12), entrants: 41, minutes: 30),
+      Competition(id: 'demo-lab-round', title: 'Demo Physics Lab Round', subject: 'Physics', kind: 'project', prize: 'Certificates', summary: 'Swing a pendulum for 2.0 seconds and send in your result.', startsAt: d(-1), endsAt: d(6), entrants: 12, teamMax: 3),
+      Competition(id: 'demo-chem-sprint', title: 'Demo Chemistry Sprint', subject: 'Chemistry', prize: 'Certificates', summary: 'A short quiz that opens next week.', startsAt: d(5), endsAt: d(9), entrants: 0, minutes: 20),
+      Competition(id: 'demo-maths-open', title: 'Demo Maths Open 2025', subject: 'Mathematics', prize: 'Certificates', summary: 'Last year\'s open round.', startsAt: d(-90), endsAt: d(-80), entrants: 120, mine: 'submitted'),
     ];
   }
   final DateTime _now;
@@ -525,7 +525,7 @@ class DemoCompete implements CompeteSource {
   Future<List<CompAward>> awards() async => List.of(_awards);
   @override
   Future<CompBoard> board(String id) async {
-    if (id == 'c3') return const CompBoard();
+    if (id == 'demo-chem-sprint') return const CompBoard();
     return const CompBoard(
       people: [
         BoardRow(rank: 1, name: 'Hanna T.', sub: 'Entoto Demo Academy', score: 48, maxScore: 50),
@@ -557,7 +557,7 @@ class DemoCompete implements CompeteSource {
   Future<void> joinTeam(String code) async {
     final c = code.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
     if (c != 'TEAM42') throw const ActionFailure('No team has this code');
-    _set('c2', 'joined');
+    _set('demo-lab-round', 'joined');
   }
 }
 

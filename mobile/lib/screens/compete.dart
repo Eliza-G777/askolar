@@ -20,11 +20,14 @@ String _day(DateTime? d) {
 
 /// Competitions in the app: browse, join alone or with a team, and see my prizes. Taking a quiz stays on the website, because that is where answers are checked.
 class CompetePage extends StatefulWidget {
-  const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now});
+  const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now, this.initialId, this.initialTab});
   final AppState state;
   final CompeteSource source;
   final void Function(String route, String title) openSite;
   final DateTime? now;
+
+  /// A link can open the page straight on one competition, or on the Coming soon or Results tab.
+  final String? initialId, initialTab;
   @override
   State<CompetePage> createState() => _CompetePageState();
 }
@@ -39,9 +42,12 @@ class _CompetePageState extends State<CompetePage> {
   AppState get _s => widget.state;
   DateTime get _now => widget.now ?? DateTime.now();
 
+  bool _shownInitial = false;
+
   @override
   void initState() {
     super.initState();
+    _view = widget.initialTab == 'soon' ? _CView.soon : widget.initialTab == 'past' ? _CView.past : _CView.open;
     _load();
   }
 
@@ -58,6 +64,12 @@ class _CompetePageState extends State<CompetePage> {
       List<CompAward> aw = const [];
       try { aw = await widget.source.awards(); } catch (_) {}
       if (mounted) setState(() { _all = all; _awards = aw; _loading = false; });
+      final want = widget.initialId;
+      if (mounted && want != null && !_shownInitial) {
+        _shownInitial = true;
+        final hit = all.where((c) => c.id == want);
+        if (hit.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _detail(hit.first); });
+      }
     } catch (_) {
       if (mounted) setState(() { _loading = false; _failed = true; });
     }

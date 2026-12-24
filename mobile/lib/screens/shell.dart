@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
+import '../routes.dart';
 import '../services.dart';
 import '../state.dart';
 import 'account.dart';
@@ -24,7 +27,7 @@ class SiteBack {
 typedef SiteBuilder = Widget Function(String url, AppState state, SiteBack back);
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.demoCompete, this.loadSims});
+  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.demoCompete, this.loadSims, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SchoolWorkSource? liveWork, demoWork;
@@ -34,6 +37,13 @@ class Shell extends StatefulWidget {
   final TeacherSource? liveTeacher, demoTeacher;
   final Future<String> Function()? loadSims;
   final SiteBuilder siteBuilder;
+
+  /// The shared route table: it says where a link opens. Without it every link shows the website page.
+  final RouteTable? routes;
+
+  /// Links that reach the app from outside (an `askolar://` link, a tap on a notification): ones that arrive while it runs, and the one that started it.
+  final Stream<Uri>? linkStream;
+  final Future<Uri?> Function()? initialLink;
   @override
   State<Shell> createState() => _ShellState();
 }
@@ -47,10 +57,27 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   late final SchoolWorkSource _liveWork = widget.liveWork ?? LiveSchoolWork();
   late final SchoolWorkSource _demoWork = widget.demoWork ?? DemoSchoolWork();
   final _back = {1: SiteBack()};
+  final _learnRequests = ValueNotifier<ViewRequest?>(null);
+  late final RouteTable _routes = widget.routes ?? RouteTable.empty;
+  StreamSubscription<Uri>? _links;
   late final AnimationController _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 220), value: 1);
 
   @override
+  void initState() {
+    super.initState();
+    _links = widget.linkStream?.listen((u) => _openLink(u.toString()), onError: (_) {});
+    final first = widget.initialLink;
+    if (first != null) {
+      first().then((u) {
+        if (u != null && mounted) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _openLink(u.toString()); });
+      }).catchError((_) {});
+    }
+  }
+
+  @override
   void dispose() {
+    _links?.cancel();
+    _learnRequests.dispose();
     _fade.dispose();
     super.dispose();
   }
@@ -64,23 +91,47 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 
-  void _openCompete() {
+  void _openCompete({String? id, String? tab}) {
     HapticFeedback.selectionClick();
     final src = competeSourceFor(widget.liveCompete ?? LiveCompete(), widget.demoCompete ?? DemoCompete());
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage)));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage, initialId: id, initialTab: tab)));
   }
 
   Future<void> _openNotices() async {
     final src = noticeSourceFor(widget.state, _live, _demo);
     if (src == null) return;
     HapticFeedback.selectionClick();
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NoticesPage(state: widget.state, source: src, openLink: _openPage)));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NoticesPage(state: widget.state, source: src, openLink: _openLink)));
   }
 
   /// A product page of the website, full screen with its own Back button (Tutors, Compete, Schools, Explore).
   void _openPage(String route, String title) {
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
+  }
+
+  /// Opens any address: a notification link, a poster, a message. The shared route table says whether the app has its own screen for it;
+  /// if not, the website page opens inside the app. An address that is not one of ours (another site, another scheme) opens nothing.
+  void _openLink(String link, [String title = '']) {
+    final l = _routes.resolve(link);
+    if (l == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.state.t('linkUnknown'))));
+      return;
+    }
+    void tab(int i) { Navigator.of(context).popUntil((r) => r.isFirst); _go(i); }
+    switch (l.app) {
+      case 'home': tab(0);
+      case 'labs': tab(1);
+      case 'learn':
+        tab(2);
+        if (l.view != null && widget.state.user?.role != 'parent' && widget.state.user?.role != 'teacher') _learnRequests.value = ViewRequest(l.view!);
+      case 'books': tab(3);
+      case 'account': tab(4);
+      case 'compete': _openCompete(tab: l.args['tab']);
+      case 'competition': _openCompete(id: l.args['id']);
+      case 'notifications': _openNotices();
+      default: _openPage(l.hash, title.isEmpty ? l.route : title);
+    }
   }
 
   /// Back goes: back inside a website page, then to Home, then out of the app.
@@ -103,14 +154,14 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           child: FadeTransition(
             opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
             child: IndexedStack(index: _tab, children: [
-              HomeTab(state: s, go: _go, open: _openPage, notices: noticeSourceFor(s, _live, _demo), openNotices: _openNotices, openCompete: _openCompete),
+              HomeTab(state: s, go: _go, open: _openLink, notices: noticeSourceFor(s, _live, _demo), openNotices: _openNotices, openCompete: _openCompete),
               LabsTab(state: s, openSite: _openPage, load: widget.loadSims),
               if (s.user?.role == 'parent')
                 FamilyTab(state: s, live: _liveFamily, demo: _demoFamily)
               else if (s.user?.role == 'teacher')
                 TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher)
               else
-                LearnTab(state: s, live: _liveWork, demo: _demoWork, onLogin: () => _go(4)),
+                LearnTab(state: s, live: _liveWork, demo: _demoWork, onLogin: () => _go(4), requests: _learnRequests),
               BooksTab(state: s, source: widget.books),
               AccountTab(state: s, onSignedIn: () => _go(0)),
             ]),

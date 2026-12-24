@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,9 +24,18 @@ String dueText(AppState s, DateTime? due, DateTime now) {
 
 enum _View { todo, marked, lectures, calendar, attendance, reports, exams, classes }
 
+/// The names of the Learn views a link may ask for (the route table lists the same names).
+List<String> get learnViewNames => [for (final v in _View.values) v.name];
+
+/// A link asks the Learn tab to show one of its views (`exams`, `calendar`, ...). Each request is a new object, so asking twice for the same view still counts.
+class ViewRequest {
+  ViewRequest(this.view);
+  final String view;
+}
+
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests});
   final AppState state;
   /// Used when the app is connected and a student is signed in.
   final SchoolWorkSource live;
@@ -33,6 +43,7 @@ class LearnTab extends StatefulWidget {
   final SchoolWorkSource demo;
   final DateTime? now;
   final VoidCallback? onLogin;
+  final ValueListenable<ViewRequest?>? requests;
   @override
   State<LearnTab> createState() => _LearnTabState();
 }
@@ -45,6 +56,20 @@ class _LearnTabState extends State<LearnTab> {
 
   AppState get s => widget.state;
   DateTime get _now => widget.now ?? DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.requests?.addListener(_onRequest);
+  }
+
+  void _onRequest() {
+    final r = widget.requests?.value;
+    if (r == null) return;
+    for (final v in _View.values) {
+      if (v.name == r.view) { setState(() => _view = v); return; }
+    }
+  }
 
   /// Work out which source applies to the current person, and (re)load when they change.
   void _plan() {
@@ -80,6 +105,7 @@ class _LearnTabState extends State<LearnTab> {
 
   @override
   void dispose() {
+    widget.requests?.removeListener(_onRequest);
     _code.dispose();
     super.dispose();
   }

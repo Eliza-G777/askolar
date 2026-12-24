@@ -370,6 +370,7 @@ const Map<String, Map<Lang, String>> _t = {
   'examBackToList': {Lang.en: 'Back to exams', Lang.am: 'ወደ ፈተናዎች ተመለስ', Lang.om: 'Gara qormaataatti deebi\'i'},
   'examTryAgain': {Lang.en: 'Try again', Lang.am: 'እንደገና ሞክር', Lang.om: 'Irra deebi\'ii yaali'},
   'examNotPicked': {Lang.en: 'No answer', Lang.am: 'አልመረጡም', Lang.om: 'Hin filanne'},
+  'linkUnknown': {Lang.en: 'This link cannot be opened here.', Lang.am: 'ይህ አገናኝ እዚህ ሊከፈት አይችልም።', Lang.om: 'Hidhaan kun as irratti banamuu hin danda\'u.'},
   'to': {Lang.en: 'to', Lang.am: 'እስከ', Lang.om: 'hanga'},
 };
 

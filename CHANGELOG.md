@@ -1,5 +1,14 @@
 # Changelog
 
+## Askolar 3.4 (in progress): one connected system on phone and big screen, see `mobile/ROADMAP.md`
+
+**Phase 1, part (a): links that open the right place**
+- **One route table:** `tools/routes.json` lists every website address (78 lines) with its pattern, a sample, and the app screen that opens it. The website test `tests/e2e/regression_routes.py` checks it against the 68 registered pages, every `#my/...` section it names, and every link shape a notification can carry. `tools/build_mobile_assets.py` copies it to `mobile/assets/routes.json`, and the phone-app check on GitHub fails if the copy is stale.
+- **The app reads the same table:** a notification, a message or an `askolar://` link opens the app's own screen when it has one (Learn and its exams, calendar and report cards, a competition, the Coming soon tab, notifications, Labs, Books, Account) and the website page inside the app when it does not. Another site, another scheme or an unsafe address opens nothing.
+- **Links from outside:** `askolar://` is registered on Android and iPhone (the `app_links` plugin; Flutter's own link handling is off so nothing runs twice). Web links opening the app need the owner's signing details: see `docs/app-links.md`.
+- **Demo competitions** now have ids of 8 or more characters, so a link to one is a valid address.
+- **Tests:** 94 Flutter tests (8 new) pass and `flutter analyze` is clean; the website route test passes. No database change.
+
 ## Askolar 3.3 (in progress): simpler and calmer, review in `docs/review/`
 
 **Capacitor trial (new folder `capacitor/`, not used by the website).** The website packaged as an Android and iPhone app, to compare with the Flutter app in `mobile/`. Same pages and the same people, one set of tests. `npm run bundle` copies the site into `www/` and adds a small app shim (calls to `/api` go to the real server, demo mode is off so an offline first launch says "cannot reach the server", Back button, status bar) and a bundled copy of the sign-in library. It also feels like an app: haptics on taps and notices, page slide-in, links to other websites in the system browser sheet, the phone's share sheet, a status bar that follows the theme, keyboard handling, an Askolar splash screen and launcher icon, and the website's install prompts hidden. Checks: bundle completeness and no key-shaped secret, and a headless test of the shim with 40 checks (live, offline, cached, never demo, Back, and each native-feel behaviour with faked phone plugins). The Android debug APK builds (about 7 MB; JDK 21, platform 37). Not tested: a real phone, real sign-in, Google sign-in, push, the iPhone build (needs a Mac), icon and store release; see `capacitor/README.md`. New workflow `.github/workflows/capacitor.yml`; `/capacitor/*` is hidden on Netlify.

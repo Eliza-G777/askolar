@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/routes.dart';
+import 'package:askolar_mobile/screens/learn.dart' show learnViewNames;
 import 'package:askolar_mobile/sims.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,6 +155,78 @@ void familyTests() {
   });
 }
 
+const _site = 'https://askolar.netlify.app';
+RouteTable _table() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: _site);
+
+void routeTests() {
+  group('the shared route table', () {
+    final t = _table();
+    final raw = jsonDecode(File('assets/routes.json').readAsStringSync()) as Map<String, dynamic>;
+
+    test('is the website\'s own table, and every sample opens its own line first', () {
+      expect(t.entries.length, greaterThan(60));
+      for (var i = 0; i < t.entries.length; i++) {
+        final e = t.entries[i];
+        final l = t.resolve(e.sample);
+        expect(l, isNotNull, reason: e.sample);
+        expect(identical(l!.entry, e), isTrue, reason: '${e.sample} should open ${e.page}, not ${l.entry?.page}');
+      }
+      expect(t.entries.last.page, 'subject');
+    });
+
+    test('names only screens and views that the app has', () {
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications'};
+      expect((raw['native'] as List).toSet(), apps);
+      for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
+      expect((raw['views'] as List).cast<String>(), learnViewNames);
+      for (final e in t.entries) { if (e.view != null) expect(learnViewNames, contains(e.view), reason: e.page); }
+    });
+
+    test('reads every way of writing the same address', () {
+      for (final a in ['#competition/cup-2026-r1', '/#competition/cup-2026-r1', 'competition/cup-2026-r1', '$_site/#competition/cup-2026-r1', 'https://AskoLar.netlify.app/#competition/cup-2026-r1', 'askolar://competition/cup-2026-r1', 'askolar:///competition/cup-2026-r1']) {
+        final l = t.resolve(a);
+        expect(l?.route, 'competition/cup-2026-r1', reason: a);
+        expect(l?.app, 'competition', reason: a);
+        expect(l?.args['id'], 'cup-2026-r1', reason: a);
+      }
+      expect(t.resolve('$_site/')?.app, 'home');
+      expect(t.resolve('#')?.route, 'home');
+      expect(t.resolve('askolar://home')?.app, 'home');
+      expect(t.resolve('askolar://verify-ABC')?.route, 'verify-ABC');   // capitals survive
+      expect(t.resolve('ASKOLAR://#help')?.route, 'help');
+    });
+
+    test('refuses anything that is not a safe address of ours', () {
+      for (final a in ['', '   ', 'https://evil.example/#competition/cup-2026-r1', 'http://askolar.netlify.app.evil.example/#help', 'https://askolar.netlify.app@evil.example/#help', 'javascript:alert(1)', 'file:///etc/passwd', 'intent://x#Intent;end', '#a b', '#a?b=c', '#<script>', '#${'a' * 300}', 'tel:+251911000000']) {
+        expect(t.resolve(a), isNull, reason: a);
+      }
+    });
+
+    test('sends each kind of address to the right place', () {
+      AppLink l(String r) => t.resolve(r)!;
+      expect(l('#my/home/notifications').app, 'notifications');
+      expect(l('#my/home/settings').app, 'account');
+      expect(l('#my/family/child').app, 'learn');
+      expect(l('#my/academy/calendar').view, 'calendar');
+      expect(l('#my/academy/reportcards').view, 'reports');
+      expect(l('#my/tutors/places').app, isNull);
+      expect(l('#my/tutors/places').entry?.page, 'my');
+      expect(l('#exams').view, 'exams');
+      expect(l('#exam-abc').args['id'], 'abc');
+      expect(l('#exam-builder').entry?.page, 'subject');   // not an exam id
+      expect(l('#lectures/2026-01-05').args['from'], '2026-01-05');
+      expect(l('#competitions/soon').args['tab'], 'soon');
+      expect(l('#competition/cup-2026-r1/play').app, 'competition');
+      expect(l('#tutor/meseret').app, isNull);
+      expect(l('#tutor-course/0b9f6a52-1111-4222-8333-444455556666').args['id'], '0b9f6a52-1111-4222-8333-444455556666');
+      expect(l('#lesson-0b9f6a52-1111-4222-8333-444455556666-0b9f6a52-1111-4222-8333-444455556666').args['lesson'], '0b9f6a52-1111-4222-8333-444455556666');
+      expect(l('#titration-lab').entry?.page, 'subject');
+      expect(l('#library').app, 'books');
+      expect(l('#some/unknown/place').entry, isNull);   // unknown: the website decides
+    });
+  });
+}
+
 void main() {
   schoolWorkTests();
   noticeTests();
@@ -162,6 +237,7 @@ void main() {
   familyTests();
   moreLabTests();
   examTests();
+  routeTests();
   test('a username becomes name@domain like the website', () {
     expect(emailFor('  Liya ', 'askolar.app'), 'liya@askolar.app');
     expect(emailFor('liya@school.org', 'askolar.app'), 'liya@school.org');
@@ -456,10 +532,10 @@ void competeTests() {
   });
   test('the demo source enters once and refuses a wrong team code', () async {
     final src = DemoCompete(now);
-    await src.enter('c1');
-    expect((await src.list()).firstWhere((x) => x.id == 'c1').joined, isTrue);
+    await src.enter('demo-cup-2026');
+    expect((await src.list()).firstWhere((x) => x.id == 'demo-cup-2026').joined, isTrue);
     await expectLater(src.joinTeam('NOPE'), throwsA(isA<ActionFailure>()));
-    await expectLater(src.enter('c2'), throwsA(isA<ActionFailure>()));
+    await expectLater(src.enter('demo-lab-round'), throwsA(isA<ActionFailure>()));
   });
 }
 

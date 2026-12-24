@@ -1,10 +1,13 @@
+import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'models.dart';
+import 'routes.dart';
 import 'screens/shell.dart';
 import 'screens/site_tab.dart';
 import 'services.dart';
@@ -26,11 +29,18 @@ Future<void> main() async {
   final as = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['as'] : null;
   if (as == 'parent') state.user = const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
   if (as == 'teacher') state.user = const Profile(id: 'demo-teacher', username: 'demo.bekele', fullName: 'Bekele Hailu', role: 'teacher');
-  runApp(AskolarApp(state: state, books: LiveBooks(BundledBooks())));
+  // The shared route table (the website checks the same file). If it cannot be read the app still works: every link then shows the website page.
+  RouteTable routes = RouteTable.empty;
+  try {
+    routes = RouteTable.parse(await rootBundle.loadString('assets/routes.json'), siteUrl: AppConfig.siteUrl);
+  } catch (_) {}
+  // Links from outside the app (askolar://..., and later https links the phone hands over). Not on the web preview.
+  final links = kIsWeb ? null : AppLinks();
+  runApp(AskolarApp(state: state, books: LiveBooks(BundledBooks()), routes: routes, linkStream: links?.uriLinkStream, initialLink: links?.getInitialLink));
 }
 
 class AskolarApp extends StatelessWidget {
-  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.loadSims});
+  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.loadSims, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SiteBuilder siteBuilder;
@@ -39,6 +49,9 @@ class AskolarApp extends StatelessWidget {
   final FamilySource? liveFamily, demoFamily;
   final TeacherSource? liveTeacher, demoTeacher;
   final Future<String> Function()? loadSims;
+  final RouteTable? routes;
+  final Stream<Uri>? linkStream;
+  final Future<Uri?> Function()? initialLink;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -49,7 +62,7 @@ class AskolarApp extends StatelessWidget {
           theme: askolarTheme(Brightness.light),
           darkTheme: askolarTheme(Brightness.dark),
           themeMode: state.themeMode,
-          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices, liveFamily: liveFamily, demoFamily: demoFamily, liveTeacher: liveTeacher, demoTeacher: demoTeacher, loadSims: loadSims),
+          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices, liveFamily: liveFamily, demoFamily: demoFamily, liveTeacher: liveTeacher, demoTeacher: demoTeacher, loadSims: loadSims, routes: routes, linkStream: linkStream, initialLink: initialLink),
         ),
       );
 }

@@ -1,12 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, FilledButton, Icons, TextField;
+import 'package:material_ui/material_ui.dart' show AlertDialog, BottomSheet, FilledButton, Icons, TextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,9 +37,13 @@ Future<AppState> makeState() async {
   return AppState(FakeAuth(), await SharedPreferences.getInstance());
 }
 
-Future<void> boot(WidgetTester t, AppState s) async {
+/// The real route table, read from the app's own asset file (the website checks the same file).
+RouteTable realRoutes() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: 'https://askolar.netlify.app');
+
+/// [links] stands in for links that reach the app while it runs; [first] for the link that started it.
+Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first}) async {
   await t.binding.setSurfaceSize(const Size(390, 800));
-  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync()));
+  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync(), routes: realRoutes(), linkStream: links, initialLink: first));
   await t.pumpAndSettle();
 }
 
@@ -429,13 +435,70 @@ void main() {
     expect(find.text('2'), findsNothing);
   });
 
-  testWidgets('tapping a notification with a link opens that website page', (t) async {
+  testWidgets('tapping a notification opens the app screen its address names, or the website page when the app has none', (t) async {
     await boot(t, await makeState());
     await t.tap(find.byTooltip('Notifications'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Your assignment was marked'));
+    await t.tap(find.text('Your assignment was marked'));   // #my/academy/assignments: the app's own Learn screen
     await t.pumpAndSettle();
-    expect(find.textContaining('/#my/academy/assignments'), findsOneWidget);
+    expect(find.text('My school work'), findsOneWidget);
+    expect(find.textContaining('/#my/academy/assignments'), findsNothing);
+    expect(find.text('Your assignment was marked'), findsNothing);   // the notifications page was closed
+    await t.tap(find.text('Home').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Notifications'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('New class post'));   // #my/academy: no screen of its own yet, so the website page
+    await t.pumpAndSettle();
+    expect(find.textContaining('/#my/academy'), findsOneWidget);
+  });
+
+  testWidgets('a link that reaches the running app opens one competition; the same link from another site opens nothing', (t) async {
+    final c = StreamController<Uri>();
+    addTearDown(c.close);
+    await boot(t, await makeState(), links: c.stream);
+    c.add(Uri.parse('askolar://competition/demo-cup-2026'));
+    await t.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);   // that competition's own sheet
+    expect(find.text('Enter'), findsOneWidget);
+    await t.tapAt(const Offset(10, 10));   // close the sheet
+    await t.pumpAndSettle();
+    c.add(Uri.parse('https://evil.example/#competition/demo-cup-2026'));
+    await t.pumpAndSettle();
+    expect(find.text('This link cannot be opened here.'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('the link that started the app opens its screen: exams, and a Coming soon tab', (t) async {
+    await boot(t, await makeState(), first: () async => Uri.parse('askolar://exams'));
+    expect(find.text('Motion and forces: quick check'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pumpAndSettle();
+    await boot(t, await makeState(), first: () async => Uri.parse('https://askolar.netlify.app/#competitions/soon'));
+    expect(find.text('Demo Chemistry Sprint'), findsOneWidget);
+    expect(find.text('Demo Askolar Schools Cup 2026'), findsNothing);
+  });
+
+  testWidgets('a tab link closes the pages above it; asking twice for the same Learn view works', (t) async {
+    final c = StreamController<Uri>();
+    addTearDown(c.close);
+    await boot(t, await makeState(), links: c.stream);
+    await t.tap(find.byTooltip('Notifications'));
+    await t.pumpAndSettle();
+    expect(find.text('Your assignment was marked'), findsOneWidget);
+    c.add(Uri.parse('askolar://library'));
+    await t.pumpAndSettle();
+    expect(find.text('Your assignment was marked'), findsNothing);
+    expect(find.textContaining('books and guides'), findsOneWidget);   // the Books tab
+    c.add(Uri.parse('askolar://exams'));
+    await t.pumpAndSettle();
+    expect(find.text('Motion and forces: quick check'), findsOneWidget);
+    await t.tap(find.text('To do').last);
+    await t.pumpAndSettle();
+    expect(find.text('Motion and forces: quick check'), findsNothing);
+    c.add(Uri.parse('askolar://exams'));   // the same view again
+    await t.pumpAndSettle();
+    expect(find.text('Motion and forces: quick check'), findsOneWidget);
   });
 
   testWidgets('lectures this week: upcoming and earlier, a detail sheet with key points, and asking a question', (t) async {
