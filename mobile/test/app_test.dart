@@ -1,0 +1,115 @@
+import 'dart:io';
+
+import 'package:askolar_mobile/main.dart';
+import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/services.dart';
+import 'package:askolar_mobile/state.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class FakeAuth implements AuthService {
+  Profile? _me;
+  @override
+  Profile? get current => _me;
+  @override
+  Future<Profile> signIn(String username, String password) async {
+    if (password != 'demo1234') throw const AuthFailure(AuthProblem.wrongLogin);
+    return _me = Profile(id: '1', username: username, fullName: 'Liya Tesfaye', role: 'student', grade: '11');
+  }
+
+  @override
+  Future<void> signOut() async => _me = null;
+}
+
+/// The real bundled list, read from the app's own asset file.
+class FileBooks implements BookSource {
+  @override
+  Future<List<Book>> load() async => parseBooks(File('assets/books.json').readAsStringSync());
+}
+
+Future<AppState> makeState() async {
+  SharedPreferences.setMockInitialValues({});
+  return AppState(FakeAuth(), await SharedPreferences.getInstance());
+}
+
+Future<void> boot(WidgetTester t, AppState s) async {
+  await t.binding.setSurfaceSize(const Size(390, 800));
+  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _) => Text('site:$url')));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('the app opens on Home with the three doors and five tabs', (t) async {
+    await boot(t, await makeState());
+    expect(find.text('Welcome to Askolar'), findsOneWidget);
+    expect(find.text('Try a lab'), findsOneWidget);
+    for (final label in ['Home', 'Labs', 'Learn', 'Books', 'Account']) {
+      expect(find.text(label), findsWidgets);
+    }
+  });
+
+  testWidgets('the Labs and Learn tabs open the Askolar website pages', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Labs').last);
+    await t.pumpAndSettle();
+    expect(find.textContaining('/#labs'), findsOneWidget);
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    expect(find.textContaining('/#my/academy'), findsOneWidget);
+  });
+
+  testWidgets('Books shows shelves from the bundled list and filters by a search word', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Books').last);
+    await t.pumpAndSettle();
+    expect(find.text('Textbooks'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'zzzznothing');
+    await t.pumpAndSettle();
+    expect(find.text('Nothing matches. Try another grade or subject.'), findsOneWidget);
+  });
+
+  testWidgets('a wrong password says so, a right one signs in and Home greets by name', (t) async {
+    final s = await makeState();
+    await boot(t, s);
+    await t.tap(find.text('Account').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(0), 'demo.liya');
+    await t.enterText(find.byType(TextField).at(1), 'nope');
+    await t.tap(find.text('Log in').last);
+    await t.pumpAndSettle();
+    expect(find.text('Wrong username or password.'), findsOneWidget);
+    await t.enterText(find.byType(TextField).at(1), 'demo1234');
+    await t.tap(find.text('Log in').last);
+    await t.pumpAndSettle();
+    expect(s.user?.fullName, 'Liya Tesfaye');
+    await t.tap(find.text('Home').last);
+    await t.pumpAndSettle();
+    expect(find.text('Hello, Liya!'), findsOneWidget);
+  });
+
+  testWidgets('without Supabase settings, logging in says the app is not connected', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final s = AppState(OfflineAuth(), await SharedPreferences.getInstance());
+    await boot(t, s);
+    await t.tap(find.text('Account').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(0), 'a');
+    await t.enterText(find.byType(TextField).at(1), 'b');
+    await t.tap(find.text('Log in').last);
+    await t.pumpAndSettle();
+    expect(find.textContaining('not connected to Askolar yet'), findsOneWidget);
+  });
+
+  testWidgets('switching to Amharic changes the labels and is remembered', (t) async {
+    final s = await makeState();
+    await boot(t, s);
+    await t.tap(find.text('Account').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('አማርኛ'));
+    await t.pumpAndSettle();
+    expect(find.text('ዋና ገጽ'), findsWidgets);
+    expect((await SharedPreferences.getInstance()).getString('lang'), 'am');
+  });
+}

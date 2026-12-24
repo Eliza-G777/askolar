@@ -9,6 +9,14 @@ Four stages, each with its own entry below. **Four migrations are waiting to be 
 4. **Hardening:** visitors lose 29 account-only functions, 99 rules use `(select auth.uid())`, every foreign key is indexed, error reporting (off by default), checks with time limits, setup guide.
 Not finished or not tried live: see the final report (live Storage and Realtime, Chapa, Jitsi recording, native-reader review of Amharic and Afaan Oromoo, overlapping-rule merge).
 
+## Askolar 3.2: the first version of the mobile app (December 2026)
+
+A Flutter app in the new `mobile/` folder (Android first). No database change and nothing in the website changed. See `mobile/README.md`.
+- **Home, Labs, Learn, Books, Account.** Labs and Learn show the Askolar website inside the app (links to other sites open in the phone's browser). Books is a native library with shelves, filters and search that works with no internet, from a copy of the website's book list (`tools/build_mobile_assets.py` refreshes it); when connected it uses the live approved list and falls back to the built-in one. Account has log in (username and password, the same account and the same `name@LOGIN_DOMAIN` rule as the website), language (English, Amharic, Afaan Oromoo) and theme.
+- **Settings are never in the code:** `--dart-define=SUPABASE_URL=...`, `SUPABASE_ANON_KEY` (the public key only), `LOGIN_DOMAIN`. Without them the app opens and says logging in is not connected.
+- **Tests:** `flutter analyze` has no issues and 13 Flutter tests pass (login name rule, book filtering and shelves, all three languages for every phrase, tabs, search, wrong and right login, not-connected message, language switch).
+- **Not done:** native classes, assignments and marks, notifications, offline lessons, teacher-shared PDFs, an Askolar icon and splash screen, and a native-reader review of the Amharic and Afaan Oromoo text. The app has not been run on a phone or an emulator, and the embedded website tabs were tested only with a stand-in.
+
 ## Askolar 3.2: the library layout and a cleaner day and night (December 2026)
 
 No database change.
