@@ -41,7 +41,7 @@ const HUB = (st, comps) => [
   ['courses', 'Courses', 'book', 'Courses, lessons and assignments.', '#learn', '#learn', ''],
   ['competitions', 'Competitions', 'trophy', 'Quizzes and hackathons: teams, rounds, entries.', '#my/challenges/competitions', '#my/challenges/organize', comps == null ? '' : comps + ' open now'],
   ['classes', 'Classes', 'layers', 'Classes and sections, with their codes.', '#classes', '#my/school/classes', st && (+st.classes || 0) + ' classes'],
-  ['notices', 'Notices', 'megaphone', 'News on the Askolar site and noticeboards.', '#my/admin/news', '#my/school/news', ''],
+  ['notices', 'Notices', 'megaphone', 'News on the Askolar site and noticeboards.', '#my/admin/news', '#my/school/notices', ''],
   ['products', 'Products', 'switch', 'Switch Learn, Labs, Studio, Explore and School on or off.', '#my/admin/products', null, ''],
   ['brand', 'Site and branding', 'gear', 'Name, colours, logo and the public pages.', '#my/admin/brand', '#my/school/site', ''],
   ['setup', 'Setup check', 'check', 'Is login, storage and email set up? No secrets are shown.', '#setup', null, '']

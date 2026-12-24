@@ -162,7 +162,7 @@ add('overview', async el => {
   const [stats, people, news, pages] = await Promise.all([safe(() => store().schoolStats(sc.id), {}), safe(() => store().schoolPeople(sc.id), []), safe(() => store().getNews(sc.id), []), sc.admin ? safe(() => store().listSchoolPages(sc.id, true), []) : []]);
   const waiting = people.filter(p => p.role === 'pending');
   const steps = [[!!sc.logo, 'Add the school\'s logo', '#my/school/site'], [!!sc.tagline && !!sc.about, 'Write a short line and an About text', '#my/school/site'],
-    [pages.some(p => p.published), 'Publish a page (for example Admissions)', '#my/school/pages'], [news.length > 0, 'Post the first notice', '#my/school/news'],
+    [pages.some(p => p.published), 'Publish a page (for example Admissions)', '#my/school/pages'], [news.length > 0, 'Post the first notice', '#my/school/notices'],
     [people.some(p => p.role === 'teacher' && !p.school_admin), 'Bring in your teachers with the teacher code', '#my/school/join']];
   el.innerHTML = D.head(E(sc.name), E([sc.city, sc.region].filter(Boolean).join(', ') || 'Your school on Askolar.'), `<a class="btn ghost sm" href="#s/${E(sc.slug)}">${ico('globe')} Open the site</a>${sc.admin ? `<a class="btn y sm" href="#my/school/site">${ico('pen')} Customize</a>` : ''}`) +
     D.stats([{ label: 'Students', value: (stats || {}).students || 0, icon: 'user', href: '#my/school/people' }, { label: 'Teachers', value: (stats || {}).teachers || 0, icon: 'users', tone: '#0891b2', href: '#my/school/people' },
@@ -170,7 +170,7 @@ add('overview', async el => {
     `<div class="dgrid">${sc.admin && waiting.length ? D.panel('Teachers waiting for approval', D.rows(waiting.map(p => D.row({ href: '#my/school/people', icon: 'user', tone: '#d97706', title: p.full_name, sub: `${p.username}${p.grade ? ' · ' + p.grade : ''} · asked ${D.ago(p.created_at)}`, side: D.chip('Approve or decline', 'amber') })))) : ''}
       ${sc.admin ? D.panel('Set up your school', `<ul class="setup">${steps.map(([done, t, h]) => `<li class="${done ? 'done' : ''}">${ico(done ? 'check' : 'dot')}<a href="${h}">${E(t)}</a></li>`).join('')}</ul>`) : ''}
       ${D.panel('Your school\'s address', `<p class="saddr"><a href="#s/${E(sc.slug)}"><b>${E(SITE())}/${E(sc.slug)}</b></a></p><p class="muted">Share it with families and visitors: it shows your school\'s site, pages and notices.</p><button class="btn ghost sm cpaddr">${ico('copy')} Copy the address</button>`)}
-      ${D.panel('Latest notices', news.length ? D.rows(news.slice(0, 4).map(n => D.row({ href: '#my/school/news', icon: 'megaphone', title: n.title, sub: ui.fmtDate(n.date) }))) : D.empty('No notices yet.', '<a class="btn sm" href="#my/school/news">Post a notice</a>'), '<a href="#my/school/news">All →</a>')}</div>`;
+      ${D.panel('Latest notices', news.length ? D.rows(news.slice(0, 4).map(n => D.row({ href: '#my/school/notices', icon: 'megaphone', title: n.title, sub: ui.fmtDate(n.date) }))) : D.empty('No notices yet.', '<a class="btn sm" href="#my/school/news">Post a notice</a>'), '<a href="#my/school/news">All →</a>')}</div>`;
   el.querySelector('.cpaddr').onclick = () => ui.copy(siteUrl(sc));
 });
 

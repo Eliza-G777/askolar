@@ -104,7 +104,8 @@ P.school.notices = async el => {
   const list = await safe(() => store().getNews(sc.id), []);
   el.innerHTML = D.head('Notices', `From ${E(sc.name)}.`) + (list.length ? `<div class="notices">${list.slice(0, 50).map(STEM.noticeHTML).join('')}</div>` : D.empty('No notices yet.'));
 };
-P.school.clubs = async el => {
+P.school.clubs = async el => { // (3.3: replaced by the Clubs page of Community, kept below only as the old address)
+
   const sc = STEM.state.mySchool; if (!sc) { location.replace('#dashboard'); return; }
   el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}.`) + ui.loading;
   const list = await safe(() => store().listCommunities(sc.id), []);
@@ -117,4 +118,11 @@ const schoolOverview = P.school && P.school.overview;
   if (u && u.role === 'student') { if (!STEM.state.mySchool) { location.replace('#dashboard'); return; } return studentHome(el, STEM.state.mySchool); }
   if (schoolOverview) return schoolOverview(el, u, rest);
 };
+
+/* ---------- Askolar 3.3: one Notices page, one Clubs page ---------- */
+// Teachers and school admins get the notice editor (school.js) at #my/school/notices; students get the list. The old staff address and the school's own Clubs page redirect.
+const noticeList = P.school.notices, noticeEditor = P.school.news;
+P.school.notices = async (el, u, rest) => (u && ['teacher', 'admin'].includes(u.role) && noticeEditor) ? noticeEditor(el, u, rest) : noticeList(el, u, rest);
+P.school.news = async () => { location.replace('#my/school/notices'); };
+P.school.clubs = async () => { location.replace('#my/community/clubs'); };
 })();

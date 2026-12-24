@@ -32,7 +32,7 @@ const NAV = STEM.NAV = {
       i('projects', 'My projects', 'folder', '#my/labs/projects', LEARN, { side: true, match: r => r.startsWith('project-') || r === 'my/labs/allprojects' }), i('create', 'Start a project', 'plus', '#my/labs/create', LEARN, { side: true }),
       i('templates', 'Templates', 'bookmark', '#my/labs/templates', LEARN, { side: true }), i('drafts', 'Drafts', 'pen', '#my/labs/drafts', LEARN, { side: true }), i('published', 'Published', 'check', '#my/labs/published', LEARN, { side: true })], { roles: LEARN }),
     g('Teach', [i('teach', 'Assign a lab', 'users', '#my/labs/teach', STAFF, { line: 'Give a lab to a class' }), i('results', 'Class results', 'chart', '#my/labs/results', STAFF, { line: 'Who finished what', layout: 'wide' }),
-      i('challenge', 'Set a challenge', 'target', '#my/challenges/create', STAFF, { side: true })], { roles: STAFF })] },
+      ], { roles: STAFF })] },
   // ---------- Learn ----------
   academy: { app: 'academy', head: ['Learn', 'Courses, lectures, assignments and exams.'], signup: ['Join a class', '#signup-student'], groups: [
     g('', [i('courses', 'Courses', 'book', '#learn', LEARN, { pub: '#learn', line: 'Lessons with labs and quizzes', match: r => /^(course|lesson|assignment)-/.test(r) }),
@@ -82,13 +82,13 @@ const NAV = STEM.NAV = {
   school: { app: 'school', head: ['Schools', 'A school’s own space on Askolar.'], signup: ['Bring your school', '#signup-school'], groups: [
     g('', [i('find', 'Find your school', 'pin', '#schools', EVERY, { pub: '#schools', line: 'Its website, notices and login', match: r => r === 'schools' || r.startsWith('s/') }), any('School login', 'key', '#login')]),
     g('My school', [i('overview', 'Portal', 'school', '#my/school', [...SCHOOL, 'student'], { line: 'Your school at a glance' }), i('calendar', 'Calendar', 'calendar', '#my/school/calendar', [...SCHOOL, 'student'], { line: 'Terms, exams and events' }),
-      i('notices', 'Notices', 'megaphone', '#my/school/notices', STUDENT, { line: 'News from the school' }), i('news', 'Notices', 'megaphone', '#my/school/news', SCHOOL, { line: 'News from the school' }),
+      i('notices', 'Notices', 'megaphone', '#my/school/notices', [...SCHOOL, 'student'], { line: 'News from the school' }),
       i('attendance', 'Attendance', 'check', '#my/academy/attendance', [...SCHOOL, 'student'], { when: () => !isSA(), line: 'Who was there' }), i('attendance', 'Attendance', 'check', '#my/academy/attendance', SCHOOL, { when: isSA, side: true }),
       i('reportcards', 'Report cards', 'award', '#my/academy/reportcards', STUDENT, { line: 'Printed marks, each term' }), i('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL, { when: () => !isSA(), line: 'Printed marks, each term', layout: 'wide' }),
       i('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL, { when: isSA, side: true, layout: 'wide' }),
       i('people', 'People', 'users', '#my/school/people', SCHOOL, { when: () => !isSA(), side: true }), i('classes', 'Classes', 'school', '#my/school/classes', SCHOOL, { when: () => !isSA(), side: true }),
       i('families', 'Families', 'user', '#my/school/families', SCHOOL, { when: () => !isSA(), side: true }),
-      i('clubs', 'Clubs', 'users', '#my/school/clubs', STUDENT, { side: true }), i('site', 'The school’s site', 'globe', '#my/school/public', STUDENT, { side: true })], { roles: [...SCHOOL, 'student'], when: inSchool2 }),
+      i('site', 'The school’s site', 'globe', '#my/school/public', STUDENT, { side: true })], { roles: [...SCHOOL, 'student'], when: inSchool2 }),
     g('Run the school', [i('people', 'People', 'users', '#my/school/people', SCHOOL, { when: isSA, line: 'Teachers, students and families' }), i('sections', 'Sections and terms', 'layers', '#my/school/sections', SCHOOL, { when: isSA, line: 'Classes by grade and term' }),
       i('site', 'School site', 'pen', '#my/school/site', SCHOOL, { when: isSA, line: 'Colours, logo and pages' }), i('settings', 'Settings', 'gear', '#my/school/settings', SCHOOL, { when: isSA, line: 'Name, address and rules' }),
       i('year', 'Academic year', 'calendar', '#my/school/year', SCHOOL, { when: isSA, side: true }), i('classes', 'Classes', 'school', '#my/school/classes', SCHOOL, { when: isSA, side: true }),

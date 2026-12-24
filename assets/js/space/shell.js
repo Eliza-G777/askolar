@@ -85,10 +85,10 @@ const APPS = STEM.APPS = {
     { title: 'School', roles: SCHOOL, when: inSchool, items: [it('school', 'My school', 'school', '#my/school', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL),
       it('teachers', 'Teachers and students', 'users', '#my/school/people', SCHOOL)] }] },
   // A school's own space: its public site, pages, notices and people (school admins manage it; teachers see it)
-  school: { name: 'My school', color: '#3f51a0', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, groups: [
+  school: { name: 'My school', color: '#3f51a0', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, extra: ['news', 'clubs'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL), it('overview', 'Home', 'home', '#my/school', STUDENT)] },
     { title: 'My school', roles: STUDENT, items: [it('calendar', 'School calendar', 'calendar', '#my/school/calendar', STUDENT), it('notices', 'Notices', 'megaphone', '#my/school/notices', STUDENT),
-      it('site', 'The school\'s site', 'globe', '#my/school/public', STUDENT), it('clubs', 'Clubs', 'users', '#my/school/clubs', STUDENT)] },
+      it('site', 'The school\'s site', 'globe', '#my/school/public', STUDENT)] },
     { title: 'My school work', roles: STUDENT, items: [it('lectures', 'Lectures this week', 'megaphone', '#lectures', STUDENT), it('classes', 'Classes', 'users', '#classes', STUDENT), it('grades', 'Grades', 'chart', '#my/academy/grades', STUDENT),
       it('reportcards', 'Report cards', 'award', '#my/academy/reportcards', STUDENT), it('attendance', 'Attendance', 'check', '#my/academy/attendance', STUDENT)] },
     { title: 'Academics', roles: SCHOOL, items: [it('year', 'Academic year', 'calendar', '#my/school/year', SCHOOL), it('sections', 'Sections', 'layers', '#my/school/sections', SCHOOL),
@@ -96,7 +96,7 @@ const APPS = STEM.APPS = {
     { title: 'People', roles: SCHOOL, items: [it('people', 'Teachers and students', 'users', '#my/school/people', SCHOOL), it('families', 'Families', 'user', '#my/school/families', SCHOOL),
       it('join', 'How people join', 'key', '#my/school/join', SCHOOL, { when: isSA })] },
     { title: 'School site', roles: SCHOOL, items: [it('site', 'Customize the site', 'pen', '#my/school/site', SCHOOL, { when: isSA }), it('pages', 'Pages', 'file', '#my/school/pages', SCHOOL, { when: isSA }),
-      it('news', 'Notices', 'megaphone', '#my/school/news', SCHOOL), it('public', 'Open the site', 'globe', '#my/school/public', SCHOOL, { match: r => !!STEM.state.mySchool && (r === 's/' + STEM.state.mySchool.slug || r.startsWith('s/' + STEM.state.mySchool.slug + '/')) })] },
+      it('notices', 'Notices', 'megaphone', '#my/school/notices', SCHOOL), it('public', 'Open the site', 'globe', '#my/school/public', SCHOOL, { match: r => !!STEM.state.mySchool && (r === 's/' + STEM.state.mySchool.slug || r.startsWith('s/' + STEM.state.mySchool.slug + '/')) })] },
     { title: 'Settings', roles: SCHOOL, when: isSA, items: [it('settings', 'School settings', 'gear', '#my/school/settings', SCHOOL), it('activity', 'Activity log', 'list', '#my/school/activity', SCHOOL)] }] },
   // Challenges: class challenges (students and teachers) and competitions (anyone with an account, any subject)
   challenges: { roles: EVERY, extra: ['play'], groups: [
@@ -325,6 +325,7 @@ STEM.shell.apply = r => {
   current = ctx;
   setHH();
   document.body.classList.toggle('appmode', !!ctx);
+  if (ctx) document.body.dataset.app = ctx.app.id; else delete document.body.dataset.app;
   closeSide();
   const tools = document.getElementById('appTools');
   if (!ctx) { if (tools) tools.innerHTML = ''; document.body.dataset.layout = ''; const mb = document.getElementById('manageBar'); if (mb) mb.hidden = true; return null; }
