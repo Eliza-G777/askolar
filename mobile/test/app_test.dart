@@ -5,7 +5,7 @@ import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show TextField;
+import 'package:material_ui/material_ui.dart' show Icons, TextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -36,7 +36,7 @@ Future<AppState> makeState() async {
 
 Future<void> boot(WidgetTester t, AppState s) async {
   await t.binding.setSurfaceSize(const Size(390, 800));
-  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _) => Text('site:$url')));
+  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url')));
   await t.pumpAndSettle();
 }
 
@@ -111,5 +111,68 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('ዋና ገጽ'), findsWidgets);
     expect((await SharedPreferences.getInstance()).getString('lang'), 'am');
+  });
+
+  testWidgets('a bookmark is saved on the phone, the Saved filter shows only saved books, and Clear resets it', (t) async {
+    final s = await makeState();
+    await boot(t, s);
+    await t.tap(find.text('Books').last);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Saved ('), findsOneWidget);
+    await t.tap(find.byTooltip('Save this book').first);
+    await t.pumpAndSettle();
+    expect(s.saved.length, 1);
+    expect((await SharedPreferences.getInstance()).getStringList('saved'), s.saved.toList());
+    await t.tap(find.textContaining('Saved ('));
+    await t.pumpAndSettle();
+    expect(find.text('1 books and guides'), findsOneWidget);
+    expect(find.text('Clear'), findsOneWidget);
+    await t.tap(find.text('Clear'));
+    await t.pumpAndSettle();
+    expect(find.text('1 books and guides'), findsNothing);
+    expect(find.text('Clear'), findsNothing);
+  });
+
+  testWidgets('the shelf chips jump to a shelf', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Books').last);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('jump_textbook')), findsOneWidget);
+    expect(find.byKey(const Key('jump_exam')), findsOneWidget);
+    await t.tap(find.byKey(const Key('jump_exam')));
+    await t.pumpAndSettle();
+    expect(find.text('National exam'), findsWidgets);
+  });
+
+  testWidgets('the Back button goes from a tab to Home', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Books').last);
+    await t.pumpAndSettle();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Welcome to Askolar'), findsOneWidget);
+  });
+
+  testWidgets('after logging in the app goes Home and says welcome back', (t) async {
+    final s = await makeState();
+    await boot(t, s);
+    await t.tap(find.text('Account').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(0), 'demo.liya');
+    await t.enterText(find.byType(TextField).at(1), 'demo1234');
+    await t.tap(find.text('Log in').last);
+    await t.pumpAndSettle();
+    expect(find.text('Hello, Liya!'), findsOneWidget);
+    expect(find.text('Welcome back, Liya!'), findsOneWidget);
+  });
+
+  testWidgets('the password can be shown and hidden', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Account').last);
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    await t.tap(find.byIcon(Icons.visibility));
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
   });
 }

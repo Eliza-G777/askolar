@@ -10,13 +10,24 @@ class AppState extends ChangeNotifier {
   AppState(this.auth, this._prefs)
       : lang = Lang.values.firstWhere((l) => l.name == _prefs.getString('lang'), orElse: () => Lang.en),
         themeMode = ThemeMode.values.firstWhere((m) => m.name == _prefs.getString('theme'), orElse: () => ThemeMode.system),
-        user = auth.current;
+        user = auth.current,
+        saved = {...?_prefs.getStringList('saved')};
 
   final AuthService auth;
   final SharedPreferences _prefs;
   Lang lang;
   ThemeMode themeMode;
   Profile? user;
+  /// Ids of books the person bookmarked; kept on the phone so they are there offline.
+  final Set<String> saved;
+
+  bool isSaved(String id) => saved.contains(id);
+
+  Future<void> toggleSaved(String id) async {
+    if (!saved.remove(id)) saved.add(id);
+    notifyListeners();
+    await _prefs.setStringList('saved', saved.toList());
+  }
 
   String t(String key) => tr(lang, key);
 

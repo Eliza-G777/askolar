@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -5,10 +6,11 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 
-/// Opens a book's link in the phone's browser. Only https links reach this point.
-Future<void> openBook(Book b) async {
+/// Opens a book's link in the phone's browser. Only https links reach this point; false means the phone could not open it.
+Future<bool> openBook(Book b) async {
   final uri = Uri.tryParse(b.url);
-  if (uri != null && b.openable) await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (uri == null || !b.openable) return false;
+  return launchUrl(uri, mode: LaunchMode.externalApplication);
 }
 
 String gradeText(AppState s, String g) {
@@ -21,14 +23,49 @@ class BooksTab extends StatefulWidget {
   const BooksTab({super.key, required this.state, required this.source, this.open = openBook});
   final AppState state;
   final BookSource source;
-  final Future<void> Function(Book) open;
+  final Future<bool> Function(Book) open;
   @override
   State<BooksTab> createState() => _BooksTabState();
 }
 
 class _BooksTabState extends State<BooksTab> {
   late final Future<List<Book>> _load = widget.source.load();
+  final _scroll = ScrollController();
+  final _showTop = ValueNotifier<bool>(false);
+  final _shelfKeys = <String, GlobalKey>{};
   String _kind = '', _subject = '', _grade = '', _q = '';
+  bool _savedOnly = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() => _showTop.value = _scroll.hasClients && _scroll.offset > 700);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _showTop.dispose();
+    super.dispose();
+  }
+
+  bool get _filtered => _kind.isNotEmpty || _subject.isNotEmpty || _grade.isNotEmpty || _q.isNotEmpty || _savedOnly;
+
+  void _clear() => setState(() { _kind = _subject = _grade = _q = ''; _savedOnly = false; _search.clear(); });
+  final _search = TextEditingController();
+
+  Future<void> _open(Book b) async {
+    HapticFeedback.selectionClick();
+    var ok = false;
+    try { ok = await widget.open(b); } catch (_) { ok = false; }
+    if (!ok && mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(widget.state.t('cannotOpen'))));
+  }
+
+  void _jump(String kind) {
+    HapticFeedback.selectionClick();
+    final ctx = _shelfKeys[kind]?.currentContext;
+    if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic, alignment: .02);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,47 +78,84 @@ class _BooksTabState extends State<BooksTab> {
           if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
           final all = snap.data ?? const <Book>[];
           final grades = {for (final b in all) if (RegExp(r'^\d+$').hasMatch(b.grade)) b.grade}.toList()..sort((a, b) => int.parse(a).compareTo(int.parse(b)));
-          final list = filterBooks(all, kind: _kind, subject: _subject, grade: _grade, query: _q);
+          var list = filterBooks(all, kind: _kind, subject: _subject, grade: _grade, query: _q);
+          if (_savedOnly) list = list.where((b) => s.isSaved(b.id)).toList();
           final shelf = shelves(list);
-          return CustomScrollView(slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s.t('openBooks'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(s.t('hostNote'), style: Theme.of(context).textTheme.bodySmall),
-                  const SizedBox(height: 12),
-                  TextField(
-                    decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: s.t('searchHint'), isDense: true),
-                    onChanged: (v) => setState(() => _q = v),
-                  ),
-                  const SizedBox(height: 10),
-                  SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-                    _Pick(label: s.t('allKinds'), value: _kind, items: {for (final k in kindOrder) k: s.t('shelf_$k')}, onChanged: (v) => setState(() => _kind = v)),
-                    const SizedBox(width: 8),
-                    _Pick(label: s.t('allSubjects'), value: _subject, items: {for (final k in subjectOrder.where((x) => x != 'all')) k: subjectNames[k]!}, onChanged: (v) => setState(() => _subject = v)),
-                    const SizedBox(width: 8),
-                    _Pick(label: s.t('allGrades'), value: _grade, items: {for (final g in grades) g: '${s.t('grade')} $g'}, onChanged: (v) => setState(() => _grade = v)),
-                  ])),
-                ]),
+          final cs = Theme.of(context).colorScheme;
+          return Stack(children: [
+            SingleChildScrollView(controller: _scroll, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(s.t('openBooks'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(s.t('hostNote'), style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _search,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: s.t('searchHint'), isDense: true,
+                          suffixIcon: _q.isEmpty ? null : IconButton(tooltip: s.t('clearFilters'), icon: const Icon(Icons.close), onPressed: () => setState(() { _q = ''; _search.clear(); }))),
+                      onChanged: (v) => setState(() => _q = v),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      _Pick(label: s.t('allKinds'), value: _kind, items: {for (final k in kindOrder) k: s.t('shelf_$k')}, onChanged: (v) => setState(() => _kind = v)),
+                      _Pick(label: s.t('allSubjects'), value: _subject, items: {for (final k in subjectOrder.where((x) => x != 'all')) k: subjectNames[k]!}, onChanged: (v) => setState(() => _subject = v)),
+                      _Pick(label: s.t('allGrades'), value: _grade, items: {for (final g in grades) g: '${s.t('grade')} $g'}, onChanged: (v) => setState(() => _grade = v)),
+                      FilterChip(
+                        avatar: Icon(_savedOnly ? Icons.bookmark : Icons.bookmark_border, size: 18),
+                        label: Text('${s.t('saved')} (${s.saved.length})'),
+                        selected: _savedOnly,
+                        onSelected: (v) { HapticFeedback.selectionClick(); setState(() => _savedOnly = v); },
+                      ),
+                      if (_filtered) TextButton.icon(onPressed: _clear, icon: const Icon(Icons.filter_alt_off, size: 18), label: Text(s.t('clearFilters'))),
+                    ]),
+                    const SizedBox(height: 6),
+                    Text('${list.length} ${s.t('booksCount')}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
+                    if (shelf.length > 1) ...[
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+                        for (final e in shelf.entries) Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ActionChip(key: Key('jump_${e.key}'), label: Text('${s.t('shelf_${e.key}')} · ${e.value.length}'), onPressed: () => _jump(e.key)),
+                        ),
+                      ])),
+                    ],
+                  ]),
               ),
-            ),
-            if (list.isEmpty) SliverFillRemaining(hasScrollBody: false, child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(s.t('noMatch'), textAlign: TextAlign.center)))),
-            for (final e in shelf.entries) ...[
-              SliverToBoxAdapter(
-                child: Padding(
+              if (list.isEmpty) Padding(padding: const EdgeInsets.all(40), child: Center(child: Text(s.t('noMatch'), textAlign: TextAlign.center))),
+              for (final e in shelf.entries) ...[
+                Padding(
+                  key: _shelfKeys.putIfAbsent(e.key, GlobalKey.new),
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
                   child: Row(children: [
-                    Text(s.t('shelf_${e.key}'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                    Flexible(child: Text(s.t('shelf_${e.key}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
                     const SizedBox(width: 8),
                     Chip(label: Text('${e.value.length}'), visualDensity: VisualDensity.compact),
                   ]),
                 ),
+                // The whole list is built at once (about 70 cards), so "jump to a shelf" always has somewhere to scroll to.
+                for (final b in e.value) _BookTile(book: b, state: s, open: _open),
+              ],
+              const SizedBox(height: 88),
+            ])),
+            Positioned(
+              right: 16,
+              bottom: 16,
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _showTop,
+                builder: (context, show, _) => AnimatedScale(
+                  scale: show ? 1 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: FloatingActionButton.small(
+                    tooltip: s.t('toTop'),
+                    onPressed: () => _scroll.animateTo(0, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic),
+                    child: const Icon(Icons.keyboard_arrow_up),
+                  ),
+                ),
               ),
-              SliverList.builder(itemCount: e.value.length, itemBuilder: (context, i) => _BookTile(book: e.value[i], state: s, open: widget.open)),
-            ],
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            ),
           ]);
         },
       ),
@@ -97,7 +171,7 @@ class _Pick extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
         tooltip: label,
-        onSelected: onChanged,
+        onSelected: (v) { HapticFeedback.selectionClick(); onChanged(v); },
         itemBuilder: (_) => [PopupMenuItem(value: '', child: Text(label)), for (final e in items.entries) PopupMenuItem(value: e.key, child: Text(e.value))],
         child: Chip(label: Text(value.isEmpty ? label : (items[value] ?? label)), avatar: const Icon(Icons.arrow_drop_down), backgroundColor: value.isEmpty ? null : Theme.of(context).colorScheme.primary.withValues(alpha: .16)),
       );
@@ -115,7 +189,7 @@ class _BookTile extends StatelessWidget {
   final Future<void> Function(Book) open;
   @override
   Widget build(BuildContext context) {
-    final c = _spine[book.subject] ?? const Color(0xFF7A8A7F);
+    final c = _spine[book.subject] ?? const Color(0xFF7A8A7F), saved = state.isSaved(book.id);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Card(
@@ -127,16 +201,24 @@ class _BookTile extends StatelessWidget {
               Container(width: 6, color: c),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${gradeText(state, book.grade)} · ${subjectNames[book.subject] ?? book.subject}', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w700)),
+                    Text('${gradeText(state, book.grade)} · ${subjectNames[book.subject] ?? book.subject}', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Color.lerp(c, Theme.of(context).colorScheme.onSurface, .35), fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     Text(book.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                     if (book.source.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(book.source, style: Theme.of(context).textTheme.bodySmall)),
                   ]),
                 ),
               ),
-              Padding(padding: const EdgeInsets.only(right: 12), child: Semantics(label: '${state.t('openSite')}: ${book.title}', button: true, child: const Icon(Icons.open_in_new))),
+              Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                IconButton(
+                  tooltip: state.t(saved ? 'unsave' : 'save'),
+                  icon: AnimatedSwitcher(duration: const Duration(milliseconds: 160), child: Icon(saved ? Icons.bookmark : Icons.bookmark_border, key: ValueKey(saved), color: saved ? Theme.of(context).colorScheme.tertiary : null)),
+                  onPressed: () { HapticFeedback.selectionClick(); state.toggleSaved(book.id); },
+                ),
+                Semantics(label: '${state.t('openSite')}: ${book.title}', button: true, child: const Padding(padding: EdgeInsets.only(bottom: 8), child: Icon(Icons.open_in_new, size: 20))),
+              ]),
+              const SizedBox(width: 6),
             ]),
           ),
         ),

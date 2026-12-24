@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
+import '../i18n.dart';
 import '../state.dart';
 
 class HomeTab extends StatelessWidget {
@@ -12,26 +14,46 @@ class HomeTab extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
-        final u = state.user, cs = Theme.of(context).colorScheme;
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(20)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(u == null ? state.t('welcome') : '${state.t('hello')}, ${u.firstName}!',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: cs.onPrimary, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              Text(state.t('tagline'), style: TextStyle(color: cs.onPrimary.withValues(alpha: .85))),
-              if (u == null) ...[
-                const SizedBox(height: 14),
-                FilledButton(onPressed: () => go(4), child: Text(state.t('signIn'))),
-              ],
-            ]),
+        final u = state.user, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+        return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+          Row(children: [
+            const AskolarMark(size: 38),
+            const SizedBox(width: 10),
+            Text('Askolar', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
+            const Spacer(),
+            PopupMenuButton<Lang>(
+              tooltip: state.t('language'),
+              icon: const Icon(Icons.translate),
+              onSelected: state.setLang,
+              itemBuilder: (_) => [for (final l in Lang.values) CheckedPopupMenuItem(value: l, checked: l == state.lang, child: Text(l.label))],
+            ),
+          ]),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Container(
+              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0F5A3D), Color(0xFF0A3A28)])),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(u == null ? state.t('welcome') : '${state.t('hello')}, ${u.firstName}!', style: tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.15)),
+                    const SizedBox(height: 8),
+                    Text(state.t('tagline'), style: const TextStyle(color: Color(0xE0FFFFFF), fontSize: 15)),
+                    if (u == null) ...[
+                      const SizedBox(height: 18),
+                      FilledButton(onPressed: () => go(4), child: Text(state.t('signIn'))),
+                    ],
+                  ]),
+                ),
+                const WeaveStripe(height: 5),
+              ]),
+            ),
           ),
-          const SizedBox(height: 14),
-          _Door(icon: Icons.science, title: state.t('openLabs'), color: const Color(0xFF1B6F8F), onTap: () => go(1)),
-          _Door(icon: Icons.school, title: state.t('openLearn'), color: const Color(0xFF3F51A0), onTap: () => go(2)),
-          _Door(icon: Icons.menu_book, title: state.t('openBooks'), color: const Color(0xFF8A5A12), onTap: () => go(3)),
+          const SizedBox(height: 18),
+          _Appear(index: 1, child: _Door(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: const Color(0xFF1B6F8F), onTap: () => go(1))),
+          _Appear(index: 2, child: _Door(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: const Color(0xFF3F51A0), onTap: () => go(2))),
+          _Appear(index: 3, child: _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: const Color(0xFF8A5A12), onTap: () => go(3))),
         ]);
       },
     );
@@ -39,20 +61,63 @@ class HomeTab extends StatelessWidget {
 }
 
 class _Door extends StatelessWidget {
-  const _Door({required this.icon, required this.title, required this.color, required this.onTap});
+  const _Door({required this.icon, required this.title, required this.body, required this.color, required this.onTap});
   final IconData icon;
-  final String title;
+  final String title, body;
   final Color color;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(bottom: 10),
-        child: ListTile(
-          minVerticalPadding: 16,
-          leading: CircleAvatar(backgroundColor: color.withValues(alpha: .16), child: Icon(icon, color: color)),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          trailing: const Icon(Icons.arrow_forward),
-          onTap: onTap,
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    // A darker shade of the product colour for the icon on a pale tint, so it stays readable in both themes.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = Color.lerp(color, dark ? Colors.white : Colors.black, dark ? .35 : .2)!;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(width: 6, color: color),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(children: [
+                  CircleAvatar(radius: 26, backgroundColor: color.withValues(alpha: .18), child: Icon(icon, color: ink, size: 26)),
+                  const SizedBox(width: 14),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16.5)),
+                    const SizedBox(height: 3),
+                    Text(body, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.35)),
+                  ])),
+                  const SizedBox(width: 6),
+                  Icon(Icons.arrow_forward, color: cs.onSurfaceVariant),
+                ]),
+              ),
+            ),
+          ]),
         ),
-      );
+      ),
+    );
+  }
+}
+
+/// A card that slides up and fades in, one after another, when Home opens. It runs once and stays out of the way of tests and
+/// of people who turned animations off.
+class _Appear extends StatelessWidget {
+  const _Appear({required this.index, required this.child});
+  final int index;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 280 + index * 90),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, (1 - v) * 18), child: c)),
+      child: child,
+    );
+  }
 }

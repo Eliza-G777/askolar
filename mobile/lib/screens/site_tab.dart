@@ -1,18 +1,21 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../config.dart';
 import '../state.dart';
+import 'shell.dart' show SiteBack;
 
-Widget defaultSiteBuilder(String url, AppState state) => SiteTab(url: url, state: state);
+Widget defaultSiteBuilder(String url, AppState state, SiteBack back) => SiteTab(url: url, state: state, back: back);
 
 /// An Askolar page (labs, classes) inside the app. Links to other websites open in the phone's browser,
 /// so the in-app page can only show Askolar. The website asks for the login itself, as it does in a browser.
 class SiteTab extends StatefulWidget {
-  const SiteTab({super.key, required this.url, required this.state});
+  const SiteTab({super.key, required this.url, required this.state, required this.back});
   final String url;
   final AppState state;
+  final SiteBack back;
   @override
   State<SiteTab> createState() => _SiteTabState();
 }
@@ -39,6 +42,13 @@ class _SiteTabState extends State<SiteTab> {
         onWebResourceError: (e) { if (e.isForMainFrame ?? true) setState(() { _failed = true; _loading = false; }); },
       ))
       ..loadRequest(Uri.parse(widget.url));
+    widget.back.tryBack = () async {
+      if (await _c.canGoBack()) {
+        await _c.goBack();
+        return true;
+      }
+      return false;
+    };
   }
 
   @override
@@ -47,6 +57,7 @@ class _SiteTabState extends State<SiteTab> {
     return Stack(children: [
       if (!_failed) WebViewWidget(controller: _c),
       if (_loading && !_failed) const LinearProgressIndicator(),
+      if (!_failed) Positioned(right: 8, bottom: 8, child: IconButton.filledTonal(tooltip: s.t('reload'), icon: const Icon(Icons.refresh), onPressed: () { HapticFeedback.selectionClick(); _c.reload(); })),
       if (_failed)
         Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(s.t('noConnection'), textAlign: TextAlign.center),

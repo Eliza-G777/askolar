@@ -3,6 +3,8 @@ enum Lang { en, am, om }
 
 extension LangInfo on Lang {
   String get label => switch (this) { Lang.en => 'English', Lang.am => 'አማርኛ', Lang.om => 'Afaan Oromoo' };
+  /// A short name for tight places such as the language switch.
+  String get shortLabel => switch (this) { Lang.en => 'English', Lang.am => 'አማርኛ', Lang.om => 'Oromoo' };
 }
 
 const Map<String, Map<Lang, String>> _t = {
@@ -17,6 +19,22 @@ const Map<String, Map<Lang, String>> _t = {
   'openLabs': {Lang.en: 'Try a lab', Lang.am: 'ቤተ ሙከራ ይሞክሩ', Lang.om: 'Laaboraatorii yaali'},
   'openLearn': {Lang.en: 'My classes and courses', Lang.am: 'ክፍሎቼና ኮርሶቼ', Lang.om: 'Kutaawwan fi koorsota koo'},
   'openBooks': {Lang.en: 'Books and exams', Lang.am: 'መጻሕፍትና ፈተናዎች', Lang.om: 'Kitaabotaa fi qormaata'},
+  'labsDesc': {Lang.en: 'Simulations and experiments you can try right now.', Lang.am: 'አሁኑኑ መሞከር የሚችሏቸው ማስመሰያዎችና ሙከራዎች።', Lang.om: 'Fakkeenyaa fi qorannoo amma yaaltu.'},
+  'learnDesc': {Lang.en: 'Classes, courses, assignments and marks from your school.', Lang.am: 'ከትምህርት ቤትዎ ክፍሎች፣ ኮርሶች፣ ስራዎችና ውጤቶች።', Lang.om: 'Kutaalee, koorsota, hojii fi qabxii mana barumsaa keetii.'},
+  'booksDesc': {Lang.en: 'Textbooks, national exam information and free guides. Works offline.', Lang.am: 'የመማሪያ መጻሕፍት፣ የሀገር አቀፍ ፈተና መረጃና ነጻ መመሪያዎች። ያለ በይነመረብ ይሰራል።', Lang.om: 'Kitaabota barnootaa, odeeffannoo qormaata biyyaalessaa fi qajeelfama bilisaa. Intarneetii malee ni hojjata.'},
+  'booksCount': {Lang.en: 'books and guides', Lang.am: 'መጻሕፍትና መመሪያዎች', Lang.om: 'kitaabotaa fi qajeelfamoota'},
+  'signInHint': {Lang.en: 'Use the same username and password as on the website.', Lang.am: 'በድር ጣቢያው የሚጠቀሙትን የተጠቃሚ ስምና የይለፍ ቃል ይጠቀሙ።', Lang.om: 'Maqaa fayyadamaa fi jecha iccitii marsariitii wajjin tokko fayyadami.'},
+  'saved': {Lang.en: 'Saved', Lang.am: 'የተቀመጡ', Lang.om: 'Kuufaman'},
+  'save': {Lang.en: 'Save this book', Lang.am: 'ይህን መጽሐፍ አስቀምጥ', Lang.om: 'Kitaaba kana kuusi'},
+  'unsave': {Lang.en: 'Remove from saved', Lang.am: 'ከተቀመጡት አስወግድ', Lang.om: 'Kuufamaa irraa baasi'},
+  'clearFilters': {Lang.en: 'Clear', Lang.am: 'አጽዳ', Lang.om: 'Haqi'},
+  'jumpTo': {Lang.en: 'Jump to', Lang.am: 'ወደ', Lang.om: 'Gara'},
+  'cannotOpen': {Lang.en: 'Could not open this link. Check your internet connection.', Lang.am: 'ይህን አገናኝ መክፈት አልተቻለም። የበይነመረብ ግንኙነትዎን ይመልከቱ።', Lang.om: 'Hidhaa kana banuun hin danda’amne. Walqunnamtii intarneetii kee mirkaneessi.'},
+  'showPassword': {Lang.en: 'Show password', Lang.am: 'የይለፍ ቃል አሳይ', Lang.om: 'Jecha iccitii agarsiisi'},
+  'hidePassword': {Lang.en: 'Hide password', Lang.am: 'የይለፍ ቃል ደብቅ', Lang.om: 'Jecha iccitii dhoksi'},
+  'welcomeBack': {Lang.en: 'Welcome back', Lang.am: 'እንኳን ደህና መጡ', Lang.om: 'Baga nagaan dhuftan'},
+  'toTop': {Lang.en: 'Back to the top', Lang.am: 'ወደ ላይ ተመለስ', Lang.om: 'Gara ol deebi’i'},
+  'reload': {Lang.en: 'Reload the page', Lang.am: 'ገጹን እንደገና ጫን', Lang.om: 'Fuula deebisii fe’i'},
   'signIn': {Lang.en: 'Log in', Lang.am: 'ግባ', Lang.om: 'Seeni'},
   'signOut': {Lang.en: 'Log out', Lang.am: 'ውጣ', Lang.om: 'Ba’i'},
   'username': {Lang.en: 'Username', Lang.am: 'የተጠቃሚ ስም', Lang.om: 'Maqaa fayyadamaa'},
@@ -29,7 +47,7 @@ const Map<String, Map<Lang, String>> _t = {
   'signedInAs': {Lang.en: 'Signed in as', Lang.am: 'የገቡት እንደ', Lang.om: 'Akka seentetti'},
   'language': {Lang.en: 'Language', Lang.am: 'ቋንቋ', Lang.om: 'Afaan'},
   'theme': {Lang.en: 'Theme', Lang.am: 'ገጽታ', Lang.om: 'Bifa'},
-  'themeSystem': {Lang.en: 'Same as phone', Lang.am: 'እንደ ስልኩ', Lang.om: 'Akka bilbilaa'},
+  'themeSystem': {Lang.en: 'Auto', Lang.am: 'ራስ-ሰር', Lang.om: 'Ofumaan'},
   'themeLight': {Lang.en: 'Light', Lang.am: 'ብርሃን', Lang.om: 'Ifa'},
   'themeDark': {Lang.en: 'Dark', Lang.am: 'ጨለማ', Lang.om: 'Dukkana'},
   'search': {Lang.en: 'Search', Lang.am: 'ፈልግ', Lang.om: 'Barbaadi'},

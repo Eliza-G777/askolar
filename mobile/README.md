@@ -3,10 +3,10 @@
 The Askolar phone app (Flutter, Android first; the iPhone project files are generated but not tried).
 
 **What is in this first version**
-- **Home**: a greeting and three doors (Labs, Learn, Books).
+- **Home**: a greeting and three doors (Labs, Learn, Books) that slide in. Tabs fade between each other, taps give a light buzz, and the phone's Back button goes back inside a website page, then to Home, then out of the app.
 - **Labs** and **Learn**: the Askolar website pages inside the app. Links to other websites open in the phone's browser. The website asks for the login itself, as it does in a browser. These two tabs need internet.
-- **Books**: the library of textbooks, teacher guides, national exam information and guides, with shelves, filters and search. The list is built into the app (a copy of `tools/library/books.json`), so it works with no internet. When the app is connected it uses the live list instead (approved books only) and falls back to the built-in list if anything fails. Books open over https in the phone's browser; Askolar does not host them.
-- **Account**: log in with your Askolar username and password (the same account as the website), language (English, Amharic, Afaan Oromoo) and theme (same as phone, light, dark).
+- **Books**: the library of textbooks, teacher guides, national exam information and guides, with shelves, filters and search. The list is built into the app (a copy of `tools/library/books.json`), so it works with no internet. When the app is connected it uses the live list instead (approved books only) and falls back to the built-in list if anything fails. You can bookmark books (kept on the phone), show only the saved ones, jump to a shelf, and clear the filters in one tap. Books open over https in the phone's browser; Askolar does not host them.
+- **Account**: log in with your Askolar username and password (the same account as the website; a show-password button, and after logging in you land on Home with a welcome), language (English, Amharic, Afaan Oromoo) and theme (same as phone, light, dark).
 
 **Not in this version**: native classes, assignments and marks screens, notifications, offline lessons, opening teacher-shared PDFs. Learn shows the website for now.
 
