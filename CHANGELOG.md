@@ -33,7 +33,8 @@
 - **Lectures (native):** a Lectures view in Learn with this week and last week, a detail sheet and asking a question (`lecture_questions`, same fields as the website). Releases are enforced by the database.
 - **Calendar and attendance (native):** two more views in Learn. The calendar reads the person's school events, and attendance reads their own record (a teacher writes it through the database's own function). The attendance rate counts present and late as there and leaves excused days out.
 - `mobile/ROADMAP.md` lays out every remaining feature in phases.
-- 45 Flutter tests (27 new since the phone app's first version) and `flutter analyze` pass.
+- **Compete (native, Phase 3 started):** Open now, Coming soon, Results and Mine. A competition's sheet shows dates, prize, entrants and team size. A person can join alone, make a team, or join a team with its code, using the database's own functions (`enter_competition`, `make_competition_team`, `join_competition_team`), so the age, school and team rules and their messages come from the database. My entries and prizes come from `my_competition_awards`. Taking a quiz opens the website. Not connected, it shows labelled sample competitions. No database change.
+- 51 Flutter tests (33 new since the phone app's first version) and `flutter analyze` pass.
 
 ### Part 4 (started): more elegant type and theme
 - Headings now prefer Iowan Old Style / Palatino (Georgia as fallback), at weight 600 with balanced line breaks, and body text has a calmer line height, tabular figures and better paragraph wrapping. No new font is downloaded. Amharic keeps its own font. Made in `tools/build_skins.py`; `assets/css/askolar.css` is regenerated.

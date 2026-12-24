@@ -223,3 +223,51 @@ class AppNotice {
   bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
 }
 
+/// Where a competition is in time, as the website's Compete page shows it.
+enum CompPhase { open, soon, past }
+
+/// One competition, from the public list (`competition_list`).
+class Competition {
+  const Competition({required this.id, required this.title, this.subject = '', this.kind = 'quiz', this.summary = '', this.prize = '', this.startsAt, this.endsAt,
+      this.status = 'published', this.entrants = 0, this.mine, this.teamMax = 1, this.minutes = 0, this.schoolName = ''});
+  final String id, title, subject, kind, summary, prize, status, schoolName;
+  final DateTime? startsAt, endsAt;
+  final int entrants, teamMax, minutes;
+
+  /// My entry's status, or null when I have not joined.
+  final String? mine;
+
+  factory Competition.fromJson(Map<String, dynamic> j) => Competition(
+        id: '${j['id']}', title: '${j['title'] ?? ''}', subject: '${j['subject'] ?? ''}', kind: '${j['kind'] ?? 'quiz'}', summary: '${j['summary'] ?? ''}',
+        prize: '${j['prize'] ?? ''}', startsAt: DateTime.tryParse('${j['starts_at'] ?? ''}')?.toLocal(), endsAt: DateTime.tryParse('${j['ends_at'] ?? ''}')?.toLocal(),
+        status: '${j['status'] ?? 'published'}', entrants: (j['entrants'] as num?)?.toInt() ?? 0, mine: j['mine'] == null ? null : '${j['mine']}',
+        teamMax: (j['team_max'] as num?)?.toInt() ?? 1, minutes: (j['minutes'] as num?)?.toInt() ?? 0, schoolName: '${j['school_name'] ?? ''}');
+
+  CompPhase phase(DateTime now) {
+    if (status == 'closed' || (endsAt != null && !endsAt!.isAfter(now))) return CompPhase.past;
+    if (startsAt != null && startsAt!.isAfter(now)) return CompPhase.soon;
+    return CompPhase.open;
+  }
+
+  bool get isTeam => teamMax > 1;
+  bool get joined => mine != null;
+
+  Competition withMine(String m) => Competition(id: id, title: title, subject: subject, kind: kind, summary: summary, prize: prize, startsAt: startsAt, endsAt: endsAt,
+      status: status, entrants: joined ? entrants : entrants + 1, mine: m, teamMax: teamMax, minutes: minutes, schoolName: schoolName);
+}
+
+/// A prize or certificate I won (`my_competition_awards`).
+class CompAward {
+  const CompAward({required this.id, required this.competition, this.prize = '', this.place = 0, this.status = ''});
+  final String id, competition, prize, status;
+  final int place;
+  factory CompAward.fromJson(Map<String, dynamic> j) => CompAward(
+        id: '${j['id']}', competition: '${j['competition'] ?? ''}', prize: '${j['prize'] ?? ''}', place: (j['place'] as num?)?.toInt() ?? 0, status: '${j['status'] ?? ''}');
+}
+
+/// Sorts the list the way the website does: open first, then coming, then finished; inside a group the nearest end first.
+List<Competition> inPhase(List<Competition> all, CompPhase ph, DateTime now) {
+  final r = all.where((c) => c.phase(now) == ph).toList();
+  r.sort((a, b) => ph == CompPhase.past ? (b.endsAt ?? now).compareTo(a.endsAt ?? now) : (a.endsAt ?? a.startsAt ?? now).compareTo(b.endsAt ?? b.startsAt ?? now));
+  return r;
+}

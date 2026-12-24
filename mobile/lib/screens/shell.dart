@@ -6,6 +6,7 @@ import '../services.dart';
 import '../state.dart';
 import 'account.dart';
 import 'books.dart';
+import 'compete.dart';
 import 'home.dart';
 import 'learn.dart';
 import 'notices.dart';
@@ -20,11 +21,12 @@ class SiteBack {
 typedef SiteBuilder = Widget Function(String url, AppState state, SiteBack back);
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices});
+  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.demoCompete});
   final AppState state;
   final BookSource books;
   final SchoolWorkSource? liveWork, demoWork;
   final NoticeSource? liveNotices, demoNotices;
+  final CompeteSource? liveCompete, demoCompete;
   final SiteBuilder siteBuilder;
   @override
   State<Shell> createState() => _ShellState();
@@ -49,6 +51,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   }
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
+
+  void _openCompete() {
+    HapticFeedback.selectionClick();
+    final src = competeSourceFor(widget.liveCompete ?? LiveCompete(), widget.demoCompete ?? DemoCompete());
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage)));
+  }
 
   Future<void> _openNotices() async {
     final src = noticeSourceFor(widget.state, _live, _demo);
@@ -84,7 +92,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           child: FadeTransition(
             opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
             child: IndexedStack(index: _tab, children: [
-              HomeTab(state: s, go: _go, open: _openPage, notices: noticeSourceFor(s, _live, _demo), openNotices: _openNotices),
+              HomeTab(state: s, go: _go, open: _openPage, notices: noticeSourceFor(s, _live, _demo), openNotices: _openNotices, openCompete: _openCompete),
               widget.siteBuilder('$site/#labs', s, _back[1]!),
               LearnTab(state: s, live: widget.liveWork ?? LiveSchoolWork(), demo: widget.demoWork ?? DemoSchoolWork(), onLogin: () => _go(4)),
               BooksTab(state: s, source: widget.books),

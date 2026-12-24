@@ -11,6 +11,7 @@ void main() {
   noticeTests();
   lectureTests();
   calendarTests();
+  competeTests();
   test('a username becomes name@domain like the website', () {
     expect(emailFor('  Liya ', 'askolar.app'), 'liya@askolar.app');
     expect(emailFor('liya@school.org', 'askolar.app'), 'liya@school.org');
@@ -263,3 +264,33 @@ void calendarTests() {
   });
 }
 
+void competeTests() {
+  final now = DateTime(2026, 12, 24, 12);
+  Competition c(String id, {int from = -2, int to = 5, String status = 'published', int teamMax = 1, String? mine}) =>
+      Competition(id: id, title: id, startsAt: now.add(Duration(days: from)), endsAt: now.add(Duration(days: to)), status: status, teamMax: teamMax, mine: mine);
+  test('a competition is open, coming soon or past, like on the website', () {
+    expect(c('a').phase(now), CompPhase.open);
+    expect(c('b', from: 3, to: 9).phase(now), CompPhase.soon);
+    expect(c('c', from: -9, to: -1).phase(now), CompPhase.past);
+    expect(c('d', status: 'closed').phase(now), CompPhase.past);
+  });
+  test('inPhase keeps one phase and puts the soonest end first; results newest first', () {
+    final all = [c('late', to: 9), c('soon', to: 2), c('old', from: -30, to: -20), c('older', from: -60, to: -50)];
+    expect([for (final x in inPhase(all, CompPhase.open, now)) x.id], ['soon', 'late']);
+    expect([for (final x in inPhase(all, CompPhase.past, now)) x.id], ['old', 'older']);
+  });
+  test('team size and my entry come from the row', () {
+    final x = Competition.fromJson({'id': 'x', 'title': 'T', 'team_max': 3, 'mine': 'joined', 'entrants': 4, 'starts_at': '2026-12-20T00:00:00Z', 'ends_at': '2026-12-30T00:00:00Z'});
+    expect(x.isTeam, isTrue);
+    expect(x.joined, isTrue);
+    expect(Competition.fromJson({'id': 'y', 'title': 'U'}).isTeam, isFalse);
+    expect(Competition.fromJson({'id': 'y', 'title': 'U'}).joined, isFalse);
+  });
+  test('the demo source enters once and refuses a wrong team code', () async {
+    final src = DemoCompete(now);
+    await src.enter('c1');
+    expect((await src.list()).firstWhere((x) => x.id == 'c1').joined, isTrue);
+    await expectLater(src.joinTeam('NOPE'), throwsA(isA<ActionFailure>()));
+    await expectLater(src.enter('c2'), throwsA(isA<ActionFailure>()));
+  });
+}

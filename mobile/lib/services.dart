@@ -327,3 +327,102 @@ class DemoNotices implements NoticeSource {
   }
 }
 
+/// Competitions: the public list, my entries and prizes, and the three ways in. Answers and keys never come here: taking a quiz stays on the website.
+abstract class CompeteSource {
+  bool get isDemo;
+  Future<List<Competition>> list();
+  Future<List<CompAward>> awards();
+  Future<void> enter(String id);
+  Future<void> makeTeam(String id, String name);
+  Future<void> joinTeam(String code);
+}
+
+String _plain(Object e) {
+  final m = '$e';
+  final i = m.indexOf('message:');
+  if (i < 0) return m.replaceFirst('Exception: ', '');
+  final rest = m.substring(i + 8).trim();
+  final end = rest.indexOf(', code');
+  return (end < 0 ? rest : rest.substring(0, end)).trim();
+}
+
+class LiveCompete implements CompeteSource {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+  @override
+  Future<List<Competition>> list() async {
+    final rows = await _c.rpc('competition_list') as List;
+    var more = <dynamic>[];
+    try {
+      more = await _c.from('competitions').select('id,team_max') as List;
+    } catch (_) {}
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        Competition.fromJson({...r, ...?(more.cast<Map<String, dynamic>>().where((x) => x['id'] == r['id']).firstOrNull)})
+    ];
+  }
+
+  @override
+  Future<List<CompAward>> awards() async {
+    final rows = await _c.rpc('my_competition_awards') as List;
+    return [for (final r in rows.cast<Map<String, dynamic>>()) CompAward.fromJson(r)];
+  }
+
+  Future<void> _call(String fn, Map<String, dynamic> p) async {
+    try {
+      await _c.rpc(fn, params: p);
+    } catch (e) {
+      throw ActionFailure(_plain(e));
+    }
+  }
+
+  @override
+  Future<void> enter(String id) => _call('enter_competition', {'p_comp': id, 'p_for': 'self', 'p_club': null});
+  @override
+  Future<void> makeTeam(String id, String name) => _call('make_competition_team', {'p_comp': id, 'p_name': name, 'p_for': 'self', 'p_club': null});
+  @override
+  Future<void> joinTeam(String code) => _call('join_competition_team', {'p_code': code});
+}
+
+class DemoCompete implements CompeteSource {
+  DemoCompete([DateTime? now]) : _now = now ?? DateTime.now() {
+    DateTime d(int days) => _now.add(Duration(days: days));
+    _all = [
+      Competition(id: 'c1', title: 'Demo Askolar Schools Cup 2026', subject: 'Mixed STEM', kind: 'quiz', prize: 'Certificates', summary: 'A sample cup for trying the app. It is labelled as a demo.', startsAt: d(-3), endsAt: d(12), entrants: 41, minutes: 30),
+      Competition(id: 'c2', title: 'Demo Physics Lab Round', subject: 'Physics', kind: 'project', prize: 'Certificates', summary: 'Swing a pendulum for 2.0 seconds and send in your result.', startsAt: d(-1), endsAt: d(6), entrants: 12, teamMax: 3),
+      Competition(id: 'c3', title: 'Demo Chemistry Sprint', subject: 'Chemistry', prize: 'Certificates', summary: 'A short quiz that opens next week.', startsAt: d(5), endsAt: d(9), entrants: 0, minutes: 20),
+      Competition(id: 'c4', title: 'Demo Maths Open 2025', subject: 'Mathematics', prize: 'Certificates', summary: 'Last year\'s open round.', startsAt: d(-90), endsAt: d(-80), entrants: 120, mine: 'submitted'),
+    ];
+  }
+  final DateTime _now;
+  late List<Competition> _all;
+  final _awards = [const CompAward(id: 'a1', competition: 'Demo Maths Open 2025', prize: 'Certificate of merit', place: 4, status: 'issued')];
+  @override
+  bool get isDemo => true;
+  @override
+  Future<List<Competition>> list() async => List.of(_all);
+  @override
+  Future<List<CompAward>> awards() async => List.of(_awards);
+  void _set(String id, String m) => _all = [for (final c in _all) c.id == id ? c.withMine(m) : c];
+  @override
+  Future<void> enter(String id) async {
+    final c = _all.firstWhere((x) => x.id == id);
+    if (c.isTeam) throw const ActionFailure('This competition is for teams: make a team, or join one with its code');
+    if (!c.joined) _set(id, 'joined');
+  }
+
+  @override
+  Future<void> makeTeam(String id, String name) async {
+    final nm = name.trim();
+    if (nm.length < 2 || nm.length > 40) throw const ActionFailure('Give the team a name of 2 to 40 letters');
+    _set(id, 'joined');
+  }
+
+  @override
+  Future<void> joinTeam(String code) async {
+    final c = code.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
+    if (c != 'TEAM42') throw const ActionFailure('No team has this code');
+    _set('c2', 'joined');
+  }
+}

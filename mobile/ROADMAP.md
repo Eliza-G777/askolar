@@ -22,7 +22,9 @@ Done so far: lectures this week, the school calendar and my attendance record (i
 - **Courses:** open a course, its weeks and lessons, mark a lesson done.
 - **Portfolio and certificates:** see them, share a certificate code.
 
-## Phase 3: Compete
+## Phase 3: Compete (in progress)
+- **Done (native):** the Compete page with Open now, Coming soon, Results and Mine; a detail sheet; join alone; make a team; join a team with its code; my entries and my prizes. Taking a quiz or sending a lab result stays on the website, where answers are checked.
+- **Still to do:** team management (confirm members, leave), leaderboards and winners, judging, certificates as files.
 - Competitions: open now, coming soon, results and winners; enter alone or with a team; team management (invite, accept, leave).
 - Challenges set by teachers; leaderboards and badges; my certificates.
 - Needs: the competition rules already enforce who may enter (age, school, team size). The app only shows the messages.

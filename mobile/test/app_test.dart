@@ -144,7 +144,7 @@ void main() {
 
   testWidgets('every product has a door on Home and opens its website page with a Back button', (t) async {
     await boot(t, await makeState());
-    for (final name in ['Tutors', 'Compete', 'Schools', 'Explore']) {
+    for (final name in ['Tutors', 'Schools', 'Explore']) {
       await t.scrollUntilVisible(find.text(name), 200, scrollable: find.byType(Scrollable).first);
       await t.tap(find.text(name));
       await t.pumpAndSettle();
@@ -154,6 +154,64 @@ void main() {
       expect(find.byTooltip('Back'), findsNothing, reason: name);
       expect(find.textContaining('site:'), findsNothing, reason: name);
     }
+  });
+
+  testWidgets('Compete opens natively: open now, coming soon, results and mine; entering a competition works', (t) async {
+    await boot(t, await makeState());
+    await t.scrollUntilVisible(find.text('Compete'), 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Compete'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('site:'), findsNothing);
+    expect(find.text('Demo Askolar Schools Cup 2026'), findsOneWidget);
+    expect(find.text('Demo Chemistry Sprint'), findsNothing);
+    await t.ensureVisible(find.text('Coming soon'));
+    await t.tap(find.text('Coming soon'));
+    await t.pumpAndSettle();
+    expect(find.text('Demo Chemistry Sprint'), findsOneWidget);
+    await t.ensureVisible(find.text('Results'));
+    await t.tap(find.text('Results'));
+    await t.pumpAndSettle();
+    expect(find.text('Demo Maths Open 2025'), findsOneWidget);
+    await t.ensureVisible(find.text('Open now'));
+    await t.tap(find.text('Open now'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Demo Askolar Schools Cup 2026'));
+    await t.pumpAndSettle();
+    expect(find.text('Enter'), findsOneWidget);
+    await t.tap(find.text('Enter'));
+    await t.pumpAndSettle();
+    expect(find.text('You are in.'), findsOneWidget);
+    await t.ensureVisible(find.text('Mine'));
+    await t.tap(find.text('Mine'));
+    await t.pumpAndSettle();
+    expect(find.text('Demo Askolar Schools Cup 2026'), findsOneWidget);
+    expect(find.textContaining('Certificate of merit'), findsOneWidget);
+  });
+
+  testWidgets('a team competition asks for a team name, and the team code joins a team', (t) async {
+    await boot(t, await makeState());
+    await t.scrollUntilVisible(find.text('Compete'), 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Compete'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Demo Physics Lab Round'));
+    await t.pumpAndSettle();
+    expect(find.text('Enter'), findsNothing);
+    await t.tap(find.text('Make a team').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'A');
+    await t.tap(find.text('Make a team').last);
+    await t.pumpAndSettle();
+    expect(find.text('Give the team a name of 2 to 40 letters'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'Pendulum Pals');
+    await t.tap(find.text('Make a team').last);
+    await t.pumpAndSettle();
+    expect(find.text('You are in.'), findsOneWidget);
+    await t.tap(find.byTooltip('Join a team with its code'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'WRONG');
+    await t.tap(find.text('Join').last);
+    await t.pumpAndSettle();
+    expect(find.text('No team has this code'), findsOneWidget);
   });
 
   testWidgets('the bell shows unread notifications, opens them, and mark all as read clears the badge', (t) async {

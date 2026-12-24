@@ -1,0 +1,271 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../config.dart';
+import '../models.dart';
+import '../services.dart';
+import '../state.dart';
+
+/// Which source applies: the person's own when connected, labelled samples when not.
+CompeteSource competeSourceFor(CompeteSource live, CompeteSource demo) => AppConfig.live ? live : demo;
+
+enum _CView { open, soon, past, mine }
+
+String _day(DateTime? d) {
+  if (d == null) return '';
+  const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${d.day} ${m[d.month - 1]}';
+}
+
+/// Competitions in the app: browse, join alone or with a team, and see my prizes. Taking a quiz stays on the website, because that is where answers are checked.
+class CompetePage extends StatefulWidget {
+  const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now});
+  final AppState state;
+  final CompeteSource source;
+  final void Function(String route, String title) openSite;
+  final DateTime? now;
+  @override
+  State<CompetePage> createState() => _CompetePageState();
+}
+
+class _CompetePageState extends State<CompetePage> {
+  _CView _view = _CView.open;
+  List<Competition> _all = const [];
+  List<CompAward> _awards = const [];
+  bool _loading = true, _failed = false;
+  final _text = TextEditingController();
+
+  AppState get _s => widget.state;
+  DateTime get _now => widget.now ?? DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _failed = false; });
+    try {
+      final all = await widget.source.list();
+      List<CompAward> aw = const [];
+      try { aw = await widget.source.awards(); } catch (_) {}
+      if (mounted) setState(() { _all = all; _awards = aw; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _loading = false; _failed = true; });
+    }
+  }
+
+  String _fail(Object e) => e is ActionFailure ? e.message : _s.t('loadError');
+  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  /// Asks for one line of text (a team name or a team code) and runs [go] with it; shows the database's own reason when it says no.
+  Future<void> _ask({required String title, required String label, required String button, required Future<void> Function(String) go, required String done}) async {
+    final c = _text..clear();
+    String? error;
+    bool busy = false;
+    await showDialog<void>(
+      context: context,
+      builder: (dctx) => StatefulBuilder(
+        builder: (dctx, setD) => AlertDialog(
+          title: Text(title),
+          content: TextField(controller: c, autofocus: true, decoration: InputDecoration(labelText: label, errorText: error)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dctx), child: Text(_s.t('cancel'))),
+            FilledButton(
+              onPressed: busy ? null : () async {
+                if (c.text.trim().isEmpty) { setD(() => error = label); return; }
+                setD(() { busy = true; error = null; });
+                try {
+                  await go(c.text.trim());
+                  if (dctx.mounted) Navigator.pop(dctx);
+                  if (mounted) { HapticFeedback.mediumImpact(); _toast(done); await _load(); }
+                } catch (e) {
+                  setD(() { busy = false; error = _fail(e); });
+                }
+              },
+              child: Text(button),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _enter(Competition c) async {
+    try {
+      await widget.source.enter(c.id);
+      HapticFeedback.mediumImpact();
+      if (mounted) { Navigator.of(context).maybePop(); _toast(_s.t('compEntered')); await _load(); }
+    } catch (e) {
+      if (mounted) _toast(_fail(e));
+    }
+  }
+
+  void _detail(Competition c) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final ph = c.phase(_now);
+    final signedIn = !AppConfig.live || _s.user != null;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(c.title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text([if (c.subject.isNotEmpty) c.subject, c.isTeam ? _s.t('compTeamsOf').replaceFirst('{n}', '${c.teamMax}') : _s.t('compAlone'), if (c.schoolName.isNotEmpty) c.schoolName].join(' · '),
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            if (c.summary.isNotEmpty) Text(c.summary, style: tt.bodyMedium),
+            const SizedBox(height: 12),
+            _Fact(icon: Icons.event, text: '${_day(c.startsAt)} – ${_day(c.endsAt)}'),
+            if (c.minutes > 0) _Fact(icon: Icons.timer_outlined, text: _s.t('compMinutes').replaceFirst('{n}', '${c.minutes}')),
+            if (c.prize.isNotEmpty) _Fact(icon: Icons.workspace_premium_outlined, text: c.prize),
+            _Fact(icon: Icons.groups_outlined, text: _s.t('compEntrants').replaceFirst('{n}', '${c.entrants}')),
+            const SizedBox(height: 16),
+            if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t('compJoined'))),
+            if (!c.joined && ph == CompPhase.open && !signedIn) Text(_s.t('signInToSee'), style: tt.bodyMedium),
+            if (!c.joined && ph == CompPhase.open && signedIn) ...[
+              if (!c.isTeam) FilledButton.icon(onPressed: () => _enter(c), icon: const Icon(Icons.flag), label: Text(_s.t('compEnter'))),
+              if (c.isTeam) FilledButton.icon(
+                onPressed: () { Navigator.pop(sctx); _ask(title: _s.t('compMakeTeam'), label: _s.t('compTeamName'), button: _s.t('compMakeTeam'), go: (v) => widget.source.makeTeam(c.id, v), done: _s.t('compEntered')); },
+                icon: const Icon(Icons.group_add),
+                label: Text(_s.t('compMakeTeam')),
+              ),
+            ],
+            if (ph == CompPhase.soon) Text(_s.t('compSoonNote'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () { Navigator.pop(sctx); widget.openSite('#my/challenges', c.title); },
+              icon: const Icon(Icons.open_in_new),
+              label: Text(c.joined && ph == CompPhase.open ? _s.t('compTake') : _s.t('compOnSite')),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final shown = _view == _CView.mine ? <Competition>[] : inPhase(_all, {_CView.open: CompPhase.open, _CView.soon: CompPhase.soon, _CView.past: CompPhase.past}[_view]!, _now);
+    final mine = _all.where((c) => c.joined).toList();
+    Widget body;
+    if (_loading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (_failed) {
+      body = Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_s.t('compLoadError')), const SizedBox(height: 8), FilledButton(onPressed: _load, child: Text(_s.t('retry')))]));
+    } else if (_view == _CView.mine) {
+      body = ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+        Text(_s.t('compMyEntries'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        if (mine.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(_s.t('compNoEntries'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
+        for (final c in mine) _CompCard(state: _s, comp: c, phase: c.phase(_now), onTap: () => _detail(c)),
+        const SizedBox(height: 14),
+        Text(_s.t('compMyPrizes'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        if (_awards.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(_s.t('compNoPrizes'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
+        for (final a in _awards)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: Icon(Icons.workspace_premium, color: cs.primary),
+              title: Text(a.competition, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text([if (a.place > 0) _s.t('compPlace').replaceFirst('{n}', '${a.place}'), if (a.prize.isNotEmpty) a.prize].join(' · ')),
+            ),
+          ),
+      ]);
+    } else if (shown.isEmpty) {
+      body = Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_s.t('compNone'), textAlign: TextAlign.center, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))));
+    } else {
+      body = RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [for (final c in shown) _CompCard(state: _s, comp: c, phase: c.phase(_now), onTap: () => _detail(c))]),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_s.t('compete')),
+        actions: [IconButton(tooltip: _s.t('compJoinTeam'), icon: const Icon(Icons.group_add_outlined), onPressed: () => _ask(title: _s.t('compJoinTeam'), label: _s.t('compTeamCode'), button: _s.t('join'), go: widget.source.joinTeam, done: _s.t('compEntered')))],
+      ),
+      body: Column(children: [
+        if (widget.source.isDemo) Container(width: double.infinity, color: cs.secondaryContainer, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: Text(_s.t('compDemoNote'), style: tt.bodySmall)),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Row(children: [
+            for (final v in _CView.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(label: Text(_s.t({_CView.open: 'compOpen', _CView.soon: 'compSoon', _CView.past: 'compPast', _CView.mine: 'compMine'}[v]!)), selected: _view == v, onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); }),
+              ),
+          ]),
+        ),
+        Expanded(child: body),
+      ]),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(children: [Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary), const SizedBox(width: 8), Expanded(child: Text(text))]),
+      );
+}
+
+class _CompCard extends StatelessWidget {
+  const _CompCard({required this.state, required this.comp, required this.phase, required this.onTap});
+  final AppState state;
+  final Competition comp;
+  final CompPhase phase;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 44, height: 44,
+              decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+              child: Icon(comp.isTeam ? Icons.groups : Icons.emoji_events, color: cs.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(comp.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text([if (comp.subject.isNotEmpty) comp.subject, '${_day(comp.startsAt)} – ${_day(comp.endsAt)}'].join(' · '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  if (comp.joined) Chip(visualDensity: VisualDensity.compact, label: Text(state.t('compJoined'))),
+                  Chip(visualDensity: VisualDensity.compact, label: Text(state.t('compEntrants').replaceFirst('{n}', '${comp.entrants}'))),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
