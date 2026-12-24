@@ -21,13 +21,34 @@ class AccountTab extends StatelessWidget {
         builder: (context, _) {
           final u = state.user;
           return ListView(padding: const EdgeInsets.all(16), children: [
-            if (u == null) Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [const AskolarMark(size: 34), const SizedBox(width: 10), Text(state.t('signIn'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))]),
-              const SizedBox(height: 6),
-              Text(state.t('signInHint'), style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 14),
-              SignInForm(state: state, onDone: onSignedIn),
-            ]))) else _ProfileHeader(state: state, user: u),
+            if (u == null)
+              Card(
+                clipBehavior: Clip.antiAlias,
+                margin: EdgeInsets.zero,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Container(
+                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0F5A3D), Color(0xFF0A3A28)])),
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const AskolarMark(size: 46),
+                      const SizedBox(height: 14),
+                      Text(state.t('signIn'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      Text(state.t('signInHint'), style: const TextStyle(color: Color(0xE0FFFFFF), height: 1.35)),
+                      const SizedBox(height: 14),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        _WhoPill(icon: Icons.school_outlined, text: state.t('roleStudent')),
+                        _WhoPill(icon: Icons.family_restroom_outlined, text: state.t('roleParent')),
+                        _WhoPill(icon: Icons.fact_check_outlined, text: state.t('roleTeacher')),
+                      ]),
+                    ]),
+                  ),
+                  const WeaveStripe(height: 5),
+                  Padding(padding: const EdgeInsets.all(18), child: SignInForm(state: state, onDone: onSignedIn)),
+                ]),
+              )
+            else
+              _ProfileHeader(state: state, user: u),
             const SizedBox(height: 14),
             Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _SectionTitle(icon: Icons.translate, text: state.t('language')),
@@ -56,6 +77,18 @@ class AccountTab extends StatelessWidget {
             ]))),
           ]);
         },
+      );
+}
+
+class _WhoPill extends StatelessWidget {
+  const _WhoPill({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: Colors.white), const SizedBox(width: 6), Text(text, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))]),
       );
 }
 

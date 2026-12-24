@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'models.dart';
 import 'screens/shell.dart';
 import 'screens/site_tab.dart';
 import 'services.dart';
@@ -19,16 +21,24 @@ Future<void> main() async {
     await a.restore();
     auth = a;
   }
-  runApp(AskolarApp(state: AppState(auth, prefs), books: LiveBooks(BundledBooks())));
+  final state = AppState(auth, prefs);
+  // Web preview only, and only when the app is not connected (so there is no real data): ?as=parent or ?as=teacher show the sample dashboards.
+  final as = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['as'] : null;
+  if (as == 'parent') state.user = const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
+  if (as == 'teacher') state.user = const Profile(id: 'demo-teacher', username: 'demo.bekele', fullName: 'Bekele Hailu', role: 'teacher');
+  runApp(AskolarApp(state: state, books: LiveBooks(BundledBooks())));
 }
 
 class AskolarApp extends StatelessWidget {
-  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices});
+  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.loadSims});
   final AppState state;
   final BookSource books;
   final SiteBuilder siteBuilder;
   final SchoolWorkSource? liveWork, demoWork;
   final NoticeSource? liveNotices, demoNotices;
+  final FamilySource? liveFamily, demoFamily;
+  final TeacherSource? liveTeacher, demoTeacher;
+  final Future<String> Function()? loadSims;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -39,7 +49,7 @@ class AskolarApp extends StatelessWidget {
           theme: askolarTheme(Brightness.light),
           darkTheme: askolarTheme(Brightness.dark),
           themeMode: state.themeMode,
-          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices),
+          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices, liveFamily: liveFamily, demoFamily: demoFamily, liveTeacher: liveTeacher, demoTeacher: demoTeacher, loadSims: loadSims),
         ),
       );
 }

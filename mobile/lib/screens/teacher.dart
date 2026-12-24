@@ -1,0 +1,267 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../brand.dart';
+import '../config.dart';
+import '../models.dart';
+import '../services.dart';
+import '../state.dart';
+import 'learn.dart' show EmptyNote, percentColor;
+
+String _when(DateTime? d) => d == null ? '' : '${d.day}/${d.month}/${d.year}';
+
+/// The teacher's dashboard: classes, work waiting for a mark, and how the latest exams went.
+class TeacherTab extends StatefulWidget {
+  const TeacherTab({super.key, required this.state, required this.live, required this.demo});
+  final AppState state;
+  final TeacherSource live;
+  final TeacherSource demo;
+  @override
+  State<TeacherTab> createState() => _TeacherTabState();
+}
+
+class _TeacherTabState extends State<TeacherTab> {
+  late Future<TeacherData> _data;
+  String? _for;
+  AppState get s => widget.state;
+  TeacherSource get _src => AppConfig.live ? widget.live : widget.demo;
+
+  void _plan() {
+    final key = s.user?.id ?? 'demo';
+    if (key == _for) return;
+    _for = key;
+    _data = _src.load();
+  }
+
+  void _reload() => setState(() {
+        _data = _src.load();
+      });
+
+  Future<void> _open(ToMark w) async {
+    HapticFeedback.selectionClick();
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => MarkSheet(state: s, source: _src, work: w),
+    );
+    if (saved == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('markSaved'))));
+      _reload();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _plan();
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return RefreshIndicator(
+      onRefresh: () async => _reload(),
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+        Row(children: [
+          const AskolarMark(size: 40),
+          const SizedBox(width: 12),
+          Expanded(child: Text(s.t('teachTitle'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800))),
+        ]),
+        const SizedBox(height: 6),
+        Text(s.t('teachHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+        if (_src.isDemo) ...[const SizedBox(height: 10), InfoBox(title: s.t('sample'), icon: Icons.info_outline, child: Text(s.t('teachSample')))],
+        const SizedBox(height: 14),
+        FutureBuilder<TeacherData>(
+          future: _data,
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (snap.hasError) return Column(children: [EmptyNote(s.t('teachLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
+            final d = snap.data!;
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: _Tile(icon: Icons.groups_2_outlined, value: d.classes.length, label: s.t('classes'), color: cs.primary)),
+                const SizedBox(width: 10),
+                Expanded(child: _Tile(icon: Icons.person_outline, value: d.students, label: s.t('teachStudents'), color: const Color(0xFF0E7490))),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: _Tile(icon: Icons.rate_review_outlined, value: d.toMark.length, label: s.t('teachToMark'), color: d.toMark.isEmpty ? cs.primary : cs.error)),
+                const SizedBox(width: 10),
+                Expanded(child: _Tile(icon: Icons.quiz_outlined, value: d.publishedExams, label: s.t('teachExams'), color: const Color(0xFF6D28D9))),
+              ]),
+              _Title(s.t('toMarkTitle')),
+              if (d.toMark.isEmpty)
+                EmptyNote(s.t('nothingToMark'))
+              else
+                for (final w in d.toMark)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      onTap: () => _open(w),
+                      leading: Container(width: 44, height: 44, decoration: BoxDecoration(color: cs.error.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.edit_note, color: cs.error)),
+                      title: Text(w.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      subtitle: Text([if (w.student.isNotEmpty) w.student, _when(w.submittedAt)].where((x) => x.isNotEmpty).join(' · ')),
+                      trailing: const Icon(Icons.chevron_right),
+                    ),
+                  ),
+              _Title(s.t('myClasses')),
+              if (d.classes.isEmpty) EmptyNote(s.t('teachNoClasses')) else for (final c in d.classes) _ClassCard(state: s, c: c),
+              _Title(s.t('recentExams')),
+              if (d.recent.isEmpty)
+                EmptyNote(s.t('teachNoAttempts'))
+              else
+                for (final a in d.recent)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      leading: Icon(a.passed ? Icons.check_circle : Icons.timelapse, color: a.passed ? cs.primary : const Color(0xFFB07A10)),
+                      title: Text(a.exam, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      subtitle: Text(_when(a.at)),
+                      trailing: Text('${a.percent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: percentColor(cs, a.percent))),
+                    ),
+                  ),
+            ]);
+          },
+        ),
+      ]),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 20, bottom: 8),
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.value, required this.label, required this.color});
+  final IconData icon;
+  final int value;
+  final String label;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)),
+      child: Row(children: [
+        Icon(icon, color: color, size: 28),
+        const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('$value', style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: color)),
+          Text(label, style: tt.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+        ])),
+      ]),
+    );
+  }
+}
+
+class _ClassCard extends StatelessWidget {
+  const _ClassCard({required this.state, required this.c});
+  final AppState state;
+  final TeachClass c;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+        child: Row(children: [
+          Container(width: 44, height: 44, decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.groups_2_outlined, color: cs.primary)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(c.name, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text('${c.students} ${state.t('teachStudents').toLowerCase()}${c.grade.isEmpty ? '' : ' · ${state.t('grade')} ${c.grade}'}', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          ])),
+          if (c.code.isNotEmpty)
+            ActionChip(
+              avatar: const Icon(Icons.copy, size: 16),
+              label: Text(c.code, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1)),
+              tooltip: state.t('classCode'),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: c.code));
+                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.t('copied'))));
+              },
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Read what a student handed in, then give a mark and a comment.
+class MarkSheet extends StatefulWidget {
+  const MarkSheet({super.key, required this.state, required this.source, required this.work});
+  final AppState state;
+  final TeacherSource source;
+  final ToMark work;
+  @override
+  State<MarkSheet> createState() => _MarkSheetState();
+}
+
+class _MarkSheetState extends State<MarkSheet> {
+  final _mark = TextEditingController();
+  final _note = TextEditingController();
+  String? _error;
+  bool _busy = false;
+  AppState get s => widget.state;
+
+  @override
+  void dispose() {
+    _mark.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final g = int.tryParse(_mark.text.trim());
+    if (g == null || g < 0 || g > widget.work.points) {
+      setState(() => _error = s.t('markRange').replaceAll('{n}', '${widget.work.points}'));
+      return;
+    }
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await widget.source.mark(widget.work, g, _note.text);
+      if (mounted) Navigator.of(context).pop(true);
+    } on ActionFailure catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.message;
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.work;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SheetHeader(icon: Icons.edit_note, title: w.title, subtitle: [if (w.student.isNotEmpty) w.student, _when(w.submittedAt)].where((x) => x.isNotEmpty).join(' · ')),
+          const SizedBox(height: 12),
+          InfoBox(title: s.t('studentAnswer'), icon: Icons.notes, child: Text(w.answer.isEmpty ? '–' : w.answer)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _mark,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: s.t('markLabel').replaceAll('{n}', '${w.points}'), border: const OutlineInputBorder()),
+          ),
+          const SizedBox(height: 10),
+          TextField(controller: _note, maxLines: 3, decoration: InputDecoration(labelText: s.t('markComment'), border: const OutlineInputBorder())),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+          const SizedBox(height: 14),
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _save, child: Text(s.t('markSave')))),
+        ]),
+      ),
+    );
+  }
+}

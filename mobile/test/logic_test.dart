@@ -1,10 +1,156 @@
+import 'dart:io';
+import 'dart:math';
+
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/sims.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Book b(String id, {String kind = 'textbook', String subject = 'physics', String grade = '11', String country = 'ET', String url = 'https://x.org/a', String title = 'T', String note = ''}) =>
     Book(id: id, kind: kind, subject: subject, grade: grade, title: title, url: url, country: country, note: note);
+
+void moreLabTests() {
+  group('more labs', () {
+    test('every simulation that runs in the app is in the catalogue', () {
+      final ids = {for (final x in parseSims(File('assets/sims.json').readAsStringSync())) x.id};
+      expect(Sim.nativeIds.length, 11);
+      expect(ids.containsAll(Sim.nativeIds), isTrue);
+    });
+    test('Ohm: V = I x R and P = V x I', () {
+      const m = OhmModel(volts: 12, ohms: 4);
+      expect(m.amps, 3);
+      expect(m.watts, 36);
+      expect(m.brightness, 1);
+      expect(const OhmModel(volts: 1, ohms: 100).brightness, lessThan(.01));
+    });
+    test('forces: friction must be beaten, and friction never pushes backwards', () {
+      const stuck = ForceModel(mass: 10, push: 20, friction: .5);
+      expect(stuck.net, lessThan(0));
+      expect(stuck.nextSpeed(0, .1), 0);
+      const go = ForceModel(mass: 2, push: 10, friction: 0);
+      expect(go.acceleration, 5);
+      expect(go.nextSpeed(1, .2), closeTo(2, 1e-9));
+      expect(stuck.nextSpeed(.5, 10), 0);
+    });
+    test('unit circle values and the missing tangent', () {
+      expect(const AngleModel(30).sine, closeTo(.5, 1e-9));
+      expect(const AngleModel(60).cosine, closeTo(.5, 1e-9));
+      expect(const AngleModel(45).tangent, closeTo(1, 1e-9));
+      expect(const AngleModel(90).tangent, isNull);
+    });
+    test('dice: chances add up, and a seeded roll tallies', () {
+      var sum = 0.0;
+      for (var s = 2; s <= 12; s++) { sum += DiceModel.chanceOf(s); }
+      expect(sum, closeTo(1, 1e-9));
+      expect(DiceModel.chanceOf(7), closeTo(6 / 36, 1e-9));
+      expect(DiceModel.chanceOf(2), closeTo(1 / 36, 1e-9));
+      final d = DiceModel(Random(3))..roll(500);
+      expect(d.rolls, 500);
+      expect(d.tally.fold<int>(0, (a, b) => a + b), 500);
+      expect(d.seen(7), greaterThan(.1));
+      d.clear();
+      expect(d.rolls, 0);
+    });
+    test('pH: acid, neutral and base, and ten times less hydrogen per step', () {
+      expect(const PhModel(2).kind, 'acid');
+      expect(const PhModel(7).kind, 'neutral');
+      expect(const PhModel(12).kind, 'base');
+      expect(const PhModel(3).hydrogen / const PhModel(4).hydrogen, closeTo(10, 1e-6));
+      expect(const PhModel(3).litmus, 'red');
+      expect(const PhModel(9).litmus, 'blue');
+      expect(const PhModel(0).indicator, 0xE53935);
+    });
+    test('graph transformer moves, stretches and flips', () {
+      const base = CurveModel();
+      expect(base.y(3), 9);
+      expect(const CurveModel(a: -2).y(3), -18);
+      expect(const CurveModel(h: 1, k: 2).y(3), 6);
+      expect(const CurveModel(base: BaseCurve.absolute, b: 2).y(-1.5), 3);
+    });
+    test('predators and prey: both stay positive and the history is capped', () {
+      final m = PredatorPreyModel();
+      var lowest = m.prey;
+      for (var i = 0; i < 2000; i++) {
+        m.step(.03);
+        if (m.prey < lowest) lowest = m.prey;
+      }
+      expect(lowest, greaterThan(15), reason: 'a gentle cycle, not a crash');
+      expect(m.prey, greaterThan(0));
+      expect(m.predators, greaterThan(0));
+      expect(m.history.length, lessThanOrEqualTo(400));
+      m.reset();
+      expect(m.history.length, 1);
+    });
+    test('titration: strong acid with strong base', () {
+      expect(const TitrationModel(0).ph, closeTo(1, 1e-9));
+      expect(const TitrationModel(25).ph, 7);
+      expect(const TitrationModel(25).atEndpoint, isTrue);
+      expect(const TitrationModel(50).ph, closeTo(12.52, .01));
+      expect(const TitrationModel(30).pink, isTrue);
+      expect(const TitrationModel(10).pink, isFalse);
+    });
+    test('equations: 2 H2 + O2 -> 2 H2O is balanced, 1 1 1 is not; every puzzle can be solved', () {
+      final p = EquationPuzzle.all().first;
+      expect(p.balanced, isFalse);
+      p.bump(0, 1);
+      p.bump(2, 1);
+      expect(p.balanced, isTrue);
+      expect(p.count(true)['H'], 4);
+      p.bump(0, -5);
+      expect(p.coeff[0], 1);
+      for (final q in EquationPuzzle.all()) {
+        var found = false;
+        for (var a = 1; a <= 9 && !found; a++) {
+          for (var b = 1; b <= 9 && !found; b++) {
+            for (var c = 1; c <= 9 && !found; c++) {
+              for (var d = 1; d <= (q.species.length > 3 ? 9 : 1) && !found; d++) {
+                final v = [a, b, c, d];
+                for (var i = 0; i < q.species.length; i++) { q.coeff[i] = v[i]; }
+                found = q.balanced;
+              }
+            }
+          }
+        }
+        expect(found, isTrue, reason: q.species.map((x) => x.formula).join(' '));
+      }
+    });
+  });
+}
+
+void familyTests() {
+  group('family', () {
+    test('a child line skips empty parts', () {
+      const c = Child(id: '1', name: 'Liya Tesfaye', grade: '11', school: 'Tana', section: '');
+      expect(c.line('Grade'), 'Grade 11 · Tana');
+      expect(c.initial, 'L');
+      expect(c.firstName, 'Liya');
+    });
+    test('child_overview JSON becomes an overview', () {
+      final o = ChildOverview.fromJson({
+        'attendance': {'present': 18, 'late': 2, 'absent': 1, 'excused': 1},
+        'absences': [{'day': '2026-12-01', 'status': 'absent', 'note': 'Sick'}],
+        'report_cards': [{'term_id': 't1', 'term': 'Term 1', 'published_at': '2026-11-20T10:00:00Z'}],
+        'classes': [{'name': 'Physics', 'percent': 87.6}, {'name': 'Chemistry', 'percent': null}],
+        'labs_completed': 7,
+        'certificates': 1,
+        'exams': [{'title': 'Unit test', 'percent': 70, 'passed': true, 'at': '2026-11-02T08:00:00Z'}],
+      });
+      expect(o.attendance.ratePercent, 95);
+      expect(o.absences.single.note, 'Sick');
+      expect(o.reports.single.name, 'Term 1');
+      expect(o.classes.first.percent, 88);
+      expect(o.classes.last.percent, isNull);
+      expect(o.labs, 7);
+      expect(o.exams.single.passed, isTrue);
+    });
+    test('an empty overview is safe', () {
+      final o = ChildOverview.fromJson(const {});
+      expect(o.attendance.total, 0);
+      expect(o.reports, isEmpty);
+    });
+  });
+}
 
 void main() {
   schoolWorkTests();
@@ -12,6 +158,9 @@ void main() {
   lectureTests();
   calendarTests();
   competeTests();
+  labTests();
+  familyTests();
+  moreLabTests();
   test('a username becomes name@domain like the website', () {
     expect(emailFor('  Liya ', 'askolar.app'), 'liya@askolar.app');
     expect(emailFor('liya@school.org', 'askolar.app'), 'liya@school.org');
@@ -286,11 +435,65 @@ void competeTests() {
     expect(Competition.fromJson({'id': 'y', 'title': 'U'}).isTeam, isFalse);
     expect(Competition.fromJson({'id': 'y', 'title': 'U'}).joined, isFalse);
   });
+  test('a leaderboard row reads score and rank, and a board can be empty', () {
+    final b = CompBoard.fromJson({'people': [{'rank': 1, 'name': 'Hanna T.', 'school': 'Entoto', 'score': 48, 'max_score': 50, 'is_me': true}], 'teams': [], 'schools': [{'rank': 1, 'name': 'Tana', 'points': 130}]});
+    expect(b.people.single.scoreText, '48 / 50');
+    expect(b.people.single.isMe, isTrue);
+    expect(b.schools.single.scoreText, '130');
+    expect(b.teams, isEmpty);
+    expect(const CompBoard().isEmpty, isTrue);
+  });
+  test('a report card averages only the subjects that have a percentage', () {
+    final r = ReportCardData.fromJson({
+      'student': {'full_name': 'Liya T.', 'grade': '11', 'section': null}, 'school': {'name': 'Tana'}, 'term': {'name': 'Term 1'},
+      'subjects': [{'class': 'Physics', 'percent': 90, 'marked': 2, 'total': 2}, {'class': 'Maths', 'percent': 70}, {'class': 'Art', 'percent': null}],
+      'attendance': {'present': 10, 'late': 1, 'absent': 0, 'excused': 0}, 'homeroom_comment': 'Good'});
+    expect(r.average, 80);
+    expect(r.section, '');
+    expect(r.present, 10);
+    expect(const ReportCardData(student: 'x', term: 't').average, isNull);
+  });
   test('the demo source enters once and refuses a wrong team code', () async {
     final src = DemoCompete(now);
     await src.enter('c1');
     expect((await src.list()).firstWhere((x) => x.id == 'c1').joined, isTrue);
     await expectLater(src.joinTeam('NOPE'), throwsA(isA<ActionFailure>()));
     await expectLater(src.enter('c2'), throwsA(isA<ActionFailure>()));
+  });
+}
+
+void labTests() {
+  test('a pendulum keeps its energy and a longer one swings slower', () {
+    final m = PendulumModel(length: 1, gravity: 9.81, startDeg: 30);
+    for (var i = 0; i < 600; i++) {
+      m.step(1 / 60);
+      expect(m.kineticFraction + m.potentialFraction, closeTo(1, 1e-9));
+      expect(m.angle.abs(), lessThanOrEqualTo(m.startRad * 1.02));
+    }
+    expect(PendulumModel(length: 2, gravity: 9.81).smallAnglePeriod, greaterThan(PendulumModel(length: 1, gravity: 9.81).smallAnglePeriod));
+    expect(PendulumModel(length: 1, gravity: gravityOf(Planet.moon)).smallAnglePeriod, greaterThan(PendulumModel(length: 1, gravity: gravityOf(Planet.earth)).smallAnglePeriod));
+  });
+  test('a pendulum released at rest takes about one period to come back', () {
+    final m = PendulumModel(length: 1, gravity: 9.81, startDeg: 5);
+    m.step(m.smallAnglePeriod);
+    expect(m.angle, closeTo(m.startRad, 0.02));
+  });
+  test('a projectile lands where the formula says and is highest at 45 degrees', () {
+    const a = ProjectileModel(speed: 20, angleDeg: 45, gravity: 9.81);
+    expect(a.range, closeTo(40.77, .01));
+    final (x, y) = a.at(a.flightTime);
+    expect(x, closeTo(a.range, 1e-6));
+    expect(y, closeTo(0, 1e-9));
+    expect(a.at(a.flightTime * 10).$2, 0);
+    for (final deg in [15.0, 30.0, 60.0, 75.0]) {
+      expect(ProjectileModel(speed: 20, angleDeg: deg, gravity: 9.81).range, lessThan(a.range));
+    }
+    expect(const ProjectileModel(speed: 20, angleDeg: 45, gravity: 1.62).range, greaterThan(a.range * 5));
+  });
+  test('the simulation catalogue parses and marks the two native labs', () {
+    final sims = parseSims('[{"id":"pendulum-energy","subject":"physics","title":"P","level":"G10","blurb":"b"},{"id":"x","subject":"math","title":"X"}]');
+    expect(sims.length, 2);
+    expect(sims.first.native, isTrue);
+    expect(sims.last.native, isFalse);
   });
 }

@@ -15,33 +15,35 @@ Sign-in with the website account, language and theme, the Askolar look, the web 
 - Notifications bell with unread count, mark as read, open the linked page.
 
 ## Phase 2: finish the student day (in progress)
-Done so far: lectures this week, the school calendar and my attendance record (in Learn). Still to do, in this order:
+Done so far: lectures this week, the school calendar, my attendance record and report cards (in Learn). Still to do, in this order:
 - **Exams:** list, start, answer, submit, see the result and answers. Needs care: the database must keep answer keys hidden until allowed (it already does through its own functions; the app only calls them).
-- **Marks and report cards:** per course and term, with the average.
 - **Lecture hall extras:** lecture progress ("done"), private notes, reading the teacher's answers to questions.
 - **Courses:** open a course, its weeks and lessons, mark a lesson done.
 - **Portfolio and certificates:** see them, share a certificate code.
 
 ## Phase 3: Compete (in progress)
-- **Done (native):** the Compete page with Open now, Coming soon, Results and Mine; a detail sheet; join alone; make a team; join a team with its code; my entries and my prizes. Taking a quiz or sending a lab result stays on the website, where answers are checked.
-- **Still to do:** team management (confirm members, leave), leaderboards and winners, judging, certificates as files.
+- **Done (native):** the Compete page with Open now, Coming soon, Results and Mine; a detail sheet; join alone; make a team; join a team with its code; my entries and my prizes; the public leaderboard of a competition (people, teams, schools). Taking a quiz or sending a lab result stays on the website, where answers are checked.
+- **Still to do:** team management (confirm members, leave), past winners, judging, certificates as files.
 - Competitions: open now, coming soon, results and winners; enter alone or with a team; team management (invite, accept, leave).
 - Challenges set by teachers; leaderboards and badges; my certificates.
 - Needs: the competition rules already enforce who may enter (age, school, team size). The app only shows the messages.
 
-## Phase 4: Tutors and families
+## Phase 4: Tutors and families (families done; tutors still to do)
+- **Done (native):** a parent gets a Family tab: the linked children, and for each child the last 30 days of attendance, recent days away, published report cards, classes with percentages, exams, labs and certificates. Linking a child with a family code works in the app. It uses `my_family`, `child_overview`, `report_card` and `use_family_code`, which check the link in the database.
 - **Students and parents:** find a checked tutor (filters), a tutor's page and reviews, request a booking, tutor courses and the free preview lesson.
-- **Parents:** link a child, approve a booking for a child, see attendance and report cards, pay a tutor's fee. Child-safety rules stay in the database: a child's data is only visible to the linked parent.
+- **Parents (still to do):** approve a booking for a child, see attendance and report cards, pay a tutor's fee. Child-safety rules stay in the database: a child's data is only visible to the linked parent.
 - **Payments:** the website handles the payment; the app opens it. The app never sees card details.
 
-## Phase 5: Teachers and schools
+## Phase 5: Teachers and schools (teacher home done)
+- **Done (native):** a teacher gets a Teach tab: stats (classes, students, work to mark, published exams), the work waiting for a mark (read the answer, give a mark and a comment), my classes with their join codes (tap to copy) and recent exam attempts. It reads the same tables as the website's teacher home, under the same row-level security.
+- **Still to do for teachers:** attendance, marks entry, posting to a class, setting an assignment. **School admin and the Askolar team** have no native screens yet.
 - **Teachers:** my classes, mark work (read the answer, give a mark and feedback), take attendance, enter marks, post to a class, set an assignment.
 - **School admin:** people and approvals, sections and terms, notices, report cards.
 - These screens are denser and often easier on a tablet; they are built after the student screens are solid.
 
 ## Phase 6: Explore, Labs and tutors' tools
 - **Explore:** clubs, stories, community posts (the safe version: first name and initial only for other students).
-- **Labs:** the simulations stay as the website's labs inside the app (they are the same code on every device). Native extras: a lab list with progress, saved projects.
+- **Labs:** done so far: the Labs tab lists all 29 simulations; 11 of them run natively (pendulum, projectile, Ohm's law, forces and motion, unit circle, two dice, pH, graph transformer, predators and prey, titration, balancing equations); the other 18 open the website's lab. Still to do: the heavier labs (cell, body, heart, circuit builder, optics, calculus, CAD), a lab list with progress, saved projects.
 - **Tutor Studio:** build a course, record a lesson, go live (camera and microphone permissions are needed).
 
 ## Phase 7: the phone's own strengths
