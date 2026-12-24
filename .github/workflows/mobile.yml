@@ -1,0 +1,60 @@
+# Checks the phone app in mobile/: the code analysis, the Flutter tests, and that the app's built-in book list matches the website's.
+# Runs only when something the app depends on changes. Nothing is built for release or deployed from here.
+# It is a separate workflow from "Checks" on purpose: the migrations workflow runs "Checks" first, and a phone-app failure should not hold up database work.
+name: Mobile app
+on:
+  push:
+    paths: ['mobile/**', 'tools/library/books.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
+  pull_request:
+    paths: ['mobile/**', 'tools/library/books.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
+
+# Only reads the code: no secrets, nothing deployed, no write access to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The Flutter version the app was written and tested with (an official tag of github.com/flutter/flutter).
+  FLUTTER_VERSION: '3.50.4'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  CI: 'true'
+
+jobs:
+  mobile:
+    name: Phone app (analysis and tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Built-in book list matches the website's list
+        run: |
+          python3 tools/build_mobile_assets.py
+          if ! git diff --exit-code --stat -- mobile/assets/books.json; then
+            echo "::error title=Book list out of date::mobile/assets/books.json differs from tools/library/books.json. Run: python3 tools/build_mobile_assets.py"
+            exit 1
+          fi
+
+      # Cloned straight from the Flutter project at the pinned tag, so no third-party action is trusted with the build.
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Get packages
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Tests
+        working-directory: mobile
+        run: flutter test
