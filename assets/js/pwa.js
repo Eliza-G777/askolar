@@ -117,7 +117,7 @@ STEM.renderTabbar = () => {
   const id = currentProduct(u, r), pr = STEM.products.get(id) || STEM.products.get('studio');
   const T = (href, short, icon, key = '') => ({ href, short, icon, key });
   const prod = { ...T(STEM.productHref(pr, u), pr.short, pr.id, 'product'), product: pr.id };
-  const items = u ? [T('#dashboard', 'Home', 'home', 'home'), prod, '@search', '@bell', T('#my/home/space', 'Me', 'user', 'space')]
+  const items = u ? [T('#dashboard', 'Home', 'home', 'home'), prod, '@search', '@bell', T('#my/home/settings', 'Me', 'user', 'space')]
     : [T('#home', 'Home', 'home', 'home'), prod, '@search', T('#login', 'Log in', 'user'), '@menu'];
   let bar = $('#tabbar');
   if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Quick menu'); document.body.appendChild(bar); }

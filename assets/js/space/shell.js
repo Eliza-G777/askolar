@@ -48,8 +48,8 @@ const inSchool = () => !!STEM.state.mySchool, isSA = () => !!STEM.state.mySchool
 const inSchool2 = () => !!STEM.state.mySchool || !!(STEM.state.user && STEM.state.user.school_id);
 const isSubject = r => STEM.state.subjects.some(s => s.id === r), isLab = r => STEM.state.labs.some(l => l.id === r);
 const APPS = STEM.APPS = {
-  home: { name: 'My Space', color: '#0f5a3d', icon: 'user', roles: EVERY, groups: [
-    { items: [it('overview', 'Home', 'home', '#dashboard', EVERY), it('space', 'My Space', 'user', '#my/home/space', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
+  home: { name: 'Home', color: '#0f5a3d', icon: 'user', roles: EVERY, extra: ['space'], groups: [
+    { items: [it('overview', 'Home', 'home', '#dashboard', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
       it('profile', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username) }), it('achievements', 'Certificates', 'award', '#certificates', LEARNER), it('family', 'My family', 'users', '#my/home/family', STUDENT), it('settings', 'Account settings', 'gear', '#my/home/settings', EVERY)] }] },
   // Parents: their children's report cards, attendance and classes (linked with a family code), and tutoring
   family: { name: 'My family', color: '#0f766e', icon: 'users', roles: PARENT, extra: ['child'], groups: [
@@ -212,7 +212,7 @@ const sideHTML = ctx => {
       // each category opens and closes; the one with the page you are on is always open
       const here = !!ctx.section && g.items.some(i => i.key === ctx.section.key && i.href === ctx.section.href), open = here || sideOpen(app.id, g.title, groups.filter(x => x.title).length <= 2);
       return `<div class="sgrp${open ? ' open' : ''}" data-g="${E(g.title)}"><button type="button" class="sgroup" aria-expanded="${open}">${E(g.title)}${ico('chev', 'schev')}</button><div class="sgitems"${open ? '' : ' hidden'}>${g.items.map(link).join('')}</div></div>`; }).join('')}</nav>
-    <div class="sidefoot"><a class="sitem" href="#dashboard">${ico('home')}<span>Home</span></a><a class="sitem" href="#my/home/settings">${ico('user')}<span>My Space</span></a><a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
+    <div class="sidefoot">${app.id === 'home' ? '' : `<a class="sitem" href="#dashboard">${ico('home')}<span>Home</span></a>`}<a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
 };
 // which categories of the side menu are open (remembered in this browser)
 const SIDEKEY = 'askolarSideOpen';
@@ -230,7 +230,7 @@ const switcherPanel = () => {
   return `<div class="ppanel" role="menu"><p class="ptitle">My products</p><div class="pgrid2">${mine.map(card).join('') || '<p class="note">No products chosen yet.</p>'}</div>
     ${adm.length ? `<p class="ptitle">Administration</p><div class="pgrid2 padm">${adm.map(a => `<a role="menuitem" href="${a.href}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(a.line)}</small></span></a>`).join('')}</div>` : ''}
     ${more.length ? `<p class="ptitle">More products</p><div class="pmore">${more.map(a => `<a role="menuitem" href="#my/${STEM.productPath(a.id)}" style="--pc:${a.color}">${ico(a.icon)}${E(a.name)}</a>`).join('')}</div>` : ''}
-    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}Home</a><a role="menuitem" href="#my/home/settings">${ico('user')}My Space</a><a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
+    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}Home</a><a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
 };
 const crumbsHTML = (ctx, title) => {
   const parts = [`<a href="#dashboard">Home</a>`];

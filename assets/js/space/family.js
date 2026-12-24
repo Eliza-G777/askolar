@@ -26,7 +26,8 @@ P.explore.overview = async (el, u) => {
 
 /* ---------- My Space: your own page ---------- */
 P.home = P.home || {};
-P.home.space = async (el, u) => {
+P.home.space = async (el, u) => { // 3.3: My Space was a page of links that the Home menu already has; old links go to the person's home
+  location.replace('#' + (await STEM.homeFor(u))); return;
   const learner = ['student', 'teacher', 'admin', 'educator'].includes(u.role), sc = STEM.state.mySchool;
   const role = { student: 'Student', teacher: 'Teacher', admin: 'Askolar team', pending: 'Waiting for approval', parent: 'Parent', tutor: 'Tutor', educator: 'Independent teacher' }[u.role] || '';
   el.innerHTML = `<section class="spacehead"><span class="avatar big" style="--pc:#4338ca">${E((u.full_name || u.username || '?').split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase())}</span>

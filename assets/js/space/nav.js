@@ -70,7 +70,7 @@ const NAV = STEM.NAV = {
       i('winners', 'Results and winners', 'star', '#competitions/past', EVERY, { pub: '#competitions/past', line: 'Who won, and how', match: r => r === 'competitions/past' }),
       i('overview', 'Class challenges', 'compass', '#my/challenges', LEARN, { side: true })]),
     g('My entries', [i('entries', 'My competitions', 'inbox', '#my/challenges/entries', EVERY, { line: 'The ones you joined' }), i('team', 'My team', 'users', '#my/challenges/entries/team', ['student', 'pending', 'parent', 'tutor'], { line: 'Your team and its members' }),
-      i('certificates', 'Certificates', 'award', '#certificates', EVERY, { line: 'What you have earned' }),
+      i('certificates', 'Certificates', 'award', '#certificates', ['teacher', 'admin', 'educator', 'parent', 'tutor', 'pending'], { line: 'What you have earned' }),
       i('available', 'Available', 'compass', '#my/challenges/available', STUDENT, { side: true }), i('active', 'In progress', 'clock', '#my/challenges/active', STUDENT, { side: true }),
       i('submissions', 'My submissions', 'check', '#my/challenges/submissions', STUDENT, { side: true }), i('results', 'Results', 'chart', '#my/challenges/results', STUDENT, { side: true }),
       i('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STUDENT, { side: true }), i('achievements', 'Badges', 'award', '#my/challenges/achievements', STUDENT, { side: true })]),

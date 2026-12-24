@@ -7,10 +7,14 @@ const { E } = STEM.ui, ico = n => STEM.ico ? STEM.ico(n) : '';
 const me = () => STEM.state.user;
 const row = x => `<a class="pmrow" href="${E(x.href)}"><span class="pmi">${ico(x.icon)}</span><span><b>${E(x.label)}</b>${x.line ? `<small>${E(x.line)}</small>` : ''}</span></a>`;
 // the groups and the sign-up link of one product, as the dropdown shows them
+// Askolar 3.3: a dropdown shows at most six links; the rest are in the product's side menu, one tap away ("More in …").
+const MAXROWS = 6;
 STEM.productGroupsHTML = (id, u = me()) => {
-  const groups = STEM.nav.groups(id, u), su = !u && STEM.nav.signup(id);
+  let groups = STEM.nav.groups(id, u), su = !u && STEM.nav.signup(id), left = MAXROWS, cut = false;
+  groups = groups.map(gr => { const items = gr.items.slice(0, Math.max(0, left)); if (items.length < gr.items.length) cut = true; left -= items.length; return { ...gr, items }; }).filter(gr => gr.items.length);
+  const p = STEM.products.get(id), more = cut && p ? `<a class="pmsign pmmore" href="${E(STEM.productHref(p, u))}" data-from="${E(id)}">More in ${E(p.name)} ${ico('arrow')}</a>` : '';
   return groups.map(gr => `<div class="pmgrp"${gr.title ? ` data-g="${E(gr.title)}"` : ''}>${gr.title ? `<p class="pmgt">${E(gr.title)}</p>` : ''}${gr.items.map(row).join('')}</div>`).join('')
-    + (su ? `<a class="pmsign" href="${E(su[1])}" data-from="${E(id)}">${E(su[0])} ${ico('arrow')}</a>` : '');
+    + more + (su ? `<a class="pmsign" href="${E(su[1])}" data-from="${E(id)}">${E(su[0])} ${ico('arrow')}</a>` : '');
 };
 const FEATURE = {
   academy: () => `<b>${ico('spark')} AI tutor in every lesson</b><p>Stuck? Ask for a hint. It guides you; it does not do the work for you.</p>`,

@@ -81,14 +81,14 @@ const studentHome = async (el, u) => {
       <div class="hpick"><small>${hero.kick}</small><b>${hero.title}</b><span>${hero.sub}</span></div><a class="btn hbtn" href="${E(hero.href)}">${hero.cta} ${ico('arrow')}</a></div>
       <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('flask')}</div></section>
     <div class="htiles">${tile('#my/academy', 'academy', '#3f51a0', `${todo.length} to do`, 'Learn')}${tile('#my/labs', 'flask', '#1b6f8f', `${done}/${labs.length} labs finished`, 'Labs')}
-      ${tile('#my/labs', 'cube', '#c2701b', `${J.projects.length} project${J.projects.length === 1 ? '' : 's'}`, 'Studio')}${tile('#my/explore', 'compass', '#b5452f', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Explore')}</div>
+      ${tile('#my/challenges', 'trophy', '#b5452f', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Compete')}${tile('#my/tutors', 'tutors', '#c2701b', 'Checked tutors', 'Tutors')}</div>
     <section class="hsec"><div class="hsh"><h3>Continue learning</h3><a href="#my/labs/mylabs">All →</a></div>
       ${recent.length ? `<div class="hconts">${recent.slice(0, 3).map(card).join('')}</div>` : D.empty('Labs you open appear here, with your progress.', '<a class="btn sm" href="#my/labs/labs">Find a lab</a>')}</section>
     <section class="hsec"><div class="hsh"><h3>Coming up</h3><a href="#my/academy/assignments">View all →</a></div>
       ${todo.length ? `<div class="htable" role="table">${todo.slice(0, 5).map(w => { const [t, tone] = due(w.due); return `<a role="row" href="${E(w.href)}"><span class="htk">${ico(({ exam: 'edit', lab: 'flask', challenge: 'trophy' })[w.kind] || 'file')}</span><span><b>${E(w.title)}</b><small>${E(w.cls || '')}</small></span>${D.chip(t, tone)}<span class="hst">${E(w.text || 'To do')}</span></a>`; }).join('')}</div>`
         : D.empty('Nothing is due. Well done!', '')}</section></div>
     <aside class="hrail">
-      <section class="hcard hme">${ring(pct(done, labs.length), pct(done, labs.length) + '%', 104)}<b>${hello()}, ${first(u)}</b><small>${done} of ${labs.length} labs finished${J.certs.length ? ` · ${J.certs.length} certificate${J.certs.length === 1 ? '' : 's'}` : ''}</small><a class="linkbtn" href="#my/home/journey">See your Journey →</a></section>
+      <section class="hcard hme">${ring(pct(done, labs.length), pct(done, labs.length) + '%', 104)}<b>Your progress</b><small>${done} of ${labs.length} labs finished${J.certs.length ? ` · ${J.certs.length} certificate${J.certs.length === 1 ? '' : 's'}` : ''}</small><a class="linkbtn" href="#my/home/journey">See your Journey →</a></section>
       <section class="hcard"><div class="hsh"><h3>This week</h3><small>${per.reduce((a, b) => a + b, 0)} steps</small></div>
         <div class="hbars" role="img" aria-label="Steps per day this week: ${per.join(', ')}">${per.map((n, i) => `<span><i style="height:${Math.max(6, 100 * n / top)}%" class="${i === 6 ? 'today' : ''}" title="${n} on ${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'long' })}"></i><small>${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'narrow' })}</small></span>`).join('')}</div></section>
       <section class="hcard"><div class="hsh"><h3>Compete</h3><a href="#my/challenges/competitions">All →</a></div>

@@ -2,6 +2,13 @@
 
 ## Askolar 3.3 (in progress): simpler and calmer, review in `docs/review/`
 
+**Part 2, navigation and homes (done).** No database change.
+- The student home has one greeting, four tiles (Learn, Labs, Compete, Tutors; the stale Studio tile and the Explore tile are gone) and a progress card called "Your progress".
+- "My Space" is gone: the Home menu is called **Home**, the page of links it opened is removed (everything on it is in the Home menu), and the side footer no longer repeats Home and My Space. **Old link:** `#my/home/space` now opens the person's home (`#dashboard`, `#my/family`, `#my/school`, `#my/tutors` or `#my/admin`). The phone "Me" tab opens account settings.
+- Product dropdowns show at most six links, then "More in <product>"; the cut links are still in the side menu. Certificates are listed once for students (Learn) and not repeated in Compete; teachers, parents and tutors still find them in Compete.
+- Tutors now see "My profile, My courses, Live classes" in the dropdown; "Students" and "Earnings" are behind "More in Tutors".
+- `tests/e2e/regression_navhomes.py` (21 checks); `regression_family` and `regression_products` were changed on purpose to match.
+
 **Part 1, foundations (done).** No database change.
 - Every page now has one visible page title. Pages that were written with only a second-level heading get the first heading marked as the level-1 title for screen readers, with no change to how it looks (`ui.pageTitle`, called after each route renders). Before: 2 of 11 checked student pages had one.
 - One date, time, number, money and id helper (`STEM.fmt`, `STEM.id`, in `core.js`). Dates follow the chosen language where the browser knows it (Amharic month names appear in Amharic; Afaan Oromoo falls back to English where the browser has no data). Five copies of the id maker and eight date formatters now use it. Dates are still Gregorian.

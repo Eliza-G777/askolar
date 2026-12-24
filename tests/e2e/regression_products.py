@@ -232,7 +232,7 @@ async def main():
         tops = [x['top'] for x in m]
         check('Schools' not in tops, 'a tutor with no school has no Schools in the bar')
         tu = [x for x in m if x['p'] == 'tutors'][0]
-        check([g['title'] for g in tu['groups']] == ['', 'Tutor'] and [l['label'] for l in tu['groups'][1]['links']] == ['My profile', 'My courses', 'Live classes', 'Students', 'Earnings'], 'the Tutors menu: Find a tutor… and Tutor: ' + str([l['label'] for g in tu['groups'] for l in g['links']]))
+        check([g['title'] for g in tu['groups']] == ['', 'Tutor'] and [l['label'] for l in tu['groups'][1]['links']] == ['My profile', 'My courses', 'Live classes'], 'the Tutors menu (3.3: at most six links, Students and Earnings are behind More in Tutors): Find a tutor… and Tutor: ' + str([l['label'] for g in tu['groups'] for l in g['links']]))
         await open_all('tutor', m)
         await go('my/tutors', 1200)
         check(not re.search(r'join a school|school code|waiting for approval', await pg.inner_text('#dyn'), re.I), 'the tutor home has no school wall')

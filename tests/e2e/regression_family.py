@@ -56,7 +56,8 @@ async def main():
         await go('my/tutors', 1300)
         check(await side() == 'Tutors', 'tutors are their own product, Tutors')
         await go('my/home/space', 1200)
-        check(await pg.locator('.spacehead').count() == 1 and await pg.locator('.ftile').count() >= 4, 'My Space is a page of its own')
+        # 3.3: My Space was a page of links the Home menu already has, so the old address now opens the person's home
+        check(pg.url.endswith('#dashboard') and await pg.locator('.spacehead').count() == 0, 'the old My Space address opens Home')
         await pg.click('.pswitch'); await pg.wait_for_timeout(300)
         names = await pg.evaluate("[...document.querySelectorAll('.ppanel .pgrid2 b')].map(b => b.textContent)")
         check(len(names) >= 6, 'the switcher lists the products: ' + ', '.join(names))
