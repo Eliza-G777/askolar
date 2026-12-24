@@ -1,0 +1,205 @@
+[
+ {
+  "id": "body-explorer",
+  "subject": "biology",
+  "title": "Human body explorer",
+  "level": "Grade 9–10",
+  "blurb": "Click the organs to learn what they do, and switch on body systems to watch blood flow, breathing, digestion and nerve signals."
+ },
+ {
+  "id": "cell-explorer",
+  "subject": "biology",
+  "title": "Cell explorer: animal and plant cells",
+  "level": "Grade 9",
+  "blurb": "Compare an animal cell with a plant cell. Click each part to find out what it does."
+ },
+ {
+  "id": "dissection-lab",
+  "subject": "biology",
+  "title": "Virtual dissection: organ to molecule",
+  "level": "Grade 9–12",
+  "blurb": "Peel back skin and muscle, pick an organ, and zoom in level by level: organ, tissue, cell and molecule, with what each part does."
+ },
+ {
+  "id": "enzyme-lab",
+  "subject": "biology",
+  "title": "Enzymes: catalysis and denaturation",
+  "level": "Grade 10–12",
+  "blurb": "Heat, cool and change the pH around catalase. Watch oxygen bubbles, zoom in to the molecules, and see the enzyme unfold when it gets too hot."
+ },
+ {
+  "id": "genetics-lab",
+  "subject": "biology",
+  "title": "Genetics: DNA to protein and Punnett squares",
+  "level": "Grade 10–12",
+  "blurb": "Transcribe DNA into mRNA, translate it into a protein, and see what different mutations do. Then cross parents in Punnett squares with up to three traits and test the ratios by breeding."
+ },
+ {
+  "id": "heart-detail",
+  "subject": "biology",
+  "title": "Inside the heart",
+  "level": "Grade 10–12",
+  "blurb": "Watch the four chambers, valves and blood flow through one heartbeat. Slow it down to see each step."
+ },
+ {
+  "id": "membrane-diffusion",
+  "subject": "biology",
+  "title": "Diffusion through a cell membrane",
+  "level": "Grade 9–10",
+  "blurb": "Small molecules slip through the pores of a membrane; big ones are blocked. Change pore size and temperature."
+ },
+ {
+  "id": "predator-prey",
+  "subject": "biology",
+  "title": "Predators and prey",
+  "level": "Grade 10–11",
+  "blurb": "Antelope eat grass and lions eat antelope. Change the rates and watch both populations rise and fall in cycles."
+ },
+ {
+  "id": "balance-equations",
+  "subject": "chemistry",
+  "title": "Balancing chemical equations",
+  "level": "Grade 9–10",
+  "blurb": "Atoms are never created or destroyed in a reaction. Change the numbers in front of each formula until every atom is balanced."
+ },
+ {
+  "id": "collision-theory",
+  "subject": "chemistry",
+  "title": "Reactions up close: collision theory",
+  "level": "Grade 10–11",
+  "blurb": "Watch particles A and B collide and react to make AB. Change the temperature, concentration and catalyst and compare the reaction rates."
+ },
+ {
+  "id": "molecule-studio",
+  "subject": "chemistry",
+  "title": "Hydrocarbon and reaction builder",
+  "level": "Grade 10–12",
+  "blurb": "Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you."
+ },
+ {
+  "id": "ph-scale",
+  "subject": "chemistry",
+  "title": "pH and indicators",
+  "level": "Grade 9",
+  "blurb": "Test everyday substances with universal indicator and see how acidic or alkaline they are."
+ },
+ {
+  "id": "reaction-mixer",
+  "subject": "chemistry",
+  "title": "Reaction mixer",
+  "level": "Grade 9–10",
+  "blurb": "Choose two chemicals, mix them, and see what happens and why."
+ },
+ {
+  "id": "titration-lab",
+  "subject": "chemistry",
+  "title": "Acid–base titration",
+  "level": "Grade 10–12",
+  "blurb": "Drip a base into an acid, watch the indicator change colour and the pH curve rise. Hit the equivalence point and find an unknown concentration."
+ },
+ {
+  "id": "advanced-calculus",
+  "subject": "math",
+  "title": "Advanced calculus: integrals, series and slope fields",
+  "level": "Grade 12+",
+  "blurb": "Find areas under curves and spin them into solids (volume of revolution). Watch polynomials wrap around sin x, cos x and eˣ term by term. Draw slope fields and trace solutions to differential equations."
+ },
+ {
+  "id": "applied-math",
+  "subject": "math",
+  "title": "Applied maths: 3D shapes, chance and vectors",
+  "level": "Grade 9–12",
+  "blurb": "3D Geometry & Surface Area Explorer (unfold solids into nets), Probability & Statistics Sandbox (dice, coins, live distributions and line fitting), and Vectors & Trigonometry Visualizer (forces and waves)."
+ },
+ {
+  "id": "calculus-motion",
+  "subject": "math",
+  "title": "Calculus in motion",
+  "level": "Grade 11–12",
+  "blurb": "Drag a tangent along a curve, shade the area with Riemann rectangles, and drive a car whose position, speed and acceleration come from f, f′ and f″."
+ },
+ {
+  "id": "dice-probability",
+  "subject": "math",
+  "title": "Two dice: probability",
+  "level": "Grade 9–11",
+  "blurb": "Roll two dice many times. Why is 7 the most common total? Compare results with the theory."
+ },
+ {
+  "id": "graph-transformer",
+  "subject": "math",
+  "title": "Graph transformer",
+  "level": "Grade 9–12",
+  "blurb": "Pick a function and stretch, squash and shift it with sliders: y = a·f(b(x − h)) + k."
+ },
+ {
+  "id": "math-studio",
+  "subject": "math",
+  "title": "Calculus solver and gradient descent",
+  "level": "Grade 11–12",
+  "blurb": "Type any function and get its derivative step by step, the integral area, and a gradient-descent run on a 3D-style contour map."
+ },
+ {
+  "id": "unit-circle",
+  "subject": "math",
+  "title": "Unit circle and the sine wave",
+  "level": "Grade 10–12",
+  "blurb": "A point goes round a circle of radius 1. Its height traces the sine wave, its sideways position is cosine."
+ },
+ {
+  "id": "cad-studio",
+  "subject": "physics",
+  "title": "Mini CAD: design a 3D part",
+  "level": "Grade 9–12",
+  "blurb": "Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project."
+ },
+ {
+  "id": "circuit-builder",
+  "subject": "physics",
+  "title": "Circuit builder: series and parallel",
+  "level": "Grade 9–10",
+  "blurb": "Change the battery and two bulbs, then compare series and parallel circuits using Ohm’s law (V = I × R)."
+ },
+ {
+  "id": "circuit-studio",
+  "subject": "physics",
+  "title": "Circuit designer studio",
+  "level": "Grade 9–12",
+  "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project."
+ },
+ {
+  "id": "forces-motion",
+  "subject": "physics",
+  "title": "Forces and motion: F = m × a",
+  "level": "Grade 9–10",
+  "blurb": "Push a box with different forces, masses and surfaces. See how friction and net force decide the acceleration."
+ },
+ {
+  "id": "ohms-law",
+  "subject": "physics",
+  "title": "Ohm’s law lab",
+  "level": "Grade 9",
+  "blurb": "Take readings like a real experiment and plot current against voltage to find resistance."
+ },
+ {
+  "id": "optics-bench",
+  "subject": "physics",
+  "title": "Ray optics bench: lenses, mirrors and prisms",
+  "level": "Grade 10–12",
+  "blurb": "Move an object in front of lenses and mirrors and watch the rays find the image. Split white light with a prism, and find the critical angle where light is totally reflected."
+ },
+ {
+  "id": "pendulum-energy",
+  "subject": "physics",
+  "title": "Pendulum and energy",
+  "level": "Grade 10–12",
+  "blurb": "Watch energy change between kinetic and potential as a pendulum swings. What changes the time of one swing?"
+ },
+ {
+  "id": "projectile-motion",
+  "subject": "physics",
+  "title": "Projectile range: Earth, Moon and Mars",
+  "level": "Grade 9–12",
+  "blurb": "Aim a cannon, switch planets and air resistance, and see velocity and energy as the ball flies. Log every shot and hit the targets."
+ }
+]

@@ -4,9 +4,9 @@
 name: Mobile app
 on:
   push:
-    paths: ['mobile/**', 'tools/library/books.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
+    paths: ['mobile/**', 'tools/library/books.json', 'assets/js/sims/index.js', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
   pull_request:
-    paths: ['mobile/**', 'tools/library/books.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
+    paths: ['mobile/**', 'tools/library/books.json', 'assets/js/sims/index.js', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
 
 # Only reads the code: no secrets, nothing deployed, no write access to the repository.
 permissions:
@@ -30,11 +30,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Built-in book list matches the website's list
+      - name: Built-in book and simulation lists match the website's
         run: |
           python3 tools/build_mobile_assets.py
-          if ! git diff --exit-code --stat -- mobile/assets/books.json; then
-            echo "::error title=Book list out of date::mobile/assets/books.json differs from tools/library/books.json. Run: python3 tools/build_mobile_assets.py"
+          if ! git diff --exit-code --stat -- mobile/assets/books.json mobile/assets/sims.json; then
+            echo "::error title=App lists out of date::mobile/assets/books.json or sims.json differs from the website. Run: python3 tools/build_mobile_assets.py"
             exit 1
           fi
 

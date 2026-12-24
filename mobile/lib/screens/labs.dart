@@ -1,0 +1,143 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../brand.dart';
+import '../sims.dart';
+import '../state.dart';
+import 'sims_more.dart';
+import 'sims_native.dart';
+
+const _subjectColor = {'physics': Color(0xFFC98A1B), 'chemistry': Color(0xFFD0583D), 'biology': Color(0xFF3F9B66), 'math': Color(0xFF3D7DCA)};
+const _subjectIcon = {'physics': Icons.bolt, 'chemistry': Icons.science, 'biology': Icons.eco, 'math': Icons.calculate};
+
+/// Labs and simulations: the website's whole catalogue, searchable by subject. The ones marked "Runs in the app" work with no internet;
+/// the rest open their lab on the website.
+class LabsTab extends StatefulWidget {
+  const LabsTab({super.key, required this.state, required this.openSite, this.load});
+  final AppState state;
+  final void Function(String route, String title) openSite;
+  /// Where the catalogue text comes from; the app's own bundled copy unless a test says otherwise.
+  final Future<String> Function()? load;
+  @override
+  State<LabsTab> createState() => _LabsTabState();
+}
+
+class _LabsTabState extends State<LabsTab> {
+  late final Future<List<Sim>> _sims = (widget.load ?? () => rootBundle.loadString('assets/sims.json'))().then(parseSims);
+  String _subject = '', _q = '';
+  AppState get _s => widget.state;
+
+  void _open(Sim x) {
+    HapticFeedback.selectionClick();
+    final page = switch (x.id) {
+      'pendulum-energy' => PendulumPage(state: _s),
+      'projectile-motion' => ProjectilePage(state: _s),
+      'ohms-law' => OhmPage(state: _s),
+      'forces-motion' => ForcesPage(state: _s),
+      'unit-circle' => UnitCirclePage(state: _s),
+      'dice-probability' => DicePage(state: _s),
+      'ph-scale' => PhPage(state: _s),
+      'graph-transformer' => GraphPage(state: _s),
+      'predator-prey' => PredatorPreyPage(state: _s),
+      'titration-lab' => TitrationPage(state: _s),
+      'balance-equations' => BalancePage(state: _s),
+      _ => null,
+    };
+    if (page != null) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    } else {
+      widget.openSite('#${x.id}', x.title);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return ListenableBuilder(
+      listenable: _s,
+      builder: (context, _) => FutureBuilder<List<Sim>>(
+        future: _sims,
+        builder: (context, snap) {
+          final all = snap.data ?? const <Sim>[];
+          final q = _q.trim().toLowerCase();
+          final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && (q.isEmpty || '${x.title} ${x.blurb}'.toLowerCase().contains(q))) x]
+            ..sort((a, b) => (a.native ? 0 : 1).compareTo(b.native ? 0 : 1));
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+            Row(children: [
+              const AskolarMark(size: 34),
+              const SizedBox(width: 10),
+              Expanded(child: Semantics(header: true, child: Text(_s.t('labsTitle'), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)))),
+            ]),
+            const SizedBox(height: 4),
+            Text(_s.t('labsHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            TextField(
+              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: _s.t('labsSearch'), isDense: true),
+              onChanged: (v) => setState(() => _q = v),
+            ),
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(_s.t('labsAll')), selected: _subject.isEmpty, onSelected: (_) => setState(() => _subject = ''))),
+                for (final k in subjectKeys)
+                  Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(avatar: Icon(_subjectIcon[k], size: 18), label: Text(_s.t('subj_$k')), selected: _subject == k, onSelected: (_) => setState(() => _subject = _subject == k ? '' : k))),
+              ]),
+            ),
+            const SizedBox(height: 8),
+            if (snap.connectionState != ConnectionState.done) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+            if (snap.connectionState == ConnectionState.done && shown.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(_s.t('noMatch'), textAlign: TextAlign.center))),
+            for (final x in shown) _SimCard(state: _s, sim: x, onTap: () => _open(x)),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(onPressed: () => widget.openSite('#labs', _s.t('labsTitle')), icon: const Icon(Icons.open_in_new), label: Text(_s.t('labsAllSite'))),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+class _SimCard extends StatelessWidget {
+  const _SimCard({required this.state, required this.sim, required this.onTap});
+  final AppState state;
+  final Sim sim;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, c = _subjectColor[sim.subject] ?? cs.primary;
+    final dark = Theme.of(context).brightness == Brightness.dark, ink = Color.lerp(c, dark ? Colors.white : Colors.black, dark ? .35 : .15)!;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 48, height: 48,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c, Color.lerp(c, Colors.black, .35)!])),
+              child: Icon(_subjectIcon[sim.subject] ?? Icons.science, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(sim.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
+                const SizedBox(height: 3),
+                Text('${state.t('subj_${sim.subject}')}${sim.level.isEmpty ? '' : ' · ${sim.level}'}', style: tt.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(sim.blurb, maxLines: 3, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Icon(sim.native ? Icons.offline_bolt_outlined : Icons.open_in_new, size: 16, color: sim.native ? cs.primary : cs.onSurfaceVariant),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(state.t(sim.native ? 'labsNative' : 'labsOnSite'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelMedium?.copyWith(color: sim.native ? cs.primary : cs.onSurfaceVariant, fontWeight: FontWeight.w700))),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
