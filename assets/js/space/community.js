@@ -6,8 +6,8 @@ const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STE
 const KIND = { post: ['Post', 'message', ''], question: ['Question', 'search', 'amber'], announcement: ['Announcement', 'megaphone', 'green'], event: ['Event', 'calendar', 'green'] };
 const RULES = { open: 'Anyone at the school can join', ask: 'People ask, and a leader says yes', closed: 'Only leaders add people' };
 const initials = n => (n || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
-const when = p => { const s = new Date(p.starts_at), e = p.ends_at ? new Date(p.ends_at) : null, t = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return `${s.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}, ${t(s)}${e ? (e.toDateString() === s.toDateString() ? '–' + t(e) : ' – ' + e.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + t(e)) : ''}`; };
+const when = p => { const s = new Date(p.starts_at), e = p.ends_at ? new Date(p.ends_at) : null, t = d => d.toLocaleTimeString(STEM.fmt.loc(), { hour: '2-digit', minute: '2-digit' });
+  return `${s.toLocaleDateString(STEM.fmt.loc(), { weekday: 'short', day: 'numeric', month: 'short' })}, ${t(s)}${e ? (e.toDateString() === s.toDateString() ? '–' + t(e) : ' – ' + e.toLocaleDateString(STEM.fmt.loc(), { day: 'numeric', month: 'short' }) + ' ' + t(e)) : ''}`; };
 const past = p => new Date(p.ends_at || p.starts_at) < Date.now();
 const text = b => `<p class="ctext">${E(b)}</p>`;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

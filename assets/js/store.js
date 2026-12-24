@@ -5,7 +5,7 @@
 (() => {
 const CFG = STEM.CONFIG;
 const COMPLETE_SECONDS = 120, COMPLETE_INTERACTIONS = 10;
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+const uid = () => STEM.id();
 const nowISO = () => new Date().toISOString();
 const listeners = STEM.userListeners = [];
 const emit = u => listeners.forEach(f => { try { f(u); } catch (e) { console.error(e); } });

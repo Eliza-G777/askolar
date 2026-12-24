@@ -30,8 +30,8 @@ const md = t => { let out = '', list = null; const close = () => { if (list) { o
 const resources = t => { const rows = String(t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [a, b] = l.includes('|') ? l.split('|').map(x => x.trim()) : [l, l];
   return /^https:\/\//i.test(b) ? `<li><a href="${E(b)}" target="_blank" rel="noopener">${ico('link')}${E(a)}</a></li>` : `<li>${ico('file')}${E(a)}</li>`; });
   return rows.length ? `<section class="lhcard"><h3>${ico('bookmark')} Readings and resources</h3><ul class="lhres">${rows.join('')}</ul></section>` : ''; };
-const when = v => { if (!v) return ''; const d = new Date(v); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
-const hm = v => new Date(v).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const when = v => { if (!v) return ''; return STEM.fmt.date(v, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + STEM.fmt.time(v); };
+const hm = v => STEM.fmt.time(v);
 const ago = v => { const s = (Date.now() - new Date(v)) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : fmtDate(v); };
 const local = v => { if (!v) return ''; const d = new Date(v); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 const splitSlides = t => String(t || '').split(/\n\s*---+\s*\n/).map(x => x.trim()).filter(Boolean);
@@ -330,7 +330,7 @@ STEM.pages.push({
       <div class="row between ttbar"><a class="btn ghost sm" href="#lectures/${ymd(prevW)}">← Previous week</a><b>${E(fmtDate(ymd(start)))} – ${E(fmtDate(ymd(new Date(end.getTime() - 864e5))))}</b><div class="row"><a class="btn ghost sm" href="#lectures">This week</a><a class="btn ghost sm" href="#lectures/${ymd(end)}">Next week →</a></div></div>
       ${list.length ? '' : `<p class="empty">No lectures scheduled this week.${ui.isStaff() || me().role === 'tutor' ? ' Give your lectures a time in the course editor and they appear here.' : ''}</p>`}
       <div class="ttgrid">${days.map(d => { const k = ymd(d), items = list.filter(x => ymd(new Date(x.scheduled_at)) === k);
-        return `<section class="ttday ${k === today ? 'today' : ''} ${items.length ? '' : 'empty'}"><h3>${d.toLocaleDateString('en-GB', { weekday: 'short' })} <small>${d.getDate()}</small></h3>${items.map(item).join('')}</section>`; }).join('')}</div>
+        return `<section class="ttday ${k === today ? 'today' : ''} ${items.length ? '' : 'empty'}"><h3>${STEM.fmt.date(d, { weekday: 'short' })} <small>${d.getDate()}</small></h3>${items.map(item).join('')}</section>`; }).join('')}</div>
     </div></div>`;
   }
 });

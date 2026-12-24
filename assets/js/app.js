@@ -219,6 +219,7 @@ STEM.route = async (opts = {}) => {
       title = page.title ? page.title(params) : page.name === 'subject' ? params.s.name : (holder.querySelector('h2') || {}).textContent || '';
     }
   }
+  ui.pageTitle($('#dyn'));
   if (STEM.shell) { try { STEM.shell.title(title); } catch (e) {} }
   document.title = (title ? title + ' · ' : '') + STEM.CONFIG.clubName;
   if (STEM.renderTabbar) STEM.renderTabbar();

@@ -13,7 +13,7 @@ const okLink = u => /^https:\/\/[^\s"'<>]+$/i.test(u || '');
 const rel = u => u && u.startsWith('/') ? u.slice(1) : u;       // "/assets/…" works on a site that lives in a folder too
 let skew = 0;                                                    // the database clock minus this phone's clock
 const now = () => Date.now() + skew;
-const dt = iso => iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const dt = iso => iso ? STEM.fmt.dateTime(iso) : '';
 const KIND = { quiz: ['Quiz', 'edit'], lab: ['Lab challenge', 'flask'], project: ['Project or hackathon', 'cube'] };
 const MEDAL = ['🥇', '🥈', '🥉'];
 const phase = c => c.results_at ? 'past' : c.status === 'closed' || t(c.ends_at) <= now() ? 'past' : t(c.starts_at) > now() ? 'soon' : 'open';

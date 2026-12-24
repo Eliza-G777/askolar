@@ -19,7 +19,7 @@ const live = s => {
       const mime = cleanMime(blob.type) || 'video/webm', ext = EXT[mime]; if (!ext) throw new Error('Only video (webm or mp4) and PDF files can be added');
       if (blob.size > MAX_BYTES) throw new Error('That file is over 300 MB. Record a shorter lesson, or trim it.');
       const user = me(); if (!user) throw new Error('Please log in');
-      const path = user.id + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2)) + '.' + ext;
+      const path = user.id + '/' + STEM.id() + '.' + ext;
       const up = await sb().storage.from(BUCKET).upload(path, blob, { contentType: mime, upsert: false });
       if (up.error) throw new Error(/not found/i.test(up.error.message) ? 'The studio is not switched on yet (the file store is missing).' : up.error.message);
       try { return await rpc('register_file', { p_kind: kind, p_path: path, p_mime: mime, p_size: blob.size, p_seconds: seconds, p_title: title, p_lesson: lessonId, p_trim_start: trimStart || 0, p_trim_end: trimEnd }); }

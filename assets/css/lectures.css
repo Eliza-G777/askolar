@@ -4,6 +4,8 @@
 @media(max-width:1023px){.appmode .lhhero,.appmode .lhtheatre{padding-inline:16px}}
 .lhhero{--c:var(--ac);color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 88%,#0b1120),color-mix(in srgb,var(--c) 45%,#0b1120));padding:18px 0 0}
 .lhhero .wrap{display:grid;gap:14px}
+.lhhero .btn.ghost{background:rgba(11,17,32,.38);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.lhhero .btn.ghost:hover{background:rgba(11,17,32,.55)}
 .lhback{color:#fff;opacity:.85;text-decoration:none;font-size:14px;display:inline-flex;gap:6px;align-items:center;width:max-content}.lhback:hover{opacity:1}
 .ico.flip{transform:scaleX(-1)}
 .lhhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}

@@ -11,8 +11,10 @@ const skeleton = (label = 'Loading…', rows = 3) => `<span class="skel" role="s
 
 const ui = STEM.ui = {
   E,
+  /* Askolar 3.3: every page has one visible level-1 title. If a page was written with only a level-2 heading, the first one becomes the title for screen readers (same look). */
+  pageTitle(root) { try { if (!root) return; const shown = h => !!(h.offsetWidth || h.offsetHeight) && !h.closest('[role=dialog],.modal,.skel'); if ([...root.querySelectorAll('h1,[role=heading][aria-level="1"]')].some(shown)) return; const h = [...root.querySelectorAll('h2,h3')].find(shown); if (h) { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '1'); } } catch (e) {} },
   skeleton,
-  fmtDate: d => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T12:00:00' : d); return isNaN(t) ? E(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); },
+  fmtDate: d => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T12:00:00' : d); return isNaN(t) ? E(d) : STEM.fmt.date(t); },
   fmtDur: s => { s = Math.round(s || 0); if (s < 60) return s + ' s'; const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; },
   pct: (a, b) => b ? Math.round(100 * a / b) : 0,
   subj: id => String(id).startsWith('competition:') ? { id, name: 'Competition', color: '#e11d48', am: '' } : STEM.state.subjects.find(s => s.id === (id === 'electricity' ? 'physics' : id)) || { id, name: id === 'all' ? 'All subjects' : (id || 'General'), color: '#5a6278', am: '' },

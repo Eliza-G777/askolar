@@ -95,7 +95,7 @@ const mount = (box, o) => {
 
   /* the teacher's choices */
   if (host) {
-    const sid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    const sid = () => STEM.id();
     const publish = sh => { S.show = sh; S.sid = sh ? sh.sid : ''; S.slide = 0; drawShow(); say({ t: 'show', show: sh }); say(state()); };
     q('.stnone').onclick = () => publish(null);
     q('.stshow').onclick = async () => {

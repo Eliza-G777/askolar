@@ -1,5 +1,14 @@
 # Changelog
 
+## Askolar 3.3 (in progress): simpler and calmer, review in `docs/review/`
+
+**Part 1, foundations (done).** No database change.
+- Every page now has one visible page title. Pages that were written with only a second-level heading get the first heading marked as the level-1 title for screen readers, with no change to how it looks (`ui.pageTitle`, called after each route renders). Before: 2 of 11 checked student pages had one.
+- One date, time, number, money and id helper (`STEM.fmt`, `STEM.id`, in `core.js`). Dates follow the chosen language where the browser knows it (Amharic month names appear in Amharic; Afaan Oromoo falls back to English where the browser has no data). Five copies of the id maker and eight date formatters now use it. Dates are still Gregorian.
+- Fixed the unreadable "Create a free account" button on tutor course pages (white text on a cream button).
+- New test `tests/e2e/regression_foundations.py` (15 checks).
+- Not changed: `deleteClass` stays (it is the only way to delete a class); the four stylesheets are not yet merged into layers, buttons are not yet one class, and the design tokens are not yet added. These move to later parts.
+
 ## Askolar 3.2 in one page (December 2026)
 
 Four stages, each with its own entry below. **Four migrations are waiting to be applied, none applied anywhere:** `20261226120000_askolar_products_own.sql` (stage 1), `20261227120000_askolar_arena.sql` (stage 2), `20261228120000_askolar_studio.sql` (stage 3), then the two stage 4 files `20261229120000_askolar_hardening_visitors.sql` and `20261230120000_askolar_hardening_speed.sql`. Apply them in that order, staging first (see SETUP.md, "Updating the database safely"). `supabase/ALL_IN_ONE.sql` holds all 24 migrations and expects 88 tables.

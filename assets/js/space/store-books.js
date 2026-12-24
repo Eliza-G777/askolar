@@ -31,7 +31,7 @@ const live = s => ({
   async shareBook(f, rights) {
     const u = s._space.me(); const v = check(f, u && u.role, rights); const { sb, rpc } = s._space; let path = '';
     try {
-      if (v.file) { path = `${u.id}/${crypto.randomUUID()}.pdf`; const up = await sb().storage.from('library-files').upload(path, v.file, { contentType: 'application/pdf' }); if (up.error) throw up.error; }
+      if (v.file) { path = `${u.id}/${STEM.id()}.pdf`; const up = await sb().storage.from('library-files').upload(path, v.file, { contentType: 'application/pdf' }); if (up.error) throw up.error; }
       return await rpc('library_submit', { p_title: v.title, p_kind: f.kind, p_subject: f.subject, p_grade: v.grade, p_url: v.url || null, p_file_path: path, p_note: v.note, p_rights: true });
     } catch (e) { if (path) { try { await sb().storage.from('library-files').remove([path]); } catch (x) {} } throw need(e); }
   },

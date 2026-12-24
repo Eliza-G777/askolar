@@ -50,7 +50,7 @@ const timeline = (ev, maxWeeks = 10) => {
   let d = ''; for (let px = 30; px <= W - 30; px += 10) d += (d ? ' L' : 'M') + px + ' ' + y(px).toFixed(1);
   const nowX = x(Date.now());
   const dots = pts.map(e => { const px = x(+day(e.at)); return `<a href="${E(e.href)}" class="tdot${e.big ? ' big' : ''}" style="--c:${e.color}" transform="translate(${px.toFixed(1)} ${y(px).toFixed(1)})"><title>${E(e.title)} · ${E(ui.fmtDate(e.at))}</title><circle r="${e.big ? 9 : 6}"/></a>`; }).join('');
-  const months = []; for (let t = start; t <= Date.now(); t += 7 * 864e5 * (weeks > 5 ? 2 : 1)) months.push(`<text x="${x(t).toFixed(1)}" y="180" class="tlab">${new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</text>`);
+  const months = []; for (let t = start; t <= Date.now(); t += 7 * 864e5 * (weeks > 5 ? 2 : 1)) months.push(`<text x="${x(t).toFixed(1)}" y="180" class="tlab">${new Date(t).toLocaleDateString(STEM.fmt.loc(), { day: 'numeric', month: 'short' })}</text>`);
   return `<svg class="jline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your learning over the last ${weeks} weeks: ${pts.length} steps">
     <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#3f51a0"/></linearGradient></defs>
     <path d="${d}" class="jpath"/>${months.join('')}${dots}
@@ -90,7 +90,7 @@ const studentHome = async (el, u) => {
     <aside class="hrail">
       <section class="hcard hme">${ring(pct(done, labs.length), pct(done, labs.length) + '%', 104)}<b>${hello()}, ${first(u)}</b><small>${done} of ${labs.length} labs finished${J.certs.length ? ` · ${J.certs.length} certificate${J.certs.length === 1 ? '' : 's'}` : ''}</small><a class="linkbtn" href="#my/home/journey">See your Journey →</a></section>
       <section class="hcard"><div class="hsh"><h3>This week</h3><small>${per.reduce((a, b) => a + b, 0)} steps</small></div>
-        <div class="hbars" role="img" aria-label="Steps per day this week: ${per.join(', ')}">${per.map((n, i) => `<span><i style="height:${Math.max(6, 100 * n / top)}%" class="${i === 6 ? 'today' : ''}" title="${n} on ${days[i].toLocaleDateString(undefined, { weekday: 'long' })}"></i><small>${days[i].toLocaleDateString(undefined, { weekday: 'narrow' })}</small></span>`).join('')}</div></section>
+        <div class="hbars" role="img" aria-label="Steps per day this week: ${per.join(', ')}">${per.map((n, i) => `<span><i style="height:${Math.max(6, 100 * n / top)}%" class="${i === 6 ? 'today' : ''}" title="${n} on ${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'long' })}"></i><small>${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'narrow' })}</small></span>`).join('')}</div></section>
       <section class="hcard"><div class="hsh"><h3>Compete</h3><a href="#my/challenges/competitions">All →</a></div>
         ${open.length ? `<ul class="hmini">${open.slice(0, 4).map(c => `<li><span class="hmi" style="--pc:${E(c.color)}">${ico('trophy')}</span><span><b>${E(c.title)}</b><small>${E(c.subject || 'Any subject')}</small></span><a class="btn ghost sm" href="#competition/${E(c.id)}">${c.mine ? 'Open' : 'Join'}</a></li>`).join('')}</ul>` : '<p class="note">No competition is open right now.</p>'}</section>
     </aside></div>`;

@@ -7,7 +7,7 @@
 (() => {
 const KINDS = STEM.LECTURE_KINDS = [['lecture', 'Lecture'], ['lesson', 'Lesson'], ['tutorial', 'Tutorial'], ['lab', 'Lab session'], ['reading', 'Reading']];
 const SYLLABUS = STEM.SYLLABUS_FIELDS = [['objectives', 'What students will learn'], ['grading', 'How the course is graded'], ['textbook', 'Textbook and readings'], ['office_hours', 'Office hours'], ['policies', 'Course rules']];
-const newId = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+const newId = () => STEM.id();
 STEM.newId = STEM.newId || newId;
 const iso = v => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : d.toISOString(); };
 const clean = (v, n) => String(v == null ? '' : v).slice(0, n);

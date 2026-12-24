@@ -127,7 +127,7 @@ add('school', 'sections', async el => {
 
 /* =================================================================== My school: Calendar */
 const eventRow = (e, admin) => { const k = EVK[e.kind] || EVK.event, d = new Date(e.starts_on + 'T12:00:00');
-  return `<li class="evrow${(e.ends_on || e.starts_on) < today() ? ' past' : ''}"><div><span class="evdate"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-GB', { month: 'short' })}</small></span><span class="rtext"><b>${E(e.title)}</b><small>${E(ui.fmtDate(e.starts_on))}${e.ends_on && e.ends_on !== e.starts_on ? ' – ' + E(ui.fmtDate(e.ends_on)) : ''}${e.details ? ' · ' + E(e.details) : ''}</small></span>
+  return `<li class="evrow${(e.ends_on || e.starts_on) < today() ? ' past' : ''}"><div><span class="evdate"><b>${d.getDate()}</b><small>${d.toLocaleDateString(STEM.fmt.loc(), { month: 'short' })}</small></span><span class="rtext"><b>${E(e.title)}</b><small>${E(ui.fmtDate(e.starts_on))}${e.ends_on && e.ends_on !== e.starts_on ? ' – ' + E(ui.fmtDate(e.ends_on)) : ''}${e.details ? ' · ' + E(e.details) : ''}</small></span>
     <span class="rside">${D.chip(k[0], k[1])}${e.public ? '' : D.chip('Staff and students only')}${admin ? `<button class="btn ghost sm ed" data-id="${E(e.id)}">Edit</button>` : ''}</span></div></li>`; };
 STEM.eventRow = eventRow;
 add('school', 'calendar', async el => {
