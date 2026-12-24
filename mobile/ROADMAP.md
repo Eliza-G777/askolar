@@ -65,10 +65,10 @@ Each phase is done when its journeys work end to end in demo mode and in a stagi
 | `request_tutor` change (status `awaiting_guardian`), `decide_tutor_request()`, `tutor_mark_shares` | Phase 2, D2 |
 | `tutor_sessions`, a reminder scheduler (Supabase `pg_cron` or a Netlify scheduled function), session fee columns | Phases 2 and 6, D7 |
 | a guardian call in the marking trigger; `child_marks(student)` | Phase 3 |
-| `notice_reads`, `notice_read_counts()` | Phase 3 |
+| a notification when a school notice is posted (none today: `news` has no trigger), `notice_reads`, `notice_read_counts()` | Phase 3 |
 | `team_suggestions(competition)`, team leave and confirm functions | Phase 4 |
 | `submissions.attachments` and a private `submissions` bucket with rules for the owner, the class teacher and a linked parent; size and type limits | Phase 5 |
-| `lectures.lab_id` (if missing), `lab_results`, a teacher view of lab results | Phases 5 and 7 |
+| `lab_results` and a teacher view of lab results (the lecture to lab link already exists: `lessons.lab_id`) | Phases 5 and 7 |
 | `attendance_today(school)`, a timetable read (to check) | Phase 6 |
 | intro-video and short-lesson buckets with limits | Phases 2 and 6 |
 | `account_roles` and an active-role switch | only after the D3 design review |

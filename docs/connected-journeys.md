@@ -8,7 +8,8 @@ Facts that shape every journey (verified):
 - **Tutor requests** (`tutor_requests`): a student may request an *online* session straight to the tutor with no parent step; an *in-person* session can only be asked by a parent. There is no timetable or session table (`times` is free text) and no per-session fee. Payments exist for tutor *courses* only (`payments`: providers manual, chapa, waived; currency ETB).
 - Under-18 is knowable: `profiles.age_band`.
 - **Hand-ins** are text only (`submissions.answer`); there is no attachment column or bucket for them.
-- **Labs** save `lab_progress` (seconds, interactions, completed) only, not a result. Tutor-course lessons can link a lab (`lessons.lab_id`); I did not find a lab link on lecture-hall lectures (to check).
+- **Labs** save `lab_progress` (seconds, interactions, completed) only, not a result. A lecture is a `lessons` row, and `lessons` already has `lab_id` and `exam_id`. The course editor has a Lab and a Quiz choice for each lecture, and the student's lecture page shows both. So the lab link **exists**; what is missing is a saved lab result (below).
+- **School notices** are rows in `public.news` (column `school_id`; read is open to everyone, write is `staff_in(school_id)`). **No trigger notifies anyone** when a notice is posted. Class posts and course announcements do; school-wide notices do not.
 - The app asks for the login again inside website pages; its Home shows no "Next up".
 
 ## 1. Student stuck, then a tutor, then a better mark
@@ -38,7 +39,7 @@ Facts that shape every journey (verified):
 
 | # | Who | Where | Table / function | Notification | Missing today |
 |---|---|---|---|---|---|
-| 1 | Teacher links a lab in a lecture | W | `lectures` (lab link: to check) | none | Probably a new `lectures.lab_id`. |
+| 1 | Teacher links a lab in a lecture | W (course editor, Lab choice) | `lessons.lab_id` (exists) | none | Nothing new: the link already exists. |
 | 2 | Student on a phone taps the lab | A | the app's lab list (11 native labs) | none | A `phone` flag on each simulation so the app knows which run on a phone. |
 | 3 | A heavy lab: "open on a big screen" | A | new `send_to_my_computer(link)` | a notification to the student themselves | New. Email only if you provide an email service (D5). |
 | 4 | Student does the lab on the computer | W | `lab_progress` today | none | Needs a saved result: new `lab_results(user, lab, lecture/course, summary, at)`. |
@@ -48,7 +49,7 @@ Facts that shape every journey (verified):
 
 | # | Who | Where | Table / function | Notification | Missing today |
 |---|---|---|---|---|---|
-| 1 | School admin posts | W (the Notices page) | the notices table (name to check) | to students and parents: to check whether school-wide notices notify at all (class posts do) | |
+| 1 | School admin posts | W (the Notices page) | `news` (`school_id`) | **none today**: no trigger on `news` | A trigger or function that notifies the school's students and linked parents (Phase 3). |
 | 2 | Student and parent read in their language | A | `notifications` | text stored in one language | New `profiles.lang` and `notifications.template` + `params`, so each device shows the reader's language. |
 | 3 | Admin sees who read it | W, A | new `notice_reads`, `notice_read_counts(notice)` | | New. |
 
