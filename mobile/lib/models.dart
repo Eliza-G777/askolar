@@ -10,12 +10,12 @@ const subjectNames = {
 const kindOrder = ['textbook', 'teacher_guide', 'exam', 'framework', 'guide'];
 
 class Profile {
-  const Profile({required this.id, required this.username, required this.fullName, required this.role, this.grade = ''});
-  final String id, username, fullName, role, grade;
+  const Profile({required this.id, required this.username, required this.fullName, required this.role, this.grade = '', this.schoolId = ''});
+  final String id, username, fullName, role, grade, schoolId;
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
         id: '${j['id']}', username: '${j['username'] ?? ''}', fullName: '${j['full_name'] ?? ''}',
-        role: '${j['role'] ?? 'student'}', grade: '${j['grade'] ?? ''}');
+        role: '${j['role'] ?? 'student'}', grade: '${j['grade'] ?? ''}', schoolId: '${j['school_id'] ?? ''}');
 
   String get firstName => (fullName.trim().isEmpty ? username : fullName.trim()).split(' ').first;
 }
@@ -131,11 +131,59 @@ class Lecture {
   static bool openable(String url) => url.startsWith('https://');
 }
 
+/// A date on the school calendar (a holiday, an exam week, a meeting).
+class SchoolEvent {
+  const SchoolEvent({required this.id, required this.title, required this.kind, required this.startsOn, this.endsOn, this.details = ''});
+  final String id, title, kind, details;
+  final DateTime startsOn;
+  final DateTime? endsOn;
+
+  factory SchoolEvent.fromRow(Map<String, dynamic> r) {
+    final s = DateTime.tryParse('${r['starts_on'] ?? ''}') ?? DateTime(1970);
+    return SchoolEvent(id: '${r['id']}', title: '${r['title'] ?? ''}', kind: '${r['kind'] ?? 'event'}', startsOn: s, endsOn: DateTime.tryParse('${r['ends_on'] ?? ''}'), details: '${r['details'] ?? ''}');
+  }
+
+  /// Still on or coming up today (a multi-day event counts until its last day).
+  bool isCurrentOrNext(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day), last = endsOn ?? startsOn;
+    return !DateTime(last.year, last.month, last.day).isBefore(today);
+  }
+}
+
+/// One day of the person's own attendance record. Only a teacher can write these, through the database's own function.
+class AttendanceDay {
+  const AttendanceDay({required this.day, required this.status, this.note = ''});
+  final DateTime day;
+  final String status, note;
+
+  factory AttendanceDay.fromRow(Map<String, dynamic> r) => AttendanceDay(day: DateTime.tryParse('${r['day'] ?? ''}') ?? DateTime(1970), status: '${r['status'] ?? 'present'}', note: '${r['note'] ?? ''}');
+}
+
+class AttendanceSummary {
+  const AttendanceSummary({this.present = 0, this.absent = 0, this.late = 0, this.excused = 0});
+  final int present, absent, late, excused;
+  int get total => present + absent + late + excused;
+  /// Present and late both count as there; excused days are left out of the rate.
+  int get ratePercent {
+    final counted = total - excused;
+    return counted <= 0 ? 0 : (((present + late) * 100) / counted).round();
+  }
+
+  factory AttendanceSummary.of(List<AttendanceDay> days) => AttendanceSummary(
+        present: days.where((d) => d.status == 'present').length, absent: days.where((d) => d.status == 'absent').length,
+        late: days.where((d) => d.status == 'late').length, excused: days.where((d) => d.status == 'excused').length);
+}
+
 class SchoolWork {
-  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const []});
+  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const [], this.events = const [], this.attendance = const []});
   final List<ClassInfo> classes;
   final List<Work> work;
   final List<Lecture> lectures;
+  final List<SchoolEvent> events;
+  final List<AttendanceDay> attendance;
+
+  List<SchoolEvent> coming(DateTime now) => events.where((e) => e.isCurrentOrNext(now)).toList()..sort((a, b) => a.startsOn.compareTo(b.startsOn));
+  AttendanceSummary get attendanceSummary => AttendanceSummary.of(attendance);
 
   /// Lectures from the last 7 days and the next 7 days, soonest first; the ones still to come before the ones already given.
   List<Lecture> upcoming(DateTime now) {
@@ -174,3 +222,4 @@ class AppNotice {
   /// Only the website's own in-app links (like "#assignment-3") are opened.
   bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
 }
+

@@ -10,6 +10,7 @@ void main() {
   schoolWorkTests();
   noticeTests();
   lectureTests();
+  calendarTests();
   test('a username becomes name@domain like the website', () {
     expect(emailFor('  Liya ', 'askolar.app'), 'liya@askolar.app');
     expect(emailFor('liya@school.org', 'askolar.app'), 'liya@school.org');
@@ -220,3 +221,45 @@ void lectureTests() {
     });
   });
 }
+
+void calendarTests() {
+  group('calendar and attendance', () {
+    final now = DateTime(2026, 12, 24, 15, 30);
+    SchoolEvent e(String id, DateTime s, [DateTime? end]) => SchoolEvent(id: id, title: id, kind: 'event', startsOn: s, endsOn: end);
+
+    test('today\'s events, events still running and later ones are coming; finished ones are not, and the list is in date order', () {
+      final w = SchoolWork(events: [
+        e('later', DateTime(2027, 1, 10)),
+        e('finished', DateTime(2026, 12, 20), DateTime(2026, 12, 23)),
+        e('running', DateTime(2026, 12, 22), DateTime(2026, 12, 26)),
+        e('today', DateTime(2026, 12, 24)),
+      ]);
+      expect(w.coming(now).map((x) => x.id), ['running', 'today', 'later']);
+    });
+
+    test('attendance counts each status, and the rate counts present and late as there and leaves excused days out', () {
+      AttendanceDay d(String s) => AttendanceDay(day: DateTime(2026, 12, 1), status: s);
+      final sum = AttendanceSummary.of([d('present'), d('present'), d('late'), d('absent'), d('excused')]);
+      expect(sum.present, 2);
+      expect(sum.late, 1);
+      expect(sum.absent, 1);
+      expect(sum.excused, 1);
+      expect(sum.total, 5);
+      expect(sum.ratePercent, 75);
+      expect(const AttendanceSummary().ratePercent, 0);
+      expect(AttendanceSummary.of([d('excused')]).ratePercent, 0);
+    });
+
+    test('rows from the database become events and attendance days, and a profile keeps its school', () {
+      final ev = SchoolEvent.fromRow({'id': '1', 'title': 'Fair', 'kind': 'exam', 'starts_on': '2027-01-08', 'ends_on': '2027-01-10', 'details': 'Hall'});
+      expect(ev.kind, 'exam');
+      expect(ev.endsOn, DateTime(2027, 1, 10));
+      final a = AttendanceDay.fromRow({'day': '2026-12-01', 'status': 'late', 'note': 'Bus'});
+      expect(a.status, 'late');
+      expect(a.note, 'Bus');
+      expect(Profile.fromJson({'id': 'u', 'school_id': 's1'}).schoolId, 's1');
+      expect(Profile.fromJson({'id': 'u'}).schoolId, '');
+    });
+  });
+}
+

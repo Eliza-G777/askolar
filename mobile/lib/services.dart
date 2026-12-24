@@ -68,7 +68,7 @@ class SupabaseAuth implements AuthService {
   }
 
   Future<Profile?> _load(String uid) async {
-    final r = await _c.from('profiles').select('id,username,full_name,role,grade').eq('id', uid).maybeSingle();
+    final r = await _c.from('profiles').select('id,username,full_name,role,grade,school_id').eq('id', uid).maybeSingle();
     return r == null ? null : Profile.fromJson(r);
   }
 
@@ -154,7 +154,21 @@ class LiveSchoolWork implements SchoolWorkSource {
           .not('scheduled_at', 'is', null).gte('scheduled_at', from.toUtc().toIso8601String()).lte('scheduled_at', to.toUtc().toIso8601String()).order('scheduled_at');
       lectures = [for (final r in rows) Lecture.fromRow(r)];
     } catch (_) {}
-    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures);
+    // Calendar and attendance are bonuses too: a failure leaves them empty.
+    var events = <SchoolEvent>[];
+    var attendance = <AttendanceDay>[];
+    try {
+      if (who.schoolId.isNotEmpty) {
+        final today = DateTime.now().toIso8601String().substring(0, 10);
+        final rows = await c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', who.schoolId).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on');
+        events = [for (final r in rows) SchoolEvent.fromRow(r)];
+      }
+    } catch (_) {}
+    try {
+      final rows = await c.from('attendance').select('day,status,note').eq('user_id', who.id).order('day', ascending: false).limit(120);
+      attendance = [for (final r in rows) AttendanceDay.fromRow(r)];
+    } catch (_) {}
+    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures, events: events, attendance: attendance);
   }
 
   @override
@@ -217,7 +231,23 @@ class DemoSchoolWork implements SchoolWorkSource {
   bool get isDemo => true;
   final List<String> questions = [];
   @override
-  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures());
+  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures(), events: _events(), attendance: _attendance());
+
+  List<SchoolEvent> _events() {
+    DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
+    return [
+      SchoolEvent(id: 'e1', title: 'Teachers\' planning meeting', kind: 'meeting', startsOn: d(1), details: 'Staff room, 15:30.'),
+      SchoolEvent(id: 'e2', title: 'Science fair', kind: 'event', startsOn: d(9), details: 'Each section shows two projects in the main hall. Families are welcome from 14:00.'),
+      SchoolEvent(id: 'e3', title: 'Mid-term exams', kind: 'exam', startsOn: d(18), endsOn: d(22), details: 'The timetable is with the homeroom teacher.'),
+      SchoolEvent(id: 'e4', title: 'Holiday', kind: 'holiday', startsOn: d(30)),
+    ];
+  }
+
+  List<AttendanceDay> _attendance() {
+    DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).subtract(Duration(days: days));
+    const s = ['present', 'present', 'late', 'present', 'absent', 'present', 'present', 'excused', 'present', 'present'];
+    return [for (var i = 0; i < s.length; i++) AttendanceDay(day: d(i + 1), status: s[i], note: s[i] == 'absent' ? 'Sick' : '')];
+  }
 
   List<Lecture> _lectures() {
     DateTime at(int days, int hour) => DateTime(_now.year, _now.month, _now.day, hour).add(Duration(days: days));
@@ -296,3 +326,4 @@ class DemoNotices implements NoticeSource {
     _items = [for (final n in _items) (ids == null || ids.isEmpty || ids.contains(n.id)) ? n.asRead() : n];
   }
 }
+

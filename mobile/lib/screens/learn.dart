@@ -20,7 +20,7 @@ String dueText(AppState s, DateTime? due, DateTime now) {
   return s.t('dueIn').replaceAll('{n}', '$d');
 }
 
-enum _View { todo, marked, lectures, classes }
+enum _View { todo, marked, lectures, calendar, attendance, classes }
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
@@ -193,6 +193,17 @@ class _LearnTabState extends State<LearnTab> {
             for (final l in w.earlier(now)) _LectureCard(state: s, lecture: l, onTap: () => _lecture(l)),
           ],
         ],
+      _View.calendar => [
+          if (w.coming(now).isEmpty) _Empty(s.t('noEvents')),
+          for (final e in w.coming(now)) _EventCard(state: s, event: e),
+        ],
+      _View.attendance => [
+          if (w.attendance.isEmpty) _Empty(s.t('noAttendance')) else ...[
+            _AttendanceSummaryCard(state: s, summary: w.attendanceSummary),
+            const SizedBox(height: 10),
+            for (final d in w.attendance) _AttendanceRow(state: s, day: d),
+          ],
+        ],
       _View.classes => [
           if (w.classes.isEmpty) _Empty(s.t('noClasses')),
           Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
@@ -216,7 +227,7 @@ class _LearnTabState extends State<LearnTab> {
             for (final v in _View.values) Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
-                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.classes => 'classes' })),
+                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.classes => 'classes' })),
                 selected: _view == v,
                 showCheckmark: false,
                 onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); },
@@ -594,6 +605,103 @@ class _LectureSheetState extends State<_LectureSheet> {
           SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _send, child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(s.t('askQuestion')))),
         ]),
       ),
+    );
+  }
+}
+
+String _day(DateTime d) {
+  const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${d.day} ${m[d.month - 1]}';
+}
+
+class _EventCard extends StatelessWidget {
+  const _EventCard({required this.state, required this.event});
+  final AppState state;
+  final SchoolEvent event;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final range = event.endsOn != null && event.endsOn != event.startsOn ? '${_day(event.startsOn)} – ${_day(event.endsOn!)}' : _day(event.startsOn);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 52, padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+            child: Column(children: [
+              Text('${event.startsOn.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
+              Text(_day(event.startsOn).split(' ').last.toUpperCase(), style: tt.labelSmall?.copyWith(color: cs.primary)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(event.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text('${state.t('kind_${event.kind}')} · $range', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              if (event.details.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(event.details, style: tt.bodySmall)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+Color _attColor(ColorScheme cs, String status) => switch (status) {
+      'present' => cs.primary,
+      'late' => const Color(0xFFB9831A),
+      'absent' => cs.error,
+      _ => cs.onSurfaceVariant,
+    };
+
+class _AttendanceSummaryCard extends StatelessWidget {
+  const _AttendanceSummaryCard({required this.state, required this.summary});
+  final AppState state;
+  final AttendanceSummary summary;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    Widget cell(String key, int n, Color c) => Expanded(child: Column(children: [
+          Text('$n', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: c)),
+          Text(state.t(key), style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ]));
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${state.t('attendanceRate')}: ${summary.ratePercent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(value: summary.ratePercent / 100, minHeight: 8, borderRadius: BorderRadius.circular(8)),
+          const SizedBox(height: 12),
+          Row(children: [
+            cell('present', summary.present, _attColor(cs, 'present')),
+            cell('late', summary.late, _attColor(cs, 'late')),
+            cell('absent', summary.absent, _attColor(cs, 'absent')),
+            cell('excused', summary.excused, _attColor(cs, 'excused')),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _AttendanceRow extends StatelessWidget {
+  const _AttendanceRow({required this.state, required this.day});
+  final AppState state;
+  final AttendanceDay day;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, c = _attColor(cs, day.status);
+    return ListTile(
+      dense: true,
+      leading: Icon(Icons.circle, size: 12, color: c),
+      title: Text(_day(day.day)),
+      subtitle: day.note.isEmpty ? null : Text(day.note),
+      trailing: Text(state.t(day.status), style: tt.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
     );
   }
 }

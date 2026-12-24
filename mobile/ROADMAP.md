@@ -10,14 +10,14 @@ Sign-in with the website account, language and theme, the Askolar look, the web 
 ## Phase 1: reach everything, and the student's school work (done)
 - Home with a door for Labs, Learn, Tutors, Compete, Schools, Explore and Books. The products that are not native yet open the website full screen with a Back button.
 - Books: the library of textbooks, exams and guides, offline, with bookmarks.
-- Learn: classes, to do, handed in, marked, lectures this week.
+- Learn: classes, to do, handed in, marked, lectures this week, the school calendar, my attendance.
 - Hand in a written answer, join a class with a code, ask a question about a lecture.
 - Notifications bell with unread count, mark as read, open the linked page.
 
-## Phase 2: finish the student day (next)
+## Phase 2: finish the student day (in progress)
+Done so far: lectures this week, the school calendar and my attendance record (in Learn). Still to do, in this order:
 - **Exams:** list, start, answer, submit, see the result and answers. Needs care: the database must keep answer keys hidden until allowed (it already does through its own functions; the app only calls them).
 - **Marks and report cards:** per course and term, with the average.
-- **Calendar and attendance:** the school calendar, my attendance record.
 - **Lecture hall extras:** lecture progress ("done"), private notes, reading the teacher's answers to questions.
 - **Courses:** open a course, its weeks and lessons, mark a lesson done.
 - **Portfolio and certificates:** see them, share a certificate code.

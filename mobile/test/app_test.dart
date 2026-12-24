@@ -204,6 +204,26 @@ void main() {
     expect(find.text('Sent. Your teacher will answer in the lecture hall.'), findsOneWidget);
   });
 
+  testWidgets('the school calendar and my attendance show in Learn', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Calendar').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Calendar').last);
+    await t.pumpAndSettle();
+    expect(find.text('Science fair'), findsOneWidget);
+    expect(find.text('Mid-term exams'), findsOneWidget);
+    expect(find.textContaining('Exams ·'), findsOneWidget);
+    await t.ensureVisible(find.text('Attendance').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Attendance').last);
+    await t.pumpAndSettle();
+    expect(find.text('Attendance rate: 89%'), findsOneWidget);
+    expect(find.text('Sick'), findsOneWidget);
+    expect(find.text('Absent'), findsWidgets);
+  });
+
   testWidgets('Learn speaks Amharic too', (t) async {
     final s = await makeState();
     await s.setLang(Lang.am);

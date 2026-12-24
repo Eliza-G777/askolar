@@ -31,8 +31,9 @@
 - **Every product is reachable:** Home has doors for Tutors, Compete, Schools and Explore too (the website page, full screen, with a Back button).
 - **Student daily use, native:** hand in or change a written answer (until it is marked), join a class with a code, and a notifications bell with a list, mark-as-read and links. These use rules that already exist (a student's own submissions, `join_class`, `mark_notifications_read`): no migration. Not connected, they work on labelled sample data (class code `DEMO11`).
 - **Lectures (native):** a Lectures view in Learn with this week and last week, a detail sheet and asking a question (`lecture_questions`, same fields as the website). Releases are enforced by the database.
+- **Calendar and attendance (native):** two more views in Learn. The calendar reads the person's school events, and attendance reads their own record (a teacher writes it through the database's own function). The attendance rate counts present and late as there and leaves excused days out.
 - `mobile/ROADMAP.md` lays out every remaining feature in phases.
-- 41 Flutter tests (23 new since the phone app's first version) and `flutter analyze` pass.
+- 45 Flutter tests (27 new since the phone app's first version) and `flutter analyze` pass.
 
 ### Part 4 (started): more elegant type and theme
 - Headings now prefer Iowan Old Style / Palatino (Georgia as fallback), at weight 600 with balanced line breaks, and body text has a calmer line height, tabular figures and better paragraph wrapping. No new font is downloaded. Amharic keeps its own font. Made in `tools/build_skins.py`; `assets/css/askolar.css` is regenerated.
