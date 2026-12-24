@@ -127,6 +127,8 @@ abstract class SchoolWorkSource {
   Future<ClassInfo> joinClass(String code);
   /// Sends a question about a lecture to the teacher.
   Future<void> askLecture(Lecture l, String question);
+  /// One published report card (null when it is not available to this person).
+  Future<ReportCardData?> reportCard(Profile who, String termId);
 }
 
 /// The person's own classes, assignments and hand-ins, read with their own login: the database rules decide what a student may see,
@@ -168,7 +170,19 @@ class LiveSchoolWork implements SchoolWorkSource {
       final rows = await c.from('attendance').select('day,status,note').eq('user_id', who.id).order('day', ascending: false).limit(120);
       attendance = [for (final r in rows) AttendanceDay.fromRow(r)];
     } catch (_) {}
-    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures, events: events, attendance: attendance);
+    var reports = <ReportTerm>[];
+    try {
+      final rc = await c.from('report_cards').select('term_id,published_at').eq('user_id', who.id).eq('published', true);
+      if (rc.isNotEmpty) {
+        final terms = await c.from('school_terms').select('id,name,starts_on').inFilter('id', [for (final r in rc) r['term_id']]);
+        reports = [
+          for (final r in rc)
+            for (final t in terms.where((t) => '${t['id']}' == '${r['term_id']}'))
+              ReportTerm(termId: '${r['term_id']}', name: '${t['name']}', startsOn: DateTime.tryParse('${t['starts_on'] ?? ''}'), publishedAt: DateTime.tryParse('${r['published_at'] ?? ''}')?.toLocal())
+        ]..sort((a, b) => (b.startsOn ?? DateTime(2000)).compareTo(a.startsOn ?? DateTime(2000)));
+      }
+    } catch (_) {}
+    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures, events: events, attendance: attendance, reports: reports);
   }
 
   @override
@@ -203,10 +217,13 @@ class LiveSchoolWork implements SchoolWorkSource {
       throw ActionFailure(e.message);
     }
   }
+  @override
+  Future<ReportCardData?> reportCard(Profile who, String termId) async {
+    final r = await Supabase.instance.client.rpc('report_card', params: {'p_user': who.id, 'p_term': termId});
+    return r == null ? null : ReportCardData.fromJson((r as Map).cast<String, dynamic>());
+  }
 }
 
-/// Sample school work for a phone that is not connected, so the screens can be seen and tried. Always labelled as demo.
-/// Hand-ins and joined classes are kept in memory only (lost when the app closes). The sample class code is DEMO11.
 class DemoSchoolWork implements SchoolWorkSource {
   DemoSchoolWork([DateTime? now]) : _now = now ?? DateTime.now() {
     DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
@@ -231,7 +248,23 @@ class DemoSchoolWork implements SchoolWorkSource {
   bool get isDemo => true;
   final List<String> questions = [];
   @override
-  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures(), events: _events(), attendance: _attendance());
+  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures(), events: _events(), attendance: _attendance(), reports: _reports());
+
+  List<ReportTerm> _reports() => [
+        ReportTerm(termId: 't2', name: 'Term 2', startsOn: DateTime(_now.year, _now.month, 1).subtract(const Duration(days: 20)), publishedAt: _now.subtract(const Duration(days: 3))),
+        ReportTerm(termId: 't1', name: 'Term 1', startsOn: DateTime(_now.year, _now.month, 1).subtract(const Duration(days: 140)), publishedAt: _now.subtract(const Duration(days: 100))),
+      ];
+
+  @override
+  Future<ReportCardData?> reportCard(Profile who, String termId) async => ReportCardData(
+        student: who.fullName.isEmpty ? 'Liya Tesfaye' : who.fullName, grade: '11', section: '11A', school: 'Tana Demo Secondary School', term: termId == 't2' ? 'Term 2' : 'Term 1',
+        subjects: const [
+          ReportSubject(name: 'Physics: motion, forces and energy', teacher: 'Dr. Bekele', percent: 88, marked: 4, total: 4),
+          ReportSubject(name: 'Mathematics: algebra', teacher: 'Ms. Almaz', percent: 76, marked: 3, total: 4),
+          ReportSubject(name: 'Chemistry', teacher: 'Mr. Dawit', percent: null, marked: 0, total: 2),
+        ],
+        present: 52, late: 3, absent: 2, excused: 1,
+        homeroom: 'Liya works carefully and helps her classmates.', principal: 'A strong term. Keep it up.');
 
   List<SchoolEvent> _events() {
     DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
@@ -332,6 +365,7 @@ abstract class CompeteSource {
   bool get isDemo;
   Future<List<Competition>> list();
   Future<List<CompAward>> awards();
+  Future<CompBoard> board(String id);
   Future<void> enter(String id);
   Future<void> makeTeam(String id, String name);
   Future<void> joinTeam(String code);
@@ -369,6 +403,12 @@ class LiveCompete implements CompeteSource {
     return [for (final r in rows.cast<Map<String, dynamic>>()) CompAward.fromJson(r)];
   }
 
+  @override
+  Future<CompBoard> board(String id) async {
+    final r = await _c.rpc('competition_boards', params: {'p_comp': id});
+    return CompBoard.fromJson((r as Map).cast<String, dynamic>());
+  }
+
   Future<void> _call(String fn, Map<String, dynamic> p) async {
     try {
       await _c.rpc(fn, params: p);
@@ -404,6 +444,21 @@ class DemoCompete implements CompeteSource {
   Future<List<Competition>> list() async => List.of(_all);
   @override
   Future<List<CompAward>> awards() async => List.of(_awards);
+  @override
+  Future<CompBoard> board(String id) async {
+    if (id == 'c3') return const CompBoard();
+    return const CompBoard(
+      people: [
+        BoardRow(rank: 1, name: 'Hanna T.', sub: 'Entoto Demo Academy', score: 48, maxScore: 50),
+        BoardRow(rank: 2, name: 'Liya T.', sub: 'Tana Demo Secondary School', score: 45, maxScore: 50, isMe: true),
+        BoardRow(rank: 3, name: 'Natnael B.', sub: 'Tana Demo Secondary School', score: 44, maxScore: 50),
+        BoardRow(rank: 4, name: 'Bethel A.', sub: 'Entoto Demo Academy', score: 40, maxScore: 50),
+      ],
+      teams: [BoardRow(rank: 1, name: 'Pendulum Pals', sub: 'Tana Demo Secondary School', score: 9, maxScore: 10), BoardRow(rank: 2, name: 'Swing Kings', sub: 'Entoto Demo Academy', score: 8, maxScore: 10)],
+      schools: [BoardRow(rank: 1, name: 'Tana Demo Secondary School', score: 134), BoardRow(rank: 2, name: 'Entoto Demo Academy', score: 128)],
+    );
+  }
+
   void _set(String id, String m) => _all = [for (final c in _all) c.id == id ? c.withMine(m) : c];
   @override
   Future<void> enter(String id) async {
@@ -424,5 +479,212 @@ class DemoCompete implements CompeteSource {
     final c = code.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
     if (c != 'TEAM42') throw const ActionFailure('No team has this code');
     _set('c2', 'joined');
+  }
+}
+
+// ------------------------------------------------------------------ family (parents)
+
+/// A parent's view of their children. The database decides who may see which child (`my_family`, `child_overview`, `report_card` all check the link).
+abstract class FamilySource {
+  bool get isDemo;
+  Future<List<Child>> children();
+  Future<ChildOverview> overview(Child c);
+  Future<ReportCardData?> reportCard(Child c, String termId);
+  /// Links a child with a family code the child (or their school) made. Returns the child's name.
+  Future<String> link(String code);
+}
+
+class LiveFamily implements FamilySource {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+
+  @override
+  Future<List<Child>> children() async {
+    final r = await _c.rpc('my_family');
+    final list = (r as Map?)?['children'] as List? ?? const [];
+    return [for (final x in list) Child.fromJson((x as Map).cast<String, dynamic>())];
+  }
+
+  @override
+  Future<ChildOverview> overview(Child c) async {
+    final r = await _c.rpc('child_overview', params: {'p_student': c.id});
+    return ChildOverview.fromJson((r as Map).cast<String, dynamic>());
+  }
+
+  @override
+  Future<ReportCardData?> reportCard(Child c, String termId) async {
+    final r = await _c.rpc('report_card', params: {'p_user': c.id, 'p_term': termId});
+    return r == null ? null : ReportCardData.fromJson((r as Map).cast<String, dynamic>());
+  }
+
+  @override
+  Future<String> link(String code) async {
+    try {
+      final r = await _c.rpc('use_family_code', params: {'p_code': code.trim()});
+      return '${(r as Map)['full_name'] ?? ''}';
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+}
+
+/// Labelled sample data, kept in memory only, for the app when it is not connected.
+class DemoFamily implements FamilySource {
+  DemoFamily([DateTime? now]) : _now = now ?? DateTime.now();
+  final DateTime _now;
+  final List<Child> _kids = [
+    const Child(id: 'k1', name: 'Liya Tesfaye', grade: '11', school: 'Tana Demo Secondary School', section: '11A'),
+    const Child(id: 'k2', name: 'Yared Alemu', grade: '9', school: 'Tana Demo Secondary School', section: '9A'),
+  ];
+  @override
+  bool get isDemo => true;
+  @override
+  Future<List<Child>> children() async => List.of(_kids);
+
+  @override
+  Future<ChildOverview> overview(Child c) async {
+    DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).subtract(Duration(days: days));
+    final liya = c.id == 'k1';
+    return ChildOverview(
+      attendance: liya ? const AttendanceSummary(present: 19, late: 1, absent: 1, excused: 1) : const AttendanceSummary(present: 15, late: 3, absent: 4, excused: 0),
+      absences: liya
+          ? [AttendanceDay(day: d(4), status: 'absent', note: 'Sick'), AttendanceDay(day: d(12), status: 'excused', note: 'Clinic visit'), AttendanceDay(day: d(15), status: 'late')]
+          : [AttendanceDay(day: d(2), status: 'absent'), AttendanceDay(day: d(3), status: 'absent'), AttendanceDay(day: d(9), status: 'late', note: 'Bus was late')],
+      reports: liya
+          ? [ReportTerm(termId: 't2', name: 'Term 2', publishedAt: _now.subtract(const Duration(days: 3))), ReportTerm(termId: 't1', name: 'Term 1', publishedAt: _now.subtract(const Duration(days: 100)))]
+          : const [],
+      classes: liya
+          ? const [ChildClass(name: 'Physics: motion, forces and energy', percent: 88), ChildClass(name: 'Mathematics: algebra', percent: 76), ChildClass(name: 'Chemistry')]
+          : const [ChildClass(name: 'Mathematics: number and shape', percent: 54), ChildClass(name: 'General science', percent: 63)],
+      exams: liya
+          ? [ChildExam(title: 'Mid-term mathematics', percent: 81, passed: true, at: d(20)), ChildExam(title: 'Physics unit test', percent: 92, passed: true, at: d(34))]
+          : [ChildExam(title: 'Science quiz', percent: 41, passed: false, at: d(10))],
+      labs: liya ? 14 : 5,
+      certificates: liya ? 2 : 0,
+    );
+  }
+
+  @override
+  Future<ReportCardData?> reportCard(Child c, String termId) async => ReportCardData(
+        student: c.name, grade: c.grade, section: c.section, school: c.school, term: termId == 't2' ? 'Term 2' : 'Term 1',
+        subjects: const [
+          ReportSubject(name: 'Physics: motion, forces and energy', teacher: 'Dr. Bekele', percent: 88, marked: 4, total: 4),
+          ReportSubject(name: 'Mathematics: algebra', teacher: 'Ms. Almaz', percent: 76, marked: 3, total: 4),
+          ReportSubject(name: 'Chemistry', teacher: 'Mr. Dawit', percent: null, marked: 0, total: 2),
+        ],
+        present: 52, late: 3, absent: 2, excused: 1,
+        homeroom: 'Works carefully and helps classmates.', principal: 'A strong term. Keep it up.');
+
+  @override
+  Future<String> link(String code) async {
+    if (code.trim().toUpperCase() != 'FAM123') throw const ActionFailure('That family code is not right, or it was already used. Ask for a new one.');
+    if (_kids.any((k) => k.id == 'k3')) return _kids.firstWhere((k) => k.id == 'k3').name;
+    _kids.add(const Child(id: 'k3', name: 'Hana Bekele', grade: '7', school: 'Entoto Demo Academy', section: '7A'));
+    return 'Hana Bekele';
+  }
+}
+
+// ------------------------------------------------------------------ teacher dashboard
+
+/// A teacher's own classes and marking. Row-level security decides what a teacher can read and mark; the app only asks.
+abstract class TeacherSource {
+  bool get isDemo;
+  Future<TeacherData> load();
+  /// Saves a mark (0 up to the work's points) and a comment.
+  Future<void> mark(ToMark work, int grade, String feedback);
+}
+
+class LiveTeacher implements TeacherSource {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+
+  List<Map<String, dynamic>> _rows(Object? r) => [for (final x in (r as List? ?? const [])) (x as Map).cast<String, dynamic>()];
+
+  @override
+  Future<TeacherData> load() async {
+    final classes = _rows(await _c.from('classes').select('id,name,subject_id,grade,code').eq('archived', false).order('created_at', ascending: false));
+    final members = classes.isEmpty ? <Map<String, dynamic>>[] : _rows(await _c.from('class_members').select('class_id,role').inFilter('class_id', [for (final c in classes) c['id']]));
+    final subs = _rows(await _c.from('submissions').select('id,assignment_id,user_id,answer,submitted_at').isFilter('grade', null).order('submitted_at', ascending: false).limit(40));
+    final asg = subs.isEmpty ? <Map<String, dynamic>>[] : _rows(await _c.from('assignments').select('id,title,points').inFilter('id', {for (final s in subs) s['assignment_id']}.toList()));
+    Map<String, dynamic> names = {};
+    try {
+      final p = subs.isEmpty ? <Map<String, dynamic>>[] : _rows(await _c.from('profiles').select('id,full_name').inFilter('id', {for (final s in subs) s['user_id']}.toList()));
+      names = {for (final x in p) '${x['id']}': x['full_name']};
+    } catch (_) {/* the names are a nicety; marking still works without them */}
+    final exams = _rows(await _c.from('exams').select('id,title,published'));
+    final attempts = _rows(await _c.from('attempts').select('exam_id,percent,passed,submitted_at').order('submitted_at', ascending: false).limit(100));
+    return TeacherData(
+      classes: [
+        for (final c in classes)
+          TeachClass(
+            id: '${c['id']}', name: '${c['name'] ?? ''}', subject: '${c['subject_id'] ?? ''}', grade: '${c['grade'] ?? ''}', code: '${c['code'] ?? ''}',
+            students: members.where((m) => m['class_id'] == c['id'] && m['role'] == 'student').length),
+      ],
+      toMark: [
+        for (final s in subs)
+          ToMark(
+            id: '${s['id']}',
+            title: '${asg.firstWhere((a) => a['id'] == s['assignment_id'], orElse: () => const {'title': ''})['title']}',
+            points: (asg.firstWhere((a) => a['id'] == s['assignment_id'], orElse: () => const {'points': 10})['points'] as num?)?.toInt() ?? 10,
+            student: '${names['${s['user_id']}'] ?? ''}',
+            answer: '${s['answer'] ?? ''}',
+            submittedAt: DateTime.tryParse('${s['submitted_at'] ?? ''}')),
+      ],
+      publishedExams: exams.where((e) => e['published'] == true).length,
+      attempts: attempts.length,
+      recent: [
+        for (final a in attempts.take(6))
+          ExamAttemptRow(
+            exam: '${exams.firstWhere((e) => e['id'] == a['exam_id'], orElse: () => const {'title': ''})['title']}',
+            percent: (a['percent'] as num?)?.round() ?? 0, passed: a['passed'] == true, at: DateTime.tryParse('${a['submitted_at'] ?? ''}')),
+      ],
+    );
+  }
+
+  @override
+  Future<void> mark(ToMark work, int grade, String feedback) async {
+    try {
+      await _c.from('submissions').update({'grade': grade, 'feedback': feedback.trim()}).eq('id', work.id);
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+}
+
+/// Labelled sample data, kept in memory only.
+class DemoTeacher implements TeacherSource {
+  DemoTeacher([DateTime? now]) : _now = now ?? DateTime.now() {
+    _todo = [
+      ToMark(id: 's1', title: 'Problem set 1: describing motion', points: 20, student: 'Natnael K.', answer: 'Q1: 12 m/s east. Q2: 4 m/s². Working shown on the sheet.', submittedAt: _now.subtract(const Duration(hours: 5))),
+      ToMark(id: 's2', title: 'Quadratics worksheet', points: 10, student: 'Ruth M.', answer: 'I factorised each one and checked by expanding.', submittedAt: _now.subtract(const Duration(days: 1))),
+      ToMark(id: 's3', title: 'Lab report: force and acceleration', points: 30, student: 'Liya T.', answer: 'Aim: to find how force changes acceleration. Method: trolley with masses...', submittedAt: _now.subtract(const Duration(days: 2))),
+    ];
+  }
+  final DateTime _now;
+  late List<ToMark> _todo;
+  @override
+  bool get isDemo => true;
+
+  @override
+  Future<TeacherData> load() async => TeacherData(
+        classes: const [
+          TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
+          TeachClass(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11', code: 'MATH11', students: 31),
+        ],
+        toMark: List.of(_todo),
+        publishedExams: 3,
+        attempts: 54,
+        recent: [
+          ExamAttemptRow(exam: 'Mid-term mathematics', percent: 81, passed: true, at: _now.subtract(const Duration(hours: 20))),
+          ExamAttemptRow(exam: 'Physics unit test', percent: 44, passed: false, at: _now.subtract(const Duration(days: 2))),
+        ],
+      );
+
+  @override
+  Future<void> mark(ToMark work, int grade, String feedback) async {
+    if (grade < 0 || grade > work.points) throw ActionFailure('Marks must be between 0 and ${work.points}.');
+    _todo = [for (final t in _todo) if (t.id != work.id) t];
   }
 }

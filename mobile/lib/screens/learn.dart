@@ -20,7 +20,7 @@ String dueText(AppState s, DateTime? due, DateTime now) {
   return s.t('dueIn').replaceAll('{n}', '$d');
 }
 
-enum _View { todo, marked, lectures, calendar, attendance, classes }
+enum _View { todo, marked, lectures, calendar, attendance, reports, classes }
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
@@ -174,7 +174,7 @@ class _LearnTabState extends State<LearnTab> {
     final now = _now, todo = w.todo(now), marked = w.marked(), waiting = w.waiting();
     final list = switch (_view) {
       _View.todo => [
-          if (todo.isEmpty) _Empty(s.t('nothingTodo')),
+          if (todo.isEmpty) EmptyNote(s.t('nothingTodo')),
           for (final x in todo) _WorkCard(state: s, work: x, now: now, onTap: () => _detail(x)),
           if (waiting.isNotEmpty) ...[
             Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 6), child: Text(s.t('waiting'), style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant))),
@@ -182,11 +182,11 @@ class _LearnTabState extends State<LearnTab> {
           ],
         ],
       _View.marked => [
-          if (marked.isEmpty) _Empty(s.t('nothingMarked')),
+          if (marked.isEmpty) EmptyNote(s.t('nothingMarked')),
           for (final x in marked) _WorkCard(state: s, work: x, now: now, onTap: () => _detail(x)),
         ],
       _View.lectures => [
-          if (w.upcoming(now).isEmpty) _Empty(s.t('noLectures')),
+          if (w.upcoming(now).isEmpty) EmptyNote(s.t('noLectures')),
           for (final l in w.upcoming(now)) _LectureCard(state: s, lecture: l, onTap: () => _lecture(l)),
           if (w.earlier(now).isNotEmpty) ...[
             Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 6), child: Text(s.t('earlierLectures'), style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant))),
@@ -194,18 +194,22 @@ class _LearnTabState extends State<LearnTab> {
           ],
         ],
       _View.calendar => [
-          if (w.coming(now).isEmpty) _Empty(s.t('noEvents')),
+          if (w.coming(now).isEmpty) EmptyNote(s.t('noEvents')),
           for (final e in w.coming(now)) _EventCard(state: s, event: e),
         ],
       _View.attendance => [
-          if (w.attendance.isEmpty) _Empty(s.t('noAttendance')) else ...[
-            _AttendanceSummaryCard(state: s, summary: w.attendanceSummary),
+          if (w.attendance.isEmpty) EmptyNote(s.t('noAttendance')) else ...[
+            AttendanceSummaryCard(state: s, summary: w.attendanceSummary),
             const SizedBox(height: 10),
-            for (final d in w.attendance) _AttendanceRow(state: s, day: d),
+            for (final d in w.attendance) AttendanceRow(state: s, day: d),
           ],
         ],
+      _View.reports => [
+          if (w.reports.isEmpty) EmptyNote(s.t('noReports')),
+          for (final r in w.reports) ReportTile(state: s, term: r, onTap: () => _report(r)),
+        ],
       _View.classes => [
-          if (w.classes.isEmpty) _Empty(s.t('noClasses')),
+          if (w.classes.isEmpty) EmptyNote(s.t('noClasses')),
           Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
           for (final c in w.classes) _ClassCard(info: c, state: s),
         ],
@@ -229,7 +233,7 @@ class _LearnTabState extends State<LearnTab> {
             for (final v in _View.values) Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
-                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.classes => 'classes' })),
+                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.reports => 'reportCards', _View.classes => 'classes' })),
                 selected: _view == v,
                 showCheckmark: false,
                 onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); },
@@ -240,6 +244,16 @@ class _LearnTabState extends State<LearnTab> {
         const SizedBox(height: 12),
         AnimatedSwitcher(duration: const Duration(milliseconds: 180), child: Column(key: ValueKey(_view), crossAxisAlignment: CrossAxisAlignment.stretch, children: list)),
       ]),
+    );
+  }
+
+  void _report(ReportTerm r) {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => ReportSheet(state: s, term: r, load: () => _source.reportCard(_who, r.termId)),
     );
   }
 
@@ -385,8 +399,8 @@ class _ClassCard extends StatelessWidget {
   }
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty(this.text);
+class EmptyNote extends StatelessWidget {
+  const EmptyNote(this.text, {super.key});
   final String text;
   @override
   Widget build(BuildContext context) {
@@ -734,22 +748,22 @@ Color _kindColor(ColorScheme cs, String kind) => switch (kind) {
       _ => cs.primary,
     };
 
-Color _attColor(ColorScheme cs, String status) => switch (status) {
+Color attColor(ColorScheme cs, String status) => switch (status) {
       'present' => cs.primary,
       'late' => const Color(0xFFB9831A),
       'absent' => cs.error,
       _ => cs.onSurfaceVariant,
     };
 
-class _AttendanceSummaryCard extends StatelessWidget {
-  const _AttendanceSummaryCard({required this.state, required this.summary});
+class AttendanceSummaryCard extends StatelessWidget {
+  const AttendanceSummaryCard({super.key, required this.state, required this.summary});
   final AppState state;
   final AttendanceSummary summary;
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     Widget pill(String key, int n) {
-      final c = _attColor(cs, key);
+      final c = attColor(cs, key);
       return Expanded(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -791,13 +805,13 @@ class _AttendanceSummaryCard extends StatelessWidget {
   }
 }
 
-class _AttendanceRow extends StatelessWidget {
-  const _AttendanceRow({required this.state, required this.day});
+class AttendanceRow extends StatelessWidget {
+  const AttendanceRow({super.key, required this.state, required this.day});
   final AppState state;
   final AttendanceDay day;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, c = _attColor(cs, day.status);
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, c = attColor(cs, day.status);
     return ListTile(
       dense: true,
       leading: Container(
@@ -808,6 +822,98 @@ class _AttendanceRow extends StatelessWidget {
       title: Text(_day(day.day)),
       subtitle: day.note.isEmpty ? null : Text(day.note),
       trailing: Text(state.t(day.status), style: tt.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+class ReportTile extends StatelessWidget {
+  const ReportTile({super.key, required this.state, required this.term, required this.onTap});
+  final AppState state;
+  final ReportTerm term;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        onTap: onTap,
+        leading: Container(
+          width: 44, height: 44,
+          decoration: BoxDecoration(color: cs.primary.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+          child: Icon(Icons.description_outlined, color: cs.primary),
+        ),
+        title: Text(term.name, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        subtitle: term.publishedAt == null ? null : Text('${state.t('published')} ${_day(term.publishedAt!)}'),
+        trailing: const Icon(Icons.chevron_right),
+      ),
+    );
+  }
+}
+
+Color percentColor(ColorScheme cs, num p) => p >= 75 ? cs.primary : p >= 50 ? const Color(0xFFB07A10) : cs.error;
+
+/// One report card: the subjects with a bar for each percentage, my attendance in the term, and the teachers' comments.
+class ReportSheet extends StatelessWidget {
+  const ReportSheet({super.key, required this.state, required this.term, required this.load});
+  final AppState state;
+  final ReportTerm term;
+  final Future<ReportCardData?> Function() load;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return SafeArea(
+      child: FutureBuilder<ReportCardData?>(
+        future: load(),
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 220, child: Center(child: CircularProgressIndicator()));
+          final r = snap.data;
+          if (snap.hasError || r == null) return SizedBox(height: 200, child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(state.t('reportError'), textAlign: TextAlign.center))));
+          Widget pill(String key, int n) {
+            final c = attColor(cs, key);
+            return Expanded(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+                child: Column(children: [Text('$n', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: c)), Text(state.t(key), style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)]),
+              ),
+            );
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SheetHeader(icon: Icons.description_outlined, title: '${r.term}: ${r.student}', subtitle: [if (r.school.isNotEmpty) r.school, if (r.section.isNotEmpty) r.section else if (r.grade.isNotEmpty) '${state.t('grade')} ${r.grade}'].join(' · ')),
+              if (r.average != null) Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Container(
+                  width: double.infinity, padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(color: percentColor(cs, r.average!).withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+                  child: Text('${state.t('reportAverage')}: ${r.average}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: percentColor(cs, r.average!))),
+                ),
+              ),
+              const SizedBox(height: 14),
+              for (final sbj in r.subjects)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text(sbj.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+                      const SizedBox(width: 8),
+                      Text(sbj.percent == null ? state.t('notMarkedYet') : '${sbj.percent!.round()}%', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: sbj.percent == null ? cs.onSurfaceVariant : percentColor(cs, sbj.percent!))),
+                    ]),
+                    const SizedBox(height: 6),
+                    LinearProgressIndicator(value: (sbj.percent ?? 0) / 100, minHeight: 7, borderRadius: BorderRadius.circular(7), color: sbj.percent == null ? cs.outline : percentColor(cs, sbj.percent!), backgroundColor: cs.primary.withValues(alpha: .1)),
+                    if (sbj.teacher.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${sbj.teacher} · ${sbj.marked}/${sbj.total}', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
+                  ]),
+                ),
+              Row(children: [pill('present', r.present), pill('late', r.late), pill('absent', r.absent), pill('excused', r.excused)]),
+              if (r.homeroom.isNotEmpty) ...[const SizedBox(height: 14), InfoBox(title: state.t('homeroomComment'), icon: Icons.chat_bubble_outline, color: cs.tertiary, child: Text(r.homeroom, style: tt.bodyMedium))],
+              if (r.principal.isNotEmpty) ...[const SizedBox(height: 10), InfoBox(title: state.t('principalComment'), icon: Icons.school_outlined, color: cs.secondary, child: Text(r.principal, style: tt.bodyMedium))],
+            ]),
+          );
+        },
+      ),
     );
   }
 }

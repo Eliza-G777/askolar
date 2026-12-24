@@ -146,6 +146,14 @@ class _CompetePageState extends State<CompetePage> {
               ),
             ],
             if (ph == CompPhase.soon) Text(_s.t('compSoonNote'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            if (ph != CompPhase.soon) Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: OutlinedButton.icon(
+                onPressed: () { Navigator.pop(sctx); Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardPage(state: _s, source: widget.source, comp: c))); },
+                icon: const Icon(Icons.leaderboard_outlined),
+                label: Text(_s.t('compBoard')),
+              ),
+            ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () { Navigator.pop(sctx); widget.openSite('#my/challenges', c.title); },
@@ -296,6 +304,75 @@ class _CompCard extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+enum _BView { people, teams, schools }
+
+/// The public leaderboard of a competition. Names come shortened from the database, so a student shows as first name and initial.
+class BoardPage extends StatefulWidget {
+  const BoardPage({super.key, required this.state, required this.source, required this.comp});
+  final AppState state;
+  final CompeteSource source;
+  final Competition comp;
+  @override
+  State<BoardPage> createState() => _BoardPageState();
+}
+
+class _BoardPageState extends State<BoardPage> {
+  late Future<CompBoard> _f = widget.source.board(widget.comp.id);
+  _BView _v = _BView.people;
+  AppState get _s => widget.state;
+
+  Color _medal(int rank, ColorScheme cs) => switch (rank) { 1 => const Color(0xFFD4A017), 2 => const Color(0xFF8E9AA6), 3 => const Color(0xFFB0703A), _ => cs.onSurfaceVariant };
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.comp.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      body: FutureBuilder<CompBoard>(
+        future: _f,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.hasError || snap.data == null) {
+            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_s.t('compLoadError')), const SizedBox(height: 8), FilledButton(onPressed: () => setState(() => _f = widget.source.board(widget.comp.id)), child: Text(_s.t('retry')))]));
+          }
+          final b = snap.data!;
+          final rows = switch (_v) { _BView.people => b.people, _BView.teams => b.teams, _BView.schools => b.schools };
+          return Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+              child: Wrap(spacing: 8, children: [
+                for (final v in _BView.values)
+                  ChoiceChip(label: Text(_s.t(switch (v) { _BView.people => 'compPeople', _BView.teams => 'compTeams', _BView.schools => 'compSchools' })), selected: _v == v, onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _v = v); }),
+              ]),
+            ),
+            Expanded(
+              child: rows.isEmpty
+                  ? Center(child: Text(_s.t('compNoBoard'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)))
+                  : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+                      for (final r in rows)
+                        Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          color: r.isMe ? cs.primary.withValues(alpha: .12) : null,
+                          child: ListTile(
+                            leading: Container(
+                              width: 40, height: 40, alignment: Alignment.center,
+                              decoration: BoxDecoration(color: _medal(r.rank, cs).withValues(alpha: .16), shape: BoxShape.circle),
+                              child: r.rank <= 3 ? Icon(Icons.emoji_events, color: _medal(r.rank, cs), size: 22) : Text('${r.rank}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                            ),
+                            title: Text(r.isMe ? '${r.name} (${_s.t('compYou')})' : r.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            subtitle: r.sub.isEmpty ? null : Text(r.sub, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            trailing: Text(r.scoreText, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
+                          ),
+                        ),
+                    ]),
+            ),
+          ]);
+        },
       ),
     );
   }

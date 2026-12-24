@@ -175,12 +175,13 @@ class AttendanceSummary {
 }
 
 class SchoolWork {
-  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const [], this.events = const [], this.attendance = const []});
+  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const [], this.events = const [], this.attendance = const [], this.reports = const []});
   final List<ClassInfo> classes;
   final List<Work> work;
   final List<Lecture> lectures;
   final List<SchoolEvent> events;
   final List<AttendanceDay> attendance;
+  final List<ReportTerm> reports;
 
   List<SchoolEvent> coming(DateTime now) => events.where((e) => e.isCurrentOrNext(now)).toList()..sort((a, b) => a.startsOn.compareTo(b.startsOn));
   AttendanceSummary get attendanceSummary => AttendanceSummary.of(attendance);
@@ -270,4 +271,175 @@ List<Competition> inPhase(List<Competition> all, CompPhase ph, DateTime now) {
   final r = all.where((c) => c.phase(now) == ph).toList();
   r.sort((a, b) => ph == CompPhase.past ? (b.endsAt ?? now).compareTo(a.endsAt ?? now) : (a.endsAt ?? a.startsAt ?? now).compareTo(b.endsAt ?? b.startsAt ?? now));
   return r;
+}
+
+/// One line of a public leaderboard. Names arrive already shortened by the database (first name and initial for people).
+class BoardRow {
+  const BoardRow({required this.rank, required this.name, this.sub = '', this.score, this.maxScore, this.isMe = false});
+  final int rank;
+  final String name, sub;
+  final num? score, maxScore;
+  final bool isMe;
+  factory BoardRow.fromJson(Map<String, dynamic> j) => BoardRow(
+        rank: (j['rank'] as num?)?.toInt() ?? 0, name: '${j['name'] ?? ''}', sub: '${j['school'] ?? j['club'] ?? ''}'.replaceAll('null', ''),
+        score: j['score'] as num? ?? j['points'] as num?, maxScore: j['max_score'] as num?, isMe: j['is_me'] == true);
+  String get scoreText => score == null ? '' : maxScore == null ? '$score' : '$score / $maxScore';
+}
+
+/// The public leaderboards of one competition: people, teams and schools.
+class CompBoard {
+  const CompBoard({this.people = const [], this.teams = const [], this.schools = const []});
+  final List<BoardRow> people, teams, schools;
+  bool get isEmpty => people.isEmpty && teams.isEmpty && schools.isEmpty;
+  factory CompBoard.fromJson(Map<String, dynamic> j) {
+    List<BoardRow> rows(String k) => [for (final r in (j[k] as List? ?? const [])) BoardRow.fromJson((r as Map).cast<String, dynamic>())];
+    return CompBoard(people: rows('people'), teams: rows('teams'), schools: rows('schools'));
+  }
+}
+
+/// A term whose report card has been published to me.
+class ReportTerm {
+  const ReportTerm({required this.termId, required this.name, this.startsOn, this.publishedAt});
+  final String termId, name;
+  final DateTime? startsOn, publishedAt;
+}
+
+/// One subject line of a report card: the class, its teacher and my percentage (null when nothing is marked yet).
+class ReportSubject {
+  const ReportSubject({required this.name, this.teacher = '', this.percent, this.marked = 0, this.total = 0});
+  final String name, teacher;
+  final num? percent;
+  final int marked, total;
+  factory ReportSubject.fromJson(Map<String, dynamic> j) => ReportSubject(
+        name: '${j['class'] ?? ''}', teacher: '${j['teacher'] ?? ''}'.replaceAll('null', ''), percent: j['percent'] as num?,
+        marked: (j['marked'] as num?)?.toInt() ?? 0, total: (j['total'] as num?)?.toInt() ?? 0);
+}
+
+/// Everything on one report card, as the database's `report_card` function returns it (only once the school has published it).
+class ReportCardData {
+  const ReportCardData({required this.student, this.grade = '', this.section = '', this.school = '', required this.term, this.subjects = const [], this.present = 0, this.late = 0, this.absent = 0, this.excused = 0, this.homeroom = '', this.principal = ''});
+  final String student, grade, section, school, term, homeroom, principal;
+  final List<ReportSubject> subjects;
+  final int present, late, absent, excused;
+
+  /// The average of the subjects that have a percentage, rounded; null when none has.
+  int? get average {
+    final p = [for (final s in subjects) if (s.percent != null) s.percent!];
+    if (p.isEmpty) return null;
+    return (p.reduce((a, b) => a + b) / p.length).round();
+  }
+
+  factory ReportCardData.fromJson(Map<String, dynamic> j) {
+    final st = (j['student'] as Map?)?.cast<String, dynamic>() ?? const {}, a = (j['attendance'] as Map?)?.cast<String, dynamic>() ?? const {};
+    int i(String k) => (a[k] as num?)?.toInt() ?? 0;
+    return ReportCardData(
+      student: '${st['full_name'] ?? ''}', grade: '${st['grade'] ?? ''}'.replaceAll('null', ''), section: '${st['section'] ?? ''}'.replaceAll('null', ''),
+      school: '${(j['school'] as Map?)?['name'] ?? ''}', term: '${(j['term'] as Map?)?['name'] ?? ''}',
+      subjects: [for (final r in (j['subjects'] as List? ?? const [])) ReportSubject.fromJson((r as Map).cast<String, dynamic>())],
+      present: i('present'), late: i('late'), absent: i('absent'), excused: i('excused'),
+      homeroom: '${j['homeroom_comment'] ?? ''}', principal: '${j['principal_comment'] ?? ''}');
+  }
+}
+
+/// A child linked to a parent account (from `my_family`).
+class Child {
+  const Child({required this.id, required this.name, this.grade = '', this.school = '', this.section = ''});
+  final String id, name, grade, school, section;
+
+  factory Child.fromJson(Map<String, dynamic> j) => Child(
+        id: '${j['id']}', name: '${j['full_name'] ?? ''}', grade: '${j['grade'] ?? ''}', school: '${j['school'] ?? ''}', section: '${j['section'] ?? ''}');
+
+  String get firstName => name.trim().isEmpty ? '' : name.trim().split(' ').first;
+  String get initial => name.trim().isEmpty ? '?' : name.trim().substring(0, 1).toUpperCase();
+  /// "Grade 11 · 11A · Tana Demo Secondary School" without the empty parts.
+  String line(String gradeWord) => [if (grade.isNotEmpty) '$gradeWord $grade', if (section.isNotEmpty) section, if (school.isNotEmpty) school].join(' · ');
+}
+
+class ChildClass {
+  const ChildClass({required this.name, this.percent});
+  final String name;
+  final int? percent;
+}
+
+class ChildExam {
+  const ChildExam({required this.title, this.percent, this.passed = false, this.at});
+  final String title;
+  final int? percent;
+  final bool passed;
+  final DateTime? at;
+}
+
+/// What a parent sees about one child (from `child_overview`): the last 30 days of attendance, published report cards, classes and recent exams.
+class ChildOverview {
+  const ChildOverview({
+    this.attendance = const AttendanceSummary(),
+    this.absences = const [],
+    this.reports = const [],
+    this.classes = const [],
+    this.exams = const [],
+    this.labs = 0,
+    this.certificates = 0,
+  });
+  final AttendanceSummary attendance;
+  final List<AttendanceDay> absences;
+  final List<ReportTerm> reports;
+  final List<ChildClass> classes;
+  final List<ChildExam> exams;
+  final int labs, certificates;
+
+  static int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+  static int? _pct(Object? v) => v is num ? v.round() : null;
+
+  factory ChildOverview.fromJson(Map<String, dynamic> j) {
+    final a = (j['attendance'] as Map?)?.cast<String, dynamic>() ?? const {};
+    List<Map<String, dynamic>> rows(String k) => [for (final r in (j[k] as List? ?? const [])) (r as Map).cast<String, dynamic>()];
+    return ChildOverview(
+      attendance: AttendanceSummary(present: _i(a['present']), late: _i(a['late']), absent: _i(a['absent']), excused: _i(a['excused'])),
+      absences: [for (final r in rows('absences')) AttendanceDay.fromRow(r)],
+      reports: [
+        for (final r in rows('report_cards'))
+          ReportTerm(termId: '${r['term_id']}', name: '${r['term'] ?? ''}', publishedAt: DateTime.tryParse('${r['published_at'] ?? ''}'))
+      ],
+      classes: [for (final r in rows('classes')) ChildClass(name: '${r['name'] ?? ''}', percent: _pct(r['percent']))],
+      exams: [
+        for (final r in rows('exams'))
+          ChildExam(title: '${r['title'] ?? ''}', percent: _pct(r['percent']), passed: r['passed'] == true, at: DateTime.tryParse('${r['at'] ?? ''}'))
+      ],
+      labs: _i(j['labs_completed']),
+      certificates: _i(j['certificates']),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ teacher
+
+class TeachClass {
+  const TeachClass({required this.id, required this.name, this.subject = '', this.grade = '', this.code = '', this.students = 0});
+  final String id, name, subject, grade, code;
+  final int students;
+}
+
+/// One piece of handed-in work that still needs a mark.
+class ToMark {
+  const ToMark({required this.id, required this.title, required this.points, required this.student, required this.answer, this.submittedAt});
+  final String id, title, student, answer;
+  final int points;
+  final DateTime? submittedAt;
+}
+
+class ExamAttemptRow {
+  const ExamAttemptRow({required this.exam, required this.percent, required this.passed, this.at});
+  final String exam;
+  final int percent;
+  final bool passed;
+  final DateTime? at;
+}
+
+class TeacherData {
+  const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const []});
+  final List<TeachClass> classes;
+  final List<ToMark> toMark;
+  final int publishedExams, attempts;
+  final List<ExamAttemptRow> recent;
+  int get students => classes.fold(0, (a, c) => a + c.students);
 }
