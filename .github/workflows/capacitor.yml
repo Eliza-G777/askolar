@@ -1,0 +1,101 @@
+# The Capacitor trial: the Askolar website packaged as an Android and an iPhone app (folder capacitor/).
+# It checks that the bundle is complete and the app shim behaves (no phone needed), and that both native projects compile.
+# Nothing is signed, released or deployed from here, and it never touches a database.
+name: Capacitor trial
+on:
+  push:
+    paths: ['capacitor/**', 'index.html', 'assets/**', 'content/**', '.github/workflows/capacitor.yml']
+  pull_request:
+    paths: ['capacitor/**', 'index.html', 'assets/**', 'content/**', '.github/workflows/capacitor.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capacitor-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    name: App bundle and shim (headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: capacitor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: capacitor/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Bundle the website into www/
+        run: npm run bundle
+      - name: Every file the page asks for is there, nothing private got in
+        run: npm run check
+      - name: Install the browser
+        run: pip install playwright==1.* && python -m playwright install --with-deps chromium
+      - name: The app shim (live, offline, never demo, Back button)
+        run: python3 tests/check_native.py
+
+  android:
+    name: Android app (debug build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: capacitor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: capacitor/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Bundle and copy into the Android project
+        run: npm run sync
+      - name: Android platform 37
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Build the debug APK
+        working-directory: capacitor/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: The APK holds the site and the bundled sign-in library
+        run: |
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/index.html'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/assets/js/supabase-sdk.js'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/assets/js/native.js'
+
+  ios:
+    name: iPhone app (unsigned simulator build)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: capacitor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: capacitor/package-lock.json
+      - run: npm ci
+      - name: Bundle and copy into the iPhone project
+        run: npm run sync
+      - name: Build for the iPhone simulator without signing
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build

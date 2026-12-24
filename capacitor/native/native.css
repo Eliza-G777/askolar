@@ -1,0 +1,41 @@
+/* Askolar inside the Capacitor app: makes the website behave like an app. Added only to the app's copy of index.html, only active under html.native-app. */
+
+/* no web-page habits: no grey tap flash, no long-press menu on buttons and images, no rubber-band bounce, no double-tap zoom */
+html.native-app { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }
+html.native-app body { overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+html.native-app img, html.native-app svg { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+
+/* chrome is not selectable; reading text, inputs and code still are */
+html.native-app header, html.native-app nav, html.native-app .tabbar, html.native-app button, html.native-app .btn,
+html.native-app .chip, html.native-app .tab, html.native-app summary { -webkit-user-select: none; user-select: none; }
+html.native-app input, html.native-app textarea, html.native-app select, html.native-app [contenteditable],
+html.native-app p, html.native-app li, html.native-app pre, html.native-app code, html.native-app td, html.native-app .selectable { -webkit-user-select: text; user-select: text; }
+
+/* iPhone zooms into any field smaller than 16px; keep the page still */
+html.native-app input, html.native-app select, html.native-app textarea { font-size: max(16px, 1em); }
+
+/* a press looks like a press */
+html.native-app button, html.native-app .btn, html.native-app .tabbar a, html.native-app .chip, html.native-app a.card, html.native-app .doorcard {
+  transition: transform .09s ease, opacity .09s ease; }
+html.native-app button:active, html.native-app .btn:active, html.native-app .tabbar a:active, html.native-app .chip:active,
+html.native-app a.card:active, html.native-app .doorcard:active { transform: scale(.965); opacity: .9; }
+
+/* each page change fades and rises a little, like a screen opening */
+@keyframes askolar-route-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+html.native-app main.route-in { animation: askolar-route-in .2s cubic-bezier(.2, .7, .3, 1) both; }
+
+/* the website's install prompts make no sense inside an installed app */
+html.native-app .installbtn, html.native-app a[href="#app"], html.native-app [data-web-only] { display: none !important; }
+
+/* system safe areas: the page runs edge to edge, so the top bar and the bottom bar keep clear of the notch and the home bar */
+html.native-app header.top { padding-top: env(safe-area-inset-top); }
+html.native-app .tabbar { padding-bottom: env(safe-area-inset-bottom); }
+html.native-app body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+/* with the keyboard up, the bottom bar would float above it */
+html.native-app.kb-open .tabbar, html.native-app.kb-open .fab { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.native-app main.route-in { animation: none; }
+  html.native-app button, html.native-app .btn, html.native-app .tabbar a, html.native-app .chip { transition: none; }
+}

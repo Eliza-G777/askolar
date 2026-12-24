@@ -1,0 +1,21 @@
+{
+  "appId": "et.askolar.app",
+  "appName": "Askolar",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "launchAutoHide": true,
+      "backgroundColor": "#0F5A3D",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "launchFadeOutDuration": 250
+    }
+  }
+}
