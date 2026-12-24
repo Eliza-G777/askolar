@@ -108,3 +108,57 @@ class LiveBooks implements BookSource {
     }
   }
 }
+
+abstract class SchoolWorkSource {
+  /// True for sample data, so the screen can say so.
+  bool get isDemo;
+  Future<SchoolWork> load(Profile who);
+}
+
+/// The person's own classes, assignments and hand-ins, read with their own login: the database rules decide what a student may see,
+/// so a student only gets published work and only their own marks.
+class LiveSchoolWork implements SchoolWorkSource {
+  @override
+  bool get isDemo => false;
+  @override
+  Future<SchoolWork> load(Profile who) async {
+    final c = Supabase.instance.client;
+    final members = await c.from('class_members').select('classes(id,name,subject_id,grade)').eq('user_id', who.id);
+    final classes = <ClassInfo>[
+      for (final m in members)
+        if (m['classes'] is Map)
+          ClassInfo(id: '${m['classes']['id']}', name: '${m['classes']['name'] ?? ''}', subject: '${m['classes']['subject_id'] ?? ''}', grade: '${m['classes']['grade'] ?? ''}'),
+    ];
+    final assigns = await c.from('assignments').select('id,title,instructions,due_date,points,courses(title)').eq('published', true).order('due_date');
+    final subs = await c.from('submissions').select('assignment_id,grade,feedback').eq('user_id', who.id);
+    final byAssignment = {for (final s in subs) '${s['assignment_id']}': s};
+    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])]);
+  }
+}
+
+/// Sample school work for a phone that is not connected, so the screens can be seen and tried. Always labelled as demo.
+class DemoSchoolWork implements SchoolWorkSource {
+  DemoSchoolWork([DateTime? now]) : _now = now ?? DateTime.now();
+  final DateTime _now;
+  @override
+  bool get isDemo => true;
+  @override
+  Future<SchoolWork> load(Profile who) async {
+    DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
+    return SchoolWork(
+      classes: const [
+        ClassInfo(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11'),
+        ClassInfo(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11'),
+      ],
+      work: [
+        Work(id: 'w1', title: 'Problem set 1: describing motion', course: 'Physics: motion, forces and energy', due: d(-1), points: 20,
+            instructions: 'Solve questions 1 to 6. Show every step and include units.'),
+        Work(id: 'w2', title: 'Lab report: force and acceleration', course: 'Physics: motion, forces and energy', due: d(10), points: 30,
+            instructions: 'Write up the pendulum and trolley labs: aim, method, results and a short conclusion.'),
+        Work(id: 'w3', title: 'Quadratics worksheet', course: 'Mathematics: algebra', due: d(2), points: 10, instructions: 'Complete the factorising practice sheet.'),
+        Work(id: 'w4', title: 'Vectors quiz', course: 'Mathematics: algebra', due: d(-6), points: 10, submitted: true, grade: 9, feedback: 'Clear working. Watch the sign in question 4.'),
+        Work(id: 'w5', title: 'Energy diagrams', course: 'Physics: motion, forces and energy', due: d(-3), points: 15, submitted: true),
+      ],
+    );
+  }
+}

@@ -4,11 +4,24 @@ The Askolar phone app (Flutter, Android first; the iPhone project files are gene
 
 **What is in this first version**
 - **Home**: a greeting and three doors (Labs, Learn, Books) that slide in. Tabs fade between each other, taps give a light buzz, and the phone's Back button goes back inside a website page, then to Home, then out of the app.
-- **Labs** and **Learn**: the Askolar website pages inside the app. Links to other websites open in the phone's browser. The website asks for the login itself, as it does in a browser. These two tabs need internet.
+- **Labs**: the Askolar labs page inside the app. Links to other websites open in the phone's browser. This tab needs internet.
+- **Learn** (native): a student's classes, what is waiting to be done, what is handed in and what is marked, in three views (To do, Marked, Classes) with pull-to-refresh and a detail sheet for each piece of work (instructions, marks and teacher feedback). It reads with the person's own login, so the database rules decide what a student sees. Handing work in opens the website page for it. Teachers and other roles see a short note and a link to the website. When the app is not connected it shows clearly labelled sample work, so the screens can be tried without a login.
 - **Books**: the library of textbooks, teacher guides, national exam information and guides, with shelves, filters and search. The list is built into the app (a copy of `tools/library/books.json`), so it works with no internet. When the app is connected it uses the live list instead (approved books only) and falls back to the built-in list if anything fails. You can bookmark books (kept on the phone), show only the saved ones, jump to a shelf, and clear the filters in one tap. Books open over https in the phone's browser; Askolar does not host them.
 - **Account**: log in with your Askolar username and password (the same account as the website; a show-password button, and after logging in you land on Home with a welcome), language (English, Amharic, Afaan Oromoo) and theme (same as phone, light, dark).
 
-**Not in this version**: native classes, assignments and marks screens, notifications, offline lessons, opening teacher-shared PDFs. Learn shows the website for now.
+**Not in this version**: handing work in from the phone, native exams, notifications, offline lessons, opening teacher-shared PDFs, the Tutors, Compete and Schools products.
+
+## See it in a browser (web preview)
+
+The app also builds for the web, which is the quickest way to look at it without a phone or emulator:
+
+```
+cd mobile
+flutter build web --release
+cd build/web && python3 -m http.server 8833
+```
+
+Then open `http://localhost:8833/preview.html`: it shows the app inside a phone-shaped frame. Or run `flutter run -d chrome` for a live-reload session. On the web there is no embedded browser, so the Labs tab shows a button that opens the website in a new tab. Everything else, including Learn with its sample work, works as on a phone.
 
 ## Run it
 

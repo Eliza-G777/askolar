@@ -65,3 +65,56 @@ List<Book> filterBooks(List<Book> all, {String country = 'ET', String kind = '',
 Map<String, List<Book>> shelves(List<Book> books) => {
       for (final k in kindOrder) if (books.any((b) => b.kind == k)) k: books.where((b) => b.kind == k).toList(),
     };
+
+/// One class the person belongs to.
+class ClassInfo {
+  const ClassInfo({required this.id, required this.name, this.subject = '', this.grade = '', this.teacher = ''});
+  final String id, name, subject, grade, teacher;
+}
+
+enum WorkState { overdue, dueSoon, open, submitted, marked }
+
+/// One assignment with the person's own hand-in, if any. Marks and feedback only ever come from the person's own submission.
+class Work {
+  const Work({required this.id, required this.title, required this.course, this.due, this.points = 0, this.instructions = '',
+      this.submitted = false, this.grade, this.feedback = ''});
+  final String id, title, course, instructions, feedback;
+  final DateTime? due;
+  final int points;
+  final bool submitted;
+  final int? grade;
+
+  factory Work.fromRows(Map<String, dynamic> a, Map<String, dynamic>? s) {
+    final course = a['courses'];
+    return Work(
+      id: '${a['id']}', title: '${a['title'] ?? ''}', course: course is Map ? '${course['title'] ?? ''}' : '',
+      due: DateTime.tryParse('${a['due_date'] ?? ''}'), points: (a['points'] as num?)?.toInt() ?? 0, instructions: '${a['instructions'] ?? ''}',
+      submitted: s != null, grade: (s?['grade'] as num?)?.toInt(), feedback: '${s?['feedback'] ?? ''}');
+  }
+
+  WorkState state(DateTime now) {
+    if (grade != null) return WorkState.marked;
+    if (submitted) return WorkState.submitted;
+    final d = due;
+    if (d == null) return WorkState.open;
+    final days = daysUntil(d, now);
+    return days < 0 ? WorkState.overdue : days <= 2 ? WorkState.dueSoon : WorkState.open;
+  }
+}
+
+/// Whole days from today to the due date: negative when it has passed (calendar days, not 24-hour blocks).
+int daysUntil(DateTime due, DateTime now) =>
+    DateTime.utc(due.year, due.month, due.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+
+class SchoolWork {
+  const SchoolWork({this.classes = const [], this.work = const []});
+  final List<ClassInfo> classes;
+  final List<Work> work;
+
+  /// Not handed in yet, the soonest due date first and no date last.
+  List<Work> todo(DateTime now) => work.where((w) => !w.submitted).toList()
+    ..sort((a, b) => (a.due ?? DateTime(9999)).compareTo(b.due ?? DateTime(9999)));
+  /// Marked work, in title order so the list stays steady.
+  List<Work> marked() => work.where((w) => w.grade != null).toList()..sort((a, b) => a.title.compareTo(b.title));
+  List<Work> waiting() => work.where((w) => w.submitted && w.grade == null).toList();
+}

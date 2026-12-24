@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/services.dart';
@@ -50,14 +51,62 @@ void main() {
     }
   });
 
-  testWidgets('the Labs and Learn tabs open the Askolar website pages', (t) async {
+  testWidgets('the Labs tab opens the Askolar website page', (t) async {
     await boot(t, await makeState());
     await t.tap(find.text('Labs').last);
     await t.pumpAndSettle();
     expect(find.textContaining('/#labs'), findsOneWidget);
+  });
+
+  testWidgets('Learn is a native screen: sample work is labelled, and the three views switch', (t) async {
+    await boot(t, await makeState());
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
-    expect(find.textContaining('/#my/academy'), findsOneWidget);
+    expect(find.text('My school work'), findsOneWidget);
+    expect(find.text('Sample school work. Log in to see your own.'), findsOneWidget);
+    expect(find.text('Problem set 1: describing motion'), findsOneWidget);
+    expect(find.text('Overdue by 1 d'), findsOneWidget);
+    expect(find.text('Due in 10 d'), findsOneWidget);
+    expect(find.text('Waiting for marks'), findsOneWidget);
+    expect(find.text('Energy diagrams'), findsOneWidget);
+    await t.tap(find.text('Marked').last);
+    await t.pumpAndSettle();
+    expect(find.text('Vectors quiz'), findsOneWidget);
+    expect(find.text('9 / 10'), findsOneWidget);
+    expect(find.text('Problem set 1: describing motion'), findsNothing);
+    await t.tap(find.text('Classes').last);
+    await t.pumpAndSettle();
+    expect(find.text('Grade 11 physics lab group'), findsOneWidget);
+    expect(find.text('Physics · Grade 11'), findsOneWidget);
+  });
+
+  testWidgets('tapping work opens its details: marks and feedback, or a hand-in button', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Lab report: force and acceleration'));
+    await t.pumpAndSettle();
+    expect(find.text('Hand in on the website'), findsOneWidget);
+    expect(find.textContaining('pendulum and trolley'), findsOneWidget);
+    await t.tapAt(const Offset(195, 40));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Marked').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Vectors quiz'));
+    await t.pumpAndSettle();
+    expect(find.text('Your mark: 9 / 10'), findsOneWidget);
+    expect(find.textContaining('Watch the sign'), findsOneWidget);
+    expect(find.text('Hand in on the website'), findsNothing);
+  });
+
+  testWidgets('Learn speaks Amharic too', (t) async {
+    final s = await makeState();
+    await s.setLang(Lang.am);
+    await boot(t, s);
+    await t.tap(find.text('ይማሩ').last);
+    await t.pumpAndSettle();
+    expect(find.text('የትምህርት ቤት ስራዬ'), findsOneWidget);
+    expect(find.text('በ1 ቀን ዘግይቷል'), findsOneWidget);
   });
 
   testWidgets('Books shows shelves from the bundled list and filters by a search word', (t) async {

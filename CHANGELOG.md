@@ -25,6 +25,11 @@
 - New test `tests/e2e/regression_foundations.py` (15 checks).
 - Not changed: `deleteClass` stays (it is the only way to delete a class); the four stylesheets are not yet merged into layers, buttons are not yet one class, and the design tokens are not yet added. These move to later parts.
 
+### Phone app: native Learn tab and a web preview
+- **Learn is native** in `mobile/`: classes, to-do, handed-in and marked work, with detail sheets, pull-to-refresh and three languages. It reads the person's own classes, published assignments and hand-ins with their own login (no new database rules or migrations). Not connected, it shows labelled sample work.
+- **Web preview:** `mobile/web/` was added, with `preview.html` (the app in a phone-shaped frame). Build with `flutter build web --release`. The Labs tab opens the website in a new tab on the web.
+- 26 Flutter tests (8 new) and `flutter analyze` pass.
+
 ### Part 4 (started): more elegant type and theme
 - Headings now prefer Iowan Old Style / Palatino (Georgia as fallback), at weight 600 with balanced line breaks, and body text has a calmer line height, tabular figures and better paragraph wrapping. No new font is downloaded. Amharic keeps its own font. Made in `tools/build_skins.py`; `assets/css/askolar.css` is regenerated.
 - Screen fixes found by looking at every kind of person's main screens (new `tests/e2e/regression_part4.py`, 14 checks):

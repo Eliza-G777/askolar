@@ -7,6 +7,7 @@ import '../state.dart';
 import 'account.dart';
 import 'books.dart';
 import 'home.dart';
+import 'learn.dart';
 import 'site_tab.dart';
 
 /// Lets the Back button go back inside an embedded website page before it leaves the tab.
@@ -18,9 +19,10 @@ class SiteBack {
 typedef SiteBuilder = Widget Function(String url, AppState state, SiteBack back);
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder});
+  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork});
   final AppState state;
   final BookSource books;
+  final SchoolWorkSource? liveWork, demoWork;
   final SiteBuilder siteBuilder;
   @override
   State<Shell> createState() => _ShellState();
@@ -28,7 +30,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   int _tab = 0;
-  final _back = {1: SiteBack(), 2: SiteBack()};
+  final _back = {1: SiteBack()};
   late final AnimationController _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 220), value: 1);
 
   @override
@@ -67,7 +69,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
             child: IndexedStack(index: _tab, children: [
               HomeTab(state: s, go: _go),
               widget.siteBuilder('$site/#labs', s, _back[1]!),
-              widget.siteBuilder('$site/#my/academy', s, _back[2]!),
+              LearnTab(state: s, live: widget.liveWork ?? LiveSchoolWork(), demo: widget.demoWork ?? DemoSchoolWork(), onLogin: () => _go(4)),
               BooksTab(state: s, source: widget.books),
               AccountTab(state: s, onSignedIn: () => _go(0)),
             ]),

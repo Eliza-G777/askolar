@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,7 +8,28 @@ import '../config.dart';
 import '../state.dart';
 import 'shell.dart' show SiteBack;
 
-Widget defaultSiteBuilder(String url, AppState state, SiteBack back) => SiteTab(url: url, state: state, back: back);
+Widget defaultSiteBuilder(String url, AppState state, SiteBack back) =>
+    kIsWeb ? BrowserCard(url: url, state: state) : SiteTab(url: url, state: state, back: back);
+
+/// On the web preview there is no embedded browser, so the page opens in a new browser tab instead.
+class BrowserCard extends StatelessWidget {
+  const BrowserCard({super.key, required this.url, required this.state});
+  final String url;
+  final AppState state;
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.science_outlined, size: 44, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 12),
+            Text(state.t('labsDesc'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 16),
+            FilledButton.icon(onPressed: () => launchUrl(Uri.parse(url)), icon: const Icon(Icons.open_in_new), label: Text(state.t('openSite'))),
+          ]),
+        ),
+      );
+}
 
 /// An Askolar page (labs, classes) inside the app. Links to other websites open in the phone's browser,
 /// so the in-app page can only show Askolar. The website asks for the login itself, as it does in a browser.
