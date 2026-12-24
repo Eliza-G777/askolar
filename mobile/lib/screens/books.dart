@@ -130,6 +130,8 @@ class _BooksTabState extends State<BooksTab> {
                   key: _shelfKeys.putIfAbsent(e.key, GlobalKey.new),
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
                   child: Row(children: [
+                    Icon(_kindIcon[e.key] ?? Icons.collections_bookmark, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: 8),
                     Flexible(child: Text(s.t('shelf_${e.key}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
                     const SizedBox(width: 8),
                     Chip(label: Text('${e.value.length}'), visualDensity: VisualDensity.compact),
@@ -182,6 +184,35 @@ const _spine = {
   'ict': Color(0xFF2A8FB0), 'technical-drawing': Color(0xFF8F7A63), 'general-science': Color(0xFFD08A3A), 'english': Color(0xFF9A62B3),
 };
 
+const _subjectIcon = {
+  'mathematics': Icons.calculate, 'physics': Icons.bolt, 'chemistry': Icons.science, 'biology': Icons.eco,
+  'ict': Icons.computer, 'technical-drawing': Icons.architecture, 'general-science': Icons.public, 'english': Icons.translate,
+};
+
+const _kindIcon = {'textbook': Icons.menu_book, 'teacher_guide': Icons.cast_for_education, 'exam': Icons.quiz, 'framework': Icons.account_tree, 'guide': Icons.tips_and_updates};
+
+/// The little book cover on a tile: the subject's colour as a soft gradient, its icon, and the grade in a corner.
+class _Cover extends StatelessWidget {
+  const _Cover({required this.color, required this.icon, required this.grade});
+  final Color color;
+  final IconData icon;
+  final String grade;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 52, height: 68,
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.only(topLeft: Radius.circular(6), bottomLeft: Radius.circular(6), topRight: Radius.circular(12), bottomRight: Radius.circular(12)),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color, Color.lerp(color, Colors.black, .35)!]),
+          boxShadow: [BoxShadow(color: color.withValues(alpha: .3), blurRadius: 6, offset: const Offset(0, 3))],
+        ),
+        child: Stack(children: [
+          Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, decoration: BoxDecoration(color: Colors.black.withValues(alpha: .18), borderRadius: const BorderRadius.only(topLeft: Radius.circular(6), bottomLeft: Radius.circular(6))))),
+          Center(child: Icon(icon, color: Colors.white, size: 26)),
+          if (grade.isNotEmpty && grade.length <= 2) Positioned(right: 5, bottom: 3, child: Text(grade, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
+        ]),
+      );
+}
+
 class _BookTile extends StatelessWidget {
   const _BookTile({required this.book, required this.state, required this.open});
   final Book book;
@@ -198,7 +229,10 @@ class _BookTile extends StatelessWidget {
           onTap: () => open(book),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Container(width: 6, color: c),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+                child: _Cover(color: c, icon: _subjectIcon[book.subject] ?? Icons.menu_book, grade: book.grade),
+              ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),

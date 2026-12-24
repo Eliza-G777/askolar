@@ -60,13 +60,18 @@ class HomeTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          _Appear(index: 1, child: _Door(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: const Color(0xFF1B6F8F), onTap: () => go(1))),
-          _Appear(index: 2, child: _Door(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: const Color(0xFF3F51A0), onTap: () => go(2))),
-          _Appear(index: 3, child: _Door(icon: Icons.person_search, title: state.t('tutors'), body: state.t('tutorsDesc'), color: const Color(0xFF2E7D4F), onTap: () => open('#my/tutors', state.t('tutors')))),
-          _Appear(index: 4, child: _Door(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), color: const Color(0xFFB5452F), onTap: openCompete)),
-          _Appear(index: 5, child: _Door(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), color: const Color(0xFF8A5A12), onTap: () => open('#my/school', state.t('schools')))),
-          _Appear(index: 6, child: _Door(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), color: const Color(0xFF8E4E86), onTap: () => open('#my/community', state.t('explore')))),
-          _Appear(index: 7, child: _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: const Color(0xFF0F5A3D), onTap: () => go(3))),
+          _Appear(index: 1, child: _Feature(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: const Color(0xFF1B6F8F), onTap: () => go(1))),
+          _Appear(index: 2, child: _Feature(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: const Color(0xFF3F51A0), onTap: () => go(2))),
+          const SizedBox(height: 4),
+          _Appear(index: 3, child: _Pair(
+            left: _Tile(icon: Icons.person_search, title: state.t('tutors'), body: state.t('tutorsDesc'), color: const Color(0xFF2E7D4F), onTap: () => open('#my/tutors', state.t('tutors'))),
+            right: _Tile(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), color: const Color(0xFFB5452F), onTap: openCompete),
+          )),
+          _Appear(index: 4, child: _Pair(
+            left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), color: const Color(0xFF8A5A12), onTap: () => open('#my/school', state.t('schools'))),
+            right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), color: const Color(0xFF8E4E86), onTap: () => open('#my/community', state.t('explore'))),
+          )),
+          _Appear(index: 5, child: _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: const Color(0xFF0F5A3D), onTap: () => go(3))),
         ]);
       },
     );
@@ -109,6 +114,101 @@ class _Door extends StatelessWidget {
                 ]),
               ),
             ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the two main doors: a full-width card in the product's own colour, with a large icon and a short line.
+class _Feature extends StatelessWidget {
+  const _Feature({required this.icon, required this.title, required this.body, required this.color, required this.onTap});
+  final IconData icon;
+  final String title, body;
+  final Color color;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final deep = Color.lerp(color, Colors.black, .38)!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.black, .12)!, deep]),
+            boxShadow: [BoxShadow(color: color.withValues(alpha: .28), blurRadius: 14, offset: const Offset(0, 6))],
+          ),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
+              child: Row(children: [
+                Container(
+                  width: 56, height: 56,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(16)),
+                  child: Icon(icon, color: Colors.white, size: 30),
+                ),
+                const SizedBox(width: 14),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18.5)),
+                  const SizedBox(height: 3),
+                  Text(body, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 13.5, height: 1.3)),
+                ])),
+                const Icon(Icons.arrow_forward, color: Colors.white),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two small tiles side by side, of equal height.
+class _Pair extends StatelessWidget {
+  const _Pair({required this.left, required this.right});
+  final Widget left, right;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: left), const SizedBox(width: 12), Expanded(child: right)])),
+      );
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, required this.title, required this.body, required this.color, required this.onTap});
+  final IconData icon;
+  final String title, body;
+  final Color color;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = Color.lerp(color, dark ? Colors.white : Colors.black, dark ? .35 : .2)!;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 46, height: 46,
+              decoration: BoxDecoration(color: color.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
+              child: Icon(icon, color: ink, size: 26),
+            ),
+            const SizedBox(height: 12),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            const SizedBox(height: 3),
+            Text(body, maxLines: 3, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.35, color: cs.onSurfaceVariant)),
+            const Spacer(),
+            Align(alignment: Alignment.bottomRight, child: Icon(Icons.arrow_forward, size: 18, color: ink)),
           ]),
         ),
       ),

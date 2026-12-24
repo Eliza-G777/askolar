@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
@@ -120,11 +121,13 @@ class _CompetePageState extends State<CompetePage> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c.title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            Text([if (c.subject.isNotEmpty) c.subject, c.isTeam ? _s.t('compTeamsOf').replaceFirst('{n}', '${c.teamMax}') : _s.t('compAlone'), if (c.schoolName.isNotEmpty) c.schoolName].join(' · '),
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-            const SizedBox(height: 12),
+            SheetHeader(
+              icon: c.isTeam ? Icons.groups : Icons.emoji_events,
+              color: switch (ph) { CompPhase.open => const Color(0xFF0F5A3D), CompPhase.soon => const Color(0xFFB07A10), CompPhase.past => const Color(0xFF6B6B6B) },
+              title: c.title,
+              subtitle: [if (c.subject.isNotEmpty) c.subject, c.isTeam ? _s.t('compTeamsOf').replaceFirst('{n}', '${c.teamMax}') : _s.t('compAlone'), if (c.schoolName.isNotEmpty) c.schoolName].join(' · '),
+            ),
+            const SizedBox(height: 14),
             if (c.summary.isNotEmpty) Text(c.summary, style: tt.bodyMedium),
             const SizedBox(height: 12),
             _Fact(icon: Icons.event, text: '${_day(c.startsAt)} – ${_day(c.endsAt)}'),
@@ -170,7 +173,7 @@ class _CompetePageState extends State<CompetePage> {
         Text(_s.t('compMyEntries'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         if (mine.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(_s.t('compNoEntries'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
-        for (final c in mine) _CompCard(state: _s, comp: c, phase: c.phase(_now), onTap: () => _detail(c)),
+        for (final c in mine) _CompCard(state: _s, comp: c, phase: c.phase(_now), now: _now, onTap: () => _detail(c)),
         const SizedBox(height: 14),
         Text(_s.t('compMyPrizes'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
@@ -190,7 +193,7 @@ class _CompetePageState extends State<CompetePage> {
     } else {
       body = RefreshIndicator(
         onRefresh: _load,
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [for (final c in shown) _CompCard(state: _s, comp: c, phase: c.phase(_now), onTap: () => _detail(c))]),
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [for (final c in shown) _CompCard(state: _s, comp: c, phase: c.phase(_now), now: _now, onTap: () => _detail(c))]),
       );
     }
     return Scaffold(
@@ -229,39 +232,67 @@ class _Fact extends StatelessWidget {
 }
 
 class _CompCard extends StatelessWidget {
-  const _CompCard({required this.state, required this.comp, required this.phase, required this.onTap});
+  const _CompCard({required this.state, required this.comp, required this.phase, required this.onTap, required this.now});
   final AppState state;
   final Competition comp;
   final CompPhase phase;
   final VoidCallback onTap;
+  final DateTime now;
+
+  /// "Ends in 3 days", "Opens tomorrow" or "Finished", so the page answers "how long do I have" at a glance.
+  String _timeText() {
+    String days(int d) => state.t(d <= 0 ? 'compToday' : d == 1 ? 'compTomorrow' : 'compInDays').replaceFirst('{n}', '$d');
+    if (phase == CompPhase.past) return state.t('compFinished');
+    if (phase == CompPhase.soon) return '${state.t('compOpensIn')} ${days(comp.startsAt!.difference(now).inDays)}';
+    if (comp.endsAt == null) return '';
+    return '${state.t('compEndsIn')} ${days(comp.endsAt!.difference(now).inDays)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final accent = switch (phase) { CompPhase.open => const Color(0xFF0F5A3D), CompPhase.soon => const Color(0xFFB07A10), CompPhase.past => const Color(0xFF6B6B6B) };
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = Color.lerp(accent, dark ? Colors.white : Colors.black, dark ? .4 : .1)!;
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 44, height: 44,
-              decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-              child: Icon(comp.isTeam ? Icons.groups : Icons.emoji_events, color: cs.primary),
-            ),
-            const SizedBox(width: 12),
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(width: 6, color: accent),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(comp.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text([if (comp.subject.isNotEmpty) comp.subject, '${_day(comp.startsAt)} – ${_day(comp.endsAt)}'].join(' · '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                const SizedBox(height: 6),
-                Wrap(spacing: 6, runSpacing: 4, children: [
-                  if (comp.joined) Chip(visualDensity: VisualDensity.compact, label: Text(state.t('compJoined'))),
-                  Chip(visualDensity: VisualDensity.compact, label: Text(state.t('compEntrants').replaceFirst('{n}', '${comp.entrants}'))),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      width: 46, height: 46,
+                      decoration: BoxDecoration(color: accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+                      child: Icon(comp.isTeam ? Icons.groups : Icons.emoji_events, color: ink, size: 26),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(comp.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
+                        const SizedBox(height: 3),
+                        Text([if (comp.subject.isNotEmpty) comp.subject, '${_day(comp.startsAt)} – ${_day(comp.endsAt)}'].join(' · '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                      ]),
+                    ),
+                    if (comp.joined) Icon(Icons.check_circle, color: ink, semanticLabel: state.t('compJoined')),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Icon(phase == CompPhase.past ? Icons.flag_outlined : Icons.schedule, size: 16, color: ink),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(_timeText(), style: tt.labelLarge?.copyWith(color: ink, fontWeight: FontWeight.w700))),
+                    Icon(Icons.groups_outlined, size: 16, color: cs.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Text('${comp.entrants}', style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
+                  ]),
                 ]),
-              ]),
+              ),
             ),
           ]),
         ),

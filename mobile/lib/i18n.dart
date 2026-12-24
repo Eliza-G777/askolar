@@ -169,6 +169,16 @@ const Map<String, Map<Lang, String>> _t = {
   'compMyPrizes': {Lang.en: 'My prizes', Lang.am: 'ሽልማቶቼ', Lang.om: 'Badhaasota koo'},
   'compNoPrizes': {Lang.en: 'No prizes yet.', Lang.am: 'እስካሁን ሽልማት የለም።', Lang.om: 'Ammaaf badhaasni hin jiru.'},
   'compPlace': {Lang.en: 'Place {n}', Lang.am: '{n}ኛ ደረጃ', Lang.om: 'Sadarkaa {n}'},
+  'compToday': {Lang.en: 'today', Lang.am: 'ዛሬ', Lang.om: 'har\'a'},
+  'compTomorrow': {Lang.en: 'tomorrow', Lang.am: 'ነገ', Lang.om: 'boru'},
+  'compInDays': {Lang.en: 'in {n} days', Lang.am: 'በ{n} ቀን ውስጥ', Lang.om: 'guyyaa {n} keessatti'},
+  'compEndsIn': {Lang.en: 'Ends', Lang.am: 'ያበቃል', Lang.om: 'Xumurama'},
+  'compOpensIn': {Lang.en: 'Opens', Lang.am: 'ይከፈታል', Lang.om: 'Banama'},
+  'compFinished': {Lang.en: 'Finished', Lang.am: 'ተጠናቋል', Lang.om: 'Xumurameera'},
+  'learnHeroTodo': {Lang.en: '{n} to do', Lang.am: '{n} የሚቀሩ ስራዎች', Lang.om: '{n} kan hafe'},
+  'learnAllDone': {Lang.en: 'You are all caught up', Lang.am: 'ሁሉንም ጨርሰሃል', Lang.om: 'Hunda xumurteetta'},
+  'learnHeroSub': {Lang.en: '{a} of {b} handed in or marked', Lang.am: 'ከ{b} ውስጥ {a} ገብተዋል ወይም ተመርምረዋል', Lang.om: '{b} keessaa {a} dhiyaateera ykn sirreeffameera'},
+  'learnHeroNone': {Lang.en: 'No work yet.', Lang.am: 'እስካሁን ስራ የለም።', Lang.om: 'Ammaaf hojiin hin jiru.'},
   'to': {Lang.en: 'to', Lang.am: 'እስከ', Lang.om: 'hanga'},
 };
 

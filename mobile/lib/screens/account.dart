@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../brand.dart';
 import '../config.dart';
 import '../i18n.dart';
+import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 
@@ -26,17 +27,10 @@ class AccountTab extends StatelessWidget {
               Text(state.t('signInHint'), style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 14),
               SignInForm(state: state, onDone: onSignedIn),
-            ]))) else Card(
-              child: ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.person)),
-                title: Text(u.fullName.isEmpty ? u.username : u.fullName),
-                subtitle: Text('${state.t('signedInAs')} ${u.username} · ${u.role}'),
-                trailing: TextButton(onPressed: state.signOut, child: Text(state.t('signOut'))),
-              ),
-            ),
+            ]))) else _ProfileHeader(state: state, user: u),
             const SizedBox(height: 14),
             Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(state.t('language'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            _SectionTitle(icon: Icons.translate, text: state.t('language')),
             const SizedBox(height: 10),
             SegmentedButton<Lang>(
               showSelectedIcon: false,
@@ -47,7 +41,7 @@ class AccountTab extends StatelessWidget {
             ]))),
             const SizedBox(height: 12),
             Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(state.t('theme'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            _SectionTitle(icon: Icons.brightness_6_outlined, text: state.t('theme')),
             const SizedBox(height: 10),
             SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
@@ -63,6 +57,67 @@ class AccountTab extends StatelessWidget {
           ]);
         },
       );
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(children: [
+      Container(
+        width: 32, height: 32,
+        decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
+        child: Icon(icon, size: 18, color: cs.primary),
+      ),
+      const SizedBox(width: 10),
+      Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+    ]);
+  }
+}
+
+/// Who is signed in, on the Askolar green with the three-colour stripe, with the role as a small badge and sign out one tap away.
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.state, required this.user});
+  final AppState state;
+  final Profile user;
+  @override
+  Widget build(BuildContext context) {
+    final name = user.fullName.isEmpty ? user.username : user.fullName;
+    final role = user.role.isEmpty ? '' : user.role[0].toUpperCase() + user.role.substring(1);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: Container(
+        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0F5A3D), Color(0xFF0A3A28)])),
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
+            child: Row(children: [
+              CircleAvatar(radius: 28, backgroundColor: const Color(0xFFE3A72F), child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF10261C)))),
+              const SizedBox(width: 14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 19)),
+                const SizedBox(height: 2),
+                Text('${state.t('signedInAs')} ${user.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 13)),
+                if (role.isNotEmpty) Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
+                    child: Text(role, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ])),
+              TextButton(onPressed: state.signOut, style: TextButton.styleFrom(foregroundColor: Colors.white), child: Text(state.t('signOut'))),
+            ]),
+          ),
+          const WeaveStripe(height: 5),
+        ]),
+      ),
+    );
+  }
 }
 
 class SignInForm extends StatefulWidget {

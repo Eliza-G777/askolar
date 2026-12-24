@@ -213,6 +213,8 @@ class _LearnTabState extends State<LearnTab> {
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+        _LearnHero(state: s, todo: todo.length, done: marked.length + waiting.length),
+        const SizedBox(height: 12),
         Row(children: [
           _Stat(icon: Icons.assignment_outlined, value: todo.length, label: s.t('todo'), color: cs.secondary),
           const SizedBox(width: 8),
@@ -289,8 +291,12 @@ class _Stat extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 6),
+              Container(
+                width: 34, height: 34,
+                decoration: BoxDecoration(color: color.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(height: 8),
               Text('$value', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
             ]),
@@ -333,7 +339,11 @@ class _WorkCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             child: Row(children: [
-              Container(width: 4, height: 40, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(4))),
+              Container(
+                width: 42, height: 42,
+                decoration: BoxDecoration(color: c.withValues(alpha: .14), borderRadius: BorderRadius.circular(13)),
+                child: Icon(switch (st) { WorkState.marked => Icons.verified_outlined, WorkState.submitted => Icons.hourglass_bottom, WorkState.overdue => Icons.error_outline, WorkState.dueSoon => Icons.schedule, WorkState.open => Icons.assignment_outlined }, color: c, size: 22),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -363,7 +373,11 @@ class _ClassCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: CircleAvatar(backgroundColor: cs.primary.withValues(alpha: .14), child: Icon(Icons.groups_outlined, color: cs.primary)),
+        leading: Container(
+          width: 44, height: 44,
+          decoration: BoxDecoration(color: cs.primary.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+          child: Icon(Icons.groups_outlined, color: cs.primary),
+        ),
         title: Text(info.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         subtitle: sub.isEmpty ? null : Text(sub),
       ),
@@ -375,10 +389,52 @@ class _Empty extends StatelessWidget {
   const _Empty(this.text);
   final String text;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 12),
-        child: Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      );
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 12),
+      child: Column(children: [
+        Container(
+          width: 64, height: 64,
+          decoration: BoxDecoration(color: cs.primary.withValues(alpha: .1), shape: BoxShape.circle),
+          child: Icon(Icons.inbox_outlined, color: cs.primary, size: 30),
+        ),
+        const SizedBox(height: 14),
+        Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
+      ]),
+    );
+  }
+}
+
+/// The top of Learn: how much is waiting and how far along the work is, in one glance.
+class _LearnHero extends StatelessWidget {
+  const _LearnHero({required this.state, required this.todo, required this.done});
+  final AppState state;
+  final int todo, done;
+  @override
+  Widget build(BuildContext context) {
+    final total = todo + done;
+    final value = total == 0 ? 1.0 : done / total;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3F51A0), Color(0xFF263070)])),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(todo == 0 ? state.t('learnAllDone') : state.t('learnHeroTodo').replaceFirst('{n}', '$todo'),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20, height: 1.2)),
+          const SizedBox(height: 4),
+          Text(total == 0 ? state.t('learnHeroNone') : state.t('learnHeroSub').replaceFirst('{a}', '$done').replaceFirst('{b}', '$total'),
+              style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 13.5)),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(value: value, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .22), valueColor: const AlwaysStoppedAnimation(Color(0xFFE3A72F))),
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 class _Prompt extends StatelessWidget {
@@ -443,31 +499,38 @@ class _WorkSheetState extends State<_WorkSheet> {
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(work.title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          if (work.course.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(work.course, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
-          const SizedBox(height: 12),
+          SheetHeader(
+            icon: switch (st) { WorkState.marked => Icons.verified_outlined, WorkState.submitted => Icons.hourglass_bottom, WorkState.overdue => Icons.error_outline, WorkState.dueSoon => Icons.schedule, WorkState.open => Icons.assignment_outlined },
+            color: stateColor(cs, st), title: work.title, subtitle: work.course,
+          ),
+          const SizedBox(height: 14),
           Wrap(spacing: 8, runSpacing: 6, children: [
             Chip(label: Text(stateText(state, work, now)), side: BorderSide(color: stateColor(cs, st))),
             if (work.points > 0) Chip(label: Text('${work.points} ${state.t('points')}')),
           ]),
           if (work.instructions.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Text(state.t('instructions'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(work.instructions, style: tt.bodyMedium),
+            InfoBox(title: state.t('instructions'), icon: Icons.notes, child: Text(work.instructions, style: tt.bodyMedium)),
           ],
           if (work.grade != null) ...[
             const SizedBox(height: 14),
-            Text('${state.t('yourMark')}: ${work.grade}${work.points > 0 ? ' / ${work.points}' : ''}', style: tt.titleMedium?.copyWith(color: cs.primary, fontWeight: FontWeight.w800)),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+              child: Row(children: [
+                Icon(Icons.workspace_premium_outlined, color: cs.primary, size: 28),
+                const SizedBox(width: 10),
+                Expanded(child: Text('${state.t('yourMark')}: ${work.grade}${work.points > 0 ? ' / ${work.points}' : ''}', style: tt.titleMedium?.copyWith(color: cs.primary, fontWeight: FontWeight.w800))),
+              ]),
+            ),
             if (work.feedback.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(state.t('feedback'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              Text(work.feedback, style: tt.bodyMedium),
+              const SizedBox(height: 10),
+              InfoBox(title: state.t('feedback'), icon: Icons.chat_bubble_outline, color: cs.tertiary, child: Text(work.feedback, style: tt.bodyMedium)),
             ],
             if (work.answer.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(state.t('yourAnswer'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              Text(work.answer, style: tt.bodyMedium),
+              const SizedBox(height: 10),
+              InfoBox(title: state.t('yourAnswer'), icon: Icons.edit_note, color: cs.secondary, child: Text(work.answer, style: tt.bodyMedium)),
             ],
           ] else ...[
             const SizedBox(height: 16),
@@ -515,7 +578,7 @@ class _LectureCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             child: Row(children: [
-              Container(width: 4, height: 40, decoration: BoxDecoration(color: cs.tertiary, borderRadius: BorderRadius.circular(4))),
+              _DateBadge(date: lecture.at, color: cs.tertiary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -572,14 +635,13 @@ class _LectureSheetState extends State<_LectureSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.state, l = widget.lecture, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final s = widget.state, l = widget.lecture, tt = Theme.of(context).textTheme;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l.title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          if (l.course.isNotEmpty) Text(l.course, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-          const SizedBox(height: 10),
+          SheetHeader(icon: Icons.menu_book_outlined, color: const Color(0xFF3F51A0), title: l.title, subtitle: l.course),
+          const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 6, children: [
             if (l.at != null) Chip(label: Text(_when(l.at))),
             if (l.room.isNotEmpty) Chip(label: Text('${s.t('room')} ${l.room}')),
@@ -588,9 +650,7 @@ class _LectureSheetState extends State<_LectureSheet> {
           if (l.body.isNotEmpty) ...[const SizedBox(height: 12), Text(l.body, style: tt.bodyMedium)],
           if (l.takeaways.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Text(s.t('takeaways'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(l.takeaways, style: tt.bodyMedium),
+            InfoBox(title: s.t('takeaways'), icon: Icons.lightbulb_outline, color: const Color(0xFFB07A10), child: Text(l.takeaways, style: tt.bodyMedium)),
           ],
           if (Lecture.openable(l.slidesUrl) || Lecture.openable(l.videoUrl)) ...[
             const SizedBox(height: 14),
@@ -627,14 +687,7 @@ class _EventCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 52, padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-            child: Column(children: [
-              Text('${event.startsOn.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
-              Text(_day(event.startsOn).split(' ').last.toUpperCase(), style: tt.labelSmall?.copyWith(color: cs.primary)),
-            ]),
-          ),
+          _DateBadge(date: event.startsOn, color: _kindColor(cs, event.kind)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -650,6 +703,37 @@ class _EventCard extends StatelessWidget {
   }
 }
 
+/// A small calendar tile: the day number over the month, in a colour that tells the kind of event at a glance.
+class _DateBadge extends StatelessWidget {
+  const _DateBadge({required this.date, required this.color});
+  final DateTime? date;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark, tt = Theme.of(context).textTheme;
+    final ink = Color.lerp(color, dark ? Colors.white : Colors.black, dark ? .35 : .15)!;
+    const m = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    return Container(
+      width: 50, padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+      child: date == null
+          ? Icon(Icons.event, color: ink)
+          : Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('${date!.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: ink, height: 1.1)),
+              Text(m[date!.month - 1], style: tt.labelSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
+            ]),
+    );
+  }
+}
+
+Color _kindColor(ColorScheme cs, String kind) => switch (kind) {
+      'holiday' => const Color(0xFF2E7D4F),
+      'exam' => const Color(0xFFB5452F),
+      'meeting' => const Color(0xFF3F51A0),
+      'term' => const Color(0xFFB07A10),
+      _ => cs.primary,
+    };
+
 Color _attColor(ColorScheme cs, String status) => switch (status) {
       'present' => cs.primary,
       'late' => const Color(0xFFB9831A),
@@ -664,24 +748,42 @@ class _AttendanceSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
-    Widget cell(String key, int n, Color c) => Expanded(child: Column(children: [
-          Text('$n', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: c)),
-          Text(state.t(key), style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ]));
+    Widget pill(String key, int n) {
+      final c = _attColor(cs, key);
+      return Expanded(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+          child: Column(children: [
+            Text('$n', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: c)),
+            Text(state.t(key), style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ]),
+        ),
+      );
+    }
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${state.t('attendanceRate')}: ${summary.ratePercent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(value: summary.ratePercent / 100, minHeight: 8, borderRadius: BorderRadius.circular(8)),
-          const SizedBox(height: 12),
           Row(children: [
-            cell('present', summary.present, _attColor(cs, 'present')),
-            cell('late', summary.late, _attColor(cs, 'late')),
-            cell('absent', summary.absent, _attColor(cs, 'absent')),
-            cell('excused', summary.excused, _attColor(cs, 'excused')),
+            SizedBox(
+              width: 64, height: 64,
+              child: Stack(alignment: Alignment.center, children: [
+                SizedBox(width: 64, height: 64, child: CircularProgressIndicator(value: summary.ratePercent / 100, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: cs.primary.withValues(alpha: .14))),
+                Icon(Icons.event_available, color: cs.primary),
+              ]),
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Text('${state.t('attendanceRate')}: ${summary.ratePercent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+          ]),
+          const SizedBox(height: 14),
+          Row(children: [
+            pill('present', summary.present),
+            pill('late', summary.late),
+            pill('absent', summary.absent),
+            pill('excused', summary.excused),
           ]),
         ]),
       ),
@@ -698,7 +800,11 @@ class _AttendanceRow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, c = _attColor(cs, day.status);
     return ListTile(
       dense: true,
-      leading: Icon(Icons.circle, size: 12, color: c),
+      leading: Container(
+        width: 34, height: 34,
+        decoration: BoxDecoration(color: c.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)),
+        child: Icon(switch (day.status) { 'present' => Icons.check, 'late' => Icons.schedule, 'absent' => Icons.close, _ => Icons.info_outline }, size: 18, color: c),
+      ),
       title: Text(_day(day.day)),
       subtitle: day.note.isEmpty ? null : Text(day.note),
       trailing: Text(state.t(day.status), style: tt.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
