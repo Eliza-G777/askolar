@@ -58,3 +58,25 @@ jobs:
       - name: Tests
         working-directory: mobile
         run: flutter test
+
+  # Proves the iPhone project compiles. It is NOT signed, so it cannot be installed on a phone: putting the app on an iPhone
+  # needs an Apple developer account (see mobile/README.md). Runs on a GitHub Mac, which is free for a public repository.
+  ios:
+    name: iPhone app (unsigned build)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Get packages
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Build for iPhone without signing
+        working-directory: mobile
+        run: flutter build ios --release --no-codesign

@@ -29,6 +29,14 @@ flutter run \
 - Without these settings the app still opens: Labs and Books work, and logging in says it is not connected.
 - Use your **staging** project while testing.
 
+## Put it on an iPhone
+
+An iPhone app can only be built on a Mac with Xcode, and it must be signed with an Apple account. This repository's GitHub check builds the iPhone project **unsigned**, which proves it compiles but cannot be installed.
+
+- **Today, with no Mac:** open the Askolar website in Safari on the iPhone, tap Share, then "Add to Home Screen". The website is an installable web app and has the labs, classes and books.
+- **To get this app on your own iPhone:** you need a Mac, Xcode, and an Apple ID. On the Mac: `cd mobile && flutter pub get && open ios/Runner.xcworkspace`, choose your team under Signing, plug in the iPhone and press Run (a free Apple ID works, but the app stops opening after 7 days).
+- **To share it with other people (TestFlight, App Store):** the Apple Developer Program (paid yearly) is needed, and the app must be signed and uploaded from a Mac or from a cloud build service. Set a real bundle id in Xcode first (it is `et.askolar.askolarMobile` now).
+
 ## Check it
 
 ```
