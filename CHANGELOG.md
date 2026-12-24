@@ -28,7 +28,11 @@
 ### Phone app: native Learn tab and a web preview
 - **Learn is native** in `mobile/`: classes, to-do, handed-in and marked work, with detail sheets, pull-to-refresh and three languages. It reads the person's own classes, published assignments and hand-ins with their own login (no new database rules or migrations). Not connected, it shows labelled sample work.
 - **Web preview:** `mobile/web/` was added, with `preview.html` (the app in a phone-shaped frame). Build with `flutter build web --release`. The Labs tab opens the website in a new tab on the web.
-- 26 Flutter tests (8 new) and `flutter analyze` pass.
+- **Every product is reachable:** Home has doors for Tutors, Compete, Schools and Explore too (the website page, full screen, with a Back button).
+- **Student daily use, native:** hand in or change a written answer (until it is marked), join a class with a code, and a notifications bell with a list, mark-as-read and links. These use rules that already exist (a student's own submissions, `join_class`, `mark_notifications_read`): no migration. Not connected, they work on labelled sample data (class code `DEMO11`).
+- **Lectures (native):** a Lectures view in Learn with this week and last week, a detail sheet and asking a question (`lecture_questions`, same fields as the website). Releases are enforced by the database.
+- `mobile/ROADMAP.md` lays out every remaining feature in phases.
+- 41 Flutter tests (23 new since the phone app's first version) and `flutter analyze` pass.
 
 ### Part 4 (started): more elegant type and theme
 - Headings now prefer Iowan Old Style / Palatino (Georgia as fallback), at weight 600 with balanced line breaks, and body text has a calmer line height, tabular figures and better paragraph wrapping. No new font is downloaded. Amharic keeps its own font. Made in `tools/build_skins.py`; `assets/css/askolar.css` is regenerated.

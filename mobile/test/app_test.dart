@@ -58,7 +58,7 @@ void main() {
     expect(find.textContaining('/#labs'), findsOneWidget);
   });
 
-  testWidgets('Learn is a native screen: sample work is labelled, and the three views switch', (t) async {
+  testWidgets('Learn is a native screen: sample work is labelled, and the views switch', (t) async {
     await boot(t, await makeState());
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
@@ -74,6 +74,8 @@ void main() {
     expect(find.text('Vectors quiz'), findsOneWidget);
     expect(find.text('9 / 10'), findsOneWidget);
     expect(find.text('Problem set 1: describing motion'), findsNothing);
+    await t.ensureVisible(find.text('Classes').last);
+    await t.pumpAndSettle();
     await t.tap(find.text('Classes').last);
     await t.pumpAndSettle();
     expect(find.text('Grade 11 physics lab group'), findsOneWidget);
@@ -86,7 +88,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Lab report: force and acceleration'));
     await t.pumpAndSettle();
-    expect(find.text('Hand in on the website'), findsOneWidget);
+    expect(find.text('Hand in'), findsOneWidget);
+    expect(find.text('Attach a file on the website'), findsOneWidget);
     expect(find.textContaining('pendulum and trolley'), findsOneWidget);
     await t.tapAt(const Offset(195, 40));
     await t.pumpAndSettle();
@@ -96,7 +99,109 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Your mark: 9 / 10'), findsOneWidget);
     expect(find.textContaining('Watch the sign'), findsOneWidget);
-    expect(find.text('Hand in on the website'), findsNothing);
+    expect(find.text('Hand in'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('handing in work: an empty answer is refused, a real one moves the work to waiting for marks', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Quadratics worksheet'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hand in'));
+    await t.pumpAndSettle();
+    expect(find.text('Write your answer first.'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'x = 2 or x = 3');
+    await t.tap(find.text('Hand in'));
+    await t.pumpAndSettle();
+    expect(find.text('Handed in. Your teacher can see it now.'), findsOneWidget);
+    // it left the to-do list and now waits for marks, and its answer is kept for editing
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(find.text('Waiting for marks'), findsOneWidget);
+    await t.tap(find.text('Quadratics worksheet'));
+    await t.pumpAndSettle();
+    expect(find.text('Update my answer'), findsOneWidget);
+    expect(find.text('x = 2 or x = 3'), findsOneWidget);
+  });
+
+  testWidgets('joining a class: a wrong code says so, the sample code adds the class', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Join a class'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'nope');
+    await t.tap(find.text('Join').last);
+    await t.pumpAndSettle();
+    expect(find.text('No class has that code. Check it with your teacher.'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'demo11');
+    await t.tap(find.text('Join').last);
+    await t.pumpAndSettle();
+    expect(find.text('Grade 11 chemistry club'), findsOneWidget);
+  });
+
+  testWidgets('every product has a door on Home and opens its website page with a Back button', (t) async {
+    await boot(t, await makeState());
+    for (final name in ['Tutors', 'Compete', 'Schools', 'Explore']) {
+      await t.scrollUntilVisible(find.text(name), 200, scrollable: find.byType(Scrollable).first);
+      await t.tap(find.text(name));
+      await t.pumpAndSettle();
+      expect(find.textContaining('site:https://askolar.netlify.app/#my/'), findsOneWidget, reason: name);
+      await t.tap(find.byTooltip('Back'));
+      await t.pumpAndSettle();
+      expect(find.byTooltip('Back'), findsNothing, reason: name);
+      expect(find.textContaining('site:'), findsNothing, reason: name);
+    }
+  });
+
+  testWidgets('the bell shows unread notifications, opens them, and mark all as read clears the badge', (t) async {
+    await boot(t, await makeState());
+    expect(find.text('2'), findsOneWidget);
+    await t.tap(find.byTooltip('Notifications'));
+    await t.pumpAndSettle();
+    expect(find.text('Your assignment was marked'), findsOneWidget);
+    expect(find.text('Welcome to Askolar'), findsOneWidget);
+    await t.tap(find.byTooltip('Mark all as read'));
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('2'), findsNothing);
+  });
+
+  testWidgets('tapping a notification with a link opens that website page', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.byTooltip('Notifications'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Your assignment was marked'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('/#my/academy/assignments'), findsOneWidget);
+  });
+
+  testWidgets('lectures this week: upcoming and earlier, a detail sheet with key points, and asking a question', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Lectures').last);
+    await t.pumpAndSettle();
+    expect(find.text("Newton's second law"), findsOneWidget);
+    expect(find.text('Factorising quadratics'), findsOneWidget);
+    expect(find.text('Earlier'), findsOneWidget);
+    expect(find.text('Describing motion'), findsOneWidget);
+    await t.tap(find.text("Newton's second law"));
+    await t.pumpAndSettle();
+    expect(find.text('Key points'), findsOneWidget);
+    expect(find.textContaining('Doubling the force'), findsOneWidget);
+    expect(find.text('Open the slides'), findsOneWidget);
+    expect(find.text('Watch the recording'), findsNothing);
+    await t.tap(find.text('Ask a question'));
+    await t.pumpAndSettle();
+    expect(find.text('Type your question first.'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'Why does the trolley speed up?');
+    await t.tap(find.text('Ask a question'));
+    await t.pumpAndSettle();
+    expect(find.text('Sent. Your teacher will answer in the lecture hall.'), findsOneWidget);
   });
 
   testWidgets('Learn speaks Amharic too', (t) async {

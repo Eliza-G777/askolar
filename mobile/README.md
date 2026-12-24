@@ -3,13 +3,17 @@
 The Askolar phone app (Flutter, Android first; the iPhone project files are generated but not tried).
 
 **What is in this first version**
-- **Home**: a greeting and three doors (Labs, Learn, Books) that slide in. Tabs fade between each other, taps give a light buzz, and the phone's Back button goes back inside a website page, then to Home, then out of the app.
+- **Home**: a greeting, a notifications bell and a door for every product: Labs, Learn, Tutors, Compete, Schools, Explore and Books. Tutors, Compete, Schools and Explore open that part of the website full screen, with a Back button (the website asks for the login itself). The cards slide in. Tabs fade between each other, taps give a light buzz, and the phone's Back button goes back inside a website page, then to Home, then out of the app.
 - **Labs**: the Askolar labs page inside the app. Links to other websites open in the phone's browser. This tab needs internet.
-- **Learn** (native): a student's classes, what is waiting to be done, what is handed in and what is marked, in three views (To do, Marked, Classes) with pull-to-refresh and a detail sheet for each piece of work (instructions, marks and teacher feedback). It reads with the person's own login, so the database rules decide what a student sees. Handing work in opens the website page for it. Teachers and other roles see a short note and a link to the website. When the app is not connected it shows clearly labelled sample work, so the screens can be tried without a login.
+- **Learn** (native): a student's classes, what is waiting to be done, what is handed in and what is marked, in three views (To do, Marked, Classes) with pull-to-refresh and a detail sheet for each piece of work (instructions, marks and teacher feedback). A fourth view, **Lectures**, lists this week's lectures and the last week's, with a detail sheet (key points, slides and recording links, room and time) and a box to ask the teacher a question. The database only returns a lecture from its release time. It reads with the person's own login, so the database rules decide what a student sees. You can **hand in** a written answer (and change it until it is marked), and **join a class** with the teacher's code. Attaching a file opens the website page for the work. Teachers and other roles see a short note and a link to the website. When the app is not connected it shows clearly labelled sample work, so the screens can be tried without a login.
 - **Books**: the library of textbooks, teacher guides, national exam information and guides, with shelves, filters and search. The list is built into the app (a copy of `tools/library/books.json`), so it works with no internet. When the app is connected it uses the live list instead (approved books only) and falls back to the built-in list if anything fails. You can bookmark books (kept on the phone), show only the saved ones, jump to a shelf, and clear the filters in one tap. Books open over https in the phone's browser; Askolar does not host them.
 - **Account**: log in with your Askolar username and password (the same account as the website; a show-password button, and after logging in you land on Home with a welcome), language (English, Amharic, Afaan Oromoo) and theme (same as phone, light, dark).
 
-**Not in this version**: handing work in from the phone, native exams, notifications, offline lessons, opening teacher-shared PDFs, the Tutors, Compete and Schools products.
+- **Notifications**: the bell on Home shows the number unread. The page lists them newest first, tapping one marks it read and opens its website page, and one button marks all as read.
+
+**The plan for everything else** is in `ROADMAP.md`, phase by phase.
+
+**Not in this version** (these open the website for now): exams, attaching files to work, and native screens for Tutors, Compete, Schools and Explore. Also not here: push notifications, offline lessons, opening teacher-shared PDFs. When the app is not connected, hand-ins, joining a class (sample code `DEMO11`) and notifications work on sample data kept in memory only.
 
 ## See it in a browser (web preview)
 

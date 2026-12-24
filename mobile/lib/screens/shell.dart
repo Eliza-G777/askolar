@@ -8,6 +8,7 @@ import 'account.dart';
 import 'books.dart';
 import 'home.dart';
 import 'learn.dart';
+import 'notices.dart';
 import 'site_tab.dart';
 
 /// Lets the Back button go back inside an embedded website page before it leaves the tab.
@@ -19,10 +20,11 @@ class SiteBack {
 typedef SiteBuilder = Widget Function(String url, AppState state, SiteBack back);
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork});
+  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices});
   final AppState state;
   final BookSource books;
   final SchoolWorkSource? liveWork, demoWork;
+  final NoticeSource? liveNotices, demoNotices;
   final SiteBuilder siteBuilder;
   @override
   State<Shell> createState() => _ShellState();
@@ -46,6 +48,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     _fade.forward(from: 0);
   }
 
+  late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
+
+  Future<void> _openNotices() async {
+    final src = noticeSourceFor(widget.state, _live, _demo);
+    if (src == null) return;
+    HapticFeedback.selectionClick();
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NoticesPage(state: widget.state, source: src, openLink: _openPage)));
+  }
+
+  /// A product page of the website, full screen with its own Back button (Tutors, Compete, Schools, Explore).
+  void _openPage(String route, String title) {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
+  }
+
   /// Back goes: back inside a website page, then to Home, then out of the app.
   Future<void> _onBack() async {
     final b = _back[_tab]?.tryBack;
@@ -67,7 +84,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           child: FadeTransition(
             opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
             child: IndexedStack(index: _tab, children: [
-              HomeTab(state: s, go: _go),
+              HomeTab(state: s, go: _go, open: _openPage, notices: noticeSourceFor(s, _live, _demo), openNotices: _openNotices),
               widget.siteBuilder('$site/#labs', s, _back[1]!),
               LearnTab(state: s, live: widget.liveWork ?? LiveSchoolWork(), demo: widget.demoWork ?? DemoSchoolWork(), onLogin: () => _go(4)),
               BooksTab(state: s, source: widget.books),
@@ -89,4 +106,37 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// A website page opened from Home. The bar's arrow, and the phone's Back button, first go back inside the page, then leave it.
+class SitePage extends StatefulWidget {
+  const SitePage({super.key, required this.state, required this.url, required this.title, required this.builder});
+  final AppState state;
+  final String url, title;
+  final SiteBuilder builder;
+  @override
+  State<SitePage> createState() => _SitePageState();
+}
+
+class _SitePageState extends State<SitePage> {
+  final _back = SiteBack();
+
+  Future<void> _onBack() async {
+    final b = _back.tryBack;
+    if (b != null && await b()) return;
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) { if (!didPop) _onBack(); },
+        child: Scaffold(
+          appBar: AppBar(
+            leading: IconButton(tooltip: widget.state.t('back'), icon: const Icon(Icons.arrow_back), onPressed: _onBack),
+            title: Text(widget.title),
+          ),
+          body: SafeArea(child: widget.builder(widget.url, widget.state, _back)),
+        ),
+      );
 }

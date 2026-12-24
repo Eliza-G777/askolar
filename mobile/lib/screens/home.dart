@@ -2,12 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import '../i18n.dart';
+import '../services.dart';
 import '../state.dart';
+import 'notices.dart';
 
 class HomeTab extends StatelessWidget {
-  const HomeTab({super.key, required this.state, required this.go});
+  const HomeTab({super.key, required this.state, required this.go, required this.open, this.notices, required this.openNotices});
   final AppState state;
   final void Function(int tab) go;
+  /// Opens a page of the website full screen: a route like "#my/tutors" and the title for its bar.
+  final void Function(String route, String title) open;
+  /// Where the bell reads from; null hides the bell (connected but not signed in).
+  final NoticeSource? notices;
+  final Future<void> Function() openNotices;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +28,7 @@ class HomeTab extends StatelessWidget {
             const SizedBox(width: 10),
             Text('Askolar', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
             const Spacer(),
+            if (notices != null) NoticeBell(key: ValueKey('bell-${u?.id}'), state: state, source: notices!, onOpen: openNotices),
             PopupMenuButton<Lang>(
               tooltip: state.t('language'),
               icon: const Icon(Icons.translate),
@@ -53,7 +61,11 @@ class HomeTab extends StatelessWidget {
           const SizedBox(height: 18),
           _Appear(index: 1, child: _Door(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: const Color(0xFF1B6F8F), onTap: () => go(1))),
           _Appear(index: 2, child: _Door(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: const Color(0xFF3F51A0), onTap: () => go(2))),
-          _Appear(index: 3, child: _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: const Color(0xFF8A5A12), onTap: () => go(3))),
+          _Appear(index: 3, child: _Door(icon: Icons.person_search, title: state.t('tutors'), body: state.t('tutorsDesc'), color: const Color(0xFF2E7D4F), onTap: () => open('#my/tutors', state.t('tutors')))),
+          _Appear(index: 4, child: _Door(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), color: const Color(0xFFB5452F), onTap: () => open('#my/challenges', state.t('compete')))),
+          _Appear(index: 5, child: _Door(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), color: const Color(0xFF8A5A12), onTap: () => open('#my/school', state.t('schools')))),
+          _Appear(index: 6, child: _Door(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), color: const Color(0xFF8E4E86), onTap: () => open('#my/community', state.t('explore')))),
+          _Appear(index: 7, child: _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: const Color(0xFF0F5A3D), onTap: () => go(3))),
         ]);
       },
     );

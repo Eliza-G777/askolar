@@ -8,6 +8,8 @@ Book b(String id, {String kind = 'textbook', String subject = 'physics', String 
 
 void main() {
   schoolWorkTests();
+  noticeTests();
+  lectureTests();
   test('a username becomes name@domain like the website', () {
     expect(emailFor('  Liya ', 'askolar.app'), 'liya@askolar.app');
     expect(emailFor('liya@school.org', 'askolar.app'), 'liya@school.org');
@@ -117,6 +119,104 @@ void schoolWorkTests() {
       expect(w.waiting(), isNotEmpty);
       expect(w.marked(), isNotEmpty);
       expect(w.classes, isNotEmpty);
+    });
+  });
+}
+
+void noticeTests() {
+  group('notifications and hand-ins', () {
+    test('only the website\'s own in-app links are opened', () {
+      AppNotice n(String link) => AppNotice(id: '1', title: 't', link: link);
+      expect(n('#assignment-3').hasLink, isTrue);
+      expect(n('#my/academy/assignments').hasLink, isTrue);
+      expect(n('').hasLink, isFalse);
+      expect(n('https://evil.example/x').hasLink, isFalse);
+      expect(n('javascript:alert(1)').hasLink, isFalse);
+    });
+
+    test('a notice row becomes read when it has a read time', () {
+      expect(AppNotice.fromJson({'id': 'a', 'title': 'x', 'read_at': null}).read, isFalse);
+      expect(AppNotice.fromJson({'id': 'a', 'title': 'x', 'read_at': '2026-12-24T10:00:00Z'}).read, isTrue);
+    });
+
+    test('marked work is locked, and handing in keeps the answer', () {
+      const w = Work(id: '1', title: 't', course: 'c');
+      expect(w.locked, isFalse);
+      final h = w.withAnswer('my answer');
+      expect(h.submitted, isTrue);
+      expect(h.answer, 'my answer');
+      expect(const Work(id: '2', title: 't', course: 'c', submitted: true, grade: 5).locked, isTrue);
+    });
+
+    test('the sample source keeps hand-ins, refuses marked work and wrong class codes', () async {
+      const me = Profile(id: 'd', username: 'd', fullName: 'D', role: 'student');
+      final src = DemoSchoolWork(DateTime(2026, 12, 24));
+      var w = await src.load(me);
+      final open = w.todo(DateTime(2026, 12, 24)).first;
+      await src.submit(me, open, 'done');
+      w = await src.load(me);
+      expect(w.work.firstWhere((x) => x.id == open.id).answer, 'done');
+      expect(w.work.firstWhere((x) => x.id == open.id).submitted, isTrue);
+      final marked = w.marked().first;
+      expect(() => src.submit(me, marked, 'change'), throwsA(isA<ActionFailure>()));
+      expect(() => src.joinClass('WRONG'), throwsA(isA<ActionFailure>()));
+      final c = await src.joinClass(' demo11 ');
+      expect(c.name, contains('chemistry'));
+      expect((await src.load(me)).classes.where((x) => x.id == c.id).length, 1);
+      await src.joinClass('DEMO11');
+      expect((await src.load(me)).classes.where((x) => x.id == c.id).length, 1);
+    });
+
+    test('the sample notifications can be marked read one at a time or all at once', () async {
+      const me = Profile(id: 'd', username: 'd', fullName: 'D', role: 'student');
+      final src = DemoNotices();
+      expect((await src.load(me)).where((n) => !n.read).length, 2);
+      await src.markRead(me, ['n1']);
+      expect((await src.load(me)).where((n) => !n.read).length, 1);
+      await src.markRead(me);
+      expect((await src.load(me)).where((n) => !n.read).length, 0);
+    });
+  });
+}
+
+void lectureTests() {
+  group('lectures', () {
+    final now = DateTime(2026, 12, 24, 15, 30);
+    Lecture at(String id, DateTime t) => Lecture(id: id, courseId: 'c', title: id, course: 'C', at: t);
+    final all = SchoolWork(lectures: [
+      at('today-early', DateTime(2026, 12, 24, 8)),
+      at('in-3', DateTime(2026, 12, 27, 9)),
+      at('in-9', DateTime(2027, 1, 2, 9)),
+      at('back-2', DateTime(2026, 12, 22, 9)),
+      at('back-9', DateTime(2026, 12, 15, 9)),
+      const Lecture(id: 'undated', courseId: 'c', title: 'u', course: 'C'),
+    ]);
+
+    test('this week is today and the next seven days, soonest first; today counts even if it already started', () {
+      expect(all.upcoming(now).map((l) => l.id), ['today-early', 'in-3']);
+    });
+
+    test('earlier is the last seven days, newest first; older and undated lectures are left out', () {
+      expect(all.earlier(now).map((l) => l.id), ['back-2']);
+    });
+
+    test('a lecture row from the database keeps its course, room and links, and only https links open', () {
+      final l = Lecture.fromRow({'id': 'x', 'course_id': 'k', 'title': 'T', 'scheduled_at': '2026-12-24T10:00:00Z', 'room': 'R1', 'minutes': 45,
+          'slides_url': 'https://a.org/s', 'video_url': 'http://insecure.org/v', 'courses': {'title': 'Physics'}});
+      expect(l.course, 'Physics');
+      expect(l.room, 'R1');
+      expect(l.minutes, 45);
+      expect(Lecture.openable(l.slidesUrl), isTrue);
+      expect(Lecture.openable(l.videoUrl), isFalse);
+      expect(Lecture.openable('javascript:alert(1)'), isFalse);
+    });
+
+    test('the sample source keeps asked questions and refuses an empty one', () async {
+      final src = DemoSchoolWork(now);
+      final w = await src.load(const Profile(id: 'd', username: 'd', fullName: 'D', role: 'student'));
+      await src.askLecture(w.lectures.first, '  Why?  ');
+      expect(src.questions, ['Why?']);
+      expect(() => src.askLecture(w.lectures.first, '   '), throwsA(isA<ActionFailure>()));
     });
   });
 }

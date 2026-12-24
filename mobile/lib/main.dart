@@ -23,11 +23,12 @@ Future<void> main() async {
 }
 
 class AskolarApp extends StatelessWidget {
-  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork});
+  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices});
   final AppState state;
   final BookSource books;
   final SiteBuilder siteBuilder;
   final SchoolWorkSource? liveWork, demoWork;
+  final NoticeSource? liveNotices, demoNotices;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -38,7 +39,7 @@ class AskolarApp extends StatelessWidget {
           theme: askolarTheme(Brightness.light),
           darkTheme: askolarTheme(Brightness.dark),
           themeMode: state.themeMode,
-          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork),
+          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices),
         ),
       );
 }

@@ -77,8 +77,8 @@ enum WorkState { overdue, dueSoon, open, submitted, marked }
 /// One assignment with the person's own hand-in, if any. Marks and feedback only ever come from the person's own submission.
 class Work {
   const Work({required this.id, required this.title, required this.course, this.due, this.points = 0, this.instructions = '',
-      this.submitted = false, this.grade, this.feedback = ''});
-  final String id, title, course, instructions, feedback;
+      this.submitted = false, this.grade, this.feedback = '', this.answer = ''});
+  final String id, title, course, instructions, feedback, answer;
   final DateTime? due;
   final int points;
   final bool submitted;
@@ -89,8 +89,13 @@ class Work {
     return Work(
       id: '${a['id']}', title: '${a['title'] ?? ''}', course: course is Map ? '${course['title'] ?? ''}' : '',
       due: DateTime.tryParse('${a['due_date'] ?? ''}'), points: (a['points'] as num?)?.toInt() ?? 0, instructions: '${a['instructions'] ?? ''}',
-      submitted: s != null, grade: (s?['grade'] as num?)?.toInt(), feedback: '${s?['feedback'] ?? ''}');
+      submitted: s != null, grade: (s?['grade'] as num?)?.toInt(), feedback: '${s?['feedback'] ?? ''}', answer: '${s?['answer'] ?? ''}');
   }
+
+  /// Work that has a mark can no longer be changed.
+  bool get locked => grade != null;
+
+  Work withAnswer(String text) => Work(id: id, title: title, course: course, due: due, points: points, instructions: instructions, submitted: true, grade: grade, feedback: feedback, answer: text);
 
   WorkState state(DateTime now) {
     if (grade != null) return WorkState.marked;
@@ -106,10 +111,44 @@ class Work {
 int daysUntil(DateTime due, DateTime now) =>
     DateTime.utc(due.year, due.month, due.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
+/// One lecture of a course. The database only returns lectures from their release time, so nothing unreleased reaches the phone.
+class Lecture {
+  const Lecture({required this.id, required this.courseId, required this.title, required this.course, this.at, this.room = '', this.minutes = 0,
+      this.body = '', this.takeaways = '', this.slidesUrl = '', this.videoUrl = ''});
+  final String id, courseId, title, course, room, body, takeaways, slidesUrl, videoUrl;
+  final DateTime? at;
+  final int minutes;
+
+  factory Lecture.fromRow(Map<String, dynamic> r) {
+    final course = r['courses'];
+    return Lecture(
+      id: '${r['id']}', courseId: '${r['course_id']}', title: '${r['title'] ?? ''}', course: course is Map ? '${course['title'] ?? ''}' : '',
+      at: DateTime.tryParse('${r['scheduled_at'] ?? ''}')?.toLocal(), room: '${r['room'] ?? ''}', minutes: (r['minutes'] as num?)?.toInt() ?? 0,
+      body: '${r['body'] ?? ''}', takeaways: '${r['takeaways'] ?? ''}', slidesUrl: '${r['slides_url'] ?? ''}', videoUrl: '${r['video_url'] ?? ''}');
+  }
+
+  /// Only https links are ever opened.
+  static bool openable(String url) => url.startsWith('https://');
+}
+
 class SchoolWork {
-  const SchoolWork({this.classes = const [], this.work = const []});
+  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const []});
   final List<ClassInfo> classes;
   final List<Work> work;
+  final List<Lecture> lectures;
+
+  /// Lectures from the last 7 days and the next 7 days, soonest first; the ones still to come before the ones already given.
+  List<Lecture> upcoming(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    return lectures.where((l) => l.at != null && !l.at!.isBefore(today) && l.at!.isBefore(today.add(const Duration(days: 8)))).toList()
+      ..sort((a, b) => a.at!.compareTo(b.at!));
+  }
+
+  List<Lecture> earlier(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    return lectures.where((l) => l.at != null && l.at!.isBefore(today) && !l.at!.isBefore(today.subtract(const Duration(days: 7)))).toList()
+      ..sort((a, b) => b.at!.compareTo(a.at!));
+  }
 
   /// Not handed in yet, the soonest due date first and no date last.
   List<Work> todo(DateTime now) => work.where((w) => !w.submitted).toList()
@@ -117,4 +156,21 @@ class SchoolWork {
   /// Marked work, in title order so the list stays steady.
   List<Work> marked() => work.where((w) => w.grade != null).toList()..sort((a, b) => a.title.compareTo(b.title));
   List<Work> waiting() => work.where((w) => w.submitted && w.grade == null).toList();
+}
+
+/// One notification for the person (a mark arrived, a class post, and so on).
+class AppNotice {
+  const AppNotice({required this.id, required this.title, this.body = '', this.link = '', this.read = false, this.at});
+  final String id, title, body, link;
+  final bool read;
+  final DateTime? at;
+
+  factory AppNotice.fromJson(Map<String, dynamic> j) => AppNotice(
+        id: '${j['id']}', title: '${j['title'] ?? ''}', body: '${j['body'] ?? ''}', link: '${j['link'] ?? ''}',
+        read: j['read_at'] != null, at: DateTime.tryParse('${j['created_at'] ?? ''}'));
+
+  AppNotice asRead() => AppNotice(id: id, title: title, body: body, link: link, read: true, at: at);
+
+  /// Only the website's own in-app links (like "#assignment-3") are opened.
+  bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
 }

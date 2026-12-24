@@ -109,10 +109,24 @@ class LiveBooks implements BookSource {
   }
 }
 
+/// Something the person tried that did not work, with a message safe to show (it comes from the database rules or is ours).
+class ActionFailure implements Exception {
+  const ActionFailure(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
 abstract class SchoolWorkSource {
   /// True for sample data, so the screen can say so.
   bool get isDemo;
   Future<SchoolWork> load(Profile who);
+  /// Hands in (or changes) the person's own answer. Work that already has a mark cannot be changed.
+  Future<void> submit(Profile who, Work w, String answer);
+  /// Joins a class with the code the teacher gave out.
+  Future<ClassInfo> joinClass(String code);
+  /// Sends a question about a lecture to the teacher.
+  Future<void> askLecture(Lecture l, String question);
 }
 
 /// The person's own classes, assignments and hand-ins, read with their own login: the database rules decide what a student may see,
@@ -130,35 +144,155 @@ class LiveSchoolWork implements SchoolWorkSource {
           ClassInfo(id: '${m['classes']['id']}', name: '${m['classes']['name'] ?? ''}', subject: '${m['classes']['subject_id'] ?? ''}', grade: '${m['classes']['grade'] ?? ''}'),
     ];
     final assigns = await c.from('assignments').select('id,title,instructions,due_date,points,courses(title)').eq('published', true).order('due_date');
-    final subs = await c.from('submissions').select('assignment_id,grade,feedback').eq('user_id', who.id);
+    final subs = await c.from('submissions').select('assignment_id,grade,feedback,answer').eq('user_id', who.id);
     final byAssignment = {for (final s in subs) '${s['assignment_id']}': s};
-    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])]);
+    // Lectures are a bonus: if they cannot be read the rest of the screen still works.
+    var lectures = <Lecture>[];
+    try {
+      final now = DateTime.now(), from = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 7)), to = from.add(const Duration(days: 16));
+      final rows = await c.from('lessons').select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,courses(title)')
+          .not('scheduled_at', 'is', null).gte('scheduled_at', from.toUtc().toIso8601String()).lte('scheduled_at', to.toUtc().toIso8601String()).order('scheduled_at');
+      lectures = [for (final r in rows) Lecture.fromRow(r)];
+    } catch (_) {}
+    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures);
+  }
+
+  @override
+  Future<void> askLecture(Lecture l, String question) async {
+    final text = question.trim();
+    if (text.isEmpty) throw const ActionFailure('empty');
+    try {
+      await Supabase.instance.client.from('lecture_questions').insert({'lesson_id': l.id, 'course_id': l.courseId, 'body': text.length > 2000 ? text.substring(0, 2000) : text});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> submit(Profile who, Work w, String answer) async {
+    if (w.locked) throw const ActionFailure('locked');
+    try {
+      await Supabase.instance.client.from('submissions').upsert({'assignment_id': w.id, 'user_id': who.id, 'answer': answer}, onConflict: 'assignment_id,user_id');
+    } on PostgrestException catch (e) {
+      throw ActionFailure(RegExp('row-level|policy', caseSensitive: false).hasMatch(e.message) ? 'locked' : e.message);
+    }
+  }
+
+  @override
+  Future<ClassInfo> joinClass(String code) async {
+    try {
+      final r = await Supabase.instance.client.rpc('join_class', params: {'p_code': code.trim()});
+      final m = r is List && r.isNotEmpty ? r.first : r;
+      if (m is! Map) throw const ActionFailure('Could not join that class.');
+      return ClassInfo(id: '${m['id']}', name: '${m['name'] ?? ''}', subject: '${m['subject_id'] ?? ''}', grade: '${m['grade'] ?? ''}');
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
   }
 }
 
 /// Sample school work for a phone that is not connected, so the screens can be seen and tried. Always labelled as demo.
+/// Hand-ins and joined classes are kept in memory only (lost when the app closes). The sample class code is DEMO11.
 class DemoSchoolWork implements SchoolWorkSource {
-  DemoSchoolWork([DateTime? now]) : _now = now ?? DateTime.now();
+  DemoSchoolWork([DateTime? now]) : _now = now ?? DateTime.now() {
+    DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
+    _classes = [
+      const ClassInfo(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11'),
+      const ClassInfo(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11'),
+    ];
+    _work = [
+      Work(id: 'w1', title: 'Problem set 1: describing motion', course: 'Physics: motion, forces and energy', due: d(-1), points: 20,
+          instructions: 'Solve questions 1 to 6. Show every step and include units.'),
+      Work(id: 'w2', title: 'Lab report: force and acceleration', course: 'Physics: motion, forces and energy', due: d(10), points: 30,
+          instructions: 'Write up the pendulum and trolley labs: aim, method, results and a short conclusion.'),
+      Work(id: 'w3', title: 'Quadratics worksheet', course: 'Mathematics: algebra', due: d(2), points: 10, instructions: 'Complete the factorising practice sheet.'),
+      Work(id: 'w4', title: 'Vectors quiz', course: 'Mathematics: algebra', due: d(-6), points: 10, submitted: true, grade: 9, answer: 'See my working sheet.', feedback: 'Clear working. Watch the sign in question 4.'),
+      Work(id: 'w5', title: 'Energy diagrams', course: 'Physics: motion, forces and energy', due: d(-3), points: 15, submitted: true, answer: 'Diagrams for the roller coaster.'),
+    ];
+  }
   final DateTime _now;
+  late List<ClassInfo> _classes;
+  late List<Work> _work;
+  @override
+  bool get isDemo => true;
+  final List<String> questions = [];
+  @override
+  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures());
+
+  List<Lecture> _lectures() {
+    DateTime at(int days, int hour) => DateTime(_now.year, _now.month, _now.day, hour).add(Duration(days: days));
+    return [
+      Lecture(id: 'l1', courseId: 'k1', title: 'Newton\'s second law', course: 'Physics: motion, forces and energy', at: at(0, 14), room: 'Lab 2', minutes: 45,
+          body: 'Force equals mass times acceleration. We will test it with the trolley and falling mass.', takeaways: 'F = ma\nDoubling the force doubles the acceleration.', slidesUrl: 'https://example.org/slides'),
+      Lecture(id: 'l2', courseId: 'k2', title: 'Factorising quadratics', course: 'Mathematics: algebra', at: at(2, 9), room: 'Room 11', minutes: 40,
+          body: 'Find two numbers that multiply to c and add to b.'),
+      Lecture(id: 'l3', courseId: 'k1', title: 'Describing motion', course: 'Physics: motion, forces and energy', at: at(-3, 10), room: 'Lab 2', minutes: 45,
+          body: 'Distance, displacement, speed and velocity.', takeaways: 'Velocity has a direction.', videoUrl: 'https://example.org/video'),
+    ];
+  }
+
+  @override
+  Future<void> askLecture(Lecture l, String question) async {
+    if (question.trim().isEmpty) throw const ActionFailure('empty');
+    questions.add(question.trim());
+  }
+
+  @override
+  Future<void> submit(Profile who, Work w, String answer) async {
+    final i = _work.indexWhere((x) => x.id == w.id);
+    if (i < 0) throw const ActionFailure('Could not find that assignment.');
+    if (_work[i].locked) throw const ActionFailure('locked');
+    _work[i] = _work[i].withAnswer(answer);
+  }
+
+  @override
+  Future<ClassInfo> joinClass(String code) async {
+    if (code.trim().toUpperCase() != 'DEMO11') throw const ActionFailure('No class has that code. Check it with your teacher.');
+    const c = ClassInfo(id: 'c3', name: 'Grade 11 chemistry club', subject: 'chemistry', grade: '11');
+    if (!_classes.any((x) => x.id == c.id)) _classes.add(c);
+    return c;
+  }
+}
+
+abstract class NoticeSource {
+  bool get isDemo;
+  Future<List<AppNotice>> load(Profile who);
+  /// Marks the given ids (or everything when null) as read.
+  Future<void> markRead(Profile who, [List<String>? ids]);
+}
+
+/// The person's own notifications, read with their own login.
+class LiveNotices implements NoticeSource {
+  @override
+  bool get isDemo => false;
+  @override
+  Future<List<AppNotice>> load(Profile who) async {
+    final rows = await Supabase.instance.client.from('notifications').select('id,title,body,link,read_at,created_at').eq('user_id', who.id).order('created_at', ascending: false).limit(50);
+    return [for (final r in rows) AppNotice.fromJson(r)];
+  }
+
+  @override
+  Future<void> markRead(Profile who, [List<String>? ids]) async {
+    await Supabase.instance.client.rpc('mark_notifications_read', params: {'p_ids': ids == null || ids.isEmpty ? null : ids});
+  }
+}
+
+class DemoNotices implements NoticeSource {
+  DemoNotices([DateTime? now]) : _now = now ?? DateTime.now() {
+    _items = [
+      AppNotice(id: 'n1', title: 'Your assignment was marked', body: 'Vectors quiz: 9 / 10', link: '#my/academy/assignments', at: _now.subtract(const Duration(hours: 3))),
+      AppNotice(id: 'n2', title: 'New class post', body: 'Bring your calculator on Thursday.', link: '#my/academy', at: _now.subtract(const Duration(days: 1))),
+      AppNotice(id: 'n3', title: 'Welcome to Askolar', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
+    ];
+  }
+  final DateTime _now;
+  late List<AppNotice> _items;
   @override
   bool get isDemo => true;
   @override
-  Future<SchoolWork> load(Profile who) async {
-    DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
-    return SchoolWork(
-      classes: const [
-        ClassInfo(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11'),
-        ClassInfo(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11'),
-      ],
-      work: [
-        Work(id: 'w1', title: 'Problem set 1: describing motion', course: 'Physics: motion, forces and energy', due: d(-1), points: 20,
-            instructions: 'Solve questions 1 to 6. Show every step and include units.'),
-        Work(id: 'w2', title: 'Lab report: force and acceleration', course: 'Physics: motion, forces and energy', due: d(10), points: 30,
-            instructions: 'Write up the pendulum and trolley labs: aim, method, results and a short conclusion.'),
-        Work(id: 'w3', title: 'Quadratics worksheet', course: 'Mathematics: algebra', due: d(2), points: 10, instructions: 'Complete the factorising practice sheet.'),
-        Work(id: 'w4', title: 'Vectors quiz', course: 'Mathematics: algebra', due: d(-6), points: 10, submitted: true, grade: 9, feedback: 'Clear working. Watch the sign in question 4.'),
-        Work(id: 'w5', title: 'Energy diagrams', course: 'Physics: motion, forces and energy', due: d(-3), points: 15, submitted: true),
-      ],
-    );
+  Future<List<AppNotice>> load(Profile who) async => List.of(_items);
+  @override
+  Future<void> markRead(Profile who, [List<String>? ids]) async {
+    _items = [for (final n in _items) (ids == null || ids.isEmpty || ids.contains(n.id)) ? n.asRead() : n];
   }
 }

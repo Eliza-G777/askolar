@@ -20,7 +20,7 @@ String dueText(AppState s, DateTime? due, DateTime now) {
   return s.t('dueIn').replaceAll('{n}', '$d');
 }
 
-enum _View { todo, marked, classes }
+enum _View { todo, marked, lectures, classes }
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
@@ -62,6 +62,59 @@ class _LearnTabState extends State<LearnTab> {
     }
   }
 
+  AppState get _st => widget.state;
+  Profile get _who => s.user ?? const Profile(id: 'demo', username: 'demo', fullName: 'Liya', role: 'student');
+  SchoolWorkSource get _source => _isDemo ? widget.demo : widget.live;
+
+  String _failText(Object e) {
+    final m = e is ActionFailure ? e.message : _st.t('loadError');
+    return m == 'locked' ? _st.t('answerLocked') : m;
+  }
+
+  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  final _code = TextEditingController();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _joinDialog() async {
+    final c = _code..clear();
+    String? error;
+    bool busy = false;
+    await showDialog<void>(
+      context: context,
+      builder: (dctx) => StatefulBuilder(
+        builder: (dctx, setD) => AlertDialog(
+          title: Text(_st.t('joinClass')),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: c, autofocus: true, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _st.t('classCode'), errorText: error)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dctx), child: Text(_st.t('cancel'))),
+            FilledButton(
+              onPressed: busy ? null : () async {
+                if (c.text.trim().isEmpty) { setD(() => error = _st.t('needCode')); return; }
+                setD(() { busy = true; error = null; });
+                try {
+                  final info = await _source.joinClass(c.text);
+                  if (dctx.mounted) Navigator.pop(dctx);
+                  if (mounted) { _toast('${_st.t('joined')}: ${info.name}'); await _refresh(); setState(() => _view = _View.classes); }
+                } catch (e) {
+                  setD(() { busy = false; error = _failText(e); });
+                }
+              },
+              child: Text(_st.t('join')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _refresh() async {
     _forUser = null;
     setState(_plan);
@@ -100,6 +153,7 @@ class _LearnTabState extends State<LearnTab> {
               const AskolarMark(size: 34),
               const SizedBox(width: 10),
               Expanded(child: Semantics(header: true, child: Text(s.t('schoolWork'), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)))),
+              if (!(AppConfig.live && (s.user == null || s.user!.role != 'student'))) IconButton(tooltip: s.t('joinClass'), onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined)),
               IconButton(tooltip: s.t('reload'), onPressed: _refresh, icon: const Icon(Icons.refresh)),
             ]),
           ),
@@ -131,8 +185,17 @@ class _LearnTabState extends State<LearnTab> {
           if (marked.isEmpty) _Empty(s.t('nothingMarked')),
           for (final x in marked) _WorkCard(state: s, work: x, now: now, onTap: () => _detail(x)),
         ],
+      _View.lectures => [
+          if (w.upcoming(now).isEmpty) _Empty(s.t('noLectures')),
+          for (final l in w.upcoming(now)) _LectureCard(state: s, lecture: l, onTap: () => _lecture(l)),
+          if (w.earlier(now).isNotEmpty) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 6), child: Text(s.t('earlierLectures'), style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant))),
+            for (final l in w.earlier(now)) _LectureCard(state: s, lecture: l, onTap: () => _lecture(l)),
+          ],
+        ],
       _View.classes => [
           if (w.classes.isEmpty) _Empty(s.t('noClasses')),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
           for (final c in w.classes) _ClassCard(info: c, state: s),
         ],
     };
@@ -147,19 +210,40 @@ class _LearnTabState extends State<LearnTab> {
           _Stat(icon: Icons.groups_outlined, value: w.classes.length, label: s.t('classes'), color: cs.tertiary),
         ]),
         const SizedBox(height: 12),
-        SegmentedButton<_View>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: _View.todo, label: Text(s.t('todo'))),
-            ButtonSegment(value: _View.marked, label: Text(s.t('marked'))),
-            ButtonSegment(value: _View.classes, label: Text(s.t('classes'))),
-          ],
-          selected: {_view},
-          onSelectionChanged: (v) { HapticFeedback.selectionClick(); setState(() => _view = v.first); },
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            for (final v in _View.values) Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: ChoiceChip(
+                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.classes => 'classes' })),
+                selected: _view == v,
+                showCheckmark: false,
+                onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); },
+              ),
+            ),
+          ]),
         ),
         const SizedBox(height: 12),
         AnimatedSwitcher(duration: const Duration(milliseconds: 180), child: Column(key: ValueKey(_view), crossAxisAlignment: CrossAxisAlignment.stretch, children: list)),
       ]),
+    );
+  }
+
+  void _lecture(Lecture l) {
+    HapticFeedback.selectionClick();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _LectureSheet(
+        state: s, lecture: l,
+        onAsk: (text) async {
+          await _source.askLecture(l, text);
+          if (mounted) _toast(_st.t('questionSent'));
+        },
+        failText: (e) => e is ActionFailure && e.message == 'empty' ? _st.t('questionEmpty') : _failText(e),
+      ),
     );
   }
 
@@ -169,7 +253,14 @@ class _LearnTabState extends State<LearnTab> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _WorkSheet(state: s, work: x, now: _now),
+      builder: (_) => _WorkSheet(
+        state: s, work: x, now: _now,
+        onSubmit: (text) async {
+          await _source.submit(_who, x, text);
+          if (mounted) { _toast(_st.t('answerSaved')); await _refresh(); }
+        },
+        failText: _failText,
+      ),
     );
   }
 }
@@ -299,17 +390,47 @@ class _Prompt extends StatelessWidget {
       );
 }
 
-class _WorkSheet extends StatelessWidget {
-  const _WorkSheet({required this.state, required this.work, required this.now});
+class _WorkSheet extends StatefulWidget {
+  const _WorkSheet({required this.state, required this.work, required this.now, required this.onSubmit, required this.failText});
   final AppState state;
   final Work work;
   final DateTime now;
+  final Future<void> Function(String text) onSubmit;
+  final String Function(Object e) failText;
+  @override
+  State<_WorkSheet> createState() => _WorkSheetState();
+}
+
+class _WorkSheetState extends State<_WorkSheet> {
+  late final TextEditingController _answer = TextEditingController(text: widget.work.answer);
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _answer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _answer.text.trim();
+    if (text.isEmpty) { setState(() => _error = widget.state.t('answerEmpty')); return; }
+    setState(() { _busy = true; _error = null; });
+    try {
+      await widget.onSubmit(text);
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) setState(() { _busy = false; _error = widget.failText(e); });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final state = widget.state, work = widget.work, now = widget.now;
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, st = work.state(now);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(work.title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           if (work.course.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(work.course, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
@@ -332,11 +453,145 @@ class _WorkSheet extends StatelessWidget {
               Text(state.t('feedback'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               Text(work.feedback, style: tt.bodyMedium),
             ],
+            if (work.answer.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(state.t('yourAnswer'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(work.answer, style: tt.bodyMedium),
+            ],
+          ] else ...[
+            const SizedBox(height: 16),
+            TextField(
+              controller: _answer,
+              minLines: 3,
+              maxLines: 8,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(labelText: state.t('yourAnswer'), alignLabelWithHint: true, errorText: _error),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _send, child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(state.t(work.submitted ? 'updateAnswer' : 'handIn')))),
+            const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: TextButton.icon(onPressed: () => openWebsite('#assignment-${work.id}'), icon: const Icon(Icons.attach_file), label: Text(state.t('attachWeb')))),
           ],
-          if (!work.submitted) ...[
-            const SizedBox(height: 18),
-            SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => openWebsite('#assignment-${work.id}'), icon: const Icon(Icons.open_in_new), label: Text(state.t('handInWeb')))),
+        ]),
+      ),
+    );
+  }
+}
+
+String _when(DateTime? at) {
+  if (at == null) return '';
+  const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final hh = at.hour.toString().padLeft(2, '0'), mm = at.minute.toString().padLeft(2, '0');
+  return '${at.day} ${m[at.month - 1]} · $hh:$mm';
+}
+
+class _LectureCard extends StatelessWidget {
+  const _LectureCard({required this.state, required this.lecture, required this.onTap});
+  final AppState state;
+  final Lecture lecture;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final sub = [if (lecture.course.isNotEmpty) lecture.course, if (lecture.room.isNotEmpty) '${state.t('room')} ${lecture.room}'].join(' · ');
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            child: Row(children: [
+              Container(width: 4, height: 40, decoration: BoxDecoration(color: cs.tertiary, borderRadius: BorderRadius.circular(4))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(lecture.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              Text(_when(lecture.at), style: tt.labelMedium?.copyWith(color: cs.tertiary, fontWeight: FontWeight.w700)),
+              Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LectureSheet extends StatefulWidget {
+  const _LectureSheet({required this.state, required this.lecture, required this.onAsk, required this.failText});
+  final AppState state;
+  final Lecture lecture;
+  final Future<void> Function(String text) onAsk;
+  final String Function(Object e) failText;
+  @override
+  State<_LectureSheet> createState() => _LectureSheetState();
+}
+
+class _LectureSheetState extends State<_LectureSheet> {
+  final _q = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      await widget.onAsk(_q.text);
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) setState(() { _busy = false; _error = widget.failText(e); });
+    }
+  }
+
+  Future<void> _open(String url) async {
+    if (!Lecture.openable(url)) return;
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state, l = widget.lecture, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          if (l.course.isNotEmpty) Text(l.course, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            if (l.at != null) Chip(label: Text(_when(l.at))),
+            if (l.room.isNotEmpty) Chip(label: Text('${s.t('room')} ${l.room}')),
+            if (l.minutes > 0) Chip(label: Text('${l.minutes} min')),
+          ]),
+          if (l.body.isNotEmpty) ...[const SizedBox(height: 12), Text(l.body, style: tt.bodyMedium)],
+          if (l.takeaways.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(s.t('takeaways'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(l.takeaways, style: tt.bodyMedium),
           ],
+          if (Lecture.openable(l.slidesUrl) || Lecture.openable(l.videoUrl)) ...[
+            const SizedBox(height: 14),
+            Wrap(spacing: 8, children: [
+              if (Lecture.openable(l.slidesUrl)) OutlinedButton.icon(onPressed: () => _open(l.slidesUrl), icon: const Icon(Icons.slideshow), label: Text(s.t('slides'))),
+              if (Lecture.openable(l.videoUrl)) OutlinedButton.icon(onPressed: () => _open(l.videoUrl), icon: const Icon(Icons.play_circle_outline), label: Text(s.t('video'))),
+            ]),
+          ],
+          const SizedBox(height: 18),
+          TextField(controller: _q, minLines: 2, maxLines: 5, maxLength: 2000, decoration: InputDecoration(labelText: s.t('yourQuestion'), alignLabelWithHint: true, errorText: _error)),
+          const SizedBox(height: 4),
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _send, child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(s.t('askQuestion')))),
         ]),
       ),
     );
