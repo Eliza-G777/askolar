@@ -8,6 +8,7 @@ import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/screens/family_school.dart';
+import 'package:askolar_mobile/screens/schedule.dart';
 import 'package:askolar_mobile/screens/school_notices.dart';
 import 'package:askolar_mobile/screens/school_people.dart';
 import 'package:askolar_mobile/screens/tutors.dart';
@@ -1302,11 +1303,11 @@ void main() {
   });
 
   testWidgets('a place that is not built yet opens its page of the website inside the app', (t) async {
-    await boot(t, await makeState(user: person('tutor')));
+    await boot(t, await makeState(user: person('admin')));   // the Askolar team's places are still website pages
     expect(find.textContaining('site:'), findsNothing);
-    await t.tap(find.text('Schedule').last);
+    await t.tap(find.text('People').last);
     await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#lectures'), findsOneWidget);
+    expect(find.text('site:https://askolar.netlify.app/#my/admin/users'), findsOneWidget);
     await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
@@ -1315,6 +1316,25 @@ void main() {
     await t.tap(find.text('School').last);
     await t.pumpAndSettle();
     expect(find.text('site:https://askolar.netlify.app/#schools'), findsOneWidget);
+  });
+
+  testWidgets('a tutor\'s Schedule is the app\'s own: coming lectures, soonest first, and a lectures link opens it', (t) async {
+    final links = StreamController<Uri>();
+    await boot(t, await makeState(user: person('tutor')), links: links.stream);
+    await t.tap(find.text('Schedule').last);
+    await t.pumpAndSettle();
+    expect(find.byType(ScheduleTab), findsOneWidget);
+    expect(find.textContaining('site:'), findsNothing);
+    final first = t.getTopLeft(find.text('Linear equations and their graphs')).dy;
+    expect(first, lessThan(t.getTopLeft(find.text('Quadratics: factorising and the formula')).dy));
+    await t.tap(find.text('Home').last);
+    await t.pumpAndSettle();
+    links.add(Uri.parse('askolar://lectures'));
+    await t.pumpAndSettle();
+    expect(find.text('Linear equations and their graphs'), findsOneWidget);
+    await t.tap(find.text('Linear equations and their graphs'));
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#lectures'), findsOneWidget);   // the demo course is not on the live site
   });
 
   testWidgets('signing in swaps the visitor bar for the person\'s own, starting at Home', (t) async {

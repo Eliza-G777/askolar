@@ -1397,6 +1397,46 @@ const defaultFamilyRules = '1. Students can ask for online sessions. In-person s
     '4. Tell the Askolar team at once about anything that worries you (use Report).\n'
     '5. The Askolar team can read messages to keep children safe.';
 
+/// A tutor's coming lectures, for the Schedule place. Planning and editing them stays on the website.
+abstract class Diary {
+  bool get isDemo;
+  /// From the start of today, soonest first.
+  Future<List<Lecture>> mine(Profile me);
+}
+
+class LiveDiary implements Diary {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+
+  @override
+  Future<List<Lecture>> mine(Profile me) async {
+    final now = DateTime.now(), today = DateTime(now.year, now.month, now.day);
+    final rows = await _c.from('lessons').select('id,course_id,title,scheduled_at,room,minutes,courses!inner(title,tutor_id)')
+        .eq('courses.tutor_id', me.id).not('scheduled_at', 'is', null).gte('scheduled_at', today.toUtc().toIso8601String())
+        .order('scheduled_at', ascending: true).limit(50);
+    return [for (final r in rows as List) Lecture.fromRow((r as Map).cast<String, dynamic>())];
+  }
+}
+
+class DemoDiary implements Diary {
+  @override
+  bool get isDemo => true;
+
+  @override
+  Future<List<Lecture>> mine(Profile me) async {
+    final now = DateTime.now();
+    DateTime at(int days, int hour, [int minute = 0]) => DateTime(now.year, now.month, now.day + days, hour, minute);
+    Lecture l(String id, String title, DateTime when) =>
+        Lecture(id: id, courseId: 'tc1', title: title, course: 'Demo: Exam-ready algebra', at: when, room: 'Online', minutes: 60);
+    return [
+      l('d1', 'Linear equations and their graphs', at(0, 17)),
+      l('d2', 'Quadratics: factorising and the formula', at(2, 17)),
+      l('d3', 'Past paper practice: algebra', at(6, 9, 30)),
+    ];
+  }
+}
+
 /// Tutors: the public list and pages, a family's requests and the conversation once a tutor accepts. The database decides who sees what;
 /// a child's request waits for a parent there, not only on these screens.
 abstract class TutorSource {

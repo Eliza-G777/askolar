@@ -24,6 +24,7 @@ import 'notices.dart';
 import 'school_notices.dart';
 import 'school_people.dart';
 import 'school_reports.dart';
+import 'schedule.dart';
 import 'search.dart';
 import 'teacher.dart';
 import 'tutors.dart';
@@ -77,6 +78,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   late final NoticeBoard _demoBoard = DemoNoticeBoard();
   late final SchoolRoster _liveRoster = LiveRoster();
   late final SchoolRoster _demoRoster = DemoRoster();
+  late final Diary _liveDiary = LiveDiary();
+  late final Diary _demoDiary = DemoDiary();
   late final SchoolWorkSource _liveWork = widget.liveWork ?? LiveSchoolWork();
   late final SchoolWorkSource _demoWork = widget.demoWork ?? DemoSchoolWork();
   late final CompeteSource _liveCompete = widget.liveCompete ?? LiveCompete();
@@ -256,6 +259,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         if (_indexOf('learn') >= 0) {
           _goKey('learn');
           if (l.view != null) _learnRequests.value = ViewRequest(l.view!);
+        } else if (l.view == 'lectures' && _indexOf('schedule') >= 0) {
+          _goKey('schedule');
         } else if (role == 'parent') {
           _goKey('family');
         } else if (_indexOf('classes') >= 0) {
@@ -345,6 +350,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       case BarKind.reports:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return ReportsTab(state: s, live: _liveTeacher, demo: _demoTeacher, openSite: _openPage);
+      case BarKind.schedule:
+        if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
+        return ScheduleTab(state: s, live: _liveDiary, demo: _demoDiary, openSite: _openPage);
       case BarKind.roster:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return PeopleTab(state: s, live: _liveRoster, demo: _demoRoster, openSite: _openPage);

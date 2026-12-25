@@ -22,6 +22,8 @@ enum BarKind {
   roster,
   /// A school admin's reports: today's register by section.
   reports,
+  /// A tutor's coming lectures.
+  schedule,
   /// The competitions list.
   compete,
   /// Find a tutor, and a family's requests.
@@ -119,7 +121,7 @@ List<BarItem> barFor(Profile? u) {
       return [
         _home,
         const BarItem('requests', BarKind.inbox, Icons.inbox_outlined, Icons.inbox, route: '#my/tutors/requests'),
-        _site('schedule', Icons.calendar_month_outlined, Icons.calendar_month, '#lectures'),
+        const BarItem('schedule', BarKind.schedule, Icons.calendar_month_outlined, Icons.calendar_month, route: '#lectures'),
         const BarItem('messages', BarKind.chats, Icons.chat_bubble_outline, Icons.chat_bubble, route: '#my/tutors/requests'),
         _me,
       ];

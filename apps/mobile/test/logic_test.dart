@@ -189,7 +189,8 @@ void barTests() {
       expect(routes.containsKey('messages'), isFalse);
       expect(barFor(who('tutor'))[1].kind, BarKind.inbox);
       expect(barFor(who('tutor'))[3].kind, BarKind.chats);
-      expect(routes['schedule'], '#lectures');
+      expect(routes.containsKey('schedule'), isFalse);   // and its own Schedule
+      expect(barFor(who('tutor'))[2].kind, BarKind.schedule);
       expect(routes.containsKey('tutors'), isFalse);   // the app has its own Tutors screens
       for (final u in [null, who('student'), who('parent')]) {
         final b = barFor(u).firstWhere((b) => b.key == 'tutors');
@@ -936,6 +937,7 @@ void examTests() {
       expect((await src.load(_stu)).exams.firstWhere((e) => e.id == 'e2').canStart, isTrue);
     });
   });
+
   // The Dart client sorts newest or Z-to-A first unless told otherwise (the website's JavaScript client does the opposite), and the
   // demo sources never touch it, so a missing direction only shows against a real database. Every sort must say which way.
   test('every database sort in the app says its direction', () {

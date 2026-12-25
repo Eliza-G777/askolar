@@ -4,6 +4,10 @@
 
 **Competition quizzes are played in the phone app (no database change).** After joining a quiz competition, "Start the quiz" opens it: the clock and the questions come from the database (without the answers), one hand-in, marked there, with your score and place. In a team only the captain hands in. Answers are kept while the app is open if you step out. Lab and project rounds still open the website.
 
+**A tutor's Schedule is native in the phone app (no database change).** It lists the coming lectures of the tutor's own courses, soonest first; tapping one opens its course on the website, where lectures are planned and edited, and a `#lectures` link opens the Schedule. Every place in each role's bottom bar is now the app's own screen, except the Askolar team's three and the School place of a teacher without a school, which open the website.
+
+**Fix: some lists in the phone app were in the wrong order on a real database (no database change).** The app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Every sort now says its direction, and a test fails if one does not. Demo mode never showed it.
+
 **Quick jobs for teachers and school admins in the phone app (no database change).**
 - **Take attendance:** from a teacher's Classes, pick the section and the day (today, yesterday or up to 60 days back), mark each student present, late, absent or excused, and save. It saves through the same database function as the website, keeps any note already written, and asks before throwing away marks that were not saved.
 - **Marking:** the teacher's Marking place now lists what waits for a mark, natively; a saved mark leaves Classes too. The gradebook stays on the website, one tap away.
