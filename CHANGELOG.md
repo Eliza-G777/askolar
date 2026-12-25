@@ -2,6 +2,8 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `mobile/ROADMAP.md`
 
+**Plan C, Stage 0 (documents only; nothing in the site, the app or the database changed).** `docs/restructure/`: a baseline measured on a throttled phone profile (`1-baseline.md`), where every one of the 563 files would go and what breaks when they move (`2-inventory.md`, `file-map.csv`), the design for scale, the api and the queue (`3-design.md`, `openapi.yaml`), and the decisions with the defaults in use (`4-decisions.md`), plus a phone speed test for people in Ethiopia (`latency-test.html`) and a running log (`progress.md`). The order of work is now `docs/restructure`; `mobile/ROADMAP.md` stays as the plan for the Flutter parts.
+
 **Phase 1, part (c): notifications in your language, with settings, and "open on a computer".** Migration `20270101120000_askolar_notifications_v2.sql` (for the owner to apply; not run on any live project).
 - **Written once, shown in the reader's language:** a notification stores a template and its values; `my_notifications()` fills in the text in the language on the person's profile (`profiles.lang`, set from the language switch on the website and in the app), falling back to English, then to the stored text. Older apps still get sensible English text. The first template is "your assignment was marked", plus the "open on your computer" one.
 - **Settings per kind:** School and classes, Tutors, Competitions, Family: each with a switch for the app and one for the phone, on the website (Settings, Notifications) and in the app. Account, payment and safety messages cannot be turned off. The rule is enforced in the database, so every sender is covered, not only the screens.

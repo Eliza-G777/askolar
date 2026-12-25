@@ -1,0 +1,564 @@
+old_path,new_path,rule,why
+.github/workflows/capacitor.yml,.github/workflows/capacitor.yml,R13,workflows stay (paths inside them change)
+.github/workflows/checks.yml,.github/workflows/checks.yml,R13,workflows stay (paths inside them change)
+.github/workflows/migrations.yml,.github/workflows/migrations.yml,R13,workflows stay (paths inside them change)
+.github/workflows/mobile.yml,.github/workflows/mobile.yml,R13,workflows stay (paths inside them change)
+.gitignore,.gitignore,R13,stays
+404.html,apps/web/404.html,R01,the website error page
+APP.md,APP.md,R13,stays
+CHANGELOG.md,CHANGELOG.md,R13,stays
+README.md,README.md,R13,stays
+SETUP.md,SETUP.md,R13,stays
+assets/css/askolar.css,apps/web/assets/css/askolar.css,R02,"website scripts, styles, images, icons"
+assets/css/lectures.css,apps/web/assets/css/lectures.css,R02,"website scripts, styles, images, icons"
+assets/css/space.css,apps/web/assets/css/space.css,R02,"website scripts, styles, images, icons"
+assets/css/style.css,apps/web/assets/css/style.css,R02,"website scripts, styles, images, icons"
+assets/icons/apple-touch-icon.png,apps/web/assets/icons/apple-touch-icon.png,R02,"website scripts, styles, images, icons"
+assets/icons/favicon-32.png,apps/web/assets/icons/favicon-32.png,R02,"website scripts, styles, images, icons"
+assets/icons/icon-192.png,apps/web/assets/icons/icon-192.png,R02,"website scripts, styles, images, icons"
+assets/icons/icon-512.png,apps/web/assets/icons/icon-512.png,R02,"website scripts, styles, images, icons"
+assets/icons/logo.svg,apps/web/assets/icons/logo.svg,R02,"website scripts, styles, images, icons"
+assets/icons/maskable-192.png,apps/web/assets/icons/maskable-192.png,R02,"website scripts, styles, images, icons"
+assets/icons/maskable-512.png,apps/web/assets/icons/maskable-512.png,R02,"website scripts, styles, images, icons"
+assets/img/arena-cup.svg,apps/web/assets/img/arena-cup.svg,R02,"website scripts, styles, images, icons"
+assets/js/app.js,apps/web/assets/js/app.js,R02,"website scripts, styles, images, icons"
+assets/js/brand.js,apps/web/assets/js/brand.js,R02,"website scripts, styles, images, icons"
+assets/js/coderun.js,apps/web/assets/js/coderun.js,R02,"website scripts, styles, images, icons"
+assets/js/config.js,apps/web/assets/js/config.js,R02,"website scripts, styles, images, icons"
+assets/js/core.js,apps/web/assets/js/core.js,R02,"website scripts, styles, images, icons"
+assets/js/errors.js,apps/web/assets/js/errors.js,R02,"website scripts, styles, images, icons"
+assets/js/i18n.js,apps/web/assets/js/i18n.js,R02,"website scripts, styles, images, icons"
+assets/js/labkit.js,apps/web/assets/js/labkit.js,R02,"website scripts, styles, images, icons"
+assets/js/live.js,apps/web/assets/js/live.js,R02,"website scripts, styles, images, icons"
+assets/js/logos.js,apps/web/assets/js/logos.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/about.js,apps/web/assets/js/pages/about.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/account.js,apps/web/assets/js/pages/account.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/admin.js,apps/web/assets/js/pages/admin.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/blog.js,apps/web/assets/js/pages/blog.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/challenges.js,apps/web/assets/js/pages/challenges.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/classes.js,apps/web/assets/js/pages/classes.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/code.js,apps/web/assets/js/pages/code.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/exams.js,apps/web/assets/js/pages/exams.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/labs.js,apps/web/assets/js/pages/labs.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/learn.js,apps/web/assets/js/pages/learn.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/lectures.js,apps/web/assets/js/pages/lectures.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/library.js,apps/web/assets/js/pages/library.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/profile.js,apps/web/assets/js/pages/profile.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/reports.js,apps/web/assets/js/pages/reports.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/setup.js,apps/web/assets/js/pages/setup.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/staff.js,apps/web/assets/js/pages/staff.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/studio.js,apps/web/assets/js/pages/studio.js,R02,"website scripts, styles, images, icons"
+assets/js/pages/tutor.js,apps/web/assets/js/pages/tutor.js,R02,"website scripts, styles, images, icons"
+assets/js/pwa.js,apps/web/assets/js/pwa.js,R02,"website scripts, styles, images, icons"
+assets/js/python.js,apps/web/assets/js/python.js,R02,"website scripts, styles, images, icons"
+assets/js/qr.js,apps/web/assets/js/qr.js,R02,"website scripts, styles, images, icons"
+assets/js/ratings.js,apps/web/assets/js/ratings.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-body-explorer.js,apps/web/assets/js/sims/biology-body-explorer.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-cell-explorer.js,apps/web/assets/js/sims/biology-cell-explorer.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-dissection.js,apps/web/assets/js/sims/biology-dissection.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-enzyme.js,apps/web/assets/js/sims/biology-enzyme.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-genetics.js,apps/web/assets/js/sims/biology-genetics.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-heart.js,apps/web/assets/js/sims/biology-heart.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-membrane-diffusion.js,apps/web/assets/js/sims/biology-membrane-diffusion.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/biology-predator-prey.js,apps/web/assets/js/sims/biology-predator-prey.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/chemistry-balance.js,apps/web/assets/js/sims/chemistry-balance.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/chemistry-collision.js,apps/web/assets/js/sims/chemistry-collision.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/chemistry-molecule-studio.js,apps/web/assets/js/sims/chemistry-molecule-studio.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/chemistry-ph-scale.js,apps/web/assets/js/sims/chemistry-ph-scale.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/chemistry-reaction-mixer.js,apps/web/assets/js/sims/chemistry-reaction-mixer.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/chemistry-titration.js,apps/web/assets/js/sims/chemistry-titration.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/index.js,apps/web/assets/js/sims/index.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/math-advanced-calculus.js,apps/web/assets/js/sims/math-advanced-calculus.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/math-applied.js,apps/web/assets/js/sims/math-applied.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/math-calculus.js,apps/web/assets/js/sims/math-calculus.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/math-dice-probability.js,apps/web/assets/js/sims/math-dice-probability.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/math-graph-transformer.js,apps/web/assets/js/sims/math-graph-transformer.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/math-studio.js,apps/web/assets/js/sims/math-studio.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/math-unit-circle.js,apps/web/assets/js/sims/math-unit-circle.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-cad-studio.js,apps/web/assets/js/sims/physics-cad-studio.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-circuit-builder.js,apps/web/assets/js/sims/physics-circuit-builder.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-circuit-studio.js,apps/web/assets/js/sims/physics-circuit-studio.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-forces.js,apps/web/assets/js/sims/physics-forces.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-ohms-law.js,apps/web/assets/js/sims/physics-ohms-law.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-optics.js,apps/web/assets/js/sims/physics-optics.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-pendulum.js,apps/web/assets/js/sims/physics-pendulum.js,R02,"website scripts, styles, images, icons"
+assets/js/sims/physics-projectile.js,apps/web/assets/js/sims/physics-projectile.js,R02,"website scripts, styles, images, icons"
+assets/js/skins.js,apps/web/assets/js/skins.js,R02,"website scripts, styles, images, icons"
+assets/js/sound.js,apps/web/assets/js/sound.js,R02,"website scripts, styles, images, icons"
+assets/js/space/activity.js,apps/web/assets/js/space/activity.js,R02,"website scripts, styles, images, icons"
+assets/js/space/admin-home.js,apps/web/assets/js/space/admin-home.js,R02,"website scripts, styles, images, icons"
+assets/js/space/admin-space.js,apps/web/assets/js/space/admin-space.js,R02,"website scripts, styles, images, icons"
+assets/js/space/arena-org.js,apps/web/assets/js/space/arena-org.js,R02,"website scripts, styles, images, icons"
+assets/js/space/arena.js,apps/web/assets/js/space/arena.js,R02,"website scripts, styles, images, icons"
+assets/js/space/books.js,apps/web/assets/js/space/books.js,R02,"website scripts, styles, images, icons"
+assets/js/space/classroom-ui.js,apps/web/assets/js/space/classroom-ui.js,R02,"website scripts, styles, images, icons"
+assets/js/space/community.js,apps/web/assets/js/space/community.js,R02,"website scripts, styles, images, icons"
+assets/js/space/compete.js,apps/web/assets/js/space/compete.js,R02,"website scripts, styles, images, icons"
+assets/js/space/dash-learn.js,apps/web/assets/js/space/dash-learn.js,R02,"website scripts, styles, images, icons"
+assets/js/space/dash-more.js,apps/web/assets/js/space/dash-more.js,R02,"website scripts, styles, images, icons"
+assets/js/space/doors.js,apps/web/assets/js/space/doors.js,R02,"website scripts, styles, images, icons"
+assets/js/space/family.js,apps/web/assets/js/space/family.js,R02,"website scripts, styles, images, icons"
+assets/js/space/home.js,apps/web/assets/js/space/home.js,R02,"website scripts, styles, images, icons"
+assets/js/space/i18n-arena.js,apps/web/assets/js/space/i18n-arena.js,R02,"website scripts, styles, images, icons"
+assets/js/space/i18n-doors.js,apps/web/assets/js/space/i18n-doors.js,R02,"website scripts, styles, images, icons"
+assets/js/space/i18n-om.js,apps/web/assets/js/space/i18n-om.js,R02,"website scripts, styles, images, icons"
+assets/js/space/i18n-space.js,apps/web/assets/js/space/i18n-space.js,R02,"website scripts, styles, images, icons"
+assets/js/space/i18n-studio.js,apps/web/assets/js/space/i18n-studio.js,R02,"website scripts, styles, images, icons"
+assets/js/space/labsmenu.js,apps/web/assets/js/space/labsmenu.js,R02,"website scripts, styles, images, icons"
+assets/js/space/landing.js,apps/web/assets/js/space/landing.js,R02,"website scripts, styles, images, icons"
+assets/js/space/library-data.js,apps/web/assets/js/space/library-data.js,R02,"website scripts, styles, images, icons"
+assets/js/space/nav.js,apps/web/assets/js/space/nav.js,R02,"website scripts, styles, images, icons"
+assets/js/space/navmenus.js,apps/web/assets/js/space/navmenus.js,R02,"website scripts, styles, images, icons"
+assets/js/space/notify.js,apps/web/assets/js/space/notify.js,R02,"website scripts, styles, images, icons"
+assets/js/space/onboard.js,apps/web/assets/js/space/onboard.js,R02,"website scripts, styles, images, icons"
+assets/js/space/pages.js,apps/web/assets/js/space/pages.js,R02,"website scripts, styles, images, icons"
+assets/js/space/payments-ui.js,apps/web/assets/js/space/payments-ui.js,R02,"website scripts, styles, images, icons"
+assets/js/space/pilot-data.js,apps/web/assets/js/space/pilot-data.js,R02,"website scripts, styles, images, icons"
+assets/js/space/portal.js,apps/web/assets/js/space/portal.js,R02,"website scripts, styles, images, icons"
+assets/js/space/products.js,apps/web/assets/js/space/products.js,R02,"website scripts, styles, images, icons"
+assets/js/space/recorder.js,apps/web/assets/js/space/recorder.js,R02,"website scripts, styles, images, icons"
+assets/js/space/school-admin.js,apps/web/assets/js/space/school-admin.js,R02,"website scripts, styles, images, icons"
+assets/js/space/school.js,apps/web/assets/js/space/school.js,R02,"website scripts, styles, images, icons"
+assets/js/space/shell.js,apps/web/assets/js/space/shell.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-arena.js,apps/web/assets/js/space/store-arena.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-books.js,apps/web/assets/js/space/store-books.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-classroom.js,apps/web/assets/js/space/store-classroom.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-community.js,apps/web/assets/js/space/store-community.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-lectures.js,apps/web/assets/js/space/store-lectures.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-open.js,apps/web/assets/js/space/store-open.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-payments.js,apps/web/assets/js/space/store-payments.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-pilot.js,apps/web/assets/js/space/store-pilot.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-schooladmin.js,apps/web/assets/js/space/store-schooladmin.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-space.js,apps/web/assets/js/space/store-space.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-studio.js,apps/web/assets/js/space/store-studio.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-tutor-courses.js,apps/web/assets/js/space/store-tutor-courses.js,R02,"website scripts, styles, images, icons"
+assets/js/space/store-tutors.js,apps/web/assets/js/space/store-tutors.js,R02,"website scripts, styles, images, icons"
+assets/js/space/studio-dash.js,apps/web/assets/js/space/studio-dash.js,R02,"website scripts, styles, images, icons"
+assets/js/space/studio-room.js,apps/web/assets/js/space/studio-room.js,R02,"website scripts, styles, images, icons"
+assets/js/space/studio-ui.js,apps/web/assets/js/space/studio-ui.js,R02,"website scripts, styles, images, icons"
+assets/js/space/tutor-courses.js,apps/web/assets/js/space/tutor-courses.js,R02,"website scripts, styles, images, icons"
+assets/js/space/tutors.js,apps/web/assets/js/space/tutors.js,R02,"website scripts, styles, images, icons"
+assets/js/store.js,apps/web/assets/js/store.js,R02,"website scripts, styles, images, icons"
+assets/js/theme-boot.js,apps/web/assets/js/theme-boot.js,R02,"website scripts, styles, images, icons"
+assets/js/ui.js,apps/web/assets/js/ui.js,R02,"website scripts, styles, images, icons"
+assets/share/academy.png,apps/web/assets/share/academy.png,R02,"website scripts, styles, images, icons"
+assets/share/challenges.png,apps/web/assets/share/challenges.png,R02,"website scripts, styles, images, icons"
+assets/share/create.png,apps/web/assets/share/create.png,R02,"website scripts, styles, images, icons"
+assets/share/school.png,apps/web/assets/share/school.png,R02,"website scripts, styles, images, icons"
+assets/share/studio.png,apps/web/assets/share/studio.png,R02,"website scripts, styles, images, icons"
+assets/share/tutors.png,apps/web/assets/share/tutors.png,R02,"website scripts, styles, images, icons"
+capacitor/.gitignore,apps/capacitor/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/README.md,apps/capacitor/README.md,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/.gitignore,apps/capacitor/android/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/.gitignore,apps/capacitor/android/app/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/build.gradle,apps/capacitor/android/app/build.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/capacitor.build.gradle,apps/capacitor/android/app/capacitor.build.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/proguard-rules.pro,apps/capacitor/android/app/proguard-rules.pro,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java,apps/capacitor/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/AndroidManifest.xml,apps/capacitor/android/app/src/main/AndroidManifest.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/java/et/askolar/app/MainActivity.java,apps/capacitor/android/app/src/main/java/et/askolar/app/MainActivity.java,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-night-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-night-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-night-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-night-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-land-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-night/splash.png,apps/capacitor/android/app/src/main/res/drawable-night/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-night-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-night-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-night-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-night-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-port-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml,apps/capacitor/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable/ic_launcher_background.xml,apps/capacitor/android/app/src/main/res/drawable/ic_launcher_background.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/drawable/splash.png,apps/capacitor/android/app/src/main/res/drawable/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/layout/activity_main.xml,apps/capacitor/android/app/src/main/res/layout/activity_main.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml,apps/capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml,apps/capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/values/ic_launcher_background.xml,apps/capacitor/android/app/src/main/res/values/ic_launcher_background.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/values/strings.xml,apps/capacitor/android/app/src/main/res/values/strings.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/values/styles.xml,apps/capacitor/android/app/src/main/res/values/styles.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/main/res/xml/file_paths.xml,apps/capacitor/android/app/src/main/res/xml/file_paths.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java,apps/capacitor/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/build.gradle,apps/capacitor/android/build.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/capacitor.settings.gradle,apps/capacitor/android/capacitor.settings.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/gradle.properties,apps/capacitor/android/gradle.properties,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/gradle/wrapper/gradle-wrapper.jar,apps/capacitor/android/gradle/wrapper/gradle-wrapper.jar,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/gradle/wrapper/gradle-wrapper.properties,apps/capacitor/android/gradle/wrapper/gradle-wrapper.properties,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/gradlew,apps/capacitor/android/gradlew,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/gradlew.bat,apps/capacitor/android/gradlew.bat,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/settings.gradle,apps/capacitor/android/settings.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/android/variables.gradle,apps/capacitor/android/variables.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/assets/icon-background.png,apps/capacitor/assets/icon-background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/assets/icon-foreground.png,apps/capacitor/assets/icon-foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/assets/icon-only.png,apps/capacitor/assets/icon-only.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/assets/splash-dark.png,apps/capacitor/assets/splash-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/assets/splash.png,apps/capacitor/assets/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/capacitor.config.json,apps/capacitor/capacitor.config.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/.gitignore,apps/capacitor/ios/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App.xcodeproj/project.pbxproj,apps/capacitor/ios/App/App.xcodeproj/project.pbxproj,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,apps/capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/App.swift,apps/capacitor/ios/App/App/App.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/AppDelegate.swift,apps/capacitor/ios/App/App/AppDelegate.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png,apps/capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/Contents.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Base.lproj/LaunchScreen.storyboard,apps/capacitor/ios/App/App/Base.lproj/LaunchScreen.storyboard,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/CapacitorView.swift,apps/capacitor/ios/App/App/CapacitorView.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/Info.plist,apps/capacitor/ios/App/App/Info.plist,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/App/SceneDelegate.swift,apps/capacitor/ios/App/App/SceneDelegate.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/CapApp-SPM/.gitignore,apps/capacitor/ios/App/CapApp-SPM/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/CapApp-SPM/Package.swift,apps/capacitor/ios/App/CapApp-SPM/Package.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/CapApp-SPM/README.md,apps/capacitor/ios/App/CapApp-SPM/README.md,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift,apps/capacitor/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/ios/App/CapApp-SPM/symlinks/capacitor-ios,apps/capacitor/ios/App/CapApp-SPM/symlinks/capacitor-ios,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/native/native.css,apps/capacitor/native/native.css,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/native/native.js,apps/capacitor/native/native.js,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/package-lock.json,apps/capacitor/package-lock.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/package.json,apps/capacitor/package.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/scripts/check-bundle.mjs,apps/capacitor/scripts/check-bundle.mjs,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/scripts/sync-web.mjs,apps/capacitor/scripts/sync-web.mjs,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/tests/check_native.py,apps/capacitor/tests/check_native.py,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+content/quizzes.json,apps/web/content/quizzes.json,R03,"website content files (quizzes, notices)"
+docs/app-links.md,docs/app-links.md,R13,documents stay
+docs/connected-journeys.md,docs/connected-journeys.md,R13,documents stay
+docs/device-split.md,docs/device-split.md,R13,documents stay
+docs/multi-role-design.md,docs/multi-role-design.md,R13,documents stay
+docs/review/1-map.md,docs/review/1-map.md,R13,documents stay
+docs/review/2-findings.md,docs/review/2-findings.md,R13,documents stay
+docs/review/3-plan.md,docs/review/3-plan.md,R13,documents stay
+docs/review/img/after-lecture-desktop.png,docs/review/img/after-lecture-desktop.png,R13,documents stay
+docs/review/img/after-lecture-phone.png,docs/review/img/after-lecture-phone.png,R13,documents stay
+docs/review/img/after-student-home-desktop.png,docs/review/img/after-student-home-desktop.png,R13,documents stay
+docs/review/img/after-student-home-phone.png,docs/review/img/after-student-home-phone.png,R13,documents stay
+docs/review/img/after-tutor-course-desktop.png,docs/review/img/after-tutor-course-desktop.png,R13,documents stay
+docs/review/img/after-tutor-course-phone.png,docs/review/img/after-tutor-course-phone.png,R13,documents stay
+docs/review/img/before-lecture-desktop.png,docs/review/img/before-lecture-desktop.png,R13,documents stay
+docs/review/img/before-lecture-phone.png,docs/review/img/before-lecture-phone.png,R13,documents stay
+docs/review/img/before-student-home-desktop.png,docs/review/img/before-student-home-desktop.png,R13,documents stay
+docs/review/img/before-student-home-phone.png,docs/review/img/before-student-home-phone.png,R13,documents stay
+docs/review/img/before-tutor-course-desktop.png,docs/review/img/before-tutor-course-desktop.png,R13,documents stay
+docs/review/img/before-tutor-course-phone.png,docs/review/img/before-tutor-course-phone.png,R13,documents stay
+docs/review/img/part2-learn-menu-desktop.png,docs/review/img/part2-learn-menu-desktop.png,R13,documents stay
+docs/review/img/part2-student-home-desktop-dark.png,docs/review/img/part2-student-home-desktop-dark.png,R13,documents stay
+docs/review/img/part2-student-home-desktop.png,docs/review/img/part2-student-home-desktop.png,R13,documents stay
+docs/review/img/part2-student-home-phone.png,docs/review/img/part2-student-home-phone.png,R13,documents stay
+docs/review/img/part3-student-clubs.png,docs/review/img/part3-student-clubs.png,R13,documents stay
+docs/review/img/part3-teacher-notices.png,docs/review/img/part3-teacher-notices.png,R13,documents stay
+docs/review/img/part3-team-signup-switches.png,docs/review/img/part3-team-signup-switches.png,R13,documents stay
+docs/review/mockups/after-lecture.html,docs/review/mockups/after-lecture.html,R13,documents stay
+docs/review/mockups/after-student-home.html,docs/review/mockups/after-student-home.html,R13,documents stay
+docs/review/mockups/after-tutor-course.html,docs/review/mockups/after-tutor-course.html,R13,documents stay
+docs/review/mockups/mock.css,docs/review/mockups/mock.css,R13,documents stay
+docs/session-handoff.md,docs/session-handoff.md,R13,documents stay
+index.html,apps/web/index.html,R01,the website entry page
+manifest.webmanifest,apps/web/manifest.webmanifest,R01,PWA manifest belongs to the website
+mobile/.gitignore,apps/mobile/.gitignore,R09,the Flutter phone app
+mobile/.metadata,apps/mobile/.metadata,R09,the Flutter phone app
+mobile/README.md,apps/mobile/README.md,R09,the Flutter phone app
+mobile/ROADMAP.md,apps/mobile/ROADMAP.md,R09,the Flutter phone app
+mobile/analysis_options.yaml,apps/mobile/analysis_options.yaml,R09,the Flutter phone app
+mobile/android/.gitignore,apps/mobile/android/.gitignore,R09,the Flutter phone app
+mobile/android/app/build.gradle.kts,apps/mobile/android/app/build.gradle.kts,R09,the Flutter phone app
+mobile/android/app/src/debug/AndroidManifest.xml,apps/mobile/android/app/src/debug/AndroidManifest.xml,R09,the Flutter phone app
+mobile/android/app/src/main/AndroidManifest.xml,apps/mobile/android/app/src/main/AndroidManifest.xml,R09,the Flutter phone app
+mobile/android/app/src/main/kotlin/et/askolar/askolar_mobile/MainActivity.kt,apps/mobile/android/app/src/main/kotlin/et/askolar/askolar_mobile/MainActivity.kt,R09,the Flutter phone app
+mobile/android/app/src/main/res/drawable-v21/launch_background.xml,apps/mobile/android/app/src/main/res/drawable-v21/launch_background.xml,R09,the Flutter phone app
+mobile/android/app/src/main/res/drawable/launch_background.xml,apps/mobile/android/app/src/main/res/drawable/launch_background.xml,R09,the Flutter phone app
+mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,apps/mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,R09,the Flutter phone app
+mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,apps/mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,R09,the Flutter phone app
+mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,apps/mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,R09,the Flutter phone app
+mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,apps/mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,R09,the Flutter phone app
+mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,apps/mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,R09,the Flutter phone app
+mobile/android/app/src/main/res/values-night/styles.xml,apps/mobile/android/app/src/main/res/values-night/styles.xml,R09,the Flutter phone app
+mobile/android/app/src/main/res/values/styles.xml,apps/mobile/android/app/src/main/res/values/styles.xml,R09,the Flutter phone app
+mobile/android/app/src/profile/AndroidManifest.xml,apps/mobile/android/app/src/profile/AndroidManifest.xml,R09,the Flutter phone app
+mobile/android/build.gradle.kts,apps/mobile/android/build.gradle.kts,R09,the Flutter phone app
+mobile/android/gradle.properties,apps/mobile/android/gradle.properties,R09,the Flutter phone app
+mobile/android/gradle/wrapper/gradle-wrapper.properties,apps/mobile/android/gradle/wrapper/gradle-wrapper.properties,R09,the Flutter phone app
+mobile/android/settings.gradle.kts,apps/mobile/android/settings.gradle.kts,R09,the Flutter phone app
+mobile/assets/books.json,apps/mobile/assets/books.json,R09,the Flutter phone app
+mobile/assets/routes.json,apps/mobile/assets/routes.json,R09,the Flutter phone app
+mobile/assets/sims.json,apps/mobile/assets/sims.json,R09,the Flutter phone app
+mobile/ios/.gitignore,apps/mobile/ios/.gitignore,R09,the Flutter phone app
+mobile/ios/Flutter/AppFrameworkInfo.plist,apps/mobile/ios/Flutter/AppFrameworkInfo.plist,R09,the Flutter phone app
+mobile/ios/Flutter/Debug.xcconfig,apps/mobile/ios/Flutter/Debug.xcconfig,R09,the Flutter phone app
+mobile/ios/Flutter/Release.xcconfig,apps/mobile/ios/Flutter/Release.xcconfig,R09,the Flutter phone app
+mobile/ios/Runner.xcodeproj/project.pbxproj,apps/mobile/ios/Runner.xcodeproj/project.pbxproj,R09,the Flutter phone app
+mobile/ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata,apps/mobile/ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata,R09,the Flutter phone app
+mobile/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,apps/mobile/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,R09,the Flutter phone app
+mobile/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings,apps/mobile/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings,R09,the Flutter phone app
+mobile/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme,apps/mobile/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme,R09,the Flutter phone app
+mobile/ios/Runner.xcworkspace/contents.xcworkspacedata,apps/mobile/ios/Runner.xcworkspace/contents.xcworkspacedata,R09,the Flutter phone app
+mobile/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,apps/mobile/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,R09,the Flutter phone app
+mobile/ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings,apps/mobile/ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings,R09,the Flutter phone app
+mobile/ios/Runner/AppDelegate.swift,apps/mobile/ios/Runner/AppDelegate.swift,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png,apps/mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json,apps/mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png,apps/mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png,apps/mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png,apps/mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png,R09,the Flutter phone app
+mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md,apps/mobile/ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md,R09,the Flutter phone app
+mobile/ios/Runner/Base.lproj/LaunchScreen.storyboard,apps/mobile/ios/Runner/Base.lproj/LaunchScreen.storyboard,R09,the Flutter phone app
+mobile/ios/Runner/Base.lproj/Main.storyboard,apps/mobile/ios/Runner/Base.lproj/Main.storyboard,R09,the Flutter phone app
+mobile/ios/Runner/Info.plist,apps/mobile/ios/Runner/Info.plist,R09,the Flutter phone app
+mobile/ios/Runner/Runner-Bridging-Header.h,apps/mobile/ios/Runner/Runner-Bridging-Header.h,R09,the Flutter phone app
+mobile/ios/Runner/SceneDelegate.swift,apps/mobile/ios/Runner/SceneDelegate.swift,R09,the Flutter phone app
+mobile/ios/RunnerTests/RunnerTests.swift,apps/mobile/ios/RunnerTests/RunnerTests.swift,R09,the Flutter phone app
+mobile/lib/bar.dart,apps/mobile/lib/bar.dart,R09,the Flutter phone app
+mobile/lib/brand.dart,apps/mobile/lib/brand.dart,R09,the Flutter phone app
+mobile/lib/config.dart,apps/mobile/lib/config.dart,R09,the Flutter phone app
+mobile/lib/handoff.dart,apps/mobile/lib/handoff.dart,R09,the Flutter phone app
+mobile/lib/i18n.dart,apps/mobile/lib/i18n.dart,R09,the Flutter phone app
+mobile/lib/main.dart,apps/mobile/lib/main.dart,R09,the Flutter phone app
+mobile/lib/models.dart,apps/mobile/lib/models.dart,R09,the Flutter phone app
+mobile/lib/remote_config.dart,apps/mobile/lib/remote_config.dart,R09,the Flutter phone app
+mobile/lib/routes.dart,apps/mobile/lib/routes.dart,R09,the Flutter phone app
+mobile/lib/screens/account.dart,apps/mobile/lib/screens/account.dart,R09,the Flutter phone app
+mobile/lib/screens/books.dart,apps/mobile/lib/screens/books.dart,R09,the Flutter phone app
+mobile/lib/screens/compete.dart,apps/mobile/lib/screens/compete.dart,R09,the Flutter phone app
+mobile/lib/screens/exams.dart,apps/mobile/lib/screens/exams.dart,R09,the Flutter phone app
+mobile/lib/screens/family.dart,apps/mobile/lib/screens/family.dart,R09,the Flutter phone app
+mobile/lib/screens/home.dart,apps/mobile/lib/screens/home.dart,R09,the Flutter phone app
+mobile/lib/screens/labs.dart,apps/mobile/lib/screens/labs.dart,R09,the Flutter phone app
+mobile/lib/screens/learn.dart,apps/mobile/lib/screens/learn.dart,R09,the Flutter phone app
+mobile/lib/screens/next_up.dart,apps/mobile/lib/screens/next_up.dart,R09,the Flutter phone app
+mobile/lib/screens/notices.dart,apps/mobile/lib/screens/notices.dart,R09,the Flutter phone app
+mobile/lib/screens/notify_settings.dart,apps/mobile/lib/screens/notify_settings.dart,R09,the Flutter phone app
+mobile/lib/screens/search.dart,apps/mobile/lib/screens/search.dart,R09,the Flutter phone app
+mobile/lib/screens/shell.dart,apps/mobile/lib/screens/shell.dart,R09,the Flutter phone app
+mobile/lib/screens/sims_more.dart,apps/mobile/lib/screens/sims_more.dart,R09,the Flutter phone app
+mobile/lib/screens/sims_native.dart,apps/mobile/lib/screens/sims_native.dart,R09,the Flutter phone app
+mobile/lib/screens/site_tab.dart,apps/mobile/lib/screens/site_tab.dart,R09,the Flutter phone app
+mobile/lib/screens/teacher.dart,apps/mobile/lib/screens/teacher.dart,R09,the Flutter phone app
+mobile/lib/services.dart,apps/mobile/lib/services.dart,R09,the Flutter phone app
+mobile/lib/share.dart,apps/mobile/lib/share.dart,R09,the Flutter phone app
+mobile/lib/sims.dart,apps/mobile/lib/sims.dart,R09,the Flutter phone app
+mobile/lib/state.dart,apps/mobile/lib/state.dart,R09,the Flutter phone app
+mobile/lib/theme.dart,apps/mobile/lib/theme.dart,R09,the Flutter phone app
+mobile/pubspec.lock,apps/mobile/pubspec.lock,R09,the Flutter phone app
+mobile/pubspec.yaml,apps/mobile/pubspec.yaml,R09,the Flutter phone app
+mobile/test/app_test.dart,apps/mobile/test/app_test.dart,R09,the Flutter phone app
+mobile/test/logic_test.dart,apps/mobile/test/logic_test.dart,R09,the Flutter phone app
+mobile/web/favicon.png,apps/mobile/web/favicon.png,R09,the Flutter phone app
+mobile/web/icons/Icon-192.png,apps/mobile/web/icons/Icon-192.png,R09,the Flutter phone app
+mobile/web/icons/Icon-512.png,apps/mobile/web/icons/Icon-512.png,R09,the Flutter phone app
+mobile/web/icons/Icon-maskable-192.png,apps/mobile/web/icons/Icon-maskable-192.png,R09,the Flutter phone app
+mobile/web/icons/Icon-maskable-512.png,apps/mobile/web/icons/Icon-maskable-512.png,R09,the Flutter phone app
+mobile/web/index.html,apps/mobile/web/index.html,R09,the Flutter phone app
+mobile/web/manifest.json,apps/mobile/web/manifest.json,R09,the Flutter phone app
+mobile/web/preview.html,apps/mobile/web/preview.html,R09,the Flutter phone app
+netlify.toml,netlify.toml,R13,stays at the root: Netlify reads it there; publish and functions paths inside it change
+netlify/functions/classroom.mjs,api/functions/classroom.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/functions/config.mjs,api/functions/config.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/functions/pay.mjs,api/functions/pay.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/functions/report.mjs,api/functions/report.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/functions/setup.mjs,api/functions/setup.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/functions/signup.mjs,api/functions/signup.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/functions/tutor.mjs,api/functions/tutor.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/functions/users.mjs,api/functions/users.mjs,R04,"server functions: need secrets, so they are the start of api/"
+netlify/lib/report.mjs,api/lib/report.mjs,R04,shared helper of the server functions
+package.json,api/package.json,R04,only the server functions use these packages
+share/academy.html,apps/web/share/academy.html,R03,pre-built share pages
+share/challenges.html,apps/web/share/challenges.html,R03,pre-built share pages
+share/create.html,apps/web/share/create.html,R03,pre-built share pages
+share/school.html,apps/web/share/school.html,R03,pre-built share pages
+share/studio.html,apps/web/share/studio.html,R03,pre-built share pages
+share/tutors.html,apps/web/share/tutors.html,R03,pre-built share pages
+supabase/ALL_IN_ONE.sql,backend/ALL_IN_ONE.sql,R05,generated from the migrations (tools/build_sql.py)
+supabase/config.toml,backend/supabase/config.toml,R05,Supabase CLI settings
+supabase/demo/LOGINS.md,backend/demo/LOGINS.md,R05,"demo and pilot data scripts (owner-run, never automatic)"
+supabase/demo/README.md,backend/demo/README.md,R05,"demo and pilot data scripts (owner-run, never automatic)"
+supabase/demo/RUN_ME_demo_all.sql,backend/demo/RUN_ME_demo_all.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
+supabase/demo/load_demo_schools.sql,backend/demo/load_demo_schools.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
+supabase/demo/load_demo_tutor_and_cup.sql,backend/demo/load_demo_tutor_and_cup.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
+supabase/demo/remove_demo_schools.sql,backend/demo/remove_demo_schools.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
+supabase/demo/remove_demo_tutor_and_cup.sql,backend/demo/remove_demo_tutor_and_cup.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
+supabase/functions/send-push/README.md,backend/supabase/functions/send-push/README.md,R05,Supabase Edge Functions
+supabase/functions/send-push/index.ts,backend/supabase/functions/send-push/index.ts,R05,Supabase Edge Functions
+supabase/functions/send-push/push.js,backend/supabase/functions/send-push/push.js,R05,Supabase Edge Functions
+supabase/migrations/20261128120000_brana_stem_base.sql,backend/supabase/migrations/20261128120000_brana_stem_base.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261128120100_branaspace_foundation.sql,backend/supabase/migrations/20261128120100_branaspace_foundation.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261129120000_askolar_hardening.sql,backend/supabase/migrations/20261129120000_askolar_hardening.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261129130000_askolar_accounts.sql,backend/supabase/migrations/20261129130000_askolar_accounts.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261203120000_askolar_schools.sql,backend/supabase/migrations/20261203120000_askolar_schools.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261203130000_askolar_tutors.sql,backend/supabase/migrations/20261203130000_askolar_tutors.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261206120000_askolar_school_admin.sql,backend/supabase/migrations/20261206120000_askolar_school_admin.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261207120000_askolar_platform_admin.sql,backend/supabase/migrations/20261207120000_askolar_platform_admin.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261211120000_askolar_open_platform.sql,backend/supabase/migrations/20261211120000_askolar_open_platform.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261215120000_askolar_activities.sql,backend/supabase/migrations/20261215120000_askolar_activities.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261215130000_askolar_tutor_market.sql,backend/supabase/migrations/20261215130000_askolar_tutor_market.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261216120000_askolar_live.sql,backend/supabase/migrations/20261216120000_askolar_live.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261219120000_askolar_lecture_hall.sql,backend/supabase/migrations/20261219120000_askolar_lecture_hall.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261220120000_askolar_pilot.sql,backend/supabase/migrations/20261220120000_askolar_pilot.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261221120000_askolar_community.sql,backend/supabase/migrations/20261221120000_askolar_community.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261222120000_askolar_competitions.sql,backend/supabase/migrations/20261222120000_askolar_competitions.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261223120000_askolar_tutor_courses.sql,backend/supabase/migrations/20261223120000_askolar_tutor_courses.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261224120000_askolar_payments.sql,backend/supabase/migrations/20261224120000_askolar_payments.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261225120000_askolar_classroom.sql,backend/supabase/migrations/20261225120000_askolar_classroom.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261226120000_askolar_products_own.sql,backend/supabase/migrations/20261226120000_askolar_products_own.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261227120000_askolar_arena.sql,backend/supabase/migrations/20261227120000_askolar_arena.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261228120000_askolar_studio.sql,backend/supabase/migrations/20261228120000_askolar_studio.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261229120000_askolar_hardening_visitors.sql,backend/supabase/migrations/20261229120000_askolar_hardening_visitors.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261230120000_askolar_hardening_speed.sql,backend/supabase/migrations/20261230120000_askolar_hardening_speed.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261231120000_askolar_library_books.sql,backend/supabase/migrations/20261231120000_askolar_library_books.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20261231130000_askolar_library_shared.sql,backend/supabase/migrations/20261231130000_askolar_library_shared.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20270101120000_askolar_notifications_v2.sql,backend/supabase/migrations/20270101120000_askolar_notifications_v2.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20270102120000_askolar_next_up.sql,backend/supabase/migrations/20270102120000_askolar_next_up.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+supabase/migrations/20270103120000_askolar_search.sql,backend/supabase/migrations/20270103120000_askolar_search.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
+sw.js,apps/web/sw.js,R01,generated offline helper; Phase 2 writes it into dist/ instead of committing it
+sw.template.js,apps/web/sw.template.js,R01,offline helper template (the build writes sw.js from it)
+tests/e2e/fixtures/face.jpg,apps/web/tests/e2e/fixtures/face.jpg,R07,browser tests of the website
+tests/e2e/fixtures/nextup_live.cjs,apps/web/tests/e2e/fixtures/nextup_live.cjs,R07,browser tests of the website
+tests/e2e/fixtures/notify_live.cjs,apps/web/tests/e2e/fixtures/notify_live.cjs,R07,browser tests of the website
+tests/e2e/localonly.py,apps/web/tests/e2e/localonly.py,R07,browser tests of the website
+tests/e2e/regression_accounts.py,apps/web/tests/e2e/regression_accounts.py,R07,browser tests of the website
+tests/e2e/regression_arena.py,apps/web/tests/e2e/regression_arena.py,R07,browser tests of the website
+tests/e2e/regression_books.py,apps/web/tests/e2e/regression_books.py,R07,browser tests of the website
+tests/e2e/regression_classes_import.py,apps/web/tests/e2e/regression_classes_import.py,R07,browser tests of the website
+tests/e2e/regression_code_live.py,apps/web/tests/e2e/regression_code_live.py,R07,browser tests of the website
+tests/e2e/regression_community.py,apps/web/tests/e2e/regression_community.py,R07,browser tests of the website
+tests/e2e/regression_competitions.py,apps/web/tests/e2e/regression_competitions.py,R07,browser tests of the website
+tests/e2e/regression_core.py,apps/web/tests/e2e/regression_core.py,R07,browser tests of the website
+tests/e2e/regression_errors.py,apps/web/tests/e2e/regression_errors.py,R07,browser tests of the website
+tests/e2e/regression_experience.py,apps/web/tests/e2e/regression_experience.py,R07,browser tests of the website
+tests/e2e/regression_family.py,apps/web/tests/e2e/regression_family.py,R07,browser tests of the website
+tests/e2e/regression_foundations.py,apps/web/tests/e2e/regression_foundations.py,R07,browser tests of the website
+tests/e2e/regression_i18n_v3.py,apps/web/tests/e2e/regression_i18n_v3.py,R07,browser tests of the website
+tests/e2e/regression_lecture_hall.py,apps/web/tests/e2e/regression_lecture_hall.py,R07,browser tests of the website
+tests/e2e/regression_login_help.py,apps/web/tests/e2e/regression_login_help.py,R07,browser tests of the website
+tests/e2e/regression_merge.py,apps/web/tests/e2e/regression_merge.py,R07,browser tests of the website
+tests/e2e/regression_merges3.py,apps/web/tests/e2e/regression_merges3.py,R07,browser tests of the website
+tests/e2e/regression_navhomes.py,apps/web/tests/e2e/regression_navhomes.py,R07,browser tests of the website
+tests/e2e/regression_nextup.py,apps/web/tests/e2e/regression_nextup.py,R07,browser tests of the website
+tests/e2e/regression_notify.py,apps/web/tests/e2e/regression_notify.py,R07,browser tests of the website
+tests/e2e/regression_offline.py,apps/web/tests/e2e/regression_offline.py,R07,browser tests of the website
+tests/e2e/regression_open.py,apps/web/tests/e2e/regression_open.py,R07,browser tests of the website
+tests/e2e/regression_part4.py,apps/web/tests/e2e/regression_part4.py,R07,browser tests of the website
+tests/e2e/regression_payments_classroom.py,apps/web/tests/e2e/regression_payments_classroom.py,R07,browser tests of the website
+tests/e2e/regression_pilot.py,apps/web/tests/e2e/regression_pilot.py,R07,browser tests of the website
+tests/e2e/regression_polish.py,apps/web/tests/e2e/regression_polish.py,R07,browser tests of the website
+tests/e2e/regression_portal.py,apps/web/tests/e2e/regression_portal.py,R07,browser tests of the website
+tests/e2e/regression_production_fixes.py,apps/web/tests/e2e/regression_production_fixes.py,R07,browser tests of the website
+tests/e2e/regression_products.py,apps/web/tests/e2e/regression_products.py,R07,browser tests of the website
+tests/e2e/regression_profiles_blog.py,apps/web/tests/e2e/regression_profiles_blog.py,R07,browser tests of the website
+tests/e2e/regression_routes.py,apps/web/tests/e2e/regression_routes.py,R07,browser tests of the website
+tests/e2e/regression_school_admin.py,apps/web/tests/e2e/regression_school_admin.py,R07,browser tests of the website
+tests/e2e/regression_schools.py,apps/web/tests/e2e/regression_schools.py,R07,browser tests of the website
+tests/e2e/regression_skins.py,apps/web/tests/e2e/regression_skins.py,R07,browser tests of the website
+tests/e2e/regression_studio.py,apps/web/tests/e2e/regression_studio.py,R07,browser tests of the website
+tests/e2e/regression_tabbar.py,apps/web/tests/e2e/regression_tabbar.py,R07,browser tests of the website
+tests/e2e/regression_tutor_courses.py,apps/web/tests/e2e/regression_tutor_courses.py,R07,browser tests of the website
+tests/e2e/regression_tutors.py,apps/web/tests/e2e/regression_tutors.py,R07,browser tests of the website
+tests/e2e/regression_v2_extras.py,apps/web/tests/e2e/regression_v2_extras.py,R07,browser tests of the website
+tests/e2e/regression_v3.py,apps/web/tests/e2e/regression_v3.py,R07,browser tests of the website
+tests/e2e/run_all.py,apps/web/tests/e2e/run_all.py,R07,browser tests of the website
+tests/e2e/test_phase1.py,apps/web/tests/e2e/test_phase1.py,R07,browser tests of the website
+tests/e2e/test_ui.py,apps/web/tests/e2e/test_ui.py,R07,browser tests of the website
+tests/run_sql_tests.sh,backend/tests/run_sql_tests.sh,R06,runner of the SQL tests
+tests/sql/accounts_test.sql,backend/tests/sql/accounts_test.sql,R06,SQL tests belong with the database
+tests/sql/activities_test.sql,backend/tests/sql/activities_test.sql,R06,SQL tests belong with the database
+tests/sql/arena_test.sql,backend/tests/sql/arena_test.sql,R06,SQL tests belong with the database
+tests/sql/classroom_test.sql,backend/tests/sql/classroom_test.sql,R06,SQL tests belong with the database
+tests/sql/community_test.sql,backend/tests/sql/community_test.sql,R06,SQL tests belong with the database
+tests/sql/competitions_test.sql,backend/tests/sql/competitions_test.sql,R06,SQL tests belong with the database
+tests/sql/foundation_test.sql,backend/tests/sql/foundation_test.sql,R06,SQL tests belong with the database
+tests/sql/hardening_test.sql,backend/tests/sql/hardening_test.sql,R06,SQL tests belong with the database
+tests/sql/lecture_hall_test.sql,backend/tests/sql/lecture_hall_test.sql,R06,SQL tests belong with the database
+tests/sql/library_shared_test.sql,backend/tests/sql/library_shared_test.sql,R06,SQL tests belong with the database
+tests/sql/library_test.sql,backend/tests/sql/library_test.sql,R06,SQL tests belong with the database
+tests/sql/live_test.sql,backend/tests/sql/live_test.sql,R06,SQL tests belong with the database
+tests/sql/mock_supabase.sql,backend/tests/sql/mock_supabase.sql,R06,SQL tests belong with the database
+tests/sql/next_up_test.sql,backend/tests/sql/next_up_test.sql,R06,SQL tests belong with the database
+tests/sql/notifications_v2_test.sql,backend/tests/sql/notifications_v2_test.sql,R06,SQL tests belong with the database
+tests/sql/open_platform_test.sql,backend/tests/sql/open_platform_test.sql,R06,SQL tests belong with the database
+tests/sql/payments_test.sql,backend/tests/sql/payments_test.sql,R06,SQL tests belong with the database
+tests/sql/pilot_test.sql,backend/tests/sql/pilot_test.sql,R06,SQL tests belong with the database
+tests/sql/platform_admin_test.sql,backend/tests/sql/platform_admin_test.sql,R06,SQL tests belong with the database
+tests/sql/products_own_test.sql,backend/tests/sql/products_own_test.sql,R06,SQL tests belong with the database
+tests/sql/school_admin_test.sql,backend/tests/sql/school_admin_test.sql,R06,SQL tests belong with the database
+tests/sql/schools_test.sql,backend/tests/sql/schools_test.sql,R06,SQL tests belong with the database
+tests/sql/search_test.sql,backend/tests/sql/search_test.sql,R06,SQL tests belong with the database
+tests/sql/seed_before_foundation.sql,backend/tests/sql/seed_before_foundation.sql,R06,SQL tests belong with the database
+tests/sql/studio_test.sql,backend/tests/sql/studio_test.sql,R06,SQL tests belong with the database
+tests/sql/tutor_courses_test.sql,backend/tests/sql/tutor_courses_test.sql,R06,SQL tests belong with the database
+tests/sql/tutors_test.sql,backend/tests/sql/tutors_test.sql,R06,SQL tests belong with the database
+tests/tools/pay_classroom_test.mjs,api/tests/pay_classroom_test.mjs,R08,tests of the server functions
+tests/tools/pilot_accounts_test.mjs,api/tests/pilot_accounts_test.mjs,R08,tests of the server functions
+tests/tools/push_test.mjs,api/tests/push_test.mjs,R08,tests of the server functions
+tests/tools/report_test.mjs,api/tests/report_test.mjs,R08,tests of the server functions
+tools/build.py,tools/build.py,R12,build and owner tools stay (paths inside them change)
+tools/build_library.py,tools/build_library.py,R12,build and owner tools stay (paths inside them change)
+tools/build_mobile_assets.py,tools/build_mobile_assets.py,R12,build and owner tools stay (paths inside them change)
+tools/build_pilot.py,tools/build_pilot.py,R12,build and owner tools stay (paths inside them change)
+tools/build_skins.py,tools/build_skins.py,R12,build and owner tools stay (paths inside them change)
+tools/build_sql.py,tools/build_sql.py,R12,build and owner tools stay (paths inside them change)
+tools/library/books.json,tools/library/books.json,R12,build and owner tools stay (paths inside them change)
+tools/make_share.py,tools/make_share.py,R12,build and owner tools stay (paths inside them change)
+tools/pilot/accounts.mjs,tools/pilot/accounts.mjs,R12,build and owner tools stay (paths inside them change)
+tools/pilot/load.template.sql,tools/pilot/load.template.sql,R12,build and owner tools stay (paths inside them change)
+tools/pilot/pilot.json,tools/pilot/pilot.json,R12,build and owner tools stay (paths inside them change)
+tools/routes.json,packages/contracts/routes.json,R11,"the route list is a contract used by web, app and tests"
+tools_build_sw.py,tools/build_sw_legacy.py,R12,old entry point kept for old instructions; folds into tools/

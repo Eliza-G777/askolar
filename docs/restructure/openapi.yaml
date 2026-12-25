@@ -1,0 +1,578 @@
+openapi: 3.0.3
+info:
+  title: Askolar API (draft for Stage 0)
+  version: 1.0.0-draft
+  description: |
+    The endpoints that must not run in a browser or a phone: they hold a secret, create accounts, call another
+    service or take longer than a person should wait. Built from the eight Netlify functions that exist today
+    (`netlify/functions/*.mjs`, read on 2026-12-25), cleaned up the same way for every endpoint:
+
+    * one prefix, `/api/v1`; the old `/api/<name>` addresses keep working (redirect) until the apps switch;
+    * one way to send the sign-in: `Authorization: Bearer <Supabase access token>`. Today `pay` and `classroom`
+      accept only the header `x-brana-auth`, `users` and `setup` accept both. The old header stays accepted during the move;
+    * one error shape with a stable code. Today every function answers `{ "error": "<sentence>" }` with no code;
+    * the caller's sign-in is checked locally against the project's public keys, not by calling Supabase for every request
+      (today each function calls `/auth/v1/user`);
+    * the service-role key is used only for the operations marked `x-uses-service-role: true`; everything else is done with the
+      caller's own token so row-level security still decides.
+
+    Whole-screen reads (home, next up, search, report cards, dashboards) are SQL functions that the apps call directly
+    (see the paths under `/rpc/…`, which are on the database's own address). They are listed here so web, phone app, api and
+    SQL tests share one shape. This is decision D10 in 4-decisions.md.
+servers:
+  - url: https://askolar.example/api/v1
+    description: Placeholder host. The site's own address once Phase 5 is built.
+tags:
+  - name: accounts
+  - name: payments
+  - name: classroom
+  - name: ai
+  - name: platform
+  - name: screens
+    description: SQL functions on the database address (`/rest/v1/rpc/<name>`), not on this server.
+security:
+  - bearer: []
+paths:
+  /signup:
+    post:
+      tags: [accounts]
+      summary: Create an account for yourself (student, teacher, independent teacher, school, tutor, parent)
+      operationId: signup
+      x-uses-service-role: true
+      x-today: netlify/functions/signup.mjs
+      x-rate-limit: 5 per hour per address, 30 per day per address
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name, username, password]
+              properties:
+                as: { type: string, enum: [student, teacher, educator, school, tutor, parent], default: student }
+                independent: { type: boolean, description: A student learning without a class code }
+                code: { type: string, description: Class code (students) or the school's teacher code (teachers) }
+                full_name: { type: string, minLength: 2, maxLength: 80 }
+                username: { type: string, minLength: 3, maxLength: 24, pattern: '^[a-z0-9._-]+$' }
+                password: { type: string, minLength: 6, description: 8 or more for teachers }
+                grade: { type: string, maxLength: 20 }
+                subject: { type: string, maxLength: 40 }
+                school:
+                  description: A school's address (a teacher joining) or the school's details (registering a school)
+                  oneOf:
+                    - { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$' }
+                    - { $ref: '#/components/schemas/SchoolRegistration' }
+      responses:
+        '200':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  username: { type: string }
+                  role: { type: string }
+                  independent: { type: boolean }
+                  class_name: { type: string }
+                  request: { type: boolean, description: true when a school or teacher request is waiting for approval }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '403': { $ref: '#/components/responses/Closed' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+  /users:
+    post:
+      tags: [accounts]
+      summary: Create up to 200 logins for a school's people
+      operationId: createUsers
+      x-uses-service-role: true
+      x-today: netlify/functions/users.mjs (action "create")
+      description: Teachers of a school and admins. Passwords are generated and returned once, to be handed out.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [users]
+              properties:
+                school_id: { type: string, format: uuid, description: Admin only. Teachers always act on their own school. }
+                users:
+                  type: array
+                  maxItems: 200
+                  items:
+                    type: object
+                    required: [full_name]
+                    properties:
+                      full_name: { type: string }
+                      username: { type: string }
+                      grade: { type: string }
+                      role: { type: string, enum: [student, teacher] }
+      responses:
+        '200':
+          description: Per-person result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  created:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        username: { type: string }
+                        password: { type: string, description: Shown once. }
+                        full_name: { type: string }
+                        grade: { type: string }
+                        role: { type: string }
+                  failed:
+                    type: array
+                    items: { type: object, properties: { full_name: { type: string }, error: { type: string } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /users/{userId}/password:
+    post:
+      tags: [accounts]
+      summary: Reset a person's password (the new one is returned once)
+      operationId: resetPassword
+      x-uses-service-role: true
+      x-today: netlify/functions/users.mjs (action "reset")
+      parameters: [{ $ref: '#/components/parameters/userId' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { password: { type: string, minLength: 6 } } }
+      responses:
+        '200':
+          description: The new password
+          content:
+            application/json:
+              schema: { type: object, properties: { username: { type: string }, password: { type: string } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /users/{userId}:
+    patch:
+      tags: [accounts]
+      summary: Change a person's name or grade
+      operationId: updateUser
+      x-uses-service-role: true
+      x-today: netlify/functions/users.mjs (action "update")
+      parameters: [{ $ref: '#/components/parameters/userId' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { full_name: { type: string, maxLength: 80 }, grade: { type: string, maxLength: 20 } } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [accounts]
+      summary: Delete an account (admin only; never your own)
+      operationId: deleteUser
+      x-uses-service-role: true
+      x-today: netlify/functions/users.mjs (action "delete")
+      parameters: [{ $ref: '#/components/parameters/userId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /users/{userId}/role:
+    put:
+      tags: [accounts]
+      summary: Change a person's role (admin only; not your own)
+      operationId: setRole
+      x-uses-service-role: true
+      x-today: netlify/functions/users.mjs (action "role")
+      parameters: [{ $ref: '#/components/parameters/userId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties: { role: { type: string, enum: [student, teacher, admin, pending, educator] } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /payments/checkout:
+    post:
+      tags: [payments]
+      summary: Start an online payment of a pending fee; returns the provider's page to open
+      operationId: startCheckout
+      x-uses-service-role: true
+      x-today: netlify/functions/pay.mjs (action "checkout")
+      x-idempotency: the payment row's `tx_ref` is the key; asking twice for the same pending payment returns the same page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_id]
+              properties: { payment_id: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Where to send the person
+          content:
+            application/json:
+              schema: { type: object, properties: { checkout_url: { type: string, format: uri, pattern: '^https://' } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/NotReady' }
+  /payments/return:
+    get:
+      tags: [payments]
+      summary: The person comes back from the provider; the payment is checked with the provider, then recorded
+      operationId: paymentReturn
+      x-uses-service-role: true
+      x-today: netlify/functions/pay.mjs (GET with trx_ref)
+      security: []
+      parameters:
+        - { name: trx_ref, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Result as the database recorded it
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { type: string, enum: [paid, failed, pending, unknown] } } }
+  /payments/webhook/chapa:
+    post:
+      tags: [payments]
+      summary: Chapa tells us a payment changed
+      operationId: chapaWebhook
+      x-uses-service-role: true
+      x-today: netlify/functions/pay.mjs (POST with the chapa-signature header)
+      x-idempotency: recorded once per `tx_ref`; a repeat of the same event changes nothing
+      security: []
+      parameters:
+        - { name: chapa-signature, in: header, required: true, schema: { type: string }, description: 'HMAC of the raw body with CHAPA_WEBHOOK_SECRET, compared in constant time' }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { tx_ref: { type: string } } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /classroom/{lessonId}/join:
+    post:
+      tags: [classroom]
+      summary: Get the video address of a live class you may attend
+      operationId: joinClassroom
+      x-today: netlify/functions/classroom.mjs (action "join")
+      parameters: [{ $ref: '#/components/parameters/lessonId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Room' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /classroom/{lessonId}/start:
+    post:
+      tags: [classroom]
+      summary: Start a live class (the lesson's teacher)
+      operationId: startClassroom
+      x-today: netlify/functions/classroom.mjs (action "start")
+      parameters: [{ $ref: '#/components/parameters/lessonId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Room' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /ai/tutor:
+    post:
+      tags: [ai]
+      summary: Ask the AI tutor, check code, make exam questions or use a studio tool
+      operationId: ask
+      x-uses-service-role: true
+      x-today: netlify/functions/tutor.mjs
+      x-quota: a daily number of questions per person (table `ai_usage`); `429` with `limit` when used up
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: { type: string, enum: [tutor, code, questions, studio, models] }
+                subject_id: { type: string }
+                lab_id: { type: string }
+                lang: { type: string, enum: [en, am, om] }
+                messages: { type: array, items: { type: object, properties: { role: { type: string, enum: [user, assistant] }, content: { type: string } } } }
+                context: { type: string }
+                code: { type: string }
+                output: { type: string }
+                question: { type: string }
+                topic: { type: string }
+                count: { type: integer }
+                grade: { type: string }
+                tool: { type: string, description: 'flashcards, quiz and the other studio tools' }
+                model: { type: string, description: A key from mode "models" }
+      responses:
+        '200':
+          description: Depends on the mode
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reply: { type: string }
+                  cards: { type: array, items: { type: object } }
+                  questions: { type: array, items: { type: object } }
+                  models: { type: array, items: { type: object } }
+                  used: { type: integer }
+                  limit: { type: integer }
+                  model: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '503': { $ref: '#/components/responses/NotReady' }
+  /setup:
+    get:
+      tags: [platform]
+      summary: The setup checklist (yes or no and counts only; never names or keys)
+      operationId: setupCheck
+      x-uses-service-role: true
+      x-today: netlify/functions/setup.mjs (GET)
+      description: Admins only, except before the first admin exists.
+      responses:
+        '200': { description: Checklist, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [platform]
+      summary: Create or repair the first admin (needs the SETUP_CODE)
+      operationId: setupFirstAdmin
+      x-uses-service-role: true
+      x-today: netlify/functions/setup.mjs (POST)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, username, password]
+              properties:
+                code: { type: string }
+                username: { type: string }
+                full_name: { type: string }
+                password: { type: string, minLength: 6 }
+      responses:
+        '200': { description: Done, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, action: { type: string }, username: { type: string } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /reports:
+    post:
+      tags: [platform]
+      summary: A browser or app tells us about an error (only while error reporting is on)
+      operationId: reportError
+      x-today: netlify/functions/report.mjs
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                area: { type: string }
+                kind: { type: string }
+                message: { type: string, maxLength: 300, description: Scrubbed again on the server. }
+                source: { type: string }
+                line: { type: integer }
+                route: { type: string, description: Without any query or personal part. }
+                v: { type: string, description: The site or app version. }
+      responses:
+        '204': { description: 'Accepted, or ignored when reporting is off' }
+  /jobs/{jobId}:
+    get:
+      tags: [platform]
+      summary: How a background job is going (report cards, certificates, bulk imports)
+      operationId: getJob
+      x-new: true
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /report-cards/publish:
+    post:
+      tags: [platform]
+      summary: Compute and publish a term's report cards for a school as a background job
+      operationId: publishReportCards
+      x-new: true
+      description: Replaces one `report_card` call per student (today `school-admin.js:181`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [term_id]
+              properties: { term_id: { type: string, format: uuid }, section_id: { type: string, format: uuid } }
+      responses:
+        '202':
+          description: Started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /competitions/{competitionId}/certificates:
+    post:
+      tags: [platform]
+      summary: Issue the certificates of a finished competition as a background job
+      operationId: issueCertificates
+      x-new: true
+      description: Replaces the single long call `issue_competition_certificates` (today it runs inside one request).
+      parameters:
+        - { name: competitionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '202':
+          description: Started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /rpc/student_home:
+    post:
+      tags: [screens]
+      summary: Everything the student home shows, in one call
+      operationId: studentHome
+      x-new: true
+      x-replaces: about 50 database requests in 5 to 6 rounds (baseline, section 7)
+      servers: [{ url: 'https://<project>.supabase.co/rest/v1', description: The database address }]
+      responses:
+        '200': { description: Blocks of the home, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /rpc/next_up:
+    post:
+      tags: [screens]
+      summary: The few things that need this person next (exists)
+      operationId: nextUp
+      x-today: migration 20270102120000_askolar_next_up (security invoker)
+      servers: [{ url: 'https://<project>.supabase.co/rest/v1' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { p_limit: { type: integer, default: 6 } } }
+      responses:
+        '200': { description: Items, content: { application/json: { schema: { type: array, items: { type: object, additionalProperties: true } } } } }
+  /rpc/search_all:
+    post:
+      tags: [screens]
+      summary: Search tutors, tutor courses, competitions, books, schools and clubs (exists; people are never searchable)
+      operationId: searchAll
+      x-today: migration 20270103120000_askolar_search (security invoker)
+      servers: [{ url: 'https://<project>.supabase.co/rest/v1' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p_query]
+              properties:
+                p_query: { type: string, minLength: 2, maxLength: 60 }
+                p_kinds: { type: array, items: { type: string } }
+                p_limit: { type: integer, maximum: 30 }
+      responses:
+        '200': { description: Results, content: { application/json: { schema: { type: array, items: { type: object, additionalProperties: true } } } } }
+  /rpc/notification_counts:
+    post:
+      tags: [screens]
+      summary: The bell number and the tab badges in one cheap call (replaces `unreadCount` and the badge jobs)
+      operationId: notificationCounts
+      x-new: true
+      servers: [{ url: 'https://<project>.supabase.co/rest/v1' }]
+      responses:
+        '200': { description: Counts, content: { application/json: { schema: { type: object, properties: { unread: { type: integer }, waiting: { type: object, additionalProperties: { type: integer } } } } } } }
+  /rpc/competition_board:
+    post:
+      tags: [screens]
+      summary: The public leaderboard of a competition, read from a summary table that a job keeps fresh
+      operationId: competitionBoard
+      x-new: true
+      x-replaces: competition_boards (8 joins, 13 subqueries) run per viewer every 30 s
+      servers: [{ url: 'https://<project>.supabase.co/rest/v1' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [p_competition], properties: { p_competition: { type: string, format: uuid } } }
+      responses:
+        '200': { description: Rows with names already shortened to first name and initial, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /rpc/report_card:
+    post:
+      tags: [screens]
+      summary: One published report card, read from its saved copy (exists as a live aggregation today)
+      operationId: reportCard
+      x-today: report_card (3 joins, 6 subqueries, 7 aggregates)
+      servers: [{ url: 'https://<project>.supabase.co/rest/v1' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [p_user, p_term], properties: { p_user: { type: string, format: uuid }, p_term: { type: string, format: uuid } } }
+      responses:
+        '200': { description: The card, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: Supabase access token (JWT)
+  parameters:
+    userId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    lessonId: { name: lessonId, in: path, required: true, schema: { type: string, format: uuid } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: Stable, for apps and tests. Never changes once released.
+              enum: [bad_request, unauthorized, forbidden, not_found, closed, rate_limited, not_ready, upstream_failed, internal]
+            message: { type: string, description: 'A sentence for a person, in the language of the request when known.' }
+            retry_after: { type: integer, description: 'Seconds, on rate_limited.' }
+    Job:
+      type: object
+      required: [id, kind, status]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [report_cards, certificates, push, import] }
+        status: { type: string, enum: [queued, running, done, failed, dead] }
+        done: { type: integer }
+        total: { type: integer }
+        error: { type: string }
+    SchoolRegistration:
+      type: object
+      required: [school_name]
+      properties:
+        school_name: { type: string, minLength: 2 }
+        phone: { type: string }
+        email: { type: string, format: email }
+        city: { type: string }
+  responses:
+    Ok: { description: Done, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+    Invalid: { description: Something in the request is wrong, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthorized: { description: 'Not signed in, or the session has expired', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Signed in but not allowed, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Nothing there, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Closed: { description: This kind of sign-up or feature is switched off, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    TooMany: { description: Too many requests or the daily allowance is used, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotReady: { description: 'Not set up on this site, or a provider is down', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Room:
+      description: Where to go
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              url: { type: string, format: uri }
+              room: { type: string }
+              role: { type: string }
+              name: { type: string }
+              started_at: { type: string, format: date-time }
+              public_server: { type: boolean, description: 'true when the video server is a public one, so anyone with the address can enter' }

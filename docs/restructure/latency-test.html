@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Askolar speed test</title>
+<!-- A one-page test for real phones. It sends nothing about the person anywhere: it only asks a few servers for a tiny answer and shows
+     how long each took. Plain HTML, no libraries, nothing to install. See docs/restructure/1-baseline.md (section 9) for how it is used.
+     Hosted on the Askolar website it reads the database address from /api/config; anywhere else add ?sb=https://<project>.supabase.co -->
+<style>
+  :root { color-scheme: light dark; --g: #0f5a3d; --y: #e3a72f; --r: #b5452f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; background: #faf7f0; color: #1c1c1a; }
+  @media (prefers-color-scheme: dark) { body { background: #12130f; color: #ecebe4; } .card { background: #1b1d17; border-color: #33362b; } pre { background: #0d0e0b; } }
+  main { max-width: 640px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; color: var(--g); }
+  .bar { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--g) 33%, var(--y) 33% 66%, var(--r) 66%); margin: 8px 0 14px; }
+  .card { background: #fff; border: 1px solid #e6e1d3; border-radius: 12px; padding: 14px; margin: 12px 0; }
+  button { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 18px; border-radius: 10px; border: 0; background: var(--g); color: #fff; width: 100%; }
+  button.alt { background: transparent; color: var(--g); border: 2px solid var(--g); margin-top: 8px; }
+  button[disabled] { opacity: .55; }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  td, th { text-align: left; padding: 5px 4px; border-bottom: 1px solid #e6e1d388; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; }
+  summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--g); min-height: 44px; }
+  pre { background: #f2eee2; padding: 10px; border-radius: 8px; overflow: auto; font-size: .85rem; white-space: pre-wrap; word-break: break-word; }
+  small, .muted { opacity: .75; }
+  .ok { color: var(--g); } .bad { color: var(--r); }
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h1 id="t-title">Askolar speed test</h1>
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option><option value="om">Afaan Oromoo</option></select>
+  </div>
+  <div class="bar"></div>
+  <p id="t-what">This page does not collect or save anything about you. To measure, it asks Askolar, its database and a few servers in other countries for a tiny answer. Like any website you open, they can see your phone's internet address.</p>
+  <button id="go" aria-describedby="status"><span id="t-go">Start the test</span></button>
+  <p id="status" class="muted" role="status" aria-live="polite"></p>
+  <p class="muted" id="t-time"><small>It takes about two minutes and uses less than 1 MB of data.</small></p>
+
+  <div class="card" id="out" hidden>
+    <h2 style="margin:0 0 8px;font-size:1.05rem" id="t-res">Result</h2>
+    <table id="tbl"><thead><tr><th id="t-where">Where</th><th class="n">ms</th><th class="n" id="t-first">first</th></tr></thead><tbody></tbody></table>
+    <p id="line"></p>
+    <button class="alt" id="copy"><span id="t-copy">Copy the result</span></button>
+    <p class="muted"><small id="t-send">Paste the copied result into Telegram or WhatsApp and send it to the person who asked you.</small></p>
+    <details><summary id="t-show">Show the text that is copied</summary><pre id="sum"></pre></details>
+  </div>
+</main>
+<script>
+(() => {
+'use strict';
+const T = {
+  en: { title: 'Askolar speed test', what: 'This page does not collect or save anything about you. To measure, it asks Askolar, its database and a few servers in other countries for a tiny answer. Like any website you open, they can see your phone\u2019s internet address.', go: 'Start the test', time: 'It takes about two minutes and uses less than 1 MB of data.', show: 'Show the text that is copied',
+        res: 'Result', where: 'Where', first: 'first', copy: 'Copy the result', copied: 'Copied', send: 'Paste the copied result into Telegram or WhatsApp and send it to the person who asked you.', run: 'Measuring', done: 'Done', fail: 'no answer' },
+  am: { title: 'የአስኮላር የፍጥነት ሙከራ', what: 'ይህ ገጽ ስለ እርስዎ ምንም አይሰበስብም አያስቀምጥም። ለመለካት አስኮላርን፣ የመረጃ ቋቱንና በሌሎች አገሮች ያሉ ጥቂት አገልጋዮችን ትንሽ መልስ ይጠይቃል። እንደማንኛውም ድር ጣቢያ የስልክዎን የበይነመረብ አድራሻ ማየት ይችላሉ።', go: 'ሙከራውን ጀምር', time: 'ወደ ሁለት ደቂቃ ይወስዳል፤ ከ1 ሜባ ያነሰ ዳታ ይጠቀማል።', show: 'የሚቀዳውን ጽሑፍ አሳይ',
+        res: 'ውጤት', where: 'የት', first: 'የመጀመሪያ', copy: 'ውጤቱን ቅዳ', copied: 'ተቀድቷል', send: 'የተቀዳውን ውጤት በቴሌግራም ወይም በዋትስአፕ ለጠየቀዎት ሰው ይላኩ።', run: 'በመለካት ላይ', done: 'ተጠናቋል', fail: 'መልስ የለም' },
+  om: { title: 'Qormaata saffisaa Askolar', what: 'Fuulli kun waa\u2019ee kee homaa hin walitti qabu, hin kaa\u2019u. Safaruuf Askolar, kuusaa daataa isaa fi sarvaroota biyyoota biroo muraasa deebii xiqqoo gaafata. Akka weebsaayitii kamiyyuu, teessoo intarneetii bilbila kee arguu danda\u2019u.', go: 'Qormaata jalqabi', time: 'Daqiiqaa lama ni fudhata; daataan 1 MB gadi fayyadama.', show: 'Barruu waraabamu agarsiisi',
+        res: 'Bu\u2019aa', where: 'Eessa', first: 'jalqaba', copy: 'Bu\u2019aa waraabi', copied: 'Waraabameera', send: 'Bu\u2019aa waraabame Telegram yookaan WhatsApp irratti nama si gaafateef ergi.', run: 'Safaruu irra jira', done: 'Xumurameera', fail: 'deebiin hin jiru' }
+};
+const $ = id => document.getElementById(id);
+let lang = (navigator.language || 'en').slice(0, 2); if (!T[lang]) lang = 'en';
+const say = k => T[lang][k];
+function paint() { $('lang').value = lang; document.documentElement.lang = lang;
+  $('t-title').textContent = say('title'); $('t-what').textContent = say('what'); $('t-go').textContent = say('go'); $('t-time').innerHTML = '<small>' + say('time') + '</small>';
+  $('t-res').textContent = say('res'); $('t-where').textContent = say('where'); $('t-first').textContent = say('first'); $('t-copy').textContent = say('copy'); $('t-send').textContent = say('send'); $('t-show').textContent = say('show'); }
+$('lang').onchange = e => { lang = e.target.value; paint(); }; paint();
+
+const med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// One timed request. no-cors means the answer is opaque, but the time until it arrives is exactly what we want. A random query stops caches answering.
+async function ping(url, ms, fresh) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms), s = performance.now();
+  try { await fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'q=' + Math.random().toString(36).slice(2) : url, { mode: 'no-cors', cache: 'no-store', signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); return Math.round(performance.now() - s); }
+  catch (e) { return null; } finally { clearTimeout(t); }
+}
+// fresh = add a random query so no cache answers (right for the database and the other regions; the site itself is asked as a normal visitor would, so its CDN answers).
+// If the first two tries get no answer the series stops, so a blocked server cannot make the test long.
+async function series(url, n, fresh = true, ms = 4000) { const out = []; for (let i = 0; i < n; i++) { out.push(await ping(url, ms, fresh)); if (i === 1 && out[0] == null && out[1] == null) break; await sleep(60); } return { first: out[0], ms: med(out.slice(1)), all: out }; }
+
+const REGIONS = [['Frankfurt', 'eu-central-1'], ['London', 'eu-west-2'], ['Paris', 'eu-west-3'], ['Ireland', 'eu-west-1'], ['Stockholm', 'eu-north-1'], ['Milan', 'eu-south-1'],
+  ['Mumbai', 'ap-south-1'], ['Bahrain', 'me-south-1'], ['UAE', 'me-central-1'], ['Tel Aviv', 'il-central-1'], ['Cape Town', 'af-south-1'], ['N. Virginia', 'us-east-1']];
+
+async function supabaseUrl() {
+  const q = new URLSearchParams(location.search).get('sb'); if (q && /^https:\/\/[a-z0-9]{10,30}\.supabase\.co\/?$/.test(q)) return q.replace(/\/$/, '');
+  try { const r = await fetch('/api/config', { cache: 'no-store' }); const j = await r.json(); const u = j.supabaseUrl || j.url || ''; if (/^https:\/\/[a-z0-9]{10,30}\.supabase\.co\/?$/.test(u)) return u.replace(/\/$/, ''); } catch (e) {}
+  return '';
+}
+
+async function download() {   // a few of the site's own files, uncached: how fast does the phone really receive Askolar?
+  if (location.protocol === 'file:') return null;
+  const files = ['assets/css/space.css', 'assets/js/store.js', 'assets/js/space/compete.js']; const s = performance.now(); let wire = 0, raw = 0;
+  try {
+    for (const f of files) { const url = new URL(f, location.href).href; const r = await fetch(url, { cache: 'no-store' }); raw += (await r.arrayBuffer()).byteLength;
+      const e = performance.getEntriesByName(url).pop(); wire += (e && e.transferSize) || 0; }
+  } catch (e) { return null; }
+  const sec = (performance.now() - s) / 1000; const bytes = wire || raw; return { kb: Math.round(bytes / 1024), seconds: +sec.toFixed(2), kbps: Math.round(bytes * 8 / 1000 / sec), counted: wire ? 'sent over the network' : 'after unpacking' };
+}
+function cpu() {   // how fast this phone runs JavaScript: the same job every time (about 40 ms on a recent laptop)
+  const s = performance.now(); let x = 0; for (let i = 1; i < 3e6; i++) x += Math.sqrt(i) % 7;
+  const big = JSON.stringify(Array.from({ length: 6000 }, (_, i) => ({ id: i, name: 'item ' + i, tags: ['a', 'b', 'c'], v: i * 1.5 }))); JSON.parse(big);
+  return { ms: Math.round(performance.now() - s), x: x > 0 };
+}
+
+$('go').onclick = async () => {
+  const go = $('go'); go.disabled = true; const label = $('t-go'); label.textContent = say('run') + '…';
+  $('out').hidden = false; const tb = $('tbl').tBodies[0]; tb.innerHTML = ''; $('sum').textContent = ''; $('line').textContent = '';
+  const total = 2 + REGIONS.length; const rows = []; const add = (name, r) => { rows.push([name, r]); $('status').textContent = say('run') + ': ' + rows.length + ' / ' + total; const tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td class="n"></td><td class="n"></td>'; tr.children[0].textContent = name.split(' (')[0]; tr.children[1].textContent = r.ms == null ? say('fail') : r.ms; tr.children[1].className = 'n ' + (r.ms == null ? 'bad' : ''); tr.children[2].textContent = r.first == null ? '' : r.first; tb.appendChild(tr); };
+  const nav = performance.getEntriesByType('navigation')[0] || {};
+  add('Askolar (this site)', await series(new URL('manifest.webmanifest', location.href).href, 7, false));
+  const sb = await supabaseUrl(); if (sb) add('Database (Supabase)', await series(sb + '/auth/v1/health', 7));
+  for (const [city, code] of REGIONS) add(city + ' (' + code + ')', await series('https://dynamodb.' + code + '.amazonaws.com/ping', 5));
+  const d = await download(); const c = cpu(); const cn = navigator.connection || {};
+  const best = rows.filter(r => /\(eu-|\(ap-|\(me-|\(il-|\(af-|\(us-/.test(r[0]) && r[1].ms != null).sort((a, b) => a[1].ms - b[1].ms)[0];
+  const lines = [
+    'Askolar speed test, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+    'Phone: ' + (navigator.userAgent.match(/\(([^)]*)\)/) || [, ''])[1].slice(0, 70) + ' | cores ' + (navigator.hardwareConcurrency || '?') + ' | memory ' + (navigator.deviceMemory || '?') + ' GB',
+    'Network: ' + (cn.type || '?') + ' ' + (cn.effectiveType || '?') + ' | reported downlink ' + (cn.downlink != null ? cn.downlink + ' Mbps' : '?') + ' | reported rtt ' + (cn.rtt != null ? cn.rtt + ' ms' : '?') + ' | data saver ' + (cn.saveData ? 'on' : 'off'),
+    'Protocol: ' + (nav.nextHopProtocol || '?') + ' | language ' + (navigator.language || '?'),
+    '--- round trip in ms (median of the tries after the first | the first try, which includes DNS and TLS)',
+    ...rows.map(r => r[0].padEnd(28) + String(r[1].ms == null ? 'no answer' : r[1].ms).padStart(6) + '  |' + String(r[1].first == null ? '' : r[1].first).padStart(6)),
+    '--- download of 3 site files: ' + (d ? d.kb + ' KB in ' + d.seconds + ' s = ' + d.kbps + ' kbit/s (' + d.counted + ')' : 'not measured (open this page from the website, not from a file)'),
+    '--- this phone runs the JavaScript test in ' + c.ms + ' ms (a recent laptop: about 40 ms)'
+  ];
+  $('sum').textContent = lines.join('\n');
+  $('line').innerHTML = best ? '<b class="ok"></b>' : ''; if (best) $('line').firstChild.textContent = '\u2713 ' + best[0] + ' ' + best[1].ms + ' ms';
+  $('status').textContent = say('done'); label.textContent = say('done'); go.disabled = false; go.querySelector('span').textContent = say('go');
+};
+$('copy').onclick = async () => { const txt = $('sum').textContent; try { await navigator.clipboard.writeText(txt); } catch (e) { document.querySelector('details').open = true; const r = document.createRange(); r.selectNodeContents($('sum')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (er) {} }
+  $('t-copy').textContent = say('copied'); setTimeout(() => $('t-copy').textContent = say('copy'), 1800); };
+})();
+</script>
+</body>
+</html>

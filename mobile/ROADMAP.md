@@ -1,5 +1,7 @@
 # Askolar mobile: the road from the Flutter app to the full Askolar system
 
+> **Order of work (2026-12-25):** the order of phases is now **Plan C**, in `docs/restructure/` (start with `4-decisions.md` and `progress.md`). This file stays as the plan for the Flutter parts, which Plan C schedules in its Phase 8. Plan C also limits the app to the phone-first products and says to stop rewriting labs in Dart.
+
 **What "final functionality" means here.** Every task a person can do on the Askolar website can be done from the app, in one of three ways, chosen by what suits a phone:
 
 - **N, native:** a full screen in the app. For the daily, short, on-the-move work: the student day, parents, tutor search and requests, competitions, books, notifications, quick jobs for teachers, tutors and school admins, and the labs that work well on a phone.
