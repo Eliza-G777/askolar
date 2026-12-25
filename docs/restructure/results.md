@@ -11,7 +11,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | 2. Build step and website speed | Done and live; page timing not yet re-measured (below) |
 | 3. Contracts and one data layer | Done, except type checking of the JavaScript and error codes (below) |
 | 4. Database for scale | Two parts done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools (migrations wait for you); and the website asks for each thing once per screen. Whole-screen database functions and summary tables are not built |
-| 5. API and queue | Started: a child's tutor request now waits for a parent (database, website, the phone's Home line). The `api/` service and worker are not built |
+| 5. API and queue | Built and tested here, **not deployed**: the Edge Functions `api` and `worker` (`backend/supabase/functions/`), the queue, limits and repeat protection (migration `20270111120000`), the under-18 tutor rule. Not moved: the AI tutor, `/api/config`. The apps still call Netlify |
 | 6 and 7 | Started: preview cards for shared competition and certificate links, a runbook (`docs/runbook.md`), and a rule that skips deploys which change nothing. Not done: school web addresses, staging, monitoring, backups |
 | 8. The phone app on the new base | Well under way: every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Store release, push, sending later and low-data mode are not done |
 | 9 to 11 | Not started |
@@ -137,7 +137,8 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`, and it still did at 09:03. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. The later fixes, the website sign-out fix among them, were pushed to GitHub at about 08:50 (`e595ea9`) and are not live yet. Once the account is sorted, if the site comes back with an old version, use Netlify → Deploys → Trigger deploy.
 1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
-2. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
-3. Open `/speedtest.html` on your phone and ask others in Ethiopia to do the same.
-4. For push notifications later: Firebase and Apple developer accounts.
-5. Ask whoever reviews the Amharic and Afaan Oromoo to look at one word: a competition's "Enter" button reads the same as "Sign in" in both languages.
+2. To switch to the new API server (not needed for anything to keep working): follow `backend/supabase/functions/api/README.md`. Then tell me, and I will point the website and app at it.
+3. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
+4. Open `/speedtest.html` on your phone and ask others in Ethiopia to do the same.
+5. For push notifications later: Firebase and Apple developer accounts.
+6. Ask whoever reviews the Amharic and Afaan Oromoo to look at one word: a competition's "Enter" button reads the same as "Sign in" in both languages.

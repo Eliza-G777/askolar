@@ -83,6 +83,8 @@ jobs:
         run: node tests/tools/card_test.mjs
       - name: Push sender rules (which links travel, what each Firebase answer means)
         run: node tests/tools/push_test.mjs
+      - name: API server and worker (with a pretend Supabase)
+        run: node tests/tools/api_test.mjs
       - name: Every database call and shared rule matches the contract (packages/contracts)
         run: node tests/contracts/check_calls.mjs && node tests/contracts/check_rules.mjs
       - name: Install the browser

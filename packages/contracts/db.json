@@ -1115,6 +1115,56 @@
     "updated_at"
    ]
   },
+  "idempotency_keys": {
+   "kind": "table",
+   "columns": {
+    "person": "text",
+    "key": "text",
+    "request_hash": "text",
+    "status": "integer",
+    "response": "jsonb",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "person",
+    "key",
+    "request_hash",
+    "created_at"
+   ]
+  },
+  "jobs": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "lane": "text",
+    "kind": "text",
+    "payload": "jsonb",
+    "requested_by": "uuid",
+    "status": "text",
+    "attempts": "integer",
+    "max_attempts": "integer",
+    "run_at": "timestamp with time zone",
+    "locked_by": "text",
+    "locked_until": "timestamp with time zone",
+    "result": "jsonb",
+    "last_error": "text",
+    "idem_key": "text",
+    "created_at": "timestamp with time zone",
+    "finished_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "lane",
+    "kind",
+    "payload",
+    "requested_by",
+    "status",
+    "attempts",
+    "max_attempts",
+    "run_at",
+    "created_at"
+   ]
+  },
   "lab_progress": {
    "kind": "table",
    "columns": {
@@ -1654,6 +1704,19 @@
     "status",
     "attempts",
     "created_at"
+   ]
+  },
+  "rate_limits": {
+   "kind": "table",
+   "columns": {
+    "key": "text",
+    "window_start": "timestamp with time zone",
+    "hits": "integer"
+   },
+   "notNull": [
+    "key",
+    "window_start",
+    "hits"
    ]
   },
   "ratings": {
@@ -2217,6 +2280,23 @@
     "definer": true
    }
   ],
+  "add_job": [
+   {
+    "args": [
+     "p_kind",
+     "p_payload",
+     "p_idem"
+    ],
+    "types": [
+     "text",
+     "jsonb",
+     "text"
+    ],
+    "required": 3,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "advance_competition": [
    {
     "args": [
@@ -2303,6 +2383,15 @@
      "boolean"
     ],
     "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "api_cleanup": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
     "returns": "void",
     "definer": true
    }
@@ -2562,6 +2651,23 @@
     "types": [],
     "required": 0,
     "returns": "certificates",
+    "definer": true
+   }
+  ],
+  "claim_jobs": [
+   {
+    "args": [
+     "p_worker",
+     "p_n",
+     "p_lease_seconds"
+    ],
+    "types": [
+     "text",
+     "integer",
+     "integer"
+    ],
+    "required": 1,
+    "returns": "jobs",
     "definer": true
    }
   ],
@@ -3371,6 +3477,36 @@
     "definer": true
    }
   ],
+  "enqueue_certificates": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "enqueue_report_cards": [
+   {
+    "args": [
+     "p_term",
+     "p_section",
+     "p_publish"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "enter_competition": [
    {
     "args": [
@@ -3522,6 +3658,42 @@
     ],
     "required": 2,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "idem_begin": [
+   {
+    "args": [
+     "p_person",
+     "p_key",
+     "p_hash"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "idem_finish": [
+   {
+    "args": [
+     "p_person",
+     "p_key",
+     "p_status",
+     "p_response"
+    ],
+    "types": [
+     "text",
+     "text",
+     "integer",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -3708,6 +3880,19 @@
     ],
     "required": 1,
     "returns": "integer",
+    "definer": true
+   }
+  ],
+  "job_status": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -4748,6 +4933,23 @@
     "definer": true
    }
   ],
+  "rate_hit": [
+   {
+    "args": [
+     "p_key",
+     "p_seconds",
+     "p_max"
+    ],
+    "types": [
+     "text",
+     "integer",
+     "integer"
+    ],
+    "required": 3,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
   "rating_details": [
    {
     "args": [
@@ -5000,6 +5202,21 @@
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "run_job": [
+   {
+    "args": [
+     "p_id",
+     "p_worker"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "text",
     "definer": true
    }
   ],

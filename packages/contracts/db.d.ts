@@ -55,6 +55,8 @@ export interface Tables {
   exams: { id: string; title: string; subject_id: string; grade: string; description: string; time_limit: number; pass_mark: number; max_attempts: number; published: boolean; created_by: string | null; created_at: string; updated_at: string; school_id: string | null };
   family_codes: { code: string; student_id: string; created_by: string | null; created_at: string; expires_at: string; used_by: string | null; used_at: string | null };
   guardianships: { id: string; guardian_id: string; student_id: string; relation: string; status: string; approved_by: string | null; created_at: string; updated_at: string };
+  idempotency_keys: { person: string; key: string; request_hash: string; status: number | null; response: Json | null; created_at: string };
+  jobs: { id: string; lane: string; kind: string; payload: Json; requested_by: string; status: string; attempts: number; max_attempts: number; run_at: string; locked_by: string | null; locked_until: string | null; result: Json | null; last_error: string | null; idem_key: string | null; created_at: string; finished_at: string | null };
   lab_progress: { user_id: string; lab_id: string; subject_id: string; seconds: number; interactions: number; completed: boolean; first_at: string; last_at: string };
   lab_reports: { id: string; user_id: string; lab_id: string; title: string; hypothesis: string; method: string; results: Json; conclusion: string; shared: boolean; created_at: string; updated_at: string };
   labs: { id: string; subject_id: string; kind: string; title: string; level: string; blurb: string; instructions: string; embed_url: string; position: number; published: boolean; created_at: string; starter_code: string; tests: string; branch: string };
@@ -78,6 +80,7 @@ export interface Tables {
   profiles: { id: string; username: string; full_name: string; role: string; grade: string; created_at: string; via: string; age_band: string | null; independent: boolean; school_id: string | null; interests: string[] | null; is_demo: boolean; lang: string | null };
   projects: { id: string; user_id: string; kind: string; title: string; notes: string; data: Json; is_public: boolean; updated_at: string; created_at: string };
   push_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
+  rate_limits: { key: string; window_start: string; hits: number };
   ratings: { id: string; target_type: string; target_id: string; user_id: string; stars: number; comment: string; created_at: string; updated_at: string };
   report_cards: { id: string; school_id: string; term_id: string; user_id: string; homeroom_comment: string; principal_comment: string; published: boolean; published_at: string | null; updated_by: string | null; updated_at: string };
   reports: { id: string; reporter_id: string | null; target_type: string; target_id: string; target_label: string; target_link: string; school_id: string | null; reason: string; details: string; status: string; resolution: string; handled_by: string | null; handled_at: string | null; created_at: string };
@@ -103,12 +106,14 @@ export interface Tables {
 export interface FunctionArgs {
   accept_tutor_agreement: Record<string, never>;
   add_competition_judge: { p_comp: string; p_username: string };
+  add_job: { p_kind: string; p_payload: Json; p_idem: string };
   advance_competition: { p_comp: string; p_top: number };
   advance_competition_pick: { p_comp: string; p_units: string[] };
   advance_one: { p_from: string; p_to: string; p_unit: string };
   ai_take: { p_user: string };
   answer_child_tutor_request: { p_id: string; p_ok: boolean };
   answer_manual_payment: { p_payment: string; p_received: boolean };
+  api_cleanup: Record<string, never>;
   approve_school_request: { p_request: string; p_slug: string; p_name?: string };
   arena_prize_route: { p_user: string; p_school: string };
   arena_short_name: { p: string };
@@ -127,6 +132,7 @@ export interface FunctionArgs {
   child_overview: { p_student: string };
   choose_account: { p_kind: string; p_code?: string; p_school?: string; p_details?: Json };
   claim_certificates: Record<string, never>;
+  claim_jobs: { p_worker: string; p_n?: number; p_lease_seconds?: number };
   claim_manual_payment: { p_payment: string };
   class_channel_role: { p_topic: string };
   class_leaderboard: { p_class: string };
@@ -187,6 +193,8 @@ export interface FunctionArgs {
   display_name: { p_user: string };
   display_name_for: { p_user: string; p_viewer: string };
   end_classroom: { p_lesson: string };
+  enqueue_certificates: { p_comp: string };
+  enqueue_report_cards: { p_term: string; p_section?: string; p_publish?: boolean };
   enter_competition: { p_comp: string; p_for?: string; p_club?: string };
   entry_begun: { e: string };
   family_school: { p_limit?: number };
@@ -199,6 +207,8 @@ export interface FunctionArgs {
   hand_in_upload_ok: { p_name: string };
   has_contact_details: { p: string };
   has_school_role: { p_school: string; p_roles: string[] };
+  idem_begin: { p_person: string; p_key: string; p_hash: string };
+  idem_finish: { p_person: string; p_key: string; p_status?: number; p_response?: Json };
   in_competition_team: { p_team: string };
   in_tutor_request: { p_request: string };
   invite_tutor_course: { p_course: string; p_request: string };
@@ -215,6 +225,7 @@ export interface FunctionArgs {
   is_teacher_role: Record<string, never>;
   is_tutor: Record<string, never>;
   issue_competition_certificates: { p_comp: string };
+  job_status: { p_id: string };
   join_class: { p_code: string };
   join_classroom: { p_lesson: string };
   join_community: { p_community: string };
@@ -300,6 +311,7 @@ export interface FunctionArgs {
   publish_report_cards: { p_term: string; p_section?: string; p_publish?: boolean };
   purge_expired_files: Record<string, never>;
   rate: { p_type: string; p_target: string; p_stars: number; p_comment?: string };
+  rate_hit: { p_key: string; p_seconds: number; p_max: number };
   rating_details: { p_type: string; p_target: string };
   rating_summary: { p_type: string; p_ids?: string[] };
   record_payment_result: { p_tx_ref: string; p_paid: boolean; p_provider_ref?: string; p_amount_minor?: number; p_currency?: string };
@@ -315,6 +327,7 @@ export interface FunctionArgs {
   reset_class_code: { p_class: string };
   reset_teacher_code: { p_school: string };
   resolve_report: { p_id: string; p_status: string; p_resolution?: string };
+  run_job: { p_id: string; p_worker: string };
   save_attendance: { p_section: string; p_day: string; p_rows: Json };
   save_board: { p_lesson: string; p_data: Json };
   save_course: { p_course: Json; p_lessons: Json; p_assignments: Json };

@@ -1,0 +1,17 @@
+{
+  "note": "The API answers every failure as {code, message, retry_after}. Apps show their own text for each code.",
+  "codes": {
+    "unauthenticated": 401,
+    "forbidden": 403,
+    "age_rule": 403,
+    "not_found": 404,
+    "invalid": 422,
+    "conflict": 409,
+    "too_large": 413,
+    "payment_failed": 402,
+    "rate_limited": 429,
+    "not_enabled": 503,
+    "unavailable": 503,
+    "server_error": 500
+  }
+}
