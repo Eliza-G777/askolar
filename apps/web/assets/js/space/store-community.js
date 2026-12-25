@@ -61,6 +61,7 @@ const live = s => {
 };
 
 /* ---------- DEMO (the same rules, in this browser) ---------- */
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const S = s._space, { save, uid, nowISO, schoolOf, staffIn } = S, me = () => S.me();
   const D = () => { const d = S.db(); ['communities', 'community_members', 'community_requests', 'community_posts', 'community_comments', 'community_likes'].forEach(k => { d[k] = d[k] || []; }); return d; };
@@ -168,6 +169,7 @@ const demo = s => {
       if (hidden && x.author_id !== me().id) notify(x.author_id, 'community.hidden', `Something you wrote in ${c.name} was hidden`, String(reason).trim() || 'Talk to a club leader or a teacher if you have a question.', '#community/' + c.slug); })
   };
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => {

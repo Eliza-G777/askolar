@@ -20,6 +20,7 @@ const live = s => { const { sb, q, rpc } = s._space; return {
   async activityKey(aid) { const r = await q(sb().from('assignment_keys').select('answers').eq('assignment_id', aid)); return (r[0] || {}).answers || {}; },
   submitActivity: (aid, answer, quiz, done) => rpc('submit_activity', { p_assignment: aid, p_answer: answer, p_quiz: quiz || {}, p_done: done || {} })
 }; };
+/* @demo-only const demo = () => ({}); */
 const demo = s => { const S = s._space, { db, save } = S, me = () => S.me();
   const run = f => { try { const v = f(); save(); return Promise.resolve(JSON.parse(JSON.stringify(v === undefined ? null : v))); } catch (e) { return Promise.reject(e); } };
   const A = id => (db().assignments || []).find(a => a.id === id);
@@ -37,6 +38,7 @@ const demo = s => { const S = s._space, { db, save } = S, me = () => S.me();
       Object.assign(sub, { answer: String(answer || ''), submitted_at: S.nowISO(), auto_score: mx ? sc : null, auto_max: mx ? mx : null, steps_done: d });
       return { score: mx ? sc : null, max: mx ? mx : null, done: d }; })
   }; };
+/* @end-demo-only */
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };
 })();

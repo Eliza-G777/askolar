@@ -97,6 +97,7 @@ const live = s => {
 };
 
 /* ---------- DEMO ---------- */
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const S = s._space, { db, save, uid, nowISO, schoolOf, staffIn } = S, me = () => S.me();
   const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -251,6 +252,7 @@ const demo = s => {
       E_(c.id).filter(x => x === e || (e.team_id && x.team_id === e.team_id)).forEach(x => { Object.assign(x, { score: n, max_score: 100, feedback: String(feedback || '').slice(0, 1000), status: 'judged' }); tell(x.user_id, 'competition.judged', 'Your entry was judged', c.title, '#competition/' + c.id); }); })
   };
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };

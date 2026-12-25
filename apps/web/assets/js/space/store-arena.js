@@ -72,6 +72,7 @@ const live = s => {
 };
 
 /* ---------- DEMO ---------- */
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const X = s._arena; if (!X) return {};
   const { S, T, C, E_, myE, units, team, organizes, visible, school, short, begun, myRows, tell, log, chain, newCode, orgOnly, canCompete, run, isPA, mayHost } = X;
@@ -312,6 +313,7 @@ const demo = s => {
   const reload = s.reloadSamples; if (reload) s.reloadSamples = async function () { const r = await reload.apply(this, arguments); try { db().arena_seeded = false; seedCup(); } catch (e) {} return r; };
   return api;
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };

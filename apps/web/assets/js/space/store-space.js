@@ -136,6 +136,7 @@ const defaultPrefs = () => Object.fromEntries(NOTIFY_GROUPS.map(g => [g, { in_ap
 STEM.handoffLink = (hash = location.hash) => { const h = String(hash || '').split('?')[0]; return STEM.APP_LINK.test(h) ? h : '#dashboard'; };
 
 /* ---------- DEMO (this browser) ---------- */
+/* @demo-only const demo = () => ({}), demoTriggers = () => {}; */
 const demo = s => {
   const { db, save, uid, nowISO, schoolOf, staffIn } = s._space, me = () => s._space.me();
   const D = () => { const d = db(); d.schools = d.schools || [{ ...SCHOOL }]; d.schools.forEach(x => { Object.keys(SCHOOL).forEach(k => { if (x[k] === undefined) x[k] = JSON.parse(JSON.stringify(SCHOOL[k])); }); });
@@ -282,6 +283,7 @@ const demoTriggers = s => {
   });
   wrap('saveSettings', ([key]) => { STEM.demoAudit('settings.update', 'setting', key, {}); });
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => {

@@ -74,6 +74,7 @@ const live = s => {
 };
 
 /* ---------- DEMO ---------- */
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const S = s._space, { db, save, uid, nowISO, schoolOf, staffIn, teaches } = S, me = () => S.me();
   const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -200,6 +201,7 @@ const demo = s => {
         classes: (d.classes || []).filter(c => !c.archived && !demoSchools.has(c.school_id)).length, tutor_requests: (d.tutor_requests || []).length }; })
   };
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };

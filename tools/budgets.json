@@ -1,7 +1,7 @@
 {
-  "why": "Set just above the sizes of 2026-12-25 (Plan C Phase 2). The brief's target for scripts on the first screen is 300 KB; loading page code only when it is opened is how it gets there.",
+  "why": "The brief's target for scripts on the first screen is 300 KB, met on 2026-12-25 by leaving the demo's sample data out of it (@demo-only in the data layer). The other limits sit just above the sizes of that day.",
   "limitsKB": {
-    "first visit scripts": 355,
+    "first visit scripts": 300,
     "largest script file": 90,
     "stylesheets": 52,
     "largest language pack": 30

@@ -5,6 +5,14 @@
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
 STEM.configSource = await STEM.resolveConfig();
+// The built site leaves the sample data out of what a live visitor downloads. The demo, and a visit with no server, fetch it now.
+if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey)) {
+  try { await STEM.loadScript(window.STEM_DEMO).catch(() => STEM.loadScript(window.STEM_DEMO)); }
+  catch (e) {
+    document.body.insertAdjacentHTML('afterbegin', '<div role="alert" style="padding:14px;text-align:center">Askolar could not load fully. Check your internet, then <a href="" onclick="location.reload();return false">try again</a>.</div>');
+    return;
+  }
+}
 STEM.store = STEM.makeStore();
 if (STEM.store.mode !== 'unavailable') STEM.shareReads(STEM.store);
 { const signIn = STEM.store.signIn; if (signIn) STEM.store.signIn = (...a) => { if (STEM.labsMenu) STEM.labsMenu.forget(); return signIn.apply(STEM.store, a); }; }

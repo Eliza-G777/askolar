@@ -62,6 +62,7 @@ const blobPut = async (k, b) => { const d = await idb(); return new Promise((res
 const blobGet = async k => { const d = await idb(); return new Promise((res, rej) => { const r = d.transaction('blobs').objectStore('blobs').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); };
 const blobDel = async k => { const d = await idb(); return new Promise(res => { const t = d.transaction('blobs', 'readwrite'); t.objectStore('blobs').delete(k); t.oncomplete = () => res(); t.onerror = () => res(); }); };
 
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const S = s._space, db = () => S.db(), me = () => S.me(), { save, uid, nowISO } = S;
   const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -147,6 +148,7 @@ const demo = s => {
     }
   };
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };

@@ -70,6 +70,7 @@ const live = s => {
 };
 
 /* ---------- DEMO ---------- */
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const { db, save, uid, nowISO } = s._space, me = () => s._space.me();
   const copy = v => JSON.parse(JSON.stringify(v));
@@ -228,6 +229,7 @@ const demo = s => {
         if (STEM.demoAudit) STEM.demoAudit('tutor.' + t.status, 'tutor', userId, { username: U(userId).username }, null); } })
   };
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => {

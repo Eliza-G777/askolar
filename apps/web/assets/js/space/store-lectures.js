@@ -91,6 +91,7 @@ const live = s => {
 };
 
 /* ---------- DEMO ---------- */
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const S = s._space, db = () => S.db(), me = () => S.me(), { uid, nowISO } = S;
   const base = { getCourse: s.getCourse.bind(s), listCourses: s.listCourses.bind(s), saveCourse: s.saveCourse.bind(s), deleteCourse: s.deleteCourse.bind(s), completeLesson: s.completeLesson.bind(s) };
@@ -244,6 +245,7 @@ const demo = s => {
     deleteAnnouncement: id => run(() => { const a = T().course_announcements.find(x => x.id === id); if (!a || !staffOf(course(a.course_id))) throw new Error('Not allowed'); T().course_announcements = T().course_announcements.filter(x => x.id !== id); })
   };
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };

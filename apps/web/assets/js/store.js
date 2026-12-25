@@ -33,6 +33,7 @@ const callApi = STEM.callApi = async (url, body, token, what = 'The server') => 
 };
 
 /* =================================================================== DEMO */
+/* @demo-only function demoStore() { return {}; } */
 function demoStore() {
   const KEY = 'dscDemoDB_v8', SKEY = 'dscDemoSession';
   let db;
@@ -492,6 +493,7 @@ function demoStore() {
     })
   };
 }
+/* @end-demo-only */
 
 /* =================================================================== LIVE (Supabase) */
 function liveStore() {

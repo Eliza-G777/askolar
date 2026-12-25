@@ -39,6 +39,7 @@ const live = s => ({
   async unshareBook(id) { try { await s._space.rpc('library_unshare', { p_id: id }); } catch (e) { throw need(e); } },
   async bookFileUrl(b) { const r = await s._space.sb().storage.from('library-files').createSignedUrl(b.file_path, 3600); if (r.error) throw r.error; return r.data.signedUrl; }
 });
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const { db, me, save, uid, nowISO } = s._space, shared = () => (db().library_shared = db().library_shared || []);
   return {
@@ -58,6 +59,7 @@ const demo = s => {
     async bookFileUrl(b) { const f = await idbDo('readonly', st => st.get(b.id)); if (!f) throw new Error('This PDF is no longer stored in this browser'); return URL.createObjectURL(f); }
   };
 };
+/* @end-demo-only */
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };
 })();

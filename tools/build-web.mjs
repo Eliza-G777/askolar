@@ -97,10 +97,23 @@ for (const src of order) {
   if (g) groups.push({ name: g[0], files: [] });
   groups.at(-1).files.push(src);
 }
+// The sample data of the demo, marked in the store files between `/* @demo-only <stub> */` and `/* @end-demo-only */`, is left out of
+// what a live visitor downloads: the stub stands in its place. The demo, and a visit while the server cannot be reached, fetch one more
+// file with every store file whole (assets/js/app.js), which sets the data layer up again from the start, in the same order.
+const DEMO_PART = /\/\* @demo-only ([\s\S]*?) \*\/[\s\S]*?\/\* @end-demo-only \*\//g;
+const forLive = (code, file) => {
+  const parts = (code.match(/\/\* @demo-only /g) || []).length;
+  if (parts !== (code.match(/\/\* @end-demo-only \*\//g) || []).length || parts !== (code.match(DEMO_PART) || []).length) fail(file + ': the @demo-only marks do not pair up');
+  return code.replace(DEMO_PART, (_, stub) => stub);
+};
+const layers = order.filter(f => /^STEM\.makeStore = /m.test(read(f)));
+if (layers[0] !== 'assets/js/store.js') fail('the data layer no longer starts at assets/js/store.js');
+for (const f of order) if (read(f).includes('@demo-only') && !layers.includes(f)) fail(f + ' has a demo part but adds nothing to the data layer');
+const demoPath = named('demo', 'js', layers.map(f => minifyJs(read(f), f)).join(';\n'));
 // a ; between files: without it, one file ending in ) and the next starting with ( would join into a call
-const bundles = groups.map(g => ({ ...g, path: named(g.name, 'js', g.files.map(f => minifyJs(read(f), f)).join(';\n')) }));
+const bundles = groups.map(g => ({ ...g, path: named(g.name, 'js', g.files.map(f => minifyJs(forLive(read(f), f), f)).join(';\n')) }));
 const packPaths = Object.fromEntries(Object.entries(packs).map(([l, files]) => [l, named('lang-' + l, 'js', files.map(f => minifyJs(read(f), f)).join(';\n'))]));
-const tags = [`<script>window.STEM_PACKS=${JSON.stringify(packPaths)}</script>`, ...bundles.map(b => `<script src="${b.path}"></script>`)].join(nl) + nl;
+const tags = [`<script>window.STEM_PACKS=${JSON.stringify(packPaths)};window.STEM_DEMO=${JSON.stringify(demoPath)}</script>`, ...bundles.map(b => `<script src="${b.path}"></script>`)].join(nl) + nl;
 html = html.slice(0, body[0].index) + tags + html.slice(body.at(-1).index + body.at(-1)[0].length);
 if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built');
 put('index.html', html);
@@ -124,6 +137,7 @@ let total = 0;
 for (const b of bundles) { const t = readFileSync(join(OUT, b.path), 'utf8'), n = br(t); total += n; console.log(`${b.path.padEnd(28)} ${kb(t.length)} raw ${kb(n)} br  (${b.files.length} files)`); }
 for (const p of Object.values(packPaths)) { const t = readFileSync(join(OUT, p), 'utf8'); console.log(`${p.padEnd(28)} ${kb(t.length)} raw ${kb(br(t))} br  (when its language is used)`); }
 console.log(`${'scripts together'.padEnd(28)} ${''.padStart(11)} ${''.padStart(3)}${kb(total)} br`);
+{ const t = readFileSync(join(OUT, demoPath), 'utf8'); console.log(`${demoPath.padEnd(28)} ${kb(t.length)} raw ${kb(br(t))} br  (only for the demo, or with no server)`); }
 console.log(`${cssPath.padEnd(28)} ${kb(css.length)} raw ${kb(br(css))} br`);
 console.log(`${String(fonts.size).padEnd(2)} fonts, each downloaded only when a page uses its characters`);
 console.log(`built ${relative(ROOT, OUT) || OUT}: ${files.length} files in the offline list, version ${version}`);

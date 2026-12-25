@@ -13,11 +13,12 @@ const ordered = list => (list || []).slice().sort((a, b) => !!a.is_demo - !!b.is
 const PASS = 'demo1234';
 STEM.demoLogins = sc => STEM.store.mode === 'demo' && sc && sc.is_demo && STEM.PILOT
   ? `<p class="demologins"><span>Open it as:</span>${((STEM.PILOT.find(s => s.id === sc.id) || {}).people || []).map(p => `<button type="button" class="btn ghost sm" data-demo-login="${E(p.username)}">${E(p.name.split(' ')[0])} <small>${E(p.role === 'teacher' ? p.admin ? 'School admin' : 'Teacher' : p.section || 'Student')}</small></button>`).join('')}</p>` : '';
-document.addEventListener('click', async e => {
+if (!STEM.demoClicks) document.addEventListener('click', STEM.demoClicks = async e => {
   const b = e.target.closest && e.target.closest('[data-demo-login]'); if (!b || STEM.store.mode !== 'demo') return;
   try { await STEM.store.signIn(b.dataset.demoLogin, PASS); location.hash = 'dashboard'; } catch (er) { STEM.ui.toast(STEM.ui.err(er), 'bad'); }
 });
 
+/* @demo-only const seed = () => {}; STEM.demoSampleCounts = () => ({}); */
 // Puts the pilot schools into this browser's demo data, once. Rows have the same ids as in the live loader.
 // Loads the sample data. Safe to run again: every row is saved under its fixed id (the same ids as the live loader), so a second run
 // replaces the same rows and adds none. `again` loads it even though it was loaded before (Administration → Demo sample data).
@@ -101,6 +102,7 @@ const seed = (s, again) => {
 STEM.demoSampleCounts = s => { const d = s._space.db(), mine = r => r && r.is_demo, n = k => (d[k] || []).length;
   const ids = new Set((STEM.PILOT || []).map(x => x.id)), inDemo = k => (d[k] || []).filter(r => ids.has(r.school_id)).length;
   return { loaded: !!d.pilot_seeded, schools: ids.size && (d.schools || []).filter(x => ids.has(x.id)).length, people: (d.users || []).filter(mine).length, courses: inDemo('courses'), classes: inDemo('classes'), competitions: inDemo('competitions'), teams: n('competition_teams') && (d.competition_teams || []).filter(t => ids.has(t.school_id)).length }; };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => {

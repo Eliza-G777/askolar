@@ -21,6 +21,7 @@ const live = s => {
 };
 
 /* ---------- DEMO ---------- */
+/* @demo-only const demo = () => ({}); */
 const demo = s => {
   const S = s._space, db = () => S.db(), me = () => S.me(), { save, uid, nowISO } = S;
   const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
@@ -125,6 +126,7 @@ const demo = s => {
       return run(d => { d.course_members = d.course_members.filter(m => m.course_id !== id); if (c) { who.forEach(u => notify(u, 'tutor.course.closed', 'A tutor course was closed', c.title, '#my/tutors/places')); audit('tutor.course.delete', c, { title: c.title }); } }); }
   };
 };
+/* @end-demo-only */
 
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };
