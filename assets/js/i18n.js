@@ -292,6 +292,7 @@ STEM.i18n = {
     if (STEM.brand) STEM.brand.apply();
     if (STEM.fitNav) requestAnimationFrame(STEM.fitNav);
     if (STEM.renderTabbar) STEM.renderTabbar();
+    if (STEM.syncLanguage) STEM.syncLanguage();
   },
   dict: AM,
   dicts: DICTS

@@ -207,5 +207,17 @@ Object.assign(STEM.i18n.dict, {
   'The class has ended': 'ክፍሉ አብቅቷል', 'The class is live': 'ክፍሉ በቀጥታ ላይ ነው', 'Watch': 'ተመልከት',
   'Loading competitions…': 'ውድድሮችን በመጫን ላይ…',
 });
+Object.assign(STEM.i18n.dict, {
+  // notification settings and "open on my computer" (Askolar 3.4)
+  'School and classes': 'ትምህርት ቤት እና ክፍሎች', 'Marked work, class posts, lectures, notices and clubs': 'የተመረመሩ ሥራዎች፣ የክፍል መልዕክቶች፣ ንግግሮች፣ ማሳወቂያዎች እና ክበቦች',
+  'Requests, messages, sessions and tutor courses': 'ጥያቄዎች፣ መልዕክቶች፣ ትምህርቶች እና የአስተማሪ ኮርሶች', 'Teams, judging and prizes': 'ቡድኖች፣ ዳኝነት እና ሽልማቶች',
+  'Family': 'ቤተሰብ', 'Linked children and parents': 'የተገናኙ ልጆች እና ወላጆች', 'In the app': 'በመተግበሪያው ውስጥ', 'On my phone': 'በስልኬ',
+  'Messages about your account, payments and safety always arrive.': 'ስለ መለያዎ፣ ክፍያዎች እና ደህንነት የሚመጡ መልዕክቶች ሁልጊዜ ይደርሱዎታል።',
+  'Phone alerts start working when the Askolar phone app turns them on. Your choice is saved now.': 'የስልክ ማሳወቂያዎች የአስኮላር የስልክ መተግበሪያ ሲያበራቸው መሥራት ይጀምራሉ። ምርጫዎ አሁን ተቀምጧል።',
+  'This needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase.': 'ይህ የቅርብ ጊዜውን የመረጃ ቋት ማዘመኛ ይፈልጋል። የጣቢያውን አስተዳዳሪ ALL_IN_ONE.sql በ Supabase እንዲያሄድ ይጠይቁ።',
+  'Open this page on my computer': 'ይህን ገጽ በኮምፒውተሬ ክፈት', 'Sent. Open Notifications on your computer to continue.': 'ተልኳል። ለመቀጠል በኮምፒውተርዎ ላይ ማሳወቂያዎችን ይክፈቱ።',
+  'Unknown kind of notification': 'የማይታወቅ የማሳወቂያ ዓይነት', 'That is not a page of Askolar': 'ይህ የአስኮላር ገጽ አይደለም',
+  'You have sent many pages in the last hour. Try again later': 'ባለፈው ሰዓት ብዙ ገጾችን ልከዋል። ቆይተው እንደገና ይሞክሩ',
+});
 STEM.AM_PATTERNS.push([/^(\d+) payments? to confirm$/, '$1 የሚያረጋግጡት ክፍያዎች'], [/^Fee for (.+)$/, 'የ$1 ክፍያ'], [/^(\d+) in the room$/, '$1 በክፍሉ ውስጥ']);
 })();

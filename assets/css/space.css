@@ -1465,10 +1465,16 @@ header.top{z-index:50}
 .acctset .seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--surface)}
 .acctset .seg button{border:0;border-radius:8px;min-width:40px;min-height:34px;background:none;color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
 .acctset .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
-.acctdark{position:relative;width:46px;height:26px;border:0;border-radius:99px;background:var(--line);cursor:pointer;padding:0}
-.acctdark i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
-.acctdark[aria-checked=true]{background:var(--ac)}.acctdark[aria-checked=true] i{transform:translateX(20px)}
-[dir=rtl] .acctdark[aria-checked=true] i{transform:translateX(-20px)}
+.acctdark,.nsw{position:relative;width:46px;height:26px;border:0;border-radius:99px;background:var(--line);cursor:pointer;padding:0}
+.acctdark i,.nsw i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.acctdark[aria-checked=true],.nsw[aria-checked=true]{background:var(--ac)}.acctdark[aria-checked=true] i,.nsw[aria-checked=true] i{transform:translateX(20px)}
+[dir=rtl] .acctdark[aria-checked=true] i,[dir=rtl] .nsw[aria-checked=true] i{transform:translateX(-20px)}
+/* notification settings: a row per kind, two switches (in the app, on my phone); the touch area is 44px tall */
+.nsw{border:0;border-radius:99px;background:var(--line);cursor:pointer;padding:0;flex:none}.nsw::after{content:"";position:absolute;inset:-9px -4px}
+.nsw:disabled{opacity:.55;cursor:wait}.nsw:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.nsws{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end}.nswl{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mut);min-height:44px}
+.nset .setrow{min-height:56px}.nmiss{color:var(--bad,#b3261e)}
+@media (max-width:520px){.nset .setrow{flex-direction:column;align-items:stretch}.nsws{justify-content:flex-start}}
 .acctpanel .acctout{color:#b91c1c}
 @media(min-width:761px){#acctBtn{display:flex;align-items:center;gap:8px;max-width:none}}
 #acctBtn .acctn{max-width:10ch}

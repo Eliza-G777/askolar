@@ -182,5 +182,17 @@ Object.assign(STEM.i18n.dicts.om, {
   // loading screens that are slow
   'Try again': 'Irra deebi’ii yaali', 'This page is taking longer than usual. The internet may be slow.': 'Fuulli kun yeroo idilee caalaa turaa jira. Interneetiin suuta jiraachuu danda’a.', 'Loading competitions…': 'Dorgommiiwwan fe’aa jira…',
 });
+Object.assign(STEM.i18n.dicts.om, {
+  // notification settings and "open on my computer" (Askolar 3.4)
+  'School and classes': 'Mana barumsaa fi kutaalee', 'Marked work, class posts, lectures, notices and clubs': 'Hojiiwwan sirraa’an, ergaawwan kutaa, leecturoota, beeksisawwan fi kilaboota',
+  'Requests, messages, sessions and tutor courses': 'Gaaffiiwwan, ergaawwan, yeroo barnootaa fi koorsiiwwan barsiisaa', 'Teams, judging and prizes': 'Gareewwan, murtii fi badhaasawwan',
+  'Family': 'Maatii', 'Linked children and parents': 'Daa’imman fi maatii wal-qabatan', 'In the app': 'Appii keessatti', 'On my phone': 'Bilbila koo irratti',
+  'Messages about your account, payments and safety always arrive.': 'Ergaawwan akkaawuntii kee, kaffaltii fi nageenya ilaallatan yeroo hunda sitti dhufu.',
+  'Phone alerts start working when the Askolar phone app turns them on. Your choice is saved now.': 'Beeksisni bilbilaa yeroo appiin bilbilaa Askolar banu hojjechuu jalqaba. Filannoon kee amma kuufameera.',
+  'This needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase.': 'Kun haaromsa kuusaa deetaa isa dhiyoo barbaada. Bulchaa saayitii ALL_IN_ONE.sql Supabase keessatti akka hojjetu gaafadhu.',
+  'Open this page on my computer': 'Fuula kana kompiitara koo irratti bani', 'Sent. Open Notifications on your computer to continue.': 'Ergameera. Itti fufuuf kompiitara kee irratti Beeksisawwan bani.',
+  'Unknown kind of notification': 'Gosa beeksisaa hin beekamne', 'That is not a page of Askolar': 'Kun fuula Askolar miti',
+  'You have sent many pages in the last hour. Try again later': 'Sa’aatii darbe keessa fuulawwan baay’ee ergiteetta. Booda irra deebi’ii yaali',
+});
 STEM.OM_PATTERNS.push([/^(\d+) payments? to confirm$/, 'Kaffaltiiwwan mirkaneessuu qabdu $1'], [/^Fee for (.+)$/, 'Kaffaltii $1 f'], [/^(\d+) in the room$/, 'Kutaa keessa $1']);
 })();

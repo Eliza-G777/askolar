@@ -80,7 +80,17 @@ const live = s => {
     async listCommunities(schoolId) { try { let x = sb().from('communities').select('*').eq('status', 'active').order('name'); if (schoolId) x = x.eq('school_id', schoolId); return await q(x); } catch (e) { return []; } },
     async getCommunity(slug) { try { const rows = await q(sb().from('communities').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return null; } },
     async myMemberships() { if (!me()) return []; try { return await q(sb().from('memberships').select('role,school_id,status').eq('user_id', me().id)); } catch (e) { return []; } },
-    async listNotifications(limit = 30) { if (!me()) return []; return q(sb().from('notifications').select('*').order('created_at', { ascending: false }).limit(limit)); },
+    // Texts come in the reader's language (my_notifications); before the database is updated the plain table still works
+    async listNotifications(limit = 30) { if (!me()) return [];
+      try { return await rpc('my_notifications', { p_limit: limit }); }
+      catch (e) { if (!/my_notifications|PGRST202|schema cache|could not find/i.test(String((e && e.message) || e))) throw e; return q(sb().from('notifications').select('*').order('created_at', { ascending: false }).limit(limit)); } },
+    async getNotifyPrefs() { const base = defaultPrefs(); if (!me()) return base;
+      try { (await q(sb().from('notification_prefs').select('grp,in_app,push'))).forEach(r => { if (base[r.grp]) base[r.grp] = { in_app: !!r.in_app, push: !!r.push }; }); } catch (e) { Object.defineProperty(base, '_missing', { value: true }); }
+      return base; },
+    async setNotifyPref(grp, v) { if (!NOTIFY_GROUPS.includes(grp)) throw new Error('Unknown kind of notification'); if (!me()) throw new Error('Please log in');
+      await q(sb().from('notification_prefs').upsert({ user_id: me().id, grp, in_app: v.in_app !== false, push: v.push !== false }, { onConflict: 'user_id,grp' })); },
+    async sendToMyComputer(link) { if (!HANDOFF_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar'); return rpc('send_to_my_computer', { p_link: link }); },
+    async setMyLanguage(lang) { if (!me()) return; return rpc('set_my_language', { p_lang: lang }); },
     async unreadCount() { if (!me()) return 0; const { count, error } = await sb().from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null); if (error) throw new Error(error.message); return count || 0; },
     async markNotificationsRead(ids) { return rpc('mark_notifications_read', { p_ids: ids && ids.length ? ids : null }); },
     async deleteNotification(id) { await q(sb().from('notifications').delete().eq('id', id)); },
@@ -99,6 +109,22 @@ const live = s => {
   };
 };
 
+/* ---------- Notification settings (the same grouping as the database function notification_group) ---------- */
+const NOTIFY_GROUPS = STEM.NOTIFY_GROUPS = ['school', 'tutors', 'compete', 'family'];
+STEM.notifyGroup = kind => {
+  const k = String(kind || '');
+  if (/^tutor\.course\.guardian/.test(k)) return 'system';   // a parent's approval for a child's course: never switched off
+  if (/^(tutor|session)/.test(k)) return 'tutors';
+  if (/^(competition|team|challenge|round)/.test(k)) return 'compete';
+  if (/^(family|guardian|child)/.test(k)) return 'family';
+  if (/^(assignment|class|classroom|community|course|lecture|exam|attendance|news|notice|school\.news|report|marks)/.test(k)) return 'school';
+  return 'system';   // account, school.ready, payment and the like
+};
+const defaultPrefs = () => Object.fromEntries(NOTIFY_GROUPS.map(g => [g, { in_app: true, push: true }]));
+const HANDOFF_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
+// A page address that is safe to send: the part before any "?" and only plain characters; the home page when nothing is left
+STEM.handoffLink = (hash = location.hash) => { const h = String(hash || '').split('?')[0]; return HANDOFF_LINK.test(h) ? h : '#dashboard'; };
+
 /* ---------- DEMO (this browser) ---------- */
 const demo = s => {
   const { db, save, uid, nowISO, schoolOf, staffIn } = s._space, me = () => s._space.me();
@@ -106,7 +132,8 @@ const demo = s => {
     d.school_pages = d.school_pages || []; d.school_secrets = d.school_secrets || { [SCHOOL.id]: 'TBRANA26' }; d.memberships = d.memberships || []; d.communities = d.communities || [{ ...CLUB }]; d.notifications = d.notifications || []; d.reports = d.reports || []; d.audit = d.audit || []; return d; };
   const copy = v => JSON.parse(JSON.stringify(v));
   const need = r => { const u = me(); if (!u) throw new Error('Please log in'); if (r === 'staff' && !['teacher', 'admin', 'educator'].includes(u.role)) throw new Error('Teachers only'); if (r === 'admin' && u.role !== 'admin') throw new Error('Admins only'); return u; };
-  const notify = (user_id, kind, title, body = '', link = '') => { if (user_id) D().notifications.unshift({ id: uid(), user_id, kind, title: String(title).slice(0, 200), body: String(body || '').slice(0, 1000), link, read_at: null, created_at: nowISO() }); };
+  const prefOf = (user_id, grp) => ((D().notify_prefs || {})[user_id] || {})[grp] || { in_app: true, push: true };
+  const notify = (user_id, kind, title, body = '', link = '') => { if (user_id && prefOf(user_id, STEM.notifyGroup(kind)).in_app !== false) D().notifications.unshift({ id: uid(), user_id, kind, title: String(title).slice(0, 200), body: String(body || '').slice(0, 1000), link, read_at: null, created_at: nowISO() }); };
   const audit = (action, target_type = '', target_id = '', details = {}, school_id = SCHOOL.id) => { const u = me(); D().audit.unshift({ id: (D().audit[0] || { id: 0 }).id + 1, at: nowISO(), actor_id: u ? u.id : null, actor_name: u ? u.username : 'server', action, target_type, target_id: String(target_id), school_id, details }); };
   const isAdminDemo = () => !!me() && me().role === 'admin';
   const schoolAdminOf = sid => isAdminDemo() || (!!me() && !!sid && schoolOf(me()) === sid && me().role === 'teacher' && D().memberships.some(m => m.user_id === me().id && m.school_id === sid && m.role === 'school_admin'));
@@ -165,6 +192,13 @@ const demo = s => {
       if (sid) { if (['admin', 'teacher', 'student'].includes(u.role)) out.push({ role: u.role === 'admin' ? 'school_admin' : u.role, school_id: sid }); if (u.role === 'teacher' && schoolAdminOf(sid)) out.push({ role: 'school_admin', school_id: sid }); }
       return out.map(m => ({ ...m, status: 'active' })); }),
     listNotifications: (limit = 30) => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id).slice(0, limit) : []; }),
+    getNotifyPrefs: () => run(() => { const u = me(), base = defaultPrefs(); if (u) Object.assign(base, copy((D().notify_prefs || {})[u.id] || {})); return base; }),
+    setNotifyPref: (grp, v) => run(() => { const u = need(); if (!NOTIFY_GROUPS.includes(grp)) throw new Error('Unknown kind of notification'); const d = D(); d.notify_prefs = d.notify_prefs || {}; d.notify_prefs[u.id] = d.notify_prefs[u.id] || {}; d.notify_prefs[u.id][grp] = { in_app: v.in_app !== false, push: v.push !== false }; }),
+    sendToMyComputer: link => run(() => { const u = need(); if (!HANDOFF_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar');
+      const hour = D().notifications.filter(n => n.user_id === u.id && n.kind === 'handoff.computer' && Date.parse(n.created_at) > Date.now() - 3600000).length;
+      if (hour >= 20) throw new Error('You have sent many pages in the last hour. Try again later');
+      notify(u.id, 'handoff.computer', 'Open this on your computer', 'You sent this page from your phone. Tap to open it.', link); }),
+    setMyLanguage: () => Promise.resolve(),   // the demo keeps the language in this browser only
     unreadCount: () => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id && !n.read_at).length : 0; }),
     markNotificationsRead: ids => run(() => { const u = need(); let n = 0; D().notifications.forEach(x => { if (x.user_id === u.id && !x.read_at && (!ids || !ids.length || ids.includes(x.id))) { x.read_at = nowISO(); n++; } }); return n; }),
     deleteNotification: id => run(() => { const u = need(); D().notifications = D().notifications.filter(x => !(x.id === id && x.user_id === u.id)); }),

@@ -38,7 +38,7 @@ STEM.pages.push({
 
 /* ---------- My Askolar ---------- */
 const noteList = async (el, limit = 100) => {
-  el.innerHTML = D.head('Notifications', 'Marked work, new class posts, approved accounts and answers to your reports.', '<button class="btn ghost sm mall">Mark all as read</button>') + `<div class="nwrap">${ui.loading}</div>`;
+  el.innerHTML = D.head('Notifications', 'Marked work, new class posts, approved accounts and answers to your reports.', '<a class="btn ghost sm" href="#my/home/settings">Settings</a><button class="btn ghost sm mall">Mark all as read</button>') + `<div class="nwrap">${ui.loading}</div>`;
   const box = el.querySelector('.nwrap');
   const draw = async () => {
     let list = []; try { list = await store().listNotifications(limit); } catch (e) { box.innerHTML = D.empty(E(ui.err(e))); return; }
@@ -63,6 +63,7 @@ add('home', 'settings', async (el, u) => {
     ${D.panel('Profile', `<p>Your profile, projects and CV, and who can see them.</p><a class="btn ghost sm" href="#profile">Open my profile</a>`)}
     ${D.panel('Sign out', `<p>Sign out on shared computers, such as in the school lab.</p><button class="btn ghost sm sout">${ico('out')} Sign out</button>`)}</div>`;
   el.querySelector('.sout').onclick = async () => { await store().signOut(); location.hash = 'home'; };
+  if (STEM.notifySettings) STEM.notifySettings(el.querySelector('.dgrid2'));
 });
 
 /* ---------- Labs ---------- */

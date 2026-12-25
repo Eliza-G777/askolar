@@ -39,13 +39,57 @@ STEM.renderBell = () => {
   if (!usable()) { box.innerHTML = ''; stop(); return; }
   box.innerHTML = `<button class="bell" type="button" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BELL}"/></svg><span class="count" hidden></span></button>`;
   btn().onclick = e => { e.stopPropagation(); panel ? close() : open(); };
-  refresh(); stop();
+  refresh(); stop(); STEM.syncLanguage();
   timer = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine !== false) refresh(); }, 60000);
 };
 document.addEventListener('click', e => { if (panel && !e.target.closest('#bellBtn')) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel) { close(); const b = btn(); if (b) b.focus(); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
 STEM.onLeave = STEM.onLeave || []; STEM.onLeave.push(close);
+
+/* ---------- Settings: which notifications I get ---------- */
+const GROUP_TEXT = [
+  ['school', 'School and classes', 'Marked work, class posts, lectures, notices and clubs'],
+  ['tutors', 'Tutors', 'Requests, messages, sessions and tutor courses'],
+  ['compete', 'Competitions', 'Teams, judging and prizes'],
+  ['family', 'Family', 'Linked children and parents']];
+STEM.notifySettings = async grid => {
+  if (!grid || !usable() || typeof store().getNotifyPrefs !== 'function') return;
+  let prefs; try { prefs = await store().getNotifyPrefs(); } catch (e) { return; }
+  if (!grid.isConnected) return;
+  const off = !!prefs._missing, sw = (g, k, on, t) => `<label class="nswl"><span>${t}</span><button type="button" class="nsw" role="switch" data-g="${g}" data-k="${k}" aria-checked="${on}"${off ? ' disabled' : ''}><i></i></button></label>`;
+  const body = `<div class="nset">${GROUP_TEXT.map(([g, t, s]) => `<div class="setrow" role="group" aria-labelledby="ng-${g}"><span><b id="ng-${g}">${t}</b><small>${s}</small></span>
+      <span class="nsws">${sw(g, 'in_app', prefs[g].in_app, 'In the app')}${sw(g, 'push', prefs[g].push, 'On my phone')}</span></div>`).join('')}</div>
+    <p class="note">Messages about your account, payments and safety always arrive.</p>
+    <p class="note">Phone alerts start working when the Askolar phone app turns them on. Your choice is saved now.</p>
+    ${off ? '<p class="note nmiss">This needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase.</p>' : ''}`;
+  const html = STEM.ds.panel('Notifications', body), kids = grid.children;
+  if (kids.length > 2) kids[1].insertAdjacentHTML('afterend', html); else grid.insertAdjacentHTML('beforeend', html);
+  grid.querySelectorAll('.nsw').forEach(b => b.onclick = async () => {
+    const g = b.dataset.g, was = b.getAttribute('aria-checked') === 'true', next = { in_app: true, push: true };
+    grid.querySelectorAll(`.nsw[data-g="${g}"]`).forEach(x => { next[x.dataset.k] = x.getAttribute('aria-checked') === 'true'; });
+    next[b.dataset.k] = !was; b.setAttribute('aria-checked', String(!was)); b.disabled = true;
+    try { await store().setNotifyPref(g, next); } catch (e) { b.setAttribute('aria-checked', String(was)); ui.toast(ui.err(e), 'bad'); }
+    b.disabled = false; });
+};
+
+/* ---------- Open this page on a computer ---------- */
+STEM.sendToComputer = async (hash) => {
+  const link = STEM.handoffLink(hash);
+  await store().sendToMyComputer(link);
+  refresh();
+  return link;
+};
+
+/* ---------- My language is kept with my account, so notifications arrive in it ---------- */
+let langSent = '', langFor = '';
+STEM.syncLanguage = async () => {
+  const u = STEM.state.user, l = STEM.i18n && STEM.i18n.lang;
+  if (u && langFor !== u.id) { langFor = u.id; langSent = ''; }       // another person signed in on this browser
+  if (!usable() || !u || !l || l === langSent || typeof store().setMyLanguage !== 'function') return;
+  if (u.lang !== undefined && u.lang === l) { langSent = l; return; }          // already saved ('undefined' means the database is not updated yet)
+  try { await store().setMyLanguage(l); langSent = l; if (u.lang !== undefined) u.lang = l; } catch (e) { /* offline, or the database is not updated yet: keep quiet */ }
+};
 
 /* ---------- Report ---------- */
 STEM.report = {

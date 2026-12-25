@@ -45,6 +45,7 @@ STEM.renderNav = () => {
         <a role="menuitem" href="${profile}">${STEM.ico('user')}My profile</a><a role="menuitem" href="#my/home/settings">${STEM.ico('grid')}My products</a><a role="menuitem" href="#my/home/settings">${STEM.ico('gear')}Settings</a>
         <div class="acctset" role="group" aria-label="Language"><span>${STEM.ico('globe')}Language</span><span class="seg">${(STEM.i18n.LANGS || []).map(x => `<button type="button" data-setlang="${x[0]}" lang="${x[0]}" aria-pressed="${x[0] === STEM.i18n.lang}">${x[2]}</button>`).join('')}</span></div>
         <div class="acctset"><span>${STEM.ico('eye')}Dark mode</span><button type="button" class="acctdark" role="switch" aria-checked="${dark}" aria-label="Dark mode"><i></i></button></div>
+        <button type="button" role="menuitem" class="acctsend">${STEM.ico('switch')}Open this page on my computer</button>
         <button type="button" role="menuitem" class="acctout">${STEM.ico('out')}Log out</button></div></div>`
     : `<a class="btn ghost sm" href="#login">Log in</a><a class="btn y sm" href="#signup" data-from-here>Sign up</a>`;
   wireAccount();
@@ -67,6 +68,7 @@ function wireAccount() {
   panel.onclick = e => { e.stopPropagation(); if (e.target.closest('a')) set(false);
     const dk = e.target.closest('.acctdark'); if (dk) { const on = dk.getAttribute('aria-checked') !== 'true'; STEM.theme.set(on ? 'dark' : 'light'); dk.setAttribute('aria-checked', String(on)); }
     const lg = e.target.closest('[data-setlang]'); if (lg) setTimeout(() => { STEM.renderNav(); const p = document.querySelector('#acctBtn .acctpanel'); if (p) { p.hidden = false; document.querySelector('#acctBtn .acctb').setAttribute('aria-expanded', 'true'); } }, 60); };
+  panel.querySelector('.acctsend').onclick = async () => { set(false); try { await STEM.sendToComputer(); ui.toast('Sent. Open Notifications on your computer to continue.'); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
   panel.querySelector('.acctout').onclick = async () => { set(false); await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
   panel.onkeydown = e => { if (e.key === 'Escape') { set(false); b.focus(); } };
 }
