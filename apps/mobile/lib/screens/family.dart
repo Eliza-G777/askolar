@@ -101,6 +101,13 @@ class _FamilyTabState extends State<FamilyTab> {
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(onPressed: _link, icon: const Icon(Icons.person_add_alt_1_outlined), label: Text(s.t('linkChild'))),
+        const SizedBox(height: 4),
+        TextButton.icon(
+          key: const Key('family-payments'),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PaymentsPage(state: s, source: _src))),
+          icon: const Icon(Icons.receipt_long_outlined),
+          label: Text(s.t('payments')),
+        ),
       ]),
     );
   }
@@ -108,6 +115,69 @@ class _FamilyTabState extends State<FamilyTab> {
   void _open(Child k) {
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChildPage(state: s, source: _src, child: k, siblings: _known)));
+  }
+}
+
+/// What was paid for the children's tutor courses. Paying and telling the tutor stay on the website.
+class PaymentsPage extends StatefulWidget {
+  const PaymentsPage({super.key, required this.state, required this.source});
+  final AppState state;
+  final FamilySource source;
+  @override
+  State<PaymentsPage> createState() => _PaymentsPageState();
+}
+
+class _PaymentsPageState extends State<PaymentsPage> {
+  late Future<List<Payment>> _list = widget.source.payments();
+  AppState get s => widget.state;
+  static const _status = {'pending': 'payWaiting', 'paid': 'payPaid', 'failed': 'payFailed', 'cancelled': 'payCancelled', 'refunded': 'payRefunded'};
+  static const _way = {'manual': 'payDirect', 'chapa': 'payOnline', 'waived': 'payFree'};
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.t('payments'))),
+      body: FutureBuilder<List<Payment>>(
+        future: _list,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.hasError) {
+            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(s.t('familyLoadError')),
+              TextButton(onPressed: () => setState(() { _list = widget.source.payments(); }), child: Text(s.t('retry'))),
+            ]));
+          }
+          final all = snap.data ?? const [];
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+            Text(s.t('paymentsHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            if (all.isEmpty) EmptyNote(s.t('noPayments')),
+            for (final p in all)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: Text(p.course, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+                      const SizedBox(width: 10),
+                      Text(p.amount, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text([p.student, s.t(_way[p.way] ?? 'payDirect'), if (p.at != null) '${p.at!.day}/${p.at!.month}/${p.at!.year}'].where((x) => x.isNotEmpty).join(' · '),
+                        style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 6),
+                    Text(s.t(_status[p.status] ?? 'payWaiting'), style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: p.status == 'paid' ? cs.primary : p.status == 'pending' ? const Color(0xFFB07A10) : cs.error)),
+                  ]),
+                ),
+              ),
+            const SizedBox(height: 8),
+            Text(s.t('payPrivacy'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          ]);
+        },
+      ),
+    );
   }
 }
 

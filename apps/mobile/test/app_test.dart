@@ -655,6 +655,19 @@ void main() {
     await t.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('a parent sees what was paid for tutor courses', (t) async {
+    await boot(t, await makeState(user: person('parent')));
+    await t.tap(find.text('Family').last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('family-payments')), 200, scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, find.byKey(const Key('family-payments')));
+    expect(find.text('Demo: Exam-ready algebra'), findsOneWidget);
+    expect(find.text('ETB 600'), findsOneWidget);
+    expect(find.text('Paid'), findsOneWidget);
+    expect(find.text('Waiting'), findsOneWidget);
+    expect(find.textContaining('Paid to the tutor directly'), findsNWidgets(2));
+  });
+
   testWidgets('a teacher confirms a school team from the Marking place', (t) async {
     await boot(t, await makeState(user: person('teacher', school: 's1')));
     await t.tap(find.text('Marking').last);

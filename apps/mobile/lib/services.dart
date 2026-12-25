@@ -928,10 +928,18 @@ abstract class FamilySource {
   Future<String> link(String code);
   /// The children's schools' notices and events; null while the database cannot answer yet.
   Future<FamilySchool?> school();
+  /// What was paid for tutor course places: by me, or for a child of mine. Read only; paying is on the website.
+  Future<List<Payment>> payments();
 }
 
 class LiveFamily implements FamilySource {
   SupabaseClient get _c => Supabase.instance.client;
+  @override
+  Future<List<Payment>> payments() async {
+    final rows = await _c.rpc('my_payments') as List? ?? const [];
+    return [for (final r in rows) Payment.fromRow((r as Map).cast<String, dynamic>())];
+  }
+
   @override
   bool get isDemo => false;
 
@@ -984,6 +992,12 @@ class DemoFamily implements FamilySource {
     const Child(id: 'k1', name: 'Liya Tesfaye', grade: '11', school: 'Tana Demo Secondary School', section: '11A'),
     const Child(id: 'k2', name: 'Yared Alemu', grade: '9', school: 'Tana Demo Secondary School', section: '9A'),
   ];
+  @override
+  Future<List<Payment>> payments() async => [
+        Payment(id: 'p1', course: 'Demo: Exam-ready algebra', student: 'Liya T.', amountMinor: 60000, way: 'manual', status: 'paid', at: DateTime.now().subtract(const Duration(days: 6))),
+        Payment(id: 'p2', course: 'Demo: Chemistry you can see', student: 'Natnael K.', amountMinor: 45000, way: 'manual', status: 'pending', at: DateTime.now().subtract(const Duration(days: 1))),
+      ];
+
   @override
   bool get isDemo => true;
   @override

@@ -528,6 +528,23 @@ class ReportCardData {
 }
 
 /// A child linked to a parent account (from `my_family`).
+/// One payment for a tutor course place: mine, or one for a child of mine.
+class Payment {
+  const Payment({required this.id, this.course = '', this.student = '', this.amountMinor = 0, this.currency = 'ETB', this.way = 'manual', this.status = 'pending', this.at});
+  final String id, course, student, currency, way, status;
+  final int amountMinor;
+  /// When it was paid, or when it was started if it was not.
+  final DateTime? at;
+
+  /// "ETB 600", or "ETB 12.50" when there are santim.
+  String get amount => '$currency ${amountMinor % 100 == 0 ? amountMinor ~/ 100 : (amountMinor / 100).toStringAsFixed(2)}';
+
+  factory Payment.fromRow(Map<String, dynamic> r) => Payment(
+        id: '${r['id'] ?? ''}', course: '${r['course_title'] ?? ''}', student: '${r['student'] ?? ''}', amountMinor: (r['amount_minor'] as num?)?.toInt() ?? 0,
+        currency: '${r['currency'] ?? 'ETB'}', way: '${r['provider'] ?? 'manual'}', status: '${r['status'] ?? 'pending'}',
+        at: DateTime.tryParse('${r['paid_at'] ?? r['created_at'] ?? ''}')?.toLocal());
+}
+
 class Child {
   const Child({required this.id, required this.name, this.grade = '', this.school = '', this.section = ''});
   final String id, name, grade, school, section;

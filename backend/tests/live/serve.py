@@ -62,6 +62,10 @@ insert into public.classes (name, subject_id, grade, code, owner_id)
 insert into public.competitions (title, subject, kind, summary, starts_at, ends_at, status, visibility, team_min, team_max, created_by)
   select 'Live check: solo project', 'Physics', 'project', 'One person, one project.', now() - interval '1 day', now() + interval '5 days', 'published', 'public', 1, 1, id
   from public.profiles where username = 'demo.platform';
+-- one tutor course place that was paid for, so a parent has a payment to read
+insert into public.payments (course_title, user_id, payer_id, amount_minor, provider, status, paid_at)
+  select 'Live check: algebra course', c.id, g.id, 60000, 'manual', 'paid', now()
+  from public.profiles c, public.profiles g where c.username = 'demo.liya' and g.username = 'demo.tigist';
 """
 
 

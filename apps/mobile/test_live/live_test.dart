@@ -109,6 +109,16 @@ void main() {
     expect(school, isNotNull);
   });
 
+  test('a parent: what was paid for tutor courses', () async {
+    await signIn('demo.tigist');
+    final mine = await LiveFamily().payments();
+    final live = mine.where((p) => p.course == 'Live check: algebra course').toList();
+    expect(live, hasLength(1));
+    expect(live.first.amount, 'ETB 600');
+    expect(live.first.status, 'paid');
+    print('payments: ${mine.length}; ${live.first.student} · ${live.first.amount}');
+  });
+
   test('a student hands in, asks, sits an exam, joins a class and reads the report card', () async {
     final me = await signIn('demo.liya');
     final src = LiveSchoolWork();
