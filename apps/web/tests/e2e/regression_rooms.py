@@ -64,8 +64,9 @@ async def main():
         await go('dashboard')
         ok(await pg.evaluate(OPEN) == [], 'leaving the page leaves the room')
 
-        # the bell asks every two minutes, not every minute, and slower while nothing is new
-        await pg.evaluate("""() => { window.__asks = []; window.__unread = 0; window.__drawn = [];
+        # the bell asks every two minutes, not every minute, and slower while nothing is new.
+        # The page adds a random 15% either way to each wait; hold it at the middle, or the times below are sometimes wrong.
+        await pg.evaluate("""() => { Math.random = () => 0.5; window.__asks = []; window.__unread = 0; window.__drawn = [];
           const count = STEM.store.unreadCount.bind(STEM.store);
           STEM.store.unreadCount = async () => { window.__asks.push(Date.now()); return window.__unread; };
           const r = STEM.live.refresh; STEM.live.refresh = why => { window.__drawn.push(why); return r(why); };
