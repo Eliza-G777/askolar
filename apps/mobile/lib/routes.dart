@@ -98,12 +98,13 @@ class RouteTable {
     return appLink.hasMatch('#$route') ? route : null;
   }
 
-  /// The page behind a shared preview card (/c/…, /t/…, /s/…, /v/…), so a link copied from a chat opens the same place.
+  /// The page behind a shared preview card (/c/…, /t/…, /k/…, /s/…, /v/…), so a link copied from a chat opens the same place.
   static String _cardRoute(List<String> parts) {
     if (parts.length != 2 || parts[1].isEmpty) return '';
     return switch (parts[0]) {
       'c' => 'competition/${parts[1]}',
       't' => 'tutor/${parts[1]}',
+      'k' => 'tutor-course/${parts[1]}',
       's' => 's/${parts[1]}',
       'v' => 'verify-${parts[1]}',
       _ => '',

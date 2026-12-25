@@ -60,8 +60,16 @@ r = await get('/s/tana-demo');
 check(asked[0].url === 'https://abc.supabase.co/rest/v1/schools?select=name,tagline,logo,cover&limit=1&status=eq.active&slug=eq.tana-demo', 'it asks for four public columns of that one open school');
 check(r.html.includes('content="Learning by the lake"') && r.html.includes('og:image" content="https://example.org/logo.png"') && r.html.includes('href="/#s/tana-demo"'), 'its card has the tagline and picture, and leads to the school');
 
+// a course: the title, the tutor's name and the description in plain words
+asked.length = 0; answer = { id, title: 'Algebra from the start', tutor_name: 'Meseret Alemu', description: '## What you learn\n- **Equations** and [graphs](https://example.org/x)' };
+r = await get('/k/' + id);
+check(asked.length === 1 && asked[0].url === 'https://abc.supabase.co/rest/v1/rpc/tutor_course_page' && JSON.parse(asked[0].init.body).p_course === id, 'a course is asked for through the public function');
+check(r.html.includes('og:title" content="Algebra from the start"') && r.html.includes('content="A course with Meseret Alemu. What you learn Equations and graphs"') && r.html.includes(`href="/#tutor-course/${id}"`), 'its card has the title, the tutor and plain words, and leads to the course');
+answer = null; r = await get('/k/' + id);
+check(r.html.includes('A course on Askolar') && r.html.includes(`href="/#tutor-course/${id}"`), 'a course a visitor may not see shows nothing about itself');
+
 asked.length = 0;
-for (const bad of ['/t/A', '/t/%3Cscript%3E', '/s/ab', '/s/Tana%20Demo', '/s/x--%22']) {
+for (const bad of ['/t/A', '/t/%3Cscript%3E', '/s/ab', '/s/Tana%20Demo', '/s/x--%22', '/k/12345', '/k/%3Cscript%3E']) {
   const x = await get(bad);
   check(x.status === 200 && !/href="[^"]*[<>]/.test(x.html) && !x.html.includes('<script>alert'), 'a bad address gives a plain card: ' + bad);
 }

@@ -67,8 +67,8 @@ const ui = STEM.ui = {
   // The address to hand out for a public page. On the live site that is its preview card (/c/, /t/, /s/, /v/), so a chat app shows a
   // title and a picture; anywhere else it is the page itself.
   shareUrl(route) {
-    const m = /^(?:(competition|tutor|s)\/|(verify)-)([A-Za-z0-9._-]+)$/.exec(route);
-    const kind = m && { competition: 'c', tutor: 't', s: 's', verify: 'v' }[m[1] || m[2]];
+    const m = /^(?:(competition|tutor-course|tutor|s)\/|(verify)-)([A-Za-z0-9._-]+)$/.exec(route);
+    const kind = m && { competition: 'c', tutor: 't', 'tutor-course': 'k', s: 's', verify: 'v' }[m[1] || m[2]];
     return STEM.served && kind ? location.origin + '/' + kind + '/' + encodeURIComponent(m[3])
       : location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + '#' + route;
   },

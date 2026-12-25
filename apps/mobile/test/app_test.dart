@@ -2134,9 +2134,9 @@ void main() {
     test('only pages anybody can open get a link, always on the website\'s own address', () {
       String? u(String? p) => shareUrlFor(p);
       const site = 'https://askolar.netlify.app/';
-      // a tutor, a competition and a school have a preview card, so the chat shows a title and a picture
+      // a tutor, a course, a competition and a school have a preview card, so the chat shows a title and a picture
       expect(u('$site#tutor/meseret'), 'https://askolar.netlify.app/t/meseret');
-      expect(u('$site#tutor-course/7ec00000-0000-4000-8000-000000000001'), 'https://askolar.netlify.app/#tutor-course/7ec00000-0000-4000-8000-000000000001');
+      expect(u('$site#tutor-course/7ec00000-0000-4000-8000-000000000001'), 'https://askolar.netlify.app/k/7ec00000-0000-4000-8000-000000000001');
       expect(u('$site#competition/demo-cup-2026'), 'https://askolar.netlify.app/c/demo-cup-2026');
       expect(u('$site#s/tana-demo'), 'https://askolar.netlify.app/s/tana-demo');
       expect(u('$site#s/tana-demo/about'), 'https://askolar.netlify.app/#s/tana-demo/about');
@@ -2246,6 +2246,7 @@ void main() {
       expect(r.normalize('$site/c/demo-cup-2026'), 'competition/demo-cup-2026');
       expect(r.normalize('$site/t/meseret'), 'tutor/meseret');
       expect(r.normalize('$site/s/tana-demo'), 's/tana-demo');
+      expect(r.normalize('$site/k/7ec00000-0000-4000-8000-000000000001'), 'tutor-course/7ec00000-0000-4000-8000-000000000001');
       expect(r.normalize('$site/v/BRS-PHYS-1-7C1D2E'), 'verify-BRS-PHYS-1-7C1D2E');
       expect(r.resolve('$site/t/meseret')?.route, 'tutor/meseret');
       // another site's card is not ours, and a path that is not a card goes to the front page

@@ -70,7 +70,7 @@ STEM.pages.push({
     el.innerHTML = `<div class="lhhero" style="--c:${E(hue(c))}"><div class="wrap"><a class="lhback" href="#tutor/${E(c.tutor_username)}">${ico('arrow', 'flip')} ${E(c.tutor_name)}</a>
         <div class="lhhead"><div>${STEM.logos ? STEM.logos.html(c.logo, hue(c), c.subject_id, 'logo') : ''}<p class="lhkick">${E(['Tutor course', c.subject_id && (subj(c.subject_id) || {}).name, c.grade].filter(Boolean).join(' · '))}${c.published ? '' : ' · <b>Draft</b>'}</p><h1>${E(c.title)}</h1>
           <p class="lhmeta">${ico('user')} <a href="#tutor/${E(c.tutor_username)}">${E(c.tutor_name)}</a>${c.meets ? ` <span>${ico('clock')} ${E(c.meets)}</span>` : ''} </p><p class="trustrow">${STEM.trust ? STEM.trust('checked', 'online', 'place') : ''}</p></div></div>
-        <div class="row tuacts">${button}</div></div></div>
+        <div class="row tuacts">${button}${c.published && c.open ? '<button class="btn ghost sharepage" type="button">Share</button>' : ''}</div></div></div>
       <div class="band lhbody" style="--c:${E(hue(c))}"><div class="wrap"><div class="lhgrid"><div class="lhcol">
           ${fees.length ? STEM.pay.html(c, fees) : ''}
           ${kidRows.length ? `<section class="lhcard"><h3>${ico('users')} My children in this course</h3><ul class="tukids">${kidRows.map(([k, st]) => `<li data-u="${E(k.id)}"><b>${E(k.full_name)}</b> ${D.chip(KID[st][0], KID[st][1])}${['active', 'requested', 'invited'].includes(st) ? '<button class="btn ghost sm tustop">End the place</button>' : ''}</li>`).join('')}</ul></section>` : ''}
@@ -80,6 +80,7 @@ STEM.pages.push({
           ${STEM.SYLLABUS_FIELDS.filter(([k]) => syl[k]).map(([k, t]) => `<section class="lhcard"><h3>${E(t)}</h3>${ui.richText(syl[k])}</section>`).join('')}
           <p class="muted small"><button class="linkbtn turep">Report this course</button></p></aside></div></div></div>`;
     const on = (s, f) => { const b = el.querySelector(s); if (b) b.onclick = f; };
+    on('.tuacts .sharepage', () => ui.share('tutor-course/' + c.id, c.title, c.tutor_name));
     if (fees.length) STEM.pay.wire(el, c, u);
     const pb = el.querySelector('[data-pay]'); if (pb) pb.onclick = e => { e.preventDefault(); const t = el.querySelector('.paycard'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });

@@ -2,6 +2,7 @@
 // same page of the site.
 //   GET /c/:id         a competition        GET /t/:username   a tutor's public profile
 //   GET /v/:code       a certificate        GET /s/:slug       a school's page
+//   GET /k/:id         a tutor's course
 // Only what a signed-out visitor may read is asked for, with the public key, so the database's rules decide.
 // A certificate's card never carries the holder's name. If anything goes wrong the card is plain and the link still works.
 import { logError } from '../lib/report.mjs';
@@ -14,6 +15,8 @@ const SCHOOL = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;      // the database's rule 
 const raster = u => /^https:\/\/[^\s"']+\.(png|jpe?g|webp)(\?[^\s"']*)?$/i.test(u || '');   // chat apps show no SVG and no data: picture
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t; };
+// a description may hold light Markdown; a card shows plain words
+const plain = s => String(s ?? '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '').replace(/[*_`~]+/g, '');
 
 const page = ({ target, title, text, image }) => `<!doctype html>
 <html lang="en"><head>
@@ -82,6 +85,19 @@ export default async (req) => {
         }
       } catch (e) { logError('card', e); }
     }
+  } else if (kind === 'k') {
+    const ok = UUID.test(id);
+    card = { target: ok ? '/#tutor-course/' + id : '/#tutors', title: 'A course on Askolar', text: 'Open to see what it covers and ask for a place.', image: picture };
+    if (ok) {
+      try {
+        const c = await ask('rpc/tutor_course_page', { p_course: id });   // only a published course of a listed tutor is answered to a visitor
+        if (c && c.title) {
+          card.title = short(c.title, 90);
+          const about = plain(c.description).trim();
+          card.text = short((c.tutor_name ? 'A course with ' + c.tutor_name + '. ' : '') + (about || card.text));
+        }
+      } catch (e) { logError('card', e); }
+    }
   } else if (kind === 's') {
     const ok = SCHOOL.test(id);
     card = { target: ok ? '/#s/' + id : '/#schools', title: 'A school on Askolar', text: 'Open to see the school\'s page.', image: picture };
@@ -114,4 +130,4 @@ export default async (req) => {
   return new Response(page(card), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
 };
 
-export const config = { path: ['/c/:id', '/v/:code', '/t/:username', '/s/:slug'] };
+export const config = { path: ['/c/:id', '/v/:code', '/t/:username', '/s/:slug', '/k/:id'] };

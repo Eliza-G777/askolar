@@ -12,6 +12,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 
 **Shared links now show a preview (no database change).**
 - A shared tutor or school link now has a card of its own (`/t/<username>`, `/s/<school>`) with the name, a line about them and a picture, as competitions and certificates already had.
+- A tutor's published course has one too (`/k/<course>`: the title, the tutor and the description in plain words), with a Share button on the course page. A course a visitor may not see gets a plain card.
 - Those cards existed but nothing linked to them. The Share buttons on the website (tutor page, school page, competition) and in the app now hand out the card address, which sends the person straight on to the page. The app also opens a pasted card link.
 
 **Two more quick jobs in the phone app (no database change).**

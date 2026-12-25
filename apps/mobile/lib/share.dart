@@ -17,6 +17,7 @@ final _publicPage = RegExp(
 final _cards = <RegExp, String>{
   RegExp(r'^competition/([0-9a-z-]{8,40})$'): 'c',
   RegExp(r'^tutor/([a-z0-9._-]{2,40})$'): 't',
+  RegExp(r'^tutor-course/([0-9a-fA-F-]{36})$'): 'k',
   RegExp(r'^s/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])$'): 's',
   RegExp(r'^verify-([A-Za-z0-9-]{6,40})$'): 'v',
 };

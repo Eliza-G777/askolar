@@ -21,9 +21,9 @@ async def main():
         # on the live site (settings came from the site's server) the preview card is shared instead
         urls = await pg.evaluate("""(() => { STEM.served = true; const r = x => STEM.ui.shareUrl(x).replace(location.origin, '');
             return [r('tutor/meseret'), r('competition/demo-cup-2026'), r('s/tana-demo'), r('verify-BRS-PHYS-1-7C1D2E'),
-                    r('s/tana-demo/news'), r('competition/demo-cup-2026/play'), r('tutors'), r('my/family')]; })()""")
-        ok(urls[:4] == ['/t/meseret', '/c/demo-cup-2026', '/s/tana-demo', '/v/BRS-PHYS-1-7C1D2E'], 'a tutor, competition, school and certificate share their card: %s' % urls[:4])
-        ok(all('#' in u for u in urls[4:]), 'other pages share their own address: %s' % urls[4:])
+                    r('tutor-course/7ec00000-0000-4000-8000-000000000001'), r('s/tana-demo/news'), r('competition/demo-cup-2026/play'), r('tutors'), r('my/family')]; })()""")
+        ok(urls[:5] == ['/t/meseret', '/c/demo-cup-2026', '/s/tana-demo', '/v/BRS-PHYS-1-7C1D2E', '/k/7ec00000-0000-4000-8000-000000000001'], 'a tutor, competition, school, certificate and course share their card: %s' % urls[:5])
+        ok(all('#' in u for u in urls[5:]), 'other pages share their own address: %s' % urls[5:])
 
         await pg.goto(B + '#s/demo-tana-secondary')
         await pg.wait_for_selector('.ssite .sharepage', timeout=15000)
@@ -31,6 +31,16 @@ async def main():
         await pg.click('.ssite .sharepage')
         shared = await pg.evaluate('window.__shared')
         ok(len(shared) == 1 and shared[0]['url'].endswith('#s/demo-tana-secondary') and 'Tana' in shared[0]['title'], 'a school page shares its address with the school\'s name')
+        # a published course page shares its own address too
+        await pg.goto(B + '#tutors/courses')
+        await pg.wait_for_selector('a[href^="#tutor-course/"]', timeout=15000)
+        href = await pg.get_attribute('a[href^="#tutor-course/"]', 'href')
+        await pg.goto(B + href)
+        await pg.wait_for_selector('.lhhero .sharepage', timeout=15000)
+        await pg.evaluate("window.__shared = []; STEM.served = false")
+        await pg.click('.lhhero .sharepage')
+        shared = await pg.evaluate('window.__shared')
+        ok(len(shared) == 1 and shared[0]['url'].endswith(href) and shared[0]['title'], 'a course page shares its address with the course\'s name')
         ok(not errors, 'no page errors: %s' % errors[:2])
         await b.close()
     print('FAILED: ' + ', '.join(fails) if fails else 'All share link checks passed')
