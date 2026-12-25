@@ -49,7 +49,7 @@ NOT_SAVED = ('assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'asse
 
 
 def service_worker():
-    files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', '/assets/fonts/inter-latin.woff2']   # the one font every page uses
+    files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', '/assets/fonts/inter-latin.woff2', '/assets/fonts/literata-latin.woff2']   # the two fonts every page uses
     for d in ('assets', 'content'):
         for p in sorted((WEB / d).rglob('*')):
             rel = p.relative_to(WEB).as_posix()

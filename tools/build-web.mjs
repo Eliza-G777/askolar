@@ -109,7 +109,7 @@ put('index.html', html);
 // Not saved in advance: the large install icons (the phone fetches them when installing) and the link-preview pictures.
 const NOT_SAVED = ['assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/'];
 const walk = d => readdirSync(join(OUT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
-const files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', ...(fonts.has('inter-latin.woff2') ? ['/' + fonts.get('inter-latin.woff2')] : []),
+const files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', ...['inter-latin.woff2', 'literata-latin.woff2'].filter(n => fonts.has(n)).map(n => '/' + fonts.get(n)),   // the two fonts every page uses
   ...['assets', 'b', 'content'].filter(d => existsSync(join(OUT, d))).flatMap(walk)
     .filter(f => /\.(js|css|json|png|svg)$/.test(f) && !NOT_SAVED.some(x => f.startsWith(x))).sort().map(f => '/' + f)];
 const h = createHash('sha1');
