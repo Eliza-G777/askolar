@@ -2,6 +2,16 @@
 
 Written for the owner of Askolar and anyone building it. It is updated as phases finish. Numbers are measured unless marked **estimated**.
 
+## Pick up here (stopped 2026-12-25)
+
+**Tutors is finished end to end, in demo mode, in the app and on the website:** search, profile, request (a child's waits for a parent), chat, sessions, the session fee (paid to the tutor directly, or online once you switch it on), payment history and the tutor's earnings. Nothing has been tried on a real phone or a live project.
+
+**Next, in this order:**
+1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
+2. The rest of Phase 8: lab results saved to a course, paying a course fee from the app, push (needs your Firebase and Apple accounts).
+3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
+4. Before the next website feature: the scripts for a first visit are at 353.8 of the 355 KB limit. Splitting the demo-mode code out of the store files makes room (about 38 KB).
+
 ## Where each phase stands (2026-12-25)
 
 | Phase | State |
@@ -13,7 +23,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | 4. Database for scale | Two parts done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools (migrations wait for you); and the website asks for each thing once per screen. Whole-screen database functions and summary tables are not built |
 | 5. API and queue | Built and tested here, **not deployed**: the Edge Functions `api` and `worker` (`backend/supabase/functions/`), the queue, limits and repeat protection (migration `20270111120000`), the under-18 tutor rule. Not moved: the AI tutor, `/api/config`. The apps still call Netlify |
 | 6 and 7 | Started: preview cards for shared competition and certificate links, a runbook (`docs/runbook.md`), and a rule that skips deploys which change nothing. Not done: school web addresses, staging, monitoring, backups |
-| 8. The phone app on the new base | Well under way: every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Store release, push, sending later and low-data mode are not done |
+| 8. The phone app on the new base | Well under way, Tutors finished (sessions and fees included): every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Store release, push, sending later and low-data mode are not done |
 | 9 to 11 | Not started |
 
 ## The phone app (Phase 8)
@@ -21,16 +31,16 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | Who | The app's own screens | Still the website, inside the app |
 |---|---|---|
 | Visitor | Home, Tutors, Compete, Labs, sign-in | Explore and schools pages |
-| Student | Home, Learn (today, classes and courses with their lessons, exams, labs, books), Tutors, Compete (team, certificates, quizzes, leaving) | Course files and quizzes, photo hand-ins, 18 of the 29 labs |
-| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request, sessions and their fees), School, what was paid for tutor courses | Paying a tutor fee |
+| Student | Home, Learn (today, classes and courses with their lessons, photo hand-ins, exams, labs, books), Tutors with sessions and fees, Compete (team, certificates, quizzes, leaving) | Course files and quizzes, 18 of the 29 labs |
+| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request, sessions and paying their fees), School, payment history | Paying a tutor course fee |
 | Teacher | Home, Classes with attendance, Marking (with confirming school teams and judging entries), School board | Making courses, the gradebook |
-| Tutor | Home, Requests, Schedule (tutoring sessions and lectures), Messages | Courses and lessons, the studio, live teaching |
+| Tutor | Home, Requests, Schedule (tutoring sessions, their fees, and lectures), Messages | Courses and lessons, the studio, live teaching, earnings totals |
 | School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |
 | Askolar team | Home | Everything else |
 
 **With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
 
-**How it is checked.** 227 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**How it is checked.** 231 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Shared rules (Phase 3)
 
@@ -52,7 +62,7 @@ Not done: `// @ts-check` on the data layer (the calls are already checked agains
 
 | | Before (baseline) | After |
 |---|---|---|
-| Script files before the first screen | 89 files, 570 KB compressed | a few joined files, 345 KB compressed (limit 355, target 300) |
+| Script files before the first screen | 89 files, 570 KB compressed | a few joined files, 354 KB compressed (limit 355, target 300) |
 | Stylesheets | 64 KB compressed | 46 KB |
 | Repeat visit | about 96 requests checked again | hashed files are kept by the browser for a year |
 | Fonts | from Google | served by the site; Amharic and Afaan Oromoo words fetched only when chosen |
@@ -135,10 +145,11 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 ## What you need to do
 
 0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`, and it still did at 09:03. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. The later fixes, the website sign-out fix among them, were pushed to GitHub at about 08:50 (`e595ea9`) and are not live yet. Once the account is sorted, if the site comes back with an old version, use Netlify → Deploys → Trigger deploy.
-1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
+1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). The newest two, `20270112120000` and `20270113120000`, are tutoring sessions and their fees. `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. To switch to the new API server (not needed for anything to keep working): follow `backend/supabase/functions/api/README.md`. Then tell me, and I will point the website and app at it.
 3. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
 4. Open `/speedtest.html` on your phone and ask others in Ethiopia to do the same.
 5. For push notifications later: Firebase and Apple developer accounts.
-6. Ask whoever reviews the Amharic and Afaan Oromoo to look at one word: a competition's "Enter" button reads the same as "Sign in" in both languages.
+6. Ask whoever reviews the Amharic and Afaan Oromoo to look at the newest phrases (sessions and fees), and at one word: a competition's "Enter" button reads the same as "Sign in" in both languages.
+7. Decide whether "Log out" on the website should sign out this device only. Today it signs you out everywhere, the phone included.

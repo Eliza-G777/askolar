@@ -2,9 +2,18 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
-**Tutoring sessions in the phone app (needs the session migration below).** A tutor's Schedule now starts with their sessions: set one (day, time, length, fee, a note; filled in like the last one with that student), say whether it happened, cancel it, and open the earlier ones. An accepted request also offers "Set a session" and shows the next one. A student or parent sees the next session on Tutors and the list on their requests page, where they can cancel; a parent sees a child's. The fee is only written down: Askolar takes no payment for sessions yet. Not connected, sample sessions follow the database's rules; a database without the migration simply shows none of this. The website has no session screens yet. 227 app tests pass. The new Amharic and Afaan Oromoo phrases need a native reader.
+Where it stands and what to do next: `docs/restructure/results.md`.
 
-**Tutor sessions, database part (run `supabase/migrations/20270112120000_askolar_tutor_sessions.sql`).** On an accepted request the tutor can set sessions (time, length, fee), mark them done or cancel; the family sees them, a child's parents too, and may cancel. A tutor cannot have two at once. No screen uses it yet, and paying a session fee is not built.
+**Tutoring session fees, and sessions on the website (run `supabase/migrations/20270113120000_askolar_session_payments.sql`, after the sessions one).**
+- **Paying a fee, in the app and on the website:** the family pays the tutor directly (mobile money, bank or cash) and taps "I paid the tutor"; the tutor answers "I received it" or "Not received". Online checkout appears only once the Askolar team switches it on, and only the server can mark that paid. Askolar holds no money. If a paid session is cancelled, both sides are told and the tutor marks the fee given back.
+- **Sessions on the website:** a tutor's Schedule starts with them (set, mark done, cancel), an accepted request offers "Set a session", and a student or parent sees the next one on Find a tutor and the list on their requests page.
+- **Fixed, a tutor's "Earnings":** the menu item sent the tutor back to their home page. It now shows what they received and what waits for their answer, sessions and courses together.
+- A family's payment history lists session fees beside course fees. The pay functions (Netlify and the new API server) send people back to the right page after an online session payment.
+- The new Amharic and Afaan Oromoo phrases need a native reader.
+
+**Tutoring sessions in the phone app (needs the session migration below).** A tutor's Schedule now starts with their sessions: set one (day, time, length, fee, a note; filled in like the last one with that student), say whether it happened, cancel it, and open the earlier ones. An accepted request also offers "Set a session" and shows the next one. A student or parent sees the next session on Tutors and the list on their requests page, where they can cancel; a parent sees a child's. Not connected, sample sessions follow the database's rules; a database without the migration simply shows none of this. The new Amharic and Afaan Oromoo phrases need a native reader.
+
+**Tutor sessions, database part (run `supabase/migrations/20270112120000_askolar_tutor_sessions.sql`).** On an accepted request the tutor can set sessions (time, length, fee), mark them done or cancel; the family sees them, a child's parents too, and may cancel. A tutor cannot have two at once.
 
 **The API server on Supabase, written but not deployed (run `supabase/migrations/20270111120000_askolar_api_queue.sql` before deploying).** Sign-up, accounts, first-time setup, payments, the live classroom and error reports as one Edge Function with one error shape, rate limits and repeat protection, and a second one that does queued work (publishing report cards, issuing certificates) with retries. Nothing uses it yet: the website and app still call the Netlify functions, which are unchanged. The AI tutor is not moved. Steps to deploy: `backend/supabase/functions/api/README.md`.
 

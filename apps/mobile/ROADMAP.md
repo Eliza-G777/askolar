@@ -23,7 +23,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | ...that open the website page inside the app | 41 (all reachable; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
 | Bottom-bar places that are still website pages | the Askolar team's three, and the School place of a teacher without a school |
-| Flutter tests | 227, and `flutter analyze` is clean |
+| Flutter tests | 231, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
 | Checks on GitHub | Mobile app (tests and the unsigned iPhone build) and the live checks: passing |
 | Tried on a real phone | **no** (the web preview only) |
@@ -37,9 +37,9 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 - **Links:** one route table shared by the website and the app; website links, notification links and `askolar://` links open the right place.
 - **Student day:** courses with their weeks and lessons, to do, hand in a written answer or photos of paper work, marks, join a class with a code, lectures this week and asking a question, the school calendar, my attendance, report cards, exams (list, rules, one question at a time with a timer, result and review).
 - **Compete:** list (open, soon, results, mine), enter alone, teams and team codes, my team, quizzes taken in the app, leaderboards for people, teams and schools, my entries, prizes and certificates. Lab challenge results and project entries open the website.
-- **Parents:** linked children, 30 days of attendance, report cards, classes, exams, a family code to link a child.
+- **Parents:** linked children, 30 days of attendance, report cards, classes, exams, a family code to link a child, tutoring sessions and paying their fees, payment history.
 - **Teachers:** classes with their codes, work waiting for a mark, give a mark and a comment, exam results, take attendance, the school's notice board and coming events.
-- **Tutors:** requests, messages and a schedule of coming lectures.
+- **Tutors:** requests, messages and a schedule of sessions (with their fees) and coming lectures.
 - **School admins:** people (with the teacher code), notices and today's attendance report.
 - **Labs:** the list of all 29, 11 of them running in the app. **Books:** the offline library with bookmarks. **Notifications:** an in-app list with an unread count.
 - **Capacitor trial** (`apps/capacitor/`): the website packaged as an app with a native feel. D1 keeps it as a fallback; it is not shipped.
@@ -62,16 +62,16 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | # | Phase | Size | Status |
 |---|---|---|---|
 | 0 | Foundation: shell, look, bar, student day, Compete, parents, teachers, Labs 11/29, Books, exams | | **done** |
-| 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **in progress** (a, b and the bar done; c to g open) |
-| 2 | Tutors, native, with the parent step, sessions and fees | L | **search, profile, request, parent step, chat, sessions and timetable done** (fees recorded); paying a session and the website's screens open |
-| 3 | Parents, finished: marks, approvals, fees, school notices | M | open |
-| 4 | Compete, finished: native quiz rounds, team management, certificates | M | open |
-| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in built (migration `20270110120000`, not tried on a phone); the rest open |
-| 6 | Quick jobs: teachers, tutors, school admins, judges | L | open |
+| 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **mostly done**: links, bar, one sign-in, notifications, Next up and the app's switcher, search and sharing; the website's switcher and search page, push, and your review of `docs/multi-role-design.md` open |
+| 2 | Tutors, native, with the parent step, sessions and fees | L | **done**: search, profile, request, parent step, chat, sessions, timetable and session fees, in the app and on the website (not tried on a phone or a live project) |
+| 3 | Parents, finished: marks, approvals, fees, school notices | M | **mostly done**: told about marks, approvals, session fees, school notices, payment history; paying a course fee and notice read receipts open |
+| 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app; lab-challenge and project entries open the website |
+| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in (migration `20270110120000`, not tried on a phone) and courses with lessons built; lecture progress, portfolio and lab results open |
+| 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable; approving people, lecture questions and short lessons open |
 | 7 | Big-screen products bridged, and the remaining 18 labs | L | open |
 | 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | open |
 
-### Phase 1: the connection layer *(in progress)*
+### Phase 1: the connection layer *(mostly done)*
 
 Small commits, one part at a time, pushed after each when the tests pass. Demo mode shows every new piece working with demo data.
 
@@ -164,7 +164,7 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | Learn: hand in a photo | N | built | 5 |
 | Labs (29) | N for the phone-friendly ones, B for the rest | 11 N, 18 W | 7 |
 | Books and the exam library | N | N | done |
-| Tutors (search, profile, request, chat, sessions, fees) | N | W | 2 |
+| Tutors (search, profile, request, chat, sessions, fees) | N | N | done |
 | Tutor's own work (requests, timetable, earnings, short lessons) | Q | W | 6 |
 | Tutor Studio (build courses) | B, with a phone view | W | 7 |
 | Compete (list, enter, teams, leaderboards) | N | N | done |
