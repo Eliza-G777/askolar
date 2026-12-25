@@ -5359,6 +5359,15 @@
     "definer": true
    }
   ],
+  "reserved_school_names": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "text[]",
+    "definer": false
+   }
+  ],
   "reset_class_code": [
    {
     "args": [

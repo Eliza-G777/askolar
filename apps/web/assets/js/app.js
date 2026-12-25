@@ -5,6 +5,9 @@
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
 STEM.configSource = await STEM.resolveConfig();
+// <school>.<your domain> is a school's address too (off until a domain is set)
+(() => { const slug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
+  if (slug && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '#s/' + slug); } catch (e) {} })();
 // The built site leaves the sample data out of what a live visitor downloads. The demo, and a visit with no server, fetch it now.
 if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey)) {
   try { await STEM.loadScript(window.STEM_DEMO).catch(() => STEM.loadScript(window.STEM_DEMO)); }

@@ -5,7 +5,7 @@ const normUrl = u => { u = String(u || '').trim(); const m = /https?:\/\/([a-z0-
 const handler = async () => {
   const url = normUrl(process.env.SUPABASE_URL);
   const anon = (process.env.SUPABASE_ANON_KEY || '').trim();
-  return new Response(JSON.stringify({ supabaseUrl: url, supabaseAnonKey: anon, loginDomain: (process.env.LOGIN_DOMAIN || 'dangila-stem.netlify.app').trim(), errorReporting: String(process.env.ERROR_REPORTING || '').trim().toLowerCase() === 'on' }), {
+  return new Response(JSON.stringify({ supabaseUrl: url, supabaseAnonKey: anon, loginDomain: (process.env.LOGIN_DOMAIN || 'dangila-stem.netlify.app').trim(), schoolDomain: (process.env.SCHOOL_DOMAIN || '').trim().toLowerCase(), errorReporting: String(process.env.ERROR_REPORTING || '').trim().toLowerCase() === 'on' }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
 };

@@ -6,6 +6,10 @@
     "good": ["#home", "#tutor/meseret", "#s/tana-demo", "#lesson-1.2_3"],
     "bad": ["", "home", "#", "javascript:alert(1)", "https://askolar.netlify.app/#home", "//evil.example", "#a b", "#a?x=1", "#<script>"]
   },
+  "reservedSchoolNames": {
+    "about": "Addresses no school may take: askolar.com/<name> and <name>.<domain> are kept for Askolar itself. The database refuses them; the website uses the same list to read a school from the web address.",
+    "names": ["www", "app", "api", "admin", "mail", "email", "smtp", "imap", "pop", "ftp", "cdn", "static", "assets", "img", "images", "media", "files", "content", "share", "docs", "help", "support", "blog", "news", "status", "staging", "test", "tests", "dev", "demo", "askolar", "login", "signin", "signup", "join", "account", "accounts", "auth", "root", "system", "secure", "pay", "payments", "billing", "team", "school", "schools", "mobile", "web", "ns1", "ns2", "home", "library", "tutors", "compete", "learn", "labs", "explore", "privacy", "terms"]
+  },
   "notificationGroups": ["school", "tutors", "compete", "family"],
   "notificationKinds": {
     "assignment.marked": "school",

@@ -119,6 +119,8 @@ def check_rules(db):
     ok(sorted(groups) == sorted(rules['notificationGroups']), f'database: notification settings allow exactly the groups {groups}')
     roles = values("select pg_get_constraintdef(oid) from pg_constraint where conname = 'profiles_role_check'")
     ok(sorted(roles) == sorted(rules['profileRoles']), f'database: the profile roles are {roles}')
+    reserved = q('select array_to_string(public.reserved_school_names(), chr(44))').split(',')
+    ok(reserved == rules['reservedSchoolNames']['names'], 'database: the addresses no school may take are as written')
     if failed:
         sys.exit(f'{len(failed)} rule(s) in the database differ from packages/contracts/rules.json')
 

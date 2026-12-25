@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (44 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (45 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 97.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -10767,6 +10767,32 @@ grant execute on function public.request_account_deletion(text), public.cancel_a
 -- A notice is dated with the day it is where the schools are. The default followed the server's clock (UTC), so a notice posted between
 -- midnight and three in the morning in Ethiopia was dated the day before, and sat below notices posted earlier. Safe to run again.
 alter table public.news alter column date set default ((now() at time zone 'Africa/Addis_Ababa')::date);
+
+-- >>> 20270117140000_askolar_reserved_school_names.sql
+-- No school may take an address that Askolar itself needs: askolar.com/<name>, and <name>.<domain> once school subdomains are on.
+-- The same list is in packages/contracts/rules.json; tools/gen-db-contract.py --check fails if they differ.
+-- Schools that already exist keep their address: only a new school or a changed address is checked. Safe to run again.
+create or replace function public.reserved_school_names() returns text[]
+language sql immutable set search_path = public as $$
+  select array['www', 'app', 'api', 'admin', 'mail', 'email', 'smtp', 'imap', 'pop', 'ftp', 'cdn', 'static', 'assets', 'img', 'images', 'media', 'files', 'content', 'share', 'docs', 'help', 'support', 'blog', 'news', 'status', 'staging', 'test', 'tests', 'dev', 'demo', 'askolar', 'login', 'signin', 'signup', 'join', 'account', 'accounts', 'auth', 'root', 'system', 'secure', 'pay', 'payments', 'billing', 'team', 'school', 'schools', 'mobile', 'web', 'ns1', 'ns2', 'home', 'library', 'tutors', 'compete', 'learn', 'labs', 'explore', 'privacy', 'terms']::text[]
+$$;
+
+create or replace function public.guard_school_name() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if (tg_op = 'INSERT' or new.slug is distinct from old.slug) and new.slug = any(public.reserved_school_names()) then
+    raise exception 'That address is kept for Askolar itself. Choose another.';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists schools_reserved_name on public.schools;
+create trigger schools_reserved_name before insert or update of slug on public.schools
+  for each row execute function public.guard_school_name();
+
+revoke execute on function public.reserved_school_names(), public.guard_school_name() from public, anon;
+grant execute on function public.reserved_school_names(), public.guard_school_name() to authenticated, service_role;
+notify pgrst, 'reload schema';
 
 -- Check: this should say 97.
 select count(*) as tables_found from information_schema.tables

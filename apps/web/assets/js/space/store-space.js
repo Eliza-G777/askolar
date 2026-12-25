@@ -18,6 +18,17 @@ const CLUB = STEM.DEMO_CLUB = {
 const REASONS = STEM.REPORT_REASONS = [['unsafe', 'Unsafe or harmful'], ['bullying', 'Bullying or unkind'], ['inappropriate', 'Not suitable for school'], ['spam', 'Spam or advertising'], ['privacy', 'Shares private information'], ['other', 'Something else']];
 const TYPES = ['blog_post', 'blog_comment', 'class_post', 'post_comment', 'profile', 'lab_report', 'project', 'community_post', 'community_comment', 'other'];
 const SCHOOL_FIELDS = ['name', 'name_am', 'city', 'region', 'about', 'logo', 'tagline', 'color', 'accent', 'cover', 'country', 'email', 'phone', 'address', 'website', 'listed', 'home', 'teacher_requests'];
+// Addresses kept for Askolar itself: the same list as packages/contracts/rules.json (the database refuses them).
+STEM.reservedSchoolNames = ('www app api admin mail email smtp imap pop ftp cdn static assets img images media files content share docs help support blog news ' +
+  'status staging test tests dev demo askolar login signin signup join account accounts auth root system secure pay payments billing team school schools mobile ' +
+  'web ns1 ns2 home library tutors compete learn labs explore privacy terms').split(' ');
+// <school>.<domain> is that school's address, once the owner sets a domain for it
+STEM.schoolFromHost = (host, domain) => {
+  const h = String(host || '').toLowerCase(), d = String(domain || '').toLowerCase().replace(/^\.+|\.+$/g, '');
+  if (!d || !h.endsWith('.' + d)) return null;
+  const s = h.slice(0, -(d.length + 1));
+  return /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/.test(s) && !STEM.reservedSchoolNames.includes(s) ? s : null;
+};
 const HEX = /^#[0-9a-fA-F]{6}$/, SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, PAGE_SLUG = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/;
 // The same checks as the database, so a mistake shows at once with a clear message
 const schoolOk = f => {
@@ -75,7 +86,7 @@ const live = s => {
     async setSchoolMember(userId, action) { await rpc('set_school_member', { p_user: userId, p_action: action }); },
     async teacherCode(schoolId) { const rows = await q(sb().from('school_secrets').select('teacher_code').eq('school_id', schoolId)); return rows[0] ? rows[0].teacher_code : null; },
     async resetTeacherCode(schoolId) { return rpc('reset_teacher_code', { p_school: schoolId }); },
-    async approveSchoolRequest(id, slug, name) { if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); return rpc('approve_school_request', { p_request: id, p_slug: slug, p_name: name || null }); },
+    async approveSchoolRequest(id, slug, name) { if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); if (STEM.reservedSchoolNames.includes(slug)) throw new Error('That address is kept for Askolar itself. Choose another.'); return rpc('approve_school_request', { p_request: id, p_slug: slug, p_name: name || null }); },
     async schoolAudit(schoolId) { const rows = await q(sb().from('audit_log').select('*').eq('school_id', schoolId).order('id', { ascending: false }).limit(150)); return rows; },
     async listCommunities(schoolId) { try { let x = sb().from('communities').select('*').eq('status', 'active').order('name'); if (schoolId) x = x.eq('school_id', schoolId); return await q(x); } catch (e) { return []; } },
     async getCommunity(slug) { try { const rows = await q(sb().from('communities').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return null; } },
@@ -209,7 +220,8 @@ const demo = s => {
     teacherCode: schoolId => run(() => schoolAdminOf(schoolId) ? D().school_secrets[schoolId] || null : null),
     resetTeacherCode: schoolId => run(() => { if (!schoolAdminOf(schoolId)) throw new Error('Only the school\'s admins can do this'); const c = gen(7, 'T'); D().school_secrets[schoolId] = c; audit('school.teacher_code', 'school', schoolId, {}, schoolId); return c; }),
     approveSchoolRequest: (id, slug, name) => run(() => { need('admin'); const r = (db().school_requests || []).find(x => x.id === id); if (!r) throw new Error('Request not found'); if (r.school_id) return r.school_id;
-      slug = String(slug || '').toLowerCase().trim(); if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); if (D().schools.some(x => x.slug === slug)) throw new Error('Another school already uses that address');
+      slug = String(slug || '').toLowerCase().trim(); if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).');
+      if (STEM.reservedSchoolNames.includes(slug)) throw new Error('That address is kept for Askolar itself. Choose another.'); if (D().schools.some(x => x.slug === slug)) throw new Error('Another school already uses that address');
       const sc = { ...JSON.parse(JSON.stringify(SCHOOL)), id: uid(), slug, name: String(name || r.school_name).trim(), name_am: '', city: r.city || '', region: r.region || '', country: r.country || 'Ethiopia', about: '', tagline: '', color: '#7c3aed', email: r.email || '', phone: r.phone || '', status: 'active', created_at: nowISO() };
       D().schools.push(sc); D().school_secrets[sc.id] = gen(7, 'T');
       const u = db().users.find(x => x.id === r.user_id); if (u) { u.role = 'teacher'; u.school_id = sc.id; u.independent = false; D().memberships.push({ user_id: u.id, school_id: sc.id, role: 'school_admin' });

@@ -4,6 +4,10 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**School addresses (run `supabase/migrations/20270117140000_askolar_reserved_school_names.sql`).**
+- No school can take an address Askolar needs itself (`www`, `api`, `admin` and so on). Existing schools keep theirs.
+- `<school>.<your domain>` can open a school's site. It is off until you set `SCHOOL_DOMAIN` in Netlify and point the wildcard name at the site. Each subdomain keeps its own sign-in.
+
 **Shared links now show a preview (no database change).**
 - A shared tutor or school link now has a card of its own (`/t/<username>`, `/s/<school>`) with the name, a line about them and a picture, as competitions and certificates already had.
 - Those cards existed but nothing linked to them. The Share buttons on the website (tutor page, school page, competition) and in the app now hand out the card address, which sends the person straight on to the page. The app also opens a pasted card link.

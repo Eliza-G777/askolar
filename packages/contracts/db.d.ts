@@ -338,6 +338,7 @@ export interface FunctionArgs {
   report_cards_for: { p_term: string; p_section: string };
   request_account_deletion: { p_note?: string };
   request_tutor: { p_tutor: string; p_subject: string; p_mode: string; p_area?: string; p_times?: string; p_message?: string; p_learner_name?: string; p_learner_grade?: string; p_agree?: boolean };
+  reserved_school_names: Record<string, never>;
   reset_class_code: { p_class: string };
   reset_teacher_code: { p_school: string };
   resolve_report: { p_id: string; p_status: string; p_resolution?: string };
