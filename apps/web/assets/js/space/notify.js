@@ -13,7 +13,21 @@ const btn = () => document.querySelector('#bellBtn .bell');
 const paint = () => { const b = btn(); if (!b) return; const c = b.querySelector('.count'); c.hidden = !count; c.textContent = count > 9 ? '9+' : String(count); b.setAttribute('aria-label', count ? `Notifications: ${count} new` : 'Notifications'); };
 const refresh = async () => { if (!usable()) return; try { count = await store().unreadCount(); paint(); } catch (e) { /* offline, or the database is not updated yet: keep quiet */ } };
 STEM.bellRefresh = () => refresh();
-const stop = () => { if (timer) clearInterval(timer); timer = null; };
+// How often the bell asks: every two minutes, more slowly (up to ten) while nothing new arrives. A little random
+// spread keeps thousands of open pages from asking at the same moment. When it finds something new, the page on
+// screen is drawn again (live.js), because what matters to a person arrives as a notification.
+const EVERY = 120000, SLOWEST = 600000;
+let wait = EVERY;
+const stop = () => { if (timer) clearTimeout(timer); timer = null; };
+const schedule = () => { stop(); timer = setTimeout(tick, wait * (0.85 + Math.random() * 0.3)); };
+const tick = async () => {
+  if (document.visibilityState === 'visible' && navigator.onLine !== false && STEM.lowData.due('bell')) {
+    const before = count;
+    await refresh();
+    if (count > before) { wait = EVERY; if (STEM.live) STEM.live.refresh('bell'); } else wait = Math.min(SLOWEST, wait * 1.5);
+  }
+  if (usable()) schedule();
+};
 const close = () => { if (!panel) return; panel.remove(); panel = null; const b = btn(); if (b) { b.setAttribute('aria-expanded', 'false'); } };
 const item = (n, wasUnread) => `<li class="${wasUnread ? 'unread' : ''}" data-id="${E(n.id)}">${n.link ? `<a href="${E(n.link)}">${E(n.title)}</a>` : `<span class="t">${E(n.title)}</span>`}
   <button class="x" aria-label="Remove this notification">×</button>${n.body ? `<p>${E(n.body)}</p>` : ''}<time datetime="${E(n.created_at)}">${E(ago(n.created_at))}</time></li>`;
@@ -39,12 +53,12 @@ STEM.renderBell = () => {
   if (!usable()) { box.innerHTML = ''; stop(); return; }
   box.innerHTML = `<button class="bell" type="button" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BELL}"/></svg><span class="count" hidden></span></button>`;
   btn().onclick = e => { e.stopPropagation(); panel ? close() : open(); };
-  refresh(); stop(); STEM.syncLanguage();
-  timer = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine !== false && STEM.lowData.due('bell')) refresh(); }, 60000);
+  refresh(); STEM.syncLanguage();
+  wait = EVERY; schedule();
 };
 document.addEventListener('click', e => { if (panel && !e.target.closest('#bellBtn')) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel) { close(); const b = btn(); if (b) b.focus(); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && usable()) { wait = EVERY; refresh(); schedule(); } });
 STEM.onLeave = STEM.onLeave || []; STEM.onLeave.push(close);
 
 /* ---------- Settings: which notifications I get ---------- */

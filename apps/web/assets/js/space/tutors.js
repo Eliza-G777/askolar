@@ -164,12 +164,22 @@ const requestDialog = async t => {
 };
 
 /* ---------- Conversations (after the tutor accepts) ---------- */
+const bubbles = (msgs, mine) => msgs.length ? msgs.map(x => `<div class="tmsg ${x.sender_id === mine ? 'mine' : ''}"><p>${E(x.body)}</p><small>${E(D.ago(x.created_at))}</small></div>`).join('')
+  : '<p class="muted">No messages yet. Say hello and agree on the first session.</p>';
+// a new message while the chat is open: only the messages are drawn again, so what is being typed stays
+const freshMessages = async (box, r) => {
+  const t = box.querySelector('.tthread'); if (!t || !box.isConnected) return;
+  const msgs = await safe(() => store().tutorMessages(r.id), null); if (!msgs) return;
+  const atEnd = t.scrollHeight - t.scrollTop - t.clientHeight < 40;
+  t.innerHTML = bubbles(msgs, me().id);
+  if (atEnd) t.scrollTop = t.scrollHeight;
+};
 const thread = async (box, r) => {
   const u = me(), open = ['accepted', 'completed'].includes(r.status);
   box.innerHTML = ui.loading;
+  if (open && STEM.live) STEM.live.room('chat:' + r.id, [{ table: 'tutor_messages', filter: 'request_id=eq.' + r.id }], () => freshMessages(box, r));
   const msgs = open ? await safe(() => store().tutorMessages(r.id), []) : [];
-  box.innerHTML = `<div class="tthread">${open ? (msgs.length ? msgs.map(x => `<div class="tmsg ${x.sender_id === u.id ? 'mine' : ''}"><p>${E(x.body)}</p><small>${E(D.ago(x.created_at))}</small></div>`).join('') : '<p class="muted">No messages yet. Say hello and agree on the first session.</p>')
-      : '<p class="muted">You can write to each other once the tutor accepts.</p>'}</div>
+  box.innerHTML = `<div class="tthread">${open ? bubbles(msgs, u.id) : '<p class="muted">You can write to each other once the tutor accepts.</p>'}</div>
     ${open ? `<form class="tsend"><textarea name="body" rows="2" maxlength="2000" placeholder="Write a message" aria-label="Message"></textarea><button class="btn y sm">Send</button></form>
       <p class="tsafe">${ico('shield')} Never write a home address here. The Askolar team can read messages to keep children safe.</p>` : ''}`;
   const f = box.querySelector('.tsend');

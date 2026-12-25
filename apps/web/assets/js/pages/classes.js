@@ -79,6 +79,9 @@ STEM.pages.push({
     const staff = ui.isStaff(), me = STEM.state.user;
     let d; try { d = await store().getClass(id); } catch (e) { el.innerHTML = ui.band('Class not found') + '<div class="band"><div class="wrap"><a href="#classes">All classes</a></div></div>'; return; }
     const { cls: c, people, posts, comments, authors } = d, likes = d.likes || [];
+    // the class's own posts and comments show as they arrive (only while this page is open)
+    if (STEM.live) STEM.live.room('class:' + id + ':' + posts.length, [{ table: 'class_posts', filter: 'class_id=eq.' + id }]
+      .concat(posts.length ? [{ table: 'post_comments', filter: 'post_id=in.(' + posts.slice(0, 100).map(p => p.id).join(',') + ')' }] : []));
     const tabs = [['stream', 'Stream'], ['work', 'Classwork'], ['challenges', 'Challenges'], ['people', 'People']].concat(staff || c.leaderboard !== false ? [['leaders', 'Leaderboard']] : []).concat(staff ? [['grades', 'Grades'], ['feedback', 'Feedback']] : []);
     // a link can ask for a tab, e.g. the Challenges dashboard opens a class on its Challenges tab
     try { const want = sessionStorage.getItem('branaClassTab'); if (want) { tabByClass[id] = want; sessionStorage.removeItem('branaClassTab'); } } catch (e) {}

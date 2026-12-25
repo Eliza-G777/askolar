@@ -1,10 +1,12 @@
 /* Live updates: Askolar keeps itself up to date, so nobody has to press reload.
    - New versions of the site install themselves (see pwa.js) and switch over at a safe moment.
-   - When something changes in the database that this person is allowed to see (a mark, a class post, a new entry
-     in a competition, an approved account…), the page they are looking at is drawn again with the new data.
-     Changes arrive through Supabase Realtime, which applies the same row-level security as every other read.
-   - Fallbacks when Realtime is not available: re-check when the tab comes back into view, when the internet comes
-     back, and every few minutes.
+   - What matters to a person arrives as a notification; when the bell (space/notify.js) finds a new one, the page
+     they are looking at is drawn again with the new data.
+   - Rooms: a page where things should show at once (a class's posts, one chat) listens to just that, through
+     Supabase Realtime, which applies the same row-level security as every other read, only while it is on screen.
+   - Besides that: re-check when the tab comes back into view, when the internet comes back, and every few minutes.
+   There is deliberately no standing subscription to every table: the server checks each change against each
+   subscriber, so it would not survive thousands of people online.
    Safety rule: a page is never redrawn under someone's hands. If they are typing, have a dialog open, are running a
    lab, or have changed something on the page (a filter, a tab, an answer), we show "New updates · Show" instead. */
 (() => {
@@ -13,13 +15,10 @@ const ui = STEM.ui;
 // studio and editors are left out on purpose: those are workspaces, not views.
 const LIVE = new Set(['dashboard', 'my', 'class', 'classes', 'competitions', 'competition', 'community-page', 'reports', 'results', 'students', 'student',
   'admin', 'schools', 'course-report', 'certificates', 'product-tutors', 'assignment', 'learn', 'exams', 'course', 'schoolsite', 'post', 'lectures']);
-// Tables whose changes are worth a redraw. Answer keys, secrets, audit logs and usage counters are never listened to.
-const TABLES = ['class_posts', 'post_comments', 'assignments', 'submissions', 'attendance', 'assessment_scores', 'report_cards', 'attempts', 'exams',
-  'competitions', 'competition_entries', 'tutor_requests', 'tutor_messages', 'school_events', 'school_requests', 'memberships', 'class_members',
-  'news', 'lab_reports', 'projects', 'certificates', 'course_announcements', 'lecture_questions', 'lessons', 'course_units', 'community_posts', 'community_comments'];
-const POLL_MS = 60000, STALE_MS = 3 * 60000, SAFE_MS = 15 * 60000;
+const POLL_MS = 60000, STALE_MS = 10 * 60000;
 
-let touched = false, pending = false, lastDraw = Date.now(), hiddenAt = 0, channel = null, rtOK = false, debounce = null, pill = null, chUser = '';
+let touched = false, pending = false, lastDraw = Date.now(), hiddenAt = 0, pill = null;
+let room = null, roomName = '', roomWanted = false, roomDo = null, roomWait = null, rtOK = false;
 const dyn = () => document.getElementById('dyn');
 const u = () => STEM.state.user;
 const isLive = () => !!u() && STEM.current && LIVE.has(STEM.current.page);
@@ -56,9 +55,10 @@ const checkMe = async () => {
   return false;
 };
 
-/* why: 'change' (the database told us), 'back' (tab in view again / online again), 'poll' */
+/* why: 'change' (a room or the bell told us), 'bell' (the same, from the bell: it is already up to date),
+   'back' (tab in view again / online again), 'poll' */
 const refresh = async why => {
-  if (STEM.bellRefresh) STEM.bellRefresh();
+  if (why === 'bell') why = 'change'; else if (STEM.bellRefresh) STEM.bellRefresh();
   if (await checkMe()) return;
   if (document.visibilityState !== 'visible' || !isLive()) { pending = why === 'change'; return; }
   if (touched) { if (why === 'change') showPill(); return; }
@@ -66,13 +66,39 @@ const refresh = async why => {
   pending = false; await draw(); if (why === 'change') fyi();
 };
 
+/* ---------- Rooms ---------- */
+const leaveRoom = () => {
+  clearTimeout(roomWait);
+  if (room) { try { STEM.store._space.sb().removeChannel(room); } catch (e) {} }
+  room = null; roomName = ''; roomDo = null; rtOK = false;
+};
+// Listen to one thing while this page is on screen. name: what it is (the same name keeps the connection);
+// watch: [{ table, filter }]; then: what to do when something arrives (the default draws the page again).
+const joinRoom = (name, watch, then) => {
+  roomWanted = true;
+  const st = STEM.store;
+  if (!u() || !st || st.mode !== 'live' || !st._space || !st._space.sb) { leaveRoom(); return; }
+  if (roomName !== name) {
+    leaveRoom();
+    let sb; try { sb = st._space.sb(); } catch (e) { return; }
+    if (!sb || !sb.channel) return;
+    const arrived = () => { clearTimeout(roomWait); roomWait = setTimeout(() => { if (roomDo) roomDo(); }, 600); };
+    room = sb.channel('room:' + name);
+    // Only inserts and updates: deletes are sent to every listener without the row-level check, and are not needed here.
+    watch.forEach(w => ['INSERT', 'UPDATE'].forEach(ev => room.on('postgres_changes', { event: ev, schema: 'public', table: w.table, filter: w.filter }, arrived)));
+    room.subscribe(status => { rtOK = status === 'SUBSCRIBED'; });
+    roomName = name;
+  }
+  roomDo = then || (() => refresh('change'));
+};
+// A new page starts with no room; if it did not ask for one while it was drawn, the old one is left.
+STEM.onLeave = STEM.onLeave || []; STEM.onLeave.push(() => { roomWanted = false; });
+
 STEM.live = {
-  rendered(opts = {}) { touched = false; pending = false; lastDraw = Date.now(); if (!opts.live) hidePill(); },
-  refresh, get connected() { return rtOK; },
+  rendered(opts = {}) { touched = false; pending = false; lastDraw = Date.now(); if (!opts.live) hidePill(); if (!roomWanted) leaveRoom(); },
+  refresh, room: joinRoom, get connected() { return rtOK; },
   // true when nothing would be lost by redrawing or reloading right now
-  quiet: () => !touched && !busyNow() && !(STEM.current && /^(code|exam|competition-play|ai|subject|project|edit|course-edit|write|welcome|login|signup|setup)$/.test(STEM.current.page)),
-  // tables a page or feature wants to hear about, in addition to the defaults (e.g. a future chat)
-  tables: TABLES
+  quiet: () => !touched && !busyNow() && !(STEM.current && /^(code|exam|competition-play|ai|subject|project|edit|course-edit|write|welcome|login|signup|setup)$/.test(STEM.current.page))
 };
 
 // Anything the person does on the page counts as "touched", so we never redraw under their hands.
@@ -92,30 +118,12 @@ setInterval(() => {
   const age = Date.now() - lastDraw;
   if (u() && u().role === 'pending') { checkMe(); return; }
   if (pending && !busyNow() && !touched) { refresh('poll'); return; }
-  if (age > STEM.lowData.every(rtOK ? SAFE_MS : STALE_MS)) refresh('poll');
+  if (age > STEM.lowData.every(STALE_MS)) refresh('poll');
 }, POLL_MS);
 
-/* ---------- Supabase Realtime ---------- */
-const stopChannel = () => { if (channel) { try { STEM.store._space.sb().removeChannel(channel); } catch (e) {} } channel = null; rtOK = false; chUser = ''; };
-const startChannel = () => {
-  const me = u(), st = STEM.store;
-  if (!me || !st || st.mode !== 'live' || !st._space || !st._space.sb) { stopChannel(); return; }
-  if (channel && chUser === me.id) return;
-  stopChannel();
-  let sb; try { sb = st._space.sb(); } catch (e) { return; }
-  if (!sb || !sb.channel) return;
-  const onChange = () => { clearTimeout(debounce); debounce = setTimeout(() => refresh('change'), 1200); };
-  chUser = me.id;
-  channel = sb.channel('askolar-live-' + me.id.slice(0, 8));
-  // Only inserts and updates: deletes are sent to every listener without the row-level check, and are not needed here.
-  channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me.id }, onChange);
-  TABLES.forEach(t => ['INSERT', 'UPDATE'].forEach(ev => channel.on('postgres_changes', { event: ev, schema: 'public', table: t }, onChange)));
-  channel.subscribe(status => { rtOK = status === 'SUBSCRIBED'; });
-};
-const watchUser = () => { if (u()) startChannel(); else stopChannel(); };
+// signed out: nothing is listened to
 (async () => {
   try { await STEM.authReady; } catch (e) {}
-  watchUser();
-  if (STEM.store && STEM.store.onChange) STEM.store.onChange(() => setTimeout(watchUser, 0));
+  if (STEM.store && STEM.store.onChange) STEM.store.onChange(() => setTimeout(() => { if (!u()) leaveRoom(); }, 0));
 })();
 })();
