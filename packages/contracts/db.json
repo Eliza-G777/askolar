@@ -2253,6 +2253,34 @@
     "comment",
     "created_at"
    ]
+  },
+  "tutor_sessions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "request_id": "uuid",
+    "starts_at": "timestamp with time zone",
+    "minutes": "integer",
+    "fee_minor": "integer",
+    "currency": "text",
+    "status": "text",
+    "note": "text",
+    "cancelled_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "request_id",
+    "starts_at",
+    "minutes",
+    "fee_minor",
+    "currency",
+    "status",
+    "note",
+    "created_at",
+    "updated_at"
+   ]
   }
  },
  "functions": {
@@ -4317,6 +4345,19 @@
     "definer": true
    }
   ],
+  "may_see_sessions": [
+   {
+    "args": [
+     "p_request"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "moderate_community": [
    {
     "args": [
@@ -4552,6 +4593,15 @@
     "types": [],
     "required": 0,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_sessions": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -5305,6 +5355,27 @@
     "definer": true
    }
   ],
+  "schedule_session": [
+   {
+    "args": [
+     "p_request",
+     "p_starts",
+     "p_minutes",
+     "p_fee_minor",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "timestamp with time zone",
+     "integer",
+     "integer",
+     "text"
+    ],
+    "required": 3,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "school_admin_of": [
    {
     "args": [
@@ -5529,6 +5600,21 @@
     "args": [
      "p_user",
      "p_action"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_session": [
+   {
+    "args": [
+     "p_id",
+     "p_status"
     ],
     "types": [
      "uuid",
@@ -5850,6 +5936,25 @@
     ],
     "types": [
      "uuid",
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 4,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "tell_session_family": [
+   {
+    "args": [
+     "p_request",
+     "p_kind",
+     "p_title",
+     "p_body"
+    ],
+    "types": [
+     "tutor_requests",
      "text",
      "text",
      "text"

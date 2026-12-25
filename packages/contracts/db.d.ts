@@ -100,6 +100,7 @@ export interface Tables {
   tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null };
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
+  tutor_sessions: { id: string; request_id: string; starts_at: string; minutes: number; fee_minor: number; currency: string; status: string; note: string; cancelled_by: string | null; created_at: string; updated_at: string };
 }
 
 // the parameters of each function; "?" marks one with a default
@@ -255,6 +256,7 @@ export interface FunctionArgs {
   mark_submission: { p_id: string; p_score: number; p_passed: boolean; p_feedback?: string };
   may_host_competition: { p_school: string; p_visibility: string };
   may_join_community: { p_community: string; p_user: string };
+  may_see_sessions: { p_request: string };
   moderate_community: { p_type: string; p_id: string; p_hidden: boolean; p_reason?: string };
   my_admin_school: Record<string, never>;
   my_admin_section_ids: Record<string, never>;
@@ -279,6 +281,7 @@ export interface FunctionArgs {
   my_school_ids: Record<string, never>;
   my_school_work: Record<string, never>;
   my_seen_user_ids: Record<string, never>;
+  my_sessions: Record<string, never>;
   my_staff_assessment_ids: Record<string, never>;
   my_staff_assignment_ids: Record<string, never>;
   my_staff_class_ids: Record<string, never>;
@@ -333,6 +336,7 @@ export interface FunctionArgs {
   save_course: { p_course: Json; p_lessons: Json; p_assignments: Json };
   save_course_v2: { p_course: Json; p_units: Json; p_lessons: Json; p_assignments: Json; p_sections?: Json };
   save_exam: { p_exam: Json; p_questions: Json };
+  schedule_session: { p_request: string; p_starts: string; p_minutes: number; p_fee_minor?: number; p_note?: string };
   school_admin_of: { p_school: string };
   school_stats: { p_school: string };
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
@@ -349,6 +353,7 @@ export interface FunctionArgs {
   set_payments_setting: { p_chapa: boolean };
   set_school_competing: { p_school: string; p_allow: boolean };
   set_school_member: { p_user: string; p_action: string };
+  set_session: { p_id: string; p_status: string };
   set_tutor_intro: { p_id: string };
   set_tutor_request: { p_id: string; p_status: string; p_note?: string };
   staff_in: { p_school: string };
@@ -371,6 +376,7 @@ export interface FunctionArgs {
   teaches_student: { p_user: string };
   team_problem: { p_team: string; p_comp: string };
   tell_guardians: { p_student: string; p_kind: string; p_title: string; p_body: string };
+  tell_session_family: { p_request: string; p_kind: string; p_title: string; p_body: string };
   track_lab: { p_lab: string; p_subject: string; p_kind: string; p_seconds: number; p_interactions: number };
   tutor_card: { t: string };
   tutor_course_card: { c: string };

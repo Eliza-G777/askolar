@@ -2,6 +2,8 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
+**Tutor sessions, database part (run `supabase/migrations/20270112120000_askolar_tutor_sessions.sql`).** On an accepted request the tutor can set sessions (time, length, fee), mark them done or cancel; the family sees them, a child's parents too, and may cancel. A tutor cannot have two at once. No screen uses it yet, and paying a session fee is not built.
+
 **The API server on Supabase, written but not deployed (run `supabase/migrations/20270111120000_askolar_api_queue.sql` before deploying).** Sign-up, accounts, first-time setup, payments, the live classroom and error reports as one Edge Function with one error shape, rate limits and repeat protection, and a second one that does queued work (publishing report cards, issuing certificates) with retries. Nothing uses it yet: the website and app still call the Netlify functions, which are unchanged. The AI tutor is not moved. Steps to deploy: `backend/supabase/functions/api/README.md`.
 
 **Hand in a photo of paper work (run `supabase/migrations/20270110120000_askolar_hand_in_files.sql`).** Up to four photos with a hand-in, taken with the camera or chosen, in the app and on the website; the teacher sees them while marking. They are kept in a private bucket: the student, whoever may already see that hand-in, and a linked parent. Marked work keeps its photos. Typed answers work without the migration.
