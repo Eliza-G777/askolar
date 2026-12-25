@@ -538,7 +538,15 @@ function liveStore() {
       if (!me) { STEM.lastLogin.error = 'Logged in, but no profile row was found. Was the database set up BEFORE this user was created?'; await sb.auth.signOut(); throw new Error(STEM.lastLogin.error); }
       emit(me); return me;
     },
-    async signOut() { await sb.auth.signOut(); me = null; emit(null); },
+    async signOut() {
+      let failed;
+      try { ({ error: failed } = await sb.auth.signOut()); } catch (e) { failed = e; }
+      // With no network the library keeps the saved login, so the next reload would be signed in again: on a shared
+      // computer, as the person who just left. Take it off this device all the same.
+      const k = sb.auth.storageKey;
+      if (failed && k) try { localStorage.removeItem(k); localStorage.removeItem(k + '-code-verifier'); } catch (e) {}
+      me = null; emit(null);
+    },
     async diag() {
       const out = { mode: 'live', project: '', loginDomain: CFG.loginDomain, keyLooksRight: /^eyJ/.test(CFG.supabaseAnonKey || '') || /^sb_publishable_/.test(CFG.supabaseAnonKey || ''), subjects: null, error: '' };
       try { out.project = new URL(CFG.supabaseUrl).host; } catch (e) { out.project = 'NOT A VALID URL: ' + CFG.supabaseUrl; }

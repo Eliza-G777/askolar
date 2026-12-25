@@ -2,6 +2,8 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
+**Signing out on the website with no network now signs out (no database change).** The page said "Logged out" but kept the login, so a reload was signed in again: on a shared computer, as the person who had just left.
+
 **The phone app signs out properly (no database change).** Signing out with no network used to fail partway: the app stayed "signed in" and kept what it had saved on the phone. A login ended by the server (a new password, an account switched off) was not noticed either. Both now sign the app out and clear the saved data. The server case is not yet tried against a real Supabase project.
 
 **Competition quizzes are played in the phone app (no database change).** After joining a quiz competition, "Start the quiz" opens it: the clock and the questions come from the database (without the answers), one hand-in, marked there, with your score and place. In a team only the captain hands in. Answers are kept while the app is open if you step out. Lab and project rounds still open the website.
