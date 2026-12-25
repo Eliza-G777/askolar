@@ -73,7 +73,9 @@ Two causes: the first screen was drawn twice after sign-in, and each part of a s
 
 Fixed on the way, both older faults: a sign-in made while a slow start was still loading was lost (a "Welcome" and then the login page again), and a saved login that took more than 9 seconds to arrive was ignored.
 
-**To roll back:** revert the commit. Nothing in the database changed.
+**With one more migration** (`20270109120000_askolar_school_work`, yours to apply): the student's school work comes in one call, so the home takes 18 requests and Learn 12, and the number no longer grows with the number of classes and courses (before, each further course cost seven). At 500,000 students that call takes about 60 ms of database time. Until it is applied the website asks the old way.
+
+**To roll back:** revert the commits. The new database function changes no data and can stay or be dropped.
 
 ## Database at the target size (Phase 4)
 
@@ -111,7 +113,7 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 - **Page timing after Phase 2** on the baseline's phone profile: it needs a quiet machine; it is next when no tests are running.
 - **Real delay from Ethiopian phones:** only you can collect it. Send people `https://askolar.netlify.app/speedtest.html`.
 - **A load test with many people at once** (requests a second, latency under load): the tools time one query at a time.
-- **Whole-screen database functions** for the student home, a lecture page, a tutor profile and a parent's family view: the student home still makes 30 requests, several of them one after another. Each needs a migration.
+- **Whole-screen database functions** for the student home, a lecture page, a tutor profile and a parent's family view: the student's school work now has one; the home still makes 18 requests. Each of the others needs a migration.
 - **Summary tables** for attendance totals and school dashboards: the staff dashboards still read a school's rows.
 - **Partitioning and clean-up jobs:** no data is removed until retention periods are agreed (decision D16).
 - **Paging** for the tutor directory and the platform team's lists (listed with reasons in `tests/contracts/unbounded_lists.json`).

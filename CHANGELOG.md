@@ -4,6 +4,8 @@
 
 **A screen asks the database for each thing once (website, no database change).** After sign-in the first screen was drawn twice and each part of it asked for the same lists: the student home made 75 requests, now 30 (Learn 61 to 24, parent home 19 to 11), measured against a local copy of the database. Also fixed: on a slow start a sign-in could be lost, and a saved login arriving late was ignored.
 
+**A student's school work in one read (run `supabase/migrations/20270109120000_askolar_school_work.sql`).** `my_school_work()` returns classes, class posts, courses, assignments and lesson counts under the person's own row rules; the student home drops to 18 requests and Learn to 12, however many courses there are. Without the migration the website asks the old way.
+
 **The phone preview signs in.** The web preview of the app has no server, so it refused every login. It now takes the demo people (`demo.liya`, `demo.tigist`, `demo.bekele`, `demo.tutor`, `demo.almaz`, password `demo1234`), with a button for each, and stays signed in on reload.
 
 **One attendance rate everywhere (no database change).** The phone app left excused days out of the rate, so a parent could see a higher figure than the school (89% against 80% on the sample register). The app now counts as the website does: days there out of every day marked. A school admin whose account is an independent teacher's now gets the admin menu on the website too, as in the app. Rules both sides apply are written with worked examples in `packages/contracts/rules.json`, and tests on each side fail when one drifts.

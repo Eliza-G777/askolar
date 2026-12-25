@@ -34,6 +34,7 @@ QUERIES = {
         ('classes', 'select * from classes limit 1000'),
         ('news', 'select * from news order by date desc limit 50'),
         ('next up', 'select * from next_up()'),
+        ('school work in one read', 'select my_school_work()'),
         ('competition list', 'select * from competition_list()'),
         ('national cup leaderboard', f"select * from competition_boards('{CUP}')"),
         ('public competition page', f"select competition_public('{CUP}')"),

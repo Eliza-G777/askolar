@@ -264,6 +264,7 @@ export interface FunctionArgs {
   my_role: Record<string, never>;
   my_school: Record<string, never>;
   my_school_ids: Record<string, never>;
+  my_school_work: Record<string, never>;
   my_seen_user_ids: Record<string, never>;
   my_staff_assessment_ids: Record<string, never>;
   my_staff_assignment_ids: Record<string, never>;

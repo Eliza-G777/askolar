@@ -6,7 +6,7 @@ let tabByClass = {};
 const linkFor = p => p.kind === 'course' ? '#course-' + p.ref_id : p.kind === 'exam' ? '#exam-' + p.ref_id : p.kind === 'assignment' ? '#assignment-' + p.ref_id : p.kind === 'lab' ? '#' + p.ref_id : (/^https:\/\//i.test(p.link) ? p.link : '');
 
 /* status of one classwork item for the logged-in student */
-async function myStatus(posts) {
+async function myStatus(posts, lessons) {
   const work = posts.filter(p => p.kind !== 'announcement' && p.kind !== 'material');
   if (!work.length || ui.isStaff()) return {};
   const [att, subs, lp, prog] = await Promise.all([store().myAttempts(), store().mySubmissions(), store().myLessonProgress(), store().myProgress()]);
@@ -15,21 +15,29 @@ async function myStatus(posts) {
     if (p.kind === 'exam') { const a = att.filter(x => x.exam_id === p.ref_id); st[p.id] = a.length ? { done: a.some(x => x.passed), text: `Best ${Math.max(...a.map(x => +x.percent))}%${a.some(x => x.passed) ? ' · passed' : ''}` } : { done: false, text: 'Not taken' }; }
     if (p.kind === 'assignment') { const s = subs.find(x => x.assignment_id === p.ref_id); st[p.id] = s ? { done: true, text: s.grade != null ? `Graded ${s.grade}` : 'Submitted' } : { done: false, text: 'Not submitted' }; }
     if (p.kind === 'lab') { const x = prog.find(y => y.lab_id === p.ref_id); st[p.id] = x ? { done: x.completed, text: x.completed ? 'Completed' : 'Started' } : { done: false, text: 'Not started' }; }
-    if (p.kind === 'course') { let n = 0; try { n = (await store().getCourse(p.ref_id)).lessons.length; } catch (e) {} const d = lp.filter(x => x.course_id === p.ref_id).length; st[p.id] = { done: n > 0 && d >= n, text: `${d} of ${n} lessons` }; }
+    if (p.kind === 'course') { let n = lessons ? +lessons[p.ref_id] || 0 : 0; if (!lessons) try { n = (await store().getCourse(p.ref_id)).lessons.length; } catch (e) {} const d = lp.filter(x => x.course_id === p.ref_id).length; st[p.id] = { done: n > 0 && d >= n, text: `${d} of ${n} lessons` }; }
   }
   return st;
 }
 
 /* dashboard: upcoming classwork */
 // All classwork for the logged-in student, with its status (also used by the Academy dashboard)
+// A student's school work in one read. Null in demo mode, or when the database cannot give it: the callers then ask one thing at a time.
+STEM.schoolWork = async () => {
+  try { return (!ui.isStaff() && store().mySchoolWork && await store().mySchoolWork()) || null; } catch (e) { return null; }
+};
 STEM.classWork = async () => {
-  const classes = await store().listClasses(), all = [];
-  for (const c of classes) { const d = await store().getClass(c.id); const st = await myStatus(d.posts); d.posts.filter(p => st[p.id]).forEach(p => all.push({ p, c, s: st[p.id], link: linkFor(p) || '#class-' + c.id })); }
+  if (ui.isStaff()) return [];   // status is only worked out for students
+  const w = await STEM.schoolWork(), classes = w ? w.classes : await store().listClasses(), all = [];
+  for (const c of classes) {
+    const posts = w ? w.posts.filter(p => p.class_id === c.id) : (await store().getClass(c.id)).posts, st = await myStatus(posts, w && w.lessons);
+    posts.filter(p => st[p.id]).forEach(p => all.push({ p, c, s: st[p.id], link: linkFor(p) || '#class-' + c.id }));
+  }
   return all;
 };
 STEM.classTodo = async () => {
   try {
-    const all = (await STEM.classWork()).filter(x => !x.s.done); if (!all.length && !(await store().listClasses()).length) return '';
+    const all = (await STEM.classWork()).filter(x => !x.s.done); if (!all.length && !((await STEM.schoolWork()) || { classes: await store().listClasses() }).classes.length) return '';
     all.sort((a, b) => String(a.p.due_date || '9999').localeCompare(String(b.p.due_date || '9999')));
     return `<h3 class="sec">To do from my classes</h3>${all.length ? `<div class="alist">${all.slice(0, 6).map(({ p, c, s }) => `<a class="acard" href="${E(linkFor(p) || '#class-' + c.id)}"><span>${KINDS[p.kind][0]}</span><b>${E(p.title)}</b><small>${E(c.name)}${p.due_date ? ' · Due ' + fmtDate(p.due_date) : ''}</small><span class="badge soft">${E(s.text)}</span></a>`).join('')}</div>` : '<p class="empty">All caught up!</p>'}`;
   } catch (e) { return ''; }

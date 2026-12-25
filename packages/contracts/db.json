@@ -4324,6 +4324,15 @@
     "definer": true
    }
   ],
+  "my_school_work": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
   "my_seen_user_ids": [
    {
     "args": [],

@@ -131,17 +131,18 @@ add('studio', 'studios', async el => {
 /* ---------- Academy ---------- */
 // Everything due from my classes and courses, for students: { title, kind, due, done, text, href, cls }
 const studentWork = async () => {
-  const out = [], classes = await safe(() => store().listClasses(), []);
+  const w = STEM.schoolWork ? await STEM.schoolWork() : null;
+  const out = [], classes = w ? w.classes : await safe(() => store().listClasses(), []);
   const work = STEM.classWork ? await safe(() => STEM.classWork(), []) : [];
   work.forEach(({ p, c, s, link }) => out.push({ title: p.title, kind: p.kind, due: p.due_date || null, done: !!s.done, text: s.text, href: link, cls: c.name }));
   const subs = await safe(() => store().mySubmissions(), []);
-  const courses = (await safe(() => store().listCourses(), [])).filter(c => c.published);
+  const courses = w ? w.courses : (await safe(() => store().listCourses(), [])).filter(c => c.published);
   for (const c of courses) {
-    const d = await safe(() => store().getCourse(c.id), null); if (!d) continue;
+    const d = w ? { assignments: w.assignments.filter(a => a.course_id === c.id) } : await safe(() => store().getCourse(c.id), null); if (!d) continue;
     (d.assignments || []).filter(a => a.published !== false && !out.some(o => o.href === '#assignment-' + a.id)).forEach(a => { const s = subs.find(x => x.assignment_id === a.id);
       out.push({ title: a.title, kind: 'assignment', due: a.due_date || null, done: !!s, text: s ? (s.grade != null ? `Marked: ${s.grade}${a.points ? ' / ' + a.points : ''}` : 'Submitted') : 'Not submitted', href: '#assignment-' + a.id, cls: c.title }); });
   }
-  return { out, classes };
+  return { out, classes, assignments: w ? w.assignments : [] };
 };
 STEM.studentWork = () => studentWork();
 const KIND = { assignment: ['file', 'Assignment'], exam: ['edit', 'Exam'], lab: ['flask', 'Lab'], course: ['book', 'Course'], challenge: ['trophy', 'Challenge'] };
@@ -151,11 +152,11 @@ const workRow = w => D.row({ href: w.href, icon: (KIND[w.kind] || KIND.assignmen
 add('academy', 'overview', async (el, u) => {
   if (staff()) return teacherOverview(el, u);
   el.innerHTML = D.head('My school work', 'Classes, assignments, exams and marks from your school.') + ui.loading;
-  const [{ out, classes }, att, subs] = await Promise.all([studentWork(), safe(() => store().myAttempts(), []), safe(() => store().mySubmissions(), [])]);
+  const [{ out, classes, assignments }, att, subs] = await Promise.all([studentWork(), safe(() => store().myAttempts(), []), safe(() => store().mySubmissions(), [])]);
   const todo = out.filter(w => !w.done).sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')));
   const best = Object.values(att.reduce((m, a) => { if (!m[a.exam_id] || +a.percent > +m[a.exam_id].percent) m[a.exam_id] = a; return m; }, {}));
   const marked = subs.filter(s => s.grade != null).sort((a, b) => String(b.graded_at || '').localeCompare(String(a.graded_at || ''))).slice(0, 5);
-  const titles = await assignmentTitles(marked.map(s => s.assignment_id));
+  const titles = await assignmentTitles(marked.map(s => s.assignment_id), assignments);
   el.innerHTML = D.head('My school work', 'Classes, assignments, exams and marks from your school.', '<a class="btn ghost sm" href="#classes">Join a class</a>') +
     D.stats([{ label: 'Classes', value: classes.length, icon: 'users', href: '#classes' }, { label: 'To do', value: todo.length, icon: 'file', tone: '#d97706', href: '#my/academy/assignments' },
       { label: 'Exams passed', value: best.filter(a => a.passed).length, icon: 'check', tone: '#16a34a', href: '#my/academy/grades' }, { label: 'Average exam score', value: best.length ? Math.round(best.reduce((s, a) => s + +a.percent, 0) / best.length) + '%' : '—', icon: 'chart', tone: '#7c3aed', href: '#my/academy/grades' }]) +
@@ -163,7 +164,7 @@ add('academy', 'overview', async (el, u) => {
       ${D.panel('Recently marked', marked.length ? D.rows(marked.map(s => D.row({ href: '#assignment-' + s.assignment_id, icon: 'check', tone: '#16a34a', title: titles[s.assignment_id] || 'Assignment', sub: s.feedback ? '“' + String(s.feedback).slice(0, 80) + '”' : 'No comment', side: D.chip('Mark ' + s.grade, 'green') }))) : D.empty('No marked work yet.'), '<a href="#my/academy/grades">Grades →</a>')}</div>
     ${D.panel('My classes', classes.length ? `<div class="minis">${classes.map(c => `<a class="mini" href="#class-${E(c.id)}">${ico('users')}<span><b>${E(c.name)}</b><small>${E(c.subject || c.section || '')}</small></span></a>`).join('')}</div>` : D.empty('You are not in a class yet. Ask your teacher for the class code.', '<a class="btn sm" href="#classes">Join a class</a>'))}`;
 });
-const assignmentTitles = async ids => { const t = {}; for (const id of [...new Set(ids)]) { const a = await safe(() => store().getAssignment(id), null); if (a) t[id] = a.assignment.title; } return t; };
+const assignmentTitles = async (ids, known = []) => { const t = Object.fromEntries(known.map(a => [a.id, a.title])); for (const id of [...new Set(ids)]) { if (t[id]) continue; const a = await safe(() => store().getAssignment(id), null); if (a) t[id] = a.assignment.title; } return t; };
 const teacherOverview = async (el, u) => {
   const head = D.head(`Welcome, ${E((u.full_name || '').split(' ')[0] || u.username)}`, 'Your classes, marking and exams at a glance.', '<a class="btn y sm" href="#classes">' + ico('plus') + ' New class</a><a class="btn ghost sm" href="#exams">Exam builder</a>');
   el.innerHTML = head + ui.loading;

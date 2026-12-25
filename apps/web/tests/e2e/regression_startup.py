@@ -1,5 +1,6 @@
 # Starting up with a real server (here a stand-in for supabase-js):
 #  - a screen asks the database for each thing once, however many of its parts need it;
+#  - a database that has my_school_work gives a student's classes and courses in one call, and the screen reads the same without it;
 #  - a slow start must not lose a sign-in made while it is still loading, or a saved login that arrives late.
 # Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio, json
@@ -17,13 +18,22 @@ const ROWS = {
   profiles: [ME],
   classes: [{ id: 'c1', name: 'Physics 11A', color: '#123456', subject_id: null, code: 'ABCD12', owner_id: 't1', archived: false, created_at: '2026-01-01' }],
   courses: [{ id: 'k1', title: 'Motion', published: true, position: 1, owner_id: 't1' }],
+  class_posts: [{ id: 'p1', class_id: 'c1', kind: 'course', title: 'Study motion', ref_id: 'k1', created_at: '2026-02-01' }],
+  assignments: [{ id: 'a1', course_id: 'k1', title: 'Free fall sheet', published: true, points: 10, position: 1 }],
+  lessons: [1, 2, 3].map(n => ({ id: 'l' + n, course_id: 'k1', title: 'Lesson ' + n, position: n })),
+};
+// __work: whether the database has my_school_work
+const WORK = %(work)d, GONE = { message: 'Could not find the function public.my_school_work in the schema cache', code: 'PGRST202' };
+const answer = what => {
+  if (what.startsWith('rpc:my_school_work')) return WORK ? { data: { classes: ROWS.classes, posts: ROWS.class_posts, courses: ROWS.courses,
+    assignments: ROWS.assignments, lessons: { k1: 3 } }, error: null } : { data: null, error: GONE };
+  return { data: what.startsWith('rpc:') ? [] : (ROWS[what] || []), error: null, count: 0 };
 };
 const builder = what => {
   const steps = [what];
   const b = new Proxy({}, { get(_, k) {
     if (k === 'then') return (res, rej) => { const sig = steps.join(' '); window.__calls.push(sig);
-      const data = what.startsWith('rpc:') ? [] : (ROWS[what] || []);
-      return Promise.resolve({ data, error: null, count: 0 }).then(res, rej); };
+      return Promise.resolve(answer(what)).then(res, rej); };
     return (...a) => { steps.push(String(k) + JSON.stringify(a)); return b; };
   } });
   return b;
@@ -48,10 +58,10 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); errs = []
 
-        async def open_site(address, slow=0, saved=1):
+        async def open_site(address, slow=0, saved=1, work=0):
             ctx = await b.new_context(service_workers='block', viewport={'width': 380, 'height': 800}); pg = await ctx.new_page()
             pg.on('pageerror', lambda e: errs.append(str(e)))
-            await pg.add_init_script(FAKE % {'slow': slow, 'saved': saved})
+            await pg.add_init_script(FAKE % {'slow': slow, 'saved': saved, 'work': work})
             await pg.route('**/api/config', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'supabaseUrl': 'https://fake.supabase.co', 'supabaseAnonKey': 'anon'})))
             await pg.route(lambda u: not u.startswith(B), lambda r: r.abort())
             await pg.goto(B + address)
@@ -78,7 +88,23 @@ async def main():
         ok(counts['shared'] <= 1 and counts['after'] == 1, f'the list is asked again after a write, and not before ({counts})')
         await ctx.close()
 
-        # 3. someone signs in while the start is still loading (the saved-login check takes 12 s, longer than the site waits)
+        # 3. school work in one call where the database has it, one thing at a time where it does not: the same screen either way
+        seen = {}
+        for work in (1, 0):
+            ctx, pg = await open_site('#my/academy', work=work)
+            await pg.wait_for_timeout(3500)
+            calls = await pg.evaluate('window.__calls')
+            singly = [c for c in calls if c.startswith(('courses select["*"] eq', 'class_posts ', 'rpc:class_people'))]
+            seen[work] = await pg.inner_text('#dyn')
+            if work:
+                ok(not singly and len([c for c in calls if c.startswith('rpc:my_school_work')]) == 1, f'one call gives the school work ({[c[:50] for c in singly]})')
+            else:
+                ok(bool(singly), 'a database without it is asked the old way')
+            await ctx.close()
+        ok('Free fall sheet' in seen[1] and 'Study motion' in seen[1], f'the work is listed ({seen[1][:300]!r})')
+        ok(seen[1] == seen[0], f'and reads the same both ways ({seen[0][:300]!r})')
+
+        # 4. someone signs in while the start is still loading (the saved-login check takes 12 s, longer than the site waits)
         ctx, pg = await open_site('#login', slow=12000, saved=0)
         await pg.wait_for_selector('button.lsubmit')
         await pg.fill('input[name="u"]', 'fake.student'); await pg.fill('input[name="p"]', 'secret-word'); await pg.click('button.lsubmit')
@@ -87,7 +113,7 @@ async def main():
         ok(state['user'] == 'fake.student' and state['hash'] != '#login', f'a sign-in made during a slow start is kept ({state})')
         await ctx.close()
 
-        # 4. a saved login on a slow link arrives after the site has given up waiting
+        # 5. a saved login on a slow link arrives after the site has given up waiting
         ctx, pg = await open_site('#home', slow=11000, saved=1)
         await pg.wait_for_timeout(13500)
         who = await pg.evaluate("STEM.state.user && STEM.state.user.username")

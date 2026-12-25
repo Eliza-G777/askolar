@@ -505,6 +505,7 @@ function liveStore() {
     me = rows[0] || null; return me;
   };
   const rpc = (fn, args) => q(sb.rpc(fn, args));
+  let noSchoolWork = false;
   return {
     mode: 'live',
     _space: { sb: () => sb, me: () => me, q, rpc },              // for assets/js/space/store-space.js
@@ -657,6 +658,12 @@ function liveStore() {
     deleteComment: id => q(sb.from('post_comments').delete().eq('id', id)),
     signup: d => callApi('/api/signup', d, '', 'The sign-up server'),
     listCourses: () => q(sb.from('courses').select('*').order('position')),
+    // a student's classes, class posts, courses, assignments and lesson counts in one read; null when the database does not have it yet
+    async mySchoolWork() {
+      if (noSchoolWork) return null;
+      try { return await rpc('my_school_work'); }
+      catch (e) { if (!/PGRST202|does not exist|schema cache/i.test(String(e && e.message))) throw e; noSchoolWork = true; return null; }
+    },
     async getCourse(id) {
       const [course] = await q(sb.from('courses').select('*').eq('id', id)); if (!course) throw new Error('Course not found');
       const [lessons, assignments] = await Promise.all([q(sb.from('lessons').select('*').eq('course_id', id).order('position')), q(sb.from('assignments').select('*').eq('course_id', id).order('position'))]);
@@ -786,8 +793,8 @@ STEM.makeStore = () => (CFG.supabaseUrl && CFG.supabaseAnonKey ? liveStore() : S
 // A screen is made of parts that each want the classes, the work and the progress. Those reads are shared: the database is asked once and each
 // part gets its own copy. They are forgotten after ten seconds, when the next screen is drawn, when a live update arrives, on signing in or out,
 // and as soon as anything that is not a read is called.
-const SHARED_READS = ['listClasses', 'getClass', 'listCourses', 'getCourse', 'listExams', 'listProjects', 'listCompetitions', 'nextUp', 'myLiveClasses',
-  'mySubmissions', 'myAttempts', 'myProgress', 'myCertificates', 'myFamily', 'familySchool'];
+const SHARED_READS = ['listClasses', 'getClass', 'listCourses', 'getCourse', 'listExams', 'listProjects', 'listCompetitions', 'mySchoolWork', 'nextUp', 'myLiveClasses',
+  'mySubmissions', 'myAttempts', 'myProgress', 'myLessonProgress', 'myCertificates', 'myFamily', 'familySchool'];
 const CHANGES_NOTHING = /^(get|list|all|next|unread|search|incoming|my|count|can)[A-Z]|^(familySchool|setMyLanguage|accessToken|authProviders|refreshMe|onChange)$/;
 STEM.shareReads = (s, keep = 10000) => {
   const held = new Map(), forget = () => held.clear();
