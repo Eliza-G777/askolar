@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- A school's address with a trailing slash (/tana-demo/) goes to the one without it, before any relative file is asked for. -->
+<script>if(/^\/[^\/]+\/$/.test(location.pathname))location.replace(location.pathname.slice(0,-1)+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Askolar</title>
 <meta name="description" content="Askolar: one place to learn. Virtual STEM labs, school classes and courses, projects, challenges and a learning community, starting in Ethiopia.">

@@ -126,11 +126,10 @@
   force = true
 
 # A school's address: askolar.com/<school> opens the app, which shows that school's site (#s/<school>).
-# Not forced, so real files (sw.js, 404.html, ...) are still served. Keep these two rules last.
-[[redirects]]
-  from = "/:school/"
-  to = "/:school"
-  status = 301
+# Not forced, so real files (sw.js, 404.html, ...) are still served. Keep this rule last.
+# Netlify ignores a trailing slash when it matches a rule. A rule "/:school/" -> "/:school" (301) therefore also matched
+# "/:school" and sent every school address to itself for ever (from 2026-12-03 to 2026-12-25). The trailing slash is now taken
+# off by the first script in index.html, before any relative file is asked for. tests/e2e/regression_redirects.py checks this.
 [[redirects]]
   from = "/:school"
   to = "/index.html"
