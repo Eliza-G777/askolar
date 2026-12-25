@@ -83,13 +83,20 @@ STEM.sendToComputer = async (hash) => {
 
 /* ---------- My language is kept with my account, so notifications arrive in it ---------- */
 let langSent = '', langFor = '';
+// When the database does not send the saved language back (it has not been updated yet), every page load used to ask it to save the same
+// language again. This device now remembers what it sent: for good when it worked, for a day when it did not (the update may arrive).
+const langKey = u => 'askolar.lang.' + u.id;
+const langKnown = (u, l) => { try { const m = JSON.parse(localStorage.getItem(langKey(u)) || 'null'); return !!m && m.l === l && (m.ok || Date.now() - m.t < 864e5); } catch (e) { return false; } };
+const langNote = (u, l, ok) => { try { localStorage.setItem(langKey(u), JSON.stringify({ l, ok, t: Date.now() })); } catch (e) { /* storage full or blocked */ } };
 STEM.syncLanguage = async () => {
   const u = STEM.state.user, l = STEM.i18n && STEM.i18n.lang;
   if (u && langFor !== u.id) { langFor = u.id; langSent = ''; }       // another person signed in on this browser
   if (!usable() || !u || !l || l === langSent || typeof store().setMyLanguage !== 'function') return;
   if (u.lang !== undefined && u.lang === l) { langSent = l; return; }          // already saved ('undefined' means the database is not updated yet)
-  try { await store().setMyLanguage(l); langSent = l; if (u.lang !== undefined) u.lang = l; } catch (e) { /* offline, or the database is not updated yet: keep quiet */ }
+  if (u.lang === undefined && langKnown(u, l)) { langSent = l; return; }      // asked before from this device
+  try { await store().setMyLanguage(l); langSent = l; if (u.lang !== undefined) u.lang = l; langNote(u, l, true); } catch (e) { langNote(u, l, false); /* offline, or the database is not updated yet: keep quiet */ }
 };
+STEM.syncLanguage.forget = () => { langSent = ''; langFor = ''; };    // what a new page load starts with (used by the test)
 
 /* ---------- Report ---------- */
 STEM.report = {
