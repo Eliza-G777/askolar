@@ -116,6 +116,9 @@ async def main():
         await pg.evaluate("c => STEM.store.useFamilyCode(c)", family_code)
         await go('dashboard', 1300)
         check('2 requests to approve' in ' '.join((await text()).split()), 'the parent\'s home says what is waiting for a yes')
+        tab = "(document.querySelector('#tabbar a[data-key=tutors] .tbadge')||{}).textContent||''"
+        await pg.evaluate("STEM.refreshTabBadges(true)"); await pg.wait_for_timeout(400)
+        check(await pg.evaluate(tab) == '2', 'and the Tutors tab of the phone bar shows the 2')
         await go('my/tutors/mine', 1300)
         kids = pg.locator('.kidreqs .treq')
         check(await kids.count() == 2 and await pg.locator('.kidreqs .ok').count() == 2 and await pg.locator('.kidreqs .no').count() == 2, 'the parent is asked about both, with Yes and No')
@@ -123,6 +126,7 @@ async def main():
         check('Waiting for the tutor' in await kids.filter(has_text='Selam Girma').inner_text(), 'after a yes it goes to the tutor')
         await kids.filter(has_text='Dawit').locator('.no').click(); await pg.wait_for_timeout(1300)
         check('You said no' in await kids.filter(has_text='Dawit').inner_text() and await pg.locator('.kidreqs .ok').count() == 0, 'after a no it is closed')
+        check(await pg.evaluate(tab) == '', 'the number on the tab goes once both are answered')
         await logout()
         await login_form('dawit.t', 'tutor123')
         await go('my/tutors/requests', 1100)

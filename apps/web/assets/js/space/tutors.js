@@ -320,7 +320,7 @@ add('mine', async el => {
     acts.insertAdjacentHTML('beforebegin', '<p class="note">The tutor sees nothing until you say yes.</p>');
     acts.insertAdjacentHTML('beforeend', '<button class="btn y sm ok">Yes, send it</button> <button class="btn ghost sm no">Say no</button>');
     const answer = async ok => { acts.querySelectorAll('button').forEach(b => { b.disabled = true; });
-      try { await store().answerChildRequest(r.id, ok); ui.toast(ok ? 'Sent to the tutor' : 'The request was not sent'); STEM.route({ keepScroll: true }); }
+      try { await store().answerChildRequest(r.id, ok); ui.toast(ok ? 'Sent to the tutor' : 'The request was not sent'); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); STEM.route({ keepScroll: true }); }
       catch (e) { ui.toast(ui.err(e), 'bad'); acts.querySelectorAll('button').forEach(b => { b.disabled = false; }); } };
     acts.querySelector('.ok').onclick = () => answer(true); acts.querySelector('.no').onclick = () => answer(false); });
   el.querySelectorAll('.treq').forEach(a => { if (a.closest('.kidreqs')) return; const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');

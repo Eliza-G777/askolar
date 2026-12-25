@@ -46,6 +46,11 @@ const live = s => {
       return rows.map(r => ({ ...r, child: (kids.find(c => c.id === r.requester_id) || {}).full_name || '' }));
     },
     async answerChildRequest(id, ok) { await rpc('answer_child_tutor_request', { p_id: id, p_ok: !!ok }); },
+    // the number on a parent's Tutors tab: counted without downloading the requests
+    async countChildRequestsWaiting() {
+      const fam = await rpc('my_family'), ids = ((fam && fam.children) || []).map(c => c.id);
+      if (!ids.length) return 0;
+      const { count, error } = await sb().from('tutor_requests').select('id', { count: 'exact', head: true }).in('requester_id', ids).eq('status', 'waiting_parent'); if (error) throw new Error(error.message); return count || 0; },
     async incomingTutorRequests() { return withNames(await q(sb().from('tutor_requests').select('*').eq('tutor_id', me().id).order('created_at', { ascending: false }))); },
     async countNewTutorRequests() { const { count, error } = await sb().from('tutor_requests').select('id', { count: 'exact', head: true }).eq('tutor_id', me().id).eq('status', 'requested'); if (error) throw new Error(error.message); return count || 0; },
     async tutorMessages(requestId) { return q(sb().from('tutor_messages').select('*').eq('request_id', requestId).order('created_at')); },
@@ -145,6 +150,7 @@ const demo = s => {
     myTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.requester_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
     incomingTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id && !hidden(r)).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
     countNewTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id && r.status === 'requested').length; }),
+    countChildRequestsWaiting: () => run(() => { const u = need(), kids = kidsOf(u.id); return T().tutor_requests.filter(r => r.status === 'waiting_parent' && kids.includes(r.requester_id)).length; }),
     tutorMessages: requestId => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId); if (!r || !([r.tutor_id, r.requester_id].includes(u.id) || isPA()) || (u.id === r.tutor_id && hidden(r))) return []; return T().tutor_messages.filter(m => m.request_id === requestId).sort((a, b) => a.created_at.localeCompare(b.created_at)); }),
     sendTutorMessage: (requestId, body) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId); body = String(body || '').trim(); if (!body) throw new Error('Write a message first');
       if (!r || ![r.tutor_id, r.requester_id].includes(u.id) || !['accepted', 'completed'].includes(r.status)) throw new Error('You can write once the tutor accepts the request');

@@ -132,6 +132,7 @@ const badgeJobs = () => { const u = STEM.state.user, st = STEM.store; if (!u || 
   if (u.role === 'student') return { learn: async () => (STEM.studentWork ? (await STEM.studentWork()).out.filter(x => !x.done).length : 0) };
   if (u.role === 'teacher' || u.role === 'educator') return { marking: () => st.countUngraded() };
   if (u.role === 'tutor') return { requests: () => st.countNewTutorRequests() };
+  if (u.role === 'parent' && st.countChildRequestsWaiting) return { tutors: () => st.countChildRequestsWaiting() };
   return {}; };
 // One short word for each place of the phone bar, in each language. The app uses the same words (the `bar…` keys in apps/mobile/lib/i18n.dart);
 // apps/web/tests/e2e/regression_tabbar.py compares the two. They are kept apart from the site's dictionary because the same English word
