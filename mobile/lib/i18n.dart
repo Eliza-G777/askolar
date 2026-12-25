@@ -364,6 +364,8 @@ const Map<String, Map<Lang, String>> _t = {
   'tutoringDesc': {Lang.en: 'Requests, schedule and messages.', Lang.am: 'ጥያቄዎች፣ ሰሌዳ እና መልዕክቶች።', Lang.om: 'Gaaffilee, sagantaa fi ergaawwan.'},
   'openSchoolWork': {Lang.en: 'My school', Lang.am: 'ት/ቤቴ', Lang.om: 'Skuulii koo'},
   'schoolWorkDesc': {Lang.en: 'People, notices and reports.', Lang.am: 'ሰዎች፣ ማስታወቂያዎች እና ሪፖርቶች።', Lang.om: 'Namoota, beeksisoota fi gabaasota.'},
+  'connLive': {Lang.en: 'Connected to Askolar', Lang.am: 'ከአስኮላር ጋር ተገናኝቷል', Lang.om: 'Askolar waliin walqabateera'},
+  'connDemo': {Lang.en: 'Not connected: you see sample data', Lang.am: 'አልተገናኘም፡ የናሙና መረጃ ነው የሚታየው', Lang.om: 'Hin walqabatne: odeeffannoo fakkeenyaa agarta'},
   'openTeach': {Lang.en: 'My teaching', Lang.am: 'ማስተማሬ', Lang.om: 'Barsiisuu koo'},
   'teachDesc': {Lang.en: 'Classes, work to mark and exam results.', Lang.am: 'ክፍሎች፣ የሚመረመር ሥራ እና የፈተና ውጤቶች።', Lang.om: 'Kutaalee, hojii sirreessuu fi bu\'aa qormaata.'},
   'exams': {Lang.en: 'Exams', Lang.am: 'ፈተናዎች', Lang.om: 'Qormaata'},

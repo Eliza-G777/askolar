@@ -19,6 +19,15 @@ In the web preview, add `?as=student`, `?as=parent`, `?as=teacher`, `?as=tutor` 
 
 **Not in this version** (these open the website for now): exams, attaching files to work, and native screens for Tutors, Schools and Explore, and the rest of Compete (leaderboards, judging, team management). Also not here: push notifications, offline lessons, opening teacher-shared PDFs. When the app is not connected, hand-ins, joining a class (sample code `DEMO11`) and notifications work on sample data kept in memory only.
 
+## Connected to Supabase
+
+A build with no settings asks the website for them: at start-up the app reads `https://askolar.netlify.app/api/config` (the same public project address, public key and login domain the website reads), keeps the last good answer on the phone for offline starts, and only accepts a project address like `https://<ref>.supabase.co`. So a plain `flutter build apk` is connected, and a person signs in with the same username and password as on the website. Account shows "Connected to Askolar" or "Not connected: you see sample data".
+
+- To point the app somewhere else, pass `--dart-define=SUPABASE_URL=...`, `SUPABASE_ANON_KEY=...` and `LOGIN_DOMAIN=...`; they win over the website's answer. `--dart-define=SITE_URL=...` changes which website it asks.
+- To build a demo that never connects, pass `--dart-define=REMOTE_CONFIG=false`.
+- The web preview never connects (it stays on sample data).
+- **One sign-in:** the website pages inside the app (Tutors, Requests, Schedule, People and so on) are given the person's login, only for our own address, and without the refresh token. How it works, what was checked, and what is not yet tried on a phone: `docs/session-handoff.md`.
+
 ## See it in a browser (web preview)
 
 The app also builds for the web, which is the quickest way to look at it without a phone or emulator:

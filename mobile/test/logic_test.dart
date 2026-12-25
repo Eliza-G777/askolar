@@ -3,13 +3,16 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:askolar_mobile/bar.dart';
+import 'package:askolar_mobile/handoff.dart';
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/remote_config.dart';
 import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/screens/learn.dart' show learnViewNames;
 import 'package:askolar_mobile/sims.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Book b(String id, {String kind = 'textbook', String subject = 'physics', String grade = '11', String country = 'ET', String url = 'https://x.org/a', String title = 'T', String note = ''}) =>
     Book(id: id, kind: kind, subject: subject, grade: grade, title: title, url: url, country: country, note: note);
@@ -288,7 +291,117 @@ void routeTests() {
   });
 }
 
+
+void oneSignInTests() {
+  const site = 'askolar.netlify.app';
+  const project = 'https://abc123.supabase.co';
+  Map<String, Object?> session({int exp = 5000, String token = 'tok.en.value', String refresh = ''}) =>
+      sessionForPage(accessToken: token, expiresAt: exp, user: {'id': 'u1'}, nowSeconds: 1000)..['refresh_token'] = refresh;
+
+  group('one sign-in', () {
+    test('the page keeps its login under the key the website\'s login library reads', () {
+      expect(pageStorageKey(project), 'sb-abc123-auth-token');
+    });
+    test('only our own https pages may be given the login', () {
+      expect(isOurPage(Uri.parse('https://askolar.netlify.app/#my/learn'), site), isTrue);
+      expect(isOurPage(Uri.parse('https://askolar.netlify.app:443/x'), site), isTrue);
+      expect(isOurPage(Uri.parse('http://askolar.netlify.app/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://evil.example/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://askolar.netlify.app.evil.example/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://askolar.netlify.app@evil.example/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://user@askolar.netlify.app/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://askolar.netlify.app:8443/'), site), isFalse);
+      expect(isOurPage(Uri.parse('file:///askolar.netlify.app/'), site), isFalse);
+    });
+    test('the page gets the access token and an empty refresh token, never the refresh token', () {
+      final s = session();
+      expect(s['refresh_token'], '');
+      expect(s['access_token'], 'tok.en.value');
+      expect(s['expires_in'], 4000);
+      expect(s['expires_at'], 5000);
+    });
+    test('the script is made only for our pages, a Supabase address and a token with time left', () {
+      final page = Uri.parse('https://askolar.netlify.app/');
+      String? make(Uri p, {String url = project, Map<String, Object?>? s, int now = 1000}) =>
+          handoffScript(p, siteHost: site, supabaseUrl: url, session: s ?? session(), nowSeconds: now);
+      final js = make(page)!;
+      expect(js, contains('"sb-abc123-auth-token"'));
+      expect(js, contains('tok.en.value'));
+      expect(js, contains('localStorage.setItem'));
+      expect(make(Uri.parse('https://evil.example/')), isNull);
+      expect(make(Uri.parse('http://askolar.netlify.app/')), isNull);
+      expect(make(page, url: 'https://evil.example'), isNull);
+      expect(make(page, url: ''), isNull);
+      expect(make(page, now: 4990), isNull, reason: 'under a minute left');
+      expect(make(page, now: 6000), isNull, reason: 'already expired');
+      expect(make(page, s: session(refresh: 'r1')), isNull, reason: 'a refresh token must never reach a page');
+      expect(make(page, s: session(token: '')), isNull);
+    });
+    test('a token with quotes, backslashes and script tags stays inside its string', () {
+      const nasty = 'a"b\\c</script><b>\u2028';
+      final js = handoffScript(Uri.parse('https://askolar.netlify.app/'), siteHost: site, supabaseUrl: project, session: session(token: nasty), nowSeconds: 1000)!;
+      expect(js.contains('\u2028'), isFalse, reason: 'the line separator is escaped');
+      expect(js, contains(r'a\"b\\c</script><b>\u2028'));
+      expect(js.indexOf('"access_token":"a\\"b'), greaterThan(0));
+    });
+    test('the sign-out script removes the key, and only for our pages', () {
+      final js = signOutScript(Uri.parse('https://askolar.netlify.app/x'), siteHost: site, supabaseUrl: project)!;
+      expect(js, contains('removeItem("sb-abc123-auth-token")'));
+      expect(signOutScript(Uri.parse('https://evil.example/'), siteHost: site, supabaseUrl: project), isNull);
+    });
+    test('the app renews well before expiry and checks more often than that', () {
+      expect(handoffCheckEvery.inSeconds, lessThan(handoffRenewBeforeSeconds * 3));
+      expect(handoffRenewBeforeSeconds, greaterThanOrEqualTo(300));
+    });
+  });
+
+  group('settings from the website', () {
+    const good = '{"supabaseUrl":"https://abc123.supabase.co","supabaseAnonKey":"eyJ.public.key","loginDomain":"askolar.example","errorReporting":"off"}';
+    test('a good answer is read', () {
+      final c = RemoteConfig.parse(good)!;
+      expect(c.supabaseUrl, 'https://abc123.supabase.co');
+      expect(c.supabaseAnonKey, 'eyJ.public.key');
+      expect(c.loginDomain, 'askolar.example');
+    });
+    test('anything that does not look right is refused', () {
+      String bad(String k, String v) => jsonEncode({...(jsonDecode(good) as Map), k: v});
+      expect(RemoteConfig.parse('not json'), isNull);
+      expect(RemoteConfig.parse('[]'), isNull);
+      expect(RemoteConfig.parse(bad('supabaseUrl', 'https://evil.example')), isNull);
+      expect(RemoteConfig.parse(bad('supabaseUrl', 'http://abc123.supabase.co')), isNull);
+      expect(RemoteConfig.parse(bad('supabaseUrl', 'https://abc123.supabase.co.evil.example')), isNull);
+      expect(RemoteConfig.parse(bad('supabaseUrl', '')), isNull);
+      expect(RemoteConfig.parse(bad('supabaseAnonKey', '')), isNull);
+      expect(RemoteConfig.parse(bad('supabaseAnonKey', 'has space')), isNull);
+      expect(RemoteConfig.parse(bad('loginDomain', 'bad domain!')), isNull);
+      expect(RemoteConfig.parse(jsonEncode({'error': 'Server error'})), isNull);
+    });
+    test('a fresh answer is used and kept; with no network the kept one is used; with neither the app opens not connected', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      expect(await loadRemoteConfig(prefs, siteUrl: 'https://askolar.netlify.app', fetch: (_) async => throw Exception('offline')), isNull);
+      final fresh = await loadRemoteConfig(prefs, siteUrl: 'https://askolar.netlify.app', fetch: (u) async {
+        expect(u.toString(), 'https://askolar.netlify.app/api/config');
+        return good;
+      });
+      expect(fresh!.supabaseUrl, 'https://abc123.supabase.co');
+      final kept = await loadRemoteConfig(prefs, siteUrl: 'https://askolar.netlify.app', fetch: (_) async => throw Exception('offline'));
+      expect(kept!.supabaseAnonKey, 'eyJ.public.key');
+      final junk = await loadRemoteConfig(prefs, siteUrl: 'https://askolar.netlify.app', fetch: (_) async => '{"error":"x"}');
+      expect(junk!.supabaseUrl, 'https://abc123.supabase.co', reason: 'a bad answer never replaces a good one');
+    });
+    test('a site address that is not https is never asked', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      var asked = false;
+      expect(await loadRemoteConfig(prefs, siteUrl: 'http://localhost:8901', fetch: (_) async { asked = true; return good; }), isNull);
+      expect(asked, isFalse);
+    });
+  });
+}
+
 void main() {
+  oneSignInTests();
   schoolWorkTests();
   noticeTests();
   lectureTests();

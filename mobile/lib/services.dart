@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'handoff.dart';
 import 'models.dart';
 
 /// "name" becomes name@LOGIN_DOMAIN, the same rule as the website. A full address is kept as typed.
@@ -25,6 +26,8 @@ abstract class AuthService {
   Profile? get current;
   Future<Profile> signIn(String username, String password);
   Future<void> signOut();
+  /// The login a website page inside the app may hold (see handoff.dart), or null when nobody is signed in or it cannot be renewed.
+  Future<Map<String, Object?>?> handoffSession();
 }
 
 /// Used when the app was built without Supabase settings: there is nothing to log in to.
@@ -33,6 +36,8 @@ class OfflineAuth implements AuthService {
   Profile? get current => null;
   @override
   Future<Profile> signIn(String username, String password) async => throw const AuthFailure(AuthProblem.notConnected);
+  @override
+  Future<Map<String, Object?>?> handoffSession() async => null;
   @override
   Future<void> signOut() async {}
 }
@@ -85,6 +90,25 @@ class SupabaseAuth implements AuthService {
   Future<void> signOut() async {
     await _c.auth.signOut();
     _me = null;
+  }
+
+  @override
+  Future<Map<String, Object?>?> handoffSession() async {
+    var s = _c.auth.currentSession;
+    if (s == null || _me == null) return null;
+    int now() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    // Renew first when the token is close to running out, so the page is never given one that is about to expire.
+    if ((s.expiresAt ?? 0) - now() < handoffRenewBeforeSeconds) {
+      try {
+        s = (await _c.auth.refreshSession()).session;
+      } catch (_) {
+        return null;
+      }
+      if (s == null) return null;
+    }
+    final exp = s.expiresAt;
+    if (exp == null || exp - now() < 60) return null;
+    return sessionForPage(accessToken: s.accessToken, expiresAt: exp, user: s.user.toJson(), nowSeconds: now());
   }
 }
 

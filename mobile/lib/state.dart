@@ -48,9 +48,15 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Set by the app to clear the login the website pages hold (see handoff.dart); null where there are no web pages (tests, the web preview).
+  Future<void> Function()? onSignedOut;
+
   Future<void> signOut() async {
     await auth.signOut();
     user = null;
     notifyListeners();
+    try {
+      await onSignedOut?.call();
+    } catch (_) {}
   }
 }

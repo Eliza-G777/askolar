@@ -75,6 +75,12 @@ class AccountTab extends StatelessWidget {
               onSelectionChanged: (v) => state.setTheme(v.first),
             ),
             ]))),
+            const SizedBox(height: 14),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(AppConfig.live ? Icons.cloud_done_outlined : Icons.cloud_off_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Flexible(child: Text(state.t(AppConfig.live ? 'connLive' : 'connDemo'), style: TextStyle(fontSize: 12.5, color: Theme.of(context).colorScheme.onSurfaceVariant))),
+            ]),
           ]);
         },
       );

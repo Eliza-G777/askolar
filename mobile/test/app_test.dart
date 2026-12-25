@@ -8,7 +8,7 @@ import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, FilledButton, Icons, NavigationBar, TabBar, TextField, Tooltip;
+import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, FilledButton, Icons, ListView, NavigationBar, TabBar, TextField, Tooltip;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,6 +24,8 @@ class FakeAuth implements AuthService {
 
   @override
   Future<void> signOut() async => _me = null;
+  @override
+  Future<Map<String, Object?>?> handoffSession() async => null;
 }
 
 /// The real bundled list, read from the app's own asset file.
@@ -788,6 +790,19 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Hello, Liya!'), findsOneWidget);
     expect(find.text('Welcome back, Liya!'), findsOneWidget);
+  });
+
+  testWidgets('the Account tab says whether the app is connected, in every language', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Sign in').last);
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).first, const Offset(0, -900));
+    await t.pumpAndSettle();
+    expect(find.text('Not connected: you see sample data'), findsOneWidget);
+    for (final l in Lang.values) {
+      expect(tr(l, 'connDemo').isNotEmpty && tr(l, 'connLive').isNotEmpty, isTrue);
+      if (l != Lang.en) expect(tr(l, 'connLive'), isNot(tr(Lang.en, 'connLive')));
+    }
   });
 
   testWidgets('the password can be shown and hidden', (t) async {

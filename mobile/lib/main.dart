@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'models.dart';
+import 'remote_config.dart';
 import 'routes.dart';
 import 'screens/shell.dart';
 import 'screens/site_tab.dart';
@@ -18,6 +19,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   AuthService auth = OfflineAuth();
+  // No settings in the build: ask the website for the same public settings it uses (kept on the phone for offline starts).
+  // Not on the web preview, which stays on sample data.
+  if (!AppConfig.live && !kIsWeb && AppConfig.useRemoteConfig) {
+    final rc = await loadRemoteConfig(prefs, siteUrl: AppConfig.siteUrl);
+    if (rc != null) AppConfig.apply(url: rc.supabaseUrl, anonKey: rc.supabaseAnonKey, domain: rc.loginDomain);
+  }
   if (AppConfig.live) {
     await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseAnonKey);
     final a = SupabaseAuth();
@@ -25,6 +32,7 @@ Future<void> main() async {
     auth = a;
   }
   final state = AppState(auth, prefs);
+  if (!kIsWeb) state.onSignedOut = clearSitePageLogin;
   // Web preview only, and only when the app is not connected (so there is no real data): ?as=parent or ?as=teacher show the sample dashboards.
   final as = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['as'] : null;
   if (as == 'parent') state.user = const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
