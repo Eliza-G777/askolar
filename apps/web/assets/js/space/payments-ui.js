@@ -67,12 +67,45 @@ const tutorWire = (el, c) => {
 };
 STEM.pay = { money, status, owed, html, wire, tutorHtml, tutorWire, chip };
 
+/* ---------- #my/tutors/payments for a tutor: session fees and course fees in one place ---------- */
+const earnings = async el => {
+  el.innerHTML = D.head('Earnings') + ui.loading;
+  const [sessions, courses] = await Promise.all([safe(() => STEM.sessions.load(), null), safe(() => store().myTutorCourses(), [])]);
+  const pays = await Promise.all(courses.map(c => safe(() => store().coursePayments(c.id), null)));
+  const rows = courses.flatMap((c, i) => ((pays[i] || {}).rows || []).filter(r => r.provider !== 'waived').map(r => ({ ...r, course_id: c.id, course: c.title })));
+  const fees = (sessions || []).filter(x => x.as_tutor && x.fee > 0);
+  // what needs the tutor: "I paid" not answered yet, or a fee to give back
+  const open = fees.filter(x => x.waiting || x.toReturn), claimed = rows.filter(r => r.status === 'pending' && r.claimed_at);
+  const settled = fees.filter(x => !open.includes(x) && (x.paid || x.pay.status === 'refunded' || x.status === 'done')).reverse().slice(0, 20);
+  const others = rows.filter(r => r.status === 'paid' || r.status === 'refunded');
+  const got = fees.filter(x => x.paid && x.status !== 'cancelled').reduce((n, x) => n + x.fee, 0) + rows.filter(r => r.status === 'paid').reduce((n, r) => n + r.amount_minor, 0);
+  const todo = open.length + claimed.length;
+  const row = r => `<li data-id="${E(r.id)}"><span><b data-noi18n>${E(r.student)}</b> <small class="muted"><a href="#my/tutors/courses/${E(r.course_id)}" data-noi18n>${E(r.course)}</a> · ${money(r)}</small></span>
+    <span class="row tight">${r.status === 'pending' ? `${D.chip('Says they paid', 'amber')}<button class="btn y sm payok">I received it</button><button class="btn ghost sm payno">Not received</button>` : chip(r.status)}</span></li>`;
+  const list = l => l.length ? `<ul class="tupeople payrows">${l.map(row).join('')}</ul>` : '';
+  el.innerHTML = D.head('Earnings', 'What families paid you, and what waits for your answer.', `<a class="btn ghost sm" href="#lectures">${ico('calendar')} Schedule</a>`) +
+    D.stats([{ label: 'Birr received', value: (got / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }), icon: 'wallet', tone: '#16a34a' },
+      { label: 'Waiting for your answer', value: todo, icon: 'inbox', tone: todo ? '#d97706' : '#64748b' }]) +
+    (todo ? D.panel('Waiting for your answer', '<div class="earnopen"></div>' + list(claimed)) : '') +
+    (settled.length ? D.panel('Tutoring sessions', '<div class="earndone"></div>') : '') +
+    (others.length ? D.panel('Tutor courses', list(others)) : '') +
+    (!todo && !settled.length && !others.length ? D.empty('No payments yet. When a family pays for a session or a course, it shows here.', `<a class="btn sm" href="#lectures">Schedule</a>`) : '') +
+    '<p class="note">Session fees from the last 60 days are counted. Askolar holds no money: families pay you directly, and you confirm it here.</p>';
+  const box = sel => el.querySelector(sel);
+  if (box('.earnopen') && open.length) STEM.sessions.cards(box('.earnopen'), open);
+  if (box('.earndone')) STEM.sessions.cards(box('.earndone'), settled);
+  el.querySelectorAll('.payrows li').forEach(li => { const id = li.dataset.id, b = s => li.querySelector(s);
+    if (b('.payok')) b('.payok').onclick = () => act(() => store().answerManualPayment(id, true), 'The student can now open the course');
+    if (b('.payno')) b('.payno').onclick = () => act(() => store().answerManualPayment(id, false), 'The family was told'); });
+};
+
 /* ---------- #my/tutors/payments: payments I made, or my children's ---------- */
 add('tutors', 'payments', async (el, u) => {
+  if (u.role === 'tutor') return earnings(el);
   if (!['student', 'parent'].includes(u.role)) { location.replace('#my/tutors'); return; }
   el.innerHTML = D.head('Payments') + ui.loading;
   const all = await safe(() => store().myPayments(), []), parent = u.role === 'parent';
-  el.innerHTML = D.head('Payments', parent ? 'What you paid for your children\'s tutor courses.' : 'What was paid for your tutor courses.', `<a class="btn ghost sm" href="#my/tutors/places">${ico('book')} Tutor courses</a>`) +
+  el.innerHTML = D.head('Payments', parent ? 'What you paid for your children\'s tutor courses and sessions.' : 'What was paid for your tutor courses and sessions.', `<a class="btn ghost sm" href="#my/tutors/places">${ico('book')} Tutor courses</a>`) +
     (all.length ? `<ul class="tupeople payrows">${all.map(p => `<li data-id="${E(p.id)}"><span><b>${p.course_id ? `<a href="#tutor-course/${E(p.course_id)}">${E(p.course_title)}</a>` : E(p.course_title)}</b> <small class="muted">${parent ? E(p.student) + ' · ' : ''}${E(WAY[p.provider])}${p.provider === 'waived' ? '' : ` · ${money(p)}`}</small><br><small class="muted">${E(D.ago(p.created_at))}</small></span><span class="row tight">${chip(p.status)}${p.status === 'pending' && p.mine ? `${p.provider === 'manual' && !p.claimed_at ? '<button class="btn y sm payclaim">I have paid</button>' : ''}<button class="btn ghost sm paycancel">Cancel</button>` : ''}</span></li>`).join('')}</ul>`
       : D.empty('No payments yet. When a tutor course has a fee, you pay after the tutor gives you a place.', `<a class="btn sm" href="#my/tutors/places">Tutor courses</a>`)) +
     '<p class="note">Askolar keeps no card, bank or phone details. When you pay a tutor directly, the payment is between you and the tutor.</p>';

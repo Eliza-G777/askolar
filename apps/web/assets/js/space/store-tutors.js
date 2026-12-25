@@ -46,6 +46,11 @@ const live = s => {
       return rows.map(r => ({ ...r, child: (kids.find(c => c.id === r.requester_id) || {}).full_name || '' }));
     },
     async answerChildRequest(id, ok) { await rpc('answer_child_tutor_request', { p_id: id, p_ok: !!ok }); },
+    // tutoring sessions and their fees: null while the database does not have them yet
+    async mySessions() { try { return (await rpc('my_sessions')) || []; } catch (e) { if (/PGRST202|could not find the function|schema cache/i.test(String(e && e.message))) return null; throw e; } },
+    async scheduleSession(d) { return rpc('schedule_session', { p_request: d.request_id, p_starts: d.starts_at, p_minutes: d.minutes, p_fee_minor: d.fee_minor || 0, p_note: d.note || '' }); },
+    async setSession(id, status) { await rpc('set_session', { p_id: id, p_status: status }); },
+    async paySession(id, provider = 'manual') { return rpc('pay_session', { p_session: id, p_provider: provider }); },
     // the number on a parent's Tutors tab: counted without downloading the requests
     async countChildRequestsWaiting() {
       const fam = await s.myFamily(), ids = ((fam && fam.children) || []).map(c => c.id);
@@ -94,6 +99,20 @@ const demo = s => {
   const rules = () => ({ ...DEFAULT_RULES, ...(T().settings.tutors || {}) });
   const named = r => ({ ...r, tutor: { id: r.tutor_id, name: shortName(U(r.tutor_id)), role: 'tutor' }, requester: { id: r.requester_id, name: shortName(U(r.requester_id)), role: U(r.requester_id).role } });
   const mine = () => T().tutor_profiles.find(t => t.user_id === (me() || {}).id) || null;
+  // sessions, as backend/supabase/migrations/*_tutor_sessions.sql and *_session_payments.sql keep them
+  const S = () => { const d = T(); d.tutor_sessions = d.tutor_sessions || []; d.payments = d.payments || []; return d; };
+  const family = (r, id) => r.requester_id === id || (!!r.needs_parent && !isChild(U(id)) && kidsOf(id).includes(r.requester_id));
+  const sessionOf = id => { const x = S().tutor_sessions.find(y => y.id === id), r = x && S().tutor_requests.find(y => y.id === x.request_id); return r ? { x, r } : {}; };
+  const feeOf = id => S().payments.filter(p => p.session_id === id).sort((a, b) => (b.status === 'paid') - (a.status === 'paid') || (b.status === 'pending') - (a.status === 'pending') || String(b.created_at).localeCompare(String(a.created_at)))[0];
+  const tellFamily = (r, kind, title, body) => [r.requester_id].concat(r.needs_parent ? parentsOf(r.requester_id) : []).forEach(to => notify(to, kind, title, body, '#my/tutors/mine'));
+  const paymentTitle = (r, x) => 'Tutoring: ' + r.subject + ' · ' + new Date(x.starts_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  const closeFee = x => {
+    const rows = S().payments.filter(p => p.session_id === x.id);
+    rows.filter(p => p.status === 'pending' && !(p.provider === 'manual' && p.claimed_at)).forEach(p => { p.status = 'cancelled'; p.updated_at = nowISO(); });
+    const p = rows.find(y => y.status === 'paid') || rows.find(y => y.status === 'pending');
+    if (p) { notify(p.tutor_id, 'payment.return', 'Give the fee back', p.course_title, '#lectures'); notify(p.payer_id, 'payment.return', 'Ask for your fee back', p.course_title, '#my/tutors/mine'); }
+  };
+  const closeSessions = requestId => S().tutor_sessions.filter(x => x.request_id === requestId && x.status === 'scheduled' && new Date(x.starts_at) > new Date()).forEach(x => { x.status = 'cancelled'; x.updated_at = nowISO(); closeFee(x); });
   return {
     tutorDirectory: () => run(() => T().tutor_profiles.filter(listed).map(card)),
     tutorPage: username => run(() => { const u = T().users.find(x => x.username === String(username).toLowerCase() && x.role === 'tutor'); if (!u) return null; const t = T().tutor_profiles.find(x => x.user_id === u.id);
@@ -144,9 +163,48 @@ const demo = s => {
       const isT = u.id === r.tutor_id, ok = isT ? (r.status === 'requested' && ['accepted', 'declined'].includes(status)) || (r.status === 'accepted' && ['completed', 'cancelled'].includes(status)) : ['waiting_parent', 'requested', 'accepted'].includes(r.status) && status === 'cancelled';
       if (!ok) throw new Error('That change is not possible now');
       r.status = status; r.responded_at = r.responded_at || nowISO(); r.updated_at = nowISO(); if (isT && note) r.tutor_note = String(note).trim().slice(0, 500);
+      if (status !== 'accepted') closeSessions(r.id);
       const other = isT ? r.requester_id : r.tutor_id;
       if (other === r.tutor_id && hidden(r)) return;   // the tutor never heard of it
       notify(other, 'tutor.request.' + status, { accepted: 'Your tutor request was accepted', declined: 'Your tutor request was declined', completed: 'Sessions marked as finished: you can write a review' }[status] || 'A tutor request was cancelled', r.subject, other === r.tutor_id ? '#my/tutors/requests' : '#my/tutors/mine'); }),
+    mySessions: () => run(() => { const u = need(), from = Date.now() - 60 * 864e5, online = !!S().payments_chapa;
+      return S().tutor_sessions.map(x => ({ x, r: S().tutor_requests.find(y => y.id === x.request_id) }))
+        .filter(({ x, r }) => r && new Date(x.starts_at) > from && (family(r, u.id) || (r.tutor_id === u.id && !hidden(r))))
+        .sort((a, b) => String(a.x.starts_at).localeCompare(String(b.x.starts_at)))
+        .map(({ x, r }) => { const asTutor = r.tutor_id === u.id, p = feeOf(x.id);
+          return { id: x.id, request_id: r.id, subject: r.subject, mode: r.mode, starts_at: x.starts_at, minutes: x.minutes, fee_minor: x.fee_minor, currency: 'ETB', status: x.status, note: x.note, as_tutor: asTutor,
+            with: shortName(U(asTutor ? r.requester_id : r.tutor_id)), child: r.needs_parent && !asTutor && r.requester_id !== u.id ? shortName(U(r.requester_id)) : null,
+            payment: p ? { id: p.id, status: p.status, provider: p.provider, claimed_at: p.claimed_at || null } : null, online }; }); }),
+    scheduleSession: d => run(() => { const u = need(), r = S().tutor_requests.find(x => x.id === d.request_id);
+      if (!r || r.tutor_id !== u.id || hidden(r)) throw new Error('Request not found');
+      if (r.status !== 'accepted') throw new Error('Accept the request first');
+      const at = new Date(d.starts_at), now = Date.now(), minutes = +d.minutes, fee = +d.fee_minor || 0, note = String(d.note || '').trim().slice(0, 300);
+      if (!(at > now && at <= now + 180 * 864e5)) throw new Error('Choose a time in the next six months');
+      if (!(minutes >= 15 && minutes <= 240)) throw new Error('A session lasts from 15 minutes to 4 hours');
+      if (!(fee >= 0 && fee <= 10000000)) throw new Error('Check the fee');
+      const mineIds = new Set(S().tutor_requests.filter(x => x.tutor_id === u.id).map(x => x.id));
+      if (S().tutor_sessions.some(x => mineIds.has(x.request_id) && x.status === 'scheduled' && new Date(x.starts_at) < +at + minutes * 6e4 && +new Date(x.starts_at) + x.minutes * 6e4 > +at)) throw new Error('You already have a session at that time');
+      const x = { id: uid(), request_id: r.id, starts_at: at.toISOString(), minutes, fee_minor: fee, status: 'scheduled', note, created_at: nowISO(), updated_at: nowISO() };
+      S().tutor_sessions.push(x); tellFamily(r, 'session.scheduled', 'A tutoring session was set', r.subject); return x.id; }),
+    setSession: (id, status) => run(() => { const u = need(), { x, r } = sessionOf(id), tutor = !!r && r.tutor_id === u.id;
+      if (!x || !(tutor || family(r, u.id))) throw new Error('Session not found');
+      if (x.status !== 'scheduled' || !['done', 'cancelled'].includes(status) || (status === 'done' && !tutor)) throw new Error('That change is not possible now');
+      if (status === 'done' && new Date(x.starts_at) > new Date()) throw new Error('The session has not started yet');
+      x.status = status; x.updated_at = nowISO();
+      if (status === 'cancelled') { if (tutor) tellFamily(r, 'session.cancelled', 'A tutoring session was cancelled', r.subject); else notify(r.tutor_id, 'session.cancelled', 'A tutoring session was cancelled', r.subject, '#my/tutors/requests'); closeFee(x); } }),
+    paySession: (id, provider = 'manual') => run(() => { const u = need(), { x, r } = sessionOf(id);
+      if (!x || !family(r, u.id)) throw new Error('Session not found');
+      if (x.status === 'cancelled') throw new Error('That session was cancelled');
+      if (!(x.fee_minor > 0)) throw new Error('This session has no fee');
+      if (!['manual'].concat(S().payments_chapa ? ['chapa'] : []).includes(provider)) throw new Error('That way of paying is not switched on');
+      const rows = S().payments.filter(p => p.session_id === x.id);
+      if (rows.some(p => p.status === 'paid')) throw new Error('The fee is already paid');
+      const open = rows.find(p => p.status === 'pending');
+      if (open && open.provider === 'manual' && open.claimed_at) { if (provider !== 'manual') throw new Error('You already told the tutor you paid. Wait for their answer.'); return { id: open.id, tx_ref: open.tx_ref, amount_minor: open.amount_minor, currency: open.currency, provider: open.provider }; }
+      rows.filter(p => p.status === 'pending').forEach(p => { p.status = 'cancelled'; p.updated_at = nowISO(); });
+      const p = { id: uid(), session_id: x.id, course_id: null, course_title: paymentTitle(r, x), tutor_id: r.tutor_id, user_id: r.requester_id, payer_id: u.id, amount_minor: x.fee_minor, currency: 'ETB', provider, status: 'pending', tx_ref: 'ask-' + uid(), claimed_at: provider === 'manual' ? nowISO() : null, created_at: nowISO(), updated_at: nowISO() };
+      S().payments.push(p); if (provider === 'manual') notify(r.tutor_id, 'payment.claimed', 'A family says they paid you', p.course_title, '#lectures');
+      return { id: p.id, tx_ref: p.tx_ref, amount_minor: p.amount_minor, currency: p.currency, provider }; }),
     myTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.requester_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
     incomingTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id && !hidden(r)).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
     countNewTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id && r.status === 'requested').length; }),

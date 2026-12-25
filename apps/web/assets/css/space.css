@@ -680,6 +680,18 @@ a.tcard:hover{border-color:var(--tc);box-shadow:0 8px 22px rgba(15,23,42,.08)}
 .treq{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .treq header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
 .treq blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--line);color:var(--ink);background:var(--surface);border-radius:0 8px 8px 0}
+/* Tutoring sessions: a date, who and when, the fee and what to do about it */
+.sess,.sessnext{margin:0 0 16px}.sesshead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}.sesshead h3,.sesslecs{margin:0}.sesslecs{margin:22px 0 10px}
+.sesslabel{margin:14px 0 6px;font-size:14px;color:var(--mut)}.sesslist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.panel .sesslist{font-size:16px;line-height:1.55}
+.sesscard,.sessnext{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.sessnext{align-items:center;text-decoration:none;color:var(--ink)}.sessnext+.sessnext{margin-top:-8px}
+.sessdate{flex:0 0 46px;align-self:flex-start;text-align:center;padding:6px 2px;border-radius:12px;background:var(--surface);color:var(--brand-ink)}.sessdate b{display:block;font-size:19px;line-height:1.15}.sessdate small{font-size:12px}
+.sesscard.ok .sessdate{color:light-dark(#15703d,#86e0ab)}.sesscard.off .sessdate,.sessdate.warn{color:light-dark(#b42318,#ff9b8e)}
+.sessbody{flex:1;min-width:0;overflow-wrap:anywhere}.sessbody small{display:block;color:var(--mut)}.sesscard p{margin:2px 0}
+.sesstop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sessfee{white-space:nowrap}.sessmeta,.sessnote{font-size:14px;color:var(--mut)}.sessnote{font-style:italic}
+.sesscard .sessmoney{margin-top:6px}.sessflag{font-size:14px;font-weight:700}.sessflag.warn{color:light-dark(#8a5000,#ffcc66)}.sessflag.bad{color:light-dark(#b42318,#ff9b8e)}
+.sessacts{margin-top:8px;gap:8px;flex-wrap:wrap}.sessacts .btn,.sessacts .linkbtn,.sesshead .btn{min-height:44px}.sessacts .linkbtn{padding-inline:0}
+.sessold{margin-top:10px}.sessold summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}
 .tacts{gap:8px;align-items:center;flex-wrap:wrap}.tacts .tnote{flex:1 1 200px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .tconv:not(:empty){margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 .tthread{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding:4px}

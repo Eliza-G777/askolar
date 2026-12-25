@@ -326,12 +326,16 @@ STEM.pages.push({
     const item = x => { const s = new Date(x.scheduled_at), e = new Date(s.getTime() + (x.minutes || 45) * 6e4), live = s <= now && e > now, col = x.subject_id && subj(x.subject_id).color ? subj(x.subject_id).color : x.color;
       const inner = `<small>${hm(s)}–${hm(e)}${live ? ' · <b>now</b>' : ''}</small><b>${E(x.title)}</b><span>${E(x.course_code || x.course_title)}${x.room ? ' · ' + E(x.room) : ''}</span>${x.open ? '' : `<em>${ico('key')} opens at the lecture</em>`}`;
       return x.open ? `<a class="tt ${live ? 'live' : ''} k-${E(x.kind)}" style="--c:${E(col)}" href="#lesson-${E(x.course_id)}-${E(x.lesson_id)}">${inner}</a>` : `<a class="tt locked k-${E(x.kind)}" style="--c:${E(col)}" href="#course-${E(x.course_id)}/lectures">${inner}</a>`; };
-    el.innerHTML = ui.band('Lectures this week', 'Every lecture, tutorial and lab session in your courses, by day.', '#4f46e5') + `<div class="band"><div class="wrap">
+    // a tutor's Schedule: their tutoring sessions first, then the lectures they give
+    const tutor = me().role === 'tutor';
+    el.innerHTML = ui.band(tutor ? 'Schedule' : 'Lectures this week', tutor ? 'Your tutoring sessions and the lectures you give.' : 'Every lecture, tutorial and lab session in your courses, by day.', '#4f46e5') + `<div class="band"><div class="wrap">
+      ${tutor ? '<div class="sessbox"></div><h3 class="sesslecs">Lectures this week</h3>' : ''}
       <div class="row between ttbar"><a class="btn ghost sm" href="#lectures/${ymd(prevW)}">← Previous week</a><b>${E(fmtDate(ymd(start)))} – ${E(fmtDate(ymd(new Date(end.getTime() - 864e5))))}</b><div class="row"><a class="btn ghost sm" href="#lectures">This week</a><a class="btn ghost sm" href="#lectures/${ymd(end)}">Next week →</a></div></div>
       ${list.length ? '' : `<p class="empty">No lectures scheduled this week.${ui.isStaff() || me().role === 'tutor' ? ' Give your lectures a time in the course editor and they appear here.' : ''}</p>`}
       <div class="ttgrid">${days.map(d => { const k = ymd(d), items = list.filter(x => ymd(new Date(x.scheduled_at)) === k);
         return `<section class="ttday ${k === today ? 'today' : ''} ${items.length ? '' : 'empty'}"><h3>${STEM.fmt.date(d, { weekday: 'short' })} <small>${d.getDate()}</small></h3>${items.map(item).join('')}</section>`; }).join('')}</div>
     </div></div>`;
+    if (tutor && STEM.sessions) await STEM.sessions.mount(el.querySelector('.sessbox'), { tutor: true });
   }
 });
 })();

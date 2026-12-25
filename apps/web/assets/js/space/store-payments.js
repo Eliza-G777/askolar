@@ -50,9 +50,12 @@ const demo = s => {
   const row = p => ({ id: p.id, course_id: p.course_id, course_title: p.course_title, student: nameOf(U(p.user_id)), amount_minor: p.amount_minor, currency: p.currency, provider: p.provider, status: p.status,
     claimed_at: p.claimed_at || null, paid_at: p.paid_at || null, created_at: p.created_at, mine: p.payer_id === (me() || {}).id });
   const pay = id => T().payments.find(p => p.id === id);
+  // where a payment's notices point, and what else is waiting for the same thing: a course place, or one session
+  const linkOf = p => p.session_id ? '#my/tutors/mine' : '#tutor-course/' + p.course_id;
+  const sameThing = (a, b) => a.session_id ? a.session_id === b.session_id : a.course_id === b.course_id && a.user_id === b.user_id;
   const paid = (p, how) => { Object.assign(p, { status: 'paid', paid_at: nowISO(), updated_at: nowISO() });
-    notify(p.payer_id, 'payment.paid', 'Your payment was received', p.course_title, '#tutor-course/' + p.course_id);
-    if (p.user_id !== p.payer_id) notify(p.user_id, 'payment.paid', 'Your place is paid for', p.course_title, '#tutor-course/' + p.course_id);
+    notify(p.payer_id, 'payment.paid', 'Your payment was received', p.course_title, linkOf(p));
+    if (p.user_id !== p.payer_id) notify(p.user_id, 'payment.paid', p.session_id ? 'Your payment was received' : 'Your place is paid for', p.course_title, linkOf(p));
     audit('payment.paid', p.id, { provider: how, amount_minor: p.amount_minor }); };
 
   const base = { tutorCourses: s.tutorCourses.bind(s), tutorCoursePage: s.tutorCoursePage.bind(s), myTutorCourses: s.myTutorCourses.bind(s), myCoursePlaces: s.myCoursePlaces.bind(s),
@@ -89,9 +92,10 @@ const demo = s => {
       const p = { id: uid(), course_id: id, course_title: c.title, tutor_id: c.tutor_id, user_id: sid, payer_id: u.id, amount_minor: pr.amount_minor, currency: pr.currency, provider, status: 'pending', tx_ref: 'ask-' + uid(), claimed_at: null, paid_at: null, note: '', created_at: nowISO(), updated_at: nowISO() };
       d.payments.push(p); return { id: p.id, tx_ref: p.tx_ref, amount_minor: p.amount_minor, currency: p.currency, provider }; }),
     claimManualPayment: id => run(() => { const p = pay(id); if (!p || p.payer_id !== need().id || p.provider !== 'manual' || p.status !== 'pending') throw new Error('Payment not found');
-      p.claimed_at = nowISO(); p.updated_at = nowISO(); notify(p.tutor_id, 'payment.claimed', 'A family says they paid you', p.course_title, '#my/tutors/courses/' + p.course_id); }),
+      if (p.session_id && p.claimed_at) return;
+      p.claimed_at = nowISO(); p.updated_at = nowISO(); notify(p.tutor_id, 'payment.claimed', 'A family says they paid you', p.course_title, p.session_id ? '#lectures' : '#my/tutors/courses/' + p.course_id); }),
     answerManualPayment: (id, received) => run(() => { const p = pay(id); if (!p || p.tutor_id !== need().id || p.provider !== 'manual' || p.status !== 'pending' || paused(me().id)) throw new Error('Payment not found');
-      if (received) { p.confirmed_by = me().id; paid(p, 'manual'); } else { Object.assign(p, { status: 'failed', note: 'The tutor did not receive it', updated_at: nowISO() }); notify(p.payer_id, 'payment.failed', 'The tutor did not receive your payment', p.course_title, '#tutor-course/' + p.course_id); } }),
+      if (received) { p.confirmed_by = me().id; paid(p, 'manual'); } else { Object.assign(p, { status: 'failed', note: 'The tutor did not receive it', updated_at: nowISO() }); notify(p.payer_id, 'payment.failed', 'The tutor did not receive your payment', p.course_title, linkOf(p)); } }),
     cancelCoursePayment: id => run(() => { const p = pay(id); if (!p || p.payer_id !== need().id || p.status !== 'pending') throw new Error('Payment not found'); Object.assign(p, { status: 'cancelled', updated_at: nowISO() }); }),
     waiveCourseFee: (id, userId) => run(d => { const c = course(id); if (!mine(c)) throw new Error('Course not found'); const m = place(id, userId);
       if (!m || m.status !== 'active') throw new Error('This student has no place'); if (feeMet(id, userId)) throw new Error('Nothing to waive');
@@ -111,7 +115,7 @@ const demo = s => {
     setPaymentsSetting: chapa => run(d => { if (need().role !== 'admin') throw new Error('Only the Askolar team can change this'); d.payments_chapa = !!chapa; audit('payments.setting', 'payments', { chapa: !!chapa }); }),
     // Demo only: stands in for the payment provider telling the server a payment went through. No money moves.
     demoProviderPaid: id => run(() => { const p = pay(id); if (!p || p.provider !== 'chapa' || p.payer_id !== need().id) throw new Error('Payment not found');
-      if (p.status === 'paid') return; p.status = 'pending'; paid(p, 'chapa'); T().payments.filter(x => x.course_id === p.course_id && x.user_id === p.user_id && x.status === 'pending' && x.id !== p.id).forEach(x => { x.status = 'cancelled'; }); }),
+      if (p.status === 'paid') return; p.status = 'pending'; paid(p, 'chapa'); T().payments.filter(x => sameThing(p, x) && x.status === 'pending' && x.id !== p.id).forEach(x => { x.status = 'cancelled'; }); }),
     payOnline: async () => { throw new Error('Online payment is not available in the demo. Use "Confirm (demo)" instead.'); },
     async deleteCourse(id) { await base.deleteCourse(id); return run(d => { d.course_prices = d.course_prices.filter(p => p.course_id !== id); }); }
   };

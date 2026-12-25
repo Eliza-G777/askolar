@@ -23,6 +23,19 @@ document.addEventListener('click', async e => {
 // replaces the same rows and adds none. `again` loads it even though it was loaded before (Administration → Demo sample data).
 const KEYS = { memberships: r => r.user_id + '/' + r.school_id + '/' + r.role, section_members: r => r.user_id, community_members: r => r.community_id + '/' + r.user_id,
   course_sections: r => r.course_id + '/' + r.section_id, class_members: r => r.class_id + '/' + r.user_id, guardianships: r => r.guardian_id + '/' + r.student_id, tutor_profiles: r => r.user_id };
+// Sample tutoring sessions (this browser only), around today: one coming, one the family says they paid for, one paid.
+const sampleSessions = (put, list, tutor, family, nowISO) => {
+  const tag = tutor.id.slice(0, 8), rid = 'demo-accepted-' + tag, when = (days, hour) => { const x = new Date(); x.setDate(x.getDate() + days); x.setHours(hour, 0, 0, 0); return x.toISOString(); };
+  list('tutor_requests'); list('tutor_sessions'); list('payments');
+  put('tutor_requests', { id: rid, tutor_id: tutor.id, requester_id: family.id, learner_name: 'Bethel', learner_grade: 'Grade 10', subject: 'Physics', mode: 'online', area: '', times: 'Weekday evenings', message: 'Demo request: help with motion and forces, please.',
+    status: 'accepted', tutor_note: 'Happy to help.', agreed_at: nowISO(), responded_at: nowISO(), created_at: nowISO(), updated_at: nowISO() });
+  [[1, 2, 'scheduled', 'Bring your exercise book.'], [2, -5, 'done', ''], [3, -12, 'done', '']].forEach(([k, days, status, note]) =>
+    put('tutor_sessions', { id: `demo-session-${k}-${tag}`, request_id: rid, starts_at: when(days, 16), minutes: 60, fee_minor: 20000, status, note, created_at: nowISO(), updated_at: nowISO() }));
+  [[2, -5, 'pending'], [3, -12, 'paid']].forEach(([k, days, status]) =>
+    put('payments', { id: `demo-fee-${k}-${tag}`, session_id: `demo-session-${k}-${tag}`, course_id: null, course_title: 'Tutoring: Physics · ' + new Date(when(days, 16)).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
+      tutor_id: tutor.id, user_id: family.id, payer_id: family.id, amount_minor: 20000, currency: 'ETB', provider: 'manual', status, tx_ref: `demo-fee-${k}-${tag}`,
+      claimed_at: when(days, 18), paid_at: status === 'paid' ? when(days, 19) : null, created_at: when(days, 18), updated_at: when(days, 19) }));
+};
 const seed = (s, again) => {
   const { db, save, nowISO } = s._space, d = db();
   if ((d.pilot_seeded && !again) || !STEM.PILOT || !d.users || !d.courses) return;
@@ -79,7 +92,8 @@ const seed = (s, again) => {
   // Only in this browser: an Askolar-team account and a checked tutor. Neither is ever sent to a live database (see tools/pilot/pilot.json, "demo_only").
   (((STEM.PILOT_ONLY || {}).people) || []).forEach(p => { put('users', { id: p.id, username: p.username, password: PASS, full_name: p.name, role: p.role, grade: '', school_id: null, independent: p.role === 'tutor', is_demo: true, created_at: nowISO() });
     if (p.tutor) { list('tutor_profiles'); put('tutor_profiles', { user_id: p.id, ...p.tutor, photo: '', languages: ['Amharic', 'English'], availability: { sat: ['morning'] }, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), hour_rate: 0 });
-      const parent = (STEM.PILOT || []).flatMap(x => x.people).find(x => x.role === 'parent');
+      const parents = (STEM.PILOT || []).flatMap(x => x.people).filter(x => x.role === 'parent'), parent = parents[0];
+      if (p.username === 'demo.tutor' && parents[1]) sampleSessions(put, list, p, parents[1], nowISO);
       if (parent) { list('tutor_requests'); put('tutor_requests', { id: 'demo-request-' + p.id.slice(0, 8), tutor_id: p.id, requester_id: parent.id, learner_name: 'Yared', learner_grade: 'Grade 9', subject: 'Mathematics', mode: 'online', area: '', times: 'Saturday morning', message: 'Demo request: help with factorising, please.', status: 'requested', tutor_note: '', agreed_at: nowISO(), responded_at: null, created_at: nowISO(), updated_at: nowISO() }); } } });
   d.pilot_seeded = true; save();
 };
