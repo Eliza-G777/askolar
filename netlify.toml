@@ -5,6 +5,9 @@
 [build]
   publish = "apps/web/dist"
   command = "node tools/build-web.mjs"
+  # Each deploy to the live site is charged against the account's monthly credits, so a push that changes nothing the site is made of
+  # (the phone app, documents, database files, tests) is not built. Exit code 0 means "skip".
+  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- apps/web netlify netlify.toml package.json tools/build-web.mjs ":(exclude)apps/web/tests"'
 
 [build.environment]
   NODE_VERSION = "22"   # the same as the checks on GitHub
