@@ -3,6 +3,9 @@
    and add or fix lines here (no other file needs to change). */
 (() => {
 Object.assign(STEM.i18n.dicts.om, {
+  'Next up': 'Kan itti aanu', 'Sample': 'Fakkeenya', 'Overdue': 'Yeroon darbeera', 'Today': 'Har\'a', 'Tomorrow': 'Boru', 'Due': 'Hanga',
+  '1 hand-in to mark': 'Hojiin 1 sirreessuuf', 'hand-ins to mark': 'hojiiwwan sirreessuuf', '1 new request': 'Gaaffiin haaraa 1', 'new requests': 'gaaffiiwwan haaraa',
+  'absent today': 'har\'a hin argamne', 'Your child': 'Mucaan kee',
   // menus and common words
   'Home': 'Mana', 'Studio': 'Istuudiyoo', 'Tutors': 'Barsiisota dhuunfaa', 'Academy': 'Akaadaamii', 'Challenges': 'Dorgommiiwwan', 'Community': 'Hawaasa',
   'soon': 'dhiyootti', 'Soon': 'Dhiyootti', 'Coming soon': 'Dhiyootti dhufa', 'Log in': 'Seeni', 'Log out': 'Ba’i', 'Sign up': 'Galmaa’i', 'Menu': 'Baafata',

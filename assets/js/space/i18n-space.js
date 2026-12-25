@@ -2,6 +2,9 @@
    Same rule as assets/js/i18n.js: "English exactly as on screen": "Amharic". Text that is not listed stays in English. */
 (() => {
 Object.assign(STEM.i18n.dict, {
+  'Next up': 'ቀጣይ ተግባሮች', 'Sample': 'ናሙና', 'Overdue': 'ጊዜው አልፏል', 'Today': 'ዛሬ', 'Tomorrow': 'ነገ', 'Due': 'የሚያበቃው',
+  '1 hand-in to mark': '1 ሥራ ለመመርመር', 'hand-ins to mark': 'ሥራዎች ለመመርመር', '1 new request': '1 አዲስ ጥያቄ', 'new requests': 'አዲስ ጥያቄዎች',
+  'absent today': 'ዛሬ አልተገኘም', 'Your child': 'ልጅዎ',
   // products and menus
   'Studio': 'ስቱዲዮ', 'Tutors': 'አስጠኚዎች', 'Projects': 'ፕሮጀክቶች', 'Academy': 'አካዳሚ', 'Challenges': 'ውድድሮች', 'Community': 'ማኅበረሰብ',
   'soon': 'በቅርቡ', 'Coming soon': 'በቅርቡ ይመጣል', 'Products': 'ምርቶች', 'Me': 'እኔ',

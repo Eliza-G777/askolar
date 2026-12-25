@@ -91,6 +91,10 @@ const live = s => {
       await q(sb().from('notification_prefs').upsert({ user_id: me().id, grp, in_app: v.in_app !== false, push: v.push !== false }, { onConflict: 'user_id,grp' })); },
     async sendToMyComputer(link) { if (!HANDOFF_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar'); return rpc('send_to_my_computer', { p_link: link }); },
     async setMyLanguage(lang) { if (!me()) return; return rpc('set_my_language', { p_lang: lang }); },
+    // "Next up": the few things you should do next, from the database's own next_up() (it runs with your access rules). Before the database is updated, none.
+    async nextUp(limit = 6) { if (!me()) return [];
+      try { return await rpc('next_up', { p_limit: limit }); }
+      catch (e) { if (!/PGRST202|could not find the function|schema cache/i.test(String((e && e.message) || e))) throw e; return []; } },
     async unreadCount() { if (!me()) return 0; const { count, error } = await sb().from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null); if (error) throw new Error(error.message); return count || 0; },
     async markNotificationsRead(ids) { return rpc('mark_notifications_read', { p_ids: ids && ids.length ? ids : null }); },
     async deleteNotification(id) { await q(sb().from('notifications').delete().eq('id', id)); },
@@ -199,6 +203,31 @@ const demo = s => {
       if (hour >= 20) throw new Error('You have sent many pages in the last hour. Try again later');
       notify(u.id, 'handoff.computer', 'Open this on your computer', 'You sent this page from your phone. Tap to open it.', link); }),
     setMyLanguage: () => Promise.resolve(),   // the demo keeps the language in this browser only
+    // The same list the database's next_up() gives, worked out from the demo data (same kinds, same order, same links).
+    nextUp: (limit = 6) => run(() => { const u = me(); if (!u) return []; const d = db(), now = Date.now(), today = new Date(); today.setHours(0, 0, 0, 0);
+      const ymd = x => { const t = new Date(x); return isNaN(t) ? null : `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+      const out = [], mySch = schoolOf(u), course = id => (d.courses || []).find(c => c.id === id);
+      const visible = c => !!c && c.published && (c.tutor_id ? (d.course_members || []).some(m => m.course_id === c.id && m.user_id === u.id && m.status === 'active') : (!c.school_id || c.school_id === mySch));
+      if (u.role === 'student') {
+        (d.assignments || []).forEach(a => { const c = course(a.course_id); if (!visible(c) || !a.published || !a.due_date) return;
+          const end = Date.parse(a.due_date + 'T23:59:59'); if (!(end >= +today - 14 * 864e5) || (d.submissions || []).some(x => x.assignment_id === a.id && x.user_id === u.id)) return;
+          out.push({ kind: 'handin', ref: a.id, title: a.title, detail: c.title || '', due: new Date(end).toISOString(), n: 1, link: '#assignment-' + a.id, weight: end < +today ? 10 : 20 }); });
+        (d.lessons || []).forEach(l => { const c = course(l.course_id); if (!visible(c) || !l.scheduled_at) return; const at = Date.parse(l.scheduled_at);
+          if (!(at >= now - 2 * 36e5 && at <= now + 2 * 864e5) || (l.release_at && Date.parse(l.release_at) > now)) return;
+          out.push({ kind: 'lecture', ref: l.id, title: l.title, detail: c.title || '', due: new Date(at).toISOString(), n: 1, link: '#lectures/' + ymd(at), weight: 30 }); });
+      } else if (u.role === 'teacher' || u.role === 'educator') {
+        const mine = new Set((d.courses || []).filter(c => c.created_by === u.id).map(c => c.id)), as = new Set((d.assignments || []).filter(a => mine.has(a.course_id)).map(a => a.id));
+        const w = (d.submissions || []).filter(x => as.has(x.assignment_id) && x.grade == null);
+        if (w.length) out.push({ kind: 'mark', ref: null, title: '', detail: '', due: w.map(x => x.submitted_at).filter(Boolean).sort()[0] || null, n: w.length, link: '#my/academy/assignments', weight: 15 });
+      } else if (u.role === 'tutor') {
+        const w = (d.tutor_requests || []).filter(r => r.tutor_id === u.id && r.status === 'requested');
+        if (w.length) out.push({ kind: 'request', ref: null, title: '', detail: '', due: w.map(x => x.created_at).filter(Boolean).sort()[0] || null, n: w.length, link: '#my/tutors/requests', weight: 12 });
+      } else if (u.role === 'parent') {
+        const kids = new Set((d.guardianships || []).filter(g => g.guardian_id === u.id && g.status === 'active').map(g => g.student_id)), t0 = ymd(now);
+        (d.attendance || []).filter(a => kids.has(a.user_id) && a.day === t0 && a.status === 'absent').forEach(a => { const k = db().users.find(x => x.id === a.user_id) || {};
+          out.push({ kind: 'absent', ref: a.user_id, title: k.full_name || '', detail: '', due: today.toISOString(), n: 1, link: '#my/family', weight: 11 }); });
+      }
+      return out.sort((x, y) => x.weight - y.weight || String(x.due || '9').localeCompare(String(y.due || '9')) || String(x.title).localeCompare(String(y.title))).slice(0, Math.min(Math.max(+limit || 6, 1), 20)); }),
     unreadCount: () => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id && !n.read_at).length : 0; }),
     markNotificationsRead: ids => run(() => { const u = need(); let n = 0; D().notifications.forEach(x => { if (x.user_id === u.id && !x.read_at && (!ids || !ids.length || ids.includes(x.id))) { x.read_at = nowISO(); n++; } }); return n; }),
     deleteNotification: id => run(() => { const u = need(); D().notifications = D().notifications.filter(x => !(x.id === id && x.user_id === u.id)); }),

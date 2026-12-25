@@ -60,7 +60,7 @@ const timeline = (ev, maxWeeks = 10) => {
 /* ---------- Student home ---------- */
 const studentHome = async (el, u) => {
   el.innerHTML = `<div class="uhome">${ui.loading}</div>`;
-  const [J, work] = await Promise.all([STEM.journeyData(), STEM.studentWork ? safe(() => STEM.studentWork(), { out: [] }) : { out: [] }]);
+  const [J, work, nu] = await Promise.all([STEM.journeyData(), STEM.studentWork ? safe(() => STEM.studentWork(), { out: [] }) : { out: [] }, store().nextUp ? safe(() => store().nextUp(4), []) : []]);
   const sc = STEM.state.mySchool, labs = J.labs.filter(l => l.published !== false && !l.open), done = J.prog.filter(p => p.completed && labs.some(l => l.id === p.lab_id)).length;
   const recent = J.prog.filter(p => labs.some(l => l.id === p.lab_id)).sort((a, b) => String(b.last_at).localeCompare(String(a.last_at)));
   const last = recent[0] && labs.find(l => l.id === recent[0].lab_id);
@@ -71,7 +71,7 @@ const studentHome = async (el, u) => {
   const per = days.map(d => J.ev.filter(e => { const t = day(e.at); return t >= d && t < new Date(+d + 864e5); }).length), top = Math.max(1, ...per);
   const hero = last
     ? { kick: 'Pick up where you left off', title: E(last.title), sub: `${E(subj(last.subject_id).name)} · ${recent[0].completed ? 'finished, open it again or try the next one' : 'in progress'}`, href: '#' + last.id, cta: 'Continue' }
-    : todo[0] ? { kick: 'Next on your list', title: E(todo[0].title), sub: `${E(todo[0].cls || '')} · ${due(todo[0].due)[0]}`, href: todo[0].href, cta: 'Open it' }
+    : todo[0] && !nu.length ? { kick: 'Next on your list', title: E(todo[0].title), sub: `${E(todo[0].cls || '')} · ${due(todo[0].due)[0]}`, href: todo[0].href, cta: 'Open it' }
     : { kick: 'Start here', title: 'Do your first experiment', sub: 'Pick a lab in any science. It takes five minutes.', href: '#my/labs/labs', cta: 'Explore labs' };
   const card = p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id), q = p.completed ? 100 : Math.min(90, 15 + Math.round((+p.interactions || 0) * 5));
     return `<a class="ccont" href="#${E(l.id)}" style="--pc:${s.color}"><span class="ccvis">${ico('flask')}<i></i><i></i></span><span class="cctag">${E(s.name)}</span><b>${E(l.title)}</b><span class="pbar"><i style="width:${q}%"></i></span><small>${p.completed ? 'Finished' : 'Opened ' + E(ago(p.last_at))}</small></a>`; };
@@ -94,6 +94,7 @@ const studentHome = async (el, u) => {
       <section class="hcard"><div class="hsh"><h3>Compete</h3><a href="#my/challenges/competitions">All →</a></div>
         ${open.length ? `<ul class="hmini">${open.slice(0, 4).map(c => `<li><span class="hmi" style="--pc:${E(c.color)}">${ico('trophy')}</span><span><b>${E(c.title)}</b><small>${E(c.subject || 'Any subject')}</small></span><a class="btn ghost sm" href="#competition/${E(c.id)}">${c.mine ? 'Open' : 'Join'}</a></li>`).join('')}</ul>` : '<p class="note">No competition is open right now.</p>'}</section>
     </aside></div>`;
+  await STEM.nextUpCard(el, u, nu);   // the list asked for above, so the hero and the card do not say the same thing
 };
 
 /* ---------- Teacher home ---------- */
@@ -143,6 +144,49 @@ const nextAction = async (el, u) => {
 
 STEM.nextAction = nextAction;
 
+/* ---------- Next up: the same few lines the phone app's Home shows, from the one list the database keeps (next_up) ---------- */
+// The database gives a kind and plain values; the sentence is written here. Each piece of text is its own element, so the site's own translator
+// (which looks up whole text pieces) can put it in Amharic or Afaan Oromoo; a number or a name sits in a piece of its own.
+const NU_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
+const nuWhen = (it, now = new Date()) => {   // [text to translate, a date to show as is, is it late]
+  if (!it.due) return null;
+  const d = new Date(it.due); if (isNaN(d)) return null;
+  const a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = Math.round((b - a) / 864e5);
+  if (it.kind === 'handin' && n < 0) return ['Overdue', '', true];
+  if (n === 0) return ['Today', '', false];
+  if (n === 1) return ['Tomorrow', '', false];
+  return [it.kind === 'handin' ? 'Due' : '', ui.fmtDate(it.due), false];
+};
+const nuSub = it => {
+  const w = nuWhen(it), parts = [];
+  if (it.detail) parts.push(`<span>${E(it.detail)}</span>`);
+  if (w) parts.push((w[0] ? `<span>${w[0]}</span>` : '') + (w[0] && w[1] ? ' ' : '') + (w[1] ? `<span>${E(w[1])}</span>` : ''));
+  return { html: parts.join(' · '), late: !!(w && w[2]) };
+};
+const nuText = it => {
+  if (it.kind === 'handin' || it.kind === 'lecture') { const s = nuSub(it); return { icon: it.kind === 'handin' ? 'file' : 'book', title: `<span>${E(it.title)}</span>`, sub: s.html, late: s.late }; }
+  if (it.kind === 'mark') return { icon: 'check', title: it.n === 1 ? '<span>1 hand-in to mark</span>' : `<span>${+it.n || 0}</span> <span>hand-ins to mark</span>`, sub: '' };
+  if (it.kind === 'request') return { icon: 'inbox', title: it.n === 1 ? '<span>1 new request</span>' : `<span>${+it.n || 0}</span> <span>new requests</span>`, sub: '' };
+  if (it.kind === 'absent') return { icon: 'calendar', title: (it.title ? `<span>${E(it.title)}</span>` : '<span>Your child</span>') + ' <span>absent today</span>', sub: '' };
+  return { icon: 'arrow', title: `<span>${E(it.title || '')}</span>`, sub: it.detail ? `<span>${E(it.detail)}</span>` : '' };
+};
+STEM.nextUpHtml = items => {
+  const rows = (items || []).filter(it => it && it.kind).map(it => { const x = nuText(it), ok = NU_LINK.test(String(it.link || '')), tag = ok ? 'a' : 'div';
+    return `<${tag} class="nuw${x.late ? ' late' : ''}"${ok ? ` href="${E(it.link)}"` : ''}><span class="nui">${ico(x.icon)}</span><span class="nut"><b>${x.title}</b>${x.sub ? `<small>${x.sub}</small>` : ''}</span>${ok ? ico('arrow', 'nua') : ''}</${tag}>`; });
+  return rows.length ? `<h3 id="nuh"><span>Next up</span>${STEM.store.mode === 'demo' ? ' <span class="nuS">Sample</span>' : ''}</h3><div class="nul">${rows.join('')}</div>` : '';
+};
+STEM.nextUpCard = async (el, u, preloaded) => {   // preloaded: a home that already asked for the list (so it is asked once)
+  if (!u || !store().nextUp) return false;
+  const items = preloaded || await safe(() => store().nextUp(u.role === 'student' ? 4 : 3), []), html = STEM.nextUpHtml(items);
+  el.querySelectorAll(':scope > section.nextup, .hmain > section.nextup').forEach(x => x.remove());
+  if (!html) return false;
+  const box = document.createElement('section'); box.className = 'nextup'; box.setAttribute('aria-labelledby', 'nuh'); box.innerHTML = html;
+  const host = el.querySelector('.hmain'); (host || el).prepend(box); return true;
+};
+// Where a role had only the older one-line "Next" box (tutors, parents, the Askolar team), the list comes first and the old box stays as the fallback
+STEM.nextAction = async (el, u) => { if (!(await STEM.nextUpCard(el, u))) await nextAction(el, u); };
+
+
 // #dashboard is each role's home
 const old = STEM.pages.findIndex(p => p.name === 'dashboard'); const prev = old >= 0 ? STEM.pages[old] : null;
 if (old >= 0) STEM.pages.splice(old, 1);
@@ -151,9 +195,10 @@ STEM.pages.push({ name: 'dashboard', match: r => r === 'dashboard' ? {} : null, 
     if (u.role === 'pending' && u.via) { location.replace('#welcome'); return; }
     const live = () => STEM.classroom && STEM.classroom.strip(el);       // a class that is live now comes first
     if (u.role === 'student') { await studentHome(el, u); return live(); }
-    if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); return live(); }
+    if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); await STEM.nextUpCard(el, u); return live(); }
     if (prev) await prev.render(el, params);
-    await nextAction(el, u); return live(); } });
+    await STEM.nextAction(el, u);
+    return live(); } });
 
 /* ---------- My Space → Journey ---------- */
 P.home = P.home || {};

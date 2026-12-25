@@ -1636,3 +1636,21 @@ header.top{z-index:50}
 /* Askolar 3.4: a number on a phone tab = work that is waiting */
 .tabbar a{position:relative}
 .tabbar .tbadge{position:absolute;top:1px;inset-inline-start:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box;pointer-events:none}
+/* Askolar 3.4: "Next up" at the top of each home: the few things to do next, one line each */
+.nextup{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:14px 16px 8px;margin-bottom:16px}
+.nextup h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px}
+.nextup .nuS{font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;background:var(--soft);color:var(--mut);border:1px solid var(--line2)}
+.nul{display:grid}
+.nuw{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 4px;border-radius:12px;color:inherit;text-decoration:none}
+a.nuw:hover{background:var(--soft)}
+a.nuw:focus-visible{outline:2px solid var(--pc,#3f51a0);outline-offset:1px}
+.nui{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:light-dark(#e6e9f7,#222a4a);color:light-dark(#3f51a0,#aab4f0)}
+.nui .ico{width:19px;height:19px}
+.nuw.late .nui{background:light-dark(#fde8e6,#3a1f1c);color:light-dark(#b42318,#ffb4ab)}
+.nut{flex:1;min-width:0;display:grid;gap:1px}
+.nut b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.nut small{font-size:12.5px;color:var(--mut)}
+.nuw.late .nut small{color:light-dark(#b42318,#ffb4ab);font-weight:600}
+.nua{flex:none;width:18px;height:18px;color:var(--mut)}
+[dir=rtl] .nua{transform:scaleX(-1)}
+@media(max-width:600px){.nextup{padding:12px 12px 6px;border-radius:16px}}
