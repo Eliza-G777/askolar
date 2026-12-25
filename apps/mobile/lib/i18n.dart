@@ -439,6 +439,8 @@ const Map<String, Map<Lang, String>> _t = {
   'nuMarkMany': {Lang.en: 'hand-ins to mark', Lang.am: 'ሥራዎች ለመመርመር', Lang.om: 'hojiiwwan sirreessuuf'},
   'nuRequestOne': {Lang.en: '1 new request', Lang.am: '1 አዲስ ጥያቄ', Lang.om: 'Gaaffiin haaraa 1'},
   'nuRequestMany': {Lang.en: 'new requests', Lang.am: 'አዲስ ጥያቄዎች', Lang.om: 'gaaffiiwwan haaraa'},
+  'nuApproveOne': {Lang.en: '1 request to approve', Lang.am: '1 የሚፈቀድ ጥያቄ', Lang.om: 'Gaaffii 1 eeyyama eegu'},
+  'nuApproveMany': {Lang.en: 'requests to approve', Lang.am: 'የሚፈቀዱ ጥያቄዎች', Lang.om: 'gaaffiiwwan eeyyama eegan'},
   'nuAbsent': {Lang.en: 'absent today', Lang.am: 'ዛሬ አልተገኘም', Lang.om: 'har\'a hin argamne'},
   'nuYourChild': {Lang.en: 'Your child', Lang.am: 'ልጅዎ', Lang.om: 'Mucaan kee'},
   'nuOverdue': {Lang.en: 'Overdue', Lang.am: 'ጊዜው አልፏል', Lang.om: 'Yeroon darbeera'},

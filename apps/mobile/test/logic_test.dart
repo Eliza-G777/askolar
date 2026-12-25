@@ -460,7 +460,8 @@ void nextUpTests() {
       expect((await d.load(as('teacher'))).single.kind, 'mark');
       expect((await d.load(as('educator'))).single.kind, 'mark');
       expect((await d.load(as('tutor'))).single.kind, 'request');
-      expect((await d.load(as('parent'))).single.kind, 'absent');
+      // a parent: a child's request to approve comes first, then an absence
+      expect((await d.load(as('parent'))).map((x) => x.kind).toList(), ['approve', 'absent']);
       expect(await d.load(as('visitor')), isEmpty);
       for (final r in ['student', 'teacher', 'tutor', 'parent']) { for (final x in await d.load(as(r))) { expect(x.hasLink, isTrue, reason: '$r ${x.kind}'); } }
     });

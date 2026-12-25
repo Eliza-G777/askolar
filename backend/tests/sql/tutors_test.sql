@@ -80,12 +80,25 @@ select pg_temp.refused($$ select request_tutor('d2222222-2222-4222-8222-22222222
 select pg_temp.refused($$ insert into tutor_requests (tutor_id, requester_id, subject, mode, agreed_at) values ('d1111111-1111-4111-8111-111111111111', auth.uid(), 'Maths', 'online', now()) $$, 'writing a request directly');
 select request_tutor('d1111111-1111-4111-8111-111111111111', 'Maths', 'online', 'my home address', 'Saturday mornings', 'Help with calculus', 'Abebe', 'Grade 11', true) as req1 \gset
 select pg_temp.is_true(format($$ select area = '' from tutor_requests where id = %L $$, :'req1'), 'an online request keeps no place at all');
+-- abebe is a child, so this waits for a parent (the whole rule is checked in tutor_parent_ok_test.sql)
+select pg_temp.is_true(format($$ select status = 'waiting_parent' from tutor_requests where id = %L $$, :'req1'), 'a child''s request waits for a parent');
 select pg_temp.refused($$ select request_tutor('d1111111-1111-4111-8111-111111111111', 'Physics', 'online', '', '', '', '', '', true) $$, 'a second open request to the same tutor');
 select pg_temp.login('d3333333-3333-4333-8333-333333333333');
 select request_tutor('d1111111-1111-4111-8111-111111111111', 'Physics', 'in_person', 'Bahir Dar, Kebele 4', 'Weekday evenings', '', 'Lidya', 'Grade 9', true) as req2 \gset
 select pg_temp.count_is($$ select 1 from tutor_requests $$, 1, 'a parent sees only their own requests');
 select pg_temp.login('d2222222-2222-4222-8222-222222222222');
 select pg_temp.count_is($$ select 1 from tutor_requests $$, 0, 'another tutor sees none of them');
+select pg_temp.login('d1111111-1111-4111-8111-111111111111');
+select pg_temp.count_is($$ select 1 from tutor_requests $$, 1, 'the tutor does not see a child''s request before a parent says yes');
+reset role;
+select null from set_config('request.jwt.claims', '{"role":"service_role"}', false);
+insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data) values
+  ('d4444444-4444-4444-8444-444444444444', 'abebesmum@test.local', '{"username":"abebesmum","full_name":"Almaz Kebede"}', '{"brana":true}')
+on conflict do nothing;
+update profiles set role = 'parent', independent = true where id = 'd4444444-4444-4444-8444-444444444444';
+insert into guardianships (guardian_id, student_id, relation, status) values ('d4444444-4444-4444-8444-444444444444', '33333333-3333-4333-8333-333333333333', 'parent', 'active') on conflict do nothing;
+set role authenticated; select pg_temp.login('d4444444-4444-4444-8444-444444444444');
+select answer_child_tutor_request(:'req1', true);
 select pg_temp.login('d1111111-1111-4111-8111-111111111111');
 select pg_temp.count_is($$ select 1 from tutor_requests $$, 2, 'the tutor sees requests made to them');
 select pg_temp.is_true($$ select (select name from tutor_request_people(array['33333333-3333-4333-8333-333333333333'::uuid])) = 'Abebe K.' $$, 'the tutor sees a child''s name shortened');
@@ -125,6 +138,6 @@ select pg_temp.count_is($$ select 1 from tutor_messages $$, 1, 'the Askolar team
 -- clean up
 reset role;
 select null from set_config('request.jwt.claims', '{"role":"service_role"}', false);
-delete from auth.users where id in ('d1111111-1111-4111-8111-111111111111','d2222222-2222-4222-8222-222222222222','d3333333-3333-4333-8333-333333333333');
+delete from auth.users where id in ('d1111111-1111-4111-8111-111111111111','d2222222-2222-4222-8222-222222222222','d3333333-3333-4333-8333-333333333333','d4444444-4444-4444-8444-444444444444');
 delete from notifications where kind like 'tutor.%';
 select 'Tutors tests passed';

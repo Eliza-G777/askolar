@@ -95,7 +95,7 @@ export interface Tables {
   team_members: { id: string; name: string; title: string; grp: string; grade: string; bio: string; photo: string; position: number; published: boolean; created_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null };
-  tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string };
+  tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
 }
 
@@ -107,6 +107,7 @@ export interface FunctionArgs {
   advance_competition_pick: { p_comp: string; p_units: string[] };
   advance_one: { p_from: string; p_to: string; p_unit: string };
   ai_take: { p_user: string };
+  answer_child_tutor_request: { p_id: string; p_ok: boolean };
   answer_manual_payment: { p_payment: string; p_received: boolean };
   approve_school_request: { p_request: string; p_slug: string; p_name?: string };
   arena_prize_route: { p_user: string; p_school: string };

@@ -126,6 +126,8 @@ end $$;
 select pg_temp.login('nu_stu'); set role authenticated;
 do $$ begin if (select count(*) from public.next_up(20)) <> 4 then raise exception 'TEST FAILED: next_up changed after running the migration again'; end if; end $$;
 reset role;
+-- a later migration adds to next_up and others: put the newest versions back, so later tests see them
+\i supabase/migrations/20270106120000_askolar_tutor_parent_ok.sql
 -- clean up
 delete from public.tutor_requests where subject = 'Maths' and agreed_at > now() - interval '1 hour' and requester_id in (select id from profiles where username = 'nu_stu');
 delete from public.courses where title in ('NU course', 'NU other course');

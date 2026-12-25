@@ -129,6 +129,8 @@ class _Row extends StatelessWidget {
         return (icon: Icons.fact_check_outlined, title: item.n == 1 ? state.t('nuMarkOne') : '${item.n} ${state.t('nuMarkMany')}', sub: '');
       case 'request':
         return (icon: Icons.inbox_outlined, title: item.n == 1 ? state.t('nuRequestOne') : '${item.n} ${state.t('nuRequestMany')}', sub: '');
+      case 'approve':
+        return (icon: Icons.how_to_reg_outlined, title: item.n == 1 ? state.t('nuApproveOne') : '${item.n} ${state.t('nuApproveMany')}', sub: '');
       case 'absent':
         return (icon: Icons.event_busy_outlined, title: '${item.title.isEmpty ? state.t('nuYourChild') : item.title} ${state.t('nuAbsent')}', sub: '');
       default:

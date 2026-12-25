@@ -258,7 +258,7 @@ class AppNotice {
 /// One line of "Next up": a thing this person should do next. The database gives a kind and plain values; the app writes the sentence.
 class NextUp {
   const NextUp({required this.kind, this.ref = '', this.title = '', this.detail = '', this.due, this.n = 1, this.link = '', this.weight = 50});
-  /// `handin`, `lecture`, `mark`, `request` or `absent`.
+  /// `handin`, `lecture`, `mark`, `request`, `approve` (a child's request waiting for a parent) or `absent`.
   final String kind, ref, title, detail, link;
   final DateTime? due;
   final int n, weight;

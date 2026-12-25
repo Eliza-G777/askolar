@@ -86,8 +86,18 @@ async def main():
         await pg.fill('.reqf [name=times]', 'Saturday mornings'); await pg.check('.reqf [name=agree]')
         await pg.click('.reqf button.y'); await pg.wait_for_timeout(1300)
         check('my/tutors/mine' in pg.url and await pg.locator('.treq').count() == 1, 'the student\'s request is in My requests')
+        check('Your parent needs to say yes first' in await text('.treq') and await pg.locator('.treq a[href="#my/home/family"]').count() == 1, 'a child\'s request waits for a parent, and says how to link one')
         r = await pg.evaluate("STEM.store.requestTutor({tutor_id: (JSON.parse(localStorage.getItem('dscDemoDB_v8')).users.find(u => u.username === 'mekdes') || {}).id, subject: 'Maths', mode: 'in_person', area: 'Piassa', agree: true}).then(() => 'sent', e => e.message)")
         check('parent' in r, 'the store also refuses in-person sessions for students')
+        family_code = await pg.evaluate("STEM.store.makeFamilyCode()")
+        ask = "u => STEM.store.requestTutor({tutor_id: (JSON.parse(localStorage.getItem('dscDemoDB_v8')).users.find(x => x.username === u) || {}).id, subject: 'Chemistry', mode: 'online', agree: true})"
+        await pg.evaluate(ask, 'dawit.t')
+        await logout()
+
+        # ---------- Nothing reaches a tutor before a parent says yes ----------
+        await login_form('selamg', 'tutor-2026')
+        await go('my/tutors/requests', 1100)
+        check(await pg.locator('.treq').count() == 0 and 'Abebe' not in await text(), 'the tutor sees nothing before a parent says yes')
         await logout()
 
         # ---------- A parent asks for in-person sessions ----------
@@ -101,6 +111,22 @@ async def main():
         await pg.fill('.reqf [name=area]', 'Bahir Dar, Kebele 4'); await pg.fill('.reqf [name=learner_name]', 'Lidya'); await pg.check('.reqf [name=agree]')
         await pg.click('.reqf button.y'); await pg.wait_for_timeout(1300)
         check(await pg.locator('.treq').count() == 1, 'the parent\'s in-person request is sent')
+
+        # ---------- The parent links the child and answers ----------
+        await pg.evaluate("c => STEM.store.useFamilyCode(c)", family_code)
+        await go('dashboard', 1300)
+        check('2 requests to approve' in ' '.join((await text()).split()), 'the parent\'s home says what is waiting for a yes')
+        await go('my/tutors/mine', 1300)
+        kids = pg.locator('.kidreqs .treq')
+        check(await kids.count() == 2 and await pg.locator('.kidreqs .ok').count() == 2 and await pg.locator('.kidreqs .no').count() == 2, 'the parent is asked about both, with Yes and No')
+        await kids.filter(has_text='Selam Girma').locator('.ok').click(); await pg.wait_for_timeout(1300)
+        check('Waiting for the tutor' in await kids.filter(has_text='Selam Girma').inner_text(), 'after a yes it goes to the tutor')
+        await kids.filter(has_text='Dawit').locator('.no').click(); await pg.wait_for_timeout(1300)
+        check('You said no' in await kids.filter(has_text='Dawit').inner_text() and await pg.locator('.kidreqs .ok').count() == 0, 'after a no it is closed')
+        await logout()
+        await login_form('dawit.t', 'tutor123')
+        await go('my/tutors/requests', 1100)
+        check(await pg.locator('.treq').count() == 0 and 'Abebe' not in await text(), 'a refused request never reaches the tutor')
         await logout()
 
         # ---------- The tutor accepts; they write to each other; review ----------

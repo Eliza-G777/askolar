@@ -2145,7 +2145,11 @@
     "agreed_at": "timestamp with time zone",
     "responded_at": "timestamp with time zone",
     "created_at": "timestamp with time zone",
-    "updated_at": "timestamp with time zone"
+    "updated_at": "timestamp with time zone",
+    "needs_parent": "boolean",
+    "parent_ok": "boolean",
+    "parent_id": "uuid",
+    "parent_answered_at": "timestamp with time zone"
    },
    "notNull": [
     "id",
@@ -2162,7 +2166,8 @@
     "tutor_note",
     "agreed_at",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "needs_parent"
    ]
   },
   "tutor_reviews": {
@@ -2267,6 +2272,21 @@
     ],
     "required": 1,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "answer_child_tutor_request": [
+   {
+    "args": [
+     "p_id",
+     "p_ok"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
     "definer": true
    }
   ],

@@ -222,5 +222,33 @@ Object.assign(STEM.i18n.dict, {
   'Unknown kind of notification': 'የማይታወቅ የማሳወቂያ ዓይነት', 'That is not a page of Askolar': 'ይህ የአስኮላር ገጽ አይደለም',
   'You have sent many pages in the last hour. Try again later': 'ባለፈው ሰዓት ብዙ ገጾችን ልከዋል። ቆይተው እንደገና ይሞክሩ',
 });
+// a child’s request to a tutor waits for a parent (decision D2)
+Object.assign(STEM.i18n.dict, {
+  'My requests': 'ጥያቄዎቼ',
+  'Your requests to tutors. When a tutor accepts, you can write to each other here.': 'ለአስጠኚዎች ያቀረቧቸው ጥያቄዎች። አስጠኚ ሲቀበል እዚህ መጻጻፍ ትችላላችሁ።',
+  'You have not asked a tutor yet.': 'ገና አስጠኚ አልጠየቁም።',
+  'Learner': 'ተማሪ',
+  'Tutor': 'አስጠኚ',
+  'Waiting for a parent': 'ወላጅን በመጠበቅ ላይ',
+  'Your parent said no': 'ወላጅዎ አልፈቀዱም',
+  'You said no': 'አልፈቀዱም',
+  'Child': 'ልጅ',
+  'If you are under 18, your parent says yes before the tutor sees your request.': 'ዕድሜዎ ከ18 በታች ከሆነ አስጠኚው ጥያቄዎን ከማየቱ በፊት ወላጅዎ ይፈቅዳሉ።',
+  'Sent to your parent. The tutor sees it after they say yes.': 'ለወላጅዎ ተልኳል። ወላጅዎ ከፈቀዱ በኋላ አስጠኚው ያየዋል።',
+  'Your parent needs to say yes first. The tutor sees nothing until then.': 'መጀመሪያ ወላጅዎ መፍቀድ አለባቸው። እስከዚያ አስጠኚው ምንም አያይም።',
+  'Link a parent': 'ወላጅ ያገናኙ',
+  'Your children’s requests': 'የልጆችዎ ጥያቄዎች',
+  'The tutor sees nothing until you say yes.': 'እርስዎ እስኪፈቅዱ ድረስ አስጠኚው ምንም አያይም።',
+  'Yes, send it': 'አዎ፣ ይላክ',
+  'Say no': 'አልፈቅድም',
+  'Sent to the tutor': 'ለአስጠኚው ተልኳል',
+  'The request was not sent': 'ጥያቄው አልተላከም',
+  '1 request to approve': '1 የሚፈቀድ ጥያቄ',
+  'requests to approve': 'የሚፈቀዱ ጥያቄዎች',
+  'Your parent said yes': 'ወላጅዎ ፈቅደዋል',
+  'That request was already answered': 'ያ ጥያቄ አስቀድሞ ምላሽ አግኝቷል',
+  'This tutor is not taking new students now': 'ይህ አስጠኚ አሁን አዲስ ተማሪ አይቀበልም',
+});
+STEM.AM_PATTERNS.push([/^(.+) asks for a tutor$/, 'የ$1 የአስጠኚ ጥያቄ'], [/^Your request to (.+) was sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ ተልኳል።'], [/^Your request to (.+) was not sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ አልተላከም።']);
 STEM.AM_PATTERNS.push([/^(\d+) payments? to confirm$/, '$1 የሚያረጋግጡት ክፍያዎች'], [/^Fee for (.+)$/, 'የ$1 ክፍያ'], [/^(\d+) in the room$/, '$1 በክፍሉ ውስጥ']);
 })();

@@ -118,6 +118,7 @@ const NOTIFY_GROUPS = STEM.NOTIFY_GROUPS = ['school', 'tutors', 'compete', 'fami
 STEM.notifyGroup = kind => {
   const k = String(kind || '');
   if (/^tutor\.course\.guardian/.test(k)) return 'system';   // a parent's approval for a child's course: never switched off
+  if (k === 'tutor.approval') return 'system';                  // a parent's approval for a child's tutor request: never switched off
   if (/^(tutor|session)/.test(k)) return 'tutors';
   if (/^(competition|team|challenge|round)/.test(k)) return 'compete';
   if (/^(family|guardian|child)/.test(k)) return 'family';
@@ -225,6 +226,8 @@ const demo = s => {
         const kids = new Set((d.guardianships || []).filter(g => g.guardian_id === u.id && g.status === 'active').map(g => g.student_id)), t0 = ymd(now);
         (d.attendance || []).filter(a => kids.has(a.user_id) && a.day === t0 && a.status === 'absent').forEach(a => { const k = db().users.find(x => x.id === a.user_id) || {};
           out.push({ kind: 'absent', ref: a.user_id, title: k.full_name || '', detail: '', due: today.toISOString(), n: 1, link: '#my/family', weight: 11 }); });
+        const ask = (d.tutor_requests || []).filter(r => r.needs_parent && r.status === 'waiting_parent' && kids.has(r.requester_id));
+        if (ask.length) out.push({ kind: 'approve', ref: null, title: '', detail: '', due: ask.map(x => x.created_at).filter(Boolean).sort()[0] || null, n: ask.length, link: '#my/tutors/mine', weight: 9 });
       }
       return out.sort((x, y) => x.weight - y.weight || String(x.due || '9').localeCompare(String(y.due || '9')) || String(x.title).localeCompare(String(y.title))).slice(0, Math.min(Math.max(+limit || 6, 1), 20)); }),
     unreadCount: () => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id && !n.read_at).length : 0; }),

@@ -197,5 +197,33 @@ Object.assign(STEM.i18n.dicts.om, {
   'Unknown kind of notification': 'Gosa beeksisaa hin beekamne', 'That is not a page of Askolar': 'Kun fuula Askolar miti',
   'You have sent many pages in the last hour. Try again later': 'Sa’aatii darbe keessa fuulawwan baay’ee ergiteetta. Booda irra deebi’ii yaali',
 });
+// a child’s request to a tutor waits for a parent (decision D2)
+Object.assign(STEM.i18n.dicts.om, {
+  'My requests': 'Gaaffiiwwan koo',
+  'Your requests to tutors. When a tutor accepts, you can write to each other here.': 'Gaaffiiwwan gara barsiisotaatti ergitan. Barsiisaan yommuu fudhatu asitti wal barreessuu dandeessu.',
+  'You have not asked a tutor yet.': 'Amma ammaatti barsiisaa hin gaafanne.',
+  'Learner': 'Barataa',
+  'Tutor': 'Barsiisaa',
+  'Waiting for a parent': 'Maatii eegaa jira',
+  'Your parent said no': 'Maatiin kee hin eeyyamne',
+  'You said no': 'Hin eeyyamne',
+  'Child': 'Mucaa',
+  'If you are under 18, your parent says yes before the tutor sees your request.': 'Umriin kee waggaa 18 gadi yoo ta’e, barsiisaan gaaffii kee arguu dura maatiin kee eeyyamu.',
+  'Sent to your parent. The tutor sees it after they say yes.': 'Maatii keetiif ergameera. Erga isaan eeyyamanii booda barsiisaan ni arga.',
+  'Your parent needs to say yes first. The tutor sees nothing until then.': 'Dursee maatiin kee eeyyamuu qabu. Hamma sanatti barsiisaan homaa hin argu.',
+  'Link a parent': 'Maatii walqabsiisi',
+  'Your children’s requests': 'Gaaffiiwwan ijoollee keessanii',
+  'The tutor sees nothing until you say yes.': 'Hamma isin eeyyamtanitti barsiisaan homaa hin argu.',
+  'Yes, send it': 'Eeyyee, ergi',
+  'Say no': 'Diduu',
+  'Sent to the tutor': 'Barsiisaatti ergameera',
+  'The request was not sent': 'Gaaffiin hin ergamne',
+  '1 request to approve': 'Gaaffii 1 eeyyama eegu',
+  'requests to approve': 'gaaffiiwwan eeyyama eegan',
+  'Your parent said yes': 'Maatiin kee eeyyameera',
+  'That request was already answered': 'Gaaffiin sun duraan deebii argateera',
+  'This tutor is not taking new students now': 'Barsiisaan kun amma barattoota haaraa hin fudhatu',
+});
+STEM.OM_PATTERNS.push([/^(.+) asks for a tutor$/, 'Gaaffii barsiisaa kan $1'], [/^Your request to (.+) was sent\.$/, 'Gaaffiin kee gara $1 ergameera.'], [/^Your request to (.+) was not sent\.$/, 'Gaaffiin kee gara $1 hin ergamne.']);
 STEM.OM_PATTERNS.push([/^(\d+) payments? to confirm$/, 'Kaffaltiiwwan mirkaneessuu qabdu $1'], [/^Fee for (.+)$/, 'Kaffaltii $1 f'], [/^(\d+) in the room$/, 'Kutaa keessa $1']);
 })();

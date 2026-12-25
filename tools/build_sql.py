@@ -41,8 +41,8 @@ head = f"""-- ============================================================
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
 -- ============================================================
 """
-body = '\n'.join(f'-- >>> {f.name}\n' + f.read_text().strip() + '\n' for f in files)
+body = '\n'.join(f'-- >>> {f.name}\n' + f.read_text(encoding='utf-8').strip() + '\n' for f in files)
 check = "\n-- Check: this should say {n}.\nselect count(*) as tables_found from information_schema.tables\n where table_schema = 'public' and table_name in ({names});\n".format(
     n=len(TABLES), names=', '.join(f"'{t}'" for t in TABLES))
-(ROOT / 'backend' / 'supabase' / 'ALL_IN_ONE.sql').write_text(head + body + check)
+(ROOT / 'backend' / 'supabase' / 'ALL_IN_ONE.sql').write_text(head + body + check, encoding='utf-8')
 print(f'backend/supabase/ALL_IN_ONE.sql: {len(files)} migrations, expects {len(TABLES)} tables')

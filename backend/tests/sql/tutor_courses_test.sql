@@ -160,6 +160,8 @@ select null from (select set_course_place('7cc00000-0000-4000-8000-000000000001'
 
 -- ---------- Inviting ----------
 select pg_temp.refused($$ select invite_tutor_course('7cc00000-0000-4000-8000-000000000001', gen_random_uuid()) $$, 'inviting someone who never asked for sessions');
+-- stu2 is 18 or older here, so the request goes straight to the tutor (a child's waits for a parent: tutor_parent_ok_test.sql)
+reset role; select pg_temp.login(null); update profiles set age_band = 'adult' where id = (select id from who where name = 'stu2'); set role authenticated;
 select pg_temp.login('stu2');
 select null from (select request_tutor((select id from who where name = 'tutor'), 'Maths', 'online', '', '', '', '', '', true)) x;
 select pg_temp.login('tutor');

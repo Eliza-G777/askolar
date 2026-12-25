@@ -19,7 +19,7 @@ const GRADES = ['KG', 'Grade 1-4', 'Grade 5-8', 'Grade 9', 'Grade 10', 'Grade 11
 const LANGS = ['Amharic', 'English', 'Afaan Oromoo', 'Tigrinya', 'Somali'];
 const DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
 const SLOTS = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
-const STATUS = { requested: ['Waiting for the tutor', 'amber'], accepted: ['Accepted', 'green'], declined: ['Declined', 'red'], cancelled: ['Cancelled', ''], completed: ['Finished', ''] };
+const STATUS = { waiting_parent: ['Waiting for a parent', 'amber'], parent_declined: ['Your parent said no', 'red'], requested: ['Waiting for the tutor', 'amber'], accepted: ['Accepted', 'green'], declined: ['Declined', 'red'], cancelled: ['Cancelled', ''], completed: ['Finished', ''] };
 const PSTATUS = { draft: ['Draft', ''], submitted: ['Being checked', 'amber'], approved: ['Listed', 'green'], rejected: ['Needs changes', 'red'], suspended: ['Paused', 'red'] };
 const stars = n => n == null ? '' : `<span class="stars" aria-label="${n} of 5 stars">${'★'.repeat(Math.round(n))}${'☆'.repeat(5 - Math.round(n))}</span>`;
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
@@ -151,6 +151,7 @@ const requestDialog = async t => {
     <details class="trules" open><summary>${ico('shield')} Safety rules</summary><div>${ui.richText(R.family_rules)}</div></details>
     <label class="check"><input type="checkbox" name="agree" required> I have read the safety rules</label>
     ${!t.online && !canIn ? `<p class="badbox">This tutor only teaches in person, which a parent asks for. Ask a parent to make an Askolar account.</p>` : ''}
+    ${u.role === 'student' && u.age_band !== 'adult' ? `<p class="note">${ico('shield')} <span>If you are under 18, your parent says yes before the tutor sees your request.</span></p>` : ''}
     <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y" ${!t.online && !canIn ? 'disabled' : ''}>Send the request</button></div><p class="formmsg" aria-live="polite"></p></form>`, { wide: true });
   const f = m.el.querySelector('.reqf'); m.el.querySelector('.c').onclick = () => m.close();
   const sync = () => { const r = f.querySelector('input[name=mode]:checked'); f.querySelector('.areaf').hidden = !(r && r.value === 'in_person'); };
@@ -158,8 +159,10 @@ const requestDialog = async t => {
   f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'), mode = (f.querySelector('input[name=mode]:checked') || {}).value;
     if (!mode) { msg.textContent = 'Choose how you want to learn.'; return; }
     msg.textContent = 'Sending…';
-    try { await store().requestTutor({ tutor_id: t.user_id, subject: f.subject.value, mode, area: f.area.value, learner_name: f.learner_name.value, learner_grade: f.learner_grade.value, times: f.times.value, message: f.message.value, agree: f.agree.checked });
-      m.close(); ui.toast('Request sent. You will get a notification when the tutor answers.'); location.hash = 'my/tutors/mine'; }
+    try { const id = await store().requestTutor({ tutor_id: t.user_id, subject: f.subject.value, mode, area: f.area.value, learner_name: f.learner_name.value, learner_grade: f.learner_grade.value, times: f.times.value, message: f.message.value, agree: f.agree.checked });
+      // a child's request goes to a linked parent first: say so, rather than "sent to the tutor"
+      const sent = (await safe(() => store().myTutorRequests(), [])).find(x => x.id === id);
+      m.close(); ui.toast(sent && sent.status === 'waiting_parent' ? 'Sent to your parent. The tutor sees it after they say yes.' : 'Request sent. You will get a notification when the tutor answers.'); location.hash = 'my/tutors/mine'; }
     catch (er) { msg.textContent = ui.err(er); } };
 };
 
@@ -186,10 +189,11 @@ const thread = async (box, r) => {
   if (f) { const t = box.querySelector('.tthread'); t.scrollTop = t.scrollHeight;
     f.onsubmit = async e => { e.preventDefault(); try { await store().sendTutorMessage(r.id, f.body.value); thread(box, r); } catch (er) { ui.toast(ui.err(er), 'bad'); } }; }
 };
-const reqCard = (r, side) => { const who = side === 'tutor' ? r.requester : r.tutor, [st, tone] = STATUS[r.status] || [r.status, ''];
+// side: 'tutor' (a request to me), 'family' (mine), 'parent' (my child's, which needed my yes)
+const reqCard = (r, side) => { const who = side === 'tutor' ? r.requester : r.tutor, [st, tone] = side === 'parent' && r.status === 'parent_declined' ? ['You said no', 'red'] : STATUS[r.status] || [r.status, ''];
   return `<article class="treq" data-id="${E(r.id)}"><header><div><b>${E(r.subject)}</b> ${D.chip(r.mode === 'online' ? 'Online' : 'In person', '')} ${D.chip(st, tone)}</div><small>${E(D.ago(r.created_at))}</small></header>
     <dl class="kv">${side === 'tutor' ? `<dt>From</dt><dd>${E((who || {}).name || '')} <small class="muted">(${E((who || {}).role === 'parent' ? 'parent' : 'student')})</small></dd>` : `<dt>Tutor</dt><dd><a href="#tutor/${E(r.tutor_username || '')}">${E((who || {}).name || '')}</a></dd>`}
-      ${r.learner_name ? `<dt>Learner</dt><dd>${E(r.learner_name)}${r.learner_grade ? ' · ' + E(r.learner_grade) : ''}</dd>` : ''}${r.area ? `<dt>Area</dt><dd>${E(r.area)}</dd>` : ''}${r.times ? `<dt>Times</dt><dd>${E(r.times)}</dd>` : ''}</dl>
+      ${side === 'parent' ? `<dt>Child</dt><dd>${E(r.child || r.learner_name || '')}${r.learner_grade ? ' · ' + E(r.learner_grade) : ''}</dd>` : r.learner_name ? `<dt>Learner</dt><dd>${E(r.learner_name)}${r.learner_grade ? ' · ' + E(r.learner_grade) : ''}</dd>` : ''}${r.area ? `<dt>Area</dt><dd>${E(r.area)}</dd>` : ''}${r.times ? `<dt>Times</dt><dd>${E(r.times)}</dd>` : ''}</dl>
     ${r.message ? `<blockquote>${E(r.message)}</blockquote>` : ''}${r.tutor_note ? `<p class="note">${side === 'tutor' ? 'Your note' : 'The tutor wrote'}: ${E(r.tutor_note)}</p>` : ''}
     <div class="row tacts"></div><div class="tconv"></div></article>`; };
 
@@ -301,14 +305,29 @@ const familyOverview = async el => {
 add('overview', async el => role() === 'tutor' ? tutorOverview(el) : familyOverview(el));
 add('mine', async el => {
   el.innerHTML = D.head('My requests') + ui.loading;
-  const [reqs, revs, dir] = await Promise.all([safe(() => store().myTutorRequests(), []), safe(() => store().myTutorReviews(), []), safe(() => store().tutorDirectory(), [])]);
-  const uname = Object.fromEntries(dir.map(t => [t.user_id, t.username])); reqs.forEach(r => { r.tutor_username = uname[r.tutor_id] || ''; });
+  const [reqs, revs, dir, kids] = await Promise.all([safe(() => store().myTutorRequests(), []), safe(() => store().myTutorReviews(), []), safe(() => store().tutorDirectory(), []),
+    role() === 'parent' ? safe(() => store().childTutorRequests(), []) : []]);
+  const uname = Object.fromEntries(dir.map(t => [t.user_id, t.username])); reqs.concat(kids).forEach(r => { r.tutor_username = uname[r.tutor_id] || ''; });
   const done = new Set(revs.map(r => r.request_id));
+  // a child waiting for a yes, with no parent linked yet, is shown how to link one
+  const fam = reqs.some(r => r.status === 'waiting_parent') ? await safe(() => store().myFamily(), null) : null, noParent = !!fam && !(fam.parents || []).length;
+  const asked = kids.slice().sort((a, b) => (b.status === 'waiting_parent') - (a.status === 'waiting_parent'));
   el.innerHTML = D.head('My requests', 'Your requests to tutors. When a tutor accepts, you can write to each other here.', `<a class="btn y sm" href="#my/tutors">${ico('search')} Find a tutor</a>`) +
-    (reqs.length ? `<div class="tlist2">${reqs.map(r => reqCard(r, 'family')).join('')}</div>` : D.empty('You have not asked a tutor yet.', '<a class="btn sm" href="#my/tutors">Find a tutor</a>'));
-  el.querySelectorAll('.treq').forEach(a => { const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
+    (asked.length ? `<section class="kidreqs"><h3>Your children’s requests</h3><div class="tlist2">${asked.map(r => reqCard(r, 'parent')).join('')}</div></section>` : '') +
+    (reqs.length ? `<div class="tlist2">${reqs.map(r => reqCard(r, 'family')).join('')}</div>` : asked.length ? '' : D.empty('You have not asked a tutor yet.', '<a class="btn sm" href="#my/tutors">Find a tutor</a>'));
+  el.querySelectorAll('.kidreqs .treq').forEach(a => { const r = asked.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
+    if (r.status !== 'waiting_parent') return;
+    acts.insertAdjacentHTML('beforebegin', '<p class="note">The tutor sees nothing until you say yes.</p>');
+    acts.insertAdjacentHTML('beforeend', '<button class="btn y sm ok">Yes, send it</button> <button class="btn ghost sm no">Say no</button>');
+    const answer = async ok => { acts.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      try { await store().answerChildRequest(r.id, ok); ui.toast(ok ? 'Sent to the tutor' : 'The request was not sent'); STEM.route({ keepScroll: true }); }
+      catch (e) { ui.toast(ui.err(e), 'bad'); acts.querySelectorAll('button').forEach(b => { b.disabled = false; }); } };
+    acts.querySelector('.ok').onclick = () => answer(true); acts.querySelector('.no').onclick = () => answer(false); });
+  el.querySelectorAll('.treq').forEach(a => { if (a.closest('.kidreqs')) return; const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
+    if (r.status === 'waiting_parent') { acts.insertAdjacentHTML('beforebegin', '<p class="note">Your parent needs to say yes first. The tutor sees nothing until then.</p>');
+      if (noParent) acts.insertAdjacentHTML('beforeend', '<a class="btn y sm" href="#my/home/family">Link a parent</a>'); }
     if (['accepted', 'completed'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cv">Messages</button>'); acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); }
-    if (['requested', 'accepted'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cn">Cancel</button>');
+    if (['waiting_parent', 'requested', 'accepted'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cn">Cancel</button>');
       acts.querySelector('.cn').onclick = async () => { if (!await ui.confirm('Cancel this request?', 'Cancel request', true)) return; try { await store().setTutorRequest(r.id, 'cancelled'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } }; }
     if (r.status === 'completed' && !done.has(r.id)) { acts.insertAdjacentHTML('beforeend', '<button class="btn y sm rv">Write a review</button>'); acts.querySelector('.rv').onclick = () => reviewDialog(r); }
     if (done.has(r.id)) acts.insertAdjacentHTML('beforeend', `<span class="okline">${ico('check')} Reviewed</span>`);

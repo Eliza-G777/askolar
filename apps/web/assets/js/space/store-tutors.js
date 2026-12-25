@@ -38,6 +38,14 @@ const live = s => {
     async requestTutor(d) { return rpc('request_tutor', { p_tutor: d.tutor_id, p_subject: d.subject, p_mode: d.mode, p_area: d.area || '', p_times: d.times || '', p_message: d.message || '', p_learner_name: d.learner_name || '', p_learner_grade: d.learner_grade || '', p_agree: !!d.agree }); },
     async setTutorRequest(id, status, note = '') { await rpc('set_tutor_request', { p_id: id, p_status: status, p_note: note }); },
     async myTutorRequests() { return withNames(await q(sb().from('tutor_requests').select('*').eq('requester_id', me().id).order('created_at', { ascending: false }))); },
+    // a parent: their children's requests that needed a yes from a parent
+    async childTutorRequests() {
+      const fam = await rpc('my_family'), kids = (fam && fam.children) || [];
+      if (!kids.length) return [];
+      const rows = await withNames(await q(sb().from('tutor_requests').select('*').in('requester_id', kids.map(c => c.id)).eq('needs_parent', true).order('created_at', { ascending: false })));
+      return rows.map(r => ({ ...r, child: (kids.find(c => c.id === r.requester_id) || {}).full_name || '' }));
+    },
+    async answerChildRequest(id, ok) { await rpc('answer_child_tutor_request', { p_id: id, p_ok: !!ok }); },
     async incomingTutorRequests() { return withNames(await q(sb().from('tutor_requests').select('*').eq('tutor_id', me().id).order('created_at', { ascending: false }))); },
     async countNewTutorRequests() { const { count, error } = await sb().from('tutor_requests').select('id', { count: 'exact', head: true }).eq('tutor_id', me().id).eq('status', 'requested'); if (error) throw new Error(error.message); return count || 0; },
     async tutorMessages(requestId) { return q(sb().from('tutor_messages').select('*').eq('request_id', requestId).order('created_at')); },
@@ -70,6 +78,11 @@ const demo = s => {
       stars: rv.length ? Math.round(10 * rv.reduce((a, r) => a + r.stars, 0) / rv.length) / 10 : null, reviews: rv.length, sessions: T().tutor_requests.filter(r => r.tutor_id === t.user_id && ['accepted', 'completed'].includes(r.status)).length };
     HIDDEN.forEach(k => delete out[k]); return out; };
   const listed = t => t.status === 'approved' && t.listed && U(t.user_id).role === 'tutor';
+  // decision D2 (the database is the guard): a child's request waits for a parent; until a yes, the tutor sees nothing
+  const isChild = u => u.age_band ? u.age_band !== 'adult' : ['student', 'pending'].includes(u.role);
+  const hidden = r => !!r.needs_parent && r.parent_ok !== true;
+  const kidsOf = id => (db().guardianships || []).filter(g => g.guardian_id === id && g.status === 'active').map(g => g.student_id);
+  const parentsOf = id => (db().guardianships || []).filter(g => g.student_id === id && g.status === 'active').map(g => g.guardian_id).filter(p => !isChild(U(p)));
   const need = () => { const u = me(); if (!u) throw new Error('Please log in'); return u; };
   const isPA = () => !!me() && me().role === 'admin';
   const notify = (...a) => STEM.demoNotify && STEM.demoNotify(...a);
@@ -100,21 +113,39 @@ const demo = s => {
       if (d.mode === 'in_person' && u.role !== 'parent') throw new Error('In-person sessions are asked for by a parent. Ask a parent to make an Askolar account, or choose online.');
       if ((d.mode === 'online' && !t.online) || (d.mode === 'in_person' && !t.in_person)) throw new Error('This tutor does not teach that way');
       if (String(d.subject || '').trim().length < 2) throw new Error('Choose a subject');
-      const R = T().tutor_requests; if (R.some(r => r.tutor_id === d.tutor_id && r.requester_id === u.id && ['requested', 'accepted'].includes(r.status))) throw new Error('You already have an open request with this tutor');
-      if (R.filter(r => r.requester_id === u.id && r.status === 'requested').length >= 5) throw new Error('You have 5 requests waiting for an answer. Wait for a tutor to reply first.');
+      const R = T().tutor_requests; if (R.some(r => r.tutor_id === d.tutor_id && r.requester_id === u.id && ['waiting_parent', 'requested', 'accepted'].includes(r.status))) throw new Error('You already have an open request with this tutor');
+      if (R.filter(r => r.requester_id === u.id && ['waiting_parent', 'requested'].includes(r.status)).length >= 5) throw new Error('You have 5 requests waiting for an answer. Wait for a tutor to reply first.');
       const id = uid(); R.push({ id, tutor_id: d.tutor_id, requester_id: u.id, learner_name: String(d.learner_name || '').trim().slice(0, 40), learner_grade: String(d.learner_grade || '').slice(0, 20), subject: String(d.subject).trim().slice(0, 60), mode: d.mode,
         area: d.mode === 'in_person' ? String(d.area || '').trim().slice(0, 120) : '', times: String(d.times || '').trim().slice(0, 300), message: String(d.message || '').trim().slice(0, 1000), status: 'requested', tutor_note: '', agreed_at: nowISO(), responded_at: null, created_at: nowISO(), updated_at: nowISO() });
-      notify(d.tutor_id, 'tutor.request', 'New session request: ' + d.subject, shortName(u) + (d.mode === 'online' ? ' · online' : ' · in person'), '#my/tutors/requests'); return id; }),
-    setTutorRequest: (id, status, note = '') => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id); if (!r || ![r.tutor_id, r.requester_id].includes(u.id)) throw new Error('Request not found');
-      const isT = u.id === r.tutor_id, ok = isT ? (r.status === 'requested' && ['accepted', 'declined'].includes(status)) || (r.status === 'accepted' && ['completed', 'cancelled'].includes(status)) : ['requested', 'accepted'].includes(r.status) && status === 'cancelled';
+      const waits = u.role === 'student' && isChild(u), row = R[R.length - 1];
+      row.needs_parent = waits; row.parent_ok = null; if (waits) row.status = 'waiting_parent';
+      if (waits) parentsOf(u.id).forEach(p => notify(p, 'tutor.approval', u.full_name + ' asks for a tutor', (U(d.tutor_id).full_name || '') + ' · ' + row.subject + '. The tutor sees nothing until you say yes.', '#my/tutors/mine'));
+      else notify(d.tutor_id, 'tutor.request', 'New session request: ' + d.subject, shortName(u) + (d.mode === 'online' ? ' · online' : ' · in person'), '#my/tutors/requests');
+      return id; }),
+    childTutorRequests: () => run(() => { const u = need(), kids = kidsOf(u.id);
+      return T().tutor_requests.filter(r => r.needs_parent && kids.includes(r.requester_id)).sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(r => ({ ...named(r), child: U(r.requester_id).full_name || '' })); }),
+    answerChildRequest: (id, ok) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id);
+      if (!r || !r.needs_parent || r.requester_id === u.id || isChild(u) || !kidsOf(u.id).includes(r.requester_id)) throw new Error('Request not found');
+      if (r.status !== 'waiting_parent') throw new Error('That request was already answered');
+      const t = T().tutor_profiles.find(x => x.user_id === r.tutor_id);
+      if (ok && (!t || !listed(t))) throw new Error('This tutor is not taking new students now');
+      r.status = ok ? 'requested' : 'parent_declined'; r.parent_ok = !!ok; r.parent_id = u.id; r.parent_answered_at = r.updated_at = nowISO();
+      const tn = U(r.tutor_id).full_name || '';
+      if (ok) { notify(r.tutor_id, 'tutor.request', 'New session request: ' + r.subject, shortName(U(r.requester_id)) + (r.mode === 'online' ? ' · online' : ' · in person'), '#my/tutors/requests');
+        notify(r.requester_id, 'tutor.approval.yes', 'Your parent said yes', 'Your request to ' + tn + ' was sent.', '#my/tutors/mine'); }
+      else notify(r.requester_id, 'tutor.approval.no', 'Your parent said no', 'Your request to ' + tn + ' was not sent.', '#my/tutors/mine'); }),
+    setTutorRequest: (id, status, note = '') => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id); if (!r || ![r.tutor_id, r.requester_id].includes(u.id) || (u.id === r.tutor_id && hidden(r))) throw new Error('Request not found');
+      const isT = u.id === r.tutor_id, ok = isT ? (r.status === 'requested' && ['accepted', 'declined'].includes(status)) || (r.status === 'accepted' && ['completed', 'cancelled'].includes(status)) : ['waiting_parent', 'requested', 'accepted'].includes(r.status) && status === 'cancelled';
       if (!ok) throw new Error('That change is not possible now');
       r.status = status; r.responded_at = r.responded_at || nowISO(); r.updated_at = nowISO(); if (isT && note) r.tutor_note = String(note).trim().slice(0, 500);
       const other = isT ? r.requester_id : r.tutor_id;
+      if (other === r.tutor_id && hidden(r)) return;   // the tutor never heard of it
       notify(other, 'tutor.request.' + status, { accepted: 'Your tutor request was accepted', declined: 'Your tutor request was declined', completed: 'Sessions marked as finished: you can write a review' }[status] || 'A tutor request was cancelled', r.subject, other === r.tutor_id ? '#my/tutors/requests' : '#my/tutors/mine'); }),
     myTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.requester_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
-    incomingTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
+    incomingTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id && !hidden(r)).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
     countNewTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id && r.status === 'requested').length; }),
-    tutorMessages: requestId => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId); if (!r || !([r.tutor_id, r.requester_id].includes(u.id) || isPA())) return []; return T().tutor_messages.filter(m => m.request_id === requestId).sort((a, b) => a.created_at.localeCompare(b.created_at)); }),
+    tutorMessages: requestId => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId); if (!r || !([r.tutor_id, r.requester_id].includes(u.id) || isPA()) || (u.id === r.tutor_id && hidden(r))) return []; return T().tutor_messages.filter(m => m.request_id === requestId).sort((a, b) => a.created_at.localeCompare(b.created_at)); }),
     sendTutorMessage: (requestId, body) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId); body = String(body || '').trim(); if (!body) throw new Error('Write a message first');
       if (!r || ![r.tutor_id, r.requester_id].includes(u.id) || !['accepted', 'completed'].includes(r.status)) throw new Error('You can write once the tutor accepts the request');
       T().tutor_messages.push({ id: uid(), request_id: requestId, sender_id: u.id, body: body.slice(0, 2000), created_at: nowISO() });

@@ -516,7 +516,7 @@ class DemoNextUp implements NextUpSource {
         ],
       'teacher' || 'educator' => [NextUp(kind: 'mark', n: 7, due: day, link: '#my/academy/assignments', weight: 15)],
       'tutor' => [NextUp(kind: 'request', n: 2, due: day, link: '#my/tutors/requests', weight: 12)],
-      'parent' => [NextUp(kind: 'absent', ref: 'k1', title: 'Liya Tesfaye', due: day, link: '#my/family', weight: 11)],
+      'parent' => [NextUp(kind: 'approve', n: 1, due: day, link: '#my/tutors/mine', weight: 9), NextUp(kind: 'absent', ref: 'k1', title: 'Liya Tesfaye', due: day, link: '#my/family', weight: 11)],
       _ => const [],
     };
   }

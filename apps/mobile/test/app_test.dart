@@ -1178,6 +1178,8 @@ void main() {
       await check(person('teacher'), NextUp(kind: 'mark', n: 1, due: day, link: '#my/academy/assignments'), '1 hand-in to mark');
       await check(person('tutor'), NextUp(kind: 'request', n: 2, due: day, link: '#my/tutors/requests'), '2 new requests');
       await check(person('tutor'), NextUp(kind: 'request', n: 1, due: day, link: '#my/tutors/requests'), '1 new request');
+      await check(person('parent'), NextUp(kind: 'approve', n: 1, due: day, link: '#my/tutors/mine'), '1 request to approve');
+      await check(person('parent'), NextUp(kind: 'approve', n: 3, due: day, link: '#my/tutors/mine'), '3 requests to approve');
       await check(person('parent'), NextUp(kind: 'absent', ref: 'k', title: 'Liya T.', due: day, link: '#my/family'), 'Liya T. absent today');
       await check(person('parent'), NextUp(kind: 'absent', ref: 'k', due: day, link: '#my/family'), 'Your child absent today');
     });

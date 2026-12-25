@@ -11,7 +11,8 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | 2. Build step and website speed | Done and live; page timing not yet re-measured (below) |
 | 3. Contracts and one data layer | First part done: contracts and the checks. The data layer itself is not rewritten yet |
 | 4. Database for scale | First part done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools. Migrations wait for you |
-| 5 to 11 | Not started |
+| 5. API and queue | Started: a child's tutor request now waits for a parent (database, website, the phone's Home line). The `api/` service and worker are not built |
+| 6 to 11 | Not started |
 
 ## Website (Phase 2)
 
@@ -65,7 +66,8 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 
 ## What you need to do
 
-1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely).
+1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
+   Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
 3. Open `/speedtest.html` on your phone and ask others in Ethiopia to do the same.
 4. For push notifications later: Firebase and Apple developer accounts.

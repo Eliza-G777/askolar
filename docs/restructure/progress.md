@@ -26,3 +26,7 @@ A short running log, newest last. Each line says what was done, how it was check
   - **A student's or teacher's screen shows a new mark within two minutes** instead of at once, outside a chat or class page (decision D9).
   - **No clean-up or partitioning of old data** (decision D16): nothing is deleted until you agree retention periods.
   - **Kept boards only above 2,000 entries,** so small competitions are still exact and immediate.
+- **05:02** Phase 3 and 4 pushed after the full browser suite passed on the built site (49 of 49). **Phase 5 started** with the rule you gave earlier (D2): a child's tutor request waits for a linked parent; the tutor sees nothing before a yes. Migration `20270106120000_askolar_tutor_parent_ok.sql` (yours to apply). Decided on your behalf:
+  - **Requests from minors that no tutor has answered yet are moved back to waiting for a parent** when the migration runs (it asks their parents).
+  - **Course places in a tutor's online course are not covered** by this rule: a child can still ask for one, and the tutor sees their name and note; parents are told and can stop it. Say if you want the same wait there.
+  - **A parent link made with the child's own family code counts.** A child with a second "parent" account could approve themselves; closing that needs a teacher or phone check.

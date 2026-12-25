@@ -38,6 +38,15 @@
 - **Guard:** CI fails on a new list read with no limit and no owner filter (22 accepted ones are listed with reasons).
 - **Tools:** `tools/loadtest/` fills a local database at the target size and times the screens' queries; `tests/sql/speed_reads_test.sql` and `regression_rooms.py` cover the new behaviour.
 
+**Plan C, Phase 5 (first part): a child's tutor request waits for a parent.** One migration for the owner to apply, `20270106120000_askolar_tutor_parent_ok.sql` (not run on any live project).
+- **The rule, kept by the database:** a request from a student under 18 (or of unknown age) goes to the linked parent first. The tutor sees nothing until a parent says yes: no request, no name, no message, and no notification. A refusal is told to the child only. Adults ask directly, and in-person sessions still need a parent account.
+- **Screens:** the parent's requests page shows each child's request with "Yes, send it" or "Say no", and their home and phone app say how many are waiting. The child sees "Waiting for a parent" and, with no parent linked yet, a button to link one. Demo mode follows the same rule.
+- **Fixed with it:** the tutor's notification used to carry the child's full name; it now carries the first name and initial.
+- **It also moves existing rows:** requests from minors that no tutor has answered yet go back to waiting for a parent, and their parents are asked. Accepted and finished ones stay as they are.
+- **One limit to know about:** a parent is linked with a family code made by the child (or a teacher). A child who makes a second account as a "parent" could answer their own request; closing that needs a stronger link check (a teacher or a phone number).
+- **Not covered:** asking for a place in a tutor's online course works as before (parents are told and can stop it).
+- **Tests:** `tests/sql/tutor_parent_ok_test.sql` (a tutor cannot read, name, answer or message an unapproved request), the tutor browser test walks the whole flow, and a phone app test covers the parent's line. `next_up_test.sql` and `notifications_v2_test.sql` now put the newest function versions back after re-running an older migration.
+
 **Phase 1, part (c): notifications in your language, with settings, and "open on a computer".** Migration `20270101120000_askolar_notifications_v2.sql` (for the owner to apply; not run on any live project).
 - **Written once, shown in the reader's language:** a notification stores a template and its values; `my_notifications()` fills in the text in the language on the person's profile (`profiles.lang`, set from the language switch on the website and in the app), falling back to English, then to the stored text. Older apps still get sensible English text. The first template is "your assignment was marked", plus the "open on your computer" one.
 - **Settings per kind:** School and classes, Tutors, Competitions, Family: each with a switch for the app and one for the phone, on the website (Settings, Notifications) and in the app. Account, payment and safety messages cannot be turned off. The rule is enforced in the database, so every sender is covered, not only the screens.

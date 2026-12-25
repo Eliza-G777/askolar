@@ -31,7 +31,9 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         await raw("""d.users.push({ id: 'u-mum', username: 'mumx', password: 'pass12345', full_name: 'Tsehay Worku', role: 'parent', independent: true, school_id: null, created_at: new Date().toISOString() });
           const a = d.users.find(u => u.username === 'abebe'); (d.guardianships = d.guardianships || []).push({ id: 'g1', guardian_id: 'u-mum', student_id: a.id, status: 'active' });
-          d.users.push({ id: 'u-new', username: 'newt', password: 'pass12345', full_name: 'New Tutor', role: 'tutor', independent: true, school_id: null, created_at: new Date().toISOString() });""")
+          d.users.push({ id: 'u-new', username: 'newt', password: 'pass12345', full_name: 'New Tutor', role: 'tutor', independent: true, school_id: null, created_at: new Date().toISOString() });
+          // hana is 18 or older here, so their request for sessions goes straight to the tutor (a child's waits for a parent: regression_tutors.py)
+          d.users.find(u => u.username === 'hana').age_band = 'adult';""")
         await pg.reload(); await pg.wait_for_timeout(1200)
 
         # ---------- Visitors read what a course covers, not its content ----------

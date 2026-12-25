@@ -166,6 +166,7 @@ const nuText = it => {
   if (it.kind === 'handin' || it.kind === 'lecture') { const s = nuSub(it); return { icon: it.kind === 'handin' ? 'file' : 'book', title: `<span>${E(it.title)}</span>`, sub: s.html, late: s.late }; }
   if (it.kind === 'mark') return { icon: 'check', title: it.n === 1 ? '<span>1 hand-in to mark</span>' : `<span>${+it.n || 0}</span> <span>hand-ins to mark</span>`, sub: '' };
   if (it.kind === 'request') return { icon: 'inbox', title: it.n === 1 ? '<span>1 new request</span>' : `<span>${+it.n || 0}</span> <span>new requests</span>`, sub: '' };
+  if (it.kind === 'approve') return { icon: 'inbox', title: it.n === 1 ? '<span>1 request to approve</span>' : `<span>${+it.n || 0}</span> <span>requests to approve</span>`, sub: '' };
   if (it.kind === 'absent') return { icon: 'calendar', title: (it.title ? `<span>${E(it.title)}</span>` : '<span>Your child</span>') + ' <span>absent today</span>', sub: '' };
   return { icon: 'arrow', title: `<span>${E(it.title || '')}</span>`, sub: it.detail ? `<span>${E(it.detail)}</span>` : '' };
 };
