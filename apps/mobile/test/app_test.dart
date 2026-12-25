@@ -1261,6 +1261,27 @@ void main() {
     expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
   });
 
+  testWidgets('a school admin sees today\'s register by section, and takes one from its line', (t) async {
+    await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
+    await t.tap(find.text('Reports').last);
+    await t.pumpAndSettle();
+    expect(find.text('1 of 2 sections taken'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.text('Present 1 · Absent 1'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('report-section-sec11a')));
+    expect(find.text('Liya Tesfaye'), findsOneWidget);                 // opened on the section that was tapped
+    await t.tap(find.byKey(const Key('roll-save')));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('2 of 2 sections taken'), findsOneWidget);
+    expect(find.text('83%'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('reports-web')));
+    expect(find.text('site:https://askolar.netlify.app/#my/school/reportcards'), findsOneWidget);
+  });
+
   testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher, Tutors for a parent with a request to approve', (t) async {
     await boot(t, await makeState(user: liya));
     await t.pump(const Duration(seconds: 1));

@@ -7,6 +7,7 @@
 **Quick jobs for teachers and school admins in the phone app (no database change).**
 - **Take attendance:** from a teacher's Classes, pick the section and the day (today, yesterday or up to 60 days back), mark each student present, late, absent or excused, and save. It saves through the same database function as the website, keeps any note already written, and asks before throwing away marks that were not saved.
 - **Marking:** the teacher's Marking place now lists what waits for a mark, natively; a saved mark leaves Classes too. The gradebook stays on the website, one tap away.
+- **Reports:** a school admin sees today's register section by section, with the rate so far; tapping a section opens it to take or change. Report cards stay on the website.
 - **People:** a school admin finds anyone in the school by name or username, filtered to students, teachers or admins, and copies the teacher code. Adding, changing and removing stay on the website.
 - **Notices:** a school admin reads the school's board, posts a notice (title, message, optional https link) and takes one down, from the phone. A teacher's School place is the same board, with the coming events of the school calendar.
 

@@ -14,9 +14,12 @@ String dayKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toS
 /// Take the register: a section, a day, and one of four marks for each student. Saving goes through the database's own function,
 /// which checks that the person teaches at that school and that the day is not in the future or more than 60 days ago.
 class RollPage extends StatefulWidget {
-  const RollPage({super.key, required this.state, required this.source, this.now});
+  const RollPage({super.key, required this.state, required this.source, this.now, this.initialSection});
   final AppState state;
   final TeacherSource source;
+
+  /// The section to open on, when the person came from its line in a report.
+  final String? initialSection;
 
   /// The clock, for tests.
   final DateTime? now;
@@ -60,7 +63,7 @@ class _RollPageState extends State<RollPage> {
         setState(() => _loading = false);
         return;
       }
-      _section = sections.first.id;
+      _section = sections.any((x) => x.id == widget.initialSection) ? widget.initialSection! : sections.first.id;
       await _load();
     } catch (_) {
       if (mounted) {

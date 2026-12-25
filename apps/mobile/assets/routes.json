@@ -1,7 +1,7 @@
 {
   "version": 1,
   "about": "The shared route table. The website checks it against its own pages (apps/web/tests/e2e/regression_routes.py); the phone app reads a copy (apps/mobile/assets/routes.json, made by tools/build_mobile_assets.py). The first entry that matches a route wins. \"app\" names a screen the app opens natively; no \"app\" means the app shows the website page. Edit this file, then run: python tools/build_mobile_assets.py",
-  "native": ["home", "account", "learn", "labs", "books", "compete", "competition", "notifications", "tutors", "tutor", "tutor-requests", "tutor-inbox", "family-school", "marking", "school-notices", "school-people"],
+  "native": ["home", "account", "learn", "labs", "books", "compete", "competition", "notifications", "tutors", "tutor", "tutor-requests", "tutor-inbox", "family-school", "marking", "school-notices", "school-people", "school-reports"],
   "views": ["todo", "marked", "lectures", "calendar", "attendance", "reports", "exams", "classes"],
   "shadowed": {"learn": "learn-door"},
   "routes": [
@@ -14,6 +14,7 @@
     {"page": "my", "pattern": "^my/home/settings$", "sample": "my/home/settings", "app": "account"},
     {"page": "my", "pattern": "^my/(?:home/)?family/school$", "sample": "my/family/school", "app": "family-school"},
     {"page": "my", "pattern": "^my/(?:home/)?family(?:/.*)?$", "sample": "my/family/child", "app": "learn"},
+    {"page": "my", "pattern": "^my/school/reportcards$", "sample": "my/school/reportcards", "app": "school-reports"},
     {"page": "my", "pattern": "^my/school/people$", "sample": "my/school/people", "app": "school-people"},
     {"page": "my", "pattern": "^my/school/notices$", "sample": "my/school/notices", "app": "school-notices"},
     {"page": "my", "pattern": "^my/academy/marking$", "sample": "my/academy/marking", "app": "marking"},

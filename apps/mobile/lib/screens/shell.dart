@@ -23,6 +23,7 @@ import 'learn.dart';
 import 'notices.dart';
 import 'school_notices.dart';
 import 'school_people.dart';
+import 'school_reports.dart';
 import 'search.dart';
 import 'teacher.dart';
 import 'tutors.dart';
@@ -284,6 +285,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         toRoot();
         _goKey('marking');
         _teachingChanged.value++;
+      case 'school-reports':
+        final reports = _items.indexWhere((b) => b.kind == BarKind.reports);
+        if (reports < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barReports') : title);
+        toRoot();
+        _go(reports);
       case 'school-people':
         final roster = _items.indexWhere((b) => b.kind == BarKind.roster);
         if (roster < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barPeople') : title);
@@ -336,6 +342,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       case BarKind.marking:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openPage, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+      case BarKind.reports:
+        if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
+        return ReportsTab(state: s, live: _liveTeacher, demo: _demoTeacher, openSite: _openPage);
       case BarKind.roster:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return PeopleTab(state: s, live: _liveRoster, demo: _demoRoster, openSite: _openPage);

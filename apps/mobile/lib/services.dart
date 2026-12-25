@@ -1023,6 +1023,8 @@ abstract class TeacherSource {
   Future<List<RollEntry>> roll(String sectionId, String day);
   /// Saves the register through the database's function, which checks who may and which days; returns how many were saved.
   Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows);
+  /// For each section whose register is taken on [day]: how many are present, late, absent and excused.
+  Future<Map<String, Map<String, int>>> dayCounts(List<String> sectionIds, String day);
 }
 
 class LiveTeacher implements TeacherSource {
@@ -1126,11 +1128,28 @@ class LiveTeacher implements TeacherSource {
       throw ActionFailure(e.message);
     }
   }
+
+  @override
+  Future<Map<String, Map<String, int>>> dayCounts(List<String> sectionIds, String day) async {
+    // the database sends at most 1,000 rows at a time, and a school can have more pupils than that
+    final out = <String, Map<String, int>>{};
+    for (var from = 0; sectionIds.isNotEmpty && from < 20000; from += 1000) {
+      final rows = _rows(await _c.from('attendance').select('section_id,status').inFilter('section_id', sectionIds).eq('day', day).order('section_id').order('user_id').range(from, from + 999));
+      for (final r in rows) {
+        final c = out.putIfAbsent('${r['section_id']}', () => <String, int>{});
+        c['${r['status']}'] = (c['${r['status']}'] ?? 0) + 1;
+      }
+      if (rows.length < 1000) break;
+    }
+    return out;
+  }
 }
 
 /// Labelled sample data, kept in memory only.
 class DemoTeacher implements TeacherSource {
   DemoTeacher([DateTime? now]) : _now = now ?? DateTime.now() {
+    // one section has been taken today, so the reports have something to show
+    _register['sec11b|${_now.toUtc().toIso8601String().substring(0, 10)}'] = {'u5': ('present', ''), 'u6': ('absent', '')};
     _todo = [
       ToMark(id: 's1', title: 'Problem set 1: describing motion', points: 20, student: 'Natnael K.', answer: 'Q1: 12 m/s east. Q2: 4 m/s². Working shown on the sheet.', submittedAt: _now.subtract(const Duration(hours: 5))),
       ToMark(id: 's2', title: 'Quadratics worksheet', points: 10, student: 'Ruth M.', answer: 'I factorised each one and checked by expanding.', submittedAt: _now.subtract(const Duration(days: 1))),
@@ -1188,6 +1207,18 @@ class DemoTeacher implements TeacherSource {
     if (t.difference(d).inDays > 60) throw const ActionFailure('That day is too long ago to change');
     _register['$sectionId|$day'] = {for (final r in rows) r.userId: (r.status.isEmpty ? 'present' : r.status, r.note)};
     return rows.length;
+  }
+
+  @override
+  Future<Map<String, Map<String, int>>> dayCounts(List<String> sectionIds, String day) async {
+    final out = <String, Map<String, int>>{};
+    for (final id in sectionIds) {
+      for (final (status, _) in (_register['$id|$day'] ?? const <String, (String, String)>{}).values) {
+        final c = out.putIfAbsent(id, () => <String, int>{});
+        c[status] = (c[status] ?? 0) + 1;
+      }
+    }
+    return out;
   }
 }
 
