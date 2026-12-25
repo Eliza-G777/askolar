@@ -11,6 +11,9 @@ const newId = () => STEM.id();
 STEM.newId = STEM.newId || newId;
 const iso = v => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : d.toISOString(); };
 const clean = (v, n) => String(v == null ? '' : v).slice(0, n);
+// The readings of a lab result: short "what: value" pairs, at most 20 (the database keeps the same limits)
+STEM.cleanReadings = list => (Array.isArray(list) ? list : []).map(x => ({ label: clean((x || {}).label, 80).trim(), value: clean((x || {}).value, 80).trim() }))
+  .filter(x => x.label && x.value).slice(0, 20);
 
 // What every course save sends, checked the same way in both back ends
 const courseFields = c => {
@@ -71,6 +74,13 @@ const live = s => {
     hideLecture: (id, hidden) => q(sb().from('lecture_questions').update({ hidden: !!hidden }).eq('id', id)),
     deleteLectureQ: id => q(sb().from('lecture_questions').delete().eq('id', id)),
     async voteLecture(id, on) { if (on) await q(sb().from('lecture_question_votes').upsert({ question_id: id, user_id: me().id }, { onConflict: 'question_id,user_id', ignoreDuplicates: true })); else await q(sb().from('lecture_question_votes').delete().eq('question_id', id).eq('user_id', me().id)); },
+    // a student's saved result for a lecture's lab, and the whole class's for its teachers
+    async myLabResult(lessonId) { const r = await soft(q(sb().from('lab_results').select('note,readings,saved_at').eq('lesson_id', lessonId).eq('user_id', me().id)), []); return r[0] || null; },
+    async saveLabResult(lessonId, note, readings) {
+      try { await rpc('save_lab_result', { p_lesson: lessonId, p_note: String(note || ''), p_readings: STEM.cleanReadings(readings) }); }
+      catch (e) { if (missing(e)) throw new Error('Saving lab results needs a database update from your school.'); throw e; }
+    },
+    lessonLabResults: lessonId => soft(rpc('lesson_lab_results', { p_lesson: lessonId }), []),
     async lectureNote(lessonId) { const r = await soft(q(sb().from('lecture_notes').select('body,updated_at').eq('lesson_id', lessonId).eq('user_id', me().id)), []); return r[0] || null; },
     saveLectureNote: (lessonId, body) => q(sb().from('lecture_notes').upsert({ user_id: me().id, lesson_id: lessonId, body: String(body || '').slice(0, 20000), updated_at: new Date().toISOString() }, { onConflict: 'user_id,lesson_id' })),
     courseAnnouncements: courseId => soft(q(sb().from('course_announcements').select('*').eq('course_id', courseId).order('pinned', { ascending: false }).order('created_at', { ascending: false })), []),
@@ -86,7 +96,7 @@ const demo = s => {
   const base = { getCourse: s.getCourse.bind(s), listCourses: s.listCourses.bind(s), saveCourse: s.saveCourse.bind(s), deleteCourse: s.deleteCourse.bind(s), completeLesson: s.completeLesson.bind(s) };
   const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
   const run = f => { try { const v = f(); S.save(); return Promise.resolve(copy(v)); } catch (e) { return Promise.reject(e); } };
-  const TABLES = ['course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements'];
+  const TABLES = ['course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements', 'lab_results'];
   const T = () => { const d = db(); TABLES.forEach(k => { d[k] = d[k] || []; }); seed(d); return d; };
   const S1 = () => (STEM.DEMO_SCHOOL || {}).id;
   const cSchool = c => !c ? null : c.school_id === undefined || c.school_id === 'school-1' ? S1() : c.school_id;
@@ -139,6 +149,8 @@ const demo = s => {
       L({ position: 5, unit_id: w[1], title: 'Newton\'s second law: F = ma', scheduled_at: at(3, 10), release_at: at(3, 10) }),
       L({ position: 6, unit_id: w[2], title: 'Work and kinetic energy', scheduled_at: at(8, 10), release_at: at(8, 10) })];
     d.lessons.push(...lec);
+    d.lab_results = d.lab_results || [];
+    if (abebe) d.lab_results.push({ user_id: abebe.id, lesson_id: lec[1].id, course_id: cid, lab_id: 'projectile-motion', note: 'At 45° the ball went the farthest. 30° and 60° landed in the same place.', readings: [{ label: 'Launch speed', value: '20 m/s' }, { label: 'Range at 45°', value: '40.8 m' }], saved_at: at(-3, 16) });
     d.assignments = d.assignments || [];
     d.assignments.push({ id: uid(), course_id: cid, position: 1, title: 'Problem set 1: describing motion', instructions: '1. A runner covers 400 m in 80 s. What is her average speed?\n2. You walk 6 m north and 8 m south. Give your distance and displacement.\n3. A bike speeds up from 2 m/s to 8 m/s in 3 s. Find its acceleration.', due_date: dateOf(5), points: 20, published: true, created_at: nowISO() });
     d.course_announcements.push({ id: uid(), course_id: cid, author_id: teacher.id, title: 'Welcome to PHYS 101', body: 'Watch lecture 1 before Wednesday and try the questions at the end of the slides. Ask anything under the lecture: if you are wondering, others are too.', pinned: true, created_at: new Date(Date.now() - 7 * day).toISOString() });
@@ -185,6 +197,21 @@ const demo = s => {
       return (db().lessons || []).filter(l => l.scheduled_at && new Date(l.scheduled_at) >= a && new Date(l.scheduled_at) < b).map(l => [l, course(l.course_id)]).filter(([, c]) => visible(c))
         .map(([l, c]) => ({ course_id: c.id, course_title: c.title, course_code: c.code || '', color: c.color, subject_id: c.subject_id, lesson_id: l.id, title: l.title, kind: l.kind || 'lesson', minutes: l.minutes, scheduled_at: l.scheduled_at, room: l.room || '', open: isOpen(l) }))
         .sort((x, y) => x.scheduled_at.localeCompare(y.scheduled_at)); }),
+    myLabResult: lessonId => run(() => (me() && T().lab_results.find(r => r.lesson_id === lessonId && r.user_id === me().id)) || null),
+    saveLabResult: (lessonId, note, readings) => run(() => {
+      T(); const l = lesson(lessonId); if (!me() || !isOpen(l)) throw new Error('This lecture is not open to you');
+      if (!l.lab_id) throw new Error('This lecture has no lab');
+      if (staffOf(course(l.course_id))) throw new Error('Lab results are saved by students');
+      const n = String(note || '').trim(), r = STEM.cleanReadings(readings);
+      if (n.length > 2000) throw new Error('Keep the note under 2000 letters');
+      if (!n && !r.length) throw new Error('Write what you found, or add a reading');
+      const all = T().lab_results, i = all.findIndex(x => x.lesson_id === lessonId && x.user_id === me().id);
+      const row = { user_id: me().id, lesson_id: lessonId, course_id: l.course_id, lab_id: l.lab_id, note: n, readings: r, saved_at: nowISO() };
+      if (i >= 0) all[i] = row; else all.push(row);
+    }),
+    lessonLabResults: lessonId => run(() => { T(); const l = lesson(lessonId), c = l && course(l.course_id); if (!c || !staffOf(c)) return [];
+      return T().lab_results.filter(r => r.lesson_id === lessonId).sort((a, b) => String(b.saved_at).localeCompare(String(a.saved_at)))
+        .map(r => ({ user_id: r.user_id, name: c.tutor_id ? short(U(r.user_id)) : U(r.user_id).full_name || U(r.user_id).username, note: r.note, readings: r.readings, saved_at: r.saved_at })); }),
     lectureQA: lessonId => run(() => { const l = lesson(lessonId); if (!l || !me()) return []; const c = course(l.course_id), staff = staffOf(c); if (!staff && !isOpen(l)) return [];
       return T().lecture_questions.filter(x => x.lesson_id === lessonId && (staff || !x.hidden || x.author_id === me().id)).map(x => { const votes = T().lecture_question_votes.filter(v => v.question_id === x.id);
         return { id: x.id, body: x.body, answer: x.answer, pinned: x.pinned, hidden: x.hidden, created_at: x.created_at, answered_at: x.answered_at, mine: x.author_id === me().id,

@@ -26,7 +26,7 @@ const GROUPS = [
 // Amharic and Afaan Oromoo: each is one file, fetched only while that language is in use (assets/js/i18n.js)
 const PACK = /^assets\/js\/lang\/(am|om)(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
-const BY_NAME = ['assets/js/labkit.js', 'assets/js/space/pilot-data.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
+const BY_NAME = ['assets/js/labkit.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
 const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];

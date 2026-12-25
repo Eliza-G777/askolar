@@ -107,3 +107,9 @@ textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:
 @media(max-width:680px){.lhhead{grid-template-columns:1fr}.lhprog{justify-items:start;text-align:left;grid-template-columns:auto 1fr;align-items:center}.lhprog .btn{grid-column:1/-1;max-width:100%}
   .lhedit .grid3{grid-template-columns:1fr 1fr}.ttgrid{grid-template-columns:1fr}.lhrow>a,.lhrow.locked{grid-template-columns:34px minmax(0,1fr)}.lhst{grid-column:2}.lhask{grid-template-columns:1fr}}
 .lhmore{display:inline-flex;gap:6px;align-items:center;font-weight:600;text-decoration:none}
+
+/* Lab results: what a student found, under the lecture, and the bar on a lab opened from one */
+.labfor{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--gold,#c8951f);border-radius:10px;background:var(--card)}.labfor p{margin:0}
+.labread{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}.labread>div{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.labread dt{font-size:13px;color:var(--mut)}.labread dd{margin:0;font-weight:600}
+.labnote{white-space:pre-wrap;margin:8px 0}.lablist{list-style:none;padding:0;margin:0;display:grid;gap:12px}.lablist li{border-top:1px solid var(--line);padding-top:10px}.lablist li:first-child{border-top:0;padding-top:0}
+.labrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}.labrow input{min-width:0}
