@@ -662,6 +662,12 @@ abstract class CompeteSource {
   Future<CompBoard> board(String id);
   /// My team in this competition, or null when I am in none.
   Future<CompTeam?> myTeam(String id);
+  /// Starts my quiz, or finds it already started: when the clock began. The database refuses with its own reason.
+  Future<DateTime> startQuiz(String id);
+  /// The questions in my own order, without the answers.
+  Future<List<ExamQuestion>> quizQuestions(String id);
+  /// Hands in {question id: chosen option}; the database marks it.
+  Future<QuizResult> submitQuiz(String id, Map<String, int> answers);
   Future<List<Certificate>> certificates();
   Future<void> enter(String id);
   Future<void> makeTeam(String id, String name);
@@ -704,6 +710,37 @@ class LiveCompete implements CompeteSource {
   Future<CompBoard> board(String id) async {
     final r = await _c.rpc('competition_boards', params: {'p_comp': id});
     return CompBoard.fromJson((r as Map).cast<String, dynamic>());
+  }
+
+  @override
+  Future<DateTime> startQuiz(String id) async {
+    try {
+      final r = await _c.rpc('start_competition', params: {'p_comp': id});
+      return DateTime.tryParse('$r')?.toLocal() ?? DateTime.now();
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<List<ExamQuestion>> quizQuestions(String id) async {
+    final r = await _c.rpc('competition_my_questions', params: {'p_comp': id});
+    return [
+      for (final q in (r as List? ?? const []))
+        ExamQuestion(id: '${(q as Map)['id']}', text: '${q['prompt'] ?? ''}', options: [for (final o in (q['options'] as List? ?? const [])) '$o'], points: (q['points'] as num?)?.toInt() ?? 1),
+    ];
+  }
+
+  @override
+  Future<QuizResult> submitQuiz(String id, Map<String, int> answers) async {
+    try {
+      // the website sends the choices as text; the database reads them the same either way
+      final r = await _c.rpc('submit_competition', params: {'p_comp': id, 'p_answers': {for (final e in answers.entries) e.key: '${e.value}'}});
+      final m = (r as Map).cast<String, dynamic>();
+      return QuizResult(score: (m['score'] as num?) ?? 0, max: (m['max_score'] as num?) ?? 0, rank: (m['rank'] as num?)?.toInt() ?? 0);
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
   }
 
   @override
@@ -774,6 +811,32 @@ class DemoCompete implements CompeteSource {
   void _set(String id, String m) => _all = [for (final c in _all) c.id == id ? c.withMine(m) : c];
   /// The teams made or joined in this session, by competition: the team's name and whether I made it.
   final _teams = <String, ({String name, bool mine})>{};
+
+  static const _quiz = [
+    ExamQuestion(id: 'q1', text: 'A pendulum takes 2 seconds for one swing. How many swings in 10 seconds?', options: ['2', '5', '10', '20']),
+    ExamQuestion(id: 'q2', text: 'What is 12 × 12?', options: ['124', '144', '154', '164']),
+    ExamQuestion(id: 'q3', text: 'Which gas do green plants take in to make food?', options: ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Helium']),
+  ];
+  static const _right = {'q1': 1, 'q2': 1, 'q3': 2};
+  final _started = <String, DateTime>{};
+
+  @override
+  Future<DateTime> startQuiz(String id) async {
+    final c = _all.firstWhere((x) => x.id == id);
+    if (!c.joined) throw const ActionFailure('Join the competition first');
+    return _started.putIfAbsent(id, DateTime.now);
+  }
+
+  @override
+  Future<List<ExamQuestion>> quizQuestions(String id) async => _quiz;
+
+  @override
+  Future<QuizResult> submitQuiz(String id, Map<String, int> answers) async {
+    if (_all.firstWhere((x) => x.id == id).mine != 'joined') throw const ActionFailure('You have already handed in');
+    final score = _quiz.where((q) => answers[q.id] == _right[q.id]).length;
+    _set(id, 'submitted');
+    return QuizResult(score: score, max: _quiz.length, rank: score == _quiz.length ? 1 : 3);
+  }
 
   @override
   Future<CompTeam?> myTeam(String id) async {

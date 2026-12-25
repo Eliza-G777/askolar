@@ -604,6 +604,13 @@ class TeacherData {
 }
 
 
+/// What the database says after a competition's quiz is handed in: my score, the most there was, and my place just now.
+class QuizResult {
+  const QuizResult({required this.score, required this.max, this.rank = 0});
+  final num score, max;
+  final int rank;
+}
+
 /// A published exam as the student sees it in the list: the rules, and how many tries are used and the best score so far.
 class ExamInfo {
   const ExamInfo({required this.id, required this.title, this.subject = '', this.grade = '', this.description = '', this.minutes = 20, this.passMark = 60, this.maxAttempts = 1, this.attemptsUsed = 0, this.bestPercent, this.lastPassed = false});

@@ -2,6 +2,8 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
+**Competition quizzes are played in the phone app (no database change).** After joining a quiz competition, "Start the quiz" opens it: the clock and the questions come from the database (without the answers), one hand-in, marked there, with your score and place. In a team only the captain hands in. Answers are kept while the app is open if you step out. Lab and project rounds still open the website.
+
 **Quick jobs for teachers and school admins in the phone app (no database change).**
 - **Take attendance:** from a teacher's Classes, pick the section and the day (today, yesterday or up to 60 days back), mark each student present, late, absent or excused, and save. It saves through the same database function as the website, keeps any note already written, and asks before throwing away marks that were not saved.
 - **Marking:** the teacher's Marking place now lists what waits for a mark, natively; a saved mark leaves Classes too. The gradebook stays on the website, one tap away.

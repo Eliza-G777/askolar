@@ -7,6 +7,7 @@ import '../models.dart';
 import '../services.dart';
 import '../share.dart';
 import '../state.dart';
+import 'comp_quiz.dart';
 
 /// Which source applies: the person's own when connected, labelled samples when not.
 CompeteSource competeSourceFor(CompeteSource live, CompeteSource demo) => AppConfig.live ? live : demo;
@@ -128,6 +129,21 @@ class _CompetePageState extends State<CompetePage> {
     }
   }
 
+  /// My quiz. In a team only the captain hands in; the database enforces that, and this only saves a wasted tap.
+  Future<void> _openQuiz(Competition c) async {
+    var captain = true;
+    if (c.isTeam) {
+      try {
+        final team = await widget.source.myTeam(c.id);
+        if (team != null) captain = team.members.any((m) => m.me && m.captain);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).clearSnackBars();   // "You are in." would sit over the quiz's buttons
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompQuizPage(state: _s, source: widget.source, comp: c, canHandIn: captain)));
+    if (mounted) await _load();
+  }
+
   /// Hands [text] to the phone's share sheet, anchored on the button that asked (an iPad needs that).
   Future<void> _shareText(BuildContext btn, String text, String subject) async {
     HapticFeedback.selectionClick();
@@ -199,7 +215,11 @@ class _CompetePageState extends State<CompetePage> {
               ),
             )),
             const SizedBox(height: 16),
-            if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t('compJoined'))),
+            if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t(c.mine == 'joined' ? 'compJoined' : 'quizHandedIn'))),
+            if (c.kind == 'quiz' && c.mine == 'joined' && ph == CompPhase.open) Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: FilledButton.icon(key: const Key('start-quiz'), onPressed: () { Navigator.pop(sctx); _openQuiz(c); }, icon: const Icon(Icons.play_arrow), label: Text(_s.t('quizStart'))),
+            ),
             if (c.joined && c.isTeam) _TeamBox(state: _s, source: widget.source, comp: c, share: _shareText),
             if (!c.joined && ph == CompPhase.open && !signedIn) Text(_s.t('signInToSee'), style: tt.bodyMedium),
             if (!c.joined && ph == CompPhase.open && signedIn) ...[
@@ -224,7 +244,7 @@ class _CompetePageState extends State<CompetePage> {
             OutlinedButton.icon(
               onPressed: () { Navigator.pop(sctx); widget.openSite('#my/challenges', c.title); },
               icon: const Icon(Icons.open_in_new),
-              label: Text(c.joined && ph == CompPhase.open ? _s.t('compTake') : _s.t('compOnSite')),
+              label: Text(c.joined && ph == CompPhase.open && c.kind != 'quiz' ? _s.t('compTake') : _s.t('compOnSite')),
             ),
           ]),
         ),

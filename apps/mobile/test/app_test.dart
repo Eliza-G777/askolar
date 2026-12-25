@@ -608,6 +608,48 @@ void main() {
     expect(find.textContaining('Certificate of merit'), findsOneWidget);
   });
 
+  testWidgets('a joined quiz competition is played in the app: the clock, the questions, the hand-in and my score', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Compete').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Demo Askolar Schools Cup 2026'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('start-quiz')), findsNothing);   // not before joining
+    await t.tap(find.text('Enter'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Demo Askolar Schools Cup 2026'));
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('start-quiz')));
+    await t.tap(find.byKey(const Key('quiz-go')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('quiz-clock')), findsOneWidget);
+    expect(find.textContaining('one swing'), findsOneWidget);
+    await t.tap(find.byKey(const Key('quiz-option-1')));         // right
+    await t.pump();
+    await t.tap(find.byKey(const Key('quiz-next')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('quiz-option-0')));         // wrong
+    await t.pump();
+    await t.tap(find.byKey(const Key('quiz-next')));
+    await t.pump();
+    // the third is left blank; handing in says so
+    await t.tap(find.byKey(const Key('quiz-hand-in')));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('1 left blank'), findsOneWidget);
+    await t.tap(find.byKey(const Key('quiz-confirm')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('Your score: 1 of 3'), findsOneWidget);
+    await t.tap(find.byKey(const Key('quiz-done')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Demo Askolar Schools Cup 2026'));
+    await t.pumpAndSettle();
+    expect(find.text('Handed in'), findsOneWidget);
+    expect(find.byKey(const Key('start-quiz')), findsNothing);   // only once
+  });
+
   testWidgets('a competition shows its leaderboard with people, teams and schools', (t) async {
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
