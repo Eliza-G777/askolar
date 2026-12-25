@@ -45,7 +45,7 @@ class ExamTile extends StatelessWidget {
             ),
             if (best != null)
               Column(children: [
-                Text('${best.round()}%', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: percentColor(cs, best))),
+                Text('${best.round()}%', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17, color: percentColor(cs, best))),
                 Text(s.t('examBest'), style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant)),
               ])
             else
@@ -206,7 +206,7 @@ class _ExamPageState extends State<ExamPage> {
     final tries = e.unlimited ? s.t('examUnlimited') : e.canStart ? '${e.attemptsLeft}' : s.t('examNoTries');
     Widget fact(IconData i, String k, String v) => Expanded(child: Column(children: [
           Icon(i, color: cs.primary), const SizedBox(height: 4),
-          Text(v, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15), textAlign: TextAlign.center),
+          Text(v, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15), textAlign: TextAlign.center),
           Text(k, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant), textAlign: TextAlign.center),
         ]));
     return ListView(padding: const EdgeInsets.all(18), children: [
@@ -271,7 +271,7 @@ class _ExamPageState extends State<ExamPage> {
         const SizedBox(height: 10),
         SizedBox(width: 120, height: 120, child: Stack(alignment: Alignment.center, children: [
           SizedBox(width: 120, height: 120, child: CircularProgressIndicator(value: r.percent / 100, strokeWidth: 10, color: col, backgroundColor: col.withValues(alpha: .15))),
-          Text('${r.percent.round()}%', key: const Key('examPercent'), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: col)),
+          Text('${r.percent.round()}%', key: const Key('examPercent'), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: col)),
         ])),
         const SizedBox(height: 12),
         Chip(avatar: Icon(r.passed ? Icons.check_circle : Icons.cancel, color: col, size: 18), label: Text(r.passed ? s.t('passed') : s.t('notPassed'))),
@@ -279,7 +279,7 @@ class _ExamPageState extends State<ExamPage> {
         Text('${r.score} / ${r.max} ${s.t('points')} · ${r.rightCount} / ${p.questions.length}', style: TextStyle(color: cs.onSurfaceVariant)),
       ]))),
       const SizedBox(height: 14),
-      Text(s.t('examReview'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+      Text(s.t('examReview'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
       if (!r.showsAnswers) Padding(padding: const EdgeInsets.only(top: 6), child: InfoBox(title: s.t('examReview'), icon: Icons.lock_outline, child: Text(s.t('examAnswersLater')))),
       const SizedBox(height: 8),
       for (var i = 0; i < p.questions.length; i++) _reviewTile(context, i, p.questions[i], r),

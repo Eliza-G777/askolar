@@ -1213,7 +1213,7 @@ void main() {
   testWidgets('Home follows the role: a day greeting and role badge, and the second big card is Learn, My family or My teaching', (t) async {
     await boot(t, await makeState());
     expect(find.text('My classes and courses'), findsOneWidget);
-    expect(find.textContaining('GOOD '), findsOneWidget);
+    expect(find.textContaining('Good '), findsOneWidget);
     expect(find.text('Student'), findsNothing);
     final parent = await makeState();
     parent.user = const Profile(id: 'p1', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');

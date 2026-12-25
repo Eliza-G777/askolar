@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
@@ -167,9 +168,9 @@ class _RollPageState extends State<RollPage> {
 
   Color _color(ColorScheme cs, String status) => switch (status) {
         'present' => cs.primary,
-        'late' => const Color(0xFFB07A10),
+        'late' => atNight(cs.brightness, const Color(0xFFB07A10)),
         'absent' => cs.error,
-        _ => const Color(0xFF0E7490),
+        _ => atNight(cs.brightness, const Color(0xFF0E7490)),
       };
 
   @override
@@ -221,7 +222,7 @@ class _RollPageState extends State<RollPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(color: _color(cs, status).withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
-                child: Text('${s.t(status)}: ${_rows.where((r) => r.status == status).length}', style: tt.labelMedium?.copyWith(color: _color(cs, status), fontWeight: FontWeight.w800)),
+                child: Text('${s.t(status)}: ${_rows.where((r) => r.status == status).length}', style: tt.labelMedium?.copyWith(color: _color(cs, status), fontWeight: FontWeight.w700)),
               ),
           ]),
           Align(

@@ -202,13 +202,12 @@ class _Cover extends StatelessWidget {
         width: 52, height: 68,
         decoration: BoxDecoration(
           borderRadius: const BorderRadius.only(topLeft: Radius.circular(6), bottomLeft: Radius.circular(6), topRight: Radius.circular(12), bottomRight: Radius.circular(12)),
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color, Color.lerp(color, Colors.black, .35)!]),
-          boxShadow: [BoxShadow(color: color.withValues(alpha: .3), blurRadius: 6, offset: const Offset(0, 3))],
+          color: Color.lerp(color, Colors.black, .18),
         ),
         child: Stack(children: [
           Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, decoration: BoxDecoration(color: Colors.black.withValues(alpha: .18), borderRadius: const BorderRadius.only(topLeft: Radius.circular(6), bottomLeft: Radius.circular(6))))),
           Center(child: Icon(icon, color: Colors.white, size: 26)),
-          if (grade.isNotEmpty && grade.length <= 2) Positioned(right: 5, bottom: 3, child: Text(grade, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))),
+          if (grade.isNotEmpty && grade.length <= 2) Positioned(right: 5, bottom: 3, child: Text(grade, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12))),
         ]),
       );
 }

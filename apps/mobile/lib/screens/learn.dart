@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../brand.dart';
+import '../theme.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
@@ -409,7 +410,7 @@ class _Stat extends StatelessWidget {
                 child: Icon(icon, color: color, size: 20),
               ),
               const SizedBox(height: 8),
-              Text('$value', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+              Text('$value', style: Theme.of(context).textTheme.headlineSmall),
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
             ]),
           ),
@@ -527,24 +528,20 @@ class _LearnHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = todo + done;
     final value = total == 0 ? 1.0 : done / total;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3F51A0), Color(0xFF263070)])),
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return HeroCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(todo == 0 ? state.t('learnAllDone') : state.t('learnHeroTodo').replaceFirst('{n}', '$todo'),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20, height: 1.2)),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 20, height: 1.2)),
           const SizedBox(height: 4),
           Text(total == 0 ? state.t('learnHeroNone') : state.t('learnHeroSub').replaceFirst('{a}', '$done').replaceFirst('{b}', '$total'),
               style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 13.5)),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(value: value, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .22), valueColor: const AlwaysStoppedAnimation(Color(0xFFE3A72F))),
+            child: LinearProgressIndicator(value: value, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .22), valueColor: const AlwaysStoppedAnimation(kGold)),
           ),
         ]),
-      ),
     );
   }
 }
@@ -648,7 +645,7 @@ class _WorkSheetState extends State<_WorkSheet> {
               child: Row(children: [
                 Icon(Icons.workspace_premium_outlined, color: cs.primary, size: 28),
                 const SizedBox(width: 10),
-                Expanded(child: Text('${state.t('yourMark')}: ${work.grade}${work.points > 0 ? ' / ${work.points}' : ''}', style: tt.titleMedium?.copyWith(color: cs.primary, fontWeight: FontWeight.w800))),
+                Expanded(child: Text('${state.t('yourMark')}: ${work.grade}${work.points > 0 ? ' / ${work.points}' : ''}', style: tt.titleMedium?.copyWith(color: cs.primary, fontWeight: FontWeight.w700))),
               ]),
             ),
             if (work.feedback.isNotEmpty) ...[
@@ -861,7 +858,7 @@ Color _kindColor(ColorScheme cs, String kind) => switch (kind) {
 
 Color attColor(ColorScheme cs, String status) => switch (status) {
       'present' => cs.primary,
-      'late' => const Color(0xFFB9831A),
+      'late' => atNight(cs.brightness, const Color(0xFFB9831A)),
       'absent' => cs.error,
       _ => cs.onSurfaceVariant,
     };
@@ -881,7 +878,7 @@ class AttendanceSummaryCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
           child: Column(children: [
-            Text('$n', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: c)),
+            Text('$n', style: tt.titleLarge?.copyWith(color: c)),
             Text(state.t(key), style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
           ]),
         ),
@@ -901,7 +898,7 @@ class AttendanceSummaryCard extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 14),
-            Expanded(child: Text('${state.t('attendanceRate')}: ${summary.ratePercent == null ? '—' : '${summary.ratePercent}%'}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+            Expanded(child: Text('${state.t('attendanceRate')}: ${summary.ratePercent == null ? '—' : '${summary.ratePercent}%'}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
           ]),
           const SizedBox(height: 14),
           Row(children: [
@@ -962,7 +959,7 @@ class ReportTile extends StatelessWidget {
   }
 }
 
-Color percentColor(ColorScheme cs, num p) => p >= 75 ? cs.primary : p >= 50 ? const Color(0xFFB07A10) : cs.error;
+Color percentColor(ColorScheme cs, num p) => p >= 75 ? cs.primary : p >= 50 ? atNight(cs.brightness, const Color(0xFF8A5A06)) : cs.error;
 
 /// One report card: the subjects with a bar for each percentage, my attendance in the term, and the teachers' comments.
 class ReportSheet extends StatelessWidget {
@@ -987,7 +984,7 @@ class ReportSheet extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-                child: Column(children: [Text('$n', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: c)), Text(state.t(key), style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)]),
+                child: Column(children: [Text('$n', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: c)), Text(state.t(key), style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)]),
               ),
             );
           }
@@ -1000,7 +997,7 @@ class ReportSheet extends StatelessWidget {
                 child: Container(
                   width: double.infinity, padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(color: percentColor(cs, r.average!).withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
-                  child: Text('${state.t('reportAverage')}: ${r.average}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: percentColor(cs, r.average!))),
+                  child: Text('${state.t('reportAverage')}: ${r.average}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: percentColor(cs, r.average!))),
                 ),
               ),
               const SizedBox(height: 14),
@@ -1011,7 +1008,7 @@ class ReportSheet extends StatelessWidget {
                     Row(children: [
                       Expanded(child: Text(sbj.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
                       const SizedBox(width: 8),
-                      Text(sbj.percent == null ? state.t('notMarkedYet') : '${sbj.percent!.round()}%', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: sbj.percent == null ? cs.onSurfaceVariant : percentColor(cs, sbj.percent!))),
+                      Text(sbj.percent == null ? state.t('notMarkedYet') : '${sbj.percent!.round()}%', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: sbj.percent == null ? cs.onSurfaceVariant : percentColor(cs, sbj.percent!))),
                     ]),
                     const SizedBox(height: 6),
                     LinearProgressIndicator(value: (sbj.percent ?? 0) / 100, minHeight: 7, borderRadius: BorderRadius.circular(7), color: sbj.percent == null ? cs.outline : percentColor(cs, sbj.percent!), backgroundColor: cs.primary.withValues(alpha: .1)),

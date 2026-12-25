@@ -65,7 +65,7 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
                             Row(children: [
                               Icon(_names[g]!.$3, color: cs.primary),
                               const SizedBox(width: 10),
-                              Expanded(child: Text(s.t(_names[g]!.$1), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
+                              Expanded(child: Text(s.t(_names[g]!.$1), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
                             ]),
                             const SizedBox(height: 2),
                             Padding(padding: const EdgeInsets.only(left: 34), child: Text(s.t(_names[g]!.$2), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant))),

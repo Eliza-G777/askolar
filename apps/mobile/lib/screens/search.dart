@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../brand.dart';
 import '../models.dart';
 import '../state.dart';
 
@@ -204,7 +205,7 @@ class _SearchPageState extends State<SearchPage> {
       itemCount: _hits.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (_, i) {
-        final h = _hits[i], c = kindColor(h.kind);
+        final h = _hits[i], c = atNight(Theme.of(context).brightness, kindColor(h.kind));
         return Card(
           margin: EdgeInsets.zero,
           child: InkWell(

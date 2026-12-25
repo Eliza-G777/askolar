@@ -137,7 +137,7 @@ class _TutorsTabState extends State<TutorsTab> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(s.t('tuFind'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text(s.t('tuFind'), style: tt.headlineSmall),
             if (widget.source.isDemo) SmallChip(s.t('sample'), color: _goldInk),
           ]),
           Text(s.t('tuFindSub'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
@@ -147,7 +147,7 @@ class _TutorsTabState extends State<TutorsTab> {
               key: const Key('approve-card'),
               color: _gold.withValues(alpha: .16),
               child: ListTile(
-                leading: const Icon(Icons.how_to_reg_outlined, color: _goldInk),
+                leading: Icon(Icons.how_to_reg_outlined, color: atNight(cs.brightness, _goldInk)),
                 title: Text(waiting == 1 ? s.t('nuApproveOne') : '$waiting ${s.t('nuApproveMany')}', style: const TextStyle(fontWeight: FontWeight.w700)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRequests,
@@ -234,7 +234,7 @@ class _Avatar extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: CircleAvatar(radius: size / 2, backgroundColor: Color(tutor.color), child: Text(tutor.initial, style: TextStyle(color: Colors.white, fontSize: size * .42, fontWeight: FontWeight.w800))),
+        child: CircleAvatar(radius: size / 2, backgroundColor: Color(tutor.color), child: Text(tutor.initial, style: TextStyle(color: Colors.white, fontSize: size * .42, fontWeight: FontWeight.w700))),
       );
 }
 
@@ -272,8 +272,8 @@ class _TutorCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Flexible(child: Text(t.name, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-                if (t.verified) Padding(padding: const EdgeInsets.only(left: 6), child: Semantics(label: state.t('tuVerified'), child: const Icon(Icons.verified, size: 18, color: _green))),
+                Flexible(child: Text(t.name, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+                if (t.verified) Padding(padding: const EdgeInsets.only(left: 6), child: Semantics(label: state.t('tuVerified'), child: Icon(Icons.verified, size: 18, color: atNight(Theme.of(context).brightness, _green)))),
               ]),
               if (t.headline.isNotEmpty) Text(t.headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
               const SizedBox(height: 6),
@@ -392,7 +392,7 @@ class _TutorPageState extends State<TutorPage> {
     final s = _s, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     Widget section(String key, List<Widget> children) => Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(s.t(key), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)), const SizedBox(height: 6), ...children]),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(s.t(key), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)), const SizedBox(height: 6), ...children]),
         );
     Widget chips(List<String> list) => Wrap(spacing: 6, runSpacing: 6, children: [for (final x in list) SmallChip(x, color: cs.primary)]);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
@@ -400,7 +400,7 @@ class _TutorPageState extends State<TutorPage> {
         _Avatar(t, size: 68),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t.name, style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(t.name, style: tt.headlineSmall),
           if (t.headline.isNotEmpty) Text(t.headline, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: 6),
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -665,7 +665,7 @@ class _RequestsPageState extends State<RequestsPage> {
         onPayOnline: () => widget.openSite('#my/tutors/mine', s.t('tuMine')));
     Widget label(String key) => Padding(padding: const EdgeInsets.fromLTRB(2, 0, 0, 6), child: Text(s.t(key), style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant)));
     return [
-      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('seTitle'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('seTitle'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
       if (money.isNotEmpty) ...[label('seMoney'), for (final x in money) card(x)],
       if (money.isNotEmpty && coming.isNotEmpty) label('seComing'),
       for (final x in coming) card(x, drop: true),
@@ -691,7 +691,7 @@ class _RequestsPageState extends State<RequestsPage> {
                       // what waits for a yes comes first; otherwise the sessions do
                       if (!_kids.any((r) => r.waitingParent)) ..._sessionPart(context),
                       if (_kids.isNotEmpty) ...[
-                        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('tuKids'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('tuKids'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
                         for (final r in _kids) _card(context, r, parent: true),
                         const SizedBox(height: 8),
                       ],
@@ -717,7 +717,7 @@ class _RequestsPageState extends State<RequestsPage> {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             SmallChip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
             SmallChip(_statusText(s, r.status, parent: parent), color: _statusColor(r.status)),
             Text(_day(r.createdAt), style: tt.bodySmall),
@@ -1029,7 +1029,7 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             SmallChip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
             if (r.status != 'requested') SmallChip(_statusText(s, r.status), color: _statusColor(r.status)),
             Text(_day(r.createdAt), style: tt.bodySmall),

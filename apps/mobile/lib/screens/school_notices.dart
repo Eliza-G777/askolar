@@ -93,7 +93,7 @@ class _NoticesTabState extends State<NoticesTab> {
         if (!noSchool) _reload();
       },
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        Text(s.t('schoolNotices'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Text(s.t('schoolNotices'), style: tt.headlineSmall),
         const SizedBox(height: 4),
         Text(s.t('noticeHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
         const SizedBox(height: 12),
@@ -125,7 +125,7 @@ class _NoticesTabState extends State<NoticesTab> {
                     ),
                   ),
                 if (events.isNotEmpty) ...[
-                  Padding(padding: const EdgeInsets.only(top: 16, bottom: 8), child: Text(s.t('schoolComingUp'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                  Padding(padding: const EdgeInsets.only(top: 16, bottom: 8), child: Text(s.t('schoolComingUp'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
                   for (final e in events) SchoolEventCard(state: s, event: e),
                 ],
               ]);
@@ -201,7 +201,7 @@ class _NoticeFormState extends State<NoticeForm> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(s.t('newNotice'), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(s.t('newNotice'), style: tt.titleLarge),
           const SizedBox(height: 12),
           TextField(key: const Key('notice-title'), controller: _title, maxLength: 120, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(labelText: s.t('noticeTitle'))),
           TextField(key: const Key('notice-body'), controller: _body, maxLength: 2000, minLines: 3, maxLines: 6, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(labelText: s.t('noticeBody'))),

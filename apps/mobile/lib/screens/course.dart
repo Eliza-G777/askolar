@@ -45,7 +45,7 @@ class _CoursePageState extends State<CoursePage> {
               for (final w in weeks) ...[
                 if (w.title.isNotEmpty) Padding(
                   padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
-                  child: Text(w.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: accent)),
+                  child: Text(w.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: accent)),
                 ),
                 for (final l in w.lessons)
                   Card(
@@ -95,7 +95,7 @@ class CourseCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(course.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(course.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   if (course.description.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(course.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),

@@ -109,13 +109,13 @@ class _SimCard extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               width: 48, height: 48,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c, Color.lerp(c, Colors.black, .35)!])),
-              child: Icon(_subjectIcon[sim.subject] ?? Icons.science, color: Colors.white),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: c.withValues(alpha: .14)),
+              child: Icon(_subjectIcon[sim.subject] ?? Icons.science, color: ink),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(sim.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
+                Text(sim.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.25)),
                 const SizedBox(height: 3),
                 Text('${state.t('subj_${sim.subject}')}${sim.level.isEmpty ? '' : ' · ${sim.level}'}', style: tt.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),

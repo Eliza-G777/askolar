@@ -117,7 +117,7 @@ class _NoticesPageState extends State<NoticesPage> {
                     onTap: () => _tap(n),
                     minVerticalPadding: 12,
                     leading: Icon(n.read ? Icons.notifications_none : Icons.notifications_active, color: n.read ? cs.onSurfaceVariant : cs.secondary),
-                    title: Text(n.title, style: tt.titleSmall?.copyWith(fontWeight: n.read ? FontWeight.w500 : FontWeight.w800)),
+                    title: Text(n.title, style: tt.titleSmall?.copyWith(fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
                     subtitle: n.body.isEmpty ? null : Text(n.body),
                     trailing: Text(ago(s, n.at, now), style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
                   ),

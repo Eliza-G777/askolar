@@ -65,7 +65,7 @@ class _JudgePageState extends State<JudgePage> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Text('${s.t('judgeEntry').replaceFirst('{r}', e.ref)}${e.team ? ' · ${s.t('judgeTeam')}' : ''}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-                        if (e.myTotal != null) Text(s.t('judgeMine').replaceFirst('{n}', _n(e.myTotal!)), style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
+                        if (e.myTotal != null) Text(s.t('judgeMine').replaceFirst('{n}', _n(e.myTotal!)), style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.primary)),
                       ]),
                       if (e.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(e.note, style: tt.bodyMedium)),
                       if (e.link.startsWith('https://'))
@@ -152,7 +152,7 @@ class _ScoreSheetState extends State<_ScoreSheet> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.t('judgeEntry').replaceFirst('{r}', widget.entry.ref), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            Text(s.t('judgeEntry').replaceFirst('{r}', widget.entry.ref), style: tt.titleLarge),
             const SizedBox(height: 12),
             for (final c in widget.rubric)
               Padding(

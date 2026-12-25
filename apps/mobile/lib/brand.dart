@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'theme.dart';
+
 /// The Askolar mark: a gold-starred "A" on deep green, like the website logo.
 class AskolarMark extends StatelessWidget {
   const AskolarMark({super.key, this.size = 40});
@@ -11,30 +13,58 @@ class AskolarMark extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: const Color(0xFF0F5A3D), borderRadius: BorderRadius.circular(size * .28)),
+          decoration: BoxDecoration(color: kForest, borderRadius: BorderRadius.circular(size * .28)),
           child: Stack(alignment: Alignment.center, children: [
-            Text('A', style: TextStyle(color: Colors.white, fontSize: size * .56, fontWeight: FontWeight.w800, height: 1)),
-            Positioned(right: size * .16, top: size * .12, child: Icon(Icons.star, size: size * .24, color: const Color(0xFFE3A72F))),
+            Text('A', style: TextStyle(color: Colors.white, fontSize: size * .56, fontWeight: FontWeight.w700, height: 1)),
+            Positioned(right: size * .16, top: size * .12, child: Icon(Icons.star, size: size * .24, color: kGold)),
           ]),
         ),
       );
 }
 
-/// The thin green, gold and clay stripe the website puts under its header.
+/// The woven edge of Ethiopian cotton cloth (tibeb), as on the website: gold diamonds with clay half-diamonds on forest green.
 class WeaveStripe extends StatelessWidget {
-  const WeaveStripe({super.key, this.height = 4});
+  const WeaveStripe({super.key, this.height = 5});
   final double height;
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: SizedBox(height: height, child: const Row(children: [
-          Expanded(flex: 34, child: ColoredBox(color: Color(0xFF0F5A3D), child: SizedBox.expand())),
-          Expanded(flex: 33, child: ColoredBox(color: Color(0xFFE3A72F), child: SizedBox.expand())),
-          Expanded(flex: 33, child: ColoredBox(color: Color(0xFFB5452F), child: SizedBox.expand())),
-        ])),
+  Widget build(BuildContext context) => ExcludeSemantics(child: SizedBox(height: height, width: double.infinity, child: const CustomPaint(painter: _Tibeb())));
+}
+
+class _Tibeb extends CustomPainter {
+  const _Tibeb();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height, tile = h * 4, paint = Paint();
+    canvas.clipRect(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, paint..color = kForest);
+    Path diamond(double x, double r) => Path()..moveTo(x, h / 2 - r)..lineTo(x + r, h / 2)..lineTo(x, h / 2 + r)..lineTo(x - r, h / 2)..close();
+    for (double x = 0; x < size.width + tile; x += tile) {
+      canvas.drawPath(diamond(x, h * .4), paint..color = kClay);
+      canvas.drawPath(diamond(x + tile / 2, h / 2), paint..color = kGold);
+      canvas.drawPath(diamond(x + tile / 2, h * .18), paint..color = Colors.white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Tibeb old) => false;
+}
+
+/// The one dark card on a screen (a greeting, a summary of where you are): deep forest with the woven edge along the bottom.
+class HeroCard extends StatelessWidget {
+  const HeroCard({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(20, 20, 20, 18)});
+  final Widget child;
+  final EdgeInsets padding;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: ColoredBox(color: kNight, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [Padding(padding: padding, child: child), const WeaveStripe()])),
       );
 }
 
 /// The top of a bottom sheet: a tinted icon tile beside the title and a quiet second line.
+/// A colour picked for daylight, lightened at night so words and icons stay readable on the dark page.
+Color atNight(Brightness b, Color c) => b == Brightness.dark ? Color.lerp(c, Colors.white, .45)! : c;
+
 class SheetHeader extends StatelessWidget {
   const SheetHeader({super.key, required this.icon, required this.title, this.subtitle = '', this.color});
   final IconData icon;
@@ -42,7 +72,8 @@ class SheetHeader extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, c = color ?? cs.primary;
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final c = color == null ? cs.primary : atNight(Theme.of(context).brightness, color!);
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
         width: 48, height: 48,
@@ -51,7 +82,7 @@ class SheetHeader extends StatelessWidget {
       ),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
+        Text(title, style: tt.titleLarge?.copyWith(height: 1.2)),
         if (subtitle.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
       ])),
     ]);
@@ -67,7 +98,7 @@ class InfoBox extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme, c = color ?? cs.primary;
+    final cs = Theme.of(context).colorScheme, c = color == null ? cs.primary : atNight(Theme.of(context).brightness, color!);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -100,7 +131,7 @@ class DateBadge extends StatelessWidget {
       child: date == null
           ? Icon(Icons.event, color: ink)
           : Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('${date!.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: ink, height: 1.1)),
+              Text('${date!.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: ink, height: 1.1)),
               Text(m[date!.month - 1], style: tt.labelSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
             ]),
     );

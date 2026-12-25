@@ -72,6 +72,14 @@ flutter:
     - assets/books.json
     - assets/sims.json
     - assets/routes.json
+    - assets/fonts/OFL-literata.txt
+
+  # headings, as on the website; a Latin subset of Literata SemiBold (SIL Open Font License, text above)
+  fonts:
+    - family: Literata
+      fonts:
+        - asset: assets/fonts/Literata-SemiBold.ttf
+          weight: 600
 
   # To add assets to your application, add an assets section, like this:
   # assets:

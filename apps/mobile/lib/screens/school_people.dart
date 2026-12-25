@@ -75,7 +75,7 @@ class _PeopleTabState extends State<PeopleTab> {
             Card(
               child: ListTile(
                 leading: Icon(Icons.vpn_key_outlined, color: cs.primary),
-                title: Text(code, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1)),
+                title: Text(code, style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1)),
                 subtitle: Text(s.t('teacherCodeHint')),
                 trailing: IconButton(
                   key: const Key('copy-teacher-code'),
@@ -118,7 +118,7 @@ class _PeopleTabState extends State<PeopleTab> {
               final role = p.admin ? s.t('peopleAdmin') : (p.group == 'teacher' ? s.t('peopleTeacher') : (p.group == 'student' ? s.t('peopleStudent') : p.role));
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(backgroundColor: cs.primary.withValues(alpha: .14), child: Text(initials, style: TextStyle(color: cs.primary, fontWeight: FontWeight.w800, fontSize: 13))),
+                leading: CircleAvatar(backgroundColor: cs.primary.withValues(alpha: .14), child: Text(initials, style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, fontSize: 13))),
                 title: Text(p.name, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 subtitle: Text([if (p.username.isNotEmpty) '@${p.username}', role, if (p.grade.isNotEmpty) '${s.t('grade')} ${p.grade}'].join(' · ')),
               );

@@ -115,7 +115,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
     final tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
     final all = _sessions;
     final head = Row(children: [
-      Expanded(child: Text(s.t('seTitle'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+      Expanded(child: Text(s.t('seTitle'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
       if (widget.tutors.isDemo) SmallChip(s.t('sample'), color: const Color(0xFF9A6A07)),
     ]);
     if (_sessionsFailed && all == null) return [head, EmptyNote(s.t('tuLoadError')), Center(child: TextButton(onPressed: _loadSessions, child: Text(s.t('retry')))), const SizedBox(height: 8)];
@@ -142,7 +142,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
       if (coming.isNotEmpty) ...[label('seComing'), for (final x in coming) card(x, drop: true)],
       EarlierSessions(state: s, sessions: earlier),
       const SizedBox(height: 12),
-      Text(s.t('seLectures'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text(s.t('seLectures'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       const SizedBox(height: 4),
     ];
   }

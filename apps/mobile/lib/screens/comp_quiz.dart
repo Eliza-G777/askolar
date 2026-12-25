@@ -293,11 +293,11 @@ class _CompQuizPageState extends State<CompQuizPage> {
               height: 120,
               child: Stack(alignment: Alignment.center, children: [
                 SizedBox(width: 120, height: 120, child: CircularProgressIndicator(value: percent / 100, strokeWidth: 10, color: cs.primary, backgroundColor: cs.primary.withValues(alpha: .15))),
-                Text('$percent%', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: cs.primary)),
+                Text('$percent%', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: cs.primary)),
               ]),
             ),
             const SizedBox(height: 14),
-            Text(s.t('quizScore').replaceFirst('{s}', n(r.score)).replaceFirst('{m}', n(r.max)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
+            Text(s.t('quizScore').replaceFirst('{s}', n(r.score)).replaceFirst('{m}', n(r.max)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
             if (r.rank > 0) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('quizRank').replaceFirst('{n}', '${r.rank}'), textAlign: TextAlign.center)),
           ]),
         ),

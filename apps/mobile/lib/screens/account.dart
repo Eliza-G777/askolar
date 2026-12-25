@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../brand.dart';
+import '../theme.dart';
 import '../config.dart';
 import '../i18n.dart';
 import '../models.dart';
@@ -28,12 +29,12 @@ class AccountTab extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
-                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0F5A3D), Color(0xFF0A3A28)])),
+                    color: kNight,
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const AskolarMark(size: 46),
                       const SizedBox(height: 14),
-                      Text(state.t('signIn'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                      Text(state.t('signIn'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white)),
                       const SizedBox(height: 6),
                       Text(state.t('signInHint'), style: const TextStyle(color: Color(0xE0FFFFFF), height: 1.35)),
                       const SizedBox(height: 14),
@@ -196,35 +197,26 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = user.fullName.isEmpty ? user.username : user.fullName;
     final role = user.role.isEmpty ? '' : user.role[0].toUpperCase() + user.role.substring(1);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0F5A3D), Color(0xFF0A3A28)])),
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
-            child: Row(children: [
-              CircleAvatar(radius: 28, backgroundColor: const Color(0xFFE3A72F), child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF10261C)))),
-              const SizedBox(width: 14),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 19)),
-                const SizedBox(height: 2),
-                Text('${state.t('signedInAs')} ${user.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 13)),
-                if (role.isNotEmpty) Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
-                    child: Text(role, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              ])),
-              TextButton(onPressed: state.signOut, style: TextButton.styleFrom(foregroundColor: Colors.white), child: Text(state.t('signOut'))),
-            ]),
+    return HeroCard(
+      padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
+      child: Row(children: [
+        CircleAvatar(radius: 28, backgroundColor: kGold, child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Color(0xFF10261C)))),
+        const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontSize: 19)),
+          const SizedBox(height: 2),
+          Text('${state.t('signedInAs')} ${user.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 13)),
+          if (role.isNotEmpty) Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(20)),
+              child: Text(role, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            ),
           ),
-          const WeaveStripe(height: 5),
-        ]),
-      ),
+        ])),
+        TextButton(onPressed: state.signOut, style: TextButton.styleFrom(foregroundColor: Colors.white), child: Text(state.t('signOut'))),
+      ]),
     );
   }
 }

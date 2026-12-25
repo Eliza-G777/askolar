@@ -304,7 +304,7 @@ class _DicePageState extends State<DicePage> {
       title: _s.t('simDice'),
       canvas: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('${_faces[_d.a]} ${_faces[_d.b]}', style: const TextStyle(fontSize: 54, height: 1.1)),
-        Text(_d.rolls == 0 ? _s.t('simRollFirst') : '${_d.a} + ${_d.b} = ${_d.a + _d.b}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
+        Text(_d.rolls == 0 ? _s.t('simRollFirst') : '${_d.a} + ${_d.b} = ${_d.a + _d.b}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.primary)),
         const SizedBox(height: 8),
         SizedBox(
           height: 84,
@@ -638,7 +638,7 @@ class _BalancePageState extends State<BalancePage> {
       decoration: BoxDecoration(color: cs.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(visualDensity: VisualDensity.compact, tooltip: '-', onPressed: () => setState(() => _p.bump(idx, -1)), icon: const Icon(Icons.remove_circle_outline)),
-        Text('${_p.coeff[idx]}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+        Text('${_p.coeff[idx]}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
         IconButton(visualDensity: VisualDensity.compact, tooltip: '+', onPressed: () => setState(() => _p.bump(idx, 1)), icon: const Icon(Icons.add_circle_outline)),
         Text(sp.formula, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       ]),
@@ -650,7 +650,7 @@ class _BalancePageState extends State<BalancePage> {
     final keys = {...m.keys, ...other.keys}.toList()..sort();
     return Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text(title, style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
         for (final k in keys)
           Text('$k: ${m[k] ?? 0}', style: tt.bodyMedium?.copyWith(color: (m[k] ?? 0) == (other[k] ?? 0) ? cs.primary : cs.error, fontWeight: FontWeight.w700)),
       ]),

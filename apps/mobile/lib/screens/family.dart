@@ -81,7 +81,7 @@ class _FamilyTabState extends State<FamilyTab> {
     return RefreshIndicator(
       onRefresh: () async => _reload(),
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        Text(s.t('myFamily'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Text(s.t('myFamily'), style: tt.headlineSmall),
         const SizedBox(height: 6),
         Text(s.t('familyHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
         if (_src.isDemo) ...[const SizedBox(height: 10), InfoBox(title: s.t('sample'), icon: Icons.info_outline, child: Text(s.t('familySample')))],
@@ -162,13 +162,13 @@ class _PaymentsPageState extends State<PaymentsPage> {
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(child: Text(p.course, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
                       const SizedBox(width: 10),
-                      Text(p.amount, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(p.amount, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     ]),
                     const SizedBox(height: 4),
                     Text([p.student, s.t(_way[p.way] ?? 'payDirect'), if (p.at != null) '${p.at!.day}/${p.at!.month}/${p.at!.year}'].where((x) => x.isNotEmpty).join(' · '),
                         style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                     const SizedBox(height: 6),
-                    Text(s.t(_status[p.status] ?? 'payWaiting'), style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: p.status == 'paid' ? cs.primary : p.status == 'pending' ? const Color(0xFFB07A10) : cs.error)),
+                    Text(s.t(_status[p.status] ?? 'payWaiting'), style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: p.status == 'paid' ? cs.primary : p.status == 'pending' ? atNight(cs.brightness, const Color(0xFF8A5A06)) : cs.error)),
                   ]),
                 ),
               ),
@@ -199,8 +199,8 @@ class _ChildCard extends StatelessWidget {
           child: Row(children: [
             Container(
               width: 52, height: 52, alignment: Alignment.center,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: LinearGradient(colors: [cs.primary, cs.primary.withValues(alpha: .7)], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-              child: Text(child.initial, style: tt.titleLarge?.copyWith(color: cs.onPrimary, fontWeight: FontWeight.w800)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: cs.primaryContainer),
+              child: Text(child.initial, style: tt.titleLarge?.copyWith(color: cs.onPrimaryContainer)),
             ),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -273,7 +273,7 @@ class _ChildPageState extends State<ChildPage> {
 
   Widget _title(String text) => Padding(
         padding: const EdgeInsets.only(top: 18, bottom: 8),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       );
 
   @override
@@ -310,7 +310,7 @@ class _ChildPageState extends State<ChildPage> {
             Row(children: [
               Expanded(child: _Count(icon: Icons.science_outlined, value: o.labs, label: s.t('childLabs'), color: cs.primary)),
               const SizedBox(width: 10),
-              Expanded(child: _Count(icon: Icons.workspace_premium_outlined, value: o.certificates, label: s.t('childCerts'), color: const Color(0xFFB07A10))),
+              Expanded(child: _Count(icon: Icons.workspace_premium_outlined, value: o.certificates, label: s.t('childCerts'), color: atNight(cs.brightness, const Color(0xFF8A5A06)))),
             ]),
             _title(s.t('childExams')),
             if (o.exams.isEmpty) EmptyNote(s.t('childNoExams')) else ...[
@@ -318,10 +318,10 @@ class _ChildPageState extends State<ChildPage> {
                 Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    leading: Icon(e.passed ? Icons.check_circle : Icons.timelapse, color: e.passed ? cs.primary : const Color(0xFFB07A10)),
+                    leading: Icon(e.passed ? Icons.check_circle : Icons.timelapse, color: e.passed ? cs.primary : atNight(cs.brightness, const Color(0xFFB07A10))),
                     title: Text(e.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     subtitle: Text('${e.passed ? s.t('passed') : s.t('notPassed')}${e.at == null ? '' : ' · ${_short(e.at!)}'}'),
-                    trailing: e.percent == null ? null : Text('${e.percent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: percentColor(cs, e.percent!))),
+                    trailing: e.percent == null ? null : Text('${e.percent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: percentColor(cs, e.percent!))),
                   ),
                 ),
             ],
@@ -346,7 +346,7 @@ class _ClassBar extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(c.name, style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis)),
-          Text(p == null ? state.t('notMarkedYet') : '$p%', style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: col)),
+          Text(p == null ? state.t('notMarkedYet') : '$p%', style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700, color: col)),
         ]),
         const SizedBox(height: 5),
         ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (p ?? 0) / 100, minHeight: 8, color: col, backgroundColor: cs.surfaceContainerHighest)),
@@ -371,7 +371,7 @@ class _Count extends StatelessWidget {
         Icon(icon, color: color),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('$value', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: color)),
+          Text('$value', style: tt.titleLarge?.copyWith(color: color)),
           Text(label, style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
         ])),
       ]),

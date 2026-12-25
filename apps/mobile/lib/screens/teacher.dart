@@ -119,7 +119,7 @@ class _TeacherTabState extends State<TeacherTab> {
       onRefresh: () async => _reload(),
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
         if (!widget.markingOnly) ...[
-          Text(s.t('teachTitle'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(s.t('teachTitle'), style: tt.headlineSmall),
           const SizedBox(height: 6),
           Text(s.t('teachHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
         ],
@@ -200,13 +200,13 @@ class _TeacherTabState extends State<TeacherTab> {
               Row(children: [
                 Expanded(child: _Tile(icon: Icons.groups_2_outlined, value: d.classes.length, label: s.t('classes'), color: cs.primary)),
                 const SizedBox(width: 10),
-                Expanded(child: _Tile(icon: Icons.person_outline, value: d.students, label: s.t('teachStudents'), color: const Color(0xFF0E7490))),
+                Expanded(child: _Tile(icon: Icons.person_outline, value: d.students, label: s.t('teachStudents'), color: atNight(cs.brightness, const Color(0xFF8A5A06)))),
               ]),
               const SizedBox(height: 10),
               Row(children: [
                 Expanded(child: _Tile(icon: Icons.rate_review_outlined, value: d.toMark.length, label: s.t('teachToMark'), color: d.toMark.isEmpty ? cs.primary : cs.error)),
                 const SizedBox(width: 10),
-                Expanded(child: _Tile(icon: Icons.quiz_outlined, value: d.publishedExams, label: s.t('teachExams'), color: const Color(0xFF6D28D9))),
+                Expanded(child: _Tile(icon: Icons.quiz_outlined, value: d.publishedExams, label: s.t('teachExams'), color: cs.onSurfaceVariant)),
               ]),
               if (_src.isDemo || (s.user?.schoolId.isNotEmpty ?? false)) ...[
                 const SizedBox(height: 10),
@@ -223,10 +223,10 @@ class _TeacherTabState extends State<TeacherTab> {
                   Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
-                      leading: Icon(a.passed ? Icons.check_circle : Icons.timelapse, color: a.passed ? cs.primary : const Color(0xFFB07A10)),
+                      leading: Icon(a.passed ? Icons.check_circle : Icons.timelapse, color: a.passed ? cs.primary : atNight(cs.brightness, const Color(0xFFB07A10))),
                       title: Text(a.exam, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       subtitle: Text(_when(a.at)),
-                      trailing: Text('${a.percent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: percentColor(cs, a.percent))),
+                      trailing: Text('${a.percent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: percentColor(cs, a.percent))),
                     ),
                   ),
             ]);
@@ -243,7 +243,7 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 20, bottom: 8),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       );
 }
 
@@ -263,7 +263,7 @@ class _Tile extends StatelessWidget {
         Icon(icon, color: color, size: 28),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('$value', style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: color)),
+          Text('$value', style: tt.headlineSmall?.copyWith(color: color)),
           Text(label, style: tt.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
         ])),
       ]),
@@ -292,7 +292,7 @@ class _ClassCard extends StatelessWidget {
           if (c.code.isNotEmpty)
             ActionChip(
               avatar: const Icon(Icons.copy, size: 16),
-              label: Text(c.code, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1)),
+              label: Text(c.code, style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1)),
               tooltip: state.t('classCode'),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: c.code));

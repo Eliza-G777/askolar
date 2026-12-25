@@ -240,7 +240,7 @@ class _CompetePageState extends State<CompetePage> {
             if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t(c.mine == 'joined' ? 'compJoined' : 'quizHandedIn'))),
             if (c.kind == 'quiz' && c.mine == 'joined' && ph == CompPhase.open) Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: FilledButton.icon(key: const Key('start-quiz'), onPressed: () { Navigator.pop(sctx); _openQuiz(c); }, icon: const Icon(Icons.play_arrow), label: Text(_s.t('quizStart'))),
+              child: SizedBox(width: double.infinity, child: FilledButton.icon(key: const Key('start-quiz'), onPressed: () { Navigator.pop(sctx); _openQuiz(c); }, icon: const Icon(Icons.play_arrow), label: Text(_s.t('quizStart')))),
             ),
             if (c.joined && c.isTeam) _TeamBox(state: _s, source: widget.source, comp: c, share: _shareText),
             if (c.mine == 'joined' && ph != CompPhase.past) Align(
@@ -249,29 +249,29 @@ class _CompetePageState extends State<CompetePage> {
             ),
             if (!c.joined && ph == CompPhase.open && !signedIn) Text(_s.t('signInToSee'), style: tt.bodyMedium),
             if (!c.joined && ph == CompPhase.open && signedIn) ...[
-              if (!c.isTeam) FilledButton.icon(onPressed: () => _enter(c), icon: const Icon(Icons.flag), label: Text(_s.t('compEnter'))),
-              if (c.isTeam) FilledButton.icon(
+              if (!c.isTeam) SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => _enter(c), icon: const Icon(Icons.flag), label: Text(_s.t('compEnter')))),
+              if (c.isTeam) SizedBox(width: double.infinity, child: FilledButton.icon(
                 // once made, the sheet opens again so the invite code is right there to send
                 onPressed: () { Navigator.pop(sctx); _ask(title: _s.t('compMakeTeam'), label: _s.t('compTeamName'), button: _s.t('compMakeTeam'), go: (v) => widget.source.makeTeam(c.id, v), done: _s.t('compEntered'), then: () { final now = _all.where((x) => x.id == c.id).firstOrNull; if (now != null && mounted) _detail(now); }); },
                 icon: const Icon(Icons.group_add),
                 label: Text(_s.t('compMakeTeam')),
-              ),
+              )),
             ],
+            const SizedBox(height: 8),
             if (ph == CompPhase.soon) Text(_s.t('compSoonNote'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
             if (ph != CompPhase.soon) Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: OutlinedButton.icon(
+              child: SizedBox(width: double.infinity, child: OutlinedButton.icon(
                 onPressed: () { Navigator.pop(sctx); Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BoardPage(state: _s, source: widget.source, comp: c))); },
                 icon: const Icon(Icons.leaderboard_outlined),
                 label: Text(_s.t('compBoard')),
-              ),
+              )),
             ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
+            SizedBox(width: double.infinity, child: OutlinedButton.icon(
               onPressed: () { Navigator.pop(sctx); widget.openSite('#my/challenges', c.title); },
               icon: const Icon(Icons.open_in_new),
               label: Text(c.joined && ph == CompPhase.open && c.kind != 'quiz' ? _s.t('compTake') : _s.t('compOnSite')),
-            ),
+            )),
           ]),
         ),
       ),
@@ -391,7 +391,7 @@ class _TeamBoxState extends State<_TeamBox> {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${s.t('compMyTeam')}: ${team.name}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              Text('${s.t('compMyTeam')}: ${team.name}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               Text(s.t('compMembers').replaceFirst('{n}', '${team.members.length}').replaceFirst('{m}', '${team.max}'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               const SizedBox(height: 8),
               for (final m in team.members)
@@ -492,7 +492,7 @@ class _CompCard extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(comp.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
+                        Text(comp.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.25)),
                         const SizedBox(height: 3),
                         Text([if (comp.subject.isNotEmpty) comp.subject, '${_day(comp.startsAt)} – ${_day(comp.endsAt)}'].join(' · '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                       ]),
@@ -571,11 +571,11 @@ class _BoardPageState extends State<BoardPage> {
                             leading: Container(
                               width: 40, height: 40, alignment: Alignment.center,
                               decoration: BoxDecoration(color: _medal(r.rank, cs).withValues(alpha: .16), shape: BoxShape.circle),
-                              child: r.rank <= 3 ? Icon(Icons.emoji_events, color: _medal(r.rank, cs), size: 22) : Text('${r.rank}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                              child: r.rank <= 3 ? Icon(Icons.emoji_events, color: _medal(r.rank, cs), size: 22) : Text('${r.rank}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                             ),
                             title: Text(r.isMe ? '${r.name} (${_s.t('compYou')})' : r.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                             subtitle: r.sub.isEmpty ? null : Text(r.sub, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            trailing: Text(r.scoreText, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
+                            trailing: Text(r.scoreText, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: cs.primary)),
                           ),
                         ),
                     ]),

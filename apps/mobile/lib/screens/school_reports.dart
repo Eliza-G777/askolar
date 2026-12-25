@@ -89,7 +89,7 @@ class _ReportsTabState extends State<ReportsTab> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(color: cs.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(rate == null ? '—' : '$rate%', style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
+                    Text(rate == null ? '—' : '$rate%', style: tt.headlineMedium?.copyWith(color: cs.primary)),
                     Text(s.t('reportsTaken').replaceFirst('{n}', '$taken').replaceFirst('{m}', '${sections.length}'), style: tt.bodySmall),
                   ]),
                 ),

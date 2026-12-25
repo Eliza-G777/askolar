@@ -491,7 +491,7 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
       title: Row(children: [
         const AskolarMark(size: 30),
         const SizedBox(width: 10),
-        Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)))),
+        Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(color: cs.primary)))),
       ]),
       actions: [
         if (onShare != null)

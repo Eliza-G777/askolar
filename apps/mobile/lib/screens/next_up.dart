@@ -84,7 +84,7 @@ class _NextUpCardState extends State<NextUpCard> with WidgetsBindingObserver {
             Row(children: [
               Icon(Icons.bolt, size: 20, color: cs.primary),
               const SizedBox(width: 6),
-              Expanded(child: Semantics(header: true, child: Text(s.t('nextUp'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)))),
+              Expanded(child: Semantics(header: true, child: Text(s.t('nextUp'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)))),
               if (s.nextUp.isDemo)
                 Padding(padding: const EdgeInsets.only(right: 8), child: Chip(label: Text(s.t('sample')), visualDensity: VisualDensity.compact)),
             ]),

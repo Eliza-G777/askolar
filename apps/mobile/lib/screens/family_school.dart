@@ -49,7 +49,7 @@ class _SchoolTabState extends State<SchoolTab> {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     Widget head(String key) => Padding(
           padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-          child: Text(s.t(key), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          child: Text(s.t(key), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         );
     return RefreshIndicator(
       onRefresh: _reload,

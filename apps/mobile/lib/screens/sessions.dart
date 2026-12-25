@@ -32,7 +32,7 @@ class SessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = state, x = session, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
-    final color = switch (x.status) { 'done' => _green, 'cancelled' => _clay, _ => cs.primary };
+    final color = switch (x.status) { 'done' => atNight(cs.brightness, _green), 'cancelled' => atNight(cs.brightness, _clay), _ => cs.primary };
     return Card(
       key: Key('session-card-${x.id}'),
       margin: const EdgeInsets.only(bottom: 8),
@@ -43,7 +43,7 @@ class SessionCard extends StatelessWidget {
             DateBadge(date: x.startsAt, color: color),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(x.withName.isEmpty ? x.subject : x.withName, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              Text(x.withName.isEmpty ? x.subject : x.withName, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               Text('${timeRange(x)} · ${s.t('compMinutes').replaceFirst('{n}', '${x.minutes}')}', style: tt.bodyMedium),
               Text([x.subject, s.t(x.mode == 'in_person' ? 'tuInPerson' : 'tuOnline'), if (x.childName.isNotEmpty) x.childName].join(' · '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               if (x.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('“${x.note}”', style: tt.bodySmall?.copyWith(fontStyle: FontStyle.italic))),
@@ -51,7 +51,7 @@ class SessionCard extends StatelessWidget {
             if (x.feeMinor > 0 || !x.scheduled) ...[
               const SizedBox(width: 8),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (x.feeMinor > 0) Text(x.fee, style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                if (x.feeMinor > 0) Text(x.fee, style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
                 if (!x.scheduled) Padding(padding: const EdgeInsets.only(top: 4), child: SmallChip(s.t(x.status == 'done' ? 'seDone' : 'tuCancelled'), color: color)),
               ]),
             ],
@@ -74,7 +74,7 @@ class SessionCard extends StatelessWidget {
   List<Widget> _money(BuildContext context) {
     final s = state, x = session, tt = Theme.of(context).textTheme;
     if (x.feeMinor <= 0) return const [];
-    Widget line(String key, Color color) => Text(s.t(key), style: tt.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w700));
+    Widget line(String key, Color color) => Text(s.t(key), style: tt.bodySmall?.copyWith(color: atNight(Theme.of(context).brightness, color), fontWeight: FontWeight.w700));
     Widget button(String action, String label, {bool main = false}) {
       final key = Key('$action-${x.id}'), tap = busy ? null : () => onMoney!(action);
       return main ? FilledButton.tonal(key: key, onPressed: tap, child: Text(s.t(label))) : OutlinedButton(key: key, onPressed: tap, child: Text(s.t(label)));

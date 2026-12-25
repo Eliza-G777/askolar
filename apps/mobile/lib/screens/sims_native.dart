@@ -23,7 +23,7 @@ class SimSlider extends StatelessWidget {
   final ValueChanged<double> onChanged;
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))), Text('${value.toStringAsFixed(digits)} $unit', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800))]),
+        Row(children: [Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))), Text('${value.toStringAsFixed(digits)} $unit', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700))]),
         Slider(value: value, min: min, max: max, onChanged: onChanged),
       ]);
 }
@@ -39,7 +39,7 @@ class SimReadout extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 3),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(color: cs.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(value, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)), Text(label, style: tt.bodySmall, textAlign: TextAlign.center, maxLines: 2)]),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(value, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: cs.primary)), Text(label, style: tt.bodySmall, textAlign: TextAlign.center, maxLines: 2)]),
       ),
     );
   }
