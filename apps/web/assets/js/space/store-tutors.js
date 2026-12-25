@@ -39,6 +39,7 @@ const live = s => {
     async setTutorRequest(id, status, note = '') { await rpc('set_tutor_request', { p_id: id, p_status: status, p_note: note }); },
     async myTutorRequests() { return withNames(await q(sb().from('tutor_requests').select('*').eq('requester_id', me().id).order('created_at', { ascending: false }))); },
     async incomingTutorRequests() { return withNames(await q(sb().from('tutor_requests').select('*').eq('tutor_id', me().id).order('created_at', { ascending: false }))); },
+    async countNewTutorRequests() { const { count, error } = await sb().from('tutor_requests').select('id', { count: 'exact', head: true }).eq('tutor_id', me().id).eq('status', 'requested'); if (error) throw new Error(error.message); return count || 0; },
     async tutorMessages(requestId) { return q(sb().from('tutor_messages').select('*').eq('request_id', requestId).order('created_at')); },
     async sendTutorMessage(requestId, body) { body = String(body || '').trim(); if (!body) throw new Error('Write a message first'); await q(sb().from('tutor_messages').insert({ request_id: requestId, body: body.slice(0, 2000) })); },
     async reviewTutor(requestId, tutorId, stars, comment = '') { await q(sb().from('tutor_reviews').insert({ request_id: requestId, tutor_id: tutorId, stars, comment: String(comment).trim().slice(0, 1000) })); },
@@ -112,6 +113,7 @@ const demo = s => {
       notify(other, 'tutor.request.' + status, { accepted: 'Your tutor request was accepted', declined: 'Your tutor request was declined', completed: 'Sessions marked as finished: you can write a review' }[status] || 'A tutor request was cancelled', r.subject, other === r.tutor_id ? '#my/tutors/requests' : '#my/tutors/mine'); }),
     myTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.requester_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
     incomingTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(named); }),
+    countNewTutorRequests: () => run(() => { const u = need(); return T().tutor_requests.filter(r => r.tutor_id === u.id && r.status === 'requested').length; }),
     tutorMessages: requestId => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId); if (!r || !([r.tutor_id, r.requester_id].includes(u.id) || isPA())) return []; return T().tutor_messages.filter(m => m.request_id === requestId).sort((a, b) => a.created_at.localeCompare(b.created_at)); }),
     sendTutorMessage: (requestId, body) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId); body = String(body || '').trim(); if (!body) throw new Error('Write a message first');
       if (!r || ![r.tutor_id, r.requester_id].includes(u.id) || !['accepted', 'completed'].includes(r.status)) throw new Error('You can write once the tutor accepts the request');

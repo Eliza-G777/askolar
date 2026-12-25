@@ -400,6 +400,7 @@ function demoStore() {
     mySubmissions: () => run(() => { need(); return db.submissions.filter(s => s.user_id === me.id); }),
     submissionsFor: aid => run(() => { need('course'); if (isTutor() && !owns(courseOf(aid))) return []; return db.submissions.filter(s => s.assignment_id === aid); }),
     allSubmissions: () => run(() => { need('course'); return db.submissions.filter(s => db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || owns(c))))); }),
+    countUngraded: () => run(() => { need('course'); return db.submissions.filter(s => s.grade == null && db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || owns(c))))).length; }),
     submitAssignment: (aid, answer) => run(() => { need(); const tc = courseOf(aid); if (tc.tutor_id && !visibleTo(tc)) throw new Error('You do not have a place in this course'); let s = db.submissions.find(x => x.assignment_id === aid && x.user_id === me.id);
       if (s && s.grade != null) throw new Error('This assignment is already marked, so the answer cannot be changed.');
       if (s) { s.answer = answer; s.submitted_at = nowISO(); } else db.submissions.push({ id: uid(), assignment_id: aid, user_id: me.id, answer, submitted_at: nowISO(), grade: null, feedback: '', graded_at: null }); save(); }),
@@ -670,6 +671,7 @@ function liveStore() {
     mySubmissions: () => q(sb.from('submissions').select('*').eq('user_id', me.id)),
     submissionsFor: aid => q(sb.from('submissions').select('*').eq('assignment_id', aid)),
     allSubmissions: () => all(() => sb.from('submissions').select('*')),
+    async countUngraded() { const { count, error } = await sb.from('submissions').select('id', { count: 'exact', head: true }).is('grade', null); if (error) throw new Error(error.message); return count || 0; },
     async submitAssignment(aid, answer) {
       const { error } = await sb.from('submissions').upsert({ assignment_id: aid, user_id: me.id, answer }, { onConflict: 'assignment_id,user_id' });
       if (error) throw new Error(/row-level|policy/i.test(error.message) ? 'This assignment is already marked, so the answer cannot be changed.' : error.message);

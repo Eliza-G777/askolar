@@ -125,12 +125,13 @@ STEM.tabSet = (u = STEM.state.user) => {
   if (u.role === 'teacher' || u.role === 'educator') return [home, T('classes', '#classes', 'Classes', 'users', 'academy'), T('marking', '#my/academy/marking', 'Marking', 'check', 'academy'), T('school', u.role === 'teacher' ? at('school') : '#schools', 'School', 'school', 'school'), me];
   return [home, T('learn', at('academy'), 'Learn', 'academy', 'academy'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), T('compete', at('challenges'), 'Compete', 'challenges', 'challenges'), me];   // a student, or someone waiting for approval
 };
-// Work that is waiting, shown as a number on the tab. Each count comes from the same data the person's own pages use.
+// Work that is waiting, shown as a number on the tab. Each count is over the same rows the person's own pages list, counted
+// without downloading them (a teacher's submissions carry every answer's full text).
 STEM.tabBadges = {};
 const badgeJobs = () => { const u = STEM.state.user, st = STEM.store; if (!u || !st) return {};
   if (u.role === 'student') return { learn: async () => (STEM.studentWork ? (await STEM.studentWork()).out.filter(x => !x.done).length : 0) };
-  if (u.role === 'teacher' || u.role === 'educator') return { marking: async () => (await st.allSubmissions()).filter(s => s.grade == null).length };
-  if (u.role === 'tutor') return { requests: async () => (await st.incomingTutorRequests()).filter(r => r.status === 'requested').length };
+  if (u.role === 'teacher' || u.role === 'educator') return { marking: () => st.countUngraded() };
+  if (u.role === 'tutor') return { requests: () => st.countNewTutorRequests() };
   return {}; };
 // One short word for each place of the phone bar, in each language. The app uses the same words (the `bar…` keys in apps/mobile/lib/i18n.dart);
 // apps/web/tests/e2e/regression_tabbar.py compares the two. They are kept apart from the site's dictionary because the same English word
