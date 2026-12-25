@@ -14,6 +14,8 @@ enum BarKind {
   classes,
   /// The competitions list.
   compete,
+  /// Find a tutor, and a family's requests.
+  tutors,
   /// The labs, for a visitor who has no Learn.
   labs,
   /// Account and sign-in.
@@ -43,6 +45,8 @@ const _home = BarItem('home', BarKind.home, Icons.home_outlined, Icons.home);
 const _me = BarItem('me', BarKind.account, Icons.person_outline, Icons.person);
 
 BarItem _site(String key, IconData i, IconData s, String route) => BarItem(key, BarKind.site, i, s, route: route);
+// Its route is the public list of tutors: what the Share button hands out.
+const _tutors = BarItem('tutors', BarKind.tutors, Icons.person_search_outlined, Icons.person_search, route: '#tutors');
 
 /// Which set of five places a person gets.
 enum BarRole { visitor, student, parent, teacher, tutor, schoolAdmin, team }
@@ -65,7 +69,7 @@ List<BarItem> barFor(Profile? u) {
     case BarRole.visitor:
       return [
         _home,
-        _site('tutors', Icons.person_search_outlined, Icons.person_search, '#tutors'),
+        _tutors,
         const BarItem('compete', BarKind.compete, Icons.emoji_events_outlined, Icons.emoji_events),
         const BarItem('labs', BarKind.labs, Icons.science_outlined, Icons.science),
         const BarItem('signIn', BarKind.account, Icons.login, Icons.login),
@@ -74,7 +78,7 @@ List<BarItem> barFor(Profile? u) {
       return [
         _home,
         const BarItem('learn', BarKind.learn, Icons.school_outlined, Icons.school),
-        _site('tutors', Icons.person_search_outlined, Icons.person_search, '#my/tutors'),
+        _tutors,
         const BarItem('compete', BarKind.compete, Icons.emoji_events_outlined, Icons.emoji_events),
         _me,
       ];
@@ -82,7 +86,7 @@ List<BarItem> barFor(Profile? u) {
       return [
         _home,
         const BarItem('family', BarKind.family, Icons.family_restroom_outlined, Icons.family_restroom),
-        _site('tutors', Icons.person_search_outlined, Icons.person_search, '#my/tutors'),
+        _tutors,
         _site('school', Icons.account_balance_outlined, Icons.account_balance, '#schools'),
         _me,
       ];

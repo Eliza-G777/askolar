@@ -187,7 +187,12 @@ void barTests() {
       final routes = {for (final role in ['tutor', 'parent']) for (final b in barFor(who(role)) .where((b) => b.kind == BarKind.site)) b.key: b.route};
       expect(routes['requests'], '#my/tutors/requests');
       expect(routes['schedule'], '#lectures');
-      expect(routes['tutors'], '#my/tutors');
+      expect(routes.containsKey('tutors'), isFalse);   // the app has its own Tutors screens
+      for (final u in [null, who('student'), who('parent')]) {
+        final b = barFor(u).firstWhere((b) => b.key == 'tutors');
+        expect(b.kind, BarKind.tutors);
+        expect(b.route, '#tutors');   // what Share hands out
+      }
       for (final u in [null, who('student'), who('parent'), who('teacher'), who('tutor'), who('teacher', admin: true), who('admin')]) {
         for (final b in barFor(u).where((b) => b.kind == BarKind.site)) {
           expect(b.route, startsWith('#'), reason: b.key);
@@ -239,7 +244,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications'};
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
@@ -281,7 +286,12 @@ void routeTests() {
       expect(l('#lectures/2026-01-05').args['from'], '2026-01-05');
       expect(l('#competitions/soon').args['tab'], 'soon');
       expect(l('#competition/cup-2026-r1/play').app, 'competition');
-      expect(l('#tutor/meseret').app, isNull);
+      expect(l('#tutor/meseret').app, 'tutor');
+      expect(l('#tutor/meseret').args['username'], 'meseret');
+      expect(l('#tutors').app, 'tutors');
+      expect(l('#my/tutors').app, 'tutors');
+      expect(l('#my/tutors/mine').app, 'tutor-requests');
+      expect(l('#my/tutors/requests').app, isNull);   // a tutor's own page stays on the website
       expect(l('#tutor-course/0b9f6a52-1111-4222-8333-444455556666').args['id'], '0b9f6a52-1111-4222-8333-444455556666');
       expect(l('#lesson-0b9f6a52-1111-4222-8333-444455556666-0b9f6a52-1111-4222-8333-444455556666').args['lesson'], '0b9f6a52-1111-4222-8333-444455556666');
       expect(l('#titration-lab').entry?.page, 'subject');

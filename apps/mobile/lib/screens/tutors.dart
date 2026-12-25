@@ -1,0 +1,811 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:material_ui/material_ui.dart';
+
+import '../brand.dart';
+import '../config.dart';
+import '../models.dart';
+import '../services.dart';
+import '../share.dart';
+import '../state.dart';
+
+/// Which source applies: the person's own when connected, labelled samples when not.
+TutorSource tutorSourceFor(TutorSource live, TutorSource demo) => AppConfig.live ? live : demo;
+
+/// A subject's name in the person's language (an id the list does not know is shown as it is).
+String subjectLabel(AppState s, String id) => tutorSubjectIds.contains(id) ? s.t('ts_$id') : id;
+
+String _day(DateTime? d) {
+  if (d == null) return '';
+  const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${d.day} ${m[d.month - 1]}';
+}
+
+const _gold = Color(0xFFE3A72F), _goldInk = Color(0xFF9A6A07), _clay = Color(0xFFB5452F), _green = Color(0xFF1F8A5B);
+
+/// Askers are students and parents: the people the database lets ask for sessions.
+bool canAsk(Profile? u) => u != null && (u.role == 'student' || u.role == 'parent');
+
+/// Find a tutor: the checked tutors, a family's requests, and (for a parent) what waits for a yes.
+class TutorsTab extends StatefulWidget {
+  const TutorsTab({super.key, required this.state, required this.source, required this.onSignIn, required this.openSite, this.changed, this.onWaiting});
+  final AppState state;
+  final TutorSource source;
+  final VoidCallback onSignIn;
+  final void Function(String route, String title) openSite;
+
+  /// Counts up when the requests may have changed somewhere else (a page opened from a notification).
+  final ValueListenable<int>? changed;
+
+  /// A parent: how many of the children's requests wait for their yes (the number on the bar).
+  final void Function(int)? onWaiting;
+  @override
+  State<TutorsTab> createState() => _TutorsTabState();
+}
+
+class _TutorsTabState extends State<TutorsTab> {
+  List<Tutor> _all = const [];
+  List<TutorRequest> _mine = const [], _kids = const [];
+  bool _loading = true, _failed = false;
+  String _subject = '', _mode = '', _asked = '';
+  final _search = TextEditingController();
+
+  AppState get _s => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.changed?.addListener(_again);
+    _load();
+  }
+
+  void _again() {
+    final who = _s.user;
+    if (canAsk(who)) _loadRequests(who!);
+  }
+
+  @override
+  void didUpdateWidget(TutorsTab old) {
+    super.didUpdateWidget(old);
+    // someone else signed in (or out): their own requests, never the last person's
+    if (_asked != (_s.user?.id ?? '')) _load();
+  }
+
+  @override
+  void dispose() {
+    widget.changed?.removeListener(_again);
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final who = _s.user;
+    _asked = who?.id ?? '';
+    setState(() { _loading = _all.isEmpty; _failed = false; _mine = const []; _kids = const []; });
+    try {
+      final all = await widget.source.directory();
+      if (!mounted) return;
+      setState(() { _all = all; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
+      return;
+    }
+    if (canAsk(who)) await _loadRequests(who!);
+  }
+
+  Future<void> _loadRequests(Profile who) async {
+    try {
+      final mine = await widget.source.mine(who), kids = await widget.source.children(who);
+      if (mounted && _s.user?.id == who.id) {
+        setState(() { _mine = mine; _kids = kids; });
+        if (who.role == 'parent') widget.onWaiting?.call(kids.where((r) => r.waitingParent).length);
+      }
+    } catch (_) {
+      // the list of tutors still shows; the requests page says what went wrong when opened
+    }
+  }
+
+  Future<void> _openRequests() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RequestsPage(state: _s, source: widget.source, openSite: widget.openSite)));
+    final who = _s.user;
+    if (mounted && canAsk(who)) await _loadRequests(who!);
+  }
+
+  Future<void> _openTutor(String username) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TutorPage(state: _s, source: widget.source, username: username, onSignIn: widget.onSignIn, openSite: widget.openSite)));
+    final who = _s.user;
+    if (mounted && canAsk(who)) await _loadRequests(who!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _s, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final waiting = _kids.where((r) => r.waitingParent).length;
+    final subjects = [for (final id in tutorSubjectIds) if (_all.any((t) => t.subjects.contains(id))) id];
+    final shown = _all.where((t) => t.matches(_search.text.trim(), _subject, _mode)).toList();
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(s.t('tuFind'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+            if (widget.source.isDemo) _Chip(s.t('sample'), color: _goldInk),
+          ]),
+          Text(s.t('tuFindSub'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+          const SizedBox(height: 12),
+          if (waiting > 0)
+            Card(
+              key: const Key('approve-card'),
+              color: _gold.withValues(alpha: .16),
+              child: ListTile(
+                leading: const Icon(Icons.how_to_reg_outlined, color: _goldInk),
+                title: Text(waiting == 1 ? s.t('nuApproveOne') : '$waiting ${s.t('nuApproveMany')}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openRequests,
+              ),
+            ),
+          if (canAsk(s.user))
+            Card(
+              child: ListTile(
+                key: const Key('my-requests'),
+                leading: const Icon(Icons.inbox_outlined),
+                title: Text(s.t('tuMine')),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (_mine.isNotEmpty) Text('${_mine.length}', style: tt.titleMedium),
+                  const Icon(Icons.chevron_right),
+                ]),
+                onTap: _openRequests,
+              ),
+            ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('tutor-search'),
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: s.t('tuSearch'), isDense: true),
+          ),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, children: [
+            for (final (id, label) in [('', s.t('tuAny')), ('online', s.t('tuOnline')), ('in_person', s.t('tuInPerson'))])
+              ChoiceChip(label: Text(label), selected: _mode == id, onSelected: (_) => setState(() => _mode = id)),
+          ]),
+          if (subjects.length > 1)
+            SizedBox(
+              height: 56,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final id in subjects)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8, top: 4, bottom: 4),
+                    child: FilterChip(label: Text(subjectLabel(s, id)), selected: _subject == id, onSelected: (on) => setState(() => _subject = on ? id : '')),
+                  ),
+              ]),
+            ),
+          const SizedBox(height: 4),
+          if (_loading)
+            const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+          else if (_failed)
+            _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load)
+          else if (shown.isEmpty)
+            Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuNone'), textAlign: TextAlign.center)))
+          else
+            for (final t in shown) _TutorCard(state: s, tutor: t, onTap: () => _openTutor(t.username)),
+          Center(child: TextButton.icon(icon: const Icon(Icons.open_in_new), label: Text(s.t('tuCourses')), onPressed: () => widget.openSite('tutors/courses', s.t('tuCourses')))),
+        ],
+      ),
+    );
+  }
+}
+
+class _Retry extends StatelessWidget {
+  const _Retry({required this.text, required this.again, required this.onPressed});
+  final String text, again;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(children: [Text(text, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton(onPressed: onPressed, child: Text(again))]),
+      );
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip(this.text, {this.color, this.icon});
+  final String text;
+  final Color? color;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) {
+    final base = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
+    // small coloured words stay readable: a darker ink on light cards, a lighter one on dark ones
+    final c = color == null ? base : Color.lerp(base, Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black, Theme.of(context).brightness == Brightness.dark ? .5 : .22)!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 14, color: c), const SizedBox(width: 4)],
+        Flexible(child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w700))),
+      ]),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar(this.tutor, {this.size = 52});
+  final Tutor tutor;
+  final double size;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: CircleAvatar(radius: size / 2, backgroundColor: Color(tutor.color), child: Text(tutor.initial, style: TextStyle(color: Colors.white, fontSize: size * .42, fontWeight: FontWeight.w800))),
+      );
+}
+
+class _Stars extends StatelessWidget {
+  const _Stars(this.state, this.tutor);
+  final AppState state;
+  final Tutor tutor;
+  @override
+  Widget build(BuildContext context) => tutor.stars == null
+      ? const SizedBox.shrink()
+      : Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.star, size: 16, color: _gold),
+          const SizedBox(width: 3),
+          Text('${tutor.stars!.toStringAsFixed(1)} (${tutor.reviews} ${state.t('tuReviews')})', style: Theme.of(context).textTheme.bodySmall),
+        ]);
+}
+
+class _TutorCard extends StatelessWidget {
+  const _TutorCard({required this.state, required this.tutor, required this.onTap});
+  final AppState state;
+  final Tutor tutor;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, t = tutor;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _Avatar(t),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(child: Text(t.name, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                if (t.verified) Padding(padding: const EdgeInsets.only(left: 6), child: Semantics(label: state.t('tuVerified'), child: const Icon(Icons.verified, size: 18, color: _green))),
+              ]),
+              if (t.headline.isNotEmpty) Text(t.headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 6, runSpacing: 4, children: [for (final id in t.subjects.take(3)) _Chip(subjectLabel(state, id), color: cs.primary)]),
+              const SizedBox(height: 6),
+              Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                _Stars(state, t),
+                Text([if (t.online) state.t('tuOnline'), if (t.inPerson) state.t('tuInPerson')].join(' · '), style: tt.bodySmall),
+                if (t.rateNote.isNotEmpty) Text(t.rateNote, style: tt.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+              ]),
+            ])),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// One tutor: who they are, how they teach, what families say, and the button to ask.
+class TutorPage extends StatefulWidget {
+  const TutorPage({super.key, required this.state, required this.source, required this.username, required this.onSignIn, required this.openSite});
+  final AppState state;
+  final TutorSource source;
+  final String username;
+  final VoidCallback onSignIn;
+  final void Function(String route, String title) openSite;
+  @override
+  State<TutorPage> createState() => _TutorPageState();
+}
+
+class _TutorPageState extends State<TutorPage> {
+  Tutor? _t;
+  bool _loading = true, _failed = false;
+  AppState get _s => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _failed = false; });
+    try {
+      final t = await widget.source.page(widget.username);
+      if (mounted) setState(() { _t = t; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
+    }
+  }
+
+  Future<void> _ask(Tutor t) async {
+    final who = _s.user;
+    if (who == null) return;
+    final rules = await widget.source.familyRules();
+    if (!mounted) return;
+    final status = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => AskSheet(state: _s, source: widget.source, tutor: t, who: who, rules: rules),
+    );
+    if (status == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_s.t(status == 'waiting_parent' ? 'tuSentParent' : 'tuSent'))));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RequestsPage(state: _s, source: widget.source, openSite: widget.openSite)));
+  }
+
+  Future<void> _share(Tutor t) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final url = shareUrlFor('${AppConfig.siteUrl}/#tutor/${t.username}');
+    if (url == null) return;
+    try {
+      await _s.sharer.share('${t.name}\n$url');
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(_s.t('shareFailed'))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _s, t = _t, who = s.user;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t?.name ?? s.t('barTutors')),
+        actions: [if (t != null) IconButton(key: const Key('share-tutor'), tooltip: s.t('share'), icon: const Icon(Icons.share_outlined), onPressed: () => _share(t))],
+      ),
+      body: SafeArea(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _failed
+                ? Center(child: _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load))
+                : t == null
+                    // a shared link to a tutor who has since stopped, or a mistyped one
+                    ? Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(s.t('tuNotListed'), textAlign: TextAlign.center)))
+                    : _body(context, t),
+      ),
+      bottomNavigationBar: t == null || (who != null && !canAsk(who))
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton.icon(
+                  key: const Key('ask-tutor'),
+                  icon: Icon(who == null ? Icons.login : Icons.send),
+                  label: Text(s.t(who == null ? 'tuSignIn' : 'tuAsk')),
+                  onPressed: who == null
+                      ? () { Navigator.of(context).popUntil((r) => r.isFirst); widget.onSignIn(); }
+                      : () => _ask(t),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _body(BuildContext context, Tutor t) {
+    final s = _s, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    Widget section(String key, List<Widget> children) => Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(s.t(key), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)), const SizedBox(height: 6), ...children]),
+        );
+    Widget chips(List<String> list) => Wrap(spacing: 6, runSpacing: 6, children: [for (final x in list) _Chip(x, color: cs.primary)]);
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _Avatar(t, size: 68),
+        const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t.name, style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          if (t.headline.isNotEmpty) Text(t.headline, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            if (t.verified) _Chip(s.t('tuVerified'), color: _green, icon: Icons.verified),
+            _Stars(s, t),
+          ]),
+        ])),
+      ]),
+      if (t.bio.isNotEmpty) section('tuAbout', [Text(t.bio)]),
+      if (t.subjects.isNotEmpty) section('tuSubjects', [chips([for (final id in t.subjects) subjectLabel(s, id)])]),
+      if (t.grades.isNotEmpty) section('tuGrades', [chips(t.grades)]),
+      if (t.languages.isNotEmpty) section('tuLanguages', [chips(t.languages)]),
+      section('tuHow', [Text([if (t.online) s.t('tuOnline'), if (t.inPerson) '${s.t('tuInPerson')}${t.areas.isEmpty ? '' : ': ${t.areas}'}'].join('\n'))]),
+      if (t.rateNote.isNotEmpty) section('tuPrice', [Text(t.rateNote, style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w700)), Text(s.t('tuPriceHint'), style: tt.bodySmall)]),
+      if (t.reviewList.isNotEmpty)
+        section('tuReviewList', [
+          for (final r in t.reviewList.take(20))
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Semantics(label: '${r.stars}/5', child: Row(children: [for (var i = 0; i < 5; i++) Icon(i < r.stars ? Icons.star : Icons.star_border, size: 16, color: _gold)])),
+                  if (r.comment.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(r.comment)),
+                  Text([r.author, _day(r.at)].where((x) => x.isNotEmpty).join(' · '), style: tt.bodySmall),
+                ]),
+              ),
+            ),
+        ]),
+    ]);
+  }
+}
+
+/// The request form. It returns the new request's state, or nothing when closed.
+class AskSheet extends StatefulWidget {
+  const AskSheet({super.key, required this.state, required this.source, required this.tutor, required this.who, required this.rules});
+  final AppState state;
+  final TutorSource source;
+  final Tutor tutor;
+  final Profile who;
+  final String rules;
+  @override
+  State<AskSheet> createState() => _AskSheetState();
+}
+
+class _AskSheetState extends State<AskSheet> {
+  late String _subject = widget.tutor.subjects.isEmpty ? '' : widget.tutor.subjects.first;
+  late String _mode = widget.tutor.online ? 'online' : (_parent && widget.tutor.inPerson ? 'in_person' : '');
+  late final _name = TextEditingController(text: _parent ? '' : widget.who.firstName);
+  final _area = TextEditingController(), _times = TextEditingController(), _message = TextEditingController();
+  late String _grade = _parent ? '' : _gradeFor(widget.who.grade);
+  bool _agree = false, _busy = false;
+  String _error = '';
+
+  bool get _parent => widget.who.role == 'parent';
+  static const _grades = ['KG', 'Grade 1-4', 'Grade 5-8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'University'];
+  static String _gradeFor(String g) => _grades.firstWhere((x) => x == g || x == 'Grade $g', orElse: () => '');
+
+  @override
+  void dispose() {
+    for (final c in [_name, _area, _times, _message]) { c.dispose(); }
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final s = widget.state;
+    final problem = _subject.isEmpty ? 'tuNeedSubject' : (_parent && _name.text.trim().isEmpty ? 'tuNeedName' : (!_agree ? 'tuNeedAgree' : ''));
+    if (problem.isNotEmpty || _mode.isEmpty) {
+      setState(() => _error = s.t(problem.isEmpty ? 'tuParentMode' : problem));
+      return;
+    }
+    setState(() { _busy = true; _error = ''; });
+    try {
+      final status = await widget.source.ask(widget.who, RequestDraft(
+          tutorId: widget.tutor.id, subject: subjectLabel(s, _subject), mode: _mode, area: _area.text.trim(), learnerName: _name.text.trim(), learnerGrade: _grade, times: _times.text.trim(), message: _message.text.trim(), agree: _agree));
+      if (mounted) Navigator.of(context).pop(status);
+    } catch (e) {
+      if (mounted) setState(() { _busy = false; _error = e is ActionFailure ? e.message : s.t('tuLoadError'); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state, t = widget.tutor, tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .92,
+        maxChildSize: .95,
+        builder: (context, scroll) => ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+          SheetHeader(icon: Icons.person_search, title: '${s.t('tuAsk')}: ${t.name}'),
+          const SizedBox(height: 14),
+          DropdownButtonFormField<String>(
+            key: const Key('ask-subject'),
+            initialValue: _subject.isEmpty ? null : _subject,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: s.t('tuSubject')),
+            items: [for (final id in t.subjects) DropdownMenuItem(value: id, child: Text(subjectLabel(s, id)))],
+            onChanged: (v) => setState(() => _subject = v ?? ''),
+          ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 4, children: [
+            if (t.online) ChoiceChip(label: Text(s.t('tuOnline')), selected: _mode == 'online', onSelected: (_) => setState(() => _mode = 'online')),
+            if (t.inPerson) ChoiceChip(label: Text(s.t('tuInPerson')), selected: _mode == 'in_person', onSelected: _parent ? (_) => setState(() => _mode = 'in_person') : null),
+          ]),
+          if (t.inPerson && !_parent) Text(s.t('tuParentMode'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          if (_mode == 'in_person') ...[
+            const SizedBox(height: 10),
+            TextField(controller: _area, maxLength: 120, decoration: InputDecoration(labelText: s.t('tuArea'), counterText: '')),
+          ],
+          const SizedBox(height: 10),
+          TextField(key: const Key('ask-name'), controller: _name, maxLength: 40, decoration: InputDecoration(labelText: s.t(_parent ? 'tuChildName' : 'tuMyName'), counterText: '')),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _grade.isEmpty ? null : _grade,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: s.t('tuGrade')),
+            items: [for (final g in _grades) DropdownMenuItem(value: g, child: Text(g))],
+            onChanged: (v) => setState(() => _grade = v ?? ''),
+          ),
+          const SizedBox(height: 10),
+          TextField(controller: _times, maxLength: 300, decoration: InputDecoration(labelText: s.t('tuTimes'), counterText: '')),
+          const SizedBox(height: 10),
+          TextField(controller: _message, maxLength: 1000, minLines: 2, maxLines: 5, decoration: InputDecoration(labelText: s.t('tuHelp'), counterText: '')),
+          const SizedBox(height: 6),
+          InfoBox(title: s.t('tuRules'), icon: Icons.shield_outlined, child: Text(widget.rules, style: tt.bodySmall)),
+          CheckboxListTile(
+            key: const Key('ask-agree'),
+            value: _agree,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(s.t('tuAgree')),
+            onChanged: (v) => setState(() => _agree = v ?? false),
+          ),
+          if (widget.who.role == 'student') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('tuChildNote'), style: tt.bodySmall?.copyWith(fontWeight: FontWeight.w700))),
+          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Semantics(liveRegion: true, child: Text(_error, style: TextStyle(color: cs.error)))),
+          FilledButton(key: const Key('ask-send'), onPressed: _busy ? null : _send, child: Text(s.t('tuSendAsk'))),
+        ]),
+      ),
+    );
+  }
+}
+
+String _statusText(AppState s, String status, {bool parent = false}) => switch (status) {
+      'waiting_parent' => s.t('tuWaitingParent'),
+      'requested' => s.t('tuWaiting'),
+      'accepted' => s.t('tuAccepted'),
+      'declined' => s.t('tuDeclined'),
+      'cancelled' => s.t('tuCancelled'),
+      'completed' => s.t('tuFinished'),
+      'parent_declined' => s.t(parent ? 'tuYouSaidNo' : 'tuParentSaidNo'),
+      _ => status,
+    };
+
+Color? _statusColor(String status) => switch (status) {
+      'waiting_parent' || 'requested' => _goldInk,
+      'accepted' => _green,
+      'declined' || 'parent_declined' => _clay,
+      _ => null,
+    };
+
+/// A family's requests: the children's ones waiting for a yes first, then the person's own.
+class RequestsPage extends StatefulWidget {
+  const RequestsPage({super.key, required this.state, required this.source, required this.openSite});
+  final AppState state;
+  final TutorSource source;
+  final void Function(String route, String title) openSite;
+  @override
+  State<RequestsPage> createState() => _RequestsPageState();
+}
+
+class _RequestsPageState extends State<RequestsPage> {
+  List<TutorRequest> _mine = const [], _kids = const [];
+  bool _loading = true, _failed = false;
+  String _busy = '';
+  AppState get _s => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final who = _s.user;
+    if (who == null) return;
+    setState(() { _failed = false; });
+    try {
+      // a copy, so it can be sorted (a source may hand back a list that cannot change)
+      final mine = await widget.source.mine(who), kids = [...await widget.source.children(who)];
+      if (!mounted) return;
+      kids.sort((a, b) => (b.waitingParent ? 1 : 0) - (a.waitingParent ? 1 : 0));
+      setState(() { _mine = mine; _kids = kids; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
+    }
+  }
+
+  Future<void> _do(String id, Future<void> Function() run, {String? done}) async {
+    setState(() => _busy = id);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await run();
+      if (done != null) messenger.showSnackBar(SnackBar(content: Text(done)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e is ActionFailure ? e.message : _s.t('tuLoadError'))));
+    }
+    if (!mounted) return;
+    setState(() => _busy = '');
+    await _load();
+  }
+
+  Future<void> _cancel(TutorRequest r) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        content: Text(_s.t('tuCancelAsk')),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(_s.t('tuKeep'))),
+          FilledButton(onPressed: () => Navigator.of(c).pop(true), child: Text(_s.t('tuCancelYes'))),
+        ],
+      ),
+    );
+    if (sure == true) await _do(r.id, () => widget.source.cancel(r.id));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _s, tt = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.t('tuMine'))),
+      body: SafeArea(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _failed
+                ? Center(child: _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load))
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+                      if (_kids.isNotEmpty) ...[
+                        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('tuKids'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                        for (final r in _kids) _card(context, r, parent: true),
+                        const SizedBox(height: 8),
+                      ],
+                      for (final r in _mine) _card(context, r),
+                      if (_mine.isEmpty && _kids.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuNothing'), textAlign: TextAlign.center))),
+                    ]),
+                  ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, TutorRequest r, {bool parent = false}) {
+    final s = _s, tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
+    final busy = _busy == r.id;
+    Widget line(String label, String value) => value.isEmpty
+        ? const SizedBox.shrink()
+        : Padding(padding: const EdgeInsets.only(top: 4), child: Text.rich(TextSpan(children: [TextSpan(text: '$label: ', style: TextStyle(color: cs.onSurfaceVariant)), TextSpan(text: value)])));
+    return Card(
+      key: Key('request-${r.id}'),
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            _Chip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
+            _Chip(_statusText(s, r.status, parent: parent), color: _statusColor(r.status)),
+            Text(_day(r.createdAt), style: tt.bodySmall),
+          ]),
+          line(s.t('tuWithTutor'), r.tutorName),
+          if (parent) line(s.t('tuChild'), [r.childName.isEmpty ? r.learnerName : r.childName, r.learnerGrade].where((x) => x.isNotEmpty).join(' · ')),
+          line(s.t('tuWhen'), r.times),
+          if (r.message.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('“${r.message}”', style: const TextStyle(fontStyle: FontStyle.italic))),
+          line(s.t('tuTutorWrote'), r.tutorNote),
+          if (parent && r.waitingParent) ...[
+            Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.t('tuTutorSees'), style: tt.bodySmall)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 10, runSpacing: 6, children: [
+              FilledButton(key: Key('yes-${r.id}'), onPressed: busy ? null : () => _do(r.id, () => widget.source.answerChild(r.id, true), done: s.t('tuSentToTutor')), child: Text(s.t('tuYes'))),
+              OutlinedButton(key: Key('no-${r.id}'), onPressed: busy ? null : () => _do(r.id, () => widget.source.answerChild(r.id, false), done: s.t('tuNotSent')), child: Text(s.t('tuNo'))),
+            ]),
+          ],
+          if (!parent) ...[
+            if (r.waitingParent) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.t('tuParentFirst'), style: tt.bodySmall)),
+            Wrap(spacing: 10, runSpacing: 6, children: [
+              if (r.waitingParent) TextButton.icon(icon: const Icon(Icons.family_restroom), label: Text(s.t('tuLinkParent')), onPressed: () => widget.openSite('my/home/family', s.t('tuLinkParent'))),
+              if (r.canMessage) TextButton.icon(key: Key('talk-${r.id}'), icon: const Icon(Icons.chat_bubble_outline), label: Text(s.t('tuMessages')),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ThreadPage(state: s, source: widget.source, request: r)))),
+              if (r.status == 'completed') TextButton.icon(icon: const Icon(Icons.star_outline), label: Text(s.t('tuReview')), onPressed: () => widget.openSite('my/tutors/mine', s.t('tuMine'))),
+              if (r.canCancel) TextButton(key: Key('cancel-${r.id}'), onPressed: busy ? null : () => _cancel(r), child: Text(s.t('cancel'))),
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// The conversation of one accepted request.
+class ThreadPage extends StatefulWidget {
+  const ThreadPage({super.key, required this.state, required this.source, required this.request});
+  final AppState state;
+  final TutorSource source;
+  final TutorRequest request;
+  @override
+  State<ThreadPage> createState() => _ThreadPageState();
+}
+
+class _ThreadPageState extends State<ThreadPage> {
+  List<TutorMessage> _all = const [];
+  bool _loading = true, _failed = false, _sending = false;
+  final _text = TextEditingController();
+  AppState get _s => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final m = await widget.source.messages(widget.request.id);
+      if (mounted) setState(() { _all = m; _loading = false; _failed = false; });
+    } catch (_) {
+      if (mounted) setState(() { _failed = true; _loading = false; });
+    }
+  }
+
+  Future<void> _send() async {
+    final body = _text.text.trim(), who = _s.user;
+    if (body.isEmpty || who == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _sending = true);
+    try {
+      await widget.source.send(who, widget.request.id, body);
+      _text.clear();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e is ActionFailure ? e.message : _s.t('tuLoadError'))));
+    }
+    if (!mounted) return;
+    setState(() => _sending = false);
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _s, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, me = s.user?.id;
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.request.tutorName.isEmpty ? s.t('tuMessages') : widget.request.tutorName), actions: [
+        IconButton(tooltip: s.t('retry'), icon: const Icon(Icons.refresh), onPressed: _load),
+      ]),
+      body: SafeArea(
+        child: Column(children: [
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _failed
+                    ? Center(child: _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load))
+                    : _all.isEmpty
+                        ? Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(s.t('tuSayHello'), textAlign: TextAlign.center)))
+                        : ListView(
+                            reverse: true,
+                            padding: const EdgeInsets.all(12),
+                            children: [
+                              for (final m in _all.reversed)
+                                Align(
+                                  alignment: m.senderId == me ? Alignment.centerRight : Alignment.centerLeft,
+                                  child: Container(
+                                    constraints: const BoxConstraints(maxWidth: 300),
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(color: m.senderId == me ? cs.primary.withValues(alpha: .16) : cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(14)),
+                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(m.body), Text(_day(m.at), style: tt.labelSmall)]),
+                                  ),
+                                ),
+                            ],
+                          ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(children: [
+              const Icon(Icons.shield_outlined, size: 16),
+              const SizedBox(width: 6),
+              Expanded(child: Text(s.t('tuNoAddress'), style: tt.bodySmall)),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            child: Row(children: [
+              Expanded(child: TextField(key: const Key('message-box'), controller: _text, maxLength: 2000, minLines: 1, maxLines: 4, decoration: InputDecoration(labelText: s.t('tuWrite'), counterText: ''))),
+              const SizedBox(width: 8),
+              IconButton.filled(key: const Key('message-send'), tooltip: s.t('send'), onPressed: _sending ? null : _send, icon: const Icon(Icons.send)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}

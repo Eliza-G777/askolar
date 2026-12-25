@@ -51,7 +51,7 @@ Future<void> main() async {
 }
 
 class AskolarApp extends StatelessWidget {
-  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
+  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.liveTutors, this.demoTutors, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SiteBuilder siteBuilder;
@@ -59,6 +59,7 @@ class AskolarApp extends StatelessWidget {
   final NoticeSource? liveNotices, demoNotices;
   final FamilySource? liveFamily, demoFamily;
   final TeacherSource? liveTeacher, demoTeacher;
+  final TutorSource? liveTutors, demoTutors;
   final Future<String> Function()? loadSims;
   final RequestBadge? requestBadge;
   final RouteTable? routes;
@@ -74,7 +75,7 @@ class AskolarApp extends StatelessWidget {
           theme: askolarTheme(Brightness.light),
           darkTheme: askolarTheme(Brightness.dark),
           themeMode: state.themeMode,
-          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices, liveFamily: liveFamily, demoFamily: demoFamily, liveTeacher: liveTeacher, demoTeacher: demoTeacher, loadSims: loadSims, requestBadge: requestBadge, routes: routes, linkStream: linkStream, initialLink: initialLink),
+          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices, liveFamily: liveFamily, demoFamily: demoFamily, liveTeacher: liveTeacher, demoTeacher: demoTeacher, liveTutors: liveTutors, demoTutors: demoTutors, loadSims: loadSims, requestBadge: requestBadge, routes: routes, linkStream: linkStream, initialLink: initialLink),
         ),
       );
 }

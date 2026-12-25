@@ -47,6 +47,8 @@
 - **Not covered:** asking for a place in a tutor's online course works as before (parents are told and can stop it).
 - **Tests:** `tests/sql/tutor_parent_ok_test.sql` (a tutor cannot read, name, answer or message an unapproved request), the tutor browser test walks the whole flow, and a phone app test covers the parent's line. `next_up_test.sql` and `notifications_v2_test.sql` now put the newest function versions back after re-running an older migration.
 
+**Phase 8 (first part): find a tutor, in the phone app's own screens.** Search and filter the checked tutors; a tutor's page with reviews; asking for sessions, with the safety rules; your requests and their state; a parent's "Yes, send it" or "Say no" for a child's request; and the messages of an accepted request. Shared and notification links (`#tutor/<name>`, `#tutors`, `#my/tutors/mine`) open these screens. A parent's Tutors tab shows how many requests wait, in the app and on the website's phone bar. Writing a review and tutor courses still open the website. Without a live project the app shows sample tutors, marked "Sample". Sessions, a timetable and fees are not built yet.
+
 **A secret key can no longer ship unnoticed.** A new CI step reads everything a browser or a phone receives (the website's files and built copy, the phone app, the Capacitor shell, the shared contracts) and fails on a service or secret key, a private key, a database password or a bot token. The public key is allowed, as it is meant to be public. Today it finds none. Run it with `node tools/check-secrets.mjs`.
 
 **Phase 1, part (c): notifications in your language, with settings, and "open on a computer".** Migration `20270101120000_askolar_notifications_v2.sql` (for the owner to apply; not run on any live project).

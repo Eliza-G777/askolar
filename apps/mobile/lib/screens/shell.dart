@@ -22,6 +22,7 @@ import 'learn.dart';
 import 'notices.dart';
 import 'search.dart';
 import 'teacher.dart';
+import 'tutors.dart';
 import 'site_tab.dart';
 
 /// Lets the Back button go back inside an embedded website page before it leaves the tab.
@@ -35,7 +36,7 @@ class SiteBack {
 typedef SiteBuilder = Widget Function(String url, AppState state, SiteBack back);
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.demoCompete, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
+  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.demoCompete, this.liveTutors, this.demoTutors, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SchoolWorkSource? liveWork, demoWork;
@@ -43,6 +44,7 @@ class Shell extends StatefulWidget {
   final CompeteSource? liveCompete, demoCompete;
   final FamilySource? liveFamily, demoFamily;
   final TeacherSource? liveTeacher, demoTeacher;
+  final TutorSource? liveTutors, demoTutors;
   final Future<String> Function()? loadSims;
   final RequestBadge? requestBadge;
   final SiteBuilder siteBuilder;
@@ -71,6 +73,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   late final SchoolWorkSource _demoWork = widget.demoWork ?? DemoSchoolWork();
   late final CompeteSource _liveCompete = widget.liveCompete ?? LiveCompete();
   late final CompeteSource _demoCompete = widget.demoCompete ?? DemoCompete();
+  late final TutorSource _liveTutors = widget.liveTutors ?? LiveTutors();
+  late final TutorSource _demoTutors = widget.demoTutors ?? DemoTutors();
+  /// Counts up when requests may have changed on a page opened over the Tutors place, so it reads them again.
+  final _tutorsChanged = ValueNotifier<int>(0);
+  TutorSource get _tutorSource => tutorSourceFor(_liveTutors, _demoTutors);
   final _back = <String, SiteBack>{};
   final _learnRequests = ValueNotifier<ViewRequest?>(null);
   late final RouteTable _routes = widget.routes ?? RouteTable.empty;
@@ -96,6 +103,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     widget.state.removeListener(_onState);
     _links?.cancel();
     _learnRequests.dispose();
+    _tutorsChanged.dispose();
     _badges.dispose();
     _fade.dispose();
     super.dispose();
@@ -122,12 +130,20 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     }
   }
 
-  /// A tutor's Requests place shows how many requests wait. (Learn and Classes get theirs from their own screens as they load.)
+  /// A tutor's Requests place shows how many requests wait; a parent's Tutors place, how many of their children's requests wait
+  /// for a yes. (Learn and Classes get theirs from their own screens as they load.)
   void _loadBadges() {
     final u = widget.state.user;
-    if (u == null || u.role != 'tutor') return;
+    if (u == null) return;
+    // an answer that arrives after someone else signed in is dropped
+    void put(String key, int n) { if (widget.state.user?.id == u.id) _badge(key, n); }
+    if (u.role == 'parent') {
+      _tutorSource.children(u).then((k) => put('tutors', k.where((r) => r.waitingParent).length)).catchError((_) {});
+      return;
+    }
+    if (u.role != 'tutor') return;
     final src = widget.requestBadge ?? (AppConfig.live ? LiveRequestBadge() : DemoRequestBadge());
-    src.waiting(u).then((n) => _badge('requests', n)).catchError((_) {});
+    src.waiting(u).then((n) => put('requests', n)).catchError((_) {});
   }
 
   void _badge(String key, int n) {
@@ -183,6 +199,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage, initialId: id, initialTab: tab)));
   }
 
+  /// A page opened over the Tutors place (from a link or a notification), then the place reads the requests again.
+  Future<void> _pushTutors(Widget page) async {
+    HapticFeedback.selectionClick();
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    if (!mounted) return;
+    _tutorsChanged.value++;
+    _loadBadges();
+  }
+
   /// Search: what a result opens goes through the same door as every other link.
   void _openSearch() {
     HapticFeedback.selectionClick();
@@ -233,6 +258,14 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         }
       case 'books': toRoot(); _goKey('books');
       case 'account': toRoot(); _goKey('account');
+      case 'tutors' || 'tutor-requests':
+        // A tutor's, a teacher's or a school's tutor pages are their own pages of the website.
+        if (_indexOf('tutors') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+        toRoot();
+        _goKey('tutors');
+        if (l.app == 'tutor-requests' && canAsk(widget.state.user)) _pushTutors(RequestsPage(state: widget.state, source: _tutorSource, openSite: _openPage));
+      case 'tutor':
+        _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: l.args['username'] ?? '', onSignIn: () => _goKey('account'), openSite: _openPage));
       case 'compete': _openCompete(tab: l.args['tab']);
       case 'competition': _openCompete(id: l.args['id']);
       case 'notifications': _openNotices();
@@ -262,6 +295,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.compete:
         return CompetePage(state: s, source: competeSourceFor(_liveCompete, _demoCompete), openSite: _openPage, embedded: true);
+      case BarKind.tutors:
+        // Read only when first opened: the list is a call to the server, and many visits never look for a tutor.
+        if (!_visited.contains(i)) return const SizedBox.shrink();
+        return TutorsTab(state: s, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, changed: _tutorsChanged, onWaiting: (n) => _badge('tutors', n));
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:
@@ -288,7 +325,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           notices: noticeSourceFor(s, _live, _demo),
           openNotices: _openNotices,
           openSearch: _openSearch,
-          onShare: item.kind == BarKind.site && shareUrlFor('${AppConfig.siteUrl}/${item.route}') != null
+          onShare: (item.kind == BarKind.site || item.kind == BarKind.tutors) && shareUrlFor('${AppConfig.siteUrl}/${item.route}') != null
               ? (bc) => _sharePage(button: bc, state: s, pageUrl: '${AppConfig.siteUrl}/${item.route}', back: _back.putIfAbsent(item.key, SiteBack.new), title: s.t(item.label))
               : null,
         ),

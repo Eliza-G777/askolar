@@ -996,3 +996,196 @@ class DemoRequestBadge implements RequestBadge {
   @override
   Future<int> waiting(Profile tutor) async => 1;
 }
+
+/// The rules a family reads before asking (the website shows the same text; the team can change it on the website).
+const defaultFamilyRules = '1. Students can ask for online sessions. In-person sessions are asked for by a parent.\n'
+    '2. Write only your area (town or sub-city) here, never your home address. Agree on in-person details with the tutor by phone.\n'
+    '3. For a session with a child, a parent or another adult is at home, or you meet in a public place.\n'
+    '4. Tell the Askolar team at once about anything that worries you (use Report).\n'
+    '5. The Askolar team can read messages to keep children safe.';
+
+/// Tutors: the public list and pages, a family's requests and the conversation once a tutor accepts. The database decides who sees what;
+/// a child's request waits for a parent there, not only on these screens.
+abstract class TutorSource {
+  bool get isDemo;
+  Future<List<Tutor>> directory();
+  Future<Tutor?> page(String username);
+  Future<String> familyRules();
+  /// The person's own requests, newest first.
+  Future<List<TutorRequest>> mine(Profile who);
+  /// A parent's children's requests that needed a parent's yes.
+  Future<List<TutorRequest>> children(Profile who);
+  /// Asks a tutor and returns the new request's state ("requested", or "waiting_parent" for a child).
+  Future<String> ask(Profile who, RequestDraft d);
+  Future<void> cancel(String requestId);
+  Future<void> answerChild(String requestId, bool yes);
+  Future<List<TutorMessage>> messages(String requestId);
+  Future<void> send(Profile who, String requestId, String body);
+}
+
+class LiveTutors implements TutorSource {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+
+  Future<T> _say<T>(Future<T> Function() run) async {
+    try {
+      return await run();
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<List<Tutor>> directory() => _say(() async {
+        final r = await _c.rpc('tutor_directory') as List? ?? const [];
+        return [for (final x in r) Tutor.fromJson((x as Map).cast<String, dynamic>())];
+      });
+
+  @override
+  Future<Tutor?> page(String username) => _say(() async {
+        final r = await _c.rpc('tutor_page', params: {'p_username': username});
+        return r == null ? null : Tutor.fromJson((r as Map).cast<String, dynamic>());
+      });
+
+  @override
+  Future<String> familyRules() async {
+    try {
+      final r = await _c.from('app_settings').select('value').eq('key', 'tutors').maybeSingle();
+      final text = '${(r?['value'] as Map?)?['family_rules'] ?? ''}';
+      return text.trim().isEmpty ? defaultFamilyRules : text;
+    } catch (_) {
+      return defaultFamilyRules;
+    }
+  }
+
+  /// The tutors' names (a child's name arrives shortened for others; the database decides).
+  Future<List<TutorRequest>> _named(List<dynamic> rows) async {
+    final list = [for (final x in rows) TutorRequest.fromJson((x as Map).cast<String, dynamic>())];
+    if (list.isEmpty) return list;
+    try {
+      final people = await _c.rpc('tutor_request_people', params: {'p_ids': {for (final r in list) r.tutorId}.toList()}) as List;
+      final names = {for (final p in people.cast<Map<String, dynamic>>()) '${p['id']}': '${p['name'] ?? ''}'};
+      final users = {for (final t in await directory()) t.id: t.username};
+      return [for (final r in list) r.copyWith(tutorName: names[r.tutorId], tutorUsername: users[r.tutorId])];
+    } catch (_) {
+      return list;
+    }
+  }
+
+  @override
+  Future<List<TutorRequest>> mine(Profile who) => _say(() async => _named(await _c.from('tutor_requests').select('*').eq('requester_id', who.id).order('created_at', ascending: false).limit(100)));
+
+  @override
+  Future<List<TutorRequest>> children(Profile who) async {
+    if (who.role != 'parent') return const [];
+    try {
+      final fam = await _c.rpc('my_family');
+      final kids = {for (final k in ((fam as Map?)?['children'] as List? ?? const [])) '${(k as Map)['id']}': '${k['full_name'] ?? ''}'};
+      if (kids.isEmpty) return const [];
+      final rows = await _c.from('tutor_requests').select('*').inFilter('requester_id', kids.keys.toList()).eq('needs_parent', true).order('created_at', ascending: false).limit(100);
+      return [for (final r in await _named(rows)) r.copyWith(childName: kids[r.requesterId])];
+    } on PostgrestException catch (e) {
+      // a database that has not had the parent step added yet has no such column: there is nothing to approve
+      if (e.code == '42703' || e.message.contains('needs_parent')) return const [];
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<String> ask(Profile who, RequestDraft d) => _say(() async {
+        final id = await _c.rpc('request_tutor', params: {
+          'p_tutor': d.tutorId, 'p_subject': d.subject, 'p_mode': d.mode, 'p_area': d.area, 'p_times': d.times, 'p_message': d.message,
+          'p_learner_name': d.learnerName, 'p_learner_grade': d.learnerGrade, 'p_agree': d.agree,
+        });
+        final row = await _c.from('tutor_requests').select('status').eq('id', '$id').maybeSingle();
+        return '${row?['status'] ?? 'requested'}';
+      });
+
+  @override
+  Future<void> cancel(String requestId) => _say(() async => _c.rpc('set_tutor_request', params: {'p_id': requestId, 'p_status': 'cancelled', 'p_note': ''}));
+  @override
+  Future<void> answerChild(String requestId, bool yes) => _say(() async => _c.rpc('answer_child_tutor_request', params: {'p_id': requestId, 'p_ok': yes}));
+
+  @override
+  Future<List<TutorMessage>> messages(String requestId) => _say(() async {
+        final rows = await _c.from('tutor_messages').select('id,sender_id,body,created_at').eq('request_id', requestId).order('created_at').limit(500);
+        return [for (final m in rows) TutorMessage(id: '${m['id']}', senderId: '${m['sender_id']}', body: '${m['body'] ?? ''}', at: DateTime.tryParse('${m['created_at'] ?? ''}')?.toLocal())];
+      });
+
+  @override
+  Future<void> send(Profile who, String requestId, String body) => _say(() async => _c.from('tutor_messages').insert({'request_id': requestId, 'body': body}));
+}
+
+/// Labelled sample tutors and requests, kept in memory only, for the app when it is not connected. It follows the same rules as the database.
+class DemoTutors implements TutorSource {
+  DemoTutors([DateTime? now]) : _now = now ?? DateTime.now() {
+    _requests = [
+      TutorRequest(id: 'demo-ask-1', tutorId: 't1', requesterId: 'k1', subject: 'Physics', mode: 'online', status: 'waiting_parent', learnerName: 'Liya', learnerGrade: 'Grade 11', times: 'Saturday mornings',
+          message: 'I find projectile motion hard.', createdAt: _now.subtract(const Duration(hours: 3)), tutorName: 'Mekdes Alemu', tutorUsername: 'mekdes', childName: 'Liya Tesfaye'),
+      // the sample parent's own request, already accepted, so a conversation can be seen
+      TutorRequest(id: 'demo-ask-0', tutorId: 't2', requesterId: 'demo-parent', subject: 'Chemistry', mode: 'online', status: 'accepted', learnerName: 'Liya', learnerGrade: 'Grade 11', times: 'Sunday afternoons',
+          createdAt: _now.subtract(const Duration(days: 5)), tutorNote: 'Sunday at 3 works for me.', tutorName: 'Dawit Tesfaye', tutorUsername: 'dawit.t'),
+    ];
+    _messages['demo-ask-0'] = [TutorMessage(id: 'm0', senderId: 't2', body: 'Hello! Which chapter is Liya working on?', at: _now.subtract(const Duration(days: 4)))];
+  }
+  final DateTime _now;
+  late List<TutorRequest> _requests;
+  final Map<String, List<TutorMessage>> _messages = {};
+  var _n = 1;
+
+  static const tutors = [
+    Tutor(id: 't1', username: 'mekdes', name: 'Mekdes Alemu', headline: 'Maths and physics for grades 9 to 12', bio: 'I studied physics at Bahir Dar University and have helped students prepare for the national exam for five years.',
+        subjects: ['math', 'physics'], grades: ['Grade 11', 'Grade 12'], languages: ['Amharic', 'English'], online: true, inPerson: true, areas: 'Bahir Dar', rateNote: 'About 250 birr an hour', verified: true, stars: 4.8, reviews: 6,
+        color: 0xFF0F5A3D, reviewList: [TutorReview(stars: 5, comment: 'Very clear and patient.', author: 'Abebe K.')]),
+    Tutor(id: 't2', username: 'dawit.t', name: 'Dawit Tesfaye', headline: 'Chemistry and biology, online', bio: 'Chemistry teacher for eight years. I like using Askolar labs in sessions.',
+        subjects: ['chemistry', 'biology'], grades: ['Grade 9', 'Grade 10'], languages: ['Amharic', 'Afaan Oromoo'], online: true, inPerson: false, verified: true, stars: 4.6, reviews: 3, color: 0xFFB5452F),
+    Tutor(id: 't3', username: 'demo.tutor', name: 'Meseret Alem', headline: 'National exam preparation', bio: 'I help with past papers and study plans.',
+        subjects: ['exam-prep', 'english'], grades: ['Grade 12'], languages: ['Amharic', 'English'], online: true, inPerson: true, areas: 'Addis Ababa', verified: true, color: 0xFF7A4A9E),
+  ];
+
+  @override
+  bool get isDemo => true;
+  @override
+  Future<List<Tutor>> directory() async => tutors;
+  @override
+  Future<Tutor?> page(String username) async => tutors.where((t) => t.username == username).firstOrNull;
+  @override
+  Future<String> familyRules() async => defaultFamilyRules;
+  @override
+  Future<List<TutorRequest>> mine(Profile who) async => [for (final r in _requests) if (r.requesterId == who.id) r];
+  @override
+  Future<List<TutorRequest>> children(Profile who) async => who.role != 'parent' ? const [] : [for (final r in _requests) if (r.childName.isNotEmpty) r];
+
+  @override
+  Future<String> ask(Profile who, RequestDraft d) async {
+    final t = tutors.where((x) => x.id == d.tutorId).firstOrNull;
+    if (t == null) throw const ActionFailure('This tutor is not available');
+    if (!d.agree) throw const ActionFailure('Read and accept the safety rules first');
+    if (d.mode == 'in_person' && who.role != 'parent') throw const ActionFailure('In-person sessions are asked for by a parent. Ask a parent to make an Askolar account, or choose online.');
+    if (_requests.any((r) => r.requesterId == who.id && r.tutorId == d.tutorId && openRequestStatuses.contains(r.status))) throw const ActionFailure('You already have an open request with this tutor');
+    final status = who.role == 'student' ? 'waiting_parent' : 'requested';
+    _requests = [
+      TutorRequest(id: 'demo-ask-${++_n}', tutorId: t.id, requesterId: who.id, subject: d.subject, mode: d.mode, status: status, learnerName: d.learnerName, learnerGrade: d.learnerGrade,
+          area: d.mode == 'in_person' ? d.area : '', times: d.times, message: d.message, createdAt: _now, tutorName: t.name, tutorUsername: t.username),
+      ..._requests,
+    ];
+    return status;
+  }
+
+  void _set(String id, String status) => _requests = [for (final r in _requests) r.id == id ? r.copyWith(status: status) : r];
+  @override
+  Future<void> cancel(String requestId) async => _set(requestId, 'cancelled');
+  @override
+  Future<void> answerChild(String requestId, bool yes) async {
+    if (!_requests.any((r) => r.id == requestId && r.waitingParent)) throw const ActionFailure('That request was already answered');
+    _set(requestId, yes ? 'requested' : 'parent_declined');
+  }
+
+  @override
+  Future<List<TutorMessage>> messages(String requestId) async => _messages[requestId] ?? const [];
+  @override
+  Future<void> send(Profile who, String requestId, String body) async {
+    (_messages[requestId] ??= []).add(TutorMessage(id: 'm${_messages[requestId]?.length ?? 0}', senderId: who.id, body: body, at: _now));
+  }
+}

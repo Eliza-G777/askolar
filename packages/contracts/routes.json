@@ -1,7 +1,7 @@
 {
   "version": 1,
   "about": "The shared route table. The website checks it against its own pages (apps/web/tests/e2e/regression_routes.py); the phone app reads a copy (apps/mobile/assets/routes.json, made by tools/build_mobile_assets.py). The first entry that matches a route wins. \"app\" names a screen the app opens natively; no \"app\" means the app shows the website page. Edit this file, then run: python tools/build_mobile_assets.py",
-  "native": ["home", "account", "learn", "labs", "books", "compete", "competition", "notifications"],
+  "native": ["home", "account", "learn", "labs", "books", "compete", "competition", "notifications", "tutors", "tutor", "tutor-requests"],
   "views": ["todo", "marked", "lectures", "calendar", "attendance", "reports", "exams", "classes"],
   "shadowed": {"learn": "learn-door"},
   "routes": [
@@ -20,6 +20,8 @@
     {"page": "my", "pattern": "^my/academy/assignments$", "sample": "my/academy/assignments", "app": "learn", "view": "todo"},
     {"page": "my", "pattern": "^my/labs(?:/.*)?$", "sample": "my/labs/mylabs", "app": "labs"},
     {"page": "my", "pattern": "^my/challenges(?:/.*)?$", "sample": "my/challenges/entries", "app": "compete"},
+    {"page": "my", "pattern": "^my/tutors/mine$", "sample": "my/tutors/mine", "app": "tutor-requests"},
+    {"page": "my", "pattern": "^my/tutors$", "sample": "my/tutors", "app": "tutors"},
     {"page": "my", "pattern": "^my(?:/.*)?$", "sample": "my/tutors/places", "params": ["path"]},
     {"page": "learn-door", "pattern": "^learn$", "sample": "learn", "app": "learn", "view": "todo"},
     {"page": "assignment", "pattern": "^assignment-(.+)$", "sample": "assignment-abc", "params": ["id"], "app": "learn", "view": "todo"},
@@ -66,8 +68,8 @@
     {"page": "product-studio", "pattern": "^labs$", "sample": "labs", "app": "labs"},
     {"page": "tutors-how", "pattern": "^tutors/how$", "sample": "tutors/how"},
     {"page": "tutors-courses", "pattern": "^tutors/courses$", "sample": "tutors/courses"},
-    {"page": "product-tutors", "pattern": "^tutors$", "sample": "tutors"},
-    {"page": "tutor", "pattern": "^tutor/([a-z0-9._-]{2,40})$", "sample": "tutor/meseret", "params": ["username"]},
+    {"page": "product-tutors", "pattern": "^tutors$", "sample": "tutors", "app": "tutors"},
+    {"page": "tutor", "pattern": "^tutor/([a-z0-9._-]{2,40})$", "sample": "tutor/meseret", "params": ["username"], "app": "tutor"},
     {"page": "tutor-course", "pattern": "^tutor-course/([0-9a-fA-F-]{36})$", "sample": "tutor-course/0b9f6a52-1111-4222-8333-444455556666", "params": ["id"]},
     {"page": "product-challenges", "pattern": "^challenges$", "sample": "challenges", "app": "compete"},
     {"page": "competitions", "pattern": "^competitions(?:/(soon|past))?$", "sample": "competitions/soon", "params": ["tab"], "app": "compete"},

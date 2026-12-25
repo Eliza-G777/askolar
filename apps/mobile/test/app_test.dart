@@ -7,10 +7,11 @@ import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/family.dart';
+import 'package:askolar_mobile/screens/tutors.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, FilledButton, Icons, ListView, NavigationBar, SwitchListTile, TabBar, TextField, Tooltip;
+import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, ChoiceChip, FilledButton, Icons, ListView, NavigationBar, Scrollable, SwitchListTile, TabBar, TextField, Tooltip;
 import 'package:askolar_mobile/config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -549,7 +550,14 @@ void main() {
 
   testWidgets('every product has a door on Home and opens its website page with a Back button', (t) async {
     await boot(t, await makeState());
-    for (final name in ['Tutors', 'Schools', 'Explore']) {
+    await t.scrollUntilVisible(find.text('Tutors').first, 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Tutors').first);
+    await t.pumpAndSettle();
+    expect(find.text('Find a tutor'), findsOneWidget);   // the app's own screen
+    expect(find.textContaining('site:'), findsNothing);
+    await t.tap(find.text('Home').last);
+    await t.pumpAndSettle();
+    for (final name in ['Schools', 'Explore']) {
       await t.scrollUntilVisible(find.text(name).first, 200, scrollable: find.byType(Scrollable).first);
       await t.tap(find.text(name).first);
       await t.pumpAndSettle();
@@ -1074,7 +1082,7 @@ void main() {
     expect(find.text('Grade 11 physics lab group'), findsOneWidget);
   });
 
-  testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher', (t) async {
+  testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher, Tutors for a parent with a request to approve', (t) async {
     await boot(t, await makeState(user: liya));
     await t.pump(const Duration(seconds: 1));
     expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Badge)), findsOneWidget);
@@ -1088,7 +1096,9 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(barTip('Requests, 1 waiting'), findsOneWidget);
     await boot(t, await makeState(user: person('parent')));
-    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Badge)), findsNothing);
+    await t.pump(const Duration(seconds: 1));
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Badge)), findsOneWidget);
+    expect(barTip('Tutors, 1 waiting'), findsOneWidget);   // a child's request waits for a yes
   });
 
   testWidgets('a place that is not built yet opens its page of the website inside the app', (t) async {
@@ -1104,10 +1114,10 @@ void main() {
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
     expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
-    await boot(t, await makeState());
-    await t.tap(find.text('Tutors').last);
+    await boot(t, await makeState(user: person('parent')));
+    await t.tap(find.text('School').last);
     await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#tutors'), findsOneWidget);
+    expect(find.text('site:https://askolar.netlify.app/#schools'), findsOneWidget);
   });
 
   testWidgets('signing in swaps the visitor bar for the person\'s own, starting at Home', (t) async {
@@ -1443,7 +1453,7 @@ void main() {
       expect(find.textContaining('evil.example'), findsNothing);
       await tapVisible(t, find.byKey(const Key('hit-tutor-meseret')));
       expect(find.byKey(const Key('search-field')), findsNothing);            // the search closed
-      expect(find.textContaining('tutor/meseret'), findsOneWidget);           // the tutor's page opened
+      expect(find.byType(TutorPage), findsOneWidget);                         // the tutor's own screen in the app
     });
 
     testWidgets('a book result opens the app\'s own Books tab', (t) async {
@@ -1538,12 +1548,18 @@ void main() {
       final st = await makeState();
       final sharer = FakeSharer();
       st.sharer = sharer;
-      await boot(t, st);                                   // a visitor: Tutors opens the public list
+      await boot(t, st);                                   // a visitor: Tutors is the public list
       await t.tap(find.text('Tutors').last);
       await t.pumpAndSettle();
-      expect(find.text('site:https://askolar.netlify.app/#tutors'), findsOneWidget);
+      expect(find.text('Find a tutor'), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('share-page')));
       expect(sharer.shared, ['Tutors\nhttps://askolar.netlify.app/#tutors']);
+      final parent = await makeState(user: person('parent'))..sharer = sharer;
+      await boot(t, parent);                              // a parent's School place is a public website page
+      await t.tap(find.text('School').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('share-page')));
+      expect(sharer.shared.last, 'School\nhttps://askolar.netlify.app/#schools');
       await boot(t, await makeState(user: person('tutor')));   // a tutor's Requests page is private
       await t.tap(find.text('Requests').last);
       await t.pumpAndSettle();
@@ -1577,6 +1593,140 @@ void main() {
 
     test('the share phrases are in all three languages', () {
       for (final k in ['shareLabel', 'shareNone', 'shareFailed']) { expect(hasAllLanguages(k), isTrue, reason: 'missing a language for $k'); }
+    });
+  });
+
+  group('find a tutor', () {
+    const tigist = Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
+
+    Future<void> openTutors(WidgetTester t) async {
+      await t.tap(find.text('Tutors').last);
+      await t.pumpAndSettle();
+    }
+
+    /// Scrolls the request form until the widget is built and visible, then taps it.
+    Future<void> tapInForm(WidgetTester t, Key key) async {
+      await t.scrollUntilVisible(find.byKey(key), 120, scrollable: find.descendant(of: find.byType(AskSheet), matching: find.byType(Scrollable)).first);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(key));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('a visitor reads the list, narrows it, and opens one tutor, who asks them to sign in', (t) async {
+      await boot(t, await makeState());
+      await openTutors(t);
+      expect(find.textContaining('site:'), findsNothing);   // the app's own screen
+      expect(find.text('Mekdes Alemu'), findsOneWidget);
+      expect(find.text('Dawit Tesfaye'), findsOneWidget);
+      expect(find.byKey(const Key('my-requests')), findsNothing);
+      await t.enterText(find.byKey(const Key('tutor-search')), 'chem');
+      await t.pumpAndSettle();
+      expect(find.text('Mekdes Alemu'), findsNothing);
+      expect(find.text('Dawit Tesfaye'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('tutor-search')), '');
+      await t.pumpAndSettle();
+      await tapVisible(t, find.widgetWithText(ChoiceChip, 'In person'));
+      expect(find.text('Dawit Tesfaye'), findsNothing);   // online only
+      await tapVisible(t, find.text('Mekdes Alemu'));
+      expect(find.byType(TutorPage), findsOneWidget);
+      expect(find.text('About'), findsOneWidget);
+      expect(find.text('Sign in to ask'), findsOneWidget);
+    });
+
+    testWidgets('a student asks for sessions: the rules first, then it waits for a parent and says so', (t) async {
+      await boot(t, await makeState(user: liya));
+      await openTutors(t);
+      await tapVisible(t, find.text('Dawit Tesfaye'));
+      await t.tap(find.byKey(const Key('ask-tutor')));
+      await t.pumpAndSettle();
+      await tapInForm(t, const Key('ask-send'));
+      expect(find.text('Read and accept the safety rules first'), findsOneWidget);
+      await tapInForm(t, const Key('ask-agree'));
+      await tapInForm(t, const Key('ask-send'));
+      expect(find.byType(RequestsPage), findsOneWidget);
+      expect(find.text('Sent to your parent. The tutor sees it after they say yes.'), findsOneWidget);
+      expect(find.text('Waiting for a parent'), findsOneWidget);
+      expect(find.text('Your parent needs to say yes first. The tutor sees nothing until then.'), findsOneWidget);
+      expect(find.text('Link a parent'), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a parent sees what waits for a yes, says yes, and the number on the bar goes', (t) async {
+      await boot(t, await makeState(user: tigist));
+      expect(barTip('Tutors, 1 waiting'), findsOneWidget);
+      await openTutors(t);
+      expect(find.text('1 request to approve'), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('approve-card')));
+      expect(find.text('The tutor sees nothing until you say yes.'), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('yes-demo-ask-1')));
+      expect(find.text('Sent to the tutor'), findsOneWidget);
+      expect(find.byKey(const Key('yes-demo-ask-1')), findsNothing);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('approve-card')), findsNothing);
+      expect(barTip('Tutors, 1 waiting'), findsNothing);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('an accepted request has its conversation; a message sent appears in it', (t) async {
+      await boot(t, await makeState(user: tigist));
+      await openTutors(t);
+      await tapVisible(t, find.byKey(const Key('my-requests')));
+      await tapVisible(t, find.byKey(const Key('talk-demo-ask-0')));
+      expect(find.text('Hello! Which chapter is Liya working on?'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('message-box')), 'Chapter 4, please.');
+      await t.tap(find.byKey(const Key('message-send')));
+      await t.pumpAndSettle();
+      expect(find.text('Chapter 4, please.'), findsOneWidget);
+    });
+
+    testWidgets('links open the right screen: a parent\'s requests, one tutor, and a teacher gets the website page', (t) async {
+      final c = StreamController<Uri>.broadcast();
+      addTearDown(c.close);
+      await boot(t, await makeState(user: tigist), links: c.stream);
+      c.add(Uri.parse('askolar://my/tutors/mine'));
+      await t.pumpAndSettle();
+      expect(find.byType(RequestsPage), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      c.add(Uri.parse('https://askolar.netlify.app/#tutor/dawit.t'));
+      await t.pumpAndSettle();
+      expect(find.byType(TutorPage), findsOneWidget);
+      expect(find.text('Ask for sessions'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      c.add(Uri.parse('https://askolar.netlify.app/#tutor/someone-gone'));
+      await t.pumpAndSettle();
+      expect(find.text('This tutor is not listed now.'), findsOneWidget);
+      await boot(t, await makeState(user: person('teacher')), links: c.stream);
+      c.add(Uri.parse('https://askolar.netlify.app/#tutors'));
+      await t.pumpAndSettle();
+      expect(find.text('site:https://askolar.netlify.app/#tutors'), findsOneWidget);
+    });
+
+    test('the subject names are in all three languages', () {
+      for (final id in tutorSubjectIds) { expect(hasAllLanguages('ts_$id'), isTrue, reason: 'missing a language for $id'); }
+    });
+
+    test('a tutor row from the database reads, with its reviews', () {
+      final x = Tutor.fromJson({'user_id': 'u1', 'username': 'mekdes', 'full_name': 'Mekdes Alemu', 'headline': 'H', 'bio': 'B', 'subjects': ['math'], 'grades': ['Grade 11'], 'languages': ['Amharic'],
+        'online': true, 'in_person': false, 'areas': '', 'rate_note': '', 'color': '#0f5a3d', 'verified': true, 'stars': 4.5, 'reviews': 2,
+        'review_list': [{'stars': 5, 'comment': 'c', 'author': 'A', 'created_at': '2026-12-01T00:00:00Z'}]});
+      expect([x.id, x.username, x.initial, x.verified, x.stars, x.reviews, x.color], ['u1', 'mekdes', 'M', true, 4.5, 2, 0xFF0F5A3D]);
+      expect(x.reviewList.single.author, 'A');
+      expect(x.matches('mekd', 'math', 'online'), isTrue);
+      expect(x.matches('', 'math', 'in_person'), isFalse);
+      expect(x.matches('chem', '', ''), isFalse);
+    });
+
+    test('the sample tutors follow the database rules for children', () async {
+      final src = DemoTutors();
+      RequestDraft draft(String mode) => RequestDraft(tutorId: 't1', subject: 'Physics', mode: mode, agree: true);
+      await expectLater(src.ask(liya, draft('in_person')), throwsA(isA<ActionFailure>()));
+      expect(await src.ask(liya, draft('online')), 'waiting_parent');
+      await expectLater(src.ask(liya, draft('online')), throwsA(isA<ActionFailure>()));   // one open request per tutor
+      expect(await src.ask(person('parent'), draft('in_person')), 'requested');
+      await expectLater(src.answerChild('demo-ask-0', true), throwsA(isA<ActionFailure>()));   // not waiting for a yes
     });
   });
 }

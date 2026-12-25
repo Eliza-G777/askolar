@@ -621,3 +621,85 @@ class ExamResult {
     return ExamResult(score: (j['score'] as num?)?.toInt() ?? 0, max: (j['max_score'] as num?)?.toInt() ?? 0, percent: (j['percent'] as num?)?.toDouble() ?? 0, passed: j['passed'] == true, chosen: chosen, correct: correct, key: key);
   }
 }
+
+/* ---------- Tutors: what families see (the database's tutor_card). No contact details and none of the team's private checks. ---------- */
+
+/// The subjects a tutor can teach (the website's list); a label exists for each in three languages (`ts_<id>`).
+const tutorSubjectIds = ['math', 'physics', 'chemistry', 'biology', 'coding', 'english', 'amharic', 'oromo', 'general-science', 'geography', 'history', 'civics', 'economics', 'ict', 'exam-prep', 'reading'];
+
+int _hexColor(Object? v) {
+  final m = RegExp(r'^#([0-9a-fA-F]{6})$').firstMatch('$v');
+  return m == null ? 0xFF059669 : 0xFF000000 | int.parse(m.group(1)!, radix: 16);
+}
+
+List<String> _strings(Object? v) => [for (final x in (v as List? ?? const [])) '$x'];
+
+class TutorReview {
+  const TutorReview({required this.stars, this.comment = '', this.author = '', this.at});
+  final int stars;
+  final String comment, author;
+  final DateTime? at;
+}
+
+class Tutor {
+  const Tutor({required this.id, required this.username, required this.name, this.headline = '', this.bio = '', this.subjects = const [], this.grades = const [], this.languages = const [],
+      this.online = true, this.inPerson = false, this.areas = '', this.rateNote = '', this.verified = false, this.stars, this.reviews = 0, this.color = 0xFF059669, this.reviewList = const []});
+  final String id, username, name, headline, bio, areas, rateNote;
+  final List<String> subjects, grades, languages;
+  final bool online, inPerson, verified;
+  final double? stars;
+  final int reviews, color;
+  final List<TutorReview> reviewList;
+
+  String get initial => name.trim().isEmpty ? '?' : name.trim().substring(0, 1).toUpperCase();
+
+  static Tutor fromJson(Map<String, dynamic> j) => Tutor(
+        id: '${j['user_id'] ?? ''}', username: '${j['username'] ?? ''}', name: '${j['full_name'] ?? ''}', headline: '${j['headline'] ?? ''}', bio: '${j['bio'] ?? ''}',
+        subjects: _strings(j['subjects']), grades: _strings(j['grades']), languages: _strings(j['languages']), online: j['online'] != false, inPerson: j['in_person'] == true,
+        areas: '${j['areas'] ?? ''}', rateNote: '${j['rate_note'] ?? ''}', verified: j['verified'] == true, stars: (j['stars'] as num?)?.toDouble(), reviews: (j['reviews'] as num?)?.toInt() ?? 0,
+        color: _hexColor(j['color']),
+        reviewList: [for (final r in (j['review_list'] as List? ?? const [])) TutorReview(stars: ((r as Map)['stars'] as num?)?.toInt() ?? 0, comment: '${r['comment'] ?? ''}', author: '${r['author'] ?? ''}', at: DateTime.tryParse('${r['created_at'] ?? ''}')?.toLocal())],
+      );
+
+  /// What the search box looks through.
+  bool matches(String q, String subject, String mode) =>
+      (subject.isEmpty || subjects.contains(subject)) &&
+      (mode != 'online' || online) && (mode != 'in_person' || inPerson) &&
+      (q.isEmpty || '$name $headline $areas ${subjects.join(' ')}'.toLowerCase().contains(q.toLowerCase()));
+}
+
+/// The states a request still waits or runs in (a new one to the same tutor is refused while one is open).
+const openRequestStatuses = ['waiting_parent', 'requested', 'accepted'];
+
+class TutorRequest {
+  const TutorRequest({required this.id, required this.tutorId, required this.subject, required this.mode, required this.status, this.requesterId = '', this.learnerName = '', this.learnerGrade = '',
+      this.area = '', this.times = '', this.message = '', this.tutorNote = '', this.createdAt, this.tutorName = '', this.tutorUsername = '', this.childName = ''});
+  final String id, tutorId, requesterId, subject, mode, status, learnerName, learnerGrade, area, times, message, tutorNote, tutorName, tutorUsername, childName;
+  final DateTime? createdAt;
+
+  bool get waitingParent => status == 'waiting_parent';
+  bool get canCancel => openRequestStatuses.contains(status);
+  bool get canMessage => status == 'accepted' || status == 'completed';
+
+  TutorRequest copyWith({String? status, String? tutorName, String? tutorUsername, String? childName}) => TutorRequest(
+      id: id, tutorId: tutorId, requesterId: requesterId, subject: subject, mode: mode, status: status ?? this.status, learnerName: learnerName, learnerGrade: learnerGrade,
+      area: area, times: times, message: message, tutorNote: tutorNote, createdAt: createdAt, tutorName: tutorName ?? this.tutorName, tutorUsername: tutorUsername ?? this.tutorUsername, childName: childName ?? this.childName);
+
+  static TutorRequest fromJson(Map<String, dynamic> j) => TutorRequest(
+      id: '${j['id'] ?? ''}', tutorId: '${j['tutor_id'] ?? ''}', requesterId: '${j['requester_id'] ?? ''}', subject: '${j['subject'] ?? ''}', mode: '${j['mode'] ?? 'online'}',
+      status: '${j['status'] ?? ''}', learnerName: '${j['learner_name'] ?? ''}', learnerGrade: '${j['learner_grade'] ?? ''}', area: '${j['area'] ?? ''}', times: '${j['times'] ?? ''}',
+      message: '${j['message'] ?? ''}', tutorNote: '${j['tutor_note'] ?? ''}', createdAt: DateTime.tryParse('${j['created_at'] ?? ''}')?.toLocal());
+}
+
+class TutorMessage {
+  const TutorMessage({required this.id, required this.senderId, required this.body, this.at});
+  final String id, senderId, body;
+  final DateTime? at;
+}
+
+/// What a family writes when asking for sessions (the database checks it all again).
+class RequestDraft {
+  const RequestDraft({required this.tutorId, required this.subject, required this.mode, this.area = '', this.learnerName = '', this.learnerGrade = '', this.times = '', this.message = '', this.agree = false});
+  final String tutorId, subject, mode, area, learnerName, learnerGrade, times, message;
+  final bool agree;
+}

@@ -30,3 +30,4 @@ A short running log, newest last. Each line says what was done, how it was check
   - **Requests from minors that no tutor has answered yet are moved back to waiting for a parent** when the migration runs (it asks their parents).
   - **Course places in a tutor's online course are not covered** by this rule: a child can still ask for one, and the tutor sees their name and note; parents are told and can stop it. Say if you want the same wait there.
   - **A parent link made with the child's own family code counts.** A child with a second "parent" account could approve themselves; closing that needs a teacher or phone check.
+- **05:30** The phone app has its own Tutors screens (list, profile, request with the parent step, my requests, chat); 172 app tests pass. Sessions, timetable and fees (D7) are next in this product and need a new migration.

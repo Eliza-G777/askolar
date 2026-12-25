@@ -58,7 +58,7 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 |---|---|---|---|
 | 0 | Foundation: shell, look, bar, student day, Compete, parents, teachers, Labs 11/29, Books, exams | | **done** |
 | 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **in progress** (a, b and the bar done; c to g open) |
-| 2 | Tutors, native, with the parent step, sessions and fees | L | open |
+| 2 | Tutors, native, with the parent step, sessions and fees | L | **search, profile, request, parent step and chat done**; sessions, timetable and fees open |
 | 3 | Parents, finished: marks, approvals, fees, school notices | M | open |
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | open |
 | 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | open |
@@ -88,7 +88,7 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 - **Native for students and parents:** search and filters, tutor profile with intro video, reviews, the request with the parent step (D2), chat, weak-spot hints from marks, and the booking up to payment.
 - **Sessions and fees (D7):** `tutor_sessions`, a timetable, reminders, a fee per session paid through the existing pay function, with the app reopening at the right screen after payment.
 - **Database:** `request_tutor` change (status `awaiting_guardian`), `decide_tutor_request()`, `tutor_mark_shares` (off by default), `tutor_sessions`, `weak_spots()`, `suggest_tutors()`, a reminder scheduler, intro-video limits. SQL tests prove a tutor cannot read an unapproved request.
-- **Website side:** the same parent-approval step on the website's tutor pages, so both agree.
+- **Website side:** the same parent-approval step on the website's tutor pages, so both agree. *Done (migration `20270106120000_askolar_tutor_parent_ok.sql`, for you to apply).*
 - **Exit:** journey 1 and the parent half of journey 6 work in demo mode; tutor-side screens come in Phase 6.
 
 ### Phase 3: Parents, finished (journeys 2, 4 and 6)
