@@ -84,7 +84,7 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 
 ## What you need to do
 
-0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. A rule that skips deploys which change nothing on the site is committed but not pushed.
+0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. Nothing has been pushed since. Waiting locally: a rule that skips deploys which change nothing on the site, the website sign-out fix, and fixes to the phone app. Push them once the account is sorted.
 1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
