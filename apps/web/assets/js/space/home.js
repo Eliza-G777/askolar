@@ -74,12 +74,11 @@ const studentHome = async (el, u) => {
     : todo[0] && !nu.length ? { kick: 'Next on your list', title: E(todo[0].title), sub: `${E(todo[0].cls || '')} · ${due(todo[0].due)[0]}`, href: todo[0].href, cta: 'Open it' }
     : { kick: 'Start here', title: 'Do your first experiment', sub: 'Pick a lab in any science. It takes five minutes.', href: '#my/labs/labs', cta: 'Explore labs' };
   const card = p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id), q = p.completed ? 100 : Math.min(90, 15 + Math.round((+p.interactions || 0) * 5));
-    return `<a class="ccont" href="#${E(l.id)}" style="--pc:${s.color}"><span class="ccvis">${ico('flask')}<i></i><i></i></span><span class="cctag">${E(s.name)}</span><b>${E(l.title)}</b><span class="pbar"><i style="width:${q}%"></i></span><small>${p.completed ? 'Finished' : 'Opened ' + E(ago(p.last_at))}</small></a>`; };
+    return `<a class="ccont" href="#${E(l.id)}" style="--pc:${s.color}"><span class="ccvis">${ico('flask')}</span><span class="cctag">${E(s.name)}</span><b>${E(l.title)}</b><span class="pbar"><i style="width:${q}%"></i></span><small>${p.completed ? 'Finished' : 'Opened ' + E(ago(p.last_at))}</small></a>`; };
   const tile = (href, icon, color, top2, name) => `<a class="htile" href="${href}" style="--pc:${color}"><span class="hti">${ico(icon)}</span><span><small>${top2}</small><b>${name}</b></span>${ico('arrow', 'hta')}</a>`;
   el.innerHTML = `<div class="uhome"><div class="hmain">
     <section class="hhero"><div><p class="hkick">${E(u.grade ? u.grade + ' · ' : '')}${sc ? E(sc.name) + STEM.demoTag(sc) : 'Your learning space'}</p><h2>${hello()}, ${first(u)}!</h2>
-      <div class="hpick"><small>${hero.kick}</small><b>${hero.title}</b><span>${hero.sub}</span></div><a class="btn hbtn" href="${E(hero.href)}">${hero.cta} ${ico('arrow')}</a></div>
-      <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('flask')}</div></section>
+      <div class="hpick"><small>${hero.kick}</small><b>${hero.title}</b><span>${hero.sub}</span></div><a class="btn hbtn" href="${E(hero.href)}">${hero.cta} ${ico('arrow')}</a></div></section>
     <div class="htiles">${tile('#my/academy', 'academy', '#3f51a0', `${todo.length} to do`, 'Learn')}${tile('#my/labs', 'flask', '#1b6f8f', `${done}/${labs.length} labs finished`, 'Labs')}
       ${tile('#my/challenges', 'trophy', '#b5452f', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Compete')}${tile('#my/tutors', 'tutors', '#c2701b', 'Checked tutors', 'Tutors')}</div>
     <section class="hsec"><div class="hsh"><h3>Continue learning</h3><a href="#my/labs/mylabs">All →</a></div>
@@ -109,8 +108,7 @@ const teacherHome = async (el, u) => {
   el.innerHTML = `<div class="uhome"><div class="hmain">
     <section class="hhero teach"><div><p class="hkick">${sc ? E(sc.name) + STEM.demoTag(sc) : 'Your classroom'}</p><h2>${hello()}, ${first(u)}!</h2>
       <div class="hpick"><small>Today</small><b>${tomark.length ? `${tomark.length} piece${tomark.length === 1 ? '' : 's'} of work to mark` : 'All work is marked'}</b><span>${mine.length} class${mine.length === 1 ? '' : 'es'}${events.length ? ` · next: ${E(events[0].title)}` : ''}</span></div>
-      <div class="row">${tomark.length ? `<a class="btn hbtn" href="#my/academy/marking">Mark work ${ico('arrow')}</a>` : ''}${sc ? `<a class="btn hbtn2" href="#my/academy/attendance">Take attendance</a>` : `<a class="btn hbtn2" href="#learn">Build an activity</a>`}</div></div>
-      <div class="hart" aria-hidden="true"><i></i><i></i><i></i>${ico('users')}</div></section>
+      <div class="row">${tomark.length ? `<a class="btn hbtn" href="#my/academy/marking">Mark work ${ico('arrow')}</a>` : ''}${sc ? `<a class="btn hbtn2" href="#my/academy/attendance">Take attendance</a>` : `<a class="btn hbtn2" href="#learn">Build an activity</a>`}</div></div></section>
     <div class="htiles">${[['#classes', 'users', '#3f51a0', `${mine.length} active`, 'Classes'], ['#my/academy/marking', 'check', '#d97706', `${tomark.length} waiting`, 'Marking'], ['#learn', 'book', '#0f766e', 'Lessons, labs, quizzes', 'Activities'], ['#my/labs/teach', 'flask', '#1b6f8f', 'Assign a lab', 'Labs']]
       .map(([h, i, c, a, b]) => `<a class="htile" href="${h}" style="--pc:${c}"><span class="hti">${ico(i)}</span><span><small>${a}</small><b>${b}</b></span>${ico('arrow', 'hta')}</a>`).join('')}</div>
     <section class="hsec"><div class="hsh"><h3>Your classes</h3><a href="#classes">All →</a></div>

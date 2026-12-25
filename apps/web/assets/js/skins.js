@@ -6,10 +6,10 @@ STEM.SKINS = {
   "theme": "#0c2a1f",
   "swatch": [
    "#0f5a3d",
-   "#e3a72f",
+   "#e5a62b",
    "#0c2a1f",
-   "#b5452f",
-   "#fbf7ee"
+   "#b8432e",
+   "#f7f6f1"
   ]
  },
  "classic": {

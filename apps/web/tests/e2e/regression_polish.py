@@ -109,10 +109,11 @@ async def main():
             r = await pg.evaluate("""([parse, contrast]) => { const P = eval(parse), C = eval(contrast), b = document.querySelector('.subhero'); if (!b) return null;
               const s = getComputedStyle(b), fg = P(getComputedStyle(b.querySelector('h2')).color), muted = P(getComputedStyle(b.querySelector('.subhead p:not(.am):not(.subtag), p:not(.am):not(.subtag)')).color);
               const cols = (s.backgroundImage.match(/(?:rgb\\([^)]*\\)|color\\(srgb [^)]*\\))/g) || []).map(P).filter(Boolean);
-              // the lightest stop, with the soft white glow (12 percent) laid over it
-              const lift = c => c.map(v => Math.round(v * .88 + 255 * .12)), worst = Math.min(...cols.map(c => C([fg, lift(c)])), ...cols.map(c => C([muted, lift(c)])));
-              return {worst, n: cols.length, pad: parseFloat(s.paddingLeft), left: b.querySelector('h2').getBoundingClientRect().left}; }""", [PARSE, CONTRAST])
-            check(r is not None and r['n'] >= 2 and r['worst'] >= 4.5, f"{subj} banner: white text reads on every part of the colour ({r and round(r['worst'], 1)} to 1)")
+              // a flat banner is its background colour; a layered one is checked at every stop, under a soft white glow (12 percent)
+              const lift = c => c.map(v => Math.round(v * .88 + 255 * .12)), seen = cols.length ? cols.map(lift) : [P(s.backgroundColor)];
+              const worst = Math.min(...seen.map(c => C([fg, c])), ...seen.map(c => C([muted, c])));
+              return {worst, n: seen.filter(Boolean).length, pad: parseFloat(s.paddingLeft), left: b.querySelector('h2').getBoundingClientRect().left}; }""", [PARSE, CONTRAST])
+            check(r is not None and r['n'] >= 1 and r['worst'] >= 4.5, f"{subj} banner: white text reads on every part of the colour ({r and round(r['worst'], 1)} to 1)")
             check(r is not None and r['left'] >= 14, f"{subj} banner: the text does not touch the screen edge (left {r and round(r['left'])}px)")
         chips = await pg.evaluate("""() => [...document.querySelectorAll('.subhero .branchbar button')].map(b => { const s = getComputedStyle(b); return [b.className, s.color, s.backgroundColor]; })""")
         await pg.goto(B + '#math'); await pg.wait_for_timeout(900)

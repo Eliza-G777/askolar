@@ -4,13 +4,16 @@
 Each value is (light, dark). The first skin is the default."""
 import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif",serif'
+SERIF = '"Literata","Iowan Old Style",Georgia,"Noto Serif","Noto Sans Ethiopic",serif'
+# the woven tibeb edge of Ethiopian cotton cloth: gold diamonds with clay half-diamonds on forest green (a 20 by 5 tile)
+TIBEB = ('url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%275%27%3E%3Cpath fill=%27%23e5a62b%27 d=%27M10 0l2.5 2.5L10 5 7.5 2.5z%27/%3E'
+         '%3Cpath fill=%27%23b8432e%27 d=%27M0 .5l2 2-2 2zM20 .5l-2 2 2 2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M10 1.6l.9.9-.9.9-.9-.9z%27/%3E%3C/svg%3E") 0 0/20px 5px,#0f5a3d')
 SKINS = {
  'askolar': dict(name='Askolar', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
-   bg=('#fbf7ee','#0d1712'), ink=('#1d2a22','#ece8dc'), mut=('#5b685f','#a6b3a8'), surface=('#f3ecdd','#122019'), card=('#f6f0e2','#152a20'), line=('#e4dac5','#27392e'), glass=('#fffdf8','#18291f'),
-   brand=('#0f5a3d','#5fc294'), brandink=('#0f5a3d','#8fdcb4'), ac=('#0f5a3d','#6fcb9e'), soft=('#f4eee0','#0f1b15'), panel=('#fffdf8','#14231b'), line2=('#e8dfca','#25382c'),
-   yel='#e3a72f', gold='#b9831a', red='#b5452f', navy='#0c2a1f', navy2='#123d2c', hero='#1b7a52', foot='#0c2a1f', onyel='#1d2a22',
-   stripe='#0f5a3d 0 34%,#e3a72f 34% 67%,#b5452f 67%', weave='repeating-linear-gradient(90deg,#e3a72f 0 18px,#b5452f 18px 36px,#0f5a3d 36px 54px)', warm='60,40,10', glow='227,167,47'),
+   bg=('#f7f6f1','#0c1310'), ink=('#15231c','#e8eee9'), mut=('#55645b','#a2b1a8'), surface=('#eeede6','#111a16'), card=('#ffffff','#151f1a'), line=('#e2e1d8','#243229'), glass=('#ffffff','#18231e'),
+   brand=('#0f5a3d','#62c79a'), brandink=('#0f5a3d','#93deba'), ac=('#0f5a3d','#6fcb9e'), soft=('#f1f0ea','#101814'), panel=('#ffffff','#151f1a'), line2=('#eae9e1','#1f2b25'),
+   yel='#e5a62b', gold='#a8720f', red='#b8432e', navy='#0c2a1f', navy2='#123d2c', hero='#1b7a52', foot='#0c2a1f', onyel='#1d2a22',
+   stripe='#0f5a3d 0 34%,#e3a72f 34% 67%,#b5452f 67%', weave=TIBEB, warm='20,40,30', glow='227,167,47'),
  'classic': dict(name='Classic blue', blurb='The first Askolar look: navy and blue on white, with an indigo accent.', theme='#0b1b4d', serif=False,
    bg=('#ffffff','#0b1120'), ink=('#0f172a','#e5e9f2'), mut=('#526077','#9aa6bb'), surface=('#f5f7fb','#0f1729'), card=('#f5f7fb','#131d33'), line=('#e1e6ef','#243049'), glass=('#ffffff','#16213a'),
    brand=('#1d4ed8','#4f7cff'), brandink=('#1d4ed8','#9db8ff'), ac=('#4f46e5','#7aa2ff'), soft=('#f6f8fc','#0d1528'), panel=('#ffffff','#111a2e'), line2=('#e6eaf2','#223049'),
@@ -60,19 +63,19 @@ p,li{text-wrap:pretty}
 :lang(am) h1,:lang(am) h2,:lang(am) h3,html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{font-family:var(--font);letter-spacing:0}
 .dash h3,.panel h3,.card h3,.ppcard b{font-family:var(--font);font-weight:650}
 .brand b,.bname b{font-family:var(--font-head);letter-spacing:-.01em}
-/* the top bar's stripe */
-header.top{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--stripe)) 1}
-/* front pages */
-.lhero{background:radial-gradient(60% 80% at 100% 0%,color-mix(in srgb,var(--pc,var(--yel)) 40%,transparent) 0%,transparent 70%),radial-gradient(50% 70% at 0% 100%,rgba(var(--glow),.22),transparent 70%),linear-gradient(160deg,var(--navy) 0%,color-mix(in srgb,var(--pc,var(--ac)) 45%,var(--navy)) 125%)}
-.lhero.home{--pc:var(--hero)}
-.dtop span{background:linear-gradient(135deg,var(--brand),var(--gold));color:#fff}
-.lhero .hl{background:linear-gradient(90deg,#ffd25c,#f29b6b);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lhero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--weave);opacity:.9}
-.lcta{background:radial-gradient(70% 120% at 100% 0%,color-mix(in srgb,var(--pc,var(--yel)) 45%,transparent),transparent 70%),linear-gradient(135deg,var(--navy),var(--navy2))}
+/* the top bar's woven edge (looks without one keep a plain line) */
+header.top{border-bottom:1px solid var(--line)}
+header.top::after{content:"";display:block;height:5px;background:var(--weave);margin-bottom:-1px}
+:root[data-skin=classic] header.top::after,:root[data-skin=lake] header.top::after{display:none}
+/* front pages: one solid field */
+.lhero{background:var(--navy)}
+.dtop span{background:var(--brand);color:#fff}
+.lhero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--weave)}
+.lcta{background:var(--navy)}
 footer.site{background:var(--foot)}
-/* cards and buttons */
-.panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.luse,.bkrow{border-radius:16px}
-.btn{border-radius:12px}
+/* corners: large for the few hero blocks, medium for cards, small for controls */
+.panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.luse,.bkrow{border-radius:14px}
+.btn{border-radius:10px}
 .btn.y,.btn.on{background:var(--yel);color:var(--onyel)}
 .btn.y:hover{filter:brightness(1.06)}
 .btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
