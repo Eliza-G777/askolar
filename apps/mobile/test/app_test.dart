@@ -1229,6 +1229,17 @@ void main() {
     expect(find.text('site:https://askolar.netlify.app/#my/school/notices'), findsOneWidget);
   });
 
+  testWidgets('a teacher at a school gets its board under School: notices and what is coming up', (t) async {
+    await boot(t, await makeState(user: person('teacher', school: 's1')));
+    await t.tap(find.text('School').last);
+    await t.pumpAndSettle();
+    expect(find.text('Science week'), findsOneWidget);
+    expect(find.byKey(const Key('new-notice')), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Science fair'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Coming up'), findsOneWidget);
+    expect(find.textContaining('site:'), findsNothing);
+  });
+
   testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher, Tutors for a parent with a request to approve', (t) async {
     await boot(t, await makeState(user: liya));
     await t.pump(const Duration(seconds: 1));

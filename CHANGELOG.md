@@ -7,7 +7,7 @@
 **Quick jobs for teachers and school admins in the phone app (no database change).**
 - **Take attendance:** from a teacher's Classes, pick the section and the day (today, yesterday or up to 60 days back), mark each student present, late, absent or excused, and save. It saves through the same database function as the website, keeps any note already written, and asks before throwing away marks that were not saved.
 - **Marking:** the teacher's Marking place now lists what waits for a mark, natively; a saved mark leaves Classes too. The gradebook stays on the website, one tap away.
-- **Notices:** a school admin reads the school's board, posts a notice (title, message, optional https link) and takes one down, from the phone.
+- **Notices:** a school admin reads the school's board, posts a notice (title, message, optional https link) and takes one down, from the phone. A teacher's School place is the same board, with the coming events of the school calendar.
 
 **The phone app's Compete shows your team and your certificates (no database change).** In a team competition you have entered, "My team" lists the members (first name and initial), says whether a coach or teacher has confirmed the team when that is needed, and gives the team code to copy or send; making a team opens it straight away. Under Mine, "My certificates" lists what you have earned in competitions and labs, each with a button that shares its public checking page. The new words are in English, Amharic and Afaan Oromoo (the last two need a native reader).
 

@@ -5,10 +5,10 @@ import '../config.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
-import 'learn.dart' show EmptyNote;
+import 'learn.dart' show EmptyNote, SchoolEventCard;
 
-/// A school admin's Notices place: what is on the school's board, a new notice from the phone, and taking one down.
-/// The database decides who may; the website has the rest (labels, dates, pages).
+/// The school board for its staff (a teacher's School place, a school admin's Notices place): what is on it, a new notice from
+/// the phone, taking one down, and what is coming up. The database decides who may; the website has the rest.
 class NoticesTab extends StatefulWidget {
   const NoticesTab({super.key, required this.state, required this.live, required this.demo, required this.openSite});
   final AppState state;
@@ -20,7 +20,7 @@ class NoticesTab extends StatefulWidget {
 }
 
 class _NoticesTabState extends State<NoticesTab> {
-  late Future<List<SchoolNotice>> _data;
+  late Future<(List<SchoolNotice>, List<SchoolEvent>)> _data;
   String? _for;
   AppState get s => widget.state;
   NoticeBoard get _src => AppConfig.live ? widget.live : widget.demo;
@@ -30,11 +30,20 @@ class _NoticesTabState extends State<NoticesTab> {
     final key = '${s.user?.id}|$_school';
     if (key == _for) return;
     _for = key;
-    _data = _src.list(_school);
+    _data = _load();
+  }
+
+  Future<(List<SchoolNotice>, List<SchoolEvent>)> _load() async {
+    final notices = await _src.list(_school);
+    var events = <SchoolEvent>[];
+    try {
+      events = await _src.events(_school);
+    } catch (_) {} // the calendar is a bonus: the notices still show without it
+    return (notices, events);
   }
 
   void _reload() => setState(() {
-        _data = _src.list(_school);
+        _data = _load();
       });
 
   void _say(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
@@ -93,14 +102,14 @@ class _NoticesTabState extends State<NoticesTab> {
         else ...[
           SizedBox(width: double.infinity, child: FilledButton.icon(key: const Key('new-notice'), onPressed: _new, icon: const Icon(Icons.add), label: Text(s.t('newNotice')))),
           const SizedBox(height: 12),
-          FutureBuilder<List<SchoolNotice>>(
+          FutureBuilder<(List<SchoolNotice>, List<SchoolEvent>)>(
             future: _data,
             builder: (context, snap) {
               if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
               if (snap.hasError) return Column(children: [EmptyNote(s.t('noticeLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
-              final list = snap.data!;
-              if (list.isEmpty) return EmptyNote(s.t('noticeNone'));
-              return Column(children: [
+              final (list, events) = snap.data!;
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (list.isEmpty) EmptyNote(s.t('noticeNone')),
                 for (final n in list)
                   Card(
                     margin: const EdgeInsets.only(bottom: 8),
@@ -115,6 +124,10 @@ class _NoticesTabState extends State<NoticesTab> {
                       trailing: IconButton(key: Key('delete-notice-${n.id}'), tooltip: s.t('noticeRemoveYes'), icon: const Icon(Icons.delete_outline), onPressed: () => _remove(n)),
                     ),
                   ),
+                if (events.isNotEmpty) ...[
+                  Padding(padding: const EdgeInsets.only(top: 16, bottom: 8), child: Text(s.t('schoolComingUp'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                  for (final e in events) SchoolEventCard(state: s, event: e),
+                ],
               ]);
             },
           ),

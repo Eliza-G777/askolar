@@ -282,10 +282,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         _goKey('marking');
         _teachingChanged.value++;
       case 'school-notices':
-        // Only a school admin has the app's own notice board; anyone else gets the website's page.
-        if (_indexOf('notices') < 0 || _items[_indexOf('notices')].kind != BarKind.board) return _openPage(l.hash, title.isEmpty ? widget.state.t('barNotices') : title);
+        // A school's staff have the app's own board; anyone else gets the website's page.
+        final board = _items.indexWhere((b) => b.kind == BarKind.board);
+        if (board < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barNotices') : title);
         toRoot();
-        _goKey('notices');
+        _go(board);
       case 'tutor-inbox':
         // Only a tutor has the app's own requests screen; anyone else gets the website's page.
         if (_indexOf('requests') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barRequests') : title);

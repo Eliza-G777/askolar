@@ -1197,6 +1197,8 @@ class DemoTeacher implements TeacherSource {
 abstract class NoticeBoard {
   bool get isDemo;
   Future<List<SchoolNotice>> list(String schoolId);
+  /// The school calendar from today on.
+  Future<List<SchoolEvent>> events(String schoolId);
   Future<void> post(String schoolId, {required String title, required String body, String link = ''});
   Future<void> remove(String id);
 }
@@ -1210,6 +1212,13 @@ class LiveNoticeBoard implements NoticeBoard {
   Future<List<SchoolNotice>> list(String schoolId) async {
     final rows = await _c.from('news').select('id,title,body,link,date,school_id').eq('school_id', schoolId).order('date', ascending: false).order('created_at', ascending: false).limit(50);
     return [for (final r in rows as List) SchoolNotice.fromJson((r as Map).cast<String, dynamic>())];
+  }
+
+  @override
+  Future<List<SchoolEvent>> events(String schoolId) async {
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final rows = await _c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', schoolId).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on').limit(10);
+    return [for (final r in rows as List) SchoolEvent.fromRow((r as Map).cast<String, dynamic>())];
   }
 
   @override
@@ -1248,6 +1257,12 @@ class DemoNoticeBoard implements NoticeBoard {
 
   @override
   Future<List<SchoolNotice>> list(String schoolId) async => List.of(_list);
+
+  @override
+  Future<List<SchoolEvent>> events(String schoolId) async => [
+        SchoolEvent(id: 'e1', title: 'Science fair', kind: 'event', startsOn: _now.add(const Duration(days: 9)), details: 'Each section shows two projects in the main hall.'),
+        SchoolEvent(id: 'e2', title: 'Mid-term exams', kind: 'exam', startsOn: _now.add(const Duration(days: 18)), endsOn: _now.add(const Duration(days: 22))),
+      ];
 
   @override
   Future<void> post(String schoolId, {required String title, required String body, String link = ''}) async {
