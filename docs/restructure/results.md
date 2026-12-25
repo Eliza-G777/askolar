@@ -95,6 +95,20 @@ A local copy with 1,000 schools and 500,000 students (`tools/loadtest/`). Databa
 
 Who sees what did not change: 272,194 reads and write attempts for 26 people give the same result before and after (`tools/check_rls_equivalence.py`).
 
+## Many students at once (Phase 4)
+
+`bash tools/loadtest/busy.sh`: 20 connections for 60 seconds on the 500,000-student copy, each transaction one screen as one student. Measured on the 8-core development PC with the load generator on the same machine, so the times say how the screens compare, not what Supabase will give.
+
+| Screen | Share of the mix | Average under load |
+|---|---|---|
+| The notification bell | 50% | 5 ms |
+| Student home | 20% | 656 ms |
+| Student Learn | 15% | 364 ms |
+| Competition list | 10% | 749 ms (in this data all 100,000 entries are in one cup, which makes the database read the whole table for each competition; with entries spread over competitions it uses the index) |
+| A national cup board | 5% | 43 ms |
+
+About 75 screens a second, none failed. Not tried: more connections, longer runs, or a real Supabase size.
+
 ## Live traffic (Phase 4)
 
 | | Before | After |
@@ -112,7 +126,7 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 
 - **Page timing after Phase 2** on the baseline's phone profile: it needs a quiet machine; it is next when no tests are running.
 - **Real delay from Ethiopian phones:** only you can collect it. Send people `https://askolar.netlify.app/speedtest.html`.
-- **A load test with many people at once** (requests a second, latency under load): the tools time one query at a time.
+- **A load test on a staging server:** the run with many students at once was on the development PC only.
 - **Whole-screen database functions** for the student home, a lecture page, a tutor profile and a parent's family view: the student's school work now has one; the home still makes 18 requests. Each of the others needs a migration.
 - **Summary tables** for attendance totals and school dashboards: the staff dashboards still read a school's rows.
 - **Partitioning and clean-up jobs:** no data is removed until retention periods are agreed (decision D16).
