@@ -1,9 +1,8 @@
 // The parts of the push sender that need no network, so they can be tested with plain Node:  node tests/tools/push_test.mjs
 // index.ts (the Supabase Edge Function) uses these and does the talking.
 
-/** A link may travel in a push only if it is one of the website's own pages ("#assignment-3", "#my/family"). Anything else is dropped. */
-export const LINK_RE = /^#[A-Za-z0-9/_.-]{1,200}$/;
-export const safeLink = link => (typeof link === 'string' && LINK_RE.test(link) ? link : '');
+import { LINK_RE, safeLink } from '../_shared/links.js';
+export { LINK_RE, safeLink };
 
 const clip = (s, n) => {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim();

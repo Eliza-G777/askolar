@@ -1,8 +1,7 @@
 // The parts of the Telegram bot that need no network, so they can be tested with plain Node:  node tests/tools/telegram_test.mjs
 // index.ts (the Supabase Edge Function) uses these and does the talking.
 
-/** Only the website's own pages may be linked ("#assignment-3", "#my/family"). Anything else is left out. */
-export const LINK_RE = /^#[A-Za-z0-9/_.-]{1,200}$/;
+import { safeLink } from '../_shared/links.js';
 
 /**
  * What one Telegram update asks for. Only a private chat counts: in a group, notices meant for one person would reach everyone.
@@ -55,7 +54,7 @@ const clip = (s, n) => {
 
 /** The message for one notification: plain text (no formatting to misread), with the page's address when it is one of ours. */
 export function messageText(n, site) {
-  const link = typeof n.link === 'string' && LINK_RE.test(n.link) ? n.link : '';
+  const link = safeLink(n.link);
   const base = String(site || '').replace(/\/+$/, '');
   return [clip(n.title, 120), clip(n.body, 700), link && /^https:\/\//.test(base) ? `${base}/${link}` : ''].filter(Boolean).join('\n\n');
 }
