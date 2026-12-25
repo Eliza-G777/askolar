@@ -1,0 +1,71 @@
+# The phone app's live code against a real database: Postgres with every migration and the demo schools, served by PostgREST
+# (the API server Supabase uses), with the row rules applied. Demo mode never touches the database client, so only this
+# notices a wrong column, an ambiguous join, a refused write or a list in the wrong order. It builds a throwaway database on
+# the runner: it has no secrets and never talks to a real project.
+name: Phone app against a database
+on:
+  push:
+    paths: ['apps/mobile/lib/**', 'apps/mobile/test_live/**', 'apps/mobile/pubspec.*', 'backend/supabase/migrations/**', 'backend/supabase/demo/**', 'backend/tests/**', '.github/workflows/app-data.yml']
+  pull_request:
+    paths: ['apps/mobile/lib/**', 'apps/mobile/test_live/**', 'apps/mobile/pubspec.*', 'backend/supabase/migrations/**', 'backend/supabase/demo/**', 'backend/tests/**', '.github/workflows/app-data.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-data-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  CI: 'true'
+
+jobs:
+  live:
+    name: App screens' data, with the row rules on
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      POSTGREST_VERSION: v16.8
+      # The checksum GitHub lists for that release file; the download is refused if it differs.
+      POSTGREST_SHA256: b71a3d14938c9539d04080d14ecfb21bf2ee010feb8f20261abd38eabcaf2fac
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgREST
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/postgrest.tar.xz" "https://github.com/PostgREST/postgrest/releases/download/$POSTGREST_VERSION/postgrest-$POSTGREST_VERSION-linux-static-x86-64.tar.xz"
+          echo "$POSTGREST_SHA256  $RUNNER_TEMP/postgrest.tar.xz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/postgrest" && tar -xJf "$RUNNER_TEMP/postgrest.tar.xz" -C "$RUNNER_TEMP/postgrest"
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Get packages
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Start the local stand-in
+        run: |
+          nohup python3 backend/tests/live/serve.py --postgrest "$RUNNER_TEMP/postgrest/postgrest" --out "$RUNNER_TEMP/live.json" > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 90); do grep -q '^ready' "$RUNNER_TEMP/serve.log" 2>/dev/null && exit 0; sleep 2; done
+          cat "$RUNNER_TEMP/serve.log"; exit 1
+
+      - name: Run the app's live checks
+        working-directory: apps/mobile
+        run: ASKOLAR_LIVE_TEST="$RUNNER_TEMP/live.json" flutter test test_live/

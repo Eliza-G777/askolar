@@ -1,0 +1,313 @@
+// Runs the app's LIVE code against a throwaway local database, served the way Supabase serves it
+// (backend/tests/live/serve.py). Demo mode never touches the database client, so only this can catch a wrong column, an
+// ambiguous join, a rule that refuses a screen, or a list in the wrong order. It is skipped unless ASKOLAR_LIVE_TEST names
+// the file that script writes, and it is outside test/, so `flutter test` and CI never need a server.
+// ignore_for_file: avoid_print, invalid_use_of_visible_for_testing_member
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:askolar_mobile/config.dart';
+import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+void main() {
+  final file = Platform.environment['ASKOLAR_LIVE_TEST'];
+  if (file == null || file.isEmpty) {
+    test('the app against a real database', () {}, skip: 'Run backend/tests/live/serve.py and set ASKOLAR_LIVE_TEST to the file it writes.');
+    return;
+  }
+  TestWidgetsFlutterBinding.ensureInitialized();
+  HttpOverrides.global = null; // the test binding blocks the network; this server is on this computer
+  final cfg = jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    AppConfig.apply(url: cfg['url'] as String, anonKey: cfg['anon'] as String, domain: 'live.test'); // so live-only paths run
+    await Supabase.initialize(url: cfg['url'] as String, publishableKey: cfg['anon'] as String,
+        authOptions: const FlutterAuthClientOptions(autoRefreshToken: false, detectSessionInUri: false));
+  });
+
+  /// Every request the server refused since the last time: the app swallows some errors, so they are checked after each test.
+  Future<List<dynamic>> failed() async {
+    final http = HttpClient();
+    try {
+      final res = await (await http.getUrl(Uri.parse('${cfg['url']}/__errors'))).close();
+      return jsonDecode(await res.transform(utf8.decoder).join()) as List;
+    } finally {
+      http.close();
+    }
+  }
+
+  tearDown(() async => expect(await failed(), isEmpty, reason: 'the server refused a request the app made'));
+
+  /// The app's own sign-in (the stand-in answers it like Supabase Auth does).
+  Future<Profile> signIn(String username) async {
+    final auth = SupabaseAuth();
+    await auth.signOut();
+    return auth.signIn(username, 'demo1234');
+  }
+
+  String names(Iterable<String> x) => x.take(6).join(', ');
+
+  test('sign-in: the right password opens the profile, a wrong one is refused in words the app knows', () async {
+    final admin = await signIn('demo.almaz');
+    expect((admin.role, admin.schoolAdmin, admin.schoolId.isNotEmpty), ('teacher', true, true));
+    await SupabaseAuth().signOut();
+    await expectLater(SupabaseAuth().signIn('demo.almaz', 'not-it'), throwsA(isA<AuthFailure>().having((e) => e.problem, 'problem', AuthProblem.wrongLogin)));
+    await failed(); // the refusal is expected here
+  });
+
+  test('a student: Learn, Next up, notifications, search and books', () async {
+    final me = await signIn('demo.liya');
+    final w = await LiveSchoolWork().load(me);
+    printOnFailure('classes ${w.classes.length}, work ${w.work.length}, lectures ${w.lectures.length}, events ${w.events.length}, attendance ${w.attendance.length}, reports ${w.reports.length}, exams ${w.exams.length}');
+    print('student: classes ${w.classes.length}, work ${w.work.length}, lectures ${w.lectures.length}, events ${w.events.length}, attendance ${w.attendance.length}, reports ${w.reports.length}, exams ${w.exams.length}');
+    expect(w.classes, isNotEmpty);
+    expect(w.work, isNotEmpty);
+    final next = await LiveNextUp().load(me);
+    final notes = await LiveNotices().load(me);
+    final hits = await LiveSearch().search('demo');
+    final books = await LiveBooks(_NoBooks()).load();
+    print('student: next up ${next.length}, notifications ${notes.length}, search ${hits.length}, books ${books.length}');
+    expect(hits, isNotEmpty);
+    expect(books, isNotEmpty);
+  });
+
+  test('a student: competitions, leaderboard, team and certificates', () async {
+    await signIn('demo.liya');
+    final c = LiveCompete();
+    final list = await c.list();
+    final awards = await c.awards();
+    final certs = await c.certificates();
+    print('compete: ${list.length} competitions (${names(list.map((x) => x.title))}), awards ${awards.length}, certificates ${certs.length}');
+    expect(list, isNotEmpty);
+    for (final comp in list.take(3)) {
+      await c.board(comp.id);
+      await c.myTeam(comp.id);
+    }
+  });
+
+  test('a parent: children, their overview and the school', () async {
+    await signIn('demo.tigist');
+    final f = LiveFamily();
+    final kids = await f.children();
+    print('parent: children ${kids.map((k) => '${k.name} (${k.school})').join(', ')}');
+    expect(kids, isNotEmpty);
+    for (final k in kids) {
+      final o = await f.overview(k);
+      print('  overview ${k.name}: attendance ${o.attendance.total}, reports ${o.reports.length}');
+    }
+    final school = await f.school();
+    print('parent: school notices ${school?.notices.length}, events ${school?.events.length}');
+    expect(school, isNotNull);
+  });
+
+  test('a student hands in, asks, sits an exam, joins a class and reads the report card', () async {
+    final me = await signIn('demo.liya');
+    final src = LiveSchoolWork();
+    final w = await src.load(me);
+    final open = w.work.firstWhere((x) => !x.locked);
+    await src.submit(me, open, 'My answer from the phone.');
+    expect((await src.load(me)).work.firstWhere((x) => x.id == open.id).submitted, isTrue);
+    expect(w.lectures, isNotEmpty);
+    await src.askLecture(w.lectures.first, 'Could you explain the last part again?');
+
+    final exam = w.exams.firstWhere((e) => e.title.startsWith('Live check'));
+    final paper = await src.examPaper(exam.id);
+    expect(paper.questions, hasLength(3));
+    final result = await src.submitExam(exam.id, {paper.questions[0].id: 0, paper.questions[1].id: 1, paper.questions[2].id: 2},
+        DateTime.now().subtract(const Duration(minutes: 2)));
+    expect((result.percent, result.passed), (100, true));
+
+    final joined = await src.joinClass('live42');
+    expect(joined.name, 'Live check: science club');
+    await expectLater(src.joinClass('NOPE00'), throwsA(isA<ActionFailure>()));
+    await failed(); // the wrong code is refused, as expected
+
+    expect(w.reports, isNotEmpty);
+    final card = await src.reportCard(me, w.reports.first.termId);
+    expect(card, isNotNull);
+  });
+
+  test('a teacher marks what came in, and the parent hears about it', () async {
+    final me = await signIn('demo.almaz');
+    expect(me.id, isNotEmpty);
+    final t = LiveTeacher();
+    final data = await t.load();
+    final mine = data.toMark.where((m) => m.answer == 'My answer from the phone.');
+    final teacher = mine.isNotEmpty ? 'demo.almaz' : 'demo.bekele';
+    if (mine.isEmpty) await signIn('demo.bekele');
+    final work = (await t.load()).toMark.firstWhere((m) => m.answer == 'My answer from the phone.');
+    print('marked by $teacher: ${work.title} (${work.points} points)');
+    await t.mark(work, work.points, 'Clear and correct.');
+    expect((await t.load()).toMark.where((m) => m.id == work.id), isEmpty);
+
+    final parent = await signIn('demo.tigist');
+    final notes = await LiveNotices().load(parent);
+    expect(notes.map((n) => n.title).join(' | '), contains('marked'));
+    final kids = await LiveFamily().children();
+    final o = await LiveFamily().overview(kids.first);
+    print('parent overview: classes ${o.classes.length}, exams ${o.exams.length}, reports ${o.reports.length}, attendance ${o.attendance.total}');
+    final card = await LiveFamily().reportCard(kids.first, o.reports.first.termId);
+    expect(card, isNotNull);
+  });
+
+  test('a student enters competitions: a quiz taken on the phone, and a team joined by its code', () async {
+    await signIn('demo.natnael');
+    final c = LiveCompete();
+    final now = DateTime.now();
+    final list = await c.list();
+    print('natnael can see: ${list.map((x) => '${x.title} [${x.kind}, ${x.phase(now).name}, team ${x.teamMax}]').join('; ')}');
+    final quizzes = list.where((x) => x.kind == 'quiz' && x.phase(now) == CompPhase.open && x.teamMax == 1).toList();
+    if (quizzes.isNotEmpty) {
+      final q = quizzes.first;
+      await c.enter(q.id);
+      await c.startQuiz(q.id);
+      final questions = await c.quizQuestions(q.id);
+      expect(questions, isNotEmpty);
+      final r = await c.submitQuiz(q.id, {for (final x in questions) x.id: 0});
+      print('quiz handed in: ${r.score}/${r.max}, rank ${r.rank}');
+      await c.board(q.id);
+    } else {
+      print('no open single-entry quiz for this student');
+    }
+    final teams = list.where((x) => x.teamMax > 1 && x.phase(now) == CompPhase.open).toList();
+    if (teams.isNotEmpty) {
+      final comp = teams.first;
+      await c.makeTeam(comp.id, 'Live Lions');
+      final team = await c.myTeam(comp.id);
+      expect(team?.name, 'Live Lions');
+      expect(team?.code, isNotEmpty);
+      await signIn('demo.liya');
+      await c.joinTeam(team!.code);
+      expect((await c.myTeam(comp.id))?.members.length, 2);
+      print('team: ${team.name}, members now 2');
+      if (comp.kind == 'quiz') {
+        await signIn('demo.natnael'); // the captain takes it for the team
+        await c.startQuiz(comp.id);
+        final questions = await c.quizQuestions(comp.id);
+        expect(questions, isNotEmpty);
+        final r = await c.submitQuiz(comp.id, {for (final x in questions) x.id: 0});
+        print('team quiz handed in: ${r.score}/${r.max}, rank ${r.rank}');
+        await c.board(comp.id);
+      }
+    } else {
+      print('no open team competition');
+    }
+    await c.awards();
+    await c.certificates();
+  });
+
+  test('a parent links a second child with the family code', () async {
+    await signIn('demo.kaleb');
+    final code = '${await Supabase.instance.client.rpc('make_family_code')}'; // the student makes it on the website
+    await signIn('demo.tigist');
+    final name = await LiveFamily().link(code);
+    expect(name, isNotEmpty);
+    expect((await LiveFamily().children()).length, 2);
+    await expectLater(LiveFamily().link(code), throwsA(isA<ActionFailure>()));
+    await failed(); // a used code is refused, as expected
+  });
+
+  test('a school admin: teaching, roll call, notices, people and reports', () async {
+    final me = await signIn('demo.almaz');
+    expect(me.schoolAdmin, isTrue);
+    final t = LiveTeacher();
+    final data = await t.load();
+    print('teacher: classes ${data.classes.length}, to mark ${data.toMark.length}, published exams ${data.publishedExams}, attempts ${data.attempts}');
+    final sections = await t.sections(me);
+    print('teacher: sections ${sections.map((s) => '${s.grade} ${s.name}${s.mine ? ' (mine)' : ''}').join(', ')}');
+    expect(sections, isNotEmpty);
+    final today = DateTime.now().toUtc().toIso8601String().substring(0, 10);
+    final roll = await t.roll(sections.first.id, today);
+    expect(roll, isNotEmpty);
+    await t.saveRoll(sections.first.id, today, [for (final r in roll) r.mark('present')]);
+    final counts = await t.dayCounts([for (final s in sections) s.id], today);
+    expect(counts[sections.first.id]?['present'], roll.length);
+    await signIn('demo.tigist'); // the parent of a student in that section sees the day
+    final child = (await LiveFamily().children()).firstWhere((k) => k.name.startsWith('Liya'));
+    expect((await LiveFamily().overview(child)).attendance.total, greaterThan(0));
+    await signIn('demo.almaz');
+
+    final board = LiveNoticeBoard();
+    await board.post(me.schoolId, title: 'Sports day on Friday', body: 'Bring water and a hat.');
+    final posted = await board.list(me.schoolId);
+    expect(posted.first.title, 'Sports day on Friday'); // newest first
+    await board.events(me.schoolId);
+    await board.remove(posted.first.id);
+    expect((await board.list(me.schoolId)).where((n) => n.id == posted.first.id), isEmpty);
+
+    final people = await LiveRoster().people(me.schoolId);
+    final code = await LiveRoster().teacherCode(me.schoolId);
+    print('admin: people ${names(people.map((p) => p.name))}; teacher code ${code == null ? 'hidden' : 'shown'}');
+    expect(people.length, greaterThan(3));
+    final ordered = [for (final p in people) p.name.toLowerCase()];
+    expect(ordered, [...ordered]..sort(), reason: 'A to Z');
+    expect(code, isNotNull);
+  });
+
+  test('a child asks a tutor, the parent approves, and they chat (the tutor sees nothing before the yes)', () async {
+    final child = await signIn('demo.liya');
+    final tutors = LiveTutors();
+    final list = await tutors.directory();
+    expect(list.map((t) => t.username), contains('demo.tutor'));
+    final page = await tutors.page('demo.tutor');
+    expect(page, isNotNull);
+    final rules = await tutors.familyRules();
+    expect(rules, isNotEmpty);
+    final state = await tutors.ask(child, RequestDraft(tutorId: page!.id, subject: page.subjects.first, mode: 'online', message: 'Please help with fractions.', agree: true));
+    expect(state, 'waiting_parent');
+
+    var tutor = await signIn('demo.tutor');
+    expect(await tutors.incoming(tutor), isEmpty, reason: 'nothing before the parent says yes');
+    expect(await LiveRequestBadge().waiting(tutor), 0);
+
+    final parent = await signIn('demo.tigist');
+    final waiting = (await tutors.children(parent)).where((r) => r.status == 'waiting_parent').toList();
+    expect(waiting, hasLength(1));
+    await tutors.answerChild(waiting.single.id, true);
+
+    tutor = await signIn('demo.tutor');
+    final incoming = await tutors.incoming(tutor);
+    expect(incoming.map((r) => r.id), contains(waiting.single.id));
+    expect(await LiveRequestBadge().waiting(tutor), 1);
+    await tutors.respond(waiting.single.id, 'accepted', note: 'Saturday works.');
+    await tutors.send(tutor, waiting.single.id, 'Hello, see you Saturday.');
+
+    await signIn('demo.liya');
+    await tutors.send(child, waiting.single.id, 'Thank you!');
+    expect((await tutors.mine(child)).single.status, 'accepted');
+    final chat = await tutors.messages(waiting.single.id);
+    expect(chat.map((m) => m.body), ['Hello, see you Saturday.', 'Thank you!'], reason: 'oldest first');
+  });
+
+  test('a tutor: the schedule', () async {
+    final me = await signIn('demo.tutor');
+    final list = await LiveDiary().mine(me);
+    print('tutor: ${list.length} coming lectures: ${names(list.map((l) => l.title))}');
+    expect(list, isNotEmpty);
+    expect([for (final l in list) l.at!], [for (final l in list) l.at!]..sort());
+    expect(list.first.course, isNotEmpty);
+  });
+
+  test('notification settings, language and "open on my computer"', () async {
+    final me = await signIn('demo.liya');
+    final tools = LiveAccountTools();
+    final prefs = await tools.loadPrefs(me);
+    expect(prefs.missing, isFalse);
+    await tools.savePref(me, notifyGroups.first, const NotifyPref(inApp: true, push: false));
+    expect((await tools.loadPrefs(me)).groups[notifyGroups.first]!.push, isFalse);
+    await tools.setLanguage('am');
+    await tools.sendToMyComputer('#compete');
+    await LiveNotices().markRead(me, (await LiveNotices().load(me)).map((n) => n.id).toList());
+  });
+}
+
+/// The bundled list would hide a failing database read, so the fallback here has nothing.
+class _NoBooks implements BookSource {
+  @override
+  Future<List<Book>> load() async => const [];
+}
