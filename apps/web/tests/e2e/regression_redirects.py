@@ -136,7 +136,7 @@ console.log(JSON.stringify([run('/tana-demo/'), run('/tana-demo'), run('/'), run
 # 5. the published folder holds the website and nothing else of the repository
 published = ROOT / PUBLISH
 top = sorted(p.name for p in published.iterdir() if not p.name.startswith('.'))
-allowed = {'index.html', '404.html', 'manifest.webmanifest', 'sw.js', 'sw.template.js', 'assets', 'content', 'share', 'tests'}
+allowed = {'index.html', '404.html', 'manifest.webmanifest', 'sw.js', 'sw.template.js', 'speedtest.html', 'assets', 'content', 'share', 'tests'}
 check(PUBLISH != '.' and not [n for n in top if n not in allowed], f'the published folder {PUBLISH} holds only website files ({[n for n in top if n not in allowed]})')
 for p in ('/sw.template.js', '/tests/e2e/run_all.py', '/README.md', '/package.json', '/CHANGELOG.md'):
     st, to, steps = resolve(p)

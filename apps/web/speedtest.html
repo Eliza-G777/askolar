@@ -7,7 +7,7 @@
 <title>Askolar speed test</title>
 <!-- A one-page test for real phones. It sends nothing about the person anywhere: it only asks a few servers for a tiny answer and shows
      how long each took. Plain HTML, no libraries, nothing to install. See docs/restructure/1-baseline.md (section 9) for how it is used.
-     Hosted on the Askolar website it reads the database address from /api/config; anywhere else add ?sb=https://<project>.supabase.co -->
+     Published on the Askolar website as /speedtest.html: it reads the database address from /api/config. Opened from anywhere else, add ?sb=https://<project>.supabase.co -->
 <style>
   :root { color-scheme: light dark; --g: #0f5a3d; --y: #e3a72f; --r: #b5452f; }
   * { box-sizing: border-box; }
@@ -75,7 +75,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // One timed request. no-cors means the answer is opaque, but the time until it arrives is exactly what we want. A random query stops caches answering.
 async function ping(url, ms, fresh) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms), s = performance.now();
-  try { await fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'q=' + Math.random().toString(36).slice(2) : url, { mode: 'no-cors', cache: 'no-store', signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); return Math.round(performance.now() - s); }
+  // The header tells the site's offline helper to leave this request alone, so a phone that already has Askolar installed is timed on the network, not on its saved copy.
+  const same = new URL(url, location.href).origin === location.origin;
+  try { await fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'q=' + Math.random().toString(36).slice(2) : url, { mode: same ? 'same-origin' : 'no-cors', cache: 'no-store', headers: same ? { 'X-Askolar-Speedtest': '1' } : undefined, signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); return Math.round(performance.now() - s); }
   catch (e) { return null; } finally { clearTimeout(t); }
 }
 // fresh = add a random query so no cache answers (right for the database and the other regions; the site itself is asked as a normal visitor would, so its CDN answers).
@@ -95,7 +97,7 @@ async function download() {   // a few of the site's own files, uncached: how fa
   if (location.protocol === 'file:') return null;
   const files = ['assets/css/space.css', 'assets/js/store.js', 'assets/js/space/compete.js']; const s = performance.now(); let wire = 0, raw = 0;
   try {
-    for (const f of files) { const url = new URL(f, location.href).href; const r = await fetch(url, { cache: 'no-store' }); raw += (await r.arrayBuffer()).byteLength;
+    for (const f of files) { const url = new URL(f, location.href).href; const r = await fetch(url, { cache: 'no-store', headers: { 'X-Askolar-Speedtest': '1' } }); raw += (await r.arrayBuffer()).byteLength;
       const e = performance.getEntriesByName(url).pop(); wire += (e && e.transferSize) || 0; }
   } catch (e) { return null; }
   const sec = (performance.now() - s) / 1000; const bytes = wire || raw; return { kb: Math.round(bytes / 1024), seconds: +sec.toFixed(2), kbps: Math.round(bytes * 8 / 1000 / sec), counted: wire ? 'sent over the network' : 'after unpacking' };

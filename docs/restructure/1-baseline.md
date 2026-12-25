@@ -216,7 +216,7 @@ Smaller things I noted but did not rank: `lab_reports(user_id)`, `assignments(co
 
 ## 9. Measuring delay from Ethiopian phones
 
-I wrote and tested a one-page test: [`latency-test.html`](latency-test.html). It runs in the phone's browser and sends nothing anywhere itself.
+I wrote and tested a one-page test: [`speedtest.html`](../../apps/web/speedtest.html) (published on the site as `/speedtest.html`). It runs in the phone's browser and sends nothing anywhere itself.
 
 **What it does** (about two minutes, under 1 MB):
 
@@ -258,5 +258,5 @@ I wrote and tested a one-page test: [`latency-test.html`](latency-test.html). It
 
 ## 12. Files in this stage
 
-- `docs/restructure/latency-test.html`: the phone test.
+- `apps/web/speedtest.html`: the phone test (it was `docs/restructure/latency-test.html` until it was published).
 - Measurement scripts and raw data (not in the repository): `baseline.json` (all runs, traces and per-file coverage), `queries.json` (every store method's database calls), `indexes.json`, `rpcs.json` (SQL function complexity). I can commit them under `docs/restructure/data/` if you want to keep the evidence in the repository.
