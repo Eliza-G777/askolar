@@ -5,6 +5,7 @@ import 'config.dart';
 import 'i18n.dart';
 import 'models.dart';
 import 'services.dart';
+import 'share.dart';
 
 /// Language, theme and who is signed in. The first two are remembered on the phone.
 class AppState extends ChangeNotifier {
@@ -22,6 +23,7 @@ class AppState extends ChangeNotifier {
   /// The "Next up" list on Home: the person's own when connected, labelled samples when not.
   late NextUpSource nextUp = AppConfig.live ? LiveNextUp() : DemoNextUp();
   late SearchSource search = AppConfig.live ? LiveSearch() : DemoSearch();
+  late ShareTool sharer = PlatformShare();
   Lang lang;
   ThemeMode themeMode;
   Profile? user;

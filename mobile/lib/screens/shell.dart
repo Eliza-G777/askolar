@@ -9,6 +9,7 @@ import '../config.dart';
 import '../handoff.dart';
 import '../i18n.dart';
 import '../routes.dart';
+import '../share.dart';
 import '../services.dart';
 import '../state.dart';
 import 'account.dart';
@@ -287,6 +288,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           notices: noticeSourceFor(s, _live, _demo),
           openNotices: _openNotices,
           openSearch: _openSearch,
+          onShare: item.kind == BarKind.site && shareUrlFor('${AppConfig.siteUrl}/${item.route}') != null
+              ? (bc) => _sharePage(button: bc, state: s, pageUrl: '${AppConfig.siteUrl}/${item.route}', back: _back.putIfAbsent(item.key, SiteBack.new), title: s.t(item.label))
+              : null,
         ),
         body: SafeArea(
           child: FadeTransition(
@@ -322,7 +326,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
 /// The bar across the top: the Askolar mark, where you are, the notification bell for a signed-in person, and the language.
 class _TopBar extends StatelessWidget implements PreferredSizeWidget {
-  const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices, required this.openSearch});
+  const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices, required this.openSearch, this.onShare});
   final String title;
   final AppState state;
 
@@ -332,6 +336,9 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Opens search across tutors, courses, competitions, books, schools and clubs.
   final VoidCallback openSearch;
+
+  /// Shares the page this place shows when anybody can open it; null (no button) for a person's own pages and for native screens.
+  final void Function(BuildContext button)? onShare;
 
   @override
   Size get preferredSize => const Size.fromHeight(52);
@@ -349,6 +356,8 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
         Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)))),
       ]),
       actions: [
+        if (onShare != null)
+          Builder(builder: (bc) => IconButton(key: const Key('share-page'), tooltip: state.t('shareLabel'), icon: const Icon(Icons.ios_share), onPressed: () => onShare!(bc))),
         IconButton(key: const Key('open-search'), tooltip: state.t('search'), icon: const Icon(Icons.search), onPressed: openSearch),
         if (notices != null) NoticeBell(key: ValueKey('bell-${state.user?.id}'), state: state, source: notices!, onOpen: openNotices),
         PopupMenuButton<Lang>(
@@ -359,6 +368,25 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ],
     );
+  }
+}
+
+/// Shares a page of the website through the phone's share sheet, only when anybody can open it. The address is read again from the
+/// embedded page when it can say (the person may have moved on), and [button] gives the sheet its place on a tablet.
+Future<void> _sharePage({required BuildContext button, required AppState state, required String pageUrl, required SiteBack back, required String title}) async {
+  final m = ScaffoldMessenger.of(button);
+  HapticFeedback.selectionClick();
+  Rect? origin;
+  final box = button.findRenderObject();
+  if (box is RenderBox && box.hasSize) origin = box.localToGlobal(Offset.zero) & box.size;
+  String? now;
+  try { now = await back.currentUrl?.call(); } catch (_) {}
+  final url = shareUrlFor(now ?? pageUrl);
+  if (url == null) { m.showSnackBar(SnackBar(content: Text(state.t('shareNone')))); return; }
+  try {
+    await state.sharer.share('$title\n$url', subject: title, origin: origin);
+  } catch (_) {
+    m.showSnackBar(SnackBar(content: Text(state.t('shareFailed'))));
   }
 }
 
@@ -389,6 +417,10 @@ class _SitePageState extends State<SitePage> {
     }
   }
 
+  /// "Share": the website's address of this page, through the phone's share sheet, only for pages anybody can open.
+  Future<void> _share(BuildContext button) =>
+      _sharePage(button: button, state: widget.state, pageUrl: widget.url, back: _back, title: widget.title);
+
   Future<void> _onBack() async {
     final b = _back.tryBack;
     if (b != null && await b()) return;
@@ -404,6 +436,8 @@ class _SitePageState extends State<SitePage> {
             leading: IconButton(tooltip: widget.state.t('back'), icon: const Icon(Icons.arrow_back), onPressed: _onBack),
             title: Text(widget.title),
             actions: [
+              if (shareUrlFor(widget.url) != null)
+                Builder(builder: (bc) => IconButton(key: const Key('share-page'), tooltip: widget.state.t('shareLabel'), icon: const Icon(Icons.ios_share), onPressed: () => _share(bc))),
               if (widget.state.user != null || widget.state.tools.isDemo)
                 IconButton(key: const Key('send-to-computer'), tooltip: widget.state.t('sendToComputer'), icon: const Icon(Icons.computer_outlined), onPressed: _sendToComputer),
             ],

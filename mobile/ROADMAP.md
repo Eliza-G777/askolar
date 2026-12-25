@@ -77,7 +77,7 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 | d | "Next up": `next_up()`, on the app's Home and the website's home | **done** (database function, the app's card and the website's card; the badge counts are still open) |
 | e | The parent's child switcher and the linked-account switcher, and `docs/multi-role-design.md`. **Stop for your review before any rule changes** | **app done** (child switcher, accounts remembered by username only); the website's switcher is next; the design note awaits your review |
 | f | Shared search: `search_all` over tutors, tutor courses, competitions, books, schools and clubs; public rows only | **database and app done** (a migration for you to apply); the website's search page is next |
-| g | Sharing: a tutor, a competition, a course or a certificate as a link through the phone's share sheet | open |
+| g | Sharing: a tutor, a competition, a course or a certificate as a link through the phone's share sheet | **app done** (public pages and a competition); the website's buttons and link previews are next |
 
 **Exit:** screenshots, test counts, the list of migrations for you to apply, and the taps before and after for journeys 4 and 6.
 

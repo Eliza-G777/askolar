@@ -5,6 +5,7 @@ import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
+import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
@@ -90,6 +91,18 @@ class FakeSearch implements SearchSource {
     if (waits.containsKey(query)) return waits[query]!.future;
     if (fail) throw const ActionFailure('nope');
     return [for (final h in hits) if ((kind == null || h.kind == kind) && '${h.title} ${h.detail}'.toLowerCase().contains(query.toLowerCase())) h];
+  }
+}
+
+/// Stands in for the phone's share sheet: remembers what was shared, and can be made to fail.
+class FakeSharer implements ShareTool {
+  FakeSharer({this.fail = false});
+  final bool fail;
+  final shared = <String>[];
+  @override
+  Future<void> share(String text, {String? subject, Rect? origin}) async {
+    if (fail) throw StateError('no share sheet');
+    shared.add(text);
   }
 }
 
@@ -1130,9 +1143,10 @@ void main() {
   });
 
   group('Next up on Home', () {
-    final tomorrow = DateTime.now().add(const Duration(days: 1));
-    final overdue = DateTime.now().subtract(const Duration(days: 2));
     testWidgets('a student sees what to hand in and what is next, with the late one marked, and a tap opens it', (t) async {
+      // taken inside the test, not when the file loads: a run that crosses midnight would otherwise see "tomorrow" turn into "today"
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      final overdue = DateTime.now().subtract(const Duration(days: 2));
       final src = FakeNextUp([
         NextUp(kind: 'handin', ref: 'a1', title: 'Vectors problem set', detail: 'Physics 11', due: overdue, link: '#assignment-a1'),
         NextUp(kind: 'handin', ref: 'a2', title: 'Lab report: pendulum', detail: 'Physics 11', due: tomorrow, link: '#assignment-a2'),
@@ -1487,6 +1501,80 @@ void main() {
       for (final k in ['searchPrompt', 'searchNone', 'searchShort', 'searchFail', 'searchSample', 'sk_all', for (final x in searchKinds) 'sk_$x']) {
         expect(hasAllLanguages(k), isTrue, reason: 'missing a language for $k');
       }
+    });
+  });
+
+  group('sharing', () {
+    test('only pages anybody can open get a link, always on the website\'s own address', () {
+      String? u(String? p) => shareUrlFor(p);
+      const site = 'https://askolar.netlify.app/';
+      expect(u('$site#tutor/meseret'), 'https://askolar.netlify.app/#tutor/meseret');
+      expect(u('$site#tutor-course/7ec00000-0000-4000-8000-000000000001'), 'https://askolar.netlify.app/#tutor-course/7ec00000-0000-4000-8000-000000000001');
+      expect(u('$site#competition/demo-cup-2026'), 'https://askolar.netlify.app/#competition/demo-cup-2026');
+      expect(u('$site#s/tana-demo'), 'https://askolar.netlify.app/#s/tana-demo');
+      expect(u('$site#s/tana-demo/about'), 'https://askolar.netlify.app/#s/tana-demo/about');
+      for (final p in ['tutors', 'schools', 'competitions', 'competitions/past', 'library', 'books']) { expect(u('$site#$p'), 'https://askolar.netlify.app/#$p', reason: p); }
+      expect(u('$site#tutor/meseret?utm=1&x=2'), 'https://askolar.netlify.app/#tutor/meseret');   // a query is dropped
+      // a person's own pages, a competition they play, and everything else: no link
+      for (final p in ['my/tutors/requests', 'my/family', 'dashboard', 'login', 'competition/demo-cup-2026/play', 'competition/demo-cup-2026/enter', 'competition/x', 'tutor/', 'tutor/a', 'assignment-3', 'lectures/2026-01-05', '']) {
+        expect(u('$site#$p'), isNull, reason: p);
+      }
+      // another site, another scheme, a port, a login in the address, rubbish
+      expect(u('https://evil.example/#tutor/meseret'), isNull);
+      expect(u('http://askolar.netlify.app/#tutor/meseret'), isNull);
+      expect(u('https://askolar.netlify.app:8443/#tutor/meseret'), isNull);
+      expect(u('https://user@askolar.netlify.app/#tutor/meseret'), isNull);
+      expect(u('not a url'), isNull);
+      expect(u(null), isNull);
+      expect(shareUrlFor('https://askolar.example.org/#tutor/x1', siteUrl: 'https://askolar.example.org/'), 'https://askolar.example.org/#tutor/x1');
+      expect(shareUrlForCompetition('demo-cup-2026'), 'https://askolar.netlify.app/#competition/demo-cup-2026');
+      expect(shareUrlForCompetition('../x'), isNull);
+      expect(shareUrlForCompetition('a b'), isNull);
+    });
+
+    testWidgets('a public website page has a Share button that hands the phone\'s share sheet the page\'s address; a private page has none', (t) async {
+      final st = await makeState();
+      final sharer = FakeSharer();
+      st.sharer = sharer;
+      await boot(t, st);                                   // a visitor: Tutors opens the public list
+      await t.tap(find.text('Tutors').last);
+      await t.pumpAndSettle();
+      expect(find.text('site:https://askolar.netlify.app/#tutors'), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('share-page')));
+      expect(sharer.shared, ['Tutors\nhttps://askolar.netlify.app/#tutors']);
+      await boot(t, await makeState(user: person('tutor')));   // a tutor's Requests page is private
+      await t.tap(find.text('Requests').last);
+      await t.pumpAndSettle();
+      expect(find.text('site:https://askolar.netlify.app/#my/tutors/requests'), findsOneWidget);
+      expect(find.byKey(const Key('share-page')), findsNothing);
+    });
+
+    testWidgets('a share sheet that cannot open says so', (t) async {
+      final st = await makeState();
+      st.sharer = FakeSharer(fail: true);
+      await boot(t, st);
+      await t.tap(find.text('Tutors').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('share-page')));
+      expect(find.text('Could not open the share sheet.'), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a competition shares its page on the website', (t) async {
+      final st = await makeState();
+      final sharer = FakeSharer();
+      st.sharer = sharer;
+      await boot(t, st);
+      await t.tap(find.text('Compete').last);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Demo Askolar Schools Cup 2026'));
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('share-competition')));
+      expect(sharer.shared, ['Demo Askolar Schools Cup 2026\nhttps://askolar.netlify.app/#competition/demo-cup-2026']);
+    });
+
+    test('the share phrases are in all three languages', () {
+      for (final k in ['shareLabel', 'shareNone', 'shareFailed']) { expect(hasAllLanguages(k), isTrue, reason: 'missing a language for $k'); }
     });
   });
 }

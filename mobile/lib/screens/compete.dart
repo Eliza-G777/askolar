@@ -5,6 +5,7 @@ import '../brand.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
+import '../share.dart';
 import '../state.dart';
 
 /// Which source applies: the person's own when connected, labelled samples when not.
@@ -124,6 +125,21 @@ class _CompetePageState extends State<CompetePage> {
     }
   }
 
+  /// "Share": the competition's page on the website, through the phone's share sheet.
+  Future<void> _share(BuildContext btn, Competition c) async {
+    HapticFeedback.selectionClick();
+    final url = shareUrlForCompetition(c.id);
+    if (url == null) return;
+    Rect? origin;
+    final box = btn.findRenderObject();
+    if (box is RenderBox && box.hasSize) origin = box.localToGlobal(Offset.zero) & box.size;
+    try {
+      await _s.sharer.share('${c.title}\n$url', subject: c.title, origin: origin);
+    } catch (_) {
+      if (mounted) _toast(_s.t('shareFailed'));
+    }
+  }
+
   void _detail(Competition c) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     final ph = c.phase(_now);
@@ -149,6 +165,15 @@ class _CompetePageState extends State<CompetePage> {
             if (c.minutes > 0) _Fact(icon: Icons.timer_outlined, text: _s.t('compMinutes').replaceFirst('{n}', '${c.minutes}')),
             if (c.prize.isNotEmpty) _Fact(icon: Icons.workspace_premium_outlined, text: c.prize),
             _Fact(icon: Icons.groups_outlined, text: _s.t('compEntrants').replaceFirst('{n}', '${c.entrants}')),
+            Builder(builder: (bc) => Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('share-competition'),
+                onPressed: () => _share(bc, c),
+                icon: const Icon(Icons.ios_share, size: 18),
+                label: Text(_s.t('shareLabel')),
+              ),
+            )),
             const SizedBox(height: 16),
             if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t('compJoined'))),
             if (!c.joined && ph == CompPhase.open && !signedIn) Text(_s.t('signInToSee'), style: tt.bodyMedium),
