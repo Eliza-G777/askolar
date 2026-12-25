@@ -1,0 +1,27 @@
+{
+  "about": "Reads with no limit and no owner filter that are accepted for now, with why (tests/contracts/check_calls.mjs fails on any other). The server returns at most 1,000 rows per request; 'all()' asks page after page. Staff of one school see only that school's rows, so the ones marked 'platform staff' only grow with the whole system for Askolar's own team.",
+  "lists": {
+    "apps/web/assets/js/space/store-books.js library_books": { "count": 1, "why": "the shared book shelf is read whole to group and search it on the phone; hundreds of rows" },
+    "apps/web/assets/js/space/store-open.js competitions": { "count": 2, "why": "extra columns for the competitions competition_list() returned; a few per year" },
+    "apps/web/assets/js/space/store-space.js schools": { "count": 1, "why": "the public school directory, searched on the page; needs server paging past 1,000 schools (search, Phase 5)" },
+    "apps/web/assets/js/space/store-space.js communities": { "count": 1, "why": "active groups, usually filtered to one school; a few per school" },
+    "apps/web/assets/js/space/store-tutors.js tutor_profiles": { "count": 1, "why": "platform staff's tutor review list; needs paging and a status filter (API, Phase 5)" },
+    "apps/web/assets/js/store.js ai_usage": { "count": 1, "why": "platform staff: today's AI use, one row per person who used it today" },
+    "apps/web/assets/js/store.js classes": { "count": 1, "why": "the classes this person may see: their own, or their school's" },
+    "apps/web/assets/js/store.js courses": { "count": 1, "why": "the courses this person may see: theirs, or their school's and open ones" },
+    "apps/web/assets/js/store.js lesson_progress": { "count": 1, "why": "all(): the staff dashboard's progress; one school's for school staff, everyone's for platform staff (server totals, Phase 5)" },
+    "apps/web/assets/js/store.js submissions": { "count": 1, "why": "all(): the staff dashboard's hand-ins; one school's for school staff (server totals, Phase 5)" },
+    "apps/web/assets/js/store.js exams": { "count": 1, "why": "the exams this person may see: open ones and their school's" },
+    "apps/web/assets/js/store.js exam_questions": { "count": 1, "why": "all(): question counts for the exams of one school's staff (count in the exams request, later)" },
+    "apps/web/assets/js/store.js profiles": { "count": 2, "why": "all(): the people this person may see; one school for school staff; platform staff need paging (Phase 5)" },
+    "apps/web/assets/js/store.js lab_progress": { "count": 1, "why": "all(): the staff dashboard's lab time; one school's for school staff (server totals, Phase 5)" },
+    "apps/web/assets/js/store.js attempts": { "count": 1, "why": "all(): the staff dashboard's exam results; one school's for school staff (server totals, Phase 5)" },
+    "apps/web/assets/js/store.js certificates": { "count": 1, "why": "all(): the certificates page for staff; one school's for school staff" },
+    "apps/mobile/lib/services.dart library_books": { "count": 1, "why": "the book shelf, saved for reading offline; hundreds of rows" },
+    "apps/mobile/lib/services.dart assignments": { "count": 1, "why": "the assignments of the courses this person may see" },
+    "apps/mobile/lib/services.dart lessons": { "count": 1, "why": "the lessons of the courses this person may see" },
+    "apps/mobile/lib/services.dart exams": { "count": 2, "why": "the exams this person may see: open ones and their school's" },
+    "apps/mobile/lib/services.dart competitions": { "count": 1, "why": "extra columns for the competitions competition_list() returned; a few per year" },
+    "apps/mobile/lib/services.dart classes": { "count": 1, "why": "the classes this person may see: their own, or their school's" }
+  }
+}

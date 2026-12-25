@@ -21,7 +21,14 @@ const live = s => {
     async listTerms(schoolId) { return q(sb().from('school_terms').select('*').eq('school_id', schoolId).order('starts_on', { ascending: false })); },
     async saveTerm(t) { const f = termOk(t); if (t.id) await q(sb().from('school_terms').update(f).eq('id', t.id)); else await q(sb().from('school_terms').insert({ ...f, school_id: t.school_id })); },
     async deleteTerm(id) { await q(sb().from('school_terms').delete().eq('id', id)); },
-    async listSections(schoolId) { const [secs, mem] = await Promise.all([q(sb().from('school_sections').select('*').eq('school_id', schoolId).order('grade').order('name')), q(sb().from('section_members').select('section_id,user_id'))]);
+    async listSections(schoolId) {
+      const secs = await q(sb().from('school_sections').select('*').eq('school_id', schoolId).order('grade').order('name'));
+      const mem = [], ids = secs.map(x => x.id);   // only this school's sections; the server gives at most 1,000 rows at a time
+      for (let from = 0; ids.length; from += 1000) {
+        const rows = await q(sb().from('section_members').select('section_id,user_id').in('section_id', ids).order('section_id').order('user_id').range(from, from + 999));
+        mem.push(...rows);
+        if (rows.length < 1000) break;
+      }
       return secs.map(x => ({ ...x, members: mem.filter(m => m.section_id === x.id).map(m => m.user_id) })); },
     async saveSection(x) { const f = sectionOk(x); if (x.id) { await q(sb().from('school_sections').update(f).eq('id', x.id)); return x.id; } const r = await q(sb().from('school_sections').insert({ ...f, school_id: x.school_id }).select('id')); return r[0].id; },
     async deleteSection(id) { await q(sb().from('school_sections').delete().eq('id', id)); },
@@ -44,6 +51,8 @@ const live = s => {
     async myScores() { const sc = await q(sb().from('assessment_scores').select('*').eq('user_id', me().id)); if (!sc.length) return [];
       const as = await q(sb().from('assessments').select('*').in('id', sc.map(x => x.assessment_id))); return sc.map(x => ({ ...x, assessment: as.find(a => a.id === x.assessment_id) })).filter(x => x.assessment); },
     async reportCard(userId, termId) { return rpc('report_card', { p_user: userId, p_term: termId }); },
+    async reportCardsFor(termId, sectionId) {   // a whole section in one call; null when the database is not updated yet
+      try { return await rpc('report_cards_for', { p_term: termId, p_section: sectionId }); } catch (e) { if (/PGRST202|does not exist|schema cache/i.test(String(e && e.message))) return null; throw e; } },
     async listReportCards(termId) { return q(sb().from('report_cards').select('*').eq('term_id', termId)); },
     async saveReportComment(schoolId, termId, userId, f) { const row = { school_id: schoolId, term_id: termId, user_id: userId }; if (f.homeroom_comment !== undefined) row.homeroom_comment = String(f.homeroom_comment).slice(0, 1000); if (f.principal_comment !== undefined) row.principal_comment = String(f.principal_comment).slice(0, 1000);
       await q(sb().from('report_cards').upsert(row, { onConflict: 'term_id,user_id' })); },
@@ -136,6 +145,8 @@ const demo = s => {
       if (i >= 0) T().assessment_scores[i] = row; else T().assessment_scores.push(row); }); }),
     myScores: () => run(() => { const u = need(); return T().assessment_scores.filter(x => x.user_id === u.id).map(x => ({ ...x, assessment: T().assessments.find(a => a.id === x.assessment_id) })).filter(x => x.assessment && x.assessment.published); }),
     reportCard: (userId, termId) => run(() => card(userId, termId)),
+    reportCardsFor: (termId, sectionId) => run(() => { const s = T().school_sections.find(x => x.id === sectionId), t = T().school_terms.find(x => x.id === termId); if (!s || !t || t.school_id !== s.school_id || !staffIn(s.school_id)) return {};
+      return Object.fromEntries(T().section_members.filter(m => m.section_id === sectionId).map(m => [m.user_id, card(m.user_id, termId)]).filter(x => x[1])); }),
     listReportCards: termId => run(() => { const t = T().school_terms.find(x => x.id === termId); if (!t || !staffIn(t.school_id)) return []; return T().report_cards.filter(r => r.term_id === termId); }),
     saveReportComment: (schoolId, termId, userId, f) => run(() => { if (!staffIn(schoolId)) throw new Error('Not allowed'); if (f.principal_comment !== undefined && !SA(schoolId)) throw new Error('Only the school\'s admins write the principal\'s comment');
       const rc = upsertCard(schoolId, termId, userId); if (f.homeroom_comment !== undefined) rc.homeroom_comment = String(f.homeroom_comment).slice(0, 1000); if (f.principal_comment !== undefined) rc.principal_comment = String(f.principal_comment).slice(0, 1000); }),

@@ -177,8 +177,9 @@ add('school', 'reportcards', async el => {
     try { const n = await store().publishReportCards(term.id, sec.id, on); ui.toast(on ? `Published ${n} report card${n === 1 ? '' : 's'}` : 'Taken back'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
   el.querySelectorAll('.pub').forEach(b => b.onclick = () => pub(true)); el.querySelectorAll('.unpub').forEach(b => b.onclick = () => pub(false));
   if (!ids.length) return;
-  // one report card per student, a few at a time
-  const cards = {}; for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(async id => { cards[id] = await safe(() => store().reportCard(id, term.id), null); }));
+  // the whole section in one call; on a database without that call, one report card per student, a few at a time
+  let cards = store().reportCardsFor ? await safe(() => store().reportCardsFor(term.id, sec.id), null) : null;
+  if (!cards) { cards = {}; for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(async id => { cards[id] = await safe(() => store().reportCard(id, term.id), null); })); }
   if (!el.isConnected) return;
   const rows = ids.map(id => ({ id, rc: cards[id] })).filter(x => x.rc);
   el.querySelector('.rcwrap').innerHTML = `<div class="scroll">${ui.table([

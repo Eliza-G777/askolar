@@ -671,7 +671,9 @@ function liveStore() {
     mySubmissions: () => q(sb.from('submissions').select('*').eq('user_id', me.id)),
     submissionsFor: aid => q(sb.from('submissions').select('*').eq('assignment_id', aid)),
     allSubmissions: () => all(() => sb.from('submissions').select('*')),
-    async countUngraded() { const { count, error } = await sb.from('submissions').select('id', { count: 'exact', head: true }).is('grade', null); if (error) throw new Error(error.message); return count || 0; },
+    async countUngraded() {   // counted from my own courses; a database without that update counts what I can see
+      try { return Number(await rpc('my_ungraded_count')) || 0; } catch (e) { if (!/PGRST202|does not exist|schema cache/i.test(String(e && e.message))) throw e; }
+      const { count, error } = await sb.from('submissions').select('id', { count: 'exact', head: true }).is('grade', null); if (error) throw new Error(error.message); return count || 0; },
     async submitAssignment(aid, answer) {
       const { error } = await sb.from('submissions').upsert({ assignment_id: aid, user_id: me.id, answer }, { onConflict: 'assignment_id,user_id' });
       if (error) throw new Error(/row-level|policy/i.test(error.message) ? 'This assignment is already marked, so the answer cannot be changed.' : error.message);

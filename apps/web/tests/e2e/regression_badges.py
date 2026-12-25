@@ -10,6 +10,7 @@ FAKE = """
 window.__calls = [];
 const builder = table => { const rec = { table, ops: [] }; window.__calls.push(rec);
   const answer = () => table === 'profiles' ? { data: [{ id: 'u1', role: 'tutor', username: 'fake.tutor', name: 'Fake Tutor' }], error: null }
+    : table === 'rpc:my_ungraded_count' ? (window.__oldDb ? { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.my_ungraded_count in the schema cache' } } : { data: 5, error: null })
     : { data: [], error: null, count: table === 'submissions' ? 3 : table === 'tutor_requests' ? 2 : 0 };
   const b = new Proxy({}, { get(_, k) {
     if (k === 'then') return (res, rej) => Promise.resolve(answer()).then(res, rej);
@@ -75,9 +76,15 @@ async def main():
         ok(await pg.evaluate("STEM.store && STEM.store.mode") == 'live', 'live: the site runs the live store with server settings')
         await pg.evaluate("window.__calls.length = 0")
         n = await pg.evaluate("STEM.store.countUngraded()")
+        calls = await pg.evaluate("window.__calls.map(c => c.table)")
+        ok(n == 5, f'live: the count comes back from the server ({n})')
+        ok(calls == ['rpc:my_ungraded_count'], f'live: one database function counts my own courses\' unmarked work ({calls})')
+        # a database that does not have the function yet: the old head-only count, still downloading nothing
+        await pg.evaluate("window.__oldDb = true; window.__calls.length = 0")
+        n = await pg.evaluate("STEM.store.countUngraded()")
         calls = await pg.evaluate("window.__calls.filter(c => c.table === 'submissions').map(c => c.ops)")
-        ok(n == 3, f'live: the count comes back from the server ({n})')
-        ok(calls == [[['select', 'id', {'count': 'exact', 'head': True}], ['is', 'grade', None]]], f'live: one head-only count of unmarked work ({calls})')
+        ok(n == 3, f'live: before the database update the count still comes ({n})')
+        ok(calls == [[['select', 'id', {'count': 'exact', 'head': True}], ['is', 'grade', None]]], f'live: and it is a head-only count of unmarked work ({calls})')
         await pg.evaluate("window.__calls.length = 0")
         n = await pg.evaluate("STEM.store.countNewTutorRequests()")
         calls = await pg.evaluate("window.__calls.filter(c => c.table === 'tutor_requests').map(c => c.ops)")

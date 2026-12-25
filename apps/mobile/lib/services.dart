@@ -889,7 +889,13 @@ class LiveTeacher implements TeacherSource {
   Future<TeacherData> load() async {
     final classes = _rows(await _c.from('classes').select('id,name,subject_id,grade,code').eq('archived', false).order('created_at', ascending: false));
     final members = classes.isEmpty ? <Map<String, dynamic>>[] : _rows(await _c.from('class_members').select('class_id,role').inFilter('class_id', [for (final c in classes) c['id']]));
-    final subs = _rows(await _c.from('submissions').select('id,assignment_id,user_id,answer,submitted_at').isFilter('grade', null).order('submitted_at', ascending: false).limit(40));
+    List<Map<String, dynamic>> subs;
+    try {
+      subs = _rows(await _c.rpc('my_ungraded', params: {'p_limit': 40}));   // from my own courses only
+    } on PostgrestException catch (e) {
+      if (e.code != 'PGRST202') rethrow;   // a database without this update
+      subs = _rows(await _c.from('submissions').select('id,assignment_id,user_id,answer,submitted_at').isFilter('grade', null).order('submitted_at', ascending: false).limit(40));
+    }
     final asg = subs.isEmpty ? <Map<String, dynamic>>[] : _rows(await _c.from('assignments').select('id,title,points').inFilter('id', {for (final s in subs) s['assignment_id']}.toList()));
     Map<String, dynamic> names = {};
     try {

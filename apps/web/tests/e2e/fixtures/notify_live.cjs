@@ -2,6 +2,8 @@
 // Used by apps/web/tests/e2e/regression_notify.py. Prints "ok ..." and "FAIL ..." lines.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'assets', 'js', 'space', 'store-space.js'), 'utf8');
+// the website's one rule for in-app links lives in core.js; read it from there so this fixture cannot drift
+const APP_LINK = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'assets', 'js', 'core.js'), 'utf8').match(/^STEM\.APP_LINK = (.+);\s*$/m)[1]);
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const make = (rpcImpl, tableRows = {}, tableError = null) => {
@@ -14,7 +16,7 @@ const make = (rpcImpl, tableRows = {}, tableError = null) => {
   const sb = { from: t => { calls.push(['from', t]); return builder(t); } };
   const q = async p => { const { data, error } = await p; if (error) throw new Error(error.message); return data; };
   const rpc = async (fn, args) => { calls.push(['rpc', fn, args]); return rpcImpl(fn, args); };
-  const STEM = { i18n: {}, state: {} };
+  const STEM = { i18n: {}, state: {}, APP_LINK };
   STEM.makeStore = () => ({ mode: 'live', _space: { sb: () => sb, me: () => ({ id: 'u1' }), q, rpc } });
   vm.runInNewContext(src, { STEM, console, location: { hash: '' }, Promise, JSON, Object, Array, Math, Date, String, Number, RegExp, Error, Set, Map });
   return { s: STEM.makeStore(), calls, STEM };

@@ -85,7 +85,7 @@ const live = s => {
       try { return await rpc('my_notifications', { p_limit: limit }); }
       catch (e) { if (!/my_notifications|PGRST202|schema cache|could not find/i.test(String((e && e.message) || e))) throw e; return q(sb().from('notifications').select('*').order('created_at', { ascending: false }).limit(limit)); } },
     async getNotifyPrefs() { const base = defaultPrefs(); if (!me()) return base;
-      try { (await q(sb().from('notification_prefs').select('grp,in_app,push'))).forEach(r => { if (base[r.grp]) base[r.grp] = { in_app: !!r.in_app, push: !!r.push }; }); } catch (e) { Object.defineProperty(base, '_missing', { value: true }); }
+      try { (await q(sb().from('notification_prefs').select('grp,in_app,push').eq('user_id', me().id))).forEach(r => { if (base[r.grp]) base[r.grp] = { in_app: !!r.in_app, push: !!r.push }; }); } catch (e) { Object.defineProperty(base, '_missing', { value: true }); }
       return base; },
     async setNotifyPref(grp, v) { if (!NOTIFY_GROUPS.includes(grp)) throw new Error('Unknown kind of notification'); if (!me()) throw new Error('Please log in');
       await q(sb().from('notification_prefs').upsert({ user_id: me().id, grp, in_app: v.in_app !== false, push: v.push !== false }, { onConflict: 'user_id,grp' })); },

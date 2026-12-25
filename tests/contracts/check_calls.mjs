@@ -136,12 +136,14 @@ const selected = (table, list, at) => {
 };
 const FILTERS = new Set(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'is', 'in', 'inFilter', 'isFilter', 'order', 'contains', 'not', 'filter', 'overlaps']);
 
-// follow the calls chained on a .from('table'): .select(…).eq(…).order(…)
+// follow the calls chained on a .from('table'): .select(…).eq(…).order(…); returns them
 const chain = (file, src, i, table) => {
+  const calls = [];
   while (true) {
     const m = /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*\??\.\s*([A-Za-z_]\w*)\s*(?:<[^()]*>)?\s*\(/.exec(src.slice(i, i + 400));
-    if (!m) return;
+    if (!m) return calls;
     const open = i + m[0].length - 1, close = matching(src, open), args = split(src.slice(open + 1, close)), name = m[1], at = where(file, src, open);
+    calls.push({ name, args });
     if (name === 'select' && args[0] && literal(args[0]) !== null) selected(table, literal(args[0]), at);
     else if (FILTERS.has(name) && literal(args[0]) !== null) col(table, literal(args[0]), at, name);
     else if ((name === 'insert' || name === 'update' || name === 'upsert') && args[0]) {
@@ -151,6 +153,24 @@ const chain = (file, src, i, table) => {
     i = close + 1;
   }
 };
+
+/* ---------- every list must be bounded: a screen's cost must not grow with the number of schools ---------- */
+// bounded: one row, a limit or range, a count only, or filtered to something that belongs to one person, course, class,
+// school and so on. Small reference tables may be read whole. Anything else must be listed, with why, in
+// unbounded_lists.json, so a new one cannot slip in unnoticed.
+const OWNERS = new Set(['id', 'user_id', 'payer_id', 'author_id', 'owner_id', 'created_by', 'tutor_id', 'student_id', 'guardian_id', 'course_id', 'class_id',
+  'exam_id', 'assignment_id', 'lesson_id', 'section_id', 'school_id', 'requester_id', 'term_id', 'question_id', 'competition_id', 'challenge_id', 'post_id', 'assessment_id', 'room_id', 'session_id',
+  'community_id', 'thread_id', 'entry_id', 'team_id', 'request_id', 'slug', 'code', 'username', 'tx_ref', 'key']);
+const SMALL = new Set(['subjects', 'labs', 'app_settings', 'team_members']);
+const bounded = (table, calls) => {
+  if (calls.some(c => ['insert', 'update', 'upsert', 'delete'].includes(c.name))) return true;
+  if (!calls.some(c => c.name === 'select')) return true;       // nothing is read here (a helper adds it, and is checked there)
+  if (calls.some(c => ['limit', 'range', 'single', 'maybeSingle'].includes(c.name))) return true;
+  if (calls.some(c => c.name === 'select' && /\bhead\s*:\s*true/.test(c.args.join(',')))) return true;
+  if (calls.some(c => ['eq', 'in', 'inFilter'].includes(c.name) && OWNERS.has(literal(c.args[0])))) return true;
+  return SMALL.has(table);
+};
+const lists = {};
 
 const rpc = (file, src, index, name, paramsText) => {
   seen.rpc++;
@@ -176,7 +196,8 @@ for (const file of FILES) {
   for (const m of src.matchAll(/(?<!storage)\.\s*from\s*\(\s*(['"])([a-z0-9_]+)\1\s*\)/g)) {
     seen.table++;
     if (!DB.tables[m[2]]) { problems.push(`${where(file, src, m.index)}: reads the table "${m[2]}", which the database does not have`); continue; }
-    chain(file, src, m.index + m[0].length, m[2]);
+    const calls = chain(file, src, m.index + m[0].length, m[2]);
+    if (!file.startsWith('netlify/') && !bounded(m[2], calls)) (lists[`${file} ${m[2]}`] ||= []).push(where(file, src, m.index));
   }
   // a table name held in a variable: reported, and checked at the helper's callers when the helper is listed above
   if (!HELPERS[file]) for (const m of src.matchAll(/(?:\bsb\(\)|\bsb|\b_?client)\s*\.from\(\s*([A-Za-z_]\w*)\s*\)/g)) seen.dynamic.push(`${where(file, src, m.index)} from(${m[1]})`);
@@ -204,6 +225,16 @@ for (const file of FILES) {
   }
 }
 
-if (process.argv.includes('--list')) for (const d of seen.dynamic) console.log('not checked (the name is built at run time):', d);
+const ALLOWED = JSON.parse(readFileSync(join(ROOT, 'tests', 'contracts', 'unbounded_lists.json'), 'utf8')).lists;
+for (const [key, at] of Object.entries(lists)) {
+  const ok = ALLOWED[key]?.count || 0;
+  if (at.length > ok) problems.push(`${at.join(', ')}: reads a whole "${key.split(' ')[1]}" list with no limit and no owner filter (${at.length} here, ${ok} listed in tests/contracts/unbounded_lists.json). Bound it, or list it there with the reason`);
+}
+for (const [key, entry] of Object.entries(ALLOWED)) if ((lists[key]?.length || 0) < entry.count)
+  problems.push(`tests/contracts/unbounded_lists.json lists ${entry.count} unbounded read(s) for "${key}", but there are ${lists[key]?.length || 0} now: lower or remove it`);
+if (process.argv.includes('--list')) {
+  for (const d of seen.dynamic) console.log('not checked (the name is built at run time):', d);
+  for (const [key, at] of Object.entries(lists)) console.log('unbounded:', key, at.join(' '));
+}
 if (problems.length) { for (const p of problems) console.log('FAIL ' + p); console.log(`\n${problems.length} call(s) do not match the database`); process.exit(1); }
 console.log(`ok: ${seen.rpc} function calls, ${seen.table} table uses and ${seen.column} columns match the database (${seen.dynamic.length} built at run time, --list shows them)`);
