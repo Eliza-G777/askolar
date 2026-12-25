@@ -6,6 +6,8 @@
 
 **The phone app's live code is now checked against a real database (no database change).** A throwaway local Postgres with every migration and the demo schools is served by PostgREST, the API server Supabase uses, and the app's own screens' code reads and writes it with the row rules on: sign-in, Learn, exams, hand-ins, marking, quizzes, teams, the tutor request with a parent's yes and the chat, notices and roll call. 12 checks pass, and GitHub runs them when the app or the database changes (`backend/tests/live/README.md`).
 
+**Courses and lessons in the phone app (no database change).** Learn → Classes → Courses lists the courses the database lets the person see; a course opens with its weeks and lessons, and a lesson opens in the same reader as a lecture, with a question box. Files, quizzes and the rest of a course open on the website.
+
 **A tutor's Schedule is native in the phone app (no database change).** It lists the coming lectures of the tutor's own courses, soonest first; tapping one opens its course on the website, where lectures are planned and edited, and a `#lectures` link opens the Schedule. Every place in each role's bottom bar is now the app's own screen, except the Askolar team's three and the School place of a teacher without a school, which open the website.
 
 **Fix: some lists in the phone app were in the wrong order on a real database (no database change).** The app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Every sort now says its direction, and a test fails if one does not. Demo mode never showed it.

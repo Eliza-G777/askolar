@@ -202,7 +202,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   Widget get _booksTab => BooksTab(state: widget.state, source: widget.books);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
-        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n));
+        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage);
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 

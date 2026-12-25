@@ -107,9 +107,25 @@ class Proxy(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def cors(self):
+        """A browser on another port (the website) may call this, as it may call Supabase."""
+        origin = self.headers.get('Origin')
+        if origin:
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Access-Control-Expose-Headers', 'Content-Range, Content-Location')
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.cors()
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, HEAD, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', self.headers.get('Access-Control-Request-Headers', '*'))
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
     def reply(self, status, obj):
         data = b'' if obj is None else json.dumps(obj).encode()
         self.send_response(status)
+        self.cors()
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
@@ -145,6 +161,7 @@ class Proxy(BaseHTTPRequestHandler):
             return self.auth(self.rfile.read(length) if length else None)
         if not self.path.startswith('/rest/v1/'):
             self.send_response(404)
+            self.cors()
             self.send_header('Content-Length', '0')
             self.end_headers()
             return
@@ -160,8 +177,9 @@ class Proxy(BaseHTTPRequestHandler):
             if r.status >= 400:
                 Proxy.errors.append({'method': self.command, 'path': self.path, 'status': r.status, 'body': data[:500].decode('utf-8', 'replace')})
             self.send_response(r.status)
+            self.cors()
             for k, v in r.getheaders():
-                if k.lower() not in {'transfer-encoding', 'connection', 'content-length', 'date', 'server'}:
+                if k.lower() not in {'transfer-encoding', 'connection', 'content-length', 'date', 'server'} and not k.lower().startswith('access-control-'):
                     self.send_header(k, v)
             self.send_header('Content-Length', str(len(data)))
             self.end_headers()

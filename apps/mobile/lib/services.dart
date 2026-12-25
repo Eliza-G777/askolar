@@ -159,6 +159,8 @@ abstract class SchoolWorkSource {
   Future<void> submit(Profile who, Work w, String answer);
   /// Joins a class with the code the teacher gave out.
   Future<ClassInfo> joinClass(String code);
+  /// A course's weeks and lessons (only what the database releases to this person).
+  Future<List<CourseWeek>> outline(String courseId);
   /// Sends a question about a lecture to the teacher.
   Future<void> askLecture(Lecture l, String question);
   /// One published report card (null when it is not available to this person).
@@ -226,7 +228,20 @@ class LiveSchoolWork implements SchoolWorkSource {
       final tries = List<Map<String, dynamic>>.from(await c.from('attempts').select('exam_id,percent,passed').eq('user_id', who.id));
       exams = [for (final e in rows) ExamInfo.fromRows(e, [for (final a in tries) if ('${a['exam_id']}' == '${e['id']}') a])];
     } catch (_) {}
-    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures, events: events, attendance: attendance, reports: reports, exams: exams);
+    var courses = <CourseInfo>[];
+    try {
+      final rows = await c.from('courses').select('id,title,subject_id,grade,description,color').eq('published', true).order('title', ascending: true).limit(60);
+      courses = [for (final r in rows) CourseInfo.fromRow(r)];
+    } catch (_) {}
+    return SchoolWork(classes: classes, work: [for (final a in assigns) Work.fromRows(a, byAssignment['${a['id']}'])], lectures: lectures, events: events, attendance: attendance, reports: reports, exams: exams, courses: courses);
+  }
+
+  @override
+  Future<List<CourseWeek>> outline(String courseId) async {
+    final rows = await Supabase.instance.client.from('lessons')
+        .select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,position,courses(title),course_units(position,title)')
+        .eq('course_id', courseId).order('position', ascending: true).limit(200);
+    return CourseWeek.fromRows(List<Map<String, dynamic>>.from(rows));
   }
 
   @override
@@ -312,7 +327,18 @@ class DemoSchoolWork implements SchoolWorkSource {
   bool get isDemo => true;
   final List<String> questions = [];
   @override
-  Future<SchoolWork> load(Profile who) async => SchoolWork(classes: List.of(_classes), work: List.of(_work), lectures: _lectures(), events: _events(), attendance: _attendance(), reports: _reports(), exams: _examList());
+  Future<List<CourseWeek>> outline(String courseId) async {
+    final mine = _lectures().where((l) => l.courseId == courseId).toList()..sort((a, b) => a.at!.compareTo(b.at!));
+    return mine.isEmpty ? const [] : [CourseWeek('Week 1', mine)];
+  }
+
+  @override
+  Future<SchoolWork> load(Profile who) async => SchoolWork(courses: const [
+        CourseInfo(id: 'k1', title: 'Physics: motion, forces and energy', subject: 'physics', grade: '11', color: 0xFF1F3F99,
+            description: 'How things move and why: speed, forces, energy and work.'),
+        CourseInfo(id: 'k2', title: 'Mathematics: algebra', subject: 'mathematics', grade: '11', color: 0xFF059669,
+            description: 'Equations, factorising and functions.'),
+      ], classes: List.of(_classes), work: List.of(_work), lectures: _lectures(), events: _events(), attendance: _attendance(), reports: _reports(), exams: _examList());
 
   // Sample exams. The sample answers stay in this class, as the real ones stay in the database.
   static const _sample = {

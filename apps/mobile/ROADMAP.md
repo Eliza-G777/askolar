@@ -14,28 +14,32 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 
 **Status words:** done = built, tested and pushed; built = built and tested here but not tried on a phone or a live project; open = not started. Sizes are rough guesses for planning, not promises: S is about a day of focused work, M a few days, L a couple of weeks, and live testing can add time.
 
-## Where we are (24 December 2026)
+## Where we are (25 December 2026)
 
 | Measure | Now |
 |---|---|
-| Website routes (the route table) | 78 |
-| ...that open a native screen in the app | 35 (Learn 16, Labs 6, Account 3, Compete 3, Competition 3, Books 2, Home 1, Notifications 1) |
-| ...that open the website page inside the app | 43 (all of them reachable; signed in once the one sign-in is on a phone) |
+| Website routes (the route table) | 86 |
+| ...that open a native screen in the app | 45 (Learn 16, Labs 6, Account 3, Compete 3, Competition 3, Tutors 2, Books 2, and one each for Home, Notifications, a tutor's page, a family's school, a parent's requests, a tutor's inbox, marking, school reports, people and notices) |
+| ...that open the website page inside the app | 41 (all reachable; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
-| Flutter tests | 118, and `flutter analyze` is clean |
-| Checks on GitHub | Mobile app (Flutter tests and the unsigned iPhone build): passing. Capacitor trial: passing. Database job: passing. Site in the browser: the last completed run (`79f88c4`) passed; the run for the latest push was still going when this was written |
-| Tried on a real phone | **no** |
-| Tried against a live Supabase project | **no** (everything is tested with fakes and the demo data) |
+| Bottom-bar places that are still website pages | the Askolar team's three, and the School place of a teacher without a school |
+| Flutter tests | 189, and `flutter analyze` is clean |
+| Live checks against a real database | 12: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
+| Checks on GitHub | Mobile app (tests and the unsigned iPhone build) and the live checks: passing |
+| Tried on a real phone | **no** (the web preview only) |
+| Tried against a hosted Supabase project | **no** (a staging project is needed for real sign-in, file storage and live updates) |
 
 **Built and tested (all pushed):**
 - **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Askolar look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
 - **Connected to Supabase:** the app reads the website's public settings, so a plain build is connected; Account shows whether it is.
 - **One sign-in (built):** website pages inside the app are given the login (access token only, own address only). Not yet tried on a phone.
 - **Links:** one route table shared by the website and the app; website links, notification links and `askolar://` links open the right place.
-- **Student day:** to do, hand in a written answer, marks, join a class with a code, lectures this week and asking a question, the school calendar, my attendance, report cards, exams (list, rules, one question at a time with a timer, result and review).
-- **Compete:** list (open, soon, results, mine), enter alone, teams and team codes, leaderboards for people, teams and schools, my entries and prizes. Quizzes and lab results open the website.
+- **Student day:** courses with their weeks and lessons, to do, hand in a written answer, marks, join a class with a code, lectures this week and asking a question, the school calendar, my attendance, report cards, exams (list, rules, one question at a time with a timer, result and review).
+- **Compete:** list (open, soon, results, mine), enter alone, teams and team codes, my team, quizzes taken in the app, leaderboards for people, teams and schools, my entries, prizes and certificates. Lab challenge results and project entries open the website.
 - **Parents:** linked children, 30 days of attendance, report cards, classes, exams, a family code to link a child.
-- **Teachers:** classes with their codes, work waiting for a mark, give a mark and a comment, exam results.
+- **Teachers:** classes with their codes, work waiting for a mark, give a mark and a comment, exam results, take attendance, the school's notice board and coming events.
+- **Tutors:** requests, messages and a schedule of coming lectures.
+- **School admins:** people (with the teacher code), notices and today's attendance report.
 - **Labs:** the list of all 29, 11 of them running in the app. **Books:** the offline library with bookmarks. **Notifications:** an in-app list with an unread count.
 - **Capacitor trial** (`apps/capacitor/`): the website packaged as an app with a native feel. D1 keeps it as a fallback; it is not shipped.
 

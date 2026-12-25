@@ -141,6 +141,42 @@ class Work {
 int daysUntil(DateTime due, DateTime now) =>
     DateTime.utc(due.year, due.month, due.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
 
+/// A course the person may open. Its weeks and lessons are read when it is opened.
+class CourseInfo {
+  const CourseInfo({required this.id, required this.title, this.subject = '', this.grade = '', this.description = '', this.color = 0xFF059669});
+  final String id, title, subject, grade, description;
+  final int color;
+
+  factory CourseInfo.fromRow(Map<String, dynamic> r) => CourseInfo(
+      id: '${r['id']}', title: '${r['title'] ?? ''}', subject: '${r['subject_id'] ?? ''}', grade: '${r['grade'] ?? ''}',
+      description: '${r['description'] ?? ''}', color: _hexColor(r['color']));
+}
+
+/// One week (unit) of a course and its lessons, in order. Lessons outside any week are one unnamed week.
+class CourseWeek {
+  const CourseWeek(this.title, this.lessons);
+  final String title;
+  final List<Lecture> lessons;
+
+  /// Groups lesson rows (with their week embedded) into weeks, weeks in their order and lessons in theirs.
+  static List<CourseWeek> fromRows(List<Map<String, dynamic>> rows) {
+    int num_(Object? v) => (v as num?)?.toInt() ?? 0;
+    Map<String, dynamic>? week(Map<String, dynamic> r) => r['course_units'] is Map ? (r['course_units'] as Map).cast<String, dynamic>() : null;
+    final sorted = [...rows]..sort((a, b) {
+        final wa = week(a), wb = week(b);
+        final byWeek = (wa == null ? 0 : 1 + num_(wa['position'])).compareTo(wb == null ? 0 : 1 + num_(wb['position']));
+        return byWeek != 0 ? byWeek : num_(a['position']).compareTo(num_(b['position']));
+      });
+    final weeks = <CourseWeek>[];
+    for (final r in sorted) {
+      final title = '${week(r)?['title'] ?? ''}';
+      if (weeks.isEmpty || weeks.last.title != title) weeks.add(CourseWeek(title, []));
+      weeks.last.lessons.add(Lecture.fromRow(r));
+    }
+    return weeks;
+  }
+}
+
 /// One lecture of a course. The database only returns lectures from their release time, so nothing unreleased reaches the phone.
 class Lecture {
   const Lecture({required this.id, required this.courseId, required this.title, required this.course, this.at, this.room = '', this.minutes = 0,
@@ -235,7 +271,7 @@ class AttendanceSummary {
 }
 
 class SchoolWork {
-  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const [], this.events = const [], this.attendance = const [], this.reports = const [], this.exams = const []});
+  const SchoolWork({this.classes = const [], this.work = const [], this.lectures = const [], this.events = const [], this.attendance = const [], this.reports = const [], this.exams = const [], this.courses = const []});
   final List<ClassInfo> classes;
   final List<Work> work;
   final List<Lecture> lectures;
@@ -243,6 +279,7 @@ class SchoolWork {
   final List<AttendanceDay> attendance;
   final List<ReportTerm> reports;
   final List<ExamInfo> exams;
+  final List<CourseInfo> courses;
 
   List<SchoolEvent> coming(DateTime now) => events.where((e) => e.isCurrentOrNext(now)).toList()..sort((a, b) => a.startsOn.compareTo(b.startsOn));
   AttendanceSummary get attendanceSummary => AttendanceSummary.of(attendance);

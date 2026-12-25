@@ -12,7 +12,23 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | 3. Contracts and one data layer | First part done: contracts and the checks. The data layer itself is not rewritten yet |
 | 4. Database for scale | First part done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools. Migrations wait for you |
 | 5. API and queue | Started: a child's tutor request now waits for a parent (database, website, the phone's Home line). The `api/` service and worker are not built |
-| 6 to 11 | Not started |
+| 6 and 7 | Not started: school web addresses, staging, monitoring, backups |
+| 8. The phone app on the new base | Well under way: every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). Store release, push, offline and low-data mode are not done |
+| 9 to 11 | Not started |
+
+## The phone app (Phase 8)
+
+| Who | The app's own screens | Still the website, inside the app |
+|---|---|---|
+| Visitor | Home, Tutors, Compete, Labs, sign-in | Explore and schools pages |
+| Student | Home, Learn (today, classes and courses with their lessons, exams, labs, books), Tutors, Compete (team, certificates, quizzes) | Course files and quizzes, photo hand-ins, 18 of the 29 labs |
+| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request), School | Fees and payments |
+| Teacher | Home, Classes with attendance, Marking, School board | Making courses, the gradebook |
+| Tutor | Home, Requests, Schedule, Messages | Courses and lessons, the studio, live teaching |
+| School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |
+| Askolar team | Home | Everything else |
+
+**How it is checked.** 189 app tests, plus 12 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Website (Phase 2)
 

@@ -67,6 +67,10 @@ void main() {
     print('student: classes ${w.classes.length}, work ${w.work.length}, lectures ${w.lectures.length}, events ${w.events.length}, attendance ${w.attendance.length}, reports ${w.reports.length}, exams ${w.exams.length}');
     expect(w.classes, isNotEmpty);
     expect(w.work, isNotEmpty);
+    expect(w.courses, isNotEmpty);
+    final weeks = await LiveSchoolWork().outline(w.courses.first.id);
+    print('student: ${w.courses.length} courses; "${w.courses.first.title}" has ${weeks.fold(0, (n, k) => n + k.lessons.length)} lessons in ${weeks.length} weeks');
+    expect(weeks, isNotEmpty);
     final next = await LiveNextUp().load(me);
     final notes = await LiveNotices().load(me);
     final hits = await LiveSearch().search('demo');

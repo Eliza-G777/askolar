@@ -611,6 +611,14 @@ void schoolWorkTests() {
       expect(w.marked().map((x) => x.title), ['marked']);
     });
 
+    test('lessons group into their weeks, in order; lessons outside a week come first', () {
+      Map<String, dynamic> row(String id, int pos, [int? week, String title = '']) => {
+            'id': id, 'course_id': 'c', 'title': id, 'position': pos, if (week != null) 'course_units': {'position': week, 'title': title}};
+      final weeks = CourseWeek.fromRows([row('b2', 2, 2, 'Week 2'), row('a2', 2, 1, 'Week 1'), row('b1', 1, 2, 'Week 2'), row('x', 1), row('a1', 1, 1, 'Week 1')]);
+      expect([for (final w in weeks) '${w.title}:${w.lessons.map((l) => l.id).join(',')}'], [':x', 'Week 1:a1,a2', 'Week 2:b1,b2']);
+      expect(CourseWeek.fromRows(const []), isEmpty);
+    });
+
     test('the sample data always has something to do, something waiting and something marked', () async {
       final w = await DemoSchoolWork(now).load(const Profile(id: 'd', username: 'd', fullName: 'D', role: 'student'));
       expect(w.todo(now), isNotEmpty);

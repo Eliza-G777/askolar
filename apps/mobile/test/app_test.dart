@@ -428,6 +428,26 @@ void main() {
     expect(find.text('Physics · Grade 11'), findsOneWidget);
   });
 
+  testWidgets('courses: a course lists its lessons, and a lesson opens to read and ask about', (t) async {
+    await boot(t, await makeState(user: liya));
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await topTab(t, 'Classes');
+    await tapVisible(t, find.text('Courses'));
+    await tapVisible(t, find.byKey(const Key('course-k1')));
+    expect(find.text('Week 1'), findsOneWidget);
+    final older = t.getTopLeft(find.text('Describing motion')).dy;
+    expect(older, lessThan(t.getTopLeft(find.text('Newton\'s second law')).dy));   // lessons in their order
+    await t.tap(find.text('Describing motion'));
+    await t.pumpAndSettle();
+    expect(find.text('Distance, displacement, speed and velocity.'), findsOneWidget);
+    await t.tapAt(const Offset(20, 40));   // closes the reader, back to the course
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('course-web')));
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#learn'), findsOneWidget);   // the demo course is not on the live site
+  });
+
   testWidgets('exams: list, rules, answer one at a time, hand in, see the result and the review', (t) async {
     await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
@@ -830,8 +850,7 @@ void main() {
     expect(find.text('Mid-term exams'), findsOneWidget);
     expect(find.textContaining('Exams ·'), findsOneWidget);
     await topTab(t, 'Classes');
-    await t.tap(find.text('Attendance').last);
-    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Attendance').last);
     expect(find.text('Attendance rate: 89%'), findsOneWidget);
     expect(find.text('Sick'), findsOneWidget);
     expect(find.text('Absent'), findsWidgets);

@@ -9,6 +9,7 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'exams.dart';
+import 'course.dart';
 
 /// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
 Future<bool> openWebsite(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}/$path'), mode: LaunchMode.externalApplication);
@@ -22,7 +23,7 @@ String dueText(AppState s, DateTime? due, DateTime now) {
   return s.t('dueIn').replaceAll('{n}', '$d');
 }
 
-enum _View { todo, marked, lectures, calendar, attendance, reports, exams, classes }
+enum _View { todo, marked, lectures, calendar, attendance, reports, exams, classes, courses }
 
 /// The names of the Learn views a link may ask for (the route table lists the same names).
 List<String> get learnViewNames => [for (final v in _View.values) v.name];
@@ -35,7 +36,7 @@ class ViewRequest {
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite});
   final AppState state;
   /// Used when the app is connected and a student is signed in.
   final SchoolWorkSource live;
@@ -50,6 +51,8 @@ class LearnTab extends StatefulWidget {
 
   /// Told how many pieces of work are waiting, so the bottom bar can show a badge on Learn.
   final ValueChanged<int>? onWaiting;
+  /// Opens a website page inside the app, for what a course keeps there.
+  final void Function(String route, String title)? openSite;
   @override
   State<LearnTab> createState() => _LearnTabState();
 }
@@ -58,7 +61,7 @@ class LearnTab extends StatefulWidget {
 enum LearnTop { today, classes, exams, labs, books }
 
 const _todayViews = [_View.todo, _View.marked, _View.lectures, _View.calendar];
-const _classViews = [_View.classes, _View.attendance, _View.reports];
+const _classViews = [_View.classes, _View.courses, _View.attendance, _View.reports];
 const _examViews = [_View.exams];
 
 /// Which top tab shows a view.
@@ -285,6 +288,10 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
           if (w.exams.isEmpty) EmptyNote(s.t('noExams')),
           for (final e in w.exams) ExamTile(state: s, exam: e, onTap: () => _openExam(e)),
         ],
+      _View.courses => [
+          if (w.courses.isEmpty) EmptyNote(s.t('noCourses')),
+          for (final c in w.courses) CourseCard(state: s, course: c, onTap: () => _openCourse(c)),
+        ],
       _View.classes => [
           if (w.classes.isEmpty) EmptyNote(s.t('noClasses')),
           Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
@@ -312,7 +319,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
             for (final v in g) Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
-                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.reports => 'reportCards', _View.exams => 'exams', _View.classes => 'classes' })),
+                label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.reports => 'reportCards', _View.exams => 'exams', _View.classes => 'classes', _View.courses => 'courses' })),
                 selected: cur == v,
                 showCheckmark: false,
                 onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _setView(v)); },
@@ -336,10 +343,20 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     );
   }
 
-  void _lecture(Lecture l) {
+  void _openCourse(CourseInfo c) {
+    HapticFeedback.selectionClick();
+    final src = _source;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => CoursePage(
+              state: s, course: c, load: () => src.outline(c.id), onLesson: (l, at) => _lecture(l, at),
+              onWeb: widget.openSite == null ? null : () => widget.openSite!(src.isDemo ? '#learn' : '#course-${c.id}', c.title),
+            )));
+  }
+
+  void _lecture(Lecture l, [BuildContext? at]) {
     HapticFeedback.selectionClick();
     showModalBottomSheet<void>(
-      context: context,
+      context: at ?? context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => _LectureSheet(
