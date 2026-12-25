@@ -56,6 +56,9 @@ const seed = (s, again) => {
       c.lessons.forEach((l, n) => put('lessons', { id: l.id, course_id: c.id, position: n + 1, title: l.title, body: l.body, video_url: '', resources: l.resources || '', lab_id: l.lab || '', exam_id: null, minutes: l.minutes, unit_id: l.unit_id, kind: l.kind,
         slides_url: '', slides: l.slides || '', transcript: '', takeaways: l.takeaways || '', room: l.room, lecturer_id: teacher, scheduled_at: at(l.day, l.hour), release_at: l.open ? null : at(l.day, l.hour) }));
       c.assignments.forEach((a, n) => put('assignments', { id: a.id, course_id: c.id, position: n + 1, title: a.title, instructions: a.instructions, due_date: date(a.day), points: a.points, published: true, created_at: nowISO() }));
+      // one hand-in waiting to be marked, so a teacher's Marking tab shows a number in demo mode (not by demo.liya: her to-do list stays as it was)
+      const first = c.assignments[0], stu = first && sc.people.find(p => p.role === 'student' && p.username !== 'demo.liya' && p.section && c.section_ids.includes((sc.sections.find(x => x.name === p.section) || {}).id));
+      if (stu) put('submissions', { id: 'demo-sub-' + first.id, assignment_id: first.id, user_id: stu.id, answer: 'Demo answer: my working is in my notebook.', submitted_at: nowISO(), grade: null, feedback: '', graded_at: null });
       c.announcements.forEach(a => put('course_announcements', { id: a.id, course_id: c.id, author_id: teacher, title: a.title, body: a.body, pinned: !!a.pinned, created_at: at(a.day, 8) }));
     });
     // classes (with a join code that starts with DM)
@@ -75,7 +78,9 @@ const seed = (s, again) => {
   });
   // Only in this browser: an Askolar-team account and a checked tutor. Neither is ever sent to a live database (see tools/pilot/pilot.json, "demo_only").
   (((STEM.PILOT_ONLY || {}).people) || []).forEach(p => { put('users', { id: p.id, username: p.username, password: PASS, full_name: p.name, role: p.role, grade: '', school_id: null, independent: p.role === 'tutor', is_demo: true, created_at: nowISO() });
-    if (p.tutor) { list('tutor_profiles'); put('tutor_profiles', { user_id: p.id, ...p.tutor, photo: '', languages: ['Amharic', 'English'], availability: { sat: ['morning'] }, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), hour_rate: 0 }); } });
+    if (p.tutor) { list('tutor_profiles'); put('tutor_profiles', { user_id: p.id, ...p.tutor, photo: '', languages: ['Amharic', 'English'], availability: { sat: ['morning'] }, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), hour_rate: 0 });
+      const parent = (STEM.PILOT || []).flatMap(x => x.people).find(x => x.role === 'parent');
+      if (parent) { list('tutor_requests'); put('tutor_requests', { id: 'demo-request-' + p.id.slice(0, 8), tutor_id: p.id, requester_id: parent.id, learner_name: 'Yared', learner_grade: 'Grade 9', subject: 'Mathematics', mode: 'online', area: '', times: 'Saturday morning', message: 'Demo request: help with factorising, please.', status: 'requested', tutor_note: '', agreed_at: nowISO(), responded_at: null, created_at: nowISO(), updated_at: nowISO() }); } } });
   d.pilot_seeded = true; save();
 };
 // How much sample data is in this browser, for Administration → Demo sample data

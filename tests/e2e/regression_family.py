@@ -66,9 +66,9 @@ async def main():
 
         # phone: one bar everywhere
         await pg.set_viewport_size({'width': 390, 'height': 800}); await go('my/academy', 1300)
-        tabs = await pg.evaluate("[...document.querySelectorAll('#tabbar a, #tabbar button')].map(a => a.innerText.trim())")
-        check(tabs == ['Home', 'Learn', 'Search', 'Alerts', 'Me'], 'the phone bar is Home, the product, Search, Alerts, Me: ' + ', '.join(tabs))
-        cur = await pg.evaluate("(document.querySelector('#tabbar [aria-current=page]')||{}).innerText||''")
+        tabs = await pg.evaluate("[...document.querySelectorAll('#tabbar a span')].map(a => a.textContent.trim())")
+        check(tabs == ['Home', 'Learn', 'Tutors', 'Compete', 'Me'], 'the phone bar for a student is Home, Learn, Tutors, Compete, Me: ' + ', '.join(tabs))
+        cur = await pg.evaluate("(document.querySelector('#tabbar [aria-current=page] span')||{}).innerText||''")
         check(cur.strip() == 'Learn', 'the phone bar marks the product you are in')
         await shot('phone_bar')
         await pg.set_viewport_size({'width': 1366, 'height': 900})

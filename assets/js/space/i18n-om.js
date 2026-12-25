@@ -4,7 +4,7 @@
 (() => {
 Object.assign(STEM.i18n.dicts.om, {
   // menus and common words
-  'Home': 'Fuula jalqabaa', 'Studio': 'Istuudiyoo', 'Tutors': 'Barsiisota dhuunfaa', 'Academy': 'Akaadaamii', 'Challenges': 'Dorgommiiwwan', 'Community': 'Hawaasa',
+  'Home': 'Mana', 'Studio': 'Istuudiyoo', 'Tutors': 'Barsiisota dhuunfaa', 'Academy': 'Akaadaamii', 'Challenges': 'Dorgommiiwwan', 'Community': 'Hawaasa',
   'soon': 'dhiyootti', 'Soon': 'Dhiyootti', 'Coming soon': 'Dhiyootti dhufa', 'Log in': 'Seeni', 'Log out': 'Ba’i', 'Sign up': 'Galmaa’i', 'Menu': 'Baafata',
   'Labs': 'Laaboraatorii', 'Tutors': 'Barsiisota', 'Academy': 'Akaadaamii', 'Challenges': 'Dorgommii', 'Community': 'Hawaasa',
   'Chemistry': 'Keemistirii', 'Physics': 'Fiiziksii', 'Biology': 'Baayoloojii', 'Mathematics': 'Herrega', 'Coding': 'Koodii', 'Electricity': 'Elektirikii',

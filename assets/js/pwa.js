@@ -102,41 +102,77 @@ const ICON = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', menu: 'M4 7h16M4 12h16M4 17h16',
   academy: 'M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5', community: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20a6 6 0 0 1 12 0M15.5 14.2A5 5 0 0 1 21 19'
 };
-// Phone tab bar (Askolar 3.2): Home, the product you are in, Search, Notifications, Me.
-// Visitors: Home, the product, Search, Log in, Menu. The full menu of the product opens from its name (tap it again while you are in it).
+// Phone tab bar (Askolar 3.4): one set for each kind of person, Home first and Me last. The phone app uses the same order.
+// Search, the bell and the menu are in the top bar. A number on a tab is work that is waiting.
 const currentProduct = (u, r) => {
   let id = STEM.products.of(r);
   if (!id && u && STEM.shell) { const ctx = STEM.shell.context(r); const app = ctx && ctx.app ? ctx.app.id : ''; id = app === 'family' ? 'school' : ['studio', 'academy', 'tutors', 'challenges', 'school'].includes(app) ? app : app === 'community' ? 'explore' : ''; }
   if (id === 'community') id = 'explore';
-  if (!id) id = u ? (STEM.interestsOf(u)[0] || 'studio') : 'studio';
-  if (id === 'explore' && !u) id = 'studio';
-  return id;
+  return id || '';
+};
+STEM.tabSet = (u = STEM.state.user) => {
+  const T = (key, href, short, icon, product = '') => ({ key, href, short, icon, product });
+  const at = id => STEM.productHref(id, u);
+  if (!u) return [T('home', '#home', 'Home', 'home'), T('tutors', '#tutors', 'Tutors', 'tutors', 'tutors'), T('compete', '#competitions', 'Compete', 'challenges', 'challenges'), T('labs', '#labs', 'Labs', 'studio', 'studio'), T('me', '#login', 'Sign in', 'key')];
+  const home = T('home', '#dashboard', 'Home', 'home'), me = T('me', '#my/home/settings', 'Me', 'user');
+  const sc = STEM.state.mySchool;
+  if (u.role === 'admin' || (u.role === 'teacher' && sc && sc.admin)) {
+    const t = u.role === 'admin';
+    return [home, T('people', t ? '#my/admin/users' : '#my/school/people', 'People', 'users'), T('notices', t ? '#my/admin/news' : '#my/school/notices', 'Notices', 'megaphone'), T('reports', t ? '#my/admin/reports' : '#my/school/reportcards', 'Reports', 'chart'), me];
+  }
+  if (u.role === 'parent') return [home, T('family', '#my/family', 'Family', 'users', 'school'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), T('school', '#schools', 'School', 'school'), me];
+  if (u.role === 'tutor') return [home, T('requests', '#my/tutors/requests', 'Requests', 'inbox', 'tutors'), T('schedule', '#lectures', 'Schedule', 'calendar'), T('messages', '#my/tutors/requests', 'Messages', 'message'), me];
+  if (u.role === 'teacher' || u.role === 'educator') return [home, T('classes', '#classes', 'Classes', 'users', 'academy'), T('marking', '#my/academy/marking', 'Marking', 'check', 'academy'), T('school', u.role === 'teacher' ? at('school') : '#schools', 'School', 'school', 'school'), me];
+  return [home, T('learn', at('academy'), 'Learn', 'academy', 'academy'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), T('compete', at('challenges'), 'Compete', 'challenges', 'challenges'), me];   // a student, or someone waiting for approval
+};
+// Work that is waiting, shown as a number on the tab. Each count comes from the same data the person's own pages use.
+STEM.tabBadges = {};
+const badgeJobs = () => { const u = STEM.state.user, st = STEM.store; if (!u || !st) return {};
+  if (u.role === 'student') return { learn: async () => (STEM.studentWork ? (await STEM.studentWork()).out.filter(x => !x.done).length : 0) };
+  if (u.role === 'teacher' || u.role === 'educator') return { marking: async () => (await st.allSubmissions()).filter(s => s.grade == null).length };
+  if (u.role === 'tutor') return { requests: async () => (await st.incomingTutorRequests()).filter(r => r.status === 'requested').length };
+  return {}; };
+// One short word for each place of the phone bar, in each language. The app uses the same words (the `bar…` keys in mobile/lib/i18n.dart);
+// tests/e2e/regression_tabbar.py compares the two. They are kept apart from the site's dictionary because the same English word
+// ("Labs", "School") is a longer phrase elsewhere on the page.
+STEM.tabLabels = {
+  Home: ['Home', 'ቤት', 'Mana'], Learn: ['Learn', 'ተማር', 'Baradhu'], Tutors: ['Tutors', 'አስጠኚ', 'Barsiisa'], Compete: ['Compete', 'ተወዳደር', 'Dorgomi'],
+  Labs: ['Labs', 'ሙከራ', 'Laabii'], 'Sign in': ['Sign in', 'ግባ', 'Seeni'], Me: ['Me', 'እኔ', 'Ana'], Family: ['Family', 'ቤተሰብ', 'Maatii'],
+  School: ['School', 'ት/ቤት', 'Skuulii'], Classes: ['Classes', 'ክፍሎች', 'Kutaalee'], Marking: ['Marking', 'ማረም', 'Sirreessa'], Requests: ['Requests', 'ጥያቄ', 'Gaaffii'],
+  Schedule: ['Schedule', 'ሰሌዳ', 'Sagantaa'], Messages: ['Messages', 'መልዕክት', 'Ergaa'], People: ['People', 'ሰዎች', 'Namoota'], Notices: ['Notices', 'ማስታወቂያ', 'Beeksisa'],
+  Reports: ['Reports', 'ሪፖርት', 'Gabaasa'],
+};
+STEM.tabWaiting = ['waiting', 'በመጠበቅ ላይ', 'eegaa jira'];
+const tabLang = () => ({ am: 1, om: 2 }[STEM.i18n && STEM.i18n.lang] || 0);
+STEM.tabText = en => { const r = STEM.tabLabels[en]; return r ? r[tabLang()] : en; };
+const paintBadges = () => document.querySelectorAll('#tabbar a[data-key]').forEach(a => {
+  const n = STEM.tabBadges[a.dataset.key] || 0; let b = a.querySelector('.tbadge');
+  if (!n) { if (b) b.remove(); a.removeAttribute('data-waiting'); a.setAttribute('aria-label', a.querySelector('span').textContent); return; }
+  if (!b) { b = document.createElement('b'); b.className = 'tbadge'; b.setAttribute('aria-hidden', 'true'); a.appendChild(b); }
+  b.textContent = n > 9 ? '9+' : String(n); a.dataset.waiting = String(n); a.setAttribute('aria-label', a.querySelector('span').textContent + ', ' + n + ' ' + STEM.tabWaiting[tabLang()]); });
+let badgeAt = 0, badgeFor = '';
+STEM.refreshTabBadges = async (force = false) => {
+  const u = STEM.state.user, who = u ? u.id : ''; if (who !== badgeFor) { badgeFor = who; STEM.tabBadges = {}; badgeAt = 0; paintBadges(); }
+  if (!u || (!force && Date.now() - badgeAt < 90000)) return; badgeAt = Date.now();
+  const jobs = badgeJobs();
+  for (const [k, f] of Object.entries(jobs)) { try { STEM.tabBadges[k] = await f(); } catch (e) { STEM.tabBadges[k] = 0; } }
+  paintBadges();
 };
 STEM.renderTabbar = () => {
-  const u = STEM.state.user, r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
-  const id = currentProduct(u, r), pr = STEM.products.get(id) || STEM.products.get('studio');
-  const T = (href, short, icon, key = '') => ({ href, short, icon, key });
-  const prod = { ...T(STEM.productHref(pr, u), pr.short, pr.id, 'product'), product: pr.id };
-  const items = u ? [T('#dashboard', 'Home', 'home', 'home'), prod, '@search', '@bell', T('#my/home/settings', 'Me', 'user', 'space')]
-    : [T('#home', 'Home', 'home', 'home'), prod, '@search', T('#login', 'Log in', 'user'), '@menu'];
+  const u = STEM.state.user, items = STEM.tabSet(u);
   let bar = $('#tabbar');
   if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Quick menu'); document.body.appendChild(bar); }
-  const key = items.map(x => typeof x === 'string' ? x : x.href + x.short).join('|');
+  const key = items.map(x => x.key + x.href + x.short).join('|') + '|' + tabLang();
   if (bar.dataset.key !== key) {
     bar.dataset.key = key;
-    const names = { '@search': ['search', 'Search'], '@menu': ['menu', 'Menu'], '@bell': ['bell', 'Alerts'] };
-    bar.innerHTML = items.map(x => typeof x === 'string'
-      ? `<button type="button" class="tb${x === '@search' ? ' tbsearch' : ''}" data-do="${x.slice(1)}">${STEM.ico(names[x][0])}<span>${names[x][1]}</span></button>`
-      : `<a href="${E(x.href)}" data-key="${E(x.key || '')}"${x.product ? ` data-product="${E(x.product)}"` : ''}>${STEM.ico(x.icon || 'dot')}<span>${E(x.short)}</span></a>`).join('');
-    bar.querySelectorAll('button[data-do]').forEach(b => b.onclick = () => { const d = b.dataset.do;
-      if (d === 'search') STEM.search.open(); else if (d === 'bell') { const bell = document.querySelector('#bellBtn .bell'); if (bell) bell.click(); else STEM.openMenu(); } else STEM.openMenu(); });
-    const pa = bar.querySelector('a[data-product]');
-    // tapping the product you are already in opens its full menu
-    if (pa) pa.onclick = e => { const cur = decodeURIComponent((location.hash || '#home').slice(1)) || 'home', now = STEM.state.user;
-      if (currentProduct(now, cur) !== pa.dataset.product || (!now && !STEM.products.of(cur))) return;
-      e.preventDefault(); e.stopPropagation(); const sb = document.querySelector('.sidebtn'); if (now && sb) sb.click(); else STEM.openMenu(); };
+    bar.innerHTML = items.map(x => `<a href="${E(x.href)}" data-key="${E(x.key)}"${x.product ? ` data-product="${E(x.product)}"` : ''}>${STEM.ico(x.icon || 'dot')}<span data-noi18n>${E(STEM.tabText(x.short))}</span></a>`).join('');
+    paintBadges();
+    // tapping the tab of the product you are already in opens that product's full menu
+    bar.querySelectorAll('a[data-product]').forEach(a => a.onclick = e => { const now = STEM.state.user, cur = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
+      if (currentProduct(now, cur) !== a.dataset.product || a.getAttribute('aria-current') !== 'page') return;
+      const sb = document.querySelector('.sidebtn'); if (now && sb) { e.preventDefault(); e.stopPropagation(); sb.click(); } });
   }
-  STEM.markTabbar();
+  STEM.markTabbar(); if (u) STEM.refreshTabBadges();
 };
 // Phone "Labs" button: a sheet with every subject's simulations, the project studios and the library
 const simSheet = () => {
@@ -147,11 +183,16 @@ const simSheet = () => {
     <nav class="sheetlist"><a href="#library" style="--c:#64748b"><i></i><b>Simulation library (PhET and more)</b></a></nav>`);
   m.el.classList.add('sheet'); m.el.querySelectorAll('a').forEach(a => a.addEventListener('click', () => m.close()));
 };
+// where each kind of person lands: that page lights the Home tab
+const HOME_OF = u => u.role === 'tutor' ? 'my/tutors' : u.role === 'admin' ? 'my/admin' : u.role === 'teacher' && STEM.state.mySchool && STEM.state.mySchool.admin ? 'my/school' : u.role === 'parent' ? 'my/family' : '';
 STEM.markTabbar = () => {
-  const r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
-  const links = [...document.querySelectorAll('#tabbar a')];
-  const key = r === 'dashboard' || r === 'home' ? 'home' : r.startsWith('my/home') ? 'space' : 'product';
-  const hit = links.find(a => a.getAttribute('href') === '#' + r && a.dataset.key !== 'product') || links.find(a => a.dataset.key === key);
+  const u = STEM.state.user, r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
+  const links = [...document.querySelectorAll('#tabbar a')], prod = currentProduct(u, r);
+  // a person's own home lights Home first (for a parent, Home and Family are the same overview; Family lights on a child's page)
+  const hit = (r === 'dashboard' || r === 'home' || (u && r === HOME_OF(u)) ? links.find(a => a.dataset.key === 'home') : null)
+    || links.find(a => a.getAttribute('href') === '#' + r)
+    || (r.startsWith('my/home') || r === 'profile' || r === 'certificates' ? links.find(a => a.dataset.key === 'me') : null)
+    || (prod ? links.find(a => a.dataset.product === prod) : null);
   links.forEach(a => a === hit ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 };
 window.addEventListener('hashchange', () => STEM.renderTabbar && STEM.renderTabbar());

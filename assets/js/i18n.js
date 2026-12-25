@@ -6,7 +6,7 @@
 (() => {
 const AM = {
   // menus and common words
-  'Home': 'ዋና ገጽ', 'Chemistry': 'ኬሚስትሪ', 'Electricity': 'ኤሌክትሪክ', 'Biology': 'ባዮሎጂ', 'Mathematics': 'ሒሳብ', 'Coding': 'ፕሮግራሚንግ',
+  'Home': 'ቤት', 'Chemistry': 'ኬሚስትሪ', 'Electricity': 'ኤሌክትሪክ', 'Biology': 'ባዮሎጂ', 'Mathematics': 'ሒሳብ', 'Coding': 'ፕሮግራሚንግ',
   'Physics': 'ፊዚክስ', 'Playground': 'የኮድ መለማመጃ', 'Club': 'ክበብ', 'Learn': 'ኮርሶች', 'AI Studio': 'AI ስቱዲዮ', 'Log in': 'ግባ', 'Log out': 'ውጣ',
   'My progress': 'የኔ እድገት', 'Exams': 'ፈተናዎች', 'Certificates': 'ሰርተፊኬቶች', 'Overview': 'አጠቃላይ እይታ', 'Students': 'ተማሪዎች',
   'Exam builder': 'ፈተና ማዘጋጃ', 'Admin': 'አስተዳዳሪ', 'Notices': 'ማስታወቂያዎች', 'Guide': 'መመሪያ', 'Setup': 'ማዋቀሪያ', 'Courses': 'ኮርሶች',
@@ -291,6 +291,7 @@ STEM.i18n = {
     paintButtons();
     if (STEM.brand) STEM.brand.apply();
     if (STEM.fitNav) requestAnimationFrame(STEM.fitNav);
+    if (STEM.renderTabbar) STEM.renderTabbar();
   },
   dict: AM,
   dicts: DICTS

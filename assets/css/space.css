@@ -1627,3 +1627,6 @@ header.top{z-index:50}
 .bksub .bks{display:none}
 @media (max-width:560px){.bkgrid .bkrow,.bkpanel .bkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 12px 10px 14px}.bkgrid .bktop,.bkpanel .bktop{grid-column:1/-1}.bkgrid .bkact,.bkpanel .bkact{justify-content:flex-end}.bkgrid .bkmain b{font-size:15px}.bkshelf{margin-bottom:26px}}
 .htiles:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Askolar 3.4: a number on a phone tab = work that is waiting */
+.tabbar a{position:relative}
+.tabbar .tbadge{position:absolute;top:1px;inset-inline-start:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box;pointer-events:none}
