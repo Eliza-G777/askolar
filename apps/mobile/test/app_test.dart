@@ -129,6 +129,12 @@ class FileBooks implements BookSource {
   Future<List<Book>> load() async => parseBooks(File('assets/books.json').readAsStringSync());
 }
 
+/// A server that cannot be reached at the moment of signing out.
+class UnreachableAuth extends FakeAuth {
+  @override
+  Future<void> signOut() async => throw Exception('no network');
+}
+
 Future<AppState> makeState({Profile? user}) async {
   SharedPreferences.setMockInitialValues({});
   final s = AppState(FakeAuth(), await SharedPreferences.getInstance())..nextUp = FakeNextUp(const []);   // no "Next up" unless a test asks for one
@@ -183,6 +189,27 @@ Future<void> openNotifySettings(WidgetTester t) async {
 }
 
 void main() {
+  test('signing out with no network still signs out and clears what the phone kept', () async {
+    SharedPreferences.setMockInitialValues({});
+    var cleared = 0;
+    final s = AppState(UnreachableAuth(), await SharedPreferences.getInstance())..user = liya;
+    s.onSignedOut = () async => cleared++;
+    await s.signOut();
+    expect(s.user, isNull);
+    expect(cleared, 1);
+  });
+
+  test('a login the server ends signs the app out, once', () async {
+    final s = await makeState(user: liya);
+    var cleared = 0;
+    s.onSignedOut = () async => cleared++;
+    await s.sessionEnded();
+    expect(s.user, isNull);
+    expect(cleared, 1);
+    await s.sessionEnded();   // nobody is signed in: nothing to do
+    expect(cleared, 1);
+  });
+
   testWidgets('Account opens the notification settings: four kinds, a switch for the app and one for the phone', (t) async {
     final tools = FakeTools();
     final s = await makeState(user: liya)..tools = tools;

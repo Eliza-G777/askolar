@@ -28,9 +28,9 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |
 | Askolar team | Home | Everything else |
 
-**With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out. Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
+**With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
 
-**How it is checked.** 208 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**How it is checked.** 210 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Website (Phase 2)
 

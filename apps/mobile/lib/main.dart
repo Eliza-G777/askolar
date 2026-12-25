@@ -38,6 +38,13 @@ Future<void> main() async {
   }
   final state = AppState(auth, prefs);
   state.offlineNow = reading?.offline;
+  // The server can end a login by itself. The screens must not carry on as if signed in, nor keep what was read.
+  if (AppConfig.live) {
+    final ga = Supabase.instance.client.auth;
+    ga.onAuthStateChange.listen((e) {
+      if (e.event == AuthChangeEvent.signedOut && e.signOutReason != SignOutReason.userInitiated && ga.currentSession == null) state.sessionEnded();
+    }, onError: (_) {});   // no network while renewing the login: stay signed in
+  }
   if (!kIsWeb) {
     state.onSignedOut = () async {
       await reading?.forget();   // nothing of the last person stays on the phone

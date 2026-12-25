@@ -89,8 +89,11 @@ class SupabaseAuth implements AuthService {
 
   @override
   Future<void> signOut() async {
-    await _c.auth.signOut();
-    _me = null;
+    try {
+      await _c.auth.signOut();
+    } finally {
+      _me = null;   // the library drops the login before it tells the server, so a failure there still means signed out
+    }
   }
 
   @override

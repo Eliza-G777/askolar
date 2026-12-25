@@ -112,11 +112,18 @@ class AppState extends ChangeNotifier {
   ValueListenable<bool>? offlineNow;
 
   Future<void> signOut() async {
-    await auth.signOut();
+    try {
+      await auth.signOut();
+    } catch (_) {}   // with no network the server cannot be told; the phone is signed out all the same
     user = null;
     notifyListeners();
     try {
       await onSignedOut?.call();
     } catch (_) {}
+  }
+
+  /// The server ended this login by itself (a new password, an account switched off, a login too old to renew).
+  Future<void> sessionEnded() async {
+    if (user != null) await signOut();
   }
 }
