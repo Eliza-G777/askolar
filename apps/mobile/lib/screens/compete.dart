@@ -40,6 +40,7 @@ class _CompetePageState extends State<CompetePage> {
   _CView _view = _CView.open;
   List<Competition> _all = const [];
   List<CompAward> _awards = const [];
+  List<Certificate> _certs = const [];
   bool _loading = true, _failed = false;
   final _text = TextEditingController();
 
@@ -67,7 +68,9 @@ class _CompetePageState extends State<CompetePage> {
       final all = await widget.source.list();
       List<CompAward> aw = const [];
       try { aw = await widget.source.awards(); } catch (_) {}
-      if (mounted) setState(() { _all = all; _awards = aw; _loading = false; });
+      List<Certificate> certs = const [];
+      try { certs = await widget.source.certificates(); } catch (_) {}
+      if (mounted) setState(() { _all = all; _awards = aw; _certs = certs; _loading = false; });
       final want = widget.initialId;
       if (mounted && want != null && !_shownInitial) {
         _shownInitial = true;
@@ -83,7 +86,7 @@ class _CompetePageState extends State<CompetePage> {
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
   /// Asks for one line of text (a team name or a team code) and runs [go] with it; shows the database's own reason when it says no.
-  Future<void> _ask({required String title, required String label, required String button, required Future<void> Function(String) go, required String done}) async {
+  Future<void> _ask({required String title, required String label, required String button, required Future<void> Function(String) go, required String done, VoidCallback? then}) async {
     final c = _text..clear();
     String? error;
     bool busy = false;
@@ -102,7 +105,7 @@ class _CompetePageState extends State<CompetePage> {
                 try {
                   await go(c.text.trim());
                   if (dctx.mounted) Navigator.pop(dctx);
-                  if (mounted) { HapticFeedback.mediumImpact(); _toast(done); await _load(); }
+                  if (mounted) { HapticFeedback.mediumImpact(); _toast(done); await _load(); then?.call(); }
                 } catch (e) {
                   setD(() { busy = false; error = _fail(e); });
                 }
@@ -123,6 +126,27 @@ class _CompetePageState extends State<CompetePage> {
     } catch (e) {
       if (mounted) _toast(_fail(e));
     }
+  }
+
+  /// Hands [text] to the phone's share sheet, anchored on the button that asked (an iPad needs that).
+  Future<void> _shareText(BuildContext btn, String text, String subject) async {
+    HapticFeedback.selectionClick();
+    Rect? origin;
+    final box = btn.findRenderObject();
+    if (box is RenderBox && box.hasSize) origin = box.localToGlobal(Offset.zero) & box.size;
+    try {
+      await _s.sharer.share(text, subject: subject, origin: origin);
+    } catch (_) {
+      if (mounted) _toast(_s.t('shareFailed'));
+    }
+  }
+
+  /// A certificate's name: the competition's, or the level and subject earned in the labs.
+  String _certName(Certificate c) {
+    if (c.isCompetition) return c.title.isEmpty ? _s.t('compete') : c.title;
+    if (c.subjectId == 'all') return _s.t('certScholar');
+    final subject = c.subjectId.isEmpty ? '' : '${c.subjectId[0].toUpperCase()}${c.subjectId.substring(1)}';
+    return '${_s.t('certLevel${c.level.clamp(1, 3)}')} · $subject';
   }
 
   /// "Share": the competition's page on the website, through the phone's share sheet.
@@ -176,11 +200,13 @@ class _CompetePageState extends State<CompetePage> {
             )),
             const SizedBox(height: 16),
             if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t('compJoined'))),
+            if (c.joined && c.isTeam) _TeamBox(state: _s, source: widget.source, comp: c, share: _shareText),
             if (!c.joined && ph == CompPhase.open && !signedIn) Text(_s.t('signInToSee'), style: tt.bodyMedium),
             if (!c.joined && ph == CompPhase.open && signedIn) ...[
               if (!c.isTeam) FilledButton.icon(onPressed: () => _enter(c), icon: const Icon(Icons.flag), label: Text(_s.t('compEnter'))),
               if (c.isTeam) FilledButton.icon(
-                onPressed: () { Navigator.pop(sctx); _ask(title: _s.t('compMakeTeam'), label: _s.t('compTeamName'), button: _s.t('compMakeTeam'), go: (v) => widget.source.makeTeam(c.id, v), done: _s.t('compEntered')); },
+                // once made, the sheet opens again so the invite code is right there to send
+                onPressed: () { Navigator.pop(sctx); _ask(title: _s.t('compMakeTeam'), label: _s.t('compTeamName'), button: _s.t('compMakeTeam'), go: (v) => widget.source.makeTeam(c.id, v), done: _s.t('compEntered'), then: () { final now = _all.where((x) => x.id == c.id).firstOrNull; if (now != null && mounted) _detail(now); }); },
                 icon: const Icon(Icons.group_add),
                 label: Text(_s.t('compMakeTeam')),
               ),
@@ -235,6 +261,25 @@ class _CompetePageState extends State<CompetePage> {
               subtitle: Text([if (a.place > 0) _s.t('compPlace').replaceFirst('{n}', '${a.place}'), if (a.prize.isNotEmpty) a.prize].join(' · ')),
             ),
           ),
+        const SizedBox(height: 14),
+        Text(_s.t('compCerts'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        if (_certs.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(_s.t('compNoCerts'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
+        for (final c in _certs)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: Icon(c.isCompetition ? Icons.emoji_events : Icons.school, color: cs.primary),
+              title: Text(_certName(c), style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text([if (c.place > 0) _s.t('compPlace').replaceFirst('{n}', '${c.place}'), if (c.team.isNotEmpty) c.team, if (c.issuedAt != null) _day(c.issuedAt), c.code].join(' · ')),
+              trailing: shareUrlForCertificate(c.code) == null ? null : Builder(builder: (bc) => IconButton(
+                key: Key('share-cert-${c.code}'),
+                tooltip: _s.t('shareLabel'),
+                icon: const Icon(Icons.ios_share),
+                onPressed: () => _shareText(bc, '${_certName(c)}\n${shareUrlForCertificate(c.code)}', _certName(c)),
+              )),
+            ),
+          ),
       ]);
     } else if (shown.isEmpty) {
       body = Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_s.t('compNone'), textAlign: TextAlign.center, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))));
@@ -267,6 +312,81 @@ class _CompetePageState extends State<CompetePage> {
         ]),
         Expanded(child: body),
       ]),
+    );
+  }
+}
+
+/// My team for one competition: its members (first name and initial), whether a coach has confirmed it, and the code that invites a friend.
+class _TeamBox extends StatefulWidget {
+  const _TeamBox({required this.state, required this.source, required this.comp, required this.share});
+  final AppState state;
+  final CompeteSource source;
+  final Competition comp;
+  final Future<void> Function(BuildContext, String, String) share;
+  @override
+  State<_TeamBox> createState() => _TeamBoxState();
+}
+
+class _TeamBoxState extends State<_TeamBox> {
+  late final Future<CompTeam?> _team = widget.source.myTeam(widget.comp.id);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return FutureBuilder<CompTeam?>(
+      future: _team,
+      builder: (context, snap) {
+        final team = snap.data;
+        if (team == null) return const SizedBox.shrink();   // loading, alone, or it could not be read: the rest of the sheet still works
+        final invite = s.t('compInviteText').replaceFirst('{team}', team.name).replaceFirst('{comp}', widget.comp.title).replaceFirst('{code}', team.code);
+        return Card(
+          key: const Key('team-box'),
+          margin: const EdgeInsets.only(top: 8, bottom: 4),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${s.t('compMyTeam')}: ${team.name}', style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              Text(s.t('compMembers').replaceFirst('{n}', '${team.members.length}').replaceFirst('{m}', '${team.max}'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              const SizedBox(height: 8),
+              for (final m in team.members)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(children: [
+                    Icon(m.captain ? Icons.star : Icons.person_outline, size: 18, color: cs.primary),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(m.me ? '${m.name} (${s.t('compYou')})' : m.name)),
+                    if (m.captain) Padding(padding: const EdgeInsets.only(left: 8), child: Text(s.t('compCaptain'), style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant))),
+                  ]),
+                ),
+              if (team.needsConfirming) Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(s.t(team.confirmed ? 'compTeamConfirmed' : 'compTeamWaiting'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              ),
+              if (team.code.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: Text('${s.t('compInviteCode')}: ${team.code}', style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
+                  IconButton(
+                    key: const Key('copy-team-code'),
+                    tooltip: s.t('copyCode'),
+                    icon: const Icon(Icons.copy, size: 20),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: team.code));
+                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('copied'))));
+                    },
+                  ),
+                ]),
+                Builder(builder: (bc) => FilledButton.tonalIcon(
+                  key: const Key('invite-team'),
+                  onPressed: () => widget.share(bc, invite, widget.comp.title),
+                  icon: const Icon(Icons.ios_share, size: 18),
+                  label: Text(s.t('compInvite')),
+                )),
+              ],
+            ]),
+          ),
+        );
+      },
     );
   }
 }

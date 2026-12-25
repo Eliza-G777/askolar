@@ -2,6 +2,13 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
+**Quick jobs for teachers and school admins in the phone app (no database change).**
+- **Take attendance:** from a teacher's Classes, pick the section and the day (today, yesterday or up to 60 days back), mark each student present, late, absent or excused, and save. It saves through the same database function as the website, keeps any note already written, and asks before throwing away marks that were not saved.
+- **Marking:** the teacher's Marking place now lists what waits for a mark, natively; a saved mark leaves Classes too. The gradebook stays on the website, one tap away.
+- **Notices:** a school admin reads the school's board, posts a notice (title, message, optional https link) and takes one down, from the phone.
+
+**The phone app's Compete shows your team and your certificates (no database change).** In a team competition you have entered, "My team" lists the members (first name and initial), says whether a coach or teacher has confirmed the team when that is needed, and gives the team code to copy or send; making a team opens it straight away. Under Mine, "My certificates" lists what you have earned in competitions and labs, each with a button that shares its public checking page. The new words are in English, Amharic and Afaan Oromoo (the last two need a native reader).
+
 **School notices reach families (database change for you to apply: `20270108120000_askolar_school_news.sql`).** When a school posts a notice, its students and their linked parents are told once each, in their own language, unless they switched the School group off; the writer is not told. A parent's **School** tab in the phone app is now its own screen: the children's schools, their newest notices and coming public events (only events the school marked public, as before). The website's Family page shows the same, and a parent's notice opens at the new address `#my/family/school`. Until the migration is applied, the app offers the website page instead, the website shows no school panel and nobody is told.
 
 **Parents are told when a child's work is marked (database change for you to apply: `20270107120000_askolar_parent_marks.sql`).** Each linked grown-up gets "Hana: an assignment was marked" in their own language, with the child's first name only, and opens the Family page from it. A parent who switched family notices off, a link still waiting to be confirmed and a guardian under 18 are not told, and saving the same mark again tells nobody. The student is told as before. Demo mode does the same.

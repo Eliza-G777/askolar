@@ -8,6 +8,7 @@ import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/screens/family_school.dart';
+import 'package:askolar_mobile/screens/school_notices.dart';
 import 'package:askolar_mobile/screens/tutors.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
@@ -643,6 +644,10 @@ void main() {
     await t.tap(find.text('Make a team').last);
     await t.pumpAndSettle();
     expect(find.text('You are in.'), findsOneWidget);
+    // the sheet opens again with the new team in it; close it to get back to the list
+    expect(find.byKey(const Key('team-box')), findsOneWidget);
+    Navigator.pop(t.element(find.byKey(const Key('team-box'))));
+    await t.pumpAndSettle();
     await t.tap(find.byTooltip('Join a team with its code'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'WRONG');
@@ -1088,6 +1093,98 @@ void main() {
     expect(find.text('Motion and forces: quick check'), findsOneWidget);
     await topTab(t, 'Classes');
     expect(find.text('Grade 11 physics lab group'), findsOneWidget);
+  });
+
+  testWidgets('a teacher takes the register: marks a student absent, is asked before leaving, saves, and finds it again', (t) async {
+    await boot(t, await makeState(user: person('teacher', school: 's1')));
+    await t.tap(find.text('Classes').last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('take-attendance')));
+    expect(find.text('Liya Tesfaye'), findsOneWidget);
+    expect(find.textContaining('Not taken yet for this day'), findsOneWidget);
+    expect(find.text('Present: 4'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('roll-u2-absent')));
+    expect(find.text('Present: 3'), findsOneWidget);
+    expect(find.text('Absent: 1'), findsOneWidget);
+    // leaving with marks that were not saved asks first
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.text('Leave without saving the register?'), findsOneWidget);
+    await t.tap(find.text('Stay'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('roll-save')));
+    await t.pumpAndSettle();
+    expect(find.text('Saved for 4 students'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListView).last, const Offset(0, 900));   // back to the top, where the day's state is said
+    await t.pumpAndSettle();
+    expect(find.textContaining('Taken for this day'), findsOneWidget);
+    // yesterday is its own register; today is as it was saved
+    await tapVisible(t, find.byKey(const Key('roll-yesterday')));
+    expect(find.text('Absent: 0'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('roll-today')));
+    expect(find.text('Absent: 1'), findsOneWidget);
+    await t.drag(find.byType(ListView).last, const Offset(0, 900));
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('roll-section-sec11b')));
+    expect(find.text('Ruth Mekonnen'), findsOneWidget);
+    expect(find.text('Liya Tesfaye'), findsNothing);
+    await t.pageBack();                                          // nothing to lose: it just closes
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('take-attendance')), findsOneWidget);
+  });
+
+  testWidgets('a teacher\'s Marking place lists only what waits, and a saved mark leaves Classes too', (t) async {
+    await boot(t, await makeState(user: person('teacher', school: 's1')));
+    await t.tap(find.text('Marking').last);
+    await t.pumpAndSettle();
+    expect(find.text('Problem set 1: describing motion'), findsOneWidget);
+    expect(find.text('My teaching'), findsNothing);
+    expect(find.byKey(const Key('gradebook-web')), findsOneWidget);
+    await t.tap(find.text('Problem set 1: describing motion'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).first, '18');
+    await t.tap(find.text('Save mark'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('Problem set 1: describing motion'), findsNothing);
+    expect(barTip('Marking, 2 waiting'), findsOneWidget);
+    expect(barTip('Classes, 2 waiting'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Classes').last);
+    await t.pumpAndSettle();
+    expect(find.text('Problem set 1: describing motion'), findsNothing);
+    expect(find.text('Quadratics worksheet'), findsOneWidget);
+  });
+
+  testWidgets('a school admin reads, posts and takes down notices from the app', (t) async {
+    await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
+    await t.tap(find.text('Notices').last);
+    await t.pumpAndSettle();
+    expect(find.text('Parents meeting on Friday'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('new-notice')));
+    await tapVisible(t, find.byKey(const Key('post-notice')));
+    expect(find.text('Give the notice a title'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('notice-title')), 'No classes on Monday');
+    await t.enterText(find.byKey(const Key('notice-link')), 'http://example.et');
+    await tapVisible(t, find.byKey(const Key('post-notice')));
+    expect(find.text('The link must start with https://'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('notice-link')), '');
+    await tapVisible(t, find.byKey(const Key('post-notice')));
+    expect(find.byType(NoticeForm), findsNothing);
+    expect(find.text('No classes on Monday'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('delete-notice-n1')));
+    await t.tap(find.byKey(const Key('confirm-remove')));
+    await t.pumpAndSettle();
+    expect(find.text('Parents meeting on Friday'), findsNothing);
+    expect(find.text('No classes on Monday'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('notices-web')));
+    expect(find.text('site:https://askolar.netlify.app/#my/school/notices'), findsOneWidget);
   });
 
   testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher, Tutors for a parent with a request to approve', (t) async {
@@ -1547,6 +1644,9 @@ void main() {
       expect(shareUrlForCompetition('demo-cup-2026'), 'https://askolar.netlify.app/#competition/demo-cup-2026');
       expect(shareUrlForCompetition('../x'), isNull);
       expect(shareUrlForCompetition('a b'), isNull);
+      // a certificate has a public checking page; a code that is not a code gets no link
+      expect(shareUrlForCertificate('BRS-PHYS-1-7C1D2E'), 'https://askolar.netlify.app/#verify-BRS-PHYS-1-7C1D2E');
+      for (final bad in ['', 'x', 'a b c d e f', 'BRS/../x', 'BRS-1?x=1']) { expect(shareUrlForCertificate(bad), isNull, reason: bad); }
     });
 
     testWidgets('a public website page has a Share button that hands the phone\'s share sheet the page\'s address; a private page has none', (t) async {
@@ -1594,6 +1694,37 @@ void main() {
       await t.pumpAndSettle();
       await tapVisible(t, find.byKey(const Key('share-competition')));
       expect(sharer.shared, ['Demo Askolar Schools Cup 2026\nhttps://askolar.netlify.app/#competition/demo-cup-2026']);
+    });
+
+    testWidgets('a new team shows its members and the code to send; a certificate shares its checking page', (t) async {
+      final st = await makeState();
+      final sharer = FakeSharer();
+      st.sharer = sharer;
+      await boot(t, st);
+      await t.tap(find.text('Compete').last);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Demo Physics Lab Round'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Make a team').last);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'Swing Set');
+      await t.tap(find.text('Make a team').last);
+      await t.pumpAndSettle();
+      final box = find.byKey(const Key('team-box'));
+      expect(box, findsOneWidget);
+      expect(find.descendant(of: box, matching: find.textContaining('Swing Set')), findsOneWidget);
+      expect(find.descendant(of: box, matching: find.textContaining('TEAM42')), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('invite-team')));
+      expect(sharer.shared.single, allOf(contains('Swing Set'), contains('Demo Physics Lab Round'), contains('TEAM42')));
+      Navigator.pop(t.element(box));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Mine'));
+      await t.tap(find.text('Mine'));
+      await t.pumpAndSettle();
+      expect(find.text('My certificates'), findsOneWidget);
+      await t.scrollUntilVisible(find.byKey(const Key('share-cert-BRS-PHYS-1-7C1D2E')), 200, scrollable: find.byType(Scrollable).last);
+      await tapVisible(t, find.byKey(const Key('share-cert-BRS-PHYS-1-7C1D2E')));
+      expect(sharer.shared.last, endsWith('https://askolar.netlify.app/#verify-BRS-PHYS-1-7C1D2E'));
     });
 
     test('the share phrases are in all three languages', () {

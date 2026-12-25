@@ -14,6 +14,10 @@ enum BarKind {
   school,
   /// A teacher's classes and what is waiting to be marked.
   classes,
+  /// A teacher's marking: what waits for a mark.
+  marking,
+  /// A school admin's notice board.
+  board,
   /// The competitions list.
   compete,
   /// Find a tutor, and a family's requests.
@@ -100,7 +104,7 @@ List<BarItem> barFor(Profile? u) {
       return [
         _home,
         const BarItem('classes', BarKind.classes, Icons.groups_outlined, Icons.groups),
-        _site('marking', Icons.fact_check_outlined, Icons.fact_check, '#my/academy/marking'),
+        const BarItem('marking', BarKind.marking, Icons.fact_check_outlined, Icons.fact_check, route: '#my/academy/marking'),
         _site('school', Icons.account_balance_outlined, Icons.account_balance, u!.schoolId.isEmpty ? '#schools' : '#my/school'),
         _me,
       ];
@@ -116,7 +120,7 @@ List<BarItem> barFor(Profile? u) {
       return [
         _home,
         _site('people', Icons.people_outline, Icons.people, '#my/school/people'),
-        _site('notices', Icons.campaign_outlined, Icons.campaign, '#my/school/notices'),
+        const BarItem('notices', BarKind.board, Icons.campaign_outlined, Icons.campaign, route: '#my/school/notices'),
         _site('reports', Icons.assessment_outlined, Icons.assessment, '#my/school/reportcards'),
         _me,
       ];

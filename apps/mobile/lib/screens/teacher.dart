@@ -7,15 +7,24 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote, percentColor;
+import 'roll.dart';
 
 String _when(DateTime? d) => d == null ? '' : '${d.day}/${d.month}/${d.year}';
 
 /// The teacher's dashboard: classes, work waiting for a mark, and how the latest exams went.
+/// With [markingOnly] it is the Marking place: just what waits for a mark, and the website for the rest.
 class TeacherTab extends StatefulWidget {
-  const TeacherTab({super.key, required this.state, required this.live, required this.demo, this.onToMark});
+  const TeacherTab({super.key, required this.state, required this.live, required this.demo, this.onToMark, this.changed, this.markingOnly = false, this.openSite});
   final AppState state;
   final TeacherSource live;
   final TeacherSource demo;
+  final bool markingOnly;
+
+  /// Told when a mark was saved, so Classes and Marking both read again.
+  final ValueNotifier<int>? changed;
+
+  /// Opens a page of the website inside the app.
+  final void Function(String route, String title)? openSite;
 
   /// Told how many pieces of work wait for a mark, so the bottom bar can show a badge on Classes and Marking.
   final ValueChanged<int>? onToMark;
@@ -28,6 +37,23 @@ class _TeacherTabState extends State<TeacherTab> {
   String? _for;
   AppState get s => widget.state;
   TeacherSource get _src => AppConfig.live ? widget.live : widget.demo;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.changed?.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    widget.changed?.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _takeRoll() {
+    HapticFeedback.selectionClick();
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => RollPage(state: s, source: _src)));
+  }
 
   void _plan() {
     final key = s.user?.id ?? 'demo';
@@ -55,7 +81,8 @@ class _TeacherTabState extends State<TeacherTab> {
     );
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('markSaved'))));
-      _reload();
+      final changed = widget.changed;
+      if (changed == null) { _reload(); } else { changed.value++; }
     }
   }
 
@@ -66,9 +93,11 @@ class _TeacherTabState extends State<TeacherTab> {
     return RefreshIndicator(
       onRefresh: () async => _reload(),
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        Text(s.t('teachTitle'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        Text(s.t('teachHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+        if (!widget.markingOnly) ...[
+          Text(s.t('teachTitle'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Text(s.t('teachHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+        ],
         if (_src.isDemo) ...[const SizedBox(height: 10), InfoBox(title: s.t('sample'), icon: Icons.info_outline, child: Text(s.t('teachSample')))],
         const SizedBox(height: 14),
         FutureBuilder<TeacherData>(
@@ -77,18 +106,7 @@ class _TeacherTabState extends State<TeacherTab> {
             if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
             if (snap.hasError) return Column(children: [EmptyNote(s.t('teachLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
             final d = snap.data!;
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: _Tile(icon: Icons.groups_2_outlined, value: d.classes.length, label: s.t('classes'), color: cs.primary)),
-                const SizedBox(width: 10),
-                Expanded(child: _Tile(icon: Icons.person_outline, value: d.students, label: s.t('teachStudents'), color: const Color(0xFF0E7490))),
-              ]),
-              const SizedBox(height: 10),
-              Row(children: [
-                Expanded(child: _Tile(icon: Icons.rate_review_outlined, value: d.toMark.length, label: s.t('teachToMark'), color: d.toMark.isEmpty ? cs.primary : cs.error)),
-                const SizedBox(width: 10),
-                Expanded(child: _Tile(icon: Icons.quiz_outlined, value: d.publishedExams, label: s.t('teachExams'), color: const Color(0xFF6D28D9))),
-              ]),
+            final waiting = [
               _Title(s.t('toMarkTitle')),
               if (d.toMark.isEmpty)
                 EmptyNote(s.t('nothingToMark'))
@@ -104,6 +122,38 @@ class _TeacherTabState extends State<TeacherTab> {
                       trailing: const Icon(Icons.chevron_right),
                     ),
                   ),
+            ];
+            if (widget.markingOnly) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                ...waiting,
+                if (widget.openSite != null) Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: OutlinedButton.icon(
+                    key: const Key('gradebook-web'),
+                    onPressed: () => widget.openSite!('#my/academy/marking', s.t('barMarking')),
+                    icon: const Icon(Icons.open_in_browser),
+                    label: Text(s.t('gradebookOnWeb')),
+                  ),
+                ),
+              ]);
+            }
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: _Tile(icon: Icons.groups_2_outlined, value: d.classes.length, label: s.t('classes'), color: cs.primary)),
+                const SizedBox(width: 10),
+                Expanded(child: _Tile(icon: Icons.person_outline, value: d.students, label: s.t('teachStudents'), color: const Color(0xFF0E7490))),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: _Tile(icon: Icons.rate_review_outlined, value: d.toMark.length, label: s.t('teachToMark'), color: d.toMark.isEmpty ? cs.primary : cs.error)),
+                const SizedBox(width: 10),
+                Expanded(child: _Tile(icon: Icons.quiz_outlined, value: d.publishedExams, label: s.t('teachExams'), color: const Color(0xFF6D28D9))),
+              ]),
+              if (_src.isDemo || (s.user?.schoolId.isNotEmpty ?? false)) ...[
+                const SizedBox(height: 10),
+                SizedBox(width: double.infinity, child: FilledButton.tonalIcon(key: const Key('take-attendance'), onPressed: _takeRoll, icon: const Icon(Icons.checklist), label: Text(s.t('takeRoll')))),
+              ],
+              ...waiting,
               _Title(s.t('myClasses')),
               if (d.classes.isEmpty) EmptyNote(s.t('teachNoClasses')) else for (final c in d.classes) _ClassCard(state: s, c: c),
               _Title(s.t('recentExams')),

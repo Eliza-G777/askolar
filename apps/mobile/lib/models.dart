@@ -375,6 +375,33 @@ class Competition {
       status: status, entrants: joined ? entrants : entrants + 1, mine: m, teamMax: teamMax, minutes: minutes, schoolName: schoolName);
 }
 
+/// My team in one competition (`my_competition_team`): its invite code and its members, first name and initial only.
+class CompTeam {
+  const CompTeam({required this.name, this.code = '', this.school = '', this.club = '', this.confirmed = false, this.needsConfirming = false, this.max = 1, this.members = const []});
+  final String name, code, school, club;
+  final bool confirmed, needsConfirming;
+  final int max;
+  final List<({String name, bool captain, bool me})> members;
+
+  factory CompTeam.fromJson(Map<String, dynamic> j) => CompTeam(
+        name: '${j['name'] ?? ''}', code: '${j['code'] ?? ''}', school: '${j['school'] ?? ''}', club: '${j['club'] ?? ''}',
+        confirmed: j['confirmed'] == true, needsConfirming: j['needs_confirming'] == true, max: (j['max'] as num?)?.toInt() ?? 1,
+        members: [for (final m in (j['members'] as List? ?? const [])) (name: '${(m as Map)['name'] ?? ''}', captain: m['captain'] == true, me: m['me'] == true)]);
+}
+
+/// A certificate of mine: a subject level earned in the labs and exams, or a competition result. Its code can be checked by anyone on the website.
+class Certificate {
+  const Certificate({required this.code, this.subjectId = '', this.level = 1, this.title = '', this.place = 0, this.team = '', this.issuedAt});
+  final String code, subjectId, title, team;
+  final int level, place;
+  final DateTime? issuedAt;
+  bool get isCompetition => subjectId.startsWith('competition:');
+
+  factory Certificate.fromJson(Map<String, dynamic> j) => Certificate(
+        code: '${j['code'] ?? ''}', subjectId: '${j['subject_id'] ?? ''}', level: (j['level'] as num?)?.toInt() ?? 1, title: '${j['title'] ?? ''}',
+        place: (j['place'] as num?)?.toInt() ?? 0, team: '${j['team'] ?? ''}', issuedAt: DateTime.tryParse('${j['issued_at'] ?? ''}'));
+}
+
 /// A prize or certificate I won (`my_competition_awards`).
 class CompAward {
   const CompAward({required this.id, required this.competition, this.prize = '', this.place = 0, this.status = ''});
@@ -551,6 +578,20 @@ class ExamAttemptRow {
   final int percent;
   final bool passed;
   final DateTime? at;
+}
+
+/// A school section whose register a teacher can take. [mine] is the teacher's own homeroom.
+class RollSection {
+  const RollSection({required this.id, required this.name, this.grade = '', this.mine = false});
+  final String id, name, grade;
+  final bool mine;
+}
+
+/// One student on the register for one day. [status] is '' while nobody has marked it; [note] is kept as it was written.
+class RollEntry {
+  const RollEntry({required this.userId, required this.name, this.status = '', this.note = ''});
+  final String userId, name, status, note;
+  RollEntry mark(String s) => RollEntry(userId: userId, name: name, status: s, note: note);
 }
 
 class TeacherData {

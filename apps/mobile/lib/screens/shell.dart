@@ -21,6 +21,7 @@ import 'family.dart';
 import 'family_school.dart';
 import 'learn.dart';
 import 'notices.dart';
+import 'school_notices.dart';
 import 'search.dart';
 import 'teacher.dart';
 import 'tutors.dart';
@@ -70,6 +71,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   late final FamilySource _demoFamily = widget.demoFamily ?? DemoFamily();
   late final TeacherSource _liveTeacher = widget.liveTeacher ?? LiveTeacher();
   late final TeacherSource _demoTeacher = widget.demoTeacher ?? DemoTeacher();
+  late final NoticeBoard _liveBoard = LiveNoticeBoard();
+  late final NoticeBoard _demoBoard = DemoNoticeBoard();
   late final SchoolWorkSource _liveWork = widget.liveWork ?? LiveSchoolWork();
   late final SchoolWorkSource _demoWork = widget.demoWork ?? DemoSchoolWork();
   late final CompeteSource _liveCompete = widget.liveCompete ?? LiveCompete();
@@ -78,6 +81,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   late final TutorSource _demoTutors = widget.demoTutors ?? DemoTutors();
   /// Counts up when requests may have changed on a page opened over the Tutors place, so it reads them again.
   final _tutorsChanged = ValueNotifier<int>(0);
+  final _teachingChanged = ValueNotifier<int>(0);   // a mark was saved: Classes and Marking both read again
   TutorSource get _tutorSource => tutorSourceFor(_liveTutors, _demoTutors);
   final _back = <String, SiteBack>{};
   final _learnRequests = ValueNotifier<ViewRequest?>(null);
@@ -105,6 +109,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     _links?.cancel();
     _learnRequests.dispose();
     _tutorsChanged.dispose();
+    _teachingChanged.dispose();
     _badges.dispose();
     _fade.dispose();
     super.dispose();
@@ -270,6 +275,17 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         if (_indexOf('school') < 0 || _items[_indexOf('school')].kind != BarKind.school) return _openPage(l.hash, title.isEmpty ? widget.state.t('barSchool') : title);
         toRoot();
         _goKey('school');
+      case 'marking':
+        // Only a teacher has the app's own Marking place; anyone else gets the website's page.
+        if (_indexOf('marking') < 0 || _items[_indexOf('marking')].kind != BarKind.marking) return _openPage(l.hash, title.isEmpty ? widget.state.t('barMarking') : title);
+        toRoot();
+        _goKey('marking');
+        _teachingChanged.value++;
+      case 'school-notices':
+        // Only a school admin has the app's own notice board; anyone else gets the website's page.
+        if (_indexOf('notices') < 0 || _items[_indexOf('notices')].kind != BarKind.board) return _openPage(l.hash, title.isEmpty ? widget.state.t('barNotices') : title);
+        toRoot();
+        _goKey('notices');
       case 'tutor-inbox':
         // Only a tutor has the app's own requests screen; anyone else gets the website's page.
         if (_indexOf('requests') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barRequests') : title);
@@ -307,7 +323,13 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return SchoolTab(state: s, live: _liveFamily, demo: _demoFamily, openSite: _openPage, openLink: _openLink);
       case BarKind.classes:
-        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+      case BarKind.marking:
+        if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openPage, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+      case BarKind.board:
+        if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
+        return NoticesTab(state: s, live: _liveBoard, demo: _demoBoard, openSite: _openPage);
       case BarKind.compete:
         return CompetePage(state: s, source: competeSourceFor(_liveCompete, _demoCompete), openSite: _openPage, embedded: true);
       case BarKind.tutors:

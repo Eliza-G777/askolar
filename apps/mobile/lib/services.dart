@@ -660,6 +660,9 @@ abstract class CompeteSource {
   Future<List<Competition>> list();
   Future<List<CompAward>> awards();
   Future<CompBoard> board(String id);
+  /// My team in this competition, or null when I am in none.
+  Future<CompTeam?> myTeam(String id);
+  Future<List<Certificate>> certificates();
   Future<void> enter(String id);
   Future<void> makeTeam(String id, String name);
   Future<void> joinTeam(String code);
@@ -701,6 +704,21 @@ class LiveCompete implements CompeteSource {
   Future<CompBoard> board(String id) async {
     final r = await _c.rpc('competition_boards', params: {'p_comp': id});
     return CompBoard.fromJson((r as Map).cast<String, dynamic>());
+  }
+
+  @override
+  Future<CompTeam?> myTeam(String id) async {
+    final r = await _c.rpc('my_competition_team', params: {'p_comp': id});
+    return r == null ? null : CompTeam.fromJson((r as Map).cast<String, dynamic>());
+  }
+
+  @override
+  Future<List<Certificate>> certificates() async {
+    final me = _c.auth.currentUser?.id;
+    if (me == null) return const [];
+    // teachers and school admins may also read their students' certificates, so ask for one's own only
+    final rows = await _c.from('certificates').select('code,subject_id,level,issued_at,title,place,team').eq('user_id', me).order('issued_at', ascending: false).limit(50) as List;
+    return [for (final r in rows.cast<Map<String, dynamic>>()) Certificate.fromJson(r)];
   }
 
   Future<void> _call(String fn, Map<String, dynamic> p) async {
@@ -754,6 +772,24 @@ class DemoCompete implements CompeteSource {
   }
 
   void _set(String id, String m) => _all = [for (final c in _all) c.id == id ? c.withMine(m) : c];
+  /// The teams made or joined in this session, by competition: the team's name and whether I made it.
+  final _teams = <String, ({String name, bool mine})>{};
+
+  @override
+  Future<CompTeam?> myTeam(String id) async {
+    final t = _teams[id];
+    if (t == null) return null;
+    return CompTeam(name: t.name, code: 'TEAM42', max: 3, needsConfirming: true, members: [
+      if (!t.mine) (name: 'Natnael B.', captain: true, me: false),
+      (name: 'Liya T.', captain: t.mine, me: true),
+    ]);
+  }
+
+  @override
+  Future<List<Certificate>> certificates() async => [
+        Certificate(code: 'BRS-DEMO-4F2A1C', subjectId: 'competition:demo-maths-open', title: 'Demo Maths Open 2025', place: 4, issuedAt: _now.subtract(const Duration(days: 75))),
+        Certificate(code: 'BRS-PHYS-1-7C1D2E', subjectId: 'physics', level: 1, issuedAt: _now.subtract(const Duration(days: 20))),
+      ];
   @override
   Future<void> enter(String id) async {
     final c = _all.firstWhere((x) => x.id == id);
@@ -765,6 +801,7 @@ class DemoCompete implements CompeteSource {
   Future<void> makeTeam(String id, String name) async {
     final nm = name.trim();
     if (nm.length < 2 || nm.length > 40) throw const ActionFailure('Give the team a name of 2 to 40 letters');
+    _teams[id] = (name: nm, mine: true);
     _set(id, 'joined');
   }
 
@@ -772,6 +809,7 @@ class DemoCompete implements CompeteSource {
   Future<void> joinTeam(String code) async {
     final c = code.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
     if (c != 'TEAM42') throw const ActionFailure('No team has this code');
+    _teams['demo-lab-round'] = (name: 'Swing Kings', mine: false);
     _set('demo-lab-round', 'joined');
   }
 }
@@ -916,6 +954,12 @@ abstract class TeacherSource {
   Future<TeacherData> load();
   /// Saves a mark (0 up to the work's points) and a comment.
   Future<void> mark(ToMark work, int grade, String feedback);
+  /// The sections of the teacher's school, their own homeroom first. Empty for a teacher without a school.
+  Future<List<RollSection>> sections(Profile me);
+  /// The students of one section, by name, with what the register already says for [day] (yyyy-mm-dd).
+  Future<List<RollEntry>> roll(String sectionId, String day);
+  /// Saves the register through the database's function, which checks who may and which days; returns how many were saved.
+  Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows);
 }
 
 class LiveTeacher implements TeacherSource {
@@ -980,6 +1024,45 @@ class LiveTeacher implements TeacherSource {
       throw ActionFailure(e.message);
     }
   }
+
+  @override
+  Future<List<RollSection>> sections(Profile me) async {
+    if (me.schoolId.isEmpty) return const [];
+    final rows = _rows(await _c.from('school_sections').select('id,name,grade,homeroom_teacher').eq('school_id', me.schoolId).eq('archived', false).order('grade').order('name').limit(200));
+    final all = [for (final r in rows) RollSection(id: '${r['id']}', name: '${r['name'] ?? ''}', grade: '${r['grade'] ?? ''}', mine: '${r['homeroom_teacher']}' == me.id)];
+    return [...all.where((s) => s.mine), ...all.where((s) => !s.mine)];
+  }
+
+  @override
+  Future<List<RollEntry>> roll(String sectionId, String day) async {
+    final members = _rows(await _c.from('section_members').select('user_id').eq('section_id', sectionId).limit(300));
+    if (members.isEmpty) return const [];
+    final ids = [for (final m in members) '${m['user_id']}'];
+    final people = _rows(await _c.from('profiles').select('id,full_name').inFilter('id', ids));
+    final taken = _rows(await _c.from('attendance').select('user_id,status,note').eq('section_id', sectionId).eq('day', day));
+    final names = {for (final p in people) '${p['id']}': '${p['full_name'] ?? ''}'};
+    final said = {for (final t in taken) '${t['user_id']}': t};
+    final out = [
+      for (final id in ids)
+        if (names.containsKey(id)) RollEntry(userId: id, name: names[id]!, status: '${said[id]?['status'] ?? ''}', note: '${said[id]?['note'] ?? ''}'),
+    ];
+    out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return out;
+  }
+
+  @override
+  Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows) async {
+    try {
+      final n = await _c.rpc('save_attendance', params: {
+        'p_section': sectionId,
+        'p_day': day,
+        'p_rows': [for (final r in rows) {'user_id': r.userId, 'status': r.status.isEmpty ? 'present' : r.status, 'note': r.note}],
+      });
+      return (n as num?)?.toInt() ?? 0;
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
 }
 
 /// Labelled sample data, kept in memory only.
@@ -1016,6 +1099,100 @@ class DemoTeacher implements TeacherSource {
     if (grade < 0 || grade > work.points) throw ActionFailure('Marks must be between 0 and ${work.points}.');
     _todo = [for (final t in _todo) if (t.id != work.id) t];
   }
+
+  static const _sections = [RollSection(id: 'sec11a', name: '11A', grade: '11', mine: true), RollSection(id: 'sec11b', name: '11B', grade: '11')];
+  static const _students = {
+    'sec11a': [('u1', 'Dawit Haile'), ('u2', 'Liya Tesfaye'), ('u3', 'Meklit Assefa'), ('u4', 'Natnael Kebede')],
+    'sec11b': [('u5', 'Ruth Mekonnen'), ('u6', 'Yonas Bekele')],
+  };
+  /// What has been saved: section and day to each student's mark and note.
+  final Map<String, Map<String, (String, String)>> _register = {};
+
+  @override
+  Future<List<RollSection>> sections(Profile me) async => _sections;
+
+  @override
+  Future<List<RollEntry>> roll(String sectionId, String day) async {
+    final said = _register['$sectionId|$day'] ?? const <String, (String, String)>{};
+    return [for (final (id, name) in _students[sectionId] ?? const <(String, String)>[]) RollEntry(userId: id, name: name, status: said[id]?.$1 ?? '', note: said[id]?.$2 ?? '')];
+  }
+
+  @override
+  Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows) async {
+    final d = DateTime.tryParse(day), today = DateTime.now().toUtc();
+    final t = DateTime(today.year, today.month, today.day);
+    if (d == null || d.isAfter(t)) throw const ActionFailure('You cannot take attendance for a day in the future');
+    if (t.difference(d).inDays > 60) throw const ActionFailure('That day is too long ago to change');
+    _register['$sectionId|$day'] = {for (final r in rows) r.userId: (r.status.isEmpty ? 'present' : r.status, r.note)};
+    return rows.length;
+  }
+}
+
+// ------------------------------------------------------------------ a school's notices, for its admins
+
+/// A school's notice board. The database lets the school's teachers post and remove; everyone else can only read.
+abstract class NoticeBoard {
+  bool get isDemo;
+  Future<List<SchoolNotice>> list(String schoolId);
+  Future<void> post(String schoolId, {required String title, required String body, String link = ''});
+  Future<void> remove(String id);
+}
+
+class LiveNoticeBoard implements NoticeBoard {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+
+  @override
+  Future<List<SchoolNotice>> list(String schoolId) async {
+    final rows = await _c.from('news').select('id,title,body,link,date,school_id').eq('school_id', schoolId).order('date', ascending: false).order('created_at', ascending: false).limit(50);
+    return [for (final r in rows as List) SchoolNotice.fromJson((r as Map).cast<String, dynamic>())];
+  }
+
+  @override
+  Future<void> post(String schoolId, {required String title, required String body, String link = ''}) async {
+    try {
+      await _c.from('news').insert({'school_id': schoolId, 'title': title, 'body': body, 'link': link, 'link_text': link.isEmpty ? '' : 'Read more'});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> remove(String id) async {
+    try {
+      // the database removes nothing, without complaint, for someone who may not: ask for what went
+      final gone = await _c.from('news').delete().eq('id', id).select('id');
+      if ((gone as List).isEmpty) throw const ActionFailure('You cannot remove this notice');
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+}
+
+/// Labelled sample notices, kept in memory only.
+class DemoNoticeBoard implements NoticeBoard {
+  DemoNoticeBoard([DateTime? now]) : _now = now ?? DateTime.now();
+  final DateTime _now;
+  late final List<SchoolNotice> _list = [
+    SchoolNotice(id: 'n1', title: 'Parents meeting on Friday', body: 'Friday 3 pm in the main hall. Report cards are handed out after it.', date: _now.subtract(const Duration(days: 1))),
+    SchoolNotice(id: 'n2', title: 'Science week', body: 'Bring your project boards on Monday.', date: _now.subtract(const Duration(days: 6))),
+  ];
+  int _made = 0;
+
+  @override
+  bool get isDemo => true;
+
+  @override
+  Future<List<SchoolNotice>> list(String schoolId) async => List.of(_list);
+
+  @override
+  Future<void> post(String schoolId, {required String title, required String body, String link = ''}) async {
+    _list.insert(0, SchoolNotice(id: 'new${++_made}', title: title, body: body, link: link, date: _now));
+  }
+
+  @override
+  Future<void> remove(String id) async => _list.removeWhere((n) => n.id == id);
 }
 
 /// How many tutor requests wait for an answer: the number on a tutor's Requests place at the bottom of the phone.
