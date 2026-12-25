@@ -1668,6 +1668,12 @@ abstract class TutorSource {
   Future<void> schedule(SessionDraft d);
   /// "done" (the tutor, once it has started) or "cancelled" (either side).
   Future<void> setSession(Profile who, String sessionId, String status);
+  /// A family: "I paid the tutor" for a session's fee. The tutor is asked whether it arrived.
+  Future<void> paySession(Profile who, String sessionId);
+  /// A tutor: the reported payment arrived, or it did not.
+  Future<void> answerPayment(Profile who, String paymentId, bool received);
+  /// A tutor: the fee of a cancelled session was given back.
+  Future<void> givenBack(Profile who, String paymentId);
 }
 
 class LiveTutors implements TutorSource {
@@ -1787,6 +1793,14 @@ class LiveTutors implements TutorSource {
 
   @override
   Future<void> setSession(Profile who, String sessionId, String status) => _say(() async => _c.rpc('set_session', params: {'p_id': sessionId, 'p_status': status}));
+
+  @override
+  Future<void> paySession(Profile who, String sessionId) => _say(() async => _c.rpc('pay_session', params: {'p_session': sessionId, 'p_provider': 'manual'}));
+  @override
+  Future<void> answerPayment(Profile who, String paymentId, bool received) =>
+      _say(() async => _c.rpc('answer_manual_payment', params: {'p_payment': paymentId, 'p_received': received}));
+  @override
+  Future<void> givenBack(Profile who, String paymentId) => _say(() async => _c.rpc('refund_payment', params: {'p_payment': paymentId, 'p_reason': 'Given back by the tutor'}));
 }
 
 /// Labelled sample tutors and requests, kept in memory only, for the app when it is not connected. It follows the same rules as the database.
@@ -1807,8 +1821,9 @@ class DemoTutors implements TutorSource {
     _sessions = [
       TutorSession(id: 'demo-se-0', requestId: 'demo-ask-0', startsAt: at(sunday, 15), feeMinor: 20000, note: 'Bring your chemistry notes.'),
       TutorSession(id: 'demo-se-1', requestId: 'demo-in-2', startsAt: at(2, 10), minutes: 90, feeMinor: 30000),
-      TutorSession(id: 'demo-se-2', requestId: 'demo-in-2', startsAt: at(-1, 10), feeMinor: 20000),
-      TutorSession(id: 'demo-se-3', requestId: 'demo-in-2', startsAt: at(-8, 10), feeMinor: 20000, status: 'done'),
+      // one the family says they paid (so the tutor can answer), and an earlier one already paid
+      TutorSession(id: 'demo-se-2', requestId: 'demo-in-2', startsAt: at(-1, 10), feeMinor: 20000, paymentId: 'demo-pay-1', payStatus: 'pending', payProvider: 'manual', claimed: true),
+      TutorSession(id: 'demo-se-3', requestId: 'demo-in-2', startsAt: at(-8, 10), feeMinor: 20000, status: 'done', paymentId: 'demo-pay-0', payStatus: 'paid', payProvider: 'manual', claimed: true),
     ];
   }
   final DateTime _now;
@@ -1915,7 +1930,8 @@ class DemoTutors implements TutorSource {
       for (final s in _sessions)
         if (seen[s.requestId] case final r?)
           TutorSession(id: s.id, requestId: s.requestId, startsAt: s.startsAt, minutes: s.minutes, feeMinor: s.feeMinor, status: s.status, note: s.note,
-              subject: r.subject, mode: r.mode, asTutor: tutor, withName: tutor ? r.requesterName : r.tutorName, childName: !tutor && r.requesterId != who.id ? r.childName : ''),
+              subject: r.subject, mode: r.mode, asTutor: tutor, withName: tutor ? r.requesterName : r.tutorName, childName: !tutor && r.requesterId != who.id ? r.childName : '',
+              paymentId: s.paymentId, payStatus: s.payStatus, payProvider: s.payProvider, claimed: s.claimed),
     ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
   }
 
@@ -1946,5 +1962,35 @@ class DemoTutors implements TutorSource {
     if (!seen.scheduled || (status != 'done' && status != 'cancelled') || (status == 'done' && !seen.asTutor)) throw const ActionFailure('That change is not possible now');
     if (status == 'done' && !seen.started(_clock())) throw const ActionFailure('The session has not started yet');
     _sessions = [for (final s in _sessions) s.id == sessionId ? s.copyWith(status: status) : s];
+  }
+
+  @override
+  Future<void> paySession(Profile who, String sessionId) async {
+    final seen = (await sessions(who))!.where((s) => s.id == sessionId).firstOrNull;
+    if (seen == null || seen.asTutor) throw const ActionFailure('Session not found');
+    if (seen.status == 'cancelled') throw const ActionFailure('That session was cancelled');
+    if (seen.feeMinor <= 0) throw const ActionFailure('This session has no fee');
+    if (seen.paid) throw const ActionFailure('The fee is already paid');
+    if (seen.waitingForTutor) return; // told once already
+    _sessions = [for (final s in _sessions) s.id == sessionId ? s.copyWith(paymentId: 'demo-pay-${++_n}', payStatus: 'pending', payProvider: 'manual', claimed: true) : s];
+  }
+
+  /// A tutor's own sessions that carry this payment.
+  Future<TutorSession> _paymentOf(Profile who, String paymentId) async {
+    final seen = who.role == 'tutor' ? (await sessions(who))!.where((s) => s.paymentId == paymentId).firstOrNull : null;
+    if (seen == null) throw const ActionFailure('Payment not found');
+    return seen;
+  }
+
+  @override
+  Future<void> answerPayment(Profile who, String paymentId, bool received) async {
+    if (!(await _paymentOf(who, paymentId)).waitingForTutor) throw const ActionFailure('Payment not found');
+    _sessions = [for (final s in _sessions) s.paymentId == paymentId ? s.copyWith(payStatus: received ? 'paid' : 'failed') : s];
+  }
+
+  @override
+  Future<void> givenBack(Profile who, String paymentId) async {
+    if (!(await _paymentOf(who, paymentId)).paid) throw const ActionFailure('Payment not found');
+    _sessions = [for (final s in _sessions) s.paymentId == paymentId ? s.copyWith(payStatus: 'refunded') : s];
   }
 }

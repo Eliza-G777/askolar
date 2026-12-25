@@ -164,11 +164,11 @@ Future<void> topTab(WidgetTester t, String name) async {
 RouteTable realRoutes() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: 'https://askolar.netlify.app');
 
 /// [links] stands in for links that reach the app while it runs; [first] for the link that started it.
-Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first, FamilySource? family}) async {
+Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first, FamilySource? family, TutorSource? tutors}) async {
   await t.binding.setSurfaceSize(const Size(390, 800));
   // A fresh tree each time, as when the app starts (a test may start it more than once).
   await t.pumpWidget(const SizedBox.shrink());
-  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync(), routes: realRoutes(), linkStream: links, initialLink: first, demoFamily: family));
+  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync(), routes: realRoutes(), linkStream: links, initialLink: first, demoFamily: family, demoTutors: tutors));
   await t.pumpAndSettle();
 }
 
@@ -2263,7 +2263,7 @@ void main() {
       expect(find.text('The session is cancelled.'), findsOneWidget);
       expect(find.byKey(const Key('drop-demo-se-1')), findsNothing);
       await tapVisible(t, find.byKey(const Key('earlier-sessions')));
-      expect(find.byKey(const Key('session-card-demo-se-2'), skipOffstage: false), findsOneWidget);
+      expect(find.byKey(const Key('session-card-demo-se-2'), skipOffstage: false), findsOneWidget);   // still waiting for an answer on its fee
       await t.pump(const Duration(seconds: 6));
     });
 
@@ -2273,6 +2273,7 @@ void main() {
       await t.pumpAndSettle();
       await tapVisible(t, find.byKey(const Key('set-session')));
       expect(find.widgetWithText(TextField, '300'), findsOneWidget);   // the fee of the last one
+      expect(find.text('The family pays you directly and you confirm it here. Askolar holds no money.'), findsOneWidget);   // said to the tutor, not to a family
       await tapVisible(t, find.byKey(const Key('session-save')));
       expect(find.text('The session is set and the family is told.'), findsOneWidget);
       expect(find.byKey(const Key('session-card-demo-se-new-2'), skipOffstage: false), findsOneWidget);
@@ -2304,7 +2305,7 @@ void main() {
       expect(find.byType(RequestsPage), findsOneWidget);
       await scrollTo(t, RequestsPage, find.byKey(const Key('drop-demo-se-0')));
       expect(find.text('ETB 200'), findsOneWidget);
-      expect(find.text('The fee is written down here. Askolar takes no payment for sessions yet.', skipOffstage: false), findsOneWidget);
+      expect(find.text('You pay the tutor yourself and the tutor confirms it here. Askolar holds no money.', skipOffstage: false), findsOneWidget);
       expect(find.byKey(const Key('done-demo-se-0'), skipOffstage: false), findsNothing);   // only the tutor says it happened
       await tapVisible(t, find.byKey(const Key('drop-demo-se-0')));
       await t.tap(find.byKey(const Key('sure-yes')));
@@ -2314,6 +2315,80 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(const Key('next-session')), findsNothing);
       await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a parent says they paid, after being asked; the tutor is then waited for', (t) async {
+      await boot(t, await makeState(user: tigist));
+      await openTutors(t);
+      await tapVisible(t, find.byKey(const Key('next-session')));
+      await scrollTo(t, RequestsPage, find.byKey(const Key('paid-demo-se-0')));
+      expect(find.byKey(const Key('online-demo-se-0'), skipOffstage: false), findsNothing);   // online checkout is off
+      await tapVisible(t, find.byKey(const Key('paid-demo-se-0')));
+      expect(find.text('Did you pay ETB 200 to Dawit Tesfaye? The tutor will be asked to confirm.'), findsOneWidget);
+      await t.tap(find.text('Not yet'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('paid-demo-se-0'), skipOffstage: false), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('paid-demo-se-0')));
+      await t.tap(find.byKey(const Key('sure-yes')));
+      await t.pumpAndSettle();
+      expect(find.text('The tutor has been told.'), findsOneWidget);
+      expect(find.text('Waiting for the tutor to confirm', skipOffstage: false), findsOneWidget);
+      expect(find.byKey(const Key('paid-demo-se-0'), skipOffstage: false), findsNothing);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a tutor answers a reported payment: received, and nothing is left to do', (t) async {
+      await boot(t, await makeState(user: person('tutor')));
+      await t.tap(find.text('Schedule').last);
+      await t.pumpAndSettle();
+      expect(find.text('They say they paid you'), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('received-demo-se-2')));
+      expect(find.text('Marked as received.'), findsOneWidget);
+      expect(find.byKey(const Key('received-demo-se-2'), skipOffstage: false), findsNothing);
+      expect(find.descendant(of: find.byKey(const Key('session-card-demo-se-2')), matching: find.text('Paid')), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a paid session that is cancelled asks the tutor to give the fee back', (t) async {
+      final src = DemoTutors();
+      await src.incoming(person('tutor'));
+      await src.answerPayment(person('tutor'), 'demo-pay-1', true);
+      await src.setSession(person('tutor'), 'demo-se-2', 'cancelled');
+      await boot(t, await makeState(user: person('tutor')), tutors: src);
+      await t.tap(find.text('Schedule').last);
+      await t.pumpAndSettle();
+      expect(find.text('Payments to sort out'), findsOneWidget);
+      expect(find.text('Give the fee back'), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('gaveback-demo-se-2')));
+      expect(find.text('Did you give ETB 200 back to the family?'), findsOneWidget);
+      await t.tap(find.byKey(const Key('sure-yes')));
+      await t.pumpAndSettle();
+      expect(find.text('Payments to sort out'), findsNothing);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    test('the sample payments follow the database rules', () async {
+      final now = DateTime(2026, 12, 23, 12), src = DemoTutors(now), tutor = person('tutor');
+      final refused = throwsA(isA<ActionFailure>());
+      await src.incoming(tutor);
+      Future<TutorSession> of(Profile who, String id) async => (await src.sessions(who))!.firstWhere((x) => x.id == id);
+      await expectLater(src.paySession(tutor, 'demo-se-1'), refused);   // a tutor does not pay
+      await expectLater(src.paySession(tigist, 'demo-se-1'), refused);   // another family's
+      await src.paySession(tigist, 'demo-se-0');
+      final waiting = await of(tigist, 'demo-se-0');
+      expect([waiting.waitingForTutor, waiting.payable], [true, false]);
+      await src.paySession(tigist, 'demo-se-0');   // again: the same payment
+      expect((await of(tigist, 'demo-se-0')).paymentId, waiting.paymentId);
+      await expectLater(src.answerPayment(tigist, waiting.paymentId, true), refused);   // the payer cannot confirm
+      await src.answerPayment(tutor, 'demo-pay-1', false);   // not received: the family may try again
+      expect((await of(tutor, 'demo-se-2')).payStatus, 'failed');
+      expect((await of(tutor, 'demo-se-2')).payable, isTrue);
+      await expectLater(src.answerPayment(tutor, 'demo-pay-1', true), refused);   // already answered
+      await expectLater(src.givenBack(tutor, 'demo-pay-1'), refused);   // nothing was received
+      expect((await of(tutor, 'demo-se-3')).paid, isTrue);
+      await expectLater(src.givenBack(tigist, 'demo-pay-0'), refused);
+      await src.givenBack(tutor, 'demo-pay-0');
+      expect((await of(tutor, 'demo-se-3')).payStatus, 'refunded');
     });
 
     test('the sample sessions follow the database rules', () async {
@@ -2342,6 +2417,11 @@ void main() {
       final x = TutorSession.fromJson({'id': 's', 'request_id': 'r', 'subject': 'Physics', 'mode': 'online', 'starts_at': '2026-12-27T12:00:00+00:00', 'minutes': 90,
         'fee_minor': 12550, 'currency': 'ETB', 'status': 'scheduled', 'note': '', 'as_tutor': false, 'with': 'Dawit Tesfaye', 'child': null})!;
       expect([x.withName, x.childName, x.fee, x.asTutor, x.endsAt.difference(x.startsAt).inMinutes], ['Dawit Tesfaye', '', 'ETB 125.50', false, 90]);
+      // without payment details (an older database) it is simply unpaid; with them, the state is read
+      expect([x.payStatus, x.payable, x.online], ['', true, false]);
+      final p = TutorSession.fromJson({'id': 's', 'request_id': 'r', 'starts_at': '2026-12-27T12:00:00+00:00', 'fee_minor': 100, 'online': true,
+        'payment': {'id': 'p1', 'status': 'pending', 'provider': 'manual', 'claimed_at': '2026-12-27T13:00:00+00:00'}})!;
+      expect([p.paymentId, p.waitingForTutor, p.payable, p.online], ['p1', true, false, true]);
       expect(x.startsAt.toUtc(), DateTime.utc(2026, 12, 27, 12));
       expect(TutorSession.fromJson({'id': 's'}), isNull);
     });

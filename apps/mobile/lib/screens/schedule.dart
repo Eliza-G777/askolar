@@ -102,6 +102,13 @@ class _ScheduleTabState extends State<ScheduleTab> {
     if (tried && mounted) await _changed();
   }
 
+  Future<void> _money(TutorSession x, String action) async {
+    final tried = await settleSession(context, s, widget.tutors, _me, x, action, busy: (on) {
+      if (mounted) setState(() => _busy = on ? x.id : '');
+    });
+    if (tried && mounted) await _changed();
+  }
+
   String _two(int v) => v.toString().padLeft(2, '0');
 
   List<Widget> _sessionPart(BuildContext context) {
@@ -116,10 +123,13 @@ class _ScheduleTabState extends State<ScheduleTab> {
     final now = DateTime.now();
     final toMark = all.where((x) => x.scheduled && x.started(now)).toList();
     final coming = all.where((x) => x.scheduled && !x.started(now)).toList();
-    final earlier = all.where((x) => !x.scheduled).toList().reversed.take(10).toList();
+    // a fee to confirm or to give back is not folded away with the rest
+    final money = all.where((x) => !x.scheduled && (x.waitingForTutor || x.toReturn)).toList();
+    final earlier = all.where((x) => !x.scheduled && !money.contains(x)).toList().reversed.take(10).toList();
     Widget label(String key) => Padding(padding: const EdgeInsets.fromLTRB(2, 6, 0, 6), child: Text(s.t(key), style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant)));
     SessionCard card(TutorSession x, {bool done = false, bool drop = false}) => SessionCard(
-        state: s, session: x, busy: _busy == x.id, onDone: done ? () => _set(x, 'done') : null, onCancel: drop ? () => _set(x, 'cancelled') : null);
+        state: s, session: x, busy: _busy == x.id, onDone: done ? () => _set(x, 'done') : null, onCancel: drop ? () => _set(x, 'cancelled') : null,
+        onMoney: (action) => _money(x, action));
     return [
       head,
       const SizedBox(height: 8),
@@ -127,6 +137,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
       if (_accepted.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('seNeedAccept'), style: tt.bodySmall)),
       const SizedBox(height: 8),
       if (all.isEmpty) EmptyNote(s.t('seNone')),
+      if (money.isNotEmpty) ...[label('seMoney'), for (final x in money) card(x)],
       if (toMark.isNotEmpty) ...[label('seToMark'), for (final x in toMark) card(x, done: true, drop: true)],
       if (coming.isNotEmpty) ...[label('seComing'), for (final x in coming) card(x, drop: true)],
       EarlierSessions(state: s, sessions: earlier),

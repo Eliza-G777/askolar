@@ -7,7 +7,7 @@ import '../state.dart';
 
 // Tutoring sessions: the card both sides see, the question before cancelling, and the tutor's form for setting one.
 
-const _clay = Color(0xFFB5452F), _green = Color(0xFF1F8A5B);
+const _clay = Color(0xFFB5452F), _green = Color(0xFF1F8A5B), _gold = Color(0xFF9A6A07);
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 String clockTime(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
@@ -18,11 +18,16 @@ String sessionWhen(TutorSession x) => '${dayMonth(x.startsAt)}, ${timeRange(x)}'
 
 /// One session, with what can be done with it.
 class SessionCard extends StatelessWidget {
-  const SessionCard({super.key, required this.state, required this.session, this.busy = false, this.onDone, this.onCancel});
+  const SessionCard({super.key, required this.state, required this.session, this.busy = false, this.onDone, this.onCancel, this.onMoney, this.onPayOnline});
   final AppState state;
   final TutorSession session;
   final bool busy;
   final VoidCallback? onDone, onCancel;
+
+  /// The fee: a family's "paid", a tutor's "received", "missing" or "gaveback". Without it, only the state is shown.
+  final void Function(String)? onMoney;
+  /// Online checkout happens on the website.
+  final VoidCallback? onPayOnline;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +56,7 @@ class SessionCard extends StatelessWidget {
               ]),
             ],
           ]),
+          ..._money(context),
           if (onDone != null || onCancel != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -62,6 +68,50 @@ class SessionCard extends StatelessWidget {
         ]),
       ),
     );
+  }
+
+  /// Where the fee stands, and what this side can do about it.
+  List<Widget> _money(BuildContext context) {
+    final s = state, x = session, tt = Theme.of(context).textTheme;
+    if (x.feeMinor <= 0) return const [];
+    Widget line(String key, Color color) => Text(s.t(key), style: tt.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w700));
+    Widget button(String action, String label, {bool main = false}) {
+      final key = Key('$action-${x.id}'), tap = busy ? null : () => onMoney!(action);
+      return main ? FilledButton.tonal(key: key, onPressed: tap, child: Text(s.t(label))) : OutlinedButton(key: key, onPressed: tap, child: Text(s.t(label)));
+    }
+
+    Widget? note;
+    var buttons = <Widget>[];
+    if (x.toReturn) {
+      note = line(x.asTutor ? 'seReturnTutor' : 'seReturnFamily', _clay);
+      // money paid online is returned by the Askolar team, not by the tutor
+      if (x.asTutor && x.payProvider == 'manual' && onMoney != null) buttons = [button('gaveback', 'seGaveBack')];
+    } else if (x.paid) {
+      note = SmallChip(s.t('sePaid'), color: _green);
+    } else if (x.payStatus == 'refunded') {
+      note = SmallChip(s.t('seReturned'), color: _gold);
+    } else if (x.waitingForTutor) {
+      if (x.asTutor) {
+        note = line('seSaysPaid', _gold);
+        if (onMoney != null) buttons = [button('received', 'seReceived', main: true), button('missing', 'seNotReceived')];
+      } else {
+        note = SmallChip(s.t('sePayWaiting'), color: _gold);
+      }
+    } else if (x.status != 'cancelled') {
+      if (x.asTutor) {
+        // before the time there is nothing to chase
+        if (!x.scheduled || x.started(DateTime.now())) note = line('seNotPaid', _gold);
+      } else {
+        if (x.payStatus == 'failed') note = line('sePayMissing', _clay);
+        if (x.payStatus == 'pending') note = line('sePayUnfinished', _gold);
+        if (onMoney != null) buttons = [button('paid', 'seIPaid', main: true)];
+        if (x.online && onPayOnline != null) buttons.add(TextButton(key: Key('online-${x.id}'), onPressed: busy ? null : onPayOnline, child: Text(s.t('sePayOnline'))));
+      }
+    }
+    return [
+      if (note != null) Padding(padding: const EdgeInsets.only(top: 6), child: Align(alignment: AlignmentDirectional.centerStart, child: note)),
+      if (buttons.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Wrap(spacing: 8, runSpacing: 4, children: buttons)),
+    ];
   }
 }
 
@@ -83,6 +133,46 @@ class EarlierSessions extends StatelessWidget {
           title: Text('${state.t('seEarlier')} · ${sessions.length}', style: Theme.of(context).textTheme.labelLarge),
           children: [for (final x in sessions) SessionCard(state: state, session: x)],
         );
+}
+
+/// A yes or not-yet question about money, naming the sum.
+Future<bool> _askMoney(BuildContext context, String question, String yes, String no) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(content: Text(question), actions: [
+        TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(no)),
+        FilledButton(key: const Key('sure-yes'), onPressed: () => Navigator.of(c).pop(true), child: Text(yes)),
+      ]),
+    ) ==
+    true;
+
+/// "I paid", "received", "not received" or "I gave it back" on a session's fee. False when nothing was changed.
+Future<bool> settleSession(BuildContext context, AppState s, TutorSource source, Profile who, TutorSession x, String action, {void Function(bool)? busy}) async {
+  if (action == 'paid' && !await _askMoney(context, s.t('seIPaidAsk').replaceFirst('{fee}', x.fee).replaceFirst('{name}', x.withName), s.t('seYesPaid'), s.t('seNotYet'))) return false;
+  if (!context.mounted) return false;
+  if (action == 'gaveback' && !await _askMoney(context, s.t('seGaveBackAsk').replaceFirst('{fee}', x.fee), s.t('seGaveBack'), s.t('seNotYet'))) return false;
+  if (!context.mounted) return false;
+  final messenger = ScaffoldMessenger.of(context);
+  busy?.call(true);
+  String said;
+  try {
+    switch (action) {
+      case 'paid':
+        await source.paySession(who, x.id);
+        said = s.t('sePayTold');
+      case 'received' || 'missing':
+        await source.answerPayment(who, x.paymentId, action == 'received');
+        said = s.t(action == 'received' ? 'seSaidReceived' : 'seSaidMissing');
+      default:
+        await source.givenBack(who, x.paymentId);
+        said = s.t('seReturned');
+    }
+  } catch (e) {
+    said = e is ActionFailure ? e.message : s.t('tuLoadError');
+  }
+  sayNow(messenger, said);
+  busy?.call(false);
+  return true;
 }
 
 /// Says it straight away: a confirmation still on screen makes room.
@@ -237,7 +327,7 @@ class _SessionFormState extends State<_SessionForm> {
           const SizedBox(height: 12),
           TextField(key: const Key('session-fee'), controller: _fee, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: s.t('seFee'), isDense: true)),
           const SizedBox(height: 4),
-          Text(s.t('sePayNote'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          Text(s.t('sePayNoteTutor'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: 10),
           TextField(key: const Key('session-note'), controller: _note, maxLength: sessionMaxNote, minLines: 1, maxLines: 3, decoration: InputDecoration(labelText: s.t('seNote'), counterText: '', isDense: true)),
           const SizedBox(height: 12),

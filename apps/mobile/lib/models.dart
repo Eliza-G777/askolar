@@ -916,8 +916,15 @@ const sessionMinMinutes = 15, sessionMaxMinutes = 240, sessionMaxFeeMinor = 1000
 /// a wrong one is cancelled and set again.
 class TutorSession {
   const TutorSession({required this.id, required this.requestId, required this.startsAt, this.minutes = 60, this.feeMinor = 0, this.currency = 'ETB',
-      this.status = 'scheduled', this.note = '', this.subject = '', this.mode = 'online', this.asTutor = false, this.withName = '', this.childName = ''});
+      this.status = 'scheduled', this.note = '', this.subject = '', this.mode = 'online', this.asTutor = false, this.withName = '', this.childName = '',
+      this.paymentId = '', this.payStatus = '', this.payProvider = '', this.claimed = false, this.online = false});
   final String id, requestId, currency, status, note, subject, mode;
+  /// The fee's newest payment: '' when there is none, else pending, paid, failed, cancelled or refunded.
+  final String payStatus, payProvider, paymentId;
+  /// The family said they paid the tutor directly.
+  final bool claimed;
+  /// The Askolar team switched online checkout on.
+  final bool online;
   /// The other side: the learner's family for a tutor, the tutor for a family.
   final String withName;
   /// Filled when a parent looks at a child's session.
@@ -933,17 +940,29 @@ class TutorSession {
   /// A tutor may mark it done once it has started.
   bool started(DateTime now) => !startsAt.isAfter(now);
   String get fee => money(feeMinor, currency);
+  bool get paid => payStatus == 'paid';
+  /// The family said they paid; the tutor has not answered yet.
+  bool get waitingForTutor => payStatus == 'pending' && payProvider == 'manual' && claimed;
+  /// A family can still pay it.
+  bool get payable => feeMinor > 0 && status != 'cancelled' && !paid && !waitingForTutor;
+  /// Paid, then cancelled: the money goes back.
+  bool get toReturn => paid && status == 'cancelled';
 
-  TutorSession copyWith({String? status}) => TutorSession(id: id, requestId: requestId, startsAt: startsAt, minutes: minutes, feeMinor: feeMinor, currency: currency,
-      status: status ?? this.status, note: note, subject: subject, mode: mode, asTutor: asTutor, withName: withName, childName: childName);
+  TutorSession copyWith({String? status, String? paymentId, String? payStatus, String? payProvider, bool? claimed}) => TutorSession(id: id, requestId: requestId, startsAt: startsAt,
+      minutes: minutes, feeMinor: feeMinor, currency: currency, status: status ?? this.status, note: note, subject: subject, mode: mode, asTutor: asTutor, withName: withName,
+      childName: childName, paymentId: paymentId ?? this.paymentId, payStatus: payStatus ?? this.payStatus, payProvider: payProvider ?? this.payProvider,
+      claimed: claimed ?? this.claimed, online: online);
 
   /// Null when the row has no readable time.
   static TutorSession? fromJson(Map<String, dynamic> j) {
     final at = DateTime.tryParse('${j['starts_at'] ?? ''}')?.toLocal();
     if (at == null) return null;
+    // a database without session payments sends neither of these: the session then just shows its fee
+    final pay = j['payment'] is Map ? j['payment'] as Map : const {};
     return TutorSession(id: '${j['id'] ?? ''}', requestId: '${j['request_id'] ?? ''}', startsAt: at, minutes: (j['minutes'] as num?)?.toInt() ?? 60,
         feeMinor: (j['fee_minor'] as num?)?.toInt() ?? 0, currency: '${j['currency'] ?? 'ETB'}', status: '${j['status'] ?? 'scheduled'}', note: '${j['note'] ?? ''}',
-        subject: '${j['subject'] ?? ''}', mode: '${j['mode'] ?? 'online'}', asTutor: j['as_tutor'] == true, withName: '${j['with'] ?? ''}', childName: '${j['child'] ?? ''}');
+        subject: '${j['subject'] ?? ''}', mode: '${j['mode'] ?? 'online'}', asTutor: j['as_tutor'] == true, withName: '${j['with'] ?? ''}', childName: '${j['child'] ?? ''}',
+        paymentId: '${pay['id'] ?? ''}', payStatus: '${pay['status'] ?? ''}', payProvider: '${pay['provider'] ?? ''}', claimed: pay['claimed_at'] != null, online: j['online'] == true);
   }
 }
 

@@ -644,16 +644,32 @@ class _RequestsPageState extends State<RequestsPage> {
     if (tried && mounted) await _load();
   }
 
-  /// The coming sessions, and the last few that happened.
+  Future<void> _money(TutorSession x, String action) async {
+    final who = _s.user;
+    if (who == null) return;
+    final tried = await settleSession(context, _s, widget.source, who, x, action, busy: (on) {
+      if (mounted) setState(() => _busy = on ? x.id : '');
+    });
+    if (tried && mounted) await _load();
+  }
+
+  /// Fees still to sort out, the coming sessions, and the last few that happened.
   List<Widget> _sessionPart(BuildContext context) {
-    final s = _s, tt = Theme.of(context).textTheme, now = DateTime.now();
+    final s = _s, tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme, now = DateTime.now();
     final coming = _sessions.where((x) => x.coming(now)).toList();
-    final done = _sessions.where((x) => x.status == 'done').toList().reversed.take(5).toList();
-    if (coming.isEmpty && done.isEmpty) return const [];
+    final money = _sessions.where((x) => !x.coming(now) && (x.toReturn || x.waitingForTutor || (x.payable && (x.status == 'done' || x.started(now))))).toList();
+    final done = _sessions.where((x) => x.status == 'done' && !money.contains(x)).toList().reversed.take(5).toList();
+    if (coming.isEmpty && done.isEmpty && money.isEmpty) return const [];
+    SessionCard card(TutorSession x, {bool drop = false}) => SessionCard(
+        state: s, session: x, busy: _busy == x.id, onCancel: drop ? () => _cancelSession(x) : null, onMoney: (action) => _money(x, action),
+        onPayOnline: () => widget.openSite('#my/tutors/mine', s.t('tuMine')));
+    Widget label(String key) => Padding(padding: const EdgeInsets.fromLTRB(2, 0, 0, 6), child: Text(s.t(key), style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant)));
     return [
       Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('seTitle'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-      for (final x in coming) SessionCard(state: s, session: x, busy: _busy == x.id, onCancel: () => _cancelSession(x)),
-      if (coming.any((x) => x.feeMinor > 0)) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(s.t('sePayNote'), style: tt.bodySmall)),
+      if (money.isNotEmpty) ...[label('seMoney'), for (final x in money) card(x)],
+      if (money.isNotEmpty && coming.isNotEmpty) label('seComing'),
+      for (final x in coming) card(x, drop: true),
+      if (coming.any((x) => x.feeMinor > 0) || money.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(s.t('sePayNote'), style: tt.bodySmall)),
       EarlierSessions(state: s, sessions: done),
       const SizedBox(height: 14),
     ];
