@@ -70,7 +70,7 @@ export const handle = async (req, env = process.env, fetchFn = fetch) => {
   const p = (r.ok ? await r.json() : [])[0];
   if (!p || p.payer_id !== user.id || p.provider !== 'chapa' || p.status !== 'pending') return json({ error: 'Payment not found' }, 404);
   const init = await fetchFn(`${CHAPA}/transaction/initialize`, { method: 'POST', headers: { Authorization: `Bearer ${SECRET}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: (p.amount_minor / 100).toFixed(2), currency: p.currency, tx_ref: p.tx_ref, callback_url: `${origin}/api/pay`, return_url: `${origin}/#tutor-course/${p.course_id}`, customization: { title: 'Askolar' } }) });
+    body: JSON.stringify({ amount: (p.amount_minor / 100).toFixed(2), currency: p.currency, tx_ref: p.tx_ref, callback_url: `${origin}/api/pay`, return_url: `${origin}/${p.course_id ? '#tutor-course/' + p.course_id : '#my/tutors/mine'}`, customization: { title: 'Askolar' } }) });
   const out = await init.json().catch(() => null);
   const link = out && out.data && out.data.checkout_url;
   if (!init.ok || !link || !/^https:\/\//.test(link)) return json({ error: 'The payment page could not be opened. Try again in a minute.' }, 502);

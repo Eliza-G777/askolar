@@ -11,13 +11,13 @@ const REF = 'ask-' + 'a'.repeat(32), PID = '11111111-1111-4111-8111-111111111111
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 
 // a pretend world: who is logged in, what the payment row says, what Chapa answers; and a log of what was called
-const world = ({ chapaOn = true, payer = 'user-1', status = 'pending', verify = { status: 'success', data: { status: 'success', tx_ref: REF, amount: '250.00', currency: 'ETB', reference: 'CH1' } }, rpcRoom = null } = {}) => {
+const world = ({ chapaOn = true, payer = 'user-1', status = 'pending', verify = { status: 'success', data: { status: 'success', tx_ref: REF, amount: '250.00', currency: 'ETB', reference: 'CH1' } }, rpcRoom = null, course = '33333333-3333-4333-8333-333333333333' } = {}) => {
   const calls = [];
   const f = async (url, opt = {}) => {
     url = String(url); calls.push({ url, opt });
     if (url.endsWith('/auth/v1/user')) return /Bearer good/.test(opt.headers.Authorization) ? J({ id: 'user-1' }) : J({}, 401);
     if (url.includes('/rest/v1/app_settings')) return J([{ value: { chapa: chapaOn } }]);
-    if (url.includes('/rest/v1/payments')) return J([{ id: PID, payer_id: payer, provider: 'chapa', status, amount_minor: 25000, currency: 'ETB', tx_ref: REF, course_id: '33333333-3333-4333-8333-333333333333' }]);
+    if (url.includes('/rest/v1/payments')) return J([{ id: PID, payer_id: payer, provider: 'chapa', status, amount_minor: 25000, currency: 'ETB', tx_ref: REF, course_id: course }]);
     if (url.includes('/rest/v1/rpc/record_payment_result')) return J('paid');
     if (url.includes('/rest/v1/rpc/')) return rpcRoom ? J(rpcRoom) : J({ message: 'This class is not live.' }, 400);
     if (url.includes('/transaction/initialize')) return J({ status: 'success', data: { checkout_url: 'https://checkout.chapa.co/x' } });
@@ -44,6 +44,11 @@ check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth':
 check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), ENV, world({ status: 'paid' }).f)).status === 404, 'and a payment that is not waiting');
 check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), ENV, world({ chapaOn: false }).f)).status === 503, 'checkout is refused while the Askolar team has it off');
 check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), { ...ENV, CHAPA_SECRET_KEY: '' }, w.f)).status === 503, 'checkout is refused without a provider key');
+
+// a tutoring session's fee has no course: the family comes back to their own sessions
+const se = world({ course: null });
+check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), ENV, se.f)).status === 200, 'checkout opens for a session fee');
+check(JSON.parse(se.calls.find(c => c.url.includes('/transaction/initialize')).opt.body).return_url === 'https://askolar.test/#my/tutors/mine' && sent.return_url.includes('#tutor-course/3333'), 'the family is sent back to what they paid for');
 
 // ---------- the provider's news ----------
 check(sameSignature('s', 'body', createHmac('sha256', 's').update('body').digest('hex')) && !sameSignature('s', 'body', 'abc') && !sameSignature('', 'body', 'abc'), 'signatures are compared exactly');

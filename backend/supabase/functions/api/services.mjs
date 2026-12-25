@@ -39,8 +39,8 @@ export const checkout = async (ctx, req) => {
   if (!site) throw new ApiError('not_enabled', 'Set the SITE_URL secret for this server.');
   const api = String(ctx.env.PUBLIC_API_URL || `${ctx.db.url}/functions/v1/api/v1`).replace(/\/+$/, '');
   const init = await ctx.fetch(`${CHAPA}/transaction/initialize`, { method: 'POST', headers: { Authorization: `Bearer ${secretOf(ctx.env)}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: (p.amount_minor / 100).toFixed(2), currency: p.currency, tx_ref: p.tx_ref, callback_url: `${api}/payments/return`, return_url: `${site}/#tutor-course/${p.course_id}`,
-      customization: { title: 'Askolar', description: 'Course fee' } }) });
+    body: JSON.stringify({ amount: (p.amount_minor / 100).toFixed(2), currency: p.currency, tx_ref: p.tx_ref, callback_url: `${api}/payments/return`, return_url: `${site}/${p.course_id ? '#tutor-course/' + p.course_id : '#my/tutors/mine'}`,
+      customization: { title: 'Askolar', description: p.course_id ? 'Course fee' : 'Tutoring fee' } }) });
   const link = (await init.json().catch(() => null))?.data?.checkout_url;
   if (!init.ok || !link || !/^https:\/\//.test(link)) throw new ApiError('payment_failed', 'The payment page could not be opened. Try again in a minute.');
   return json({ checkout_url: link });

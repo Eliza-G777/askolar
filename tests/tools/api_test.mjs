@@ -167,6 +167,11 @@ check(sent.body.callback_url === 'https://abc.supabase.co/functions/v1/api/v1/pa
 check(!/pupil|Person|@/.test(JSON.stringify(sent.body)), 'no name or email goes to Chapa');
 r = await w.send('POST', '/payments/checkout', { as: 'teach', body: { payment_id: U(7) } });
 check(r.status === 404, 'not someone else\'s payment');
+pay.course_id = null;
+r = await w.send('POST', '/payments/checkout', { as: 'pupil', body: { payment_id: U(7) } });
+const back = w.asked('transaction/initialize').at(-1).body;
+check(r.status === 200 && back.return_url === 'https://askolar.example/#my/tutors/mine' && back.customization.description === 'Tutoring fee', 'a tutoring session\'s fee brings the family back to their sessions');
+pay.course_id = U(8);
 r = await w.send('GET', `/payments/return?trx_ref=${REF}`);
 check(r.status === 200 && r.body.status === 'paid' && w.asked('record_payment_result')[0].body.p_amount_minor === 25000, 'the result is asked of Chapa and recorded');
 const note = JSON.stringify({ tx_ref: REF });
