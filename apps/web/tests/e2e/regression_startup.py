@@ -1,7 +1,8 @@
 # Starting up with a real server (here a stand-in for supabase-js):
 #  - a screen asks the database for each thing once, however many of its parts need it;
 #  - a database that has my_school_work gives a student's classes and courses in one call, and the screen reads the same without it;
-#  - a slow start must not lose a sign-in made while it is still loading, or a saved login that arrives late.
+#  - a slow start must not lose a sign-in made while it is still loading, or a saved login that arrives late;
+#  - the database library comes from another server: a page opened before it has arrived waits for it, and a failed download is tried again.
 # Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio, json
 from playwright.async_api import async_playwright
@@ -21,6 +22,7 @@ const ROWS = {
   class_posts: [{ id: 'p1', class_id: 'c1', kind: 'course', title: 'Study motion', ref_id: 'k1', created_at: '2026-02-01' }],
   assignments: [{ id: 'a1', course_id: 'k1', title: 'Free fall sheet', published: true, points: 10, position: 1 }],
   lessons: [1, 2, 3].map(n => ({ id: 'l' + n, course_id: 'k1', title: 'Lesson ' + n, position: n })),
+  schools: [{ id: 's1', slug: 'fake-school', name: 'Fake Slow School', city: 'Bahir Dar', status: 'active', listed: true }],
 };
 // __work: whether the database has my_school_work
 const WORK = %(work)d, GONE = { message: 'Could not find the function public.my_school_work in the schema cache', code: 'PGRST202' };
@@ -118,6 +120,44 @@ async def main():
         await pg.wait_for_timeout(13500)
         who = await pg.evaluate("STEM.state.user && STEM.state.user.username")
         ok(who == 'fake.student', f'a saved login that arrives late still signs the person in ({who})')
+        await ctx.close()
+
+        # 6. the library is not there when the site starts: it is downloaded, late or not at all
+        async def open_late(address, delay=0, down=None):
+            ctx = await b.new_context(service_workers='block', viewport={'width': 380, 'height': 800}); pg = await ctx.new_page()
+            pg.on('pageerror', lambda e: errs.append('late library: ' + str(e)))
+            library = '(() => {' + FAKE % {'slow': 0, 'saved': 0, 'work': 0} + '})();'
+            async def download(route):
+                if down and down['still']: return await route.abort()
+                await asyncio.sleep(delay)
+                await route.fulfill(status=200, content_type='application/javascript', body=library)
+            await pg.route(lambda u: not u.startswith(B), lambda r: r.abort())
+            await pg.route('**/supabase.min.js', download)
+            await pg.route('**/api/config', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'supabaseUrl': 'https://fake.supabase.co', 'supabaseAnonKey': 'anon'})))
+            await pg.goto(B + address, wait_until='domcontentloaded')
+            return ctx, pg
+
+        # a link to a public page, first with a short wait, then with one longer than the site waits at start-up
+        for delay in (2, 11):
+            ctx, pg = await open_late('#schools', delay=delay)
+            await pg.wait_for_timeout((delay + 3) * 1000)
+            text = await pg.inner_text('#dyn')
+            ok('Fake Slow School' in text, f'a page opened before the library arrives shows its list once it does (library after {delay} s: {text[-120:]!r})')
+            await ctx.close()
+
+        # the download fails; logging in says why, and works once the library can be fetched
+        down = {'still': True}
+        ctx, pg = await open_late('#login', down=down)
+        await pg.wait_for_selector('button.lsubmit')
+        await pg.fill('input[name="u"]', 'fake.student'); await pg.fill('input[name="p"]', 'secret-word'); await pg.click('button.lsubmit')
+        await pg.wait_for_timeout(1500)
+        said = await pg.inner_text('#dyn')
+        ok('server cannot be reached' in said, 'with no library, logging in says the server cannot be reached')
+        down['still'] = False
+        await pg.click('button.lsubmit')
+        await pg.wait_for_timeout(2500)
+        who = await pg.evaluate("STEM.state.user && STEM.state.user.username")
+        ok(who == 'fake.student', f'and the next try fetches it and signs in ({who})')
         await ctx.close()
         await b.close()
     print('ERRORS', errs)

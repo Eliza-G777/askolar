@@ -3,6 +3,7 @@
    and add or fix lines here (no other file needs to change). */
 (() => {
 Object.assign(STEM.i18n.dicts.om, {
+  'The server cannot be reached. Check your internet, then try again.': 'Sarvarii qunnamuun hin danda’amne. Intarneetii keessan mirkaneessaa irra deebi’aa yaalaa.',
   // lab results saved to a lecture
   "For the lecture": "Barnoota kanaaf",
   "Save my result": "Bu'aa koo olkaa'i",

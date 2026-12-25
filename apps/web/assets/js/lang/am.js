@@ -220,6 +220,7 @@ Object.assign(AM, {
   '⇪ Import students (CSV)': '⇪ ተማሪዎችን አስገባ (CSV)', 'Import students from a CSV file': 'ተማሪዎችን ከCSV ፋይል አስገባ', 'Choose a CSV file': 'የCSV ፋይል ምረጥ', 'Download a template': 'ናሙና አውርድ', 'Import': 'አስገባ',
   'This page is taking longer than usual. The internet may be slow.': 'ይህ ገጽ ከወትሮው በላይ እየዘገየ ነው። ኢንተርኔቱ ቀርፋፋ ሊሆን ይችላል።', 'Try again': 'እንደገና ሞክር', 'Go home': 'ወደ ዋና ገጽ',
   'No internet right now. The labs still work. Logins, classes, exams and the AI tutor come back when you reconnect.': 'አሁን ኢንተርኔት የለም። ቤተ ሙከራዎቹ ይሰራሉ። መግቢያ፣ ክፍሎች፣ ፈተናዎችና የAI አስጠኚው ሲገናኙ ይመለሳሉ።',
+  'The server cannot be reached. Check your internet, then try again.': 'ከአገልጋዩ ጋር መገናኘት አልተቻለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።',
   'labs work without internet': 'ቤተ ሙከራዎች ያለ ኢንተርኔት ይሰራሉ', 'Shape': 'ቅርጽ', 'Chain (straight or branched)': 'ሰንሰለት (ቀጥ ያለ ወይም ቅርንጫፍ ያለው)', 'Ring (cyclo-)': 'ቀለበት (ሳይክሎ-)', 'Carboxylic acid (–COOH on carbon 1)': 'ካርቦክሲሊክ አሲድ (–COOH በካርቦን 1 ላይ)'
 });
 })();

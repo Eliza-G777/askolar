@@ -495,12 +495,43 @@ function demoStore() {
 
 /* =================================================================== LIVE (Supabase) */
 function liveStore() {
-  let sb, me = null;
+  let me = null;
   const loadLib = () => new Promise((res, rej) => {
     if (window.supabase) return res();
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-    s.onload = res; s.onerror = () => rej(new Error('Could not load Supabase')); document.head.appendChild(s);
+    s.onload = res; s.onerror = () => { s.remove(); rej(new Error('The server cannot be reached. Check your internet, then try again.')); }; document.head.appendChild(s);
   });
+  // That library comes from another server, and a screen can ask for something before it has arrived (a shared link to a public page, a slow
+  // connection). Until the client exists, `sb` only notes what is asked of it, sb.from('news').select('*') say, and runs the note once it does,
+  // so the screen waits and then shows the answer. If the library cannot be fetched, the next thing asked tries again.
+  let connecting = null, restored = null, missed = false;
+  const run = steps => connect().then(() => steps.reduce(([on, owner], x) => x.args ? [on.apply(owner, x.args)] : [on[x.key], on], [sb])[0]);
+  const later = steps => new Proxy(function () {}, {
+    get: (_, k) => k === 'then' || k === 'catch' || k === 'finally' ? (steps.some(x => x.args) ? (...a) => run(steps)[k](...a) : undefined)
+      : typeof k === 'string' ? later([...steps, { key: k }]) : undefined,
+    apply: (_, __, args) => later([...steps, { args }])
+  });
+  let sb = later([]);
+  const connect = () => connecting || (connecting = loadLib().then(() => {
+    // Two fixes for "the site gets stuck until I reload":
+    //  - lock: supabase-js waits on a browser lock that can stay held after the tab sleeps; run the step directly instead.
+    //  - fetch: every request gives up after 15 s instead of waiting forever on a bad connection.
+    const timedFetch = (url, o = {}) => {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+      if (o.signal) { if (o.signal.aborted) ctl.abort(); else o.signal.addEventListener('abort', () => ctl.abort()); }
+      return fetch(url, { ...o, signal: ctl.signal }).finally(() => clearTimeout(t));
+    };
+    sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', lock: async (name, wait, fn) => fn() },
+      global: { fetch: timedFetch }
+    });
+    restored = (async () => {
+      const { data } = await sb.auth.getSession(); await loadMe(data.session);
+      sb.auth.onAuthStateChange(async (ev, session) => { if (ev === 'SIGNED_OUT' || ev === 'SIGNED_IN') { await loadMe(session); emit(me); } });
+      if (missed && me) emit(me);   // start-up gave up without the library, so nothing else will pick the saved login up
+    })();
+    restored.catch(() => {});       // init() is told; a screen that asked first is not
+  }, e => { connecting = null; missed = true; throw e; }));
   const q = async p => { const { data, error } = await p; if (error) throw new Error(error.message); return data; };
   const all = async build => { const out = []; for (let from = 0; ; from += 1000) { const rows = await q(build().range(from, from + 999)); out.push(...rows); if (rows.length < 1000) return out; } };
   const loadMe = async session => {
@@ -513,24 +544,7 @@ function liveStore() {
   return {
     mode: 'live',
     _space: { sb: () => sb, me: () => me, q, rpc },              // for assets/js/space/store-space.js
-    async init() {
-      await loadLib();
-      // Two fixes for "the site gets stuck until I reload":
-      //  - lock: supabase-js waits on a browser lock that can stay held after the tab sleeps; run the step directly instead.
-      //  - fetch: every request gives up after 15 s instead of waiting forever on a bad connection.
-      const timedFetch = (url, o = {}) => {
-        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
-        if (o.signal) { if (o.signal.aborted) ctl.abort(); else o.signal.addEventListener('abort', () => ctl.abort()); }
-        return fetch(url, { ...o, signal: ctl.signal }).finally(() => clearTimeout(t));
-      };
-      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', lock: async (name, wait, fn) => fn() },
-        global: { fetch: timedFetch }
-      });
-      const { data } = await sb.auth.getSession(); await loadMe(data.session);
-      sb.auth.onAuthStateChange(async (ev, session) => { if (ev === 'SIGNED_OUT' || ev === 'SIGNED_IN') { await loadMe(session); emit(me); } });
-      return me;
-    },
+    async init() { await connect(); await restored; return me; },
     async refreshMe() { const { data } = await sb.auth.getSession(); await loadMe(data.session); return me; },
     user: () => me,
     onChange: f => listeners.push(f),
