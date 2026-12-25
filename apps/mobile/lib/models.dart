@@ -410,6 +410,10 @@ class Competition {
 
   Competition withMine(String m) => Competition(id: id, title: title, subject: subject, kind: kind, summary: summary, prize: prize, startsAt: startsAt, endsAt: endsAt,
       status: status, entrants: joined ? entrants : entrants + 1, mine: m, teamMax: teamMax, minutes: minutes, schoolName: schoolName);
+
+  /// After leaving: not mine any more, and one entrant fewer.
+  Competition left() => Competition(id: id, title: title, subject: subject, kind: kind, summary: summary, prize: prize, startsAt: startsAt, endsAt: endsAt,
+      status: status, entrants: joined && entrants > 0 ? entrants - 1 : entrants, teamMax: teamMax, minutes: minutes, schoolName: schoolName);
 }
 
 /// My team in one competition (`my_competition_team`): its invite code and its members, first name and initial only.
@@ -641,8 +645,21 @@ class SchoolPerson {
   String get group => admin ? 'admin' : (role == 'teacher' || role == 'educator' ? 'teacher' : (role == 'student' ? 'student' : 'other'));
 }
 
+/// A school or club team that waits for a teacher to confirm it and coach it. Members are first name and initial.
+class TeamToConfirm {
+  const TeamToConfirm({required this.id, this.competition = '', this.team = '', this.forName = '', this.members = const [], this.min = 1, this.max = 1});
+  final String id, competition, team, forName;
+  final List<String> members;
+  final int min, max;
+
+  factory TeamToConfirm.fromRow(Map<String, dynamic> r) => TeamToConfirm(
+        id: '${r['team_id'] ?? ''}', competition: '${r['competition'] ?? ''}', team: '${r['team'] ?? ''}', forName: '${r['for_name'] ?? ''}',
+        members: [for (final m in (r['members'] as List? ?? const [])) '$m'], min: (r['team_min'] as num?)?.toInt() ?? 1, max: (r['team_max'] as num?)?.toInt() ?? 1);
+}
+
 class TeacherData {
-  const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const []});
+  const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const [], this.teams = const []});
+  final List<TeamToConfirm> teams;
   final List<TeachClass> classes;
   final List<ToMark> toMark;
   final int publishedExams, attempts;

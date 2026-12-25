@@ -129,6 +129,28 @@ class _CompetePageState extends State<CompetePage> {
     }
   }
 
+  /// Leaving asks first; the database refuses when I have already started.
+  Future<void> _leave(BuildContext sheet, Competition c) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        content: Text(_s.t('compLeaveAsk')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dctx, false), child: Text(_s.t('cancel'))),
+          FilledButton(key: const Key('leave-confirm'), onPressed: () => Navigator.pop(dctx, true), child: Text(_s.t('compLeave'))),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await widget.source.leave(c.id);
+      if (sheet.mounted) Navigator.of(sheet).pop();
+      if (mounted) { ScaffoldMessenger.of(context).clearSnackBars(); _toast(_s.t('compLeft')); await _load(); }   // "You are in." may still be up
+    } catch (e) {
+      if (mounted) _toast(_fail(e));
+    }
+  }
+
   /// My quiz. In a team only the captain hands in; the database enforces that, and this only saves a wasted tap.
   Future<void> _openQuiz(Competition c) async {
     var captain = true;
@@ -221,6 +243,10 @@ class _CompetePageState extends State<CompetePage> {
               child: FilledButton.icon(key: const Key('start-quiz'), onPressed: () { Navigator.pop(sctx); _openQuiz(c); }, icon: const Icon(Icons.play_arrow), label: Text(_s.t('quizStart'))),
             ),
             if (c.joined && c.isTeam) _TeamBox(state: _s, source: widget.source, comp: c, share: _shareText),
+            if (c.mine == 'joined' && ph != CompPhase.past) Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(key: const Key('leave-competition'), onPressed: () => _leave(sctx, c), icon: const Icon(Icons.logout, size: 18), label: Text(_s.t('compLeave'))),
+            ),
             if (!c.joined && ph == CompPhase.open && !signedIn) Text(_s.t('signInToSee'), style: tt.bodyMedium),
             if (!c.joined && ph == CompPhase.open && signedIn) ...[
               if (!c.isTeam) FilledButton.icon(onPressed: () => _enter(c), icon: const Icon(Icons.flag), label: Text(_s.t('compEnter'))),

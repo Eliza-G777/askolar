@@ -205,6 +205,37 @@ void main() {
     await c.certificates();
   });
 
+  test('a student leaves a competition, and a teacher confirms a school team', () async {
+    await signIn('demo.yared');
+    final c = LiveCompete();
+    final now = DateTime.now();
+    final open = (await c.list()).where((x) => x.phase(now) == CompPhase.open).toList();
+    final solo = open.where((x) => x.teamMax == 1 && !x.joined).toList();
+    expect(solo, isNotEmpty, reason: 'the stand-in has no open competition left to join alone');
+    await c.enter(solo.first.id);
+    expect((await c.list()).firstWhere((x) => x.id == solo.first.id).joined, isTrue);
+    await c.leave(solo.first.id);
+    expect((await c.list()).firstWhere((x) => x.id == solo.first.id).joined, isFalse);
+    print('entered and left: ${solo.first.title}');
+
+    final team = open.where((x) => x.teamMax > 1).toList();
+    expect(team, isNotEmpty, reason: 'the stand-in has no open team competition');
+    // the app makes teams of one's own; a team for the school is made on the website, so ask the database directly
+    await Supabase.instance.client.rpc('make_competition_team', params: {'p_comp': team.first.id, 'p_name': 'Live School Team', 'p_for': 'school', 'p_club': null});
+    final code = (await c.myTeam(team.first.id))!.code;
+    await signIn('demo.ruth');
+    await c.joinTeam(code);
+    await signIn('demo.bekele');
+    final teacher = LiveTeacher();
+    final waiting = (await teacher.load()).teams.where((t) => t.team == 'Live School Team').toList();
+    expect(waiting, hasLength(1), reason: 'the teacher does not see the team to confirm');
+    print('to confirm: ${waiting.first.team} · ${waiting.first.forName} · ${names(waiting.first.members)}');
+    await teacher.confirmTeam(waiting.first.id);
+    expect((await teacher.load()).teams.where((t) => t.team == 'Live School Team'), isEmpty);
+    await signIn('demo.ruth');
+    expect((await c.myTeam(team.first.id))?.confirmed, isTrue);
+  });
+
   test('a parent links a second child with the family code', () async {
     await signIn('demo.kaleb');
     final code = '${await Supabase.instance.client.rpc('make_family_code')}'; // the student makes it on the website

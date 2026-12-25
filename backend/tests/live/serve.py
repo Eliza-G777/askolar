@@ -58,6 +58,10 @@ insert into public.report_cards (school_id, term_id, user_id, homeroom_comment, 
     join public.profiles p on p.username = 'demo.liya' and p.school_id = t.school_id where t.is_current;
 insert into public.classes (name, subject_id, grade, code, owner_id)
   select 'Live check: science club', 'physics', 'Grade 11', 'LIVE42', id from public.profiles where username = 'demo.bekele';
+-- one open competition for a single person (the demo cups are all for teams)
+insert into public.competitions (title, subject, kind, summary, starts_at, ends_at, status, visibility, team_min, team_max, created_by)
+  select 'Live check: solo project', 'Physics', 'project', 'One person, one project.', now() - interval '1 day', now() + interval '5 days', 'published', 'public', 1, 1, id
+  from public.profiles where username = 'demo.platform';
 """
 
 

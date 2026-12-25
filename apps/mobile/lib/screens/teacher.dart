@@ -71,6 +71,29 @@ class _TeacherTabState extends State<TeacherTab> {
         _data = _track(_src.load());
       });
 
+  Future<void> _confirmTeam(TeamToConfirm t) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: Text(t.team),
+        content: Text(s.t('confirmTeamAsk')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dctx, false), child: Text(s.t('cancel'))),
+          FilledButton(key: const Key('confirm-team-yes'), onPressed: () => Navigator.pop(dctx, true), child: Text(s.t('confirmTeam'))),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await _src.confirmTeam(t.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('teamConfirmed'))));
+      _reload();
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is ActionFailure ? e.message : s.t('loadError'))));
+    }
+  }
+
   Future<void> _open(ToMark w) async {
     HapticFeedback.selectionClick();
     final saved = await showModalBottomSheet<bool>(
@@ -122,6 +145,26 @@ class _TeacherTabState extends State<TeacherTab> {
                       trailing: const Icon(Icons.chevron_right),
                     ),
                   ),
+              if (d.teams.isNotEmpty) ...[
+                _Title(s.t('teamsToConfirm')),
+                for (final t in d.teams)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(t.team, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        Text([t.competition, t.forName].where((x) => x.isNotEmpty).join(' · '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                        const SizedBox(height: 4),
+                        Text(t.members.join(', '), style: tt.bodySmall),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton.tonal(key: Key('confirm-team-${t.id}'), onPressed: () => _confirmTeam(t), child: Text(s.t('confirmTeam'))),
+                        ),
+                      ]),
+                    ),
+                  ),
+              ],
             ];
             if (widget.markingOnly) {
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

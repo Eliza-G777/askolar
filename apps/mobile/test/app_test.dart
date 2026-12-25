@@ -630,6 +630,46 @@ void main() {
     expect(find.textContaining('Certificate of merit'), findsOneWidget);
   });
 
+  testWidgets('a competition can be left again, after asking, until it has started', (t) async {
+    await boot(t, await makeState());
+    await t.tap(find.text('Compete').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Demo Askolar Schools Cup 2026'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('leave-competition')), findsNothing);   // not in it yet
+    await t.tap(find.text('Enter'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Demo Askolar Schools Cup 2026'));
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('leave-competition')));
+    expect(find.text('Leave this competition?'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('leave-competition')), findsOneWidget);   // said no: still in
+    await tapVisible(t, find.byKey(const Key('leave-competition')));
+    await t.tap(find.byKey(const Key('leave-confirm')));
+    await t.pumpAndSettle();
+    expect(find.text('You have left.'), findsOneWidget);
+    await tapVisible(t, find.text('Demo Askolar Schools Cup 2026'));
+    expect(find.text('Enter'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a teacher confirms a school team from the Marking place', (t) async {
+    await boot(t, await makeState(user: person('teacher', school: 's1')));
+    await t.tap(find.text('Marking').last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('confirm-team-demo-team-1')), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Teams to confirm'), findsOneWidget);
+    expect(find.text('Liya T., Natnael B.'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('confirm-team-demo-team-1')));
+    await t.tap(find.byKey(const Key('confirm-team-yes')));
+    await t.pumpAndSettle();
+    expect(find.text('The team is confirmed'), findsOneWidget);
+    expect(find.text('Teams to confirm'), findsNothing);
+    await t.pump(const Duration(seconds: 6));
+  });
+
   testWidgets('a joined quiz competition is played in the app: the clock, the questions, the hand-in and my score', (t) async {
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);

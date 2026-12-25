@@ -696,6 +696,8 @@ abstract class CompeteSource {
   Future<QuizResult> submitQuiz(String id, Map<String, int> answers);
   Future<List<Certificate>> certificates();
   Future<void> enter(String id);
+  /// Leaves a competition I have not started; the database refuses once I have.
+  Future<void> leave(String id);
   Future<void> makeTeam(String id, String name);
   Future<void> joinTeam(String code);
 }
@@ -795,6 +797,8 @@ class LiveCompete implements CompeteSource {
   @override
   Future<void> enter(String id) => _call('enter_competition', {'p_comp': id, 'p_for': 'self', 'p_club': null});
   @override
+  Future<void> leave(String id) => _call('leave_competition', {'p_comp': id});
+  @override
   Future<void> makeTeam(String id, String name) => _call('make_competition_team', {'p_comp': id, 'p_name': name, 'p_for': 'self', 'p_club': null});
   @override
   Future<void> joinTeam(String code) => _call('join_competition_team', {'p_code': code});
@@ -884,6 +888,15 @@ class DemoCompete implements CompeteSource {
     final c = _all.firstWhere((x) => x.id == id);
     if (c.isTeam) throw const ActionFailure('This competition is for teams: make a team, or join one with its code');
     if (!c.joined) _set(id, 'joined');
+  }
+
+  @override
+  Future<void> leave(String id) async {
+    final c = _all.firstWhere((x) => x.id == id);
+    if (!c.joined) return;
+    if (c.mine != 'joined' || _started.containsKey(id)) throw const ActionFailure('You have started, so you can no longer leave');
+    _teams.remove(id);
+    _all = [for (final x in _all) x.id == id ? x.left() : x];
   }
 
   @override
@@ -1043,6 +1056,8 @@ abstract class TeacherSource {
   Future<TeacherData> load();
   /// Saves a mark (0 up to the work's points) and a comment.
   Future<void> mark(ToMark work, int grade, String feedback);
+  /// Confirms a school or club team and makes me its coach; the database checks who may.
+  Future<void> confirmTeam(String teamId);
   /// The sections of the teacher's school, their own homeroom first. Empty for a teacher without a school.
   Future<List<RollSection>> sections(Profile me);
   /// The students of one section, by name, with what the register already says for [day] (yyyy-mm-dd).
@@ -1079,7 +1094,12 @@ class LiveTeacher implements TeacherSource {
     } catch (_) {/* the names are a nicety; marking still works without them */}
     final exams = _rows(await _c.from('exams').select('id,title,published'));
     final attempts = _rows(await _c.from('attempts').select('exam_id,percent,passed,submitted_at').order('submitted_at', ascending: false).limit(100));
+    var teams = <TeamToConfirm>[];
+    try {
+      teams = [for (final r in _rows(await _c.rpc('competition_teams_to_confirm'))) if (r['confirmed'] != true) TeamToConfirm.fromRow(r)];
+    } catch (_) {/* a database without the competitions has none */}
     return TeacherData(
+      teams: teams,
       classes: [
         for (final c in classes)
           TeachClass(
@@ -1105,6 +1125,15 @@ class LiveTeacher implements TeacherSource {
             percent: (a['percent'] as num?)?.round() ?? 0, passed: a['passed'] == true, at: DateTime.tryParse('${a['submitted_at'] ?? ''}')),
       ],
     );
+  }
+
+  @override
+  Future<void> confirmTeam(String teamId) async {
+    try {
+      await _c.rpc('confirm_competition_team', params: {'p_team': teamId, 'p_coach': null});
+    } catch (e) {
+      throw ActionFailure(_plain(e));
+    }
   }
 
   @override
@@ -1189,6 +1218,7 @@ class DemoTeacher implements TeacherSource {
 
   @override
   Future<TeacherData> load() async => TeacherData(
+        teams: _teams,
         classes: const [
           TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
           TeachClass(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11', code: 'MATH11', students: 31),
@@ -1201,6 +1231,12 @@ class DemoTeacher implements TeacherSource {
           ExamAttemptRow(exam: 'Physics unit test', percent: 44, passed: false, at: _now.subtract(const Duration(days: 2))),
         ],
       );
+
+  /// A sample team waiting for a coach.
+  var _teams = const [TeamToConfirm(id: 'demo-team-1', competition: 'Demo Physics Lab Round', team: 'Pendulum Pals', forName: 'Tana Demo Secondary School', members: ['Liya T.', 'Natnael B.'], min: 2, max: 3)];
+
+  @override
+  Future<void> confirmTeam(String teamId) async => _teams = [for (final t in _teams) if (t.id != teamId) t];
 
   @override
   Future<void> mark(ToMark work, int grade, String feedback) async {
