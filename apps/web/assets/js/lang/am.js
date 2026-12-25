@@ -92,6 +92,7 @@ Object.assign(AM, {
   // e-learning
   'My courses': 'የኔ ኮርሶች', 'Start course': 'ኮርሱን ጀምር', 'Continue': 'ቀጥል', 'Lessons': 'ትምህርቶች', 'Assignments': 'የቤት ሥራዎች', 'Assignment': 'የቤት ሥራ',
   'Mark as complete': 'እንደተጠናቀቀ ምልክት አድርግ', '✓ Lesson complete': '✓ ትምህርቱ ተጠናቋል', 'Next lesson →': 'ቀጣይ ትምህርት →', '← Previous lesson': '← ቀዳሚ ትምህርት',
+  'Photos of your work': 'የሥራዎ ፎቶዎች', 'Photo of your work': 'የሥራዎ ፎቶ', 'Remove photo': 'ፎቶውን አስወግድ', 'This photo could not be loaded.': 'ይህ ፎቶ ሊጫን አልቻለም።', 'Four photos is the most.': 'ቢበዛ አራት ፎቶዎች።', 'Write your answer or add a photo first': 'መጀመሪያ መልስዎን ይጻፉ ወይም ፎቶ ይጨምሩ', 'Photos are not switched on yet. Send your answer in words for now.': 'ፎቶ መላክ ገና አልተከፈተም። ለአሁኑ መልስዎን በጽሑፍ ይላኩ።',
   'Open the lab': 'ቤተ ሙከራውን ክፈት', 'Take the exam': 'ፈተናውን ውሰድ', 'Resources': 'ግብዓቶች', 'Your answer': 'የእርስዎ መልስ', 'Submit': 'አስገባ',
   'Update answer': 'መልሱን አሻሽል', 'Submitted': 'ገብቷል', 'Graded': 'ታርሟል', 'Feedback': 'አስተያየት', 'Not submitted': 'አልገባም', 'Due': 'የመጨረሻ ቀን',
   '+ New course': '+ አዲስ ኮርስ', 'Edit course': 'ኮርሱን አስተካክል', 'Save course': 'ኮርሱን አስቀምጥ', '+ Add lesson': '+ ትምህርት ጨምር', '+ Add assignment': '+ የቤት ሥራ ጨምር',

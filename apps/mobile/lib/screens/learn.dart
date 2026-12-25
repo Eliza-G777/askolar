@@ -9,6 +9,7 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'exams.dart';
+import 'photos.dart';
 import 'course.dart';
 
 /// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
@@ -127,7 +128,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
 
   String _failText(Object e) {
     final m = e is ActionFailure ? e.message : _st.t('loadError');
-    return m == 'locked' ? _st.t('answerLocked') : m;
+    return switch (m) { 'locked' => _st.t('answerLocked'), 'photosOff' => _st.t('photosOff'), 'photoMax' => _st.t('photoMax'), 'photoGone' => _st.t('photoGone'), _ => m };
   }
 
   void _openExam(ExamInfo e) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamPage(state: s, source: _source, exam: e, onFinished: _refresh)));
@@ -378,8 +379,9 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
       showDragHandle: true,
       builder: (_) => _WorkSheet(
         state: s, work: x, now: _now,
-        onSubmit: (text) async {
-          await _source.submit(_who, x, text);
+        photo: _source.photo,
+        onSubmit: (text, keep, add) async {
+          await _source.submit(_who, x, text, keep: keep, add: add);
           if (mounted) { _toast(_st.t('answerSaved')); await _refresh(); }
         },
         failText: _failText,
@@ -568,11 +570,12 @@ class _Prompt extends StatelessWidget {
 }
 
 class _WorkSheet extends StatefulWidget {
-  const _WorkSheet({required this.state, required this.work, required this.now, required this.onSubmit, required this.failText});
+  const _WorkSheet({required this.state, required this.work, required this.now, required this.photo, required this.onSubmit, required this.failText});
   final AppState state;
   final Work work;
   final DateTime now;
-  final Future<void> Function(String text) onSubmit;
+  final Future<Uint8List> Function(String path) photo;
+  final Future<void> Function(String text, List<String> keep, List<HandInPhoto> add) onSubmit;
   final String Function(Object e) failText;
   @override
   State<_WorkSheet> createState() => _WorkSheetState();
@@ -580,6 +583,8 @@ class _WorkSheet extends StatefulWidget {
 
 class _WorkSheetState extends State<_WorkSheet> {
   late final TextEditingController _answer = TextEditingController(text: widget.work.answer);
+  late final List<String> _keep = [...widget.work.files];
+  final List<HandInPhoto> _add = [];
   bool _busy = false;
   String? _error;
 
@@ -589,12 +594,24 @@ class _WorkSheetState extends State<_WorkSheet> {
     super.dispose();
   }
 
+  Future<void> _pick(bool camera) async {
+    try {
+      final p = await pickPhoto(camera);
+      if (p == null || !mounted) return;
+      if (p.bytes.length > maxPhotoBytes) { setState(() => _error = widget.state.t('photoTooBig')); return; }
+      setState(() { _add.add(p); _error = null; });
+    } catch (_) {
+      // the person refused the camera, or the phone has none
+      if (mounted) setState(() => _error = widget.state.t('photoNoAccess'));
+    }
+  }
+
   Future<void> _send() async {
     final text = _answer.text.trim();
-    if (text.isEmpty) { setState(() => _error = widget.state.t('answerEmpty')); return; }
+    if (text.isEmpty && _keep.isEmpty && _add.isEmpty) { setState(() => _error = widget.state.t('answerEmpty')); return; }
     setState(() { _busy = true; _error = null; });
     try {
-      await widget.onSubmit(text);
+      await widget.onSubmit(text, _keep, _add);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) setState(() { _busy = false; _error = widget.failText(e); });
@@ -642,6 +659,10 @@ class _WorkSheetState extends State<_WorkSheet> {
               const SizedBox(height: 10),
               InfoBox(title: state.t('yourAnswer'), icon: Icons.edit_note, color: cs.secondary, child: Text(work.answer, style: tt.bodyMedium)),
             ],
+            if (work.files.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              PhotoStrip(load: widget.photo, paths: work.files, gone: state.t('photoGone')),
+            ],
           ] else ...[
             const SizedBox(height: 16),
             TextField(
@@ -649,8 +670,24 @@ class _WorkSheetState extends State<_WorkSheet> {
               minLines: 3,
               maxLines: 8,
               textInputAction: TextInputAction.newline,
-              decoration: InputDecoration(labelText: state.t('yourAnswer'), alignLabelWithHint: true, errorText: _error),
+              decoration: InputDecoration(labelText: state.t('yourAnswer'), alignLabelWithHint: true, errorText: _error, errorMaxLines: 3),
             ),
+            const SizedBox(height: 10),
+            if (_keep.isNotEmpty || _add.isNotEmpty) ...[
+              PhotoStrip(
+                load: widget.photo, paths: _keep, pending: _add, gone: state.t('photoGone'), removeLabel: state.t('photoRemove'),
+                onRemovePath: _busy ? null : (f) => setState(() => _keep.remove(f)),
+                onRemovePending: _busy ? null : (f) => setState(() => _add.remove(f)),
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (_keep.length + _add.length < maxHandInPhotos)
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                OutlinedButton.icon(onPressed: _busy ? null : () => _pick(true), icon: const Icon(Icons.photo_camera_outlined), label: Text(state.t('photoTake'))),
+                OutlinedButton.icon(onPressed: _busy ? null : () => _pick(false), icon: const Icon(Icons.photo_library_outlined), label: Text(state.t('photoChoose'))),
+              ])
+            else
+              Text(state.t('photoMax'), style: tt.bodySmall),
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _send, child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(state.t(work.submitted ? 'updateAnswer' : 'handIn')))),
             const SizedBox(height: 8),

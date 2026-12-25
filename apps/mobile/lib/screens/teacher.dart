@@ -7,6 +7,7 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'judge.dart';
+import 'photos.dart';
 import 'learn.dart' show EmptyNote, percentColor;
 import 'roll.dart';
 
@@ -361,6 +362,10 @@ class _MarkSheetState extends State<MarkSheet> {
           SheetHeader(icon: Icons.edit_note, title: w.title, subtitle: [if (w.student.isNotEmpty) w.student, _when(w.submittedAt)].where((x) => x.isNotEmpty).join(' · ')),
           const SizedBox(height: 12),
           InfoBox(title: s.t('studentAnswer'), icon: Icons.notes, child: Text(w.answer.isEmpty ? '–' : w.answer)),
+          if (w.files.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            PhotoStrip(load: widget.source.photo, paths: w.files, gone: s.t('photoGone')),
+          ],
           const SizedBox(height: 14),
           TextField(
             controller: _mark,

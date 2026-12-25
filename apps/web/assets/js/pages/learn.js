@@ -62,6 +62,21 @@ STEM.pages.push({
 const teaches = STEM.teachesCourse = c => { const u = STEM.state.user || {}; return c && c.tutor_id ? u.role === 'admin' || (u.role === 'tutor' && c.tutor_id === u.id) : ui.isStaff(); };
 // the students of a tutor's course come from its places (a child's name is shortened); elsewhere from the school's people
 const peopleOf = async c => c && c.tutor_id ? (await store().tutorCoursePeople(c.id)).filter(m => m.status === 'active' || m.done || m.status === 'left' || m.status === 'removed' || m.status === 'stopped').map(m => ({ id: m.user_id, full_name: m.name, username: '', grade: m.grade, role: 'student', place: m.status === 'active' })) : store().listProfiles();
+// Photos of paper work: the thumbnails of a hand-in, filled in once their addresses are known.
+const photoRow = (files, removable) => files && files.length ? `<div class="photorow">${files.map(f => `<span class="shot"><img data-path="${E(f)}" alt="Photo of your work">${removable ? `<button type="button" class="rm" data-path="${E(f)}" aria-label="Remove photo">×</button>` : ''}</span>`).join('')}</div>` : '';
+const showPhotos = el => el.querySelectorAll('img[data-path]').forEach(async img => {
+  try { img.src = await store().handInUrl(img.dataset.path); img.onclick = () => ui.modal(`<img class="shotfull" src="${E(img.src)}" alt="Photo of your work">`, { wide: true }); }
+  catch (e) { img.alt = 'This photo could not be loaded.'; }
+});
+// a phone photo is several megabytes: it is made small before it is sent
+const shrink = async file => {
+  const bmp = await createImageBitmap(file), scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(bmp.width * scale)); cv.height = Math.max(1, Math.round(bmp.height * scale));
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  const small = STEM.store.mode === 'demo';   // the demo keeps photos in the browser's own storage, which is small
+  const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', small ? 0.5 : 0.75));
+  return { blob, data: cv.toDataURL('image/jpeg', small ? 0.5 : 0.75) };
+};
 STEM.pages.push({
   name: 'assignment', match: r => r.startsWith('assignment-') ? { id: r.slice(11) } : null, roles: ['student', 'teacher', 'admin', 'educator', 'tutor'],
   async render(el, { id }) {
@@ -80,9 +95,11 @@ STEM.pages.push({
         ${subs.length ? subs.sort((x, y) => (x.grade != null) - (y.grade != null) || String(y.submitted_at).localeCompare(String(x.submitted_at))).map(s => `<div class="card subcard" data-id="${E(s.id)}">
           <div class="row between"><b>${E(who(s.user_id).full_name)} <small class="muted">${E(who(s.user_id).grade)}</small></b><small class="muted">Submitted ${fmtDate(s.submitted_at)}</small></div>
           <div class="answerbox">${E(s.answer).replace(/\n/g, '<br>')}</div>
+          ${photoRow(s.files)}
           <div class="gradeRow"><label class="inline">Grade <input type="number" class="gv" min="0" max="${a.points}" value="${s.grade ?? ''}"> / ${a.points}</label>
           <label class="grow">Feedback<textarea class="fbk" rows="2">${E(s.feedback || '')}</textarea></label><button class="btn ${s.grade != null ? 'ghost' : 'y'} sg">Save grade</button></div></div>`).join('') : '<p class="empty">No one has submitted yet.</p>'}
       </div></div>`;
+      showPhotos(el);
       el.querySelectorAll('.subcard').forEach(card => card.querySelector('.sg').onclick = async () => {
         const g = card.querySelector('.gv').value; if (g === '' || +g < 0 || +g > a.points) { ui.toast(`Enter a grade from 0 to ${a.points}`, 'bad'); return; }
         try { await store().gradeSubmission(card.dataset.id, Math.round(+g), card.querySelector('.fbk').value.trim()); ui.toast('Grade saved'); card.querySelector('.sg').className = 'btn ghost sg'; } catch (e) { ui.toast(ui.err(e), 'bad'); }
@@ -94,11 +111,31 @@ STEM.pages.push({
       <div class="out task"><b>Instructions</b>${ui.richText(a.instructions)}</div>
       ${graded ? `<div class="out okbox"><p class="eq">Grade: ${mine.grade} / ${a.points}</p>${mine.feedback ? `<p><b>Feedback from your teacher:</b> ${E(mine.feedback)}</p>` : ''}</div>` : ''}
       <form class="card stackform"><label>Your answer<textarea name="ans" rows="10" ${graded ? 'disabled' : ''}>${E(mine ? mine.answer : '')}</textarea></label>
+        ${photoRow(mine && mine.files, !graded)}<div class="photorow newshots"></div>
+        ${graded ? '' : '<label>Photos of your work<input type="file" class="shots" accept="image/*" multiple></label>'}
         ${graded ? '<p class="note">This work has been marked, so it can no longer be changed.</p>' : `<div class="row between"><span class="note">${mine ? 'Submitted ' + fmtDate(mine.submitted_at) + '. You can update your answer until it is marked.' : 'Not submitted'}</span><button class="btn y">${mine ? 'Update answer' : 'Submit'}</button></div>`}
       </form><p class="note">Write in your own words. You may ask the AI tutor for hints, but your teacher wants to see your thinking.</p></div></div>`;
     const f = el.querySelector('form');
-    f.onsubmit = async e => { e.preventDefault(); const ans = f.ans.value.trim(); if (!ans) { ui.toast('Write your answer first', 'bad'); return; }
-      try { await store().submitAssignment(id, ans); ui.toast('Submitted. Your teacher will mark it.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
+    showPhotos(el);
+    const had = (mine && mine.files) || [], add = [];
+    let keep = [...had];
+    el.querySelectorAll('.photorow .rm').forEach(b => b.onclick = () => { keep = keep.filter(x => x !== b.dataset.path); b.parentElement.remove(); });
+    const drawNew = () => {
+      const row = el.querySelector('.newshots');
+      row.innerHTML = add.map((p, i) => `<span class="shot"><img src="${E(p.data)}" alt="Photo of your work"><button type="button" class="rm" data-i="${i}" aria-label="Remove photo">×</button></span>`).join('');
+      row.querySelectorAll('.rm').forEach(b => b.onclick = () => { add.splice(+b.dataset.i, 1); drawNew(); });
+    };
+    const input = el.querySelector('.shots');
+    if (input) input.onchange = async () => {
+      for (const file of input.files) {
+        if (keep.length + add.length >= 4) { ui.toast('Four photos is the most.', 'bad'); break; }
+        try { add.push(await shrink(file)); } catch (er) { ui.toast('This photo could not be loaded.', 'bad'); }
+      }
+      input.value = ''; drawNew();
+    };
+    f.onsubmit = async e => { e.preventDefault(); const ans = f.ans.value.trim(); if (!ans && !keep.length && !add.length) { ui.toast('Write your answer or add a photo first', 'bad'); return; }
+      const btn = f.querySelector('button.y'); btn.disabled = true;
+      try { await store().submitAssignment(id, ans, { add, keep, had }); ui.toast('Submitted. Your teacher will mark it.'); STEM.route({ keepScroll: true }); } catch (er) { btn.disabled = false; ui.toast(ui.err(er), 'bad'); } };
   }
 });
 

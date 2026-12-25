@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:askolar_mobile/i18n.dart';
@@ -8,6 +9,8 @@ import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/screens/family_school.dart';
+import 'package:askolar_mobile/screens/photos.dart';
+import 'package:askolar_mobile/screens/teacher.dart';
 import 'package:askolar_mobile/screens/schedule.dart';
 import 'package:askolar_mobile/screens/school_notices.dart';
 import 'package:askolar_mobile/screens/school_people.dart';
@@ -15,7 +18,7 @@ import 'package:askolar_mobile/screens/tutors.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, ChoiceChip, FilledButton, Icons, ListView, NavigationBar, Scrollable, SwitchListTile, TabBar, TextField, Tooltip;
+import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, ChoiceChip, FilledButton, Icons, ListView, NavigationBar, Scrollable, Image, MaterialApp, Scaffold, SwitchListTile, TabBar, TextField, Tooltip;
 import 'package:askolar_mobile/config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -554,7 +557,7 @@ void main() {
     expect(find.text('Hand in'), findsOneWidget);
     expect(find.text('Attach a file on the website'), findsOneWidget);
     expect(find.textContaining('pendulum and trolley'), findsOneWidget);
-    await t.tapAt(const Offset(195, 40));
+    await t.binding.handlePopRoute();   // close the sheet, as the phone's Back does
     await t.pumpAndSettle();
     await t.tap(find.text('Marked').last);
     await t.pumpAndSettle();
@@ -572,12 +575,10 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Quadratics worksheet'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Hand in'));
-    await t.pumpAndSettle();
-    expect(find.text('Write your answer first.'), findsOneWidget);
+    await tapVisible(t, find.text('Hand in'));
+    expect(find.text('Write your answer or add a photo first.'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'x = 2 or x = 3');
-    await t.tap(find.text('Hand in'));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Hand in'));
     expect(find.text('Handed in. Your teacher can see it now.'), findsOneWidget);
     // it left the to-do list and now waits for marks, and its answer is kept for editing
     await t.pump(const Duration(seconds: 5));
@@ -586,6 +587,51 @@ void main() {
     await tapVisible(t, find.text('Quadratics worksheet'));
     expect(find.text('Update my answer'), findsOneWidget);
     expect(find.text('x = 2 or x = 3'), findsOneWidget);
+  });
+
+  testWidgets('handing in a photo of paper work: taken, removable, sent on its own, and seen again', (t) async {
+    final shots = <bool>[];
+    final before = pickPhoto;
+    addTearDown(() => pickPhoto = before);
+    // a 1x1 PNG
+    final png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    pickPhoto = (camera) async {
+      shots.add(camera);
+      return HandInPhoto(png, 'png');
+    };
+    await boot(t, await makeState(user: liya));
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Quadratics worksheet'));
+    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Take a photo'));
+    await tapVisible(t, find.text('Choose a photo'));
+    expect(shots, [true, false]);
+    expect(find.byTooltip('Remove photo'), findsNWidgets(2));
+    await tapVisible(t, find.byTooltip('Remove photo').first);
+    expect(find.byTooltip('Remove photo'), findsOneWidget);
+    await tapVisible(t, find.text('Hand in'));
+    expect(find.text('Handed in. Your teacher can see it now.'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(find.text('Waiting for marks'), findsOneWidget);
+    await tapVisible(t, find.text('Quadratics worksheet'));
+    expect(find.byType(PhotoStrip), findsOneWidget);
+    expect(find.byTooltip('Remove photo'), findsOneWidget);
+    expect(find.byType(Image), findsWidgets);
+  });
+
+  testWidgets('a teacher sees the photos of a hand-in while marking it', (t) async {
+    final png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    DemoSchoolWork.demoPhotos['demo/x/1.png'] = png;
+    final st = await makeState();
+    await t.binding.setSurfaceSize(const Size(390, 800));
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: MarkSheet(state: st, source: DemoTeacher(),
+        work: const ToMark(id: 's9', title: 'Sheet', points: 10, student: 'Liya T.', answer: '', files: ['demo/x/1.png', 'demo/x/gone.png'])))));
+    await t.pumpAndSettle();
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byTooltip('This photo could not be loaded.'), findsOneWidget);
+    expect(find.byTooltip('Remove photo'), findsNothing);
   });
 
   testWidgets('joining a class: a wrong code says so, the sample code adds the class', (t) async {

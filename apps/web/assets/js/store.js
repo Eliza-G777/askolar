@@ -401,9 +401,13 @@ function demoStore() {
     submissionsFor: aid => run(() => { need('course'); if (isTutor() && !owns(courseOf(aid))) return []; return db.submissions.filter(s => s.assignment_id === aid); }),
     allSubmissions: () => run(() => { need('course'); return db.submissions.filter(s => db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || owns(c))))); }),
     countUngraded: () => run(() => { need('course'); return db.submissions.filter(s => s.grade == null && db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || owns(c))))).length; }),
-    submitAssignment: (aid, answer) => run(() => { need(); const tc = courseOf(aid); if (tc.tutor_id && !visibleTo(tc)) throw new Error('You do not have a place in this course'); let s = db.submissions.find(x => x.assignment_id === aid && x.user_id === me.id);
+    // demo photos are kept as data addresses inside the hand-in itself
+    handInUrl: async path => path,
+    submitAssignment: (aid, answer, photos = {}) => run(() => { need(); const tc = courseOf(aid); if (tc.tutor_id && !visibleTo(tc)) throw new Error('You do not have a place in this course'); let s = db.submissions.find(x => x.assignment_id === aid && x.user_id === me.id);
       if (s && s.grade != null) throw new Error('This assignment is already marked, so the answer cannot be changed.');
-      if (s) { s.answer = answer; s.submitted_at = nowISO(); } else db.submissions.push({ id: uid(), assignment_id: aid, user_id: me.id, answer, submitted_at: nowISO(), grade: null, feedback: '', graded_at: null }); save(); }),
+      const files = [...(photos.keep || (s && s.files) || []), ...(photos.add || []).map(p => p.data)];
+      if (files.length > 4) throw new Error('Four photos is the most.');
+      if (s) Object.assign(s, { answer, files, submitted_at: nowISO() }); else db.submissions.push({ id: uid(), assignment_id: aid, user_id: me.id, answer, files, submitted_at: nowISO(), grade: null, feedback: '', graded_at: null }); save(); }),
     gradeSubmission: (id, grade, feedback) => run(() => { need('course'); const s = db.submissions.find(x => x.id === id); if (isTutor() && !owns(courseOf(s.assignment_id))) throw new Error('Not allowed'); s.grade = grade; s.feedback = feedback; s.graded_at = nowISO(); s.graded_by = me.id; save(); }),
 
     listExams: () => run(() => { need(); return db.exams.filter(visibleTo).map(e => ({ ...e, question_count: db.questions.filter(q => q.exam_id === e.id).length })).sort((a, b) => b.created_at.localeCompare(a.created_at)); }),
@@ -689,9 +693,24 @@ function liveStore() {
     async countUngraded() {   // counted from my own courses; a database without that update counts what I can see
       try { return Number(await rpc('my_ungraded_count')) || 0; } catch (e) { if (!/PGRST202|does not exist|schema cache/i.test(String(e && e.message))) throw e; }
       const { count, error } = await sb.from('submissions').select('id', { count: 'exact', head: true }).is('grade', null); if (error) throw new Error(error.message); return count || 0; },
-    async submitAssignment(aid, answer) {
-      const { error } = await sb.from('submissions').upsert({ assignment_id: aid, user_id: me.id, answer }, { onConflict: 'assignment_id,user_id' });
+    async handInUrl(path) { const r = await sb.storage.from('hand-ins').createSignedUrl(path, 900); if (r.error) throw r.error; return r.data.signedUrl; },
+    // photos: { add: [{ blob }], keep: [paths already sent that stay], had: [paths sent before] }
+    async submitAssignment(aid, answer, photos = {}) {
+      const had = photos.had || [], files = [...(photos.keep || had)], add = photos.add || [];
+      if (files.length + add.length > 4) throw new Error('Four photos is the most.');
+      const bucket = () => sb.storage.from('hand-ins');
+      for (const [i, p] of add.entries()) {
+        const path = `${me.id}/${aid}/${Date.now()}-${i}.jpg`, up = await bucket().upload(path, p.blob, { contentType: 'image/jpeg' });
+        // no bucket yet: the database update for photos has not been applied
+        if (up.error) throw new Error(/not found/i.test(up.error.message) ? 'Photos are not switched on yet. Send your answer in words for now.' : up.error.message);
+        files.push(path);
+      }
+      // the files column is only named when there is something to say about it, so typed answers work without the update
+      const row = { assignment_id: aid, user_id: me.id, answer, ...(files.length || had.length ? { files } : {}) };
+      const { error } = await sb.from('submissions').upsert(row, { onConflict: 'assignment_id,user_id' });
       if (error) throw new Error(/row-level|policy/i.test(error.message) ? 'This assignment is already marked, so the answer cannot be changed.' : error.message);
+      const gone = had.filter(f => !files.includes(f));
+      if (gone.length) { try { await bucket().remove(gone); } catch (e) { /* the row no longer points at them */ } }
     },
     gradeSubmission: (id, grade, feedback) => q(sb.from('submissions').update({ grade, feedback }).eq('id', id)),
     async ai(body) {

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'rules.dart';
 
 /// Subjects in the order the website shows them: STEM first.
@@ -107,25 +108,27 @@ enum WorkState { overdue, dueSoon, open, submitted, marked }
 /// One assignment with the person's own hand-in, if any. Marks and feedback only ever come from the person's own submission.
 class Work {
   const Work({required this.id, required this.title, required this.course, this.due, this.points = 0, this.instructions = '',
-      this.submitted = false, this.grade, this.feedback = '', this.answer = ''});
+      this.submitted = false, this.grade, this.feedback = '', this.answer = '', this.files = const []});
   final String id, title, course, instructions, feedback, answer;
   final DateTime? due;
   final int points;
   final bool submitted;
   final int? grade;
+  /// Paths of the photos handed in (in the private "hand-ins" bucket).
+  final List<String> files;
 
   factory Work.fromRows(Map<String, dynamic> a, Map<String, dynamic>? s) {
     final course = a['courses'];
     return Work(
       id: '${a['id']}', title: '${a['title'] ?? ''}', course: course is Map ? '${course['title'] ?? ''}' : '',
       due: DateTime.tryParse('${a['due_date'] ?? ''}'), points: (a['points'] as num?)?.toInt() ?? 0, instructions: '${a['instructions'] ?? ''}',
-      submitted: s != null, grade: (s?['grade'] as num?)?.toInt(), feedback: '${s?['feedback'] ?? ''}', answer: '${s?['answer'] ?? ''}');
+      submitted: s != null, grade: (s?['grade'] as num?)?.toInt(), feedback: '${s?['feedback'] ?? ''}', answer: '${s?['answer'] ?? ''}', files: photoPaths(s?['files']));
   }
 
   /// Work that has a mark can no longer be changed.
   bool get locked => grade != null;
 
-  Work withAnswer(String text) => Work(id: id, title: title, course: course, due: due, points: points, instructions: instructions, submitted: true, grade: grade, feedback: feedback, answer: text);
+  Work withAnswer(String text, [List<String>? photos]) => Work(id: id, title: title, course: course, due: due, points: points, instructions: instructions, submitted: true, grade: grade, feedback: feedback, answer: text, files: photos ?? files);
 
   WorkState state(DateTime now) {
     if (grade != null) return WorkState.marked;
@@ -135,6 +138,18 @@ class Work {
     final days = daysUntil(d, now);
     return days < 0 ? WorkState.overdue : days <= 2 ? WorkState.dueSoon : WorkState.open;
   }
+}
+
+/// The most photos one hand-in may carry (the database refuses more).
+const maxHandInPhotos = 4;
+
+List<String> photoPaths(Object? v) => [for (final x in (v is List ? v : const [])) '$x'];
+
+/// A photo chosen on this phone that has not been sent yet. [type] is jpg, png or webp.
+class HandInPhoto {
+  const HandInPhoto(this.bytes, this.type);
+  final Uint8List bytes;
+  final String type;
 }
 
 /// Whole days from today to the due date: negative when it has passed (calendar days, not 24-hour blocks).
@@ -622,8 +637,9 @@ class TeachClass {
 
 /// One piece of handed-in work that still needs a mark.
 class ToMark {
-  const ToMark({required this.id, required this.title, required this.points, required this.student, required this.answer, this.submittedAt});
+  const ToMark({required this.id, required this.title, required this.points, required this.student, required this.answer, this.submittedAt, this.files = const []});
   final String id, title, student, answer;
+  final List<String> files;
   final int points;
   final DateTime? submittedAt;
 }

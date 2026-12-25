@@ -1077,3 +1077,8 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .phero + .band[style*="padding-top:0"]{padding-top:clamp(28px,4vw,64px)!important}
 ol.steps{list-style:decimal}ol.steps li::marker{color:var(--mut);font-weight:600}
 html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am]{display:none}
+/* photos of paper work */
+.photorow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.photorow:empty{display:none}
+.shot{position:relative;display:block;width:96px;height:96px}.shot img{width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--card);cursor:zoom-in;font-size:11px}
+.shot .rm{position:absolute;top:0;right:0;width:44px;height:44px;border:0;border-radius:0 10px 0 12px;background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.shotfull{display:block;max-width:100%;max-height:80vh;margin:auto}

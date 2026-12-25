@@ -2018,7 +2018,8 @@
     "graded_by": "uuid",
     "auto_score": "numeric",
     "auto_max": "numeric",
-    "steps_done": "jsonb"
+    "steps_done": "jsonb",
+    "files": "text[]"
    },
    "notNull": [
     "id",
@@ -2027,7 +2028,8 @@
     "answer",
     "submitted_at",
     "feedback",
-    "steps_done"
+    "steps_done",
+    "files"
    ]
   },
   "team_members": {
@@ -3466,6 +3468,32 @@
     ],
     "required": 1,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "hand_in_locked": [
+   {
+    "args": [
+     "p_name"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "hand_in_upload_ok": [
+   {
+    "args": [
+     "p_name"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "boolean",
     "definer": true
    }
   ],

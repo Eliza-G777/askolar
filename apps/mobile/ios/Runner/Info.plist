@@ -79,5 +79,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>To photograph work you hand in.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>To attach a photo of work you hand in.</string>
 </dict>
 </plist>

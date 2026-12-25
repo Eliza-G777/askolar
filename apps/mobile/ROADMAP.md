@@ -23,7 +23,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | ...that open the website page inside the app | 41 (all reachable; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
 | Bottom-bar places that are still website pages | the Askolar team's three, and the School place of a teacher without a school |
-| Flutter tests | 214, and `flutter analyze` is clean |
+| Flutter tests | 216, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
 | Checks on GitHub | Mobile app (tests and the unsigned iPhone build) and the live checks: passing |
 | Tried on a real phone | **no** (the web preview only) |
@@ -35,7 +35,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 - **Connected to Supabase:** the app reads the website's public settings, so a plain build is connected; Account shows whether it is.
 - **One sign-in (built):** website pages inside the app are given the login (access token only, own address only). Not yet tried on a phone.
 - **Links:** one route table shared by the website and the app; website links, notification links and `askolar://` links open the right place.
-- **Student day:** courses with their weeks and lessons, to do, hand in a written answer, marks, join a class with a code, lectures this week and asking a question, the school calendar, my attendance, report cards, exams (list, rules, one question at a time with a timer, result and review).
+- **Student day:** courses with their weeks and lessons, to do, hand in a written answer or photos of paper work, marks, join a class with a code, lectures this week and asking a question, the school calendar, my attendance, report cards, exams (list, rules, one question at a time with a timer, result and review).
 - **Compete:** list (open, soon, results, mine), enter alone, teams and team codes, my team, quizzes taken in the app, leaderboards for people, teams and schools, my entries, prizes and certificates. Lab challenge results and project entries open the website.
 - **Parents:** linked children, 30 days of attendance, report cards, classes, exams, a family code to link a child.
 - **Teachers:** classes with their codes, work waiting for a mark, give a mark and a comment, exam results, take attendance, the school's notice board and coming events.
@@ -66,7 +66,7 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | 2 | Tutors, native, with the parent step, sessions and fees | L | **search, profile, request, parent step and chat done**; sessions, timetable and fees open |
 | 3 | Parents, finished: marks, approvals, fees, school notices | M | open |
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | open |
-| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | open |
+| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in built (migration `20270110120000`, not tried on a phone); the rest open |
 | 6 | Quick jobs: teachers, tutors, school admins, judges | L | open |
 | 7 | Big-screen products bridged, and the remaining 18 labs | L | open |
 | 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | open |
@@ -160,7 +160,8 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | Sign-in, language, theme, settings | N | N (settings screens for notifications: open) | 0, 1c |
 | Notifications | N | N list; no push, no settings | 1c, 8 |
 | Learn: to do, marks, lectures, calendar, attendance, report cards, classes, exams | N | N | done |
-| Learn: hand in a photo, lecture notes and progress, courses and lessons, portfolio | N | W (website) | 5 |
+| Learn: lecture notes and progress, courses and lessons, portfolio | N | W (website) | 5 |
+| Learn: hand in a photo | N | built | 5 |
 | Labs (29) | N for the phone-friendly ones, B for the rest | 11 N, 18 W | 7 |
 | Books and the exam library | N | N | done |
 | Tutors (search, profile, request, chat, sessions, fees) | N | W | 2 |

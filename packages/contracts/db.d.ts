@@ -91,7 +91,7 @@ export interface Tables {
   section_members: { section_id: string; user_id: string; added_at: string };
   studio_files: { id: string; owner_id: string; kind: string; lesson_id: string | null; title: string; path: string; mime: string; size_bytes: number; seconds: number | null; trim_start: number; trim_end: number | null; published: boolean; expires_at: string | null; created_at: string };
   subjects: { id: string; name: string; am: string; color: string; description: string; position: number; published: boolean; ai_enabled: boolean; ai_instructions: string };
-  submissions: { id: string; assignment_id: string; user_id: string; answer: string; submitted_at: string; grade: number | null; feedback: string; graded_at: string | null; graded_by: string | null; auto_score: number | null; auto_max: number | null; steps_done: Json };
+  submissions: { id: string; assignment_id: string; user_id: string; answer: string; submitted_at: string; grade: number | null; feedback: string; graded_at: string | null; graded_by: string | null; auto_score: number | null; auto_max: number | null; steps_done: Json; files: string[] };
   team_members: { id: string; name: string; title: string; grp: string; grade: string; bio: string; photo: string; position: number; published: boolean; created_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null };
@@ -195,6 +195,8 @@ export interface FunctionArgs {
   gen_class_code: Record<string, never>;
   gen_teacher_code: Record<string, never>;
   get_exam_paper: { p_exam: string };
+  hand_in_locked: { p_name: string };
+  hand_in_upload_ok: { p_name: string };
   has_contact_details: { p: string };
   has_school_role: { p_school: string; p_roles: string[] };
   in_competition_team: { p_team: string };

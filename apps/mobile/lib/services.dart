@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -195,7 +197,10 @@ abstract class SchoolWorkSource {
   bool get isDemo;
   Future<SchoolWork> load(Profile who);
   /// Hands in (or changes) the person's own answer. Work that already has a mark cannot be changed.
-  Future<void> submit(Profile who, Work w, String answer);
+  /// [keep] are the photos already sent that stay (all of them when not given); [add] are new ones.
+  Future<void> submit(Profile who, Work w, String answer, {List<String>? keep, List<HandInPhoto> add = const []});
+  /// The picture at a path from [Work.files].
+  Future<Uint8List> photo(String path);
   /// Joins a class with the code the teacher gave out.
   Future<ClassInfo> joinClass(String code);
   /// A course's weeks and lessons (only what the database releases to this person).
@@ -225,7 +230,7 @@ class LiveSchoolWork implements SchoolWorkSource {
           ClassInfo(id: '${m['classes']['id']}', name: '${m['classes']['name'] ?? ''}', subject: '${m['classes']['subject_id'] ?? ''}', grade: '${m['classes']['grade'] ?? ''}'),
     ];
     final assigns = await c.from('assignments').select('id,title,instructions,due_date,points,courses(title)').eq('published', true).order('due_date', ascending: true);
-    final subs = await c.from('submissions').select('assignment_id,grade,feedback,answer').eq('user_id', who.id);
+    final subs = await c.from('submissions').select('*').eq('user_id', who.id);
     final byAssignment = {for (final s in subs) '${s['assignment_id']}': s};
     // Lectures are a bonus: if they cannot be read the rest of the screen still works.
     var lectures = <Lecture>[];
@@ -315,10 +320,31 @@ class LiveSchoolWork implements SchoolWorkSource {
   }
 
   @override
-  Future<void> submit(Profile who, Work w, String answer) async {
+  Future<Uint8List> photo(String path) => Supabase.instance.client.storage.from('hand-ins').download(path);
+
+  @override
+  Future<void> submit(Profile who, Work w, String answer, {List<String>? keep, List<HandInPhoto> add = const []}) async {
     if (w.locked) throw const ActionFailure('locked');
+    final files = [...keep ?? w.files];
+    if (files.length + add.length > maxHandInPhotos) throw const ActionFailure('photoMax');
     try {
-      await Supabase.instance.client.from('submissions').upsert({'assignment_id': w.id, 'user_id': who.id, 'answer': answer}, onConflict: 'assignment_id,user_id');
+      final bucket = Supabase.instance.client.storage.from('hand-ins');
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      for (final (i, p) in add.indexed) {
+        final path = '${who.id}/${w.id}/$stamp-$i.${p.type}';
+        await bucket.uploadBinary(path, p.bytes, fileOptions: FileOptions(contentType: p.type == 'jpg' ? 'image/jpeg' : 'image/${p.type}'));
+        files.add(path);
+      }
+    } on StorageException catch (e) {
+      // no bucket yet: the database update for photos has not been applied
+      throw ActionFailure(RegExp('not found', caseSensitive: false).hasMatch(e.message) ? 'photosOff' : e.message);
+    }
+    try {
+      // the files column is only named when there is something to say about it, so typed answers work without the update
+      await Supabase.instance.client.from('submissions').upsert(
+          {'assignment_id': w.id, 'user_id': who.id, 'answer': answer, if (files.isNotEmpty || w.files.isNotEmpty) 'files': files}, onConflict: 'assignment_id,user_id');
+      final gone = [for (final f in w.files) if (!files.contains(f)) f];
+      if (gone.isNotEmpty) await Supabase.instance.client.storage.from('hand-ins').remove(gone).catchError((_) => <FileObject>[]);
     } on PostgrestException catch (e) {
       throw ActionFailure(RegExp('row-level|policy', caseSensitive: false).hasMatch(e.message) ? 'locked' : e.message);
     }
@@ -478,12 +504,25 @@ class DemoSchoolWork implements SchoolWorkSource {
     questions.add(question.trim());
   }
 
+  /// Photos handed in while looking around: kept in memory only.
+  static final Map<String, Uint8List> demoPhotos = {};
+
   @override
-  Future<void> submit(Profile who, Work w, String answer) async {
+  Future<Uint8List> photo(String path) async => demoPhotos[path] ?? (throw const ActionFailure('photoGone'));
+
+  @override
+  Future<void> submit(Profile who, Work w, String answer, {List<String>? keep, List<HandInPhoto> add = const []}) async {
     final i = _work.indexWhere((x) => x.id == w.id);
     if (i < 0) throw const ActionFailure('Could not find that assignment.');
     if (_work[i].locked) throw const ActionFailure('locked');
-    _work[i] = _work[i].withAnswer(answer);
+    final files = [...keep ?? _work[i].files];
+    if (files.length + add.length > maxHandInPhotos) throw const ActionFailure('photoMax');
+    for (final p in add) {
+      final path = 'demo/${w.id}/${demoPhotos.length}.${p.type}';
+      demoPhotos[path] = p.bytes;
+      files.add(path);
+    }
+    _work[i] = _work[i].withAnswer(answer, files);
   }
 
   @override
@@ -1105,6 +1144,8 @@ class DemoFamily implements FamilySource {
 
 /// A teacher's own classes and marking. Row-level security decides what a teacher can read and mark; the app only asks.
 abstract class TeacherSource {
+  /// The picture at a path from [ToMark.files].
+  Future<Uint8List> photo(String path);
   bool get isDemo;
   Future<TeacherData> load();
   /// Saves a mark (0 up to the work's points) and a comment.
@@ -1126,6 +1167,9 @@ abstract class TeacherSource {
 }
 
 class LiveTeacher implements TeacherSource {
+  @override
+  Future<Uint8List> photo(String path) => Supabase.instance.client.storage.from('hand-ins').download(path);
+
   SupabaseClient get _c => Supabase.instance.client;
   @override
   bool get isDemo => false;
@@ -1141,7 +1185,7 @@ class LiveTeacher implements TeacherSource {
       subs = _rows(await _c.rpc('my_ungraded', params: {'p_limit': 40}));   // from my own courses only
     } on PostgrestException catch (e) {
       if (e.code != 'PGRST202') rethrow;   // a database without this update
-      subs = _rows(await _c.from('submissions').select('id,assignment_id,user_id,answer,submitted_at').isFilter('grade', null).order('submitted_at', ascending: false).limit(40));
+      subs = _rows(await _c.from('submissions').select('*').isFilter('grade', null).order('submitted_at', ascending: false).limit(40));
     }
     final asg = subs.isEmpty ? <Map<String, dynamic>>[] : _rows(await _c.from('assignments').select('id,title,points').inFilter('id', {for (final s in subs) s['assignment_id']}.toList()));
     Map<String, dynamic> names = {};
@@ -1176,6 +1220,7 @@ class LiveTeacher implements TeacherSource {
             points: (asg.firstWhere((a) => a['id'] == s['assignment_id'], orElse: () => const {'points': 10})['points'] as num?)?.toInt() ?? 10,
             student: '${names['${s['user_id']}'] ?? ''}',
             answer: '${s['answer'] ?? ''}',
+            files: photoPaths(s['files']),
             submittedAt: DateTime.tryParse('${s['submitted_at'] ?? ''}')),
       ],
       publishedExams: exams.where((e) => e['published'] == true).length,
@@ -1280,6 +1325,9 @@ class LiveTeacher implements TeacherSource {
 
 /// Labelled sample data, kept in memory only.
 class DemoTeacher implements TeacherSource {
+  @override
+  Future<Uint8List> photo(String path) async => DemoSchoolWork.demoPhotos[path] ?? (throw const ActionFailure('photoGone'));
+
   DemoTeacher([DateTime? now]) : _now = now ?? DateTime.now() {
     // one section has been taken today, so the reports have something to show
     _register['sec11b|${_now.toUtc().toIso8601String().substring(0, 10)}'] = {'u5': ('present', ''), 'u6': ('absent', '')};

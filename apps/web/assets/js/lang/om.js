@@ -12,6 +12,7 @@ Object.assign(STEM.i18n.dicts.om, {
   'Labs': 'Laaboraatorii', 'Tutors': 'Barsiisota', 'Academy': 'Akaadaamii', 'Challenges': 'Dorgommii', 'Community': 'Hawaasa',
   'Chemistry': 'Keemistirii', 'Physics': 'Fiiziksii', 'Biology': 'Baayoloojii', 'Mathematics': 'Herrega', 'Coding': 'Koodii', 'Electricity': 'Elektirikii',
   'Save': 'Olkaa’i', 'Cancel': 'Dhiisi', 'Delete': 'Haqi', 'Edit': 'Gulaali', 'Send': 'Ergi', 'Close': 'Cufi', 'Back': 'Duubatti', 'Next': 'Itti aanu', 'Previous': 'Kan duraa',
+  'Photos of your work': 'Suuraawwan hojii keetii', 'Photo of your work': 'Suuraa hojii keetii', 'Remove photo': 'Suuraa balleessi', 'This photo could not be loaded.': 'Suuraan kun fidamuu hin dandeenye.', 'Four photos is the most.': 'Baayʼeen isaa suuraa afur.', 'Write your answer or add a photo first': 'Duraan deebii kee barreessi yookiin suuraa dabali', 'Photos are not switched on yet. Send your answer in words for now.': 'Suuraa erguun ammatti hin banamne. Ammaaf deebii kee barreeffamaan ergi.',
   'Search': 'Barbaadi', 'Loading…': 'Fe’aa jira…', 'Open': 'Bani', 'All': 'Hunda', 'Yes': 'Eeyyee', 'Submit': 'Galchi', 'Try again': 'Irra deebi’ii yaali', 'Go home': 'Gara fuula jalqabaa',
   'Name': 'Maqaa', 'Grade': 'Kutaa', 'Date': 'Guyyaa', 'Score': 'Qabxii', 'Result': 'Bu’aa', 'Status': 'Haala', 'Subject': 'Gosa barnootaa', 'Points': 'Qabxiiwwan',
   'Student': 'Barataa', 'Teacher': 'Barsiisaa', 'Admin': 'Bulchaa', 'student': 'barataa', 'teacher': 'barsiisaa', 'admin': 'bulchaa', 'Parents': 'Maatii', 'Schools': 'Manneen barumsaa',

@@ -2,6 +2,8 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
+**Hand in a photo of paper work (run `supabase/migrations/20270110120000_askolar_hand_in_files.sql`).** Up to four photos with a hand-in, taken with the camera or chosen, in the app and on the website; the teacher sees them while marking. They are kept in a private bucket: the student, whoever may already see that hand-in, and a linked parent. Marked work keeps its photos. Typed answers work without the migration.
+
 **A screen asks the database for each thing once (website, no database change).** After sign-in the first screen was drawn twice and each part of it asked for the same lists: the student home made 75 requests, now 30 (Learn 61 to 24, parent home 19 to 11), measured against a local copy of the database. Also fixed: on a slow start a sign-in could be lost, and a saved login arriving late was ignored.
 
 **A student's school work in one read (run `supabase/migrations/20270109120000_askolar_school_work.sql`).** `my_school_work()` returns classes, class posts, courses, assignments and lesson counts under the person's own row rules; the student home drops to 18 requests and Learn to 12, however many courses there are. Without the migration the website asks the old way.
