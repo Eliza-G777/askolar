@@ -22,6 +22,7 @@ import 'family_school.dart';
 import 'learn.dart';
 import 'notices.dart';
 import 'school_notices.dart';
+import 'school_people.dart';
 import 'search.dart';
 import 'teacher.dart';
 import 'tutors.dart';
@@ -73,6 +74,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   late final TeacherSource _demoTeacher = widget.demoTeacher ?? DemoTeacher();
   late final NoticeBoard _liveBoard = LiveNoticeBoard();
   late final NoticeBoard _demoBoard = DemoNoticeBoard();
+  late final SchoolRoster _liveRoster = LiveRoster();
+  late final SchoolRoster _demoRoster = DemoRoster();
   late final SchoolWorkSource _liveWork = widget.liveWork ?? LiveSchoolWork();
   late final SchoolWorkSource _demoWork = widget.demoWork ?? DemoSchoolWork();
   late final CompeteSource _liveCompete = widget.liveCompete ?? LiveCompete();
@@ -281,6 +284,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         toRoot();
         _goKey('marking');
         _teachingChanged.value++;
+      case 'school-people':
+        final roster = _items.indexWhere((b) => b.kind == BarKind.roster);
+        if (roster < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barPeople') : title);
+        toRoot();
+        _go(roster);
       case 'school-notices':
         // A school's staff have the app's own board; anyone else gets the website's page.
         final board = _items.indexWhere((b) => b.kind == BarKind.board);
@@ -328,6 +336,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       case BarKind.marking:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openPage, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+      case BarKind.roster:
+        if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
+        return PeopleTab(state: s, live: _liveRoster, demo: _demoRoster, openSite: _openPage);
       case BarKind.board:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return NoticesTab(state: s, live: _liveBoard, demo: _demoBoard, openSite: _openPage);

@@ -9,6 +9,7 @@ import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/screens/family_school.dart';
 import 'package:askolar_mobile/screens/school_notices.dart';
+import 'package:askolar_mobile/screens/school_people.dart';
 import 'package:askolar_mobile/screens/tutors.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
@@ -1034,7 +1035,8 @@ void main() {
     expect(find.text('School admin'), findsOneWidget);
     await t.tap(find.text('My school'));
     await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
+    expect(find.byType(PeopleTab), findsOneWidget);   // the app's own list of the school's people
+    expect(find.textContaining('site:'), findsNothing);
   });
 
   testWidgets('the sign-in card says who it is for', (t) async {
@@ -1240,6 +1242,25 @@ void main() {
     expect(find.textContaining('site:'), findsNothing);
   });
 
+  testWidgets('a school admin finds people by name and kind, and sees the teacher code', (t) async {
+    await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
+    await t.tap(find.text('People').last);
+    await t.pumpAndSettle();
+    expect(find.text('TANA-T7'), findsOneWidget);
+    expect(find.text('All 6'), findsOneWidget);
+    expect(find.text('Students 4'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('people-teacher')));
+    expect(find.text('Bekele Hailu'), findsOneWidget);
+    expect(find.text('Liya Tesfaye'), findsNothing);
+    await tapVisible(t, find.byKey(const Key('people-all')));
+    await t.enterText(find.byKey(const Key('people-search')), 'ruth');
+    await t.pumpAndSettle();
+    expect(find.text('Ruth Mekonnen'), findsOneWidget);
+    expect(find.text('Almaz Girma'), findsNothing);
+    await tapVisible(t, find.byKey(const Key('people-web')));
+    expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
+  });
+
   testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher, Tutors for a parent with a request to approve', (t) async {
     await boot(t, await makeState(user: liya));
     await t.pump(const Duration(seconds: 1));
@@ -1268,7 +1289,7 @@ void main() {
     await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
+    expect(find.byType(PeopleTab), findsOneWidget);
     await boot(t, await makeState(user: person('teacher')));   // a teacher without a school: the public list of schools
     await t.tap(find.text('School').last);
     await t.pumpAndSettle();

@@ -594,6 +594,16 @@ class RollEntry {
   RollEntry mark(String s) => RollEntry(userId: userId, name: name, status: s, note: note);
 }
 
+/// Someone who belongs to a school, as its admin sees them.
+class SchoolPerson {
+  const SchoolPerson({required this.id, required this.name, this.username = '', this.role = '', this.grade = '', this.admin = false});
+  final String id, name, username, role, grade;
+  final bool admin;
+
+  /// The filter this person is under.
+  String get group => admin ? 'admin' : (role == 'teacher' || role == 'educator' ? 'teacher' : (role == 'student' ? 'student' : 'other'));
+}
+
 class TeacherData {
   const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const []});
   final List<TeachClass> classes;

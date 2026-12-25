@@ -1273,6 +1273,73 @@ class DemoNoticeBoard implements NoticeBoard {
   Future<void> remove(String id) async => _list.removeWhere((n) => n.id == id);
 }
 
+// ------------------------------------------------------------------ a school's people, for its admins
+
+/// Who belongs to a school. The database shows a school's people to its staff, and the teacher code to its admins only.
+abstract class SchoolRoster {
+  bool get isDemo;
+  Future<List<SchoolPerson>> people(String schoolId);
+  /// The code teachers join with, or null when this person may not see it.
+  Future<String?> teacherCode(String schoolId);
+}
+
+class LiveRoster implements SchoolRoster {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+
+  @override
+  Future<List<SchoolPerson>> people(String schoolId) async {
+    final rows = await _c.from('profiles').select('id,username,full_name,role,grade').eq('school_id', schoolId).order('full_name').limit(1000);
+    var admins = <String>{};
+    try {
+      final m = await _c.from('memberships').select('user_id').eq('school_id', schoolId).eq('role', 'school_admin').eq('status', 'active').limit(100);
+      admins = {for (final r in m as List) '${(r as Map)['user_id']}'};
+    } catch (_) {} // without the marks everyone is still listed
+    return [
+      for (final r in rows as List)
+        SchoolPerson(
+          id: '${(r as Map)['id']}',
+          name: '${r['full_name'] ?? ''}',
+          username: '${r['username'] ?? ''}',
+          role: '${r['role'] ?? ''}',
+          grade: '${r['grade'] ?? ''}',
+          admin: admins.contains('${r['id']}') || r['role'] == 'admin',
+        ),
+    ];
+  }
+
+  @override
+  Future<String?> teacherCode(String schoolId) async {
+    try {
+      final r = await _c.from('school_secrets').select('teacher_code').eq('school_id', schoolId).limit(1);
+      final rows = r as List;
+      return rows.isEmpty ? null : '${(rows.first as Map)['teacher_code']}';
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// Labelled sample people.
+class DemoRoster implements SchoolRoster {
+  @override
+  bool get isDemo => true;
+
+  @override
+  Future<List<SchoolPerson>> people(String schoolId) async => const [
+        SchoolPerson(id: 'p1', name: 'Almaz Girma', username: 'demo.almaz', role: 'teacher', admin: true),
+        SchoolPerson(id: 'p2', name: 'Bekele Hailu', username: 'demo.bekele', role: 'teacher'),
+        SchoolPerson(id: 'p3', name: 'Liya Tesfaye', username: 'demo.liya', role: 'student', grade: '11'),
+        SchoolPerson(id: 'p4', name: 'Natnael Kebede', username: 'demo.natnael', role: 'student', grade: '11'),
+        SchoolPerson(id: 'p5', name: 'Ruth Mekonnen', username: 'demo.ruth', role: 'student', grade: '11'),
+        SchoolPerson(id: 'p6', name: 'Yared Tadesse', username: 'demo.yared', role: 'student', grade: '9'),
+      ];
+
+  @override
+  Future<String?> teacherCode(String schoolId) async => 'TANA-T7';
+}
+
 /// How many tutor requests wait for an answer: the number on a tutor's Requests place at the bottom of the phone.
 abstract class RequestBadge {
   Future<int> waiting(Profile tutor);

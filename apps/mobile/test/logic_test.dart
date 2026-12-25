@@ -247,7 +247,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices'};
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
@@ -282,6 +282,7 @@ void routeTests() {
       expect(l('#my/family/school').app, 'family-school');
       expect(l('#my/academy/marking').app, 'marking');
       expect(l('#my/school/notices').app, 'school-notices');
+      expect(l('#my/school/people').app, 'school-people');
       expect(l('#my/academy/calendar').view, 'calendar');
       expect(l('#my/academy/reportcards').view, 'reports');
       expect(l('#my/tutors/places').app, isNull);

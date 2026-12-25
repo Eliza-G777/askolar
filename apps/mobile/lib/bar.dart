@@ -18,6 +18,8 @@ enum BarKind {
   marking,
   /// The school board for its staff: notices and coming events.
   board,
+  /// A school admin's list of the school's people.
+  roster,
   /// The competitions list.
   compete,
   /// Find a tutor, and a family's requests.
@@ -122,7 +124,7 @@ List<BarItem> barFor(Profile? u) {
     case BarRole.schoolAdmin:
       return [
         _home,
-        _site('people', Icons.people_outline, Icons.people, '#my/school/people'),
+        const BarItem('people', BarKind.roster, Icons.people_outline, Icons.people, route: '#my/school/people'),
         const BarItem('notices', BarKind.board, Icons.campaign_outlined, Icons.campaign, route: '#my/school/notices'),
         _site('reports', Icons.assessment_outlined, Icons.assessment, '#my/school/reportcards'),
         _me,
