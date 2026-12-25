@@ -99,7 +99,9 @@ end $$;
 -- d. settings per kind of notification
 do $$ begin
   if public.notification_group('assignment.marked') <> 'school' or public.notification_group('tutor.request') <> 'tutors' or public.notification_group('competition.won') <> 'compete'
-     or public.notification_group('family.link') <> 'family' or public.notification_group('payment.paid') <> 'system' or public.notification_group('handoff.computer') <> 'system' then
+     or public.notification_group('family.link') <> 'family' or public.notification_group('payment.paid') <> 'system' or public.notification_group('handoff.computer') <> 'system'
+     or public.notification_group('tutor.course.guardian') <> 'system' or public.notification_group('community.joined') <> 'school' or public.notification_group('classroom.started') <> 'school'
+     or public.notification_group('account.approved') <> 'system' or public.notification_group('school.ready') <> 'system' or public.notification_group('lecture.answer') <> 'school' then
     raise exception 'TEST FAILED: notification_group';
   end if;
 end $$;

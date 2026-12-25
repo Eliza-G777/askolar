@@ -8696,11 +8696,12 @@ end $$;
 create or replace function public.notification_group(p_kind text) returns text
 language sql immutable as $$
   select case
+    when p_kind ~ '^tutor\.course\.guardian' then 'system'   -- a parent's approval for a child's course: never switched off
     when p_kind ~ '^(tutor|session)' then 'tutors'
     when p_kind ~ '^(competition|team|challenge|round)' then 'compete'
     when p_kind ~ '^(family|guardian|child)' then 'family'
-    when p_kind ~ '^(assignment|class|course|lecture|exam|attendance|news|notice|school|report|marks)' then 'school'
-    else 'system'
+    when p_kind ~ '^(assignment|class|classroom|community|course|lecture|exam|attendance|news|notice|school\.news|report|marks)' then 'school'
+    else 'system'   -- account, school.ready, payment and the like
   end
 $$;
 
