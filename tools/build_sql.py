@@ -29,7 +29,9 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           'competition_lab_keys', 'competition_prizes', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks',
           'competition_attempts', 'competition_awards',
           # tutor studio
-          'studio_files', 'lesson_boards', 'lesson_items']
+          'studio_files', 'lesson_boards', 'lesson_items',
+          # notifications v2 (languages, settings, phones, push outbox)
+          'notification_templates', 'notification_prefs', 'device_tokens', 'push_outbox']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================
