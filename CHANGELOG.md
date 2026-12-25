@@ -4,6 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Shared links now show a preview (no database change).**
+- A shared tutor or school link now has a card of its own (`/t/<username>`, `/s/<school>`) with the name, a line about them and a picture, as competitions and certificates already had.
+- Those cards existed but nothing linked to them. The Share buttons on the website (tutor page, school page, competition) and in the app now hand out the card address, which sends the person straight on to the page. The app also opens a pasted card link.
+
+**Two more quick jobs in the phone app (no database change).**
+- Teachers: questions asked on their lectures wait on the Marking tab, oldest first. An answer goes to the student, who is told.
+- School admins: people waiting to join are at the top of People, with Approve and Decline (both ask first).
+
 **A privacy page, and asking for an account to be deleted (run `supabase/migrations/20270116120000_askolar_account_deletion.sql`).**
 - New page `#privacy`, in English, Amharic and Afaan Oromoo: what is kept, who can see it, which outside services are used. Linked from the footer, the sign-up forms, account settings and the app's Me tab.
 - Account settings (website) and Me (phone app) have "Ask to delete my account". It says what will go before anything is sent, can be taken back, and sends the Askolar team one notice a day at most per person. Apple and Google require this to start inside the app.

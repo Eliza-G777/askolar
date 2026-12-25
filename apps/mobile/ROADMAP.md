@@ -30,7 +30,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | Tried against a hosted Supabase project | **no** (a staging project is needed for real sign-in, file storage and live updates) |
 
 **Built and tested:**
-- **Also since 07:00 on 25 December:** leaving a competition; teachers confirm school teams and judge competition entries; parents see what was paid for tutor courses; with no network the app shows what it last read.
+- **Also since 07:00 on 25 December:** leaving a competition; teachers confirm school teams and judge competition entries; parents see what was paid for tutor courses; with no network the app shows what it last read; teachers answer questions asked on their lectures; school admins let in or decline people waiting to join.
 - **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Askolar look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
 - **Connected to Supabase:** the app reads the website's public settings, so a plain build is connected; Account shows whether it is.
 - **One sign-in (built):** website pages inside the app are given the login (access token only, own address only). Not yet tried on a phone.
@@ -67,7 +67,7 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | 3 | Parents, finished: marks, approvals, fees, school notices | M | **mostly done**: told about marks, approvals, session fees, course fees (migration `20270115120000`), school notices, payment history; notice read receipts open |
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app; lab-challenge and project entries open the website |
 | 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, and lab results saved to a lecture (migration `20270114120000`) built; lecture progress and portfolio open |
-| 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable; approving people, lecture questions and short lessons open |
+| 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable, approving people, lecture questions; recording a short lesson is left to the website |
 | 7 | Big-screen products bridged, and the remaining 18 labs | L | open |
 | 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | open |
 
