@@ -4,6 +4,8 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Telegram notices, switched off (run `supabase/migrations/20270117150000_askolar_telegram.sql`).** The database side and the bot (`backend/supabase/functions/telegram/`): a person links their own private chat with a one-time code, gets the notices they get on their phone, and can stop it. The settings button follows. Nothing is sent until you create a bot and turn it on.
+
 **School addresses (run `supabase/migrations/20270117140000_askolar_reserved_school_names.sql`).**
 - No school can take an address Askolar needs itself (`www`, `api`, `admin` and so on). Existing schools keep theirs.
 - `<school>.<your domain>` can open a school's site. It is off until you set `SCHOOL_DOMAIN` in Netlify and point the wildcard name at the site. Each subdomain keeps its own sign-in.

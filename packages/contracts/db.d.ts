@@ -98,6 +98,9 @@ export interface Tables {
   subjects: { id: string; name: string; am: string; color: string; description: string; position: number; published: boolean; ai_enabled: boolean; ai_instructions: string };
   submissions: { id: string; assignment_id: string; user_id: string; answer: string; submitted_at: string; grade: number | null; feedback: string; graded_at: string | null; graded_by: string | null; auto_score: number | null; auto_max: number | null; steps_done: Json; files: string[] };
   team_members: { id: string; name: string; title: string; grp: string; grade: string; bio: string; photo: string; position: number; published: boolean; created_at: string };
+  telegram_codes: { code: string; user_id: string; expires_at: string };
+  telegram_links: { user_id: string; chat_id: number; linked_at: string };
+  telegram_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null };
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
@@ -389,6 +392,10 @@ export interface FunctionArgs {
   sync_role_memberships: { p_user: string };
   teaches_student: { p_user: string };
   team_problem: { p_team: string; p_comp: string };
+  telegram_link_chat: { p_code: string; p_chat: number };
+  telegram_link_code: Record<string, never>;
+  telegram_status: Record<string, never>;
+  telegram_unlink_chat: { p_chat: number };
   tell_guardians: { p_student: string; p_kind: string; p_title: string; p_body: string };
   tell_session_family: { p_request: string; p_kind: string; p_title: string; p_body: string };
   track_lab: { p_lab: string; p_subject: string; p_kind: string; p_seconds: number; p_interactions: number };
@@ -404,6 +411,7 @@ export interface FunctionArgs {
   tutor_page: { p_username: string };
   tutor_request_people: { p_ids: string[] };
   unlink_family: { p_guardian: string; p_student: string };
+  unlink_telegram: Record<string, never>;
   unregister_device: { p_token: string };
   use_family_code: { p_code: string };
   verify_certificate: { p_code: string };

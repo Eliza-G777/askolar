@@ -2162,6 +2162,53 @@
     "created_at"
    ]
   },
+  "telegram_codes": {
+   "kind": "table",
+   "columns": {
+    "code": "text",
+    "user_id": "uuid",
+    "expires_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "code",
+    "user_id",
+    "expires_at"
+   ]
+  },
+  "telegram_links": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "chat_id": "bigint",
+    "linked_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "chat_id",
+    "linked_at"
+   ]
+  },
+  "telegram_outbox": {
+   "kind": "table",
+   "columns": {
+    "id": "bigint",
+    "notification_id": "uuid",
+    "user_id": "uuid",
+    "status": "text",
+    "attempts": "integer",
+    "error": "text",
+    "created_at": "timestamp with time zone",
+    "sent_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "notification_id",
+    "user_id",
+    "status",
+    "attempts",
+    "created_at"
+   ]
+  },
   "tutor_messages": {
    "kind": "table",
    "columns": {
@@ -6112,6 +6159,52 @@
     "definer": true
    }
   ],
+  "telegram_link_chat": [
+   {
+    "args": [
+     "p_code",
+     "p_chat"
+    ],
+    "types": [
+     "text",
+     "bigint"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "telegram_link_code": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "telegram_status": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "telegram_unlink_chat": [
+   {
+    "args": [
+     "p_chat"
+    ],
+    "types": [
+     "bigint"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "tell_guardians": [
    {
     "args": [
@@ -6317,6 +6410,15 @@
      "uuid"
     ],
     "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "unlink_telegram": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
     "returns": "void",
     "definer": true
    }
