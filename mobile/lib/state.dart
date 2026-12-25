@@ -21,6 +21,7 @@ class AppState extends ChangeNotifier {
   late AccountTools tools = AppConfig.live ? LiveAccountTools() : DemoAccountTools();
   /// The "Next up" list on Home: the person's own when connected, labelled samples when not.
   late NextUpSource nextUp = AppConfig.live ? LiveNextUp() : DemoNextUp();
+  late SearchSource search = AppConfig.live ? LiveSearch() : DemoSearch();
   Lang lang;
   ThemeMode themeMode;
   Profile? user;

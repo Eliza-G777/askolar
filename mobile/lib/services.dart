@@ -449,6 +449,55 @@ class LiveNextUp implements NextUpSource {
   }
 }
 
+/// Searches what anybody may already see: tutors, tutor courses, competitions, books, schools and clubs. Never people.
+abstract class SearchSource {
+  bool get isDemo;
+
+  /// [kind] limits the search to one kind (one of [searchKinds]). Too short or too long a query gives an empty list without asking anyone.
+  Future<List<SearchHit>> search(String query, {String? kind});
+}
+
+class LiveSearch implements SearchSource {
+  @override
+  bool get isDemo => false;
+  @override
+  Future<List<SearchHit>> search(String query, {String? kind}) async {
+    final q = cleanQuery(query);
+    if (!searchable(q)) return const [];
+    try {
+      final rows = await Supabase.instance.client.rpc('search_all', params: {'p_query': q, 'p_kinds': kind == null ? null : [kind], 'p_limit': 20});
+      return [for (final r in rows as List) SearchHit.fromJson(Map<String, dynamic>.from(r as Map))];
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+}
+
+/// Not connected: a few labelled samples, filtered by the typed words, so the screen can be seen. Never real data.
+class DemoSearch implements SearchSource {
+  static const _all = [
+    SearchHit(kind: 'tutor', ref: 'demo.tutor', title: 'Meseret Alemu', detail: 'Exam-ready algebra · mathematics', link: '#tutor/demo.tutor', rank: 1),
+    SearchHit(kind: 'tutor', ref: 'demo.tutor.hanna', title: 'Hanna Tesfaye', detail: 'Chemistry you can see · chemistry', link: '#tutor/demo.tutor.hanna', rank: 1),
+    SearchHit(kind: 'tutor_course', ref: 'c1', title: 'Demo: Python from zero', detail: 'Yonas Bekele · grade 10', link: '#tutor-course/00000000-0000-4000-8000-000000000001', rank: 1),
+    SearchHit(kind: 'competition', ref: 'k1', title: 'Demo Askolar Schools Cup 2026', detail: 'quiz · physics', link: '#competition/demo-cup', rank: 1),
+    SearchHit(kind: 'book', ref: 'b1', title: 'Physics Student Textbook Grade 9', detail: 'textbook · physics · grade 9', link: '#library', rank: 1),
+    SearchHit(kind: 'book', ref: 'b2', title: 'Chemistry Grade 10 national exam', detail: 'exam · chemistry · grade 10', link: '#library', rank: 1),
+    SearchHit(kind: 'school', ref: 's1', title: 'Tana Demo Secondary School', detail: 'Bahir Dar · Amhara', link: '#s/demo-tana-secondary', rank: 1),
+    SearchHit(kind: 'club', ref: 'g1', title: 'Robotics club', detail: 'club', link: '#community/robotics', rank: 1),
+  ];
+  @override
+  bool get isDemo => true;
+  @override
+  Future<List<SearchHit>> search(String query, {String? kind}) async {
+    final q = cleanQuery(query).toLowerCase();
+    if (!searchable(q)) return const [];
+    return [
+      for (final h in _all)
+        if ((kind == null || h.kind == kind) && ('${h.title} ${h.detail}'.toLowerCase().contains(q))) h
+    ];
+  }
+}
+
 /// Not connected: labelled samples for the person's role, so the screen can be seen. Never real data.
 class DemoNextUp implements NextUpSource {
   DemoNextUp([DateTime? now]) : _now = now ?? DateTime.now();

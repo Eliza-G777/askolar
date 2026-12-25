@@ -71,6 +71,28 @@ class FakeNextUp implements NextUpSource {
   }
 }
 
+/// Stands in for the database's search: answers from a list, remembers what was asked, and can be made to fail or to wait.
+class FakeSearch implements SearchSource {
+  FakeSearch(this.hits, {this.fail = false, this.demo = false});
+  List<SearchHit> hits;
+  bool fail;
+  final bool demo;
+  final asked = <String>[];
+  final kinds = <String?>[];
+  /// When set, each question waits for the matching completer, so a test can answer them out of order.
+  final Map<String, Completer<List<SearchHit>>> waits = {};
+  @override
+  bool get isDemo => demo;
+  @override
+  Future<List<SearchHit>> search(String query, {String? kind}) async {
+    asked.add(query);
+    kinds.add(kind);
+    if (waits.containsKey(query)) return waits[query]!.future;
+    if (fail) throw const ActionFailure('nope');
+    return [for (final h in hits) if ((kind == null || h.kind == kind) && '${h.title} ${h.detail}'.toLowerCase().contains(query.toLowerCase())) h];
+  }
+}
+
 /// A family source with a single linked child (the child page then has nothing to switch to).
 class OneChild extends DemoFamily {
   @override
@@ -1299,6 +1321,170 @@ void main() {
 
     test('the new phrases are in all three languages', () {
       for (final k in ['accountsHere', 'thisAccount', 'switchTo', 'addAccount', 'forgetAccount', 'accountsNote', 'enterPasswordFor', 'forgotten', 'switchChild']) {
+        expect(hasAllLanguages(k), isTrue, reason: 'missing a language for $k');
+      }
+    });
+  });
+
+  group('search', () {
+    const tutorHit = SearchHit(kind: 'tutor', ref: 'meseret', title: 'Meseret Alemu', detail: 'Algebra', link: '#tutor/meseret');
+    const bookHit = SearchHit(kind: 'book', ref: 'b1', title: 'Algebra textbook', detail: 'textbook · maths', link: '#library');
+    const oddHit = SearchHit(kind: 'club', ref: 'x', title: 'Algebra odd club', link: 'https://evil.example/steal');
+
+    Future<FakeSearch> openSearch(WidgetTester t, {List<SearchHit> hits = const [tutorHit, bookHit, oddHit], bool fail = false, bool demo = false}) async {
+      final st = await makeState(user: liya);
+      final f = FakeSearch(hits, fail: fail, demo: demo);
+      st.search = f;
+      await boot(t, st);
+      await t.tap(find.byKey(const Key('open-search')));
+      await t.pumpAndSettle();
+      return f;
+    }
+
+    Future<void> typeQuery(WidgetTester t, String q) async {
+      await t.enterText(find.byKey(const Key('search-field')), q);
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('the top bar has a search button; the page starts with a prompt and the six kinds', (t) async {
+      await openSearch(t);
+      expect(find.byKey(const Key('search-prompt')), findsOneWidget);
+      for (final k in ['all', ...searchKinds]) { expect(find.byKey(Key('sk-$k')), findsOneWidget); }
+      expect(find.byKey(const Key('search-sample')), findsNothing);   // real data: no "sample" label
+    });
+
+    testWidgets('one letter asks for more and sends nothing; a word waits a moment, then shows the results', (t) async {
+      final f = await openSearch(t);
+      await typeQuery(t, 'a');
+      expect(find.byKey(const Key('search-short')), findsOneWidget);
+      expect(f.asked, isEmpty);
+      await typeQuery(t, '  algebra   ');
+      expect(f.asked, ['algebra']);                          // trimmed, one question only
+      expect(find.text('Meseret Alemu'), findsOneWidget);
+      expect(find.text('Algebra textbook'), findsOneWidget);
+      expect(find.text('Tutors · Algebra'), findsOneWidget);
+      expect(find.text('Books · textbook · maths'), findsOneWidget);
+    });
+
+    testWidgets('typing fast asks once, after the last key', (t) async {
+      final f = await openSearch(t);
+      await t.enterText(find.byKey(const Key('search-field')), 'al');
+      await t.pump(const Duration(milliseconds: 100));
+      await t.enterText(find.byKey(const Key('search-field')), 'alg');
+      await t.pump(const Duration(milliseconds: 100));
+      await t.enterText(find.byKey(const Key('search-field')), 'alge');
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pumpAndSettle();
+      expect(f.asked, ['alge']);
+    });
+
+    testWidgets('a kind chip searches only that kind, and All goes back to every kind', (t) async {
+      final f = await openSearch(t);
+      await typeQuery(t, 'algebra');
+      await tapVisible(t, find.byKey(const Key('sk-book')));
+      expect(f.kinds.last, 'book');
+      expect(find.text('Algebra textbook'), findsOneWidget);
+      expect(find.text('Meseret Alemu'), findsNothing);
+      await tapVisible(t, find.byKey(const Key('sk-all')));
+      expect(f.kinds.last, isNull);
+      expect(find.text('Meseret Alemu'), findsOneWidget);
+    });
+
+    testWidgets('nothing found, and a failed search with a Try again that works', (t) async {
+      final f = await openSearch(t);
+      await typeQuery(t, 'zzzz');
+      expect(find.byKey(const Key('search-none')), findsOneWidget);
+      f.fail = true;
+      await typeQuery(t, 'algebra');
+      expect(find.byKey(const Key('search-fail')), findsOneWidget);
+      f.fail = false;
+      await tapVisible(t, find.text('Try again'));
+      expect(find.text('Meseret Alemu'), findsOneWidget);
+    });
+
+    testWidgets('a slow answer to an older question never replaces the newest one', (t) async {
+      final f = await openSearch(t);
+      f.waits['alg'] = Completer<List<SearchHit>>();
+      f.waits['algeb'] = Completer<List<SearchHit>>();
+      await t.enterText(find.byKey(const Key('search-field')), 'alg');
+      await t.pump(const Duration(milliseconds: 400));
+      await t.enterText(find.byKey(const Key('search-field')), 'algeb');
+      await t.pump(const Duration(milliseconds: 400));
+      f.waits['algeb']!.complete(const [bookHit]);
+      await t.pumpAndSettle();
+      f.waits['alg']!.complete(const [tutorHit]);   // the older answer arrives last
+      await t.pumpAndSettle();
+      expect(find.text('Algebra textbook'), findsOneWidget);
+      expect(find.text('Meseret Alemu'), findsNothing);
+    });
+
+    testWidgets('a result opens its page and closes the search; one whose link is not the website\'s own opens nothing', (t) async {
+      await openSearch(t);
+      await typeQuery(t, 'algebra');
+      await tapVisible(t, find.byKey(const Key('hit-club-x')));
+      expect(find.byKey(const Key('search-field')), findsOneWidget);          // still on the search page
+      expect(find.textContaining('evil.example'), findsNothing);
+      await tapVisible(t, find.byKey(const Key('hit-tutor-meseret')));
+      expect(find.byKey(const Key('search-field')), findsNothing);            // the search closed
+      expect(find.textContaining('tutor/meseret'), findsOneWidget);           // the tutor's page opened
+    });
+
+    testWidgets('a book result opens the app\'s own Books tab', (t) async {
+      await openSearch(t);
+      await typeQuery(t, 'algebra');
+      await tapVisible(t, find.byKey(const Key('hit-book-b1')));
+      expect(find.byKey(const Key('search-field')), findsNothing);
+      expect(find.text('Books'), findsWidgets);
+    });
+
+    testWidgets('clearing the box goes back to the prompt', (t) async {
+      await openSearch(t);
+      await typeQuery(t, 'algebra');
+      await tapVisible(t, find.byKey(const Key('search-clear')));
+      expect(find.byKey(const Key('search-prompt')), findsOneWidget);
+    });
+
+    testWidgets('not connected, the samples are labelled and the real list stays out of it', (t) async {
+      final st = await makeState(user: liya);
+      await boot(t, st);                       // the default source is the sample one
+      await t.tap(find.byKey(const Key('open-search')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('search-sample')), findsOneWidget);
+      await typeQuery(t, 'physics');
+      expect(find.text('Physics Student Textbook Grade 9'), findsOneWidget);
+      expect(find.text('Demo Askolar Schools Cup 2026'), findsOneWidget);
+    });
+
+    test('a query is cleaned to single spaces and must be 2 to 60 characters', () {
+      expect(cleanQuery('  a   b  '), 'a b');
+      expect(searchable('a'), isFalse);
+      expect(searchable('ab'), isTrue);
+      expect(searchable('a' * 60), isTrue);
+      expect(searchable('a' * 61), isFalse);
+      expect(searchable(cleanQuery('   ')), isFalse);
+    });
+
+    test('a row from the database reads, a missing rank is 2, and only the website\'s own links open', () {
+      final h = SearchHit.fromJson({'kind': 'tutor', 'ref': 'x', 'title': 'T', 'detail': 'D', 'link': '#tutor/x'});
+      expect(h.rank, 2);
+      expect(h.hasLink, isTrue);
+      expect(SearchHit.fromJson({'kind': 'club', 'link': 'javascript:alert(1)'}).hasLink, isFalse);
+      expect(SearchHit.fromJson({'kind': 'club', 'link': '//evil.example'}).hasLink, isFalse);
+      expect(SearchHit.fromJson({}).title, '');
+    });
+
+    test('the sample source filters by kind and words, and asks nobody for a short query', () async {
+      final d = DemoSearch();
+      expect(await d.search('x'), isEmpty);
+      expect((await d.search('physics')).map((h) => h.kind).toSet(), {'book', 'competition'}.intersection({'book', 'competition'}));
+      expect((await d.search('physics', kind: 'book')).every((h) => h.kind == 'book'), isTrue);
+      expect(await d.search('zzzzzz'), isEmpty);
+      expect(d.isDemo, isTrue);
+    });
+
+    test('the search phrases are in all three languages', () {
+      for (final k in ['searchPrompt', 'searchNone', 'searchShort', 'searchFail', 'searchSample', 'sk_all', for (final x in searchKinds) 'sk_$x']) {
         expect(hasAllLanguages(k), isTrue, reason: 'missing a language for $k');
       }
     });

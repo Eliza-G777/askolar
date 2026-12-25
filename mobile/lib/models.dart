@@ -270,6 +270,27 @@ class NextUp {
   bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
 }
 
+/// What a search can look for, in the order the chips show them. The database knows the same six names.
+const searchKinds = ['tutor', 'tutor_course', 'competition', 'book', 'school', 'club'];
+
+/// A search is typed freely but sent trimmed with single spaces; the database also wants 2 to 60 characters, so the app asks only then.
+String cleanQuery(String raw) => raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+bool searchable(String q) => q.length >= 2 && q.length <= 60;
+
+/// One search result: what it is, a title, a short line and the website page it opens. Never a private column; people are not searchable.
+class SearchHit {
+  const SearchHit({required this.kind, this.ref = '', this.title = '', this.detail = '', this.link = '', this.rank = 2});
+  final String kind, ref, title, detail, link;
+  final int rank;
+
+  factory SearchHit.fromJson(Map<String, dynamic> j) => SearchHit(
+      kind: '${j['kind'] ?? ''}', ref: '${j['ref'] ?? ''}', title: '${j['title'] ?? ''}', detail: '${j['detail'] ?? ''}',
+      link: '${j['link'] ?? ''}', rank: (j['rank'] as num?)?.toInt() ?? 2);
+
+  /// Only the website's own in-app links (like "#tutor/meseret") are opened.
+  bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
+}
+
 /// Which kinds of notification a person wants: in the app and on the phone. Security, payment and account messages cannot be switched off.
 const notifyGroups = ['school', 'tutors', 'compete', 'family'];
 

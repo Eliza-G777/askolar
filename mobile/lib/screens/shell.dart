@@ -19,6 +19,7 @@ import 'labs.dart';
 import 'family.dart';
 import 'learn.dart';
 import 'notices.dart';
+import 'search.dart';
 import 'teacher.dart';
 import 'site_tab.dart';
 
@@ -181,6 +182,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage, initialId: id, initialTab: tab)));
   }
 
+  /// Search: what a result opens goes through the same door as every other link.
+  void _openSearch() {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SearchPage(state: widget.state, open: _openLink)));
+  }
+
   Future<void> _openNotices() async {
     final src = noticeSourceFor(widget.state, _live, _demo);
     if (src == null) return;
@@ -279,6 +286,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           state: s,
           notices: noticeSourceFor(s, _live, _demo),
           openNotices: _openNotices,
+          openSearch: _openSearch,
         ),
         body: SafeArea(
           child: FadeTransition(
@@ -314,13 +322,16 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
 /// The bar across the top: the Askolar mark, where you are, the notification bell for a signed-in person, and the language.
 class _TopBar extends StatelessWidget implements PreferredSizeWidget {
-  const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices});
+  const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices, required this.openSearch});
   final String title;
   final AppState state;
 
   /// Where the bell reads from; null hides the bell (connected but not signed in).
   final NoticeSource? notices;
   final Future<void> Function() openNotices;
+
+  /// Opens search across tutors, courses, competitions, books, schools and clubs.
+  final VoidCallback openSearch;
 
   @override
   Size get preferredSize => const Size.fromHeight(52);
@@ -338,6 +349,7 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
         Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)))),
       ]),
       actions: [
+        IconButton(key: const Key('open-search'), tooltip: state.t('search'), icon: const Icon(Icons.search), onPressed: openSearch),
         if (notices != null) NoticeBell(key: ValueKey('bell-${state.user?.id}'), state: state, source: notices!, onOpen: openNotices),
         PopupMenuButton<Lang>(
           tooltip: state.t('language'),
