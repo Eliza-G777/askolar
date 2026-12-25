@@ -597,6 +597,19 @@
     "created_at"
    ]
   },
+  "competition_board_cache": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "board": "jsonb",
+    "computed_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "competition_id",
+    "board",
+    "computed_at"
+   ]
+  },
   "competition_criteria": {
    "kind": "table",
    "columns": {
@@ -2815,6 +2828,32 @@
     "definer": true
    }
   ],
+  "competition_board_cached": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competition_board_data": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "competition_boards": [
    {
     "args": [
@@ -4051,6 +4090,33 @@
     "definer": true
    }
   ],
+  "my_admin_school": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_admin_section_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_class_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "my_competition_awards": [
    {
     "args": [],
@@ -4153,6 +4219,42 @@
     "definer": true
    }
   ],
+  "my_owned_assignment_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_owned_class_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_owned_course_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_owned_exam_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "my_payments": [
    {
     "args": [],
@@ -4189,12 +4291,133 @@
     "definer": true
    }
   ],
+  "my_seen_user_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_staff_assessment_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_staff_assignment_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_staff_class_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_staff_course_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_staff_exam_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_staff_school": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_staff_section_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_taught_student_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "my_tutor_courses": [
    {
     "args": [],
     "types": [],
     "required": 0,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_ungraded": [
+   {
+    "args": [
+     "p_limit"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 0,
+    "returns": "submissions",
+    "definer": true
+   }
+  ],
+  "my_ungraded_count": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "bigint",
+    "definer": true
+   }
+  ],
+  "my_visible_course_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_ward_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
     "definer": true
    }
   ],
@@ -4613,6 +4836,21 @@
     "args": [
      "p_user",
      "p_term"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "report_cards_for": [
+   {
+    "args": [
+     "p_term",
+     "p_section"
     ],
     "types": [
      "uuid",

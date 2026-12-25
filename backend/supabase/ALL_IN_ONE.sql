@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (30 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (32 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 93.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -8971,6 +8971,552 @@ notify pgrst, 'reload schema';
 -- =====================================================================
 create index if not exists notifications_unread on public.notifications (user_id) where read_at is null;
 create index if not exists submissions_ungraded on public.submissions (assignment_id) where grade is null;
+
+-- >>> 20270105120000_askolar_speed_policies.sql
+-- Askolar, Plan C Phase 4: the same access rules, asked once per query instead of once per row.
+--
+-- Most read policies called a function for every row ("is this course mine to see?"), so a screen got slower with
+-- every school that joined: at 100 schools a student's course list took 2 s and a teacher's marking badge 17 s.
+-- Each helper below answers the question the other way round, once: "which courses (classes, people...) are
+-- mine?", and the policy asks whether the row is in that set. Who can see what does not change.
+-- (tests/check_rls_equivalence.sh compares every person's rows before and after this file.)
+--
+-- Only rules that govern reading change (SELECT, and ALL whose USING also filters reads); rules for
+-- INSERT/UPDATE/DELETE alone keep their one-row checks. Safe to run again.
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- What is mine: each helper returns only what the signed-in person could already find out for themselves.
+
+-- the school I work at (teacher or school admin); null for everyone else (the platform admin is checked separately)
+create or replace function public.my_staff_school() returns uuid language sql stable security definer set search_path = public as $$
+  select school_id from profiles where id = auth.uid() and role in ('teacher','admin')
+$$;
+
+-- the school I administer (for the rules that used school_admin_of)
+create or replace function public.my_admin_school() returns uuid language sql stable security definer set search_path = public as $$
+  select public.my_school() where public.has_school_role(public.my_school(), array['school_admin'])
+$$;
+
+-- courses where staff_of_course() is true
+create or replace function public.my_staff_course_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from courses where (select public.is_admin())
+  union all select id from courses where school_id = (select public.my_staff_school())
+  union all select id from courses where created_by = (select auth.uid()) and tutor_id is null and (select public.is_teacher_role())
+  union all select id from courses where tutor_id = (select auth.uid()) and (select public.tutor_not_paused())
+$$;
+
+-- courses where course_visible() is true: the staff ones; published school or open courses (by section when the
+-- course is limited to sections); tutor courses I joined, while the tutor is open and the fee is met
+create or replace function public.my_visible_course_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select public.my_staff_course_ids()
+  union all
+  select c.id from courses c
+   where c.school_id is null and c.published and c.tutor_id is null
+     and (not exists (select 1 from course_sections cs where cs.course_id = c.id)
+          or c.id in (select cs.course_id from course_sections cs join section_members sm on sm.section_id = cs.section_id
+                       where sm.user_id = (select auth.uid())))
+  union all
+  select c.id from courses c
+   where c.school_id = (select public.my_school()) and c.published and c.tutor_id is null
+     and (not exists (select 1 from course_sections cs where cs.course_id = c.id)
+          or c.id in (select cs.course_id from course_sections cs join section_members sm on sm.section_id = cs.section_id
+                       where sm.user_id = (select auth.uid())))
+  union all
+  select c.id from course_members m join courses c on c.id = m.course_id
+   where m.user_id = (select auth.uid()) and m.status = 'active' and c.published and c.tutor_id is not null
+     and public.tutor_is_open(c.tutor_id) and public.course_fee_met(c.id, (select auth.uid()))
+$$;
+
+-- courses I created (owns_course)
+create or replace function public.my_owned_course_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from courses where created_by = (select auth.uid())
+$$;
+
+-- assignments of the courses I staff, and of the courses I created
+create or replace function public.my_staff_assignment_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from assignments where course_id in (select public.my_staff_course_ids())
+$$;
+create or replace function public.my_owned_assignment_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from assignments where course_id in (select public.my_owned_course_ids())
+$$;
+
+-- classes I am a member of; classes where staff_of_class() is true; classes I own
+create or replace function public.my_class_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select class_id from class_members where user_id = (select auth.uid())
+$$;
+create or replace function public.my_staff_class_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from classes where (select public.is_admin())
+  union all select id from classes where school_id = (select public.my_staff_school())
+  union all select id from classes where owner_id = (select auth.uid()) and (select public.is_teacher_role())
+$$;
+create or replace function public.my_owned_class_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from classes where owner_id = (select auth.uid())
+$$;
+
+-- exams where staff_of_exam() is true; exams I created
+create or replace function public.my_staff_exam_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from exams where (select public.is_admin())
+  union all select id from exams where school_id = (select public.my_staff_school())
+  union all select id from exams where created_by = (select auth.uid()) and (select public.is_teacher_role())
+$$;
+create or replace function public.my_owned_exam_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from exams where created_by = (select auth.uid())
+$$;
+
+-- students in the classes I own (teaches_student), and everyone staff_sees_user() lets me see apart from the
+-- platform admin, who is asked about on its own: those students and the people of the school I work at
+create or replace function public.my_taught_student_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select m.user_id from class_members m join classes c on c.id = m.class_id
+   where c.owner_id = (select auth.uid()) and m.role = 'student' and (select public.is_teacher_role())
+$$;
+create or replace function public.my_seen_user_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select public.my_taught_student_ids()
+  union all select id from profiles where school_id = (select public.my_staff_school())
+$$;
+
+-- the children linked to me (is_guardian_of)
+create or replace function public.my_ward_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select student_id from guardianships where guardian_id = (select auth.uid()) and status = 'active'
+$$;
+
+-- sections of the school I work at, and of the school I administer
+create or replace function public.my_staff_section_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from school_sections where school_id = (select public.my_staff_school())
+$$;
+create or replace function public.my_admin_section_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from school_sections where school_id = (select public.my_admin_school())
+$$;
+
+-- assessments of the classes I staff
+create or replace function public.my_staff_assessment_ids() returns setof uuid language sql stable security definer set search_path = public as $$
+  select id from assessments where class_id in (select public.my_staff_class_ids())
+$$;
+
+do $$
+declare f text;
+begin
+  -- visitors may call what the old helpers let them call (they get nothing of anyone's)
+  foreach f in array array['my_staff_school','my_admin_school','my_staff_course_ids','my_visible_course_ids','my_owned_course_ids',
+    'my_staff_assignment_ids','my_owned_assignment_ids','my_class_ids','my_staff_class_ids','my_owned_class_ids','my_staff_exam_ids',
+    'my_owned_exam_ids','my_taught_student_ids','my_seen_user_ids','my_ward_ids'] loop
+    execute format('revoke all on function public.%I() from public', f);
+    execute format('grant execute on function public.%I() to anon, authenticated, service_role', f);
+  end loop;
+  -- section_school() and assessment_class() were never callable by visitors, and these stand in for them
+  foreach f in array array['my_staff_section_ids','my_admin_section_ids','my_staff_assessment_ids'] loop
+    execute format('revoke all on function public.%I() from public, anon', f);
+    execute format('grant execute on function public.%I() to authenticated, service_role', f);
+  end loop;
+end $$;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- People
+
+alter policy "profiles read" on public.profiles
+  using (id = (select auth.uid()) or (select public.is_admin()) or id in (select public.my_seen_user_ids()));
+alter policy "profiles educator read" on public.profiles
+  using ((select public.is_educator()) and id in (select public.my_taught_student_ids()));
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Courses and what hangs from them
+
+alter policy "courses read" on public.courses
+  using ((select auth.uid()) is not null and id in (select public.my_visible_course_ids()));
+alter policy "courses staff" on public.courses
+  using ((select public.is_admin()) or school_id = (select public.my_staff_school()))
+  with check ((select public.is_admin()) or school_id = (select public.my_staff_school()));
+alter policy "courses educator" on public.courses
+  using ((select public.is_educator()) and created_by = (select auth.uid()))
+  with check ((select public.is_educator()) and created_by = (select auth.uid()));
+alter policy "courses tutor" on public.courses
+  using (tutor_id = (select auth.uid()) and (select public.tutor_not_paused()))
+  with check (tutor_id = (select auth.uid()) and (select public.tutor_not_paused()));
+
+alter policy "course sections read" on public.course_sections
+  using (course_id in (select public.my_visible_course_ids()));
+alter policy "course sections staff" on public.course_sections
+  using (course_id in (select public.my_staff_course_ids()))
+  with check (course_id in (select public.my_staff_course_ids()));
+
+alter policy "units read" on public.course_units
+  using ((select auth.uid()) is not null and course_id in (select public.my_visible_course_ids()));
+alter policy "units staff" on public.course_units
+  using (course_id in (select public.my_staff_course_ids()))
+  with check (course_id in (select public.my_staff_course_ids()));
+
+alter policy "announcements read" on public.course_announcements
+  using ((select auth.uid()) is not null and course_id in (select public.my_visible_course_ids()));
+alter policy "announcements staff" on public.course_announcements
+  using (course_id in (select public.my_staff_course_ids()))
+  with check (course_id in (select public.my_staff_course_ids()));
+
+alter policy "course members read" on public.course_members
+  using (user_id = (select auth.uid()) or user_id in (select public.my_ward_ids()) or course_id in (select public.my_staff_course_ids()));
+
+alter policy "lessons read" on public.lessons
+  using ((select auth.uid()) is not null and course_id in (select public.my_visible_course_ids())
+         and (release_at is null or release_at <= now()));
+alter policy "lessons staff" on public.lessons
+  using (course_id in (select public.my_staff_course_ids()))
+  with check (course_id in (select public.my_staff_course_ids()));
+alter policy "lessons educator" on public.lessons
+  using ((select public.is_educator()) and course_id in (select public.my_owned_course_ids()))
+  with check ((select public.is_educator()) and course_id in (select public.my_owned_course_ids()));
+
+alter policy "lesson progress read" on public.lesson_progress
+  using (user_id = (select auth.uid()) or course_id in (select public.my_staff_course_ids())
+         or (select public.is_admin()) or user_id in (select public.my_seen_user_ids()));
+alter policy "lesson progress educator read" on public.lesson_progress
+  using ((select public.is_educator()) and course_id in (select public.my_owned_course_ids()));
+
+alter policy "assignments read" on public.assignments
+  using ((published and (select auth.uid()) is not null and course_id in (select public.my_visible_course_ids()))
+         or course_id in (select public.my_staff_course_ids()));
+alter policy "assignments staff" on public.assignments
+  using (course_id in (select public.my_staff_course_ids()))
+  with check (course_id in (select public.my_staff_course_ids()));
+alter policy "assignments educator" on public.assignments
+  using ((select public.is_educator()) and course_id in (select public.my_owned_course_ids()))
+  with check ((select public.is_educator()) and course_id in (select public.my_owned_course_ids()));
+alter policy "assignment keys staff" on public.assignment_keys
+  using (assignment_id in (select public.my_staff_assignment_ids()))
+  with check (assignment_id in (select public.my_staff_assignment_ids()));
+
+alter policy "submissions read" on public.submissions
+  using (user_id = (select auth.uid()) or assignment_id in (select public.my_staff_assignment_ids()));
+alter policy "submissions educator read" on public.submissions
+  using ((select public.is_educator()) and assignment_id in (select public.my_owned_assignment_ids()));
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Classes
+
+alter policy "classes read" on public.classes
+  using ((select public.is_admin()) or school_id = (select public.my_staff_school()) or id in (select public.my_class_ids()));
+alter policy "classes staff" on public.classes
+  using ((select public.is_admin()) or school_id = (select public.my_staff_school()))
+  with check ((select public.is_admin()) or school_id = (select public.my_staff_school()));
+alter policy "classes educator" on public.classes
+  using ((select public.is_educator()) and owner_id = (select auth.uid()))
+  with check ((select public.is_educator()) and owner_id = (select auth.uid()));
+
+alter policy "members read" on public.class_members
+  using (class_id in (select public.my_staff_class_ids()) or user_id = (select auth.uid()) or class_id in (select public.my_class_ids()));
+
+alter policy "assessments read" on public.assessments
+  using (class_id in (select public.my_staff_class_ids()) or (published and class_id in (select public.my_class_ids())));
+alter policy "assessments staff" on public.assessments
+  using (class_id in (select public.my_staff_class_ids()))
+  with check (class_id in (select public.my_staff_class_ids()));
+alter policy "scores read" on public.assessment_scores
+  using (assessment_id in (select public.my_staff_assessment_ids())
+         or (user_id = (select auth.uid()) and exists (select 1 from public.assessments a where a.id = assessment_scores.assessment_id and a.published)));
+alter policy "scores staff" on public.assessment_scores
+  using (assessment_id in (select public.my_staff_assessment_ids()))
+  with check (assessment_id in (select public.my_staff_assessment_ids()));
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Exams
+
+alter policy "exams read" on public.exams
+  using ((published and (select auth.uid()) is not null and (school_id is null or school_id = (select public.my_school())))
+         or id in (select public.my_staff_exam_ids()));
+alter policy "exams staff" on public.exams
+  using ((select public.is_admin()) or school_id = (select public.my_staff_school()))
+  with check ((select public.is_admin()) or school_id = (select public.my_staff_school()));
+alter policy "exams educator" on public.exams
+  using ((select public.is_educator()) and created_by = (select auth.uid()))
+  with check ((select public.is_educator()) and created_by = (select auth.uid()));
+
+alter policy "questions staff" on public.exam_questions
+  using (exam_id in (select public.my_staff_exam_ids()))
+  with check (exam_id in (select public.my_staff_exam_ids()));
+alter policy "questions educator" on public.exam_questions
+  using ((select public.is_educator()) and exam_id in (select public.my_owned_exam_ids()))
+  with check ((select public.is_educator()) and exam_id in (select public.my_owned_exam_ids()));
+
+alter policy "attempts read" on public.attempts
+  using (user_id = (select auth.uid()) or exam_id in (select public.my_staff_exam_ids())
+         or (select public.is_admin()) or user_id in (select public.my_seen_user_ids()));
+alter policy "attempts educator read" on public.attempts
+  using ((select public.is_educator()) and exam_id in (select public.my_owned_exam_ids()));
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- A student's own records, seen by their school and teachers
+
+alter policy "progress read" on public.lab_progress
+  using (user_id = (select auth.uid()) or (select public.is_admin()) or user_id in (select public.my_seen_user_ids()));
+alter policy "progress educator read" on public.lab_progress
+  using ((select public.is_educator()) and user_id in (select public.my_taught_student_ids()));
+
+alter policy "certificates read" on public.certificates
+  using (user_id = (select auth.uid()) or (select public.is_admin()) or user_id in (select public.my_seen_user_ids()));
+alter policy "certificates educator read" on public.certificates
+  using ((select public.is_educator()) and user_id in (select public.my_taught_student_ids()));
+
+alter policy "badges read" on public.badges
+  using (user_id = (select auth.uid()) or (select public.is_admin()) or user_id in (select public.my_seen_user_ids()));
+alter policy "badges educator read" on public.badges
+  using ((select public.is_educator()) and user_id in (select public.my_taught_student_ids()));
+alter policy "badges staff" on public.badges
+  using (class_id in (select public.my_staff_class_ids()))
+  with check (class_id in (select public.my_staff_class_ids()));
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Sections, attendance and report cards
+
+alter policy "attendance read" on public.attendance
+  using ((select public.is_admin()) or section_id in (select public.my_staff_section_ids())
+         or user_id = (select auth.uid()) or user_id in (select public.my_ward_ids()));
+alter policy "section members read" on public.section_members
+  using ((select public.is_admin()) or section_id in (select public.my_staff_section_ids())
+         or user_id = (select auth.uid()) or user_id in (select public.my_ward_ids()));
+alter policy "section members admin" on public.section_members
+  using ((select public.is_platform_admin()) or section_id in (select public.my_admin_section_ids()))
+  with check ((select public.is_platform_admin()) or section_id in (select public.my_admin_section_ids()));
+alter policy "report cards read" on public.report_cards
+  using ((select public.is_admin()) or school_id = (select public.my_staff_school())
+         or (published and (user_id = (select auth.uid()) or user_id in (select public.my_ward_ids()))));
+alter policy "report cards staff" on public.report_cards
+  using ((select public.is_admin()) or school_id = (select public.my_staff_school()))
+  with check ((select public.is_admin()) or school_id = (select public.my_staff_school()));
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Payments
+
+alter policy "payments read" on public.payments
+  using (payer_id = (select auth.uid()) or user_id = (select auth.uid()) or user_id in (select public.my_ward_ids())
+         or course_id in (select public.my_staff_course_ids()) or (select public.is_platform_admin()));
+
+-- >>> 20270105130000_askolar_speed_reads.sql
+-- Askolar, Plan C Phase 4: one request where a screen made many, and summaries where a screen summed everything.
+--   * my_ungraded_count() / my_ungraded(): the teacher's "to mark" badge and list, from their own courses only
+--     (it asked every 90 s by counting every hand-in the database holds: 0.5 s at 500,000 students)
+--   * report_cards_for(term, section): a section's report cards in one call instead of one per student
+--   * competition boards: for very large competitions they are worked out once a minute (ten minutes once the
+--     results are out) and kept, instead of ranking every entry on every view (1 s for 100,000 entries)
+--   * search looks at competitions directly instead of counting every competition's entries first
+-- Nobody can see anything they could not see before. Safe to run again.
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Marking
+
+create or replace function public.my_ungraded_count() returns bigint language sql stable security definer set search_path = public as $$
+  select count(*) from assignments a join submissions s on s.assignment_id = a.id and s.grade is null
+   where a.course_id in (select public.my_staff_course_ids())
+$$;
+
+create or replace function public.my_ungraded(p_limit int default 40) returns setof public.submissions language sql stable security definer set search_path = public as $$
+  select s.* from assignments a join submissions s on s.assignment_id = a.id and s.grade is null
+   where a.course_id in (select public.my_staff_course_ids())
+   order by s.submitted_at desc, s.id
+   limit least(greatest(coalesce(p_limit, 40), 1), 200)
+$$;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- A section's report cards in one call, for the school's staff: {student id: card}. Each card is exactly what
+-- report_card() returns, with its own checks.
+
+create or replace function public.report_cards_for(p_term uuid, p_section uuid) returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(x.user_id, x.card) filter (where x.card is not null), '{}'::jsonb)
+    from (select m.user_id, public.report_card(m.user_id, p_term) as card
+            from school_sections s
+            join school_terms t on t.id = p_term and t.school_id = s.school_id
+            join section_members m on m.section_id = s.id
+           where s.id = p_section and public.staff_in(s.school_id)
+           order by m.user_id
+           limit 200) x
+$$;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Competition boards
+
+-- kept boards of very large competitions; only the functions below read or write it
+create table if not exists public.competition_board_cache (
+  competition_id uuid primary key references public.competitions(id) on delete cascade,
+  board jsonb not null,
+  computed_at timestamptz not null default now()
+);
+alter table public.competition_board_cache enable row level security;
+revoke all on public.competition_board_cache from public, anon, authenticated;
+
+-- the boards as they are now, with the ids that say who "you" are (never sent out)
+create or replace function public.competition_board_data(p_comp uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  with u as materialized (select * from public.competition_unit_rows(p_comp))
+  select jsonb_build_object(
+    'people', coalesce((select jsonb_agg(x order by (x->>'rank')::int, x->>'name') from (
+        select jsonb_build_object('rank', u.place, 'name', public.arena_short_name(p.full_name), 'school', s.name, 'club', case when cm.visibility = 'public' then cm.name end, 'score', u.score, 'max_score', u.max_score, 'uid', u.user_id) x
+        from u join profiles p on p.id = u.user_id left join schools s on s.id = u.school_id left join communities cm on cm.id = u.community_id where u.team_id is null order by u.place, u.submitted_at limit 50) t), '[]'::jsonb),
+    'teams', coalesce((select jsonb_agg(x order by (x->>'rank')::int, x->>'name') from (
+        select jsonb_build_object('rank', u.place, 'name', t.name, 'school', s.name, 'club', case when cm.visibility = 'public' then cm.name end, 'score', u.score, 'max_score', u.max_score, 'tid', t.id) x
+        from u join competition_teams t on t.id = u.team_id left join schools s on s.id = u.school_id left join communities cm on cm.id = u.community_id order by u.place, u.submitted_at limit 50) t2), '[]'::jsonb),
+    'clubs', coalesce((select jsonb_agg(x order by (x->>'rank')::int) from (
+        select jsonb_build_object('rank', (rank() over (order by r.points desc))::int, 'name', cm.name, 'slug', cm.slug, 'entrants', r.entrants, 'points', r.points) x
+        from (select q.community_id, count(*)::int entrants, sum(q.score) filter (where q.n <= 5) points from (select u.community_id, u.score, row_number() over (partition by u.community_id order by u.score desc) n from u where u.community_id is not null) q group by q.community_id) r
+        join communities cm on cm.id = r.community_id and cm.visibility = 'public' order by r.points desc limit 20) t3), '[]'::jsonb),
+    'schools', coalesce((select jsonb_agg(x order by (x->>'rank')::int) from (
+        select jsonb_build_object('rank', (rank() over (order by r.points desc))::int, 'name', s.name, 'slug', s.slug, 'entrants', r.entrants, 'points', r.points) x
+        from (select q.school_id, count(*)::int entrants, sum(q.score) filter (where q.n <= 5) points from (select u.school_id, u.score, row_number() over (partition by u.school_id order by u.score desc) n from u where u.school_id is not null) q group by q.school_id) r
+        join schools s on s.id = r.school_id order by r.points desc limit 20) t4), '[]'::jsonb),
+    -- the first three places that belong to a school or a club, with which one, for "Our wins"
+    'top', coalesce((select jsonb_agg(jsonb_build_object('place', u.place, 'team', u.team_id is not null, 'school_id', u.school_id, 'community_id', u.community_id,
+        'who', case when u.team_id is not null then (select t.name from competition_teams t where t.id = u.team_id)
+                    else public.arena_short_name((select p.full_name from profiles p where p.id = u.user_id)) end) order by u.place, u.submitted_at) from u
+        where u.place <= 3 and (u.school_id is not null or u.community_id is not null)), '[]'::jsonb))
+$$;
+
+-- the boards to show: worked out now for small competitions; kept for large ones (more than 2,000 entries), one
+-- person's request refreshing them while everyone else reads the kept copy
+create or replace function public.competition_board_cached(p_comp uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare kept competition_board_cache; fresh interval; res jsonb;
+begin
+  if not exists (select 1 from competition_entries where competition_id = p_comp offset 2000 limit 1) then
+    return public.competition_board_data(p_comp);
+  end if;
+  select * into kept from competition_board_cache where competition_id = p_comp;
+  select case when c.results_at is not null and c.results_at < now() then interval '10 minutes' else interval '1 minute' end
+    into fresh from competitions c where c.id = p_comp;
+  if kept.competition_id is not null and kept.computed_at > now() - fresh then return kept.board; end if;
+  if kept.competition_id is not null and not pg_try_advisory_xact_lock(hashtext('competition_board'), hashtext(p_comp::text)) then
+    return kept.board;   -- someone else is working it out
+  end if;
+  res := public.competition_board_data(p_comp);
+  insert into competition_board_cache (competition_id, board, computed_at) values (p_comp, res, now())
+    on conflict (competition_id) do update set board = excluded.board, computed_at = excluded.computed_at;
+  return res;
+end $$;
+
+-- an entry that is taken away must leave the kept board at once
+create or replace function public.competition_board_forget() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from competition_board_cache where competition_id in (select competition_id from gone);
+  return null;
+end $$;
+drop trigger if exists competition_board_forget on public.competition_entries;
+create trigger competition_board_forget after delete on public.competition_entries
+  referencing old table as gone for each statement execute function public.competition_board_forget();
+
+create or replace function public.competition_boards(p_comp uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare b jsonb;
+begin
+  if not public.competition_visible(p_comp) then return jsonb_build_object('people', '[]'::jsonb, 'teams', '[]'::jsonb, 'clubs', '[]'::jsonb, 'schools', '[]'::jsonb); end if;
+  b := public.competition_board_cached(p_comp);
+  return jsonb_build_object(
+    'people', coalesce((select jsonb_agg((x - 'uid') || jsonb_build_object('is_me', (x->>'uid')::uuid = auth.uid()) order by n) from jsonb_array_elements(b->'people') with ordinality as t(x, n)), '[]'::jsonb),
+    'teams', coalesce((select jsonb_agg((x - 'tid') || jsonb_build_object('is_me', public.in_competition_team((x->>'tid')::uuid)) order by n) from jsonb_array_elements(b->'teams') with ordinality as t(x, n)), '[]'::jsonb),
+    'clubs', b->'clubs', 'schools', b->'schools');
+end $$;
+
+-- the functions that show boards inside them may write the kept copy, so they are volatile now; the same text
+-- otherwise (the arena migration has the originals)
+alter function public.competition_public(uuid) volatile;
+alter function public.competition_club_board(uuid) volatile;
+
+create or replace function public.competition_wins(p_school uuid default null, p_community uuid default null) returns jsonb
+language sql volatile security definer set search_path = public as $$
+  with fin as (select c.id, c.title, c.subject, c.results_at from competitions c
+               where c.visibility = 'public' and c.status <> 'draft' and c.results_at is not null and not exists (select 1 from competitions n where n.previous_id = c.id)),
+  boards as materialized (select f.*, public.competition_board_cached(f.id) as board from fin f),
+  hit as (
+    select f.id, f.title, f.subject, f.results_at, (e.v->>'place')::int as place, case when (e.v->>'team')::boolean then 'team' else 'person' end as as_what, e.v->>'who' as who
+    from boards f cross join lateral jsonb_array_elements(f.board->'top') as e(v)
+    where (p_school is not null and e.v->>'school_id' = p_school::text) or (p_community is not null and e.v->>'community_id' = p_community::text)
+    union all
+    select f.id, f.title, f.subject, f.results_at, (e.v->>'rank')::int, case when p_school is not null then 'school' else 'club' end, e.v->>'name'
+    from boards f cross join lateral jsonb_array_elements(case when p_school is not null then f.board->'schools' else f.board->'clubs' end) as e(v)
+    where (e.v->>'rank')::int <= 3 and ((p_school is not null and e.v->>'slug' = (select slug from schools where id = p_school)) or (p_community is not null and e.v->>'slug' = (select slug from communities where id = p_community))))
+  select coalesce(jsonb_agg(jsonb_build_object('competition_id', r.id, 'title', r.title, 'subject', r.subject, 'date', r.results_at, 'place', r.place, 'as', r.as_what, 'who', r.who) order by r.results_at desc, r.place), '[]'::jsonb)
+  from (select * from hit order by results_at desc, place limit 20) r
+$$;
+
+revoke all on function public.competition_board_data(uuid), public.competition_board_cached(uuid), public.competition_board_forget()
+  from public, anon, authenticated;
+grant execute on function public.competition_board_data(uuid), public.competition_board_cached(uuid) to service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Search: the competitions themselves, not competition_list() (which counts every entry of every competition)
+
+create or replace function public.search_all(p_query text, p_kinds text[] default null, p_limit int default 20)
+returns table (kind text, ref text, title text, detail text, link text, rank int)
+language plpgsql stable security invoker set search_path = public as $$
+#variable_conflict use_column
+declare
+  q   text := regexp_replace(lower(btrim(coalesce(p_query, ''))), '\s+', ' ', 'g');
+  pat text;
+  lim int  := least(greatest(coalesce(p_limit, 20), 1), 30);
+  want text[] := coalesce(p_kinds, array['tutor', 'tutor_course', 'competition', 'book', 'school', 'club']);
+begin
+  if length(q) < 2 or length(q) > 60 then return; end if;
+  pat := '%' || replace(replace(replace(q, '\', '\\'), '%', '\%'), '_', '\_') || '%';
+  return query
+  select r.kind, r.ref, r.title, r.detail, r.link, r.rank from (
+    select * from (
+      select 'tutor'::text as kind, t->>'username' as ref, coalesce(nullif(t->>'full_name', ''), t->>'username') as title,
+             concat_ws(' · ', nullif(t->>'headline', ''), nullif(array_to_string(array(select jsonb_array_elements_text(coalesce(t->'subjects', '[]'::jsonb))), ', '), '')) as detail,
+             '#tutor/' || (t->>'username') as link,
+             case when lower(coalesce(t->>'full_name', '')) like pat escape '\' then 1 else 2 end as rank
+      from jsonb_array_elements(public.tutor_directory()) t
+      where 'tutor' = any(want) and (lower(coalesce(t->>'full_name', '')) like pat escape '\' or lower(coalesce(t->>'headline', '')) like pat escape '\'
+                                     or lower(coalesce(t->>'subjects', '')) like pat escape '\' or lower(coalesce(t->>'areas', '')) like pat escape '\')
+      order by 6, 3 limit lim) a
+    union all
+    select * from (
+      select 'tutor_course'::text, c->>'id', c->>'title',
+             concat_ws(' · ', nullif(c->>'tutor_name', ''), nullif(c->>'grade', '')),
+             '#tutor-course/' || (c->>'id'),
+             case when lower(coalesce(c->>'title', '')) like pat escape '\' then 1 else 2 end
+      from jsonb_array_elements(public.tutor_courses()) c
+      where 'tutor_course' = any(want) and (lower(coalesce(c->>'title', '')) like pat escape '\' or lower(coalesce(c->>'description', '')) like pat escape '\'
+                                            or lower(coalesce(c->>'tutor_name', '')) like pat escape '\')
+      order by 6, 3 limit lim) b
+    union all
+    select * from (
+      select 'competition'::text, c.id::text, c.title, concat_ws(' · ', nullif(c.kind, ''), nullif(c.subject, '')), '#competition/' || c.id::text,
+             case when lower(c.title) like pat escape '\' then 1 else 2 end
+      from public.competitions c
+      where 'competition' = any(want) and c.status <> 'draft' and public.competition_visible(c.id)
+        and (lower(c.title) like pat escape '\' or lower(coalesce(c.summary, '')) like pat escape '\' or lower(coalesce(c.subject, '')) like pat escape '\')
+      order by 6, 3 limit lim) d
+    union all
+    select * from (
+      select 'book'::text, b.id, b.title, concat_ws(' · ', b.kind, b.subject, 'grade ' || b.grade, nullif(b.source, '')), '#library',
+             case when lower(b.title) like pat escape '\' then 1 else 2 end
+      from public.library_books b
+      where 'book' = any(want) and b.published
+        and (lower(b.title) like pat escape '\' or lower(b.subject) like pat escape '\' or lower(b.source) like pat escape '\')
+      order by 6, 3 limit lim) e
+    union all
+    select * from (
+      select 'school'::text, s.id::text, s.name, concat_ws(' · ', nullif(s.city, ''), nullif(s.region, '')), '#s/' || s.slug,
+             case when lower(s.name) like pat escape '\' or lower(s.name_am) like pat escape '\' then 1 else 2 end
+      from public.schools s
+      where 'school' = any(want) and s.status = 'active'
+        and (lower(s.name) like pat escape '\' or lower(s.name_am) like pat escape '\' or lower(s.city) like pat escape '\' or lower(s.region) like pat escape '\')
+      order by 6, 3 limit lim) f
+    union all
+    select * from (
+      select 'club'::text, k.id::text, k.name, k.kind, '#community/' || k.slug,
+             case when lower(k.name) like pat escape '\' or lower(k.name_am) like pat escape '\' then 1 else 2 end
+      from public.communities k
+      where 'club' = any(want) and k.status = 'active' and k.visibility = 'public'
+        and (lower(k.name) like pat escape '\' or lower(k.name_am) like pat escape '\' or lower(k.description) like pat escape '\')
+      order by 6, 3 limit lim) g
+  ) r
+  order by r.rank, r.title, r.ref
+  limit lim;
+end $$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array['my_ungraded_count()', 'my_ungraded(integer)', 'report_cards_for(uuid,uuid)'] loop
+    execute format('revoke all on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated, service_role', f);
+  end loop;
+end $$;
 
 -- Check: this should say 93.
 select count(*) as tables_found from information_schema.tables
