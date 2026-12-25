@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (42 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (43 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 97.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -10659,6 +10659,11 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.my_course_fees() from public, anon;
 grant execute on function public.my_course_fees() to authenticated, service_role;
+
+-- >>> 20270116130000_askolar_notice_date.sql
+-- A notice is dated with the day it is where the schools are. The default followed the server's clock (UTC), so a notice posted between
+-- midnight and three in the morning in Ethiopia was dated the day before, and sat below notices posted earlier. Safe to run again.
+alter table public.news alter column date set default ((now() at time zone 'Africa/Addis_Ababa')::date);
 
 -- Check: this should say 97.
 select count(*) as tables_found from information_schema.tables
