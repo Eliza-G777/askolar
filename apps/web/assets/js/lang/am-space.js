@@ -249,6 +249,6 @@ Object.assign(STEM.i18n.dict, {
   'That request was already answered': 'ያ ጥያቄ አስቀድሞ ምላሽ አግኝቷል',
   'This tutor is not taking new students now': 'ይህ አስጠኚ አሁን አዲስ ተማሪ አይቀበልም',
 });
-STEM.AM_PATTERNS.push([/^(.+) asks for a tutor$/, 'የ$1 የአስጠኚ ጥያቄ'], [/^Your request to (.+) was sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ ተልኳል።'], [/^Your request to (.+) was not sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ አልተላከም።']);
+STEM.AM_PATTERNS.push([/^(.+) asks for a tutor$/, 'የ$1 የአስጠኚ ጥያቄ'], [/^(.+): an assignment was marked$/, '$1፦ የክፍል ሥራ ተመርምሯል'], [/^Your request to (.+) was sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ ተልኳል።'], [/^Your request to (.+) was not sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ አልተላከም።']);
 STEM.AM_PATTERNS.push([/^(\d+) payments? to confirm$/, '$1 የሚያረጋግጡት ክፍያዎች'], [/^Fee for (.+)$/, 'የ$1 ክፍያ'], [/^(\d+) in the room$/, '$1 በክፍሉ ውስጥ']);
 })();

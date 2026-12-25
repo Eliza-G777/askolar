@@ -247,7 +247,11 @@ const demo = s => {
 // The demo copies what the live database does by itself: notifications and audit entries after certain actions
 const demoTriggers = s => {
   const { db } = s._space, me = () => s._space.me(), wrap = (name, after) => { const f = s[name]; if (typeof f !== 'function') return; s[name] = async (...a) => { const before = JSON.parse(JSON.stringify(db())); const r = await f.apply(s, a); try { after(a, r, before); s._space.save(); } catch (e) { console.warn(e); } return r; }; };
-  wrap('gradeSubmission', ([id]) => { const x = (db().submissions || []).find(y => y.id === id); if (!x) return; const asg = (db().assignments || []).find(y => y.id === x.assignment_id); STEM.demoNotify(x.user_id, 'assignment.marked', 'Your assignment was marked', asg ? asg.title : '', '#assignment-' + x.assignment_id); });
+  wrap('gradeSubmission', ([id], r, before) => { const x = (db().submissions || []).find(y => y.id === id); if (!x) return; const asg = (db().assignments || []).find(y => y.id === x.assignment_id); STEM.demoNotify(x.user_id, 'assignment.marked', 'Your assignment was marked', asg ? asg.title : '', '#assignment-' + x.assignment_id);
+    // their linked parents, by first name only, and only when the mark changed
+    const old = (before.submissions || []).find(y => y.id === id); if (old && old.grade === x.grade) return;
+    const first = String((((db().users || []).find(u => u.id === x.user_id) || {}).full_name) || '').trim().split(/\s+/)[0];
+    (db().guardianships || []).filter(g => g.student_id === x.user_id && g.status === 'active').forEach(g => STEM.demoNotify(g.guardian_id, 'family.mark', first + ': an assignment was marked', asg ? asg.title : '', '#my/family')); });
   wrap('savePost', ([p], id, before) => { if (p.id) return; const c = (db().classes || []).find(x => x.id === p.class_id); (db().class_members || []).filter(m => m.class_id === p.class_id && m.role === 'student' && m.user_id !== (me() || {}).id).forEach(m => STEM.demoNotify(m.user_id, 'class.post', 'New in ' + (c ? c.name : 'your class'), p.title || String(p.body || '').slice(0, 200), '#class-' + p.class_id)); });
   wrap('markSubmission', ([id, score, passed]) => { const x = (db().challenge_submissions || []).find(y => y.id === id); if (!x) return; const ch = (db().challenges || []).find(c => c.id === x.challenge_id); STEM.demoNotify(x.user_id, 'challenge.marked', passed ? 'Challenge passed' : 'Challenge marked', ch ? ch.title : '', ch ? '#class-' + ch.class_id : ''); });
   wrap('manageUsers', ([body], r, before) => {

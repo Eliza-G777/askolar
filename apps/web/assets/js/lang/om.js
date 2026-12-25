@@ -224,6 +224,6 @@ Object.assign(STEM.i18n.dicts.om, {
   'That request was already answered': 'Gaaffiin sun duraan deebii argateera',
   'This tutor is not taking new students now': 'Barsiisaan kun amma barattoota haaraa hin fudhatu',
 });
-STEM.OM_PATTERNS.push([/^(.+) asks for a tutor$/, 'Gaaffii barsiisaa kan $1'], [/^Your request to (.+) was sent\.$/, 'Gaaffiin kee gara $1 ergameera.'], [/^Your request to (.+) was not sent\.$/, 'Gaaffiin kee gara $1 hin ergamne.']);
+STEM.OM_PATTERNS.push([/^(.+) asks for a tutor$/, 'Gaaffii barsiisaa kan $1'], [/^(.+): an assignment was marked$/, '$1: hojiin sirreeffameera'], [/^Your request to (.+) was sent\.$/, 'Gaaffiin kee gara $1 ergameera.'], [/^Your request to (.+) was not sent\.$/, 'Gaaffiin kee gara $1 hin ergamne.']);
 STEM.OM_PATTERNS.push([/^(\d+) payments? to confirm$/, 'Kaffaltiiwwan mirkaneessuu qabdu $1'], [/^Fee for (.+)$/, 'Kaffaltii $1 f'], [/^(\d+) in the room$/, 'Kutaa keessa $1']);
 })();

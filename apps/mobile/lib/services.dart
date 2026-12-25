@@ -630,16 +630,27 @@ class DemoNotices implements NoticeSource {
       AppNotice(id: 'n2', title: 'New class post', body: 'Bring your calculator on Thursday.', link: '#my/academy', at: _now.subtract(const Duration(days: 1))),
       AppNotice(id: 'n3', title: 'Welcome to Askolar', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
     ];
+    // A parent's notices are about their child, by first name, and open the Family place.
+    _family = [
+      AppNotice(id: 'p1', title: 'Liya: an assignment was marked', body: 'Vectors quiz', link: '#my/family', at: _now.subtract(const Duration(hours: 3))),
+      AppNotice(id: 'p2', title: 'A report card is ready', body: 'Liya T. · Term 1', link: '#my/family', at: _now.subtract(const Duration(days: 1))),
+      AppNotice(id: 'p3', title: 'Welcome to Askolar', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
+    ];
   }
   final DateTime _now;
-  late List<AppNotice> _items;
+  late List<AppNotice> _items, _family;
   @override
   bool get isDemo => true;
   @override
-  Future<List<AppNotice>> load(Profile who) async => List.of(_items);
+  Future<List<AppNotice>> load(Profile who) async => List.of(who.role == 'parent' ? _family : _items);
   @override
   Future<void> markRead(Profile who, [List<String>? ids]) async {
-    _items = [for (final n in _items) (ids == null || ids.isEmpty || ids.contains(n.id)) ? n.asRead() : n];
+    List<AppNotice> read(List<AppNotice> all) => [for (final n in all) (ids == null || ids.isEmpty || ids.contains(n.id)) ? n.asRead() : n];
+    if (who.role == 'parent') {
+      _family = read(_family);
+    } else {
+      _items = read(_items);
+    }
   }
 }
 

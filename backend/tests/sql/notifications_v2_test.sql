@@ -208,6 +208,7 @@ do $$ begin if (select count(*) from public.notification_templates where templat
 \i supabase/migrations/20270101120000_askolar_notifications_v2.sql
 -- a later migration adds a kind to notification_group: put the newest version back, so later tests see it
 \i supabase/migrations/20270106120000_askolar_tutor_parent_ok.sql
+\i supabase/migrations/20270107120000_askolar_parent_marks.sql
 do $$ begin
   if (select count(*) from public.notification_templates where template in ('assignment_marked', 'handoff_computer')) <> 6 then raise exception 'TEST FAILED: running the migration again changed the seed texts'; end if;
   if coalesce((select value from public.app_settings where key = 'push_enabled'), 'null'::jsonb) <> 'false'::jsonb then raise exception 'TEST FAILED: running the migration again changed the push switch'; end if;

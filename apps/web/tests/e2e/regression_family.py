@@ -84,6 +84,25 @@ async def main():
         check('#my/family' in pg.url, 'a parent\'s School opens the family space')
         await logout()
 
+        # a linked parent is told when a child's work is marked (first name only), and not for an unchanged mark
+        told = await pg.evaluate("""async () => {
+          const k = Object.keys(localStorage).find(x => x.startsWith('dscDemoDB')), d = JSON.parse(localStorage.getItem(k));
+          const parent = d.users.find(u => u.username === 'almazk2'), kid = d.users.find(u => u.username === 'hana');
+          const sub = d.submissions.find(s => s.user_id === kid.id); if (!sub) return { none: true };
+          (d.guardianships = d.guardianships || []).push({ guardian_id: parent.id, student_id: kid.id, relation: 'parent', status: 'active' });
+          localStorage.setItem(k, JSON.stringify(d)); return { parent: parent.id, sub: sub.id, grade: sub.grade, first: kid.full_name.split(' ')[0] };
+        }""")
+        check(not told.get('none'), 'the demo has a hand-in to mark')
+        if not told.get('none'):
+            await pg.reload(); await pg.wait_for_timeout(1200)
+            await login('teacher', 'teacher123')
+            mark = (told['grade'] or 0) + 1
+            await pg.evaluate(f"STEM.store.gradeSubmission('{told['sub']}', {mark}, 'Good')"); await pg.wait_for_timeout(300)
+            await pg.evaluate(f"STEM.store.gradeSubmission('{told['sub']}', {mark}, 'Good')"); await pg.wait_for_timeout(300)
+            got = await pg.evaluate("id => { const k = Object.keys(localStorage).find(x => x.startsWith('dscDemoDB')); return JSON.parse(localStorage.getItem(k)).notifications.filter(n => n.user_id === id && n.kind === 'family.mark').map(n => n.title); }", told['parent'])
+            check(got == [f"{told['first']}: an assignment was marked"], f'the parent is told once, by first name ({got})')
+            await logout()
+
         # a new Google account: chooses a role, then lands in its space with no product picker
         await pg.evaluate("""(() => { const k = Object.keys(localStorage).find(x => x.startsWith('dscDemoDB')); const d = JSON.parse(localStorage.getItem(k));
           d.users.push({ id: 'g-2', username: 'liya.g', password: 'google-only-123', full_name: 'Liya Kebede', role: 'pending', via: 'google', interests: null, created_at: new Date().toISOString() });

@@ -668,6 +668,19 @@ void noticeTests() {
       await src.markRead(me);
       expect((await src.load(me)).where((n) => !n.read).length, 0);
     });
+
+    test('a parent gets notices about the child, not a student\'s own', () async {
+      const mum = Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
+      const me = Profile(id: 'd', username: 'd', fullName: 'D', role: 'student');
+      final src = DemoNotices();
+      final got = await src.load(mum);
+      expect(got.map((n) => n.title), contains('Liya: an assignment was marked'));
+      expect(got.map((n) => n.title), isNot(contains('Your assignment was marked')));
+      expect(got.where((n) => !n.read).every((n) => n.link == '#my/family'), isTrue);
+      await src.markRead(mum);
+      expect((await src.load(mum)).where((n) => !n.read), isEmpty);
+      expect((await src.load(me)).where((n) => !n.read).length, 2);   // the student's are untouched
+    });
   });
 }
 
