@@ -49,7 +49,7 @@ for (const p of people) {
     app_metadata: { brana: true, askolar_demo: p.ref }, user_metadata: { username: p.username, full_name: p.name, grade: p.grade || '' } }) });
   console.log(`made          ${p.username}  ${pw}  (${p.role}, ${p.school})`);
 }
-if (apply) console.log('\nKeep these passwords: they are not shown again. Now run supabase/demo/load_demo_schools.sql to put the people in their schools.');
+if (apply) console.log('\nKeep these passwords: they are not shown again. Now run backend/supabase/demo/load_demo_schools.sql to put the people in their schools.');
 }
 // Ends by itself (process.exit while a request is still closing crashes Node on Windows)
 main().catch(e => { console.error(e.message); process.exitCode = 1; });

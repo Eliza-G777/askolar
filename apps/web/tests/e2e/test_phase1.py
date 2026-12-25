@@ -1,6 +1,6 @@
 """Askolar Phase 1 in demo mode: product menus and pages, old links, Amharic, labs loading on first use,
 notifications, reports and moderation, the audit log, product switches and age groups.
-Run through tests/e2e/run_all.py (it starts a local server), or set BRANA_URL and run this file."""
+Run through apps/web/tests/e2e/run_all.py (it starts a local server), or set BRANA_URL and run this file."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 from localonly import local_only

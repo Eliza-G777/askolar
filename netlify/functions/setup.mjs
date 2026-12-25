@@ -95,7 +95,7 @@ const handler = async (req) => {
   const username = slug(b.username), full_name = String(b.full_name || '').trim().slice(0, 80), password = String(b.password || '');
   if (!username) return json({ error: 'Choose a username (letters and numbers).' }, 400);
   if (password.length < 6) return json({ error: 'The password must have at least 6 characters.' }, 400);
-  if (!(await tableOk('profiles'))) { const why = await tableWhy('profiles'); const ref = (/^https:\/\/([a-z0-9-]+)\.supabase\.co$/.exec(URL_) || [])[1] || '?'; return json({ error: `The database is not ready in Supabase project "${ref}" (${why}). Run supabase/ALL_IN_ONE.sql in the SQL Editor of THAT project; the last result must say tables_found = 40.` }, 400); }
+  if (!(await tableOk('profiles'))) { const why = await tableWhy('profiles'); const ref = (/^https:\/\/([a-z0-9-]+)\.supabase\.co$/.exec(URL_) || [])[1] || '?'; return json({ error: `The database is not ready in Supabase project "${ref}" (${why}). Run backend/supabase/ALL_IN_ONE.sql in the SQL Editor of THAT project; the last result must say tables_found = 40.` }, 400); }
 
   const email = `${username}@${DOMAIN}`;
   let users; try { users = await listAuthUsers(); } catch (e) { return json({ error: 'Supabase rejected the service_role key. Copy it again from Supabase → Project Settings → API Keys (Legacy) and redeploy.' }, 400); }

@@ -1,8 +1,8 @@
-"""Askolar 3.2, stage 2: the Competition Arena in the browser demo (it copies the database rules, which tests/sql/arena_test.sql checks):
+"""Askolar 3.2, stage 2: the Competition Arena in the browser demo (it copies the database rules, which backend/tests/sql/arena_test.sql checks):
 the public page of the sample cup, joining in one step after sign-up, entering for a person / club / school, teams a teacher confirms,
 shuffled quiz order, a lab challenge, rubric judging that skips your own school, results + certificates + prizes in one step, "Our wins",
 the QR poster, the share picture, the CSV, and phone layouts.
-    python3 tests/e2e/regression_arena.py
+    python3 apps/web/tests/e2e/regression_arena.py
 """
 import asyncio, os, re, sys, json
 from playwright.async_api import async_playwright

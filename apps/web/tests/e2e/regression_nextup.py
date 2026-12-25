@@ -1,4 +1,4 @@
-# Askolar 3.4, Phase 1 part (d): "Next up" at the top of each home. Run through tests/e2e/run_all.py (demo mode).
+# Askolar 3.4, Phase 1 part (d): "Next up" at the top of each home. Run through apps/web/tests/e2e/run_all.py (demo mode).
 # The live side of the store function is checked against a fake database by fixtures/nextup_live.cjs.
 import os, asyncio, subprocess, pathlib
 from playwright.async_api import async_playwright

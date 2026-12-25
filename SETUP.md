@@ -2,7 +2,7 @@
 
 Askolar runs in **demo mode** only on your own computer (localhost). On the live site it always uses the database. You need free accounts on **GitHub**, **Netlify** and **Supabase**.
 
-You never need to edit `assets/js/config.js`. All settings go into Netlify.
+You never need to edit `apps/web/assets/js/config.js`. All settings go into Netlify.
 
 > **Moving from the Brana STEM repository?** Keep the **same Supabase project**, so every existing account, class and result stays. Use the **same `LOGIN_DOMAIN`** value as before (`dangila-stem.netlify.app`): usernames are turned into `username@LOGIN_DOMAIN`, so a different value would stop existing students logging in. Then follow steps 1 to 5. The database update (step 2) only adds things.
 
@@ -25,12 +25,12 @@ In **each** project:
 3. Bring the database up to date, in one of two ways:
 
 **A. Automatically with GitHub Actions (recommended).** In GitHub open **Settings → Environments** and create two environments, `staging` and `production`. In `production`, tick **Required reviewers** and add yourself (so production changes wait for a click). In each environment add the secret `SUPABASE_DB_URL`: in Supabase press **Connect** at the top, choose **Session pooler**, and copy the URI (put in the database password). Then:
-- Every push to `main` that changes `supabase/migrations` updates **staging** by itself.
+- Every push to `main` that changes `backend/supabase/migrations` updates **staging** by itself.
 - To update **production**: **Actions → Database migrations → Run workflow → production**, then approve it.
 
 The first run on a database that was set up by pasting `ALL_IN_ONE.sql` re-runs the first migration. That is safe: it was written to run again and keeps all data.
 
-**B. By hand.** **SQL Editor → New query**, paste **all** of `supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 88**. Safe to run again; run it again after every update that changes the database. It also turns on live updates: it adds the tables pages listen to into Supabase Realtime (on by default in every Supabase project; nothing to switch on).
+**B. By hand.** **SQL Editor → New query**, paste **all** of `backend/supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 88**. Safe to run again; run it again after every update that changes the database. It also turns on live updates: it adds the tables pages listen to into Supabase Realtime (on by default in every Supabase project; nothing to switch on).
 
 You do **not** need to create users in Supabase. The site does that.
 
@@ -98,7 +98,7 @@ Then:
 
 ## Improving the Amharic
 
-All Amharic text is in `assets/js/i18n.js`, in the list called `AM`, as `'English on screen': 'Amharic'`. Edit any line on GitHub to improve a translation, or add new lines. Text people type (notices, course and lab titles) shows as it was written. To show something in both languages, write it in both.
+All Amharic text is in `apps/web/assets/js/i18n.js`, in the list called `AM`, as `'English on screen': 'Amharic'`. Edit any line on GitHub to improve a translation, or add new lines. Text people type (notices, course and lab titles) shows as it was written. To show something in both languages, write it in both.
 
 ## About page, team and footer
 
@@ -183,11 +183,11 @@ Nothing here is needed to use the site; each part is off or uses a safe default 
 
 ## Updating the database safely (staging first, then production)
 
-Every database change is a new file in `supabase/migrations/`. Each one is written to run again, never deletes data, and keeps row-level security on. Nothing reaches production until you approve it.
+Every database change is a new file in `backend/supabase/migrations/`. Each one is written to run again, never deletes data, and keeps row-level security on. Nothing reaches production until you approve it.
 
 **The order, every time**
 1. Merge the change. GitHub's **Checks** run the SQL tests and the browser tests (**Actions → Checks**). Do not go on if they are red.
-2. **Staging:** **Actions → Database migrations → Run workflow → staging** (it also runs by itself on every push to `main` that changes migrations). Or paste `supabase/ALL_IN_ONE.sql` in the staging project's SQL Editor.
+2. **Staging:** **Actions → Database migrations → Run workflow → staging** (it also runs by itself on every push to `main` that changes migrations). Or paste `backend/supabase/ALL_IN_ONE.sql` in the staging project's SQL Editor.
 3. Try it on the staging site: open a public page while signed out (a tutor page, a competition page, certificate checking), then sign in as a student, a teacher and an admin. Check the thing that changed.
 4. **Production:** **Actions → Database migrations → Run workflow → production**, then approve it. If a migration says it briefly blocks writes (adding indexes does), run it when few people are online.
 
@@ -204,7 +204,7 @@ Use the number at the start of the file name of each migration you pasted by han
 
 **Backups.** **Supabase → Database → Backups.** Paid plans keep daily backups and can restore to a point in time; the free plan has no downloadable backups, so on the free plan export your data yourself (the Students page has CSV downloads) before every production update. Before a production migration, make sure a backup or an export from the same day exists. Check once that you know how to restore: restoring replaces the whole database, so practise on staging, not on production.
 
-**Recordings.** Class recordings made in the Tutor Studio are deleted after 30 days. Turn on **Database → Extensions → pg_cron** once, then run `supabase/migrations/20261228120000_askolar_studio.sql` again (or run `select public.purge_expired_files();` by hand now and then) so the clean-up is scheduled.
+**Recordings.** Class recordings made in the Tutor Studio are deleted after 30 days. Turn on **Database → Extensions → pg_cron** once, then run `backend/supabase/migrations/20261228120000_askolar_studio.sql` again (or run `select public.purge_expired_files();` by hand now and then) so the clean-up is scheduled.
 
 **Error reporting (optional, off by default).** To see crashes, add the Netlify variable `ERROR_REPORTING` with the value `on` and redeploy. Reports (kind of error, a short message with personal details cut out, file and line) go only to **Netlify → Logs → Functions** (search `[askolar-error]`). They hold no names, student work, messages or IP addresses. Remove the variable to turn it off.
 

@@ -3,7 +3,7 @@
 This folder packages the **Askolar website itself** as an Android and an iPhone app. Nothing in the website changes: `npm run bundle`
 copies it into `www/`, adds two script tags (the app shim and a bundled copy of the sign-in library) and Capacitor wraps `www/`.
 Because it is the same site, every page and every kind of person works, with one set of translations, tests and database rules.
-The Flutter app in `../mobile/` is untouched; Netlify hides this folder (`/capacitor/*` is a 404 on the website).
+The Flutter app in `../mobile/` is untouched; this folder is not part of the published website (Netlify publishes only `apps/web`).
 
 ## What the app shim does (`native/native.js` and `native/native.css`)
 Runs only inside the app. The website's own files are not edited.
@@ -26,7 +26,7 @@ launch with no signal can still use the settings saved on the last good visit. C
 
 ## Run it
 ```
-cd capacitor
+cd apps/capacitor
 npm ci
 npm run bundle          # website -> www/ (+ shim)
 npm run check           # every file the page asks for is there, no key-shaped secret got in

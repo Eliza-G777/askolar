@@ -1,4 +1,4 @@
-# Askolar 3.3, part 2: calmer homes and shorter menus. Run through tests/e2e/run_all.py.
+# Askolar 3.3, part 2: calmer homes and shorter menus. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

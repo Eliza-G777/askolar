@@ -1,5 +1,5 @@
 """Amharic and Afaan Oromoo text for the v3 screens (next action, trust badges, Focus mode, tutor courses, clubs, competitions) and for v3.1 (fees and payments, the live classroom).
-    python3 tests/e2e/regression_i18n_v3.py
+    python3 apps/web/tests/e2e/regression_i18n_v3.py
 """
 import asyncio, os, re, sys
 from playwright.async_api import async_playwright

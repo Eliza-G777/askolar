@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-/// One line of the shared route table (tools/routes.json, copied to assets/routes.json).
+/// One line of the shared route table (packages/contracts/routes.json, copied to assets/routes.json).
 /// The website checks the same table against its own pages, so a link means the same thing on both sides.
 class RouteEntry {
   const RouteEntry({required this.page, required this.pattern, this.params = const [], this.app, this.view, this.sample = ''});

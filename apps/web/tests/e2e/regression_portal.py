@@ -1,6 +1,6 @@
 """Every school equal, the schools list, the school portal for students, the interactive Labs menu,
 side menus with categories that open and close, wide pages and lab focus mode (demo store).
-    python3 tests/e2e/regression_portal.py
+    python3 apps/web/tests/e2e/regression_portal.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

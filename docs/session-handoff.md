@@ -1,6 +1,6 @@
 # One sign-in: how the app gives its login to website pages
 
-Status: option A is built in the Flutter app (`mobile/lib/handoff.dart`, `mobile/lib/screens/site_tab.dart`) and tested with fakes.
+Status: option A is built in the Flutter app (`apps/mobile/lib/handoff.dart`, `apps/mobile/lib/screens/site_tab.dart`) and tested with fakes.
 It has **not** been tried on a phone or against a real Supabase project. Option B is written down for later and not built.
 
 ## The problem
@@ -14,7 +14,7 @@ The website's login library (supabase-js) keeps its session in the page's `local
 When a website page opens inside the app, the app writes the person's login into that key, then (at most once per page address) reloads the
 page if the login was not there in time for the page's own start-up.
 
-Three rules, each with a test in `mobile/test/logic_test.dart`:
+Three rules, each with a test in `apps/mobile/test/logic_test.dart`:
 
 1. **Only our own address.** The page must be `https`, on the app's site host (`askolar.netlify.app` unless built with `SITE_URL`), with no user name
    in the address and no other port. `https://askolar.netlify.app@evil.example/`, `https://askolar.netlify.app.evil.example/`, `http://...`

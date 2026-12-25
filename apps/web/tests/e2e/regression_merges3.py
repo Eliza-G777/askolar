@@ -1,4 +1,4 @@
-# Askolar 3.3, part 3: one Notices page, one Clubs page, one place to start a class challenge, and the sign-up switches on the Askolar team's page. Run through tests/e2e/run_all.py.
+# Askolar 3.3, part 3: one Notices page, one Clubs page, one place to start a class challenge, and the sign-up switches on the Askolar team's page. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

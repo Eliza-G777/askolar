@@ -2,7 +2,7 @@
 gradebook and takes attendance; report cards are written, published and reach the student and a linked parent.
 Also: the Askolar team's overview and grouped menus, and labs per role (students keep progress and lab reports,
 teachers get class tools, visitors just use the labs).
-    python3 tests/e2e/regression_school_admin.py
+    python3 apps/web/tests/e2e/regression_school_admin.py
 """
 import asyncio, os, sys, datetime
 from playwright.async_api import async_playwright

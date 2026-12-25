@@ -2,10 +2,10 @@
 # Why it exists: from 2026-12-03 to 2026-12-25 every school address (/<school>) answered "301 to itself" for ever, because Netlify
 # ignores a trailing slash when it matches a rule, so the rule "/:school/" -> "/:school" also matched "/:school".
 # This test runs a small copy of Netlify's matching over sample addresses and fails on a redirect that leads back to itself.
-# Run through tests/e2e/run_all.py (or on its own: python tests/e2e/regression_redirects.py).
+# Run through apps/web/tests/e2e/run_all.py (or on its own: python apps/web/tests/e2e/regression_redirects.py).
 import json, pathlib, re, subprocess, sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+ROOT = pathlib.Path(__file__).resolve().parents[4]   # the repository: netlify.toml is here, and the published folder is named relative to it
 FAILS = []
 
 
@@ -132,6 +132,15 @@ console.log(JSON.stringify([run('/tana-demo/'), run('/tana-demo'), run('/'), run
         check(got == ['/tana-demo?a=1#h', None, None, None, '/assets?a=1#h'], f'the script takes a trailing slash off a one-word address and leaves the others alone ({got})')
     except FileNotFoundError:
         print('skip  node is not installed: the script itself was not run')
+
+# 5. the published folder holds the website and nothing else of the repository
+published = ROOT / PUBLISH
+top = sorted(p.name for p in published.iterdir() if not p.name.startswith('.'))
+allowed = {'index.html', '404.html', 'manifest.webmanifest', 'sw.js', 'sw.template.js', 'assets', 'content', 'share', 'tests'}
+check(PUBLISH != '.' and not [n for n in top if n not in allowed], f'the published folder {PUBLISH} holds only website files ({[n for n in top if n not in allowed]})')
+for p in ('/sw.template.js', '/tests/e2e/run_all.py', '/README.md', '/package.json', '/CHANGELOG.md'):
+    st, to, steps = resolve(p)
+    check(st == 404, f'{p} is never served (status {st})')
 
 print('FAILED: %d' % len(FAILS) if FAILS else 'all checks passed')
 sys.exit(1 if FAILS else 0)

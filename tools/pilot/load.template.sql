@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Askolar demo schools: LOADS DEMO DATA INTO THE DATABASE YOU RUN IT ON. Made by tools/build_pilot.py; do not edit.
 --
---  • Nothing runs this file by itself: it is not a migration. Read supabase/demo/README.md first.
+--  • Nothing runs this file by itself: it is not a migration. Read backend/supabase/demo/README.md first.
 --  • It needs the migrations 20261220120000_askolar_pilot.sql and 20261221120000_askolar_community.sql.
 --  • Safe to run again: every row has a fixed id. Running it again restores the demo's words and moves its dates
 --    to this week. It never touches a school or an account that is not marked as a demo.

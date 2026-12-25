@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Security tests for the BranaSpace foundation (Phase 1).
 -- Each check signs in as one person and tries something. A check that should be refused
--- fails the whole run if it is allowed. Run by tests/run_sql_tests.sh.
+-- fails the whole run if it is allowed. Run by backend/tests/run_sql_tests.sh.
 -- =====================================================================
 \set ON_ERROR_STOP on
 reset role;

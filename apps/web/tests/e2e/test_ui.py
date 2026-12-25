@@ -1,6 +1,6 @@
 """Askolar UI foundation in demo mode: the app shell (sidebar, product switcher, search, breadcrumbs),
 the menus for each role, every dashboard section, the five product landing pages and the home page.
-Run through tests/e2e/run_all.py, or set BRANA_URL and run this file."""
+Run through apps/web/tests/e2e/run_all.py, or set BRANA_URL and run this file."""
 import asyncio, os
 from playwright.async_api import async_playwright
 from localonly import local_only

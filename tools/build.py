@@ -1,13 +1,14 @@
 """Builds the generated files. Run after adding or changing a simulation or any site file:
     python3 tools/build.py
-1. assets/js/sims/index.js: the list of built-in simulations (id, subject, title, level, blurb). The site shows
+1. apps/web/assets/js/sims/index.js: the list of built-in simulations (id, subject, title, level, blurb). The site shows
    lab cards and menus from this list straight away, and downloads a simulation's code only when it is opened.
-2. sw.js: the offline app's list of files to keep (from sw.template.js).
+2. apps/web/sw.js: the offline app's list of files to keep (from apps/web/sw.template.js).
 """
 import hashlib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SIMS = ROOT / 'assets' / 'js' / 'sims'
+WEB = ROOT / 'apps' / 'web'          # the website: the folder Netlify publishes
+SIMS = WEB / 'assets' / 'js' / 'sims'
 STR = r"""('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`|-?\d+(?:\.\d+)?)"""
 
 def js_value(tok):
@@ -47,15 +48,15 @@ def sims_index():
 def service_worker():
     files = ['/', '/index.html', '/manifest.webmanifest', '/404.html']
     for d in ('assets', 'content'):
-        for p in sorted((ROOT / d).rglob('*')):
+        for p in sorted((WEB / d).rglob('*')):
             if p.is_file() and p.suffix in ('.js', '.css', '.json', '.png', '.svg'):
-                files.append('/' + p.relative_to(ROOT).as_posix())
+                files.append('/' + p.relative_to(WEB).as_posix())
     h = hashlib.sha1()
     for f in files[1:]:
-        h.update((ROOT / f.lstrip('/')).read_bytes())
+        h.update((WEB / f.lstrip('/')).read_bytes())
     version = h.hexdigest()[:10]
-    tpl = (ROOT / 'sw.template.js').read_text()
-    (ROOT / 'sw.js').write_text(newline='\n', encoding='utf-8', data=tpl.replace("'__VERSION__'", json.dumps(version)).replace("'__FILES__'", json.dumps(files, indent=1)))
+    tpl = (WEB / 'sw.template.js').read_text()
+    (WEB / 'sw.js').write_text(newline='\n', encoding='utf-8', data=tpl.replace("'__VERSION__'", json.dumps(version)).replace("'__FILES__'", json.dumps(files, indent=1)))
     print('sw.js version', version, 'files', len(files))
 
 if __name__ == '__main__':

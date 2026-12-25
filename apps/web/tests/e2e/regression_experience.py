@@ -1,5 +1,5 @@
 """Askolar 2.0b and 2.0c: role home pages, the Journey, activities with steps (built, done, marked) and the AI helper (demo store).
-    python3 tests/e2e/regression_experience.py
+    python3 apps/web/tests/e2e/regression_experience.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

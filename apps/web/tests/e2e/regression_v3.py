@@ -1,5 +1,5 @@
 """v3 interface: a next action on the home of parents, tutors and the Askolar team, trust badges, and Focus mode in the lecture theatre.
-    python3 tests/e2e/regression_v3.py
+    python3 apps/web/tests/e2e/regression_v3.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

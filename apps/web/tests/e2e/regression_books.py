@@ -1,4 +1,4 @@
-# The book library (#books): Ethiopian textbooks, national exam information and free guides; links only. Run through tests/e2e/run_all.py.
+# The book library (#books): Ethiopian textbooks, national exam information and free guides; links only. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

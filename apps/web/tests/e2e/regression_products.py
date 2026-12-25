@@ -2,7 +2,7 @@
 Every product dropdown for a visitor, a student, a teacher, a tutor, a parent and a school admin: the group names and their order,
 the size limits, plain words, one name for one page, and that every link opens a real page. Then the six front doors, the share pages,
 the poster and its QR code, signing up from a door, products that work alone, the account menu and the phone bar.
-    python3 tests/e2e/regression_products.py
+    python3 apps/web/tests/e2e/regression_products.py
 """
 import asyncio, json, os, re, sys, urllib.request
 from playwright.async_api import async_playwright

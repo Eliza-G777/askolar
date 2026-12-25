@@ -83,8 +83,8 @@ footer.site{background:var(--foot)}
 .skinopt[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
 .skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}''')
-(ROOT / 'assets' / 'css' / 'askolar.css').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')
+(ROOT / 'apps' / 'web' / 'assets' / 'css' / 'askolar.css').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')
 import json
-(ROOT / 'assets' / 'js' / 'skins.js').write_text('/* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */\nSTEM.SKINS = ' + json.dumps(
+(ROOT / 'apps' / 'web' / 'assets' / 'js' / 'skins.js').write_text('/* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */\nSTEM.SKINS = ' + json.dumps(
   {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k != 'classic' else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n', encoding='utf-8', newline='\n')
 print('skins:', ', '.join(ORDER))

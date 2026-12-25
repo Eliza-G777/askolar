@@ -1,5 +1,5 @@
 /* Fees and payments for tutor courses (phase 14, v3.1). LIVE: the database decides who has paid and what a fee closes, see
-   supabase/migrations/*_askolar_payments.sql; online checkout goes through the Netlify function /api/pay, which asks the
+   backend/supabase/migrations/*_askolar_payments.sql; online checkout goes through the Netlify function /api/pay, which asks the
    payment provider itself before the database is told "paid". DEMO: this browser copies the same rules, and says it is a demo:
    no money moves, and the "online" way is a stand-in that a person confirms by hand. */
 (() => {

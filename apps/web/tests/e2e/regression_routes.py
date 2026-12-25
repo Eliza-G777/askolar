@@ -1,12 +1,12 @@
-# Askolar 3.4, Phase 1 part (a): the shared route table (tools/routes.json) matches the website's real pages.
+# Askolar 3.4, Phase 1 part (a): the shared route table (packages/contracts/routes.json) matches the website's real pages.
 # The phone app reads a copy of this table, so a link in a notification, a poster or a message opens the same place in both.
-# Run through tests/e2e/run_all.py.
+# Run through apps/web/tests/e2e/run_all.py.
 import os, re, json, asyncio, pathlib
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
-ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-TABLE = json.loads((ROOT / 'tools' / 'routes.json').read_text(encoding='utf-8'))
-APPCOPY = ROOT / 'mobile' / 'assets' / 'routes.json'
+ROOT = pathlib.Path(__file__).resolve().parents[4]   # the repository
+TABLE = json.loads((ROOT / 'packages' / 'contracts' / 'routes.json').read_text(encoding='utf-8'))
+APPCOPY = ROOT / 'apps' / 'mobile' / 'assets' / 'routes.json'
 R = TABLE['routes']
 
 async def main():
@@ -74,13 +74,13 @@ async def main():
 
     # 3. every link a notification can carry opens a known place (not just the catch-all)
     links = set()
-    for f in sorted((ROOT / 'supabase' / 'migrations').glob('*.sql')):
+    for f in sorted((ROOT / 'backend' / 'supabase' / 'migrations').glob('*.sql')):
         for m in re.finditer(r"'(#[A-Za-z0-9/_.-]+)'", f.read_text(encoding='utf-8')):
             t = m.group(1)
             if re.fullmatch(r'#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}', t) or t[-1] in '-/': continue   # colours; prefixes are handled below
             links.add(t)
     prefixes = set()
-    for f in sorted((ROOT / 'supabase' / 'migrations').glob('*.sql')):
+    for f in sorted((ROOT / 'backend' / 'supabase' / 'migrations').glob('*.sql')):
         for m in re.finditer(r"'(#[a-z][A-Za-z0-9/_.-]*[-/])'\s*\|\|", f.read_text(encoding='utf-8')):
             prefixes.add(m.group(1))
     UID = '0b9f6a52-1111-4222-8333-444455556666'

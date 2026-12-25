@@ -1,4 +1,4 @@
-# Error reporting (stage 4): off by default, scrubbed when on. Run through tests/e2e/run_all.py.
+# Error reporting (stage 4): off by default, scrubbed when on. Run through apps/web/tests/e2e/run_all.py.
 import os, json, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

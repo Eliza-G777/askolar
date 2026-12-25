@@ -1,6 +1,6 @@
 """Clubs and the community feed: joining, posting, replies, events, moderation, reports, and what visitors, other
-schools and non-members can never see (demo store, which copies the database rules; those are in tests/sql/community_test.sql).
-    python3 tests/e2e/regression_community.py
+schools and non-members can never see (demo store, which copies the database rules; those are in backend/tests/sql/community_test.sql).
+    python3 apps/web/tests/e2e/regression_community.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

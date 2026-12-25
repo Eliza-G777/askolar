@@ -1,5 +1,5 @@
 # Askolar 3.4, Phase 1 part (c): notification settings, "open this page on my computer", and the language that follows the account.
-# Run through tests/e2e/run_all.py (demo mode). The live side is checked against a fake database by fixtures/notify_live.cjs.
+# Run through apps/web/tests/e2e/run_all.py (demo mode). The live side is checked against a fake database by fixtures/notify_live.cjs.
 import os, asyncio, subprocess, pathlib
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

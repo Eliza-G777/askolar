@@ -1,5 +1,5 @@
 # Askolar 3.3, part 4: screen fixes found in the review (challenge card padding, readable avatars, one school badge, calendar rows, settings text).
-# Run through tests/e2e/run_all.py.
+# Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

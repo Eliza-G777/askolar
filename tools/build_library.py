@@ -1,6 +1,6 @@
 """Builds the book library from tools/library/books.json (the one place to edit):
 1. assets/js/space/library-data.js: the list the browser demo and the offline fallback use.
-2. supabase/migrations/20261231120000_askolar_library_books.sql: the table, its rules and the same rows (rerunnable).
+2. backend/supabase/migrations/20261231120000_askolar_library_books.sql: the table, its rules and the same rows (rerunnable).
     python3 tools/build_library.py     (then python3 tools/build.py and python3 tools/build_sql.py)
 Askolar links to official sources; it does not host the books. Every link must start with https://."""
 import json, pathlib, re, sys
@@ -13,7 +13,7 @@ for b in src:
     if b['kind'] not in KINDS or not re.match(r'^https://\S+$', b['url']) or b['how'] not in ('file', 'portal') or not re.match(r'^[a-z-]+$', b['subject']) or not re.match(r'^[A-Z]{2,3}$', b['country']):
         sys.exit('Bad book: ' + b['id'])
 rows = [dict(b, position=i + 1) for i, b in enumerate(src)]
-(ROOT / 'assets' / 'js' / 'space' / 'library-data.js').write_text(
+(ROOT / 'apps' / 'web' / 'assets' / 'js' / 'space' / 'library-data.js').write_text(
     '/* Made by tools/build_library.py from tools/library/books.json: do not edit by hand. Links to official sources; Askolar does not host the books. */\nSTEM.BOOKS = '
     + json.dumps(rows, ensure_ascii=False, indent=1) + ';\n', encoding='utf-8', newline='\n')
 q = lambda s: "'" + str(s).replace("'", "''") + "'"
@@ -58,5 +58,5 @@ on conflict (id) do update set country = excluded.country, kind = excluded.kind,
   lang = excluded.lang, source = excluded.source, url = excluded.url, how = excluded.how, checked = excluded.checked, note = excluded.note, position = excluded.position;
 notify pgrst, 'reload schema';
 """
-(ROOT / 'supabase' / 'migrations' / '20261231120000_askolar_library_books.sql').write_text(sql, encoding='utf-8', newline='\n')
+(ROOT / 'backend' / 'supabase' / 'migrations' / '20261231120000_askolar_library_books.sql').write_text(sql, encoding='utf-8', newline='\n')
 print(f'{len(rows)} books')

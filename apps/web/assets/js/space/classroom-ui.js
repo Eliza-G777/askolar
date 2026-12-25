@@ -1,7 +1,7 @@
 /* Live classroom (phase 15, v3.1): teach a lecture live in a video room, and join it.
    STEM.classroom.mount(box, { lid }) draws the panel on a lecture page; STEM.classroom.strip(el) puts "Class is live" first on a home page.
    The video room is Jitsi (open source). The database gives the room name only while a class is live and only to people who may
-   be in it (supabase/migrations/*_askolar_classroom.sql). The video call itself is not recorded by Askolar. A teacher can record the class
+   be in it (backend/supabase/migrations/*_askolar_classroom.sql). The video call itself is not recorded by Askolar. A teacher can record the class
    with the recorder (recorder.js): that recording stays with the course for 30 days. "Show to class", the whiteboard and low-bandwidth mode: studio-room.js. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;

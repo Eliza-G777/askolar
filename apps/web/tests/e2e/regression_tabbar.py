@@ -1,5 +1,5 @@
 # Askolar 3.4, Phase 1: the phone bar is the same five places for each kind of person, in the same order
-# (Home first, Me last), with badges for waiting work. Run through tests/e2e/run_all.py.
+# (Home first, Me last), with badges for waiting work. Run through apps/web/tests/e2e/run_all.py.
 import os, re, asyncio, pathlib
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
@@ -78,10 +78,10 @@ async def main():
         await pg.click('#tabbar a:nth-child(3)'); await pg.wait_for_timeout(700)
         ok(await pg.evaluate("document.body.classList.contains('sideopen')"), 'student: tapping the place you are already in opens its menu')
         await ctx.close()
-        # the app's labels are the same words (mobile/lib/i18n.dart, the `bar...` keys)
+        # the app's labels are the same words (apps/mobile/lib/i18n.dart, the `bar...` keys)
         ctx, pg = await open_as(None)
         table = await pg.evaluate("STEM.tabLabels"); waiting = await pg.evaluate("STEM.tabWaiting")
-        dart = (pathlib.Path(__file__).resolve().parents[2] / 'mobile' / 'lib' / 'i18n.dart').read_text(encoding='utf-8')
+        dart = (pathlib.Path(__file__).resolve().parents[4] / 'apps' / 'mobile' / 'lib' / 'i18n.dart').read_text(encoding='utf-8')
         rows = re.findall(r"'bar(?!Waiting)([A-Za-z]+)': \{Lang\.en: '([^']*)', Lang\.am: '([^']*)', Lang\.om: [\"']([^\"']*)[\"']\}", dart)
         ok(len(rows) == len(table) == 17, f'the app and the website both have 17 phone bar labels ({len(rows)}, {len(table)})')
         ok(all(table.get(en) == [en, am, om] for _, en, am, om in rows), 'every label is the same word in the app and on the website: ' + ', '.join(en for _, en, am, om in rows if table.get(en) != [en, am, om]))

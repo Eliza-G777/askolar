@@ -1,6 +1,6 @@
 """Tutor courses, phase 13: a tutor builds an online course, families ask for a place, only students with a place open it,
-a linked parent can end a place (demo store, which copies the database rules; those are in tests/sql/tutor_courses_test.sql).
-    python3 tests/e2e/regression_tutor_courses.py
+a linked parent can end a place (demo store, which copies the database rules; those are in backend/tests/sql/tutor_courses_test.sql).
+    python3 apps/web/tests/e2e/regression_tutor_courses.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

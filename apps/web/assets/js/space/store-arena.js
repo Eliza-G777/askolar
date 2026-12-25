@@ -1,5 +1,5 @@
 /* Askolar 3.2, stage 2: the Competition Arena, in the data layer.
-   LIVE: calls the database (supabase/migrations/*_askolar_arena.sql). A database without that update is not broken:
+   LIVE: calls the database (backend/supabase/migrations/*_askolar_arena.sql). A database without that update is not broken:
    every call that needs it falls back to what the older database can do, or says so in plain words.
    DEMO: this browser copies the same rules (public fields only, entering for a club or school, teams that a teacher confirms,
    lab challenges, rubric judging that skips your own school and club, prizes for people under 18 through school or parent,

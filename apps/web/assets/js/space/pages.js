@@ -17,7 +17,7 @@ const ICONS = STEM.PRODUCT_ICONS = {
   challenges: 'M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5',
   community: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20a6 6 0 0 1 12 0M15.5 14.2A5 5 0 0 1 21 19'
 };
-// every product has a drawn icon; STEM.hasIcon lets a test (tests/e2e/regression_polish.py) prove it
+// every product has a drawn icon; STEM.hasIcon lets a test (apps/web/tests/e2e/regression_polish.py) prove it
 STEM.hasIcon = n => !!(ICONS[n] || (STEM.UI_ICONS && STEM.UI_ICONS[n] && n !== 'dot'));
 const icon = id => `<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[id] || (STEM.UI_ICONS && STEM.UI_ICONS[id]) || ICONS.community}"/></svg>`;
 const am = () => STEM.i18n && STEM.i18n.lang === 'am';

@@ -1,7 +1,7 @@
 # Links that open the app
 
-One table says where every website address goes: `tools/routes.json` (78 lines). The website checks it against its own pages in
-`tests/e2e/regression_routes.py`. The phone app reads a copy, `mobile/assets/routes.json`, made by `python tools/build_mobile_assets.py`
+One table says where every website address goes: `packages/contracts/routes.json` (78 lines). The website checks it against its own pages in
+`apps/web/tests/e2e/regression_routes.py`. The phone app reads a copy, `apps/mobile/assets/routes.json`, made by `python tools/build_mobile_assets.py`
 (GitHub fails a push when the copy is out of date). The first line that matches an address wins.
 
 A line with an `app` field names a screen the app has itself (`learn`, `compete`, `competition`, `notifications`, `labs`, `books`, `account`,
@@ -30,6 +30,6 @@ I did not write placeholder files: a made-up fingerprint would be a file that lo
 
 ## Changing a route
 
-1. Edit `tools/routes.json` (a new page needs a line with a pattern and a sample; a new native screen also needs the app to handle its `app` name).
+1. Edit `packages/contracts/routes.json` (a new page needs a line with a pattern and a sample; a new native screen also needs the app to handle its `app` name).
 2. `python tools/build_mobile_assets.py`
-3. `python tests/e2e/run_all.py` and, in `mobile/`, `flutter test`.
+3. `python apps/web/tests/e2e/run_all.py` and, in `apps/mobile/`, `flutter test`.

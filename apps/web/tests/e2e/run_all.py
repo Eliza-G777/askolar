@@ -1,5 +1,5 @@
 """Runs every browser test against the site in demo mode.
-    python3 tests/e2e/run_all.py            (starts a local server on port 8770 if none is running)
+    python3 apps/web/tests/e2e/run_all.py            (starts a local server on port 8770 if none is running)
 Needs Python Playwright with Chromium:  pip install playwright && python -m playwright install chromium
 A test fails if it exits with an error, or prints a page error or an unexpected console error."""
 import os, pathlib, re, subprocess, sys, time, urllib.request

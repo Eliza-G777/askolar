@@ -1,12 +1,13 @@
 """Makes the share pages and share pictures for the six front doors (Askolar 3.2).
-    python3 tools/make_share.py            writes share/<product>.html (small pages that carry the share picture and open the door)
-    python3 tools/make_share.py --png      also draws assets/share/<product>.png (1200x630) with Playwright (pip install playwright; playwright install chromium)
+    python3 tools/make_share.py            writes apps/web/share/<product>.html (small pages that carry the share picture and open the door)
+    python3 tools/make_share.py --png      also draws apps/web/assets/share/<product>.png (1200x630) with Playwright (pip install playwright; playwright install chromium)
 Set ASKOLAR_SITE to the site's address if it is not https://askolar.netlify.app (it goes into og:image and og:url).
 A chat app or social site reads the og: tags of /share/<product>.html; people who open the page are sent on to the door.
 The single-page app cannot give each address its own tags, so this is the way each product gets its own picture."""
 import html, os, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+WEB = ROOT / 'apps' / 'web'          # the website: the folder Netlify publishes
 SITE = os.environ.get('ASKOLAR_SITE', 'https://askolar.netlify.app').rstrip('/')
 # id, route, name, colour, headline, line
 DOORS = [
@@ -42,20 +43,20 @@ body:after{content:"";position:absolute;right:-120px;top:-120px;width:520px;heig
 <p class="k">ASKOLAR · %(n)s</p><h1>%(h)s</h1><p>%(l)s</p><div class="f">English · አማርኛ · Afaan Oromoo</div>'''
 
 def main():
-    (ROOT / 'share').mkdir(exist_ok=True)
+    (WEB / 'share').mkdir(exist_ok=True)
     for d in DOORS:
-        (ROOT / 'share' / f'{d[0]}.html').write_text(page(d), encoding='utf-8')
-    print('wrote', len(DOORS), 'share pages in share/')
+        (WEB / 'share' / f'{d[0]}.html').write_text(page(d), encoding='utf-8')
+    print('wrote', len(DOORS), 'share pages in apps/web/share/')
     if '--png' in sys.argv:
         from playwright.sync_api import sync_playwright
-        (ROOT / 'assets' / 'share').mkdir(parents=True, exist_ok=True)
+        (WEB / 'assets' / 'share').mkdir(parents=True, exist_ok=True)
         with sync_playwright() as p:
             b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1200, 'height': 630})
             for i, route, name, color, head, line in DOORS:
                 pg.set_content(CARD % {'c': color, 'n': html.escape(name.upper()), 'h': html.escape(head), 'l': html.escape(line)})
-                pg.screenshot(path=str(ROOT / 'assets' / 'share' / f'{i}.png'))
+                pg.screenshot(path=str(WEB / 'assets' / 'share' / f'{i}.png'))
             b.close()
-        print('wrote', len(DOORS), 'pictures in assets/share/')
+        print('wrote', len(DOORS), 'pictures in apps/web/assets/share/')
 
 if __name__ == '__main__':
     main()

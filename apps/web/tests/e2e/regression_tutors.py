@@ -2,7 +2,7 @@
 a student asks for online sessions (never in person), a parent asks for in-person ones; the tutor accepts, they write
 to each other, and the student leaves a review. Also: Studio is now Labs, each person lands on their own home after
 logging in, schools have their own login page, and the phone tab bar follows the product.
-    python3 tests/e2e/regression_tutors.py
+    python3 apps/web/tests/e2e/regression_tutors.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

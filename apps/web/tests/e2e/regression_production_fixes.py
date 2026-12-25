@@ -1,4 +1,4 @@
-# Earlier phase test, kept as a regression check for Askolar. Run through tests/e2e/run_all.py.
+# Earlier phase test, kept as a regression check for Askolar. Run through apps/web/tests/e2e/run_all.py.
 import os
 B=os.environ.get('BRANA_URL','http://localhost:8770/')
 import asyncio

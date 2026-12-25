@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Askolar demo schools: DELETES every demo school, everything in it, and the demo accounts. It cannot be undone
--- (but supabase/demo/load_demo_schools.sql puts the demo back). Run by hand only; see supabase/demo/README.md.
+-- (but backend/supabase/demo/load_demo_schools.sql puts the demo back). Run by hand only; see backend/supabase/demo/README.md.
 -- Only rows marked is_demo are removed. If a real person is in a demo school, it stops and changes nothing.
 -- =====================================================================
 begin;

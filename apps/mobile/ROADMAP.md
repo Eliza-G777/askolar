@@ -8,7 +8,7 @@
 - **Q, quick job:** a small part of a bigger product, done in a few taps (take attendance, give a mark, accept a tutor request, send a notice).
 - **B, big screen, opened from the app:** work that needs space or a keyboard (building courses and exams, school setup, running competitions, the Askolar team pages, labs with a large canvas). The app shows the website page inside the app with the person already signed in, says "best on a tablet or computer", and can send the link to their computer.
 
-Nothing is left out: a page either has a native screen or opens inside the app signed in. **Parity is therefore measured by the route table** (`tools/routes.json`, 78 website routes): a route is "native" when it maps to a native screen, and "in the app" otherwise. The goal is not that every route becomes native, but that every route is reachable from the app signed in, and that every phone-native journey in `docs/device-split.md` is native.
+Nothing is left out: a page either has a native screen or opens inside the app signed in. **Parity is therefore measured by the route table** (`packages/contracts/routes.json`, 78 website routes): a route is "native" when it maps to a native screen, and "in the app" otherwise. The goal is not that every route becomes native, but that every route is reachable from the app signed in, and that every phone-native journey in `docs/device-split.md` is native.
 
 Companion documents: `docs/connected-journeys.md` (eight journeys, step by step, with what is missing), `docs/device-split.md` (N, Q or B for each product), `docs/session-handoff.md` (the one sign-in).
 
@@ -37,7 +37,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 - **Parents:** linked children, 30 days of attendance, report cards, classes, exams, a family code to link a child.
 - **Teachers:** classes with their codes, work waiting for a mark, give a mark and a comment, exam results.
 - **Labs:** the list of all 29, 11 of them running in the app. **Books:** the offline library with bookmarks. **Notifications:** an in-app list with an unread count.
-- **Capacitor trial** (`capacitor/`): the website packaged as an app with a native feel. D1 keeps it as a fallback; it is not shipped.
+- **Capacitor trial** (`apps/capacitor/`): the website packaged as an app with a native feel. D1 keeps it as a fallback; it is not shipped.
 
 ## Decisions (settled)
 
@@ -136,7 +136,7 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 ## The connection layer, in detail (Phase 1)
 
 1. **One sign-in everywhere.** *Built; see `docs/session-handoff.md`.* The app writes the person's login into the page's own storage, only for our own https address, never in a URL, without the refresh token, renewed while a page is open and cleared on sign-out. Not yet tried on a phone or against a project.
-2. **Links that open the right place.** *Done.* One route table (`tools/routes.json`, a copy in the app). Android App Links and iPhone Universal Links need `/.well-known` files on the site and your signing details, which come with Phase 8. Notification links stay website `#...` routes, which the table maps to a native screen when there is one.
+2. **Links that open the right place.** *Done.* One route table (`packages/contracts/routes.json`, a copy in the app). Android App Links and iPhone Universal Links need `/.well-known` files on the site and your signing details, which come with Phase 8. Notification links stay website `#...` routes, which the table maps to a native screen when there is one.
 3. **One notification system.** *Open (part c).* Per-person language (`profiles.lang`), templates with parameters so each device renders in the reader's language, per-kind settings, device tokens for push, and the push outbox. Every product writes through `notify()`.
 4. **"Next up".** *Open (part d).* One database function, `next_up()`, returns the few things this person should do next: a hand-in due, a booking to approve, an exam open, a round starting, attendance to take. Rules per role come from the existing tables under their policies. The app's Home and the website's home both call it.
 5. **Hand off to a big screen.** *Open (part c).* `send_to_my_computer(link)` writes a notification to the person themselves; a big-screen page can show a QR code that opens the same page on the phone. Computer sign-in by QR is **not** proposed here.

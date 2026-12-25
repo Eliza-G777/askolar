@@ -1,5 +1,5 @@
 // Runs the LIVE side of the notification store functions against a fake Supabase, so they are checked without a database.
-// Used by tests/e2e/regression_notify.py. Prints "ok ..." and "FAIL ..." lines.
+// Used by apps/web/tests/e2e/regression_notify.py. Prints "ok ..." and "FAIL ..." lines.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'assets', 'js', 'space', 'store-space.js'), 'utf8');
 let fails = 0;

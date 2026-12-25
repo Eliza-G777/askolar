@@ -1,4 +1,4 @@
-// Askolar push sender: a Supabase Edge Function. It does nothing until you turn it on. See supabase/functions/send-push/README.md.
+// Askolar push sender: a Supabase Edge Function. It does nothing until you turn it on. See backend/supabase/functions/send-push/README.md.
 //
 // It reads the "push_outbox" (filled by a database trigger when a notification is written for someone who has a phone registered and has push on
 // for that kind), writes each notification in the person's own language (render_notification), and sends it through Firebase Cloud Messaging.

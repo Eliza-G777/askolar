@@ -1,6 +1,6 @@
 """Demo (pilot) schools: labelled everywhere, complete courses, sections kept apart, and real schools, notices and
 numbers untouched (demo store).
-    python3 tests/e2e/regression_pilot.py
+    python3 apps/web/tests/e2e/regression_pilot.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

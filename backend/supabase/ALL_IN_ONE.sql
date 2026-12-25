@@ -2,7 +2,7 @@
 -- Askolar: the whole database in one file (29 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 93.
--- (With the Supabase CLI, run `supabase db push` instead; it uses supabase/migrations.)
+-- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
 -- ============================================================
 -- >>> 20261128120000_brana_stem_base.sql
 -- =====================================================================

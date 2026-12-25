@@ -1,4 +1,4 @@
-"""Headless check of the Capacitor shim (capacitor/native/native.js) on the bundled www/ folder.
+"""Headless check of the Capacitor shim (apps/capacitor/native/native.js) on the bundled www/ folder.
 No phone, no real server: the app's own address is served locally and the Askolar server and Supabase are faked.
 Run: npm run bundle ; python tests/check_native.py   (needs Playwright; PLAYWRIGHT_BROWSERS_PATH if the browsers are elsewhere)"""
 import json, sys, threading, http.server, functools, pathlib

@@ -1,12 +1,12 @@
-# The Capacitor trial: the Askolar website packaged as an Android and an iPhone app (folder capacitor/).
+# The Capacitor trial: the Askolar website packaged as an Android and an iPhone app (folder apps/capacitor/).
 # It checks that the bundle is complete and the app shim behaves (no phone needed), and that both native projects compile.
 # Nothing is signed, released or deployed from here, and it never touches a database.
 name: Capacitor trial
 on:
   push:
-    paths: ['capacitor/**', 'index.html', 'assets/**', 'content/**', '.github/workflows/capacitor.yml']
+    paths: ['apps/capacitor/**', 'apps/web/index.html', 'apps/web/assets/**', 'apps/web/content/**', '.github/workflows/capacitor.yml']
   pull_request:
-    paths: ['capacitor/**', 'index.html', 'assets/**', 'content/**', '.github/workflows/capacitor.yml']
+    paths: ['apps/capacitor/**', 'apps/web/index.html', 'apps/web/assets/**', 'apps/web/content/**', '.github/workflows/capacitor.yml']
 
 permissions:
   contents: read
@@ -22,14 +22,14 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: capacitor
+        working-directory: apps/capacitor
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: capacitor/package-lock.json
+          cache-dependency-path: apps/capacitor/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -49,14 +49,14 @@ jobs:
     timeout-minutes: 40
     defaults:
       run:
-        working-directory: capacitor
+        working-directory: apps/capacitor
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: capacitor/package-lock.json
+          cache-dependency-path: apps/capacitor/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -69,7 +69,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
       - name: Build the debug APK
-        working-directory: capacitor/android
+        working-directory: apps/capacitor/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: The APK holds the site and the bundled sign-in library
         run: |
@@ -83,14 +83,14 @@ jobs:
     timeout-minutes: 40
     defaults:
       run:
-        working-directory: capacitor
+        working-directory: apps/capacitor
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: capacitor/package-lock.json
+          cache-dependency-path: apps/capacitor/package-lock.json
       - run: npm ci
       - name: Bundle and copy into the iPhone project
         run: npm run sync

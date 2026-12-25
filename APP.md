@@ -44,14 +44,14 @@ Store packages open the live website inside, so every update you publish on Netl
 
 ## 3. For whoever edits the code
 
-- `manifest.webmanifest`: the app name, colours, icons and shortcuts (long-press the app icon for Classes, Physics, Code and AI).
-- `assets/icons/`: app icons. `logo.svg` is the logo; the PNGs are made from it.
-- `sw.template.js`: the offline helper. **Do not edit `sw.js` directly.** After adding or changing files, run:
+- `apps/web/manifest.webmanifest`: the app name, colours, icons and shortcuts (long-press the app icon for Classes, Physics, Code and AI).
+- `apps/web/assets/icons/`: app icons. `logo.svg` is the logo; the PNGs are made from it.
+- `apps/web/sw.template.js`: the offline helper. **Do not edit `apps/web/sw.js` directly.** After adding or changing files, run:
 
   ```
   python3 tools/build.py
   ```
 
   This updates the list of files kept offline and the version number, so installed apps fetch the new version. If you forget, updates still arrive (the app always tries the internet first); only the offline copy of new files may be missing until the student opens them once.
-- `assets/js/pwa.js`: the Install button, the phone bottom menu, the offline and update bars, and the `#app` page.
+- `apps/web/assets/js/pwa.js`: the Install button, the phone bottom menu, the offline and update bars, and the `#app` page.
 - Never saved offline: `/api/*`, Supabase (logins and data) and the AI tutor.

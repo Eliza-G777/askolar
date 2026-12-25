@@ -132,8 +132,8 @@ const badgeJobs = () => { const u = STEM.state.user, st = STEM.store; if (!u || 
   if (u.role === 'teacher' || u.role === 'educator') return { marking: async () => (await st.allSubmissions()).filter(s => s.grade == null).length };
   if (u.role === 'tutor') return { requests: async () => (await st.incomingTutorRequests()).filter(r => r.status === 'requested').length };
   return {}; };
-// One short word for each place of the phone bar, in each language. The app uses the same words (the `bar…` keys in mobile/lib/i18n.dart);
-// tests/e2e/regression_tabbar.py compares the two. They are kept apart from the site's dictionary because the same English word
+// One short word for each place of the phone bar, in each language. The app uses the same words (the `bar…` keys in apps/mobile/lib/i18n.dart);
+// apps/web/tests/e2e/regression_tabbar.py compares the two. They are kept apart from the site's dictionary because the same English word
 // ("Labs", "School") is a longer phrase elsewhere on the page.
 STEM.tabLabels = {
   Home: ['Home', 'ቤት', 'Mana'], Learn: ['Learn', 'ተማር', 'Baradhu'], Tutors: ['Tutors', 'አስጠኚ', 'Barsiisa'], Compete: ['Compete', 'ተወዳደር', 'Dorgomi'],

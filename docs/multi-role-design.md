@@ -12,7 +12,7 @@ Status: **a proposal. No rule, policy or function has been changed for it.** Pha
 
 How much depends on the single `profiles.role` value (counted from the code, not estimated by feel):
 - **Database:** `is_staff()`, `is_teacher_role()`, `my_role()` and about 150 policy and function lines in 17 migrations read `profiles.role`.
-- **Website:** about 217 places in `assets/js` compare `u.role` (menus, homes, page access).
+- **Website:** about 217 places in `apps/web/assets/js` compare `u.role` (menus, homes, page access).
 - **App:** `Profile.role` drives the bottom bar, Home and the dashboards.
 
 So today a person with two jobs can only be *one* thing at a time on the surface, even though `memberships` can hold several rows.

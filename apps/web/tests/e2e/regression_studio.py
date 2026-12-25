@@ -1,8 +1,8 @@
-"""Askolar 3.2, stage 3: the Tutor Studio in the browser demo (it copies the database rules, which tests/sql/studio_test.sql checks).
+"""Askolar 3.2, stage 3: the Tutor Studio in the browser demo (it copies the database rules, which backend/tests/sql/studio_test.sql checks).
 A tutor records a lesson (screen + microphone, with the red sign, pause and resume, trim marks), puts it in a course with a free preview,
 adds a lab from the library, sets an introduction video, and starts a live class where "Show to class", the slides, the whiteboard and
 low-bandwidth mode reach a student in a second window of the same browser. Also: the front door, the QR poster, who may open what, phone layouts.
-    python3 tests/e2e/regression_studio.py
+    python3 apps/web/tests/e2e/regression_studio.py
 """
 import asyncio, os, re, sys, json
 from playwright.async_api import async_playwright

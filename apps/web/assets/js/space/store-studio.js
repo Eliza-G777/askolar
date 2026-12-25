@@ -1,6 +1,6 @@
 /* Tutor Studio in the data layer (Askolar 3.2, stage 3): recordings and files, the library of things a lecture can hold, the whiteboard,
    the tutor's front door, and the private channel of a live class.
-   LIVE: files go to the private Storage bucket "studio-files"; the database says who may open them (supabase/migrations/*_askolar_studio.sql).
+   LIVE: files go to the private Storage bucket "studio-files"; the database says who may open them (backend/supabase/migrations/*_askolar_studio.sql).
    DEMO: this browser copies the same rules; files live in this browser (IndexedDB) and the class channel is a BroadcastChannel between tabs. */
 (() => {
 const BUCKET = 'studio-files', MAX_BYTES = 300 * 1024 * 1024;

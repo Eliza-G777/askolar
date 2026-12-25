@@ -1,11 +1,11 @@
-// Copies the website into capacitor/www (the folder the app packages) and adds the native shim.
+// Copies the website into apps/capacitor/www (the folder the app packages) and adds the native shim.
 // The website itself is not changed: only the copy in www gets one extra <script> tag.
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '..', '..');           // the repository
+const root = join(here, '..', '..', 'web');   // the website (apps/web)
 const www = join(here, '..', 'www');
 
 rmSync(www, { recursive: true, force: true });
@@ -18,7 +18,7 @@ cpSync(join(here, '..', 'native', 'native.css'), join(www, 'assets', 'css', 'nat
 // The website loads supabase-js from a CDN when it starts; with no internet that would stop sign-in. The app carries its own copy
 // (same version as the website asks for) and the site skips the download when window.supabase already exists.
 const sdk = join(here, '..', 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js');
-if (!existsSync(sdk)) throw new Error('supabase-js is not installed: run npm install in capacitor/');
+if (!existsSync(sdk)) throw new Error('supabase-js is not installed: run npm install in apps/capacitor/');
 cpSync(sdk, join(www, 'assets', 'js', 'supabase-sdk.js'));
 
 const file = join(www, 'index.html');

@@ -1,5 +1,5 @@
 /* A smoother start and open competitions, in the data layer, for LIVE (Supabase checks every rule) and DEMO
-   (this browser copies the rules). See supabase/migrations/*_askolar_open_platform.sql.
+   (this browser copies the rules). See backend/supabase/migrations/*_askolar_open_platform.sql.
    - setInterests: the products a person chose; their menus show those.
    - chooseAccount: finishing an account made with Google (student, teacher, parent, tutor, school…).
    - Competitions: any subject, open to everyone with an account, alone or for their school. */

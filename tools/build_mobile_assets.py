@@ -6,23 +6,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 src = json.loads((ROOT / 'tools' / 'library' / 'books.json').read_text(encoding='utf-8'))['books']
 keep = ('id', 'kind', 'subject', 'grade', 'title', 'url', 'note', 'country', 'how', 'source')
 out = [{k: b.get(k, '') for k in keep} for b in src]
-dst = ROOT / 'mobile' / 'assets' / 'books.json'
+dst = ROOT / 'apps' / 'mobile' / 'assets' / 'books.json'
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
-print('mobile/assets/books.json:', len(out), 'books')
+print('apps/mobile/assets/books.json:', len(out), 'books')
 
 # the simulations: tools/build.py writes them into assets/js/sims/index.js as a JSON array inside STEM.SIMS.push(...[ ... ]);
-text = (ROOT / 'assets' / 'js' / 'sims' / 'index.js').read_text(encoding='utf-8')
+text = (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'sims' / 'index.js').read_text(encoding='utf-8')
 body = text[text.index('push(...') + len('push(...'): text.rindex(']);') + 1]
 sims = json.loads(body)
 keep = ('id', 'subject', 'title', 'level', 'blurb')
 out = [{k: x.get(k, '') for k in keep} for x in sims]
-dst = ROOT / 'mobile' / 'assets' / 'sims.json'
+dst = ROOT / 'apps' / 'mobile' / 'assets' / 'sims.json'
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
-print('mobile/assets/sims.json:', len(out), 'simulations')
+print('apps/mobile/assets/sims.json:', len(out), 'simulations')
 
-# the route table: one list of every website address and the app screen that opens it (tools/routes.json; tests/e2e/regression_routes.py checks it against the website)
-routes = (ROOT / 'tools' / 'routes.json').read_text(encoding='utf-8')
+# the route table: one list of every website address and the app screen that opens it (packages/contracts/routes.json; apps/web/tests/e2e/regression_routes.py checks it against the website)
+routes = (ROOT / 'packages' / 'contracts' / 'routes.json').read_text(encoding='utf-8')
 json.loads(routes)
-dst = ROOT / 'mobile' / 'assets' / 'routes.json'
+dst = ROOT / 'apps' / 'mobile' / 'assets' / 'routes.json'
 dst.write_text(routes if routes.endswith('\n') else routes + '\n', encoding='utf-8', newline='\n')
-print('mobile/assets/routes.json:', len(json.loads(routes)['routes']), 'routes')
+print('apps/mobile/assets/routes.json:', len(json.loads(routes)['routes']), 'routes')

@@ -4,7 +4,7 @@
    the lecture page              recordings and files, what the lecture holds, the whiteboard of the last class
    #tutor/<name>                 the tutor's front door: introduction video, free preview, share link and poster
    #poster/tutor/<name>          printable poster with a QR code
-   The database decides who may open a file and what may be reused (supabase/migrations/*_askolar_studio.sql). */
+   The database decides who may open a file and what may be reused (backend/supabase/migrations/*_askolar_studio.sql). */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const me = () => STEM.state.user;

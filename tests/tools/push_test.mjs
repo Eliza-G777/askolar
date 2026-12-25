@@ -1,7 +1,7 @@
 // The push sender's rules that need no network: which links may travel, what each answer from Firebase means, what a row's final state is,
 // and that the secrets are compared safely.   node tests/tools/push_test.mjs
 import { webcrypto } from 'node:crypto';
-import { safeLink, buildMessage, classifyFcm, outcome, safeEqual, b64url, pemToDer, jwtClaims, parseServiceAccount } from '../../supabase/functions/send-push/push.js';
+import { safeLink, buildMessage, classifyFcm, outcome, safeEqual, b64url, pemToDer, jwtClaims, parseServiceAccount } from '../../backend/supabase/functions/send-push/push.js';
 let failed = 0;
 const check = (ok, label) => { console.log((ok ? 'ok   ' : 'FAIL ') + label); if (!ok) failed++; };
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);

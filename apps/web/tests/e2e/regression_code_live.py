@@ -1,5 +1,5 @@
 """Code playground in four languages, and live updates without reload (demo store).
-    python3 tests/e2e/regression_code_live.py
+    python3 apps/web/tests/e2e/regression_code_live.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

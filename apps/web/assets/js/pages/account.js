@@ -76,7 +76,7 @@ STEM.pages.push({
         <tr><td>Mode</td><td><b>${E(d.mode || '?')}</b>${d.mode === 'demo' ? ' ← the keys in config.js are empty, so real accounts cannot work' : ''}</td></tr>
         <tr><td>Supabase project</td><td>${E(d.project || '')}</td></tr>
         <tr><td>anon key format</td><td>${d.mode === 'live' ? (d.keyLooksRight ? 'looks right' : '<b>looks wrong</b>: copy the anon public key again') : '—'}</td></tr>
-        <tr><td>Database tables</td><td>${d.mode !== 'live' ? '—' : d.error ? '<b>Problem:</b> ' + E(d.error) + (/subjects/.test(d.error) ? ' ← run supabase/schema.sql' : '') : d.subjects ? `OK (${d.subjects} subjects found)` : '<b>No subjects found</b> ← run supabase/schema.sql'}</td></tr>
+        <tr><td>Database tables</td><td>${d.mode !== 'live' ? '—' : d.error ? '<b>Problem:</b> ' + E(d.error) + (/subjects/.test(d.error) ? ' ← run backend/supabase/ALL_IN_ONE.sql' : '') : d.subjects ? `OK (${d.subjects} subjects found)` : '<b>No subjects found</b> ← run backend/supabase/ALL_IN_ONE.sql'}</td></tr>
         <tr><td>loginDomain</td><td>${E(d.loginDomain || '')}</td></tr>
         <tr><td>Email the site will try</td><td><code>${E(typed.includes('@') ? typed : typed + '@' + (d.loginDomain || ''))}</code> ← must match the user's email in Supabase exactly</td></tr>
         ${L.email ? `<tr><td>Last attempt</td><td><code>${E(L.email)}</code>: ${E(L.error || 'no error')}</td></tr>` : ''}

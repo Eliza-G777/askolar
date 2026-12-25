@@ -1,5 +1,5 @@
 /* Demo (pilot) schools in the data layer.
-   - LIVE: they are ordinary schools marked is_demo, loaded by hand (supabase/demo/). Only the database sets the mark.
+   - LIVE: they are ordinary schools marked is_demo, loaded by hand (backend/supabase/demo/). Only the database sets the mark.
    - DEMO (this browser): the same schools, from pilot-data.js, which only demo mode downloads.
    Both: real schools come first in every list, and a demo school's notices stay out of the public notice board. */
 (() => {

@@ -1,8 +1,8 @@
 """Builds the demo (pilot) schools from tools/pilot/pilot.json. Run after changing that file:
     python3 tools/build_pilot.py
-1. supabase/demo/load_demo_schools.sql: puts the demo schools in a live database. Never runs by itself: someone
-   pastes it into the Supabase SQL Editor (see supabase/demo/README.md). Safe to run again.
-2. assets/js/space/pilot-data.js: the same schools for demo mode (this browser only).
+1. backend/supabase/demo/load_demo_schools.sql: puts the demo schools in a live database. Never runs by itself: someone
+   pastes it into the Supabase SQL Editor (see backend/supabase/demo/README.md). Safe to run again.
+2. apps/web/assets/js/space/pilot-data.js: the same schools for demo mode (this browser only).
 Every row has a fixed id made from its key, so running the loader twice changes the same rows instead of adding new ones.
 """
 import json, pathlib, re, sys, uuid
@@ -19,7 +19,7 @@ def build():
     def check(ok, msg):
         if not ok:
             bad.append(msg)
-    labs = set(re.findall(r'"id": "([a-z0-9-]+)"', (ROOT / 'assets/js/sims/index.js').read_text(encoding='utf-8')))
+    labs = set(re.findall(r'"id": "([a-z0-9-]+)"', (ROOT / 'apps/web/assets/js/sims/index.js').read_text(encoding='utf-8')))
     names = []
     for s in src['schools']:
         sk = s['key']
@@ -147,6 +147,6 @@ def write(path, text):
 if __name__ == '__main__':
     schools, only = build()   # the live file gets the schools only; what is in demo_only never leaves the browser
     tpl = (ROOT / 'tools' / 'pilot' / 'load.template.sql').read_text(encoding='utf-8')
-    write(ROOT / 'supabase/demo/load_demo_schools.sql', tpl.replace('__PILOT__', json.dumps(schools, ensure_ascii=False, indent=1)))
-    write(ROOT / 'assets/js/space/pilot-data.js', '/* Made by tools/build_pilot.py from tools/pilot/pilot.json: do not edit by hand.\n'
+    write(ROOT / 'backend/supabase/demo/load_demo_schools.sql', tpl.replace('__PILOT__', json.dumps(schools, ensure_ascii=False, indent=1)))
+    write(ROOT / 'apps/web/assets/js/space/pilot-data.js', '/* Made by tools/build_pilot.py from tools/pilot/pilot.json: do not edit by hand.\n'
           '   The demo schools, for demo mode only (store-pilot.js loads this file). */\nSTEM.PILOT = ' + json.dumps(schools, ensure_ascii=False, separators=(',', ':')) + ';\nSTEM.PILOT_ONLY = ' + json.dumps(only, ensure_ascii=False, separators=(',', ':')) + ';\n')

@@ -116,13 +116,15 @@ Each one: the question, the options with what each costs, and the default in for
 | X1 | **Phase 1 leaves `netlify/functions/`, `netlify/lib/` and the root `package.json` where they are.** The inventory (rule R04) moved them to `api/`. | Whether Netlify still finds the three AI packages after `package.json` moves cannot be proved without a deploy preview, which I cannot run. They move in Phase 5 when they are rewritten anyway. Publishing only `apps/web` already stops the source being downloadable. |
 | X2 | **The speed-test page is hosted** (D12). | You asked for real numbers from Ethiopia, and a page that cannot be opened cannot be measured. |
 | X3 | **The pushes go to `main`** as before, after the tests pass, but Phase 1 and 2 are compared with the live site afterwards (a list of `address → sha256` before and after). | You asked me not to stop; this is the check I would have asked for in a deploy preview. |
+| X4 | **The demo scripts and `ALL_IN_ONE.sql` stay inside `backend/supabase/`** (`backend/supabase/demo/`, `backend/supabase/ALL_IN_ONE.sql`), not in `backend/demo/` and `backend/ALL_IN_ONE.sql` as the inventory said. | The SQL runner works from `backend/`, so every path in it and in the 27 SQL tests (`supabase/migrations/…`, `supabase/demo/…`, `tests/sql/…`) stays exactly as it was: no SQL file or test changed in the move, and nothing was left to break. |
+| X5 | **`tests/tools/` and `tools_build_sw.py` stay where they are** (the inventory moved the first to `api/tests/` and renamed the second). | `tests/tools/` tests the Netlify functions that X1 leaves in place; `tools_build_sw.py` is the entry point old instructions still name. Both move with the api in Phase 5. |
 
 ## 4. The folder layout: the deviations from the brief
 
-1. **`backend/supabase/`, not `backend/migrations/`** (the Supabase command line wants a folder called `supabase/`; the workflow passes `--workdir backend`; a Phase 1 test).
+1. **`backend/supabase/`, not `backend/migrations/`** (the Supabase command line wants a folder called `supabase/`; the migrations workflow runs the command from `backend/`). X4 keeps the demo scripts and `ALL_IN_ONE.sql` in that folder too.
 2. **`netlify.toml` stays at the root;** `publish` becomes `apps/web`.
 3. **The Capacitor trial goes to `apps/capacitor/`** (D13).
-4. **New: `netlify/` and the root `package.json` stay for now** (X1).
+4. **New: `netlify/`, the root `package.json`, `tests/tools/` and `tools_build_sw.py` stay for now** (X1, X5).
 
 ## 5. Things only you can provide
 

@@ -30,7 +30,7 @@ ok((html.match(/assets\/css\/native\.css/g) || []).length === 1 && css[css.lengt
 ok((html.match(/assets\/js\/supabase-sdk\.js/g) || []).length === 1 && at('supabase-sdk.js') > at('config.js') && at('supabase-sdk.js') < at('pwa.js'), 'the bundled sign-in library is added once, before the site starts');
 
 ok(!existsSync(join(www, 'sw.js')), 'the service worker file is not in the bundle (the bundle is the offline copy)');
-for (const bad_ of ['supabase', 'tests', 'tools', 'netlify', 'mobile', 'docs', '.github', 'capacitor'])
+for (const bad_ of ['supabase', 'tests', 'tools', 'netlify', 'mobile', 'docs', '.github', 'capacitor', 'apps', 'backend', 'packages'])
   ok(!existsSync(join(www, bad_)), `no ${bad_}/ folder in the bundle`);
 
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);

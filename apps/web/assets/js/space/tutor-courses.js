@@ -3,7 +3,7 @@
    Public:   #tutor-course/<id>            what the course covers, and asking for a place
    Tutors:   #my/tutors/courses[/<id>]     my courses; one course's requests and students, inviting
    Families: #my/tutors/places             a student's places; a parent sees their linked children's and can end them
-   The database decides who may open a course (supabase/migrations/*_askolar_tutor_courses.sql). Fees and payments: payments-ui.js. */
+   The database decides who may open a course (backend/supabase/migrations/*_askolar_tutor_courses.sql). Fees and payments: payments-ui.js. */
 (() => {
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const add = (k, f) => { const P = STEM.appPages; (P.tutors = P.tutors || {})[k] = f; };

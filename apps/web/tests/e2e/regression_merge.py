@@ -1,4 +1,4 @@
-# Studio merged into Labs (3.2): one product, one menu; old Studio links, doors and saved choices keep working. Run through tests/e2e/run_all.py.
+# Studio merged into Labs (3.2): one product, one menu; old Studio links, doors and saved choices keep working. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

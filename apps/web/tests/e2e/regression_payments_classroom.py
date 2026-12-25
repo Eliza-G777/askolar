@@ -1,7 +1,7 @@
-"""v3.1 in the browser (demo store, which copies the database rules; those are in tests/sql/payments_test.sql and classroom_test.sql):
+"""v3.1 in the browser (demo store, which copies the database rules; those are in backend/tests/sql/payments_test.sql and classroom_test.sql):
 a tutor puts a fee on a course, a family pays the tutor and the tutor confirms, the course opens only then; a live class is started,
 joined by a student and watched by a parent, and closed to someone who has not paid.
-    python3 tests/e2e/regression_payments_classroom.py
+    python3 apps/web/tests/e2e/regression_payments_classroom.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

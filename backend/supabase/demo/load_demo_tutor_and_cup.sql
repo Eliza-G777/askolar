@@ -1,13 +1,13 @@
 -- =====================================================================
 -- Askolar demo tutor and sample cup: LOADS DEMO DATA INTO THE DATABASE YOU RUN IT ON. Not a migration; nothing runs it by itself.
--- Run it on STAGING first (see supabase/demo/README.md). It needs all migrations up to 20261228120000_askolar_studio.sql.
+-- Run it on STAGING first (see backend/supabase/demo/README.md). It needs all migrations up to 20261228120000_askolar_studio.sql.
 --
 --  • The sample cup ("Askolar Schools Cup 2026": quiz, lab challenge, project final, plus a finished 2025 maths cup) is created
 --    by the first Askolar-team (admin) account. It uses fixed ids, so running this again only restores its words and moves its dates to this week.
 --  • The demo tutor is added only if an ordinary account with the username  demo.tutor  already exists (make it by signing up as a tutor).
 --    It then gets a listed profile, one published course "Demo: Fractions with a tutor" with three lectures and a free preview.
 --    Nothing is invented for a person who does not exist. No video is added: the tutor records their own in My studio.
---  • No entries or scores are made up. Remove everything this file made with supabase/demo/remove_demo_tutor_and_cup.sql.
+--  • No entries or scores are made up. Remove everything this file made with backend/supabase/demo/remove_demo_tutor_and_cup.sql.
 --  • All or nothing. To try it without keeping anything, change the last word of this file from commit to rollback.
 -- =====================================================================
 begin;

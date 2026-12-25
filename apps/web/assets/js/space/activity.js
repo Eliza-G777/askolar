@@ -2,7 +2,7 @@
    A teacher turns an assignment into steps: Read (a short lesson), Lab, Python and Quiz. The student goes through them
    in one flow, with a progress line, and hands in once. The database marks the quiz (students never see the answers)
    and checks lab visits itself; the teacher confirms the mark with one click.
-   See supabase/migrations/*_askolar_activities.sql. */
+   See backend/supabase/migrations/*_askolar_activities.sql. */
 (() => {
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, ico = STEM.ico;
 const KINDS = { read: ['book', 'Read', '#4f46e5'], lab: ['flask', 'Lab', '#2563eb'], code: ['code', 'Python', '#0f766e'], quiz: ['check', 'Quiz', '#e11d48'] };

@@ -1,7 +1,7 @@
 """Askolar schools (demo store): a school asks to join, the Askolar team creates it, its admin sets up the site,
 pages and notices, teachers join with the teacher code or by approval, students join with a class code,
 and two schools never see each other's people.
-    python3 tests/e2e/regression_schools.py
+    python3 apps/web/tests/e2e/regression_schools.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

@@ -2,7 +2,7 @@
    Families: the fee and how to pay on #tutor-course/<id>, and #my/tutors/payments (payments made, for a student or a linked parent)
    Tutors:   the fee, who has paid and what to confirm, on #my/tutors/courses/<id>
    Askolar team: #my/admin/payments (switch online checkout on or off)
-   The database decides who has paid and what a fee closes (supabase/migrations/*_askolar_payments.sql). Askolar keeps no card,
+   The database decides who has paid and what a fee closes (backend/supabase/migrations/*_askolar_payments.sql). Askolar keeps no card,
    bank or phone details. Paying the tutor directly is between the family and the tutor; the tutor confirms it here. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;

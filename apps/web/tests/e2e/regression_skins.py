@@ -1,4 +1,4 @@
-# The looks of the site (skins): an admin picks one in Site and branding; everyone sees it; a bad value falls back. Run through tests/e2e/run_all.py.
+# The looks of the site (skins): an admin picks one in Site and branding; everyone sees it; a bad value falls back. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

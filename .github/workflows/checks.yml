@@ -35,9 +35,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ALL_IN_ONE.sql matches the migrations
-        run: python3 tools/build_sql.py && git diff --exit-code supabase/ALL_IN_ONE.sql
+        run: python3 tools/build_sql.py && git diff --exit-code backend/supabase/ALL_IN_ONE.sql
       - name: Migrations run twice, then the security tests
-        run: bash tests/run_sql_tests.sh
+        run: bash backend/tests/run_sql_tests.sh
 
   site:
     name: Site in the browser (demo mode)
@@ -52,17 +52,17 @@ jobs:
         run: |
           python3 --version
           python3 tools/build.py || { echo "::error::build.py failed"; exit 1; }
-          if ! git diff --exit-code --quiet assets/js/sims/index.js sw.js; then
-            echo "::error::generated files differ: $(git diff --stat assets/js/sims/index.js sw.js | tr '\n' ' ')"
-            echo "::error::first lines: $(git diff assets/js/sims/index.js sw.js | grep '^[-+]' | head -8 | cut -c1-160 | tr '\n' '|')"
-            git diff assets/js/sims/index.js sw.js | head -60
+          if ! git diff --exit-code --quiet apps/web/assets/js/sims/index.js apps/web/sw.js; then
+            echo "::error::generated files differ: $(git diff --stat apps/web/assets/js/sims/index.js apps/web/sw.js | tr '\n' ' ')"
+            echo "::error::first lines: $(git diff apps/web/assets/js/sims/index.js apps/web/sw.js | grep '^[-+]' | head -8 | cut -c1-160 | tr '\n' '|')"
+            git diff apps/web/assets/js/sims/index.js apps/web/sw.js | head -60
             exit 1
           fi
       - name: Every script parses
         run: |
-          find assets netlify -name '*.js' -o -name '*.mjs' | while read f; do node --check "$f" || exit 1; done
+          find apps/web/assets netlify -name '*.js' -o -name '*.mjs' | while read f; do node --check "$f" || exit 1; done
       - name: Demo schools match their source, and the account script never touches real accounts
-        run: python3 tools/build_pilot.py && git diff --exit-code supabase/demo/load_demo_schools.sql assets/js/space/pilot-data.js && node tests/tools/pilot_accounts_test.mjs
+        run: python3 tools/build_pilot.py && git diff --exit-code backend/supabase/demo/load_demo_schools.sql apps/web/assets/js/space/pilot-data.js && node tests/tools/pilot_accounts_test.mjs
       - name: Payment and classroom functions (signatures, amounts, tokens)
         run: node tests/tools/pay_classroom_test.mjs
       - name: Error reporting is off by default and keeps nothing personal
@@ -75,7 +75,7 @@ jobs:
         run: |
           python3 --version
           set +e
-          python3 tests/e2e/run_all.py | tee browser-tests.log
+          python3 apps/web/tests/e2e/run_all.py | tee browser-tests.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
             echo "::error::browser tests failed: $(grep -E '^(FAIL|Failed:)' browser-tests.log | cut -c1-200 | tr '\n' '|' | cut -c1-900)"

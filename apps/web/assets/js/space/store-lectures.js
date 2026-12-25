@@ -1,4 +1,4 @@
-/* Lecture Hall in the data layer, for LIVE (Supabase checks every rule; see supabase/migrations/*_askolar_lecture_hall.sql)
+/* Lecture Hall in the data layer, for LIVE (Supabase checks every rule; see backend/supabase/migrations/*_askolar_lecture_hall.sql)
    and DEMO (this browser copies the rules).
    - getCourse(id) also returns the course's units, the sections it is for, its outline (every lecture's title and time,
      with "open" saying whether it can be read yet) and the names of its teachers.

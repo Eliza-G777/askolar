@@ -1,4 +1,4 @@
-# Earlier phase test, kept as a regression check for Askolar. Run through tests/e2e/run_all.py.
+# Earlier phase test, kept as a regression check for Askolar. Run through apps/web/tests/e2e/run_all.py.
 import os
 import asyncio, json
 from playwright.async_api import async_playwright

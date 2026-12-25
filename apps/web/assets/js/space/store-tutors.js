@@ -1,5 +1,5 @@
 /* Tutors in the data layer, for both versions of STEM.store: LIVE (Supabase, where the database checks
-   every rule) and DEMO (this browser, which copies the same rules). See supabase/migrations/*_askolar_tutors.sql. */
+   every rule) and DEMO (this browser, which copies the same rules). See backend/supabase/migrations/*_askolar_tutors.sql. */
 (() => {
 const FIELDS = ['headline', 'bio', 'photo', 'subjects', 'grades', 'languages', 'online', 'in_person', 'areas', 'rate_note', 'hour_rate', 'availability', 'color', 'listed'];
 const HIDDEN = ['id_checked', 'reference_checked', 'review_note', 'reviewed_by', 'reviewed_at', 'agreed_at', 'agreement_version', 'submitted_at'];

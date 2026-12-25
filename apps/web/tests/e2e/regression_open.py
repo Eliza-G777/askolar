@@ -1,5 +1,5 @@
 """A smoother start, the right products for each person, the school's website and open competitions (demo store).
-    python3 tests/e2e/regression_open.py
+    python3 apps/web/tests/e2e/regression_open.py
 """
 import asyncio, os, sys, json
 from playwright.async_api import async_playwright

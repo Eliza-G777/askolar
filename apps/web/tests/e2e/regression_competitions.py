@@ -1,6 +1,6 @@
 """Competitions, phase 12: teams with a code, one clock and one hand-in for a team, rounds, frozen results and
-certificates (demo store, which copies the database rules; those are in tests/sql/competitions_test.sql).
-    python3 tests/e2e/regression_competitions.py
+certificates (demo store, which copies the database rules; those are in backend/tests/sql/competitions_test.sql).
+    python3 apps/web/tests/e2e/regression_competitions.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

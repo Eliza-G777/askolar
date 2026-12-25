@@ -33,7 +33,7 @@ A build with no settings asks the website for them: at start-up the app reads `h
 The app also builds for the web, which is the quickest way to look at it without a phone or emulator:
 
 ```
-cd mobile
+cd apps/mobile
 flutter build web --release
 cd build/web && python3 -m http.server 8833
 ```
@@ -45,7 +45,7 @@ Then open `http://localhost:8833/preview.html`: it shows the app inside a phone-
 You need the Flutter SDK (this project was written against Flutter 3.50) and an Android phone or emulator.
 
 ```
-cd mobile
+cd apps/mobile
 flutter pub get
 flutter run \
   --dart-define=SUPABASE_URL=https://YOUR-REF.supabase.co \
@@ -64,13 +64,13 @@ flutter run \
 An iPhone app can only be built on a Mac with Xcode, and it must be signed with an Apple account. This repository's GitHub check builds the iPhone project **unsigned**, which proves it compiles but cannot be installed.
 
 - **Today, with no Mac:** open the Askolar website in Safari on the iPhone, tap Share, then "Add to Home Screen". The website is an installable web app and has the labs, classes and books.
-- **To get this app on your own iPhone:** you need a Mac, Xcode, and an Apple ID. On the Mac: `cd mobile && flutter pub get && open ios/Runner.xcworkspace`, choose your team under Signing, plug in the iPhone and press Run (a free Apple ID works, but the app stops opening after 7 days).
+- **To get this app on your own iPhone:** you need a Mac, Xcode, and an Apple ID. On the Mac: `cd apps/mobile && flutter pub get && open ios/Runner.xcworkspace`, choose your team under Signing, plug in the iPhone and press Run (a free Apple ID works, but the app stops opening after 7 days).
 - **To share it with other people (TestFlight, App Store):** the Apple Developer Program (paid yearly) is needed, and the app must be signed and uploaded from a Mac or from a cloud build service. Set a real bundle id in Xcode first (it is `et.askolar.askolarMobile` now).
 
 ## Check it
 
 ```
-cd mobile
+cd apps/mobile
 flutter analyze
 flutter test
 ```
@@ -79,7 +79,7 @@ flutter test
 
 ## Keeping the book list in step
 
-`mobile/assets/books.json` is made from the website's list. After you edit `tools/library/books.json`, run `python3 tools/build_mobile_assets.py` (and `tools/build_library.py` for the website).
+`apps/mobile/assets/books.json` is made from the website's list. After you edit `tools/library/books.json`, run `python3 tools/build_mobile_assets.py` (and `tools/build_library.py` for the website).
 
 ## Before a release
 

@@ -1,6 +1,6 @@
 /* Tutor courses in the data layer (phase 13): who has a place in a tutor's course. The course itself is saved and read
    with the same functions as every course (store-lectures.js). LIVE: the database checks every rule, see
-   supabase/migrations/*_askolar_tutor_courses.sql. DEMO: this browser copies the same rules. */
+   backend/supabase/migrations/*_askolar_tutor_courses.sql. DEMO: this browser copies the same rules. */
 (() => {
 /* ---------- LIVE ---------- */
 const live = s => {

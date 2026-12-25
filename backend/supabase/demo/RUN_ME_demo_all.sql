@@ -1,10 +1,10 @@
 -- ONE FILE: demo schools + sample cups + demo tutor (if an account named demo.tutor exists). Paste into the Supabase SQL editor and run. STAGING FIRST.
--- Needs the migrations applied first (supabase/ALL_IN_ONE.sql does them all, and is safe to run again).
+-- Needs the migrations applied first (backend/supabase/ALL_IN_ONE.sql does them all, and is safe to run again).
 
 -- =====================================================================
 -- Askolar demo schools: LOADS DEMO DATA INTO THE DATABASE YOU RUN IT ON. Made by tools/build_pilot.py; do not edit.
 --
---  • Nothing runs this file by itself: it is not a migration. Read supabase/demo/README.md first.
+--  • Nothing runs this file by itself: it is not a migration. Read backend/supabase/demo/README.md first.
 --  • It needs the migrations 20261220120000_askolar_pilot.sql and 20261221120000_askolar_community.sql.
 --  • Safe to run again: every row has a fixed id. Running it again restores the demo's words and moves its dates
 --    to this week. It never touches a school or an account that is not marked as a demo.
@@ -1383,14 +1383,14 @@ commit;
 
 -- =====================================================================
 -- Askolar demo tutor and sample cup: LOADS DEMO DATA INTO THE DATABASE YOU RUN IT ON. Not a migration; nothing runs it by itself.
--- Run it on STAGING first (see supabase/demo/README.md). It needs all migrations up to 20261228120000_askolar_studio.sql.
+-- Run it on STAGING first (see backend/supabase/demo/README.md). It needs all migrations up to 20261228120000_askolar_studio.sql.
 --
 --  • The sample cup ("Askolar Schools Cup 2026": quiz, lab challenge, project final, plus a finished 2025 maths cup) is created
 --    by the first Askolar-team (admin) account. It uses fixed ids, so running this again only restores its words and moves its dates to this week.
 --  • The demo tutor is added only if an ordinary account with the username  demo.tutor  already exists (make it by signing up as a tutor).
 --    It then gets a listed profile, one published course "Demo: Fractions with a tutor" with three lectures and a free preview.
 --    Nothing is invented for a person who does not exist. No video is added: the tutor records their own in My studio.
---  • No entries or scores are made up. Remove everything this file made with supabase/demo/remove_demo_tutor_and_cup.sql.
+--  • No entries or scores are made up. Remove everything this file made with backend/supabase/demo/remove_demo_tutor_and_cup.sql.
 --  • All or nothing. To try it without keeping anything, change the last word of this file from commit to rollback.
 -- =====================================================================
 begin;

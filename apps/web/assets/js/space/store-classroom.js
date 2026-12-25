@@ -1,6 +1,6 @@
 /* Live classroom in the data layer (phase 15, v3.1). LIVE: the database keeps the room name secret and gives it only while a
    class is live and only to people who may be in it; the Netlify function /api/classroom turns it into the video address
-   (and a signed token when the Askolar team runs its own Jitsi server). See supabase/migrations/*_askolar_classroom.sql.
+   (and a signed token when the Askolar team runs its own Jitsi server). See backend/supabase/migrations/*_askolar_classroom.sql.
    DEMO: this browser copies the same rules. Nobody else is in a demo room, and the page says so. */
 (() => {
 const DEMO_DOMAIN = 'meet.jit.si';

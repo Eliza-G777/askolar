@@ -1,4 +1,4 @@
-# Applies the database migrations (supabase/migrations) with the Supabase CLI.
+# Applies the database migrations (backend/supabase/migrations) with the Supabase CLI.
 # - Every push to main updates the STAGING database.
 # - The PRODUCTION database is updated only when someone runs this workflow by hand
 #   (Actions -> Database migrations -> Run workflow -> production). Protect the "production"
@@ -9,7 +9,7 @@ name: Database migrations
 on:
   push:
     branches: [main]
-    paths: ['supabase/migrations/**']
+    paths: ['backend/supabase/migrations/**']
   workflow_dispatch:
     inputs:
       target:
@@ -34,10 +34,12 @@ jobs:
         with:
           version: latest
       - name: Show what will run
+        working-directory: backend
         run: supabase migration list --db-url "$SUPABASE_DB_URL"
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       - name: Apply new migrations
+        working-directory: backend
         run: supabase db push --db-url "$SUPABASE_DB_URL"
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

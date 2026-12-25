@@ -1,6 +1,6 @@
 """Lecture Hall: university-style courses (weeks, lectures that open on time, slides, notes, Q&A, announcements,
 the timetable) and the course editor, in the demo store.
-    python3 tests/e2e/regression_lecture_hall.py
+    python3 apps/web/tests/e2e/regression_lecture_hall.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright

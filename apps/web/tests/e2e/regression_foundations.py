@@ -1,4 +1,4 @@
-# Askolar 3.3, part 1: a visible title on every page, one id and date helper, a readable hero button. Run through tests/e2e/run_all.py.
+# Askolar 3.3, part 1: a visible title on every page, one id and date helper, a readable hero button. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')

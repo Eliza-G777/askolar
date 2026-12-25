@@ -1,6 +1,6 @@
 """3.1.1 polish: every icon draws, every label reads, in English, Amharic and Afaan Oromoo; buttons are readable; the header name never spills;
 maths shows clean f, f', f'' and polynomials; loading screens are skeletons; the Site Admin hub; the demo sample data.
-    python3 tests/e2e/regression_polish.py
+    python3 apps/web/tests/e2e/regression_polish.py
 """
 import asyncio, os, sys
 from playwright.async_api import async_playwright
@@ -296,8 +296,8 @@ async def main():
         check(prof == ['approved', True, 'tutor'], f'the demo tutor has a checked profile in the browser demo ({prof})')
         # the live loader gets the schools only
         import pathlib
-        root = pathlib.Path(__file__).resolve().parents[2]
-        live = (root / 'supabase/demo/load_demo_schools.sql').read_text(encoding='utf-8')
+        root = pathlib.Path(__file__).resolve().parents[4]   # the repository
+        live = (root / 'backend/supabase/demo/load_demo_schools.sql').read_text(encoding='utf-8')
         check('demo.platform' not in live and 'demo.tutor' not in live and 'Meseret' not in live, 'the file for a live database leaves out the browser-only tutor and Askolar-team account')
         check(live.lstrip().startswith('-- ====') and 'Nothing runs this file by itself' in live and 'begin;' in live, 'the live file is still a hand-run, all-or-nothing script')
 
