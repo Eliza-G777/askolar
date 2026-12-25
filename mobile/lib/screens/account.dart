@@ -50,6 +50,7 @@ class AccountTab extends StatelessWidget {
               )
             else
               _ProfileHeader(state: state, user: u),
+            if (u != null) ...[const SizedBox(height: 12), _LinkedAccounts(state: state, me: u)],
             const SizedBox(height: 14),
             Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _SectionTitle(icon: Icons.translate, text: state.t('language')),
@@ -100,6 +101,61 @@ class AccountTab extends StatelessWidget {
       );
 }
 
+/// The accounts that signed in on this phone. Switching signs out and opens the sign-in form for that account, because nothing on the phone
+/// holds a password or a login: only a username, a name and a role.
+class _LinkedAccounts extends StatelessWidget {
+  const _LinkedAccounts({required this.state, required this.me});
+  final AppState state;
+  final Profile me;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final rows = state.linked.where((a) => a.username != me.username).toList();
+    return Card(
+      key: const Key('linked-accounts'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _SectionTitle(icon: Icons.switch_account_outlined, text: state.t('accountsHere')),
+          const SizedBox(height: 6),
+          for (final a in rows)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Row(children: [
+                CircleAvatar(radius: 18, child: Text(a.initial, style: const TextStyle(fontWeight: FontWeight.w700))),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(a.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(a.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                ])),
+                TextButton(key: Key('switch-${a.username}'), onPressed: () => _switch(context, a), child: Text(state.t('switchTo'))),
+                IconButton(key: Key('forget-${a.username}'), tooltip: state.t('forgetAccount'), icon: const Icon(Icons.close), onPressed: () => _forget(context, a)),
+              ]),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8, top: 2, bottom: 4),
+            child: OutlinedButton.icon(key: const Key('add-account'), onPressed: () => state.switchAccount(), icon: const Icon(Icons.person_add_alt_1_outlined), label: Text(state.t('addAccount'))),
+          ),
+          Padding(padding: const EdgeInsets.only(right: 8, bottom: 6), child: Text(state.t('accountsNote'), style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant, height: 1.35))),
+        ]),
+      ),
+    );
+  }
+
+  void _switch(BuildContext context, LinkedAccount a) {
+    HapticFeedback.selectionClick();
+    final m = ScaffoldMessenger.maybeOf(context);
+    state.switchAccount(a);
+    m?.showSnackBar(SnackBar(content: Text('${state.t('enterPasswordFor')} ${a.label}')));
+  }
+
+  void _forget(BuildContext context, LinkedAccount a) {
+    HapticFeedback.selectionClick();
+    state.forgetAccount(a.username);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(state.t('forgotten'))));
+  }
+}
+
 class _WhoPill extends StatelessWidget {
   const _WhoPill({required this.icon, required this.text});
   final IconData icon;
@@ -126,7 +182,7 @@ class _SectionTitle extends StatelessWidget {
         child: Icon(icon, size: 18, color: cs.primary),
       ),
       const SizedBox(width: 10),
-      Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      Expanded(child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
     ]);
   }
 }
@@ -182,14 +238,25 @@ class SignInForm extends StatefulWidget {
 }
 
 class _SignInFormState extends State<SignInForm> {
-  final _user = TextEditingController(), _pass = TextEditingController();
+  final _user = TextEditingController(), _pass = TextEditingController(), _passFocus = FocusNode();
   String _error = '';
   bool _busy = false, _showPass = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.state.takePrefill();   // from "Switch": that account's username, so only the password is left to type
+    if (p != null && p.isNotEmpty) {
+      _user.text = p;
+      WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _passFocus.requestFocus(); });
+    }
+  }
 
   @override
   void dispose() {
     _user.dispose();
     _pass.dispose();
+    _passFocus.dispose();
     super.dispose();
   }
 
@@ -221,9 +288,23 @@ class _SignInFormState extends State<SignInForm> {
   Widget build(BuildContext context) {
     final s = widget.state;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (s.linked.isNotEmpty) ...[
+        Text(s.t('accountsHere'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          for (final a in s.linked)
+            ActionChip(
+              key: Key('recent-${a.username}'),
+              avatar: CircleAvatar(child: Text(a.initial, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+              label: Text(a.label),
+              onPressed: () { setState(() => _user.text = a.username); _passFocus.requestFocus(); },
+            ),
+        ]),
+        const SizedBox(height: 12),
+      ],
       TextField(controller: _user, autocorrect: false, enableSuggestions: false, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.username], decoration: InputDecoration(labelText: s.t('username'))),
       const SizedBox(height: 12),
-      TextField(controller: _pass, obscureText: !_showPass, textInputAction: TextInputAction.done, onSubmitted: (_) => _submit(), autofillHints: const [AutofillHints.password], decoration: InputDecoration(labelText: s.t('password'), suffixIcon: IconButton(tooltip: s.t(_showPass ? 'hidePassword' : 'showPassword'), icon: Icon(_showPass ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _showPass = !_showPass)))),
+      TextField(controller: _pass, focusNode: _passFocus, obscureText: !_showPass, textInputAction: TextInputAction.done, onSubmitted: (_) => _submit(), autofillHints: const [AutofillHints.password], decoration: InputDecoration(labelText: s.t('password'), suffixIcon: IconButton(tooltip: s.t(_showPass ? 'hidePassword' : 'showPassword'), icon: Icon(_showPass ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _showPass = !_showPass)))),
       const SizedBox(height: 12),
       FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(s.t('signIn'))),
       if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error, key: const Key('signInError'), style: TextStyle(color: Theme.of(context).colorScheme.error), semanticsLabel: _error)),

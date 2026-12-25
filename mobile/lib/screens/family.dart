@@ -23,6 +23,8 @@ class FamilyTab extends StatefulWidget {
 class _FamilyTabState extends State<FamilyTab> {
   late Future<List<Child>> _kids;
   String? _for;
+  /// The children last shown, handed to the child page so it can switch between them.
+  List<Child> _known = const [];
 
   AppState get s => widget.state;
   FamilySource get _src => AppConfig.live ? widget.live : widget.demo;
@@ -92,6 +94,7 @@ class _FamilyTabState extends State<FamilyTab> {
               return Column(children: [EmptyNote(s.t('familyLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
             }
             final kids = snap.data ?? const [];
+            _known = kids;
             if (kids.isEmpty) return EmptyNote(s.t('noChildren'));
             return Column(children: [for (final k in kids) _ChildCard(state: s, child: k, onTap: () => _open(k))]);
           },
@@ -104,7 +107,7 @@ class _FamilyTabState extends State<FamilyTab> {
 
   void _open(Child k) {
     HapticFeedback.selectionClick();
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChildPage(state: s, source: _src, child: k)));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChildPage(state: s, source: _src, child: k, siblings: _known)));
   }
 }
 
@@ -145,17 +148,48 @@ class _ChildCard extends StatelessWidget {
 
 /// One child: how they are doing at school.
 class ChildPage extends StatefulWidget {
-  const ChildPage({super.key, required this.state, required this.source, required this.child});
+  const ChildPage({super.key, required this.state, required this.source, required this.child, this.siblings = const []});
   final AppState state;
   final FamilySource source;
   final Child child;
+  /// All the parent's linked children. With two or more, a row of names at the top switches between them without going back.
+  final List<Child> siblings;
   @override
   State<ChildPage> createState() => _ChildPageState();
 }
 
 class _ChildPageState extends State<ChildPage> {
-  late Future<ChildOverview> _o = widget.source.overview(widget.child);
+  late Child _k = widget.child;
+  late Future<ChildOverview> _o = widget.source.overview(_k);
   AppState get s => widget.state;
+
+  void _switchTo(Child c) {
+    if (c.id == _k.id) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _k = c;
+      _o = widget.source.overview(c);   // the new child's own page; nothing of the last child stays on screen
+    });
+  }
+
+  /// Names of the linked children, the one on screen selected. Only with two or more.
+  Widget _switcher() {
+    if (widget.siblings.length < 2) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
+      child: Wrap(spacing: 8, runSpacing: 4, children: [
+        for (final c in widget.siblings)
+          ChoiceChip(
+            key: Key('child-switch-${c.id}'),
+            avatar: CircleAvatar(child: Text(c.initial, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))),
+            label: Text(c.firstName.isEmpty ? c.name : c.firstName),
+            selected: c.id == _k.id,
+            showCheckmark: false,
+            onSelected: (_) => _switchTo(c),
+          ),
+      ]),
+    );
+  }
 
   void _report(ReportTerm r) {
     HapticFeedback.selectionClick();
@@ -163,7 +197,7 @@ class _ChildPageState extends State<ChildPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => ReportSheet(state: s, term: r, load: () => widget.source.reportCard(widget.child, r.termId)),
+      builder: (_) => ReportSheet(state: s, term: r, load: () => widget.source.reportCard(_k, r.termId)),
     );
   }
 
@@ -175,7 +209,7 @@ class _ChildPageState extends State<ChildPage> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
-    final k = widget.child;
+    final k = _k;
     return Scaffold(
       appBar: AppBar(title: Text(k.firstName.isEmpty ? s.t('myFamily') : k.firstName)),
       body: FutureBuilder<ChildOverview>(
@@ -192,6 +226,7 @@ class _ChildPageState extends State<ChildPage> {
           }
           final o = snap.data!;
           return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+            _switcher(),
             SheetHeader(icon: Icons.child_care, title: k.name, subtitle: k.line(s.t('grade'))),
             _title('${s.t('attendance')} · ${s.t('childLast30')}'),
             AttendanceSummaryCard(state: s, summary: o.attendance),

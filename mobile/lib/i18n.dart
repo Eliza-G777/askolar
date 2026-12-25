@@ -430,6 +430,15 @@ const Map<String, Map<Lang, String>> _t = {
   'nuToday': {Lang.en: 'Today', Lang.am: 'ዛሬ', Lang.om: 'Har\'a'},
   'nuTomorrow': {Lang.en: 'Tomorrow', Lang.am: 'ነገ', Lang.om: 'Boru'},
   'nuDue': {Lang.en: 'Due', Lang.am: 'የሚያበቃው', Lang.om: 'Hanga'},
+  'accountsHere': {Lang.en: 'Accounts on this phone', Lang.am: 'በዚህ ስልክ ላይ ያሉ መለያዎች', Lang.om: 'Akkaawuntiiwwan bilbila kana irra jiran'},
+  'thisAccount': {Lang.en: 'This account', Lang.am: 'ይህ መለያ', Lang.om: 'Akkaawuntii kana'},
+  'switchTo': {Lang.en: 'Switch', Lang.am: 'ቀይር', Lang.om: 'Jijjiiri'},
+  'addAccount': {Lang.en: 'Add another account', Lang.am: 'ሌላ መለያ ጨምር', Lang.om: 'Akkaawuntii biraa itti dabali'},
+  'forgetAccount': {Lang.en: 'Remove from this phone', Lang.am: 'ከዚህ ስልክ አስወግድ', Lang.om: 'Bilbila kana irraa balleessi'},
+  'accountsNote': {Lang.en: 'To switch, you sign out and type that account\'s password. No password is kept on this phone.', Lang.am: 'ለመቀየር ይወጣሉ እና የዚያን መለያ የይለፍ ቃል ይጽፋሉ። በዚህ ስልክ ላይ ምንም የይለፍ ቃል አይቀመጥም።', Lang.om: 'Jijjiiruuf ni baatu, jecha iccitii akkaawuntii sanaa barreessitu. Jechi iccitii tokko iyyuu bilbila kana irra hin kaa\'amu.'},
+  'enterPasswordFor': {Lang.en: 'Enter the password for', Lang.am: 'የይለፍ ቃል ያስገቡ ለ', Lang.om: 'Jecha iccitii galchi kan'},
+  'forgotten': {Lang.en: 'Removed from this phone', Lang.am: 'ከዚህ ስልክ ተወግዷል', Lang.om: 'Bilbila kana irraa balleeffameera'},
+  'switchChild': {Lang.en: 'Children', Lang.am: 'ልጆች', Lang.om: 'Ijoollee'},
   'sendFailed': {Lang.en: 'Could not send this page. Try again.', Lang.am: 'ይህን ገጽ መላክ አልተቻለም። እንደገና ይሞክሩ።', Lang.om: 'Fuula kana ergisiisuun hin danda\'amne. Irra deebi\'ii yaali.'},
 };
 

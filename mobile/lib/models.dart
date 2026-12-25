@@ -9,6 +9,30 @@ const subjectNames = {
 /// Shelves in the order the library shows them.
 const kindOrder = ['textbook', 'teacher_guide', 'exam', 'framework', 'guide'];
 
+/// An account that has signed in on this phone before: the username and a name and role to show. Never a password and never a token,
+/// so switching means typing that account's password again; nothing on the phone can sign in as someone else.
+class LinkedAccount {
+  const LinkedAccount({required this.username, this.name = '', this.role = ''});
+  final String username, name, role;
+
+  String get label => name.trim().isEmpty ? username : name.trim();
+  String get initial => label.isEmpty ? '?' : label.substring(0, 1).toUpperCase();
+  String toStored() => jsonEncode({'u': username, 'n': name, 'r': role});
+
+  /// Reads one saved entry. Anything that is not a short, plain username is dropped (a damaged or edited entry must not break the screen).
+  static LinkedAccount? tryParse(String raw) {
+    try {
+      final j = jsonDecode(raw);
+      if (j is! Map) return null;
+      final u = '${j['u'] ?? ''}', n = '${j['n'] ?? ''}', r = '${j['r'] ?? ''}';
+      if (u.isEmpty || u.length > 80 || RegExp(r'[\u0000-\u001f\u007f]').hasMatch(u)) return null;
+      return LinkedAccount(username: u, name: n.length > 80 ? n.substring(0, 80) : n, role: r.length > 30 ? '' : r);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 class Profile {
   const Profile({required this.id, required this.username, required this.fullName, required this.role, this.grade = '', this.schoolId = '', this.schoolAdmin = false});
   final String id, username, fullName, role, grade, schoolId;

@@ -9,10 +9,16 @@
 - **Open on a computer:** "Open this page on my computer" in the website's account menu and on every page the app shows. It puts a notification for yourself on the big screen (own pages only, 20 an hour). No email.
 - **Tests:** about 65 database checks (`tests/sql/notifications_v2_test.sql`), 49 browser checks (`tests/e2e/regression_notify.py`, with a fake Supabase for the live store), 10 new Flutter tests, and `tests/tools/push_test.mjs` (50 checks of the push rules).
 
-**Phase 1, part (d), "Next up" (in progress).** Migration `20270102120000_askolar_next_up.sql` (for the owner to apply).
+**Phase 1, part (d), "Next up".** Migration `20270102120000_askolar_next_up.sql` (for the owner to apply).
 - **`next_up()`:** the few things you should do next, from your own data and under your own access rules (it gives nobody anything they could not already read): a student's hand-ins and today's and tomorrow's lectures, a teacher's count of work to mark, a tutor's new requests, a parent's child absent today. It returns kinds and values, never sentences, so each screen writes them in your language. Exams and rounds are left out on purpose, so it never lists every published exam.
 - **In the app:** a "Next up" card on Home right under the greeting, with the late item in red, a tap that opens the right screen or page, a reload when you come back to the app, and a "Sample" label when it is not your real list. It shows nothing when there is nothing to do or when the database is not updated yet. 10 new Flutter tests.
-- **Still to do:** the same card on the website's home, and the badge counts.
+- **On the website:** the same card at the top of each home (student, teacher, tutor, parent), built from the same function, in demo mode too. A link that is not one of the website's own pages shows but does not open.
+- **Still to do:** the badge counts on the bar.
+
+**Phase 1, part (e), switching children and accounts (app).** No database change and no rule changed; the multi-role design note (`docs/multi-role-design.md`) is waiting for your review.
+- **Child switcher:** with two or more linked children, the child page has a row of names at the top that switches between them without going back. Each child's own attendance, report cards, classes and exams replace the last child's; nothing of the first stays on screen.
+- **Accounts on this phone:** every account that signs in is remembered by username, name and role only (at most five, newest first). No password and no login token is kept, so "Switch" signs out and opens the sign-in form with that username filled in, ready for the password. "Add another account" opens an empty form that lists the accounts on this phone. "Remove" forgets one (the account itself is untouched). A damaged saved entry is dropped instead of breaking the screen.
+- **Tests:** 7 new Flutter tests (145 in all); `flutter analyze` is clean. Also fixed: a section title on the Me tab could not wrap and overflowed on narrow screens.
 
 **Phase 1, part (a): links that open the right place**
 - **One route table:** `tools/routes.json` lists every website address (78 lines) with its pattern, a sample, and the app screen that opens it. The website test `tests/e2e/regression_routes.py` checks it against the 68 registered pages, every `#my/...` section it names, and every link shape a notification can carry. `tools/build_mobile_assets.py` copies it to `mobile/assets/routes.json`, and the phone-app check on GitHub fails if the copy is stale.

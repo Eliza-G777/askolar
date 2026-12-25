@@ -101,17 +101,23 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   /// A different person (signing in or out) gets their own set of five places, starting at Home, with no badges from the last person.
   void _onState() {
-    final next = barFor(widget.state.user);
-    if (barSignature(next) == barSignature(_items)) return;
     if (!mounted) return;
-    setState(() {
-      _items = next;
-      _tab = 0;
-      _visited..clear()..add(0);
-      _back.clear();
-      _badges.value = const {};
-    });
-    _loadBadges();
+    final next = barFor(widget.state.user);
+    if (barSignature(next) != barSignature(_items)) {
+      setState(() {
+        _items = next;
+        _tab = 0;
+        _visited..clear()..add(0);
+        _back.clear();
+        _badges.value = const {};
+      });
+      _loadBadges();
+    }
+    // "Switch account" signs out and wants the sign-in form: go there, not Home.
+    if (widget.state.prefillUser != null && widget.state.user == null) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      _goKey('account');
+    }
   }
 
   /// A tutor's Requests place shows how many requests wait. (Learn and Classes get theirs from their own screens as they load.)

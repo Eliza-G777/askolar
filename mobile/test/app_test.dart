@@ -5,6 +5,7 @@ import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
+import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
@@ -70,6 +71,12 @@ class FakeNextUp implements NextUpSource {
   }
 }
 
+/// A family source with a single linked child (the child page then has nothing to switch to).
+class OneChild extends DemoFamily {
+  @override
+  Future<List<Child>> children() async => [(await super.children()).first];
+}
+
 /// The real bundled list, read from the app's own asset file.
 class FileBooks implements BookSource {
   @override
@@ -102,11 +109,11 @@ Future<void> topTab(WidgetTester t, String name) async {
 RouteTable realRoutes() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: 'https://askolar.netlify.app');
 
 /// [links] stands in for links that reach the app while it runs; [first] for the link that started it.
-Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first}) async {
+Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first, FamilySource? family}) async {
   await t.binding.setSurfaceSize(const Size(390, 800));
   // A fresh tree each time, as when the app starts (a test may start it more than once).
   await t.pumpWidget(const SizedBox.shrink());
-  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync(), routes: realRoutes(), linkStream: links, initialLink: first));
+  await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync(), routes: realRoutes(), linkStream: links, initialLink: first, demoFamily: family));
   await t.pumpAndSettle();
 }
 
@@ -1192,6 +1199,108 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(TabBar), findsNothing);
       expect(find.text('site:https://evil.example/steal'), findsNothing);
+    });
+  });
+
+  group('switching children and accounts', () {
+    const tigist = Profile(id: 'p1', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
+
+    testWidgets('a parent with two children switches between them on the child page, and the other child\'s details replace the first', (t) async {
+      final st = await makeState();
+      st.user = tigist;
+      await boot(t, st);
+      await t.tap(find.text('Family').last);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Liya Tesfaye'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('child-switch-k1')), findsOneWidget);
+      expect(find.byKey(const Key('child-switch-k2')), findsOneWidget);
+      expect(find.text('Sick'), findsOneWidget);           // Liya's own absence note
+      await tapVisible(t, find.byKey(const Key('child-switch-k2')));
+      expect(find.text('Sick'), findsNothing);
+      expect(find.text('Bus was late'), findsOneWidget);   // Yared's own note
+    });
+
+    testWidgets('one child means no switcher', (t) async {
+      final st = await makeState();
+      st.user = tigist;
+      await boot(t, st, family: OneChild());
+      await t.tap(find.text('Family').last);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Liya Tesfaye'));
+      await t.pumpAndSettle();
+      expect(find.byType(ChildPage), findsOneWidget);
+      expect(find.byKey(const Key('child-switch-k1')), findsNothing);
+      expect(find.byKey(const Key('child-switch-k2')), findsNothing);
+    });
+
+    testWidgets('an account is remembered by username only after it signs in, newest first and at most five', (t) async {
+      final st = await makeState();
+      for (final n in ['a', 'b', 'c', 'd', 'e', 'f']) {
+        await st.signIn('demo.$n', 'demo1234');
+      }
+      expect(st.linked.length, AppState.maxLinked);
+      expect(st.linked.first.username, 'demo.f');
+      expect(st.linked.any((a) => a.username == 'demo.a'), isFalse);
+      final raw = (await SharedPreferences.getInstance()).getStringList('linked')!.join();
+      expect(raw.contains('demo1234'), isFalse);            // never a password
+      expect(raw.toLowerCase().contains('token'), isFalse);
+      await st.signIn('demo.c', 'demo1234');                 // signing in again moves it to the front, with no copy
+      expect(st.linked.first.username, 'demo.c');
+      expect(st.linked.where((a) => a.username == 'demo.c').length, 1);
+    });
+
+    testWidgets('Switch signs out and fills the username in; Remove forgets the account; nothing signs in by itself', (t) async {
+      final st = await makeState();
+      await st.signIn('demo.one', 'demo1234');
+      await st.signIn('demo.two', 'demo1234');
+      await boot(t, st);
+      await t.tap(find.text('Me').last);
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('linked-accounts')), findsOneWidget);
+      expect(find.byKey(const Key('switch-demo.two')), findsNothing);       // the account in use is not offered
+      await tapVisible(t, find.byKey(const Key('forget-demo.one')));
+      expect(st.linked.any((a) => a.username == 'demo.one'), isFalse);
+      await st.signIn('demo.one', 'demo1234');
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('switch-demo.two')));
+      expect(st.user, isNull);                                              // signed out, not signed in as the other account
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('signInError')), findsNothing);
+      expect(find.widgetWithText(TextField, 'demo.two'), findsOneWidget);
+    });
+
+    testWidgets('Add another account opens an empty sign-in form that lists the accounts on this phone', (t) async {
+      final st = await makeState();
+      await st.signIn('demo.one', 'demo1234');
+      await boot(t, st);
+      await t.tap(find.text('Me').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('add-account')));
+      expect(st.user, isNull);
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('recent-demo.one')), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('recent-demo.one')));
+      expect(find.widgetWithText(TextField, 'demo.one'), findsOneWidget);
+    });
+
+    test('a damaged or oversized saved entry is dropped, and a long name is cut', () {
+      expect(LinkedAccount.tryParse('not json'), isNull);
+      expect(LinkedAccount.tryParse('[1,2]'), isNull);
+      expect(LinkedAccount.tryParse('{"u":"","n":"x"}'), isNull);
+      expect(LinkedAccount.tryParse('{"u":"${'a' * 81}"}'), isNull);
+      expect(LinkedAccount.tryParse('{"u":"bad\\nname"}'), isNull);
+      final ok = LinkedAccount.tryParse('{"u":"demo.x","n":"${'N' * 200}","r":"${'r' * 50}"}')!;
+      expect(ok.name.length, 80);
+      expect(ok.role, '');
+      expect(LinkedAccount.tryParse(const LinkedAccount(username: 'demo.y', name: 'Yared', role: 'student').toStored())!.initial, 'Y');
+      expect(const LinkedAccount(username: 'demo.z').label, 'demo.z');
+    });
+
+    test('the new phrases are in all three languages', () {
+      for (final k in ['accountsHere', 'thisAccount', 'switchTo', 'addAccount', 'forgetAccount', 'accountsNote', 'enterPasswordFor', 'forgotten', 'switchChild']) {
+        expect(hasAllLanguages(k), isTrue, reason: 'missing a language for $k');
+      }
     });
   });
 }

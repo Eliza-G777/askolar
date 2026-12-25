@@ -12,7 +12,8 @@ class AppState extends ChangeNotifier {
       : lang = Lang.values.firstWhere((l) => l.name == _prefs.getString('lang'), orElse: () => Lang.en),
         themeMode = ThemeMode.values.firstWhere((m) => m.name == _prefs.getString('theme'), orElse: () => ThemeMode.system),
         user = auth.current,
-        saved = {...?_prefs.getStringList('saved')};
+        saved = {...?_prefs.getStringList('saved')},
+        linked = [for (final r in _prefs.getStringList('linked') ?? const <String>[]) ?LinkedAccount.tryParse(r)].take(maxLinked).toList();
 
   final AuthService auth;
   final SharedPreferences _prefs;
@@ -25,6 +26,41 @@ class AppState extends ChangeNotifier {
   Profile? user;
   /// Ids of books the person bookmarked; kept on the phone so they are there offline.
   final Set<String> saved;
+
+  /// Accounts that signed in on this phone, the newest first (at most five). Only a username, a name and a role: no password, no token.
+  static const maxLinked = 5;
+  final List<LinkedAccount> linked;
+
+  /// A username to put in the sign-in form after "Switch": read once by the form.
+  String? prefillUser;
+  String? takePrefill() {
+    final v = prefillUser;
+    prefillUser = null;
+    return v;
+  }
+
+  Future<void> _remember(Profile p) async {
+    linked.removeWhere((a) => a.username == p.username);
+    linked.insert(0, LinkedAccount(username: p.username, name: p.fullName, role: p.role));
+    if (linked.length > maxLinked) linked.removeRange(maxLinked, linked.length);
+    await _saveLinked();
+  }
+
+  Future<void> _saveLinked() => _prefs.setStringList('linked', [for (final a in linked) a.toStored()]);
+
+  /// Takes one account off this phone's list (the account itself is untouched).
+  Future<void> forgetAccount(String username) async {
+    linked.removeWhere((a) => a.username == username);
+    notifyListeners();
+    await _saveLinked();
+  }
+
+  /// Signs out and opens the sign-in form for another account: with [to] its username is filled in, without it the form is empty (add an account).
+  Future<void> switchAccount([LinkedAccount? to]) async {
+    await signOut();
+    prefillUser = to?.username ?? '';
+    notifyListeners();
+  }
 
   bool isSaved(String id) => saved.contains(id);
 
@@ -59,7 +95,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> signIn(String username, String password) async {
     user = await auth.signIn(username, password);
+    prefillUser = null;
     notifyListeners();
+    if (user != null) await _remember(user!);
     syncLanguage();
   }
 
