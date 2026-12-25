@@ -494,6 +494,21 @@ void nextUpTests() {
 }
 
 void main() {
+  test('lab results keep the database\'s limits and read a saved row', () {
+    final clean = LabReading.clean([const LabReading(' Range ', ' 40.8 m '), const LabReading('', 'x'), const LabReading('x', ' '),
+      LabReading('a' * 100, '1'), for (var i = 0; i < 30; i++) LabReading('r$i', '$i')]);
+    expect(clean.length, 20);
+    expect(clean.first.label, 'Range');
+    expect(clean.first.value, '40.8 m');
+    expect(clean[1].label.length, 80);
+    final r = LabResult.fromRow({'note': 'n', 'readings': [{'label': 'T', 'value': '2 s'}, 'junk'], 'saved_at': '2026-12-25T10:00:00Z'});
+    expect(r.readings.single.value, '2 s');
+    expect(r.savedAt, isNotNull);
+    expect(Lecture.fromRow({'id': 'l', 'course_id': 'c', 'lab_id': 'forces-motion'}).labId, 'forces-motion');
+    expect(Lecture.fromRow({'id': 'l', 'course_id': 'c'}).labId, '');
+  });
+
+
   accountToolTests();
   nextUpTests();
   oneSignInTests();

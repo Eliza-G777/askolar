@@ -195,8 +195,10 @@ class CourseWeek {
 /// One lecture of a course. The database only returns lectures from their release time, so nothing unreleased reaches the phone.
 class Lecture {
   const Lecture({required this.id, required this.courseId, required this.title, required this.course, this.at, this.room = '', this.minutes = 0,
-      this.body = '', this.takeaways = '', this.slidesUrl = '', this.videoUrl = ''});
+      this.body = '', this.takeaways = '', this.slidesUrl = '', this.videoUrl = '', this.labId = ''});
   final String id, courseId, title, course, room, body, takeaways, slidesUrl, videoUrl;
+  /// The lab this lecture asks for, if any (the website's lab id).
+  final String labId;
   final DateTime? at;
   final int minutes;
 
@@ -205,11 +207,37 @@ class Lecture {
     return Lecture(
       id: '${r['id']}', courseId: '${r['course_id']}', title: '${r['title'] ?? ''}', course: course is Map ? '${course['title'] ?? ''}' : '',
       at: DateTime.tryParse('${r['scheduled_at'] ?? ''}')?.toLocal(), room: '${r['room'] ?? ''}', minutes: (r['minutes'] as num?)?.toInt() ?? 0,
-      body: '${r['body'] ?? ''}', takeaways: '${r['takeaways'] ?? ''}', slidesUrl: '${r['slides_url'] ?? ''}', videoUrl: '${r['video_url'] ?? ''}');
+      body: '${r['body'] ?? ''}', takeaways: '${r['takeaways'] ?? ''}', slidesUrl: '${r['slides_url'] ?? ''}', videoUrl: '${r['video_url'] ?? ''}', labId: '${r['lab_id'] ?? ''}');
   }
 
   /// Only https links are ever opened.
   static bool openable(String url) => url.startsWith('https://');
+}
+
+/// One thing a student measured in a lab: what, and its value.
+class LabReading {
+  const LabReading(this.label, this.value);
+  final String label, value;
+
+  /// The same limits as the database: short pairs, at most 20; half-empty ones are dropped.
+  static List<LabReading> clean(Iterable<LabReading> list) => [
+        for (final r in list)
+          if (r.label.trim().isNotEmpty && r.value.trim().isNotEmpty) LabReading(_short(r.label.trim()), _short(r.value.trim()))
+      ].take(20).toList();
+  static String _short(String s) => s.length > 80 ? s.substring(0, 80) : s;
+}
+
+/// What a student found in the lab a lecture asks for.
+class LabResult {
+  const LabResult({this.note = '', this.readings = const [], this.savedAt});
+  final String note;
+  final List<LabReading> readings;
+  final DateTime? savedAt;
+
+  factory LabResult.fromRow(Map<String, dynamic> r) => LabResult(
+      note: '${r['note'] ?? ''}',
+      readings: [for (final x in (r['readings'] as List? ?? const [])) if (x is Map) LabReading('${x['label'] ?? ''}', '${x['value'] ?? ''}')],
+      savedAt: DateTime.tryParse('${r['saved_at'] ?? ''}')?.toLocal());
 }
 
 /// A date on the school calendar (a holiday, an exam week, a meeting).

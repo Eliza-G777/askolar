@@ -66,7 +66,7 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | 2 | Tutors, native, with the parent step, sessions and fees | L | **done**: search, profile, request, parent step, chat, sessions, timetable and session fees, in the app and on the website (not tried on a phone or a live project) |
 | 3 | Parents, finished: marks, approvals, fees, school notices | M | **mostly done**: told about marks, approvals, session fees, school notices, payment history; paying a course fee and notice read receipts open |
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app; lab-challenge and project entries open the website |
-| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in (migration `20270110120000`, not tried on a phone) and courses with lessons built; lecture progress, portfolio and lab results open |
+| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, and lab results saved to a lecture (migration `20270114120000`) built; lecture progress and portfolio open |
 | 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable; approving people, lecture questions and short lessons open |
 | 7 | Big-screen products bridged, and the remaining 18 labs | L | open |
 | 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | open |
@@ -199,7 +199,7 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | a notification when a school notice is posted (none today: `news` has no trigger), `notice_reads`, `notice_read_counts()` | Phase 3 |
 | `team_suggestions(competition)`, team leave and confirm functions | Phase 4 |
 | `submissions.attachments` and a private `submissions` bucket with rules for the owner, the class teacher and a linked parent; size and type limits | Phase 5 |
-| `lab_results` and a teacher view of lab results (the lecture to lab link already exists: `lessons.lab_id`) | Phases 5 and 7 |
+| `lab_results` and a teacher view of lab results (migration `20270114120000`, written; the lecture to lab link is `lessons.lab_id`) | Phases 5 and 7 |
 | `attendance_today(school)`, a timetable read (to check) | Phase 6 |
 | intro-video and short-lesson buckets with limits | Phases 2 and 6 |
 | `account_roles` and an active-role switch | only after the D3 design review |

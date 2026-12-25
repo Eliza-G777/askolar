@@ -207,6 +207,10 @@ abstract class SchoolWorkSource {
   Future<List<CourseWeek>> outline(String courseId);
   /// Sends a question about a lecture to the teacher.
   Future<void> askLecture(Lecture l, String question);
+  /// This person's saved result for a lecture's lab (null when there is none yet).
+  Future<LabResult?> labResult(Profile who, Lecture l);
+  /// Saves, or changes, what they found in the lecture's lab.
+  Future<void> saveLabResult(Lecture l, String note, List<LabReading> readings);
   /// One published report card (null when it is not available to this person).
   Future<ReportCardData?> reportCard(Profile who, String termId);
   /// The exam paper without its answers (the database refuses when the exam is not published or not for this person).
@@ -236,7 +240,7 @@ class LiveSchoolWork implements SchoolWorkSource {
     var lectures = <Lecture>[];
     try {
       final now = DateTime.now(), from = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 7)), to = from.add(const Duration(days: 16));
-      final rows = await c.from('lessons').select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,courses(title)')
+      final rows = await c.from('lessons').select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,lab_id,courses(title)')
           .not('scheduled_at', 'is', null).gte('scheduled_at', from.toUtc().toIso8601String()).lte('scheduled_at', to.toUtc().toIso8601String()).order('scheduled_at', ascending: true);
       lectures = [for (final r in rows) Lecture.fromRow(r)];
     } catch (_) {}
@@ -283,7 +287,7 @@ class LiveSchoolWork implements SchoolWorkSource {
   @override
   Future<List<CourseWeek>> outline(String courseId) async {
     final rows = await Supabase.instance.client.from('lessons')
-        .select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,position,courses(title),course_units(position,title)')
+        .select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,lab_id,position,courses(title),course_units(position,title)')
         .eq('course_id', courseId).order('position', ascending: true).limit(200);
     return CourseWeek.fromRows(List<Map<String, dynamic>>.from(rows));
   }
@@ -314,6 +318,25 @@ class LiveSchoolWork implements SchoolWorkSource {
     if (text.isEmpty) throw const ActionFailure('empty');
     try {
       await Supabase.instance.client.from('lecture_questions').insert({'lesson_id': l.id, 'course_id': l.courseId, 'body': text.length > 2000 ? text.substring(0, 2000) : text});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<LabResult?> labResult(Profile who, Lecture l) async {
+    final rows = await Supabase.instance.client.from('lab_results').select('note,readings,saved_at').eq('lesson_id', l.id).eq('user_id', who.id).limit(1);
+    return rows.isEmpty ? null : LabResult.fromRow(rows.first);
+  }
+
+  @override
+  Future<void> saveLabResult(Lecture l, String note, List<LabReading> readings) async {
+    try {
+      await Supabase.instance.client.rpc('save_lab_result', params: {
+        'p_lesson': l.id,
+        'p_note': note.trim(),
+        'p_readings': [for (final r in LabReading.clean(readings)) {'label': r.label, 'value': r.value}],
+      });
     } on PostgrestException catch (e) {
       throw ActionFailure(e.message);
     }
@@ -490,11 +513,11 @@ class DemoSchoolWork implements SchoolWorkSource {
     DateTime at(int days, int hour) => DateTime(_now.year, _now.month, _now.day, hour).add(Duration(days: days));
     return [
       Lecture(id: 'l1', courseId: 'k1', title: 'Newton\'s second law', course: 'Physics: motion, forces and energy', at: at(0, 14), room: 'Lab 2', minutes: 45,
-          body: 'Force equals mass times acceleration. We will test it with the trolley and falling mass.', takeaways: 'F = ma\nDoubling the force doubles the acceleration.', slidesUrl: 'https://example.org/slides'),
+          body: 'Force equals mass times acceleration. We will test it with the trolley and falling mass.', takeaways: 'F = ma\nDoubling the force doubles the acceleration.', slidesUrl: 'https://example.org/slides', labId: 'forces-motion'),
       Lecture(id: 'l2', courseId: 'k2', title: 'Factorising quadratics', course: 'Mathematics: algebra', at: at(2, 9), room: 'Room 11', minutes: 40,
           body: 'Find two numbers that multiply to c and add to b.'),
       Lecture(id: 'l3', courseId: 'k1', title: 'Describing motion', course: 'Physics: motion, forces and energy', at: at(-3, 10), room: 'Lab 2', minutes: 45,
-          body: 'Distance, displacement, speed and velocity.', takeaways: 'Velocity has a direction.', videoUrl: 'https://example.org/video'),
+          body: 'Distance, displacement, speed and velocity.', takeaways: 'Velocity has a direction.', videoUrl: 'https://example.org/video', labId: 'projectile-motion'),
     ];
   }
 
@@ -502,6 +525,22 @@ class DemoSchoolWork implements SchoolWorkSource {
   Future<void> askLecture(Lecture l, String question) async {
     if (question.trim().isEmpty) throw const ActionFailure('empty');
     questions.add(question.trim());
+  }
+
+  /// Sample lab results, by lecture: one is already saved so the screen has something to show.
+  late final Map<String, LabResult> labResults = {
+    'l3': LabResult(note: 'At 45° the ball went the farthest.', readings: const [LabReading('Launch speed', '20 m/s'), LabReading('Range at 45°', '40.8 m')],
+        savedAt: DateTime(_now.year, _now.month, _now.day, 16).subtract(const Duration(days: 2))),
+  };
+
+  @override
+  Future<LabResult?> labResult(Profile who, Lecture l) async => labResults[l.id];
+
+  @override
+  Future<void> saveLabResult(Lecture l, String note, List<LabReading> readings) async {
+    final clean = LabReading.clean(readings), text = note.trim();
+    if (l.labId.isEmpty || (text.isEmpty && clean.isEmpty)) throw const ActionFailure('labEmpty');
+    labResults[l.id] = LabResult(note: text, readings: clean, savedAt: DateTime.now());
   }
 
   /// Photos handed in while looking around: kept in memory only.

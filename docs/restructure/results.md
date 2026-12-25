@@ -10,7 +10,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **Next, in this order:**
 1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
-2. The rest of Phase 8: lab results saved to a course, paying a course fee from the app, push (needs your Firebase and Apple accounts).
+2. The rest of Phase 8: paying a course fee from the app, push (needs your Firebase and Apple accounts). Lab results saved to a lecture are done (migration `20270114120000`, for you to apply).
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
 4. Before the next website feature: the scripts for a first visit are at 353.7 of the 355 KB limit. Splitting the demo-mode code out of the store files makes room (about 38 KB).
 

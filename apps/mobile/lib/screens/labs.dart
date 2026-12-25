@@ -9,6 +9,30 @@ import 'sims_native.dart';
 const _subjectColor = {'physics': Color(0xFFC98A1B), 'chemistry': Color(0xFFD0583D), 'biology': Color(0xFF3F9B66), 'math': Color(0xFF3D7DCA)};
 const _subjectIcon = {'physics': Icons.bolt, 'chemistry': Icons.science, 'biology': Icons.eco, 'math': Icons.calculate};
 
+/// Opens a lab: the ones built into the app run here; the others open the website's page, when it can be opened.
+void openLab(BuildContext context, AppState state, String id, String title, void Function(String route, String title)? openSite) {
+  HapticFeedback.selectionClick();
+  final page = switch (id) {
+    'pendulum-energy' => PendulumPage(state: state),
+    'projectile-motion' => ProjectilePage(state: state),
+    'ohms-law' => OhmPage(state: state),
+    'forces-motion' => ForcesPage(state: state),
+    'unit-circle' => UnitCirclePage(state: state),
+    'dice-probability' => DicePage(state: state),
+    'ph-scale' => PhPage(state: state),
+    'graph-transformer' => GraphPage(state: state),
+    'predator-prey' => PredatorPreyPage(state: state),
+    'titration-lab' => TitrationPage(state: state),
+    'balance-equations' => BalancePage(state: state),
+    _ => null,
+  };
+  if (page != null) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  } else {
+    openSite?.call('#$id', title);
+  }
+}
+
 /// Labs and simulations: the website's whole catalogue, searchable by subject. The ones marked "Runs in the app" work with no internet;
 /// the rest open their lab on the website.
 class LabsTab extends StatefulWidget {
@@ -26,28 +50,7 @@ class _LabsTabState extends State<LabsTab> {
   String _subject = '', _q = '';
   AppState get _s => widget.state;
 
-  void _open(Sim x) {
-    HapticFeedback.selectionClick();
-    final page = switch (x.id) {
-      'pendulum-energy' => PendulumPage(state: _s),
-      'projectile-motion' => ProjectilePage(state: _s),
-      'ohms-law' => OhmPage(state: _s),
-      'forces-motion' => ForcesPage(state: _s),
-      'unit-circle' => UnitCirclePage(state: _s),
-      'dice-probability' => DicePage(state: _s),
-      'ph-scale' => PhPage(state: _s),
-      'graph-transformer' => GraphPage(state: _s),
-      'predator-prey' => PredatorPreyPage(state: _s),
-      'titration-lab' => TitrationPage(state: _s),
-      'balance-equations' => BalancePage(state: _s),
-      _ => null,
-    };
-    if (page != null) {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-    } else {
-      widget.openSite('#${x.id}', x.title);
-    }
-  }
+  void _open(Sim x) => openLab(context, _s, x.id, x.title, widget.openSite);
 
   @override
   Widget build(BuildContext context) {

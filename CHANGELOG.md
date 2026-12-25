@@ -4,6 +4,12 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**A lab result saved to its lecture, website and app (run `supabase/migrations/20270114120000_askolar_lab_results.sql`).**
+- A lecture that asks for a lab now takes the result back: open the lab, then save what you found (up to 20 readings and a note), and change it later.
+- On the website the readings are filled in from the lab's own readouts. In the app you type them, under "Lab for this lecture" on the lecture.
+- The course's teacher sees the class's results on the website's lecture page. A student sees only their own.
+- Until the migration is applied, the lecture still opens; saving a result says the school needs a database update.
+
 **A new look, on the website and in the phone app (no database change).**
 - **One warm palette, day and night:** off-white paper with white cards, forest green for what you can tap, gold for the main action, clay red only for what needs attention, and a deep green-black night. Headings are a serif (Literata, shipped with the site and the app, so it shows offline); Amharic headings use the Ethiopic font.
 - **Calmer surfaces:** the decorative gradients, glows and grid patterns are gone. One woven gold-and-clay band, after the border of Ethiopian cloth, marks the top of the site and the greeting card. Labels are written in sentence case, not capitals.

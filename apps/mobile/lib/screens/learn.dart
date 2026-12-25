@@ -8,8 +8,11 @@ import '../theme.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
+import '../sims.dart';
 import '../state.dart';
 import 'exams.dart';
+import 'lab_result.dart';
+import 'labs.dart';
 import 'photos.dart';
 import 'course.dart';
 
@@ -38,7 +41,7 @@ class ViewRequest {
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.loadSims});
   final AppState state;
   /// Used when the app is connected and a student is signed in.
   final SchoolWorkSource live;
@@ -55,6 +58,8 @@ class LearnTab extends StatefulWidget {
   final ValueChanged<int>? onWaiting;
   /// Opens a website page inside the app, for what a course keeps there.
   final void Function(String route, String title)? openSite;
+  /// Where the lab catalogue comes from; the app's own bundled copy unless a test says otherwise.
+  final Future<String> Function()? loadSims;
   @override
   State<LearnTab> createState() => _LearnTabState();
 }
@@ -355,14 +360,40 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
             )));
   }
 
+  Future<List<Sim>>? _sims;
+  Future<String> _labTitle(String id) async {
+    _sims ??= (widget.loadSims ?? () => rootBundle.loadString('assets/sims.json'))().then(parseSims);
+    try {
+      return (await _sims!).firstWhere((x) => x.id == id).title;
+    } catch (_) {
+      return ''; // a lab the app's catalogue does not know yet: the section still opens it
+    }
+  }
+
   void _lecture(Lecture l, [BuildContext? at]) {
     HapticFeedback.selectionClick();
+    final source = _source, who = _who, title = l.labId.isEmpty ? null : _labTitle(l.labId);
     showModalBottomSheet<void>(
       context: at ?? context,
       isScrollControlled: true,
       showDragHandle: true,
+      // a long lecture still leaves a strip above it to tap and close
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9),
       builder: (_) => _LectureSheet(
         state: s, lecture: l,
+        lab: title == null
+            ? null
+            : LabSection(
+                state: s,
+                title: title,
+                load: () => source.labResult(who, l),
+                save: (note, readings) => source.saveLabResult(l, note, readings),
+                onOpen: () async {
+                  final name = await title;
+                  if (mounted) openLab(context, s, l.labId, name.isEmpty ? s.t('labsTitle') : name, widget.openSite);
+                },
+                failText: (e) => e is ActionFailure && e.message == 'labEmpty' ? _st.t('labEmpty') : _failText(e),
+              ),
         onAsk: (text) async {
           await _source.askLecture(l, text);
           if (mounted) _toast(_st.t('questionSent'));
@@ -742,9 +773,11 @@ class _LectureCard extends StatelessWidget {
 }
 
 class _LectureSheet extends StatefulWidget {
-  const _LectureSheet({required this.state, required this.lecture, required this.onAsk, required this.failText});
+  const _LectureSheet({required this.state, required this.lecture, required this.onAsk, required this.failText, this.lab});
   final AppState state;
   final Lecture lecture;
+  /// The lecture's lab, when it has one.
+  final Widget? lab;
   final Future<void> Function(String text) onAsk;
   final String Function(Object e) failText;
   @override
@@ -803,6 +836,7 @@ class _LectureSheetState extends State<_LectureSheet> {
               if (Lecture.openable(l.videoUrl)) OutlinedButton.icon(onPressed: () => _open(l.videoUrl), icon: const Icon(Icons.play_circle_outline), label: Text(s.t('video'))),
             ]),
           ],
+          if (widget.lab != null) ...[const SizedBox(height: 14), widget.lab!],
           const SizedBox(height: 18),
           TextField(controller: _q, minLines: 2, maxLines: 5, maxLength: 2000, decoration: InputDecoration(labelText: s.t('yourQuestion'), alignLabelWithHint: true, errorText: _error)),
           const SizedBox(height: 4),

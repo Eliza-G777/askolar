@@ -981,13 +981,46 @@ void main() {
     expect(find.textContaining('Doubling the force'), findsOneWidget);
     expect(find.text('Open the slides'), findsOneWidget);
     expect(find.text('Watch the recording'), findsNothing);
-    await t.tap(find.text('Ask a question'));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Ask a question'));
     expect(find.text('Type your question first.'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'Why does the trolley speed up?');
-    await t.tap(find.text('Ask a question'));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Ask a question'));
     expect(find.text('Sent. Your teacher will answer in the lecture hall.'), findsOneWidget);
+  });
+
+  testWidgets('a lecture\'s lab: a saved result shows, a new one is added from the lecture, and the lab opens in the app', (t) async {
+    await boot(t, await makeState(user: liya));
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Lectures').last);
+    await t.pumpAndSettle();
+    // an earlier lecture already has a result
+    await tapVisible(t, find.text('Describing motion'));
+    expect(find.text('Lab for this lecture'), findsOneWidget);
+    expect(find.text('Projectile range: Earth, Moon and Mars'), findsOneWidget);
+    expect(find.text('Range at 45°: 40.8 m'), findsOneWidget);
+    expect(find.text('At 45° the ball went the farthest.'), findsOneWidget);
+    await t.tapAt(const Offset(20, 20));
+    await t.pumpAndSettle();
+
+    await tapVisible(t, find.text("Newton's second law"));
+    await tapVisible(t, find.byKey(const Key('lab-add')));
+    await tapVisible(t, find.byKey(const Key('lab-save')));
+    expect(find.text('Write what you found, or add a reading'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('lab-label-0')), 'Acceleration');
+    await t.enterText(find.byKey(const Key('lab-value-0')), '2.0 m/s²');
+    await t.enterText(find.byKey(const Key('lab-note')), 'Twice the force, twice the acceleration.');
+    await tapVisible(t, find.byKey(const Key('lab-save')));
+    expect(find.text('Saved to the lecture'), findsOneWidget);
+    expect(find.text('Acceleration: 2.0 m/s²'), findsOneWidget);
+    expect(find.text('Twice the force, twice the acceleration.'), findsOneWidget);
+    // the lab's animation never stops, so a few frames are pumped instead of waiting for it to settle
+    await t.ensureVisible(find.byKey(const Key('lab-open')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('lab-open')));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Forces and motion'), findsWidgets);
   });
 
   testWidgets('the school calendar and my attendance show in Learn', (t) async {
