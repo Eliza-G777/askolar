@@ -12,8 +12,10 @@ import '../state.dart';
 import 'notify_settings.dart';
 
 class AccountTab extends StatelessWidget {
-  const AccountTab({super.key, required this.state, this.onSignedIn});
+  const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite});
   final AppState state;
+  /// Opens a website page inside the app (the privacy page); null hides the link.
+  final void Function(String route, String title)? openSite;
   /// Called after a successful log in, so the app can take the person Home.
   final VoidCallback? onSignedIn;
 
@@ -91,6 +93,8 @@ class AccountTab extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 12),
+            _PrivacyCard(key: ValueKey('privacy-${u?.id ?? ''}'), state: state, user: u, openSite: openSite),
             const SizedBox(height: 14),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(AppConfig.live ? Icons.cloud_done_outlined : Icons.cloud_off_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -100,6 +104,133 @@ class AccountTab extends StatelessWidget {
           ]);
         },
       );
+}
+
+/// The privacy page, and asking for this account to be deleted: both app stores require that this can be started inside the app.
+class _PrivacyCard extends StatefulWidget {
+  const _PrivacyCard({super.key, required this.state, required this.user, this.openSite});
+  final AppState state;
+  final Profile? user;
+  final void Function(String route, String title)? openSite;
+  @override
+  State<_PrivacyCard> createState() => _PrivacyCardState();
+}
+
+class _PrivacyCardState extends State<_PrivacyCard> {
+  DateTime? _askedAt;
+  bool _busy = false;
+  String? _problem;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.user != null) _load();
+  }
+
+  Future<void> _load() => _run(() async {});
+
+  /// Does [action], then reads again whether the request is open. A failure is shown in the card.
+  Future<void> _run(Future<void> Function() action) async {
+    final who = widget.user!;
+    var problem = false;
+    DateTime? asked = _askedAt;
+    try {
+      await action();
+      asked = await widget.state.tools.deletionAskedAt(who);
+    } catch (_) {
+      problem = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _askedAt = asked;
+      _problem = problem ? widget.state.t('deleteFailed') : null;
+    });
+  }
+
+  Future<void> _ask() async {
+    final note = await showDialog<String>(context: context, builder: (_) => _DeleteDialog(state: widget.state));
+    if (note == null || !mounted) return;
+    setState(() => _busy = true);
+    await _run(() => widget.state.tools.askDeletion(widget.user!, note));
+  }
+
+  Future<void> _keep() async {
+    setState(() => _busy = true);
+    await _run(() => widget.state.tools.cancelDeletion(widget.user!));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.state.t;
+    final asked = _askedAt;
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (widget.openSite != null)
+          ListTile(
+            key: const Key('open-privacy'),
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(t('privacyPage')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => widget.openSite!('#privacy', t('privacyPage')),
+          ),
+        if (widget.user != null && asked == null)
+          ListTile(key: const Key('ask-delete'), leading: const Icon(Icons.delete_outline), title: Text(t('askDelete')), enabled: !_busy, onTap: _ask),
+        if (widget.user != null && asked != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('deleteAsked'), key: const Key('delete-asked')),
+              const SizedBox(height: 4),
+              Text('${t('askedOn')} ${MaterialLocalizations.of(context).formatMediumDate(asked.toLocal())}', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+              const SizedBox(height: 10),
+              OutlinedButton(key: const Key('keep-account'), onPressed: _busy ? null : _keep, child: Text(t('keepAccount'))),
+            ]),
+          ),
+        if (_problem != null)
+          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text(_problem!, style: TextStyle(color: cs.error))),
+      ]),
+    );
+  }
+}
+
+/// Says what will happen before anything is sent; returns the note for the team (may be empty), or null on Cancel.
+class _DeleteDialog extends StatefulWidget {
+  const _DeleteDialog({required this.state});
+  final AppState state;
+  @override
+  State<_DeleteDialog> createState() => _DeleteDialogState();
+}
+
+class _DeleteDialogState extends State<_DeleteDialog> {
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.state.t;
+    return AlertDialog(
+      title: Text(t('deleteMine')),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(t('deleteWarn')),
+          const SizedBox(height: 14),
+          TextField(key: const Key('delete-note'), controller: _note, maxLength: 500, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: t('deleteNote'), alignLabelWithHint: true)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t('cancel'))),
+        FilledButton(key: const Key('delete-send'), onPressed: () => Navigator.of(context).pop(_note.text.trim()), child: Text(t('sendRequest'))),
+      ],
+    );
+  }
 }
 
 /// The accounts that signed in on this phone. Switching signs out and opens the sign-in form for that account, because nothing on the phone

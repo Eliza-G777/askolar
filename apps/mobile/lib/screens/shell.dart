@@ -379,7 +379,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:
-        return AccountTab(state: s, onSignedIn: () => _go(0));
+        return AccountTab(state: s, onSignedIn: () => _go(0), openSite: _openPage);
       case BarKind.site:
         if (!_visited.contains(i)) return const SizedBox.shrink();
         final back = _back.putIfAbsent(b.key, SiteBack.new);

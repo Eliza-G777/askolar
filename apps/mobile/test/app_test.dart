@@ -7,6 +7,7 @@ import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/share.dart';
+import 'package:askolar_mobile/screens/account.dart';
 import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/screens/family_school.dart';
 import 'package:askolar_mobile/screens/photos.dart';
@@ -62,6 +63,20 @@ class FakeTools implements AccountTools {
     if (failSend) throw const ActionFailure('nope');
     sent.add(link);
   }
+
+  DateTime? askedAt;
+  final notes = <String>[];
+  @override
+  Future<DateTime?> deletionAskedAt(Profile who) async => askedAt;
+  @override
+  Future<void> askDeletion(Profile who, String note) async {
+    if (failSend) throw const ActionFailure('nope');
+    notes.add(note);
+    askedAt = DateTime(2026, 12, 25);
+  }
+
+  @override
+  Future<void> cancelDeletion(Profile who) async { askedAt = null; }
 }
 
 /// Stands in for the database's "Next up": gives a fixed list, remembers who asked, and can be made to fail.
@@ -1743,6 +1758,61 @@ void main() {
     });
   });
 
+  /// The privacy card sits below the fold of the account page, which is built as it is scrolled.
+  Future<void> onMe(WidgetTester t, String key) async {
+    await t.scrollUntilVisible(find.byKey(Key(key)), 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first);
+    await tapVisible(t, find.byKey(Key(key)));
+  }
+
+  group('privacy and deleting an account', () {
+    Future<void> me(WidgetTester t, AppState s) async {
+      await boot(t, s);
+      await t.tap(find.text(s.t(s.user == null ? 'barSignIn' : 'barMe')).last);
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('a visitor can read the privacy page and is not offered to delete anything', (t) async {
+      final s = await makeState();
+      await me(t, s);
+      await t.scrollUntilVisible(find.byKey(const Key('open-privacy')), 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first);
+      expect(find.byKey(const Key('ask-delete')), findsNothing);
+      await tapVisible(t, find.byKey(const Key('open-privacy')));
+      expect(find.textContaining('#privacy'), findsOneWidget);
+    });
+
+    testWidgets('asking says what will happen first; Cancel sends nothing; a sent request can be taken back', (t) async {
+      final tools = FakeTools();
+      final s = await makeState(user: liya)..tools = tools;
+      await me(t, s);
+      await onMe(t, 'ask-delete');
+      expect(find.text(s.t('deleteWarn')), findsOneWidget);
+      await t.tap(find.text(s.t('cancel')));
+      await t.pumpAndSettle();
+      expect(tools.notes, isEmpty);
+      await tapVisible(t, find.byKey(const Key('ask-delete')));
+      await t.enterText(find.byKey(const Key('delete-note')), '  we are moving  ');
+      await t.tap(find.byKey(const Key('delete-send')));
+      await t.pumpAndSettle();
+      expect(tools.notes, ['we are moving']);
+      expect(find.byKey(const Key('delete-asked')), findsOneWidget);
+      expect(find.byKey(const Key('ask-delete')), findsNothing);
+      await tapVisible(t, find.byKey(const Key('keep-account')));
+      expect(tools.askedAt, isNull);
+      expect(find.byKey(const Key('ask-delete')), findsOneWidget);
+    });
+
+    testWidgets('when it cannot be sent, the app says so and nothing changes', (t) async {
+      final tools = FakeTools(failSend: true);
+      final s = await makeState(user: liya)..tools = tools;
+      await me(t, s);
+      await onMe(t, 'ask-delete');
+      await t.tap(find.byKey(const Key('delete-send')));
+      await t.pumpAndSettle();
+      expect(find.text(s.t('deleteFailed')), findsOneWidget);
+      expect(find.byKey(const Key('ask-delete')), findsOneWidget);
+    });
+  });
+
   group('switching children and accounts', () {
     const tigist = Profile(id: 'p1', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
 
@@ -2596,6 +2666,14 @@ void main() {
       await scrollTo(t, RequestsPage, find.byKey(const Key('drop-demo-se-0')));
       await tapVisible(t, find.byKey(const Key('drop-demo-se-0')));
       expect(find.byKey(const Key('sure-yes')), findsOneWidget);
+    });
+
+    testWidgets('small phone, ${lang.name}: asking for the account to be deleted', (t) async {
+      final s = await small(t, user: liya);
+      await open(t, s, 'barMe');
+      await onMe(t, 'ask-delete');
+      await tapVisible(t, find.byKey(const Key('delete-send')));
+      expect(find.byKey(const Key('delete-asked')), findsOneWidget);
     });
 
     testWidgets('small phone, ${lang.name}: a parent\'s payments', (t) async {

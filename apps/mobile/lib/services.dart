@@ -674,6 +674,11 @@ abstract class AccountTools {
   Future<void> setLanguage(String lang);
   /// Puts a note in the person's own notifications that opens [link] ("#my/learn/work") on their computer.
   Future<void> sendToMyComputer(String link);
+  /// When the person asked for their account to be deleted; null when they have not.
+  Future<DateTime?> deletionAskedAt(Profile who);
+  /// Asks the Askolar team to delete the account. Nothing is deleted at once; the team does it by hand.
+  Future<void> askDeletion(Profile who, String note);
+  Future<void> cancelDeletion(Profile who);
 }
 
 class LiveAccountTools implements AccountTools {
@@ -718,6 +723,34 @@ class LiveAccountTools implements AccountTools {
       throw ActionFailure(e.message);
     }
   }
+
+  @override
+  Future<DateTime?> deletionAskedAt(Profile who) async {
+    try {
+      final r = await Supabase.instance.client.rpc('my_deletion_request');
+      return r is Map ? DateTime.tryParse('${r['created_at']}') : null;
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> askDeletion(Profile who, String note) async {
+    try {
+      await Supabase.instance.client.rpc('request_account_deletion', params: {'p_note': note});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> cancelDeletion(Profile who) async {
+    try {
+      await Supabase.instance.client.rpc('cancel_account_deletion');
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
 }
 
 /// Not connected: settings live in memory only, and sending a page just records that it was asked.
@@ -734,6 +767,13 @@ class DemoAccountTools implements AccountTools {
   Future<void> setLanguage(String lang) async {}
   @override
   Future<void> sendToMyComputer(String link) async { sent.add(link); }
+  final Map<String, DateTime> _asked = {};
+  @override
+  Future<DateTime?> deletionAskedAt(Profile who) async => _asked[who.id];
+  @override
+  Future<void> askDeletion(Profile who, String note) async { _asked.putIfAbsent(who.id, DateTime.now); }
+  @override
+  Future<void> cancelDeletion(Profile who) async { _asked.remove(who.id); }
 }
 
 abstract class NoticeSource {
