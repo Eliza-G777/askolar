@@ -71,6 +71,8 @@ jobs:
           npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/esb" esbuild@0.25.12
           ESBUILD_DIR="$RUNNER_TEMP/esb" node tools/build-web.mjs
           node tools/check-budgets.mjs
+      - name: No secret key is in anything a browser or a phone receives (after the build, so the built site is read too)
+        run: node tests/tools/secrets_test.mjs && node tools/check-secrets.mjs
       - name: Demo schools match their source, and the account script never touches real accounts
         run: python3 tools/build_pilot.py && git diff --exit-code backend/supabase/demo/load_demo_schools.sql apps/web/assets/js/space/pilot-data.js && node tests/tools/pilot_accounts_test.mjs
       - name: Payment and classroom functions (signatures, amounts, tokens)
