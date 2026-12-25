@@ -71,8 +71,6 @@ class _PeopleTabState extends State<PeopleTab> {
         ];
         int count(String g) => g == 'all' ? all.length : all.where((p) => p.group == g).length;
         final head = <Widget>[
-          Text(s.t('barPeople'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
           if (code != null)
             Card(
               child: ListTile(

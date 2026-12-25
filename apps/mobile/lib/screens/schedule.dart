@@ -44,8 +44,6 @@ class _ScheduleTabState extends State<ScheduleTab> {
     return RefreshIndicator(
       onRefresh: () async => _reload(),
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        Text(s.t('barSchedule'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
         Text(s.t('scheduleHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
         const SizedBox(height: 12),
         FutureBuilder<List<Lecture>>(
