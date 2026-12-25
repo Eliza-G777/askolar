@@ -4,6 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**A privacy page, and asking for an account to be deleted (run `supabase/migrations/20270116120000_askolar_account_deletion.sql`).**
+- New page `#privacy`, in English, Amharic and Afaan Oromoo: what is kept, who can see it, which outside services are used. Linked from the footer, the sign-up forms, account settings and the app's Me tab.
+- Account settings (website) and Me (phone app) have "Ask to delete my account". It says what will go before anything is sent, can be taken back, and sends the Askolar team one notice a day at most per person. Apple and Google require this to start inside the app.
+- The team sees the open requests in Administration → Account requests (who, their school, their note, and whether they are under 18), removes the account in Supabase by hand and marks the request done. Nothing is deleted automatically.
+- Before a store submission: add a contact address (`CONTACT` in `apps/web/assets/js/space/account-privacy.js`), say how long a deletion takes (Apple asks for that), and have the privacy text checked by someone who knows the law. The Amharic and Afaan Oromoo text needs a native reader.
+
+**A notice is dated by Ethiopia's day (run `supabase/migrations/20270116130000_askolar_notice_date.sql`).** Between midnight and 3 a.m. in Ethiopia a new notice was dated the day before.
+
 **Public pages opened from a link, and a lighter first visit (website, no database change).**
 - A link straight to a public page (schools, tutors, competitions) could open as an empty list: the page asked before the database library had arrived. On the live site that was likely for anyone who had visited before, and on a slow connection the start-up also stopped with an error. Such pages now wait and then show their list, and a failed download of the library is tried again.
 - The demo's sample data is no longer downloaded by real visitors. The scripts for a first visit went from 354 to 297 KB (compressed), inside the 300 KB target, which is now the limit the build enforces.

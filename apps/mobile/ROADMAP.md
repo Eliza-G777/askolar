@@ -134,7 +134,7 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 
 - **Push live** (Firebase for Android, Apple for iPhone, needs your keys), offline lessons, a low-data mode, app links and universal links for QR posters, a real app icon, store listings, signing, and the Android and iPhone release builds.
 - **Release steps:** R1 internal builds (APK and a TestFlight-style build); R2 a closed beta with real teachers and students on a staging project; R3 the store submission; R4 a staged roll-out.
-- **Things the stores will ask for that the website does not have today** (I searched the website code, its migrations and the route table and found none, so please check): a **privacy policy and terms page**, and a way to **delete your own account** from inside the app (Apple and Google both require this when an app lets people create accounts). Both need a website page and a migration, so they are planned here, not left to the end.
+- **Things the stores ask for:** done: a privacy page (`#privacy`, linked in the app's Me tab) and "Ask to delete my account" in the app and on the website (the team deletes by hand; migration `20270116120000`). Still yours: a contact address on that page, how long a deletion takes (Apple asks for it), a legal check of the text, and a terms page if you want one.
 - **Store-review risks to check against the stores' current rules before submitting:** the website offers Google sign-in, and Apple may require an equivalent sign-in option if the app offers any third-party sign-in (the app is username and password only, so this matters only if Google sign-in is added to it); and selling digital courses through a payment page opened from an iPhone app may be treated differently from paying a person for a tutoring session. I have not verified either, so they are risks, not conclusions.
 - **Child safety and privacy** stay as on the website: other students show as first name and initial, and the database enforces access.
 
@@ -213,4 +213,4 @@ Website-only, no database: a `phone` flag on each simulation, the shared route t
 - The **app icon** artwork (there is a placeholder made from the website's mark).
 - The **payment provider** choice, its account and its terms; an **email service** if you want email handoff.
 - A **native speaker's review** of the Amharic and Afaan Oromoo text.
-- A **privacy policy and terms page**, and a decision on how people **delete their own account**, before any store submission (see Phase 8).
+- For the privacy page: a **contact address**, **how long deleting an account takes**, a **legal check** of its text, and a **terms page** if you want one.

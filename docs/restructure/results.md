@@ -12,7 +12,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
 2. The rest of Phase 8: push (needs your Firebase and Apple accounts). Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
-4. Done on 25 December: the demo's sample data is out of the first download (297 KB of scripts, limit and target 300), and public pages opened from a link wait for the database instead of showing an empty list.
+4. Done on 25 December: the demo's sample data is out of the first download (297 KB of scripts, limit and target 300), public pages opened from a link wait for the database instead of showing an empty list, and there is a privacy page with a way to ask for an account to be deleted, on the website and in the app.
 
 ## Where each phase stands (2026-12-25)
 
@@ -155,3 +155,4 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 5. For push notifications later: Firebase and Apple developer accounts.
 6. Ask whoever reviews the Amharic and Afaan Oromoo to look at the newest phrases (sessions and fees), and at one word: a competition's "Enter" button reads the same as "Sign in" in both languages.
 7. Decide whether "Log out" on the website should sign out this device only. Today it signs you out everywhere, the phone included.
+8. Before a store submission: give the privacy page a contact address, say how long deleting an account takes, have its text checked by someone who knows the law, and decide whether you also need a terms page.
