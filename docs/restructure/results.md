@@ -1,0 +1,71 @@
+# Plan C: results so far
+
+Written for the owner of Askolar and anyone building it. It is updated as phases finish. Numbers are measured unless marked **estimated**.
+
+## Where each phase stands (2026-12-25)
+
+| Phase | State |
+|---|---|
+| 0. Measure and design | Done: `1-baseline.md` to `4-decisions.md` |
+| 1. Move the files | Done and live |
+| 2. Build step and website speed | Done and live; page timing not yet re-measured (below) |
+| 3. Contracts and one data layer | First part done: contracts and the checks. The data layer itself is not rewritten yet |
+| 4. Database for scale | First part done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools. Migrations wait for you |
+| 5 to 11 | Not started |
+
+## Website (Phase 2)
+
+| | Before (baseline) | After |
+|---|---|---|
+| Script files before the first screen | 89 files, 570 KB compressed | a few joined files, 345 KB compressed (limit 355, target 300) |
+| Stylesheets | 64 KB compressed | 46 KB |
+| Repeat visit | about 96 requests checked again | hashed files are kept by the browser for a year |
+| Fonts | from Google | served by the site; Amharic and Afaan Oromoo words fetched only when chosen |
+
+## Database at the target size (Phase 4)
+
+A local copy with 1,000 schools and 500,000 students (`tools/loadtest/`). Database time only, median of three; the network from Ethiopia is extra and not measured.
+
+| What a screen asks | Old rules | New (both migrations) |
+|---|---|---|
+| A student's courses | over 20,000 ms (timed out) | 14 ms |
+| A student's "next up" | 18,472 ms | 56 ms |
+| A student's classes | 6,602 ms | 10 ms |
+| Exams, and their question counts | 2,358 and 16,036 ms | 5 and 8 ms |
+| A teacher's courses | timed out | 25 ms |
+| People a teacher sees (first 1,000) | timed out | 136 ms |
+| The "to mark" badge | timed out | 22 ms |
+| A national cup board, 100,000 entries | 1,167 ms on every view | 18 ms (worked out once a minute, about 1 s) |
+| Search | 240 ms | 15 ms |
+
+Who sees what did not change: 272,194 reads and write attempts for 26 people give the same result before and after (`tools/check_rls_equivalence.py`).
+
+## Live traffic (Phase 4)
+
+| | Before | After |
+|---|---|---|
+| Live subscriptions per signed-in person | changes on 27 tables, all the time | none, except while a class page or a tutor chat is open (that one thing) |
+| The notification bell | asks every 60 s | every 2 minutes, up to 10 while nothing is new |
+
+At 20,000 people online with their pages in front of them, the bell alone goes from about 330 requests a second to between 33 and 170 (**estimated** from the intervals).
+
+## Cost per student
+
+**Estimated**, from `3-design.md` section 9.3 (not measured; prices read from vendors' pages and to be re-checked): about US$1,660 to 1,870 a month at 500,000 active students, about **0.33 to 0.37 US cents per student a month**, leaving out video, AI, SMS, email and payment fees. About 70 to 80% of it is Supabase's charge per monthly active person.
+
+## Not done yet, and why
+
+- **Page timing after Phase 2** on the baseline's phone profile: it needs a quiet machine; it is next when no tests are running.
+- **Real delay from Ethiopian phones:** only you can collect it. Send people `https://askolar.netlify.app/speedtest.html`.
+- **A load test with many people at once** (requests a second, latency under load): the tools time one query at a time.
+- **Whole-screen database functions** for the student home, a lecture page, a tutor profile and a parent's family view: the student home still makes many calls.
+- **Summary tables** for attendance totals and school dashboards: the staff dashboards still read a school's rows.
+- **Partitioning and clean-up jobs:** no data is removed until retention periods are agreed (decision D16).
+- **Paging** for the tutor directory and the platform team's lists (listed with reasons in `tests/contracts/unbounded_lists.json`).
+
+## What you need to do
+
+1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely).
+2. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
+3. Open `/speedtest.html` on your phone and ask others in Ethiopia to do the same.
+4. For push notifications later: Firebase and Apple developer accounts.

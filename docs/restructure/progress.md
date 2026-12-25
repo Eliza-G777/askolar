@@ -22,3 +22,7 @@ A short running log, newest last. Each line says what was done, how it was check
 - **Phase 3** (first part): contracts generated from the migrations, every database call checked against them in CI, the copied link rule reduced to one per side. Decided on your behalf:
   - **Checks, not generated app code**, for the other shared rules: the check fails when a copy differs, without reworking the screens that hold them.
   - **One data layer per app is not rewritten yet:** the checker already catches the drift it was meant to prevent; the rewrite comes with the API (Phase 5).
+- **04:40** Phase 4, first part, committed (not yet pushed): faster access rules and one-call reads (two migrations for you), the load-test tools, the list-limit check, and live updates only where they matter. Checked: the database suite, the access-rule comparison (same rows for everyone), 164 app tests. Decided on your behalf:
+  - **A student's or teacher's screen shows a new mark within two minutes** instead of at once, outside a chat or class page (decision D9).
+  - **No clean-up or partitioning of old data** (decision D16): nothing is deleted until you agree retention periods.
+  - **Kept boards only above 2,000 entries,** so small competitions are still exact and immediate.
