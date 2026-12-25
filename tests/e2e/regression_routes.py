@@ -87,6 +87,7 @@ async def main():
     def fill(p):   # a notification adds an id after the prefix; use the shape the database really puts there
         if p == '#lesson-': return p[1:] + UID + '-' + UID
         if p == '#community/': return p[1:] + 'robotics-club'
+        if p == '#lectures/': return p[1:] + '2026-01-05'   # "Next up" links to a day of lectures, by date
         return p[1:] + UID
     samples = {l[1:] for l in links} | {fill(p) for p in prefixes}
     unknown = []
