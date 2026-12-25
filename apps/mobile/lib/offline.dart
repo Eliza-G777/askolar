@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -23,9 +24,10 @@ class MemoryStore implements OfflineStore {
   Future<void> clear() async => map.clear();
 }
 
-/// One file per saved answer, in the app's own folder; the oldest go when there are too many.
+/// One file per saved answer, in the app's cache folder; the oldest go when there are too many. The cache folder, not the app's
+/// documents: phones do not back it up to a cloud account, and may empty it when space runs out.
 class FolderStore implements OfflineStore {
-  FolderStore({Future<Directory> Function()? folder, this.most = 200}) : _folder = folder ?? getApplicationSupportDirectory;
+  FolderStore({Future<Directory> Function()? folder, this.most = 200}) : _folder = folder ?? getApplicationCacheDirectory;
   final Future<Directory> Function() _folder;
   final int most;
 
@@ -90,21 +92,16 @@ class OfflineClient extends http.BaseClient {
     return r.method == 'GET' && !_neverKept.contains(rest);
   }
 
-  /// A short file name for a request (FNV-1a); the whole request is stored inside and compared, so a clash only means a miss.
-  static String _name(String key) {
-    var h = 0xcbf29ce484222325;
-    for (final b in utf8.encode(key)) {
-      h = (h ^ b) * 0x100000001b3;
-    }
-    return '${h.toRadixString(16).replaceFirst('-', 'n')}.json';
-  }
+  /// A short file name for a request. The whole request is stored inside and compared, so a clash only means a miss.
+  static String _name(String key) => '${sha1.convert(utf8.encode(key))}.json';
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     if (!_keeps(request)) return _inner.send(request);
     final body = (request as http.Request).body;
-    final range = request.headers['Range'] ?? request.headers['range'] ?? '';
-    final key = '${userId() ?? ''}\n${request.method}\n${request.url}\n$range\n$body';
+    // these headers change the shape of an answer (one row or a list, which rows, whether it is counted)
+    final shape = [for (final h in ['accept', 'range', 'prefer']) request.headers[h] ?? ''].join('\n');
+    final key = '${userId() ?? ''}\n${request.method}\n${request.url}\n$shape\n$body';
     final gen = _gen;
     try {
       final res = await _inner.send(request).timeout(wait);

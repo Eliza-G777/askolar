@@ -59,6 +59,10 @@ jobs:
         working-directory: apps/mobile
         run: flutter test
 
+      - name: Web preview builds (the phone code must also compile for a browser)
+        working-directory: apps/mobile
+        run: flutter build web --release
+
   # Proves the iPhone project compiles. It is NOT signed, so it cannot be installed on a phone: putting the app on an iPhone
   # needs an Apple developer account (see apps/mobile/README.md). Runs on a GitHub Mac, which is free for a public repository.
   ios:

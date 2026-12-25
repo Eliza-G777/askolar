@@ -57,6 +57,13 @@ void main() {
     await expectLater(client.post(rest('rpc/next_up'), body: '{"p_limit":9}'), throwsA(isA<http.ClientException>()));
   });
 
+  test('one row and a list from the same address are not mistaken for each other', () async {
+    await client.get(rest('profiles?select=full_name'), headers: {'Accept': 'application/vnd.pgrst.object+json'});
+    net.down = true;
+    await expectLater(client.get(rest('profiles?select=full_name')), throwsA(isA<http.ClientException>()));
+    expect((await client.get(rest('profiles?select=full_name'), headers: {'accept': 'application/vnd.pgrst.object+json'})).statusCode, 200);
+  });
+
   test('writes, sign-in, exam papers and answer keys are never kept', () async {
     Future<void> once() async {
       await client.post(rest('rpc/submit_exam'), body: '{}');
