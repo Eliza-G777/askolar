@@ -40,7 +40,7 @@ STEM.pages.push({
     const w = el.querySelector('.wrap');
     w.innerHTML = `<article class="post-full">
       <div class="row noprint"><a class="linkbtn" href="#blog">← All posts</a>${mine ? `<a class="btn ghost sm" href="#write-${E(p.id)}">Edit</a>` : ''}${mine || staff ? '<button class="btn ghost sm pdel">Delete</button>' : ''}${staff && !mine && p.published ? '<button class="btn ghost sm phide">Hide (move to drafts)</button>' : ''}</div>
-      ${p.cover ? `<img class="pcover" src="${E(p.cover)}" alt="">` : ''}
+      ${p.cover ? STEM.lowData.hold(`<img class="pcover" src="${E(p.cover)}" alt="">`, p.cover, 'Show picture') : ''}
       <h1>${E(p.title)}</h1>
       <p class="pby">${p.author_photo ? `<span class="pav" style="background-image:url('${E(p.author_photo)}')"></span>` : `<span class="pav">${E((p.author_name || '?')[0])}</span>`}<span><a href="#blog-${E(p.author_username)}"><b>${E(p.author_name)}</b></a><small>${fmt(p.created_at)}${p.published ? '' : ' · draft (only you can see it)'} · <a href="#u-${E(p.author_username)}">CV</a></small></span></p>
       ${(p.tags || []).length ? `<p class="btagline">${p.tags.map(t => `<span>#${E(t)}</span>`).join(' ')}</p>` : ''}

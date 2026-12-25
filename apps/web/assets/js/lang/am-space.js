@@ -1,5 +1,5 @@
 /* Amharic for the Askolar parts of the site (products, product pages, bell, reports, admin tabs).
-   Same rule as assets/js/i18n.js: "English exactly as on screen": "Amharic". Text that is not listed stays in English. */
+   Same rule as assets/js/lang/am.js: "English exactly as on screen": "Amharic". Text that is not listed stays in English. */
 (() => {
 Object.assign(STEM.i18n.dict, {
   'Next up': 'ቀጣይ ተግባሮች', 'Sample': 'ናሙና', 'Overdue': 'ጊዜው አልፏል', 'Today': 'ዛሬ', 'Tomorrow': 'ነገ', 'Due': 'የሚያበቃው',
@@ -175,7 +175,7 @@ Object.assign(STEM.i18n.dict, {
   'Rules and details': 'ደንቦችና ዝርዝሮች', 'Short description': 'አጭር መግለጫ', 'Compete. Learn. Represent your school.': 'ይወዳደሩ። ይማሩ። ትምህርት ቤትዎን ይወክሉ።',
   'Quizzes and projects in every subject. Join alone or for your school.': 'በሁሉም ትምህርት ጥያቄዎችና ፕሮጀክቶች። በግል ወይም ለትምህርት ቤትዎ ይቀላቀሉ።',
 });
-STEM.AM_PATTERNS = [[/^(\d+) requests? to answer$/, '$1 መልስ የሚጠብቁ ጥያቄዎች'], [/^(\d+) tutor profiles? to check$/, '$1 የሚረጋገጡ የአስጠኚ መገለጫዎች'], [/^(\d+) linked child(?:ren)?$/, '$1 የተገናኙ ልጆች']];
+STEM.AM_PATTERNS = (STEM.AM_PATTERNS || []).concat([[/^(\d+) requests? to answer$/, '$1 መልስ የሚጠብቁ ጥያቄዎች'], [/^(\d+) tutor profiles? to check$/, '$1 የሚረጋገጡ የአስጠኚ መገለጫዎች'], [/^(\d+) linked child(?:ren)?$/, '$1 የተገናኙ ልጆች']]);
 // v3.1: fees and payments, and the live classroom (first translations, to be reviewed by a native speaker)
 Object.assign(STEM.i18n.dict, {
   'birr': 'ብር', 'Waiting': 'በመጠበቅ ላይ', 'Paid': 'ተከፍሏል',

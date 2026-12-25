@@ -1,0 +1,12 @@
+{
+  "why": "Set just above the sizes of 2026-12-25 (Plan C Phase 2). The brief's target for scripts on the first screen is 300 KB; loading page code only when it is opened is how it gets there.",
+  "limitsKB": {
+    "first visit scripts": 355,
+    "largest script file": 90,
+    "stylesheets": 52,
+    "largest language pack": 30
+  },
+  "targetsKB": {
+    "first visit scripts": 300
+  }
+}

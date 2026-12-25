@@ -23,7 +23,7 @@ const STATUS = { requested: ['Waiting for the tutor', 'amber'], accepted: ['Acce
 const PSTATUS = { draft: ['Draft', ''], submitted: ['Being checked', 'amber'], approved: ['Listed', 'green'], rejected: ['Needs changes', 'red'], suspended: ['Paused', 'red'] };
 const stars = n => n == null ? '' : `<span class="stars" aria-label="${n} of 5 stars">${'★'.repeat(Math.round(n))}${'☆'.repeat(5 - Math.round(n))}</span>`;
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
-const photo = (t, cls = 'tphoto') => t.photo ? `<img class="${cls}" src="${E(t.photo)}" alt="">` : `<span class="${cls} none" style="--tc:${hex(t.color)}">${E(initials(t.full_name))}</span>`;
+const photo = (t, cls = 'tphoto') => t.photo && !STEM.lowData.skip(t.photo) ? `<img class="${cls}" src="${E(t.photo)}" alt="">` : `<span class="${cls} none" style="--tc:${hex(t.color)}">${E(initials(t.full_name))}</span>`;
 const modes = t => [t.online ? 'Online' : '', t.in_person ? 'In person' + (t.areas ? ' · ' + t.areas : '') : ''].filter(Boolean).join(' · ');
 const rules = async () => (await safe(() => store().tutorRules(), STEM.TUTOR_RULES_DEFAULT)) || STEM.TUTOR_RULES_DEFAULT;
 const readImage = (file, max = 400) => new Promise((res, rej) => {

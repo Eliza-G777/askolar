@@ -15,6 +15,16 @@
 - **Two small indexes for you to apply** (`20270104120000_askolar_speed_unread.sql`): unread notifications and unmarked work. The speed-hardening migration already indexes every foreign key, so the other gaps the baseline listed close when you apply that one.
 - **Tests:** `regression_speedtest.py`, `regression_langsync.py` and `regression_badges.py` (the badge test also checks the exact live queries against a recording stand-in for supabase-js).
 
+**Plan C, Phase 2: a build step and a lighter first visit (no database change).**
+- **Build:** Netlify now runs `node tools/build-web.mjs` and publishes `apps/web/dist`. Each script is shrunk by itself and joined into a few files named by their content; the stylesheets into one. Files under `/b/` are kept by the browser for a year. The source still runs unbuilt, so nothing changes about how you work on it.
+- **Fonts** (Inter and Noto Sans Ethiopic, SIL Open Font License) are served by the site, no longer by Google, and only the files a page's letters need are fetched.
+- **Languages:** the Amharic and Afaan Oromoo words are fetched only when chosen.
+- **Low-data mode:** follows the phone's data saver or a 2G link, or choose Automatic, On or Off on the settings page or in the menu. Lecture recordings and pictures from other addresses wait for a tap, self-refreshing screens refresh three times less often, and the labs are not downloaded in advance.
+- **First visit:** the two large install icons and the link-preview pictures are no longer downloaded in advance (about 820 KB less).
+- **Budgets:** the checks fail if the first visit's scripts pass 355 KB compressed (the target is 300; it is 344), one script file passes 90 KB, or the stylesheets 52 KB.
+- **Tests:** `regression_langpacks.py` and `regression_lowdata.py`; the speed test, redirect and run-all checks can now run on the built site.
+- **If something is wrong:** in `netlify.toml` set `publish = "apps/web"` and delete the `command` line; the plain files are served as before.
+
 **Phase 1, part (c): notifications in your language, with settings, and "open on a computer".** Migration `20270101120000_askolar_notifications_v2.sql` (for the owner to apply; not run on any live project).
 - **Written once, shown in the reader's language:** a notification stores a template and its values; `my_notifications()` fills in the text in the language on the person's profile (`profiles.lang`, set from the language switch on the website and in the app), falling back to English, then to the stored text. Older apps still get sensible English text. The first template is "your assignment was marked", plus the "open on your computer" one.
 - **Settings per kind:** School and classes, Tutors, Competitions, Family: each with a switch for the app and one for the phone, on the website (Settings, Notifications) and in the app. Account, payment and safety messages cannot be turned off. The rule is enforced in the database, so every sender is covered, not only the screens.

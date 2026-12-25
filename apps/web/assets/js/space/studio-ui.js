@@ -18,7 +18,7 @@ const play = async (box, f) => {
   box.innerHTML = '<p class="muted">Opening…</p>';
   let url; try { url = await store().fileUrl(f.path); } catch (e) { box.innerHTML = `<p class="note">${E(ui.err(e))}</p>`; return; }
   if (/pdf/i.test(f.mime || '') || /\.pdf$/i.test(f.path)) { box.innerHTML = `<a class="btn ghost sm" target="_blank" rel="noopener" href="${E(url)}">${ico('file')} Open the PDF</a>`; return; }
-  box.innerHTML = `<video controls playsinline preload="metadata" src="${E(url)}" class="studvid" aria-label="${E(f.title || 'Recording')}"></video>`;
+  box.innerHTML = `<video controls playsinline preload="${STEM.lowData.on() ? 'none' : 'metadata'}" src="${E(url)}" class="studvid" aria-label="${E(f.title || 'Recording')}"></video>`;
   const v = box.querySelector('video'), a = +f.trim_start || 0, z = f.trim_end == null ? null : +f.trim_end;
   v.addEventListener('loadedmetadata', () => { if (!isFinite(v.duration)) { v.currentTime = 1e6; v.addEventListener('timeupdate', function t() { v.removeEventListener('timeupdate', t); v.currentTime = a; }); } else if (a) v.currentTime = a; });
   v.addEventListener('timeupdate', () => { if (a && v.currentTime < a - 0.3) v.currentTime = a; if (z != null && v.currentTime >= z) { v.pause(); v.currentTime = Math.max(a, z - 0.05); } });

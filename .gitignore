@@ -4,3 +4,4 @@ node_modules
 __pycache__/
 backend/supabase/.temp/
 backend/supabase/.branches/
+apps/web/dist/

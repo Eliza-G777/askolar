@@ -89,7 +89,7 @@ page('studio', async (el, p) => {
   STEM.pages.push({ name: 'product-projects', match: r => r === 'projects' ? {} : null, render() { location.replace('#labs'); } }); }
 
 /* ---------- Academy ---------- */
-const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#3f51a0'}">${s.logo ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
+const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#3f51a0'}">${s.logo && !STEM.lowData.skip(s.logo) ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const st = (v, l, c) => `<div class="mstat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
   const act = (n, t, w) => `<li><span class="avatar sm">${initials(n)}</span><span><b>${n}</b> ${t}</span><small>${w}</small></li>`;

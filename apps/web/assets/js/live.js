@@ -92,7 +92,7 @@ setInterval(() => {
   const age = Date.now() - lastDraw;
   if (u() && u().role === 'pending') { checkMe(); return; }
   if (pending && !busyNow() && !touched) { refresh('poll'); return; }
-  if (age > (rtOK ? SAFE_MS : STALE_MS)) refresh('poll');
+  if (age > STEM.lowData.every(rtOK ? SAFE_MS : STALE_MS)) refresh('poll');
 }, POLL_MS);
 
 /* ---------- Supabase Realtime ---------- */

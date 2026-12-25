@@ -9,7 +9,7 @@ const me = () => STEM.state.user;
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c3aed';
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const place = s => [s.city, s.region].filter(Boolean).join(', ');
-const logo = (s, cls = 'slg') => s.logo ? `<img class="${cls}" src="${E(s.logo)}" alt="">` : `<span class="${cls} none" style="--sc:${hex(s.color)};--son:${ui.onColor(hex(s.color))}">${E((s.name || '?').trim().charAt(0))}</span>`;
+const logo = (s, cls = 'slg') => s.logo && !STEM.lowData.skip(s.logo) ? `<img class="${cls}" src="${E(s.logo)}" alt="">` : `<span class="${cls} none" style="--sc:${hex(s.color)};--son:${ui.onColor(hex(s.color))}">${E((s.name || '?').trim().charAt(0))}</span>`;
 
 /* =================================================================== #schools */
 STEM.pages.push({

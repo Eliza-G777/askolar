@@ -39,7 +39,7 @@ STEM.renderNav = () => {
   const first = u ? (u.full_name || u.username).split(' ')[0] : '', inits = u ? (u.full_name || u.username || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase() : '';
   const profile = !u ? '' : u.role === 'tutor' ? '#my/tutors/profile' : u.role === 'parent' ? '#my/home/settings' : '#profile';
   const dark = STEM.theme && STEM.theme.mode === 'dark';
-  $('#acctBtn').innerHTML = u ? `${sc ? `<a class="schip${sc.managing ? ' managing' : ''}" href="#my/school" title="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" aria-label="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" style="--sc:${scol};--son:${ui.onColor(scol)}">${sc.logo ? `<img src="${E(sc.logo)}" alt="">` : `<span class="schipl">${E((sc.name || '?').trim().charAt(0))}</span>`}<span class="schipn">${E(sc.name)}</span></a>` : ''}
+  $('#acctBtn').innerHTML = u ? `${sc ? `<a class="schip${sc.managing ? ' managing' : ''}" href="#my/school" title="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" aria-label="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" style="--sc:${scol};--son:${ui.onColor(scol)}">${sc.logo && !STEM.lowData.skip(sc.logo) ? `<img src="${E(sc.logo)}" alt="">` : `<span class="schipl">${E((sc.name || '?').trim().charAt(0))}</span>`}<span class="schipn">${E(sc.name)}</span></a>` : ''}
     <div class="acctmenu"><button type="button" class="acctb btn y sm" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${E(first)}"><span class="acctav" aria-hidden="true">${E(inits)}</span><span class="acctn">${E(first)}</span>${chev}</button>
       <div class="acctpanel" role="menu" hidden><p class="acctwho"><b>${E(u.full_name || u.username)}</b><small>${E({ student: 'Student', teacher: 'Teacher', admin: 'Askolar team', pending: 'Waiting for approval', educator: 'Independent teacher', parent: 'Parent', tutor: 'Tutor' }[u.role] || u.role)}</small></p>
         <a role="menuitem" href="${profile}">${STEM.ico('user')}My profile</a><a role="menuitem" href="#my/home/settings">${STEM.ico('grid')}My products</a><a role="menuitem" href="#my/home/settings">${STEM.ico('gear')}Settings</a>
@@ -136,6 +136,7 @@ STEM.renderDrawer = (u, links) => {
     <p class="dlabel">Settings</p>
     <div class="dset"><span>Language</span>${seg('data-setlang', (STEM.i18n.LANGS || []).map(x => [x[0], x[2]]), STEM.i18n.lang)}</div>
     <div class="dset"><span>Theme</span>${seg('data-settheme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], STEM.theme.mode)}</div>
+    <div class="dset"><span>Save data</span>${seg('data-setdata', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], STEM.lowData.setting())}</div>
     <div class="dset"><span>Lab sounds</span><button class="btn ghost sm soundbtn" aria-pressed="${STEM.sound && STEM.sound.on}">${STEM.sound && STEM.sound.on ? '🔊' : '🔈'}</button></div>
     <div class="dset"><span>App</span><a class="btn ghost sm" href="#app">Get the app</a></div>
     ${u ? '<button class="btn ghost dout">Log out</button>' : ''}`;
@@ -268,7 +269,8 @@ if (store.mode === 'demo') { // demo data lives in this browser: instant, so loa
 } else ui.loadCachedSiteData();
 STEM.renderNav();
 STEM.theme.apply();
-STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang));
+const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang));
+const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPage();
 (async () => {
   if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; } }); return; }
   try { STEM.state.user = await Promise.race([store.init(), new Promise((_, rej) => setTimeout(() => rej(new Error('The database took too long to answer')), 9000))]); }

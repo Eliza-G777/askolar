@@ -46,6 +46,7 @@ const panel = async (box, lid, joined = null, opts = {}) => {
   if (joined) draw(joined);
   // a student waiting for the class sees it start without reloading
   if (!live && !host) { const t = setInterval(async () => { if (!document.body.contains(box)) { clearInterval(t); return; }
+    if (!STEM.lowData.due('class')) return;
     const s = await safe(() => store().classroomState(lid), null); if (s && s.live) { clearInterval(t); await panel(box, lid, null, opts); ui.toast('The class is live'); } }, 20000); }
 };
 

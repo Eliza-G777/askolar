@@ -5,9 +5,14 @@
 const VERSION = '__VERSION__';
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = '__FILES__';
+// In the built site (tools/build-web.mjs) the scripts and the stylesheet live under /b/, named by their content.
+const NAMED = f => f.startsWith('/b/');
+// On the phone's data saver, or a very slow connection, only the app is saved in advance; each lab is saved when first opened.
+const saving = () => { const c = self.navigator && self.navigator.connection; return !!c && (!!c.saveData || /(^|-)2g$/.test(c.effectiveType || '')); };
+const LAB = f => f.startsWith('/assets/js/sims/') && !f.endsWith('/index.js');
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.filter(f => !(saving() && LAB(f))).map(f => c.add(new Request(f, { cache: NAMED(f) ? 'default' : 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('brana-') && k !== CACHE && k !== CDN).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -22,7 +27,11 @@ async function fresh(req, cache, cached) {
     if (res && res.ok && res.type === 'basic') {
       if (req.mode === 'navigate' && cached) {
         const [a, b] = await Promise.all([cached.clone().text(), res.clone().text()]);
-        if (a !== b) (await self.clients.matchAll()).forEach(c => c.postMessage('brana-updated'));
+        if (a !== b) {
+          (await self.clients.matchAll()).forEach(c => c.postMessage('brana-updated'));
+          // a new page that points at files this version has not saved would break offline: the next version brings both
+          if (/["']b\/[^"']+\.js/.test(b)) return res;
+        }
       }
       await cache.put(req.mode === 'navigate' ? '/index.html' : req, res.clone());
     }
@@ -36,6 +45,15 @@ async function staleWhileRevalidate(e) {
   if (cached) { e.waitUntil(update); return cached; }
   const res = await update;
   return res || (req.mode === 'navigate' ? Response.error() : new Response('', { status: 504 }));
+}
+// files named by their content never change: the saved copy is the newest copy
+async function keptForever(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && res.ok) cache.put(req, res.clone());
+  return res;
 }
 async function cacheFirst(req) {
   const cache = await caches.open(CDN);
@@ -53,7 +71,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
     if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') { e.respondWith(fetch(req).catch(() => caches.match('/index.html'))); return; }
-    e.respondWith(staleWhileRevalidate(e));
+    e.respondWith(NAMED(url.pathname) ? keptForever(req) : staleWhileRevalidate(e));
     return;
   }
   const versioned = (url.host === 'cdn.jsdelivr.net' && /@\d|\/v\d/.test(url.pathname)) || url.host === 'fonts.gstatic.com';

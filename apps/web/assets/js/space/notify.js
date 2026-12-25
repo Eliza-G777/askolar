@@ -40,7 +40,7 @@ STEM.renderBell = () => {
   box.innerHTML = `<button class="bell" type="button" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BELL}"/></svg><span class="count" hidden></span></button>`;
   btn().onclick = e => { e.stopPropagation(); panel ? close() : open(); };
   refresh(); stop(); STEM.syncLanguage();
-  timer = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine !== false) refresh(); }, 60000);
+  timer = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine !== false && STEM.lowData.due('bell')) refresh(); }, 60000);
 };
 document.addEventListener('click', e => { if (panel && !e.target.closest('#bellBtn')) close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel) { close(); const b = btn(); if (b) b.focus(); } });

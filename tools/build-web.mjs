@@ -1,0 +1,129 @@
+// Builds the website that Netlify publishes: apps/web -> apps/web/dist.
+//   node tools/build-web.mjs [out-folder]
+// The same code, unchanged in meaning: the scripts of index.html are shrunk one by one and joined, in the page's order,
+// into a few files; the stylesheets become one. Each file, and each font, is named after its content, under b/, so a phone
+// keeps it for a year and never asks again. The files that the site loads by name later (simulations, labkit, the demo schools) keep
+// their names. Nothing is turned into modules: every file still shares the one global, as in the source.
+// esbuild comes from the repository's package.json (Netlify installs it); ESBUILD_DIR points at another install.
+import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync, readdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, dirname, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, constants } from 'node:zlib';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const WEB = join(ROOT, 'apps', 'web');
+const OUT = resolve(process.argv[2] || join(WEB, 'dist'));
+const esbuild = createRequire(join(resolve(process.env.ESBUILD_DIR || ROOT), 'package.json'))('esbuild');
+
+// A new group starts at each of these; every script after it, in index.html's order, joins it. A new script added to
+// index.html lands in the group around it, so nothing here needs to change for it.
+const GROUPS = [
+  ['core', 'assets/js/core.js'], ['base', 'assets/js/skins.js'], ['data', 'assets/js/space/store-space.js'],
+  ['pages', 'assets/js/ratings.js'], ['space', 'assets/js/space/pages.js'], ['school', 'assets/js/space/payments-ui.js'], ['more', 'assets/js/qr.js'],
+];
+// Amharic and Afaan Oromoo: each is one file, fetched only while that language is in use (assets/js/i18n.js)
+const PACK = /^assets\/js\/lang\/(am|om)(-[\w-]+)?\.js$/;
+// Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
+const BY_NAME = ['assets/js/labkit.js', 'assets/js/space/pilot-data.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
+// What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
+const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
+const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];
+
+const fail = m => { console.error('build-web: ' + m); process.exit(1); };
+const read = p => readFileSync(join(WEB, p), 'utf8');
+const minifyJs = (code, file) => {
+  try { return esbuild.transformSync(code, { loader: 'js', minify: true, charset: 'utf8', target: 'es2020', legalComments: 'none', sourcefile: file }).code; }
+  catch (e) { fail(file + ': ' + e.message); }
+};
+const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
+// fonts the stylesheets ask for, copied under b/ with their content in the name; the latin Inter is also preloaded
+const fonts = new Map();
+const font = name => {
+  if (!fonts.has(name)) {
+    const data = readFileSync(join(WEB, 'assets', 'fonts', name)), path = `b/fonts/${name.replace(/\.woff2$/, '')}.${hash(data)}.woff2`;
+    mkdirSync(join(OUT, 'b', 'fonts'), { recursive: true }); writeFileSync(join(OUT, path), data); fonts.set(name, path);
+  }
+  return fonts.get(name);
+};
+const put = (path, text) => { mkdirSync(dirname(join(OUT, path)), { recursive: true }); writeFileSync(join(OUT, path), text, 'utf8'); };
+const named = (name, ext, text) => { const p = `b/${name}.${hash(text)}.${ext}`; put(p, text); return p; };
+
+for (const e of readdirSync(WEB)) if (!COPIED.includes(e) && !NOT_PUBLISHED.includes(e)) fail(`apps/web/${e} is not listed as published or not published`);
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+// copy everything that is published as it is, without the scripts and stylesheets that are built below
+for (const e of COPIED) if (existsSync(join(WEB, e))) cpSync(join(WEB, e), join(OUT, e), { recursive: true,
+  filter: from => { const r = relative(WEB, from).split(sep).join('/'); return r !== 'assets/js' && r !== 'assets/css' && !r.endsWith('.woff2'); } });
+for (const p of BY_NAME) { if (!existsSync(join(WEB, p))) fail(p + ' is missing'); put(p, minifyJs(read(p), p)); }
+
+let html = read('index.html');
+const nl = html.includes('\r\n') ? '\r\n' : '\n';
+const SCRIPT = /[ \t]*<script src="(assets\/js\/[^"?]+)"><\/script>\r?\n/g;
+const CSS = /[ \t]*<link rel="stylesheet" href="(assets\/css\/[^"?]+)">\r?\n/g;
+const headEnd = html.indexOf('</head>');
+if (headEnd < 0) fail('index.html has no </head>');
+
+// the stylesheets become one, in the same order, where the first one stood
+const sheets = [...html.matchAll(CSS)];
+if (!sheets.length) fail('no stylesheets found in index.html');
+for (let i = 1; i < sheets.length; i++) if (html.slice(sheets[i - 1].index + sheets[i - 1][0].length, sheets[i].index).trim()) fail('the stylesheet links are no longer next to each other');
+const css = sheets.map(m => esbuild.transformSync(read(m[1]), { loader: 'css', minify: true, charset: 'utf8', target: ['chrome80', 'safari13', 'firefox78'], sourcefile: m[1] }).code).join('\n');
+const cssPath = named('site', 'css', css.replace(/url\(["']?\.\.\/fonts\/([^)"']+)["']?\)/g, (_, f) => `url(${font(f).slice(2)})`));
+const cssFrom = sheets[0].index, cssTo = sheets.at(-1).index + sheets.at(-1)[0].length;
+html = html.slice(0, cssFrom) + `<link rel="stylesheet" href="${cssPath}">` + nl + html.slice(cssTo);
+html = html.replace(/href="assets\/fonts\/([^"]+\.woff2)"/g, (_, f) => `href="${font(f)}"`);
+
+// scripts in the head keep their own file (they run before the page is drawn)
+html = html.replace(SCRIPT, (tag, src, at) => at < html.indexOf('</head>') ? `<script src="${named('boot', 'js', minifyJs(read(src), src))}"></script>` + nl : tag);
+
+// the body's scripts: one file per group, where the first one stood
+const body = [...html.matchAll(SCRIPT)];
+if (!body.length) fail('no scripts found in index.html');
+for (let i = 1; i < body.length; i++) {
+  const between = html.slice(body[i - 1].index + body[i - 1][0].length, body[i].index).replace(/<!--[\s\S]*?-->/g, '').trim();
+  if (between) fail('something sits between the scripts of index.html: ' + between.slice(0, 80));
+}
+const order = body.map(m => m[1]).filter(s => !PACK.test(s));
+const packs = {};
+for (const [, src] of body) { const m = PACK.exec(src); if (m) (packs[m[1]] ||= []).push(src); }
+if (!packs.am || !packs.om) fail('index.html no longer loads a language list in assets/js/lang/');
+for (const [name, first] of GROUPS) if (!order.includes(first)) fail(`group ${name} starts at ${first}, which index.html no longer loads`);
+if (order[0] !== GROUPS[0][1]) fail('the first script is not ' + GROUPS[0][1]);
+const groups = [];
+for (const src of order) {
+  const g = GROUPS.find(x => x[1] === src);
+  if (g) groups.push({ name: g[0], files: [] });
+  groups.at(-1).files.push(src);
+}
+// a ; between files: without it, one file ending in ) and the next starting with ( would join into a call
+const bundles = groups.map(g => ({ ...g, path: named(g.name, 'js', g.files.map(f => minifyJs(read(f), f)).join(';\n')) }));
+const packPaths = Object.fromEntries(Object.entries(packs).map(([l, files]) => [l, named('lang-' + l, 'js', files.map(f => minifyJs(read(f), f)).join(';\n'))]));
+const tags = [`<script>window.STEM_PACKS=${JSON.stringify(packPaths)}</script>`, ...bundles.map(b => `<script src="${b.path}"></script>`)].join(nl) + nl;
+html = html.slice(0, body[0].index) + tags + html.slice(body.at(-1).index + body.at(-1)[0].length);
+if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built');
+put('index.html', html);
+
+// the offline helper: the built files are named by content, so the copy saved by name is kept for good
+// Not saved in advance: the large install icons (the phone fetches them when installing) and the link-preview pictures.
+const NOT_SAVED = ['assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/'];
+const walk = d => readdirSync(join(OUT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+const files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', ...(fonts.has('inter-latin.woff2') ? ['/' + fonts.get('inter-latin.woff2')] : []),
+  ...['assets', 'b', 'content'].filter(d => existsSync(join(OUT, d))).flatMap(walk)
+    .filter(f => /\.(js|css|json|png|svg)$/.test(f) && !NOT_SAVED.some(x => f.startsWith(x))).sort().map(f => '/' + f)];
+const h = createHash('sha1');
+for (const f of files.slice(1)) h.update(readFileSync(join(OUT, f)));
+const version = h.digest('hex').slice(0, 10);
+put('sw.js', readFileSync(join(WEB, 'sw.template.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace("'__FILES__'", JSON.stringify(files)));
+
+// what a first visit downloads, compressed as a server would
+const br = text => brotliCompressSync(Buffer.from(text), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }).length;
+const kb = n => (n / 1024).toFixed(1).padStart(7) + ' KB';
+let total = 0;
+for (const b of bundles) { const t = readFileSync(join(OUT, b.path), 'utf8'), n = br(t); total += n; console.log(`${b.path.padEnd(28)} ${kb(t.length)} raw ${kb(n)} br  (${b.files.length} files)`); }
+for (const p of Object.values(packPaths)) { const t = readFileSync(join(OUT, p), 'utf8'); console.log(`${p.padEnd(28)} ${kb(t.length)} raw ${kb(br(t))} br  (when its language is used)`); }
+console.log(`${'scripts together'.padEnd(28)} ${''.padStart(11)} ${''.padStart(3)}${kb(total)} br`);
+console.log(`${cssPath.padEnd(28)} ${kb(css.length)} raw ${kb(br(css))} br`);
+console.log(`${String(fonts.size).padEnd(2)} fonts, each downloaded only when a page uses its characters`);
+console.log(`built ${relative(ROOT, OUT) || OUT}: ${files.length} files in the offline list, version ${version}`);

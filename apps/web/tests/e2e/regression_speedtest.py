@@ -22,7 +22,7 @@ async def main():
         await pg.route('https://dynamodb.*.amazonaws.com/**', outside)
         async def own(route):
             seen.append((route.request.url, route.request.headers.get('x-askolar-speedtest'))); await route.continue_()
-        await pg.route('**/manifest.webmanifest*', own); await pg.route('**/assets/**', own)
+        await pg.route('**/manifest.webmanifest*', own); await pg.route('**/assets/**', own); await pg.route('**/b/**', own)
         r = await pg.goto(B + 'speedtest.html')
         ok(r.status == 200, 'speedtest.html is served')
         ok(await pg.title() == 'Askolar speed test', 'it has its own title')

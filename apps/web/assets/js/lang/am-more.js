@@ -1,7 +1,7 @@
-/* Askolar 3.2: Amharic and Afaan Oromoo for the product menus, the front doors, the poster and the account menu.
-   Same rule as the other lists: the English text exactly as on screen. Text that is not listed stays in English.
-   First version: please have a native speaker check every line. Add or fix lines here; no other file needs to change. */
+/* Amharic, continued: the product menus, front doors and poster; the Competition Arena; the Tutor Studio.
+   Same rule as the other lists. First version: please have a native speaker check every line. */
 (() => {
+// menus, front doors, poster
 Object.assign(STEM.i18n.dicts.am, {
   // top bar and menus
   'More': 'ተጨማሪ', 'Sign up': 'ይመዝገቡ', 'My products': 'የኔ ምርቶች', 'Settings': 'ቅንብሮች', 'Language': 'ቋንቋ', 'Dark mode': 'ጨለማ ገጽታ', 'My profile': 'የኔ መገለጫ', 'More products': 'ተጨማሪ ምርቶች',
@@ -28,28 +28,27 @@ Object.assign(STEM.i18n.dicts.am, {
   'Scan to start': 'ለመጀመር ስካን ያድርጉ', 'Free. Works on a phone, even with slow internet.': 'ነጻ ነው። በስልክ ላይ፣ በዝግተኛ በይነ መረብም ይሠራል።',
   'Alerts': 'ማሳወቂያዎች', 'Me': 'እኔ', 'Menu': 'ምናሌ'
 });
-Object.assign(STEM.i18n.dicts.om, {
-  'More': 'Kan biraa', 'Sign up': 'Galmaa’i', 'My products': 'Oomishoota koo', 'Settings': 'Qindaa’ina', 'Language': 'Afaan', 'Dark mode': 'Haalata dukkanaa\'aa', 'My profile': 'Seenaa koo', 'More products': 'Oomishoota biroo',
-  'Community and clubs': 'Hawaasaa fi kilaboota', 'Blog': 'Blogii', 'About Askolar': 'Waa’ee Askolar', 'Help': 'Gargaarsa',
-  'All labs': 'Laaboraatoriiwwan hunda', 'By subject': 'Gosa barnootaan', 'By grade': 'Kutaadhaan', 'My progress': 'Adeemsa koo', 'My lab reports': 'Gabaasa laaboraatorii koo', 'Assign a lab': 'Laaboraatorii kenni', 'Class results': 'Bu’aa kutaa',
-  'Courses': 'Koorsiiwwan', 'Lectures this week': 'Leeqchara torban kanaa', 'Exams': 'Qormaata', 'Assignments': 'Hojii manaa', 'Marks': 'Qabxii', 'Certificates': 'Ragaa', 'My classes': 'Kutaalee koo', 'New course': 'Koorsii haaraa', 'Marking': 'Sirreessuu', 'Gradebook': 'Galmee qabxii',
-  'Find a tutor': 'Barsiisaa barbaadi', 'Tutor courses': 'Koorsiiwwan barsiisaa', 'How it works': 'Akkamitti hojjeta', 'Requests': 'Gaaffiiwwan', 'My courses': 'Koorsiiwwan koo', 'Payments': 'Kaffaltii', 'My tutoring': 'Barsiisuu koo', 'Tutor': 'Barsiisaa',
-  'Live classes': 'Kutaalee kallattii', 'Students': 'Barattoota', 'Earnings': 'Galii',
-  'Open now': 'Amma banaadha', 'Coming soon': 'Dhiyootti', 'Results and winners': 'Bu’aa fi mo’attoota', 'My entries': 'Hirmaannaa koo', 'My competitions': 'Dorgommii koo', 'My team': 'Garee koo', 'Organize': 'Qopheessi', 'New competition': 'Dorgommii haaraa', 'Judging': 'Murteessuu', 'Publish results': 'Bu’aa ifa godhi',
-  'Find your school': 'Mana barumsaa kee barbaadi', 'School login': 'Seensa mana barumsaa', 'My school': 'Mana barumsaa koo', 'Portal': 'Fuula seensaa', 'Calendar': 'Kaalaandarii', 'Notices': 'Beeksisa', 'Attendance': 'Argama', 'Report cards': 'Kaardii qabxii',
-  'Run the school': 'Mana barumsaa bulchi', 'People': 'Namoota', 'Sections and terms': 'Kutaalee fi yeroo barnootaa', 'School site': 'Marsariitii mana barumsaa', 'My children': 'Ijoollee koo', 'Link a child': 'Ijoollee wal qabsiisi',
-  'Code playground': 'Iddoo koodii shaakaluu', 'Projects': 'Pirojektoota', 'AI studio': 'Istuudiyoo AI', 'My portfolio': 'Hojii koo', 'My work': 'Hojii koo ', 'My labs': 'Laaboraatorii koo', 'My studio': 'Istuudiyoo koo', 'Teach': 'Barsiisi',
-  'Become a tutor': 'Barsiisaa ta’i', 'Join a competition': 'Dorgommii irratti hirmaadhu', 'Bring your school': 'Mana barumsaa kee fidi',
-  'Try a lab': 'Laaboraatorii yaali', 'Start learning': 'Barachuu jalqabi', 'Open the code playground': 'Iddoo koodii bani', 'Share this page': 'Fuula kana qoodi', 'Print a poster': 'Poostarii maxxansi', 'Print the poster': 'Poostarii maxxansi', 'Share the link': 'Hidhaa qoodi',
-  'Do the experiment, not just read about it.': 'Qorannoo hojjedhu, dubbisuu qofa miti.', 'Your lessons, assignments and marks in one place.': 'Barnoota, hojii manaa fi qabxiin kee iddoo tokkotti.',
-  'A checked tutor, online or at home.': 'Barsiisaa mirkanaa’e, toora interneetiin yookaan mana keessatti.', 'Compete. Learn. Represent your school.': 'Dorgomi. Baradhu. Mana barumsaa kee bakka bu’i.', 'Every school has its own page.': 'Mana barumsaa hundi fuula mataa isaa qaba.', 'Learn it. Then build it.': 'Baradhu. Achiis ijaari.',
-  'Run real labs in your browser, free': 'Laaboraatorii dhugaa biraawzara kee irratti bilisaan hojjedhu', 'Practise any lab as often as you like': 'Laaboraatorii kamiyyuu si’a barbaadde shaakali', 'Works offline once installed': 'Erga fe’amee booda interneetii malee hojjeta',
-  'Join your class with a code': 'Koodii fayyadamuun kutaa kee makami', 'See what is due and your marks': 'Waan eegamu fi qabxii kee ilaali', 'Take exams and earn certificates': 'Qormaata fudhadhu, ragaa argadhu',
-  'Find a tutor who is checked by Askolar': 'Barsiisaa Askolar mirkaneesse barbaadi', 'Join a tutor course for a weekly lecture': 'Leeqchara torbanii argachuuf koorsii barsiisaa makami', 'Parents see and agree to everything': 'Maatiin hunda ilaalu, ni walii galu',
-  'Join quizzes and hackathons': 'Dorgommii gaaffii fi hakaatoonii irratti hirmaadhu', 'Compete alone, in a team, or for your school': 'Kophaa kee, garee waliin yookaan mana barumsaa keef dorgomi', 'Climb the board and earn certificates': 'Sadarkaa ol baʼi, ragaa argadhu',
-  'Find a school and read its notices': 'Mana barumsaa barbaadi, beeksisa isaa dubbisi', 'Log in to your school portal': 'Fuula seensa mana barumsaa keetti seeni', 'Bring your own school to Askolar': 'Mana barumsaa kee gara Askolar fidi',
-  'Write and run code in four languages': 'Afaan afurin koodii barreessiitii hojjachiisi', 'Save circuits, models and maths as projects': 'Sakatta’aa, moodela fi herrega akka pirojektiitti kuusi', 'Show your work on your portfolio': 'Hojii kee fuula kee irratti agarsiisi',
-  'Scan to start': 'Jalqabuuf iskaan godhi', 'Free. Works on a phone, even with slow internet.': 'Bilisa. Bilbila irratti, interneetii suuta jedhuun illee hojjeta.',
-  'Alerts': 'Beeksisoota', 'Me': 'Ana', 'Menu': 'Tarreeffama'
+// the Competition Arena
+Object.assign(STEM.i18n.dicts.am, {
+  'Prizes': 'ሽልማቶች', 'Rules': 'ደንቦች', 'Winners': 'አሸናፊዎች', 'Leaderboard': 'የውጤት ሰሌዳ', 'Share it': 'ያጋሩት', 'Enter': 'ይግቡ', 'Your entry': 'የእርስዎ ምዝገባ', 'People': 'ሰዎች', 'Teams': 'ቡድኖች', 'Clubs': 'ክበቦች', 'Schools': 'ትምህርት ቤቶች',
+  'Join now': 'አሁን ይቀላቀሉ', 'Enter the competition': 'ውድድሩን ይግቡ', 'Go to my entry': 'ወደ ምዝገባዬ ሂድ', 'Join the competition': 'ውድድሩን ይቀላቀሉ', 'Share': 'አጋራ', 'Share the link': 'አገናኙን አጋራ', 'Share picture': 'ምስል አጋራ', 'Poster with QR code': 'ፖስተር ከQR ኮድ ጋር',
+  'Continue with Google': 'በGoogle ይቀጥሉ', 'Create an account': 'መለያ ይክፈቱ', 'Log in': 'ይግቡ', 'For myself': 'ለራሴ', 'For my club': 'ለክበቤ', 'For my school': 'ለትምህርት ቤቴ', 'Who do you compete for?': 'ለማን ይወዳደራሉ?',
+  'Who can enter, and how': 'ማን መግባት ይችላል፣ እንዴትስ', 'Who can enter': 'ማን መግባት ይችላል', 'With thanks to': 'ለአመስጋኝነት', 'Past winners': 'ያለፉ አሸናፊዎች', 'Our wins': 'ድሎቻችን', 'Starts in': 'ይጀምራል በ', 'Ends in': 'ያበቃል በ', 'days': 'ቀናት', 'hours': 'ሰዓታት', 'min': 'ደቂቃ', 'sec': 'ሰከንድ',
+  'Make a team': 'ቡድን ይፍጠሩ', 'Join a team': 'ቡድን ይቀላቀሉ', 'Make the team': 'ቡድኑን ፍጠር', 'Join the team': 'ቡድኑን ተቀላቀል', 'Team name': 'የቡድን ስም', 'Team code': 'የቡድን ኮድ', 'Start the quiz': 'ጥያቄውን ጀምር', 'Open the lab challenge': 'የቤተ ሙከራ ፈተናውን ክፈት', 'Lab challenge': 'የቤተ ሙከራ ፈተና',
+  'Check my number': 'ቁጥሬን አረጋግጥ', 'Open the lab in a new tab': 'ቤተ ሙከራውን በአዲስ ትር ክፈት', 'Type the number you got': 'ያገኙትን ቁጥር ይጻፉ', 'Open the lab': 'ቤተ ሙከራውን ክፈት', 'Hand in': 'አስረክብ', 'Print the poster': 'ፖስተሩን አትም', 'Scan to join': 'ለመቀላቀል ይቃኙ',
+  'Start a competition': 'ውድድር ጀምር', 'Make the draft': 'ረቂቁን ፍጠር', 'Quiz contest': 'የጥያቄ ውድድር', 'Hackathon': 'ሃካቶን', 'Three-round cup': 'ባለሦስት ዙር ዋንጫ', 'Prizes and judges': 'ሽልማቶችና ዳኞች', 'Save prizes': 'ሽልማቶችን አስቀምጥ', 'Save sponsors': 'ስፖንሰሮችን አስቀምጥ', 'Save rubric': 'የውጤት መስፈርቱን አስቀምጥ', 'Add the judge': 'ዳኛውን ጨምር',
+  'Sponsors': 'ስፖንሰሮች', 'Rubric': 'የውጤት መስፈርት', 'Judges': 'ዳኞች', 'Run the round': 'ዙሩን አስተዳድር', 'Open the round': 'ዙሩን ክፈት', 'Close it now': 'አሁን ዝጋው', 'Publish results and certificates': 'ውጤትና የምስክር ወረቀት አትም', 'Publish the results': 'ውጤቱን አትም', 'Send them on': 'ወደ ቀጣዩ ላካቸው', 'Mark as handed over': 'እንደተሰጠ ምልክት አድርግ', 'Download CSV': 'CSV አውርድ',
+  'Teams to confirm': 'የሚረጋገጡ ቡድኖች', 'Confirm and coach': 'አረጋግጥና አሰልጥን', 'Confirmed': 'ተረጋግጧል', 'Competitions I judge': 'የምዳኛቸው ውድድሮች', 'Save my marks': 'ውጤቴን አስቀምጥ', 'My prizes': 'የኔ ሽልማቶች', 'Judged': 'ተዳኝቷል', 'To judge': 'የሚዳኝ', 'Judge with the rubric': 'በውጤት መስፈርቱ ዳኝ',
+  'How the judges mark it': 'ዳኞች እንዴት እንደሚመዘኑ', 'The results are out': 'ውጤቱ ወጥቷል', 'Handed over': 'ተሰጥቷል', 'Waiting': 'በመጠባበቅ ላይ', 'Competitions': 'ውድድሮች', 'Back to the competition': 'ወደ ውድድሩ ተመለስ', 'All competitions': 'ሁሉም ውድድሮች'
+});
+// the Tutor Studio
+Object.assign(STEM.i18n.dicts.am, {
+  'My studio': 'የእኔ ስቱዲዮ', 'Record a lesson': 'ትምህርት ቅዳ', 'Start recording': 'መቅዳት ጀምር', 'Recording': 'በመቅዳት ላይ', 'Paused': 'ቆሟል', 'Pause': 'ለአፍታ አቁም', 'Resume': 'ቀጥል', 'Stop': 'አቁም', 'Save the recording': 'ቅጂውን አስቀምጥ', 'Throw it away': 'ጣለው',
+  'Your recording': 'ቅጂዎ', 'Recordings and files': 'ቅጂዎችና ፋይሎች', 'Add a video or PDF': 'ቪዲዮ ወይም PDF ጨምር', 'Add from the library': 'ከቤተ መጻሕፍት ጨምር', 'Free preview lesson': 'ነጻ የቅድመ እይታ ትምህርት', 'Studio': 'ስቱዲዮ',
+  'In the class': 'በክፍሉ ውስጥ', 'Show to class': 'ለክፍሉ አሳይ', 'Stop showing': 'ማሳየት አቁም', 'On screen': 'በማያ ገጽ ላይ', 'Whiteboard': 'ነጭ ሰሌዳ', 'Audio and slides only': 'ድምፅና ስላይድ ብቻ', 'Record this class': 'ይህን ክፍል ቅዳ',
+  'Pen': 'እስክሪብቶ', 'Line': 'መስመር', 'Box': 'ሳጥን', 'Circle': 'ክብ', 'Text': 'ጽሑፍ', 'Undo': 'ቀልብስ', 'Clear': 'አጽዳ', 'Copy the link': 'አገናኙን ቅዳ', 'QR poster': 'የQR ፖስተር', 'Share this page': 'ይህን ገጽ ያጋሩ', 'Print the poster': 'ፖስተሩን አትም' });
+// low-data mode
+Object.assign(STEM.i18n.dicts.am, {
+  'Display': 'ማሳያ', 'Save data': 'ዳታ ቆጥብ', 'On': 'በርቷል', 'Off': 'ጠፍቷል', 'Pictures and videos wait for a tap, and screens refresh less often. Automatic follows your phone.': 'ምስሎችና ቪዲዮዎች እስኪነኩ ይጠብቃሉ፤ ገጾችም ባነሰ ጊዜ ይታደሳሉ። ራስ-ሰር የስልክዎን ምርጫ ይከተላል።', 'Show picture': 'ምስሉን አሳይ', 'Play video': 'ቪዲዮውን አጫውት', 'Show slides': 'ስላይዶቹን አሳይ'
 });
 })();

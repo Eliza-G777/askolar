@@ -53,7 +53,7 @@ const boardsHTML = (b, teamsToo) => { const tabs = BOARDS.filter(([k]) => k !== 
     <p class="note">${tabs.some(x => x[0] === 'schools') ? 'A school or club earns the points of its five best entries.' : ''} Names are first name and initial.</p></div>`; };
 const wireBoards = el => el.querySelectorAll('button[data-b]').forEach(b => b.onclick = () => { el.querySelectorAll('button[data-b]').forEach(x => x.setAttribute('aria-selected', String(x === b))); el.querySelectorAll('.cb').forEach(x => { x.hidden = x.dataset.b !== b.dataset.b; }); });
 const prizesHTML = c => c.prizes && c.prizes.length ? `<ol class="aprizes">${c.prizes.map(p => `<li><span class="pmedal" aria-hidden="true">${p.place <= 3 ? MEDAL[p.place - 1] : p.place}</span><div><b>${E(p.title)}</b>${p.details ? `<small>${E(p.details)}</small>` : ''}<span class="vh">Place ${+p.place}</span></div></li>`).join('')}</ol>` : c.prize ? `<p>${ico('award')} ${E(c.prize)}</p>` : '<p class="note">No prizes yet. Certificates are given to everyone who takes part.</p>';
-const sponsorsHTML = c => c.sponsors && c.sponsors.length ? `<ul class="asponsors" aria-label="Sponsors">${c.sponsors.map(s => { const inner = `${okImg(s.logo_url) ? `<img src="${E(rel(s.logo_url))}" alt="" loading="lazy" width="40" height="40">` : ico('star')}<span>${E(s.name)}</span>`; return `<li>${okLink(s.url) ? `<a href="${E(s.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<span class="sp">${inner}</span>`}</li>`; }).join('')}</ul>` : '';
+const sponsorsHTML = c => c.sponsors && c.sponsors.length ? `<ul class="asponsors" aria-label="Sponsors">${c.sponsors.map(s => { const inner = `${okImg(s.logo_url) && !STEM.lowData.skip(s.logo_url) ? `<img src="${E(rel(s.logo_url))}" alt="" loading="lazy" width="40" height="40">` : ico('star')}<span>${E(s.name)}</span>`; return `<li>${okLink(s.url) ? `<a href="${E(s.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<span class="sp">${inner}</span>`}</li>`; }).join('')}</ul>` : '';
 const rulesHTML = txt => txt ? (STEM.schoolText ? STEM.schoolText(txt) : `<p>${E(txt).replace(/\n/g, '<br>')}</p>`) : '';
 const winnersHTML = ws => ws && ws.length ? `<ol class="awin">${ws.map(w => `<li><span class="pmedal" aria-hidden="true">${MEDAL[w.place - 1] || w.place}</span><div><b>${E(w.name)}</b><small>${w.kind === 'team' ? 'Team' : 'Person'}${w.school ? ' · ' + E(w.school) : ''}${w.club ? ' · ' + E(w.club) : ''}${w.score != null ? ' · ' + +w.score + (w.max_score ? '/' + +w.max_score : '') : ''}</small><span class="vh">Place ${+w.place}</span></div></li>`).join('')}</ol>` : '';
 
@@ -135,7 +135,7 @@ STEM.pages.unshift({ name: 'competition', match: r => { const m = /^competition\
     if (c.kind === 'lab') return `<a class="btn y" href="#competition/${E(id)}/lab">${ico('flask')} Open the lab challenge</a><p class="note">You get ${+(c.lab || {}).tries || 3} tries. Your best one counts.</p>`;
     return `<form class="stackform cproj"><label>Link to your project <small class="muted">(video, photos, document or code; starts with https://)</small><input name="link" type="url" required placeholder="https://"></label><label>Tell the judges about it<textarea name="note" rows="3" maxlength="2000"></textarea></label><button class="btn y">Hand in</button><p class="formmsg" aria-live="polite"></p></form>`;
   };
-  const banner = okImg(c.banner_url) ? `<img class="abanner" src="${E(rel(c.banner_url))}" alt="" width="1200" height="400">` : '';
+  const banner = okImg(c.banner_url) && !STEM.lowData.skip(c.banner_url) ? `<img class="abanner" src="${E(rel(c.banner_url))}" alt="" width="1200" height="400">` : '';
   const rounds = c.rounds || [];
   const url = STEM.competitionUrl(c.id);
   el.innerHTML = `<section class="ahero" style="--cc:${hex(c.color)}">${banner}<div class="ashade"></div><div class="wrap"><p class="ckick"><a href="#competitions">${ico('trophy')} Competitions</a> · ${E(c.subject || 'Any subject')} · ${E(KIND[c.kind][0])}</p>
@@ -158,7 +158,7 @@ STEM.pages.unshift({ name: 'competition', match: r => { const m = /^competition\
       <p class="note"><a href="#competitions">All competitions and past winners</a></p></aside></div></div>`;
   wireBoards(el); tickCounts(el, () => STEM.route({ keepScroll: true }));
   // live board: ask the database again while the page is open
-  if (ph !== 'past') { const h = setInterval(async () => { const box = el.querySelector('.aboards'); if (!box || document.hidden) return; const b = await safe(() => store0.competitionBoards(id), null); if (!b) return;
+  if (ph !== 'past') { const h = setInterval(async () => { const box = el.querySelector('.aboards'); if (!box || document.hidden || !STEM.lowData.due('boards')) return; const b = await safe(() => store0.competitionBoards(id), null); if (!b) return;
     const tab = (el.querySelector('button[data-b][aria-selected=true]') || {}).dataset; box.innerHTML = boardsHTML(b, teams); wireBoards(el); if (tab && tab.b) { const x = el.querySelector(`button[data-b="${tab.b}"]`); if (x) x.click(); } }, 30000); STEM.onLeave.push(() => clearInterval(h)); }
   el.querySelectorAll('.ashare').forEach(b => b.onclick = () => shareLink({ ...c, id }));
   const pic = el.querySelector('.apic'); if (pic) pic.onclick = () => shareImage({ ...c, id });

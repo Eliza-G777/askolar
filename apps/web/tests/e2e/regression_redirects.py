@@ -45,6 +45,8 @@ def parse(text):
 
 
 PUBLISH, RULES = parse(toml)
+# the built site if it is there (node tools/build-web.mjs), else its source: the files these checks look at are the same
+SITE = ROOT / PUBLISH if (ROOT / PUBLISH / 'index.html').is_file() else ROOT / 'apps' / 'web'
 segs = lambda p: [x for x in p.strip('/').split('/') if x != '']
 
 
@@ -65,7 +67,7 @@ def match(pattern, path):
 
 
 def file_exists(path):
-    f = (ROOT / PUBLISH / path.lstrip('/')).resolve()
+    f = (SITE / path.lstrip('/')).resolve()
     return path not in ('', '/') and f.is_file()
 
 
@@ -116,7 +118,7 @@ for p in ('/sw.js', '/index.html', '/404.html', '/assets/js/app.js'):
         check(st == 'file' and not steps, f'{p} is served as the file it is')
 
 # 4. the first script in index.html takes the trailing slash off before any relative file is asked for
-html = (ROOT / PUBLISH / 'index.html').read_text(encoding='utf-8')
+html = (SITE / 'index.html').read_text(encoding='utf-8')
 head = html.split('</head>')[0]
 m = re.search(r'<script>([^<]*location\.replace[^<]*)</script>', head)
 check(bool(m), 'index.html has the trailing-slash script in its head')
@@ -133,11 +135,15 @@ console.log(JSON.stringify([run('/tana-demo/'), run('/tana-demo'), run('/'), run
     except FileNotFoundError:
         print('skip  node is not installed: the script itself was not run')
 
-# 5. the published folder holds the website and nothing else of the repository
-published = ROOT / PUBLISH
-top = sorted(p.name for p in published.iterdir() if not p.name.startswith('.'))
-allowed = {'index.html', '404.html', 'manifest.webmanifest', 'sw.js', 'sw.template.js', 'speedtest.html', 'assets', 'content', 'share', 'tests'}
-check(PUBLISH != '.' and not [n for n in top if n not in allowed], f'the published folder {PUBLISH} holds only website files ({[n for n in top if n not in allowed]})')
+# 5. the published folder is the built site, which holds the website and nothing else of the repository
+allowed = {'index.html', '404.html', 'manifest.webmanifest', 'sw.js', 'speedtest.html', 'assets', 'content', 'share', 'b'}
+builder = (ROOT / 'tools' / 'build-web.mjs').read_text(encoding='utf-8')
+copied = set(re.findall(r"'([^']+)'", (re.search(r'const COPIED = \[([^\]]*)\]', builder) or [None, ''])[1]))
+check(PUBLISH == 'apps/web/dist' and 'tools/build-web.mjs' in toml, f'Netlify builds the site and publishes the result ({PUBLISH})')
+check(bool(copied) and copied <= allowed, f'the build copies only website files ({sorted(copied)})')
+if (ROOT / PUBLISH).is_dir():
+    top = {p.name for p in (ROOT / PUBLISH).iterdir() if not p.name.startswith('.')}
+    check(top <= allowed, f'the built folder holds only website files (others: {sorted(top - allowed)})')
 for p in ('/sw.template.js', '/tests/e2e/run_all.py', '/README.md', '/package.json', '/CHANGELOG.md'):
     st, to, steps = resolve(p)
     check(st == 404, f'{p} is never served (status {st})')

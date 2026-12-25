@@ -17,8 +17,8 @@
 <meta name="apple-mobile-web-app-title" content="Askolar">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="Askolar">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/space.css">
 <link rel="stylesheet" href="assets/css/lectures.css">
@@ -214,14 +214,15 @@ SIMS.push({
 
 <!-- Load order: helpers, settings, the list of simulations, data, Askolar services, pages, then the app -->
 <script src="assets/js/core.js"></script>
+<script src="assets/js/lowdata.js"></script>
 <script src="assets/js/errors.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/i18n.js"></script>
-<script src="assets/js/space/i18n-space.js"></script>
-<script src="assets/js/space/i18n-om.js"></script>
-<script src="assets/js/space/i18n-doors.js"></script>
-<script src="assets/js/space/i18n-arena.js"></script>
-<script src="assets/js/space/i18n-studio.js"></script>
+<script src="assets/js/lang/am.js"></script>
+<script src="assets/js/lang/am-space.js"></script>
+<script src="assets/js/lang/am-more.js"></script>
+<script src="assets/js/lang/om.js"></script>
+<script src="assets/js/lang/om-more.js"></script>
 <script src="assets/js/skins.js"></script>
 <script src="assets/js/brand.js"></script>
 <script src="assets/js/sound.js"></script>

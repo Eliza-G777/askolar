@@ -8,3 +8,13 @@ A short running log, newest last. Each line says what was done, how it was check
 - **02:05** Stage 0 finished: `1-baseline.md`, `2-inventory.md`, `3-design.md`, `4-decisions.md`, `file-map.csv`, `openapi.yaml`, `latency-test.html`. Documents only; no code changed.
 - **02:05** You asked me to keep working until 08:30 without stopping and to take the best decision where I would have paused. **Every decision in `4-decisions.md` has a default that I am using.** Change any of them and I will follow. The extra decisions I took are listed in section 3 of that file (X1 to X3).
 - Standing limits, unchanged: nothing is run on the live Supabase projects; no migration is applied by me; no secret goes in an app; no row rule is weakened.
+- **Phase 1** (files moved, nothing else changed): committed. Full browser suite on a clean copy: two tests failed only while another run shared the machine, and both pass alone.
+- **Quick wins:** a speed test page for real phones, the language written to the account only when it changes, badge counts without downloading rows, two partial indexes (migration for you).
+- **Phase 2** (build and speed). Decided on your behalf:
+  - **esbuild**, not Vite: each script is minified by itself and then joined, so the one shared `STEM` object keeps working. Nothing in the source changes how it runs unbuilt.
+  - **Fonts are served by the site**, not by Google; **Amharic and Afaan Oromoo load only when chosen.**
+  - **Low-data mode turns itself on for data saver or a 2G link**, not for "3G" (ordinary mobile links often report 3G, and a surprise would be worse than the saving).
+  - **Not done: splitting demo code out of the 13 store files.** It would save about 38 KB, but it means reworking each file's private helpers. Better done with the data layer in Phase 3.
+  - **Not done: loading each product's pages only when opened.** `STEM.pages` picks the first match in load order, so it needs one route table first (Phase 3).
+  - **The budget is a ratchet:** CI fails above 355 KB of first-visit scripts; the target stays 300 KB.
+  - **Sharing the machine makes browser tests fail** (the test server drops scripts). Parallel runs use a server with a longer queue.

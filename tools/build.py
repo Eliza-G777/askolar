@@ -45,12 +45,17 @@ def sims_index():
     (SIMS / 'index.js').write_text(out, encoding='utf-8', newline='\n')   # LF on every machine, so the hash below is the same on Windows and Linux
     print(f'assets/js/sims/index.js: {len(items)} simulations')
 
+NOT_SAVED = ('assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/')
+
+
 def service_worker():
-    files = ['/', '/index.html', '/manifest.webmanifest', '/404.html']
+    files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', '/assets/fonts/inter-latin.woff2']   # the one font every page uses
     for d in ('assets', 'content'):
         for p in sorted((WEB / d).rglob('*')):
-            if p.is_file() and p.suffix in ('.js', '.css', '.json', '.png', '.svg'):
-                files.append('/' + p.relative_to(WEB).as_posix())
+            rel = p.relative_to(WEB).as_posix()
+            # not saved in advance: the large install icons (the phone fetches them when installing) and the link-preview pictures
+            if p.is_file() and p.suffix in ('.js', '.css', '.json', '.png', '.svg') and not rel.startswith(NOT_SAVED):
+                files.append('/' + rel)
     h = hashlib.sha1()
     for f in files[1:]:
         h.update((WEB / f.lstrip('/')).read_bytes())

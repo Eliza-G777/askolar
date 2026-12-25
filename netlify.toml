@@ -1,9 +1,13 @@
-# Netlify settings. The site is plain HTML/CSS/JS, so there is no build step.
-# Only apps/web is published: the other folders of the repository (backend, docs, tools, the apps) cannot be served at all.
+# Netlify settings. The site is plain HTML/CSS/JS. The build (tools/build-web.mjs) joins and shrinks its scripts and
+# stylesheets into files named by their content, under /b/, without changing what they do.
+# Only the built folder is published: the other folders of the repository (backend, docs, tools, the apps) cannot be served at all.
 # The server functions stay in netlify/functions until the api/ move (docs/restructure/4-decisions.md, X1).
 [build]
-  publish = "apps/web"
-  command = ""
+  publish = "apps/web/dist"
+  command = "node tools/build-web.mjs"
+
+[build.environment]
+  NODE_VERSION = "22"   # the same as the checks on GitHub
 
 [functions]
   directory = "netlify/functions"
@@ -14,7 +18,13 @@
   [headers.values]
     Cache-Control = "no-cache"
 
-# Always check for new versions of the site's code, so updates show up straight away
+# Named by content: a changed file gets a new name, so a saved copy is good for ever
+[[headers]]
+  for = "/b/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The files the site loads by name (simulations, labkit, the demo schools): always check for new versions
 [[headers]]
   for = "/assets/*"
   [headers.values]
@@ -50,8 +60,8 @@
     Permissions-Policy = "camera=(self \"https://meet.jit.si\"), microphone=(self \"https://meet.jit.si\"), display-capture=(self \"https://meet.jit.si\"), geolocation=(), payment=(self)"
     Strict-Transport-Security = "max-age=31536000"
 
-# Names that used to sit next to the site and must keep answering 404, and the two things that are inside apps/web but are not part of the site
-# (the offline helper's template and the browser tests). Everything else in the repository is outside the published folder.
+# Names that used to sit next to the site and must keep answering 404 (the build never publishes them; these rules keep it so
+# even if the published folder changes again). Everything else in the repository is outside the published folder.
 [[redirects]]
   from = "/README.md"
   to = "/404.html"

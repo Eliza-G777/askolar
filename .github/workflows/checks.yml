@@ -61,6 +61,14 @@ jobs:
       - name: Every script parses
         run: |
           find apps/web/assets netlify -name '*.js' -o -name '*.mjs' | while read f; do node --check "$f" || exit 1; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the site, as Netlify does, and check its size budgets
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/esb" esbuild@0.25.12
+          ESBUILD_DIR="$RUNNER_TEMP/esb" node tools/build-web.mjs
+          node tools/check-budgets.mjs
       - name: Demo schools match their source, and the account script never touches real accounts
         run: python3 tools/build_pilot.py && git diff --exit-code backend/supabase/demo/load_demo_schools.sql apps/web/assets/js/space/pilot-data.js && node tests/tools/pilot_accounts_test.mjs
       - name: Payment and classroom functions (signatures, amounts, tokens)
@@ -71,7 +79,9 @@ jobs:
         run: node tests/tools/push_test.mjs
       - name: Install the browser
         run: pip install playwright==1.* && python -m playwright install --with-deps chromium
-      - name: Browser tests
+      - name: Browser tests (against the built site)
+        env:
+          SITE_DIR: apps/web/dist
         run: |
           python3 --version
           set +e

@@ -95,12 +95,17 @@ async function supabaseUrl() {
 
 async function download() {   // a few of the site's own files, uncached: how fast does the phone really receive Askolar?
   if (location.protocol === 'file:') return null;
-  const files = ['assets/css/space.css', 'assets/js/store.js', 'assets/js/space/compete.js']; const s = performance.now(); let wire = 0, raw = 0;
+  const get = url => fetch(url, { cache: 'no-store', headers: { 'X-Askolar-Speedtest': '1' } });
+  let files = [], n = 0, s = 0, wire = 0, raw = 0;
   try {
-    for (const f of files) { const url = new URL(f, location.href).href; const r = await fetch(url, { cache: 'no-store', headers: { 'X-Askolar-Speedtest': '1' } }); raw += (await r.arrayBuffer()).byteLength;
+    // the files the site itself loads first, as index.html names them (the built site has different names from the source)
+    files = [...(await (await get('index.html')).text()).matchAll(/<(?:link rel="stylesheet" href|script src)="((?:assets|b)\/[^"]+)"/g)].map(m => m[1]);
+    s = performance.now();
+    for (const f of files) { if (n >= 3 && raw >= 250000) break; const url = new URL(f, location.href).href; const r = await get(url); raw += (await r.arrayBuffer()).byteLength; n++;
       const e = performance.getEntriesByName(url).pop(); wire += (e && e.transferSize) || 0; }
   } catch (e) { return null; }
-  const sec = (performance.now() - s) / 1000; const bytes = wire || raw; return { kb: Math.round(bytes / 1024), seconds: +sec.toFixed(2), kbps: Math.round(bytes * 8 / 1000 / sec), counted: wire ? 'sent over the network' : 'after unpacking' };
+  if (!n) return null;
+  const sec = (performance.now() - s) / 1000; const bytes = wire || raw; return { files: n, kb: Math.round(bytes / 1024), seconds: +sec.toFixed(2), kbps: Math.round(bytes * 8 / 1000 / sec), counted: wire ? 'sent over the network' : 'after unpacking' };
 }
 function cpu() {   // how fast this phone runs JavaScript: the same job every time (about 40 ms on a recent laptop)
   const s = performance.now(); let x = 0; for (let i = 1; i < 3e6; i++) x += Math.sqrt(i) % 7;
@@ -126,7 +131,7 @@ $('go').onclick = async () => {
     'Protocol: ' + (nav.nextHopProtocol || '?') + ' | language ' + (navigator.language || '?'),
     '--- round trip in ms (median of the tries after the first | the first try, which includes DNS and TLS)',
     ...rows.map(r => r[0].padEnd(28) + String(r[1].ms == null ? 'no answer' : r[1].ms).padStart(6) + '  |' + String(r[1].first == null ? '' : r[1].first).padStart(6)),
-    '--- download of 3 site files: ' + (d ? d.kb + ' KB in ' + d.seconds + ' s = ' + d.kbps + ' kbit/s (' + d.counted + ')' : 'not measured (open this page from the website, not from a file)'),
+    '--- download of the site\'s own files: ' + (d ? d.files + ' files, ' + d.kb + ' KB in ' + d.seconds + ' s = ' + d.kbps + ' kbit/s (' + d.counted + ')' : 'not measured (open this page from the website, not from a file)'),
     '--- this phone runs the JavaScript test in ' + c.ms + ' ms (a recent laptop: about 40 ms)'
   ];
   $('sum').textContent = lines.join('\n');
