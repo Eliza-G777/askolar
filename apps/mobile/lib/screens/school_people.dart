@@ -47,6 +47,50 @@ class _PeopleTabState extends State<PeopleTab> {
         _data = _load();
       });
 
+  /// Lets a waiting teacher in, or turns them away after asking once more.
+  Future<void> _decide(SchoolPerson p, bool approve) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: Text(p.name),
+        content: Text(s.t(approve ? 'approveAsk' : 'declineAsk')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dctx, false), child: Text(s.t('cancel'))),
+          FilledButton(key: const Key('decide-yes'), onPressed: () => Navigator.pop(dctx, true), child: Text(s.t(approve ? 'approve' : 'decline'))),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    var said = s.t(approve ? 'approved' : 'declined');
+    try {
+      await _src.decide(p.id, approve);
+    } catch (e) {
+      said = e is ActionFailure ? e.message : s.t('loadError');
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said)));
+    _reload();
+  }
+
+  Widget _waitingCard(SchoolPerson p) {
+    final tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(p.name, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text([if (p.username.isNotEmpty) '@${p.username}', s.t('waitingApproval')].join(' · '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          const SizedBox(height: 4),
+          Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+            TextButton(key: Key('decline-${p.id}'), onPressed: () => _decide(p, false), child: Text(s.t('decline'))),
+            FilledButton.tonal(key: Key('approve-${p.id}'), onPressed: () => _decide(p, true), child: Text(s.t('approve'))),
+          ]),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
@@ -71,6 +115,8 @@ class _PeopleTabState extends State<PeopleTab> {
         ];
         int count(String g) => g == 'all' ? all.length : all.where((p) => p.group == g).length;
         final head = <Widget>[
+          for (final p in all)
+            if (p.role == 'pending') _waitingCard(p),
           if (code != null)
             Card(
               child: ListTile(

@@ -310,6 +310,29 @@ void main() {
     await failed(); // a used code is refused, as expected
   });
 
+  test('a teacher answers the question from the lecture, and the student is told', () async {
+    final t = LiveTeacher();
+    LectureQuestion? question;
+    for (final who in ['demo.bekele', 'demo.almaz', 'demo.tutor']) {
+      await signIn(who);
+      for (final q in (await t.load()).questions) {
+        if (q.body == 'Could you explain the last part again?') question = q;
+      }
+      if (question != null) {
+        print('answered by $who: ${question.lesson}, asked by ${question.student}');
+        break;
+      }
+    }
+    expect(question, isNotNull, reason: 'the question the student asked waits for a teacher');
+    expect(question!.lesson, isNotEmpty);
+    await t.answerQuestion(question.id, 'Yes: we go over it on Monday.');
+    expect((await t.load()).questions.where((q) => q.id == question!.id), isEmpty);
+    final me = await signIn('demo.liya');
+    expect((await LiveNotices().load(me)).map((n) => n.title).join(' | '), contains('answered'));
+    await expectLater(t.answerQuestion(question.id, 'A student may not answer'), throwsA(isA<ActionFailure>()));
+    await failed(); // the refusal is expected here
+  });
+
   test('a school admin: teaching, roll call, notices, people and reports', () async {
     final me = await signIn('demo.almaz');
     expect(me.schoolAdmin, isTrue);
@@ -345,6 +368,10 @@ void main() {
     final ordered = [for (final p in people) p.name.toLowerCase()];
     expect(ordered, [...ordered]..sort(), reason: 'A to Z');
     expect(code, isNotNull);
+    final waiting = people.where((p) => p.role == 'pending').toList();
+    expect(waiting.map((p) => p.username), ['live.pending']);
+    await LiveRoster().decide(waiting.single.id, true);
+    expect((await LiveRoster().people(me.schoolId)).singleWhere((p) => p.username == 'live.pending').role, 'teacher');
   });
 
   test('a child asks a tutor, the parent approves, and they chat (the tutor sees nothing before the yes)', () async {
@@ -394,6 +421,11 @@ void main() {
   test('notification settings, language and "open on my computer"', () async {
     final me = await signIn('demo.liya');
     final tools = LiveAccountTools();
+    expect(await tools.deletionAskedAt(me), isNull);
+    await tools.askDeletion(me, 'live check');
+    expect(await tools.deletionAskedAt(me), isNotNull);
+    await tools.cancelDeletion(me);
+    expect(await tools.deletionAskedAt(me), isNull);
     final prefs = await tools.loadPrefs(me);
     expect(prefs.missing, isFalse);
     await tools.savePref(me, notifyGroups.first, const NotifyPref(inApp: true, push: false));

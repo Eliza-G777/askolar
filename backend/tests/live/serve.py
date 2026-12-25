@@ -95,6 +95,11 @@ def build(db):
          '-c', f"update public.profiles set role = 'tutor' where id = {lit(tutor)}")
     psql(db, '-f', str(BACKEND / 'supabase/demo/load_demo_schools.sql'))
     psql(db, '-f', str(BACKEND / 'supabase/demo/load_demo_tutor_and_cup.sql'))
+    # a teacher who asked to join Tana and waits to be let in
+    waiting = str(uuid.uuid5(uuid.NAMESPACE_DNS, 'live.pending'))
+    add_user(db, waiting, 'live.pending', 'Selam Waiting', '')
+    psql(db, '-c', f"select set_config('request.jwt.claims', {lit(json.dumps({'sub': admin}))}, false)",
+         '-c', f"update public.profiles set role = 'pending', school_id = (select school_id from public.profiles where username = 'demo.almaz') where id = {lit(waiting)}")
     # The demo tutor's lessons have no date; give them some, so a timetable has something to show.
     psql(db, '-c', "update public.lessons l set scheduled_at = date_trunc('day', now()) + make_interval(days => l.position * 2, hours => 14) "
                    f"from public.courses c where c.id = l.course_id and c.tutor_id = {lit(tutor)}")

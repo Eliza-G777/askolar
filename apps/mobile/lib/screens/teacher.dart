@@ -111,6 +111,21 @@ class _TeacherTabState extends State<TeacherTab> {
     }
   }
 
+  Future<void> _answer(LectureQuestion q) async {
+    HapticFeedback.selectionClick();
+    final sent = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => AnswerSheet(state: s, source: _src, question: q),
+    );
+    if (sent == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('answerSent'))));
+      final changed = widget.changed;
+      if (changed == null) { _reload(); } else { changed.value++; }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     _plan();
@@ -147,6 +162,21 @@ class _TeacherTabState extends State<TeacherTab> {
                       trailing: const Icon(Icons.chevron_right),
                     ),
                   ),
+              if (d.questions.isNotEmpty) ...[
+                _Title(s.t('questionsTitle')),
+                for (final q in d.questions)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      key: Key('question-${q.id}'),
+                      onTap: () => _answer(q),
+                      leading: Icon(Icons.forum_outlined, color: cs.primary),
+                      title: Text(q.body, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600), maxLines: 3, overflow: TextOverflow.ellipsis),
+                      subtitle: Text([q.lesson, q.student].where((x) => x.isNotEmpty).join(' · ')),
+                      trailing: const Icon(Icons.chevron_right),
+                    ),
+                  ),
+              ],
               if (d.teams.isNotEmpty) ...[
                 _Title(s.t('teamsToConfirm')),
                 for (final t in d.teams)
@@ -306,6 +336,78 @@ class _ClassCard extends StatelessWidget {
 }
 
 /// Read what a student handed in, then give a mark and a comment.
+/// One question from a lecture, and the box for the answer. The student is told when it is sent.
+class AnswerSheet extends StatefulWidget {
+  const AnswerSheet({super.key, required this.state, required this.source, required this.question});
+  final AppState state;
+  final TeacherSource source;
+  final LectureQuestion question;
+  @override
+  State<AnswerSheet> createState() => _AnswerSheetState();
+}
+
+class _AnswerSheetState extends State<AnswerSheet> {
+  final _answer = TextEditingController();
+  String? _error;
+  bool _busy = false;
+  AppState get s => widget.state;
+
+  @override
+  void dispose() {
+    _answer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_answer.text.trim().isEmpty) {
+      setState(() => _error = s.t('writeAnswer'));
+      return;
+    }
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await widget.source.answerQuestion(widget.question.id, _answer.text);
+      if (mounted) Navigator.of(context).pop(true);
+    } on ActionFailure catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.message;
+          _busy = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = s.t('loadError');
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = widget.question;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SheetHeader(icon: Icons.forum_outlined, title: q.lesson, subtitle: [q.student, _when(q.askedAt)].where((x) => x.isNotEmpty).join(' · ')),
+          const SizedBox(height: 12),
+          Text(q.body),
+          const SizedBox(height: 14),
+          TextField(key: const Key('answer-text'), controller: _answer, minLines: 3, maxLines: 8, maxLength: 4000, decoration: InputDecoration(labelText: s.t('answerLabel'), alignLabelWithHint: true, border: const OutlineInputBorder())),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+          const SizedBox(height: 10),
+          SizedBox(width: double.infinity, child: FilledButton(key: const Key('answer-send'), onPressed: _busy ? null : _send, child: Text(s.t('answerSend')))),
+        ]),
+      ),
+    );
+  }
+}
+
 class MarkSheet extends StatefulWidget {
   const MarkSheet({super.key, required this.state, required this.source, required this.work});
   final AppState state;

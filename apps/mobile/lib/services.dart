@@ -1309,6 +1309,8 @@ abstract class TeacherSource {
   Future<TeacherData> load();
   /// Saves a mark (0 up to the work's points) and a comment.
   Future<void> mark(ToMark work, int grade, String feedback);
+  /// Answers a question asked under one of my lectures; the database checks I teach the course, and tells the student.
+  Future<void> answerQuestion(String id, String answer);
   /// Confirms a school or club team and makes me its coach; the database checks who may.
   Future<void> confirmTeam(String teamId);
   /// The marking list and the entries (without names) of a competition I judge.
@@ -1362,8 +1364,13 @@ class LiveTeacher implements TeacherSource {
     try {
       judging = [for (final r in _rows(await _c.rpc('my_judging'))) if (r['results_at'] == null) JudgingComp(id: '${r['id']}', title: '${r['title'] ?? ''}')];
     } catch (_) {}
+    var questions = <LectureQuestion>[];
+    try {
+      questions = await _questions();
+    } catch (_) {/* a database without this update: the list is simply not shown */}
     return TeacherData(
       teams: teams,
+      questions: questions,
       judging: judging,
       classes: [
         for (final c in classes)
@@ -1391,6 +1398,39 @@ class LiveTeacher implements TeacherSource {
             percent: (a['percent'] as num?)?.round() ?? 0, passed: a['passed'] == true, at: DateTime.tryParse('${a['submitted_at'] ?? ''}')),
       ],
     );
+  }
+
+  /// Unanswered questions under the lectures of the courses I teach, the oldest first.
+  Future<List<LectureQuestion>> _questions() async {
+    final mine = [for (final x in (await _c.rpc('my_staff_course_ids') as List? ?? const [])) '$x'].take(100).toList();
+    if (mine.isEmpty) return const [];
+    final qs = _rows(await _c.from('lecture_questions').select('id,lesson_id,author_id,body,created_at').inFilter('course_id', mine).eq('answer', '').eq('hidden', false)
+        .order('created_at', ascending: true).limit(30));
+    if (qs.isEmpty) return const [];
+    final lessons = _rows(await _c.from('lessons').select('id,title').inFilter('id', {for (final q in qs) q['lesson_id']}.toList()));
+    final titles = {for (final l in lessons) '${l['id']}': '${l['title'] ?? ''}'};
+    var names = <String, String>{};
+    try {
+      final p = _rows(await _c.from('profiles').select('id,full_name').inFilter('id', {for (final q in qs) q['author_id']}.toList()));
+      names = {for (final x in p) '${x['id']}': '${x['full_name'] ?? ''}'};
+    } catch (_) {/* the questions can be answered without the names */}
+    return [
+      for (final q in qs)
+        LectureQuestion(id: '${q['id']}', body: '${q['body'] ?? ''}', lesson: titles['${q['lesson_id']}'] ?? '', student: names['${q['author_id']}'] ?? '',
+            askedAt: DateTime.tryParse('${q['created_at'] ?? ''}')),
+    ];
+  }
+
+  @override
+  Future<void> answerQuestion(String id, String answer) async {
+    final text = answer.trim();
+    try {
+      // the row is read back: a refusal by the database's rules changes nothing and says nothing
+      final r = await _c.from('lecture_questions').update({'answer': text.length > 4000 ? text.substring(0, 4000) : text}).eq('id', id).select('id');
+      if ((r as List).isEmpty) throw const ActionFailure('That question is not there any more');
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
   }
 
   @override
@@ -1501,9 +1541,18 @@ class DemoTeacher implements TeacherSource {
   @override
   bool get isDemo => true;
 
+  late final List<LectureQuestion> _questions = [
+    LectureQuestion(id: 'q1', lesson: 'Describing motion', student: 'Liya T.', body: 'Why is the average velocity zero after one full lap?', askedAt: _now.subtract(const Duration(hours: 3))),
+    LectureQuestion(id: 'q2', lesson: 'Quadratic equations', student: 'Natnael K.', body: 'When is the formula better than factorising?', askedAt: _now.subtract(const Duration(days: 1))),
+  ];
+
+  @override
+  Future<void> answerQuestion(String id, String answer) async => _questions.removeWhere((q) => q.id == id);
+
   @override
   Future<TeacherData> load() async => TeacherData(
         teams: _teams,
+        questions: List.of(_questions),
         judging: const [JudgingComp(id: 'demo-judging', title: 'Demo Physics Lab Round')],
         classes: const [
           TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
@@ -1674,6 +1723,8 @@ abstract class SchoolRoster {
   Future<List<SchoolPerson>> people(String schoolId);
   /// The code teachers join with, or null when this person may not see it.
   Future<String?> teacherCode(String schoolId);
+  /// Lets a waiting teacher in, or turns them away; the database checks that I run this school.
+  Future<void> decide(String userId, bool approve);
 }
 
 class LiveRoster implements SchoolRoster {
@@ -1712,6 +1763,15 @@ class LiveRoster implements SchoolRoster {
       return null;
     }
   }
+
+  @override
+  Future<void> decide(String userId, bool approve) async {
+    try {
+      await _c.rpc('set_school_member', params: {'p_user': userId, 'p_action': approve ? 'approve' : 'decline'});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
 }
 
 /// Labelled sample people.
@@ -1719,14 +1779,20 @@ class DemoRoster implements SchoolRoster {
   @override
   bool get isDemo => true;
 
+  final _waiting = <String, String>{'p7': 'pending'};   // one sample teacher waits to be let in
+
   @override
-  Future<List<SchoolPerson>> people(String schoolId) async => const [
-        SchoolPerson(id: 'p1', name: 'Almaz Girma', username: 'demo.almaz', role: 'teacher', admin: true),
-        SchoolPerson(id: 'p2', name: 'Bekele Hailu', username: 'demo.bekele', role: 'teacher'),
-        SchoolPerson(id: 'p3', name: 'Liya Tesfaye', username: 'demo.liya', role: 'student', grade: '11'),
-        SchoolPerson(id: 'p4', name: 'Natnael Kebede', username: 'demo.natnael', role: 'student', grade: '11'),
-        SchoolPerson(id: 'p5', name: 'Ruth Mekonnen', username: 'demo.ruth', role: 'student', grade: '11'),
-        SchoolPerson(id: 'p6', name: 'Yared Tadesse', username: 'demo.yared', role: 'student', grade: '9'),
+  Future<void> decide(String userId, bool approve) async => _waiting[userId] = approve ? 'teacher' : 'gone';
+
+  @override
+  Future<List<SchoolPerson>> people(String schoolId) async => [
+        if (_waiting['p7'] != 'gone') SchoolPerson(id: 'p7', name: 'Selam Abebe', username: 'demo.selam', role: _waiting['p7']!),
+        const SchoolPerson(id: 'p1', name: 'Almaz Girma', username: 'demo.almaz', role: 'teacher', admin: true),
+        const SchoolPerson(id: 'p2', name: 'Bekele Hailu', username: 'demo.bekele', role: 'teacher'),
+        const SchoolPerson(id: 'p3', name: 'Liya Tesfaye', username: 'demo.liya', role: 'student', grade: '11'),
+        const SchoolPerson(id: 'p4', name: 'Natnael Kebede', username: 'demo.natnael', role: 'student', grade: '11'),
+        const SchoolPerson(id: 'p5', name: 'Ruth Mekonnen', username: 'demo.ruth', role: 'student', grade: '11'),
+        const SchoolPerson(id: 'p6', name: 'Yared Tadesse', username: 'demo.yared', role: 'student', grade: '9'),
       ];
 
   @override

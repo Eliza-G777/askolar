@@ -1538,7 +1538,7 @@ void main() {
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
     expect(find.text('TANA-T7'), findsOneWidget);
-    expect(find.text('All 6'), findsOneWidget);
+    expect(find.text('All 7'), findsOneWidget);   // six, and one teacher waiting to be approved
     expect(find.text('Students 4'), findsOneWidget);
     await tapVisible(t, find.byKey(const Key('people-teacher')));
     expect(find.text('Bekele Hailu'), findsOneWidget);
@@ -1550,6 +1550,57 @@ void main() {
     expect(find.text('Almaz Girma'), findsNothing);
     await tapVisible(t, find.byKey(const Key('people-web')));
     expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
+  });
+
+  testWidgets('a school admin lets a waiting teacher in, after being asked once more', (t) async {
+    final s = await makeState(user: person('teacher', admin: true, school: 's1'));
+    await boot(t, s);
+    await t.tap(find.text('People').last);
+    await t.pumpAndSettle();
+    expect(find.text('@demo.selam · ${s.t('waitingApproval')}'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('approve-p7')));
+    await t.tap(find.text(s.t('cancel')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('approve-p7')), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('approve-p7')));
+    await t.tap(find.byKey(const Key('decide-yes')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('approve-p7')), findsNothing);
+    await tapVisible(t, find.byKey(const Key('people-teacher')));
+    expect(find.text('Selam Abebe'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a school admin can turn a waiting teacher down', (t) async {
+    final s = await makeState(user: person('teacher', admin: true, school: 's1'));
+    await boot(t, s);
+    await t.tap(find.text('People').last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('decline-p7')));
+    await t.tap(find.byKey(const Key('decide-yes')));
+    await t.pumpAndSettle();
+    expect(find.text('Selam Abebe'), findsNothing);
+    expect(find.text('All 6'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('a teacher answers a question from a lecture, and it leaves the list', (t) async {
+    final s = await makeState(user: person('teacher', school: 's1'));
+    await boot(t, s);
+    await t.tap(find.text('Marking').last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('question-q1')), 200, scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, find.byKey(const Key('question-q1')));
+    await t.tap(find.byKey(const Key('answer-send')));
+    await t.pumpAndSettle();
+    expect(find.text(s.t('writeAnswer')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('answer-text')), 'The start and the finish are the same place.');
+    await t.tap(find.byKey(const Key('answer-send')));
+    await t.pumpAndSettle();
+    expect(find.text(s.t('answerSent')), findsOneWidget);
+    expect(find.byKey(const Key('question-q1')), findsNothing);
+    expect(find.byKey(const Key('question-q2')), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
   });
 
   testWidgets('a school admin sees today\'s register by section, and takes one from its line', (t) async {

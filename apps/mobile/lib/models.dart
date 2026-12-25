@@ -776,8 +776,16 @@ class JudgeEntry {
         myTotal: r['my_total'] as num?, blocked: '${r['blocked'] ?? ''}');
 }
 
+/// A question a student asked under a lecture, waiting for the teacher's answer.
+class LectureQuestion {
+  const LectureQuestion({required this.id, required this.body, this.lesson = '', this.student = '', this.askedAt});
+  final String id, body, lesson, student;
+  final DateTime? askedAt;
+}
+
 class TeacherData {
-  const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const [], this.teams = const [], this.judging = const []});
+  const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const [], this.teams = const [], this.judging = const [], this.questions = const []});
+  final List<LectureQuestion> questions;
   final List<TeamToConfirm> teams;
   final List<JudgingComp> judging;
   final List<TeachClass> classes;
