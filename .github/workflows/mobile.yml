@@ -4,9 +4,9 @@
 name: Mobile app
 on:
   push:
-    paths: ['apps/mobile/**', 'tools/library/books.json', 'apps/web/assets/js/sims/index.js', 'packages/contracts/routes.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
+    paths: ['apps/mobile/**', 'tools/library/books.json', 'apps/web/assets/js/sims/index.js', 'packages/contracts/routes.json', 'packages/contracts/rules.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
   pull_request:
-    paths: ['apps/mobile/**', 'tools/library/books.json', 'apps/web/assets/js/sims/index.js', 'packages/contracts/routes.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
+    paths: ['apps/mobile/**', 'tools/library/books.json', 'apps/web/assets/js/sims/index.js', 'packages/contracts/routes.json', 'packages/contracts/rules.json', 'tools/build_mobile_assets.py', '.github/workflows/mobile.yml']
 
 # Only reads the code: no secrets, nothing deployed, no write access to the repository.
 permissions:

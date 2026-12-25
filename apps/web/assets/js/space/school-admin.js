@@ -17,7 +17,7 @@ const ST = { present: ['Present', 'P', 'green'], late: ['Late', 'L', 'amber'], a
 const gradeText = g => !g ? '' : /^\d+$/.test(String(g).trim()) ? 'grade ' + g : String(g);
 const pctText = p => p == null ? '—' : (Math.round(+p * 10) / 10) + '%';
 const avg = list => { const v = list.filter(x => x != null).map(Number); return v.length ? Math.round(10 * v.reduce((a, b) => a + b, 0) / v.length) / 10 : null; };
-const attRate = a => { const n = (a.present || 0) + (a.late || 0) + (a.absent || 0) + (a.excused || 0); return n ? Math.round(100 * ((a.present || 0) + (a.late || 0)) / n) : null; };
+const attRate = a => STEM.attendancePercent(a);
 const noSchool = el => { el.innerHTML = D.head('Not available') + D.empty('This page is for schools on Askolar. Your account is not part of a school.', '<a class="btn" href="#dashboard">Go home</a>'); };
 const needSchool = (el, admin) => { const sc = school(); if (!sc) { noSchool(el); return null; }
   if (admin && !sc.admin) { el.innerHTML = D.head('Not available', 'Only the school\'s admins can change this.') + D.empty('', '<a class="btn" href="#my/school">Back to my school</a>'); return null; } return sc; };
@@ -314,7 +314,7 @@ const staffAttendance = async el => {
       : D.empty(`No students in ${E(sec.name)} yet.`, SA() ? '<a class="btn sm" href="#my/school/sections">Add students</a>' : '')}
     ${kids.length && days.length ? D.panel('The last 30 days', `<div class="scroll">${ui.table([{ h: 'Student', v: k => `<b>${E(k.full_name)}</b>` },
       ...['present', 'late', 'absent', 'excused'].map(s => ({ h: ST[s][0], v: k => String(month.filter(r => r.user_id === k.id && r.status === s).length) })),
-      { h: 'Attended', v: k => { const m = month.filter(r => r.user_id === k.id), n = m.length; return n ? `${Math.round(100 * m.filter(r => ['present', 'late'].includes(r.status)).length / n)}%` : '—'; } }], kids)}</div><p class="note">${days.length} day${days.length === 1 ? '' : 's'} recorded.</p>`) : ''}`;
+      { h: 'Attended', v: k => { const pct = attRate(STEM.attendanceCounts(month.filter(r => r.user_id === k.id))); return pct == null ? '—' : `${pct}%`; } }], kids)}</div><p class="note">${days.length} day${days.length === 1 ? '' : 's'} recorded.</p>`) : ''}`;
   el.querySelector('.as').onchange = e => { atPick.section = e.target.value; STEM.route({ keepScroll: true }); };
   el.querySelector('.ad').onchange = e => { if (e.target.value) { atPick.day = e.target.value; STEM.route({ keepScroll: true }); } };
   if (!kids.length) return;
@@ -331,7 +331,7 @@ const staffAttendance = async el => {
 const myAttendance = async el => {
   el.innerHTML = D.head('Attendance', 'Your school\'s register for you.') + ui.loading;
   const rows = await safe(() => store().myAttendance(), []), since = dayOf(today(), -29), last = rows.filter(r => r.day >= since);
-  const c = (list, s) => list.filter(r => r.status === s).length, rate = list => list.length ? Math.round(100 * (c(list, 'present') + c(list, 'late')) / list.length) : null;
+  const c = (list, s) => list.filter(r => r.status === s).length, rate = list => attRate(STEM.attendanceCounts(list));
   el.innerHTML = D.head('Attendance', 'Your school\'s register for you.') + (rows.length ? D.stats([{ label: 'Attended (30 days)', value: rate(last) == null ? '—' : rate(last) + '%', icon: 'check', tone: '#16a34a' },
       { label: 'Late (30 days)', value: c(last, 'late'), icon: 'clock', tone: '#d97706' }, { label: 'Absent (30 days)', value: c(last, 'absent'), icon: 'flag', tone: '#dc2626' }, { label: 'Days recorded', value: rows.length, icon: 'calendar', tone: '#64748b' }]) +
     D.panel('Days you were not marked present', rows.some(r => r.status !== 'present') ? D.rows(rows.filter(r => r.status !== 'present').slice(0, 40).map(r => D.row({ icon: 'calendar', tone: r.status === 'absent' ? '#dc2626' : r.status === 'late' ? '#d97706' : '#64748b', title: ui.fmtDate(r.day), sub: r.note || '', side: D.chip(ST[r.status][0], ST[r.status][2]) }))) : D.empty('You were present every day recorded. Well done!'))

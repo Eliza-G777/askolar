@@ -951,7 +951,7 @@ void main() {
     expect(find.textContaining('Exams ·'), findsOneWidget);
     await topTab(t, 'Classes');
     await tapVisible(t, find.text('Attendance').last);
-    expect(find.text('Attendance rate: 89%'), findsOneWidget);
+    expect(find.text('Attendance rate: 80%'), findsOneWidget);
     expect(find.text('Sick'), findsOneWidget);
     expect(find.text('Absent'), findsWidgets);
   });

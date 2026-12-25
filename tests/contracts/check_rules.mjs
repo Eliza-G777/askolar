@@ -46,5 +46,48 @@ if (fn) {
   ok(!off.length, 'the website groups every example kind as the database does' + (off.length ? ' — ' + off.join('; ') : ''));
 }
 
+/* ---------- attendance rate ---------- */
+const helper = /STEM\.attendancePercent = (c => \{[^\n]*\});/.exec(src);
+ok(!!helper, 'the website works out the attendance rate in one function');
+if (helper) {
+  const pct = vm.runInNewContext('(' + helper[1] + ')');
+  const off = RULES.attendanceRate.examples.filter(e => pct(e) !== e.percent).map(e => `${JSON.stringify(e)} gave ${pct(e)}`);
+  ok(!off.length, 'the website gets every example rate' + (off.length ? ' — ' + off.join('; ') : ''));
+}
+const ownSums = walk('apps/web/assets/js', /\.js$/).flatMap(f => read(f).split('\n').map((line, i) => ({ f, i, line })))
+  .filter(x => /present/.test(x.line) && /late/.test(x.line) && /100 \*/.test(x.line) && !/STEM\.attendancePercent = /.test(x.line));
+ok(!ownSums.length, 'no page works out its own attendance rate' + (ownSums.length ? ' — ' + ownSums.map(x => `${x.f}:${x.i + 1}`).join(', ') : ''));
+
+/* ---------- competition phase ---------- */
+const ph = /STEM\.competitionPhase = (c => [^\n]*);/.exec(read('apps/web/assets/js/space/compete.js'));
+ok(!!ph, 'the website works out a competition\'s phase in one function');
+if (ph) {
+  const NOW = Date.UTC(2026, 5, 1, 12), at = m => new Date(NOW + m * 60000).toISOString();
+  const phase = vm.runInNewContext('(' + ph[1] + ')', { now: () => NOW, t: iso => new Date(iso).getTime() });
+  const off = RULES.competitionPhase.examples.map(e => [e, phase({ status: e.status, starts_at: at(e.starts), ends_at: at(e.ends) })]).filter(([e, got]) => got !== e.phase);
+  ok(!off.length, 'the website gets every example phase' + (off.length ? ' — ' + off.map(([e, got]) => `${JSON.stringify(e)} gave ${got}`).join('; ') : ''));
+}
+
+/* ---------- the phone bar ---------- */
+const tabs = /STEM\.tabSet = (\(u = STEM\.state\.user\) => \{[\s\S]*?\n\});/.exec(read('apps/web/assets/js/pwa.js'));
+ok(!!tabs, 'the website bar function is found');
+if (tabs) {
+  const off = RULES.bars.cases.map(c => {
+    const user = c.role ? { role: c.role, school_id: 's1' } : null;
+    const STEM = { state: { user, mySchool: c.role ? { id: 's1', admin: !!c.schoolAdmin } : null }, productHref: id => '#' + id };
+    const got = vm.runInNewContext('(' + tabs[1] + ')', { STEM })(user).map(t => t.short);
+    return JSON.stringify(got) === JSON.stringify(c.labels) ? '' : `${c.who}: ${got.join(', ')}`;
+  }).filter(Boolean);
+  ok(!off.length, 'the website shows each kind of person the same places' + (off.length ? ' — ' + off.join('; ') : ''));
+}
+
+/* ---------- one data layer ---------- */
+const asks = /\.from\('[a-z_]+'\)|\.rpc\('[a-z_0-9]+'/;
+const matches = (file, rule) => new RegExp('^' + rule.replace(/[.]/g, '\\.').replace(/\*/g, '[^/]*') + '$').test(file);
+for (const [name, dir, ext, allowed] of [['website', 'apps/web/assets/js', /\.js$/, RULES.dataLayer.website], ['phone app', 'apps/mobile/lib', /\.dart$/, RULES.dataLayer.app]]) {
+  const stray = walk(dir, ext).filter(f => !allowed.some(a => matches(f, a)) && asks.test(read(f)));
+  ok(!stray.length, `${name}: only the data layer asks the database` + (stray.length ? ' — ' + stray.join(', ') : ''));
+}
+
 if (bad) { console.log(`\n${bad} rule(s) differ from packages/contracts/rules.json`); process.exit(1); }
 console.log('\nall copies match packages/contracts/rules.json');

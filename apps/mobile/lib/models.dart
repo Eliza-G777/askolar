@@ -259,11 +259,9 @@ class AttendanceSummary {
   const AttendanceSummary({this.present = 0, this.absent = 0, this.late = 0, this.excused = 0});
   final int present, absent, late, excused;
   int get total => present + absent + late + excused;
-  /// Present and late both count as there; excused days are left out of the rate.
-  int get ratePercent {
-    final counted = total - excused;
-    return counted <= 0 ? 0 : (((present + late) * 100) / counted).round();
-  }
+  /// Days there (present or late) out of every day marked, as on the website: an excused day is a day not attended
+  /// (packages/contracts/rules.json). Null when nothing is marked.
+  int? get ratePercent => total == 0 ? null : (((present + late) * 100) / total).round();
 
   factory AttendanceSummary.of(List<AttendanceDay> days) => AttendanceSummary(
         present: days.where((d) => d.status == 'present').length, absent: days.where((d) => d.status == 'absent').length,

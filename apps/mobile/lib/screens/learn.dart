@@ -881,12 +881,12 @@ class AttendanceSummaryCard extends StatelessWidget {
             SizedBox(
               width: 64, height: 64,
               child: Stack(alignment: Alignment.center, children: [
-                SizedBox(width: 64, height: 64, child: CircularProgressIndicator(value: summary.ratePercent / 100, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: cs.primary.withValues(alpha: .14))),
+                SizedBox(width: 64, height: 64, child: CircularProgressIndicator(value: (summary.ratePercent ?? 0) / 100, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: cs.primary.withValues(alpha: .14))),
                 Icon(Icons.event_available, color: cs.primary),
               ]),
             ),
             const SizedBox(width: 14),
-            Expanded(child: Text('${state.t('attendanceRate')}: ${summary.ratePercent}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+            Expanded(child: Text('${state.t('attendanceRate')}: ${summary.ratePercent == null ? '—' : '${summary.ratePercent}%'}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
           ]),
           const SizedBox(height: 14),
           Row(children: [

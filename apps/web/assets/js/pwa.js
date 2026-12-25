@@ -116,7 +116,7 @@ STEM.tabSet = (u = STEM.state.user) => {
   if (!u) return [T('home', '#home', 'Home', 'home'), T('tutors', '#tutors', 'Tutors', 'tutors', 'tutors'), T('compete', '#competitions', 'Compete', 'challenges', 'challenges'), T('labs', '#labs', 'Labs', 'studio', 'studio'), T('me', '#login', 'Sign in', 'key')];
   const home = T('home', '#dashboard', 'Home', 'home'), me = T('me', '#my/home/settings', 'Me', 'user');
   const sc = STEM.state.mySchool;
-  if (u.role === 'admin' || (u.role === 'teacher' && sc && sc.admin)) {
+  if (u.role === 'admin' || ((u.role === 'teacher' || u.role === 'educator') && sc && sc.admin)) {
     const t = u.role === 'admin';
     return [home, T('people', t ? '#my/admin/users' : '#my/school/people', 'People', 'users'), T('notices', t ? '#my/admin/news' : '#my/school/notices', 'Notices', 'megaphone'), T('reports', t ? '#my/admin/reports' : '#my/school/reportcards', 'Reports', 'chart'), me];
   }
@@ -186,7 +186,7 @@ const simSheet = () => {
   m.el.classList.add('sheet'); m.el.querySelectorAll('a').forEach(a => a.addEventListener('click', () => m.close()));
 };
 // where each kind of person lands: that page lights the Home tab
-const HOME_OF = u => u.role === 'tutor' ? 'my/tutors' : u.role === 'admin' ? 'my/admin' : u.role === 'teacher' && STEM.state.mySchool && STEM.state.mySchool.admin ? 'my/school' : u.role === 'parent' ? 'my/family' : '';
+const HOME_OF = u => u.role === 'tutor' ? 'my/tutors' : u.role === 'admin' ? 'my/admin' : (u.role === 'teacher' || u.role === 'educator') && STEM.state.mySchool && STEM.state.mySchool.admin ? 'my/school' : u.role === 'parent' ? 'my/family' : '';
 STEM.markTabbar = () => {
   const u = STEM.state.user, r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
   const links = [...document.querySelectorAll('#tabbar a')], prod = currentProduct(u, r);

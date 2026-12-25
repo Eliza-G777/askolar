@@ -16,7 +16,7 @@ const now = () => Date.now() + skew;
 const dt = iso => iso ? STEM.fmt.dateTime(iso) : '';
 const KIND = { quiz: ['Quiz', 'edit'], lab: ['Lab challenge', 'flask'], project: ['Project or hackathon', 'cube'] };
 const MEDAL = ['🥇', '🥈', '🥉'];
-const phase = c => c.results_at ? 'past' : c.status === 'closed' || t(c.ends_at) <= now() ? 'past' : t(c.starts_at) > now() ? 'soon' : 'open';
+const phase = STEM.competitionPhase;
 const base = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
 STEM.competitionUrl = id => `${base()}#competition/${id}`;
 

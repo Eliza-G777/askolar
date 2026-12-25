@@ -64,7 +64,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
   const sec = secs.find(s => (s.members || []).includes(u.id));
   const newCard = cards.find(c => c.published_at && Date.now() - Date.parse(c.published_at) < 14 * 864e5);
   const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), att30 = att.filter(a => a.day >= since);
-  const attRate = att30.length ? Math.round(100 * att30.filter(a => ['present', 'late'].includes(a.status)).length / att30.length) : null;
+  const attRate = STEM.attendancePercent(STEM.attendanceCounts(att30));
   const subj = id => ui.subj(id);
   const subjects = STEM.state.subjects.filter(s => s.published !== false).map(s => { const ls = labs.filter(l => l.subject_id === s.id); return { s, n: ls.length, d: ls.filter(l => doneIds.has(l.id)).length }; }).filter(x => x.n);
   const totalDone = subjects.reduce((a, x) => a + x.d, 0), total = subjects.reduce((a, x) => a + x.n, 0);

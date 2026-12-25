@@ -14,8 +14,7 @@ STEM.homeFor = async u => {
   if (!u) return 'home';
   if (u.role === 'tutor') return 'my/tutors';
   if (u.role === 'parent') return 'my/family';
-  if (u.role === 'teacher') { let sc = STEM.state.mySchool; if (!sc && u.school_id && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } return sc && sc.admin ? 'my/school' : 'dashboard'; }
-  if (u.role === 'educator') return 'dashboard';
+  if (u.role === 'teacher' || u.role === 'educator') { let sc = STEM.state.mySchool; if (!sc && u.school_id && STEM.store.mySchool) { try { sc = await STEM.store.mySchool(); } catch (e) {} } return sc && sc.admin ? 'my/school' : 'dashboard'; }
   if (u.role === 'admin') return 'my/admin';   // the Askolar team starts with what needs them
   // a student of a school goes straight into the school's portal
   // students start on their own home: where to pick up, what is due, their school's news in Learn and School

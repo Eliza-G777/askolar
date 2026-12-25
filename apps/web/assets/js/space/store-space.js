@@ -114,6 +114,12 @@ const live = s => {
 };
 
 /* ---------- Notification settings (the same grouping as the database function notification_group) ---------- */
+// Days there (present or late) out of every day marked; an excused day is a day not attended. null when nothing is marked.
+// One rule for the website and the phone app: packages/contracts/rules.json.
+STEM.attendancePercent = c => { const there = (c.present || 0) + (c.late || 0), all = there + (c.absent || 0) + (c.excused || 0); return all ? Math.round(100 * there / all) : null; };
+// The same from a register's rows.
+STEM.attendanceCounts = rows => rows.reduce((c, r) => { c[r.status] = (c[r.status] || 0) + 1; return c; }, {});
+
 const NOTIFY_GROUPS = STEM.NOTIFY_GROUPS = ['school', 'tutors', 'compete', 'family'];
 STEM.notifyGroup = kind => {
   const k = String(kind || '');

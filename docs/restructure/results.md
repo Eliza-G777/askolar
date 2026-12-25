@@ -9,7 +9,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | 0. Measure and design | Done: `1-baseline.md` to `4-decisions.md` |
 | 1. Move the files | Done and live |
 | 2. Build step and website speed | Done and live; page timing not yet re-measured (below) |
-| 3. Contracts and one data layer | First part done: contracts and the checks. The data layer itself is not rewritten yet |
+| 3. Contracts and one data layer | Done, except type checking of the JavaScript and error codes (below) |
 | 4. Database for scale | First part done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools. Migrations wait for you |
 | 5. API and queue | Started: a child's tutor request now waits for a parent (database, website, the phone's Home line). The `api/` service and worker are not built |
 | 6 and 7 | Started: preview cards for shared competition and certificate links, a runbook (`docs/runbook.md`), and a rule that skips deploys which change nothing. Not done: school web addresses, staging, monitoring, backups |
@@ -30,7 +30,23 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
 
-**How it is checked.** 210 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**How it is checked.** 213 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+
+## Shared rules (Phase 3)
+
+| | Before | After |
+|---|---|---|
+| Rules with a test that fails when the website and the app differ | 2 (in-app links, notification groups) | 5: also the attendance rate, the competition phase and the phone menu for each kind of person |
+| Screens that ask the database themselves | none, but nothing stopped one | none, and a test now fails if one does (both apps) |
+| Attendance rate worked out | 4 separate sums on the website, another in the app | one function on each side, same examples |
+| Competition phase on the website | 2 copies | 1 |
+| Disagreements found | | 2, both fixed: the app showed a higher attendance rate than the school (89% against 80% on the sample register); a school admin with an independent teacher's account got the teacher menu on the website |
+
+The attendance rule chosen is the website's: an excused day is a day not attended. If excused days should be left out instead, it is one rule in `packages/contracts/rules.json` and one function on each side.
+
+Not done: `// @ts-check` on the data layer (the calls are already checked against the database by `tests/contracts/check_calls.mjs`), and error codes: a refusal written by the database still reaches the screen in English in all three languages.
+
+**To roll back:** revert the Phase 3 commit. Nothing in the database changed.
 
 ## Website (Phase 2)
 
@@ -84,7 +100,7 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 
 ## What you need to do
 
-0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. Nothing has been pushed since. Waiting locally: a rule that skips deploys which change nothing on the site, the website sign-out fix, and fixes to the phone app. Push them once the account is sorted.
+0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`, and it still did at 09:03. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. The later fixes, the website sign-out fix among them, were pushed to GitHub at about 08:50 (`e595ea9`) and are not live yet. Once the account is sorted, if the site comes back with an old version, use Netlify → Deploys → Trigger deploy.
 1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.

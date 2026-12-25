@@ -24,5 +24,47 @@
     "payment.received": "system",
     "account.ready": "system"
   },
+  "attendanceRate": {
+    "about": "Days there (present or late) out of every day marked, rounded. An excused day is a day not attended. Nothing marked: no rate.",
+    "examples": [
+      { "present": 9, "late": 0, "absent": 1, "excused": 0, "percent": 90 },
+      { "present": 7, "late": 1, "absent": 1, "excused": 1, "percent": 80 },
+      { "present": 1, "late": 0, "absent": 0, "excused": 2, "percent": 33 },
+      { "present": 2, "late": 0, "absent": 1, "excused": 0, "percent": 67 },
+      { "present": 0, "late": 0, "absent": 0, "excused": 3, "percent": 0 },
+      { "present": 0, "late": 0, "absent": 0, "excused": 0, "percent": null }
+    ]
+  },
+  "competitionPhase": {
+    "about": "Closed or past its end: past. Not yet started: soon. Otherwise open. starts and ends are minutes from now.",
+    "examples": [
+      { "status": "published", "starts": -60, "ends": 60, "phase": "open" },
+      { "status": "published", "starts": 60, "ends": 120, "phase": "soon" },
+      { "status": "published", "starts": -120, "ends": -60, "phase": "past" },
+      { "status": "closed", "starts": -60, "ends": 60, "phase": "past" },
+      { "status": "published", "starts": 0, "ends": 60, "phase": "open" },
+      { "status": "published", "starts": -60, "ends": 0, "phase": "past" }
+    ]
+  },
+  "bars": {
+    "about": "The five places on a phone, left to right, for each kind of person, in the English words. Home is always first.",
+    "cases": [
+      { "who": "a visitor", "role": null, "labels": ["Home", "Tutors", "Compete", "Labs", "Sign in"] },
+      { "who": "a student", "role": "student", "labels": ["Home", "Learn", "Tutors", "Compete", "Me"] },
+      { "who": "someone waiting for approval", "role": "pending", "labels": ["Home", "Learn", "Tutors", "Compete", "Me"] },
+      { "who": "a parent", "role": "parent", "labels": ["Home", "Family", "Tutors", "School", "Me"] },
+      { "who": "a teacher", "role": "teacher", "labels": ["Home", "Classes", "Marking", "School", "Me"] },
+      { "who": "an independent teacher", "role": "educator", "labels": ["Home", "Classes", "Marking", "School", "Me"] },
+      { "who": "a school admin", "role": "teacher", "schoolAdmin": true, "labels": ["Home", "People", "Notices", "Reports", "Me"] },
+      { "who": "a school admin whose account is an independent teacher's", "role": "educator", "schoolAdmin": true, "labels": ["Home", "People", "Notices", "Reports", "Me"] },
+      { "who": "a tutor", "role": "tutor", "labels": ["Home", "Requests", "Schedule", "Messages", "Me"] },
+      { "who": "the Askolar team", "role": "admin", "labels": ["Home", "People", "Notices", "Reports", "Me"] }
+    ]
+  },
+  "dataLayer": {
+    "about": "The only files that may ask the database for rows or call its functions. A * stands for part of a file name.",
+    "website": ["apps/web/assets/js/store.js", "apps/web/assets/js/space/store-*.js", "apps/web/assets/js/space/activity.js"],
+    "app": ["apps/mobile/lib/services.dart"]
+  },
   "profileRoles": ["student", "teacher", "educator", "admin", "pending", "parent", "tutor"]
 }

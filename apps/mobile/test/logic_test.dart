@@ -143,7 +143,7 @@ void familyTests() {
         'certificates': 1,
         'exams': [{'title': 'Unit test', 'percent': 70, 'passed': true, 'at': '2026-11-02T08:00:00Z'}],
       });
-      expect(o.attendance.ratePercent, 95);
+      expect(o.attendance.ratePercent, 91);
       expect(o.absences.single.note, 'Sick');
       expect(o.reports.single.name, 'Term 1');
       expect(o.classes.first.percent, 88);
@@ -755,7 +755,7 @@ void calendarTests() {
       expect(w.coming(now).map((x) => x.id), ['running', 'today', 'later']);
     });
 
-    test('attendance counts each status, and the rate counts present and late as there and leaves excused days out', () {
+    test('attendance counts each status, and the rate is the share of marked days the pupil was there (present or late)', () {
       AttendanceDay d(String s) => AttendanceDay(day: DateTime(2026, 12, 1), status: s);
       final sum = AttendanceSummary.of([d('present'), d('present'), d('late'), d('absent'), d('excused')]);
       expect(sum.present, 2);
@@ -763,8 +763,8 @@ void calendarTests() {
       expect(sum.absent, 1);
       expect(sum.excused, 1);
       expect(sum.total, 5);
-      expect(sum.ratePercent, 75);
-      expect(const AttendanceSummary().ratePercent, 0);
+      expect(sum.ratePercent, 60);
+      expect(const AttendanceSummary().ratePercent, isNull);
       expect(AttendanceSummary.of([d('excused')]).ratePercent, 0);
     });
 

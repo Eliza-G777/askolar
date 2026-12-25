@@ -7,7 +7,9 @@ const me = () => STEM.state.user;
 const P = STEM.appPages = STEM.appPages || {}, add = (k, f) => { (P.challenges = P.challenges || {})[k] = f; };
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#e11d48';
 const now = () => Date.now(), t = iso => new Date(iso).getTime();
-const phase = c => c.status === 'closed' || t(c.ends_at) <= now() ? 'past' : t(c.starts_at) > now() ? 'soon' : 'open';
+// One rule for the website and the phone app (packages/contracts/rules.json). Publishing results also closes a competition.
+STEM.competitionPhase = c => c.results_at || c.status === 'closed' || t(c.ends_at) <= now() ? 'past' : t(c.starts_at) > now() ? 'soon' : 'open';
+const phase = STEM.competitionPhase;
 const left = ms => { const m = Math.max(0, Math.round(ms / 60e3)); if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 48) return h + ' h'; return Math.round(h / 24) + ' days'; };
 const when = c => ({ open: `Ends in ${left(t(c.ends_at) - now())}`, soon: `Starts in ${left(t(c.starts_at) - now())}`, past: `Finished ${ui.fmtDate(c.ends_at)}` }[phase(c)]);
 const host = c => c.school_name ? `<a href="#s/${E(c.school_slug)}">${E(c.school_name)}</a>` : 'Askolar';
