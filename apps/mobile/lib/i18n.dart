@@ -336,6 +336,7 @@ const Map<String, Map<Lang, String>> _t = {
   'shareNone': {Lang.en: 'This page is private, so it has no link to share.', Lang.am: 'ይህ ገጽ የግል ስለሆነ የሚጋራ አገናኝ የለውም።', Lang.om: 'Fuulli kun dhuunfaa waan ta\'eef liinkiin qoodamu hin qabu.'},
   'shareFailed': {Lang.en: 'Could not open the share sheet.', Lang.am: 'የማጋሪያውን መስኮት መክፈት አልተቻለም።', Lang.om: 'Fuula qooduu banuu hin dandeenye.'},
   'sample': {Lang.en: 'Sample', Lang.am: 'ናሙና', Lang.om: 'Fakkeenya'},
+  'previewOpenAs': {Lang.en: 'Preview with sample data. Open it as:', Lang.am: 'ናሙና መረጃ ያለው ቅድመ እይታ። እንደሚከተለው ይክፈቱት፦', Lang.om: 'Agarsiisa daataa fakkeenyaa qabu. Akkas banaa:'},
   'simOhm': {Lang.en: 'Ohm\'s law', Lang.am: 'ኦም ሕግ', Lang.om: 'Seera Ohm'},
   'simForces': {Lang.en: 'Forces and motion', Lang.am: 'ኃይል እና እንቅስቃሴ', Lang.om: 'Humna fi sochii'},
   'simUnitCircle': {Lang.en: 'Unit circle and the sine wave', Lang.am: 'አሃድ ክብ እና የሳይን ሞገድ', Lang.om: 'Marsaa tokko fi dambalii sine'},

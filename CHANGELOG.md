@@ -2,6 +2,8 @@
 
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
+**The phone preview signs in.** The web preview of the app has no server, so it refused every login. It now takes the demo people (`demo.liya`, `demo.tigist`, `demo.bekele`, `demo.tutor`, `demo.almaz`, password `demo1234`), with a button for each, and stays signed in on reload.
+
 **One attendance rate everywhere (no database change).** The phone app left excused days out of the rate, so a parent could see a higher figure than the school (89% against 80% on the sample register). The app now counts as the website does: days there out of every day marked. A school admin whose account is an independent teacher's now gets the admin menu on the website too, as in the app. Rules both sides apply are written with worked examples in `packages/contracts/rules.json`, and tests on each side fail when one drifts.
 
 **Signing out on the website with no network now signs out (no database change).** The page said "Logged out" but kept the login, so a reload was signed in again: on a shared computer, as the person who had just left.

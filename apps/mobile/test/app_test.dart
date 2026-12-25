@@ -1009,6 +1009,39 @@ void main() {
     expect(find.textContaining('not connected to Askolar yet'), findsOneWidget);
   });
 
+  testWidgets('the web preview signs in a demo person with the demo password, typed or from a button, and a reload keeps them in', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final s = AppState(DemoAuth(prefs), prefs)..nextUp = FakeNextUp(const []);
+    await boot(t, s);
+    await t.tap(find.text('Sign in').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(0), 'demo.liya');
+    await t.enterText(find.byType(TextField).at(1), 'wrong');
+    await t.ensureVisible(find.text('Log in').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Log in').last);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Wrong username or password'), findsOneWidget);
+    await t.enterText(find.byType(TextField).at(1), 'demo1234');
+    await t.ensureVisible(find.text('Log in').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Log in').last);
+    await t.pumpAndSettle();
+    expect(s.user?.username, 'demo.liya');
+    expect(DemoAuth(prefs).current?.username, 'demo.liya');   // what a reload of the page finds
+    await s.signOut();
+    await t.pumpAndSettle();
+    expect(DemoAuth(prefs).current, isNull);
+    await t.tap(find.text('Sign in').last);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('demo-demo.tigist')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('demo-demo.tigist')));
+    await t.pumpAndSettle();
+    expect(s.user?.role, 'parent');
+  });
+
   testWidgets('switching to Amharic changes the labels and is remembered', (t) async {
     final s = await makeState();
     await boot(t, s);

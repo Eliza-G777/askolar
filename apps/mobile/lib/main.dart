@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
-import 'models.dart';
 import 'offline.dart';
 import 'remote_config.dart';
 import 'routes.dart';
@@ -36,6 +35,7 @@ Future<void> main() async {
     await a.restore();
     auth = a;
   }
+  if (kIsWeb && !AppConfig.live) auth = DemoAuth(prefs);   // the preview: the demo people can sign in
   final state = AppState(auth, prefs);
   state.offlineNow = reading?.offline;
   // The server can end a login by itself. The screens must not carry on as if signed in, nor keep what was read.
@@ -51,13 +51,10 @@ Future<void> main() async {
       await clearSitePageLogin();
     };
   }
-  // Web preview only, and only when the app is not connected (so there is no real data): ?as=parent or ?as=teacher show the sample dashboards.
+  // Web preview only, and only when the app is not connected (so there is no real data): ?as=parent or ?as=teacher open straight as that person.
   final as = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['as'] : null;
-  if (as == 'parent') state.user = const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
-  if (as == 'teacher') state.user = const Profile(id: 'demo-teacher', username: 'demo.bekele', fullName: 'Bekele Hailu', role: 'teacher', schoolId: 'demo-school');
-  if (as == 'student') state.user = const Profile(id: 'demo-student', username: 'demo.liya', fullName: 'Liya Tesfaye', role: 'student', grade: '11');
-  if (as == 'tutor') state.user = const Profile(id: 'demo-tutor', username: 'demo.tutor', fullName: 'Meseret Alem', role: 'tutor');
-  if (as == 'schooladmin') state.user = const Profile(id: 'demo-admin', username: 'demo.almaz', fullName: 'Almaz Tadesse', role: 'teacher', schoolId: 'demo-school', schoolAdmin: true);
+  const asPeople = {'student': 'demo.liya', 'parent': 'demo.tigist', 'teacher': 'demo.bekele', 'tutor': 'demo.tutor', 'schooladmin': 'demo.almaz'};
+  if (asPeople[as] != null) state.user = DemoAuth.find(asPeople[as]!);
   // The shared route table (the website checks the same file). If it cannot be read the app still works: every link then shows the website page.
   RouteTable routes = RouteTable.empty;
   try {

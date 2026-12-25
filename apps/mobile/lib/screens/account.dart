@@ -288,6 +288,19 @@ class _SignInFormState extends State<SignInForm> {
   Widget build(BuildContext context) {
     final s = widget.state;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (s.auth is DemoAuth) ...[
+        Text(s.t('previewOpenAs'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          for (final p in DemoAuth.people)
+            ActionChip(
+              key: Key('demo-${p.username}'),
+              label: Text(s.t(p.schoolAdmin ? 'roleSchoolAdmin' : 'role${p.role[0].toUpperCase()}${p.role.substring(1)}')),
+              onPressed: _busy ? null : () { _user.text = p.username; _pass.text = DemoAuth.password; _submit(); },
+            ),
+        ]),
+        const SizedBox(height: 12),
+      ],
       if (s.linked.isNotEmpty) ...[
         Text(s.t('accountsHere'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         const SizedBox(height: 6),

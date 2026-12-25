@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
@@ -29,6 +30,41 @@ abstract class AuthService {
   Future<void> signOut();
   /// The login a website page inside the app may hold (see handoff.dart), or null when nobody is signed in or it cannot be renewed.
   Future<Map<String, Object?>?> handoffSession();
+}
+
+/// The web preview, which has no server: the website's demo people with the website's demo password. Nothing here is real data.
+class DemoAuth implements AuthService {
+  DemoAuth(this._prefs);
+  static const password = 'demo1234';
+  static const people = <Profile>[
+    Profile(id: 'demo-student', username: 'demo.liya', fullName: 'Liya Tesfaye', role: 'student', grade: '11'),
+    Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent'),
+    Profile(id: 'demo-teacher', username: 'demo.bekele', fullName: 'Bekele Hailu', role: 'teacher', schoolId: 'demo-school'),
+    Profile(id: 'demo-tutor', username: 'demo.tutor', fullName: 'Meseret Alem', role: 'tutor'),
+    Profile(id: 'demo-admin', username: 'demo.almaz', fullName: 'Almaz Tadesse', role: 'teacher', schoolId: 'demo-school', schoolAdmin: true),
+  ];
+  static Profile? find(String username) {
+    final u = username.trim().toLowerCase();
+    for (final p in people) {
+      if (p.username == u) return p;
+    }
+    return null;
+  }
+
+  final SharedPreferences _prefs;
+  @override
+  Profile? get current => find(_prefs.getString('demoUser') ?? '');   // a reload of the page keeps you in
+  @override
+  Future<Profile> signIn(String username, String password) async {
+    final p = find(username);
+    if (p == null || password != DemoAuth.password) throw const AuthFailure(AuthProblem.wrongLogin);
+    await _prefs.setString('demoUser', p.username);
+    return p;
+  }
+  @override
+  Future<Map<String, Object?>?> handoffSession() async => null;
+  @override
+  Future<void> signOut() async => _prefs.remove('demoUser');
 }
 
 /// Used when the app was built without Supabase settings: there is nothing to log in to.
