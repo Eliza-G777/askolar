@@ -23,7 +23,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | ...that open the website page inside the app | 41 (all reachable; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
 | Bottom-bar places that are still website pages | the Askolar team's three, and the School place of a teacher without a school |
-| Flutter tests | 216, and `flutter analyze` is clean |
+| Flutter tests | 227, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
 | Checks on GitHub | Mobile app (tests and the unsigned iPhone build) and the live checks: passing |
 | Tried on a real phone | **no** (the web preview only) |
@@ -63,7 +63,7 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 |---|---|---|---|
 | 0 | Foundation: shell, look, bar, student day, Compete, parents, teachers, Labs 11/29, Books, exams | | **done** |
 | 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **in progress** (a, b and the bar done; c to g open) |
-| 2 | Tutors, native, with the parent step, sessions and fees | L | **search, profile, request, parent step and chat done**; sessions, timetable and fees open |
+| 2 | Tutors, native, with the parent step, sessions and fees | L | **search, profile, request, parent step, chat, sessions and timetable done** (fees recorded); paying a session and the website's screens open |
 | 3 | Parents, finished: marks, approvals, fees, school notices | M | open |
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | open |
 | 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in built (migration `20270110120000`, not tried on a phone); the rest open |

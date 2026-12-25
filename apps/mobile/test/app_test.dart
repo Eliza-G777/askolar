@@ -185,6 +185,12 @@ Future<void> tapVisible(WidgetTester t, Finder f) async {
 
 bool switchOn(WidgetTester t, String key) => t.widget<SwitchListTile>(find.byKey(Key(key))).value;
 
+/// Scrolls the list inside one screen until the widget is on it.
+Future<void> scrollTo(WidgetTester t, Type screen, Finder f) async {
+  await t.scrollUntilVisible(f, 160, scrollable: find.descendant(of: find.byType(screen), matching: find.byType(Scrollable)).first);
+  await t.pumpAndSettle();
+}
+
 Future<void> openNotifySettings(WidgetTester t) async {
   await t.tap(find.text('Me').last);
   await t.pumpAndSettle();
@@ -1523,13 +1529,14 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(ScheduleTab), findsOneWidget);
     expect(find.textContaining('site:'), findsNothing);
+    await scrollTo(t, ScheduleTab, find.text('Linear equations and their graphs'));
     final first = t.getTopLeft(find.text('Linear equations and their graphs')).dy;
-    expect(first, lessThan(t.getTopLeft(find.text('Quadratics: factorising and the formula')).dy));
+    expect(first, lessThan(t.getTopLeft(find.text('Quadratics: factorising and the formula', skipOffstage: false)).dy));
     await t.tap(find.text('Home').last);
     await t.pumpAndSettle();
     links.add(Uri.parse('askolar://lectures'));
     await t.pumpAndSettle();
-    expect(find.text('Linear equations and their graphs'), findsOneWidget);
+    await scrollTo(t, ScheduleTab, find.text('Linear equations and their graphs'));
     await t.tap(find.text('Linear equations and their graphs'));
     await t.pumpAndSettle();
     expect(find.text('site:https://askolar.netlify.app/#lectures'), findsOneWidget);   // the demo course is not on the live site
@@ -2163,6 +2170,7 @@ void main() {
       await boot(t, await makeState(user: tigist));
       await openTutors(t);
       await tapVisible(t, find.byKey(const Key('my-requests')));
+      await scrollTo(t, RequestsPage, find.byKey(const Key('talk-demo-ask-0')));
       await tapVisible(t, find.byKey(const Key('talk-demo-ask-0')));
       expect(find.text('Hello! Which chapter is Liya working on?'), findsOneWidget);
       await t.enterText(find.byKey(const Key('message-box')), 'Chapter 4, please.');
@@ -2235,6 +2243,107 @@ void main() {
       await t.pumpAndSettle();
       await tapVisible(t, find.byKey(const Key('inbox-closed')));
       expect(find.byKey(const Key('incoming-demo-in-2')), findsOneWidget);
+    });
+
+    testWidgets('a tutor\'s Schedule has their sessions: one to confirm and one coming, and both can be changed', (t) async {
+      await boot(t, await makeState(user: person('tutor')));
+      await t.tap(find.text('Schedule').last);
+      await t.pumpAndSettle();
+      expect(find.text('Did these happen?'), findsOneWidget);
+      expect(find.byKey(const Key('session-card-demo-se-2')), findsOneWidget);
+      expect(find.byKey(const Key('session-card-demo-se-0')), findsNothing);   // the parent's own, with another tutor
+      expect(find.byKey(const Key('done-demo-se-1')), findsNothing);   // not started yet
+      await tapVisible(t, find.byKey(const Key('done-demo-se-2')));
+      expect(find.text('Marked as done.'), findsOneWidget);
+      expect(find.text('Did these happen?'), findsNothing);
+      await tapVisible(t, find.byKey(const Key('drop-demo-se-1')));
+      expect(find.text('Cancel this session? The other side is told.'), findsOneWidget);
+      await t.tap(find.byKey(const Key('sure-yes')));
+      await t.pumpAndSettle();
+      expect(find.text('The session is cancelled.'), findsOneWidget);
+      expect(find.byKey(const Key('drop-demo-se-1')), findsNothing);
+      await tapVisible(t, find.byKey(const Key('earlier-sessions')));
+      expect(find.byKey(const Key('session-card-demo-se-2'), skipOffstage: false), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a tutor sets a session, filled in like the last one; the same time twice is refused', (t) async {
+      await boot(t, await makeState(user: person('tutor')));
+      await t.tap(find.text('Schedule').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('set-session')));
+      expect(find.widgetWithText(TextField, '300'), findsOneWidget);   // the fee of the last one
+      await tapVisible(t, find.byKey(const Key('session-save')));
+      expect(find.text('The session is set and the family is told.'), findsOneWidget);
+      expect(find.byKey(const Key('session-card-demo-se-new-2'), skipOffstage: false), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+      await tapVisible(t, find.byKey(const Key('set-session')));
+      await tapVisible(t, find.byKey(const Key('session-save')));
+      expect(find.text('You already have a session at that time'), findsOneWidget);
+    });
+
+    testWidgets('a fee that is not a number is refused before anything is sent', (t) async {
+      await boot(t, await makeState(user: person('tutor')));
+      await t.tap(find.text('Requests').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('inbox-accepted')));
+      await tapVisible(t, find.byKey(const Key('session-demo-in-2')));
+      await t.enterText(find.byKey(const Key('session-fee')), 'two hundred');
+      await tapVisible(t, find.byKey(const Key('session-save')));
+      expect(find.text('Write the fee as a number, or leave it empty.'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('session-fee')), '250,50');
+      await tapVisible(t, find.byKey(const Key('session-save')));
+      expect(find.text('The session is set and the family is told.'), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a parent sees the next session on Tutors, with its fee, and can cancel it', (t) async {
+      await boot(t, await makeState(user: tigist));
+      await openTutors(t);
+      await tapVisible(t, find.byKey(const Key('next-session')));
+      expect(find.byType(RequestsPage), findsOneWidget);
+      await scrollTo(t, RequestsPage, find.byKey(const Key('drop-demo-se-0')));
+      expect(find.text('ETB 200'), findsOneWidget);
+      expect(find.text('The fee is written down here. Askolar takes no payment for sessions yet.', skipOffstage: false), findsOneWidget);
+      expect(find.byKey(const Key('done-demo-se-0'), skipOffstage: false), findsNothing);   // only the tutor says it happened
+      await tapVisible(t, find.byKey(const Key('drop-demo-se-0')));
+      await t.tap(find.byKey(const Key('sure-yes')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('session-card-demo-se-0'), skipOffstage: false), findsNothing);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('next-session')), findsNothing);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    test('the sample sessions follow the database rules', () async {
+      final now = DateTime(2026, 12, 23, 12), src = DemoTutors(now), tutor = person('tutor');
+      await src.incoming(tutor);
+      SessionDraft at(Duration ahead, {int minutes = 60, int fee = 0, String request = 'demo-in-2'}) => SessionDraft(requestId: request, start: now.add(ahead), minutes: minutes, feeMinor: fee);
+      final refused = throwsA(isA<ActionFailure>());
+      await expectLater(src.schedule(at(const Duration(hours: -1))), refused);
+      await expectLater(src.schedule(at(const Duration(days: sessionMaxDaysAhead + 1))), refused);
+      await expectLater(src.schedule(at(const Duration(days: 1), minutes: sessionMinMinutes - 1)), refused);
+      await expectLater(src.schedule(at(const Duration(days: 1), fee: sessionMaxFeeMinor + 1)), refused);
+      await expectLater(src.schedule(at(const Duration(days: 1), request: 'demo-in-1')), refused);   // not accepted yet
+      await src.schedule(at(const Duration(days: 1)));
+      await expectLater(src.schedule(at(const Duration(days: 1, minutes: 30))), refused);   // one tutor, one place at a time
+      await expectLater(src.setSession(tigist, 'demo-se-0', 'done'), refused);   // only the tutor
+      await expectLater(src.setSession(tutor, 'demo-se-1', 'done'), refused);   // not started
+      await expectLater(src.setSession(tigist, 'demo-se-1', 'cancelled'), refused);   // another family's
+      await src.setSession(tutor, 'demo-se-2', 'done');
+      await expectLater(src.setSession(tutor, 'demo-se-2', 'cancelled'), refused);
+      expect([for (final x in (await src.sessions(tigist))!) '${x.id} ${x.withName} ${x.asTutor}'], ['demo-se-0 Dawit Tesfaye false']);
+      await src.respond('demo-in-2', 'completed');   // a request that ends takes its coming sessions with it
+      expect((await src.sessions(tutor))!.where((x) => x.coming(now)), isEmpty);
+    });
+
+    test('a session row from the database reads; one with no time is left out', () {
+      final x = TutorSession.fromJson({'id': 's', 'request_id': 'r', 'subject': 'Physics', 'mode': 'online', 'starts_at': '2026-12-27T12:00:00+00:00', 'minutes': 90,
+        'fee_minor': 12550, 'currency': 'ETB', 'status': 'scheduled', 'note': '', 'as_tutor': false, 'with': 'Dawit Tesfaye', 'child': null})!;
+      expect([x.withName, x.childName, x.fee, x.asTutor, x.endsAt.difference(x.startsAt).inMinutes], ['Dawit Tesfaye', '', 'ETB 125.50', false, 90]);
+      expect(x.startsAt.toUtc(), DateTime.utc(2026, 12, 27, 12));
+      expect(TutorSession.fromJson({'id': 's'}), isNull);
     });
 
     test('the sample tutor inbox follows the database rules for changes', () async {
@@ -2318,6 +2427,24 @@ void main() {
       await tapVisible(t, find.byKey(const Key('judge-E-4F2A1')));
       await t.enterText(find.byKey(const Key('score-c1')), '11');
       await tapVisible(t, find.byKey(const Key('judge-save')));   // the refusal has to fit too
+    });
+
+    testWidgets('small phone, ${lang.name}: a tutor\'s sessions, and setting one', (t) async {
+      final s = await small(t, user: person('tutor'));
+      await open(t, s, 'barSchedule');
+      await tapVisible(t, find.byKey(const Key('set-session')));
+      await tapVisible(t, find.byKey(const Key('session-save')));
+      expect(find.text(s.t('seSaved')), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('small phone, ${lang.name}: a parent\'s sessions', (t) async {
+      final s = await small(t, user: const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent'));
+      await open(t, s, 'barTutors');
+      await tapVisible(t, find.byKey(const Key('next-session')));
+      await scrollTo(t, RequestsPage, find.byKey(const Key('drop-demo-se-0')));
+      await tapVisible(t, find.byKey(const Key('drop-demo-se-0')));
+      expect(find.byKey(const Key('sure-yes')), findsOneWidget);
     });
 
     testWidgets('small phone, ${lang.name}: a parent\'s payments', (t) async {

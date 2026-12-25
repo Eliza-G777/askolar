@@ -22,15 +22,15 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 |---|---|---|
 | Visitor | Home, Tutors, Compete, Labs, sign-in | Explore and schools pages |
 | Student | Home, Learn (today, classes and courses with their lessons, exams, labs, books), Tutors, Compete (team, certificates, quizzes, leaving) | Course files and quizzes, photo hand-ins, 18 of the 29 labs |
-| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request), School, what was paid for tutor courses | Paying a tutor fee |
+| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request, sessions and their fees), School, what was paid for tutor courses | Paying a tutor fee |
 | Teacher | Home, Classes with attendance, Marking (with confirming school teams and judging entries), School board | Making courses, the gradebook |
-| Tutor | Home, Requests, Schedule, Messages | Courses and lessons, the studio, live teaching |
+| Tutor | Home, Requests, Schedule (tutoring sessions and lectures), Messages | Courses and lessons, the studio, live teaching |
 | School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |
 | Askolar team | Home | Everything else |
 
 **With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
 
-**How it is checked.** 214 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**How it is checked.** 227 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Shared rules (Phase 3)
 

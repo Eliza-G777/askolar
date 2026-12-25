@@ -61,7 +61,7 @@ class FolderStore implements OfflineStore {
 /// Database functions that only read, so their answers may be kept. Exam and quiz papers are left out on purpose.
 const readOnlyCalls = {
   'child_overview', 'competition_boards', 'competition_judge_queue', 'competition_list', 'competition_teams_to_confirm', 'family_school', 'my_competition_awards',
-  'my_competition_team', 'my_judging', 'my_family', 'my_notifications', 'my_payments', 'my_ungraded', 'next_up', 'report_card', 'search_all', 'tutor_directory',
+  'my_competition_team', 'my_judging', 'my_family', 'my_notifications', 'my_payments', 'my_sessions', 'my_ungraded', 'next_up', 'report_card', 'search_all', 'tutor_directory',
   'tutor_page', 'tutor_request_people',
 };
 

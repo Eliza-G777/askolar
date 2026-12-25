@@ -725,7 +725,7 @@ class _LectureCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             child: Row(children: [
-              _DateBadge(date: lecture.at, color: cs.tertiary),
+              DateBadge(date: lecture.at, color: cs.tertiary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -834,7 +834,7 @@ class SchoolEventCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _DateBadge(date: event.startsOn, color: _kindColor(cs, event.kind)),
+          DateBadge(date: event.startsOn, color: _kindColor(cs, event.kind)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -851,28 +851,6 @@ class SchoolEventCard extends StatelessWidget {
 }
 
 /// A small calendar tile: the day number over the month, in a colour that tells the kind of event at a glance.
-class _DateBadge extends StatelessWidget {
-  const _DateBadge({required this.date, required this.color});
-  final DateTime? date;
-  final Color color;
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark, tt = Theme.of(context).textTheme;
-    final ink = Color.lerp(color, dark ? Colors.white : Colors.black, dark ? .35 : .15)!;
-    const m = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    return Container(
-      width: 50, padding: const EdgeInsets.symmetric(vertical: 7),
-      decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
-      child: date == null
-          ? Icon(Icons.event, color: ink)
-          : Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('${date!.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: ink, height: 1.1)),
-              Text(m[date!.month - 1], style: tt.labelSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
-            ]),
-    );
-  }
-}
-
 Color _kindColor(ColorScheme cs, String kind) => switch (kind) {
       'holiday' => const Color(0xFF2E7D4F),
       'exam' => const Color(0xFFB5452F),

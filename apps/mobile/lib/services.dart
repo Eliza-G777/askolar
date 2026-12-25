@@ -1661,6 +1661,13 @@ abstract class TutorSource {
   Future<List<TutorRequest>> incoming(Profile who);
   /// A tutor: accept or decline a new request, finish or cancel an accepted one, with an optional note to the family.
   Future<void> respond(String requestId, String status, {String note = ''});
+  /// The person's tutoring sessions (as the tutor, as the one who asked, or as a child's parent), soonest first, from 60 days ago.
+  /// Null when the database has not had sessions added yet.
+  Future<List<TutorSession>?> sessions(Profile who);
+  /// A tutor: sets a session on an accepted request.
+  Future<void> schedule(SessionDraft d);
+  /// "done" (the tutor, once it has started) or "cancelled" (either side).
+  Future<void> setSession(Profile who, String sessionId, String status);
 }
 
 class LiveTutors implements TutorSource {
@@ -1760,11 +1767,31 @@ class LiveTutors implements TutorSource {
   @override
   Future<void> respond(String requestId, String status, {String note = ''}) =>
       _say(() async => _c.rpc('set_tutor_request', params: {'p_id': requestId, 'p_status': status, 'p_note': note}));
+
+  @override
+  Future<List<TutorSession>?> sessions(Profile who) async {
+    try {
+      final rows = await _c.rpc('my_sessions') as List? ?? const [];
+      return [for (final x in rows) ?TutorSession.fromJson((x as Map).cast<String, dynamic>())];
+    } on PostgrestException catch (e) {
+      // a database that has not had sessions added yet has no such function
+      if (e.code == 'PGRST202') return null;
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> schedule(SessionDraft d) => _say(() async => _c.rpc('schedule_session', params: {
+        'p_request': d.requestId, 'p_starts': d.start.toUtc().toIso8601String(), 'p_minutes': d.minutes, 'p_fee_minor': d.feeMinor, 'p_note': d.note,
+      }));
+
+  @override
+  Future<void> setSession(Profile who, String sessionId, String status) => _say(() async => _c.rpc('set_session', params: {'p_id': sessionId, 'p_status': status}));
 }
 
 /// Labelled sample tutors and requests, kept in memory only, for the app when it is not connected. It follows the same rules as the database.
 class DemoTutors implements TutorSource {
-  DemoTutors([DateTime? now]) : _now = now ?? DateTime.now() {
+  DemoTutors([DateTime? now]) : _now = now ?? DateTime.now(), _clock = now == null ? DateTime.now : (() => now) {
     _requests = [
       TutorRequest(id: 'demo-ask-1', tutorId: 't1', requesterId: 'k1', subject: 'Physics', mode: 'online', status: 'waiting_parent', learnerName: 'Liya', learnerGrade: 'Grade 11', times: 'Saturday mornings',
           message: 'I find projectile motion hard.', createdAt: _now.subtract(const Duration(hours: 3)), tutorName: 'Mekdes Alemu', childName: 'Liya Tesfaye'),
@@ -1773,8 +1800,21 @@ class DemoTutors implements TutorSource {
           createdAt: _now.subtract(const Duration(days: 5)), tutorNote: 'Sunday at 3 works for me.', tutorName: 'Dawit Tesfaye'),
     ];
     _messages['demo-ask-0'] = [TutorMessage(id: 'm0', senderId: 't2', body: 'Hello! Which chapter is Liya working on?', at: _now.subtract(const Duration(days: 4)))];
+    DateTime at(int days, int hour) => DateTime(_now.year, _now.month, _now.day + days, hour);
+    // the next Sunday at three, as the tutor's note says (today when it is Sunday and not yet three)
+    var sunday = (DateTime.sunday - _now.weekday) % 7;
+    if (sunday == 0 && _now.hour >= 15) sunday = 7;
+    _sessions = [
+      TutorSession(id: 'demo-se-0', requestId: 'demo-ask-0', startsAt: at(sunday, 15), feeMinor: 20000, note: 'Bring your chemistry notes.'),
+      TutorSession(id: 'demo-se-1', requestId: 'demo-in-2', startsAt: at(2, 10), minutes: 90, feeMinor: 30000),
+      TutorSession(id: 'demo-se-2', requestId: 'demo-in-2', startsAt: at(-1, 10), feeMinor: 20000),
+      TutorSession(id: 'demo-se-3', requestId: 'demo-in-2', startsAt: at(-8, 10), feeMinor: 20000, status: 'done'),
+    ];
   }
   final DateTime _now;
+  final DateTime Function() _clock;
+  /// Only the time, length, fee and state: what each side sees is filled in when it is read.
+  late List<TutorSession> _sessions;
   late List<TutorRequest> _requests;
   final Map<String, List<TutorMessage>> _messages = {};
   var _n = 1;
@@ -1840,9 +1880,13 @@ class DemoTutors implements TutorSource {
     final ok = r != null && ((r.status == 'requested' && (status == 'accepted' || status == 'declined')) || (r.status == 'accepted' && (status == 'completed' || status == 'cancelled')));
     if (!ok) throw const ActionFailure('That change is not possible now');
     _inbox = [for (final x in _inbox!) x.id == requestId ? x.copyWith(status: status, tutorNote: note.isEmpty ? null : note) : x];
+    if (status != 'accepted') _closeSessions(requestId);
   }
   @override
-  Future<void> cancel(String requestId) async => _set(requestId, 'cancelled');
+  Future<void> cancel(String requestId) async {
+    _set(requestId, 'cancelled');
+    _closeSessions(requestId);
+  }
   @override
   Future<void> answerChild(String requestId, bool yes) async {
     if (!_requests.any((r) => r.id == requestId && r.waitingParent)) throw const ActionFailure('That request was already answered');
@@ -1854,5 +1898,53 @@ class DemoTutors implements TutorSource {
   @override
   Future<void> send(Profile who, String requestId, String body) async {
     (_messages[requestId] ??= []).add(TutorMessage(id: 'm${_messages[requestId]?.length ?? 0}', senderId: who.id, body: body, at: _now));
+  }
+
+  /// A request that ends takes its coming sessions with it, as the database does.
+  void _closeSessions(String requestId) =>
+      _sessions = [for (final s in _sessions) s.requestId == requestId && s.scheduled && s.startsAt.isAfter(_clock()) ? s.copyWith(status: 'cancelled') : s];
+
+  @override
+  Future<List<TutorSession>?> sessions(Profile who) async {
+    final tutor = who.role == 'tutor';
+    final seen = {
+      for (final r in tutor ? await incoming(who) : _requests)
+        if (tutor || r.requesterId == who.id || (who.role == 'parent' && r.childName.isNotEmpty)) r.id: r,
+    };
+    return [
+      for (final s in _sessions)
+        if (seen[s.requestId] case final r?)
+          TutorSession(id: s.id, requestId: s.requestId, startsAt: s.startsAt, minutes: s.minutes, feeMinor: s.feeMinor, status: s.status, note: s.note,
+              subject: r.subject, mode: r.mode, asTutor: tutor, withName: tutor ? r.requesterName : r.tutorName, childName: !tutor && r.requesterId != who.id ? r.childName : ''),
+    ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+  }
+
+  @override
+  Future<void> schedule(SessionDraft d) async {
+    final r = (_inbox ?? const <TutorRequest>[]).where((x) => x.id == d.requestId).firstOrNull;
+    if (r == null) throw const ActionFailure('Request not found');
+    if (r.status != 'accepted') throw const ActionFailure('Accept the request first');
+    if (d.start.isBefore(_clock()) || d.start.isAfter(_clock().add(const Duration(days: sessionMaxDaysAhead)))) throw const ActionFailure('Choose a time in the next six months');
+    if (d.minutes < sessionMinMinutes || d.minutes > sessionMaxMinutes) throw const ActionFailure('A session lasts from 15 minutes to 4 hours');
+    if (d.feeMinor < 0 || d.feeMinor > sessionMaxFeeMinor) throw const ActionFailure('Check the fee');
+    final end = d.start.add(Duration(minutes: d.minutes)), own = {for (final x in _inbox!) x.id};
+    if (_sessions.any((s) => own.contains(s.requestId) && s.scheduled && s.startsAt.isBefore(end) && s.endsAt.isAfter(d.start))) {
+      throw const ActionFailure('You already have a session at that time');
+    }
+    final note = d.note.trim();
+    _sessions = [
+      ..._sessions,
+      TutorSession(id: 'demo-se-new-${++_n}', requestId: d.requestId, startsAt: d.start, minutes: d.minutes, feeMinor: d.feeMinor,
+          note: note.length > sessionMaxNote ? note.substring(0, sessionMaxNote) : note),
+    ];
+  }
+
+  @override
+  Future<void> setSession(Profile who, String sessionId, String status) async {
+    final seen = (await sessions(who))!.where((s) => s.id == sessionId).firstOrNull;
+    if (seen == null) throw const ActionFailure('Session not found');
+    if (!seen.scheduled || (status != 'done' && status != 'cancelled') || (status == 'done' && !seen.asTutor)) throw const ActionFailure('That change is not possible now');
+    if (status == 'done' && !seen.started(_clock())) throw const ActionFailure('The session has not started yet');
+    _sessions = [for (final s in _sessions) s.id == sessionId ? s.copyWith(status: status) : s];
   }
 }

@@ -83,3 +83,48 @@ class InfoBox extends StatelessWidget {
     );
   }
 }
+
+/// A day as a small tile: the number over the month. Used for lectures, calendar days and tutoring sessions.
+class DateBadge extends StatelessWidget {
+  const DateBadge({super.key, required this.date, required this.color});
+  final DateTime? date;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark, tt = Theme.of(context).textTheme;
+    final ink = Color.lerp(color, dark ? Colors.white : Colors.black, dark ? .35 : .15)!;
+    const m = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    return Container(
+      width: 50, padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
+      child: date == null
+          ? Icon(Icons.event, color: ink)
+          : Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('${date!.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: ink, height: 1.1)),
+              Text(m[date!.month - 1], style: tt.labelSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
+            ]),
+    );
+  }
+}
+
+/// A small tinted word, with an optional icon.
+class SmallChip extends StatelessWidget {
+  const SmallChip(this.text, {super.key, this.color, this.icon});
+  final String text;
+  final Color? color;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) {
+    final base = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
+    // small coloured words stay readable: a darker ink on light cards, a lighter one on dark ones
+    final c = color == null ? base : Color.lerp(base, Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black, Theme.of(context).brightness == Brightness.dark ? .5 : .22)!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 14, color: c), const SizedBox(width: 4)],
+        Flexible(child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w700))),
+      ]),
+    );
+  }
+}

@@ -46,6 +46,14 @@
       { "status": "published", "starts": -60, "ends": 0, "phase": "past" }
     ]
   },
+  "sessions": {
+    "about": "What a tutoring session may be. The database refuses the rest; the app and demo data follow it.",
+    "minMinutes": 15,
+    "maxMinutes": 240,
+    "maxFeeMinor": 10000000,
+    "maxDaysAhead": 180,
+    "maxNote": 300
+  },
   "bars": {
     "about": "The five places on a phone, left to right, for each kind of person, in the English words. Home is always first.",
     "cases": [

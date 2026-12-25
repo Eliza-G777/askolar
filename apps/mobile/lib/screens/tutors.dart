@@ -7,6 +7,7 @@ import '../models.dart';
 import '../services.dart';
 import '../share.dart';
 import '../state.dart';
+import 'sessions.dart';
 
 /// Which source applies: the person's own when connected, labelled samples when not.
 TutorSource tutorSourceFor(TutorSource live, TutorSource demo) => AppConfig.live ? live : demo;
@@ -45,6 +46,7 @@ class TutorsTab extends StatefulWidget {
 class _TutorsTabState extends State<TutorsTab> {
   List<Tutor> _all = const [];
   List<TutorRequest> _mine = const [], _kids = const [];
+  TutorSession? _next;
   bool _loading = true, _failed = false;
   String _subject = '', _mode = '', _asked = '';
   final _search = TextEditingController();
@@ -80,7 +82,7 @@ class _TutorsTabState extends State<TutorsTab> {
   Future<void> _load() async {
     final who = _s.user;
     _asked = who?.id ?? '';
-    setState(() { _loading = _all.isEmpty; _failed = false; _mine = const []; _kids = const []; });
+    setState(() { _loading = _all.isEmpty; _failed = false; _mine = const []; _kids = const []; _next = null; });
     try {
       final all = await widget.source.directory();
       if (!mounted) return;
@@ -101,6 +103,13 @@ class _TutorsTabState extends State<TutorsTab> {
       }
     } catch (_) {
       // the list of tutors still shows; the requests page says what went wrong when opened
+    }
+    try {
+      final now = DateTime.now();
+      final next = (await widget.source.sessions(who))?.where((x) => !x.asTutor && x.coming(now)).firstOrNull;
+      if (mounted && _s.user?.id == who.id) setState(() => _next = next);
+    } catch (_) {
+      // no card for it
     }
   }
 
@@ -129,7 +138,7 @@ class _TutorsTabState extends State<TutorsTab> {
         children: [
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text(s.t('tuFind'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-            if (widget.source.isDemo) _Chip(s.t('sample'), color: _goldInk),
+            if (widget.source.isDemo) SmallChip(s.t('sample'), color: _goldInk),
           ]),
           Text(s.t('tuFindSub'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: 12),
@@ -140,6 +149,17 @@ class _TutorsTabState extends State<TutorsTab> {
               child: ListTile(
                 leading: const Icon(Icons.how_to_reg_outlined, color: _goldInk),
                 title: Text(waiting == 1 ? s.t('nuApproveOne') : '$waiting ${s.t('nuApproveMany')}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openRequests,
+              ),
+            ),
+          if (canAsk(s.user) && _next != null)
+            Card(
+              key: const Key('next-session'),
+              child: ListTile(
+                leading: DateBadge(date: _next!.startsAt, color: cs.primary),
+                title: Text(s.t('seNext'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text([timeRange(_next!), _next!.withName, _next!.childName].where((x) => x.isNotEmpty).join(' · ')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRequests,
               ),
@@ -208,27 +228,6 @@ class _Retry extends StatelessWidget {
       );
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip(this.text, {this.color, this.icon});
-  final String text;
-  final Color? color;
-  final IconData? icon;
-  @override
-  Widget build(BuildContext context) {
-    final base = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
-    // small coloured words stay readable: a darker ink on light cards, a lighter one on dark ones
-    final c = color == null ? base : Color.lerp(base, Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black, Theme.of(context).brightness == Brightness.dark ? .5 : .22)!;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 14, color: c), const SizedBox(width: 4)],
-        Flexible(child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w700))),
-      ]),
-    );
-  }
-}
-
 class _Avatar extends StatelessWidget {
   const _Avatar(this.tutor, {this.size = 52});
   final Tutor tutor;
@@ -278,7 +277,7 @@ class _TutorCard extends StatelessWidget {
               ]),
               if (t.headline.isNotEmpty) Text(t.headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
               const SizedBox(height: 6),
-              Wrap(spacing: 6, runSpacing: 4, children: [for (final id in t.subjects.take(3)) _Chip(subjectLabel(state, id), color: cs.primary)]),
+              Wrap(spacing: 6, runSpacing: 4, children: [for (final id in t.subjects.take(3)) SmallChip(subjectLabel(state, id), color: cs.primary)]),
               const SizedBox(height: 6),
               Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 _Stars(state, t),
@@ -395,7 +394,7 @@ class _TutorPageState extends State<TutorPage> {
           padding: const EdgeInsets.only(top: 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(s.t(key), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)), const SizedBox(height: 6), ...children]),
         );
-    Widget chips(List<String> list) => Wrap(spacing: 6, runSpacing: 6, children: [for (final x in list) _Chip(x, color: cs.primary)]);
+    Widget chips(List<String> list) => Wrap(spacing: 6, runSpacing: 6, children: [for (final x in list) SmallChip(x, color: cs.primary)]);
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Avatar(t, size: 68),
@@ -405,7 +404,7 @@ class _TutorPageState extends State<TutorPage> {
           if (t.headline.isNotEmpty) Text(t.headline, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: 6),
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            if (t.verified) _Chip(s.t('tuVerified'), color: _green, icon: Icons.verified),
+            if (t.verified) SmallChip(s.t('tuVerified'), color: _green, icon: Icons.verified),
             _Stars(s, t),
           ]),
         ])),
@@ -575,6 +574,7 @@ class RequestsPage extends StatefulWidget {
 
 class _RequestsPageState extends State<RequestsPage> {
   List<TutorRequest> _mine = const [], _kids = const [];
+  List<TutorSession> _sessions = const [];
   bool _loading = true, _failed = false;
   String _busy = '';
   AppState get _s => widget.state;
@@ -594,7 +594,14 @@ class _RequestsPageState extends State<RequestsPage> {
       final mine = await widget.source.mine(who), kids = [...await widget.source.children(who)];
       if (!mounted) return;
       kids.sort((a, b) => (b.waitingParent ? 1 : 0) - (a.waitingParent ? 1 : 0));
-      setState(() { _mine = mine; _kids = kids; _loading = false; });
+      var sessions = const <TutorSession>[];
+      try {
+        sessions = [for (final x in await widget.source.sessions(who) ?? const <TutorSession>[]) if (!x.asTutor) x];
+      } catch (_) {
+        // the requests still show
+      }
+      if (!mounted) return;
+      setState(() { _mine = mine; _kids = kids; _sessions = sessions; _loading = false; });
     } catch (_) {
       if (mounted) setState(() { _failed = true; _loading = false; });
     }
@@ -628,6 +635,30 @@ class _RequestsPageState extends State<RequestsPage> {
     if (sure == true) await _do(r.id, () => widget.source.cancel(r.id));
   }
 
+  Future<void> _cancelSession(TutorSession x) async {
+    final who = _s.user;
+    if (who == null) return;
+    final tried = await changeSession(context, _s, widget.source, who, x, 'cancelled', busy: (on) {
+      if (mounted) setState(() => _busy = on ? x.id : '');
+    });
+    if (tried && mounted) await _load();
+  }
+
+  /// The coming sessions, and the last few that happened.
+  List<Widget> _sessionPart(BuildContext context) {
+    final s = _s, tt = Theme.of(context).textTheme, now = DateTime.now();
+    final coming = _sessions.where((x) => x.coming(now)).toList();
+    final done = _sessions.where((x) => x.status == 'done').toList().reversed.take(5).toList();
+    if (coming.isEmpty && done.isEmpty) return const [];
+    return [
+      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('seTitle'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+      for (final x in coming) SessionCard(state: s, session: x, busy: _busy == x.id, onCancel: () => _cancelSession(x)),
+      if (coming.any((x) => x.feeMinor > 0)) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(s.t('sePayNote'), style: tt.bodySmall)),
+      EarlierSessions(state: s, sessions: done),
+      const SizedBox(height: 14),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = _s, tt = Theme.of(context).textTheme;
@@ -641,11 +672,14 @@ class _RequestsPageState extends State<RequestsPage> {
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+                      // what waits for a yes comes first; otherwise the sessions do
+                      if (!_kids.any((r) => r.waitingParent)) ..._sessionPart(context),
                       if (_kids.isNotEmpty) ...[
                         Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('tuKids'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
                         for (final r in _kids) _card(context, r, parent: true),
                         const SizedBox(height: 8),
                       ],
+                      if (_kids.any((r) => r.waitingParent)) ..._sessionPart(context),
                       for (final r in _mine) _card(context, r),
                       if (_mine.isEmpty && _kids.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuNothing'), textAlign: TextAlign.center))),
                     ]),
@@ -668,8 +702,8 @@ class _RequestsPageState extends State<RequestsPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            _Chip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
-            _Chip(_statusText(s, r.status, parent: parent), color: _statusColor(r.status)),
+            SmallChip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
+            SmallChip(_statusText(s, r.status, parent: parent), color: _statusColor(r.status)),
             Text(_day(r.createdAt), style: tt.bodySmall),
           ]),
           line(s.t('tuWithTutor'), r.tutorName),
@@ -837,13 +871,16 @@ mixin _TutorInbox<T extends StatefulWidget> on State<T> {
 
 /// A tutor's Requests place: new ones to answer, the students being taught, and the closed ones.
 class TutorInboxTab extends StatefulWidget {
-  const TutorInboxTab({super.key, required this.state, required this.source, this.changed, this.onWaiting});
+  const TutorInboxTab({super.key, required this.state, required this.source, this.changed, this.onWaiting, this.onSessions});
   final AppState state;
   final TutorSource source;
   final ValueListenable<int>? changed;
 
   /// How many new requests wait for an answer (the number on the bar).
   final void Function(int)? onWaiting;
+
+  /// A session was set here: other places read again.
+  final VoidCallback? onSessions;
   @override
   State<TutorInboxTab> createState() => _TutorInboxTabState();
 }
@@ -851,13 +888,43 @@ class TutorInboxTab extends StatefulWidget {
 class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInboxTab> {
   String _show = 'requested', _busy = '';
   final _notes = <String, TextEditingController>{};
+  /// Null until read, or when the database has not had sessions added yet: nothing about them is then shown.
+  List<TutorSession>? _sessions;
 
   @override
   AppState get app => widget.state;
   @override
   TutorSource get tutors => widget.source;
   @override
-  void loaded() => widget.onWaiting?.call(inbox.where((r) => r.status == 'requested').length);
+  void loaded() {
+    widget.onWaiting?.call(inbox.where((r) => r.status == 'requested').length);
+    _loadSessions();
+  }
+
+  Future<void> _loadSessions() async {
+    final who = app.user;
+    if (who == null) return;
+    try {
+      final all = await widget.source.sessions(who);
+      if (mounted && app.user?.id == who.id) setState(() => _sessions = all?.where((x) => x.asTutor).toList());
+    } catch (_) {
+      // the requests still show; the Schedule place says what went wrong
+    }
+  }
+
+  TutorSession? _nextFor(String requestId) {
+    final now = DateTime.now();
+    return _sessions?.where((x) => x.requestId == requestId && x.coming(now)).firstOrNull;
+  }
+
+  Future<void> _addSession(TutorRequest r) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final accepted = inbox.where((x) => x.status == 'accepted').toList();
+    if (!await showSessionSheet(context, state: app, source: widget.source, accepted: accepted, requestId: r.id, earlier: _sessions ?? const [])) return;
+    sayNow(messenger, app.t('seSaved'));
+    if (!mounted) return;
+    widget.onSessions != null ? widget.onSessions!() : await _loadSessions();
+  }
 
   @override
   void initState() {
@@ -908,7 +975,7 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
     return RefreshIndicator(
       onRefresh: loadInbox,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: _Chip(s.t('sample'), color: _goldInk)),
+        if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: SmallChip(s.t('sample'), color: _goldInk)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 4, children: [
           for (final (id, label) in [('requested', s.t('tuNew')), ('accepted', s.t('tuActive')), ('closed', s.t('tuClosed'))])
@@ -947,8 +1014,8 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            _Chip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
-            if (r.status != 'requested') _Chip(_statusText(s, r.status), color: _statusColor(r.status)),
+            SmallChip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
+            if (r.status != 'requested') SmallChip(_statusText(s, r.status), color: _statusColor(r.status)),
             Text(_day(r.createdAt), style: tt.bodySmall),
           ]),
           line(s.t('tuFrom'), [r.requesterName, role].where((x) => x.isNotEmpty).join(' · ')),
@@ -966,8 +1033,10 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
               OutlinedButton(key: Key('decline-${r.id}'), onPressed: busy ? null : () => _respond(r, 'declined', done: s.t('tuDeclinedToast')), child: Text(s.t('tuDecline'))),
             ]),
           ],
+          if (r.status == 'accepted' && _nextFor(r.id) != null) line(s.t('seNext'), sessionWhen(_nextFor(r.id)!)),
           if (r.status == 'accepted')
             Wrap(spacing: 10, runSpacing: 6, children: [
+              if (_sessions != null) TextButton.icon(key: Key('session-${r.id}'), icon: const Icon(Icons.event_available_outlined), label: Text(s.t('seSet')), onPressed: () => _addSession(r)),
               TextButton.icon(key: Key('talk-${r.id}'), icon: const Icon(Icons.chat_bubble_outline), label: Text(s.t('tuMessages')),
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ThreadPage(state: s, source: widget.source, request: r)))),
               TextButton(key: Key('finish-${r.id}'), onPressed: busy ? null : () => _sure(r, 'completed', s.t('tuFinishAsk'), s.t('tuFinish')), child: Text(s.t('tuFinish'))),
@@ -1015,7 +1084,7 @@ class _TutorChatsTabState extends State<TutorChatsTab> with _TutorInbox<TutorCha
     return RefreshIndicator(
       onRefresh: loadInbox,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: _Chip(s.t('sample'), color: _goldInk)),
+        if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: SmallChip(s.t('sample'), color: _goldInk)),
         const SizedBox(height: 8),
         if (loading)
           const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))

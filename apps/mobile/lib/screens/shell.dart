@@ -352,7 +352,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         return ReportsTab(state: s, live: _liveTeacher, demo: _demoTeacher, openSite: _openPage);
       case BarKind.schedule:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
-        return ScheduleTab(state: s, live: _liveDiary, demo: _demoDiary, openSite: _openPage);
+        return ScheduleTab(state: s, live: _liveDiary, demo: _demoDiary, tutors: _tutorSource, openSite: _openPage, changed: _tutorsChanged, onSessions: () => _tutorsChanged.value++);
       case BarKind.roster:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return PeopleTab(state: s, live: _liveRoster, demo: _demoRoster, openSite: _openPage);
@@ -367,7 +367,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         return TutorsTab(state: s, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, changed: _tutorsChanged, onWaiting: (n) => _badge('tutors', n));
       case BarKind.inbox:
         if (!_visited.contains(i)) return const SizedBox.shrink();
-        return TutorInboxTab(state: s, source: _tutorSource, changed: _tutorsChanged, onWaiting: (n) => _badge('requests', n));
+        return TutorInboxTab(state: s, source: _tutorSource, changed: _tutorsChanged, onWaiting: (n) => _badge('requests', n), onSessions: () => _tutorsChanged.value++);
       case BarKind.chats:
         if (!_visited.contains(i)) return const SizedBox.shrink();
         return TutorChatsTab(state: s, source: _tutorSource, changed: _tutorsChanged);

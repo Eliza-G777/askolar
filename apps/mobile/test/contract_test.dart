@@ -19,6 +19,12 @@ void main() {
     }
   });
 
+  test('a tutoring session has the limits the database enforces', () {
+    final r = rules['sessions'] as Map<String, dynamic>;
+    expect([sessionMinMinutes, sessionMaxMinutes, sessionMaxFeeMinor, sessionMaxDaysAhead, sessionMaxNote],
+        [r['minMinutes'], r['maxMinutes'], r['maxFeeMinor'], r['maxDaysAhead'], r['maxNote']]);
+  });
+
   test('a competition is soon, open or past as on the website', () {
     final now = DateTime(2026, 6, 1, 12);
     for (final e in list('competitionPhase', 'examples')) {

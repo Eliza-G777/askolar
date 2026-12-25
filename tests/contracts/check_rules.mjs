@@ -81,6 +81,12 @@ if (tabs) {
   ok(!off.length, 'the website shows each kind of person the same places' + (off.length ? ' — ' + off.join('; ') : ''));
 }
 
+/* ---------- a tutoring session's limits: the database refuses the rest ---------- */
+const sessionSql = walk('backend/supabase/migrations', /\.sql$/).sort().map(read).filter(t => t.includes('function public.schedule_session(')).pop() || '';
+const S = RULES.sessions;
+ok([`p_minutes not between ${S.minMinutes} and ${S.maxMinutes} `, `not between 0 and ${S.maxFeeMinor} `, `interval '${S.maxDaysAhead} days'`, `'')), ${S.maxNote})`].every(x => sessionSql.includes(x)),
+  'the database refuses a session outside the shared limits');
+
 /* ---------- one data layer ---------- */
 const asks = /\.from\('[a-z_]+'\)|\.rpc\('[a-z_0-9]+'/;
 const matches = (file, rule) => new RegExp('^' + rule.replace(/[.]/g, '\\.').replace(/\*/g, '[^/]*') + '$').test(file);

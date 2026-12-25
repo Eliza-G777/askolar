@@ -541,6 +541,9 @@ class ReportCardData {
 }
 
 /// A child linked to a parent account (from `my_family`).
+/// "ETB 600", or "ETB 12.50" when there are santim.
+String money(int minor, [String currency = 'ETB']) => '$currency ${minor % 100 == 0 ? minor ~/ 100 : (minor / 100).toStringAsFixed(2)}';
+
 /// One payment for a tutor course place: mine, or one for a child of mine.
 class Payment {
   const Payment({required this.id, this.course = '', this.student = '', this.amountMinor = 0, this.currency = 'ETB', this.way = 'manual', this.status = 'pending', this.at});
@@ -549,8 +552,7 @@ class Payment {
   /// When it was paid, or when it was started if it was not.
   final DateTime? at;
 
-  /// "ETB 600", or "ETB 12.50" when there are santim.
-  String get amount => '$currency ${amountMinor % 100 == 0 ? amountMinor ~/ 100 : (amountMinor / 100).toStringAsFixed(2)}';
+  String get amount => money(amountMinor, currency);
 
   factory Payment.fromRow(Map<String, dynamic> r) => Payment(
         id: '${r['id'] ?? ''}', course: '${r['course_title'] ?? ''}', student: '${r['student'] ?? ''}', amountMinor: (r['amount_minor'] as num?)?.toInt() ?? 0,
@@ -905,4 +907,50 @@ class RequestDraft {
   const RequestDraft({required this.tutorId, required this.subject, required this.mode, this.area = '', this.learnerName = '', this.learnerGrade = '', this.times = '', this.message = '', this.agree = false});
   final String tutorId, subject, mode, area, learnerName, learnerGrade, times, message;
   final bool agree;
+}
+
+/// What the database accepts for a session (packages/contracts/rules.json holds the same numbers).
+const sessionMinMinutes = 15, sessionMaxMinutes = 240, sessionMaxFeeMinor = 10000000, sessionMaxDaysAhead = 180, sessionMaxNote = 300;
+
+/// One tutoring session on an accepted request (from `my_sessions`). The fee is written when it is set and is never edited:
+/// a wrong one is cancelled and set again.
+class TutorSession {
+  const TutorSession({required this.id, required this.requestId, required this.startsAt, this.minutes = 60, this.feeMinor = 0, this.currency = 'ETB',
+      this.status = 'scheduled', this.note = '', this.subject = '', this.mode = 'online', this.asTutor = false, this.withName = '', this.childName = ''});
+  final String id, requestId, currency, status, note, subject, mode;
+  /// The other side: the learner's family for a tutor, the tutor for a family.
+  final String withName;
+  /// Filled when a parent looks at a child's session.
+  final String childName;
+  final DateTime startsAt;
+  final int minutes, feeMinor;
+  final bool asTutor;
+
+  DateTime get endsAt => startsAt.add(Duration(minutes: minutes));
+  bool get scheduled => status == 'scheduled';
+  /// Still to happen, or happening now.
+  bool coming(DateTime now) => scheduled && endsAt.isAfter(now);
+  /// A tutor may mark it done once it has started.
+  bool started(DateTime now) => !startsAt.isAfter(now);
+  String get fee => money(feeMinor, currency);
+
+  TutorSession copyWith({String? status}) => TutorSession(id: id, requestId: requestId, startsAt: startsAt, minutes: minutes, feeMinor: feeMinor, currency: currency,
+      status: status ?? this.status, note: note, subject: subject, mode: mode, asTutor: asTutor, withName: withName, childName: childName);
+
+  /// Null when the row has no readable time.
+  static TutorSession? fromJson(Map<String, dynamic> j) {
+    final at = DateTime.tryParse('${j['starts_at'] ?? ''}')?.toLocal();
+    if (at == null) return null;
+    return TutorSession(id: '${j['id'] ?? ''}', requestId: '${j['request_id'] ?? ''}', startsAt: at, minutes: (j['minutes'] as num?)?.toInt() ?? 60,
+        feeMinor: (j['fee_minor'] as num?)?.toInt() ?? 0, currency: '${j['currency'] ?? 'ETB'}', status: '${j['status'] ?? 'scheduled'}', note: '${j['note'] ?? ''}',
+        subject: '${j['subject'] ?? ''}', mode: '${j['mode'] ?? 'online'}', asTutor: j['as_tutor'] == true, withName: '${j['with'] ?? ''}', childName: '${j['child'] ?? ''}');
+  }
+}
+
+/// What a tutor writes when setting a session (the database checks it all again).
+class SessionDraft {
+  const SessionDraft({required this.requestId, required this.start, this.minutes = 60, this.feeMinor = 0, this.note = ''});
+  final String requestId, note;
+  final DateTime start;
+  final int minutes, feeMinor;
 }
