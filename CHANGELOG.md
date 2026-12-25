@@ -12,6 +12,7 @@
 - **A speed test for real phones:** `/speedtest.html` times the site from the visitor's own phone (page, a download, the database) in three languages and gives a result to copy. The service worker lets its requests through, so an installed phone is timed on the network and not on its cache.
 - **Less network on each visit:** the phone's language is written to the account only when it differs from what was last written, not on every load. The Marking and Requests badges are now head-only counts instead of downloading every submission (answer text included) and every request.
 - **Migrations workflow:** a push no longer fails when no staging database is set up; a manual run still says so.
+- **Two small indexes for you to apply** (`20270104120000_askolar_speed_unread.sql`): unread notifications and unmarked work. The speed-hardening migration already indexes every foreign key, so the other gaps the baseline listed close when you apply that one.
 - **Tests:** `regression_speedtest.py`, `regression_langsync.py` and `regression_badges.py` (the badge test also checks the exact live queries against a recording stand-in for supabase-js).
 
 **Phase 1, part (c): notifications in your language, with settings, and "open on a computer".** Migration `20270101120000_askolar_notifications_v2.sql` (for the owner to apply; not run on any live project).

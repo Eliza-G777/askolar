@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (29 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (30 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 93.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -8959,6 +8959,18 @@ revoke execute on function public.search_all(text, text[], int) from public;
 grant execute on function public.search_all(text, text[], int) to anon, authenticated, service_role;
 
 notify pgrst, 'reload schema';
+
+-- >>> 20270104120000_askolar_speed_unread.sql
+-- =====================================================================
+-- Askolar: two small indexes for two numbers the site and the app ask for all the time. New file, safe to run again.
+-- No data and no rule changes.
+--  * The bell's unread count reads only unread rows of notifications, a table that only grows.
+--  * The teacher's "Marking" badge counts only unmarked submissions, a thin slice of all the work ever handed in.
+-- A partial index holds just that slice, so it stays small while the table grows.
+-- Production note: creating an index briefly blocks writes to that table. Run it at a quiet time.
+-- =====================================================================
+create index if not exists notifications_unread on public.notifications (user_id) where read_at is null;
+create index if not exists submissions_ungraded on public.submissions (assignment_id) where grade is null;
 
 -- Check: this should say 93.
 select count(*) as tables_found from information_schema.tables
