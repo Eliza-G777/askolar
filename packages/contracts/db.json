@@ -4470,6 +4470,15 @@
     "definer": true
    }
   ],
+  "my_course_fees": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_course_places": [
    {
     "args": [],

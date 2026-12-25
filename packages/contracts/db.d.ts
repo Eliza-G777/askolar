@@ -266,6 +266,7 @@ export interface FunctionArgs {
   my_competition_awards: Record<string, never>;
   my_competition_clubs: Record<string, never>;
   my_competition_team: { p_comp: string };
+  my_course_fees: Record<string, never>;
   my_course_places: Record<string, never>;
   my_entry_rows: { p_comp: string };
   my_family: Record<string, never>;
