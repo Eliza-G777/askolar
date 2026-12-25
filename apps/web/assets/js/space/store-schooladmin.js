@@ -64,6 +64,8 @@ const live = s => {
     async unlinkFamily(guardianId, studentId) { await rpc('unlink_family', { p_guardian: guardianId, p_student: studentId }); },
     async myFamily() { return rpc('my_family'); },
     async childOverview(id) { return rpc('child_overview', { p_student: id }); },
+    // a parent's School screen (notices and coming public events); null while the database does not have the function yet
+    async familySchool() { try { return await rpc('family_school', { p_limit: 10 }); } catch (e) { if (/PGRST202|does not exist|schema cache/i.test(String(e && e.message))) return null; throw e; } },
     async listEvents(schoolId, from) { let x = sb().from('school_events').select('*').eq('school_id', schoolId).order('starts_on'); if (from) x = x.or(`starts_on.gte.${from},ends_on.gte.${from}`); return q(x); },
     async saveEvent(e) { const f = eventOk(e); if (e.id) await q(sb().from('school_events').update(f).eq('id', e.id)); else await q(sb().from('school_events').insert({ ...f, school_id: e.school_id })); },
     async deleteEvent(id) { await q(sb().from('school_events').delete().eq('id', id)); },
@@ -171,6 +173,13 @@ const demo = s => {
       const sname = id => ((db().schools || []).find(x => x.id === schoolOf(U(id))) || (schoolOf(U(id)) ? STEM.DEMO_SCHOOL : {})).name || null;
       return { children: T().guardianships.filter(g => g.guardian_id === u.id && g.status === 'active').map(g => U(g.student_id)).filter(x => x.id).map(c => ({ id: c.id, full_name: c.full_name, grade: c.grade, school: sname(c.id), section: sec(c.id) })),
         parents: T().guardianships.filter(g => g.student_id === u.id && g.status === 'active').map(g => U(g.guardian_id)).filter(x => x.id).map(p => ({ id: p.id, full_name: p.full_name })) }; }),
+    familySchool: () => run(() => { const u = need(), by = new Map(), day = iso(Date.now());
+      T().guardianships.filter(g => g.guardian_id === u.id && g.status === 'active').map(g => U(g.student_id)).forEach(k => { const sid = k.id && schoolOf(k); if (sid) by.set(sid, [...(by.get(sid) || []), String(k.full_name || '').split(' ')[0]]); });
+      const sids = [...by.keys()], school = id => (db().schools || []).find(x => x.id === id) || STEM.DEMO_SCHOOL || {};
+      const newsSchool = n => n.school_id === undefined || n.school_id === 'school-1' ? (STEM.DEMO_SCHOOL || {}).id || 'school-1' : n.school_id;
+      return { schools: sids.map(id => ({ id, name: school(id).name || '', slug: school(id).slug || '', children: by.get(id).sort().join(', ') })).sort((a, b) => a.name.localeCompare(b.name)),
+        notices: (db().news || []).filter(n => sids.includes(newsSchool(n))).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 10),
+        events: T().school_events.filter(e => sids.includes(e.school_id) && e.public && (e.ends_on || e.starts_on) >= day).sort((a, b) => a.starts_on.localeCompare(b.starts_on)).slice(0, 20) }; }),
     childOverview: id => run(() => { if (!guardianOf(id)) throw new Error('Not linked to this child'); const st = U(id), since = iso(Date.now() - 30 * 864e5);
       const exams = (db().attempts || []).filter(a => a.user_id === id).sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at))).slice(0, 5).map(a => ({ title: ((db().exams || []).find(e => e.id === a.exam_id) || {}).title || 'Exam', percent: a.percent, passed: a.passed, at: a.submitted_at }));
       return { student: { id, full_name: st.full_name, grade: st.grade, school: (schoolOf(st) ? (((db().schools || []).find(x => x.id === schoolOf(st))) || STEM.DEMO_SCHOOL).name : null) },

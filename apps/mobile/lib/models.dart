@@ -180,6 +180,36 @@ class SchoolEvent {
   }
 }
 
+/// A notice a school posted (a public news item of one school).
+class SchoolNotice {
+  const SchoolNotice({required this.id, required this.title, this.body = '', this.link = '', this.date, this.schoolId = ''});
+  final String id, title, body, link, schoolId;
+  final DateTime? date;
+
+  factory SchoolNotice.fromJson(Map<String, dynamic> j) => SchoolNotice(
+        id: '${j['id']}', title: '${j['title'] ?? ''}', body: '${j['body'] ?? ''}', link: '${j['link'] ?? ''}',
+        date: DateTime.tryParse('${j['date'] ?? ''}'), schoolId: '${j['school_id'] ?? ''}');
+}
+
+/// A parent's School screen: the schools of the linked children, their newest notices and coming public events.
+class FamilySchool {
+  const FamilySchool({this.schools = const [], this.notices = const [], this.events = const []});
+  final List<({String id, String name, String children})> schools;
+  final List<SchoolNotice> notices;
+  final List<SchoolEvent> events;
+
+  factory FamilySchool.fromJson(Map<String, dynamic> j) {
+    List<Map<String, dynamic>> rows(String k) => [for (final x in (j[k] as List? ?? const [])) (x as Map).cast<String, dynamic>()];
+    return FamilySchool(
+      schools: [for (final s in rows('schools')) (id: '${s['id']}', name: '${s['name'] ?? ''}', children: '${s['children'] ?? ''}')],
+      notices: [for (final n in rows('notices')) SchoolNotice.fromJson(n)],
+      events: [for (final e in rows('events')) SchoolEvent.fromRow(e)],
+    );
+  }
+
+  String schoolName(String id) => schools.where((s) => s.id == id).map((s) => s.name).firstOrNull ?? '';
+}
+
 /// One day of the person's own attendance record. Only a teacher can write these, through the database's own function.
 class AttendanceDay {
   const AttendanceDay({required this.day, required this.status, this.note = ''});

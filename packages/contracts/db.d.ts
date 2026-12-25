@@ -189,6 +189,7 @@ export interface FunctionArgs {
   end_classroom: { p_lesson: string };
   enter_competition: { p_comp: string; p_for?: string; p_club?: string };
   entry_begun: { e: string };
+  family_school: { p_limit?: number };
   finish_competition: { p_comp: string };
   finish_signup: { p_code: string };
   gen_class_code: Record<string, never>;

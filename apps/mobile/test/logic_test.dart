@@ -247,7 +247,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests', 'tutor-inbox'};
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests', 'tutor-inbox', 'family-school'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
@@ -279,6 +279,7 @@ void routeTests() {
       expect(l('#my/home/notifications').app, 'notifications');
       expect(l('#my/home/settings').app, 'account');
       expect(l('#my/family/child').app, 'learn');
+      expect(l('#my/family/school').app, 'family-school');
       expect(l('#my/academy/calendar').view, 'calendar');
       expect(l('#my/academy/reportcards').view, 'reports');
       expect(l('#my/tutors/places').app, isNull);
@@ -676,7 +677,7 @@ void noticeTests() {
       final got = await src.load(mum);
       expect(got.map((n) => n.title), contains('Liya: an assignment was marked'));
       expect(got.map((n) => n.title), isNot(contains('Your assignment was marked')));
-      expect(got.where((n) => !n.read).every((n) => n.link == '#my/family'), isTrue);
+      expect(got.where((n) => !n.read).map((n) => n.link).toSet(), {'#my/family', '#my/family/school'});
       await src.markRead(mum);
       expect((await src.load(mum)).where((n) => !n.read), isEmpty);
       expect((await src.load(me)).where((n) => !n.read).length, 2);   // the student's are untouched

@@ -49,8 +49,8 @@ Facts that shape every journey (verified):
 
 | # | Who | Where | Table / function | Notification | Missing today |
 |---|---|---|---|---|---|
-| 1 | School admin posts | W (the Notices page) | `news` (`school_id`) | **none today**: no trigger on `news` | A trigger or function that notifies the school's students and linked parents (Phase 3). |
-| 2 | Student and parent read in their language | A | `notifications` | text stored in one language | New `profiles.lang` and `notifications.template` + `params`, so each device shows the reader's language. |
+| 1 | School admin posts | W (the Notices page) | `news` (`school_id`) | `school.news` to students and linked parents (`20270108120000`) | Done, once the owner applies the migration. |
+| 2 | Student and parent read in their language | A, W | `notifications` with a template | the reader's language | Done. A parent's notice opens the app's School screen (`#my/family/school`). |
 | 3 | Admin sees who read it | W, A | new `notice_reads`, `notice_read_counts(notice)` | | New. |
 
 ## 5. Competition, from poster to certificate
@@ -71,7 +71,7 @@ Facts that shape every journey (verified):
 |---|---|---|---|---|---|
 | 1 | Downloads the app, signs up as a parent | A+W | `signup.mjs`, Supabase sign-up | | The app has sign-in only. |
 | 2 | Links a child with a code | A | `use_family_code` (exists, in the Family tab) | | |
-| 3 | Sees school, classes, today's attendance | A | `my_family`, `child_overview` | | "Today" is part of 30 days; school notices are missing (journey 4). |
+| 3 | Sees school, classes, today's attendance | A | `my_family`, `child_overview`, `family_school` | | "Today" is part of 30 days. School notices and events are on the School screen. |
 
 ## 7. New tutor
 

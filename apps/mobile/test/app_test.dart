@@ -7,6 +7,7 @@ import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/family.dart';
+import 'package:askolar_mobile/screens/family_school.dart';
 import 'package:askolar_mobile/screens/tutors.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
@@ -111,6 +112,12 @@ class FakeSharer implements ShareTool {
 class OneChild extends DemoFamily {
   @override
   Future<List<Child>> children() async => [(await super.children()).first];
+}
+
+/// A database that does not have the school function yet.
+class NoSchoolYet extends DemoFamily {
+  @override
+  Future<FamilySchool?> school() async => null;
 }
 
 /// The real bundled list, read from the app's own asset file.
@@ -1112,7 +1119,7 @@ void main() {
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
     expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
-    await boot(t, await makeState(user: person('parent')));
+    await boot(t, await makeState(user: person('teacher')));   // a teacher without a school: the public list of schools
     await t.tap(find.text('School').last);
     await t.pumpAndSettle();
     expect(find.text('site:https://askolar.netlify.app/#schools'), findsOneWidget);
@@ -1552,8 +1559,8 @@ void main() {
       expect(find.text('Find a tutor'), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('share-page')));
       expect(sharer.shared, ['Tutors\nhttps://askolar.netlify.app/#tutors']);
-      final parent = await makeState(user: person('parent'))..sharer = sharer;
-      await boot(t, parent);                              // a parent's School place is a public website page
+      final teacher = await makeState(user: person('teacher'))..sharer = sharer;
+      await boot(t, teacher);                             // without a school, a teacher's School place is a public website page
       await t.tap(find.text('School').last);
       await t.pumpAndSettle();
       await tapVisible(t, find.byKey(const Key('share-page')));
@@ -1591,6 +1598,48 @@ void main() {
 
     test('the share phrases are in all three languages', () {
       for (final k in ['shareLabel', 'shareNone', 'shareFailed']) { expect(hasAllLanguages(k), isTrue, reason: 'missing a language for $k'); }
+    });
+  });
+
+  group('a parent\'s School place', () {
+    const tigist = Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
+
+    testWidgets('shows the children\'s school, its notices and what is coming up, in the app', (t) async {
+      final st = await makeState();
+      st.user = tigist;
+      await boot(t, st);
+      await t.tap(find.text('School').last);
+      await t.pumpAndSettle();
+      expect(find.textContaining('site:'), findsNothing);   // the app's own screen
+      expect(find.text('Tana Demo Secondary School'), findsOneWidget);
+      expect(find.text('Liya, Yared'), findsOneWidget);
+      expect(find.text('Semester 1 courses are open'), findsOneWidget);
+      await t.scrollUntilVisible(find.text('Science fair'), 200, scrollable: find.byType(Scrollable).last);
+      expect(find.text('Science fair'), findsOneWidget);
+    });
+
+    testWidgets('a school notice opens the School place', (t) async {
+      final st = await makeState();
+      st.user = tigist;
+      await boot(t, st);
+      await t.tap(find.byTooltip('Notifications'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('New notice from Tana Demo Secondary School'));
+      await t.pumpAndSettle();
+      expect(find.byType(SchoolTab), findsOneWidget);
+      expect(find.text('Semester 1 courses are open'), findsOneWidget);
+    });
+
+    testWidgets('while the database cannot answer yet, the screen offers the website page instead', (t) async {
+      final st = await makeState();
+      st.user = tigist;
+      await boot(t, st, family: NoSchoolYet());
+      await t.tap(find.text('School').last);
+      await t.pumpAndSettle();
+      expect(find.text('School notices open on the website for now.'), findsOneWidget);
+      await t.tap(find.text('Open'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('/#my/family'), findsOneWidget);
     });
   });
 

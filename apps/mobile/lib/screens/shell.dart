@@ -18,6 +18,7 @@ import 'compete.dart';
 import 'home.dart';
 import 'labs.dart';
 import 'family.dart';
+import 'family_school.dart';
 import 'learn.dart';
 import 'notices.dart';
 import 'search.dart';
@@ -264,6 +265,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         toRoot();
         _goKey('tutors');
         if (l.app == 'tutor-requests' && canAsk(widget.state.user)) _pushTutors(RequestsPage(state: widget.state, source: _tutorSource, openSite: _openPage));
+      case 'family-school':
+        // Only a parent has the app's own School screen; anyone else gets the website's page.
+        if (_indexOf('school') < 0 || _items[_indexOf('school')].kind != BarKind.school) return _openPage(l.hash, title.isEmpty ? widget.state.t('barSchool') : title);
+        toRoot();
+        _goKey('school');
       case 'tutor-inbox':
         // Only a tutor has the app's own requests screen; anyone else gets the website's page.
         if (_indexOf('requests') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barRequests') : title);
@@ -297,6 +303,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         return _learnTab();
       case BarKind.family:
         return FamilyTab(state: s, live: _liveFamily, demo: _demoFamily);
+      case BarKind.school:
+        if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
+        return SchoolTab(state: s, live: _liveFamily, demo: _demoFamily, openSite: _openPage, openLink: _openLink);
       case BarKind.classes:
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.compete:

@@ -101,6 +101,17 @@ async def main():
             await pg.evaluate(f"STEM.store.gradeSubmission('{told['sub']}', {mark}, 'Good')"); await pg.wait_for_timeout(300)
             got = await pg.evaluate("id => { const k = Object.keys(localStorage).find(x => x.startsWith('dscDemoDB')); return JSON.parse(localStorage.getItem(k)).notifications.filter(n => n.user_id === id && n.kind === 'family.mark').map(n => n.title); }", told['parent'])
             check(got == [f"{told['first']}: an assignment was marked"], f'the parent is told once, by first name ({got})')
+
+            # the school posts a notice: the parent is told, and the Family page shows it with what is coming up
+            await pg.evaluate("STEM.store.saveNews({ title: 'Sports day on Friday', body: 'Bring water.' })"); await pg.wait_for_timeout(300)
+            got = await pg.evaluate("id => { const k = Object.keys(localStorage).find(x => x.startsWith('dscDemoDB')); return JSON.parse(localStorage.getItem(k)).notifications.filter(n => n.user_id === id && n.kind === 'school.news').map(n => n.body + ' ' + n.link); }", told['parent'])
+            check(got == ['Sports day on Friday #my/family/school'], f'the parent is told of the school notice ({got})')
+            await logout()
+            await login('almazk2', 'parent-2026')
+            await go('my/family/school', 1300)
+            check(pg.url.endswith('#my/family'), 'the notice address opens the Family page')
+            text = await pg.inner_text('body')
+            check('School notices' in text and 'Sports day on Friday' in text and 'Coming up' in text, 'the Family page shows the school notices and what is coming up')
             await logout()
 
         # a new Google account: chooses a role, then lands in its space with no product picker

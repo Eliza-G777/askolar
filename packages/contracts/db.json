@@ -3399,6 +3399,19 @@
     "definer": false
    }
   ],
+  "family_school": [
+   {
+    "args": [
+     "p_limit"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "finish_competition": [
    {
     "args": [

@@ -253,6 +253,21 @@ const demoTriggers = s => {
     const first = String((((db().users || []).find(u => u.id === x.user_id) || {}).full_name) || '').trim().split(/\s+/)[0];
     (db().guardianships || []).filter(g => g.student_id === x.user_id && g.status === 'active').forEach(g => STEM.demoNotify(g.guardian_id, 'family.mark', first + ': an assignment was marked', asg ? asg.title : '', '#my/family')); });
   wrap('savePost', ([p], id, before) => { if (p.id) return; const c = (db().classes || []).find(x => x.id === p.class_id); (db().class_members || []).filter(m => m.class_id === p.class_id && m.role === 'student' && m.user_id !== (me() || {}).id).forEach(m => STEM.demoNotify(m.user_id, 'class.post', 'New in ' + (c ? c.name : 'your class'), p.title || String(p.body || '').slice(0, 200), '#class-' + p.class_id)); });
+  // a school's new notice reaches its students and their linked parents, once each and not the writer
+  wrap('saveNews', ([n], r, before) => {
+    if (n && n.id && (before.news || []).some(x => x.id === n.id)) return;
+    const had = new Set((before.news || []).map(x => x.id));
+    (db().news || []).filter(x => !had.has(x.id)).forEach(x => {
+      const sid = x.school_id === 'school-1' ? (STEM.DEMO_SCHOOL || {}).id || 'school-1' : x.school_id;
+      if (!sid) return;
+      const school = (db().schools || []).find(y => y.id === sid) || (STEM.DEMO_SCHOOL || {});
+      const students = (db().users || []).filter(u => u.role === 'student' && s._space.schoolOf(u) === sid).map(u => u.id);
+      const to = new Map(students.map(id => [id, '#my/school/notices']));
+      (db().guardianships || []).filter(g => g.status === 'active' && students.includes(g.student_id)).forEach(g => { if (!to.has(g.guardian_id)) to.set(g.guardian_id, '#my/family/school'); });
+      to.delete((me() || {}).id);
+      to.forEach((link, id) => STEM.demoNotify(id, 'school.news', 'New notice from ' + (school.name || 'your school'), x.title, link));
+    });
+  });
   wrap('markSubmission', ([id, score, passed]) => { const x = (db().challenge_submissions || []).find(y => y.id === id); if (!x) return; const ch = (db().challenges || []).find(c => c.id === x.challenge_id); STEM.demoNotify(x.user_id, 'challenge.marked', passed ? 'Challenge passed' : 'Challenge marked', ch ? ch.title : '', ch ? '#class-' + ch.class_id : ''); });
   wrap('manageUsers', ([body], r, before) => {
     if (!body || body.action !== 'role') return; const old = (before.users || []).find(u => u.id === body.user_id), now = db().users.find(u => u.id === body.user_id); if (!old || !now || old.role === now.role) return;

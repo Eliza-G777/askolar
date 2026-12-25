@@ -99,7 +99,7 @@ Object.assign(STEM.i18n.dicts.om, {
   'Decline': 'Didi', 'All clubs': 'Kilaboowwan hunda', 'Anyone at the school can join': 'Nama mana barumsaa sanaa kamiyyuu makamuu ni danda’a',
   'Ask to join': 'Makamuuf gaafadhu', 'Asked to join': 'Makamuuf gaafattaniirtu', 'Asked. A club leader will answer.': 'Gaafatameera. Geggeessaan kilaboo ni deebisa.',
   'Be kind and safe': 'Gaarii fi eeggannoo qabaadhu', 'Close replies': 'Deebii cufi', 'Club leaders and teachers check posts.': 'Geggeessitoonni kilaboo fi barsiisonni barreeffama ni ilaalu.',
-  'Clubs at other schools and open groups': 'Kilaboowwan mana barumsaa biroo fi gareewwan banaa', 'Coming up': 'Kan dhufan', 'Delete this post and its replies?': 'Barreeffama kana fi deebii isaa haquu?',
+  'Clubs at other schools and open groups': 'Kilaboowwan mana barumsaa biroo fi gareewwan banaa', 'Coming up': 'Kan dhufan', 'School notices': 'Beeksisa mana barumsaa', 'Nothing planned yet.': 'Hamma ammaatti wanti karoorfame hin jiru.', 'No notices yet.': 'Hamma ammaatti beeksisni hin jiru.', 'Delete this post and its replies?': 'Barreeffama kana fi deebii isaa haquu?',
   'Delete this reply?': 'Deebii kana haquu?', 'Do not write phone numbers, email addresses or where someone lives.': 'Lakkoofsa bilbilaa, teessoo imeelii yookaan bakka nama tokko jiraatu hin barreessin.', 'Edit the club': 'Kilaboo gulaali',
   'Edit your post': 'Barreeffama kee gulaali', 'Everyone, also visitors': 'Hundi, daawwattootnis', 'Find a club': 'Kilaboo barbaadi',
   'Find a club →': 'Kilaboo barbaadi →', 'For students and teachers of any school': 'Barattootaa fi barsiisota mana barumsaa kamiif', 'Hide this?': 'Kana dhoksuu?',
@@ -224,6 +224,6 @@ Object.assign(STEM.i18n.dicts.om, {
   'That request was already answered': 'Gaaffiin sun duraan deebii argateera',
   'This tutor is not taking new students now': 'Barsiisaan kun amma barattoota haaraa hin fudhatu',
 });
-STEM.OM_PATTERNS.push([/^(.+) asks for a tutor$/, 'Gaaffii barsiisaa kan $1'], [/^(.+): an assignment was marked$/, '$1: hojiin sirreeffameera'], [/^Your request to (.+) was sent\.$/, 'Gaaffiin kee gara $1 ergameera.'], [/^Your request to (.+) was not sent\.$/, 'Gaaffiin kee gara $1 hin ergamne.']);
+STEM.OM_PATTERNS.push([/^(.+) asks for a tutor$/, 'Gaaffii barsiisaa kan $1'], [/^New notice from (.+)$/, 'Beeksisa haaraa $1 irraa'], [/^(.+): an assignment was marked$/, '$1: hojiin sirreeffameera'], [/^Your request to (.+) was sent\.$/, 'Gaaffiin kee gara $1 ergameera.'], [/^Your request to (.+) was not sent\.$/, 'Gaaffiin kee gara $1 hin ergamne.']);
 STEM.OM_PATTERNS.push([/^(\d+) payments? to confirm$/, 'Kaffaltiiwwan mirkaneessuu qabdu $1'], [/^Fee for (.+)$/, 'Kaffaltii $1 f'], [/^(\d+) in the room$/, 'Kutaa keessa $1']);
 })();

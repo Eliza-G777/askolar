@@ -268,7 +268,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
         ],
       _View.calendar => [
           if (w.coming(now).isEmpty) EmptyNote(s.t('noEvents')),
-          for (final e in w.coming(now)) _EventCard(state: s, event: e),
+          for (final e in w.coming(now)) SchoolEventCard(state: s, event: e),
         ],
       _View.attendance => [
           if (w.attendance.isEmpty) EmptyNote(s.t('noAttendance')) else ...[
@@ -767,8 +767,8 @@ String _day(DateTime d) {
   return '${d.day} ${m[d.month - 1]}';
 }
 
-class _EventCard extends StatelessWidget {
-  const _EventCard({required this.state, required this.event});
+class SchoolEventCard extends StatelessWidget {
+  const SchoolEventCard({super.key, required this.state, required this.event});
   final AppState state;
   final SchoolEvent event;
   @override

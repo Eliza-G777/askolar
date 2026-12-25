@@ -10,6 +10,8 @@ enum BarKind {
   learn,
   /// A parent's children.
   family,
+  /// A parent's School: the children's schools' notices and events.
+  school,
   /// A teacher's classes and what is waiting to be marked.
   classes,
   /// The competitions list.
@@ -91,7 +93,7 @@ List<BarItem> barFor(Profile? u) {
         _home,
         const BarItem('family', BarKind.family, Icons.family_restroom_outlined, Icons.family_restroom),
         _tutors,
-        _site('school', Icons.account_balance_outlined, Icons.account_balance, '#schools'),
+        const BarItem('school', BarKind.school, Icons.account_balance_outlined, Icons.account_balance, route: '#my/family'),
         _me,
       ];
     case BarRole.teacher:

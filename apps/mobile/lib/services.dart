@@ -633,7 +633,7 @@ class DemoNotices implements NoticeSource {
     // A parent's notices are about their child, by first name, and open the Family place.
     _family = [
       AppNotice(id: 'p1', title: 'Liya: an assignment was marked', body: 'Vectors quiz', link: '#my/family', at: _now.subtract(const Duration(hours: 3))),
-      AppNotice(id: 'p2', title: 'A report card is ready', body: 'Liya T. · Term 1', link: '#my/family', at: _now.subtract(const Duration(days: 1))),
+      AppNotice(id: 'p2', title: 'New notice from Tana Demo Secondary School', body: 'Semester 1 courses are open', link: '#my/family/school', at: _now.subtract(const Duration(days: 1))),
       AppNotice(id: 'p3', title: 'Welcome to Askolar', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
     ];
   }
@@ -786,6 +786,8 @@ abstract class FamilySource {
   Future<ReportCardData?> reportCard(Child c, String termId);
   /// Links a child with a family code the child (or their school) made. Returns the child's name.
   Future<String> link(String code);
+  /// The children's schools' notices and events; null while the database cannot answer yet.
+  Future<FamilySchool?> school();
 }
 
 class LiveFamily implements FamilySource {
@@ -821,6 +823,17 @@ class LiveFamily implements FamilySource {
       throw ActionFailure(e.message);
     }
   }
+
+  @override
+  Future<FamilySchool?> school() async {
+    try {
+      final r = await _c.rpc('family_school', params: {'p_limit': 10});
+      return FamilySchool.fromJson((r as Map).cast<String, dynamic>());
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST202') return null;   // the database does not have the function yet
+      rethrow;
+    }
+  }
 }
 
 /// Labelled sample data, kept in memory only, for the app when it is not connected.
@@ -835,6 +848,22 @@ class DemoFamily implements FamilySource {
   bool get isDemo => true;
   @override
   Future<List<Child>> children() async => List.of(_kids);
+
+  @override
+  Future<FamilySchool?> school() async {
+    DateTime d(int days) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: days));
+    return FamilySchool(
+      schools: const [(id: 'demo-school', name: 'Tana Demo Secondary School', children: 'Liya, Yared')],
+      notices: [
+        SchoolNotice(id: 'sn1', title: 'Semester 1 courses are open', body: 'Every course has its syllabus and first assignment online. Read the syllabus before the first class.', date: d(-1), schoolId: 'demo-school'),
+        SchoolNotice(id: 'sn2', title: 'Parents day next week', body: 'Come and meet the homeroom teachers.', date: d(-4), schoolId: 'demo-school'),
+      ],
+      events: [
+        SchoolEvent(id: 'se1', title: 'Science fair', kind: 'event', startsOn: d(14), details: 'Families are welcome from 14:00.'),
+        SchoolEvent(id: 'se2', title: 'Mid-term exams', kind: 'exam', startsOn: d(24), endsOn: d(28)),
+      ],
+    );
+  }
 
   @override
   Future<ChildOverview> overview(Child c) async {

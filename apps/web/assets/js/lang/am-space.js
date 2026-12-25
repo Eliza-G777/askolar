@@ -128,7 +128,7 @@ Object.assign(STEM.i18n.dict, {
   'About this club': 'ስለ ክበቡ', 'Accept': 'ተቀበል', 'Decline': 'እምቢ በል',
   'Anyone at the school can join': 'በትምህርት ቤቱ ያለ ማንኛውም ሰው መቀላቀል ይችላል', 'Ask to join': 'ለመቀላቀል ይጠይቁ', 'Asked to join': 'ለመቀላቀል ጠይቀዋል',
   'Asked. A club leader will answer.': 'ተጠይቋል። የክበቡ መሪ ይመልሳል።', 'Be kind and safe': 'ደግና ጥንቃቄ ያለዎት ይሁኑ', 'Close replies': 'ምላሾችን ዝጋ',
-  'Club leaders and teachers check posts.': 'የክበብ መሪዎችና መምህራን ጽሑፎችን ይመለከታሉ።', 'Clubs at other schools and open groups': 'በሌሎች ትምህርት ቤቶች ያሉ ክበቦችና ክፍት ቡድኖች', 'Coming up': 'የሚመጡ',
+  'Club leaders and teachers check posts.': 'የክበብ መሪዎችና መምህራን ጽሑፎችን ይመለከታሉ።', 'Clubs at other schools and open groups': 'በሌሎች ትምህርት ቤቶች ያሉ ክበቦችና ክፍት ቡድኖች', 'Coming up': 'የሚመጡ', 'School notices': 'የትምህርት ቤት ማስታወቂያዎች', 'Nothing planned yet.': 'እስካሁን የታቀደ ነገር የለም።',
   'Delete this post and its replies?': 'ይህን ጽሑፍና ምላሾቹን ይሰረዙ?', 'Delete this reply?': 'ይህ ምላሽ ይሰረዝ?', 'Do not write phone numbers, email addresses or where someone lives.': 'የስልክ ቁጥር፣ ኢሜይል አድራሻ ወይም የሰው መኖሪያ አይጻፉ።',
   'Edit the club': 'ክበቡን አርትዕ', 'Edit your post': 'ጽሑፍዎን አርትዕ', 'Everyone, also visitors': 'ሁሉም፣ ጎብኚዎችም ጭምር',
   'Find a club': 'ክበብ ያግኙ', 'Find a club →': 'ክበብ ያግኙ →', 'For students and teachers of any school': 'ለማንኛውም ትምህርት ቤት ተማሪዎችና መምህራን',
@@ -249,6 +249,6 @@ Object.assign(STEM.i18n.dict, {
   'That request was already answered': 'ያ ጥያቄ አስቀድሞ ምላሽ አግኝቷል',
   'This tutor is not taking new students now': 'ይህ አስጠኚ አሁን አዲስ ተማሪ አይቀበልም',
 });
-STEM.AM_PATTERNS.push([/^(.+) asks for a tutor$/, 'የ$1 የአስጠኚ ጥያቄ'], [/^(.+): an assignment was marked$/, '$1፦ የክፍል ሥራ ተመርምሯል'], [/^Your request to (.+) was sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ ተልኳል።'], [/^Your request to (.+) was not sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ አልተላከም።']);
+STEM.AM_PATTERNS.push([/^(.+) asks for a tutor$/, 'የ$1 የአስጠኚ ጥያቄ'], [/^New notice from (.+)$/, 'ከ$1 አዲስ ማስታወቂያ'], [/^(.+): an assignment was marked$/, '$1፦ የክፍል ሥራ ተመርምሯል'], [/^Your request to (.+) was sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ ተልኳል።'], [/^Your request to (.+) was not sent\.$/, 'ለ$1 ያቀረቡት ጥያቄ አልተላከም።']);
 STEM.AM_PATTERNS.push([/^(\d+) payments? to confirm$/, '$1 የሚያረጋግጡት ክፍያዎች'], [/^Fee for (.+)$/, 'የ$1 ክፍያ'], [/^(\d+) in the room$/, '$1 በክፍሉ ውስጥ']);
 })();

@@ -384,9 +384,13 @@ add('home', 'family', async el => {
 const childCard = c => `<a class="kidcard" href="#my/family/child/${E(c.id)}"><span class="kidav">${E((c.full_name || '?').charAt(0))}</span><span><b>${E(c.full_name)}</b><small>${[c.school, gradeText(c.grade), c.section].filter(Boolean).map(E).join(' · ') || 'Not in a school'}</small></span>${ico('chev')}</a>`;
 add('family', 'overview', async (el, u) => {
   el.innerHTML = D.head(`Hello, ${E((u.full_name || '').split(' ')[0] || u.username)}`, 'Your children\'s school life: report cards, attendance and class results.') + ui.loading;
-  const fam = await safe(() => store().myFamily(), { children: [] });
+  const [fam, sch] = await Promise.all([safe(() => store().myFamily(), { children: [] }), safe(() => store().familySchool(), null)]);
+  // the children's schools: their newest notices and coming public events
+  const notices = (sch && sch.notices) || [], events = (sch && sch.events) || [], schools = (sch && sch.schools) || [];
+  const from = id => schools.length > 1 ? (schools.find(s => s.id === id) || {}).name : '';   // with one school, its card above already names it
+  const school = !schools.length ? '' : `<div class="dgrid2">${D.panel('School notices', (notices.length ? D.rows(notices.slice(0, 5).map(n => D.row({ icon: 'megaphone', tone: '#b45309', title: n.title, sub: [ui.fmtDate(n.date), from(n.school_id), n.body].filter(Boolean).join(' · '), href: /^(https:\/\/|#)/.test(n.link || '') ? n.link : '' }))) : D.empty('No notices yet.')))}${D.panel('Coming up', events.length ? `<ul class="drows evlist">${events.slice(0, 5).map(e => eventRow(e, false)).join('')}</ul>` : D.empty('Nothing planned yet.'))}</div>`;
   el.innerHTML = D.head(`Hello, ${E((u.full_name || '').split(' ')[0] || u.username)}`, 'Your children\'s school life: report cards, attendance and class results.', `<a class="btn y sm" href="#my/family/link">${ico('plus')} Link a child</a>`) +
-    (fam.children.length ? `<div class="kids">${fam.children.map(childCard).join('')}</div>` : D.empty('No child is linked yet. Ask your child, or their school, for a family code.', `<a class="btn y sm" href="#my/family/link">${ico('link')} Link a child</a>`)) +
+    (fam.children.length ? `<div class="kids">${fam.children.map(childCard).join('')}</div>` : D.empty('No child is linked yet. Ask your child, or their school, for a family code.', `<a class="btn y sm" href="#my/family/link">${ico('link')} Link a child</a>`)) + school +
     `<div class="dgrid2">${D.panel('Find a tutor', '<p>Checked tutors for extra help, online or in person.</p><a class="btn ghost sm" href="#my/tutors">Find a tutor</a>')}${D.panel('Labs at home', '<p>Every Askolar lab is free to try with your child, no account needed.</p><a class="btn ghost sm" href="#labs">Open the labs</a>')}</div>`;
   if (STEM.nextUpCard) await STEM.nextUpCard(el, u);          // a child absent today comes first
   if (STEM.classroom) await STEM.classroom.strip(el);          // a class my child is in is live: I can watch
@@ -422,5 +426,7 @@ add('academy', 'settings', async () => { location.replace('#my/school/settings')
 add('academy', 'school', async () => { location.replace('#my/school'); });
 add('academy', 'teachers', async () => { location.replace('#my/school/people'); });
 add('family', 'tutors', async () => { location.replace('#my/tutors'); });
+// where a school notice points a parent: the phone app opens its School screen there, the website its Family page
+add('family', 'school', async () => { location.replace('#my/family'); });
 add('family', 'notifications', async () => { location.replace('#my/home/notifications'); });
 })();

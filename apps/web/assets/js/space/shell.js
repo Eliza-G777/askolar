@@ -52,7 +52,7 @@ const APPS = STEM.APPS = {
     { items: [it('overview', 'Home', 'home', '#dashboard', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
       it('profile', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username) }), it('achievements', 'Certificates', 'award', '#certificates', LEARNER), it('family', 'My family', 'users', '#my/home/family', STUDENT), it('settings', 'Account settings', 'gear', '#my/home/settings', EVERY)] }] },
   // Parents: their children's report cards, attendance and classes (linked with a family code), and tutoring
-  family: { name: 'My family', color: '#0f766e', icon: 'users', roles: PARENT, extra: ['child'], groups: [
+  family: { name: 'My family', color: '#0f766e', icon: 'users', roles: PARENT, extra: ['child', 'school'], groups: [
     { items: [it('overview', 'My children', 'users', '#my/family', PARENT, { match: r => r.startsWith('my/family/child') }), it('link', 'Link a child', 'link', '#my/family/link', PARENT)] },
     { title: 'More', items: [it('tutors', 'Find a tutor', 'tutors', '#my/tutors', PARENT), it('notifications', 'Notifications', 'bell', '#my/home/notifications', PARENT)] }] },
   // Labs: simulations, experiments, code and project studios (Studio was merged in; the menu comes from nav.js)
