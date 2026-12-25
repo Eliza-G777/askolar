@@ -4,6 +4,10 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Public pages opened from a link, and a lighter first visit (website, no database change).**
+- A link straight to a public page (schools, tutors, competitions) could open as an empty list: the page asked before the database library had arrived. On the live site that was likely for anyone who had visited before, and on a slow connection the start-up also stopped with an error. Such pages now wait and then show their list, and a failed download of the library is tried again.
+- The demo's sample data is no longer downloaded by real visitors. The scripts for a first visit went from 354 to 297 KB (compressed), inside the 300 KB target, which is now the limit the build enforces.
+
 **Paying a tutor course fee in the phone app (run `supabase/migrations/20270115120000_askolar_my_course_fees.sql`).**
 - "Fees to pay" shows what a family still owes: to a parent on Family, to a student above their classes. Nothing shows when nothing is owed.
 - A fee opens to how to pay the tutor, "I paid the tutor" (the tutor confirms, as on the website) and cancelling. Online checkout, when the Askolar team has switched it on, opens the website's course page.

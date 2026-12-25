@@ -12,7 +12,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
 2. The rest of Phase 8: push (needs your Firebase and Apple accounts). Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
-4. Before the next website feature: the scripts for a first visit are at 353.7 of the 355 KB limit. Splitting the demo-mode code out of the store files makes room (about 38 KB).
+4. Done on 25 December: the demo's sample data is out of the first download (297 KB of scripts, limit and target 300), and public pages opened from a link wait for the database instead of showing an empty list.
 
 ## Where each phase stands (2026-12-25)
 
@@ -64,7 +64,7 @@ Not done: `// @ts-check` on the data layer (the calls are already checked agains
 
 | | Before (baseline) | After |
 |---|---|---|
-| Script files before the first screen | 89 files, 570 KB compressed | a few joined files, 354 KB compressed (limit 355, target 300) |
+| Script files before the first screen | 89 files, 570 KB compressed | a few joined files, 297 KB compressed (limit and target 300) |
 | Stylesheets | 64 KB compressed | 46 KB |
 | Repeat visit | about 96 requests checked again | hashed files are kept by the browser for a year |
 | Fonts | from Google | served by the site; Amharic and Afaan Oromoo words fetched only when chosen |
