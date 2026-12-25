@@ -1585,7 +1585,8 @@
     "confirmed_by": "uuid",
     "note": "text",
     "created_at": "timestamp with time zone",
-    "updated_at": "timestamp with time zone"
+    "updated_at": "timestamp with time zone",
+    "session_id": "uuid"
    },
    "notNull": [
     "id",
@@ -4868,6 +4869,36 @@
     "definer": true
    }
   ],
+  "pay_session": [
+   {
+    "args": [
+     "p_session",
+     "p_provider"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "payment_link": [
+   {
+    "args": [
+     "p",
+     "p_for_tutor"
+    ],
+    "types": [
+     "payments",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": false
+   }
+  ],
   "payment_providers": [
    {
     "args": [],
@@ -5442,6 +5473,19 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "session_notice": [
+   {
+    "args": [
+     "p_session"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],

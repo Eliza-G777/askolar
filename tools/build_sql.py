@@ -31,7 +31,9 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # tutor studio
           'studio_files', 'lesson_boards', 'lesson_items',
           # notifications v2 (languages, settings, phones, push outbox)
-          'notification_templates', 'notification_prefs', 'device_tokens', 'push_outbox']
+          'notification_templates', 'notification_prefs', 'device_tokens', 'push_outbox',
+          # api server, tutor sessions
+          'jobs', 'rate_limits', 'idempotency_keys', 'tutor_sessions']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================

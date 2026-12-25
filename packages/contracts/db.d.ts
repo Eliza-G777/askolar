@@ -74,7 +74,7 @@ export interface Tables {
   notification_prefs: { user_id: string; grp: string; in_app: boolean; push: boolean };
   notification_templates: { template: string; lang: string; title: string; body: string };
   notifications: { id: string; user_id: string; kind: string; title: string; body: string; link: string; read_at: string | null; created_at: string; template: string | null; params: Json };
-  payments: { id: string; course_id: string | null; course_title: string; tutor_id: string | null; user_id: string | null; payer_id: string | null; amount_minor: number; currency: string; provider: string; status: string; tx_ref: string; provider_ref: string; claimed_at: string | null; paid_at: string | null; confirmed_by: string | null; note: string; created_at: string; updated_at: string };
+  payments: { id: string; course_id: string | null; course_title: string; tutor_id: string | null; user_id: string | null; payer_id: string | null; amount_minor: number; currency: string; provider: string; status: string; tx_ref: string; provider_ref: string; claimed_at: string | null; paid_at: string | null; confirmed_by: string | null; note: string; created_at: string; updated_at: string; session_id: string | null };
   post_comments: { id: string; post_id: string; author_id: string; body: string; created_at: string };
   post_likes: { post_id: string; user_id: string; created_at: string };
   profiles: { id: string; username: string; full_name: string; role: string; grade: string; created_at: string; via: string; age_band: string | null; independent: boolean; school_id: string | null; interests: string[] | null; is_demo: boolean; lang: string | null };
@@ -305,6 +305,8 @@ export interface FunctionArgs {
   owns_class: { p_class: string };
   owns_course: { p_course: string };
   owns_exam: { p_exam: string };
+  pay_session: { p_session: string; p_provider?: string };
+  payment_link: { p: string; p_for_tutor: boolean };
   payment_providers: Record<string, never>;
   platform_stats: Record<string, never>;
   public_cv: { p_username: string };
@@ -342,6 +344,7 @@ export interface FunctionArgs {
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
   section_school: { p_section: string };
   send_to_my_computer: { p_link: string };
+  session_notice: { p_session: string };
   set_age_band: { p_user: string; p_band: string };
   set_community_member: { p_community: string; p_user: string; p_action: string };
   set_course_place: { p_course: string; p_user: string; p_status: string };
