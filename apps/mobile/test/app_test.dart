@@ -972,7 +972,8 @@ void main() {
     expect(find.text('Tutor'), findsOneWidget);
     await t.tap(find.text('My tutoring'));
     await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#my/tutors/requests'), findsOneWidget);
+    expect(find.byType(TutorInboxTab), findsOneWidget);   // the app's own requests screen
+    expect(find.textContaining('site:'), findsNothing);
     await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
     expect(find.text('My school'), findsOneWidget);
     expect(find.text('My teaching'), findsNothing);
@@ -1104,9 +1105,6 @@ void main() {
   testWidgets('a place that is not built yet opens its page of the website inside the app', (t) async {
     await boot(t, await makeState(user: person('tutor')));
     expect(find.textContaining('site:'), findsNothing);
-    await t.tap(find.text('Requests').last);
-    await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#my/tutors/requests'), findsOneWidget);
     await t.tap(find.text('Schedule').last);
     await t.pumpAndSettle();
     expect(find.text('site:https://askolar.netlify.app/#lectures'), findsOneWidget);
@@ -1560,10 +1558,10 @@ void main() {
       await t.pumpAndSettle();
       await tapVisible(t, find.byKey(const Key('share-page')));
       expect(sharer.shared.last, 'School\nhttps://askolar.netlify.app/#schools');
-      await boot(t, await makeState(user: person('tutor')));   // a tutor's Requests page is private
+      await boot(t, await makeState(user: person('tutor')));   // a tutor's Requests place is private
       await t.tap(find.text('Requests').last);
       await t.pumpAndSettle();
-      expect(find.text('site:https://askolar.netlify.app/#my/tutors/requests'), findsOneWidget);
+      expect(find.byType(TutorInboxTab), findsOneWidget);
       expect(find.byKey(const Key('share-page')), findsNothing);
     });
 
@@ -1702,6 +1700,59 @@ void main() {
       c.add(Uri.parse('https://askolar.netlify.app/#tutors'));
       await t.pumpAndSettle();
       expect(find.text('site:https://askolar.netlify.app/#tutors'), findsOneWidget);
+    });
+
+    testWidgets('a tutor answers a new request with a note, and the number on the bar goes', (t) async {
+      await boot(t, await makeState(user: person('tutor')));
+      expect(barTip('Requests, 1 waiting'), findsOneWidget);
+      await t.tap(find.text('Requests').last);
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('incoming-demo-in-1')), findsOneWidget);
+      expect(find.byKey(const Key('incoming-demo-in-2')), findsNothing);   // under Active
+      await t.enterText(find.byKey(const Key('note-demo-in-1')), 'Saturday at 10.');
+      await tapVisible(t, find.byKey(const Key('accept-demo-in-1')));
+      expect(find.text('Accepted. The family is told.'), findsOneWidget);
+      expect(find.text('No new requests.'), findsOneWidget);
+      expect(barTip('Requests, 1 waiting'), findsNothing);
+      await tapVisible(t, find.byKey(const Key('inbox-accepted')));
+      expect(find.byKey(const Key('incoming-demo-in-1')), findsOneWidget);
+      expect(find.text('Your note: Saturday at 10.', findRichText: true), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a tutor finishes sessions after being asked to confirm; messages open from the Messages place', (t) async {
+      await boot(t, await makeState(user: person('tutor')));
+      await t.tap(find.text('Messages').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('chat-demo-in-2')));
+      expect(find.text('Good morning. Can we practise past papers?'), findsOneWidget);
+      expect(find.text('Liya T.'), findsWidgets);   // the other person's name in the bar
+      await t.enterText(find.byKey(const Key('message-box')), 'Yes, this Saturday.');
+      await t.tap(find.byKey(const Key('message-send')));
+      await t.pumpAndSettle();
+      expect(find.text('Yes, this Saturday.'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await t.tap(find.text('Requests').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('inbox-accepted')));
+      await tapVisible(t, find.byKey(const Key('finish-demo-in-2')));
+      expect(find.text('Mark these sessions as finished? The family can then write a review.'), findsOneWidget);
+      await t.tap(find.byKey(const Key('sure-yes')));
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('inbox-closed')));
+      expect(find.byKey(const Key('incoming-demo-in-2')), findsOneWidget);
+    });
+
+    test('the sample tutor inbox follows the database rules for changes', () async {
+      final src = DemoTutors();
+      final tutor = person('tutor');
+      final all = await src.incoming(tutor);
+      expect(all.where((r) => r.status == 'requested'), hasLength(1));
+      await expectLater(src.respond('demo-in-1', 'completed'), throwsA(isA<ActionFailure>()));   // not accepted yet
+      await src.respond('demo-in-1', 'declined');
+      await expectLater(src.respond('demo-in-1', 'accepted'), throwsA(isA<ActionFailure>()));
+      await expectLater(src.respond('nothing', 'accepted'), throwsA(isA<ActionFailure>()));
     });
 
     test('the subject names are in all three languages', () {

@@ -264,6 +264,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         toRoot();
         _goKey('tutors');
         if (l.app == 'tutor-requests' && canAsk(widget.state.user)) _pushTutors(RequestsPage(state: widget.state, source: _tutorSource, openSite: _openPage));
+      case 'tutor-inbox':
+        // Only a tutor has the app's own requests screen; anyone else gets the website's page.
+        if (_indexOf('requests') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barRequests') : title);
+        toRoot();
+        _goKey('requests');
+        _tutorsChanged.value++;
       case 'tutor':
         _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: l.args['username'] ?? '', onSignIn: () => _goKey('account'), openSite: _openPage));
       case 'compete': _openCompete(tab: l.args['tab']);
@@ -299,6 +305,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         // Read only when first opened: the list is a call to the server, and many visits never look for a tutor.
         if (!_visited.contains(i)) return const SizedBox.shrink();
         return TutorsTab(state: s, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, changed: _tutorsChanged, onWaiting: (n) => _badge('tutors', n));
+      case BarKind.inbox:
+        if (!_visited.contains(i)) return const SizedBox.shrink();
+        return TutorInboxTab(state: s, source: _tutorSource, changed: _tutorsChanged, onWaiting: (n) => _badge('requests', n));
+      case BarKind.chats:
+        if (!_visited.contains(i)) return const SizedBox.shrink();
+        return TutorChatsTab(state: s, source: _tutorSource, changed: _tutorsChanged);
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:

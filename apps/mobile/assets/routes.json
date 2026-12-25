@@ -1,7 +1,7 @@
 {
   "version": 1,
   "about": "The shared route table. The website checks it against its own pages (apps/web/tests/e2e/regression_routes.py); the phone app reads a copy (apps/mobile/assets/routes.json, made by tools/build_mobile_assets.py). The first entry that matches a route wins. \"app\" names a screen the app opens natively; no \"app\" means the app shows the website page. Edit this file, then run: python tools/build_mobile_assets.py",
-  "native": ["home", "account", "learn", "labs", "books", "compete", "competition", "notifications", "tutors", "tutor", "tutor-requests"],
+  "native": ["home", "account", "learn", "labs", "books", "compete", "competition", "notifications", "tutors", "tutor", "tutor-requests", "tutor-inbox"],
   "views": ["todo", "marked", "lectures", "calendar", "attendance", "reports", "exams", "classes"],
   "shadowed": {"learn": "learn-door"},
   "routes": [
@@ -21,6 +21,7 @@
     {"page": "my", "pattern": "^my/labs(?:/.*)?$", "sample": "my/labs/mylabs", "app": "labs"},
     {"page": "my", "pattern": "^my/challenges(?:/.*)?$", "sample": "my/challenges/entries", "app": "compete"},
     {"page": "my", "pattern": "^my/tutors/mine$", "sample": "my/tutors/mine", "app": "tutor-requests"},
+    {"page": "my", "pattern": "^my/tutors/requests$", "sample": "my/tutors/requests", "app": "tutor-inbox"},
     {"page": "my", "pattern": "^my/tutors$", "sample": "my/tutors", "app": "tutors"},
     {"page": "my", "pattern": "^my(?:/.*)?$", "sample": "my/tutors/places", "params": ["path"]},
     {"page": "learn-door", "pattern": "^learn$", "sample": "learn", "app": "learn", "view": "todo"},

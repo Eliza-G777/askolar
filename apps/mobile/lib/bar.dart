@@ -16,6 +16,10 @@ enum BarKind {
   compete,
   /// Find a tutor, and a family's requests.
   tutors,
+  /// A tutor's own requests from families.
+  inbox,
+  /// A tutor's conversations with families.
+  chats,
   /// The labs, for a visitor who has no Learn.
   labs,
   /// Account and sign-in.
@@ -101,10 +105,9 @@ List<BarItem> barFor(Profile? u) {
     case BarRole.tutor:
       return [
         _home,
-        _site('requests', Icons.inbox_outlined, Icons.inbox, '#my/tutors/requests'),
+        const BarItem('requests', BarKind.inbox, Icons.inbox_outlined, Icons.inbox, route: '#my/tutors/requests'),
         _site('schedule', Icons.calendar_month_outlined, Icons.calendar_month, '#lectures'),
-        // Messages are inside each request on the website, so for now they open the same page as Requests.
-        _site('messages', Icons.chat_bubble_outline, Icons.chat_bubble, '#my/tutors/requests'),
+        const BarItem('messages', BarKind.chats, Icons.chat_bubble_outline, Icons.chat_bubble, route: '#my/tutors/requests'),
         _me,
       ];
     case BarRole.schoolAdmin:

@@ -185,7 +185,10 @@ void barTests() {
     });
     test('the places that are not built yet open their page of the website', () {
       final routes = {for (final role in ['tutor', 'parent']) for (final b in barFor(who(role)) .where((b) => b.kind == BarKind.site)) b.key: b.route};
-      expect(routes['requests'], '#my/tutors/requests');
+      expect(routes.containsKey('requests'), isFalse);   // the app has its own requests and messages screens
+      expect(routes.containsKey('messages'), isFalse);
+      expect(barFor(who('tutor'))[1].kind, BarKind.inbox);
+      expect(barFor(who('tutor'))[3].kind, BarKind.chats);
       expect(routes['schedule'], '#lectures');
       expect(routes.containsKey('tutors'), isFalse);   // the app has its own Tutors screens
       for (final u in [null, who('student'), who('parent')]) {
@@ -244,7 +247,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests'};
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests', 'tutor-inbox'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
@@ -291,7 +294,8 @@ void routeTests() {
       expect(l('#tutors').app, 'tutors');
       expect(l('#my/tutors').app, 'tutors');
       expect(l('#my/tutors/mine').app, 'tutor-requests');
-      expect(l('#my/tutors/requests').app, isNull);   // a tutor's own page stays on the website
+      expect(l('#my/tutors/requests').app, 'tutor-inbox');
+      expect(l('#my/tutors/profile').app, isNull);   // the rest of a tutor's pages stay on the website
       expect(l('#tutor-course/0b9f6a52-1111-4222-8333-444455556666').args['id'], '0b9f6a52-1111-4222-8333-444455556666');
       expect(l('#lesson-0b9f6a52-1111-4222-8333-444455556666-0b9f6a52-1111-4222-8333-444455556666').args['lesson'], '0b9f6a52-1111-4222-8333-444455556666');
       expect(l('#titration-lab').entry?.page, 'subject');

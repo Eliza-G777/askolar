@@ -757,8 +757,10 @@ class _ThreadPageState extends State<ThreadPage> {
   @override
   Widget build(BuildContext context) {
     final s = _s, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, me = s.user?.id;
+    // the other person's name: the family for the tutor, the tutor for the family
+    final other = widget.request.tutorId == me ? widget.request.requesterName : widget.request.tutorName;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.request.tutorName.isEmpty ? s.t('tuMessages') : widget.request.tutorName), actions: [
+      appBar: AppBar(title: Text(other.isEmpty ? s.t('tuMessages') : other), actions: [
         IconButton(tooltip: s.t('retry'), icon: const Icon(Icons.refresh), onPressed: _load),
       ]),
       body: SafeArea(
@@ -806,6 +808,235 @@ class _ThreadPageState extends State<ThreadPage> {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// A tutor's own list of requests, loaded once per place and again after an answer.
+mixin _TutorInbox<T extends StatefulWidget> on State<T> {
+  List<TutorRequest> inbox = const [];
+  bool loading = true, failed = false;
+
+  AppState get app;
+  TutorSource get tutors;
+  void loaded() {}
+
+  Future<void> loadInbox() async {
+    final who = app.user;
+    if (who == null) return;
+    try {
+      final all = await tutors.incoming(who);
+      if (!mounted || app.user?.id != who.id) return;
+      setState(() { inbox = all; loading = false; failed = false; });
+      loaded();
+    } catch (_) {
+      if (mounted) setState(() { failed = true; loading = false; });
+    }
+  }
+}
+
+/// A tutor's Requests place: new ones to answer, the students being taught, and the closed ones.
+class TutorInboxTab extends StatefulWidget {
+  const TutorInboxTab({super.key, required this.state, required this.source, this.changed, this.onWaiting});
+  final AppState state;
+  final TutorSource source;
+  final ValueListenable<int>? changed;
+
+  /// How many new requests wait for an answer (the number on the bar).
+  final void Function(int)? onWaiting;
+  @override
+  State<TutorInboxTab> createState() => _TutorInboxTabState();
+}
+
+class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInboxTab> {
+  String _show = 'requested', _busy = '';
+  final _notes = <String, TextEditingController>{};
+
+  @override
+  AppState get app => widget.state;
+  @override
+  TutorSource get tutors => widget.source;
+  @override
+  void loaded() => widget.onWaiting?.call(inbox.where((r) => r.status == 'requested').length);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.changed?.addListener(loadInbox);
+    loadInbox();
+  }
+
+  @override
+  void dispose() {
+    widget.changed?.removeListener(loadInbox);
+    for (final c in _notes.values) { c.dispose(); }
+    super.dispose();
+  }
+
+  TextEditingController _note(String id) => _notes.putIfAbsent(id, TextEditingController.new);
+
+  Future<void> _respond(TutorRequest r, String status, {String? done}) async {
+    setState(() => _busy = r.id);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await widget.source.respond(r.id, status, note: _notes[r.id]?.text.trim() ?? '');
+      if (done != null) messenger.showSnackBar(SnackBar(content: Text(done)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e is ActionFailure ? e.message : app.t('tuLoadError'))));
+    }
+    if (!mounted) return;
+    setState(() => _busy = '');
+    await loadInbox();
+  }
+
+  Future<void> _sure(TutorRequest r, String status, String question, String yes) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(content: Text(question), actions: [
+        TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(app.t('tuNotYet'))),
+        FilledButton(key: const Key('sure-yes'), onPressed: () => Navigator.of(c).pop(true), child: Text(yes)),
+      ]),
+    );
+    if (ok == true && mounted) await _respond(r, status);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = app, tt = Theme.of(context).textTheme;
+    bool inGroup(TutorRequest r, String g) => g == 'closed' ? !{'requested', 'accepted'}.contains(r.status) : r.status == g;
+    final shown = inbox.where((r) => inGroup(r, _show)).toList();
+    return RefreshIndicator(
+      onRefresh: loadInbox,
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+        if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: _Chip(s.t('sample'), color: _goldInk)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          for (final (id, label) in [('requested', s.t('tuNew')), ('accepted', s.t('tuActive')), ('closed', s.t('tuClosed'))])
+            ChoiceChip(
+              key: Key('inbox-$id'),
+              label: Text('$label · ${inbox.where((r) => inGroup(r, id)).length}'),
+              selected: _show == id,
+              onSelected: (_) => setState(() => _show = id),
+            ),
+        ]),
+        const SizedBox(height: 10),
+        if (loading)
+          const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+        else if (failed)
+          _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: loadInbox)
+        else if (shown.isEmpty)
+          Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t(_show == 'requested' ? 'tuNoNew' : _show == 'accepted' ? 'tuNoActive' : 'tuNoClosed'), textAlign: TextAlign.center, style: tt.bodyLarge)))
+        else
+          for (final r in shown) _card(context, r),
+      ]),
+    );
+  }
+
+  Widget _card(BuildContext context, TutorRequest r) {
+    final s = app, tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
+    final busy = _busy == r.id;
+    Widget line(String label, String value) => value.isEmpty
+        ? const SizedBox.shrink()
+        : Padding(padding: const EdgeInsets.only(top: 4), child: Text.rich(TextSpan(children: [TextSpan(text: '$label: ', style: TextStyle(color: cs.onSurfaceVariant)), TextSpan(text: value)])));
+    final role = r.requesterRole == 'parent' ? s.t('roleParent') : r.requesterRole == 'student' ? s.t('roleStudent') : '';
+    return Card(
+      key: Key('incoming-${r.id}'),
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(r.subject, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            _Chip(s.t(r.mode == 'in_person' ? 'tuInPerson' : 'tuOnline')),
+            if (r.status != 'requested') _Chip(_statusText(s, r.status), color: _statusColor(r.status)),
+            Text(_day(r.createdAt), style: tt.bodySmall),
+          ]),
+          line(s.t('tuFrom'), [r.requesterName, role].where((x) => x.isNotEmpty).join(' · ')),
+          line(s.t('tuLearner'), [r.learnerName, r.learnerGrade].where((x) => x.isNotEmpty).join(' · ')),
+          if (r.mode == 'in_person') line(s.t('tuPlace'), r.area),
+          line(s.t('tuWhen'), r.times),
+          if (r.message.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('“${r.message}”', style: const TextStyle(fontStyle: FontStyle.italic))),
+          line(s.t('tuYourNote'), r.tutorNote),
+          if (r.status == 'requested') ...[
+            const SizedBox(height: 10),
+            TextField(key: Key('note-${r.id}'), controller: _note(r.id), maxLength: 500, decoration: InputDecoration(labelText: s.t('tuNoteHint'), counterText: '', isDense: true)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 10, runSpacing: 6, children: [
+              FilledButton(key: Key('accept-${r.id}'), onPressed: busy ? null : () => _respond(r, 'accepted', done: s.t('tuAcceptedToast')), child: Text(s.t('tuAccept'))),
+              OutlinedButton(key: Key('decline-${r.id}'), onPressed: busy ? null : () => _respond(r, 'declined', done: s.t('tuDeclinedToast')), child: Text(s.t('tuDecline'))),
+            ]),
+          ],
+          if (r.status == 'accepted')
+            Wrap(spacing: 10, runSpacing: 6, children: [
+              TextButton.icon(key: Key('talk-${r.id}'), icon: const Icon(Icons.chat_bubble_outline), label: Text(s.t('tuMessages')),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ThreadPage(state: s, source: widget.source, request: r)))),
+              TextButton(key: Key('finish-${r.id}'), onPressed: busy ? null : () => _sure(r, 'completed', s.t('tuFinishAsk'), s.t('tuFinish')), child: Text(s.t('tuFinish'))),
+              TextButton(key: Key('stop-${r.id}'), onPressed: busy ? null : () => _sure(r, 'cancelled', s.t('tuStopAsk'), s.t('tuStop')), child: Text(s.t('tuStop'))),
+            ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A tutor's Messages place: one conversation for each accepted or finished request.
+class TutorChatsTab extends StatefulWidget {
+  const TutorChatsTab({super.key, required this.state, required this.source, this.changed});
+  final AppState state;
+  final TutorSource source;
+  final ValueListenable<int>? changed;
+  @override
+  State<TutorChatsTab> createState() => _TutorChatsTabState();
+}
+
+class _TutorChatsTabState extends State<TutorChatsTab> with _TutorInbox<TutorChatsTab> {
+  @override
+  AppState get app => widget.state;
+  @override
+  TutorSource get tutors => widget.source;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.changed?.addListener(loadInbox);
+    loadInbox();
+  }
+
+  @override
+  void dispose() {
+    widget.changed?.removeListener(loadInbox);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = app, tt = Theme.of(context).textTheme;
+    final chats = inbox.where((r) => r.canMessage).toList();
+    return RefreshIndicator(
+      onRefresh: loadInbox,
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+        if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: _Chip(s.t('sample'), color: _goldInk)),
+        const SizedBox(height: 8),
+        if (loading)
+          const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+        else if (failed)
+          _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: loadInbox)
+        else if (chats.isEmpty)
+          Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuMsgNone'), textAlign: TextAlign.center, style: tt.bodyLarge)))
+        else
+          for (final r in chats)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                key: Key('chat-${r.id}'),
+                leading: CircleAvatar(child: Text(r.requesterName.isEmpty ? '?' : r.requesterName.substring(0, 1).toUpperCase())),
+                title: Text(r.requesterName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text([r.subject, r.learnerName].where((x) => x.isNotEmpty).join(' · ')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ThreadPage(state: s, source: widget.source, request: r))),
+              ),
+            ),
+      ]),
     );
   }
 }

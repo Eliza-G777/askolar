@@ -1021,6 +1021,10 @@ abstract class TutorSource {
   Future<void> answerChild(String requestId, bool yes);
   Future<List<TutorMessage>> messages(String requestId);
   Future<void> send(Profile who, String requestId, String body);
+  /// A tutor: the requests sent to them (never one still waiting for a parent: the database hides those).
+  Future<List<TutorRequest>> incoming(Profile who);
+  /// A tutor: accept or decline a new request, finish or cancel an accepted one, with an optional note to the family.
+  Future<void> respond(String requestId, String status, {String note = ''});
 }
 
 class LiveTutors implements TutorSource {
@@ -1059,15 +1063,15 @@ class LiveTutors implements TutorSource {
     }
   }
 
-  /// The tutors' names (a child's name arrives shortened for others; the database decides).
+  /// Both sides' names (a child's name arrives shortened for others; the database decides).
   Future<List<TutorRequest>> _named(List<dynamic> rows) async {
     final list = [for (final x in rows) TutorRequest.fromJson((x as Map).cast<String, dynamic>())];
     if (list.isEmpty) return list;
     try {
-      final people = await _c.rpc('tutor_request_people', params: {'p_ids': {for (final r in list) r.tutorId}.toList()}) as List;
-      final names = {for (final p in people.cast<Map<String, dynamic>>()) '${p['id']}': '${p['name'] ?? ''}'};
-      final users = {for (final t in await directory()) t.id: t.username};
-      return [for (final r in list) r.copyWith(tutorName: names[r.tutorId], tutorUsername: users[r.tutorId])];
+      final people = (await _c.rpc('tutor_request_people', params: {'p_ids': {for (final r in list) ...[r.tutorId, r.requesterId]}.toList()}) as List).cast<Map<String, dynamic>>();
+      final names = {for (final p in people) '${p['id']}': '${p['name'] ?? ''}'};
+      final roles = {for (final p in people) '${p['id']}': '${p['role'] ?? ''}'};
+      return [for (final r in list) r.copyWith(tutorName: names[r.tutorId], requesterName: names[r.requesterId], requesterRole: roles[r.requesterId])];
     } catch (_) {
       return list;
     }
@@ -1115,6 +1119,11 @@ class LiveTutors implements TutorSource {
 
   @override
   Future<void> send(Profile who, String requestId, String body) => _say(() async => _c.from('tutor_messages').insert({'request_id': requestId, 'body': body}));
+  @override
+  Future<List<TutorRequest>> incoming(Profile who) => _say(() async => _named(await _c.from('tutor_requests').select('*').eq('tutor_id', who.id).order('created_at', ascending: false).limit(100)));
+  @override
+  Future<void> respond(String requestId, String status, {String note = ''}) =>
+      _say(() async => _c.rpc('set_tutor_request', params: {'p_id': requestId, 'p_status': status, 'p_note': note}));
 }
 
 /// Labelled sample tutors and requests, kept in memory only, for the app when it is not connected. It follows the same rules as the database.
@@ -1122,10 +1131,10 @@ class DemoTutors implements TutorSource {
   DemoTutors([DateTime? now]) : _now = now ?? DateTime.now() {
     _requests = [
       TutorRequest(id: 'demo-ask-1', tutorId: 't1', requesterId: 'k1', subject: 'Physics', mode: 'online', status: 'waiting_parent', learnerName: 'Liya', learnerGrade: 'Grade 11', times: 'Saturday mornings',
-          message: 'I find projectile motion hard.', createdAt: _now.subtract(const Duration(hours: 3)), tutorName: 'Mekdes Alemu', tutorUsername: 'mekdes', childName: 'Liya Tesfaye'),
+          message: 'I find projectile motion hard.', createdAt: _now.subtract(const Duration(hours: 3)), tutorName: 'Mekdes Alemu', childName: 'Liya Tesfaye'),
       // the sample parent's own request, already accepted, so a conversation can be seen
       TutorRequest(id: 'demo-ask-0', tutorId: 't2', requesterId: 'demo-parent', subject: 'Chemistry', mode: 'online', status: 'accepted', learnerName: 'Liya', learnerGrade: 'Grade 11', times: 'Sunday afternoons',
-          createdAt: _now.subtract(const Duration(days: 5)), tutorNote: 'Sunday at 3 works for me.', tutorName: 'Dawit Tesfaye', tutorUsername: 'dawit.t'),
+          createdAt: _now.subtract(const Duration(days: 5)), tutorNote: 'Sunday at 3 works for me.', tutorName: 'Dawit Tesfaye'),
     ];
     _messages['demo-ask-0'] = [TutorMessage(id: 'm0', senderId: 't2', body: 'Hello! Which chapter is Liya working on?', at: _now.subtract(const Duration(days: 4)))];
   }
@@ -1167,13 +1176,35 @@ class DemoTutors implements TutorSource {
     final status = who.role == 'student' ? 'waiting_parent' : 'requested';
     _requests = [
       TutorRequest(id: 'demo-ask-${++_n}', tutorId: t.id, requesterId: who.id, subject: d.subject, mode: d.mode, status: status, learnerName: d.learnerName, learnerGrade: d.learnerGrade,
-          area: d.mode == 'in_person' ? d.area : '', times: d.times, message: d.message, createdAt: _now, tutorName: t.name, tutorUsername: t.username),
+          area: d.mode == 'in_person' ? d.area : '', times: d.times, message: d.message, createdAt: _now, tutorName: t.name),
       ..._requests,
     ];
     return status;
   }
 
   void _set(String id, String status) => _requests = [for (final r in _requests) r.id == id ? r.copyWith(status: status) : r];
+
+  /// The sample requests a sample tutor sees: one waiting for an answer and one accepted, with a conversation.
+  List<TutorRequest>? _inbox;
+  @override
+  Future<List<TutorRequest>> incoming(Profile who) async {
+    _inbox ??= [
+      TutorRequest(id: 'demo-in-1', tutorId: who.id, requesterId: 'p9', requesterName: 'Abebe K.', requesterRole: 'parent', subject: 'Mathematics', mode: 'online', status: 'requested',
+          learnerName: 'Hana', learnerGrade: 'Grade 10', times: 'Weekdays after 5', message: 'She needs help with quadratic equations.', createdAt: _now.subtract(const Duration(hours: 5))),
+      TutorRequest(id: 'demo-in-2', tutorId: who.id, requesterId: 'k2', requesterName: 'Liya T.', requesterRole: 'student', subject: 'National exam preparation', mode: 'online', status: 'accepted',
+          learnerName: 'Liya', learnerGrade: 'Grade 12', times: 'Saturday mornings', createdAt: _now.subtract(const Duration(days: 3)), tutorNote: 'We start this Saturday.'),
+    ];
+    _messages.putIfAbsent('demo-in-2', () => [TutorMessage(id: 'm0', senderId: 'k2', body: 'Good morning. Can we practise past papers?', at: _now.subtract(const Duration(days: 2)))]);
+    return _inbox!;
+  }
+
+  @override
+  Future<void> respond(String requestId, String status, {String note = ''}) async {
+    final r = (_inbox ?? const <TutorRequest>[]).where((x) => x.id == requestId).firstOrNull;
+    final ok = r != null && ((r.status == 'requested' && (status == 'accepted' || status == 'declined')) || (r.status == 'accepted' && (status == 'completed' || status == 'cancelled')));
+    if (!ok) throw const ActionFailure('That change is not possible now');
+    _inbox = [for (final x in _inbox!) x.id == requestId ? x.copyWith(status: status, tutorNote: note.isEmpty ? null : note) : x];
+  }
   @override
   Future<void> cancel(String requestId) async => _set(requestId, 'cancelled');
   @override

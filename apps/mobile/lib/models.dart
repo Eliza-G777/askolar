@@ -673,17 +673,18 @@ const openRequestStatuses = ['waiting_parent', 'requested', 'accepted'];
 
 class TutorRequest {
   const TutorRequest({required this.id, required this.tutorId, required this.subject, required this.mode, required this.status, this.requesterId = '', this.learnerName = '', this.learnerGrade = '',
-      this.area = '', this.times = '', this.message = '', this.tutorNote = '', this.createdAt, this.tutorName = '', this.tutorUsername = '', this.childName = ''});
-  final String id, tutorId, requesterId, subject, mode, status, learnerName, learnerGrade, area, times, message, tutorNote, tutorName, tutorUsername, childName;
+      this.area = '', this.times = '', this.message = '', this.tutorNote = '', this.createdAt, this.tutorName = '', this.requesterName = '', this.requesterRole = '', this.childName = ''});
+  final String id, tutorId, requesterId, subject, mode, status, learnerName, learnerGrade, area, times, message, tutorNote, tutorName, requesterName, requesterRole, childName;
   final DateTime? createdAt;
 
   bool get waitingParent => status == 'waiting_parent';
   bool get canCancel => openRequestStatuses.contains(status);
   bool get canMessage => status == 'accepted' || status == 'completed';
 
-  TutorRequest copyWith({String? status, String? tutorName, String? tutorUsername, String? childName}) => TutorRequest(
+  TutorRequest copyWith({String? status, String? tutorName, String? requesterName, String? requesterRole, String? tutorNote, String? childName}) => TutorRequest(
       id: id, tutorId: tutorId, requesterId: requesterId, subject: subject, mode: mode, status: status ?? this.status, learnerName: learnerName, learnerGrade: learnerGrade,
-      area: area, times: times, message: message, tutorNote: tutorNote, createdAt: createdAt, tutorName: tutorName ?? this.tutorName, tutorUsername: tutorUsername ?? this.tutorUsername, childName: childName ?? this.childName);
+      area: area, times: times, message: message, tutorNote: tutorNote ?? this.tutorNote, createdAt: createdAt, tutorName: tutorName ?? this.tutorName,
+      requesterName: requesterName ?? this.requesterName, requesterRole: requesterRole ?? this.requesterRole, childName: childName ?? this.childName);
 
   static TutorRequest fromJson(Map<String, dynamic> j) => TutorRequest(
       id: '${j['id'] ?? ''}', tutorId: '${j['tutor_id'] ?? ''}', requesterId: '${j['requester_id'] ?? ''}', subject: '${j['subject'] ?? ''}', mode: '${j['mode'] ?? 'online'}',
