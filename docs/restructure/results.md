@@ -6,11 +6,13 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **Tutors is finished end to end, in demo mode, in the app and on the website:** search, profile, request (a child's waits for a parent), chat, sessions, the session fee (paid to the tutor directly, or online once you switch it on), payment history and the tutor's earnings. Nothing has been tried on a real phone or a live project.
 
+**The website and the app have the new look:** one warm palette by day and night, serif headings, a woven band in place of gradients, and calmer cards and rows. It was checked with screenshots, not on a real phone.
+
 **Next, in this order:**
 1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
 2. The rest of Phase 8: lab results saved to a course, paying a course fee from the app, push (needs your Firebase and Apple accounts).
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
-4. Before the next website feature: the scripts for a first visit are at 353.8 of the 355 KB limit. Splitting the demo-mode code out of the store files makes room (about 38 KB).
+4. Before the next website feature: the scripts for a first visit are at 353.7 of the 355 KB limit. Splitting the demo-mode code out of the store files makes room (about 38 KB).
 
 ## Where each phase stands (2026-12-25)
 

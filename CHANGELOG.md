@@ -4,6 +4,15 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**A new look, on the website and in the phone app (no database change).**
+- **One warm palette, day and night:** off-white paper with white cards, forest green for what you can tap, gold for the main action, clay red only for what needs attention, and a deep green-black night. Headings are a serif (Literata, shipped with the site and the app, so it shows offline); Amharic headings use the Ethiopic font.
+- **Calmer surfaces:** the decorative gradients, glows and grid patterns are gone. One woven gold-and-clay band, after the border of Ethiopian cloth, marks the top of the site and the greeting card. Labels are written in sentence case, not capitals.
+- **Phones:** the header shows which product you are in, school tabs, course tabs and the library rail no longer overlap, and two front-page buttons no longer touch. The app's Home shows its places as quiet rows and tiles.
+- **Night:** fixed colours in the app (sheet icons, attendance, marks, session fees, payments) are lightened so they stay readable on the dark background.
+- **The app's pop-up sheets:** their buttons are full width, one per line, and no longer touch. The teacher's four numbers use the look's own colours.
+- The other three looks (classic, lake, sunrise) keep their colours; they lose the same gradients.
+- Two tests changed on purpose: a subject banner may now be one flat colour, and the app's greeting reads "Good morning", not "GOOD MORNING".
+
 **Tutoring session fees, and sessions on the website (run `supabase/migrations/20270113120000_askolar_session_payments.sql`, after the sessions one).**
 - **Paying a fee, in the app and on the website:** the family pays the tutor directly (mobile money, bank or cash) and taps "I paid the tutor"; the tutor answers "I received it" or "Not received". Online checkout appears only once the Askolar team switches it on, and only the server can mark that paid. Askolar holds no money. If a paid session is cancelled, both sides are told and the tutor marks the fee given back.
 - **Sessions on the website:** a tutor's Schedule starts with them (set, mark done, cancel), an accepted request offers "Set a session", and a student or parent sees the next one on Find a tutor and the list on their requests page.
