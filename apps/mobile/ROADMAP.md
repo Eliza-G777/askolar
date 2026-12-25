@@ -23,13 +23,14 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | ...that open the website page inside the app | 41 (all reachable; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
 | Bottom-bar places that are still website pages | the Askolar team's three, and the School place of a teacher without a school |
-| Flutter tests | 189, and `flutter analyze` is clean |
-| Live checks against a real database | 12: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
+| Flutter tests | 201, and `flutter analyze` is clean |
+| Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
 | Checks on GitHub | Mobile app (tests and the unsigned iPhone build) and the live checks: passing |
 | Tried on a real phone | **no** (the web preview only) |
 | Tried against a hosted Supabase project | **no** (a staging project is needed for real sign-in, file storage and live updates) |
 
-**Built and tested (all pushed):**
+**Built and tested:**
+- **Also since 07:00 on 25 December:** leaving a competition; teachers confirm school teams and judge competition entries; parents see what was paid for tutor courses; with no network the app shows what it last read.
 - **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Askolar look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
 - **Connected to Supabase:** the app reads the website's public settings, so a plain build is connected; Account shows whether it is.
 - **One sign-in (built):** website pages inside the app are given the login (access token only, own address only). Not yet tried on a phone.

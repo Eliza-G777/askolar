@@ -12,8 +12,8 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | 3. Contracts and one data layer | First part done: contracts and the checks. The data layer itself is not rewritten yet |
 | 4. Database for scale | First part done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools. Migrations wait for you |
 | 5. API and queue | Started: a child's tutor request now waits for a parent (database, website, the phone's Home line). The `api/` service and worker are not built |
-| 6 and 7 | Not started: school web addresses, staging, monitoring, backups |
-| 8. The phone app on the new base | Well under way: every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). Store release, push, offline and low-data mode are not done |
+| 6 and 7 | Started: preview cards for shared competition and certificate links, a runbook (`docs/runbook.md`), and a rule that skips deploys which change nothing. Not done: school web addresses, staging, monitoring, backups |
+| 8. The phone app on the new base | Well under way: every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Store release, push, sending later and low-data mode are not done |
 | 9 to 11 | Not started |
 
 ## The phone app (Phase 8)
@@ -21,14 +21,16 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | Who | The app's own screens | Still the website, inside the app |
 |---|---|---|
 | Visitor | Home, Tutors, Compete, Labs, sign-in | Explore and schools pages |
-| Student | Home, Learn (today, classes and courses with their lessons, exams, labs, books), Tutors, Compete (team, certificates, quizzes) | Course files and quizzes, photo hand-ins, 18 of the 29 labs |
-| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request), School | Fees and payments |
-| Teacher | Home, Classes with attendance, Marking, School board | Making courses, the gradebook |
+| Student | Home, Learn (today, classes and courses with their lessons, exams, labs, books), Tutors, Compete (team, certificates, quizzes, leaving) | Course files and quizzes, photo hand-ins, 18 of the 29 labs |
+| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request), School, what was paid for tutor courses | Paying a tutor fee |
+| Teacher | Home, Classes with attendance, Marking (with confirming school teams and judging entries), School board | Making courses, the gradebook |
 | Tutor | Home, Requests, Schedule, Messages | Courses and lessons, the studio, live teaching |
 | School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |
 | Askolar team | Home | Everything else |
 
-**How it is checked.** 189 app tests, plus 12 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out. Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
+
+**How it is checked.** 201 app tests, plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Website (Phase 2)
 
@@ -82,6 +84,7 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 
 ## What you need to do
 
+0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. A rule that skips deploys which change nothing on the site is committed but not pushed.
 1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
