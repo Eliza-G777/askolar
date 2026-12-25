@@ -26,8 +26,11 @@ async def main():
         await pg.select_option('select[name=k]', ''); await pg.wait_for_timeout(300)
         ok(await pg.locator('.bkshelf').count() >= 3 and await pg.locator('.bkrail button').count() >= 3, 'the books are on shelves: textbooks, teacher guides, exams, guides')
         ok(await pg.locator('#shelf-textbook .bksub').count() >= 5, 'textbooks are grouped by subject')
-        await pg.click('.bkrail button[data-go=exam]'); await pg.wait_for_timeout(900)
-        ok(await pg.evaluate("document.querySelector('#shelf-exam').getBoundingClientRect().top < 400"), 'a shelf button scrolls to its shelf')
+        await pg.click('.bkrail button[data-go=exam]')
+        # the scroll is smooth, and slow on a busy computer: wait for it to arrive rather than a fixed time
+        try: await pg.wait_for_function("document.querySelector('#shelf-exam').getBoundingClientRect().top < 400", timeout=6000); arrived = True
+        except Exception: arrived = False
+        ok(arrived, 'a shelf button scrolls to its shelf')
         def lum(c):
             f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
             return .2126 * f(c[0] / 255) + .7152 * f(c[1] / 255) + .0722 * f(c[2] / 255)
