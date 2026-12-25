@@ -50,3 +50,4 @@ A short running log, newest last. Each line says what was done, how it was check
 - **08:03** Found and fixed two sign-out faults in the app. Signing out with no network failed partway and left the person's saved data on the phone; a login ended by the server was never noticed (210 app tests). Committed locally, not pushed.
 - **08:07** The website had the same fault: with no network, "Log out" kept the login and a reload signed the person back in. Confirmed with the library the site loads, fixed, with a browser test that failed before the fix. Committed locally, not pushed.
 - **08:19** All 50 browser tests pass on the built site with the sign-out fix. GitHub checks for the last push (`e7ad71e`) passed. The live site still answers 503. Stopped here: the local commits wait for the Netlify account.
+- **08:22** The database suite and the 16 live-data checks also pass on the final code. My test servers are stopped; only the iPhone preview runs.
