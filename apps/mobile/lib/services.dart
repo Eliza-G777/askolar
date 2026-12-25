@@ -1033,6 +1033,86 @@ class DemoCompete implements CompeteSource {
   }
 }
 
+// ------------------------------------------------------------------ tutor course fees
+
+/// Fees still to pay for places in tutor courses: the student's own, or a linked parent's children's. The database decides who
+/// owes what and who may say "paid" (`my_course_fees`, `start_course_payment`, `claim_manual_payment`); Askolar holds no money.
+abstract class FeeSource {
+  bool get isDemo;
+  Future<List<CourseFee>> fees(Profile who);
+  /// "I have paid the tutor": starts the payment when there is none yet, then tells the tutor.
+  Future<void> paidTutor(CourseFee f);
+  Future<void> cancel(CourseFee f);
+}
+
+class LiveFees implements FeeSource {
+  SupabaseClient get _c => Supabase.instance.client;
+  @override
+  bool get isDemo => false;
+
+  @override
+  Future<List<CourseFee>> fees(Profile who) async {
+    try {
+      final rows = await _c.rpc('my_course_fees') as List? ?? const [];
+      return [for (final r in rows) CourseFee.fromJson((r as Map).cast<String, dynamic>())];
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST202') return const [];   // the database does not have the function yet
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> paidTutor(CourseFee f) async {
+    try {
+      var id = f.manualWaiting ? f.paymentId : '';
+      if (id.isEmpty) {
+        final r = await _c.rpc('start_course_payment', params: {'p_course': f.courseId, 'p_student': f.mine ? null : f.studentId, 'p_provider': 'manual'});
+        id = '${(r as Map)['id'] ?? ''}';
+      }
+      await _c.rpc('claim_manual_payment', params: {'p_payment': id});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> cancel(CourseFee f) async {
+    try {
+      await _c.rpc('cancel_course_payment', params: {'p_payment': f.paymentId});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+}
+
+/// Labelled sample fees, kept in memory only: one for a student, one for a parent's child.
+class DemoFees implements FeeSource {
+  final _student = <CourseFee>[
+    const CourseFee(courseId: 'demo-c-chem', studentId: 'demo', title: 'Demo: Chemistry you can see', mine: true, amountMinor: 45000, howToPay: 'Telebirr 09xx xxx xxx (demo, send nothing)'),
+  ];
+  final _parent = <CourseFee>[
+    const CourseFee(courseId: 'demo-c-py', studentId: 'k2', title: 'Demo: Python from zero', student: 'Yared A.', amountMinor: 50000, howToPay: 'Telebirr 09xx xxx xxx (demo, send nothing)'),
+  ];
+
+  List<CourseFee> _of(Profile who) => who.role == 'parent' ? _parent : who.role == 'student' ? _student : <CourseFee>[];
+
+  void _change(CourseFee f, CourseFee Function(CourseFee) to) {
+    for (final list in [_student, _parent]) {
+      final i = list.indexWhere((x) => x.courseId == f.courseId && x.studentId == f.studentId);
+      if (i >= 0) list[i] = to(list[i]);
+    }
+  }
+
+  @override
+  bool get isDemo => true;
+  @override
+  Future<List<CourseFee>> fees(Profile who) async => List.of(_of(who));
+  @override
+  Future<void> paidTutor(CourseFee f) async => _change(f, (x) => x.copyWith(paymentId: 'demo-fee', payStatus: 'pending', payProvider: 'manual', claimed: true));
+  @override
+  Future<void> cancel(CourseFee f) async => _change(f, (x) => x.copyWith(paymentId: '', payStatus: '', payProvider: '', claimed: false));
+}
+
 // ------------------------------------------------------------------ family (parents)
 
 /// A parent's view of their children. The database decides who may see which child (`my_family`, `child_overview`, `report_card` all check the link).

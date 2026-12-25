@@ -18,6 +18,7 @@ import 'compete.dart';
 import 'home.dart';
 import 'labs.dart';
 import 'family.dart';
+import 'fees.dart';
 import 'family_school.dart';
 import 'learn.dart';
 import 'notices.dart';
@@ -41,13 +42,14 @@ class SiteBack {
 typedef SiteBuilder = Widget Function(String url, AppState state, SiteBack back);
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.demoCompete, this.liveTutors, this.demoTutors, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
+  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveFees, this.demoFees, this.liveTeacher, this.demoTeacher, this.demoCompete, this.liveTutors, this.demoTutors, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SchoolWorkSource? liveWork, demoWork;
   final NoticeSource? liveNotices, demoNotices;
   final CompeteSource? liveCompete, demoCompete;
   final FamilySource? liveFamily, demoFamily;
+  final FeeSource? liveFees, demoFees;
   final TeacherSource? liveTeacher, demoTeacher;
   final TutorSource? liveTutors, demoTutors;
   final Future<String> Function()? loadSims;
@@ -72,6 +74,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   final _badges = ValueNotifier<Map<String, int>>(const {});
   late final FamilySource _liveFamily = widget.liveFamily ?? LiveFamily();
   late final FamilySource _demoFamily = widget.demoFamily ?? DemoFamily();
+  late final FeeSource _liveFees = widget.liveFees ?? LiveFees();
+  late final FeeSource _demoFees = widget.demoFees ?? DemoFees();
+  Widget _fees() => FeesPanel(state: widget.state, source: AppConfig.live ? _liveFees : _demoFees, openSite: _openPage);
   late final TeacherSource _liveTeacher = widget.liveTeacher ?? LiveTeacher();
   late final TeacherSource _demoTeacher = widget.demoTeacher ?? DemoTeacher();
   late final NoticeBoard _liveBoard = LiveNoticeBoard();
@@ -202,7 +207,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   Widget get _booksTab => BooksTab(state: widget.state, source: widget.books);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
-        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims);
+        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees());
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 
@@ -338,7 +343,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       case BarKind.learn:
         return _learnTab();
       case BarKind.family:
-        return FamilyTab(state: s, live: _liveFamily, demo: _demoFamily);
+        return FamilyTab(state: s, live: _liveFamily, demo: _demoFamily, fees: _fees());
       case BarKind.school:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return SchoolTab(state: s, live: _liveFamily, demo: _demoFamily, openSite: _openPage, openLink: _openLink);

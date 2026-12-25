@@ -494,6 +494,14 @@ void nextUpTests() {
 }
 
 void main() {
+  test('a course fee reads what the database sends, with and without a payment', () {
+    final plain = CourseFee.fromJson({'course_id': 'c1', 'student_id': 's1', 'title': 'Algebra', 'student': '', 'mine': true, 'amount_minor': 25000, 'currency': 'ETB', 'how_to_pay': 'Telebirr', 'payment': null, 'providers': ['manual']});
+    expect([plain.mine, plain.amount, plain.payStatus, plain.manualWaiting, plain.online], [true, 'ETB 250', '', false, false]);
+    final claimed = CourseFee.fromJson({'course_id': 'c1', 'student_id': 's2', 'student': 'Sam A.', 'amount_minor': 100, 'providers': ['manual', 'chapa'],
+      'payment': {'id': 'p1', 'status': 'pending', 'provider': 'manual', 'claimed_at': '2026-12-01T10:00:00Z'}});
+    expect([claimed.paymentId, claimed.manualWaiting, claimed.claimed, claimed.online], ['p1', true, true, true]);
+  });
+
   test('lab results keep the database\'s limits and read a saved row', () {
     final clean = LabReading.clean([const LabReading(' Range ', ' 40.8 m '), const LabReading('', 'x'), const LabReading('x', ' '),
       LabReading('a' * 100, '1'), for (var i = 0; i < 30; i++) LabReading('r$i', '$i')]);

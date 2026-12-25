@@ -767,6 +767,44 @@ void main() {
     expect(find.textContaining('Paid to the tutor directly'), findsNWidgets(2));
   });
 
+  testWidgets('a parent pays a child\'s course fee: how to pay, saying it was paid, and taking it back', (t) async {
+    await boot(t, await makeState(user: person('parent')));
+    await t.tap(find.text('Family').last);
+    await t.pumpAndSettle();
+    expect(find.text('Fees to pay'), findsOneWidget);
+    expect(find.text('Demo: Python from zero'), findsOneWidget);
+    expect(find.text('ETB 500'), findsOneWidget);
+    expect(find.text('Yared A. · Not paid yet'), findsOneWidget);
+    await t.tap(find.text('Demo: Python from zero'));
+    await t.pumpAndSettle();
+    expect(find.text('Pay the tutor this way'), findsOneWidget);
+    expect(find.textContaining('Telebirr'), findsOneWidget);
+    expect(find.byKey(const Key('fee-cancel')), findsNothing);
+    await tapVisible(t, find.byKey(const Key('fee-paid')));
+    expect(find.text('Did you pay ETB 500 for Demo: Python from zero? The tutor will be asked to confirm.'), findsOneWidget);
+    await t.tap(find.byKey(const Key('fee-yes')));
+    await t.pumpAndSettle();
+    expect(find.text('The tutor has been told.'), findsOneWidget);
+    expect(find.text('Yared A. · Waiting for the tutor to confirm'), findsOneWidget);
+
+    // open it again: no second "I paid", and the payment can be cancelled
+    await t.tap(find.text('Demo: Python from zero'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('fee-paid')), findsNothing);
+    await tapVisible(t, find.byKey(const Key('fee-cancel')));
+    expect(find.text('Yared A. · Not paid yet'), findsOneWidget);
+  });
+
+  testWidgets('a student sees their own course fee above their classes', (t) async {
+    await boot(t, await makeState(user: liya));
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await topTab(t, 'Classes');
+    expect(find.text('Demo: Chemistry you can see'), findsOneWidget);
+    expect(find.text('ETB 450'), findsOneWidget);
+    expect(find.text('Not paid yet'), findsOneWidget);
+  });
+
   testWidgets('a teacher confirms a school team from the Marking place', (t) async {
     await boot(t, await makeState(user: person('teacher', school: 's1')));
     await t.tap(find.text('Marking').last);
@@ -1191,7 +1229,7 @@ void main() {
     await t.pumpAndSettle();
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
-    await t.tap(find.text('Link a child'));
+    await tapVisible(t, find.text('Link a child'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'wrong');
     await t.tap(find.text('Link'));
@@ -1199,7 +1237,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('family code is not right'), findsOneWidget);
     await t.pump(const Duration(seconds: 6));
-    await t.tap(find.text('Link a child'));
+    await tapVisible(t, find.text('Link a child'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'fam123');
     await t.tap(find.text('Link'));

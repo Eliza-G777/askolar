@@ -41,7 +41,7 @@ class ViewRequest {
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.loadSims});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.fees, this.loadSims});
   final AppState state;
   /// Used when the app is connected and a student is signed in.
   final SchoolWorkSource live;
@@ -56,6 +56,8 @@ class LearnTab extends StatefulWidget {
 
   /// Told how many pieces of work are waiting, so the bottom bar can show a badge on Learn.
   final ValueChanged<int>? onWaiting;
+  /// The "fees to pay" card, shown above the classes (nothing shows when nothing is owed).
+  final Widget? fees;
   /// Opens a website page inside the app, for what a course keeps there.
   final void Function(String route, String title)? openSite;
   /// Where the lab catalogue comes from; the app's own bundled copy unless a test says otherwise.
@@ -300,6 +302,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
           for (final c in w.courses) CourseCard(state: s, course: c, onTap: () => _openCourse(c)),
         ],
       _View.classes => [
+          ?widget.fees,
           if (w.classes.isEmpty) EmptyNote(s.t('noClasses')),
           Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
           for (final c in w.classes) _ClassCard(info: c, state: s),

@@ -12,8 +12,10 @@ String _short(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
 /// The parent's dashboard: the children, and for each child attendance, report cards, classes and exams.
 class FamilyTab extends StatefulWidget {
-  const FamilyTab({super.key, required this.state, required this.live, required this.demo});
+  const FamilyTab({super.key, required this.state, required this.live, required this.demo, this.fees});
   final AppState state;
+  /// The "fees to pay" card (nothing shows when nothing is owed).
+  final Widget? fees;
   final FamilySource live;
   final FamilySource demo;
   @override
@@ -100,6 +102,7 @@ class _FamilyTabState extends State<FamilyTab> {
           },
         ),
         const SizedBox(height: 8),
+        ?widget.fees,
         OutlinedButton.icon(onPressed: _link, icon: const Icon(Icons.person_add_alt_1_outlined), label: Text(s.t('linkChild'))),
         const SizedBox(height: 4),
         TextButton.icon(
@@ -118,7 +121,7 @@ class _FamilyTabState extends State<FamilyTab> {
   }
 }
 
-/// What was paid for the children's tutor courses. Paying and telling the tutor stay on the website.
+/// What was paid for the children's tutor courses. What is still owed is paid from the Family screen.
 class PaymentsPage extends StatefulWidget {
   const PaymentsPage({super.key, required this.state, required this.source});
   final AppState state;

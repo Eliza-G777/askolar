@@ -10,7 +10,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **Next, in this order:**
 1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
-2. The rest of Phase 8: paying a course fee from the app, push (needs your Firebase and Apple accounts). Lab results saved to a lecture are done (migration `20270114120000`, for you to apply).
+2. The rest of Phase 8: push (needs your Firebase and Apple accounts). Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
 4. Before the next website feature: the scripts for a first visit are at 353.7 of the 355 KB limit. Splitting the demo-mode code out of the store files makes room (about 38 KB).
 
@@ -34,7 +34,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 |---|---|---|
 | Visitor | Home, Tutors, Compete, Labs, sign-in | Explore and schools pages |
 | Student | Home, Learn (today, classes and courses with their lessons, photo hand-ins, exams, labs, books), Tutors with sessions and fees, Compete (team, certificates, quizzes, leaving) | Course files and quizzes, 18 of the 29 labs |
-| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request, sessions and paying their fees), School, payment history | Paying a tutor course fee |
+| Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request, sessions and paying their fees), School, payment history, course fees | Paying online (the website's course page) |
 | Teacher | Home, Classes with attendance, Marking (with confirming school teams and judging entries), School board | Making courses, the gradebook |
 | Tutor | Home, Requests, Schedule (tutoring sessions, their fees, and lectures), Messages | Courses and lessons, the studio, live teaching, earnings totals |
 | School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |

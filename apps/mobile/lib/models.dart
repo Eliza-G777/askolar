@@ -588,6 +588,36 @@ class Payment {
         at: DateTime.tryParse('${r['paid_at'] ?? r['created_at'] ?? ''}')?.toLocal());
 }
 
+/// A tutor course fee still to pay: my own, or one for a child of mine.
+class CourseFee {
+  const CourseFee({required this.courseId, required this.studentId, this.title = '', this.student = '', this.mine = false, this.amountMinor = 0, this.currency = 'ETB',
+      this.howToPay = '', this.paymentId = '', this.payStatus = '', this.payProvider = '', this.claimed = false, this.online = false});
+  final String courseId, studentId, title, student, currency, howToPay;
+  /// The newest payment of this fee: '' when there is none, else pending, failed, cancelled or refunded.
+  final String paymentId, payStatus, payProvider;
+  final int amountMinor;
+  /// Mine (not a child's); the family has said it paid; online checkout is switched on.
+  final bool mine, claimed, online;
+
+  String get amount => money(amountMinor, currency);
+  /// A payment straight to the tutor is started and the tutor has not answered yet.
+  bool get manualWaiting => payStatus == 'pending' && payProvider == 'manual';
+
+  CourseFee copyWith({String? paymentId, String? payStatus, String? payProvider, bool? claimed}) => CourseFee(
+      courseId: courseId, studentId: studentId, title: title, student: student, mine: mine, amountMinor: amountMinor, currency: currency, howToPay: howToPay,
+      paymentId: paymentId ?? this.paymentId, payStatus: payStatus ?? this.payStatus, payProvider: payProvider ?? this.payProvider, claimed: claimed ?? this.claimed, online: online);
+
+  factory CourseFee.fromJson(Map<String, dynamic> j) {
+    final pay = j['payment'] is Map ? j['payment'] as Map : const {};
+    final ways = j['providers'] is List ? j['providers'] as List : const [];
+    return CourseFee(
+        courseId: '${j['course_id'] ?? ''}', studentId: '${j['student_id'] ?? ''}', title: '${j['title'] ?? ''}', student: '${j['student'] ?? ''}', mine: j['mine'] == true,
+        amountMinor: (j['amount_minor'] as num?)?.toInt() ?? 0, currency: '${j['currency'] ?? 'ETB'}', howToPay: '${j['how_to_pay'] ?? ''}',
+        paymentId: '${pay['id'] ?? ''}', payStatus: '${pay['status'] ?? ''}', payProvider: '${pay['provider'] ?? ''}', claimed: pay['claimed_at'] != null,
+        online: ways.contains('chapa'));
+  }
+}
+
 class Child {
   const Child({required this.id, required this.name, this.grade = '', this.school = '', this.section = ''});
   final String id, name, grade, school, section;

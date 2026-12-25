@@ -106,7 +106,8 @@ class InfoBox extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (icon != null) ...[Icon(icon, size: 18, color: c), const SizedBox(width: 6)],
-          Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          // a long title (a translation, a large text size) wraps instead of running off the box
+          Flexible(child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
         ]),
         const SizedBox(height: 6),
         child,

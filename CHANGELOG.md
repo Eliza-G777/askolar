@@ -4,6 +4,12 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Paying a tutor course fee in the phone app (run `supabase/migrations/20270115120000_askolar_my_course_fees.sql`).**
+- "Fees to pay" shows what a family still owes: to a parent on Family, to a student above their classes. Nothing shows when nothing is owed.
+- A fee opens to how to pay the tutor, "I paid the tutor" (the tutor confirms, as on the website) and cancelling. Online checkout, when the Askolar team has switched it on, opens the website's course page.
+- Until the migration is applied the card stays hidden.
+- The new Amharic and Afaan Oromoo phrases need a native reader.
+
 **A lab result saved to its lecture, website and app (run `supabase/migrations/20270114120000_askolar_lab_results.sql`).**
 - A lecture that asks for a lab now takes the result back: open the lab, then save what you found (up to 20 readings and a note), and change it later.
 - On the website the readings are filled in from the lab's own readouts. In the app you type them, under "Lab for this lecture" on the lecture.
