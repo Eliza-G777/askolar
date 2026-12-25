@@ -59,6 +59,7 @@ export interface Tables {
   jobs: { id: string; lane: string; kind: string; payload: Json; requested_by: string; status: string; attempts: number; max_attempts: number; run_at: string; locked_by: string | null; locked_until: string | null; result: Json | null; last_error: string | null; idem_key: string | null; created_at: string; finished_at: string | null };
   lab_progress: { user_id: string; lab_id: string; subject_id: string; seconds: number; interactions: number; completed: boolean; first_at: string; last_at: string };
   lab_reports: { id: string; user_id: string; lab_id: string; title: string; hypothesis: string; method: string; results: Json; conclusion: string; shared: boolean; created_at: string; updated_at: string };
+  lab_results: { user_id: string; lesson_id: string; course_id: string; lab_id: string; note: string; readings: Json; saved_at: string };
   labs: { id: string; subject_id: string; kind: string; title: string; level: string; blurb: string; instructions: string; embed_url: string; position: number; published: boolean; created_at: string; starter_code: string; tests: string; branch: string };
   lecture_notes: { user_id: string; lesson_id: string; body: string; updated_at: string };
   lecture_question_votes: { question_id: string; user_id: string };
@@ -242,6 +243,7 @@ export interface FunctionArgs {
   lesson_board: { p_lesson: string };
   lesson_course: { p_lesson: string };
   lesson_files: { p_lesson: string };
+  lesson_lab_results: { p_lesson: string };
   lesson_open: { p_lesson: string };
   library_can_share: Record<string, never>;
   library_review: { p_id: string; p_approve: boolean; p_note?: string };
@@ -338,6 +340,7 @@ export interface FunctionArgs {
   save_course: { p_course: Json; p_lessons: Json; p_assignments: Json };
   save_course_v2: { p_course: Json; p_units: Json; p_lessons: Json; p_assignments: Json; p_sections?: Json };
   save_exam: { p_exam: Json; p_questions: Json };
+  save_lab_result: { p_lesson: string; p_note?: string; p_readings?: Json };
   schedule_session: { p_request: string; p_starts: string; p_minutes: number; p_fee_minor?: number; p_note?: string };
   school_admin_of: { p_school: string };
   school_stats: { p_school: string };

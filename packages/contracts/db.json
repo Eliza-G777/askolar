@@ -1217,6 +1217,27 @@
     "updated_at"
    ]
   },
+  "lab_results": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "lesson_id": "uuid",
+    "course_id": "uuid",
+    "lab_id": "text",
+    "note": "text",
+    "readings": "jsonb",
+    "saved_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "lesson_id",
+    "course_id",
+    "lab_id",
+    "note",
+    "readings",
+    "saved_at"
+   ]
+  },
   "labs": {
    "kind": "table",
    "columns": {
@@ -4132,6 +4153,19 @@
     "definer": true
    }
   ],
+  "lesson_lab_results": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "lesson_open": [
    {
     "args": [
@@ -5383,6 +5417,23 @@
     ],
     "required": 2,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "save_lab_result": [
+   {
+    "args": [
+     "p_lesson",
+     "p_note",
+     "p_readings"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "lab_results",
     "definer": true
    }
   ],
