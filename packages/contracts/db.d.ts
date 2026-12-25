@@ -50,6 +50,7 @@ export interface Tables {
   course_units: { id: string; course_id: string; position: number; title: string; summary: string; starts_on: string | null };
   courses: { id: string; title: string; subject_id: string; grade: string; description: string; color: string; published: boolean; position: number; created_by: string | null; created_at: string; logo: string; school_id: string | null; code: string; instructor_id: string | null; term_id: string | null; meets: string; syllabus: Json; tutor_id: string | null; shared_for_reuse: boolean };
   cv_profiles: { user_id: string; headline: string; bio: string; photo: string; skills: string[]; interests: string; links: Json; is_public: boolean; updated_at: string; profession: string; linkedin: string };
+  deletion_requests: { id: string; user_id: string | null; note: string; status: string; created_at: string; closed_at: string | null; closed_by: string | null };
   device_tokens: { id: string; user_id: string; platform: string; token: string; seen_at: string };
   exam_questions: { id: string; exam_id: string; position: number; question: string; options: Json; answer: number; points: number };
   exams: { id: string; title: string; subject_id: string; grade: string; description: string; time_limit: number; pass_mark: number; max_attempts: number; published: boolean; created_by: string | null; created_at: string; updated_at: string; school_id: string | null };
@@ -128,6 +129,7 @@ export interface FunctionArgs {
   can_confirm_team: { t: string };
   can_hand_in: { p_assignment: string };
   can_view_file: { p_path: string };
+  cancel_account_deletion: Record<string, never>;
   cancel_course_payment: { p_payment: string };
   certificate_status: { p_user?: string };
   check_can_compete: { c: string };
@@ -146,6 +148,7 @@ export interface FunctionArgs {
   classroom_role: { p_course: string };
   classroom_state: { p_lesson: string };
   close_competition_round: { p_comp: string };
+  close_deletion_request: { p_id: string; p_done?: boolean };
   community_access: { p_community: string };
   community_feed: { p_community?: string; p_kinds?: string[]; p_post?: string; p_before?: string; p_limit?: number };
   community_people: { p_community: string };
@@ -192,6 +195,7 @@ export interface FunctionArgs {
   default_community: Record<string, never>;
   default_school: Record<string, never>;
   delete_file: { p_id: string };
+  deletion_request_list: Record<string, never>;
   display_name: { p_user: string };
   display_name_for: { p_user: string; p_viewer: string };
   end_classroom: { p_lesson: string };
@@ -268,6 +272,7 @@ export interface FunctionArgs {
   my_competition_team: { p_comp: string };
   my_course_fees: Record<string, never>;
   my_course_places: Record<string, never>;
+  my_deletion_request: Record<string, never>;
   my_entry_rows: { p_comp: string };
   my_family: Record<string, never>;
   my_files: Record<string, never>;
@@ -331,6 +336,7 @@ export interface FunctionArgs {
   render_text: { p_text: string; p_params: Json };
   report_card: { p_user: string; p_term: string };
   report_cards_for: { p_term: string; p_section: string };
+  request_account_deletion: { p_note?: string };
   request_tutor: { p_tutor: string; p_subject: string; p_mode: string; p_area?: string; p_times?: string; p_message?: string; p_learner_name?: string; p_learner_grade?: string; p_agree?: boolean };
   reset_class_code: { p_class: string };
   reset_teacher_code: { p_school: string };

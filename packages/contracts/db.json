@@ -1006,6 +1006,24 @@
     "linkedin"
    ]
   },
+  "deletion_requests": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "note": "text",
+    "status": "text",
+    "created_at": "timestamp with time zone",
+    "closed_at": "timestamp with time zone",
+    "closed_by": "uuid"
+   },
+   "notNull": [
+    "id",
+    "note",
+    "status",
+    "created_at"
+   ]
+  },
   "device_tokens": {
    "kind": "table",
    "columns": {
@@ -2624,6 +2642,15 @@
     "definer": true
    }
   ],
+  "cancel_account_deletion": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "cancel_course_payment": [
    {
     "args": [
@@ -2862,6 +2889,21 @@
     ],
     "types": [
      "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "close_deletion_request": [
+   {
+    "args": [
+     "p_id",
+     "p_done"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
     ],
     "required": 1,
     "returns": "void",
@@ -3483,6 +3525,15 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "deletion_request_list": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -4488,6 +4539,15 @@
     "definer": true
    }
   ],
+  "my_deletion_request": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_entry_rows": [
    {
     "args": [
@@ -5253,6 +5313,19 @@
      "uuid"
     ],
     "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "request_account_deletion": [
+   {
+    "args": [
+     "p_note"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 0,
     "returns": "jsonb",
     "definer": true
    }
