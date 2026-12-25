@@ -7,7 +7,7 @@ const CFG = STEM.CONFIG;
 const COMPLETE_SECONDS = 120, COMPLETE_INTERACTIONS = 10;
 const uid = () => STEM.id();
 const nowISO = () => new Date().toISOString();
-const listeners = STEM.userListeners = [];
+const listeners = STEM.userListeners || (STEM.userListeners = []);   // kept when the demo's file runs this again: pages have added theirs
 const emit = u => listeners.forEach(f => { try { f(u); } catch (e) { console.error(e); } });
 const levelFor = s => { let l = 0; if (s.labs_total > 0 && s.labs_opened >= s.labs_total) l = 1; if (l === 1 && s.labs_completed >= s.labs_total && s.exams_passed >= 1) l = 2; if (l === 2 && s.exams_passed >= 2 && s.avg_best >= 85) l = 3; return l; };
 
