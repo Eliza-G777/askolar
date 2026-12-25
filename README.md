@@ -86,6 +86,7 @@ docs/                          notes, reviews and the restructure plan (docs/res
 ## Working on it
 
 ```
+python tools/preview.py              # website :8834 and phone app preview :8833 on sample data, also from a phone on the same Wi-Fi (Windows: double-click start-askolar.bat)
 python3 -m http.server 8770 --directory apps/web   # then open http://localhost:8770 (demo mode)
 python3 tools/build.py               # after adding or changing any site file or simulation
 python3 tools/build_sql.py           # after adding or changing a migration
