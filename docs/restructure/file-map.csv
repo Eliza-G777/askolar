@@ -1,14 +1,5 @@
 old_path,new_path,rule,why
-.github/workflows/capacitor.yml,.github/workflows/capacitor.yml,R13,workflows stay (paths inside them change)
-.github/workflows/checks.yml,.github/workflows/checks.yml,R13,workflows stay (paths inside them change)
-.github/workflows/migrations.yml,.github/workflows/migrations.yml,R13,workflows stay (paths inside them change)
-.github/workflows/mobile.yml,.github/workflows/mobile.yml,R13,workflows stay (paths inside them change)
-.gitignore,.gitignore,R13,stays
 404.html,apps/web/404.html,R01,the website error page
-APP.md,APP.md,R13,stays
-CHANGELOG.md,CHANGELOG.md,R13,stays
-README.md,README.md,R13,stays
-SETUP.md,SETUP.md,R13,stays
 assets/css/askolar.css,apps/web/assets/css/askolar.css,R02,"website scripts, styles, images, icons"
 assets/css/lectures.css,apps/web/assets/css/lectures.css,R02,"website scripts, styles, images, icons"
 assets/css/space.css,apps/web/assets/css/space.css,R02,"website scripts, styles, images, icons"
@@ -147,159 +138,128 @@ assets/share/create.png,apps/web/assets/share/create.png,R02,"website scripts, s
 assets/share/school.png,apps/web/assets/share/school.png,R02,"website scripts, styles, images, icons"
 assets/share/studio.png,apps/web/assets/share/studio.png,R02,"website scripts, styles, images, icons"
 assets/share/tutors.png,apps/web/assets/share/tutors.png,R02,"website scripts, styles, images, icons"
-capacitor/.gitignore,apps/capacitor/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/README.md,apps/capacitor/README.md,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/.gitignore,apps/capacitor/android/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/.gitignore,apps/capacitor/android/app/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/build.gradle,apps/capacitor/android/app/build.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/capacitor.build.gradle,apps/capacitor/android/app/capacitor.build.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/proguard-rules.pro,apps/capacitor/android/app/proguard-rules.pro,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java,apps/capacitor/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/AndroidManifest.xml,apps/capacitor/android/app/src/main/AndroidManifest.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/java/et/askolar/app/MainActivity.java,apps/capacitor/android/app/src/main/java/et/askolar/app/MainActivity.java,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-night-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-night-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-night-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-night-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-land-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-night/splash.png,apps/capacitor/android/app/src/main/res/drawable-night/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-night-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-night-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-night-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-night-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-port-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml,apps/capacitor/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable/ic_launcher_background.xml,apps/capacitor/android/app/src/main/res/drawable/ic_launcher_background.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/drawable/splash.png,apps/capacitor/android/app/src/main/res/drawable/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/layout/activity_main.xml,apps/capacitor/android/app/src/main/res/layout/activity_main.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml,apps/capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml,apps/capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/values/ic_launcher_background.xml,apps/capacitor/android/app/src/main/res/values/ic_launcher_background.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/values/strings.xml,apps/capacitor/android/app/src/main/res/values/strings.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/values/styles.xml,apps/capacitor/android/app/src/main/res/values/styles.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/main/res/xml/file_paths.xml,apps/capacitor/android/app/src/main/res/xml/file_paths.xml,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java,apps/capacitor/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/build.gradle,apps/capacitor/android/build.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/capacitor.settings.gradle,apps/capacitor/android/capacitor.settings.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/gradle.properties,apps/capacitor/android/gradle.properties,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/gradle/wrapper/gradle-wrapper.jar,apps/capacitor/android/gradle/wrapper/gradle-wrapper.jar,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/gradle/wrapper/gradle-wrapper.properties,apps/capacitor/android/gradle/wrapper/gradle-wrapper.properties,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/gradlew,apps/capacitor/android/gradlew,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/gradlew.bat,apps/capacitor/android/gradlew.bat,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/settings.gradle,apps/capacitor/android/settings.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/android/variables.gradle,apps/capacitor/android/variables.gradle,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/assets/icon-background.png,apps/capacitor/assets/icon-background.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/assets/icon-foreground.png,apps/capacitor/assets/icon-foreground.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/assets/icon-only.png,apps/capacitor/assets/icon-only.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/assets/splash-dark.png,apps/capacitor/assets/splash-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/assets/splash.png,apps/capacitor/assets/splash.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/capacitor.config.json,apps/capacitor/capacitor.config.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/.gitignore,apps/capacitor/ios/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App.xcodeproj/project.pbxproj,apps/capacitor/ios/App/App.xcodeproj/project.pbxproj,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,apps/capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/App.swift,apps/capacitor/ios/App/App/App.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/AppDelegate.swift,apps/capacitor/ios/App/App/AppDelegate.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png,apps/capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/Contents.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Base.lproj/LaunchScreen.storyboard,apps/capacitor/ios/App/App/Base.lproj/LaunchScreen.storyboard,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/CapacitorView.swift,apps/capacitor/ios/App/App/CapacitorView.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/Info.plist,apps/capacitor/ios/App/App/Info.plist,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/App/SceneDelegate.swift,apps/capacitor/ios/App/App/SceneDelegate.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/CapApp-SPM/.gitignore,apps/capacitor/ios/App/CapApp-SPM/.gitignore,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/CapApp-SPM/Package.swift,apps/capacitor/ios/App/CapApp-SPM/Package.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/CapApp-SPM/README.md,apps/capacitor/ios/App/CapApp-SPM/README.md,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift,apps/capacitor/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/ios/App/CapApp-SPM/symlinks/capacitor-ios,apps/capacitor/ios/App/CapApp-SPM/symlinks/capacitor-ios,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/native/native.css,apps/capacitor/native/native.css,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/native/native.js,apps/capacitor/native/native.js,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/package-lock.json,apps/capacitor/package-lock.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/package.json,apps/capacitor/package.json,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/scripts/check-bundle.mjs,apps/capacitor/scripts/check-bundle.mjs,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/scripts/sync-web.mjs,apps/capacitor/scripts/sync-web.mjs,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
-capacitor/tests/check_native.py,apps/capacitor/tests/check_native.py,R10,"kept as a fallback, never shipped (decision D1); can also live on a branch"
+capacitor/.gitignore,apps/capacitor/.gitignore,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/README.md,apps/capacitor/README.md,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/.gitignore,apps/capacitor/android/.gitignore,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/.gitignore,apps/capacitor/android/app/.gitignore,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/build.gradle,apps/capacitor/android/app/build.gradle,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/capacitor.build.gradle,apps/capacitor/android/app/capacitor.build.gradle,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/proguard-rules.pro,apps/capacitor/android/app/proguard-rules.pro,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java,apps/capacitor/android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/AndroidManifest.xml,apps/capacitor/android/app/src/main/AndroidManifest.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/java/et/askolar/app/MainActivity.java,apps/capacitor/android/app/src/main/java/et/askolar/app/MainActivity.java,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-night-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-night-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-night-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-night-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-land-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-land-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-night/splash.png,apps/capacitor/android/app/src/main/res/drawable-night/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-night-hdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-hdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-night-ldpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-ldpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-night-mdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-mdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-night-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-xhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-xxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-port-xxxhdpi/splash.png,apps/capacitor/android/app/src/main/res/drawable-port-xxxhdpi/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml,apps/capacitor/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable/ic_launcher_background.xml,apps/capacitor/android/app/src/main/res/drawable/ic_launcher_background.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/drawable/splash.png,apps/capacitor/android/app/src/main/res/drawable/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/layout/activity_main.xml,apps/capacitor/android/app/src/main/res/layout/activity_main.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml,apps/capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml,apps/capacitor/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png,apps/capacitor/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/values/ic_launcher_background.xml,apps/capacitor/android/app/src/main/res/values/ic_launcher_background.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/values/strings.xml,apps/capacitor/android/app/src/main/res/values/strings.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/values/styles.xml,apps/capacitor/android/app/src/main/res/values/styles.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/main/res/xml/file_paths.xml,apps/capacitor/android/app/src/main/res/xml/file_paths.xml,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java,apps/capacitor/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/build.gradle,apps/capacitor/android/build.gradle,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/capacitor.settings.gradle,apps/capacitor/android/capacitor.settings.gradle,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/gradle.properties,apps/capacitor/android/gradle.properties,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/gradle/wrapper/gradle-wrapper.jar,apps/capacitor/android/gradle/wrapper/gradle-wrapper.jar,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/gradle/wrapper/gradle-wrapper.properties,apps/capacitor/android/gradle/wrapper/gradle-wrapper.properties,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/gradlew,apps/capacitor/android/gradlew,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/gradlew.bat,apps/capacitor/android/gradlew.bat,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/settings.gradle,apps/capacitor/android/settings.gradle,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/android/variables.gradle,apps/capacitor/android/variables.gradle,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/assets/icon-background.png,apps/capacitor/assets/icon-background.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/assets/icon-foreground.png,apps/capacitor/assets/icon-foreground.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/assets/icon-only.png,apps/capacitor/assets/icon-only.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/assets/splash-dark.png,apps/capacitor/assets/splash-dark.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/assets/splash.png,apps/capacitor/assets/splash.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/capacitor.config.json,apps/capacitor/capacitor.config.json,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/.gitignore,apps/capacitor/ios/.gitignore,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App.xcodeproj/project.pbxproj,apps/capacitor/ios/App/App.xcodeproj/project.pbxproj,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,apps/capacitor/ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/App.swift,apps/capacitor/ios/App/App/App.swift,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/AppDelegate.swift,apps/capacitor/ios/App/App/AppDelegate.swift,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png,apps/capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/Contents.json,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png,apps/capacitor/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Base.lproj/LaunchScreen.storyboard,apps/capacitor/ios/App/App/Base.lproj/LaunchScreen.storyboard,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/CapacitorView.swift,apps/capacitor/ios/App/App/CapacitorView.swift,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/Info.plist,apps/capacitor/ios/App/App/Info.plist,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/App/SceneDelegate.swift,apps/capacitor/ios/App/App/SceneDelegate.swift,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/CapApp-SPM/.gitignore,apps/capacitor/ios/App/CapApp-SPM/.gitignore,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/CapApp-SPM/Package.swift,apps/capacitor/ios/App/CapApp-SPM/Package.swift,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/CapApp-SPM/README.md,apps/capacitor/ios/App/CapApp-SPM/README.md,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift,apps/capacitor/ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/ios/App/CapApp-SPM/symlinks/capacitor-ios,apps/capacitor/ios/App/CapApp-SPM/symlinks/capacitor-ios,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/native/native.css,apps/capacitor/native/native.css,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/native/native.js,apps/capacitor/native/native.js,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/package-lock.json,apps/capacitor/package-lock.json,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/package.json,apps/capacitor/package.json,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/scripts/check-bundle.mjs,apps/capacitor/scripts/check-bundle.mjs,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/scripts/sync-web.mjs,apps/capacitor/scripts/sync-web.mjs,R10,"kept as a fallback, never shipped (decision D13)"
+capacitor/tests/check_native.py,apps/capacitor/tests/check_native.py,R10,"kept as a fallback, never shipped (decision D13)"
 content/quizzes.json,apps/web/content/quizzes.json,R03,"website content files (quizzes, notices)"
-docs/app-links.md,docs/app-links.md,R13,documents stay
-docs/connected-journeys.md,docs/connected-journeys.md,R13,documents stay
-docs/device-split.md,docs/device-split.md,R13,documents stay
-docs/multi-role-design.md,docs/multi-role-design.md,R13,documents stay
-docs/review/1-map.md,docs/review/1-map.md,R13,documents stay
-docs/review/2-findings.md,docs/review/2-findings.md,R13,documents stay
-docs/review/3-plan.md,docs/review/3-plan.md,R13,documents stay
-docs/review/img/after-lecture-desktop.png,docs/review/img/after-lecture-desktop.png,R13,documents stay
-docs/review/img/after-lecture-phone.png,docs/review/img/after-lecture-phone.png,R13,documents stay
-docs/review/img/after-student-home-desktop.png,docs/review/img/after-student-home-desktop.png,R13,documents stay
-docs/review/img/after-student-home-phone.png,docs/review/img/after-student-home-phone.png,R13,documents stay
-docs/review/img/after-tutor-course-desktop.png,docs/review/img/after-tutor-course-desktop.png,R13,documents stay
-docs/review/img/after-tutor-course-phone.png,docs/review/img/after-tutor-course-phone.png,R13,documents stay
-docs/review/img/before-lecture-desktop.png,docs/review/img/before-lecture-desktop.png,R13,documents stay
-docs/review/img/before-lecture-phone.png,docs/review/img/before-lecture-phone.png,R13,documents stay
-docs/review/img/before-student-home-desktop.png,docs/review/img/before-student-home-desktop.png,R13,documents stay
-docs/review/img/before-student-home-phone.png,docs/review/img/before-student-home-phone.png,R13,documents stay
-docs/review/img/before-tutor-course-desktop.png,docs/review/img/before-tutor-course-desktop.png,R13,documents stay
-docs/review/img/before-tutor-course-phone.png,docs/review/img/before-tutor-course-phone.png,R13,documents stay
-docs/review/img/part2-learn-menu-desktop.png,docs/review/img/part2-learn-menu-desktop.png,R13,documents stay
-docs/review/img/part2-student-home-desktop-dark.png,docs/review/img/part2-student-home-desktop-dark.png,R13,documents stay
-docs/review/img/part2-student-home-desktop.png,docs/review/img/part2-student-home-desktop.png,R13,documents stay
-docs/review/img/part2-student-home-phone.png,docs/review/img/part2-student-home-phone.png,R13,documents stay
-docs/review/img/part3-student-clubs.png,docs/review/img/part3-student-clubs.png,R13,documents stay
-docs/review/img/part3-teacher-notices.png,docs/review/img/part3-teacher-notices.png,R13,documents stay
-docs/review/img/part3-team-signup-switches.png,docs/review/img/part3-team-signup-switches.png,R13,documents stay
-docs/review/mockups/after-lecture.html,docs/review/mockups/after-lecture.html,R13,documents stay
-docs/review/mockups/after-student-home.html,docs/review/mockups/after-student-home.html,R13,documents stay
-docs/review/mockups/after-tutor-course.html,docs/review/mockups/after-tutor-course.html,R13,documents stay
-docs/review/mockups/mock.css,docs/review/mockups/mock.css,R13,documents stay
-docs/session-handoff.md,docs/session-handoff.md,R13,documents stay
 index.html,apps/web/index.html,R01,the website entry page
-manifest.webmanifest,apps/web/manifest.webmanifest,R01,PWA manifest belongs to the website
+manifest.webmanifest,apps/web/manifest.webmanifest,R01,the website manifest
 mobile/.gitignore,apps/mobile/.gitignore,R09,the Flutter phone app
 mobile/.metadata,apps/mobile/.metadata,R09,the Flutter phone app
 mobile/README.md,apps/mobile/README.md,R09,the Flutter phone app
@@ -410,66 +370,55 @@ mobile/web/icons/Icon-maskable-512.png,apps/mobile/web/icons/Icon-maskable-512.p
 mobile/web/index.html,apps/mobile/web/index.html,R09,the Flutter phone app
 mobile/web/manifest.json,apps/mobile/web/manifest.json,R09,the Flutter phone app
 mobile/web/preview.html,apps/mobile/web/preview.html,R09,the Flutter phone app
-netlify.toml,netlify.toml,R13,stays at the root: Netlify reads it there; publish and functions paths inside it change
-netlify/functions/classroom.mjs,api/functions/classroom.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/functions/config.mjs,api/functions/config.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/functions/pay.mjs,api/functions/pay.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/functions/report.mjs,api/functions/report.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/functions/setup.mjs,api/functions/setup.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/functions/signup.mjs,api/functions/signup.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/functions/tutor.mjs,api/functions/tutor.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/functions/users.mjs,api/functions/users.mjs,R04,"server functions: need secrets, so they are the start of api/"
-netlify/lib/report.mjs,api/lib/report.mjs,R04,shared helper of the server functions
-package.json,api/package.json,R04,only the server functions use these packages
 share/academy.html,apps/web/share/academy.html,R03,pre-built share pages
 share/challenges.html,apps/web/share/challenges.html,R03,pre-built share pages
 share/create.html,apps/web/share/create.html,R03,pre-built share pages
 share/school.html,apps/web/share/school.html,R03,pre-built share pages
 share/studio.html,apps/web/share/studio.html,R03,pre-built share pages
 share/tutors.html,apps/web/share/tutors.html,R03,pre-built share pages
-supabase/ALL_IN_ONE.sql,backend/ALL_IN_ONE.sql,R05,generated from the migrations (tools/build_sql.py)
-supabase/config.toml,backend/supabase/config.toml,R05,Supabase CLI settings
-supabase/demo/LOGINS.md,backend/demo/LOGINS.md,R05,"demo and pilot data scripts (owner-run, never automatic)"
-supabase/demo/README.md,backend/demo/README.md,R05,"demo and pilot data scripts (owner-run, never automatic)"
-supabase/demo/RUN_ME_demo_all.sql,backend/demo/RUN_ME_demo_all.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
-supabase/demo/load_demo_schools.sql,backend/demo/load_demo_schools.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
-supabase/demo/load_demo_tutor_and_cup.sql,backend/demo/load_demo_tutor_and_cup.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
-supabase/demo/remove_demo_schools.sql,backend/demo/remove_demo_schools.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
-supabase/demo/remove_demo_tutor_and_cup.sql,backend/demo/remove_demo_tutor_and_cup.sql,R05,"demo and pilot data scripts (owner-run, never automatic)"
-supabase/functions/send-push/README.md,backend/supabase/functions/send-push/README.md,R05,Supabase Edge Functions
-supabase/functions/send-push/index.ts,backend/supabase/functions/send-push/index.ts,R05,Supabase Edge Functions
-supabase/functions/send-push/push.js,backend/supabase/functions/send-push/push.js,R05,Supabase Edge Functions
-supabase/migrations/20261128120000_brana_stem_base.sql,backend/supabase/migrations/20261128120000_brana_stem_base.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261128120100_branaspace_foundation.sql,backend/supabase/migrations/20261128120100_branaspace_foundation.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261129120000_askolar_hardening.sql,backend/supabase/migrations/20261129120000_askolar_hardening.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261129130000_askolar_accounts.sql,backend/supabase/migrations/20261129130000_askolar_accounts.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261203120000_askolar_schools.sql,backend/supabase/migrations/20261203120000_askolar_schools.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261203130000_askolar_tutors.sql,backend/supabase/migrations/20261203130000_askolar_tutors.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261206120000_askolar_school_admin.sql,backend/supabase/migrations/20261206120000_askolar_school_admin.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261207120000_askolar_platform_admin.sql,backend/supabase/migrations/20261207120000_askolar_platform_admin.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261211120000_askolar_open_platform.sql,backend/supabase/migrations/20261211120000_askolar_open_platform.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261215120000_askolar_activities.sql,backend/supabase/migrations/20261215120000_askolar_activities.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261215130000_askolar_tutor_market.sql,backend/supabase/migrations/20261215130000_askolar_tutor_market.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261216120000_askolar_live.sql,backend/supabase/migrations/20261216120000_askolar_live.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261219120000_askolar_lecture_hall.sql,backend/supabase/migrations/20261219120000_askolar_lecture_hall.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261220120000_askolar_pilot.sql,backend/supabase/migrations/20261220120000_askolar_pilot.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261221120000_askolar_community.sql,backend/supabase/migrations/20261221120000_askolar_community.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261222120000_askolar_competitions.sql,backend/supabase/migrations/20261222120000_askolar_competitions.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261223120000_askolar_tutor_courses.sql,backend/supabase/migrations/20261223120000_askolar_tutor_courses.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261224120000_askolar_payments.sql,backend/supabase/migrations/20261224120000_askolar_payments.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261225120000_askolar_classroom.sql,backend/supabase/migrations/20261225120000_askolar_classroom.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261226120000_askolar_products_own.sql,backend/supabase/migrations/20261226120000_askolar_products_own.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261227120000_askolar_arena.sql,backend/supabase/migrations/20261227120000_askolar_arena.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261228120000_askolar_studio.sql,backend/supabase/migrations/20261228120000_askolar_studio.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261229120000_askolar_hardening_visitors.sql,backend/supabase/migrations/20261229120000_askolar_hardening_visitors.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261230120000_askolar_hardening_speed.sql,backend/supabase/migrations/20261230120000_askolar_hardening_speed.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261231120000_askolar_library_books.sql,backend/supabase/migrations/20261231120000_askolar_library_books.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20261231130000_askolar_library_shared.sql,backend/supabase/migrations/20261231130000_askolar_library_shared.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20270101120000_askolar_notifications_v2.sql,backend/supabase/migrations/20270101120000_askolar_notifications_v2.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20270102120000_askolar_next_up.sql,backend/supabase/migrations/20270102120000_askolar_next_up.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-supabase/migrations/20270103120000_askolar_search.sql,backend/supabase/migrations/20270103120000_askolar_search.sql,R05,database migrations; the Supabase CLI needs a folder named supabase/ inside the project directory
-sw.js,apps/web/sw.js,R01,generated offline helper; Phase 2 writes it into dist/ instead of committing it
-sw.template.js,apps/web/sw.template.js,R01,offline helper template (the build writes sw.js from it)
+supabase/ALL_IN_ONE.sql,backend/supabase/ALL_IN_ONE.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/config.toml,backend/supabase/config.toml,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/demo/LOGINS.md,backend/supabase/demo/LOGINS.md,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/demo/README.md,backend/supabase/demo/README.md,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/demo/RUN_ME_demo_all.sql,backend/supabase/demo/RUN_ME_demo_all.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/demo/load_demo_schools.sql,backend/supabase/demo/load_demo_schools.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/demo/load_demo_tutor_and_cup.sql,backend/supabase/demo/load_demo_tutor_and_cup.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/demo/remove_demo_schools.sql,backend/supabase/demo/remove_demo_schools.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/demo/remove_demo_tutor_and_cup.sql,backend/supabase/demo/remove_demo_tutor_and_cup.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/functions/send-push/README.md,backend/supabase/functions/send-push/README.md,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/functions/send-push/index.ts,backend/supabase/functions/send-push/index.ts,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/functions/send-push/push.js,backend/supabase/functions/send-push/push.js,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261128120000_brana_stem_base.sql,backend/supabase/migrations/20261128120000_brana_stem_base.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261128120100_branaspace_foundation.sql,backend/supabase/migrations/20261128120100_branaspace_foundation.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261129120000_askolar_hardening.sql,backend/supabase/migrations/20261129120000_askolar_hardening.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261129130000_askolar_accounts.sql,backend/supabase/migrations/20261129130000_askolar_accounts.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261203120000_askolar_schools.sql,backend/supabase/migrations/20261203120000_askolar_schools.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261203130000_askolar_tutors.sql,backend/supabase/migrations/20261203130000_askolar_tutors.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261206120000_askolar_school_admin.sql,backend/supabase/migrations/20261206120000_askolar_school_admin.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261207120000_askolar_platform_admin.sql,backend/supabase/migrations/20261207120000_askolar_platform_admin.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261211120000_askolar_open_platform.sql,backend/supabase/migrations/20261211120000_askolar_open_platform.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261215120000_askolar_activities.sql,backend/supabase/migrations/20261215120000_askolar_activities.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261215130000_askolar_tutor_market.sql,backend/supabase/migrations/20261215130000_askolar_tutor_market.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261216120000_askolar_live.sql,backend/supabase/migrations/20261216120000_askolar_live.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261219120000_askolar_lecture_hall.sql,backend/supabase/migrations/20261219120000_askolar_lecture_hall.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261220120000_askolar_pilot.sql,backend/supabase/migrations/20261220120000_askolar_pilot.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261221120000_askolar_community.sql,backend/supabase/migrations/20261221120000_askolar_community.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261222120000_askolar_competitions.sql,backend/supabase/migrations/20261222120000_askolar_competitions.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261223120000_askolar_tutor_courses.sql,backend/supabase/migrations/20261223120000_askolar_tutor_courses.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261224120000_askolar_payments.sql,backend/supabase/migrations/20261224120000_askolar_payments.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261225120000_askolar_classroom.sql,backend/supabase/migrations/20261225120000_askolar_classroom.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261226120000_askolar_products_own.sql,backend/supabase/migrations/20261226120000_askolar_products_own.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261227120000_askolar_arena.sql,backend/supabase/migrations/20261227120000_askolar_arena.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261228120000_askolar_studio.sql,backend/supabase/migrations/20261228120000_askolar_studio.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261229120000_askolar_hardening_visitors.sql,backend/supabase/migrations/20261229120000_askolar_hardening_visitors.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261230120000_askolar_hardening_speed.sql,backend/supabase/migrations/20261230120000_askolar_hardening_speed.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261231120000_askolar_library_books.sql,backend/supabase/migrations/20261231120000_askolar_library_books.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20261231130000_askolar_library_shared.sql,backend/supabase/migrations/20261231130000_askolar_library_shared.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20270101120000_askolar_notifications_v2.sql,backend/supabase/migrations/20270101120000_askolar_notifications_v2.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20270102120000_askolar_next_up.sql,backend/supabase/migrations/20270102120000_askolar_next_up.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+supabase/migrations/20270103120000_askolar_search.sql,backend/supabase/migrations/20270103120000_askolar_search.sql,R05,"migrations, edge functions, config, demo scripts and ALL_IN_ONE.sql stay together in a folder named supabase/ (the Supabase CLI needs that name), so every path inside the SQL tests stays valid"
+sw.js,apps/web/sw.js,R01,generated offline helper (Phase 2 writes it into dist/ instead of committing it)
+sw.template.js,apps/web/sw.template.js,R01,offline helper template (tools/build.py writes sw.js from it)
 tests/e2e/fixtures/face.jpg,apps/web/tests/e2e/fixtures/face.jpg,R07,browser tests of the website
 tests/e2e/fixtures/nextup_live.cjs,apps/web/tests/e2e/fixtures/nextup_live.cjs,R07,browser tests of the website
 tests/e2e/fixtures/notify_live.cjs,apps/web/tests/e2e/fixtures/notify_live.cjs,R07,browser tests of the website
@@ -504,6 +453,7 @@ tests/e2e/regression_portal.py,apps/web/tests/e2e/regression_portal.py,R07,brows
 tests/e2e/regression_production_fixes.py,apps/web/tests/e2e/regression_production_fixes.py,R07,browser tests of the website
 tests/e2e/regression_products.py,apps/web/tests/e2e/regression_products.py,R07,browser tests of the website
 tests/e2e/regression_profiles_blog.py,apps/web/tests/e2e/regression_profiles_blog.py,R07,browser tests of the website
+tests/e2e/regression_redirects.py,apps/web/tests/e2e/regression_redirects.py,R07,browser tests of the website
 tests/e2e/regression_routes.py,apps/web/tests/e2e/regression_routes.py,R07,browser tests of the website
 tests/e2e/regression_school_admin.py,apps/web/tests/e2e/regression_school_admin.py,R07,browser tests of the website
 tests/e2e/regression_schools.py,apps/web/tests/e2e/regression_schools.py,R07,browser tests of the website
@@ -517,7 +467,7 @@ tests/e2e/regression_v3.py,apps/web/tests/e2e/regression_v3.py,R07,browser tests
 tests/e2e/run_all.py,apps/web/tests/e2e/run_all.py,R07,browser tests of the website
 tests/e2e/test_phase1.py,apps/web/tests/e2e/test_phase1.py,R07,browser tests of the website
 tests/e2e/test_ui.py,apps/web/tests/e2e/test_ui.py,R07,browser tests of the website
-tests/run_sql_tests.sh,backend/tests/run_sql_tests.sh,R06,runner of the SQL tests
+tests/run_sql_tests.sh,backend/tests/run_sql_tests.sh,R06,runner of the SQL tests (it works from backend/)
 tests/sql/accounts_test.sql,backend/tests/sql/accounts_test.sql,R06,SQL tests belong with the database
 tests/sql/activities_test.sql,backend/tests/sql/activities_test.sql,R06,SQL tests belong with the database
 tests/sql/arena_test.sql,backend/tests/sql/arena_test.sql,R06,SQL tests belong with the database
@@ -545,20 +495,79 @@ tests/sql/seed_before_foundation.sql,backend/tests/sql/seed_before_foundation.sq
 tests/sql/studio_test.sql,backend/tests/sql/studio_test.sql,R06,SQL tests belong with the database
 tests/sql/tutor_courses_test.sql,backend/tests/sql/tutor_courses_test.sql,R06,SQL tests belong with the database
 tests/sql/tutors_test.sql,backend/tests/sql/tutors_test.sql,R06,SQL tests belong with the database
-tests/tools/pay_classroom_test.mjs,api/tests/pay_classroom_test.mjs,R08,tests of the server functions
-tests/tools/pilot_accounts_test.mjs,api/tests/pilot_accounts_test.mjs,R08,tests of the server functions
-tests/tools/push_test.mjs,api/tests/push_test.mjs,R08,tests of the server functions
-tests/tools/report_test.mjs,api/tests/report_test.mjs,R08,tests of the server functions
-tools/build.py,tools/build.py,R12,build and owner tools stay (paths inside them change)
-tools/build_library.py,tools/build_library.py,R12,build and owner tools stay (paths inside them change)
-tools/build_mobile_assets.py,tools/build_mobile_assets.py,R12,build and owner tools stay (paths inside them change)
-tools/build_pilot.py,tools/build_pilot.py,R12,build and owner tools stay (paths inside them change)
-tools/build_skins.py,tools/build_skins.py,R12,build and owner tools stay (paths inside them change)
-tools/build_sql.py,tools/build_sql.py,R12,build and owner tools stay (paths inside them change)
-tools/library/books.json,tools/library/books.json,R12,build and owner tools stay (paths inside them change)
-tools/make_share.py,tools/make_share.py,R12,build and owner tools stay (paths inside them change)
-tools/pilot/accounts.mjs,tools/pilot/accounts.mjs,R12,build and owner tools stay (paths inside them change)
-tools/pilot/load.template.sql,tools/pilot/load.template.sql,R12,build and owner tools stay (paths inside them change)
-tools/pilot/pilot.json,tools/pilot/pilot.json,R12,build and owner tools stay (paths inside them change)
-tools/routes.json,packages/contracts/routes.json,R11,"the route list is a contract used by web, app and tests"
-tools_build_sw.py,tools/build_sw_legacy.py,R12,old entry point kept for old instructions; folds into tools/
+tools/routes.json,packages/contracts/routes.json,R11,"the route table is a contract used by the website, the app and the tests"
+.github/workflows/capacitor.yml,.github/workflows/capacitor.yml,stay,stays
+.github/workflows/checks.yml,.github/workflows/checks.yml,stay,stays
+.github/workflows/migrations.yml,.github/workflows/migrations.yml,stay,stays
+.github/workflows/mobile.yml,.github/workflows/mobile.yml,stay,stays
+.gitignore,.gitignore,stay,stays
+APP.md,APP.md,stay,stays
+CHANGELOG.md,CHANGELOG.md,stay,stays
+README.md,README.md,stay,stays
+SETUP.md,SETUP.md,stay,stays
+docs/app-links.md,docs/app-links.md,stay,stays
+docs/connected-journeys.md,docs/connected-journeys.md,stay,stays
+docs/device-split.md,docs/device-split.md,stay,stays
+docs/multi-role-design.md,docs/multi-role-design.md,stay,stays
+docs/restructure/1-baseline.md,docs/restructure/1-baseline.md,stay,stays
+docs/restructure/2-inventory.md,docs/restructure/2-inventory.md,stay,stays
+docs/restructure/3-design.md,docs/restructure/3-design.md,stay,stays
+docs/restructure/4-decisions.md,docs/restructure/4-decisions.md,stay,stays
+docs/restructure/file-map.csv,docs/restructure/file-map.csv,stay,stays
+docs/restructure/latency-test.html,docs/restructure/latency-test.html,stay,stays
+docs/restructure/openapi.yaml,docs/restructure/openapi.yaml,stay,stays
+docs/restructure/progress.md,docs/restructure/progress.md,stay,stays
+docs/review/1-map.md,docs/review/1-map.md,stay,stays
+docs/review/2-findings.md,docs/review/2-findings.md,stay,stays
+docs/review/3-plan.md,docs/review/3-plan.md,stay,stays
+docs/review/img/after-lecture-desktop.png,docs/review/img/after-lecture-desktop.png,stay,stays
+docs/review/img/after-lecture-phone.png,docs/review/img/after-lecture-phone.png,stay,stays
+docs/review/img/after-student-home-desktop.png,docs/review/img/after-student-home-desktop.png,stay,stays
+docs/review/img/after-student-home-phone.png,docs/review/img/after-student-home-phone.png,stay,stays
+docs/review/img/after-tutor-course-desktop.png,docs/review/img/after-tutor-course-desktop.png,stay,stays
+docs/review/img/after-tutor-course-phone.png,docs/review/img/after-tutor-course-phone.png,stay,stays
+docs/review/img/before-lecture-desktop.png,docs/review/img/before-lecture-desktop.png,stay,stays
+docs/review/img/before-lecture-phone.png,docs/review/img/before-lecture-phone.png,stay,stays
+docs/review/img/before-student-home-desktop.png,docs/review/img/before-student-home-desktop.png,stay,stays
+docs/review/img/before-student-home-phone.png,docs/review/img/before-student-home-phone.png,stay,stays
+docs/review/img/before-tutor-course-desktop.png,docs/review/img/before-tutor-course-desktop.png,stay,stays
+docs/review/img/before-tutor-course-phone.png,docs/review/img/before-tutor-course-phone.png,stay,stays
+docs/review/img/part2-learn-menu-desktop.png,docs/review/img/part2-learn-menu-desktop.png,stay,stays
+docs/review/img/part2-student-home-desktop-dark.png,docs/review/img/part2-student-home-desktop-dark.png,stay,stays
+docs/review/img/part2-student-home-desktop.png,docs/review/img/part2-student-home-desktop.png,stay,stays
+docs/review/img/part2-student-home-phone.png,docs/review/img/part2-student-home-phone.png,stay,stays
+docs/review/img/part3-student-clubs.png,docs/review/img/part3-student-clubs.png,stay,stays
+docs/review/img/part3-teacher-notices.png,docs/review/img/part3-teacher-notices.png,stay,stays
+docs/review/img/part3-team-signup-switches.png,docs/review/img/part3-team-signup-switches.png,stay,stays
+docs/review/mockups/after-lecture.html,docs/review/mockups/after-lecture.html,stay,stays
+docs/review/mockups/after-student-home.html,docs/review/mockups/after-student-home.html,stay,stays
+docs/review/mockups/after-tutor-course.html,docs/review/mockups/after-tutor-course.html,stay,stays
+docs/review/mockups/mock.css,docs/review/mockups/mock.css,stay,stays
+docs/session-handoff.md,docs/session-handoff.md,stay,stays
+netlify.toml,netlify.toml,stay,stays
+netlify/functions/classroom.mjs,netlify/functions/classroom.mjs,stay,stays
+netlify/functions/config.mjs,netlify/functions/config.mjs,stay,stays
+netlify/functions/pay.mjs,netlify/functions/pay.mjs,stay,stays
+netlify/functions/report.mjs,netlify/functions/report.mjs,stay,stays
+netlify/functions/setup.mjs,netlify/functions/setup.mjs,stay,stays
+netlify/functions/signup.mjs,netlify/functions/signup.mjs,stay,stays
+netlify/functions/tutor.mjs,netlify/functions/tutor.mjs,stay,stays
+netlify/functions/users.mjs,netlify/functions/users.mjs,stay,stays
+netlify/lib/report.mjs,netlify/lib/report.mjs,stay,stays
+package.json,package.json,stay,stays
+tests/tools/pay_classroom_test.mjs,tests/tools/pay_classroom_test.mjs,stay,stays
+tests/tools/pilot_accounts_test.mjs,tests/tools/pilot_accounts_test.mjs,stay,stays
+tests/tools/push_test.mjs,tests/tools/push_test.mjs,stay,stays
+tests/tools/report_test.mjs,tests/tools/report_test.mjs,stay,stays
+tools/build.py,tools/build.py,stay,stays
+tools/build_library.py,tools/build_library.py,stay,stays
+tools/build_mobile_assets.py,tools/build_mobile_assets.py,stay,stays
+tools/build_pilot.py,tools/build_pilot.py,stay,stays
+tools/build_skins.py,tools/build_skins.py,stay,stays
+tools/build_sql.py,tools/build_sql.py,stay,stays
+tools/library/books.json,tools/library/books.json,stay,stays
+tools/make_share.py,tools/make_share.py,stay,stays
+tools/pilot/accounts.mjs,tools/pilot/accounts.mjs,stay,stays
+tools/pilot/load.template.sql,tools/pilot/load.template.sql,stay,stays
+tools/pilot/pilot.json,tools/pilot/pilot.json,stay,stays
+tools_build_sw.py,tools_build_sw.py,stay,stays
