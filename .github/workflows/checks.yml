@@ -79,6 +79,8 @@ jobs:
         run: node tests/tools/pay_classroom_test.mjs
       - name: Error reporting is off by default and keeps nothing personal
         run: node tests/tools/report_test.mjs
+      - name: Preview cards for shared links
+        run: node tests/tools/card_test.mjs
       - name: Push sender rules (which links travel, what each Firebase answer means)
         run: node tests/tools/push_test.mjs
       - name: Every database call and shared rule matches the contract (packages/contracts)
