@@ -6,6 +6,8 @@
 
 **The phone app's live code is now checked against a real database (no database change).** A throwaway local Postgres with every migration and the demo schools is served by PostgREST, the API server Supabase uses, and the app's own screens' code reads and writes it with the row rules on: sign-in, Learn, exams, hand-ins, marking, quizzes, teams, the tutor request with a parent's yes and the chat, notices and roll call. 12 checks pass, and GitHub runs them when the app or the database changes (`backend/tests/live/README.md`).
 
+**Judges mark entries from the phone (no database change).** A teacher who is a judge sees those competitions in the Marking place and in Classes. Each entry shows a code, what was written and the link, never a name; marks are given for each part of the marking list, and the database refuses one out of range or an entry from the judge's own school.
+
 **The phone app reads with no internet (no database change).** It keeps the last answer to each read on the phone and shows it when the network does not answer, with a line that says so. Answers are kept per signed-in person and thrown away on sign-out. Sign-in, everything that writes, exam and quiz papers and answer keys are never kept.
 
 **A parent sees what was paid for tutor courses in the phone app (no database change).** Family → Payments lists the course, the child, the amount, how it was paid and where it stands. It only reads; paying and telling the tutor stay on the website.

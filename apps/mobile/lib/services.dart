@@ -1072,6 +1072,10 @@ abstract class TeacherSource {
   Future<void> mark(ToMark work, int grade, String feedback);
   /// Confirms a school or club team and makes me its coach; the database checks who may.
   Future<void> confirmTeam(String teamId);
+  /// The marking list and the entries (without names) of a competition I judge.
+  Future<(List<Criterion>, List<JudgeEntry>)> judgeQueue(String compId);
+  /// Saves my marks, {criterion id: points}; the database checks them and averages the judges.
+  Future<void> judge(String entryId, Map<String, num> scores, String feedback);
   /// The sections of the teacher's school, their own homeroom first. Empty for a teacher without a school.
   Future<List<RollSection>> sections(Profile me);
   /// The students of one section, by name, with what the register already says for [day] (yyyy-mm-dd).
@@ -1112,8 +1116,13 @@ class LiveTeacher implements TeacherSource {
     try {
       teams = [for (final r in _rows(await _c.rpc('competition_teams_to_confirm'))) if (r['confirmed'] != true) TeamToConfirm.fromRow(r)];
     } catch (_) {/* a database without the competitions has none */}
+    var judging = <JudgingComp>[];
+    try {
+      judging = [for (final r in _rows(await _c.rpc('my_judging'))) if (r['results_at'] == null) JudgingComp(id: '${r['id']}', title: '${r['title'] ?? ''}')];
+    } catch (_) {}
     return TeacherData(
       teams: teams,
+      judging: judging,
       classes: [
         for (final c in classes)
           TeachClass(
@@ -1139,6 +1148,22 @@ class LiveTeacher implements TeacherSource {
             percent: (a['percent'] as num?)?.round() ?? 0, passed: a['passed'] == true, at: DateTime.tryParse('${a['submitted_at'] ?? ''}')),
       ],
     );
+  }
+
+  @override
+  Future<(List<Criterion>, List<JudgeEntry>)> judgeQueue(String compId) async {
+    final rubric = _rows(await _c.from('competition_criteria').select('id,name,details,points').eq('competition_id', compId).order('position', ascending: true));
+    final entries = _rows(await _c.rpc('competition_judge_queue', params: {'p_comp': compId}));
+    return ([for (final r in rubric) Criterion.fromRow(r)], [for (final r in entries) JudgeEntry.fromRow(r)]);
+  }
+
+  @override
+  Future<void> judge(String entryId, Map<String, num> scores, String feedback) async {
+    try {
+      await _c.rpc('judge_competition_rubric', params: {'p_entry': entryId, 'p_scores': scores, 'p_feedback': feedback});
+    } catch (e) {
+      throw ActionFailure(_plain(e));
+    }
   }
 
   @override
@@ -1233,6 +1258,7 @@ class DemoTeacher implements TeacherSource {
   @override
   Future<TeacherData> load() async => TeacherData(
         teams: _teams,
+        judging: const [JudgingComp(id: 'demo-judging', title: 'Demo Physics Lab Round')],
         classes: const [
           TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
           TeachClass(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11', code: 'MATH11', students: 31),
@@ -1251,6 +1277,20 @@ class DemoTeacher implements TeacherSource {
 
   @override
   Future<void> confirmTeam(String teamId) async => _teams = [for (final t in _teams) if (t.id != teamId) t];
+
+  final _judged = <String, num>{'d2': 16};
+
+  @override
+  Future<(List<Criterion>, List<JudgeEntry>)> judgeQueue(String compId) async => (
+        const [Criterion(id: 'c1', name: 'Method', details: 'Is it clear how it was done?', points: 10), Criterion(id: 'c2', name: 'Explaining it', points: 10)],
+        [
+          JudgeEntry(id: 'd1', ref: 'E-4F2A1', note: 'We timed ten swings for three lengths of string and drew a graph.', link: 'https://example.org/pendulum', myTotal: _judged['d1']),
+          JudgeEntry(id: 'd2', ref: 'E-9C07B', note: 'Our ramp and a phone timer.', team: true, myTotal: _judged['d2']),
+        ],
+      );
+
+  @override
+  Future<void> judge(String entryId, Map<String, num> scores, String feedback) async => _judged[entryId] = scores.values.fold<num>(0, (a, b) => a + b);
 
   @override
   Future<void> mark(ToMark work, int grade, String feedback) async {

@@ -6,6 +6,7 @@ import '../config.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import 'judge.dart';
 import 'learn.dart' show EmptyNote, percentColor;
 import 'roll.dart';
 
@@ -162,6 +163,20 @@ class _TeacherTabState extends State<TeacherTab> {
                           child: FilledButton.tonal(key: Key('confirm-team-${t.id}'), onPressed: () => _confirmTeam(t), child: Text(s.t('confirmTeam'))),
                         ),
                       ]),
+                    ),
+                  ),
+              ],
+              if (d.judging.isNotEmpty) ...[
+                _Title(s.t('judgingTitle')),
+                for (final j in d.judging)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      key: Key('judge-comp-${j.id}'),
+                      leading: Icon(Icons.gavel, color: cs.primary),
+                      title: Text(j.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => JudgePage(state: s, source: _src, comp: j))),
                     ),
                   ),
               ],

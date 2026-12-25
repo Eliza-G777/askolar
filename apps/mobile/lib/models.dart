@@ -674,9 +674,38 @@ class TeamToConfirm {
         members: [for (final m in (r['members'] as List? ?? const [])) '$m'], min: (r['team_min'] as num?)?.toInt() ?? 1, max: (r['team_max'] as num?)?.toInt() ?? 1);
 }
 
+/// A project competition I am a judge of.
+class JudgingComp {
+  const JudgingComp({required this.id, this.title = ''});
+  final String id, title;
+}
+
+/// One part of a marking list.
+class Criterion {
+  const Criterion({required this.id, this.name = '', this.details = '', this.points = 10});
+  final String id, name, details;
+  final int points;
+
+  factory Criterion.fromRow(Map<String, dynamic> r) =>
+      Criterion(id: '${r['id'] ?? ''}', name: '${r['name'] ?? ''}', details: '${r['details'] ?? ''}', points: (r['points'] as num?)?.toInt() ?? 10);
+}
+
+/// An entry to judge. It has no name: only a code, what they wrote and their link.
+class JudgeEntry {
+  const JudgeEntry({required this.id, this.ref = '', this.note = '', this.link = '', this.team = false, this.myTotal, this.blocked = ''});
+  final String id, ref, note, link, blocked;
+  final bool team;
+  final num? myTotal;
+
+  factory JudgeEntry.fromRow(Map<String, dynamic> r) => JudgeEntry(
+        id: '${r['entry'] ?? ''}', ref: '${r['ref'] ?? ''}', note: '${r['note'] ?? ''}', link: '${r['link'] ?? ''}', team: r['team'] == true,
+        myTotal: r['my_total'] as num?, blocked: '${r['blocked'] ?? ''}');
+}
+
 class TeacherData {
-  const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const [], this.teams = const []});
+  const TeacherData({this.classes = const [], this.toMark = const [], this.publishedExams = 0, this.attempts = 0, this.recent = const [], this.teams = const [], this.judging = const []});
   final List<TeamToConfirm> teams;
+  final List<JudgingComp> judging;
   final List<TeachClass> classes;
   final List<ToMark> toMark;
   final int publishedExams, attempts;

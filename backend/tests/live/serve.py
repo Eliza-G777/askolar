@@ -62,6 +62,14 @@ insert into public.classes (name, subject_id, grade, code, owner_id)
 insert into public.competitions (title, subject, kind, summary, starts_at, ends_at, status, visibility, team_min, team_max, created_by)
   select 'Live check: solo project', 'Physics', 'project', 'One person, one project.', now() - interval '1 day', now() + interval '5 days', 'published', 'public', 1, 1, id
   from public.profiles where username = 'demo.platform';
+-- a project competition with a marking list, a judge from Tana, and one handed-in entry from Entoto
+with c as (insert into public.competitions (title, subject, kind, summary, starts_at, ends_at, status, visibility, team_min, team_max, created_by)
+           select 'Live check: project to judge', 'Physics', 'project', 'Judged by a teacher.', now() - interval '3 days', now() + interval '2 days', 'published', 'public', 1, 1, id
+           from public.profiles where username = 'demo.platform' returning id),
+     k as (insert into public.competition_criteria (competition_id, position, name, points) select id, v.pos, v.n, 10 from c, (values (1, 'Method'), (2, 'Explaining it')) v(pos, n)),
+     j as (insert into public.competition_judges (competition_id, user_id) select c.id, p.id from c, public.profiles p where p.username = 'demo.bekele')
+insert into public.competition_entries (competition_id, user_id, school_id, link, note, status, submitted_at)
+  select c.id, p.id, p.school_id, 'https://example.org/ramp', 'We timed a trolley on a ramp.', 'submitted', now() from c, public.profiles p where p.username = 'demo.bethel';
 -- one tutor course place that was paid for, so a parent has a payment to read
 insert into public.payments (course_title, user_id, payer_id, amount_minor, provider, status, paid_at)
   select 'Live check: algebra course', c.id, g.id, 60000, 'manual', 'paid', now()

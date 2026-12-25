@@ -144,6 +144,24 @@ void main() {
     expect(school, isNotNull);
   });
 
+  test('a judge: the competition, the entry without a name, and the marks', () async {
+    await signIn('demo.bekele');
+    final teacher = LiveTeacher();
+    final mine = (await teacher.load()).judging.where((c) => c.title == 'Live check: project to judge').toList();
+    expect(mine, hasLength(1));
+    final (rubric, entries) = await teacher.judgeQueue(mine.first.id);
+    expect(rubric.map((r) => r.name).toList(), ['Method', 'Explaining it']);
+    expect(entries, hasLength(1));
+    expect(entries.first.ref, startsWith('E-'));
+    expect(entries.first.blocked, isEmpty);
+    await expectLater(teacher.judge(entries.first.id, {for (final r in rubric) r.id: r.points + 1}, ''), throwsA(isA<ActionFailure>()));
+    await failed();   // the refusal above is meant
+    await teacher.judge(entries.first.id, {for (final r in rubric) r.id: 7}, 'Clear method.');
+    final after = (await teacher.judgeQueue(mine.first.id)).$2;
+    expect(after.first.myTotal, 14);
+    print('judged ${entries.first.ref}: ${after.first.myTotal}');
+  });
+
   test('a parent: what was paid for tutor courses', () async {
     await signIn('demo.tigist');
     final mine = await LiveFamily().payments();

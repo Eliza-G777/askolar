@@ -655,6 +655,26 @@ void main() {
     await t.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('a judge marks an entry without names, and a mark out of range is refused', (t) async {
+    await boot(t, await makeState(user: person('teacher', school: 's1')));
+    await t.tap(find.text('Marking').last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('judge-comp-demo-judging')), 200, scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, find.byKey(const Key('judge-comp-demo-judging')));
+    expect(find.text('Entry E-4F2A1'), findsOneWidget);
+    expect(find.text('You gave 16'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('judge-E-4F2A1')));
+    await t.enterText(find.byKey(const Key('score-c1')), '11');
+    await t.enterText(find.byKey(const Key('score-c2')), '8');
+    await tapVisible(t, find.byKey(const Key('judge-save')));
+    expect(find.text('Give every part a mark from 0 to its points.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('score-c1')), '9');
+    await tapVisible(t, find.byKey(const Key('judge-save')));
+    expect(find.text('Marks saved'), findsOneWidget);
+    expect(find.text('You gave 17'), findsOneWidget);
+    await t.pump(const Duration(seconds: 6));
+  });
+
   testWidgets('a parent sees what was paid for tutor courses', (t) async {
     await boot(t, await makeState(user: person('parent')));
     await t.tap(find.text('Family').last);
