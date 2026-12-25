@@ -183,7 +183,7 @@ class LiveSchoolWork implements SchoolWorkSource {
         if (m['classes'] is Map)
           ClassInfo(id: '${m['classes']['id']}', name: '${m['classes']['name'] ?? ''}', subject: '${m['classes']['subject_id'] ?? ''}', grade: '${m['classes']['grade'] ?? ''}'),
     ];
-    final assigns = await c.from('assignments').select('id,title,instructions,due_date,points,courses(title)').eq('published', true).order('due_date');
+    final assigns = await c.from('assignments').select('id,title,instructions,due_date,points,courses(title)').eq('published', true).order('due_date', ascending: true);
     final subs = await c.from('submissions').select('assignment_id,grade,feedback,answer').eq('user_id', who.id);
     final byAssignment = {for (final s in subs) '${s['assignment_id']}': s};
     // Lectures are a bonus: if they cannot be read the rest of the screen still works.
@@ -191,7 +191,7 @@ class LiveSchoolWork implements SchoolWorkSource {
     try {
       final now = DateTime.now(), from = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 7)), to = from.add(const Duration(days: 16));
       final rows = await c.from('lessons').select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,courses(title)')
-          .not('scheduled_at', 'is', null).gte('scheduled_at', from.toUtc().toIso8601String()).lte('scheduled_at', to.toUtc().toIso8601String()).order('scheduled_at');
+          .not('scheduled_at', 'is', null).gte('scheduled_at', from.toUtc().toIso8601String()).lte('scheduled_at', to.toUtc().toIso8601String()).order('scheduled_at', ascending: true);
       lectures = [for (final r in rows) Lecture.fromRow(r)];
     } catch (_) {}
     // Calendar and attendance are bonuses too: a failure leaves them empty.
@@ -200,7 +200,7 @@ class LiveSchoolWork implements SchoolWorkSource {
     try {
       if (who.schoolId.isNotEmpty) {
         final today = DateTime.now().toIso8601String().substring(0, 10);
-        final rows = await c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', who.schoolId).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on');
+        final rows = await c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', who.schoolId).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on', ascending: true);
         events = [for (final r in rows) SchoolEvent.fromRow(r)];
       }
     } catch (_) {}
@@ -1093,7 +1093,7 @@ class LiveTeacher implements TeacherSource {
   @override
   Future<List<RollSection>> sections(Profile me) async {
     if (me.schoolId.isEmpty) return const [];
-    final rows = _rows(await _c.from('school_sections').select('id,name,grade,homeroom_teacher').eq('school_id', me.schoolId).eq('archived', false).order('grade').order('name').limit(200));
+    final rows = _rows(await _c.from('school_sections').select('id,name,grade,homeroom_teacher').eq('school_id', me.schoolId).eq('archived', false).order('grade', ascending: true).order('name', ascending: true).limit(200));
     final all = [for (final r in rows) RollSection(id: '${r['id']}', name: '${r['name'] ?? ''}', grade: '${r['grade'] ?? ''}', mine: '${r['homeroom_teacher']}' == me.id)];
     return [...all.where((s) => s.mine), ...all.where((s) => !s.mine)];
   }
@@ -1134,7 +1134,7 @@ class LiveTeacher implements TeacherSource {
     // the database sends at most 1,000 rows at a time, and a school can have more pupils than that
     final out = <String, Map<String, int>>{};
     for (var from = 0; sectionIds.isNotEmpty && from < 20000; from += 1000) {
-      final rows = _rows(await _c.from('attendance').select('section_id,status').inFilter('section_id', sectionIds).eq('day', day).order('section_id').order('user_id').range(from, from + 999));
+      final rows = _rows(await _c.from('attendance').select('section_id,status').inFilter('section_id', sectionIds).eq('day', day).order('section_id', ascending: true).order('user_id', ascending: true).range(from, from + 999));
       for (final r in rows) {
         final c = out.putIfAbsent('${r['section_id']}', () => <String, int>{});
         c['${r['status']}'] = (c['${r['status']}'] ?? 0) + 1;
@@ -1248,7 +1248,7 @@ class LiveNoticeBoard implements NoticeBoard {
   @override
   Future<List<SchoolEvent>> events(String schoolId) async {
     final today = DateTime.now().toIso8601String().substring(0, 10);
-    final rows = await _c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', schoolId).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on').limit(10);
+    final rows = await _c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', schoolId).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on', ascending: true).limit(10);
     return [for (final r in rows as List) SchoolEvent.fromRow((r as Map).cast<String, dynamic>())];
   }
 
@@ -1321,7 +1321,7 @@ class LiveRoster implements SchoolRoster {
 
   @override
   Future<List<SchoolPerson>> people(String schoolId) async {
-    final rows = await _c.from('profiles').select('id,username,full_name,role,grade').eq('school_id', schoolId).order('full_name').limit(1000);
+    final rows = await _c.from('profiles').select('id,username,full_name,role,grade').eq('school_id', schoolId).order('full_name', ascending: true).limit(1000);
     var admins = <String>{};
     try {
       final m = await _c.from('memberships').select('user_id').eq('school_id', schoolId).eq('role', 'school_admin').eq('status', 'active').limit(100);
@@ -1506,7 +1506,7 @@ class LiveTutors implements TutorSource {
 
   @override
   Future<List<TutorMessage>> messages(String requestId) => _say(() async {
-        final rows = await _c.from('tutor_messages').select('id,sender_id,body,created_at').eq('request_id', requestId).order('created_at').limit(500);
+        final rows = await _c.from('tutor_messages').select('id,sender_id,body,created_at').eq('request_id', requestId).order('created_at', ascending: true).limit(500);
         return [for (final m in rows) TutorMessage(id: '${m['id']}', senderId: '${m['sender_id']}', body: '${m['body'] ?? ''}', at: DateTime.tryParse('${m['created_at'] ?? ''}')?.toLocal())];
       });
 

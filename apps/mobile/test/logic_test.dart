@@ -936,4 +936,16 @@ void examTests() {
       expect((await src.load(_stu)).exams.firstWhere((e) => e.id == 'e2').canStart, isTrue);
     });
   });
+  // The Dart client sorts newest or Z-to-A first unless told otherwise (the website's JavaScript client does the opposite), and the
+  // demo sources never touch it, so a missing direction only shows against a real database. Every sort must say which way.
+  test('every database sort in the app says its direction', () {
+    final missing = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final code = f.readAsStringSync();
+      for (final m in RegExp(r'\.order\(([^()]*)\)').allMatches(code)) {
+        if (!m.group(1)!.contains('ascending:')) missing.add('${f.path}: ${m.group(0)}');
+      }
+    }
+    expect(missing, isEmpty);
+  });
 }
