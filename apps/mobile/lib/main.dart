@@ -1,12 +1,14 @@
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'models.dart';
+import 'offline.dart';
 import 'remote_config.dart';
 import 'routes.dart';
 import 'screens/shell.dart';
@@ -25,14 +27,23 @@ Future<void> main() async {
     final rc = await loadRemoteConfig(prefs, siteUrl: AppConfig.siteUrl);
     if (rc != null) AppConfig.apply(url: rc.supabaseUrl, anonKey: rc.supabaseAnonKey, domain: rc.loginDomain);
   }
+  // The phone keeps the last answer to each read, for when there is no network. A web page has no folder to keep them in.
+  OfflineClient? reading;
   if (AppConfig.live) {
-    await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseAnonKey);
+    if (!kIsWeb) reading = OfflineClient(http.Client(), FolderStore(), userId: () => Supabase.instance.client.auth.currentUser?.id);
+    await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseAnonKey, httpClient: reading);
     final a = SupabaseAuth();
     await a.restore();
     auth = a;
   }
   final state = AppState(auth, prefs);
-  if (!kIsWeb) state.onSignedOut = clearSitePageLogin;
+  state.offlineNow = reading?.offline;
+  if (!kIsWeb) {
+    state.onSignedOut = () async {
+      await reading?.forget();   // nothing of the last person stays on the phone
+      await clearSitePageLogin();
+    };
+  }
   // Web preview only, and only when the app is not connected (so there is no real data): ?as=parent or ?as=teacher show the sample dashboards.
   final as = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['as'] : null;
   if (as == 'parent') state.user = const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');

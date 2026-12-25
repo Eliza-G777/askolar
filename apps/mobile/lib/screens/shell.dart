@@ -402,10 +402,18 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
               : null,
         ),
         body: SafeArea(
-          child: FadeTransition(
-            opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
-            child: IndexedStack(index: _tab, children: [for (var i = 0; i < _items.length; i++) _body(_items[i], i)]),
-          ),
+          child: Column(children: [
+            if (s.offlineNow != null) ValueListenableBuilder<bool>(
+              valueListenable: s.offlineNow!,
+              builder: (context, offline, _) => offline ? _OfflineBanner(text: s.t('offlineBanner')) : const SizedBox.shrink(),
+            ),
+            Expanded(
+              child: FadeTransition(
+                opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
+                child: IndexedStack(index: _tab, children: [for (var i = 0; i < _items.length; i++) _body(_items[i], i)]),
+              ),
+            ),
+          ]),
         ),
         bottomNavigationBar: ValueListenableBuilder<Map<String, int>>(
           valueListenable: _badges,
@@ -434,6 +442,27 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 }
 
 /// The bar across the top: the Askolar mark, where you are, the notification bell for a signed-in person, and the language.
+/// Shown while what is on screen is the saved copy, because the network did not answer.
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner({required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      key: const Key('offline-banner'),
+      width: double.infinity,
+      color: cs.secondaryContainer,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(children: [
+        Icon(Icons.cloud_off, size: 18, color: cs.onSecondaryContainer),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSecondaryContainer))),
+      ]),
+    );
+  }
+}
+
 class _TopBar extends StatelessWidget implements PreferredSizeWidget {
   const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices, required this.openSearch, this.onShare});
   final String title;

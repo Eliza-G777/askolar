@@ -196,6 +196,7 @@ const Map<String, Map<Lang, String>> _t = {
   'payOnline': {Lang.en: 'Online checkout', Lang.am: 'የመስመር ላይ ክፍያ', Lang.om: 'Kaffaltii toora irraa'},
   'payFree': {Lang.en: 'No fee', Lang.am: 'ያለ ክፍያ', Lang.om: 'Kaffaltii malee'},
   'payPrivacy': {Lang.en: 'Askolar keeps no card, bank or phone details.', Lang.am: 'አስኮላር የካርድ፣ የባንክ ወይም የስልክ ዝርዝር አያስቀምጥም።', Lang.om: 'Askolar odeeffannoo kaardii, baankii yookaan bilbilaa hin kuusu.'},
+  'offlineBanner': {Lang.en: 'No internet. Showing what was saved on this phone.', Lang.am: 'ኢንተርኔት የለም። በስልኩ የተቀመጠውን እያሳየ ነው።', Lang.om: 'Intarneetiin hin jiru. Wanta bilbila kee irratti olkaa’ame agarsiisaa jira.'},
   'compJoined': {Lang.en: 'You are in', Lang.am: 'ገብተሃል', Lang.om: 'Seentee jirta'},
   'compAlone': {Lang.en: 'On your own', Lang.am: 'ብቻህን', Lang.om: 'Kophaa kee'},
   'compTeamsOf': {Lang.en: 'Teams of up to {n}', Lang.am: 'እስከ {n} የሚደርሱ ቡድኖች', Lang.om: 'Garee hanga {n}'},

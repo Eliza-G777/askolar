@@ -8,10 +8,21 @@ import 'dart:io';
 
 import 'package:askolar_mobile/config.dart';
 import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/offline.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// The network between the app and the database, which a check can cut.
+class _Switch extends http.BaseClient {
+  _Switch(this.inner);
+  final http.Client inner;
+  var down = false;
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) => down ? Future.error(http.ClientException('no network (test)')) : inner.send(request);
+}
 
 void main() {
   final file = Platform.environment['ASKOLAR_LIVE_TEST'];
@@ -23,11 +34,16 @@ void main() {
   HttpOverrides.global = null; // the test binding blocks the network; this server is on this computer
   final cfg = jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>;
 
+  late _Switch net;
+  late OfflineClient reading;
+
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     AppConfig.apply(url: cfg['url'] as String, anonKey: cfg['anon'] as String, domain: 'live.test'); // so live-only paths run
+    net = _Switch(http.Client());
+    reading = OfflineClient(net, MemoryStore(), userId: () => Supabase.instance.client.auth.currentUser?.id);
     await Supabase.initialize(url: cfg['url'] as String, publishableKey: cfg['anon'] as String,
-        authOptions: const FlutterAuthClientOptions(autoRefreshToken: false, detectSessionInUri: false));
+        authOptions: const FlutterAuthClientOptions(autoRefreshToken: false, detectSessionInUri: false), httpClient: reading);
   });
 
   /// Every request the server refused since the last time: the app swallows some errors, so they are checked after each test.
@@ -78,6 +94,25 @@ void main() {
     print('student: next up ${next.length}, notifications ${notes.length}, search ${hits.length}, books ${books.length}');
     expect(hits, isNotEmpty);
     expect(books, isNotEmpty);
+  });
+
+  test('with no internet, what was read before is still shown, and only to the same person', () async {
+    final liya = await signIn('demo.liya');
+    final first = await LiveSchoolWork().load(liya);
+    net.down = true;
+    final again = await LiveSchoolWork().load(liya);
+    expect(again.work.map((w) => w.title).toList(), first.work.map((w) => w.title).toList());
+    expect(again.courses.length, first.courses.length);
+    expect(again.classes.length, first.classes.length);
+    expect(reading.offline.value, isTrue);
+    net.down = false;
+    await LiveSchoolWork().load(liya);
+    expect(reading.offline.value, isFalse);
+    await reading.forget();
+    net.down = true;
+    await expectLater(LiveSchoolWork().load(liya), throwsA(anything));
+    net.down = false;
+    print('offline: ${again.work.length} pieces of work and ${again.courses.length} courses read from the phone');
   });
 
   test('a student: competitions, leaderboard, team and certificates', () async {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,6 +107,9 @@ class AppState extends ChangeNotifier {
 
   /// Set by the app to clear the login the website pages hold (see handoff.dart); null where there are no web pages (tests, the web preview).
   Future<void> Function()? onSignedOut;
+
+  /// True while what is on screen came from the phone because there is no network; null where nothing is kept.
+  ValueListenable<bool>? offlineNow;
 
   Future<void> signOut() async {
     await auth.signOut();
