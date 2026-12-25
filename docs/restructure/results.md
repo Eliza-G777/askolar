@@ -30,7 +30,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out. Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
 
-**How it is checked.** 201 app tests, plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**How it is checked.** 208 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Website (Phase 2)
 
@@ -90,3 +90,4 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 2. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
 3. Open `/speedtest.html` on your phone and ask others in Ethiopia to do the same.
 4. For push notifications later: Firebase and Apple developer accounts.
+5. Ask whoever reviews the Amharic and Afaan Oromoo to look at one word: a competition's "Enter" button reads the same as "Sign in" in both languages.

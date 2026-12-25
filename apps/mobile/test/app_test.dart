@@ -2167,4 +2167,58 @@ void main() {
       await expectLater(src.answerChild('demo-ask-0', true), throwsA(isA<ActionFailure>()));   // not waiting for a yes
     });
   });
+
+  // The newest screens on a small phone, where Amharic and Afaan Oromoo words are longer. A row that
+  // does not fit fails the test by itself; the test font is wider than real fonts, so this is strict.
+  for (final lang in [Lang.am, Lang.om]) {
+    Future<AppState> small(WidgetTester t, {Profile? user}) async {
+      final s = await makeState(user: user);
+      await s.setLang(lang);
+      await boot(t, s);
+      await t.binding.setSurfaceSize(const Size(360, 700));
+      await t.pumpAndSettle();
+      return s;
+    }
+
+    Future<void> open(WidgetTester t, AppState s, String place) async {
+      await t.tap(find.text(s.t(place)).last);
+      await t.pumpAndSettle();
+    }
+
+    Future<void> reach(WidgetTester t, String key) async {
+      await t.scrollUntilVisible(find.byKey(Key(key)), 200, scrollable: find.byType(Scrollable).last);
+      await tapVisible(t, find.byKey(Key(key)));
+    }
+
+    testWidgets('small phone, ${lang.name}: a competition, entering it and leaving again', (t) async {
+      final s = await small(t);
+      await open(t, s, 'barCompete');
+      await tapVisible(t, find.text('Demo Askolar Schools Cup 2026'));
+      // inside the sheet: in Amharic and Oromo the bar's "Sign in" is the same word as "Enter"
+      await tapVisible(t, find.descendant(of: find.byType(BottomSheet), matching: find.text(s.t('compEnter'))));
+      await tapVisible(t, find.text('Demo Askolar Schools Cup 2026'));
+      await tapVisible(t, find.byKey(const Key('leave-competition')));
+      expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
+    });
+
+    testWidgets('small phone, ${lang.name}: confirming a team and judging an entry', (t) async {
+      final s = await small(t, user: person('teacher', school: 's1'));
+      await open(t, s, 'barMarking');
+      await reach(t, 'confirm-team-demo-team-1');
+      expect(find.byKey(const Key('confirm-team-yes')), findsOneWidget);
+      await tapVisible(t, find.byKey(const Key('confirm-team-yes')));
+      await t.pump(const Duration(seconds: 6));
+      await reach(t, 'judge-comp-demo-judging');
+      await tapVisible(t, find.byKey(const Key('judge-E-4F2A1')));
+      await t.enterText(find.byKey(const Key('score-c1')), '11');
+      await tapVisible(t, find.byKey(const Key('judge-save')));   // the refusal has to fit too
+    });
+
+    testWidgets('small phone, ${lang.name}: a parent\'s payments', (t) async {
+      final s = await small(t, user: person('parent'));
+      await open(t, s, 'barFamily');
+      await reach(t, 'family-payments');
+      expect(find.text('ETB 600'), findsOneWidget);
+    });
+  }
 }
