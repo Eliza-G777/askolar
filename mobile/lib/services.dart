@@ -429,6 +429,120 @@ class DemoSchoolWork implements SchoolWorkSource {
   }
 }
 
+/// "Next up": the few things this person should do next (`next_up()` in the database), the same list the website's home shows.
+abstract class NextUpSource {
+  bool get isDemo;
+  Future<List<NextUp>> load(Profile who);
+}
+
+class LiveNextUp implements NextUpSource {
+  @override
+  bool get isDemo => false;
+  @override
+  Future<List<NextUp>> load(Profile who) async {
+    try {
+      final rows = await Supabase.instance.client.rpc('next_up', params: {'p_limit': 6});
+      return [for (final r in rows as List) NextUp.fromJson(Map<String, dynamic>.from(r as Map))];
+    } on PostgrestException {
+      return const []; // the database is not updated yet: Home simply has no list
+    }
+  }
+}
+
+/// Not connected: labelled samples for the person's role, so the screen can be seen. Never real data.
+class DemoNextUp implements NextUpSource {
+  DemoNextUp([DateTime? now]) : _now = now ?? DateTime.now();
+  final DateTime _now;
+  @override
+  bool get isDemo => true;
+  @override
+  Future<List<NextUp>> load(Profile who) async {
+    final day = DateTime(_now.year, _now.month, _now.day);
+    return switch (who.role) {
+      'student' => [
+          NextUp(kind: 'handin', ref: 'a1', title: 'Vectors problem set', detail: 'Physics 11', due: day.subtract(const Duration(days: 1)), link: '#assignment-a1', weight: 10),
+          NextUp(kind: 'handin', ref: 'a2', title: 'Lab report: pendulum', detail: 'Physics 11', due: day.add(const Duration(days: 2)), link: '#assignment-a2', weight: 20),
+          NextUp(kind: 'lecture', ref: 'l1', title: 'Forces and motion', detail: 'Physics 11', due: day.add(const Duration(days: 1, hours: 9)), link: '#lectures', weight: 30),
+        ],
+      'teacher' || 'educator' => [NextUp(kind: 'mark', n: 7, due: day, link: '#my/academy/assignments', weight: 15)],
+      'tutor' => [NextUp(kind: 'request', n: 2, due: day, link: '#my/tutors/requests', weight: 12)],
+      'parent' => [NextUp(kind: 'absent', ref: 'k1', title: 'Liya Tesfaye', due: day, link: '#my/family', weight: 11)],
+      _ => const [],
+    };
+  }
+}
+
+/// Notification settings, the saved language, and "open on my computer": the person's own account, with their own login.
+abstract class AccountTools {
+  bool get isDemo;
+  Future<NotifyPrefs> loadPrefs(Profile who);
+  Future<void> savePref(Profile who, String group, NotifyPref value);
+  /// Keeps the person's language with their account, so notifications arrive in it. Quiet when the database is not updated yet.
+  Future<void> setLanguage(String lang);
+  /// Puts a note in the person's own notifications that opens [link] ("#my/learn/work") on their computer.
+  Future<void> sendToMyComputer(String link);
+}
+
+class LiveAccountTools implements AccountTools {
+  @override
+  bool get isDemo => false;
+
+  @override
+  Future<NotifyPrefs> loadPrefs(Profile who) async {
+    try {
+      final rows = await Supabase.instance.client.from('notification_prefs').select('grp,in_app,push').eq('user_id', who.id);
+      return NotifyPrefs({for (final r in rows) '${r['grp']}': NotifyPref(inApp: r['in_app'] != false, push: r['push'] != false)});
+    } on PostgrestException {
+      return NotifyPrefs(null, true);
+    }
+  }
+
+  @override
+  Future<void> savePref(Profile who, String group, NotifyPref v) async {
+    if (!notifyGroups.contains(group)) throw const ActionFailure('Unknown kind of notification');
+    try {
+      await Supabase.instance.client.from('notification_prefs').upsert({'user_id': who.id, 'grp': group, 'in_app': v.inApp, 'push': v.push}, onConflict: 'user_id,grp');
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> setLanguage(String lang) async {
+    try {
+      await Supabase.instance.client.rpc('set_my_language', params: {'p_lang': lang});
+    } on PostgrestException {
+      // the database is not updated yet, or the phone is offline: the app keeps working in the chosen language
+    }
+  }
+
+  @override
+  Future<void> sendToMyComputer(String link) async {
+    if (!RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link)) throw const ActionFailure('That is not a page of Askolar');
+    try {
+      await Supabase.instance.client.rpc('send_to_my_computer', params: {'p_link': link});
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+}
+
+/// Not connected: settings live in memory only, and sending a page just records that it was asked.
+class DemoAccountTools implements AccountTools {
+  final Map<String, NotifyPref> _prefs = {};
+  final List<String> sent = [];
+  @override
+  bool get isDemo => true;
+  @override
+  Future<NotifyPrefs> loadPrefs(Profile who) async => NotifyPrefs(Map.of(_prefs));
+  @override
+  Future<void> savePref(Profile who, String group, NotifyPref value) async { _prefs[group] = value; }
+  @override
+  Future<void> setLanguage(String lang) async {}
+  @override
+  Future<void> sendToMyComputer(String link) async { sent.add(link); }
+}
+
 abstract class NoticeSource {
   bool get isDemo;
   Future<List<AppNotice>> load(Profile who);
@@ -442,6 +556,13 @@ class LiveNotices implements NoticeSource {
   bool get isDemo => false;
   @override
   Future<List<AppNotice>> load(Profile who) async {
+    // The text comes in the person's language (my_notifications). Before the database is updated the plain table still works.
+    try {
+      final rows = await Supabase.instance.client.rpc('my_notifications', params: {'p_limit': 50});
+      return [for (final r in rows as List) AppNotice.fromJson(Map<String, dynamic>.from(r as Map))];
+    } on PostgrestException catch (e) {
+      if (!RegExp(r'my_notifications|PGRST202|schema cache|could not find', caseSensitive: false).hasMatch('${e.code} ${e.message}')) rethrow;
+    }
     final rows = await Supabase.instance.client.from('notifications').select('id,title,body,link,read_at,created_at').eq('user_id', who.id).order('created_at', ascending: false).limit(50);
     return [for (final r in rows) AppNotice.fromJson(r)];
   }

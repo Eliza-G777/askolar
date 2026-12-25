@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../brand.dart';
 import '../models.dart';
 import '../state.dart';
+import 'next_up.dart';
 
 /// "Good morning", "Good afternoon" or "Good evening" from the phone's clock.
 String _dayPart(AppState s) {
@@ -68,6 +69,7 @@ class HomeTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+          NextUpCard(state: state, open: open),
           _Appear(index: 1, child: _Feature(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: const Color(0xFF1B6F8F), onTap: () => go('labs'))),
           _Appear(index: 2, child: switch (u?.role) {
             'parent' => _Feature(icon: Icons.family_restroom, title: state.t('openFamily'), body: state.t('familyDesc'), color: const Color(0xFF3F51A0), onTap: () => go('family')),

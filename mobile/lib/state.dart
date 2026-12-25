@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'config.dart';
 import 'i18n.dart';
 import 'models.dart';
 import 'services.dart';
@@ -15,6 +16,10 @@ class AppState extends ChangeNotifier {
 
   final AuthService auth;
   final SharedPreferences _prefs;
+  /// Notification settings, the saved language and "open on my computer". Connected: the person's own account. Not connected: labelled samples.
+  late AccountTools tools = AppConfig.live ? LiveAccountTools() : DemoAccountTools();
+  /// The "Next up" list on Home: the person's own when connected, labelled samples when not.
+  late NextUpSource nextUp = AppConfig.live ? LiveNextUp() : DemoNextUp();
   Lang lang;
   ThemeMode themeMode;
   Profile? user;
@@ -35,6 +40,15 @@ class AppState extends ChangeNotifier {
     lang = l;
     notifyListeners();
     await _prefs.setString('lang', l.name);
+    syncLanguage();
+  }
+
+  /// Keeps the language with the account (when signed in), so notifications are written in it. Never blocks and never fails the screen.
+  Future<void> syncLanguage() async {
+    if (user == null || !AppConfig.live) return;
+    try {
+      await tools.setLanguage(lang.name);
+    } catch (_) {}
   }
 
   Future<void> setTheme(ThemeMode m) async {
@@ -46,6 +60,7 @@ class AppState extends ChangeNotifier {
   Future<void> signIn(String username, String password) async {
     user = await auth.signIn(username, password);
     notifyListeners();
+    syncLanguage();
   }
 
   /// Set by the app to clear the login the website pages hold (see handoff.dart); null where there are no web pages (tests, the web preview).

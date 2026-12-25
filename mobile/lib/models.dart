@@ -230,6 +230,42 @@ class AppNotice {
   bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
 }
 
+/// One line of "Next up": a thing this person should do next. The database gives a kind and plain values; the app writes the sentence.
+class NextUp {
+  const NextUp({required this.kind, this.ref = '', this.title = '', this.detail = '', this.due, this.n = 1, this.link = '', this.weight = 50});
+  /// `handin`, `lecture`, `mark`, `request` or `absent`.
+  final String kind, ref, title, detail, link;
+  final DateTime? due;
+  final int n, weight;
+
+  factory NextUp.fromJson(Map<String, dynamic> j) => NextUp(
+        kind: '${j['kind'] ?? ''}', ref: '${j['ref'] ?? ''}', title: '${j['title'] ?? ''}', detail: '${j['detail'] ?? ''}',
+        due: DateTime.tryParse('${j['due'] ?? ''}')?.toLocal(), n: (j['n'] as num?)?.toInt() ?? 1, link: '${j['link'] ?? ''}', weight: (j['weight'] as num?)?.toInt() ?? 50);
+
+  /// Only the website's own in-app links (like "#assignment-3") are opened.
+  bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
+}
+
+/// Which kinds of notification a person wants: in the app and on the phone. Security, payment and account messages cannot be switched off.
+const notifyGroups = ['school', 'tutors', 'compete', 'family'];
+
+class NotifyPref {
+  const NotifyPref({this.inApp = true, this.push = true});
+  final bool inApp, push;
+  NotifyPref copyWith({bool? inApp, bool? push}) => NotifyPref(inApp: inApp ?? this.inApp, push: push ?? this.push);
+  @override
+  bool operator ==(Object other) => other is NotifyPref && other.inApp == inApp && other.push == push;
+  @override
+  int get hashCode => Object.hash(inApp, push);
+}
+
+class NotifyPrefs {
+  NotifyPrefs([Map<String, NotifyPref>? groups, this.missing = false]) : groups = {for (final g in notifyGroups) g: groups?[g] ?? const NotifyPref()};
+  final Map<String, NotifyPref> groups;
+  /// True when the database has no settings table yet, so the page says so and shows nothing to change.
+  final bool missing;
+}
+
 /// Where a competition is in time, as the website's Compete page shows it.
 enum CompPhase { open, soon, past }
 

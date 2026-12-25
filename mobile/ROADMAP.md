@@ -73,8 +73,8 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 | a | Links that open the right place: one route table for the website and the app | **done** |
 | bar | The role-based bottom bar on the phone and the website's phone view, bell, badges, labels in three languages | **done** |
 | b | One sign-in, and the app connected to Supabase through the website's own settings | **built** (not tried on a phone or a live project) |
-| c | Notifications and settings: `profiles.lang`, templates rendered in the reader's language, per-kind settings, device tokens, the push outbox and Edge Function behind an off switch, `send_to_my_computer` | open (migrations for you to apply) |
-| d | "Next up": `next_up()`, on the app's Home and the website's home, and the badge counts | open (a migration) |
+| c | Notifications and settings: `profiles.lang`, templates rendered in the reader's language, per-kind settings, device tokens, the push outbox and Edge Function behind an off switch, `send_to_my_computer` | **built** (migration `20270101120000` for you to apply; the push function is written and its rules tested, but not deployed or tried against Firebase) |
+| d | "Next up": `next_up()`, on the app's Home and the website's home, and the badge counts | **in progress**: the database function and the app's card are built; the website's home card and badges are next (migration `20270102120000` for you to apply) |
 | e | The parent's child switcher and the linked-account switcher, and `docs/multi-role-design.md`. **Stop for your review before any rule changes** | open |
 | f | Shared search: `search_all` over tutors, tutor courses, competitions, books, schools and clubs; public rows only | open (a migration) |
 | g | Sharing: a tutor, a competition, a course or a certificate as a link through the phone's share sheet | open |

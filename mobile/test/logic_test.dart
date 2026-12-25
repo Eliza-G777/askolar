@@ -400,7 +400,81 @@ void oneSignInTests() {
   });
 }
 
+void accountToolTests() {
+  group('notification settings and open on my computer', () {
+    test('the page address to send keeps only a safe "#page" and falls back to the home page', () {
+      expect(handoffLinkFor('https://askolar.netlify.app/#my/learn/work'), '#my/learn/work');
+      expect(handoffLinkFor('https://askolar.netlify.app/#my/x?y=1'), '#my/x');
+      expect(handoffLinkFor('https://askolar.netlify.app/'), '#dashboard');
+      expect(handoffLinkFor('https://askolar.netlify.app/#'), '#dashboard');
+      expect(handoffLinkFor(null), '#dashboard');
+      expect(handoffLinkFor('not a url at all %%%'), '#dashboard');
+      expect(handoffLinkFor('https://askolar.netlify.app/#a b'), '#dashboard');
+      expect(handoffLinkFor('https://askolar.netlify.app/#${'a' * 201}'), '#dashboard');
+      expect(handoffLinkFor('javascript:alert(1)'), '#dashboard');
+    });
+    test('every kind of notification starts on, and a missing table is told apart', () {
+      final p = NotifyPrefs({'school': const NotifyPref(inApp: false)});
+      expect(p.groups.keys.toList(), notifyGroups);
+      expect(p.groups['school'], const NotifyPref(inApp: false));
+      expect(p.groups['tutors'], const NotifyPref());
+      expect(p.missing, isFalse);
+      expect(NotifyPrefs(null, true).missing, isTrue);
+      expect(const NotifyPref().copyWith(push: false), const NotifyPref(push: false));
+      expect(notifyGroups, ['school', 'tutors', 'compete', 'family']);
+    });
+    test('the demo tools keep settings in memory and record what was sent', () async {
+      final d = DemoAccountTools();
+      const who = Profile(id: 'x', username: 'x', fullName: 'X', role: 'student');
+      await d.savePref(who, 'compete', const NotifyPref(push: false));
+      expect((await d.loadPrefs(who)).groups['compete'], const NotifyPref(push: false));
+      expect((await d.loadPrefs(who)).groups['school'], const NotifyPref());
+      await d.sendToMyComputer('#my/learn');
+      expect(d.sent, ['#my/learn']);
+      expect(d.isDemo, isTrue);
+    });
+  });
+}
+
+void nextUpTests() {
+  group('next up', () {
+    test('a row from the database reads, with a missing count meaning one and a missing weight meaning the middle', () {
+      final n = NextUp.fromJson({'kind': 'handin', 'ref': 'a', 'title': 'T', 'detail': 'D', 'due': '2026-01-05T09:00:00+00:00', 'link': '#assignment-a'});
+      expect([n.kind, n.ref, n.title, n.detail, n.link, n.n, n.weight], ['handin', 'a', 'T', 'D', '#assignment-a', 1, 50]);
+      expect(n.due, isNotNull);
+      final m = NextUp.fromJson({'kind': 'mark', 'n': 7, 'weight': 15, 'due': null});
+      expect([m.n, m.weight, m.due], [7, 15, null]);
+      expect(NextUp.fromJson(const {}).kind, '');
+    });
+    test('only the website\'s own links are opened', () {
+      for (final ok in ['#assignment-3', '#lectures/2026-01-05', '#my/family', '#my/tutors/requests']) { expect(NextUp(kind: 'x', link: ok).hasLink, isTrue, reason: ok); }
+      for (final bad in ['', 'https://evil.example', 'javascript:alert(1)', '//evil.example', '#a b', '#<script>', 'askolar://x']) { expect(NextUp(kind: 'x', link: bad).hasLink, isFalse, reason: bad); }
+    });
+    test('the samples are labelled, per role, and a visitor has none', () async {
+      final d = DemoNextUp(DateTime(2026, 1, 5, 14));
+      expect(d.isDemo, isTrue);
+      Profile as(String r) => Profile(id: r, username: r, fullName: r, role: r);
+      final student = await d.load(as('student'));
+      expect(student.map((x) => x.kind), ['handin', 'handin', 'lecture']);
+      expect(student.first.due!.isBefore(DateTime(2026, 1, 5)), isTrue);   // the first sample is late
+      expect((await d.load(as('teacher'))).single.kind, 'mark');
+      expect((await d.load(as('educator'))).single.kind, 'mark');
+      expect((await d.load(as('tutor'))).single.kind, 'request');
+      expect((await d.load(as('parent'))).single.kind, 'absent');
+      expect(await d.load(as('visitor')), isEmpty);
+      for (final r in ['student', 'teacher', 'tutor', 'parent']) { for (final x in await d.load(as(r))) { expect(x.hasLink, isTrue, reason: '$r ${x.kind}'); } }
+    });
+    test('every phrase it uses is in all three languages', () {
+      for (final k in ['nextUp', 'nuHandin', 'nuLecture', 'nuMarkOne', 'nuMarkMany', 'nuRequestOne', 'nuRequestMany', 'nuAbsent', 'nuYourChild', 'nuOverdue', 'nuToday', 'nuTomorrow', 'nuDue', 'sample']) {
+        for (final l in Lang.values) { expect(tr(l, k).isNotEmpty && tr(l, k) != k, isTrue, reason: '$k in ${l.name}'); }
+      }
+    });
+  });
+}
+
 void main() {
+  accountToolTests();
+  nextUpTests();
   oneSignInTests();
   schoolWorkTests();
   noticeTests();

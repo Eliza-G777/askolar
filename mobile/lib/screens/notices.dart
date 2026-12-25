@@ -5,6 +5,7 @@ import '../config.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import 'notify_settings.dart';
 
 /// Which notification source applies: the person's own when connected and signed in, labelled samples when not connected.
 NoticeSource? noticeSourceFor(AppState s, NoticeSource live, NoticeSource demo) {
@@ -91,7 +92,10 @@ class _NoticesPageState extends State<NoticesPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.t('notifications')),
-        actions: [IconButton(tooltip: s.t('markAllRead'), onPressed: _readAll, icon: const Icon(Icons.done_all))],
+        actions: [
+          IconButton(tooltip: s.t('notifSettings'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NotifySettingsPage(state: s))), icon: const Icon(Icons.tune)),
+          IconButton(tooltip: s.t('markAllRead'), onPressed: _readAll, icon: const Icon(Icons.done_all)),
+        ],
       ),
       body: SafeArea(
         child: FutureBuilder<List<AppNotice>>(

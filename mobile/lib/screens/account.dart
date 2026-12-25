@@ -8,6 +8,7 @@ import '../i18n.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import 'notify_settings.dart';
 
 class AccountTab extends StatelessWidget {
   const AccountTab({super.key, required this.state, this.onSignedIn});
@@ -75,6 +76,19 @@ class AccountTab extends StatelessWidget {
               onSelectionChanged: (v) => state.setTheme(v.first),
             ),
             ]))),
+            if (u != null || !AppConfig.live) ...[
+              const SizedBox(height: 12),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  key: const Key('open-notify-settings'),
+                  leading: const Icon(Icons.notifications_active_outlined),
+                  title: Text(state.t('notifSettings')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NotifySettingsPage(state: state))),
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(AppConfig.live ? Icons.cloud_done_outlined : Icons.cloud_off_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),

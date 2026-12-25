@@ -105,6 +105,7 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
         onWebResourceError: (e) { if (e.isForMainFrame ?? true) setState(() { _failed = true; _loading = false; }); },
       ))
       ..loadRequest(Uri.parse(widget.url));
+    widget.back.currentUrl = () => _c.currentUrl();
     widget.back.tryBack = () async {
       if (await _c.canGoBack()) {
         await _c.goBack();

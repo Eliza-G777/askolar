@@ -8,7 +8,8 @@ import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, FilledButton, Icons, ListView, NavigationBar, TabBar, TextField, Tooltip;
+import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, FilledButton, Icons, ListView, NavigationBar, SwitchListTile, TabBar, TextField, Tooltip;
+import 'package:askolar_mobile/config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,6 +29,47 @@ class FakeAuth implements AuthService {
   Future<Map<String, Object?>?> handoffSession() async => null;
 }
 
+/// Stands in for the person's account: remembers settings and what was sent, and can be made to fail.
+class FakeTools implements AccountTools {
+  FakeTools({this.failSave = false, this.failSend = false, this.missing = false});
+  final bool failSave, failSend, missing;
+  final prefs = <String, NotifyPref>{};
+  final sent = <String>[], langs = <String>[];
+  @override
+  bool get isDemo => false;
+  @override
+  Future<NotifyPrefs> loadPrefs(Profile who) async => NotifyPrefs(Map.of(prefs), missing);
+  @override
+  Future<void> savePref(Profile who, String group, NotifyPref value) async {
+    if (failSave) throw const ActionFailure('nope');
+    prefs[group] = value;
+  }
+
+  @override
+  Future<void> setLanguage(String lang) async { langs.add(lang); }
+  @override
+  Future<void> sendToMyComputer(String link) async {
+    if (failSend) throw const ActionFailure('nope');
+    sent.add(link);
+  }
+}
+
+/// Stands in for the database's "Next up": gives a fixed list, remembers who asked, and can be made to fail.
+class FakeNextUp implements NextUpSource {
+  FakeNextUp(this.items, {this.fail = false, this.demo = false});
+  List<NextUp> items;
+  final bool fail, demo;
+  final asked = <String>[];
+  @override
+  bool get isDemo => demo;
+  @override
+  Future<List<NextUp>> load(Profile who) async {
+    asked.add(who.id);
+    if (fail) throw const ActionFailure('nope');
+    return items;
+  }
+}
+
 /// The real bundled list, read from the app's own asset file.
 class FileBooks implements BookSource {
   @override
@@ -36,7 +78,7 @@ class FileBooks implements BookSource {
 
 Future<AppState> makeState({Profile? user}) async {
   SharedPreferences.setMockInitialValues({});
-  final s = AppState(FakeAuth(), await SharedPreferences.getInstance());
+  final s = AppState(FakeAuth(), await SharedPreferences.getInstance())..nextUp = FakeNextUp(const []);   // no "Next up" unless a test asks for one
   if (user != null) s.user = user;
   return s;
 }
@@ -79,7 +121,136 @@ Future<void> tapVisible(WidgetTester t, Finder f) async {
   await t.pumpAndSettle();
 }
 
+bool switchOn(WidgetTester t, String key) => t.widget<SwitchListTile>(find.byKey(Key(key))).value;
+
+Future<void> openNotifySettings(WidgetTester t) async {
+  await t.tap(find.text('Me').last);
+  await t.pumpAndSettle();
+  await tapVisible(t, find.byKey(const Key('open-notify-settings')));
+}
+
 void main() {
+  testWidgets('Account opens the notification settings: four kinds, a switch for the app and one for the phone', (t) async {
+    final tools = FakeTools();
+    final s = await makeState(user: liya)..tools = tools;
+    await boot(t, s);
+    await openNotifySettings(t);
+    expect(find.text('Notification settings'), findsWidgets);
+    for (final g in ['School and classes', 'Tutors', 'Competitions', 'Family']) { expect(find.text(g), findsOneWidget); }
+    expect(find.byType(SwitchListTile), findsNWidgets(8));
+    for (final g in notifyGroups) { expect(switchOn(t, 'sw-$g-inApp') && switchOn(t, 'sw-$g-push'), isTrue); }
+    await t.scrollUntilVisible(find.text('Messages about your account, payments and safety always arrive.'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Messages about your account, payments and safety always arrive.'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('sw-school-inApp')), -200, scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, find.byKey(const Key('sw-school-inApp')));
+    expect(switchOn(t, 'sw-school-inApp'), isFalse);
+    expect(tools.prefs['school'], const NotifyPref(inApp: false));
+    await tapVisible(t, find.byKey(const Key('sw-tutors-push')));
+    expect(tools.prefs['tutors'], const NotifyPref(push: false));
+    expect(switchOn(t, 'sw-school-push'), isTrue);
+  });
+
+  testWidgets('a setting that could not be saved goes back and says so', (t) async {
+    final s = await makeState(user: liya)..tools = FakeTools(failSave: true);
+    await boot(t, s);
+    await openNotifySettings(t);
+    await tapVisible(t, find.byKey(const Key('sw-compete-inApp')));
+    expect(switchOn(t, 'sw-compete-inApp'), isTrue);
+    expect(find.text('Could not save that. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('before the database is updated the settings page says so and changes nothing', (t) async {
+    final s = await makeState(user: liya)..tools = FakeTools(missing: true);
+    await boot(t, s);
+    await openNotifySettings(t);
+    expect(find.textContaining('not available yet'), findsOneWidget);
+    expect(t.widget<SwitchListTile>(find.byKey(const Key('sw-school-inApp'))).onChanged, isNull);
+  });
+
+  testWidgets('the notifications page has a link to the settings, and the page follows the language', (t) async {
+    final s = await makeState(user: liya)..tools = FakeTools();
+    await boot(t, s);
+    await t.tap(find.byIcon(Icons.notifications_outlined));
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.tune));
+    await t.pumpAndSettle();
+    expect(find.text('School and classes'), findsOneWidget);
+    await s.setLang(Lang.am);
+    await t.pumpAndSettle();
+    expect(find.text('ትምህርት ቤት እና ክፍሎች'), findsOneWidget);
+    expect(find.text('በመተግበሪያው ውስጥ'), findsWidgets);
+    await s.setLang(Lang.om);
+    await t.pumpAndSettle();
+    expect(find.text('Appii keessatti'), findsWidgets);
+  });
+
+  testWidgets('a website page has "Open on my computer": it sends that page to the person\'s own notifications', (t) async {
+    final tools = FakeTools();
+    final s = await makeState(user: liya)..tools = tools;
+    await boot(t, s);
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await topTab(t, 'Labs');
+    await t.enterText(find.byType(TextField), 'dissection');
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Virtual dissection'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('send-to-computer')));
+    await t.pumpAndSettle();
+    expect(tools.sent, ['#dissection-lab']);
+    expect(find.text('Sent. Open Notifications on your computer to continue.'), findsOneWidget);
+  });
+
+  testWidgets('when sending fails the person is told, and a visitor is not offered the button', (t) async {
+    final s = await makeState(user: liya)..tools = FakeTools(failSend: true);
+    await boot(t, s);
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await topTab(t, 'Labs');
+    await t.enterText(find.byType(TextField), 'dissection');
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Virtual dissection'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('send-to-computer')));
+    await t.pumpAndSettle();
+    expect(find.text('Could not send this page. Try again.'), findsOneWidget);
+    final v = await makeState()..tools = FakeTools();   // signed out and connected: no account to send to
+    v.user = null;
+    AppConfig.apply(url: 'https://abc.supabase.co', anonKey: 'k', domain: 'x.test');
+    try {
+      await boot(t, v);
+      await t.tap(find.text('Labs').last);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), 'dissection');
+      await t.pumpAndSettle();
+      await t.tap(find.textContaining('Virtual dissection'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('send-to-computer')), findsNothing);
+    } finally {
+      AppConfig.apply(url: '', anonKey: '', domain: '');
+    }
+  });
+
+  testWidgets('the language is kept with the account when signed in and connected, and only then', (t) async {
+    final tools = FakeTools();
+    final s = await makeState(user: liya)..tools = tools;
+    await s.setLang(Lang.am);
+    expect(tools.langs, isEmpty);   // not connected: nothing is sent
+    AppConfig.apply(url: 'https://abc.supabase.co', anonKey: 'k', domain: 'x.test');
+    try {
+      await s.setLang(Lang.om);
+      expect(tools.langs, ['om']);
+      s.user = null;
+      await s.setLang(Lang.en);
+      expect(tools.langs, ['om']);   // signed out: nothing is sent
+      await s.signIn('demo.liya', 'demo1234');
+      await t.pump();
+      expect(tools.langs, ['om', 'en']);   // signing in sends the language chosen on this phone
+    } finally {
+      AppConfig.apply(url: '', anonKey: '', domain: '');
+    }
+  });
+
   testWidgets('the app opens on Home with the three doors and five places', (t) async {
     await boot(t, await makeState());
     expect(find.text('Welcome to Askolar'), findsOneWidget);
@@ -927,5 +1098,100 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Runs in the app'), findsWidgets); // a parent has no Labs place, so it opens as a page
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Labs')), findsOneWidget);
+  });
+
+  group('Next up on Home', () {
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    final overdue = DateTime.now().subtract(const Duration(days: 2));
+    testWidgets('a student sees what to hand in and what is next, with the late one marked, and a tap opens it', (t) async {
+      final src = FakeNextUp([
+        NextUp(kind: 'handin', ref: 'a1', title: 'Vectors problem set', detail: 'Physics 11', due: overdue, link: '#assignment-a1'),
+        NextUp(kind: 'handin', ref: 'a2', title: 'Lab report: pendulum', detail: 'Physics 11', due: tomorrow, link: '#assignment-a2'),
+        NextUp(kind: 'lecture', ref: 'l1', title: 'Forces and motion', detail: 'Physics 11', due: tomorrow, link: '#lectures'),
+      ]);
+      final s = await makeState(user: liya)..nextUp = src;
+      await boot(t, s);
+      expect(find.byKey(const Key('next-up')), findsOneWidget);
+      expect(find.text('Next up'), findsOneWidget);
+      expect(find.text('Vectors problem set'), findsOneWidget);
+      expect(find.text('Physics 11 · Overdue'), findsOneWidget);
+      expect(find.text('Physics 11 · Due Tomorrow'), findsOneWidget);
+      expect(find.text('Forces and motion'), findsOneWidget);
+      expect(src.asked, ['s1']);
+      await t.tap(find.text('Vectors problem set'));
+      await t.pumpAndSettle();
+      expect(find.byType(TabBar), findsOneWidget);   // the link opened Learn, where the work list is
+      expect(find.byKey(const Key('next-up')), findsNothing);
+    });
+
+    testWidgets('a teacher, a tutor and a parent each see their own line, with the right singular and plural', (t) async {
+      final day = DateTime.now();
+      Future<void> check(Profile who, NextUp item, String text) async {
+        final s = await makeState(user: who)..nextUp = FakeNextUp([item]);
+        await boot(t, s);
+        expect(find.text(text), findsOneWidget, reason: '${who.role}: $text');
+      }
+      await check(person('teacher'), NextUp(kind: 'mark', n: 7, due: day, link: '#my/academy/assignments'), '7 hand-ins to mark');
+      await check(person('teacher'), NextUp(kind: 'mark', n: 1, due: day, link: '#my/academy/assignments'), '1 hand-in to mark');
+      await check(person('tutor'), NextUp(kind: 'request', n: 2, due: day, link: '#my/tutors/requests'), '2 new requests');
+      await check(person('tutor'), NextUp(kind: 'request', n: 1, due: day, link: '#my/tutors/requests'), '1 new request');
+      await check(person('parent'), NextUp(kind: 'absent', ref: 'k', title: 'Liya T.', due: day, link: '#my/family'), 'Liya T. absent today');
+      await check(person('parent'), NextUp(kind: 'absent', ref: 'k', due: day, link: '#my/family'), 'Your child absent today');
+    });
+
+    testWidgets('nothing to do, a visitor, or a database that is not updated yet: no empty box, and the rest of Home is untouched', (t) async {
+      await boot(t, await makeState(user: liya)..nextUp = FakeNextUp(const []));
+      expect(find.byKey(const Key('next-up')), findsNothing);
+      expect(find.text('Try a lab'), findsOneWidget);
+      await boot(t, await makeState(user: liya)..nextUp = FakeNextUp(const [], fail: true));
+      expect(find.byKey(const Key('next-up')), findsNothing);
+      expect(find.text('Try a lab'), findsOneWidget);
+      final v = await makeState()..nextUp = FakeNextUp([NextUp(kind: 'mark', n: 3, link: '#my/academy/assignments')]);
+      await boot(t, v);
+      expect(find.byKey(const Key('next-up')), findsNothing);
+      expect((v.nextUp as FakeNextUp).asked, isEmpty);   // a visitor never asks the database
+    });
+
+    testWidgets('a different person signing in gets their own list, never the last person\'s', (t) async {
+      final src = FakeNextUp([NextUp(kind: 'mark', n: 4, link: '#my/academy/assignments')]);
+      final s = await makeState(user: person('teacher'))..nextUp = src;
+      await boot(t, s);
+      expect(find.text('4 hand-ins to mark'), findsOneWidget);
+      src.items = [NextUp(kind: 'request', n: 2, link: '#my/tutors/requests')];
+      s.user = person('tutor');
+      s.notifyListeners();
+      await t.pumpAndSettle();
+      expect(find.text('4 hand-ins to mark'), findsNothing);
+      expect(find.text('2 new requests'), findsOneWidget);
+      expect(src.asked, ['teacher', 'tutor']);
+      s.user = null;
+      s.notifyListeners();
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('next-up')), findsNothing);
+    });
+
+    testWidgets('it is in the reader\'s language, and says Sample when it is not the person\'s real list', (t) async {
+      final s = await makeState(user: liya)..nextUp = FakeNextUp([NextUp(kind: 'mark', n: 2, link: '#my/academy/assignments')], demo: true);
+      await s.setLang(Lang.am);
+      await boot(t, s);
+      expect(find.text('ቀጣይ ተግባሮች'), findsOneWidget);
+      expect(find.text('2 ሥራዎች ለመመርመር'), findsOneWidget);
+      expect(find.text('ናሙና'), findsOneWidget);
+      await s.setLang(Lang.om);
+      await t.pumpAndSettle();
+      expect(find.text('Kan itti aanu'), findsOneWidget);
+      expect(find.text('2 hojiiwwan sirreessuuf'), findsOneWidget);
+    });
+
+    testWidgets('an item whose link is not one of the website\'s own pages shows but does not open anything', (t) async {
+      final s = await makeState(user: liya)..nextUp = FakeNextUp([NextUp(kind: 'handin', ref: 'x', title: 'Odd one', link: 'https://evil.example/steal')]);
+      await boot(t, s);
+      expect(find.text('Odd one'), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+      await t.tap(find.text('Odd one'));
+      await t.pumpAndSettle();
+      expect(find.byType(TabBar), findsNothing);
+      expect(find.text('site:https://evil.example/steal'), findsNothing);
+    });
   });
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../bar.dart';
 import '../brand.dart';
 import '../config.dart';
+import '../handoff.dart';
 import '../i18n.dart';
 import '../routes.dart';
 import '../services.dart';
@@ -24,6 +25,8 @@ import 'site_tab.dart';
 /// Lets the Back button go back inside an embedded website page before it leaves the tab.
 class SiteBack {
   Future<bool> Function()? tryBack;
+  /// The address of the page showing now. Set by the embedded page; null where there is none (tests, the web preview).
+  Future<String?> Function()? currentUrl;
 }
 
 /// Builds the embedded website pages. Tests replace it, because a real web view needs a phone.
@@ -354,6 +357,20 @@ class SitePage extends StatefulWidget {
 class _SitePageState extends State<SitePage> {
   final _back = SiteBack();
 
+  /// "Open on my computer": a note in the person's own notifications that opens this page on a computer (no email, nothing leaves Askolar).
+  Future<void> _sendToComputer() async {
+    final s = widget.state, m = ScaffoldMessenger.of(context);
+    HapticFeedback.selectionClick();
+    String? now;
+    try { now = await _back.currentUrl?.call(); } catch (_) {}
+    try {
+      await s.tools.sendToMyComputer(handoffLinkFor(now ?? widget.url));
+      m.showSnackBar(SnackBar(content: Text(s.t('sentToComputer'))));
+    } catch (_) {
+      m.showSnackBar(SnackBar(content: Text(s.t('sendFailed'))));
+    }
+  }
+
   Future<void> _onBack() async {
     final b = _back.tryBack;
     if (b != null && await b()) return;
@@ -368,6 +385,10 @@ class _SitePageState extends State<SitePage> {
           appBar: AppBar(
             leading: IconButton(tooltip: widget.state.t('back'), icon: const Icon(Icons.arrow_back), onPressed: _onBack),
             title: Text(widget.title),
+            actions: [
+              if (widget.state.user != null || widget.state.tools.isDemo)
+                IconButton(key: const Key('send-to-computer'), tooltip: widget.state.t('sendToComputer'), icon: const Icon(Icons.computer_outlined), onPressed: _sendToComputer),
+            ],
           ),
           body: SafeArea(child: widget.builder(widget.url, widget.state, _back)),
         ),
