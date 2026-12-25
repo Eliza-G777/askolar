@@ -1,5 +1,5 @@
 # Applies the database migrations (backend/supabase/migrations) with the Supabase CLI.
-# - Every push to main updates the STAGING database.
+# - Every push to main updates the STAGING database (when the SUPABASE_DB_URL secret exists for it; without the secret the push only runs the checks and says so).
 # - The PRODUCTION database is updated only when someone runs this workflow by hand
 #   (Actions -> Database migrations -> Run workflow -> production). Protect the "production"
 #   environment in GitHub (Settings -> Environments) so a second person must approve.
@@ -28,18 +28,33 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.target || 'staging' }}
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@v4
+      # With no database connection set up for this environment, a push does not fail: it says so and stops here (the checks above
+      # still ran). Someone who starts this workflow by hand, asking for a database, gets an error instead of a silent skip.
+      - name: Is there a database to update?
+        id: db
+        run: |
+          if [ -n "$SUPABASE_DB_URL" ]; then
+            echo "has_db=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::error title=No database connection::The secret SUPABASE_DB_URL is not set for the '${{ github.event.inputs.target }}' environment (see the top of this file)."
+            exit 1
+          else
+            echo "::notice title=No database connection::SUPABASE_DB_URL is not set for the staging environment, so no migration was applied. Nothing is wrong: add the secret (see the top of this file) when pushes should update a staging database."
+            echo "has_db=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: supabase/setup-cli@v1
+        if: steps.db.outputs.has_db == 'true'
         with:
           version: latest
       - name: Show what will run
+        if: steps.db.outputs.has_db == 'true'
         working-directory: backend
         run: supabase migration list --db-url "$SUPABASE_DB_URL"
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       - name: Apply new migrations
+        if: steps.db.outputs.has_db == 'true'
         working-directory: backend
         run: supabase db push --db-url "$SUPABASE_DB_URL"
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
