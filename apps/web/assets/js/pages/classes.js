@@ -316,7 +316,7 @@ STEM.pages.push({
       <div class="signtop"><span class="kico">${ico(K.icon)}</span><div><h2>${K.title}</h2><p class="note">${K.line}</p></div></div>
       ${fields}
       <button class="btn y">${kind === 'school' ? 'Send our request' : 'Create my account'}</button><p class="formmsg" aria-live="polite"></p>
-      <p class="note">Already have an account? <a href="#login">Log in</a></p></form></div></div>`;
+      <p class="note">Already have an account? <a href="#login">Log in</a></p><p class="note"><a href="#privacy">What we keep about you</a></p></form></div></div>`;
     const f = el.querySelector('form'), msg = f.querySelector('.formmsg'), v = k => f.elements[k] ? f.elements[k].value : '';
     f.username.oninput = () => { f.username.value = f.username.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''); };
     if (kind === 'student') {

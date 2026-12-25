@@ -65,6 +65,7 @@ add('home', 'settings', async (el, u) => {
     ${D.panel('Sign out', `<p>Sign out on shared computers, such as in the school lab.</p><button class="btn ghost sm sout">${ico('out')} Sign out</button>`)}</div>`;
   el.querySelector('.sout').onclick = async () => { await store().signOut(); location.hash = 'home'; };
   if (STEM.notifySettings) STEM.notifySettings(el.querySelector('.dgrid2'));
+  STEM.loadScript('assets/js/space/account-privacy.js').then(() => STEM.privacy.panel(el.querySelector('.dgrid2'))).catch(() => {});
 });
 
 /* ---------- Labs ---------- */

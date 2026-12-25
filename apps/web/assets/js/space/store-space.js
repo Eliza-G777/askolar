@@ -91,6 +91,12 @@ const live = s => {
       await q(sb().from('notification_prefs').upsert({ user_id: me().id, grp, in_app: v.in_app !== false, push: v.push !== false }, { onConflict: 'user_id,grp' })); },
     async sendToMyComputer(link) { if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar'); return rpc('send_to_my_computer', { p_link: link }); },
     async setMyLanguage(lang) { if (!me()) return; return rpc('set_my_language', { p_lang: lang }); },
+    // asking for the account to be deleted (the screens are in account-privacy.js)
+    async myDeletionRequest() { return me() ? rpc('my_deletion_request') : null; },
+    async requestAccountDeletion(note) { return rpc('request_account_deletion', { p_note: String(note || '').slice(0, 500) }); },
+    async cancelAccountDeletion() { return rpc('cancel_account_deletion'); },
+    async deletionRequests() { return rpc('deletion_request_list'); },
+    async closeDeletionRequest(id, done = true) { return rpc('close_deletion_request', { p_id: id, p_done: !!done }); },
     // "Next up": the few things you should do next, from the database's own next_up() (it runs with your access rules). Before the database is updated, none.
     async nextUp(limit = 6) { if (!me()) return [];
       try { return await rpc('next_up', { p_limit: limit }); }
@@ -151,7 +157,20 @@ const demo = s => {
   const gen = (n, pre = '') => pre + Array.from({ length: n }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
   const run = f => { try { const v = f(); save(); return Promise.resolve(v === undefined ? undefined : copy(v)); } catch (e) { return Promise.reject(e); } };
   STEM.demoNotify = notify; STEM.demoAudit = audit;   // used below to copy what the live database does on its own
+  const deletions = () => { const d = D(); d.deletion_requests = d.deletion_requests || []; return d.deletion_requests; };
+  const openOf = id => deletions().find(x => x.user_id === id && x.status === 'open') || null;
   return {
+    myDeletionRequest: () => run(() => { const u = me(); return u ? openOf(u.id) : null; }),
+    requestAccountDeletion: note => run(() => { const u = need(); let r = openOf(u.id); if (r) return r;
+      if (String(note || '').length > 500) throw new Error('Keep the note under 500 characters');
+      const told = deletions().some(x => x.user_id === u.id && Date.now() - new Date(x.created_at) < 86400000);   // once a day per person, as in the database
+      r = { id: uid(), user_id: u.id, note: String(note || '').trim(), status: 'open', created_at: nowISO() }; deletions().push(r);
+      if (!told) db().users.filter(a => a.role === 'admin' && a.id !== u.id).forEach(a => notify(a.id, 'account.deletion', 'Account deletion asked', (u.full_name || u.username) + ' asked for their account to be deleted.', '#admin'));
+      return r; }),
+    cancelAccountDeletion: () => run(() => { const u = need(); const r = openOf(u.id); if (r) { r.status = 'cancelled'; r.note = ''; } }),
+    deletionRequests: () => run(() => { need('admin'); return deletions().filter(r => r.status === 'open').map(r => { const p = db().users.find(x => x.id === r.user_id) || {}; const sc = D().schools.find(s => s.id === (p.id && schoolOf(p)));
+      return { id: r.id, created_at: r.created_at, note: r.note, user_id: r.user_id, username: p.username || '', full_name: p.full_name || '', role: p.role || '', school: (sc && sc.name) || '', child: p.age_band ? p.age_band !== 'adult' : ['student', 'pending'].includes(p.role) }; }); }),
+    closeDeletionRequest: (id, done = true) => run(() => { need('admin'); const r = deletions().find(x => x.id === id && x.status === 'open'); if (!r) throw new Error('That request is not open any more'); r.status = done ? 'done' : 'cancelled'; r.note = ''; }),
     getProducts: () => Promise.resolve(copy((db().settings || {}).products || STEM.DEFAULT_PRODUCT_SWITCHES)),
     saveProducts: v => run(() => { need('admin'); db().settings = { ...(db().settings || {}), products: productsOk(v) }; audit('settings.update', 'setting', 'products', { value: v }); }),
     listSchools: (all = false) => run(() => D().schools.filter(x => all ? (x.status === 'active' || schoolAdminOf(x.id)) : x.status === 'active' && x.listed !== false).sort((a, b) => a.name.localeCompare(b.name))),

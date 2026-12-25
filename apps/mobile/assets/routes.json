@@ -90,6 +90,7 @@
     {"page": "product-explore", "pattern": "^explore$", "sample": "explore"},
     {"page": "help", "pattern": "^help$", "sample": "help"},
     {"page": "app", "pattern": "^app$", "sample": "app"},
+    {"page": "privacy", "pattern": "^privacy$", "sample": "privacy"},
     {"page": "subject", "pattern": "^([a-z0-9][a-z0-9-]*)$", "sample": "titration-lab", "params": ["id"]}
   ]
 }

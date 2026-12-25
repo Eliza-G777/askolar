@@ -48,3 +48,10 @@ footer.site{background:var(--foot)}
 .skinopt[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
 .skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}
+/* The privacy page: one block per language, the one in use shows */
+.pv [data-l]{display:none;max-width:70ch}
+.pv [data-l=en]{display:block}
+html[lang=am] .pv [data-l=en],html[lang=om] .pv [data-l=en]{display:none}
+html[lang=am] .pv [data-l=am],html[lang=om] .pv [data-l=om]{display:block}
+.pv h2{font-size:1.2rem;margin:26px 0 8px}.pv h2:first-child{margin-top:0}
+.pv ul{padding-inline-start:20px}.pv li{margin:6px 0;line-height:1.6}

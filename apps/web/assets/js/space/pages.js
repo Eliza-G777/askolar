@@ -48,6 +48,9 @@ const page = (id, render) => STEM.pages.push({
   async render(el) { const p = STEM.products.get(id); if (STEM.products.state(id) === 'off') return offPage(el, p); await render(el, p); }
 });
 
+/* ---------- Privacy: its words are loaded when the page is opened ---------- */
+STEM.pages.push({ name: 'privacy', match: r => r === 'privacy' ? {} : null, async render(el) { await STEM.loadScript('assets/js/space/account-privacy.js'); STEM.privacy.page(el); } });
+
 /* ---------- Labs ---------- */
 page('studio', async (el, p) => {
   const u = me();

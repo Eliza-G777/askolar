@@ -19,6 +19,9 @@ tabs.push({ key: 'products', name: 'Products', async render(el) {
     catch (er) { msg.textContent = ui.err(er); } };
 } });
 
+/* ---------- Accounts people asked to have deleted ---------- */
+tabs.push({ key: 'deletions', name: 'Account requests', async render(el) { await STEM.loadScript('assets/js/space/account-privacy.js'); await STEM.privacy.requests(el); } });
+
 /* ---------- Schools ---------- */
 const RSTATUS = { new: ['New', 'amber'], contacted: ['Contacted', ''], approved: ['Approved', 'green'], declined: ['Declined', 'red'] };
 tabs.push({ key: 'schools', name: 'Schools', async render(el) {
