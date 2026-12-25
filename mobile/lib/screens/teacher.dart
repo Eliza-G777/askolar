@@ -12,10 +12,13 @@ String _when(DateTime? d) => d == null ? '' : '${d.day}/${d.month}/${d.year}';
 
 /// The teacher's dashboard: classes, work waiting for a mark, and how the latest exams went.
 class TeacherTab extends StatefulWidget {
-  const TeacherTab({super.key, required this.state, required this.live, required this.demo});
+  const TeacherTab({super.key, required this.state, required this.live, required this.demo, this.onToMark});
   final AppState state;
   final TeacherSource live;
   final TeacherSource demo;
+
+  /// Told how many pieces of work wait for a mark, so the bottom bar can show a badge on Classes and Marking.
+  final ValueChanged<int>? onToMark;
   @override
   State<TeacherTab> createState() => _TeacherTabState();
 }
@@ -30,11 +33,16 @@ class _TeacherTabState extends State<TeacherTab> {
     final key = s.user?.id ?? 'demo';
     if (key == _for) return;
     _for = key;
-    _data = _src.load();
+    _data = _track(_src.load());
   }
 
+  Future<TeacherData> _track(Future<TeacherData> f) => f.then((d) {
+        widget.onToMark?.call(d.toMark.length);
+        return d;
+      });
+
   void _reload() => setState(() {
-        _data = _src.load();
+        _data = _track(_src.load());
       });
 
   Future<void> _open(ToMark w) async {
@@ -58,11 +66,7 @@ class _TeacherTabState extends State<TeacherTab> {
     return RefreshIndicator(
       onRefresh: () async => _reload(),
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        Row(children: [
-          const AskolarMark(size: 40),
-          const SizedBox(width: 12),
-          Expanded(child: Text(s.t('teachTitle'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800))),
-        ]),
+        Text(s.t('teachTitle'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         Text(s.t('teachHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
         if (_src.isDemo) ...[const SizedBox(height: 10), InfoBox(title: s.t('sample'), icon: Icons.info_outline, child: Text(s.t('teachSample')))],

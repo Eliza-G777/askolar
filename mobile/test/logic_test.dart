@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:askolar_mobile/bar.dart';
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
@@ -158,6 +159,66 @@ void familyTests() {
 const _site = 'https://askolar.netlify.app';
 RouteTable _table() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: _site);
 
+Profile who(String role, {bool admin = false, String school = ''}) => Profile(id: role, username: role, fullName: role, role: role, schoolId: school, schoolAdmin: admin);
+
+void barTests() {
+  group('the role-based bar', () {
+    List<String> keys(Profile? u) => [for (final b in barFor(u)) b.key];
+    test('each kind of person gets five places, Home first and Me last', () {
+      expect(keys(null), ['home', 'tutors', 'compete', 'labs', 'signIn']);
+      expect(keys(who('student')), ['home', 'learn', 'tutors', 'compete', 'me']);
+      expect(keys(who('parent')), ['home', 'family', 'tutors', 'school', 'me']);
+      expect(keys(who('teacher', school: 's1')), ['home', 'classes', 'marking', 'school', 'me']);
+      expect(keys(who('tutor')), ['home', 'requests', 'schedule', 'messages', 'me']);
+      expect(keys(who('teacher', admin: true, school: 's1')), ['home', 'people', 'notices', 'reports', 'me']);
+      expect(keys(who('admin')), ['home', 'people', 'notices', 'reports', 'me']);
+    });
+    test('a teacher with no school, a pending account and an educator still get a bar', () {
+      expect(keys(who('educator')), ['home', 'classes', 'marking', 'school', 'me']);
+      expect(keys(who('pending')), ['home', 'learn', 'tutors', 'compete', 'me']);
+      expect(barFor(who('teacher')).last.kind, BarKind.account);
+      expect(barFor(who('teacher'))[3].route, '#schools');
+      expect(barFor(who('teacher', school: 's1'))[3].route, '#my/school');
+    });
+    test('the places that are not built yet open their page of the website', () {
+      final routes = {for (final role in ['tutor', 'parent']) for (final b in barFor(who(role)) .where((b) => b.kind == BarKind.site)) b.key: b.route};
+      expect(routes['requests'], '#my/tutors/requests');
+      expect(routes['schedule'], '#lectures');
+      expect(routes['tutors'], '#my/tutors');
+      for (final u in [null, who('student'), who('parent'), who('teacher'), who('tutor'), who('teacher', admin: true), who('admin')]) {
+        for (final b in barFor(u).where((b) => b.kind == BarKind.site)) {
+          expect(b.route, startsWith('#'), reason: b.key);
+        }
+      }
+    });
+    test('every label is one short word in English, Amharic and Afaan Oromoo', () {
+      final seen = <String>{};
+      for (final u in [null, who('student'), who('parent'), who('teacher', school: 's'), who('tutor'), who('teacher', admin: true), who('admin')]) {
+        for (final b in barFor(u)) {
+          seen.add(b.label);
+          expect(hasAllLanguages(b.label), isTrue, reason: b.label);
+          for (final l in Lang.values) {
+            final t = tr(l, b.label);
+            expect(t.trim(), isNotEmpty);
+            // 'Sign in' is two words in English only; every other label is one.
+            if (!(b.key == 'signIn' && l == Lang.en)) expect(t.contains(RegExp(r'\s')), isFalse, reason: '${b.label} in ${l.name}: $t');
+            expect(t.length, lessThanOrEqualTo(12), reason: '${b.label} in ${l.name}: $t');
+          }
+        }
+      }
+      expect(seen.length, 17);
+    });
+    test('the same place is never listed twice in one bar, and the signature tells bars apart', () {
+      for (final u in [null, who('student'), who('parent'), who('teacher'), who('tutor'), who('teacher', admin: true)]) {
+        final k = keys(u);
+        expect(k.toSet().length, k.length);
+      }
+      expect(barSignature(barFor(null)) == barSignature(barFor(who('student'))), isFalse);
+      expect(barSignature(barFor(who('student'))) == barSignature(barFor(who('pending'))), isTrue);
+    });
+  });
+}
+
 void routeTests() {
   group('the shared route table', () {
     final t = _table();
@@ -238,6 +299,7 @@ void main() {
   moreLabTests();
   examTests();
   routeTests();
+  barTests();
   test('a username becomes name@domain like the website', () {
     expect(emailFor('  Liya ', 'askolar.app'), 'liya@askolar.app');
     expect(emailFor('liya@school.org', 'askolar.app'), 'liya@school.org');

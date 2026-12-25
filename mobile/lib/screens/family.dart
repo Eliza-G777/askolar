@@ -79,11 +79,7 @@ class _FamilyTabState extends State<FamilyTab> {
     return RefreshIndicator(
       onRefresh: () async => _reload(),
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        Row(children: [
-          const AskolarMark(size: 40),
-          const SizedBox(width: 12),
-          Expanded(child: Text(s.t('myFamily'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800))),
-        ]),
+        Text(s.t('myFamily'), style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
         Text(s.t('familyHint'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
         if (_src.isDemo) ...[const SizedBox(height: 10), InfoBox(title: s.t('sample'), icon: Icons.info_outline, child: Text(s.t('familySample')))],

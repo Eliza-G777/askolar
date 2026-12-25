@@ -28,7 +28,10 @@ Future<void> main() async {
   // Web preview only, and only when the app is not connected (so there is no real data): ?as=parent or ?as=teacher show the sample dashboards.
   final as = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['as'] : null;
   if (as == 'parent') state.user = const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
-  if (as == 'teacher') state.user = const Profile(id: 'demo-teacher', username: 'demo.bekele', fullName: 'Bekele Hailu', role: 'teacher');
+  if (as == 'teacher') state.user = const Profile(id: 'demo-teacher', username: 'demo.bekele', fullName: 'Bekele Hailu', role: 'teacher', schoolId: 'demo-school');
+  if (as == 'student') state.user = const Profile(id: 'demo-student', username: 'demo.liya', fullName: 'Liya Tesfaye', role: 'student', grade: '11');
+  if (as == 'tutor') state.user = const Profile(id: 'demo-tutor', username: 'demo.tutor', fullName: 'Meseret Alem', role: 'tutor');
+  if (as == 'schooladmin') state.user = const Profile(id: 'demo-admin', username: 'demo.almaz', fullName: 'Almaz Tadesse', role: 'teacher', schoolId: 'demo-school', schoolAdmin: true);
   // The shared route table (the website checks the same file). If it cannot be read the app still works: every link then shows the website page.
   RouteTable routes = RouteTable.empty;
   try {
@@ -40,7 +43,7 @@ Future<void> main() async {
 }
 
 class AskolarApp extends StatelessWidget {
-  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.loadSims, this.routes, this.linkStream, this.initialLink});
+  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SiteBuilder siteBuilder;
@@ -49,6 +52,7 @@ class AskolarApp extends StatelessWidget {
   final FamilySource? liveFamily, demoFamily;
   final TeacherSource? liveTeacher, demoTeacher;
   final Future<String> Function()? loadSims;
+  final RequestBadge? requestBadge;
   final RouteTable? routes;
   final Stream<Uri>? linkStream;
   final Future<Uri?> Function()? initialLink;
@@ -62,7 +66,7 @@ class AskolarApp extends StatelessWidget {
           theme: askolarTheme(Brightness.light),
           darkTheme: askolarTheme(Brightness.dark),
           themeMode: state.themeMode,
-          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices, liveFamily: liveFamily, demoFamily: demoFamily, liveTeacher: liveTeacher, demoTeacher: demoTeacher, loadSims: loadSims, routes: routes, linkStream: linkStream, initialLink: initialLink),
+          home: Shell(state: state, books: books, siteBuilder: siteBuilder, liveWork: liveWork, demoWork: demoWork, liveNotices: liveNotices, demoNotices: demoNotices, liveFamily: liveFamily, demoFamily: demoFamily, liveTeacher: liveTeacher, demoTeacher: demoTeacher, loadSims: loadSims, requestBadge: requestBadge, routes: routes, linkStream: linkStream, initialLink: initialLink),
         ),
       );
 }

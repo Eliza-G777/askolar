@@ -35,7 +35,7 @@ class ViewRequest {
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting});
   final AppState state;
   /// Used when the app is connected and a student is signed in.
   final SchoolWorkSource live;
@@ -44,15 +44,37 @@ class LearnTab extends StatefulWidget {
   final DateTime? now;
   final VoidCallback? onLogin;
   final ValueListenable<ViewRequest?>? requests;
+
+  /// The Labs and Books screens that sit inside Learn as its last two top tabs.
+  final Widget? labsTab, booksTab;
+
+  /// Told how many pieces of work are waiting, so the bottom bar can show a badge on Learn.
+  final ValueChanged<int>? onWaiting;
   @override
   State<LearnTab> createState() => _LearnTabState();
 }
 
-class _LearnTabState extends State<LearnTab> {
+/// The five top tabs of Learn.
+enum LearnTop { today, classes, exams, labs, books }
+
+const _todayViews = [_View.todo, _View.marked, _View.lectures, _View.calendar];
+const _classViews = [_View.classes, _View.attendance, _View.reports];
+const _examViews = [_View.exams];
+
+/// Which top tab shows a view.
+LearnTop _topOf(_View v) => _todayViews.contains(v) ? LearnTop.today : _classViews.contains(v) ? LearnTop.classes : LearnTop.exams;
+
+class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin {
   Future<SchoolWork>? _load;
   bool _isDemo = false;
-  _View _view = _View.todo;
+  // Each of the first two top tabs remembers its own chip.
+  _View _vToday = _View.todo, _vClasses = _View.classes;
+  late final TabController _tc = TabController(length: LearnTop.values.length, vsync: this);
   String? _forUser;
+
+  void _setView(_View v) {
+    if (_classViews.contains(v)) { _vClasses = v; } else if (_todayViews.contains(v)) { _vToday = v; }
+  }
 
   AppState get s => widget.state;
   DateTime get _now => widget.now ?? DateTime.now();
@@ -66,10 +88,18 @@ class _LearnTabState extends State<LearnTab> {
   void _onRequest() {
     final r = widget.requests?.value;
     if (r == null) return;
+    if (r.view == 'labs') { _tc.index = LearnTop.labs.index; return; }
+    if (r.view == 'books') { _tc.index = LearnTop.books.index; return; }
     for (final v in _View.values) {
-      if (v.name == r.view) { setState(() => _view = v); return; }
+      if (v.name == r.view) { setState(() => _setView(v)); _tc.index = _topOf(v).index; return; }
     }
   }
+
+  /// Loads the work, and tells the bottom bar how many pieces are waiting.
+  Future<SchoolWork> _track(Future<SchoolWork> f) => f.then((w) {
+        widget.onWaiting?.call(w.todo(_now).length);
+        return w;
+      });
 
   /// Work out which source applies to the current person, and (re)load when they change.
   void _plan() {
@@ -79,10 +109,10 @@ class _LearnTabState extends State<LearnTab> {
     _forUser = key;
     if (!AppConfig.live) {
       _isDemo = true;
-      _load = widget.demo.load(u ?? const Profile(id: 'demo', username: 'demo', fullName: 'Liya', role: 'student'));
+      _load = _track(widget.demo.load(u ?? const Profile(id: 'demo', username: 'demo', fullName: 'Liya', role: 'student')));
     } else if (u != null && u.role == 'student') {
       _isDemo = false;
-      _load = widget.live.load(u);
+      _load = _track(widget.live.load(u));
     } else {
       _load = null;
     }
@@ -106,6 +136,7 @@ class _LearnTabState extends State<LearnTab> {
   @override
   void dispose() {
     widget.requests?.removeListener(_onRequest);
+    _tc.dispose();
     _code.dispose();
     super.dispose();
   }
@@ -131,7 +162,7 @@ class _LearnTabState extends State<LearnTab> {
                 try {
                   final info = await _source.joinClass(c.text);
                   if (dctx.mounted) Navigator.pop(dctx);
-                  if (mounted) { _toast('${_st.t('joined')}: ${info.name}'); await _refresh(); setState(() => _view = _View.classes); }
+                  if (mounted) { _toast('${_st.t('joined')}: ${info.name}'); await _refresh(); setState(() { _vClasses = _View.classes; _tc.index = LearnTop.classes.index; }); }
                 } catch (e) {
                   setD(() { busy = false; error = _failText(e); });
                 }
@@ -158,50 +189,63 @@ class _LearnTabState extends State<LearnTab> {
         _plan();
         final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
         final u = s.user;
-        Widget body;
+        // The first three tabs need the person's own work: a sign-in prompt, a note for teachers, or the work itself.
+        Widget? gate;
         if (AppConfig.live && u == null) {
-          body = _Prompt(icon: Icons.lock_outline, text: s.t('signInToSee'), button: s.t('signIn'), onTap: widget.onLogin);
+          gate = _Prompt(icon: Icons.lock_outline, text: s.t('signInToSee'), button: s.t('signIn'), onTap: widget.onLogin);
         } else if (AppConfig.live && u != null && u.role != 'student') {
-          body = _Prompt(icon: Icons.school_outlined, text: s.t('teacherNote'), button: s.t('openSite'), onTap: () => openWebsite('#my/academy'));
-        } else {
-          body = FutureBuilder<SchoolWork>(
-            future: _load,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-              if (snap.hasError || snap.data == null) {
-                return _Prompt(icon: Icons.cloud_off_outlined, text: s.t('loadError'), button: s.t('retry'), onTap: _refresh);
-              }
-              return _content(context, snap.data!, cs, tt);
-            },
-          );
+          gate = _Prompt(icon: Icons.school_outlined, text: s.t('teacherNote'), button: s.t('openSite'), onTap: () => openWebsite('#my/academy'));
         }
+        Widget group(List<_View> g, _View cur) => gate ?? FutureBuilder<SchoolWork>(
+              future: _load,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+                if (snap.hasError || snap.data == null) {
+                  return _Prompt(icon: Icons.cloud_off_outlined, text: s.t('loadError'), button: s.t('retry'), onTap: _refresh);
+                }
+                return _content(context, snap.data!, cs, tt, g, cur);
+              },
+            );
+        // Five short names that always fit side by side; joining a class is a button on the Classes tab, and every list pulls down to reload.
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-            child: Row(children: [
-              const AskolarMark(size: 34),
-              const SizedBox(width: 10),
-              Expanded(child: Semantics(header: true, child: Text(s.t('schoolWork'), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)))),
-              if (!(AppConfig.live && (s.user == null || s.user!.role != 'student'))) IconButton(tooltip: s.t('joinClass'), onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined)),
-              IconButton(tooltip: s.t('reload'), onPressed: _refresh, icon: const Icon(Icons.refresh)),
-            ]),
+          TabBar(
+            controller: _tc,
+            onTap: (_) => HapticFeedback.selectionClick(),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+            tabs: [for (final t in LearnTop.values) Tab(text: s.t(switch (t) { LearnTop.today => 'learnToday', LearnTop.classes => 'classes', LearnTop.exams => 'exams', LearnTop.labs => 'barLabs', LearnTop.books => 'books' }))],
           ),
           if (_isDemo && !AppConfig.live)
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: cs.secondary.withValues(alpha: .2), borderRadius: BorderRadius.circular(12)),
-              child: Text(s.t('demoNote'), style: tt.bodySmall),
+            AnimatedBuilder(
+              animation: _tc,
+              builder: (_, _) => _tc.index > LearnTop.exams.index
+                  ? const SizedBox.shrink()
+                  : Container(
+                      margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(color: cs.secondary.withValues(alpha: .2), borderRadius: BorderRadius.circular(12)),
+                      child: Text(s.t('demoNote'), style: tt.bodySmall),
+                    ),
             ),
-          Expanded(child: body),
+          Expanded(
+            child: AnimatedBuilder(
+              animation: _tc,
+              builder: (_, _) => IndexedStack(index: _tc.index, children: [
+                group(_todayViews, _vToday),
+                group(_classViews, _vClasses),
+                group(_examViews, _View.exams),
+                widget.labsTab ?? const SizedBox.shrink(),
+                widget.booksTab ?? const SizedBox.shrink(),
+              ]),
+            ),
+          ),
         ]);
       },
     );
   }
 
-  Widget _content(BuildContext context, SchoolWork w, ColorScheme cs, TextTheme tt) {
+  Widget _content(BuildContext context, SchoolWork w, ColorScheme cs, TextTheme tt, List<_View> g, _View cur) {
     final now = _now, todo = w.todo(now), marked = w.marked(), waiting = w.waiting();
-    final list = switch (_view) {
+    final list = switch (cur) {
       _View.todo => [
           if (todo.isEmpty) EmptyNote(s.t('nothingTodo')),
           for (final x in todo) _WorkCard(state: s, work: x, now: now, onTap: () => _detail(x)),
@@ -250,32 +294,34 @@ class _LearnTabState extends State<LearnTab> {
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-        _LearnHero(state: s, todo: todo.length, done: marked.length + waiting.length),
-        const SizedBox(height: 12),
-        Row(children: [
-          _Stat(icon: Icons.assignment_outlined, value: todo.length, label: s.t('todo'), color: cs.secondary),
-          const SizedBox(width: 8),
-          _Stat(icon: Icons.check_circle_outline, value: marked.length, label: s.t('marked'), color: cs.primary),
-          const SizedBox(width: 8),
-          _Stat(icon: Icons.groups_outlined, value: w.classes.length, label: s.t('classes'), color: cs.tertiary),
-        ]),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
+        if (g == _todayViews) ...[
+          _LearnHero(state: s, todo: todo.length, done: marked.length + waiting.length),
+          const SizedBox(height: 12),
+          Row(children: [
+            _Stat(icon: Icons.assignment_outlined, value: todo.length, label: s.t('todo'), color: cs.secondary),
+            const SizedBox(width: 8),
+            _Stat(icon: Icons.check_circle_outline, value: marked.length, label: s.t('marked'), color: cs.primary),
+            const SizedBox(width: 8),
+            _Stat(icon: Icons.groups_outlined, value: w.classes.length, label: s.t('classes'), color: cs.tertiary),
+          ]),
+          const SizedBox(height: 12),
+        ],
+        if (g.length > 1) SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
-            for (final v in _View.values) Padding(
+            for (final v in g) Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
                 label: Text(s.t(switch (v) { _View.todo => 'todo', _View.marked => 'marked', _View.lectures => 'lectures', _View.calendar => 'calendar', _View.attendance => 'attendance', _View.reports => 'reportCards', _View.exams => 'exams', _View.classes => 'classes' })),
-                selected: _view == v,
+                selected: cur == v,
                 showCheckmark: false,
-                onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); },
+                onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _setView(v)); },
               ),
             ),
           ]),
         ),
-        const SizedBox(height: 12),
-        AnimatedSwitcher(duration: const Duration(milliseconds: 180), child: Column(key: ValueKey(_view), crossAxisAlignment: CrossAxisAlignment.stretch, children: list)),
+        if (g.length > 1) const SizedBox(height: 12),
+        AnimatedSwitcher(duration: const Duration(milliseconds: 180), child: Column(key: ValueKey(cur), crossAxisAlignment: CrossAxisAlignment.stretch, children: list)),
       ]),
     );
   }

@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../bar.dart';
+import '../brand.dart';
 import '../config.dart';
+import '../i18n.dart';
 import '../routes.dart';
 import '../services.dart';
 import '../state.dart';
@@ -27,7 +30,7 @@ class SiteBack {
 typedef SiteBuilder = Widget Function(String url, AppState state, SiteBack back);
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.demoCompete, this.loadSims, this.routes, this.linkStream, this.initialLink});
+  const Shell({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveCompete, this.liveFamily, this.demoFamily, this.liveTeacher, this.demoTeacher, this.demoCompete, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SchoolWorkSource? liveWork, demoWork;
@@ -36,6 +39,7 @@ class Shell extends StatefulWidget {
   final FamilySource? liveFamily, demoFamily;
   final TeacherSource? liveTeacher, demoTeacher;
   final Future<String> Function()? loadSims;
+  final RequestBadge? requestBadge;
   final SiteBuilder siteBuilder;
 
   /// The shared route table: it says where a link opens. Without it every link shows the website page.
@@ -50,13 +54,19 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   int _tab = 0;
+  late List<BarItem> _items = barFor(widget.state.user);
+  // Website places are only built when first opened, because each one is a whole embedded browser.
+  final _visited = <int>{0};
+  final _badges = ValueNotifier<Map<String, int>>(const {});
   late final FamilySource _liveFamily = widget.liveFamily ?? LiveFamily();
   late final FamilySource _demoFamily = widget.demoFamily ?? DemoFamily();
   late final TeacherSource _liveTeacher = widget.liveTeacher ?? LiveTeacher();
   late final TeacherSource _demoTeacher = widget.demoTeacher ?? DemoTeacher();
   late final SchoolWorkSource _liveWork = widget.liveWork ?? LiveSchoolWork();
   late final SchoolWorkSource _demoWork = widget.demoWork ?? DemoSchoolWork();
-  final _back = {1: SiteBack()};
+  late final CompeteSource _liveCompete = widget.liveCompete ?? LiveCompete();
+  late final CompeteSource _demoCompete = widget.demoCompete ?? DemoCompete();
+  final _back = <String, SiteBack>{};
   final _learnRequests = ValueNotifier<ViewRequest?>(null);
   late final RouteTable _routes = widget.routes ?? RouteTable.empty;
   StreamSubscription<Uri>? _links;
@@ -65,6 +75,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    widget.state.addListener(_onState);
+    _loadBadges();
     _links = widget.linkStream?.listen((u) => _openLink(u.toString()), onError: (_) {});
     final first = widget.initialLink;
     if (first != null) {
@@ -76,24 +88,87 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    widget.state.removeListener(_onState);
     _links?.cancel();
     _learnRequests.dispose();
+    _badges.dispose();
     _fade.dispose();
     super.dispose();
+  }
+
+  /// A different person (signing in or out) gets their own set of five places, starting at Home, with no badges from the last person.
+  void _onState() {
+    final next = barFor(widget.state.user);
+    if (barSignature(next) == barSignature(_items)) return;
+    if (!mounted) return;
+    setState(() {
+      _items = next;
+      _tab = 0;
+      _visited..clear()..add(0);
+      _back.clear();
+      _badges.value = const {};
+    });
+    _loadBadges();
+  }
+
+  /// A tutor's Requests place shows how many requests wait. (Learn and Classes get theirs from their own screens as they load.)
+  void _loadBadges() {
+    final u = widget.state.user;
+    if (u == null || u.role != 'tutor') return;
+    final src = widget.requestBadge ?? (AppConfig.live ? LiveRequestBadge() : DemoRequestBadge());
+    src.waiting(u).then((n) => _badge('requests', n)).catchError((_) {});
+  }
+
+  void _badge(String key, int n) {
+    if (!mounted || _badges.value[key] == n) return;
+    _badges.value = {..._badges.value, key: n};
   }
 
   void _go(int i) {
     if (i == _tab) return;
     HapticFeedback.selectionClick();
-    setState(() => _tab = i);
+    setState(() { _tab = i; _visited.add(i); });
     _fade.forward(from: 0);
   }
+
+  int _indexOf(String key) => _items.indexWhere((b) => b.key == key || (key == 'account' && b.kind == BarKind.account));
+
+  /// Goes to a place by name. A place this person's bar does not have opens as a full screen page instead
+  /// (Labs and Books for a person who is not a student, Learn for someone who has Family or Classes).
+  void _goKey(String key) {
+    final i = _indexOf(key);
+    if (i >= 0) return _go(i);
+    final s = widget.state;
+    switch (key) {
+      case 'labs':
+      case 'books':
+        // Inside Learn, for a student.
+        final l = _indexOf('learn');
+        if (l >= 0) { _go(l); _learnRequests.value = ViewRequest(key); return; }
+        _pushPage(s.t(key), key == 'labs' ? _labsTab : _booksTab);
+      case 'learn':
+        _pushPage(s.t('learn'), _learnTab());
+      default:
+        _go(0);
+    }
+  }
+
+  void _pushPage(String title, Widget body) {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar(title: Text(title)), body: SafeArea(child: body))));
+  }
+
+  Widget get _labsTab => LabsTab(state: widget.state, openSite: _openPage, load: widget.loadSims);
+  Widget get _booksTab => BooksTab(state: widget.state, source: widget.books);
+  Widget _learnTab() => LearnTab(
+        state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
+        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n));
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 
   void _openCompete({String? id, String? tab}) {
     HapticFeedback.selectionClick();
-    final src = competeSourceFor(widget.liveCompete ?? LiveCompete(), widget.demoCompete ?? DemoCompete());
+    final src = competeSourceFor(_liveCompete, _demoCompete);
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage, initialId: id, initialTab: tab)));
   }
 
@@ -118,15 +193,29 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.state.t('linkUnknown'))));
       return;
     }
-    void tab(int i) { Navigator.of(context).popUntil((r) => r.isFirst); _go(i); }
+    void toRoot() => Navigator.of(context).popUntil((r) => r.isFirst);
     switch (l.app) {
-      case 'home': tab(0);
-      case 'labs': tab(1);
+      case 'home': toRoot(); _go(0);
+      case 'labs': toRoot(); _goKey('labs');
       case 'learn':
-        tab(2);
-        if (l.view != null && widget.state.user?.role != 'parent' && widget.state.user?.role != 'teacher') _learnRequests.value = ViewRequest(l.view!);
-      case 'books': tab(3);
-      case 'account': tab(4);
+        toRoot();
+        // A parent's or a teacher's own place stands where Learn would be.
+        final role = widget.state.user?.role;
+        if (_indexOf('learn') >= 0) {
+          _goKey('learn');
+          if (l.view != null) _learnRequests.value = ViewRequest(l.view!);
+        } else if (role == 'parent') {
+          _goKey('family');
+        } else if (_indexOf('classes') >= 0) {
+          _goKey('classes');
+        } else {
+          // Learn opens as a page of its own; it starts listening when it appears, so the view is asked for after it is built.
+          _goKey('learn');
+          final v = l.view;
+          if (v != null) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest(v); });
+        }
+      case 'books': toRoot(); _goKey('books');
+      case 'account': toRoot(); _goKey('account');
       case 'compete': _openCompete(tab: l.args['tab']);
       case 'competition': _openCompete(id: l.args['id']);
       case 'notifications': _openNotices();
@@ -136,54 +225,118 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   /// Back goes: back inside a website page, then to Home, then out of the app.
   Future<void> _onBack() async {
-    final b = _back[_tab]?.tryBack;
+    final b = _back[_items[_tab].key]?.tryBack;
     if (b != null && await b()) return;
     if (_tab != 0) return _go(0);
     await SystemNavigator.pop();
   }
 
+  /// The screen for one place of the bar.
+  Widget _body(BarItem b, int i) {
+    final s = widget.state;
+    switch (b.kind) {
+      case BarKind.home:
+        return HomeTab(state: s, go: _goKey, open: _openLink, openCompete: _openCompete);
+      case BarKind.learn:
+        return _learnTab();
+      case BarKind.family:
+        return FamilyTab(state: s, live: _liveFamily, demo: _demoFamily);
+      case BarKind.classes:
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+      case BarKind.compete:
+        return CompetePage(state: s, source: competeSourceFor(_liveCompete, _demoCompete), openSite: _openPage, embedded: true);
+      case BarKind.labs:
+        return _labsTab;
+      case BarKind.account:
+        return AccountTab(state: s, onSignedIn: () => _go(0));
+      case BarKind.site:
+        if (!_visited.contains(i)) return const SizedBox.shrink();
+        final back = _back.putIfAbsent(b.key, SiteBack.new);
+        return widget.siteBuilder('${AppConfig.siteUrl}/${b.route}', s, back);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
-    // IndexedStack keeps each tab alive, so a lab you opened is still there when you come back.
+    final item = _items[_tab];
+    // IndexedStack keeps each place alive, so a lab you opened is still there when you come back.
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) { if (!didPop) _onBack(); },
       child: Scaffold(
+        appBar: _TopBar(
+          title: item.kind == BarKind.home ? 'Askolar' : s.t(item.label),
+          state: s,
+          notices: noticeSourceFor(s, _live, _demo),
+          openNotices: _openNotices,
+        ),
         body: SafeArea(
           child: FadeTransition(
             opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
-            child: IndexedStack(index: _tab, children: [
-              HomeTab(state: s, go: _go, open: _openLink, notices: noticeSourceFor(s, _live, _demo), openNotices: _openNotices, openCompete: _openCompete),
-              LabsTab(state: s, openSite: _openPage, load: widget.loadSims),
-              if (s.user?.role == 'parent')
-                FamilyTab(state: s, live: _liveFamily, demo: _demoFamily)
-              else if (s.user?.role == 'teacher')
-                TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher)
-              else
-                LearnTab(state: s, live: _liveWork, demo: _demoWork, onLogin: () => _go(4), requests: _learnRequests),
-              BooksTab(state: s, source: widget.books),
-              AccountTab(state: s, onSignedIn: () => _go(0)),
-            ]),
+            child: IndexedStack(index: _tab, children: [for (var i = 0; i < _items.length; i++) _body(_items[i], i)]),
           ),
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: _go,
-          destinations: [
-            NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: s.t('home')),
-            NavigationDestination(icon: const Icon(Icons.science_outlined), selectedIcon: const Icon(Icons.science), label: s.t('labs')),
-            if (s.user?.role == 'parent')
-              NavigationDestination(icon: const Icon(Icons.family_restroom_outlined), selectedIcon: const Icon(Icons.family_restroom), label: s.t('family'))
-            else if (s.user?.role == 'teacher')
-              NavigationDestination(icon: const Icon(Icons.fact_check_outlined), selectedIcon: const Icon(Icons.fact_check), label: s.t('teach'))
-            else
-              NavigationDestination(icon: const Icon(Icons.school_outlined), selectedIcon: const Icon(Icons.school), label: s.t('learn')),
-            NavigationDestination(icon: const Icon(Icons.menu_book_outlined), selectedIcon: const Icon(Icons.menu_book), label: s.t('books')),
-            NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: s.t('account')),
-          ],
+        bottomNavigationBar: ValueListenableBuilder<Map<String, int>>(
+          valueListenable: _badges,
+          builder: (context, badges, _) => NavigationBar(
+            selectedIndex: _tab,
+            onDestinationSelected: _go,
+            destinations: [for (final b in _items) _destination(s, b, badges[b.key] ?? 0)],
+          ),
         ),
       ),
+    );
+  }
+
+  NavigationDestination _destination(AppState s, BarItem b, int waiting) {
+    Widget icon(IconData d) => waiting > 0
+        ? Badge(label: Text(waiting > 99 ? '99+' : '$waiting'), child: Icon(d))
+        : Icon(d);
+    final label = s.t(b.label);
+    return NavigationDestination(
+      icon: icon(b.icon),
+      selectedIcon: icon(b.selectedIcon),
+      label: label,
+      tooltip: waiting > 0 ? '$label, $waiting ${s.t('barWaiting')}' : label,
+    );
+  }
+}
+
+/// The bar across the top: the Askolar mark, where you are, the notification bell for a signed-in person, and the language.
+class _TopBar extends StatelessWidget implements PreferredSizeWidget {
+  const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices});
+  final String title;
+  final AppState state;
+
+  /// Where the bell reads from; null hides the bell (connected but not signed in).
+  final NoticeSource? notices;
+  final Future<void> Function() openNotices;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(52);
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return AppBar(
+      toolbarHeight: 52,
+      automaticallyImplyLeading: false,
+      titleSpacing: 14,
+      title: Row(children: [
+        const AskolarMark(size: 30),
+        const SizedBox(width: 10),
+        Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)))),
+      ]),
+      actions: [
+        if (notices != null) NoticeBell(key: ValueKey('bell-${state.user?.id}'), state: state, source: notices!, onOpen: openNotices),
+        PopupMenuButton<Lang>(
+          tooltip: state.t('language'),
+          icon: const Icon(Icons.translate),
+          onSelected: state.setLang,
+          itemBuilder: (_) => [for (final l in Lang.values) CheckedPopupMenuItem(value: l, checked: l == state.lang, child: Text(l.label))],
+        ),
+      ],
     );
   }
 }

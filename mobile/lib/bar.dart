@@ -1,0 +1,126 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'models.dart';
+
+/// What a place in the bottom bar opens.
+enum BarKind {
+  /// Everyone's home.
+  home,
+  /// A student's Learn (Today, Classes, Exams, Labs, Books as top tabs).
+  learn,
+  /// A parent's children.
+  family,
+  /// A teacher's classes and what is waiting to be marked.
+  classes,
+  /// The competitions list.
+  compete,
+  /// The labs, for a visitor who has no Learn.
+  labs,
+  /// Account and sign-in.
+  account,
+  /// A page of the website, shown inside the app until its own screen is built.
+  site,
+}
+
+/// One of the five places at the bottom of the phone. The same set, in the same order, is used by the website's phone view
+/// (assets/js/pwa.js, `STEM.tabSet`), so a person sees the same bar in the app and in the browser.
+class BarItem {
+  const BarItem(this.key, this.kind, this.icon, this.selectedIcon, {this.route = ''});
+
+  /// A short name; the label's text key is `bar` plus this with a capital first letter.
+  final String key;
+  final BarKind kind;
+  final IconData icon, selectedIcon;
+
+  /// For a website place: the page it opens, like `#my/tutors/requests`.
+  final String route;
+
+  /// The text key of the one-word label (it exists in English, Amharic and Afaan Oromoo).
+  String get label => 'bar${key[0].toUpperCase()}${key.substring(1)}';
+}
+
+const _home = BarItem('home', BarKind.home, Icons.home_outlined, Icons.home);
+const _me = BarItem('me', BarKind.account, Icons.person_outline, Icons.person);
+
+BarItem _site(String key, IconData i, IconData s, String route) => BarItem(key, BarKind.site, i, s, route: route);
+
+/// Which set of five places a person gets.
+enum BarRole { visitor, student, parent, teacher, tutor, schoolAdmin, team }
+
+BarRole barRoleOf(Profile? u) {
+  if (u == null) return BarRole.visitor;
+  return switch (u.role) {
+    'parent' => BarRole.parent,
+    'tutor' => BarRole.tutor,
+    'admin' => BarRole.team,
+    'teacher' || 'educator' => u.schoolAdmin ? BarRole.schoolAdmin : BarRole.teacher,
+    _ => BarRole.student,
+  };
+}
+
+/// The five places: Home is always first and Me always last. Notifications are a bell in the top bar, and Labs and Books live
+/// inside Learn. A place whose own screen is not built yet opens its page of the website.
+List<BarItem> barFor(Profile? u) {
+  switch (barRoleOf(u)) {
+    case BarRole.visitor:
+      return [
+        _home,
+        _site('tutors', Icons.person_search_outlined, Icons.person_search, '#tutors'),
+        const BarItem('compete', BarKind.compete, Icons.emoji_events_outlined, Icons.emoji_events),
+        const BarItem('labs', BarKind.labs, Icons.science_outlined, Icons.science),
+        const BarItem('signIn', BarKind.account, Icons.login, Icons.login),
+      ];
+    case BarRole.student:
+      return [
+        _home,
+        const BarItem('learn', BarKind.learn, Icons.school_outlined, Icons.school),
+        _site('tutors', Icons.person_search_outlined, Icons.person_search, '#my/tutors'),
+        const BarItem('compete', BarKind.compete, Icons.emoji_events_outlined, Icons.emoji_events),
+        _me,
+      ];
+    case BarRole.parent:
+      return [
+        _home,
+        const BarItem('family', BarKind.family, Icons.family_restroom_outlined, Icons.family_restroom),
+        _site('tutors', Icons.person_search_outlined, Icons.person_search, '#my/tutors'),
+        _site('school', Icons.account_balance_outlined, Icons.account_balance, '#schools'),
+        _me,
+      ];
+    case BarRole.teacher:
+      return [
+        _home,
+        const BarItem('classes', BarKind.classes, Icons.groups_outlined, Icons.groups),
+        _site('marking', Icons.fact_check_outlined, Icons.fact_check, '#my/academy/marking'),
+        _site('school', Icons.account_balance_outlined, Icons.account_balance, u!.schoolId.isEmpty ? '#schools' : '#my/school'),
+        _me,
+      ];
+    case BarRole.tutor:
+      return [
+        _home,
+        _site('requests', Icons.inbox_outlined, Icons.inbox, '#my/tutors/requests'),
+        _site('schedule', Icons.calendar_month_outlined, Icons.calendar_month, '#lectures'),
+        // Messages are inside each request on the website, so for now they open the same page as Requests.
+        _site('messages', Icons.chat_bubble_outline, Icons.chat_bubble, '#my/tutors/requests'),
+        _me,
+      ];
+    case BarRole.schoolAdmin:
+      return [
+        _home,
+        _site('people', Icons.people_outline, Icons.people, '#my/school/people'),
+        _site('notices', Icons.campaign_outlined, Icons.campaign, '#my/school/notices'),
+        _site('reports', Icons.assessment_outlined, Icons.assessment, '#my/school/reportcards'),
+        _me,
+      ];
+    case BarRole.team:
+      return [
+        _home,
+        _site('people', Icons.people_outline, Icons.people, '#my/admin/users'),
+        _site('notices', Icons.campaign_outlined, Icons.campaign, '#my/admin/news'),
+        _site('reports', Icons.assessment_outlined, Icons.assessment, '#my/admin/reports'),
+        _me,
+      ];
+  }
+}
+
+/// A fingerprint of a bar, so the shell can tell when a different person's set replaces the old one.
+String barSignature(List<BarItem> items) => items.map((b) => b.key).join(',');

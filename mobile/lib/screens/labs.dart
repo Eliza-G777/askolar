@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../brand.dart';
 import '../sims.dart';
 import '../state.dart';
 import 'sims_more.dart';
@@ -63,12 +62,6 @@ class _LabsTabState extends State<LabsTab> {
           final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && (q.isEmpty || '${x.title} ${x.blurb}'.toLowerCase().contains(q))) x]
             ..sort((a, b) => (a.native ? 0 : 1).compareTo(b.native ? 0 : 1));
           return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-            Row(children: [
-              const AskolarMark(size: 34),
-              const SizedBox(width: 10),
-              Expanded(child: Semantics(header: true, child: Text(_s.t('labsTitle'), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)))),
-            ]),
-            const SizedBox(height: 4),
             Text(_s.t('labsHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: 12),
             TextField(

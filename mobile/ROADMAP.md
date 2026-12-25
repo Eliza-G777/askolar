@@ -41,7 +41,7 @@ This replaces the earlier feature-by-feature roadmap. The aim is no longer "ever
 
 ## Phases (stop after each, with screenshots at 380 px, tablet and desktop, light and dark)
 
-1. **Connection layer.** The nine items above; Home on the app and on the website both show "Next up". *(open)*
+1. **Connection layer.** The nine items above; Home on the app and on the website both show "Next up". *(links done and pushed; the role-based phone bar done and tested, uncommitted; the rest open)*
 2. **Tutors**, phone-native for students and parents, and journey 1 up to the booking: search, filters, profile with intro video, reviews, chat, request with the parent step, weak-spot hints. *(open)*
 3. **Parents:** children (done), attendance (done), marks, report cards (done), approvals, fees, school notices; journeys 2, 4 and 6. *(partly done)*
 4. **Compete, finished:** team management, native quiz rounds, results, certificates and sharing; journey 5. *(partly done)*

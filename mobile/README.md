@@ -2,6 +2,10 @@
 
 The Askolar phone app (Flutter, Android first; the iPhone project files are generated but not tried).
 
+**The bottom bar** has five places and depends on who you are. Home is always first and Me always last; notifications are a bell in the top bar. Visitor: Home, Tutors, Compete, Labs, Sign in. Student: Home, Learn, Tutors, Compete, Me. Parent: Home, Family, Tutors, School, Me. Teacher: Home, Classes, Marking, School, Me. Tutor: Home, Requests, Schedule, Messages, Me. School admin: Home, People, Notices, Reports, Me. A place that is not built natively yet (Tutors, Requests, Schedule, Messages, People, Reports, and for now Marking and School) opens its website page inside the app. A number on a place means work is waiting (work to do, work to mark, tutor requests). Learn has top tabs: Today, Classes, Exams, Labs and Books. The website's phone bar uses the same places in the same order (`STEM.tabSet` in `assets/js/pwa.js`), and the one-word labels in three languages are kept in step by a test.
+
+In the web preview, add `?as=student`, `?as=parent`, `?as=teacher`, `?as=tutor` or `?as=schooladmin` to see each person's bar without logging in.
+
 **What is in this first version**
 - **Home**: a greeting, a notifications bell and a door for every product: Labs, Learn, Tutors, Compete, Schools, Explore and Books. Compete is native (browse, join alone, make or join a team, my prizes; taking a quiz opens the website). Tutors, Schools and Explore open that part of the website full screen, with a Back button (the website asks for the login itself). The cards slide in. Tabs fade between each other, taps give a light buzz, and the phone's Back button goes back inside a website page, then to Home, then out of the app.
 - **Labs**: the Askolar labs page inside the app. Links to other websites open in the phone's browser. This tab needs internet.

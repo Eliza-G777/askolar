@@ -20,7 +20,7 @@ String _day(DateTime? d) {
 
 /// Competitions in the app: browse, join alone or with a team, and see my prizes. Taking a quiz stays on the website, because that is where answers are checked.
 class CompetePage extends StatefulWidget {
-  const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now, this.initialId, this.initialTab});
+  const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now, this.initialId, this.initialTab, this.embedded = false});
   final AppState state;
   final CompeteSource source;
   final void Function(String route, String title) openSite;
@@ -28,6 +28,9 @@ class CompetePage extends StatefulWidget {
 
   /// A link can open the page straight on one competition, or on the Coming soon or Results tab.
   final String? initialId, initialTab;
+
+  /// As a place in the bottom bar the page has no bar of its own (the app's top bar is above it) and the team-code button sits beside the chips.
+  final bool embedded;
   @override
   State<CompetePage> createState() => _CompetePageState();
 }
@@ -216,24 +219,27 @@ class _CompetePageState extends State<CompetePage> {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [for (final c in shown) _CompCard(state: _s, comp: c, phase: c.phase(_now), now: _now, onTap: () => _detail(c))]),
       );
     }
+    final joinTeam = IconButton(tooltip: _s.t('compJoinTeam'), icon: const Icon(Icons.group_add_outlined), onPressed: () => _ask(title: _s.t('compJoinTeam'), label: _s.t('compTeamCode'), button: _s.t('join'), go: widget.source.joinTeam, done: _s.t('compEntered')));
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_s.t('compete')),
-        actions: [IconButton(tooltip: _s.t('compJoinTeam'), icon: const Icon(Icons.group_add_outlined), onPressed: () => _ask(title: _s.t('compJoinTeam'), label: _s.t('compTeamCode'), button: _s.t('join'), go: widget.source.joinTeam, done: _s.t('compEntered')))],
-      ),
+      appBar: widget.embedded ? null : AppBar(title: Text(_s.t('compete')), actions: [joinTeam]),
       body: Column(children: [
         if (widget.source.isDemo) Container(width: double.infinity, color: cs.secondaryContainer, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: Text(_s.t('compDemoNote'), style: tt.bodySmall)),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-          child: Row(children: [
-            for (final v in _CView.values)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(label: Text(_s.t({_CView.open: 'compOpen', _CView.soon: 'compSoon', _CView.past: 'compPast', _CView.mine: 'compMine'}[v]!)), selected: _view == v, onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); }),
-              ),
-          ]),
-        ),
+        Row(children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+              child: Row(children: [
+                for (final v in _CView.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(label: Text(_s.t({_CView.open: 'compOpen', _CView.soon: 'compSoon', _CView.past: 'compPast', _CView.mine: 'compMine'}[v]!)), selected: _view == v, onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); }),
+                  ),
+              ]),
+            ),
+          ),
+          if (widget.embedded) Padding(padding: const EdgeInsets.only(top: 4), child: joinTeam),
+        ]),
         Expanded(child: body),
       ]),
     );

@@ -10,8 +10,13 @@ const subjectNames = {
 const kindOrder = ['textbook', 'teacher_guide', 'exam', 'framework', 'guide'];
 
 class Profile {
-  const Profile({required this.id, required this.username, required this.fullName, required this.role, this.grade = '', this.schoolId = ''});
+  const Profile({required this.id, required this.username, required this.fullName, required this.role, this.grade = '', this.schoolId = '', this.schoolAdmin = false});
   final String id, username, fullName, role, grade, schoolId;
+
+  /// A teacher who also runs their school (an active `school_admin` membership). It decides which bottom bar they get.
+  final bool schoolAdmin;
+
+  Profile withSchoolAdmin(bool v) => Profile(id: id, username: username, fullName: fullName, role: role, grade: grade, schoolId: schoolId, schoolAdmin: v);
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
         id: '${j['id']}', username: '${j['username'] ?? ''}', fullName: '${j['full_name'] ?? ''}',

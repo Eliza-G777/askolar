@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
-import '../i18n.dart';
-import '../services.dart';
+import '../models.dart';
 import '../state.dart';
-import 'notices.dart';
 
 /// "Good morning", "Good afternoon" or "Good evening" from the phone's clock.
 String _dayPart(AppState s) {
@@ -12,22 +10,22 @@ String _dayPart(AppState s) {
   return s.t(h < 12 ? 'goodMorning' : h < 18 ? 'goodAfternoon' : 'goodEvening').toUpperCase();
 }
 
-String _roleLabel(AppState s, String role) => switch (role) {
+String _roleLabel(AppState s, Profile u) => switch (u.role) {
       'parent' => s.t('roleParent'),
-      'teacher' => s.t('roleTeacher'),
+      'teacher' || 'educator' => u.schoolAdmin ? s.t('roleSchoolAdmin') : s.t('roleTeacher'),
       'student' => s.t('roleStudent'),
-      _ => role.isEmpty ? '' : role[0].toUpperCase() + role.substring(1),
+      'tutor' => s.t('roleTutor'),
+      _ => u.role.isEmpty ? '' : u.role[0].toUpperCase() + u.role.substring(1),
     };
 
 class HomeTab extends StatelessWidget {
-  const HomeTab({super.key, required this.state, required this.go, required this.open, this.notices, required this.openNotices, required this.openCompete});
+  const HomeTab({super.key, required this.state, required this.go, required this.open, required this.openCompete});
   final AppState state;
-  final void Function(int tab) go;
+
+  /// Goes to a place by name: `labs`, `learn`, `family`, `classes`, `books` or `account`. The shell knows where each lives for this person.
+  final void Function(String place) go;
   /// Opens a page of the website full screen: a route like "#my/tutors" and the title for its bar.
   final void Function(String route, String title) open;
-  /// Where the bell reads from; null hides the bell (connected but not signed in).
-  final NoticeSource? notices;
-  final Future<void> Function() openNotices;
   final VoidCallback openCompete;
 
   @override
@@ -35,22 +33,8 @@ class HomeTab extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
-        final u = state.user, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+        final u = state.user, tt = Theme.of(context).textTheme;
         return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-          Row(children: [
-            const AskolarMark(size: 38),
-            const SizedBox(width: 10),
-            Text('Askolar', style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: cs.primary)),
-            const Spacer(),
-            if (notices != null) NoticeBell(key: ValueKey('bell-${u?.id}'), state: state, source: notices!, onOpen: openNotices),
-            PopupMenuButton<Lang>(
-              tooltip: state.t('language'),
-              icon: const Icon(Icons.translate),
-              onSelected: state.setLang,
-              itemBuilder: (_) => [for (final l in Lang.values) CheckedPopupMenuItem(value: l, checked: l == state.lang, child: Text(l.label))],
-            ),
-          ]),
-          const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(22),
             child: Container(
@@ -59,16 +43,15 @@ class HomeTab extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
+                    // A Wrap, so a long role name (such as "School admin" in Amharic) drops under the greeting instead of overflowing.
+                    Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       Text(_dayPart(state), style: const TextStyle(color: Color(0xFFF2C65A), fontWeight: FontWeight.w700, fontSize: 13.5, letterSpacing: .3)),
-                      if (u != null) ...[
-                        const SizedBox(width: 8),
+                      if (u != null)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(10)),
-                          child: Text(_roleLabel(state, u.role), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          child: Text(_roleLabel(state, u), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                         ),
-                      ],
                     ]),
                     const SizedBox(height: 6),
                     Text(u == null ? state.t('welcome') : '${state.t('hello')}, ${u.firstName}!', style: tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.15)),
@@ -76,7 +59,7 @@ class HomeTab extends StatelessWidget {
                     Text(state.t('tagline'), style: const TextStyle(color: Color(0xE0FFFFFF), fontSize: 15)),
                     if (u == null) ...[
                       const SizedBox(height: 18),
-                      FilledButton(onPressed: () => go(4), child: Text(state.t('signIn'))),
+                      FilledButton(onPressed: () => go('account'), child: Text(state.t('signIn'))),
                     ],
                   ]),
                 ),
@@ -85,11 +68,13 @@ class HomeTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          _Appear(index: 1, child: _Feature(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: const Color(0xFF1B6F8F), onTap: () => go(1))),
+          _Appear(index: 1, child: _Feature(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: const Color(0xFF1B6F8F), onTap: () => go('labs'))),
           _Appear(index: 2, child: switch (u?.role) {
-            'parent' => _Feature(icon: Icons.family_restroom, title: state.t('openFamily'), body: state.t('familyDesc'), color: const Color(0xFF3F51A0), onTap: () => go(2)),
-            'teacher' => _Feature(icon: Icons.fact_check, title: state.t('openTeach'), body: state.t('teachDesc'), color: const Color(0xFF3F51A0), onTap: () => go(2)),
-            _ => _Feature(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: const Color(0xFF3F51A0), onTap: () => go(2)),
+            'parent' => _Feature(icon: Icons.family_restroom, title: state.t('openFamily'), body: state.t('familyDesc'), color: const Color(0xFF3F51A0), onTap: () => go('family')),
+            'tutor' => _Feature(icon: Icons.inbox, title: state.t('openTutoring'), body: state.t('tutoringDesc'), color: const Color(0xFF3F51A0), onTap: () => go('requests')),
+            'teacher' || 'educator' when u!.schoolAdmin => _Feature(icon: Icons.account_balance, title: state.t('openSchoolWork'), body: state.t('schoolWorkDesc'), color: const Color(0xFF3F51A0), onTap: () => go('people')),
+            'teacher' || 'educator' => _Feature(icon: Icons.fact_check, title: state.t('openTeach'), body: state.t('teachDesc'), color: const Color(0xFF3F51A0), onTap: () => go('classes')),
+            _ => _Feature(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: const Color(0xFF3F51A0), onTap: () => go('learn')),
           }),
           const SizedBox(height: 4),
           _Appear(index: 3, child: _Pair(
@@ -100,7 +85,7 @@ class HomeTab extends StatelessWidget {
             left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), color: const Color(0xFF8A5A12), onTap: () => open('#my/school', state.t('schools'))),
             right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), color: const Color(0xFF8E4E86), onTap: () => open('#my/community', state.t('explore'))),
           )),
-          _Appear(index: 5, child: _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: const Color(0xFF0F5A3D), onTap: () => go(3))),
+          _Appear(index: 5, child: _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: const Color(0xFF0F5A3D), onTap: () => go('books'))),
         ]);
       },
     );

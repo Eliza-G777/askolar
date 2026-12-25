@@ -8,7 +8,7 @@ import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, BottomSheet, FilledButton, Icons, TextField;
+import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, FilledButton, Icons, NavigationBar, TabBar, TextField, Tooltip;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,9 +32,26 @@ class FileBooks implements BookSource {
   Future<List<Book>> load() async => parseBooks(File('assets/books.json').readAsStringSync());
 }
 
-Future<AppState> makeState() async {
+Future<AppState> makeState({Profile? user}) async {
   SharedPreferences.setMockInitialValues({});
-  return AppState(FakeAuth(), await SharedPreferences.getInstance());
+  final s = AppState(FakeAuth(), await SharedPreferences.getInstance());
+  if (user != null) s.user = user;
+  return s;
+}
+
+const liya = Profile(id: 's1', username: 'demo.liya', fullName: 'Liya Tesfaye', role: 'student', grade: '11');
+Profile person(String role, {bool admin = false, String school = ''}) => Profile(id: role, username: 'demo.$role', fullName: 'Demo $role', role: role, schoolId: school, schoolAdmin: admin);
+
+/// The words on the bottom bar, left to right.
+List<String> barLabels(WidgetTester t) => [
+      for (final x in t.widgetList<Text>(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Text))))
+        if (!RegExp(r'^\d+\+?$').hasMatch(x.data ?? '')) x.data ?? ''
+    ];
+
+/// A top tab of Learn (its name also appears elsewhere on the page, so look inside the tab bar).
+Future<void> topTab(WidgetTester t, String name) async {
+  await t.tap(find.descendant(of: find.byType(TabBar), matching: find.text(name)));
+  await t.pumpAndSettle();
 }
 
 /// The real route table, read from the app's own asset file (the website checks the same file).
@@ -43,25 +60,35 @@ RouteTable realRoutes() => RouteTable.parse(File('assets/routes.json').readAsStr
 /// [links] stands in for links that reach the app while it runs; [first] for the link that started it.
 Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first}) async {
   await t.binding.setSurfaceSize(const Size(390, 800));
+  // A fresh tree each time, as when the app starts (a test may start it more than once).
+  await t.pumpWidget(const SizedBox.shrink());
   await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync(), routes: realRoutes(), linkStream: links, initialLink: first));
   await t.pumpAndSettle();
 }
 
+/// The bar's tooltip for a place, such as "Learn, 3 waiting" (find.byTooltip does not see the bar's own).
+Finder barTip(String message) => find.byWidgetPredicate((w) => w is Tooltip && w.message == message, skipOffstage: false);
+
+/// Scrolls a widget into view (it can sit under the bottom bar or off the side of a chip row), then taps it.
+Future<void> tapVisible(WidgetTester t, Finder f) async {
+  await t.ensureVisible(f);
+  await t.pumpAndSettle();
+  await t.tap(f);
+  await t.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('the app opens on Home with the three doors and five tabs', (t) async {
+  testWidgets('the app opens on Home with the three doors and five places', (t) async {
     await boot(t, await makeState());
     expect(find.text('Welcome to Askolar'), findsOneWidget);
     expect(find.text('Try a lab'), findsOneWidget);
-    for (final label in ['Home', 'Labs', 'Learn', 'Books', 'Account']) {
-      expect(find.text(label), findsWidgets);
-    }
+    expect(barLabels(t), ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in']);
   });
 
   testWidgets('the Labs tab lists the simulations; a lab that is not in the app opens its website page', (t) async {
     await boot(t, await makeState());
     await t.tap(find.text('Labs').last);
     await t.pumpAndSettle();
-    expect(find.text('Labs and simulations'), findsOneWidget);
     expect(find.text('Runs in the app'), findsWidgets);
     await t.enterText(find.byType(TextField), 'dissection');
     await t.pumpAndSettle();
@@ -155,10 +182,10 @@ void main() {
   });
 
   testWidgets('Learn is a native screen: sample work is labelled, and the views switch', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
-    expect(find.text('My school work'), findsOneWidget);
+    expect(find.descendant(of: find.byType(TabBar), matching: find.text('Today')), findsOneWidget);
     expect(find.text('Sample school work. Log in to see your own.'), findsOneWidget);
     expect(find.text('Problem set 1: describing motion'), findsOneWidget);
     expect(find.text('Overdue by 1 d'), findsOneWidget);
@@ -170,21 +197,16 @@ void main() {
     expect(find.text('Vectors quiz'), findsOneWidget);
     expect(find.text('9 / 10'), findsOneWidget);
     expect(find.text('Problem set 1: describing motion'), findsNothing);
-    await t.ensureVisible(find.text('Classes').last);
-    await t.pumpAndSettle();
-    await t.tap(find.text('Classes').last);
-    await t.pumpAndSettle();
+    await topTab(t, 'Classes');
     expect(find.text('Grade 11 physics lab group'), findsOneWidget);
     expect(find.text('Physics · Grade 11'), findsOneWidget);
   });
 
   testWidgets('exams: list, rules, answer one at a time, hand in, see the result and the review', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Exams').last);
-    await t.tap(find.text('Exams').last);
-    await t.pumpAndSettle();
+    await topTab(t, 'Exams');
     expect(find.text('Motion and forces: quick check'), findsOneWidget);
     expect(find.text('Algebra practice (unlimited)'), findsOneWidget);
     await t.tap(find.text('Motion and forces: quick check'));
@@ -227,12 +249,10 @@ void main() {
   });
 
   testWidgets('leaving a running exam asks first, and nothing is handed in', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Exams').last);
-    await t.tap(find.text('Exams').last);
-    await t.pumpAndSettle();
+    await topTab(t, 'Exams');
     await t.tap(find.text('Algebra practice (unlimited)'));
     await t.pumpAndSettle();
     await t.tap(find.text('Start exam'));
@@ -253,7 +273,7 @@ void main() {
   });
 
   testWidgets('tapping work opens its details: marks and feedback, or a hand-in button', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Lab report: force and acceleration'));
@@ -274,7 +294,7 @@ void main() {
   });
 
   testWidgets('handing in work: an empty answer is refused, a real one moves the work to waiting for marks', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Quadratics worksheet'));
@@ -290,17 +310,17 @@ void main() {
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
     expect(find.text('Waiting for marks'), findsOneWidget);
-    await t.tap(find.text('Quadratics worksheet'));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Quadratics worksheet'));
     expect(find.text('Update my answer'), findsOneWidget);
     expect(find.text('x = 2 or x = 3'), findsOneWidget);
   });
 
   testWidgets('joining a class: a wrong code says so, the sample code adds the class', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Join a class'));
+    await topTab(t, 'Classes');
+    await t.tap(find.text('Join a class'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'nope');
     await t.tap(find.text('Join').last);
@@ -315,8 +335,8 @@ void main() {
   testWidgets('every product has a door on Home and opens its website page with a Back button', (t) async {
     await boot(t, await makeState());
     for (final name in ['Tutors', 'Schools', 'Explore']) {
-      await t.scrollUntilVisible(find.text(name), 200, scrollable: find.byType(Scrollable).first);
-      await t.tap(find.text(name));
+      await t.scrollUntilVisible(find.text(name).first, 200, scrollable: find.byType(Scrollable).first);
+      await t.tap(find.text(name).first);
       await t.pumpAndSettle();
       expect(find.textContaining('site:https://askolar.netlify.app/#my/'), findsOneWidget, reason: name);
       await t.tap(find.byTooltip('Back'));
@@ -328,8 +348,7 @@ void main() {
 
   testWidgets('Compete opens natively: open now, coming soon, results and mine; entering a competition works', (t) async {
     await boot(t, await makeState());
-    await t.scrollUntilVisible(find.text('Compete'), 200, scrollable: find.byType(Scrollable).first);
-    await t.tap(find.text('Compete'));
+    await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
     expect(find.textContaining('site:'), findsNothing);
     expect(find.text('Demo Askolar Schools Cup 2026'), findsOneWidget);
@@ -360,8 +379,7 @@ void main() {
 
   testWidgets('a competition shows its leaderboard with people, teams and schools', (t) async {
     await boot(t, await makeState());
-    await t.scrollUntilVisible(find.text('Compete'), 200, scrollable: find.byType(Scrollable).first);
-    await t.tap(find.text('Compete'));
+    await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Demo Askolar Schools Cup 2026'));
     await t.pumpAndSettle();
@@ -380,8 +398,7 @@ void main() {
 
   testWidgets('a team competition asks for a team name, and the team code joins a team', (t) async {
     await boot(t, await makeState());
-    await t.scrollUntilVisible(find.text('Compete'), 200, scrollable: find.byType(Scrollable).first);
-    await t.tap(find.text('Compete'));
+    await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Demo Physics Lab Round'));
     await t.pumpAndSettle();
@@ -405,12 +422,11 @@ void main() {
   });
 
   testWidgets('a published report card opens with subjects, average, attendance and comments', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Report cards'));
-    await t.tap(find.text('Report cards'));
-    await t.pumpAndSettle();
+    await topTab(t, 'Classes');
+    await tapVisible(t, find.text('Report cards'));
     expect(find.text('Term 2'), findsOneWidget);
     expect(find.text('Term 1'), findsOneWidget);
     await t.tap(find.text('Term 2'));
@@ -436,12 +452,12 @@ void main() {
   });
 
   testWidgets('tapping a notification opens the app screen its address names, or the website page when the app has none', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.byTooltip('Notifications'));
     await t.pumpAndSettle();
     await t.tap(find.text('Your assignment was marked'));   // #my/academy/assignments: the app's own Learn screen
     await t.pumpAndSettle();
-    expect(find.text('My school work'), findsOneWidget);
+    expect(find.descendant(of: find.byType(TabBar), matching: find.text('Today')), findsOneWidget);
     expect(find.textContaining('/#my/academy/assignments'), findsNothing);
     expect(find.text('Your assignment was marked'), findsNothing);   // the notifications page was closed
     await t.tap(find.text('Home').last);
@@ -470,10 +486,8 @@ void main() {
   });
 
   testWidgets('the link that started the app opens its screen: exams, and a Coming soon tab', (t) async {
-    await boot(t, await makeState(), first: () async => Uri.parse('askolar://exams'));
+    await boot(t, await makeState(user: liya), first: () async => Uri.parse('askolar://exams'));
     expect(find.text('Motion and forces: quick check'), findsOneWidget);
-    await t.pumpWidget(const SizedBox());
-    await t.pumpAndSettle();
     await boot(t, await makeState(), first: () async => Uri.parse('https://askolar.netlify.app/#competitions/soon'));
     expect(find.text('Demo Chemistry Sprint'), findsOneWidget);
     expect(find.text('Demo Askolar Schools Cup 2026'), findsNothing);
@@ -482,7 +496,7 @@ void main() {
   testWidgets('a tab link closes the pages above it; asking twice for the same Learn view works', (t) async {
     final c = StreamController<Uri>();
     addTearDown(c.close);
-    await boot(t, await makeState(), links: c.stream);
+    await boot(t, await makeState(user: liya), links: c.stream);
     await t.tap(find.byTooltip('Notifications'));
     await t.pumpAndSettle();
     expect(find.text('Your assignment was marked'), findsOneWidget);
@@ -493,8 +507,7 @@ void main() {
     c.add(Uri.parse('askolar://exams'));
     await t.pumpAndSettle();
     expect(find.text('Motion and forces: quick check'), findsOneWidget);
-    await t.tap(find.text('To do').last);
-    await t.pumpAndSettle();
+    await topTab(t, 'Today');
     expect(find.text('Motion and forces: quick check'), findsNothing);
     c.add(Uri.parse('askolar://exams'));   // the same view again
     await t.pumpAndSettle();
@@ -502,7 +515,7 @@ void main() {
   });
 
   testWidgets('lectures this week: upcoming and earlier, a detail sheet with key points, and asking a question', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Lectures').last);
@@ -527,7 +540,7 @@ void main() {
   });
 
   testWidgets('the school calendar and my attendance show in Learn', (t) async {
-    await boot(t, await makeState());
+    await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('Calendar').last);
@@ -537,8 +550,7 @@ void main() {
     expect(find.text('Science fair'), findsOneWidget);
     expect(find.text('Mid-term exams'), findsOneWidget);
     expect(find.textContaining('Exams ·'), findsOneWidget);
-    await t.ensureVisible(find.text('Attendance').last);
-    await t.pumpAndSettle();
+    await topTab(t, 'Classes');
     await t.tap(find.text('Attendance').last);
     await t.pumpAndSettle();
     expect(find.text('Attendance rate: 89%'), findsOneWidget);
@@ -547,19 +559,20 @@ void main() {
   });
 
   testWidgets('Learn speaks Amharic too', (t) async {
-    final s = await makeState();
+    final s = await makeState(user: liya);
     await s.setLang(Lang.am);
     await boot(t, s);
-    await t.tap(find.text('ይማሩ').last);
+    await t.tap(find.text('ተማር').last);
     await t.pumpAndSettle();
-    expect(find.text('የትምህርት ቤት ስራዬ'), findsOneWidget);
+    expect(find.descendant(of: find.byType(TabBar), matching: find.text('ዛሬ')), findsOneWidget);
     expect(find.text('በ1 ቀን ዘግይቷል'), findsOneWidget);
   });
 
   testWidgets('Books shows shelves from the bundled list and filters by a search word', (t) async {
-    await boot(t, await makeState());
-    await t.tap(find.text('Books').last);
+    await boot(t, await makeState(user: liya));
+    await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
+    await topTab(t, 'Books');
     expect(find.text('Textbooks'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'zzzznothing');
     await t.pumpAndSettle();
@@ -569,7 +582,7 @@ void main() {
   testWidgets('a wrong password says so, a right one signs in and Home greets by name', (t) async {
     final s = await makeState();
     await boot(t, s);
-    await t.tap(find.text('Account').last);
+    await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).at(0), 'demo.liya');
     await t.enterText(find.byType(TextField).at(1), 'nope');
@@ -589,7 +602,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final s = AppState(OfflineAuth(), await SharedPreferences.getInstance());
     await boot(t, s);
-    await t.tap(find.text('Account').last);
+    await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).at(0), 'a');
     await t.enterText(find.byType(TextField).at(1), 'b');
@@ -601,42 +614,40 @@ void main() {
   testWidgets('switching to Amharic changes the labels and is remembered', (t) async {
     final s = await makeState();
     await boot(t, s);
-    await t.tap(find.text('Account').last);
+    await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
     await t.tap(find.text('አማርኛ'));
     await t.pumpAndSettle();
-    expect(find.text('ዋና ገጽ'), findsWidgets);
+    expect(find.text('ቤት'), findsWidgets);
     expect((await SharedPreferences.getInstance()).getString('lang'), 'am');
   });
 
   testWidgets('a bookmark is saved on the phone, the Saved filter shows only saved books, and Clear resets it', (t) async {
-    final s = await makeState();
+    final s = await makeState(user: liya);
     await boot(t, s);
-    await t.tap(find.text('Books').last);
+    await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
+    await topTab(t, 'Books');
     expect(find.textContaining('Saved ('), findsOneWidget);
-    await t.tap(find.byTooltip('Save this book').first);
-    await t.pumpAndSettle();
+    await tapVisible(t, find.byTooltip('Save this book').first);
     expect(s.saved.length, 1);
     expect((await SharedPreferences.getInstance()).getStringList('saved'), s.saved.toList());
-    await t.tap(find.textContaining('Saved ('));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.textContaining('Saved ('));
     expect(find.text('1 books and guides'), findsOneWidget);
     expect(find.text('Clear'), findsOneWidget);
-    await t.tap(find.text('Clear'));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Clear'));
     expect(find.text('1 books and guides'), findsNothing);
     expect(find.text('Clear'), findsNothing);
   });
 
   testWidgets('the shelf chips jump to a shelf', (t) async {
-    await boot(t, await makeState());
-    await t.tap(find.text('Books').last);
+    await boot(t, await makeState(user: liya));
+    await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
+    await topTab(t, 'Books');
     expect(find.byKey(const Key('jump_textbook')), findsOneWidget);
     expect(find.byKey(const Key('jump_exam')), findsOneWidget);
-    await t.tap(find.byKey(const Key('jump_exam')));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('jump_exam')));
     expect(find.text('National exam'), findsWidgets);
   });
 
@@ -682,13 +693,13 @@ void main() {
     await t.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('a teacher gets a Teach tab: stats, work waiting for a mark, marking it, classes with their codes', (t) async {
+  testWidgets('a teacher gets a Classes tab: stats, work waiting for a mark, marking it, classes with their codes', (t) async {
     final st = await makeState();
     st.user = const Profile(id: 't1', username: 'demo.bekele', fullName: 'Bekele Hailu', role: 'teacher');
     await boot(t, st);
-    expect(find.text('Teach'), findsWidgets);
+    expect(find.text('Classes'), findsWidgets);
     expect(find.text('Learn'), findsNothing);
-    await t.tap(find.text('Teach').last);
+    await t.tap(find.text('Classes').last);
     await t.pumpAndSettle();
     expect(find.text('My teaching'), findsOneWidget);
     expect(find.text('Waiting to be marked'), findsOneWidget);
@@ -718,7 +729,7 @@ void main() {
 
   testWidgets('Home follows the role: a day greeting and role badge, and the second big card is Learn, My family or My teaching', (t) async {
     await boot(t, await makeState());
-    expect(find.text('Learn'), findsWidgets);
+    expect(find.text('My classes and courses'), findsOneWidget);
     expect(find.textContaining('GOOD '), findsOneWidget);
     expect(find.text('Student'), findsNothing);
     final parent = await makeState();
@@ -731,11 +742,26 @@ void main() {
     await boot(t, teacher);
     expect(find.text('My teaching'), findsWidgets);
     expect(find.text('Teacher'), findsOneWidget);
+    // a tutor and a school admin get their own card and badge, and the card opens their own place
+    await boot(t, await makeState(user: person('tutor')));
+    expect(find.text('My tutoring'), findsOneWidget);
+    expect(find.text('My classes and courses'), findsNothing);
+    expect(find.text('Tutor'), findsOneWidget);
+    await t.tap(find.text('My tutoring'));
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#my/tutors/requests'), findsOneWidget);
+    await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
+    expect(find.text('My school'), findsOneWidget);
+    expect(find.text('My teaching'), findsNothing);
+    expect(find.text('School admin'), findsOneWidget);
+    await t.tap(find.text('My school'));
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
   });
 
   testWidgets('the sign-in card says who it is for', (t) async {
     await boot(t, await makeState());
-    await t.tap(find.text('Account').last);
+    await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
     expect(find.text('Student'), findsOneWidget);
     expect(find.text('Parent'), findsOneWidget);
@@ -744,7 +770,7 @@ void main() {
 
   testWidgets('the Back button goes from a tab to Home', (t) async {
     await boot(t, await makeState());
-    await t.tap(find.text('Books').last);
+    await t.tap(find.text('Labs').last);
     await t.pumpAndSettle();
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
@@ -754,7 +780,7 @@ void main() {
   testWidgets('after logging in the app goes Home and says welcome back', (t) async {
     final s = await makeState();
     await boot(t, s);
-    await t.tap(find.text('Account').last);
+    await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).at(0), 'demo.liya');
     await t.enterText(find.byType(TextField).at(1), 'demo1234');
@@ -766,11 +792,125 @@ void main() {
 
   testWidgets('the password can be shown and hidden', (t) async {
     await boot(t, await makeState());
-    await t.tap(find.text('Account').last);
+    await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.visibility), findsOneWidget);
     await t.tap(find.byIcon(Icons.visibility));
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+  });
+
+  testWidgets('each kind of person sees their own five places, with Home first and Me last', (t) async {
+    final cases = <String, (Profile?, List<String>)>{
+      'visitor': (null, ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in']),
+      'student': (liya, ['Home', 'Learn', 'Tutors', 'Compete', 'Me']),
+      'parent': (person('parent'), ['Home', 'Family', 'Tutors', 'School', 'Me']),
+      'teacher': (person('teacher', school: 's1'), ['Home', 'Classes', 'Marking', 'School', 'Me']),
+      'tutor': (person('tutor'), ['Home', 'Requests', 'Schedule', 'Messages', 'Me']),
+      'school admin': (person('teacher', admin: true, school: 's1'), ['Home', 'People', 'Notices', 'Reports', 'Me']),
+    };
+    for (final e in cases.entries) {
+      await boot(t, await makeState(user: e.value.$1));
+      expect(barLabels(t), e.value.$2, reason: e.key);
+    }
+  });
+
+  testWidgets('the bell is in the top bar for a signed-in person on every place, and Home has no bell of its own', (t) async {
+    await boot(t, await makeState(user: liya));
+    expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.notifications_outlined)), findsOneWidget);
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
+    await t.tap(find.text('Compete').last);
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
+    // the top bar says where you are
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Compete')), findsOneWidget);
+  });
+
+  testWidgets('Learn has Today, Classes, Exams, Labs and Books as top tabs', (t) async {
+    await boot(t, await makeState(user: liya));
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    for (final name in ['Today', 'Classes', 'Exams', 'Labs', 'Books']) {
+      expect(find.descendant(of: find.byType(TabBar), matching: find.text(name)), findsOneWidget, reason: name);
+    }
+    await topTab(t, 'Labs');
+    expect(find.text('Runs in the app'), findsWidgets);
+    await topTab(t, 'Books');
+    expect(find.text('Textbooks'), findsWidgets);
+    await topTab(t, 'Exams');
+    expect(find.text('Motion and forces: quick check'), findsOneWidget);
+    await topTab(t, 'Classes');
+    expect(find.text('Grade 11 physics lab group'), findsOneWidget);
+  });
+
+  testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher', (t) async {
+    await boot(t, await makeState(user: liya));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Badge)), findsOneWidget);
+    expect(barTip('Learn, 3 waiting'), findsOneWidget);
+    await boot(t, await makeState(user: person('teacher', school: 's1')));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Badge)), findsNWidgets(2));
+    expect(barTip('Marking, 3 waiting'), findsOneWidget);
+    expect(barTip('Classes, 3 waiting'), findsOneWidget);
+    await boot(t, await makeState(user: person('tutor')));
+    await t.pump(const Duration(seconds: 1));
+    expect(barTip('Requests, 1 waiting'), findsOneWidget);
+    await boot(t, await makeState(user: person('parent')));
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Badge)), findsNothing);
+  });
+
+  testWidgets('a place that is not built yet opens its page of the website inside the app', (t) async {
+    await boot(t, await makeState(user: person('tutor')));
+    expect(find.textContaining('site:'), findsNothing);
+    await t.tap(find.text('Requests').last);
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#my/tutors/requests'), findsOneWidget);
+    await t.tap(find.text('Schedule').last);
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#lectures'), findsOneWidget);
+    await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
+    await t.tap(find.text('People').last);
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
+    await boot(t, await makeState());
+    await t.tap(find.text('Tutors').last);
+    await t.pumpAndSettle();
+    expect(find.text('site:https://askolar.netlify.app/#tutors'), findsOneWidget);
+  });
+
+  testWidgets('signing in swaps the visitor bar for the person\'s own, starting at Home', (t) async {
+    await boot(t, await makeState());
+    expect(barLabels(t), ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in']);
+    await t.tap(find.text('Sign in').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).at(0), 'demo.liya');
+    await t.enterText(find.byType(TextField).at(1), 'demo1234');
+    await t.tap(find.text('Log in').last);
+    await t.pumpAndSettle();
+    expect(barLabels(t), ['Home', 'Learn', 'Tutors', 'Compete', 'Me']);
+    expect(find.text('Hello, Liya!'), findsOneWidget);
+  });
+
+  testWidgets('a link to Labs or Books goes where this person has them: a tab, inside Learn, or a page of its own', (t) async {
+    final c = StreamController<Uri>();
+    await boot(t, await makeState(), links: c.stream);
+    c.add(Uri.parse('askolar://labs'));
+    await t.pumpAndSettle();
+    expect(find.text('Runs in the app'), findsWidgets); // the visitor's Labs tab
+    final s = StreamController<Uri>();
+    await boot(t, await makeState(user: liya), links: s.stream);
+    s.add(Uri.parse('askolar://books'));
+    await t.pumpAndSettle();
+    expect(find.text('Textbooks'), findsWidgets); // a student's Books, inside Learn
+    final p = StreamController<Uri>();
+    await boot(t, await makeState(user: person('parent')), links: p.stream);
+    p.add(Uri.parse('askolar://labs'));
+    await t.pumpAndSettle();
+    expect(find.text('Runs in the app'), findsWidgets); // a parent has no Labs place, so it opens as a page
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Labs')), findsOneWidget);
   });
 }

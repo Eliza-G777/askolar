@@ -69,7 +69,16 @@ class SupabaseAuth implements AuthService {
 
   Future<Profile?> _load(String uid) async {
     final r = await _c.from('profiles').select('id,username,full_name,role,grade,school_id').eq('id', uid).maybeSingle();
-    return r == null ? null : Profile.fromJson(r);
+    if (r == null) return null;
+    final p = Profile.fromJson(r);
+    if (p.role != 'teacher' && p.role != 'educator') return p;
+    // Whether this teacher also runs their school. The rows are the person's own (the database only shows them their own), and a failed read just means the teacher's bar.
+    try {
+      final m = await _c.from('memberships').select('id').eq('user_id', uid).eq('role', 'school_admin').eq('status', 'active').limit(1);
+      return p.withSchoolAdmin((m as List).isNotEmpty);
+    } catch (_) {
+      return p;
+    }
   }
 
   @override
@@ -766,4 +775,23 @@ class DemoTeacher implements TeacherSource {
     if (grade < 0 || grade > work.points) throw ActionFailure('Marks must be between 0 and ${work.points}.');
     _todo = [for (final t in _todo) if (t.id != work.id) t];
   }
+}
+
+/// How many tutor requests wait for an answer: the number on a tutor's Requests place at the bottom of the phone.
+abstract class RequestBadge {
+  Future<int> waiting(Profile tutor);
+}
+
+class LiveRequestBadge implements RequestBadge {
+  @override
+  Future<int> waiting(Profile tutor) async {
+    // Only the tutor's own requests: the database shows a tutor nothing else.
+    final r = await Supabase.instance.client.from('tutor_requests').select('id').eq('tutor_id', tutor.id).eq('status', 'requested');
+    return (r as List).length;
+  }
+}
+
+class DemoRequestBadge implements RequestBadge {
+  @override
+  Future<int> waiting(Profile tutor) async => 1;
 }
