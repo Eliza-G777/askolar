@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'rules.dart';
 
 /// One line of the shared route table (packages/contracts/routes.json, copied to assets/routes.json).
 /// The website checks the same table against its own pages, so a link means the same thing on both sides.
@@ -61,7 +62,6 @@ class RouteTable {
   final List<RouteEntry> entries;
   final String? _siteHost;
 
-  static final _safe = RegExp(r'^[A-Za-z0-9/_.-]{1,200}$');
 
   /// The route in [input] without any `#`, or null when it is not one of ours or is not safe.
   /// Accepts `#route`, `/#route`, `route`, `https://<our site>/#route`, `askolar://route` and `askolar:///route`.
@@ -95,7 +95,7 @@ class RouteTable {
     route = route.replaceFirst(RegExp(r'^/+'), '');
     if (route.endsWith('/')) route = route.substring(0, route.length - 1);
     if (route.isEmpty) route = 'home';
-    return _safe.hasMatch(route) ? route : null;
+    return appLink.hasMatch('#$route') ? route : null;
   }
 
   /// Where [input] goes, or null when it is not a safe address of ours.

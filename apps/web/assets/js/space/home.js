@@ -147,7 +147,6 @@ STEM.nextAction = nextAction;
 /* ---------- Next up: the same few lines the phone app's Home shows, from the one list the database keeps (next_up) ---------- */
 // The database gives a kind and plain values; the sentence is written here. Each piece of text is its own element, so the site's own translator
 // (which looks up whole text pieces) can put it in Amharic or Afaan Oromoo; a number or a name sits in a piece of its own.
-const NU_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
 const nuWhen = (it, now = new Date()) => {   // [text to translate, a date to show as is, is it late]
   if (!it.due) return null;
   const d = new Date(it.due); if (isNaN(d)) return null;
@@ -171,7 +170,7 @@ const nuText = it => {
   return { icon: 'arrow', title: `<span>${E(it.title || '')}</span>`, sub: it.detail ? `<span>${E(it.detail)}</span>` : '' };
 };
 STEM.nextUpHtml = items => {
-  const rows = (items || []).filter(it => it && it.kind).map(it => { const x = nuText(it), ok = NU_LINK.test(String(it.link || '')), tag = ok ? 'a' : 'div';
+  const rows = (items || []).filter(it => it && it.kind).map(it => { const x = nuText(it), ok = STEM.APP_LINK.test(String(it.link || '')), tag = ok ? 'a' : 'div';
     return `<${tag} class="nuw${x.late ? ' late' : ''}"${ok ? ` href="${E(it.link)}"` : ''}><span class="nui">${ico(x.icon)}</span><span class="nut"><b>${x.title}</b>${x.sub ? `<small>${x.sub}</small>` : ''}</span>${ok ? ico('arrow', 'nua') : ''}</${tag}>`; });
   return rows.length ? `<h3 id="nuh"><span>Next up</span>${STEM.store.mode === 'demo' ? ' <span class="nuS">Sample</span>' : ''}</h3><div class="nul">${rows.join('')}</div>` : '';
 };

@@ -25,6 +25,11 @@
 - **Tests:** `regression_langpacks.py` and `regression_lowdata.py`; the speed test, redirect and run-all checks can now run on the built site.
 - **If something is wrong:** in `netlify.toml` set `publish = "apps/web"` and delete the `command` line; the plain files are served as before.
 
+**Plan C, Phase 3 (first part): one contract that every part is checked against (no database change).**
+- **`packages/contracts/db.json` and `db.d.ts`:** every table, column and function, generated from the migrations by `tools/gen-db-contract.py`; CI fails if it is out of date.
+- **Every database call is checked** (`tests/contracts/check_calls.mjs`): function names and their parameters, table names, and the columns named in selects, filters and writes, in the website, the app and the server functions (177 calls, 300 table uses, 663 columns; all match). Demo mode never reaches the database, so before this a misspelt name would have shown only on the live site.
+- **Shared rules written once** (`packages/contracts/rules.json`): the in-app link rule now has one copy in the website (`STEM.APP_LINK`), one in the app (`rules.dart`) and one in the push function; the notification groups and grouping, and the roles, are compared across the website, the app and the database.
+
 **Phase 1, part (c): notifications in your language, with settings, and "open on a computer".** Migration `20270101120000_askolar_notifications_v2.sql` (for the owner to apply; not run on any live project).
 - **Written once, shown in the reader's language:** a notification stores a template and its values; `my_notifications()` fills in the text in the language on the person's profile (`profiles.lang`, set from the language switch on the website and in the app), falling back to English, then to the stored text. Older apps still get sensible English text. The first template is "your assignment was marked", plus the "open on your computer" one.
 - **Settings per kind:** School and classes, Tutors, Competitions, Family: each with a switch for the app and one for the phone, on the website (Settings, Notifications) and in the app. Account, payment and safety messages cannot be turned off. The rule is enforced in the database, so every sender is covered, not only the screens.

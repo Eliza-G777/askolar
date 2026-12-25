@@ -1,0 +1,5563 @@
+{
+ "about": "Made by tools/gen-db-contract.py from the migrations. Do not edit by hand.",
+ "tables": {
+  "ai_usage": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "day": "date",
+    "count": "integer"
+   },
+   "notNull": [
+    "user_id",
+    "day",
+    "count"
+   ]
+  },
+  "app_settings": {
+   "kind": "table",
+   "columns": {
+    "key": "text",
+    "value": "jsonb"
+   },
+   "notNull": [
+    "key",
+    "value"
+   ]
+  },
+  "assessment_scores": {
+   "kind": "table",
+   "columns": {
+    "assessment_id": "uuid",
+    "user_id": "uuid",
+    "score": "numeric",
+    "comment": "text",
+    "updated_by": "uuid",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "assessment_id",
+    "user_id",
+    "comment",
+    "updated_at"
+   ]
+  },
+  "assessments": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "class_id": "uuid",
+    "term_id": "uuid",
+    "title": "text",
+    "kind": "text",
+    "max_points": "numeric",
+    "weight": "numeric",
+    "due_on": "date",
+    "published": "boolean",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "class_id",
+    "title",
+    "kind",
+    "max_points",
+    "weight",
+    "published",
+    "created_at"
+   ]
+  },
+  "assignment_keys": {
+   "kind": "table",
+   "columns": {
+    "assignment_id": "uuid",
+    "answers": "jsonb"
+   },
+   "notNull": [
+    "assignment_id",
+    "answers"
+   ]
+  },
+  "assignments": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "course_id": "uuid",
+    "position": "integer",
+    "title": "text",
+    "instructions": "text",
+    "due_date": "date",
+    "points": "integer",
+    "published": "boolean",
+    "created_at": "timestamp with time zone",
+    "steps": "jsonb"
+   },
+   "notNull": [
+    "id",
+    "course_id",
+    "position",
+    "title",
+    "instructions",
+    "points",
+    "published",
+    "created_at",
+    "steps"
+   ]
+  },
+  "attempts": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "exam_id": "uuid",
+    "user_id": "uuid",
+    "answers": "jsonb",
+    "detail": "jsonb",
+    "score": "integer",
+    "max_score": "integer",
+    "percent": "numeric(5,1)",
+    "passed": "boolean",
+    "started_at": "timestamp with time zone",
+    "submitted_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "exam_id",
+    "user_id",
+    "answers",
+    "detail",
+    "score",
+    "max_score",
+    "percent",
+    "passed",
+    "submitted_at"
+   ]
+  },
+  "attendance": {
+   "kind": "table",
+   "columns": {
+    "section_id": "uuid",
+    "user_id": "uuid",
+    "day": "date",
+    "status": "text",
+    "note": "text",
+    "taken_by": "uuid",
+    "taken_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "section_id",
+    "user_id",
+    "day",
+    "status",
+    "note",
+    "taken_at"
+   ]
+  },
+  "audit_log": {
+   "kind": "table",
+   "columns": {
+    "id": "bigint",
+    "at": "timestamp with time zone",
+    "actor_id": "uuid",
+    "actor_name": "text",
+    "action": "text",
+    "target_type": "text",
+    "target_id": "text",
+    "school_id": "uuid",
+    "details": "jsonb"
+   },
+   "notNull": [
+    "id",
+    "at",
+    "actor_name",
+    "action",
+    "target_type",
+    "target_id",
+    "details"
+   ]
+  },
+  "badges": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "name": "text",
+    "challenge_id": "uuid",
+    "class_id": "uuid",
+    "awarded_at": "timestamp with time zone",
+    "competition_id": "uuid",
+    "place": "integer"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "name",
+    "awarded_at"
+   ]
+  },
+  "blog_comments": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "post_id": "uuid",
+    "user_id": "uuid",
+    "body": "text",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "post_id",
+    "user_id",
+    "body",
+    "created_at"
+   ]
+  },
+  "blog_likes": {
+   "kind": "table",
+   "columns": {
+    "post_id": "uuid",
+    "user_id": "uuid"
+   },
+   "notNull": [
+    "post_id",
+    "user_id"
+   ]
+  },
+  "blog_posts": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "title": "text",
+    "body": "text",
+    "cover": "text",
+    "tags": "text[]",
+    "published": "boolean",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "title",
+    "body",
+    "cover",
+    "tags",
+    "published",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "certificates": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "subject_id": "text",
+    "level": "integer",
+    "code": "text",
+    "issued_at": "timestamp with time zone",
+    "competition_id": "uuid",
+    "title": "text",
+    "place": "integer",
+    "team": "text"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "subject_id",
+    "level",
+    "code",
+    "issued_at",
+    "title",
+    "team"
+   ]
+  },
+  "challenge_keys": {
+   "kind": "table",
+   "columns": {
+    "challenge_id": "uuid",
+    "answer": "numeric",
+    "tolerance": "numeric",
+    "mission": "text"
+   },
+   "notNull": [
+    "challenge_id",
+    "tolerance",
+    "mission"
+   ]
+  },
+  "challenge_submissions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "challenge_id": "uuid",
+    "user_id": "uuid",
+    "value": "text",
+    "report_id": "uuid",
+    "passed": "boolean",
+    "score": "numeric",
+    "feedback": "text",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "challenge_id",
+    "user_id",
+    "value",
+    "feedback",
+    "created_at"
+   ]
+  },
+  "challenges": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "class_id": "uuid",
+    "lab_id": "text",
+    "title": "text",
+    "instructions": "text",
+    "kind": "text",
+    "unit": "text",
+    "points": "integer",
+    "badge": "text",
+    "target": "text",
+    "due_date": "date",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "school_id": "uuid"
+   },
+   "notNull": [
+    "id",
+    "class_id",
+    "lab_id",
+    "title",
+    "instructions",
+    "kind",
+    "unit",
+    "points",
+    "badge",
+    "target",
+    "created_at"
+   ]
+  },
+  "class_members": {
+   "kind": "table",
+   "columns": {
+    "class_id": "uuid",
+    "user_id": "uuid",
+    "role": "text",
+    "joined_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "class_id",
+    "user_id",
+    "role",
+    "joined_at"
+   ]
+  },
+  "class_posts": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "class_id": "uuid",
+    "author_id": "uuid",
+    "kind": "text",
+    "title": "text",
+    "body": "text",
+    "ref_id": "text",
+    "link": "text",
+    "due_date": "date",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "class_id",
+    "kind",
+    "title",
+    "body",
+    "ref_id",
+    "link",
+    "created_at"
+   ]
+  },
+  "classes": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "name": "text",
+    "subject_id": "text",
+    "grade": "text",
+    "description": "text",
+    "color": "text",
+    "code": "text",
+    "owner_id": "uuid",
+    "archived": "boolean",
+    "created_at": "timestamp with time zone",
+    "leaderboard": "boolean",
+    "logo": "text",
+    "school_id": "uuid"
+   },
+   "notNull": [
+    "id",
+    "name",
+    "subject_id",
+    "grade",
+    "description",
+    "color",
+    "archived",
+    "created_at",
+    "leaderboard",
+    "logo"
+   ]
+  },
+  "classroom_visits": {
+   "kind": "table",
+   "columns": {
+    "lesson_id": "uuid",
+    "user_id": "uuid",
+    "session": "timestamp with time zone",
+    "role": "text",
+    "joined_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "lesson_id",
+    "user_id",
+    "session",
+    "role",
+    "joined_at"
+   ]
+  },
+  "communities": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "slug": "text",
+    "name": "text",
+    "name_am": "text",
+    "kind": "text",
+    "school_id": "uuid",
+    "description": "text",
+    "visibility": "text",
+    "status": "text",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone",
+    "join_rule": "text"
+   },
+   "notNull": [
+    "id",
+    "slug",
+    "name",
+    "name_am",
+    "kind",
+    "description",
+    "visibility",
+    "status",
+    "created_at",
+    "updated_at",
+    "join_rule"
+   ]
+  },
+  "community_comments": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "post_id": "uuid",
+    "author_id": "uuid",
+    "body": "text",
+    "hidden": "boolean",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "post_id",
+    "body",
+    "hidden",
+    "created_at"
+   ]
+  },
+  "community_likes": {
+   "kind": "table",
+   "columns": {
+    "post_id": "uuid",
+    "user_id": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "post_id",
+    "user_id",
+    "created_at"
+   ]
+  },
+  "community_members": {
+   "kind": "table",
+   "columns": {
+    "community_id": "uuid",
+    "user_id": "uuid",
+    "role": "text",
+    "joined_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "community_id",
+    "user_id",
+    "role",
+    "joined_at"
+   ]
+  },
+  "community_posts": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "community_id": "uuid",
+    "author_id": "uuid",
+    "kind": "text",
+    "title": "text",
+    "body": "text",
+    "starts_at": "timestamp with time zone",
+    "ends_at": "timestamp with time zone",
+    "place": "text",
+    "is_public": "boolean",
+    "pinned": "boolean",
+    "locked": "boolean",
+    "hidden": "boolean",
+    "created_at": "timestamp with time zone",
+    "edited_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "community_id",
+    "kind",
+    "title",
+    "body",
+    "place",
+    "is_public",
+    "pinned",
+    "locked",
+    "hidden",
+    "created_at"
+   ]
+  },
+  "community_requests": {
+   "kind": "table",
+   "columns": {
+    "community_id": "uuid",
+    "user_id": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "community_id",
+    "user_id",
+    "created_at"
+   ]
+  },
+  "competition_attempts": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "user_id": "uuid",
+    "kind": "text",
+    "value": "numeric",
+    "score": "numeric",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "user_id",
+    "kind",
+    "at"
+   ]
+  },
+  "competition_awards": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "prize_id": "uuid",
+    "prize_title": "text",
+    "place": "integer",
+    "user_id": "uuid",
+    "team_id": "uuid",
+    "route": "text",
+    "school_id": "uuid",
+    "guardian_id": "uuid",
+    "status": "text",
+    "handed_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "prize_title",
+    "place",
+    "user_id",
+    "route",
+    "status",
+    "created_at"
+   ]
+  },
+  "competition_criteria": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "position": "integer",
+    "name": "text",
+    "details": "text",
+    "points": "integer"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "position",
+    "name",
+    "details",
+    "points"
+   ]
+  },
+  "competition_entries": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "user_id": "uuid",
+    "school_id": "uuid",
+    "answers": "jsonb",
+    "link": "text",
+    "note": "text",
+    "score": "numeric",
+    "max_score": "numeric",
+    "status": "text",
+    "feedback": "text",
+    "started_at": "timestamp with time zone",
+    "submitted_at": "timestamp with time zone",
+    "team_id": "uuid",
+    "community_id": "uuid"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "user_id",
+    "answers",
+    "link",
+    "note",
+    "status",
+    "feedback",
+    "started_at"
+   ]
+  },
+  "competition_judges": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "user_id": "uuid",
+    "added_by": "uuid",
+    "added_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "competition_id",
+    "user_id",
+    "added_at"
+   ]
+  },
+  "competition_keys": {
+   "kind": "table",
+   "columns": {
+    "question_id": "uuid",
+    "correct": "integer"
+   },
+   "notNull": [
+    "question_id",
+    "correct"
+   ]
+  },
+  "competition_lab_keys": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "target": "numeric",
+    "tolerance": "numeric"
+   },
+   "notNull": [
+    "competition_id",
+    "target",
+    "tolerance"
+   ]
+  },
+  "competition_marks": {
+   "kind": "table",
+   "columns": {
+    "entry_id": "uuid",
+    "judge_id": "uuid",
+    "criterion_id": "uuid",
+    "points": "numeric",
+    "marked_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "entry_id",
+    "judge_id",
+    "criterion_id",
+    "points",
+    "marked_at"
+   ]
+  },
+  "competition_prizes": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "place": "integer",
+    "title": "text",
+    "details": "text"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "place",
+    "title",
+    "details"
+   ]
+  },
+  "competition_questions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "position": "integer",
+    "prompt": "text",
+    "options": "text[]",
+    "points": "integer"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "position",
+    "prompt",
+    "options",
+    "points"
+   ]
+  },
+  "competition_sponsors": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "position": "integer",
+    "name": "text",
+    "url": "text",
+    "logo_url": "text"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "position",
+    "name",
+    "url",
+    "logo_url"
+   ]
+  },
+  "competition_teams": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "name": "text",
+    "code": "text",
+    "captain_id": "uuid",
+    "school_id": "uuid",
+    "created_at": "timestamp with time zone",
+    "community_id": "uuid",
+    "coach_id": "uuid",
+    "confirmed_at": "timestamp with time zone",
+    "confirmed_by": "uuid"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "name",
+    "code",
+    "created_at"
+   ]
+  },
+  "competitions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "title": "text",
+    "subject": "text",
+    "kind": "text",
+    "summary": "text",
+    "details": "text",
+    "prize": "text",
+    "color": "text",
+    "starts_at": "timestamp with time zone",
+    "ends_at": "timestamp with time zone",
+    "minutes": "integer",
+    "visibility": "text",
+    "school_id": "uuid",
+    "for_schools": "boolean",
+    "status": "text",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "team_max": "integer",
+    "previous_id": "uuid",
+    "results_at": "timestamp with time zone",
+    "certs_at": "timestamp with time zone",
+    "banner_url": "text",
+    "eligibility": "text",
+    "team_min": "integer",
+    "lab_id": "text",
+    "lab_goal": "text",
+    "lab_unit": "text",
+    "lab_tries": "integer"
+   },
+   "notNull": [
+    "id",
+    "title",
+    "subject",
+    "kind",
+    "summary",
+    "details",
+    "prize",
+    "color",
+    "starts_at",
+    "ends_at",
+    "visibility",
+    "for_schools",
+    "status",
+    "created_at",
+    "team_max",
+    "banner_url",
+    "eligibility",
+    "team_min",
+    "lab_id",
+    "lab_goal",
+    "lab_unit",
+    "lab_tries"
+   ]
+  },
+  "course_announcements": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "course_id": "uuid",
+    "author_id": "uuid",
+    "title": "text",
+    "body": "text",
+    "pinned": "boolean",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "course_id",
+    "title",
+    "body",
+    "pinned",
+    "created_at"
+   ]
+  },
+  "course_members": {
+   "kind": "table",
+   "columns": {
+    "course_id": "uuid",
+    "user_id": "uuid",
+    "status": "text",
+    "note": "text",
+    "agreed_at": "timestamp with time zone",
+    "changed_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "course_id",
+    "user_id",
+    "status",
+    "note",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "course_prices": {
+   "kind": "table",
+   "columns": {
+    "course_id": "uuid",
+    "amount_minor": "integer",
+    "currency": "text",
+    "how_to_pay": "text",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "course_id",
+    "amount_minor",
+    "currency",
+    "how_to_pay",
+    "updated_at"
+   ]
+  },
+  "course_sections": {
+   "kind": "table",
+   "columns": {
+    "course_id": "uuid",
+    "section_id": "uuid"
+   },
+   "notNull": [
+    "course_id",
+    "section_id"
+   ]
+  },
+  "course_units": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "course_id": "uuid",
+    "position": "integer",
+    "title": "text",
+    "summary": "text",
+    "starts_on": "date"
+   },
+   "notNull": [
+    "id",
+    "course_id",
+    "position",
+    "title",
+    "summary"
+   ]
+  },
+  "courses": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "title": "text",
+    "subject_id": "text",
+    "grade": "text",
+    "description": "text",
+    "color": "text",
+    "published": "boolean",
+    "position": "integer",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "logo": "text",
+    "school_id": "uuid",
+    "code": "text",
+    "instructor_id": "uuid",
+    "term_id": "uuid",
+    "meets": "text",
+    "syllabus": "jsonb",
+    "tutor_id": "uuid",
+    "shared_for_reuse": "boolean"
+   },
+   "notNull": [
+    "id",
+    "title",
+    "subject_id",
+    "grade",
+    "description",
+    "color",
+    "published",
+    "position",
+    "created_at",
+    "logo",
+    "code",
+    "meets",
+    "syllabus",
+    "shared_for_reuse"
+   ]
+  },
+  "cv_profiles": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "headline": "text",
+    "bio": "text",
+    "photo": "text",
+    "skills": "text[]",
+    "interests": "text",
+    "links": "jsonb",
+    "is_public": "boolean",
+    "updated_at": "timestamp with time zone",
+    "profession": "text",
+    "linkedin": "text"
+   },
+   "notNull": [
+    "user_id",
+    "headline",
+    "bio",
+    "photo",
+    "skills",
+    "interests",
+    "links",
+    "is_public",
+    "updated_at",
+    "profession",
+    "linkedin"
+   ]
+  },
+  "device_tokens": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "platform": "text",
+    "token": "text",
+    "seen_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "platform",
+    "token",
+    "seen_at"
+   ]
+  },
+  "exam_questions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "exam_id": "uuid",
+    "position": "integer",
+    "question": "text",
+    "options": "jsonb",
+    "answer": "integer",
+    "points": "integer"
+   },
+   "notNull": [
+    "id",
+    "exam_id",
+    "position",
+    "question",
+    "options",
+    "answer",
+    "points"
+   ]
+  },
+  "exams": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "title": "text",
+    "subject_id": "text",
+    "grade": "text",
+    "description": "text",
+    "time_limit": "integer",
+    "pass_mark": "integer",
+    "max_attempts": "integer",
+    "published": "boolean",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone",
+    "school_id": "uuid"
+   },
+   "notNull": [
+    "id",
+    "title",
+    "subject_id",
+    "grade",
+    "description",
+    "time_limit",
+    "pass_mark",
+    "max_attempts",
+    "published",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "family_codes": {
+   "kind": "table",
+   "columns": {
+    "code": "text",
+    "student_id": "uuid",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "expires_at": "timestamp with time zone",
+    "used_by": "uuid",
+    "used_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "code",
+    "student_id",
+    "created_at",
+    "expires_at"
+   ]
+  },
+  "guardianships": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "guardian_id": "uuid",
+    "student_id": "uuid",
+    "relation": "text",
+    "status": "text",
+    "approved_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "guardian_id",
+    "student_id",
+    "relation",
+    "status",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "lab_progress": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "lab_id": "text",
+    "subject_id": "text",
+    "seconds": "integer",
+    "interactions": "integer",
+    "completed": "boolean",
+    "first_at": "timestamp with time zone",
+    "last_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "lab_id",
+    "subject_id",
+    "seconds",
+    "interactions",
+    "completed",
+    "first_at",
+    "last_at"
+   ]
+  },
+  "lab_reports": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "lab_id": "text",
+    "title": "text",
+    "hypothesis": "text",
+    "method": "text",
+    "results": "jsonb",
+    "conclusion": "text",
+    "shared": "boolean",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "lab_id",
+    "title",
+    "hypothesis",
+    "method",
+    "results",
+    "conclusion",
+    "shared",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "labs": {
+   "kind": "table",
+   "columns": {
+    "id": "text",
+    "subject_id": "text",
+    "kind": "text",
+    "title": "text",
+    "level": "text",
+    "blurb": "text",
+    "instructions": "text",
+    "embed_url": "text",
+    "position": "integer",
+    "published": "boolean",
+    "created_at": "timestamp with time zone",
+    "starter_code": "text",
+    "tests": "text",
+    "branch": "text"
+   },
+   "notNull": [
+    "id",
+    "subject_id",
+    "kind",
+    "title",
+    "level",
+    "blurb",
+    "instructions",
+    "embed_url",
+    "position",
+    "published",
+    "created_at",
+    "starter_code",
+    "tests",
+    "branch"
+   ]
+  },
+  "lecture_notes": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "lesson_id": "uuid",
+    "body": "text",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "lesson_id",
+    "body",
+    "updated_at"
+   ]
+  },
+  "lecture_question_votes": {
+   "kind": "table",
+   "columns": {
+    "question_id": "uuid",
+    "user_id": "uuid"
+   },
+   "notNull": [
+    "question_id",
+    "user_id"
+   ]
+  },
+  "lecture_questions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "lesson_id": "uuid",
+    "course_id": "uuid",
+    "author_id": "uuid",
+    "body": "text",
+    "answer": "text",
+    "answered_by": "uuid",
+    "answered_at": "timestamp with time zone",
+    "pinned": "boolean",
+    "hidden": "boolean",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "lesson_id",
+    "course_id",
+    "author_id",
+    "body",
+    "answer",
+    "pinned",
+    "hidden",
+    "created_at"
+   ]
+  },
+  "lesson_boards": {
+   "kind": "table",
+   "columns": {
+    "lesson_id": "uuid",
+    "session": "timestamp with time zone",
+    "data": "jsonb",
+    "saved_by": "uuid",
+    "saved_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "lesson_id",
+    "session",
+    "data",
+    "saved_at"
+   ]
+  },
+  "lesson_items": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "lesson_id": "uuid",
+    "kind": "text",
+    "ref": "text",
+    "title": "text",
+    "position": "integer",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "lesson_id",
+    "kind",
+    "ref",
+    "title",
+    "position",
+    "created_at"
+   ]
+  },
+  "lesson_progress": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "lesson_id": "uuid",
+    "course_id": "uuid",
+    "completed_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "lesson_id",
+    "course_id",
+    "completed_at"
+   ]
+  },
+  "lesson_rooms": {
+   "kind": "table",
+   "columns": {
+    "lesson_id": "uuid",
+    "course_id": "uuid",
+    "room": "text",
+    "started_at": "timestamp with time zone",
+    "started_by": "uuid",
+    "ended_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "lesson_id",
+    "course_id",
+    "room",
+    "started_at"
+   ]
+  },
+  "lessons": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "course_id": "uuid",
+    "position": "integer",
+    "title": "text",
+    "body": "text",
+    "video_url": "text",
+    "resources": "text",
+    "lab_id": "text",
+    "exam_id": "uuid",
+    "minutes": "integer",
+    "unit_id": "uuid",
+    "kind": "text",
+    "slides_url": "text",
+    "slides": "text",
+    "transcript": "text",
+    "takeaways": "text",
+    "scheduled_at": "timestamp with time zone",
+    "release_at": "timestamp with time zone",
+    "lecturer_id": "uuid",
+    "room": "text",
+    "free_preview": "boolean"
+   },
+   "notNull": [
+    "id",
+    "course_id",
+    "position",
+    "title",
+    "body",
+    "video_url",
+    "resources",
+    "lab_id",
+    "minutes",
+    "kind",
+    "slides_url",
+    "slides",
+    "transcript",
+    "takeaways",
+    "room",
+    "free_preview"
+   ]
+  },
+  "library_books": {
+   "kind": "table",
+   "columns": {
+    "id": "text",
+    "country": "text",
+    "kind": "text",
+    "subject": "text",
+    "grade": "text",
+    "title": "text",
+    "lang": "text",
+    "source": "text",
+    "url": "text",
+    "how": "text",
+    "checked": "date",
+    "note": "text",
+    "position": "integer",
+    "published": "boolean",
+    "created_at": "timestamp with time zone",
+    "added_by": "uuid",
+    "status": "text",
+    "file_path": "text",
+    "review_note": "text",
+    "created_day": "date"
+   },
+   "notNull": [
+    "id",
+    "country",
+    "kind",
+    "subject",
+    "grade",
+    "title",
+    "lang",
+    "source",
+    "how",
+    "note",
+    "position",
+    "published",
+    "created_at",
+    "status",
+    "file_path",
+    "review_note",
+    "created_day"
+   ]
+  },
+  "memberships": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "school_id": "uuid",
+    "role": "text",
+    "status": "text",
+    "source": "text",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "role",
+    "status",
+    "source",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "news": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "date": "date",
+    "tag": "text",
+    "title": "text",
+    "body": "text",
+    "link": "text",
+    "link_text": "text",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "school_id": "uuid"
+   },
+   "notNull": [
+    "id",
+    "date",
+    "tag",
+    "title",
+    "body",
+    "link",
+    "link_text",
+    "created_at"
+   ]
+  },
+  "notification_prefs": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "grp": "text",
+    "in_app": "boolean",
+    "push": "boolean"
+   },
+   "notNull": [
+    "user_id",
+    "grp",
+    "in_app",
+    "push"
+   ]
+  },
+  "notification_templates": {
+   "kind": "table",
+   "columns": {
+    "template": "text",
+    "lang": "text",
+    "title": "text",
+    "body": "text"
+   },
+   "notNull": [
+    "template",
+    "lang",
+    "title",
+    "body"
+   ]
+  },
+  "notifications": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "kind": "text",
+    "title": "text",
+    "body": "text",
+    "link": "text",
+    "read_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone",
+    "template": "text",
+    "params": "jsonb"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "kind",
+    "title",
+    "body",
+    "link",
+    "created_at",
+    "params"
+   ]
+  },
+  "payments": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "course_id": "uuid",
+    "course_title": "text",
+    "tutor_id": "uuid",
+    "user_id": "uuid",
+    "payer_id": "uuid",
+    "amount_minor": "integer",
+    "currency": "text",
+    "provider": "text",
+    "status": "text",
+    "tx_ref": "text",
+    "provider_ref": "text",
+    "claimed_at": "timestamp with time zone",
+    "paid_at": "timestamp with time zone",
+    "confirmed_by": "uuid",
+    "note": "text",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "course_title",
+    "amount_minor",
+    "currency",
+    "provider",
+    "status",
+    "tx_ref",
+    "provider_ref",
+    "note",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "post_comments": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "post_id": "uuid",
+    "author_id": "uuid",
+    "body": "text",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "post_id",
+    "author_id",
+    "body",
+    "created_at"
+   ]
+  },
+  "post_likes": {
+   "kind": "table",
+   "columns": {
+    "post_id": "uuid",
+    "user_id": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "post_id",
+    "user_id",
+    "created_at"
+   ]
+  },
+  "profiles": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "username": "text",
+    "full_name": "text",
+    "role": "text",
+    "grade": "text",
+    "created_at": "timestamp with time zone",
+    "via": "text",
+    "age_band": "text",
+    "independent": "boolean",
+    "school_id": "uuid",
+    "interests": "text[]",
+    "is_demo": "boolean",
+    "lang": "text"
+   },
+   "notNull": [
+    "id",
+    "username",
+    "full_name",
+    "role",
+    "grade",
+    "created_at",
+    "via",
+    "independent",
+    "is_demo"
+   ]
+  },
+  "projects": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "kind": "text",
+    "title": "text",
+    "notes": "text",
+    "data": "jsonb",
+    "is_public": "boolean",
+    "updated_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "kind",
+    "title",
+    "notes",
+    "data",
+    "is_public",
+    "updated_at",
+    "created_at"
+   ]
+  },
+  "push_outbox": {
+   "kind": "table",
+   "columns": {
+    "id": "bigint",
+    "notification_id": "uuid",
+    "user_id": "uuid",
+    "status": "text",
+    "attempts": "integer",
+    "error": "text",
+    "created_at": "timestamp with time zone",
+    "sent_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "notification_id",
+    "user_id",
+    "status",
+    "attempts",
+    "created_at"
+   ]
+  },
+  "ratings": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "target_type": "text",
+    "target_id": "text",
+    "user_id": "uuid",
+    "stars": "integer",
+    "comment": "text",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "target_type",
+    "target_id",
+    "user_id",
+    "stars",
+    "comment",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "report_cards": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "school_id": "uuid",
+    "term_id": "uuid",
+    "user_id": "uuid",
+    "homeroom_comment": "text",
+    "principal_comment": "text",
+    "published": "boolean",
+    "published_at": "timestamp with time zone",
+    "updated_by": "uuid",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "school_id",
+    "term_id",
+    "user_id",
+    "homeroom_comment",
+    "principal_comment",
+    "published",
+    "updated_at"
+   ]
+  },
+  "reports": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "reporter_id": "uuid",
+    "target_type": "text",
+    "target_id": "text",
+    "target_label": "text",
+    "target_link": "text",
+    "school_id": "uuid",
+    "reason": "text",
+    "details": "text",
+    "status": "text",
+    "resolution": "text",
+    "handled_by": "uuid",
+    "handled_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "target_type",
+    "target_id",
+    "target_label",
+    "target_link",
+    "reason",
+    "details",
+    "status",
+    "resolution",
+    "created_at"
+   ]
+  },
+  "school_events": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "school_id": "uuid",
+    "title": "text",
+    "kind": "text",
+    "starts_on": "date",
+    "ends_on": "date",
+    "details": "text",
+    "public": "boolean",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "school_id",
+    "title",
+    "kind",
+    "starts_on",
+    "details",
+    "public",
+    "created_at"
+   ]
+  },
+  "school_pages": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "school_id": "uuid",
+    "slug": "text",
+    "title": "text",
+    "body": "text",
+    "position": "integer",
+    "published": "boolean",
+    "in_nav": "boolean",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "school_id",
+    "slug",
+    "title",
+    "body",
+    "position",
+    "published",
+    "in_nav",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "school_requests": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "school_name": "text",
+    "city": "text",
+    "region": "text",
+    "country": "text",
+    "students": "integer",
+    "contact_name": "text",
+    "contact_role": "text",
+    "phone": "text",
+    "email": "text",
+    "message": "text",
+    "status": "text",
+    "handled_by": "uuid",
+    "handled_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone",
+    "school_id": "uuid"
+   },
+   "notNull": [
+    "id",
+    "school_name",
+    "city",
+    "region",
+    "country",
+    "contact_name",
+    "contact_role",
+    "phone",
+    "email",
+    "message",
+    "status",
+    "created_at"
+   ]
+  },
+  "school_secrets": {
+   "kind": "table",
+   "columns": {
+    "school_id": "uuid",
+    "teacher_code": "text",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "school_id",
+    "teacher_code",
+    "updated_at"
+   ]
+  },
+  "school_sections": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "school_id": "uuid",
+    "grade": "text",
+    "name": "text",
+    "homeroom_teacher": "uuid",
+    "archived": "boolean",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "school_id",
+    "grade",
+    "name",
+    "archived",
+    "created_at"
+   ]
+  },
+  "school_terms": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "school_id": "uuid",
+    "name": "text",
+    "starts_on": "date",
+    "ends_on": "date",
+    "is_current": "boolean",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "school_id",
+    "name",
+    "starts_on",
+    "ends_on",
+    "is_current",
+    "created_at"
+   ]
+  },
+  "schools": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "slug": "text",
+    "name": "text",
+    "name_am": "text",
+    "city": "text",
+    "region": "text",
+    "about": "text",
+    "logo": "text",
+    "status": "text",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone",
+    "tagline": "text",
+    "color": "text",
+    "accent": "text",
+    "cover": "text",
+    "country": "text",
+    "email": "text",
+    "phone": "text",
+    "address": "text",
+    "website": "text",
+    "listed": "boolean",
+    "home": "jsonb",
+    "teacher_requests": "boolean",
+    "is_demo": "boolean",
+    "allow_competitions": "boolean"
+   },
+   "notNull": [
+    "id",
+    "slug",
+    "name",
+    "name_am",
+    "city",
+    "region",
+    "about",
+    "logo",
+    "status",
+    "created_at",
+    "updated_at",
+    "tagline",
+    "color",
+    "accent",
+    "cover",
+    "country",
+    "email",
+    "phone",
+    "address",
+    "website",
+    "listed",
+    "home",
+    "teacher_requests",
+    "is_demo",
+    "allow_competitions"
+   ]
+  },
+  "section_members": {
+   "kind": "table",
+   "columns": {
+    "section_id": "uuid",
+    "user_id": "uuid",
+    "added_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "section_id",
+    "user_id",
+    "added_at"
+   ]
+  },
+  "studio_files": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "owner_id": "uuid",
+    "kind": "text",
+    "lesson_id": "uuid",
+    "title": "text",
+    "path": "text",
+    "mime": "text",
+    "size_bytes": "bigint",
+    "seconds": "integer",
+    "trim_start": "integer",
+    "trim_end": "integer",
+    "published": "boolean",
+    "expires_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "owner_id",
+    "kind",
+    "title",
+    "path",
+    "mime",
+    "size_bytes",
+    "trim_start",
+    "published",
+    "created_at"
+   ]
+  },
+  "subjects": {
+   "kind": "table",
+   "columns": {
+    "id": "text",
+    "name": "text",
+    "am": "text",
+    "color": "text",
+    "description": "text",
+    "position": "integer",
+    "published": "boolean",
+    "ai_enabled": "boolean",
+    "ai_instructions": "text"
+   },
+   "notNull": [
+    "id",
+    "name",
+    "am",
+    "color",
+    "description",
+    "position",
+    "published",
+    "ai_enabled",
+    "ai_instructions"
+   ]
+  },
+  "submissions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "assignment_id": "uuid",
+    "user_id": "uuid",
+    "answer": "text",
+    "submitted_at": "timestamp with time zone",
+    "grade": "integer",
+    "feedback": "text",
+    "graded_at": "timestamp with time zone",
+    "graded_by": "uuid",
+    "auto_score": "numeric",
+    "auto_max": "numeric",
+    "steps_done": "jsonb"
+   },
+   "notNull": [
+    "id",
+    "assignment_id",
+    "user_id",
+    "answer",
+    "submitted_at",
+    "feedback",
+    "steps_done"
+   ]
+  },
+  "team_members": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "name": "text",
+    "title": "text",
+    "grp": "text",
+    "grade": "text",
+    "bio": "text",
+    "photo": "text",
+    "position": "integer",
+    "published": "boolean",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "name",
+    "title",
+    "grp",
+    "grade",
+    "bio",
+    "photo",
+    "position",
+    "published",
+    "created_at"
+   ]
+  },
+  "tutor_messages": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "request_id": "uuid",
+    "sender_id": "uuid",
+    "body": "text",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "request_id",
+    "body",
+    "created_at"
+   ]
+  },
+  "tutor_profiles": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "headline": "text",
+    "bio": "text",
+    "photo": "text",
+    "subjects": "text[]",
+    "grades": "text[]",
+    "languages": "text[]",
+    "online": "boolean",
+    "in_person": "boolean",
+    "areas": "text",
+    "rate_note": "text",
+    "availability": "jsonb",
+    "color": "text",
+    "listed": "boolean",
+    "status": "text",
+    "agreed_at": "timestamp with time zone",
+    "agreement_version": "integer",
+    "id_checked": "boolean",
+    "reference_checked": "boolean",
+    "review_note": "text",
+    "reviewed_by": "uuid",
+    "reviewed_at": "timestamp with time zone",
+    "submitted_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone",
+    "hour_rate": "integer",
+    "intro_file": "uuid"
+   },
+   "notNull": [
+    "user_id",
+    "headline",
+    "bio",
+    "photo",
+    "subjects",
+    "grades",
+    "languages",
+    "online",
+    "in_person",
+    "areas",
+    "rate_note",
+    "availability",
+    "color",
+    "listed",
+    "status",
+    "id_checked",
+    "reference_checked",
+    "review_note",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "tutor_requests": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "tutor_id": "uuid",
+    "requester_id": "uuid",
+    "learner_name": "text",
+    "learner_grade": "text",
+    "subject": "text",
+    "mode": "text",
+    "area": "text",
+    "times": "text",
+    "message": "text",
+    "status": "text",
+    "tutor_note": "text",
+    "agreed_at": "timestamp with time zone",
+    "responded_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "tutor_id",
+    "requester_id",
+    "learner_name",
+    "learner_grade",
+    "subject",
+    "mode",
+    "area",
+    "times",
+    "message",
+    "status",
+    "tutor_note",
+    "agreed_at",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  "tutor_reviews": {
+   "kind": "table",
+   "columns": {
+    "request_id": "uuid",
+    "tutor_id": "uuid",
+    "author_id": "uuid",
+    "stars": "integer",
+    "comment": "text",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "request_id",
+    "tutor_id",
+    "author_id",
+    "stars",
+    "comment",
+    "created_at"
+   ]
+  }
+ },
+ "functions": {
+  "accept_tutor_agreement": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "timestamp with time zone",
+    "definer": true
+   }
+  ],
+  "add_competition_judge": [
+   {
+    "args": [
+     "p_comp",
+     "p_username"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "advance_competition": [
+   {
+    "args": [
+     "p_comp",
+     "p_top"
+    ],
+    "types": [
+     "uuid",
+     "integer"
+    ],
+    "required": 2,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "advance_competition_pick": [
+   {
+    "args": [
+     "p_comp",
+     "p_units"
+    ],
+    "types": [
+     "uuid",
+     "uuid[]"
+    ],
+    "required": 2,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "advance_one": [
+   {
+    "args": [
+     "p_from",
+     "p_to",
+     "p_unit"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "uuid"
+    ],
+    "required": 3,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "ai_take": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "answer_manual_payment": [
+   {
+    "args": [
+     "p_payment",
+     "p_received"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "approve_school_request": [
+   {
+    "args": [
+     "p_request",
+     "p_slug",
+     "p_name"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "arena_prize_route": [
+   {
+    "args": [
+     "p_user",
+     "p_school"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "arena_short_name": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "ask_tutor_course": [
+   {
+    "args": [
+     "p_course",
+     "p_agree",
+     "p_note",
+     "p_student"
+    ],
+    "types": [
+     "uuid",
+     "boolean",
+     "text",
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "assessment_class": [
+   {
+    "args": [
+     "p_assessment"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "attach_file_to_lesson": [
+   {
+    "args": [
+     "p_id",
+     "p_lesson"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "audit": [
+   {
+    "args": [
+     "p_action",
+     "p_target_type",
+     "p_target_id",
+     "p_details",
+     "p_school"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "jsonb",
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "blog_get": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "blog_list": [
+   {
+    "args": [
+     "p_username"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "can_confirm_team": [
+   {
+    "args": [
+     "t"
+    ],
+    "types": [
+     "competition_teams"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "can_hand_in": [
+   {
+    "args": [
+     "p_assignment"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "can_view_file": [
+   {
+    "args": [
+     "p_path"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "cancel_course_payment": [
+   {
+    "args": [
+     "p_payment"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "certificate_status": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "check_can_compete": [
+   {
+    "args": [
+     "c"
+    ],
+    "types": [
+     "competitions"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "child_overview": [
+   {
+    "args": [
+     "p_student"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "choose_account": [
+   {
+    "args": [
+     "p_kind",
+     "p_code",
+     "p_school",
+     "p_details"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "claim_certificates": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "certificates",
+    "definer": true
+   }
+  ],
+  "claim_manual_payment": [
+   {
+    "args": [
+     "p_payment"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "class_channel_role": [
+   {
+    "args": [
+     "p_topic"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "class_leaderboard": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "class_people": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "class_percent": [
+   {
+    "args": [
+     "p_class",
+     "p_user",
+     "p_term"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "numeric",
+    "definer": true
+   }
+  ],
+  "classroom_is_live": [
+   {
+    "args": [
+     "r"
+    ],
+    "types": [
+     "lesson_rooms"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": false
+   }
+  ],
+  "classroom_name": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "classroom_people": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "classroom_role": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "classroom_state": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "close_competition_round": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "community_access": [
+   {
+    "args": [
+     "p_community"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "community_feed": [
+   {
+    "args": [
+     "p_community",
+     "p_kinds",
+     "p_post",
+     "p_before",
+     "p_limit"
+    ],
+    "types": [
+     "uuid",
+     "text[]",
+     "uuid",
+     "timestamp with time zone",
+     "integer"
+    ],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "community_people": [
+   {
+    "args": [
+     "p_community"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "community_post_access": [
+   {
+    "args": [
+     "p_post"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "community_public": [
+   {
+    "args": [
+     "p_community"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "community_status": [
+   {
+    "args": [
+     "p_ids"
+    ],
+    "types": [
+     "uuid[]"
+    ],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "community_thread": [
+   {
+    "args": [
+     "p_post"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_awards_for": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_begun": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "competition_board": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_boards": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competition_club_board": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_entries_for": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_from_template": [
+   {
+    "args": [
+     "p_template",
+     "p_title",
+     "p_school",
+     "p_visibility",
+     "p_starts",
+     "p_team_min",
+     "p_team_max"
+    ],
+    "types": [
+     "text",
+     "text",
+     "uuid",
+     "text",
+     "timestamp with time zone",
+     "integer",
+     "integer"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "competition_judge_queue": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_judges_for": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_list": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_my_questions": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_past_winners": [
+   {
+    "args": [
+     "p_limit"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competition_public": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competition_results_for": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_root": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "competition_rounds": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_school_board": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_side": [
+   {
+    "args": [
+     "c",
+     "p_for",
+     "p_club"
+    ],
+    "types": [
+     "competitions",
+     "text",
+     "uuid"
+    ],
+    "required": 3,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_teams_to_confirm": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_unit_rows": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_units": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "competition_visible": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "competition_winners": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competition_wins": [
+   {
+    "args": [
+     "p_school",
+     "p_community"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "complete_code_lab": [
+   {
+    "args": [
+     "p_lab"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "lab_progress",
+    "definer": true
+   }
+  ],
+  "confirm_competition_team": [
+   {
+    "args": [
+     "p_team",
+     "p_coach"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "course_fee_met": [
+   {
+    "args": [
+     "p_course",
+     "p_user"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "course_outline": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "course_payment_info": [
+   {
+    "args": [
+     "p_course",
+     "p_student"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "course_payments": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "course_students": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "course_teacher_names": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "course_visible": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "create_competition_team": [
+   {
+    "args": [
+     "p_comp",
+     "p_name",
+     "p_for_school"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "default_community": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": false
+   }
+  ],
+  "default_school": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": false
+   }
+  ],
+  "delete_file": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "display_name": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "display_name_for": [
+   {
+    "args": [
+     "p_user",
+     "p_viewer"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "end_classroom": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "enter_competition": [
+   {
+    "args": [
+     "p_comp",
+     "p_for",
+     "p_club"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "entry_begun": [
+   {
+    "args": [
+     "e"
+    ],
+    "types": [
+     "competition_entries"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": false
+   }
+  ],
+  "finish_competition": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "finish_signup": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "gen_class_code": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "gen_teacher_code": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "get_exam_paper": [
+   {
+    "args": [
+     "p_exam"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "has_contact_details": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": false
+   }
+  ],
+  "has_school_role": [
+   {
+    "args": [
+     "p_school",
+     "p_roles"
+    ],
+    "types": [
+     "uuid",
+     "text[]"
+    ],
+    "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "in_competition_team": [
+   {
+    "args": [
+     "p_team"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "in_tutor_request": [
+   {
+    "args": [
+     "p_request"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "invite_tutor_course": [
+   {
+    "args": [
+     "p_course",
+     "p_request"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "is_admin": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_class_member": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_community_leader": [
+   {
+    "args": [
+     "p_community"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_community_member": [
+   {
+    "args": [
+     "p_community"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_competition_judge": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_educator": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_guardian_of": [
+   {
+    "args": [
+     "p_student"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_minor": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_platform_admin": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_staff": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_teacher_role": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "is_tutor": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "issue_competition_certificates": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "join_class": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "classes",
+    "definer": true
+   }
+  ],
+  "join_classroom": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "join_community": [
+   {
+    "args": [
+     "p_community"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "join_competition": [
+   {
+    "args": [
+     "p_comp",
+     "p_for_school"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "join_competition_team": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "judge_competition_entry": [
+   {
+    "args": [
+     "p_entry",
+     "p_score",
+     "p_feedback"
+    ],
+    "types": [
+     "uuid",
+     "numeric",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "judge_competition_rubric": [
+   {
+    "args": [
+     "p_entry",
+     "p_scores",
+     "p_feedback"
+    ],
+    "types": [
+     "uuid",
+     "jsonb",
+     "text"
+    ],
+    "required": 2,
+    "returns": "numeric",
+    "definer": true
+   }
+  ],
+  "judge_conflict": [
+   {
+    "args": [
+     "p_entry"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "leave_community": [
+   {
+    "args": [
+     "p_community"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "leave_competition": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "lecture_qa": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "lecture_timetable": [
+   {
+    "args": [
+     "p_from",
+     "p_to"
+    ],
+    "types": [
+     "timestamp with time zone",
+     "timestamp with time zone"
+    ],
+    "required": 2,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "lesson_board": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "lesson_course": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "lesson_files": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "lesson_open": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "library_can_share": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "library_review": [
+   {
+    "args": [
+     "p_id",
+     "p_approve",
+     "p_note"
+    ],
+    "types": [
+     "text",
+     "boolean",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "library_search": [
+   {
+    "args": [
+     "p_q"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "library_submit": [
+   {
+    "args": [
+     "p_title",
+     "p_kind",
+     "p_subject",
+     "p_grade",
+     "p_url",
+     "p_file_path",
+     "p_note",
+     "p_rights"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "boolean"
+    ],
+    "required": 8,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "library_unshare": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "linked_child_name": [
+   {
+    "args": [
+     "p_child"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "make_competition_team": [
+   {
+    "args": [
+     "p_comp",
+     "p_name",
+     "p_for",
+     "p_club"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "make_family_code": [
+   {
+    "args": [
+     "p_student"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "mark_competition_award": [
+   {
+    "args": [
+     "p_award",
+     "p_handed"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "mark_notifications_read": [
+   {
+    "args": [
+     "p_ids"
+    ],
+    "types": [
+     "uuid[]"
+    ],
+    "required": 0,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "mark_submission": [
+   {
+    "args": [
+     "p_id",
+     "p_score",
+     "p_passed",
+     "p_feedback"
+    ],
+    "types": [
+     "uuid",
+     "numeric",
+     "boolean",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "may_host_competition": [
+   {
+    "args": [
+     "p_school",
+     "p_visibility"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "may_join_community": [
+   {
+    "args": [
+     "p_community",
+     "p_user"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "moderate_community": [
+   {
+    "args": [
+     "p_type",
+     "p_id",
+     "p_hidden",
+     "p_reason"
+    ],
+    "types": [
+     "text",
+     "uuid",
+     "boolean",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "my_competition_awards": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "my_competition_clubs": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "my_competition_team": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_course_places": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_entry_rows": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid[]",
+    "definer": true
+   }
+  ],
+  "my_family": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_files": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "my_judging": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "my_live_classes": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_notifications": [
+   {
+    "args": [
+     "p_limit"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "my_payments": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_role": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "my_school": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_school_ids": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_tutor_courses": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "new_team_code": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "next_up": [
+   {
+    "args": [
+     "p_limit"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 0,
+    "returns": "record",
+    "definer": false
+   }
+  ],
+  "notification_group": [
+   {
+    "args": [
+     "p_kind"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "notify": [
+   {
+    "args": [
+     "p_user",
+     "p_kind",
+     "p_title",
+     "p_body",
+     "p_link"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "notify_t": [
+   {
+    "args": [
+     "p_user",
+     "p_kind",
+     "p_template",
+     "p_params",
+     "p_link"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "jsonb",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "open_competition_round": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "organizes_competition": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "owns_class": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "owns_course": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "owns_exam": [
+   {
+    "args": [
+     "p_exam"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "payment_providers": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "platform_stats": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "public_cv": [
+   {
+    "args": [
+     "p_username"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "public_project": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "public_report": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "publish_competition": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "publish_report_cards": [
+   {
+    "args": [
+     "p_term",
+     "p_section",
+     "p_publish"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "purge_expired_files": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "rate": [
+   {
+    "args": [
+     "p_type",
+     "p_target",
+     "p_stars",
+     "p_comment"
+    ],
+    "types": [
+     "text",
+     "text",
+     "integer",
+     "text"
+    ],
+    "required": 3,
+    "returns": "ratings",
+    "definer": true
+   }
+  ],
+  "rating_details": [
+   {
+    "args": [
+     "p_type",
+     "p_target"
+    ],
+    "types": [
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "rating_summary": [
+   {
+    "args": [
+     "p_type",
+     "p_ids"
+    ],
+    "types": [
+     "text",
+     "text[]"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "record_payment_result": [
+   {
+    "args": [
+     "p_tx_ref",
+     "p_paid",
+     "p_provider_ref",
+     "p_amount_minor",
+     "p_currency"
+    ],
+    "types": [
+     "text",
+     "boolean",
+     "text",
+     "integer",
+     "text"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "refund_payment": [
+   {
+    "args": [
+     "p_payment",
+     "p_reason"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "register_device": [
+   {
+    "args": [
+     "p_platform",
+     "p_token"
+    ],
+    "types": [
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "register_file": [
+   {
+    "args": [
+     "p_kind",
+     "p_path",
+     "p_mime",
+     "p_size",
+     "p_seconds",
+     "p_title",
+     "p_lesson",
+     "p_trim_start",
+     "p_trim_end"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "bigint",
+     "integer",
+     "text",
+     "uuid",
+     "integer",
+     "integer"
+    ],
+    "required": 4,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "remove_competition_judge": [
+   {
+    "args": [
+     "p_comp",
+     "p_user"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "render_notification": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "render_text": [
+   {
+    "args": [
+     "p_text",
+     "p_params"
+    ],
+    "types": [
+     "text",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "report_card": [
+   {
+    "args": [
+     "p_user",
+     "p_term"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "request_tutor": [
+   {
+    "args": [
+     "p_tutor",
+     "p_subject",
+     "p_mode",
+     "p_area",
+     "p_times",
+     "p_message",
+     "p_learner_name",
+     "p_learner_grade",
+     "p_agree"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "boolean"
+    ],
+    "required": 3,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "reset_class_code": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "reset_teacher_code": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "resolve_report": [
+   {
+    "args": [
+     "p_id",
+     "p_status",
+     "p_resolution"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "save_attendance": [
+   {
+    "args": [
+     "p_section",
+     "p_day",
+     "p_rows"
+    ],
+    "types": [
+     "uuid",
+     "date",
+     "jsonb"
+    ],
+    "required": 3,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "save_board": [
+   {
+    "args": [
+     "p_lesson",
+     "p_data"
+    ],
+    "types": [
+     "uuid",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "save_course": [
+   {
+    "args": [
+     "p_course",
+     "p_lessons",
+     "p_assignments"
+    ],
+    "types": [
+     "jsonb",
+     "jsonb",
+     "jsonb"
+    ],
+    "required": 3,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "save_course_v2": [
+   {
+    "args": [
+     "p_course",
+     "p_units",
+     "p_lessons",
+     "p_assignments",
+     "p_sections"
+    ],
+    "types": [
+     "jsonb",
+     "jsonb",
+     "jsonb",
+     "jsonb",
+     "jsonb"
+    ],
+    "required": 4,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "save_exam": [
+   {
+    "args": [
+     "p_exam",
+     "p_questions"
+    ],
+    "types": [
+     "jsonb",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "school_admin_of": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "school_stats": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "search_all": [
+   {
+    "args": [
+     "p_query",
+     "p_kinds",
+     "p_limit"
+    ],
+    "types": [
+     "text",
+     "text[]",
+     "integer"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": false
+   }
+  ],
+  "section_school": [
+   {
+    "args": [
+     "p_section"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "send_to_my_computer": [
+   {
+    "args": [
+     "p_link"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_age_band": [
+   {
+    "args": [
+     "p_user",
+     "p_band"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_community_member": [
+   {
+    "args": [
+     "p_community",
+     "p_user",
+     "p_action"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_course_place": [
+   {
+    "args": [
+     "p_course",
+     "p_user",
+     "p_status"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_course_price": [
+   {
+    "args": [
+     "p_course",
+     "p_amount_minor",
+     "p_how_to_pay"
+    ],
+    "types": [
+     "uuid",
+     "integer",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_file_published": [
+   {
+    "args": [
+     "p_id",
+     "p_published"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_free_preview": [
+   {
+    "args": [
+     "p_lesson",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_interests": [
+   {
+    "args": [
+     "p_list"
+    ],
+    "types": [
+     "text[]"
+    ],
+    "required": 1,
+    "returns": "text[]",
+    "definer": true
+   }
+  ],
+  "set_my_language": [
+   {
+    "args": [
+     "p_lang"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_payments_setting": [
+   {
+    "args": [
+     "p_chapa"
+    ],
+    "types": [
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_school_competing": [
+   {
+    "args": [
+     "p_school",
+     "p_allow"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_school_member": [
+   {
+    "args": [
+     "p_user",
+     "p_action"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_tutor_intro": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_tutor_request": [
+   {
+    "args": [
+     "p_id",
+     "p_status",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "staff_in": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "staff_of_challenge": [
+   {
+    "args": [
+     "p_challenge"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "staff_of_class": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "staff_of_course": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "staff_of_exam": [
+   {
+    "args": [
+     "p_exam"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "staff_sees_user": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "start_classroom": [
+   {
+    "args": [
+     "p_lesson"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "start_competition": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "timestamp with time zone",
+    "definer": true
+   }
+  ],
+  "start_course_payment": [
+   {
+    "args": [
+     "p_course",
+     "p_student",
+     "p_provider"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "studio_role": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "submit_activity": [
+   {
+    "args": [
+     "p_assignment",
+     "p_answer",
+     "p_quiz",
+     "p_done"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "jsonb",
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "submit_challenge": [
+   {
+    "args": [
+     "p_challenge",
+     "p_value",
+     "p_report",
+     "p_mission"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "uuid",
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "submit_competition": [
+   {
+    "args": [
+     "p_comp",
+     "p_answers",
+     "p_link",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "jsonb",
+     "text",
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "submit_exam": [
+   {
+    "args": [
+     "p_exam",
+     "p_answers",
+     "p_started"
+    ],
+    "types": [
+     "uuid",
+     "jsonb",
+     "timestamp with time zone"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "submit_lab_result": [
+   {
+    "args": [
+     "p_comp",
+     "p_value",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "numeric",
+     "text"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "submit_tutor_profile": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "sync_role_memberships": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "teaches_student": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "team_problem": [
+   {
+    "args": [
+     "p_team",
+     "p_comp"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "tell_guardians": [
+   {
+    "args": [
+     "p_student",
+     "p_kind",
+     "p_title",
+     "p_body"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 4,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "track_lab": [
+   {
+    "args": [
+     "p_lab",
+     "p_subject",
+     "p_kind",
+     "p_seconds",
+     "p_interactions"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "integer",
+     "integer"
+    ],
+    "required": 5,
+    "returns": "lab_progress",
+    "definer": true
+   }
+  ],
+  "tutor_card": [
+   {
+    "args": [
+     "t"
+    ],
+    "types": [
+     "tutor_profiles"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_course_card": [
+   {
+    "args": [
+     "c"
+    ],
+    "types": [
+     "courses"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_course_page": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_course_people": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_courses": [
+   {
+    "args": [
+     "p_username"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_directory": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_front": [
+   {
+    "args": [
+     "p_username"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_is_open": [
+   {
+    "args": [
+     "p_tutor"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "tutor_not_paused": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "tutor_page": [
+   {
+    "args": [
+     "p_username"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_request_people": [
+   {
+    "args": [
+     "p_ids"
+    ],
+    "types": [
+     "uuid[]"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "unlink_family": [
+   {
+    "args": [
+     "p_guardian",
+     "p_student"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "unregister_device": [
+   {
+    "args": [
+     "p_token"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "use_family_code": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "verify_certificate": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "waive_course_fee": [
+   {
+    "args": [
+     "p_course",
+     "p_user"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ]
+ }
+}

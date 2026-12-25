@@ -41,7 +41,7 @@ const cleanReport = r => {
   if (!TYPES.includes(r.target_type)) throw new Error('Unknown kind of report');
   if (!REASONS.some(([k]) => k === r.reason)) throw new Error('Choose a reason');
   return { target_type: r.target_type, target_id: String(r.target_id || '').slice(0, 80), target_label: String(r.target_label || '').slice(0, 200),
-    target_link: /^#[A-Za-z0-9/_.-]{1,200}$/.test(r.target_link || '') ? r.target_link : '', reason: r.reason, details: String(r.details || '').trim().slice(0, 2000) };
+    target_link: STEM.APP_LINK.test(r.target_link || '') ? r.target_link : '', reason: r.reason, details: String(r.details || '').trim().slice(0, 2000) };
 };
 const productsOk = v => { if (!v || typeof v !== 'object') throw new Error('Bad product switches'); Object.entries(v).forEach(([k, x]) => { if (!STEM.PRODUCTS.some(p => p.id === k)) throw new Error('Unknown product: ' + k); if (!['on', 'preview', 'off'].includes(x)) throw new Error('A product can only be on, preview or off'); }); return v; };
 
@@ -89,7 +89,7 @@ const live = s => {
       return base; },
     async setNotifyPref(grp, v) { if (!NOTIFY_GROUPS.includes(grp)) throw new Error('Unknown kind of notification'); if (!me()) throw new Error('Please log in');
       await q(sb().from('notification_prefs').upsert({ user_id: me().id, grp, in_app: v.in_app !== false, push: v.push !== false }, { onConflict: 'user_id,grp' })); },
-    async sendToMyComputer(link) { if (!HANDOFF_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar'); return rpc('send_to_my_computer', { p_link: link }); },
+    async sendToMyComputer(link) { if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar'); return rpc('send_to_my_computer', { p_link: link }); },
     async setMyLanguage(lang) { if (!me()) return; return rpc('set_my_language', { p_lang: lang }); },
     // "Next up": the few things you should do next, from the database's own next_up() (it runs with your access rules). Before the database is updated, none.
     async nextUp(limit = 6) { if (!me()) return [];
@@ -125,9 +125,8 @@ STEM.notifyGroup = kind => {
   return 'system';   // account, school.ready, payment and the like
 };
 const defaultPrefs = () => Object.fromEntries(NOTIFY_GROUPS.map(g => [g, { in_app: true, push: true }]));
-const HANDOFF_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
 // A page address that is safe to send: the part before any "?" and only plain characters; the home page when nothing is left
-STEM.handoffLink = (hash = location.hash) => { const h = String(hash || '').split('?')[0]; return HANDOFF_LINK.test(h) ? h : '#dashboard'; };
+STEM.handoffLink = (hash = location.hash) => { const h = String(hash || '').split('?')[0]; return STEM.APP_LINK.test(h) ? h : '#dashboard'; };
 
 /* ---------- DEMO (this browser) ---------- */
 const demo = s => {
@@ -198,7 +197,7 @@ const demo = s => {
     listNotifications: (limit = 30) => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id).slice(0, limit) : []; }),
     getNotifyPrefs: () => run(() => { const u = me(), base = defaultPrefs(); if (u) Object.assign(base, copy((D().notify_prefs || {})[u.id] || {})); return base; }),
     setNotifyPref: (grp, v) => run(() => { const u = need(); if (!NOTIFY_GROUPS.includes(grp)) throw new Error('Unknown kind of notification'); const d = D(); d.notify_prefs = d.notify_prefs || {}; d.notify_prefs[u.id] = d.notify_prefs[u.id] || {}; d.notify_prefs[u.id][grp] = { in_app: v.in_app !== false, push: v.push !== false }; }),
-    sendToMyComputer: link => run(() => { const u = need(); if (!HANDOFF_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar');
+    sendToMyComputer: link => run(() => { const u = need(); if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar');
       const hour = D().notifications.filter(n => n.user_id === u.id && n.kind === 'handoff.computer' && Date.parse(n.created_at) > Date.now() - 3600000).length;
       if (hour >= 20) throw new Error('You have sent many pages in the last hour. Try again later');
       notify(u.id, 'handoff.computer', 'Open this on your computer', 'You sent this page from your phone. Tap to open it.', link); }),

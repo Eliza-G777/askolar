@@ -74,3 +74,5 @@ window.STEM = (() => {
 
   return { $, clamp, lerp, T, readTheme, fit, slider, tried, markTried, escapeHTML, SIMS, loadSim, loadScript, id, fmt };
 })();
+// The only links a notification may carry and the app may open: a page of Askolar (packages/contracts/rules.json).
+STEM.APP_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;

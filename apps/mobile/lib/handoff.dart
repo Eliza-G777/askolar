@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'rules.dart';
 
 /// One sign-in: the person logs in once, in the app, and the Askolar website pages inside the app know who they are.
 ///
@@ -27,14 +28,13 @@ Map<String, Object?> sessionForPage({required String accessToken, required int e
       'user': user,
     };
 
-final _pageHash = RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$');
 
 /// The page address ("#my/learn/work") to send to the person's computer, from the address of the page open in the app.
 /// Only the part after the # is kept, without a query; anything unusual becomes the home page, so a note to oneself can never hold a script or another site.
 String handoffLinkFor(String? pageUrl) {
   final u = pageUrl == null ? null : Uri.tryParse(pageUrl);
   final h = u == null || u.fragment.isEmpty ? '' : '#${u.fragment.split('?').first}';
-  return _pageHash.hasMatch(h) ? h : '#dashboard';
+  return appLink.hasMatch(h) ? h : '#dashboard';
 }
 
 String _js(Object? v) => jsonEncode(v).replaceAll('\u2028', r'\u2028').replaceAll('\u2029', r'\u2029');

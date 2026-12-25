@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 import 'handoff.dart';
 import 'models.dart';
+import 'rules.dart';
 
 /// "name" becomes name@LOGIN_DOMAIN, the same rule as the website. A full address is kept as typed.
 String emailFor(String username, String domain) {
@@ -567,7 +568,7 @@ class LiveAccountTools implements AccountTools {
 
   @override
   Future<void> sendToMyComputer(String link) async {
-    if (!RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link)) throw const ActionFailure('That is not a page of Askolar');
+    if (!appLink.hasMatch(link)) throw const ActionFailure('That is not a page of Askolar');
     try {
       await Supabase.instance.client.rpc('send_to_my_computer', params: {'p_link': link});
     } on PostgrestException catch (e) {

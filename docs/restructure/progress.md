@@ -18,3 +18,7 @@ A short running log, newest last. Each line says what was done, how it was check
   - **Not done: loading each product's pages only when opened.** `STEM.pages` picks the first match in load order, so it needs one route table first (Phase 3).
   - **The budget is a ratchet:** CI fails above 355 KB of first-visit scripts; the target stays 300 KB.
   - **Sharing the machine makes browser tests fail** (the test server drops scripts). Parallel runs use a server with a longer queue.
+- **03:26** Phase 1 and the quick wins pushed (`1f3ecc6`). The live site serves all 150 files exactly as that commit has them; private paths answer 404; a school's address opens.
+- **Phase 3** (first part): contracts generated from the migrations, every database call checked against them in CI, the copied link rule reduced to one per side. Decided on your behalf:
+  - **Checks, not generated app code**, for the other shared rules: the check fails when a copy differs, without reworking the screens that hold them.
+  - **One data layer per app is not rewritten yet:** the checker already catches the drift it was meant to prevent; the rewrite comes with the API (Phase 5).

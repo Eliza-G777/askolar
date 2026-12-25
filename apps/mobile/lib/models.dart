@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'rules.dart';
 
 /// Subjects in the order the website shows them: STEM first.
 const subjectOrder = ['mathematics', 'physics', 'chemistry', 'biology', 'ict', 'technical-drawing', 'general-science', 'english', 'all'];
@@ -251,7 +252,7 @@ class AppNotice {
   AppNotice asRead() => AppNotice(id: id, title: title, body: body, link: link, read: true, at: at);
 
   /// Only the website's own in-app links (like "#assignment-3") are opened.
-  bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
+  bool get hasLink => appLink.hasMatch(link);
 }
 
 /// One line of "Next up": a thing this person should do next. The database gives a kind and plain values; the app writes the sentence.
@@ -267,7 +268,7 @@ class NextUp {
         due: DateTime.tryParse('${j['due'] ?? ''}')?.toLocal(), n: (j['n'] as num?)?.toInt() ?? 1, link: '${j['link'] ?? ''}', weight: (j['weight'] as num?)?.toInt() ?? 50);
 
   /// Only the website's own in-app links (like "#assignment-3") are opened.
-  bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
+  bool get hasLink => appLink.hasMatch(link);
 }
 
 /// What a search can look for, in the order the chips show them. The database knows the same six names.
@@ -288,7 +289,7 @@ class SearchHit {
       link: '${j['link'] ?? ''}', rank: (j['rank'] as num?)?.toInt() ?? 2);
 
   /// Only the website's own in-app links (like "#tutor/meseret") are opened.
-  bool get hasLink => RegExp(r'^#[A-Za-z0-9/_.-]{1,200}$').hasMatch(link);
+  bool get hasLink => appLink.hasMatch(link);
 }
 
 /// Which kinds of notification a person wants: in the app and on the phone. Security, payment and account messages cannot be switched off.

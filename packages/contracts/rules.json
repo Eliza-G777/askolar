@@ -1,0 +1,25 @@
+{
+  "about": "Rules that are written in more than one place. The database is the guard. tools/gen-db-contract.py --check compares the database with this file; tests/contracts/check_rules.mjs compares the website, the phone app and the push function.",
+  "appLink": {
+    "about": "The only links a notification may carry and the app may open: a page of Askolar.",
+    "pattern": "^#[A-Za-z0-9/_.-]{1,200}$",
+    "good": ["#home", "#tutor/meseret", "#s/tana-demo", "#lesson-1.2_3"],
+    "bad": ["", "home", "#", "javascript:alert(1)", "https://askolar.netlify.app/#home", "//evil.example", "#a b", "#a?x=1", "#<script>"]
+  },
+  "notificationGroups": ["school", "tutors", "compete", "family"],
+  "notificationKinds": {
+    "assignment.marked": "school",
+    "classroom.live": "school",
+    "school.news": "school",
+    "attendance.absent": "school",
+    "tutor.request": "tutors",
+    "session.reminder": "tutors",
+    "tutor.course.guardian.approve": "system",
+    "competition.open": "compete",
+    "team.invite": "compete",
+    "family.linked": "family",
+    "payment.received": "system",
+    "account.ready": "system"
+  },
+  "profileRoles": ["student", "teacher", "educator", "admin", "pending", "parent", "tutor"]
+}
