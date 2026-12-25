@@ -13,14 +13,28 @@ final _publicPage = RegExp(
     r'|s/[a-z0-9][a-z0-9-]{1,48}[a-z0-9](/[a-z0-9][a-z0-9-]{0,38}[a-z0-9])?|competitions(/(soon|past))?|tutors|schools|library|books'
     r'|verify-[A-Za-z0-9-]{6,60})$');
 
-/// The address to share for the page open in the app: the website's own address with the page after the #, or null when the page is not
-/// one of the public pages above, belongs to another site, or is not an address at all. A query or anything after it is dropped.
+/// Pages that have a preview card (netlify/functions/card.mjs), so a chat app shows a title and a picture: route -> card path.
+final _cards = <RegExp, String>{
+  RegExp(r'^competition/([0-9a-z-]{8,40})$'): 'c',
+  RegExp(r'^tutor/([a-z0-9._-]{2,40})$'): 't',
+  RegExp(r'^s/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])$'): 's',
+  RegExp(r'^verify-([A-Za-z0-9-]{6,40})$'): 'v',
+};
+
+/// The address to share for the page open in the app: its preview card on the website when it has one, else the website's own address
+/// with the page after the #. Null when the page is not one of the public pages above, belongs to another site, or is not an address
+/// at all. A query or anything after it is dropped.
 String? shareUrlFor(String? pageUrl, {String siteUrl = AppConfig.siteUrl}) {
   final u = pageUrl == null ? null : Uri.tryParse(pageUrl);
   if (u == null || !isOurPage(u, Uri.parse(siteUrl).host)) return null;
   final page = u.fragment.split('?').first;
   if (!_publicPage.hasMatch(page)) return null;
-  return '${siteUrl.replaceFirst(RegExp(r'/+$'), '')}/#$page';
+  final site = siteUrl.replaceFirst(RegExp(r'/+$'), '');
+  for (final c in _cards.entries) {
+    final m = c.key.firstMatch(page);
+    if (m != null) return '$site/${c.value}/${m.group(1)}';
+  }
+  return '$site/#$page';
 }
 
 /// The same for a competition the app lists natively (it has only the competition's id).

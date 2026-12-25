@@ -111,7 +111,7 @@ STEM.pages.push({
     el.innerHTML = `<div class="tpage" style="--tc:${hex(t.color)}"><div class="tbanner"><div class="wrap">
         <div class="tid">${photo(t, 'tphoto big')}<div><h2>${E(t.full_name)}</h2><p class="thead">${E(t.headline)}</p>
           <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Askolar</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Askolar</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p></div></div>
-        <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}</div>
+        <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button></div>
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Askolar team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
         <section><h3>About</h3>${ui.richText(t.bio || '')}
@@ -128,6 +128,7 @@ STEM.pages.push({
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
     const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
+    el.querySelector('.sharepage').onclick = () => ui.share('tutor/' + t.username, t.full_name, t.headline);
     if (STEM.studio) STEM.studio.front(el.querySelector('.tfront'), t);
     if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcbox'), { username, title: '<h3>Courses</h3>' });
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });

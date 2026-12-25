@@ -76,9 +76,7 @@ const sharePicture = async (c, url) => {
     g.fillStyle = '#fff'; g.font = '600 22px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText('Scan to join', W - 64, y0 - 14); g.textAlign = 'left'; } catch (e) { /* a picture without the code is still fine */ }
   return new Promise(res => cv.toBlob(res, 'image/png'));
 };
-const shareLink = async (c) => { const url = STEM.competitionUrl(c.id);
-  try { if (navigator.share) { await navigator.share({ title: c.title, text: c.summary || 'Join this Askolar competition', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  await ui.copy(url); };
+const shareLink = c => ui.share('competition/' + c.id, c.title, c.summary || 'Join this Askolar competition');
 const shareImage = async c => { const url = STEM.competitionUrl(c.id), blob = await sharePicture(c, url); if (!blob) { ui.toast('Could not make the picture on this phone', 'bad'); return; }
   const file = new File([blob], 'askolar-competition.png', { type: 'image/png' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: c.title, text: url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }

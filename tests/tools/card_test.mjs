@@ -45,6 +45,28 @@ check(r.html.includes('href="/#verify-BRS-DEMO-1"'), 'it leads to the check page
 answer = { valid: false }; r = await get('/v/BRS-NOPE-99');
 check(r.html.includes('Askolar certificate') && !r.html.includes('A real'), 'an unknown code claims nothing');
 
+// a tutor: only what the public profile shows
+asked.length = 0; answer = { full_name: 'Meseret Alemu', headline: 'Maths, grades 9 to 12', photo: 'data:image/png;base64,AAAA' };
+r = await get('/t/meseret');
+check(asked.length === 1 && asked[0].url === 'https://abc.supabase.co/rest/v1/rpc/tutor_page' && JSON.parse(asked[0].init.body).p_username === 'meseret', 'a tutor is asked for through the public function');
+check(r.html.includes('og:title" content="Meseret Alemu, tutor on Askolar"') && r.html.includes('content="Maths, grades 9 to 12"') && r.html.includes('href="/#tutor/meseret"'), 'its card has the name and headline, and leads to the profile');
+check(r.html.includes('/assets/icons/icon-512.png') && !r.html.includes('data:image'), 'a stored picture that chat apps cannot fetch is left out');
+answer = null; r = await get('/t/nobody');
+check(r.html.includes('A tutor on Askolar') && r.html.includes('href="/#tutor/nobody"'), 'an unlisted tutor shows nothing about themselves');
+
+// a school: name, tagline and picture only
+asked.length = 0; answer = [{ name: 'Tana Demo Secondary School', tagline: 'Learning by the lake', logo: 'https://example.org/logo.png', cover: '' }];
+r = await get('/s/tana-demo');
+check(asked[0].url === 'https://abc.supabase.co/rest/v1/schools?select=name,tagline,logo,cover&limit=1&status=eq.active&slug=eq.tana-demo', 'it asks for four public columns of that one open school');
+check(r.html.includes('content="Learning by the lake"') && r.html.includes('og:image" content="https://example.org/logo.png"') && r.html.includes('href="/#s/tana-demo"'), 'its card has the tagline and picture, and leads to the school');
+
+asked.length = 0;
+for (const bad of ['/t/A', '/t/%3Cscript%3E', '/s/ab', '/s/Tana%20Demo', '/s/x--%22']) {
+  const x = await get(bad);
+  check(x.status === 200 && !/href="[^"]*[<>]/.test(x.html) && !x.html.includes('<script>alert'), 'a bad address gives a plain card: ' + bad);
+}
+check(asked.length === 0, 'and asks the database nothing');
+
 broken = true;
 const quiet = console.error; console.error = () => {};
 r = await get('/c/' + id);

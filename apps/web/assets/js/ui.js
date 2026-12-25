@@ -64,6 +64,19 @@ const ui = STEM.ui = {
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     } catch (e) { ui.copy(text); }
   },
+  // The address to hand out for a public page. On the live site that is its preview card (/c/, /t/, /s/, /v/), so a chat app shows a
+  // title and a picture; anywhere else it is the page itself.
+  shareUrl(route) {
+    const m = /^(?:(competition|tutor|s)\/|(verify)-)([A-Za-z0-9._-]+)$/.exec(route);
+    const kind = m && { competition: 'c', tutor: 't', s: 's', verify: 'v' }[m[1] || m[2]];
+    return STEM.served && kind ? location.origin + '/' + kind + '/' + encodeURIComponent(m[3])
+      : location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + '#' + route;
+  },
+  async share(route, title, text) {
+    const url = ui.shareUrl(route);
+    try { if (navigator.share) { await navigator.share({ title, text: text || title, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    await ui.copy(url);
+  },
   async copy(text) { try { await navigator.clipboard.writeText(text); ui.toast('Copied'); } catch (e) { ui.toast('Could not copy. Select the text and copy it yourself.'); } },
   csv: rows => rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n'),
   // table: cols = [{h:'Name', v: row => html, cls}], rows

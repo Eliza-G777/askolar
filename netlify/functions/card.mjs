@@ -1,5 +1,7 @@
-// GET /c/:id   a shared competition. Telegram, WhatsApp and others read the title and picture from this page;
-// GET /v/:code a shared certificate.  a person is sent straight on to the same page of the site.
+// Shared links. Telegram, WhatsApp and others read the title and picture from these pages; a person is sent straight on to the
+// same page of the site.
+//   GET /c/:id         a competition        GET /t/:username   a tutor's public profile
+//   GET /v/:code       a certificate        GET /s/:slug       a school's page
 // Only what a signed-out visitor may read is asked for, with the public key, so the database's rules decide.
 // A certificate's card never carries the holder's name. If anything goes wrong the card is plain and the link still works.
 import { logError } from '../lib/report.mjs';
@@ -7,6 +9,9 @@ import { logError } from '../lib/report.mjs';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CODE = /^[A-Za-z0-9-]{6,40}$/;
 const SLUG = /^[0-9a-z-]{8,40}$/;   // what the site's own competition route accepts
+const TUTOR = /^[a-z0-9._-]{2,40}$/;                    // what the site's own tutor route accepts
+const SCHOOL = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;      // the database's rule for a school's address
+const raster = u => /^https:\/\/[^\s"']+\.(png|jpe?g|webp)(\?[^\s"']*)?$/i.test(u || '');   // chat apps show no SVG and no data: picture
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t; };
 
@@ -64,6 +69,34 @@ export default async (req) => {
         }
       } catch (e) { logError('card', e); }
     }
+  } else if (kind === 't') {
+    const ok = TUTOR.test(id);
+    card = { target: ok ? '/#tutor/' + id : '/#tutors', title: 'A tutor on Askolar', text: 'Open to see the profile and ask for a session.', image: picture };
+    if (ok) {
+      try {
+        const t = await ask('rpc/tutor_page', { p_username: id });   // only an approved, listed tutor is answered to a visitor
+        if (t && t.full_name) {
+          card.title = short(t.full_name + ', tutor on Askolar', 90);
+          card.text = short(t.headline || card.text);
+          if (raster(t.photo)) card.image = t.photo;
+        }
+      } catch (e) { logError('card', e); }
+    }
+  } else if (kind === 's') {
+    const ok = SCHOOL.test(id);
+    card = { target: ok ? '/#s/' + id : '/#schools', title: 'A school on Askolar', text: 'Open to see the school\'s page.', image: picture };
+    if (ok) {
+      try {
+        const rows = await ask('schools?select=name,tagline,logo,cover&limit=1&status=eq.active&slug=eq.' + id);
+        const sc = Array.isArray(rows) ? rows[0] : null;
+        if (sc) {
+          card.title = short(sc.name, 90);
+          card.text = short(sc.tagline || card.text);
+          const img = [sc.cover, sc.logo].find(raster);
+          if (img) card.image = img;
+        }
+      } catch (e) { logError('card', e); }
+    }
   } else {
     card = { target: SLUG.test(id) ? '/#competition/' + id : '/#challenges', title: 'A competition on Askolar', text: 'Open to see it and take part.', image: picture };
     if (UUID.test(id)) {   // only the database's own ids are looked up
@@ -73,7 +106,7 @@ export default async (req) => {
         if (c) {
           card.title = short(c.title, 90);
           card.text = short(c.summary || card.text);
-          if (/^https:\/\/[^\s"']+\.(png|jpe?g|webp)$/i.test(c.banner_url || '')) card.image = c.banner_url;   // chat apps show no SVG
+          if (raster(c.banner_url)) card.image = c.banner_url;
         }
       } catch (e) { logError('card', e); }
     }
@@ -81,4 +114,4 @@ export default async (req) => {
   return new Response(page(card), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' } });
 };
 
-export const config = { path: ['/c/:id', '/v/:code'] };
+export const config = { path: ['/c/:id', '/v/:code', '/t/:username', '/s/:slug'] };

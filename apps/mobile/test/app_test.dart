@@ -2134,13 +2134,14 @@ void main() {
     test('only pages anybody can open get a link, always on the website\'s own address', () {
       String? u(String? p) => shareUrlFor(p);
       const site = 'https://askolar.netlify.app/';
-      expect(u('$site#tutor/meseret'), 'https://askolar.netlify.app/#tutor/meseret');
+      // a tutor, a competition and a school have a preview card, so the chat shows a title and a picture
+      expect(u('$site#tutor/meseret'), 'https://askolar.netlify.app/t/meseret');
       expect(u('$site#tutor-course/7ec00000-0000-4000-8000-000000000001'), 'https://askolar.netlify.app/#tutor-course/7ec00000-0000-4000-8000-000000000001');
-      expect(u('$site#competition/demo-cup-2026'), 'https://askolar.netlify.app/#competition/demo-cup-2026');
-      expect(u('$site#s/tana-demo'), 'https://askolar.netlify.app/#s/tana-demo');
+      expect(u('$site#competition/demo-cup-2026'), 'https://askolar.netlify.app/c/demo-cup-2026');
+      expect(u('$site#s/tana-demo'), 'https://askolar.netlify.app/s/tana-demo');
       expect(u('$site#s/tana-demo/about'), 'https://askolar.netlify.app/#s/tana-demo/about');
       for (final p in ['tutors', 'schools', 'competitions', 'competitions/past', 'library', 'books']) { expect(u('$site#$p'), 'https://askolar.netlify.app/#$p', reason: p); }
-      expect(u('$site#tutor/meseret?utm=1&x=2'), 'https://askolar.netlify.app/#tutor/meseret');   // a query is dropped
+      expect(u('$site#tutor/meseret?utm=1&x=2'), 'https://askolar.netlify.app/t/meseret');   // a query is dropped
       // a person's own pages, a competition they play, and everything else: no link
       for (final p in ['my/tutors/requests', 'my/family', 'dashboard', 'login', 'competition/demo-cup-2026/play', 'competition/demo-cup-2026/enter', 'competition/x', 'tutor/', 'tutor/a', 'assignment-3', 'lectures/2026-01-05', '']) {
         expect(u('$site#$p'), isNull, reason: p);
@@ -2152,12 +2153,12 @@ void main() {
       expect(u('https://user@askolar.netlify.app/#tutor/meseret'), isNull);
       expect(u('not a url'), isNull);
       expect(u(null), isNull);
-      expect(shareUrlFor('https://askolar.example.org/#tutor/x1', siteUrl: 'https://askolar.example.org/'), 'https://askolar.example.org/#tutor/x1');
-      expect(shareUrlForCompetition('demo-cup-2026'), 'https://askolar.netlify.app/#competition/demo-cup-2026');
+      expect(shareUrlFor('https://askolar.example.org/#tutor/x1', siteUrl: 'https://askolar.example.org/'), 'https://askolar.example.org/t/x1');
+      expect(shareUrlForCompetition('demo-cup-2026'), 'https://askolar.netlify.app/c/demo-cup-2026');
       expect(shareUrlForCompetition('../x'), isNull);
       expect(shareUrlForCompetition('a b'), isNull);
       // a certificate has a public checking page; a code that is not a code gets no link
-      expect(shareUrlForCertificate('BRS-PHYS-1-7C1D2E'), 'https://askolar.netlify.app/#verify-BRS-PHYS-1-7C1D2E');
+      expect(shareUrlForCertificate('BRS-PHYS-1-7C1D2E'), 'https://askolar.netlify.app/v/BRS-PHYS-1-7C1D2E');
       for (final bad in ['', 'x', 'a b c d e f', 'BRS/../x', 'BRS-1?x=1']) { expect(shareUrlForCertificate(bad), isNull, reason: bad); }
     });
 
@@ -2205,7 +2206,7 @@ void main() {
       await t.tap(find.text('Demo Askolar Schools Cup 2026'));
       await t.pumpAndSettle();
       await tapVisible(t, find.byKey(const Key('share-competition')));
-      expect(sharer.shared, ['Demo Askolar Schools Cup 2026\nhttps://askolar.netlify.app/#competition/demo-cup-2026']);
+      expect(sharer.shared, ['Demo Askolar Schools Cup 2026\nhttps://askolar.netlify.app/c/demo-cup-2026']);
     });
 
     testWidgets('a new team shows its members and the code to send; a certificate shares its checking page', (t) async {
@@ -2236,7 +2237,21 @@ void main() {
       expect(find.text('My certificates'), findsOneWidget);
       await t.scrollUntilVisible(find.byKey(const Key('share-cert-BRS-PHYS-1-7C1D2E')), 200, scrollable: find.byType(Scrollable).last);
       await tapVisible(t, find.byKey(const Key('share-cert-BRS-PHYS-1-7C1D2E')));
-      expect(sharer.shared.last, endsWith('https://askolar.netlify.app/#verify-BRS-PHYS-1-7C1D2E'));
+      expect(sharer.shared.last, endsWith('https://askolar.netlify.app/v/BRS-PHYS-1-7C1D2E'));
+    });
+
+    test('a shared card link opens the same place in the app', () {
+      final r = realRoutes();
+      const site = 'https://askolar.netlify.app';
+      expect(r.normalize('$site/c/demo-cup-2026'), 'competition/demo-cup-2026');
+      expect(r.normalize('$site/t/meseret'), 'tutor/meseret');
+      expect(r.normalize('$site/s/tana-demo'), 's/tana-demo');
+      expect(r.normalize('$site/v/BRS-PHYS-1-7C1D2E'), 'verify-BRS-PHYS-1-7C1D2E');
+      expect(r.resolve('$site/t/meseret')?.route, 'tutor/meseret');
+      // another site's card is not ours, and a path that is not a card goes to the front page
+      expect(r.normalize('https://evil.example/t/meseret'), isNull);
+      expect(r.normalize('$site/x/meseret'), 'home');
+      expect(r.normalize('$site/t/meseret/extra'), 'home');
     });
 
     test('the share phrases are in all three languages', () {

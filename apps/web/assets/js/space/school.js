@@ -66,7 +66,7 @@ STEM.pages.push({
       <header class="shero2${sc.cover ? ' hascover' : ''}"${sc.cover ? ` style="--cover:url('${E(sc.cover)}')"` : ''}><div class="wrap">
         <div class="sid">${sc.logo && !STEM.lowData.skip(sc.logo) ? `<img class="slogo2" src="${E(sc.logo)}" alt="">` : `<span class="slogo2 none">${E((sc.name || '?').trim().charAt(0))}</span>`}
           <div><h2>${E(sc.name)}${STEM.demoTag(sc)}</h2>${sc.name_am ? `<p class="am" lang="am">${E(sc.name_am)}</p>` : ''}${sc.tagline ? `<p class="stag">${E(sc.tagline)}</p>` : ''}${place ? `<p class="splace">${ico('pin')}${E(place)}</p>` : ''}</div></div>
-        <div class="sctas">${mine ? `<a class="btn y sm smanage" href="#my/school">${ico(u.role === 'student' ? 'home' : 'gear')} ${u.role === 'student' ? 'Open my portal' : STEM.state.mySchool.admin ? 'Manage the school' : 'My school'}</a>` : u ? '' : `<a class="btn y sm" href="#s/${E(sc.slug)}/login">${ico('key')} Students and teachers: log in</a>${home.join ? `<a class="btn ghost sm" href="#s/${E(sc.slug)}/join">Join</a>` : ''}`}</div>
+        <div class="sctas">${mine ? `<a class="btn y sm smanage" href="#my/school">${ico(u.role === 'student' ? 'home' : 'gear')} ${u.role === 'student' ? 'Open my portal' : STEM.state.mySchool.admin ? 'Manage the school' : 'My school'}</a>` : u ? '' : `<a class="btn y sm" href="#s/${E(sc.slug)}/login">${ico('key')} Students and teachers: log in</a>${home.join ? `<a class="btn ghost sm" href="#s/${E(sc.slug)}/join">Join</a>` : ''}`}<button class="btn ghost sm sharepage" type="button">Share</button></div>
       </div></header>
       <nav class="snav" aria-label="${E(sc.name)}"><div class="wrap">${nav.map(([k, t]) => `<a href="#s/${E(sc.slug)}${k ? '/' + E(k) : ''}" ${k === sub ? 'aria-current="page"' : ''}>${E(t)}</a>`).join('')}</div></nav>
       <main class="sbody"><div class="wrap">${STEM.demoNote(sc)}${u || !sc.is_demo ? '' : STEM.demoLogins(sc)}${!sub ? memberHTML(sc, mine) + homeHTML(sc, pages, stats, home) : sub === 'news' ? `<section><h3>Notices</h3><div class="snews">${ui.loading}</div></section>`
@@ -92,6 +92,7 @@ STEM.pages.push({
     const mh = el.querySelector('.smhome');
     if (mh && store().listCompetitions) { const open = (await safe(() => store().listCompetitions(), [])).filter(c => STEM.competitionPhase(c) === 'open' && (c.school_id === sc.id || c.visibility === 'public'));
       if (open.length) { mh.hidden = false; mh.querySelector('.kgrid').innerHTML = open.slice(0, 3).map(STEM.competitionCard).join(''); } }
+    el.querySelector('.sctas .sharepage').onclick = () => ui.share('s/' + sc.slug, sc.name, sc.tagline);
     el.querySelectorAll('[data-jointeach]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaSignupSchool', sc.slug); } catch (e) {} });
     if (sub === 'login') wireLogin(el, sc);
   }

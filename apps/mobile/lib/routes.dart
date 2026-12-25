@@ -83,7 +83,7 @@ class RouteTable {
         final scheme = u.scheme.toLowerCase();
         if (scheme == 'https' || scheme == 'http') {
           if (_siteHost == null || u.host.toLowerCase() != _siteHost) return null;
-          route = u.fragment;
+          route = u.fragment.isNotEmpty ? u.fragment : _cardRoute(u.pathSegments);
         } else {
           return null;
         }
@@ -96,6 +96,18 @@ class RouteTable {
     if (route.endsWith('/')) route = route.substring(0, route.length - 1);
     if (route.isEmpty) route = 'home';
     return appLink.hasMatch('#$route') ? route : null;
+  }
+
+  /// The page behind a shared preview card (/c/…, /t/…, /s/…, /v/…), so a link copied from a chat opens the same place.
+  static String _cardRoute(List<String> parts) {
+    if (parts.length != 2 || parts[1].isEmpty) return '';
+    return switch (parts[0]) {
+      'c' => 'competition/${parts[1]}',
+      't' => 'tutor/${parts[1]}',
+      's' => 's/${parts[1]}',
+      'v' => 'verify-${parts[1]}',
+      _ => '',
+    };
   }
 
   /// Where [input] goes, or null when it is not a safe address of ours.

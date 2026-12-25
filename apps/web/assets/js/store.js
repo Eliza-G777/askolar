@@ -788,6 +788,7 @@ STEM.resolveConfig = async () => {
         if (n.supabaseUrl && n.supabaseAnonKey) localStorage.setItem('dscCfg', JSON.stringify({ supabaseUrl: n.supabaseUrl, supabaseAnonKey: n.supabaseAnonKey, loginDomain: n.loginDomain || '' }));
         else localStorage.removeItem('dscCfg');
       }).catch(() => {}), 3000);
+      STEM.served = true;   // the settings came from the site's own server, so its preview-card addresses exist
       return 'cached';
     }
   } catch (e) {}
@@ -800,6 +801,7 @@ STEM.resolveConfig = async () => {
       if (c.supabaseUrl && c.supabaseAnonKey) {
         CFG.supabaseUrl = c.supabaseUrl; CFG.supabaseAnonKey = c.supabaseAnonKey; if (c.loginDomain) CFG.loginDomain = c.loginDomain;
         try { localStorage.setItem('dscCfg', JSON.stringify({ supabaseUrl: c.supabaseUrl, supabaseAnonKey: c.supabaseAnonKey, loginDomain: c.loginDomain || '' })); } catch (e) {}
+        STEM.served = true;
         return 'netlify';
       }
       try { localStorage.removeItem('dscCfg'); } catch (e) {}
