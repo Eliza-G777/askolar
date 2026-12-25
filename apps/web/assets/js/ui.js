@@ -90,13 +90,16 @@ const ui = STEM.ui = {
   async loadSiteData() {
     const st = STEM.state, KEY = 'branaSiteData';
     // the signed-in person's school (with admin: true for its school admins), for "My school"
-    await STEM.reloadMySchool();
+    const school = STEM.reloadMySchool();   // asked alongside the subjects and labs, not before them
     // Never wait forever on a slow or broken connection: after 8 s use the last good copy, or the built-in list.
     const wait = (p, ms = 8000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
     let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     let okS = true, okL = true;
-    try { st.subjects = await wait(STEM.store.getSubjects()); } catch (e) { console.warn('subjects:', e); st.subjects = []; okS = false; }
-    try { st.labs = await wait(STEM.store.getLabs()); } catch (e) { console.warn('labs:', e); st.labs = []; okL = false; }
+    const [subjects, labs] = await Promise.all([
+      wait(STEM.store.getSubjects()).catch(e => { console.warn('subjects:', e); okS = false; return []; }),
+      wait(STEM.store.getLabs()).catch(e => { console.warn('labs:', e); okL = false; return []; })]);
+    st.subjects = subjects; st.labs = labs;
+    await school;
     if (!okS && saved && saved.subjects && saved.subjects.length) st.subjects = saved.subjects;
     if (!okL && saved && saved.labs && saved.labs.length) st.labs = saved.labs;
     // Old databases had "Electricity" as its own subject. It is part of Physics now.

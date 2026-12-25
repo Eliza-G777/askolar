@@ -23,7 +23,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | ...that open the website page inside the app | 41 (all reachable; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
 | Bottom-bar places that are still website pages | the Askolar team's three, and the School place of a teacher without a school |
-| Flutter tests | 213, and `flutter analyze` is clean |
+| Flutter tests | 214, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
 | Checks on GitHub | Mobile app (tests and the unsigned iPhone build) and the live checks: passing |
 | Tried on a real phone | **no** (the web preview only) |

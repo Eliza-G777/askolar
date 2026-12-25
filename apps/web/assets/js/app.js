@@ -6,6 +6,7 @@
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
 STEM.configSource = await STEM.resolveConfig();
 STEM.store = STEM.makeStore();
+if (STEM.store.mode !== 'unavailable') STEM.shareReads(STEM.store);
 { const signIn = STEM.store.signIn; if (signIn) STEM.store.signIn = (...a) => { if (STEM.labsMenu) STEM.labsMenu.forget(); return signIn.apply(STEM.store, a); }; }
 const store = STEM.store;
 STEM.onLeave = STEM.onLeave || [];
@@ -183,6 +184,8 @@ STEM.route = async (opts = {}) => {
   if (!opts.keepModal) document.querySelectorAll('.modal').forEach(m => m.remove());
   const r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
   const u = STEM.state.user;
+  if (u && STEM.siteReady) STEM.drawnFor = location.hash;   // drawn with the person and their school known
+  if (STEM.forgetReads && STEM.current && !opts.keepReads) STEM.forgetReads();   // the next screen asks afresh
   // Logged-in pages show inside the app shell (sidebar, product switcher, search, breadcrumbs); public pages keep the website layout
   if (STEM.shell) { try { STEM.shell.apply(r); } catch (e) { console.error(e); } }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
@@ -273,23 +276,33 @@ const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang));
 const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPage();
 (async () => {
   if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; } }); return; }
-  try { STEM.state.user = await Promise.race([store.init(), new Promise((_, rej) => setTimeout(() => rej(new Error('The database took too long to answer')), 9000))]); }
-  catch (e) { console.error(e); ui.toast(navigator.onLine === false ? 'No internet. The labs work; log in again when you are back online.' : 'Could not reach the database. The labs still work.', 'bad'); }
-  STEM.authReady.done = true; authDone();
+  // Listening from the start: a slow start-up is still loading while someone signs in, and that sign-in must not be lost.
+  const signedIn = async u => {
+    STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u && STEM.offline) STEM.offline.flush();
+    if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; }
+  };
+  store.onChange(signedIn);
+  const started = store.init();
+  try { STEM.state.user = await Promise.race([started, new Promise((_, rej) => setTimeout(() => rej(new Error('The database took too long to answer')), 9000))]); }
+  catch (e) {
+    console.error(e); ui.toast(navigator.onLine === false ? 'No internet. The labs work; log in again when you are back online.' : 'Could not reach the database. The labs still work.', 'bad');
+    started.then(u => { if (u && !STEM.state.user) signedIn(u); }, () => {});   // a saved login that arrives late still counts
+  }
   STEM.brand.load();
   const before = JSON.stringify([STEM.state.subjects, STEM.state.labs]);
-  await ui.loadSiteData();
+  const site = ui.loadSiteData().finally(() => { STEM.siteReady = true; });
+  // A signed-in page waits for sign-in. It is drawn once, when the person's school, subjects and labs are here too (after 3 s on a slow link).
+  await Promise.race([site.catch(() => {}), new Promise(done => setTimeout(done, 3000))]);
+  STEM.authReady.done = true; authDone();
+  await site;
   const changed = before !== JSON.stringify([STEM.state.subjects, STEM.state.labs]);
   STEM.renderNav();
   const r = (location.hash || '#home').slice(1) || 'home';
-  // Re-draw the page only if it changed and has no lab running, so a student's experiment is never restarted.
-  const hasLab = !!document.querySelector('.view.on canvas');
-  if (r === 'home' || (!hasLab && (changed || STEM.state.user))) await STEM.route({ keepScroll: true, keepModal: true });
+  // Draw again only what was drawn before the person and their school were known (a page that waited for them is already right: drawing it again
+  // would ask for everything twice). Never with a lab running, so a student's experiment is not restarted.
+  const hasLab = !!document.querySelector('.view.on canvas'), fresh = STEM.drawnFor === location.hash;
+  if (!fresh && (!STEM.live || STEM.live.quiet()) && (r === 'home' || (!hasLab && (changed || STEM.state.user)))) await STEM.route({ keepScroll: true, keepModal: true, keepReads: true });
   STEM.i18n.set(STEM.i18n.lang);
-  store.onChange(async u => {
-    STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u && STEM.offline) STEM.offline.flush();
-    if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; }
-  });
 })();
 
 /* ---------- Animation loop for the simulations ---------- */

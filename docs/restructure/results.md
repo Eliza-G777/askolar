@@ -10,7 +10,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 | 1. Move the files | Done and live |
 | 2. Build step and website speed | Done and live; page timing not yet re-measured (below) |
 | 3. Contracts and one data layer | Done, except type checking of the JavaScript and error codes (below) |
-| 4. Database for scale | First part done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools. Migrations wait for you |
+| 4. Database for scale | Two parts done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools (migrations wait for you); and the website asks for each thing once per screen. Whole-screen database functions and summary tables are not built |
 | 5. API and queue | Started: a child's tutor request now waits for a parent (database, website, the phone's Home line). The `api/` service and worker are not built |
 | 6 and 7 | Started: preview cards for shared competition and certificate links, a runbook (`docs/runbook.md`), and a rule that skips deploys which change nothing. Not done: school web addresses, staging, monitoring, backups |
 | 8. The phone app on the new base | Well under way: every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Store release, push, sending later and low-data mode are not done |
@@ -30,7 +30,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
 
-**How it is checked.** 213 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**How it is checked.** 214 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Shared rules (Phase 3)
 
@@ -56,6 +56,24 @@ Not done: `// @ts-check` on the data layer (the calls are already checked agains
 | Stylesheets | 64 KB compressed | 46 KB |
 | Repeat visit | about 96 requests checked again | hashed files are kept by the browser for a year |
 | Fonts | from Google | served by the site; Amharic and Afaan Oromoo words fetched only when chosen |
+
+## Requests per screen on the website (Phase 4)
+
+Database requests when a signed-in person opens the screen, counted with the website connected to a local copy of the database (every migration, the demo schools). Screens show the same text as before.
+
+| Screen | Before | After |
+|---|---|---|
+| Student home | 75 (45 of them repeats) | 30 |
+| Student Learn | 61 | 24 |
+| Teacher home | 22 | 16 |
+| Parent home | 19 | 11 |
+| Student home, coming back to it | 25 | 22 |
+
+Two causes: the first screen was drawn twice after sign-in, and each part of a screen asked for the same classes, work and progress. Reads are now shared for ten seconds and forgotten as soon as anything is written or changes. Subjects, labs and the school are also asked at the same time instead of one after another.
+
+Fixed on the way, both older faults: a sign-in made while a slow start was still loading was lost (a "Welcome" and then the login page again), and a saved login that took more than 9 seconds to arrive was ignored.
+
+**To roll back:** revert the commit. Nothing in the database changed.
 
 ## Database at the target size (Phase 4)
 
@@ -93,7 +111,7 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 - **Page timing after Phase 2** on the baseline's phone profile: it needs a quiet machine; it is next when no tests are running.
 - **Real delay from Ethiopian phones:** only you can collect it. Send people `https://askolar.netlify.app/speedtest.html`.
 - **A load test with many people at once** (requests a second, latency under load): the tools time one query at a time.
-- **Whole-screen database functions** for the student home, a lecture page, a tutor profile and a parent's family view: the student home still makes many calls.
+- **Whole-screen database functions** for the student home, a lecture page, a tutor profile and a parent's family view: the student home still makes 30 requests, several of them one after another. Each needs a migration.
 - **Summary tables** for attendance totals and school dashboards: the staff dashboards still read a school's rows.
 - **Partitioning and clean-up jobs:** no data is removed until retention periods are agreed (decision D16).
 - **Paging** for the tutor directory and the platform team's lists (listed with reasons in `tests/contracts/unbounded_lists.json`).

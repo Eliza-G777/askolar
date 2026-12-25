@@ -82,7 +82,7 @@ const joinRoom = (name, watch, then) => {
     leaveRoom();
     let sb; try { sb = st._space.sb(); } catch (e) { return; }
     if (!sb || !sb.channel) return;
-    const arrived = () => { clearTimeout(roomWait); roomWait = setTimeout(() => { if (roomDo) roomDo(); }, 600); };
+    const arrived = () => { if (STEM.forgetReads) STEM.forgetReads(); clearTimeout(roomWait); roomWait = setTimeout(() => { if (roomDo) roomDo(); }, 600); };
     room = sb.channel('room:' + name);
     // Only inserts and updates: deletes are sent to every listener without the row-level check, and are not needed here.
     watch.forEach(w => ['INSERT', 'UPDATE'].forEach(ev => room.on('postgres_changes', { event: ev, schema: 'public', table: w.table, filter: w.filter }, arrived)));

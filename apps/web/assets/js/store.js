@@ -782,6 +782,34 @@ const unavailableStore = () => {
   return new Proxy(base, { get(t, k) { if (k in keep) return keep[k]; if (ok.has(k) || typeof t[k] !== 'function') return t[k]; return () => Promise.reject(new Error(msg)); } });
 };
 STEM.makeStore = () => (CFG.supabaseUrl && CFG.supabaseAnonKey ? liveStore() : STEM.demoAllowed() ? demoStore() : unavailableStore());
+/* ---------- The same read, asked once ---------- */
+// A screen is made of parts that each want the classes, the work and the progress. Those reads are shared: the database is asked once and each
+// part gets its own copy. They are forgotten after ten seconds, when the next screen is drawn, when a live update arrives, on signing in or out,
+// and as soon as anything that is not a read is called.
+const SHARED_READS = ['listClasses', 'getClass', 'listCourses', 'getCourse', 'listExams', 'listProjects', 'listCompetitions', 'nextUp', 'myLiveClasses',
+  'mySubmissions', 'myAttempts', 'myProgress', 'myCertificates', 'myFamily', 'familySchool'];
+const CHANGES_NOTHING = /^(get|list|all|next|unread|search|incoming|my|count|can)[A-Z]|^(familySchool|setMyLanguage|accessToken|authProviders|refreshMe|onChange)$/;
+STEM.shareReads = (s, keep = 10000) => {
+  const held = new Map(), forget = () => held.clear();
+  const copy = v => v === null || typeof v !== 'object' ? v : typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
+  Object.keys(s).forEach(name => {
+    const f = s[name];
+    if (typeof f !== 'function' || name[0] === '_') return;
+    if (SHARED_READS.includes(name)) s[name] = (...a) => {
+      const key = name + JSON.stringify(a);
+      let e = held.get(key);
+      if (!e || Date.now() > e.until) {
+        e = { until: Infinity }; held.set(key, e);
+        e.p = new Promise(done => done(f.apply(s, a))).then(v => { e.until = Date.now() + keep; return v; }, err => { if (held.get(key) === e) held.delete(key); throw err; });
+      }
+      return e.p.then(copy);
+    };
+    else if (!CHANGES_NOTHING.test(name)) s[name] = (...a) => { forget(); const r = f.apply(s, a); if (r && typeof r.then === 'function') r.then(forget, forget); return r; };
+  });
+  if (s.onChange) s.onChange(forget);
+  STEM.forgetReads = forget;
+  return s;
+};
 STEM.levelFor = levelFor;
 STEM.COMPLETE = { seconds: COMPLETE_SECONDS, interactions: COMPLETE_INTERACTIONS };
 })();

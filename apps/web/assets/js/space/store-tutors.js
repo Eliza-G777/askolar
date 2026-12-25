@@ -48,7 +48,7 @@ const live = s => {
     async answerChildRequest(id, ok) { await rpc('answer_child_tutor_request', { p_id: id, p_ok: !!ok }); },
     // the number on a parent's Tutors tab: counted without downloading the requests
     async countChildRequestsWaiting() {
-      const fam = await rpc('my_family'), ids = ((fam && fam.children) || []).map(c => c.id);
+      const fam = await s.myFamily(), ids = ((fam && fam.children) || []).map(c => c.id);
       if (!ids.length) return 0;
       const { count, error } = await sb().from('tutor_requests').select('id', { count: 'exact', head: true }).in('requester_id', ids).eq('status', 'waiting_parent'); if (error) throw new Error(error.message); return count || 0; },
     async incomingTutorRequests() { return withNames(await q(sb().from('tutor_requests').select('*').eq('tutor_id', me().id).order('created_at', { ascending: false }))); },
