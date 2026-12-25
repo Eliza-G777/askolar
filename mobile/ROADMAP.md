@@ -1,56 +1,179 @@
-# Askolar mobile: one connected system on the phone and the big screen
+# Askolar mobile: the road from the Flutter app to the full Askolar system
 
-This replaces the earlier feature-by-feature roadmap. The aim is no longer "every page twice": it is that **every part of Askolar connects**, with the phone for people on the move and the big screen for work that needs space. Companion documents: `docs/connected-journeys.md` (eight journeys, step by step, with what is missing) and `docs/device-split.md` (what is phone-native, a phone quick job, or big screen).
+**What "final functionality" means here.** Every task a person can do on the Askolar website can be done from the app, in one of three ways, chosen by what suits a phone:
 
-**Status words:** done = built and tested; uncommitted = built and tested but not committed; open = not started.
+- **N, native:** a full screen in the app. For the daily, short, on-the-move work: the student day, parents, tutor search and requests, competitions, books, notifications, quick jobs for teachers, tutors and school admins, and the labs that work well on a phone.
+- **Q, quick job:** a small part of a bigger product, done in a few taps (take attendance, give a mark, accept a tutor request, send a notice).
+- **B, big screen, opened from the app:** work that needs space or a keyboard (building courses and exams, school setup, running competitions, the Askolar team pages, labs with a large canvas). The app shows the website page inside the app with the person already signed in, says "best on a tablet or computer", and can send the link to their computer.
 
-## Already built (kept)
+Nothing is left out: a page either has a native screen or opens inside the app signed in. **Parity is therefore measured by the route table** (`tools/routes.json`, 78 website routes): a route is "native" when it maps to a native screen, and "in the app" otherwise. The goal is not that every route becomes native, but that every route is reachable from the app signed in, and that every phone-native journey in `docs/device-split.md` is native.
 
-- **App shell:** sign-in with the website account, language, theme, the Askolar look, Home with a door per product and a role-aware second card, the web preview in a phone frame, the Android debug build, the iPhone build check on GitHub. *(done)*
-- **Student day:** to do, hand in a written answer, marked, join a class with a code, lectures this week and asking a question, the school calendar, my attendance, report cards. *(done)*
-- **Exams:** list, rules, answer one question at a time with a timer, hand in, result and review; the database grades and keeps answer keys hidden until allowed. *(built and tested, 86 Flutter tests; uncommitted)*
-- **Compete:** list (open, soon, results, mine), entering alone, teams, team codes, leaderboards for people, teams and schools, my entries and prizes. Quizzes and lab results open the website. *(done)*
-- **Parents:** a Family tab with linked children, 30 days of attendance, report cards, classes, exams, a family code to link a child. *(done)*
-- **Teachers:** a Teach tab with classes and codes, work waiting for a mark, give a mark and a comment, exam results. *(done)*
-- **Labs:** the list of all 29, with 11 that run in the app. *(done)*
-- **Books:** the offline library with bookmarks. *(done)*
-- **Notifications:** an in-app list with unread count and mark as read. *(done)*
-- **Capacitor trial** (`capacitor/`): the website packaged as an app, with its own native-feel layer. *(committed; not yet tried on a phone)*
+Companion documents: `docs/connected-journeys.md` (eight journeys, step by step, with what is missing), `docs/device-split.md` (N, Q or B for each product), `docs/session-handoff.md` (the one sign-in).
 
-## Decisions I need before Phase 1 starts
+**Status words:** done = built, tested and pushed; built = built and tested here but not tried on a phone or a live project; open = not started. Sizes are rough guesses for planning, not promises: S is about a day of focused work, M a few days, L a couple of weeks, and live testing can add time.
 
-- **D1, the shell.** The "one sign-in everywhere" and "links that open the right place" jobs are very different in a Flutter shell (the app must pass a session into website pages and keep a route table in step) and in the Capacitor shell (the app *is* the website, so the sign-in, the routes and every page are shared for free; native screens would be added only where a phone needs them). **My recommendation:** build the shared pieces on the website side first (routes, notifications, "Next up", search, handoff links), because both shells use them; run the Capacitor trial on a real Android phone and an iPhone in parallel; decide the shell by what that shows. If you choose Flutter regardless, Phase 1 includes the session handoff below.
-- **D2, under-18 tutor booking.** Today a student of any age can send an online request straight to a tutor. Proposal: under 18 (from `profiles.age_band`) goes to a parent first; the tutor sees it only after the parent approves.
-- **D3, one person with several roles.** All database rules read one role per account. A true multi-role account touches every policy. Proposal: Phase 1 ships the switcher for **a parent's children** and for **linked accounts on one device**; real multi-role gets its own design review before any migration.
-- **D4, session handoff design** (Flutter shell only): see the sketch below.
-- **D5, email.** "Send to my computer" can always go to the person's notifications. Email needs a sending service from you (there is none today besides sign-in email).
-- **D6, who sends push.** A Netlify function or a Supabase Edge Function. Needs the Firebase and Apple accounts either way.
-- **D7, tutor fees.** Payments exist for tutor courses only. A fee per one-to-one session is a new product decision (price, refunds, who may charge).
+## Where we are (24 December 2026)
 
-## The connection layer (Phase 1)
+| Measure | Now |
+|---|---|
+| Website routes (the route table) | 78 |
+| ...that open a native screen in the app | 35 (Learn 16, Labs 6, Account 3, Compete 3, Competition 3, Books 2, Home 1, Notifications 1) |
+| ...that open the website page inside the app | 43 (all of them reachable; signed in once the one sign-in is on a phone) |
+| Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
+| Flutter tests | 118, and `flutter analyze` is clean |
+| Checks on GitHub | Mobile app (Flutter tests and the unsigned iPhone build): passing. Capacitor trial: passing. Database job: passing. Site in the browser: the last completed run (`79f88c4`) passed; the run for the latest push was still going when this was written |
+| Tried on a real phone | **no** |
+| Tried against a live Supabase project | **no** (everything is tested with fakes and the demo data) |
 
-1. **One sign-in everywhere.** *(built and tested with fakes, not yet tried on a phone or against a project: `docs/session-handoff.md`)* Flutter shell: the app already holds the session. Sketch for review (D4): the page inside the app gets the session by the app setting it in the page's own storage before the page starts, only for the Askolar address (checked on every navigation), never in a URL, removed on sign-out. Risk: the app and the page would hold the same refresh token, and Supabase rotates it, so one side's copy can go stale and sign the person out. Mitigation: the page owns refreshing while it is open, and the app takes the newest copy back when it closes. Alternative: a single-use code, exchanged by a Netlify function for a session, valid for about a minute, bound to the person and the target page; safer in logs, more moving parts. Capacitor shell: not needed.
-2. **Links that open the right place.** One route table (a JSON file read by the website and copied into the app, the same way `sims.json` is). Android App Links and iPhone Universal Links need `/.well-known` files on the site and your signing details. Notification links stay website `#...` routes, which the table maps to a native screen when there is one.
-3. **One notification system.** Add per-person language (`profiles.lang`), templates with parameters so each device renders in the reader's language, per-kind settings, and device tokens for push. Every product writes through `notify()`.
-4. **"Next up".** One database function, `next_up()`, returns the few things this person should do next: a hand-in due, a booking to approve, an exam open, a round starting, attendance to take. Rules per role come from the existing tables under their policies. The app's Home and the website's home both call it.
-5. **Hand off to a big screen.** `send_to_my_computer(link)` writes a notification to the person themselves; a big-screen page can show a QR code that opens the same page on the phone. Computer sign-in by QR is **not** proposed here.
-6. **One person, several roles.** Per D3.
-7. **Shared search.** `search_all(query, kinds, limit)` over tutors, tutor courses, competitions, books, schools and clubs; only public rows; same results on both.
-8. **Payments.** One pay flow on the website; the app opens it and reopens at the right screen. Chapa is already a provider in `pay.mjs`. I will check Chapa's current documentation for the local mobile-money methods its checkout offers before promising any; telebirr directly would be a separate integration needing your merchant account.
-9. **Sharing.** Share a tutor, a competition, a course or a certificate as a link through the phone's share sheet.
+**Built and tested (all pushed):**
+- **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Askolar look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
+- **Connected to Supabase:** the app reads the website's public settings, so a plain build is connected; Account shows whether it is.
+- **One sign-in (built):** website pages inside the app are given the login (access token only, own address only). Not yet tried on a phone.
+- **Links:** one route table shared by the website and the app; website links, notification links and `askolar://` links open the right place.
+- **Student day:** to do, hand in a written answer, marks, join a class with a code, lectures this week and asking a question, the school calendar, my attendance, report cards, exams (list, rules, one question at a time with a timer, result and review).
+- **Compete:** list (open, soon, results, mine), enter alone, teams and team codes, leaderboards for people, teams and schools, my entries and prizes. Quizzes and lab results open the website.
+- **Parents:** linked children, 30 days of attendance, report cards, classes, exams, a family code to link a child.
+- **Teachers:** classes with their codes, work waiting for a mark, give a mark and a comment, exam results.
+- **Labs:** the list of all 29, 11 of them running in the app. **Books:** the offline library with bookmarks. **Notifications:** an in-app list with an unread count.
+- **Capacitor trial** (`capacitor/`): the website packaged as an app with a native feel. D1 keeps it as a fallback; it is not shipped.
 
-## Phases (stop after each, with screenshots at 380 px, tablet and desktop, light and dark)
+## Decisions (settled)
 
-1. **Connection layer.** The nine items above; Home on the app and on the website both show "Next up". *(links done and pushed; the role-based phone bar done and tested, uncommitted; the rest open)*
-2. **Tutors**, phone-native for students and parents, and journey 1 up to the booking: search, filters, profile with intro video, reviews, chat, request with the parent step, weak-spot hints. *(open)*
-3. **Parents:** children (done), attendance (done), marks, report cards (done), approvals, fees, school notices; journeys 2, 4 and 6. *(partly done)*
-4. **Compete, finished:** team management, native quiz rounds, results, certificates and sharing; journey 5. *(partly done)*
-5. **Student day, finished:** exams (built), marks, lecture progress and notes, courses and lessons, **hand in by photo**, portfolio and certificates; journey 3. *(partly done)*
-6. **Quick jobs:** teachers (attendance, marking, notices, lecture questions), tutors (requests, chat, timetable, earnings, a short lesson from the camera), school admins, judges; journeys 7 and 8. *(Teach tab done)*
-7. **Big-screen products bridged:** the lab list with results and a phone flag, Tutor Studio and Lecture Hall as view, record and publish, every big-screen page reachable with the handoff. *(lab list done)*
-8. **The phone's strengths and release:** push live, offline lessons, low-data mode, store listings, privacy page, signing, the Android release, the iPhone build. *(open)*
+- **D1, the shell:** Flutter stays the app. The Capacitor trial stays in its folder as a fallback and is not shipped.
+- **D2, under-18 tutor requests:** a child's request goes to the linked parent first; the tutor sees nothing (no name, no message, no contact) until the parent approves. With no linked parent the request waits and the app helps them link one. Adults book directly. In-person requests still need a parent account. Enforced in the database (row-level security and functions) with SQL tests that prove a tutor cannot read an unapproved request.
+- **D3, several roles:** Phase 1 builds only the parent's child switcher and the linked-account switcher. A design note (`docs/multi-role-design.md`) is written and I **stop for your review before touching any rule**.
+- **D4, session handoff:** option A (built). Option B, a single-use code for the phone's own browser, stays written down for later. One change from the brief: the page gets no refresh token (see `docs/session-handoff.md`).
+- **D5, email:** not now. "Open on a computer" goes to the person's own notifications; a clear place is left for an email provider.
+- **D6, push:** a Supabase Edge Function fed by an outbox table that new notifications are added to, behind a switch that is off, so push needs only your Firebase and Apple keys. Each person's language is stored, and a notification is rendered in it when it is read, not when it is written.
+- **D7, session fees:** yes, in Phase 2: tutor sessions and a timetable (request, approved, scheduled sessions, done, fee), the fee recorded per session and paid through the existing pay function. No new payment provider until you confirm Chapa or telebirr after I check their current documentation.
+- **Left out on purpose:** signing a computer in by scanning a QR code with the phone (needs a security design first) and telebirr (later).
 
-Each phase is done when its journeys work end to end in demo mode and in a staging project, the names and order match the website, and `flutter analyze`, `flutter test`, the SQL tests and the website's browser tests pass.
+## The route to the end: phases, each ending in a stop
+
+A phase is **done** only when: its journeys work end to end in demo mode (and in a staging project once you provide one), the names and order match the website, the screenshots are taken (phone at 380 px, tablet, desktop, light and dark), and `flutter analyze`, `flutter test`, the SQL tests and the website's browser tests pass. Every database change is a new migration file with SQL tests, **applied by you**, never by me on a live project. After each phase I stop for your review.
+
+| # | Phase | Size | Status |
+|---|---|---|---|
+| 0 | Foundation: shell, look, bar, student day, Compete, parents, teachers, Labs 11/29, Books, exams | | **done** |
+| 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **in progress** (a, b and the bar done; c to g open) |
+| 2 | Tutors, native, with the parent step, sessions and fees | L | open |
+| 3 | Parents, finished: marks, approvals, fees, school notices | M | open |
+| 4 | Compete, finished: native quiz rounds, team management, certificates | M | open |
+| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | open |
+| 6 | Quick jobs: teachers, tutors, school admins, judges | L | open |
+| 7 | Big-screen products bridged, and the remaining 18 labs | L | open |
+| 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | open |
+
+### Phase 1: the connection layer *(in progress)*
+
+Small commits, one part at a time, pushed after each when the tests pass. Demo mode shows every new piece working with demo data.
+
+| Part | What | Status |
+|---|---|---|
+| a | Links that open the right place: one route table for the website and the app | **done** |
+| bar | The role-based bottom bar on the phone and the website's phone view, bell, badges, labels in three languages | **done** |
+| b | One sign-in, and the app connected to Supabase through the website's own settings | **built** (not tried on a phone or a live project) |
+| c | Notifications and settings: `profiles.lang`, templates rendered in the reader's language, per-kind settings, device tokens, the push outbox and Edge Function behind an off switch, `send_to_my_computer` | open (migrations for you to apply) |
+| d | "Next up": `next_up()`, on the app's Home and the website's home, and the badge counts | open (a migration) |
+| e | The parent's child switcher and the linked-account switcher, and `docs/multi-role-design.md`. **Stop for your review before any rule changes** | open |
+| f | Shared search: `search_all` over tutors, tutor courses, competitions, books, schools and clubs; public rows only | open (a migration) |
+| g | Sharing: a tutor, a competition, a course or a certificate as a link through the phone's share sheet | open |
+
+**Exit:** screenshots, test counts, the list of migrations for you to apply, and the taps before and after for journeys 4 and 6.
+
+### Phase 2: Tutors (journeys 1 and 7)
+
+- **Native for students and parents:** search and filters, tutor profile with intro video, reviews, the request with the parent step (D2), chat, weak-spot hints from marks, and the booking up to payment.
+- **Sessions and fees (D7):** `tutor_sessions`, a timetable, reminders, a fee per session paid through the existing pay function, with the app reopening at the right screen after payment.
+- **Database:** `request_tutor` change (status `awaiting_guardian`), `decide_tutor_request()`, `tutor_mark_shares` (off by default), `tutor_sessions`, `weak_spots()`, `suggest_tutors()`, a reminder scheduler, intro-video limits. SQL tests prove a tutor cannot read an unapproved request.
+- **Website side:** the same parent-approval step on the website's tutor pages, so both agree.
+- **Exit:** journey 1 and the parent half of journey 6 work in demo mode; tutor-side screens come in Phase 6.
+
+### Phase 3: Parents, finished (journeys 2, 4 and 6)
+
+- Marks as they arrive, tutor-request approvals, fee payments, and school notices with read receipts.
+- **Database:** a guardian call in the marking trigger, `child_marks(student)`, a notification trigger for school notices (none today), `notice_reads` and `notice_read_counts()`.
+- **Exit:** a new family can link a child, approve a tutor, pay, and read a school notice, all in the app.
+
+### Phase 4: Compete, finished (journey 5)
+
+- Native quiz rounds (answers checked on the server, the answer key never sent), team management (confirm members, leave a team), results and certificates as a share-able screen.
+- **Database:** `team_suggestions(competition)`, team leave and confirm functions. Quiz and lab rounds keep the exam-style rules the arena already has.
+- **Exit:** from a poster's QR code to a certificate, on the phone.
+
+### Phase 5: The student day, finished (journey 3)
+
+- **Hand in text and a photo of paper work** (private bucket with rules for the owner, the class teacher and a linked parent; size and type limits), lecture notes and progress, courses and lessons, portfolio and certificates.
+- **Labs save a result to the course**, not only completion (`lab_results`), so a lecture can send a student to a lab and back with the result.
+- **Database:** `submissions.attachments` and the bucket, `lab_results` and a teacher view of them (the lecture-to-lab link already exists: `lessons.lab_id`).
+- **Exit:** journey 3 end to end in demo mode.
+
+### Phase 6: Quick jobs (journeys 7 and 8)
+
+- **Teachers:** attendance in two taps (`save_attendance` exists), marking as its own native tab, post a notice, answer a lecture question.
+- **Tutors:** requests (accept or decline), chat, timetable, earnings, record a short lesson from the camera and publish it.
+- **School admins:** approve people (`approve_school_request`), send a notice, today's attendance.
+- **Judges:** score an entry.
+- **Database:** `attendance_today(school)`, a timetable read (to check), short-lesson buckets with limits.
+- **Exit:** journeys 7 and 8 work on a phone.
+
+### Phase 7: Big-screen products bridged, and the other 18 labs
+
+- Every big-screen page (Tutor Studio, Lecture Hall writing, exam and quiz building, school setup, report-card printing, running competitions, the Askolar team pages) opens in the app signed in, with the "best on a tablet or computer" note, "open on a computer" and the QR code that opens the page on the phone. Tutor Studio and Lecture Hall also get phone views: read, record, publish.
+- **Labs:** the 18 labs that are not native yet are sorted into three: ones that can be made native (a `phone` flag on each simulation), ones that stay on the website but are marked phone-friendly, and ones that need a tablet (cell explorer, circuit builder, CAD, calculus, optics, body explorer and others).
+- **Exit:** the route-table count shows every route reachable signed in, and the native share is reported against the plan above.
+
+### Phase 8: The phone's strengths and the release
+
+- **Push live** (Firebase for Android, Apple for iPhone, needs your keys), offline lessons, a low-data mode, app links and universal links for QR posters, a real app icon, store listings, signing, and the Android and iPhone release builds.
+- **Release steps:** R1 internal builds (APK and a TestFlight-style build); R2 a closed beta with real teachers and students on a staging project; R3 the store submission; R4 a staged roll-out.
+- **Things the stores will ask for that the website does not have today** (I searched the website code, its migrations and the route table and found none, so please check): a **privacy policy and terms page**, and a way to **delete your own account** from inside the app (Apple and Google both require this when an app lets people create accounts). Both need a website page and a migration, so they are planned here, not left to the end.
+- **Store-review risks to check against the stores' current rules before submitting:** the website offers Google sign-in, and Apple may require an equivalent sign-in option if the app offers any third-party sign-in (the app is username and password only, so this matters only if Google sign-in is added to it); and selling digital courses through a payment page opened from an iPhone app may be treated differently from paying a person for a tutoring session. I have not verified either, so they are risks, not conclusions.
+- **Child safety and privacy** stay as on the website: other students show as first name and initial, and the database enforces access.
+
+## The connection layer, in detail (Phase 1)
+
+1. **One sign-in everywhere.** *Built; see `docs/session-handoff.md`.* The app writes the person's login into the page's own storage, only for our own https address, never in a URL, without the refresh token, renewed while a page is open and cleared on sign-out. Not yet tried on a phone or against a project.
+2. **Links that open the right place.** *Done.* One route table (`tools/routes.json`, a copy in the app). Android App Links and iPhone Universal Links need `/.well-known` files on the site and your signing details, which come with Phase 8. Notification links stay website `#...` routes, which the table maps to a native screen when there is one.
+3. **One notification system.** *Open (part c).* Per-person language (`profiles.lang`), templates with parameters so each device renders in the reader's language, per-kind settings, device tokens for push, and the push outbox. Every product writes through `notify()`.
+4. **"Next up".** *Open (part d).* One database function, `next_up()`, returns the few things this person should do next: a hand-in due, a booking to approve, an exam open, a round starting, attendance to take. Rules per role come from the existing tables under their policies. The app's Home and the website's home both call it.
+5. **Hand off to a big screen.** *Open (part c).* `send_to_my_computer(link)` writes a notification to the person themselves; a big-screen page can show a QR code that opens the same page on the phone. Computer sign-in by QR is **not** proposed here.
+6. **One person, several roles.** *Open (part e).* Per D3.
+7. **Shared search.** *Open (part f).* `search_all(query, kinds, limit)` over tutors, tutor courses, competitions, books, schools and clubs; only public rows; same results on both.
+8. **Payments.** *Phase 2.* One pay flow on the website; the app opens it and reopens at the right screen. Chapa is already a provider in `pay.mjs`. I will check Chapa's current documentation for the local mobile-money methods its checkout offers before promising any; telebirr directly would be a separate integration needing your merchant account.
+9. **Sharing.** *Open (part g).* Share a tutor, a competition, a course or a certificate as a link through the phone's share sheet.
+
+## Final state by product (the parity checklist)
+
+N native, Q quick job, B big screen opened from the app signed in. "Now" is what exists today.
+
+| Product | Final | Now | Phase |
+|---|---|---|---|
+| Home and the bar | N | N | done |
+| Sign-in, language, theme, settings | N | N (settings screens for notifications: open) | 0, 1c |
+| Notifications | N | N list; no push, no settings | 1c, 8 |
+| Learn: to do, marks, lectures, calendar, attendance, report cards, classes, exams | N | N | done |
+| Learn: hand in a photo, lecture notes and progress, courses and lessons, portfolio | N | W (website) | 5 |
+| Labs (29) | N for the phone-friendly ones, B for the rest | 11 N, 18 W | 7 |
+| Books and the exam library | N | N | done |
+| Tutors (search, profile, request, chat, sessions, fees) | N | W | 2 |
+| Tutor's own work (requests, timetable, earnings, short lessons) | Q | W | 6 |
+| Tutor Studio (build courses) | B, with a phone view | W | 7 |
+| Compete (list, enter, teams, leaderboards) | N | N | done |
+| Compete (quiz rounds, team management, certificates) | N | W | 4 |
+| Running competitions, judging | B (score an entry: Q) | W | 6, 7 |
+| Parents (children, attendance, report cards, exams) | N | N | done |
+| Parents (marks, approvals, fees, notices) | N | W | 3 |
+| Teachers: classes, marking, exam results | N / Q | N (marking as its own tab: W) | 6 |
+| Teachers: attendance, notices, lecture questions | Q | W | 6 |
+| Lecture Hall writing, exam and quiz building | B | W | 7 |
+| School admin: approvals, notices, today's attendance | Q | W | 6 |
+| School setup, terms, sections, timetables, report-card printing | B | W | 7 |
+| Schools, public pages | N | W | 7 |
+| Explore (clubs, community posts, stories) | N to read and post short text; B to manage | W | 7 |
+| Certificates | N view and share | W | 4, 5 |
+| Askolar team pages | B | W | 7 |
+| Search, sharing, Next up | N | none | 1d, 1f, 1g |
 
 ## Database needs (all new migration files with SQL tests; none applied by me)
 
@@ -82,3 +205,4 @@ Website-only, no database: a `phone` flag on each simulation, the shared route t
 - The **app icon** artwork (there is a placeholder made from the website's mark).
 - The **payment provider** choice, its account and its terms; an **email service** if you want email handoff.
 - A **native speaker's review** of the Amharic and Afaan Oromoo text.
+- A **privacy policy and terms page**, and a decision on how people **delete their own account**, before any store submission (see Phase 8).
