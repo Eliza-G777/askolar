@@ -286,9 +286,9 @@ class _CompetePageState extends State<CompetePage> {
     final mine = _all.where((c) => c.joined).toList();
     Widget body;
     if (_loading) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Loading();
     } else if (_failed) {
-      body = Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_s.t('compLoadError')), const SizedBox(height: 8), FilledButton(onPressed: _load, child: Text(_s.t('retry')))]));
+      body = LoadError(text: _s.t('compLoadError'), again: _s.t('retry'), onRetry: _load);
     } else if (_view == _CView.mine) {
       body = ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
         Text(_s.t('compMyEntries'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
@@ -546,9 +546,9 @@ class _BoardPageState extends State<BoardPage> {
       body: FutureBuilder<CompBoard>(
         future: _f,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const Loading();
           if (snap.hasError || snap.data == null) {
-            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_s.t('compLoadError')), const SizedBox(height: 8), FilledButton(onPressed: () => setState(() => _f = widget.source.board(widget.comp.id)), child: Text(_s.t('retry')))]));
+            return LoadError(text: _s.t('compLoadError'), again: _s.t('retry'), onRetry: () => setState(() => _f = widget.source.board(widget.comp.id)));
           }
           final b = snap.data!;
           final rows = switch (_v) { _BView.people => b.people, _BView.teams => b.teams, _BView.schools => b.schools };

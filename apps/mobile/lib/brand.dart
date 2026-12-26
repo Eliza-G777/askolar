@@ -263,3 +263,64 @@ class Register extends StatelessWidget {
     );
   }
 }
+
+/// What a list looks like while it is on its way: quiet rows in the shape of what comes,
+/// so the screen does not jump when it arrives. Still on purpose (cheap phones).
+class Loading extends StatelessWidget {
+  const Loading({super.key, this.rows = 4});
+  final int rows;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ink = theme.colorScheme.onSurface.withValues(alpha: .08);
+    Widget bar(double width, double height) => FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: width,
+          child: Container(height: height, decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(4))),
+        );
+    return Semantics(
+      label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(children: [
+          for (var i = 0; i < rows; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: theme.cardTheme.color ?? theme.colorScheme.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: edgeOf(theme.brightness))),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(children: [
+                    Container(width: 40, height: 40, decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(10))),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(children: [bar(i.isEven ? .7 : .55, 12), const SizedBox(height: 8), bar(i.isEven ? .45 : .65, 10)])),
+                  ]),
+                ),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Something did not load: what happened, and the one thing to do about it.
+class LoadError extends StatelessWidget {
+  const LoadError({super.key, required this.text, required this.again, required this.onRetry});
+  final String text, again;
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.cloud_off_outlined, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            const SizedBox(height: 12),
+            Text(text, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: Text(again)),
+          ]),
+        ),
+      );
+}

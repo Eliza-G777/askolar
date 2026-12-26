@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../models.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote;
@@ -37,8 +38,8 @@ class _CoursePageState extends State<CoursePage> {
         FutureBuilder<List<CourseWeek>>(
           future: _data,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
-            if (snap.hasError) return Column(children: [EmptyNote(s.t('courseLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
+            if (snap.connectionState != ConnectionState.done) return const Loading();
+            if (snap.hasError) return LoadError(text: s.t('courseLoadError'), again: s.t('retry'), onRetry: _reload);
             final weeks = snap.data!;
             if (weeks.isEmpty) return EmptyNote(s.t('noLessons'));
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

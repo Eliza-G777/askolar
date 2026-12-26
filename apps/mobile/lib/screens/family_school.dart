@@ -58,7 +58,7 @@ class _SchoolTabState extends State<SchoolTab> {
         FutureBuilder<FamilySchool?>(
           future: _data,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (snap.connectionState != ConnectionState.done) return const Loading();
             if (snap.hasError) return Column(children: [EmptyNote(s.t('familyLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
             final data = snap.data;
             if (data == null) {

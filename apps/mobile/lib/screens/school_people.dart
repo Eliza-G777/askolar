@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
@@ -103,7 +104,7 @@ class _PeopleTabState extends State<PeopleTab> {
     return FutureBuilder<(List<SchoolPerson>, String?)>(
       future: _data,
       builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+        if (snap.connectionState != ConnectionState.done) return const Loading();
         if (snap.hasError) {
           return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [EmptyNote(s.t('peopleLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]));
         }

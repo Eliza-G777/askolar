@@ -144,8 +144,8 @@ class _TeacherTabState extends State<TeacherTab> {
         FutureBuilder<TeacherData>(
           future: _data,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
-            if (snap.hasError) return Column(children: [EmptyNote(s.t('teachLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
+            if (snap.connectionState != ConnectionState.done) return const Loading();
+            if (snap.hasError) return LoadError(text: s.t('teachLoadError'), again: s.t('retry'), onRetry: _reload);
             final d = snap.data!;
             final waiting = [
               _Title(s.t('toMarkTitle')),

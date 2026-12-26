@@ -91,9 +91,9 @@ class _FamilyTabState extends State<FamilyTab> {
         FutureBuilder<List<Child>>(
           future: _kids,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (snap.connectionState != ConnectionState.done) return const Loading();
             if (snap.hasError) {
-              return Column(children: [EmptyNote(s.t('familyLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
+              return LoadError(text: s.t('familyLoadError'), again: s.t('retry'), onRetry: _reload);
             }
             final kids = snap.data ?? const [];
             _known = kids;
@@ -144,12 +144,9 @@ class _PaymentsPageState extends State<PaymentsPage> {
       body: FutureBuilder<List<Payment>>(
         future: _list,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const Loading();
           if (snap.hasError) {
-            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(s.t('familyLoadError')),
-              TextButton(onPressed: () => setState(() { _list = widget.source.payments(); }), child: Text(s.t('retry'))),
-            ]));
+            return LoadError(text: s.t('familyLoadError'), again: s.t('retry'), onRetry: () => setState(() { _list = widget.source.payments(); }));
           }
           final all = snap.data ?? const [];
           return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
@@ -288,7 +285,7 @@ class _ChildPageState extends State<ChildPage> {
       body: FutureBuilder<ChildOverview>(
         future: _o,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const Loading();
           if (snap.hasError) {
             return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(s.t('familyLoadError')),

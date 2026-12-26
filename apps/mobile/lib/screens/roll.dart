@@ -236,7 +236,7 @@ class _RollPageState extends State<RollPage> {
         ]),
       );
     } else if (sections == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Loading();
     } else {
       final other = _day != _today && _day != _yesterday;
       body = ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
@@ -263,7 +263,7 @@ class _RollPageState extends State<RollPage> {
           },
         ),
         if (_loading)
-          const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+          const Loading()
         else if (_rows.isEmpty)
           EmptyNote(s.t('rollNoStudents'))
         else ...[

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
@@ -105,7 +106,7 @@ class _NoticesTabState extends State<NoticesTab> {
           FutureBuilder<(List<SchoolNotice>, List<SchoolEvent>)>(
             future: _data,
             builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+              if (snap.connectionState != ConnectionState.done) return const Loading();
               if (snap.hasError) return Column(children: [EmptyNote(s.t('noticeLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
               final (list, events) = snap.data!;
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

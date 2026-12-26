@@ -20,6 +20,10 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - "Download my data" in account settings saves one file with what Askolar keeps about you. The phone app links to it and shows the data to copy.
 - Teachers get an "Early warnings" list of their own students, and school admins get one for their school. Each row says why: attendance under 80% (over at least five days of the last 30), two or more assignments overdue in the last 120 days, or the last three marks at least 15 points below the three before. The database decides who may see what. Both are in English, Amharic and Afaan Oromoo.
 
+**Smoother moving around (phone app, no database change).**
+- A loading list shows the shape of what is coming instead of a spinner, and every screen that fails to load says so the same way, with "Try again".
+- Tapping the place you are already in goes back to its top.
+
 **Safe running (tools for the owner, no database change).**
 - The owner can back up the database and stored files, restore them into a new project, and build a staging copy from the migrations. Restore and staging refuse the live project and databases with real accounts.
 - Added a release and rollback checklist, a read-only health check (run by hand), four ready-made SQL questions for the Supabase editor, and a cost-per-student estimate. See `docs/ops/`.

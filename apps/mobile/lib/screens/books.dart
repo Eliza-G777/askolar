@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../brand.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
@@ -29,7 +30,7 @@ class BooksTab extends StatefulWidget {
 }
 
 class _BooksTabState extends State<BooksTab> {
-  late final Future<List<Book>> _load = widget.source.load();
+  late Future<List<Book>> _load = widget.source.load();
   final _scroll = ScrollController();
   final _showTop = ValueNotifier<bool>(false);
   final _shelfKeys = <String, GlobalKey>{};
@@ -75,7 +76,8 @@ class _BooksTabState extends State<BooksTab> {
       builder: (context, _) => FutureBuilder<List<Book>>(
         future: _load,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const Loading();
+          if (snap.hasError) return LoadError(text: s.t('loadError'), again: s.t('retry'), onRetry: () => setState(() { _load = widget.source.load(); }));
           final all = snap.data ?? const <Book>[];
           final grades = {for (final b in all) if (RegExp(r'^\d+$').hasMatch(b.grade)) b.grade}.toList()..sort((a, b) => int.parse(a).compareTo(int.parse(b)));
           var list = filterBooks(all, kind: _kind, subject: _subject, grade: _grade, query: _q);

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../sims.dart';
 import '../state.dart';
 import 'sims_more.dart';
@@ -81,7 +82,7 @@ class _LabsTabState extends State<LabsTab> {
               ]),
             ),
             const SizedBox(height: 8),
-            if (snap.connectionState != ConnectionState.done) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+            if (snap.connectionState != ConnectionState.done) const Loading(),
             if (snap.connectionState == ConnectionState.done && shown.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(_s.t('noMatch'), textAlign: TextAlign.center))),
             for (final x in shown) _SimCard(state: _s, sim: x, onTap: () => _open(x)),
             const SizedBox(height: 8),

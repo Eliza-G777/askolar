@@ -184,10 +184,24 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 
   void _go(int i) {
-    if (i == _tab) return;
+    if (i == _tab) return _toTop(i);
     HapticFeedback.selectionClick();
     setState(() { _tab = i; _visited.add(i); });
     _fade.forward(from: 0);
+  }
+
+  final _places = <String, GlobalKey>{};
+
+  /// Tapping the place you are already in goes back to its top, as phone apps do.
+  void _toTop(int i) {
+    void visit(Element e) {
+      if (e case StatefulElement(state: final ScrollableState sc) when sc.position.axis == Axis.vertical && sc.position.hasPixels && sc.position.pixels > 0) {
+        sc.position.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      }
+      e.visitChildElements(visit);
+    }
+
+    (_places[_items[i].key]?.currentContext as Element?)?.visitChildElements(visit);
   }
 
   int _indexOf(String key) => _items.indexWhere((b) => b.key == key || (key == 'account' && b.kind == BarKind.account));
@@ -430,7 +444,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
             Expanded(
               child: FadeTransition(
                 opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
-                child: IndexedStack(index: _tab, children: [for (var i = 0; i < _items.length; i++) _body(_items[i], i)]),
+                child: IndexedStack(index: _tab, children: [for (var i = 0; i < _items.length; i++) KeyedSubtree(key: _places.putIfAbsent(_items[i].key, GlobalKey.new), child: _body(_items[i], i))]),
               ),
             ),
           ]),

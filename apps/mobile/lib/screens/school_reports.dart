@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
@@ -70,7 +71,7 @@ class _ReportsTabState extends State<ReportsTab> {
           FutureBuilder<(List<RollSection>, Map<String, Map<String, int>>)>(
             future: _data,
             builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+              if (snap.connectionState != ConnectionState.done) return const Loading();
               if (snap.hasError) return Column(children: [EmptyNote(s.t('rollLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
               final (sections, counts) = snap.data!;
               if (sections.isEmpty) return EmptyNote(s.t('rollNoSections'));

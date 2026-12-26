@@ -160,7 +160,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
         FutureBuilder<List<Lecture>>(
           future: _data,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (snap.connectionState != ConnectionState.done) return const Loading();
             if (snap.hasError) return Column(children: [EmptyNote(s.t('scheduleLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]);
             final list = snap.data!;
             if (list.isEmpty) return EmptyNote(s.t('scheduleNone'));

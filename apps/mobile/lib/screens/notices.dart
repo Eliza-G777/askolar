@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
@@ -101,7 +102,7 @@ class _NoticesPageState extends State<NoticesPage> {
         child: FutureBuilder<List<AppNotice>>(
           future: _items,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+            if (snap.connectionState != ConnectionState.done) return const Loading();
             if (snap.hasError) return Center(child: Text(s.t('loadError')));
             final list = snap.data ?? const [];
             if (list.isEmpty) return Center(child: Text(s.t('noNotifications'), style: tt.bodyLarge));

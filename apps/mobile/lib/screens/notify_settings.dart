@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../brand.dart';
 import '../models.dart';
 import '../state.dart';
 import 'notices.dart' show whoFor;
@@ -51,7 +52,7 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
             : FutureBuilder<NotifyPrefs>(
                 future: _load,
                 builder: (context, snap) {
-                  if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+                  if (snap.connectionState != ConnectionState.done) return const Loading();
                   if (snap.hasError) return Center(child: Text(s.t('loadError')));
                   final prefs = _cur ??= snap.data!;
                   return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [

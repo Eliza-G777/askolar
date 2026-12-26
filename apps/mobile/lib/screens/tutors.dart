@@ -203,9 +203,9 @@ class _TutorsTabState extends State<TutorsTab> {
             ),
           const SizedBox(height: 4),
           if (_loading)
-            const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+            const Loading()
           else if (_failed)
-            _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load)
+            LoadError(text: s.t('tuLoadError'), again: s.t('retry'), onRetry: _load)
           else if (shown.isEmpty)
             Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuNone'), textAlign: TextAlign.center)))
           else
@@ -215,17 +215,6 @@ class _TutorsTabState extends State<TutorsTab> {
       ),
     );
   }
-}
-
-class _Retry extends StatelessWidget {
-  const _Retry({required this.text, required this.again, required this.onPressed});
-  final String text, again;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(children: [Text(text, textAlign: TextAlign.center), const SizedBox(height: 8), FilledButton(onPressed: onPressed, child: Text(again))]),
-      );
 }
 
 class _Avatar extends StatelessWidget {
@@ -362,9 +351,9 @@ class _TutorPageState extends State<TutorPage> {
       ),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Loading()
             : _failed
-                ? Center(child: _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load))
+                ? LoadError(text: s.t('tuLoadError'), again: s.t('retry'), onRetry: _load)
                 : t == null
                     // a shared link to a tutor who has since stopped, or a mistyped one
                     ? Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(s.t('tuNotListed'), textAlign: TextAlign.center)))
@@ -682,9 +671,9 @@ class _RequestsPageState extends State<RequestsPage> {
       appBar: AppBar(title: Text(s.t('tuMine'))),
       body: SafeArea(
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Loading()
             : _failed
-                ? Center(child: _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load))
+                ? LoadError(text: s.t('tuLoadError'), again: s.t('retry'), onRetry: _load)
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
@@ -817,9 +806,9 @@ class _ThreadPageState extends State<ThreadPage> {
         child: Column(children: [
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Loading()
                 : _failed
-                    ? Center(child: _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: _load))
+                    ? LoadError(text: s.t('tuLoadError'), again: s.t('retry'), onRetry: _load)
                     : _all.isEmpty
                         ? Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(s.t('tuSayHello'), textAlign: TextAlign.center)))
                         : ListView(
@@ -1004,9 +993,9 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
         ]),
         const SizedBox(height: 10),
         if (loading)
-          const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+          const Loading()
         else if (failed)
-          _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: loadInbox)
+          LoadError(text: s.t('tuLoadError'), again: s.t('retry'), onRetry: loadInbox)
         else if (shown.isEmpty)
           Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t(_show == 'requested' ? 'tuNoNew' : _show == 'accepted' ? 'tuNoActive' : 'tuNoClosed'), textAlign: TextAlign.center, style: tt.bodyLarge)))
         else
@@ -1103,9 +1092,9 @@ class _TutorChatsTabState extends State<TutorChatsTab> with _TutorInbox<TutorCha
         if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: SmallChip(s.t('sample'), color: _goldInk)),
         const SizedBox(height: 8),
         if (loading)
-          const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+          const Loading()
         else if (failed)
-          _Retry(text: s.t('tuLoadError'), again: s.t('retry'), onPressed: loadInbox)
+          LoadError(text: s.t('tuLoadError'), again: s.t('retry'), onRetry: loadInbox)
         else if (chats.isEmpty)
           Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuMsgNone'), textAlign: TextAlign.center, style: tt.bodyLarge)))
         else

@@ -227,7 +227,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
         Widget group(List<_View> g, _View cur) => gate ?? FutureBuilder<SchoolWork>(
               future: _load,
               builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+                if (snap.connectionState != ConnectionState.done) return const Loading();
                 if (snap.hasError || snap.data == null) {
                   return _Prompt(icon: Icons.cloud_off_outlined, text: s.t('loadError'), button: s.t('retry'), onTap: _refresh);
                 }
@@ -1037,7 +1037,7 @@ class ReportSheet extends StatelessWidget {
       child: FutureBuilder<ReportCardData?>(
         future: load(),
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 220, child: Center(child: CircularProgressIndicator()));
+          if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 220, child: Loading(rows: 2));
           final r = snap.data;
           if (snap.hasError || r == null) return SizedBox(height: 200, child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(state.t('reportError'), textAlign: TextAlign.center))));
           Widget pill(String key, int n) {

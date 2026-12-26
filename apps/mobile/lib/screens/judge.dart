@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../brand.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
@@ -47,9 +48,9 @@ class _JudgePageState extends State<JudgePage> {
       body: FutureBuilder<(List<Criterion>, List<JudgeEntry>)>(
         future: _data,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const Loading();
           if (snap.hasError) {
-            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(s.t('teachLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]));
+            return LoadError(text: s.t('teachLoadError'), again: s.t('retry'), onRetry: _reload);
           }
           final (rubric, entries) = snap.data!;
           return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [

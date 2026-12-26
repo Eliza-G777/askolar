@@ -193,7 +193,7 @@ class _ExamPageState extends State<ExamPage> {
         ),
         body: SafeArea(child: switch (_phase) {
           _Phase.intro => _intro(context),
-          _Phase.loading || _Phase.submitting => const Center(child: CircularProgressIndicator()),
+          _Phase.loading || _Phase.submitting => const Loading(),
           _Phase.taking => _question(context),
           _Phase.result => _resultView(context),
         }),
