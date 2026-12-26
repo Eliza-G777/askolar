@@ -11,6 +11,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - The buttons and headings are in English, Amharic and Afaan Oromoo. The lesson text is in English, like the simulations.
 - A notebook is kept in the browser, under the signed-in person's own id; a visitor's is gone when the tab closes. Nothing new is sent to the server.
 - The first visit is no heavier: the lessons and their styles load when a lab page opens.
+- For teaching a class: count votes for each answer on the screen and then show what happens (not offered to students), and print a worksheet with the question, the steps and an empty table with that lab's own columns.
 - Three plainer labs are redrawn so the idea can be seen: pH is a beaker with its hydrogen and hydroxide ions and a dropper, Ohm's law shows the circuit with charge moving above the graph, and forces has a free-body diagram with clear labels and a person pushing.
 - The reaction mixer shows the two chemicals before they are mixed, the dice lab shows the two dice, molecules are big enough to count with their symbols, and the pendulum fills its space.
 - Fixed: a slider's value was sometimes drawn inside an avatar circle, and the unit circle's step button showed rating stars.

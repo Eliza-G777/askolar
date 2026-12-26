@@ -1,6 +1,6 @@
 /* The investigation beside every lab: predict, test, explain, with a data notebook that reads the lab's own controls
-   and readouts and draws the graph, classroom tools (pause, slow motion, hide the numbers, a pen), and a printable
-   report. It works from the page, so a new simulation gets it by adding a lesson in lab-lessons.js. Loaded only when a
+   and readouts and draws the graph, classroom tools (pause, slow motion, hide the numbers, a pen, a class vote), a printable
+   worksheet and report. It works from the page, so a new simulation gets it by adding a lesson in lab-lessons.js. Loaded only when a
    lab page is open; its styles come with it, so the first visit pays nothing. */
 (() => {
 const ui = STEM.ui, { E } = ui;
@@ -12,19 +12,22 @@ const TEXT = {
     book: 'Data notebook', empty: 'Set the lab the way you want it, then record. Change one thing and record again.', clear: 'Clear readings', sure: 'Remove every reading in this notebook?',
     csv: 'Download the table', across: 'Across', up: 'Up', graphNeed: 'Record two readings with different numbers to draw a graph.', next: 'Now explain it', say: 'Explain what happened. Use your readings as evidence.',
     check: 'Check my prediction', right: 'Your prediction was right.', wrong: 'Not what you predicted. That is how science moves.', answer: 'What happens', life: 'Where this matters', report: 'Print my report', toreport: 'Add to my lab report', added: 'Added to your lab report, below the lab',
-    none: 'You have not made a prediction yet.', pause: 'Pause', play: 'Play', slow: 'Slow motion', hide: 'Hide the numbers', show: 'Show the numbers', pen: 'Pen', wipe: 'Wipe the pen', tools: 'Lab tools', seen: 'Seen', yes: 'Yes', no: 'No', rname: 'lab report' },
+    none: 'You have not made a prediction yet.', pause: 'Pause', play: 'Play', slow: 'Slow motion', hide: 'Hide the numbers', show: 'Show the numbers', pen: 'Pen', wipe: 'Wipe the pen', tools: 'Lab tools', seen: 'Seen', yes: 'Yes', no: 'No', rname: 'lab report',
+    vote: 'Class vote', reveal: 'Show the answer', vclear: 'Clear votes', more: 'One more vote', less: 'One vote fewer', sheet: 'Print a worksheet', name: 'Name', date: 'Date' },
   am: { go: 'መርምር', predict: 'ገምት', test: 'ሞክር', explain: 'አብራራ', lock: 'ይህ የእኔ ግምት ነው', change: 'ግምቴን ልቀይር', mine: 'የእርስዎ ግምት',
     steps: 'ይህን ይሞክሩ', note: 'ምን አስተዋሉ? (አማራጭ)', record: 'ይህን ንባብ መዝግብ', recorded: 'ንባብ {n} ተመዝግቧል', full: 'ማስታወሻው 30 ንባቦች ይይዛል። መጀመሪያ ጥቂት ያጥፉ።',
     book: 'የመረጃ ማስታወሻ', empty: 'ቤተ ሙከራውን እንደሚፈልጉት ያዘጋጁና ይመዝግቡ። አንድ ነገር ቀይረው እንደገና ይመዝግቡ።', clear: 'ንባቦችን አጥፋ', sure: 'በዚህ ማስታወሻ ያሉት ንባቦች በሙሉ ይጥፉ?',
     csv: 'ሠንጠረዡን አውርድ', across: 'አግድም', up: 'ቁልቁል', graphNeed: 'ግራፍ ለመሳል የተለያዩ ቁጥሮች ያሏቸው ሁለት ንባቦች ይመዝግቡ።', next: 'አሁን ያብራሩ', say: 'ምን እንደተከሰተ ያብራሩ። ንባቦችዎን እንደ ማስረጃ ይጠቀሙ።',
     check: 'ግምቴን አረጋግጥ', right: 'ግምትዎ ትክክል ነበር።', wrong: 'ከገመቱት የተለየ ነው። ሳይንስ የሚያድገው እንዲህ ነው።', answer: 'የሚሆነው', life: 'ይህ የሚጠቅምበት', report: 'ሪፖርቴን አትም', toreport: 'ወደ ቤተ ሙከራ ሪፖርቴ ጨምር', added: 'ከቤተ ሙከራው በታች ወዳለው ሪፖርትዎ ተጨምሯል',
-    none: 'እስካሁን ግምት አልሰጡም።', pause: 'አቁም', play: 'ቀጥል', slow: 'ቀስ ብሎ', hide: 'ቁጥሮቹን ደብቅ', show: 'ቁጥሮቹን አሳይ', pen: 'ብዕር', wipe: 'የብዕሩን ጽሑፍ አጥፋ', tools: 'የቤተ ሙከራ መሣሪያዎች', seen: 'የታየው', yes: 'አዎ', no: 'አይ', rname: 'የቤተ ሙከራ ሪፖርት' },
+    none: 'እስካሁን ግምት አልሰጡም።', pause: 'አቁም', play: 'ቀጥል', slow: 'ቀስ ብሎ', hide: 'ቁጥሮቹን ደብቅ', show: 'ቁጥሮቹን አሳይ', pen: 'ብዕር', wipe: 'የብዕሩን ጽሑፍ አጥፋ', tools: 'የቤተ ሙከራ መሣሪያዎች', seen: 'የታየው', yes: 'አዎ', no: 'አይ', rname: 'የቤተ ሙከራ ሪፖርት',
+    vote: 'የክፍል ድምፅ', reveal: 'መልሱን አሳይ', vclear: 'ድምፆችን አጥፋ', more: 'አንድ ድምፅ ጨምር', less: 'አንድ ድምፅ ቀንስ', sheet: 'የሥራ ወረቀት አትም', name: 'ስም', date: 'ቀን' },
   om: { go: 'Qoradhu', predict: 'Tilmaami', test: 'Yaali', explain: 'Ibsi', lock: 'Kun tilmaama kooti', change: 'Tilmaama koo jijjiiri', mine: 'Tilmaama kee',
     steps: 'Kana yaali', note: 'Maal hubatte? (filannoo)', record: 'Dubbisa kana galmeessi', recorded: 'Dubbisni {n} galmaa’eera', full: 'Yaadannoon dubbisa 30 qabata. Dura muraasa haqi.',
     book: 'Yaadannoo ragaa', empty: 'Laaboraatorii akka barbaaddutti qopheessii galmeessi. Waan tokko jijjiirii ammas galmeessi.', clear: 'Dubbisa haqi', sure: 'Dubbisni yaadannoo kana keessa jiru hundi haa haqamuu?',
     csv: 'Gabatee buufadhu', across: 'Dalgee', up: 'Ol', graphNeed: 'Giraafii kaasuuf dubbisa lakkoofsa adda addaa qaban lama galmeessi.', next: 'Amma ibsi', say: 'Maaltu akka ta’e ibsi. Dubbisa kee akka ragaatti fayyadami.',
     check: 'Tilmaama koo mirkaneessi', right: 'Tilmaamni kee sirrii ture.', wrong: 'Waan tilmaamte irraa adda. Saayinsiin akkasitti guddata.', answer: 'Wanti ta’u', life: 'Bakka itti fayyadu', report: 'Gabaasa koo maxxansi', toreport: 'Gabaasa laaboraatorii kootti dabali', added: 'Gabaasa kee laaboraatorii jala jiru keessatti dabalameera',
-    none: 'Hamma ammaatti tilmaama hin kennine.', pause: 'Dhaabi', play: 'Itti fufi', slow: 'Suuta', hide: 'Lakkoofsota dhoksi', show: 'Lakkoofsota agarsiisi', pen: 'Qalama', wipe: 'Barreeffama qalamaa haqi', tools: 'Meeshaalee laaboraatorii', seen: 'Kan mul’ate', yes: 'Eeyyee', no: 'Lakki', rname: 'gabaasa laaboraatorii' }
+    none: 'Hamma ammaatti tilmaama hin kennine.', pause: 'Dhaabi', play: 'Itti fufi', slow: 'Suuta', hide: 'Lakkoofsota dhoksi', show: 'Lakkoofsota agarsiisi', pen: 'Qalama', wipe: 'Barreeffama qalamaa haqi', tools: 'Meeshaalee laaboraatorii', seen: 'Kan mul’ate', yes: 'Eeyyee', no: 'Lakki', rname: 'gabaasa laaboraatorii',
+    vote: 'Sagalee daree', reveal: 'Deebii agarsiisi', vclear: 'Sagalee haqi', more: 'Sagalee tokko dabali', less: 'Sagalee tokko hir’isi', sheet: 'Waraqaa hojii maxxansi', name: 'Maqaa', date: 'Guyyaa' }
 };
 const t = k => (TEXT[STEM.i18n.lang] || TEXT.en)[k];
 
@@ -69,6 +72,15 @@ const CSS_TEXT = `
 body.labfocus article.sim.focused .focusBtn{display:none}
 body.labfocus article.sim.focused.coaching .fig{min-height:60vh}
 .sim.hush .stat b,.sim.hush .ph-big,.sim.hush .klog td,.sim.hush .lc-table td{filter:blur(9px);user-select:none}
+.lc-vrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 32px 44px;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 16%,transparent) var(--w),transparent 0)}
+.lc-vrow button{font:inherit;font-size:20px;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.lc-vrow b{text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.lc-vrow.right{border-color:#2f7d4f;border-width:2px;font-weight:600}
+.printsheet.lc-sheet{color:#000;font:13px/1.5 system-ui,sans-serif}
+.lc-sheet h1{font-size:22px;margin:0 0 8px}.lc-sheet h2{font-size:15px;margin:14px 0 4px}
+.lc-sheet ul{list-style:none;padding:0;margin:4px 0}
+.lc-sheet table{width:100%;border-collapse:collapse;margin-top:8px}.lc-sheet th,.lc-sheet td{border:1px solid #000;padding:4px 6px;height:9mm;text-align:start;font-size:12px}
+.lc-sheet .line{border-bottom:1px solid #000;height:9mm}
 @media(min-width:1100px){
   body.labfocus article.sim.focused.coaching .labwork{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
   body.labfocus article.sim.focused.coaching .coach{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
@@ -209,13 +221,35 @@ function attach(art, lab, api) {
   const verdictHTML = () => `<div class="lc-verdict" role="status">${st.pick === null ? '' : `<p><b>${E(t(st.pick === lesson.r ? 'right' : 'wrong'))}</b></p>`}
     <p><b>${E(t('answer'))}:</b> <span lang="en">${E(lesson.a[lesson.r])}. ${E(lesson.why)}</span></p><p><b>${E(t('life'))}:</b> <span lang="en">${E(lesson.life)}</span></p></div>`;
 
+  // A teacher counts hands for each answer on the projector, then shows which one happens
+  const asksClass = () => !art.querySelector('.lreport');
+  const voteHTML = () => { const n = lesson.a.map((_, i) => (st.votes || [])[i] || 0), top = Math.max(1, ...n);
+    return `<p class="lc-q" lang="en">${E(lesson.q)}</p>${lesson.a.map((o, i) => { const right = st.revealed && i === lesson.r; return `<div class="lc-vrow${right ? ' right' : ''}" style="--w:${Math.round(n[i] / top * 100 * (n[i] ? 1 : 0))}%">
+      <span lang="en">${right ? '✓ ' : ''}${E(o)}</span><button type="button" class="lc-less" data-i="${i}" aria-label="${E(t('less'))}: ${E(o)}">−</button><b>${n[i]}</b><button type="button" class="lc-more" data-i="${i}" aria-label="${E(t('more'))}: ${E(o)}">+</button></div>`; }).join('')}
+      ${st.revealed ? `<div class="lc-verdict" role="status"><p lang="en">${E(lesson.why)}</p><p lang="en">${E(lesson.life)}</p></div>` : `<button type="button" class="btn y lc-reveal">${E(t('reveal'))}</button>`}
+      <div class="lc-row"><button type="button" class="btn ghost sm lc-vclear">${E(t('vclear'))}</button><button type="button" class="btn ghost sm lc-vote" aria-pressed="true">${E(t('vote'))} ✓</button></div>`; };
+
+  // A worksheet for a class with one screen or none: the question, the steps, an empty table with this lab's own columns
+  const worksheet = () => {
+    const cols = snapshot(body, lesson).filter(c => c.label !== t('seen')).map(c => c.label).slice(0, 5);
+    const d = document.createElement('div'); d.className = 'printsheet lc-sheet'; d.setAttribute('data-noi18n', '');
+    d.innerHTML = `<h1>${E(lab.title)}</h1><p>${E(t('name'))}: ______________________ &nbsp; ${E(t('date'))}: ______________</p>
+      <h2>${E(t('predict'))}</h2><p lang="en">${E(lesson.q)}</p><ul lang="en">${lesson.a.map(o => `<li>☐ ${E(o)}</li>`).join('')}</ul>
+      <h2>${E(t('test'))}</h2><ol lang="en">${lesson.steps.map(x => `<li>${E(x)}</li>`).join('')}</ol>
+      <table><thead><tr><th>#</th>${cols.map(c => `<th>${E(c)}</th>`).join('')}<th>${E(t('note').replace(/\?.*$/, '?'))}</th></tr></thead><tbody>${Array.from({ length: 6 }, (_, i) => `<tr><td>${i + 1}</td>${cols.map(() => '<td></td>').join('')}<td></td></tr>`).join('')}</tbody></table>
+      <h2>${E(t('explain'))}</h2><p lang="en">${E(lesson.ask)}</p>${'<div class="line"></div>'.repeat(5)}`;
+    document.body.appendChild(d); document.body.classList.add('printing-report');
+    const done = () => { d.remove(); document.body.classList.remove('printing-report'); removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done); window.print();
+  };
+
   const panes = {
-    predict: () => `<p class="lc-q" lang="en">${E(lesson.q)}</p><fieldset class="lc-opts" lang="en">${lesson.a.map((o, i) => `<label><input type="radio" name="${uidTab}" value="${i}"${st.pick === i ? ' checked' : ''}${st.locked ? ' disabled' : ''}> ${E(o)}</label>`).join('')}</fieldset>
-      <button type="button" class="btn ${st.locked ? 'ghost' : 'y'} lc-lock"${st.pick === null ? ' disabled' : ''}>${E(t(st.locked ? 'change' : 'lock'))}</button>`,
+    predict: () => st.vote && asksClass() ? voteHTML() : `<p class="lc-q" lang="en">${E(lesson.q)}</p><fieldset class="lc-opts" lang="en">${lesson.a.map((o, i) => `<label><input type="radio" name="${uidTab}" value="${i}"${st.pick === i ? ' checked' : ''}${st.locked ? ' disabled' : ''}> ${E(o)}</label>`).join('')}</fieldset>
+      <button type="button" class="btn ${st.locked ? 'ghost' : 'y'} lc-lock"${st.pick === null ? ' disabled' : ''}>${E(t(st.locked ? 'change' : 'lock'))}</button>${asksClass() ? `<button type="button" class="btn ghost lc-vote" aria-pressed="false">${E(t('vote'))}</button>` : ''}`,
     test: () => `<h4>${E(t('steps'))}</h4><ol class="lc-steps" lang="en">${lesson.steps.map(s => `<li>${E(s)}</li>`).join('')}</ol>
       <input type="text" class="lc-note" maxlength="120" placeholder="${E(t('note'))}" aria-label="${E(t('note'))}">
       <button type="button" class="btn y lc-rec">${E(t('record'))}</button><h4>${E(t('book'))}</h4><div class="lc-book">${bookHTML()}</div>
-      <button type="button" class="btn ghost lc-next">${E(t('next'))}</button>`,
+      <div class="lc-row"><button type="button" class="btn ghost lc-next">${E(t('next'))}</button><button type="button" class="btn ghost lc-ws">${E(t('sheet'))}</button></div>`,
     explain: () => `<p class="lc-q" lang="en">${E(lesson.ask)}</p><p class="muted">${st.pick === null ? E(t('none')) : `${E(t('mine'))}: <b lang="en">${E(lesson.a[st.pick])}</b>`}</p>
       <textarea class="lc-text" rows="4" maxlength="2000" aria-label="${E(t('say'))}" placeholder="${E(t('say'))}">${E(st.text)}</textarea>
       ${st.checked ? verdictHTML() : `<button type="button" class="btn y lc-check">${E(t('check'))}</button>`}
@@ -239,6 +273,13 @@ function attach(art, lab, api) {
       st.rows.push({ cells }); save(); const n = st.rows.length; drawCoach(); ui.toast(t('recorded').replace('{n}', n)); coach.querySelector('.lc-rec').focus();
     };
     if (q('.lc-next')) q('.lc-next').onclick = () => go('explain');
+    if (q('.lc-ws')) q('.lc-ws').onclick = worksheet;
+    const again = sel => { save(); drawCoach(); const n = coach.querySelector(sel); if (n) n.focus(); };
+    if (q('.lc-vote')) q('.lc-vote').onclick = () => { st.vote = !st.vote; again('.lc-vote'); };
+    if (q('.lc-reveal')) q('.lc-reveal').onclick = () => { st.revealed = true; again('.lc-vclear'); };
+    if (q('.lc-vclear')) q('.lc-vclear').onclick = () => { st.votes = []; st.revealed = false; again('.lc-vclear'); };
+    coach.querySelectorAll('.lc-more, .lc-less').forEach(b => b.onclick = () => { const i = +b.dataset.i, more = b.classList.contains('lc-more');
+      st.votes = lesson.a.map((_, j) => Math.max(0, ((st.votes || [])[j] || 0) + (j === i ? (more ? 1 : -1) : 0))); again(`.${more ? 'lc-more' : 'lc-less'}[data-i="${i}"]`); });
     if (q('.lc-x')) { q('.lc-x').onchange = e => { st.x = e.target.value; save(); axes(); graph(); }; q('.lc-y').onchange = e => { st.y = e.target.value; save(); axes(); graph(); }; }
     if (q('.lc-clear')) q('.lc-clear').onclick = async () => { if (!await ui.confirm(t('sure'), t('clear'), true)) return; st.rows = []; st.x = st.y = ''; save(); drawCoach(); };
     if (q('.lc-csv')) q('.lc-csv').onclick = () => {
