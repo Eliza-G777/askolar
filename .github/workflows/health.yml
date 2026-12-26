@@ -1,0 +1,25 @@
+# Checks the site and the database from outside, only reading, with the public key the site hands to every browser.
+# Run by hand only: Actions -> Health check -> Run workflow. There is no timer on purpose (a paused site would send a
+# failure email every time). No secrets. The same check on your computer: python tools/ops/health.py
+name: Health check
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Address of the site to check
+        default: https://askolar.netlify.app
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: Site and database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check (read-only)
+        env:
+          SITE: ${{ inputs.site }}
+        run: python3 tools/ops/health.py --site "$SITE"

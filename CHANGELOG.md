@@ -20,6 +20,11 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - "Download my data" in account settings saves one file with what Askolar keeps about you. The phone app links to it and shows the data to copy.
 - Teachers get an "Early warnings" list of their own students, and school admins get one for their school. Each row says why: attendance under 80% (over at least five days of the last 30), two or more assignments overdue in the last 120 days, or the last three marks at least 15 points below the three before. The database decides who may see what. Both are in English, Amharic and Afaan Oromoo.
 
+**Safe running (tools for the owner, no database change).**
+- The owner can back up the database and stored files, restore them into a new project, and build a staging copy from the migrations. Restore and staging refuse the live project and databases with real accounts.
+- Added a release and rollback checklist, a read-only health check (run by hand), four ready-made SQL questions for the Supabase editor, and a cost-per-student estimate. See `docs/ops/`.
+- Not yet tried against a real Supabase project.
+
 **Telegram notices, switched off (run `supabase/migrations/20270117150000_askolar_telegram.sql`).** The database side and the bot (`backend/supabase/functions/telegram/`): a person links their own private chat with a one-time code, gets the notices they get on their phone, and can stop it. The settings button follows. Nothing is sent until you create a bot and turn it on.
 
 **School addresses (run `supabase/migrations/20270117140000_askolar_reserved_school_names.sql`).**

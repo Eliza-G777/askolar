@@ -2,6 +2,10 @@
 
 Short steps for a bad night. Do them in order; stop when the problem is gone.
 
+**Start here:** `python tools/ops/health.py` says which part is down ([what its answers mean](ops/health.md)).
+Planned work: [release and rollback](ops/release.md) · [backup and restore](ops/backup-and-restore.md) ·
+[staging](ops/staging.md) · [costs](ops/costs.md).
+
 ## Where things run
 
 | Part | Where | How a change gets there |
@@ -31,7 +35,8 @@ Phones and browsers keep a copy of the site for offline use. The older deploy ha
 
 - **Never edit a migration that has been applied.** Undo with a new migration that reverses it, and run `bash backend/tests/run_sql_tests.sh` before applying it.
 - Before applying any migration, try it on a copy or a staging project first.
-- **Backups:** look now, not during the problem, at Supabase → Database → Backups to see what your plan keeps. Restore one to a new project once, to know that it works.
+- **Backups:** make your own with `python tools/ops/backup.py`, and look now, not during the problem, at Supabase → Database → Backups to see what your plan keeps. Restore one to a new project once, to know that it works: [backup and restore](ops/backup-and-restore.md).
+- **Slow, full or a queue piling up:** the four ready-made questions in [health](ops/health.md).
 
 ## Turn a part off without a deploy
 

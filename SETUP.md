@@ -30,13 +30,13 @@ In **each** project:
 
 The first run on a database that was set up by pasting `ALL_IN_ONE.sql` re-runs the first migration. That is safe: it was written to run again and keeps all data.
 
-**B. By hand.** **SQL Editor → New query**, paste **all** of `backend/supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 88**. Safe to run again; run it again after every update that changes the database. It also turns on live updates: it adds the tables pages listen to into Supabase Realtime (on by default in every Supabase project; nothing to switch on).
+**B. By hand.** **SQL Editor → New query**, paste **all** of `backend/supabase/ALL_IN_ONE.sql` and click **Run**. The last result must say **tables_found = 97**. Safe to run again; run it again after every update that changes the database. It also turns on live updates: it adds the tables pages listen to into Supabase Realtime (on by default in every Supabase project; nothing to switch on).
 
 You do **not** need to create users in Supabase. The site does that.
 
 ## 3. Netlify
 
-Create a new Netlify site from the GitHub repository: **Add new project → Import an existing project → GitHub → branaspace**. The build command is empty and the publish directory is `.` (both are already in `netlify.toml`).
+Create a new Netlify site from the GitHub repository: **Add new project → Import an existing project → GitHub → askolar** (your copy of the repository). The build command is `node tools/build-web.mjs` and the publish directory is `apps/web/dist` (both are already in `netlify.toml`).
 
 **Environment variables** (**Project configuration → Environment variables**). Add these five. For each one choose **Different value for each deploy context**: put the **production** Supabase values in *Production*, and the **staging** values in *Deploy Previews* and *Branch deploys*. That way previews and the staging branch can never touch real students' data.
 
@@ -202,7 +202,7 @@ Use the number at the start of the file name of each migration you pasted by han
 
 **Leaked-password protection (Supabase's own switch, please turn it on).** **Authentication → Sign In / Providers → Email** (the password settings): turn on **Prevent use of leaked passwords**, and keep the minimum length at 8 or more. Supabase then refuses passwords that appear in public breach lists. It applies to new passwords. It is a setting in each project, so do it in staging and in production. It can need a paid Supabase plan; if the switch is greyed out, the plan does not include it.
 
-**Backups.** **Supabase → Database → Backups.** Paid plans keep daily backups and can restore to a point in time; the free plan has no downloadable backups, so on the free plan export your data yourself (the Students page has CSV downloads) before every production update. Before a production migration, make sure a backup or an export from the same day exists. Check once that you know how to restore: restoring replaces the whole database, so practise on staging, not on production.
+**Backups.** **Supabase → Database → Backups.** Paid plans keep daily backups (going back to any minute is an extra add-on); the free plan has no downloadable backups. On every plan, make your own copy with `python tools/ops/backup.py` before every production update ([backup and restore](docs/ops/backup-and-restore.md)). Before a production migration, make sure a backup or an export from the same day exists. Check once that you know how to restore: restoring replaces the whole database, so practise on staging, not on production.
 
 **Recordings.** Class recordings made in the Tutor Studio are deleted after 30 days. Turn on **Database → Extensions → pg_cron** once, then run `backend/supabase/migrations/20261228120000_askolar_studio.sql` again (or run `select public.purge_expired_files();` by hand now and then) so the clean-up is scheduled.
 
