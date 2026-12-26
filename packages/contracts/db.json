@@ -3612,6 +3612,19 @@
     "definer": true
    }
   ],
+  "early_warnings": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "end_classroom": [
    {
     "args": [
@@ -4578,6 +4591,15 @@
    }
   ],
   "my_course_places": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_data": [
    {
     "args": [],
     "types": [],

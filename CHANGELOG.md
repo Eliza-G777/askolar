@@ -16,6 +16,10 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - "Classroom green", Lake Tana and Sunrise can still be chosen in Administration → Site and branding. The separate "Classic blue" choice is gone because it is now the main look; a site that had chosen it gets the main look.
 - Also: the home page's main paragraph was not translated into Amharic, and the school admin's home tiles ran off a 360 px screen in Afaan Oromoo; both are fixed.
 
+**Your data, and early warnings (run `supabase/migrations/20270117120000_askolar_my_data.sql` and `20270117130000_askolar_early_warnings.sql`).**
+- "Download my data" in account settings saves one file with what Askolar keeps about you. The phone app links to it and shows the data to copy.
+- Teachers get an "Early warnings" list of their own students, and school admins get one for their school. Each row says why: attendance under 80% (over at least five days of the last 30), two or more assignments overdue in the last 120 days, or the last three marks at least 15 points below the three before. The database decides who may see what. Both are in English, Amharic and Afaan Oromoo.
+
 **Telegram notices, switched off (run `supabase/migrations/20270117150000_askolar_telegram.sql`).** The database side and the bot (`backend/supabase/functions/telegram/`): a person links their own private chat with a one-time code, gets the notices they get on their phone, and can stop it. The settings button follows. Nothing is sent until you create a bot and turn it on.
 
 **School addresses (run `supabase/migrations/20270117140000_askolar_reserved_school_names.sql`).**

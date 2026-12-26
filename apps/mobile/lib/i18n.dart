@@ -607,6 +607,7 @@ const Map<String, Map<Lang, String>> _t = {
   'to': {Lang.en: 'to', Lang.am: 'እስከ', Lang.om: 'hanga'},
   // privacy, and asking for the account to be deleted
   'privacyPage': {Lang.en: 'What we keep about you', Lang.am: 'ስለ እርስዎ የምናስቀምጠው', Lang.om: 'Waa’ee keessan maal kuusna'},
+  'downloadData': {Lang.en: 'Download my data', Lang.am: 'መረጃዬን አውርድ', Lang.om: 'Odeeffannoo koo buufadhu'},
   'askDelete': {Lang.en: 'Ask to delete my account', Lang.am: 'መለያዬ እንዲሰረዝ ጠይቅ', Lang.om: 'Herregni koo akka haqamu gaafadhu'},
   'deleteMine': {Lang.en: 'Delete my account', Lang.am: 'መለያዬን ሰርዝ', Lang.om: 'Herrega koo haqi'},
   'deleteWarn': {Lang.en: 'Your account, school work, messages and certificates will be deleted. Once it is done it cannot be undone.', Lang.am: 'መለያዎ፣ የትምህርት ሥራዎ፣ መልእክቶችዎና የምስክር ወረቀቶችዎ ይሰረዛሉ። አንዴ ከተደረገ ወደኋላ መመለስ አይቻልም።', Lang.om: 'Herregni, hojiin barnootaa, ergaan fi waraqaan ragaa keessan ni haqamu. Erga raawwatee booda deebisuun hin danda’amu.'},

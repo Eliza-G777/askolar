@@ -226,9 +226,10 @@ add('school', 'overview', async (el, u, rest) => {
   const sc = school(); if (!sc || !el.isConnected) return;
   const [terms, secs, evs] = await Promise.all([safe(() => store().listTerms(sc.id), []), safe(() => store().listSections(sc.id), []), safe(() => store().listEvents(sc.id, today()), [])]);
   const t = pickTerm(terms), steps = [[terms.length > 0, 'Add the terms of the school year', '#my/school/year'], [secs.length > 0, 'Create sections (homerooms) and add students', '#my/school/sections'], [evs.length > 0, 'Put holidays and exam weeks on the calendar', '#my/school/calendar']];
-  el.insertAdjacentHTML('beforeend', `<div class="dgrid sacad">${D.panel('School year', `<dl class="kv"><dt>Current term</dt><dd>${t ? `${E(t.name)} <small class="muted">until ${E(ui.fmtDate(t.ends_on))}</small>` : '<span class="muted">Not set</span>'}</dd><dt>Sections</dt><dd>${secs.filter(s => !s.archived).length}</dd></dl>
+  el.insertAdjacentHTML('beforeend', `${SA() ? '<div class="ewslot"></div>' : ''}<div class="dgrid sacad">${D.panel('School year', `<dl class="kv"><dt>Current term</dt><dd>${t ? `${E(t.name)} <small class="muted">until ${E(ui.fmtDate(t.ends_on))}</small>` : '<span class="muted">Not set</span>'}</dd><dt>Sections</dt><dd>${secs.filter(s => !s.archived).length}</dd></dl>
       <div class="row tight"><a class="btn ghost sm" href="#my/academy/attendance">${ico('clock')} Take attendance</a><a class="btn ghost sm" href="#my/school/reportcards">${ico('award')} Report cards</a></div>`)}
     ${D.panel('Coming up', evs.length ? `<ul class="drows evlist">${evs.slice(0, 5).map(e => eventRow(e, false)).join('')}</ul>` : D.empty('Nothing on the calendar.'), '<a href="#my/school/calendar">Calendar →</a>')}</div>`);
+  const ew = el.querySelector('.ewslot'); if (ew) STEM.loadScript('assets/js/space/early-warnings.js').then(() => STEM.earlyWarnings(ew, sc.id)).catch(() => {});
   // the school year's first steps join the set-up checklist
   const list = el.querySelector('ul.setup'); if (list) list.insertAdjacentHTML('beforeend', steps.map(([done, tx, h]) => `<li class="${done ? 'done' : ''}">${ico(done ? 'check' : 'dot')}<a href="${h}">${E(tx)}</a></li>`).join(''));
 });

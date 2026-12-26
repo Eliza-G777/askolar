@@ -1849,8 +1849,16 @@ void main() {
       await me(t, s);
       await t.scrollUntilVisible(find.byKey(const Key('open-privacy')), 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first);
       expect(find.byKey(const Key('ask-delete')), findsNothing);
+      expect(find.byKey(const Key('download-data')), findsNothing);
       await tapVisible(t, find.byKey(const Key('open-privacy')));
       expect(find.textContaining('#privacy'), findsOneWidget);
+    });
+
+    testWidgets('a signed-in person can go and download their data: the row opens account settings on the website', (t) async {
+      final s = await makeState(user: liya)..tools = FakeTools();
+      await me(t, s);
+      await onMe(t, 'download-data');
+      expect(find.textContaining('#my/home/settings'), findsOneWidget);
     });
 
     testWidgets('asking says what will happen first; Cancel sends nothing; a sent request can be taken back', (t) async {

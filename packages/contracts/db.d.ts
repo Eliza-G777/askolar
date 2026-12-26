@@ -201,6 +201,7 @@ export interface FunctionArgs {
   deletion_request_list: Record<string, never>;
   display_name: { p_user: string };
   display_name_for: { p_user: string; p_viewer: string };
+  early_warnings: { p_school?: string };
   end_classroom: { p_lesson: string };
   enqueue_certificates: { p_comp: string };
   enqueue_report_cards: { p_term: string; p_section?: string; p_publish?: boolean };
@@ -275,6 +276,7 @@ export interface FunctionArgs {
   my_competition_team: { p_comp: string };
   my_course_fees: Record<string, never>;
   my_course_places: Record<string, never>;
+  my_data: Record<string, never>;
   my_deletion_request: Record<string, never>;
   my_entry_rows: { p_comp: string };
   my_family: Record<string, never>;

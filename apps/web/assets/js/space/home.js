@@ -114,6 +114,7 @@ const teacherHome = async (el, u) => {
     <section class="hsec"><div class="hsh"><h3>Your classes</h3><a href="#classes">All →</a></div>
       ${mine.length ? `<div class="hconts">${mine.slice(0, 3).map((c, i) => `<a class="ccont" href="#class-${E(c.id)}" style="--pc:${['#3f51a0', '#3f4e66', '#c2701b'][i % 3]}"><span class="ccvis">${ico('users')}<i></i><i></i></span><span class="cctag">${E(c.subject || 'Class')}</span><b>${E(c.name)}</b><small>Code ${E(c.code || '')}</small></a>`).join('')}</div>`
         : D.empty('Make your first class and share its code with your students.', '<a class="btn sm" href="#classes">New class</a>')}</section>
+    <div class="ewslot"></div>
     <section class="hsec"><div class="hsh"><h3>Students who may need help</h3><a href="#my/academy/reports">Reports →</a></div>
       ${low.length ? `<div class="htable">${low.slice(0, 5).map(a => `<a href="#results-${E(a.exam_id)}"><span class="htk">${ico('user')}</span><span><b>${E(who(a.user_id))}</b><small>Exam score</small></span>${D.chip(Math.round(+a.percent || 0) + '%', 'red')}<span class="hst">${E(ago(a.submitted_at || a.created_at))}</span></a>`).join('')}</div>` : D.empty('No low exam scores. Everyone is on track.', '')}</section></div>
     <aside class="hrail">
@@ -194,7 +195,7 @@ STEM.pages.push({ name: 'dashboard', match: r => r === 'dashboard' ? {} : null, 
     if (u.role === 'pending' && u.via) { location.replace('#welcome'); return; }
     const live = () => STEM.classroom && STEM.classroom.strip(el);       // a class that is live now comes first
     if (u.role === 'student') { await studentHome(el, u); return live(); }
-    if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); await STEM.nextUpCard(el, u); return live(); }
+    if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); const ew = el.querySelector('.ewslot'); if (ew) STEM.loadScript('assets/js/space/early-warnings.js').then(() => STEM.earlyWarnings(ew)).catch(() => {}); await STEM.nextUpCard(el, u); return live(); }
     if (prev) await prev.render(el, params);
     await STEM.nextAction(el, u);
     return live(); } });
