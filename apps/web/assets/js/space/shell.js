@@ -31,7 +31,7 @@ const I = STEM.UI_ICONS = {
 };
 Object.assign(I, STEM.PRODUCT_ICONS || {});
 I.create = I.create || I.cube; I.explore = I.explore || I.compass; I.school = I.school || I.academy; I.learn = I.learn || I.academy;
-const ico = STEM.ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.dot}"/></svg>`;
+const ico = STEM.ico = (n, cls = '') => `<svg class="ico i-${n} ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.dot}"/></svg>`;
 
 /* ---------- Which sections each dashboard has, by role ---------- */
 // educator = an independent teacher: teaches like school staff, but only their own classes (the database enforces it)
@@ -48,11 +48,11 @@ const inSchool = () => !!STEM.state.mySchool, isSA = () => !!STEM.state.mySchool
 const inSchool2 = () => !!STEM.state.mySchool || !!(STEM.state.user && STEM.state.user.school_id);
 const isSubject = r => STEM.state.subjects.some(s => s.id === r), isLab = r => STEM.state.labs.some(l => l.id === r);
 const APPS = STEM.APPS = {
-  home: { name: 'Home', color: '#0f5a3d', icon: 'user', roles: EVERY, extra: ['space'], groups: [
+  home: { name: 'Home', color: '#1b1f8a', icon: 'user', roles: EVERY, extra: ['space'], groups: [
     { items: [it('overview', 'Home', 'home', '#dashboard', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
       it('profile', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username) }), it('achievements', 'Certificates', 'award', '#certificates', LEARNER), it('family', 'My family', 'users', '#my/home/family', STUDENT), it('settings', 'Account settings', 'gear', '#my/home/settings', EVERY)] }] },
   // Parents: their children's report cards, attendance and classes (linked with a family code), and tutoring
-  family: { name: 'My family', color: '#0f766e', icon: 'users', roles: PARENT, extra: ['child', 'school'], groups: [
+  family: { name: 'My family', color: '#0b7a75', icon: 'users', roles: PARENT, extra: ['child', 'school'], groups: [
     { items: [it('overview', 'My children', 'users', '#my/family', PARENT, { match: r => r.startsWith('my/family/child') }), it('link', 'Link a child', 'link', '#my/family/link', PARENT)] },
     { title: 'More', items: [it('tutors', 'Find a tutor', 'tutors', '#my/tutors', PARENT), it('notifications', 'Notifications', 'bell', '#my/home/notifications', PARENT)] }] },
   // Labs: simulations, experiments, code and project studios (Studio was merged in; the menu comes from nav.js)
@@ -85,7 +85,7 @@ const APPS = STEM.APPS = {
     { title: 'School', roles: SCHOOL, when: inSchool, items: [it('school', 'My school', 'school', '#my/school', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL),
       it('teachers', 'Teachers and students', 'users', '#my/school/people', SCHOOL)] }] },
   // A school's own space: its public site, pages, notices and people (school admins manage it; teachers see it)
-  school: { name: 'My school', color: '#3f51a0', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, extra: ['news', 'clubs'], groups: [
+  school: { name: 'My school', color: '#a35c00', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, extra: ['news', 'clubs'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL), it('overview', 'Home', 'home', '#my/school', STUDENT)] },
     { title: 'My school', roles: STUDENT, items: [it('calendar', 'School calendar', 'calendar', '#my/school/calendar', STUDENT), it('notices', 'Notices', 'megaphone', '#my/school/notices', STUDENT),
       it('site', 'The school\'s site', 'globe', '#my/school/public', STUDENT)] },

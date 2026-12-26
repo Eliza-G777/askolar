@@ -2,66 +2,43 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// The Askolar mark: a gold-starred "A" on deep green, like the website logo.
+/// The Askolar mark: an ink-blue "A" on a Meskel-yellow tile, like the website logo.
 class AskolarMark extends StatelessWidget {
   const AskolarMark({super.key, this.size = 40});
   final double size;
   @override
-  Widget build(BuildContext context) => Semantics(
-        label: 'Askolar',
+  Widget build(BuildContext context) => Semantics(label: 'Askolar', child: ExcludeSemantics(child: LetterTile('A', color: kYellow, ink: kBlue, size: size)));
+}
+
+/// A square tile with the first letter of a word, so it follows the reader's language (L, ቤ, ...), like a Fidel chart.
+/// Decoration only: the word itself is always written next to it.
+class LetterTile extends StatelessWidget {
+  const LetterTile(this.word, {super.key, required this.color, this.ink = Colors.white, this.size = 52});
+  final String word;
+  final Color color, ink;
+  final double size;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: kForest, borderRadius: BorderRadius.circular(size * .28)),
-          child: Stack(alignment: Alignment.center, children: [
-            Text('A', style: TextStyle(color: Colors.white, fontSize: size * .56, fontWeight: FontWeight.w700, height: 1)),
-            Positioned(right: size * .16, top: size * .12, child: Icon(Icons.star, size: size * .24, color: kGold)),
-          ]),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(size * .14)),
+          child: Text(word.isEmpty ? '' : word.characters.first.toUpperCase(),
+              textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: kDisplay, fontWeight: FontWeight.w800, fontSize: size * .56, height: 1.1, color: ink)),
         ),
       );
 }
 
-/// The woven edge of Ethiopian cotton cloth (tibeb), as on the website: gold diamonds with clay half-diamonds on forest green.
-class WeaveStripe extends StatelessWidget {
-  const WeaveStripe({super.key, this.height = 5});
-  final double height;
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(child: SizedBox(height: height, width: double.infinity, child: const CustomPaint(painter: _Tibeb())));
-}
-
-class _Tibeb extends CustomPainter {
-  const _Tibeb();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final h = size.height, tile = h * 4, paint = Paint();
-    canvas.clipRect(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, paint..color = kForest);
-    Path diamond(double x, double r) => Path()..moveTo(x, h / 2 - r)..lineTo(x + r, h / 2)..lineTo(x, h / 2 + r)..lineTo(x - r, h / 2)..close();
-    for (double x = 0; x < size.width + tile; x += tile) {
-      canvas.drawPath(diamond(x, h * .4), paint..color = kClay);
-      canvas.drawPath(diamond(x + tile / 2, h / 2), paint..color = kGold);
-      canvas.drawPath(diamond(x + tile / 2, h * .18), paint..color = Colors.white);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Tibeb old) => false;
-}
-
-/// The one dark card on a screen (a greeting, a summary of where you are): deep forest with the woven edge along the bottom.
+/// The one strong block on a screen (a greeting, a summary of where you are): ink blue with white words.
 class HeroCard extends StatelessWidget {
   const HeroCard({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(20, 20, 20, 18)});
   final Widget child;
   final EdgeInsets padding;
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: ColoredBox(color: kNight, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [Padding(padding: padding, child: child), const WeaveStripe()])),
-      );
+  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(10), child: ColoredBox(color: kNavy, child: Padding(padding: padding, child: child)));
 }
 
-/// The top of a bottom sheet: a tinted icon tile beside the title and a quiet second line.
 /// A colour picked for daylight, lightened at night so words and icons stay readable on the dark page.
 Color atNight(Brightness b, Color c) => b == Brightness.dark ? Color.lerp(c, Colors.white, .45)! : c;
 

@@ -4,6 +4,13 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**A new look: blue ink, Meskel yellow and letter tiles (website and phone app, no database change).**
+- The default look is now white with blue-ink headings (Bricolage Grotesque), a yellow main button and ink borders instead of soft shadows. The product colours are brighter.
+- Letter tiles, like a Fidel chart, stand for each part: they show the first letter of its name in the reader's language (L, ቤ, B). The home page has six large ones in place of the phone mock-up; the app's home uses them too.
+- New logo, website icons and app icons (the app had Flutter's default icon).
+- The old green look is still there as "Classroom green" in Administration → Site and branding, with Classic blue, Lake Tana and Sunrise.
+- Also: the home page's main paragraph was not translated into Amharic; it is now.
+
 **Telegram notices, switched off (run `supabase/migrations/20270117150000_askolar_telegram.sql`).** The database side and the bot (`backend/supabase/functions/telegram/`): a person links their own private chat with a one-time code, gets the notices they get on their phone, and can stop it. The settings button follows. Nothing is sent until you create a bot and turn it on.
 
 **School addresses (run `supabase/migrations/20270117140000_askolar_reserved_school_names.sql`).**

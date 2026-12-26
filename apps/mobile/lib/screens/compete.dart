@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
+import '../theme.dart';
 import '../config.dart';
 import '../models.dart';
 import '../services.dart';
@@ -216,7 +217,7 @@ class _CompetePageState extends State<CompetePage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SheetHeader(
               icon: c.isTeam ? Icons.groups : Icons.emoji_events,
-              color: switch (ph) { CompPhase.open => const Color(0xFF0F5A3D), CompPhase.soon => const Color(0xFFB07A10), CompPhase.past => const Color(0xFF6B6B6B) },
+              color: switch (ph) { CompPhase.open => kTutors, CompPhase.soon => const Color(0xFFB07A10), CompPhase.past => const Color(0xFF6B6B6B) },
               title: c.title,
               subtitle: [if (c.subject.isNotEmpty) c.subject, c.isTeam ? _s.t('compTeamsOf').replaceFirst('{n}', '${c.teamMax}') : _s.t('compAlone'), if (c.schoolName.isNotEmpty) c.schoolName].join(' · '),
             ),
@@ -468,7 +469,7 @@ class _CompCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
-    final accent = switch (phase) { CompPhase.open => const Color(0xFF0F5A3D), CompPhase.soon => const Color(0xFFB07A10), CompPhase.past => const Color(0xFF6B6B6B) };
+    final accent = switch (phase) { CompPhase.open => kTutors, CompPhase.soon => const Color(0xFFB07A10), CompPhase.past => const Color(0xFF6B6B6B) };
     final dark = Theme.of(context).brightness == Brightness.dark;
     final ink = Color.lerp(accent, dark ? Colors.white : Colors.black, dark ? .4 : .1)!;
     return Card(

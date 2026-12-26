@@ -3,11 +3,11 @@
    Noto Sans Ethiopic for Amharic, one subtle accent per product (--pc). Motion is short and turns off with reduced motion. */
 :root{
 --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Ethiopic","Nyala","Ebrima",sans-serif;
---navy:#0b1b4d;--navy2:#12286b;--ac:light-dark(#0f5a3d,#6fcb9e);
+--navy:#0b1b4d;--navy2:#12286b;--ac:light-dark(#2a2fc0,#a2a6ff);
 --soft:light-dark(#f6f8fc,#0d1528);--panel:light-dark(#ffffff,#111a2e);--line2:light-dark(#e6eaf2,#223049);
 --sh1:0 1px 2px rgba(15,23,42,.05);--sh2:0 1px 2px rgba(15,23,42,.04),0 8px 24px -8px rgba(15,23,42,.12);--sh3:0 24px 60px -20px rgba(11,27,77,.35);
 --side:252px;--hh:64px}
-@supports not (color:light-dark(#000,#fff)){:root{--ac:#0f5a3d;--soft:#f6f8fc;--panel:#fff;--line2:#e6eaf2}:root[data-theme=dark]{--ac:#a5b4fc;--soft:#0d1528;--panel:#111a2e;--line2:#223049}}
+@supports not (color:light-dark(#000,#fff)){:root{--ac:#2a2fc0;--soft:#f6f8fc;--panel:#fff;--line2:#e6eaf2}:root[data-theme=dark]{--ac:#a5b4fc;--soft:#0d1528;--panel:#111a2e;--line2:#223049}}
 body{font-family:var(--font);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
 h1,h2,h3{letter-spacing:-.02em;font-weight:650}
 html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}

@@ -52,7 +52,7 @@ STEM.doorCtas = id => { const d = STEM.DOORS[id]; if (!d) return '';
 STEM.doorCan = id => { const d = STEM.DOORS[id]; return d ? `<ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>` : ''; };
 // the same, as a slim bar for pages that already have their own heading
 STEM.doorBar = id => { const d = STEM.DOORS[id]; if (!d || me()) return '';
-  return `<section class="doorbar" style="--pc:${(STEM.products.get(id) || {}).color || '#0f5a3d'}"><div class="lwrap"><div><b>${E(d.head)}</b><ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>${STEM.doorCtas(id)}</div></section>`; };
+  return `<section class="doorbar" style="--pc:${(STEM.products.get(id) || {}).color || '#1b1f8a'}"><div class="lwrap"><div><b>${E(d.head)}</b><ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>${STEM.doorCtas(id)}</div></section>`; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-find]'); if (!b) return; const q = document.querySelector('#dyn .sq, #dyn input[type=search]'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } });
 
 // visitors see one main button on every product landing page (they are built with STEM.lp.hero)
@@ -111,7 +111,7 @@ add({ name: 'tutors-how', match: r => r === 'tutors/how' ? {} : null, title: () 
 
 // Help
 add({ name: 'help', match: r => r === 'help' ? {} : null, title: () => 'Help', async render(el) {
-  el.innerHTML = ui.band('Help', 'Answers to the questions people ask most.', '#0f5a3d') + `<div class="band"><div class="wrap narrow">${L.faq([
+  el.innerHTML = ui.band('Help', 'Answers to the questions people ask most.', '#1b1f8a') + `<div class="band"><div class="wrap narrow">${L.faq([
     ['I forgot my password', 'Ask your teacher or school admin to reset it, or use the Askolar team if you are on your own. Your username stays the same.'],
     ['Do I need the internet?', 'Install Askolar on your phone or computer from the Install page. Labs you have opened work without internet.'],
     ['Is it free?', 'Labs, the code playground and competitions are free for everyone. Some tutors and courses ask a fee, shown before you agree.'],
@@ -126,7 +126,7 @@ add({ name: 'poster', match: r => { const m = /^poster\/([a-z]+)$/.exec(r); retu
   let qr = ''; try { qr = STEM.qr.svg(url, { label: 'QR code that opens ' + d.name + ' on Askolar' }); } catch (e) { qr = ''; }
   el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#${d.route}">${ico('arrow', 'flip')} Back to ${E(d.name)}</a><h2>Poster: ${E(d.name)}</h2><p class="muted">Print this page (A4, portrait) and put it on a notice board. Anyone who scans the code opens ${E(d.name)} on Askolar.</p>
     <div class="row"><button type="button" class="btn y" id="posterPrint">${ico('file')} Print the poster</button><button type="button" class="btn ghost" data-share="${id}">${ico('link')} Share the link</button></div></div></div>
-    <article class="poster" style="--pc:${p.color || '#0f5a3d'}"><p class="pkick">Askolar · ${E(d.name)}</p><h1>${E(d.head)}</h1>
+    <article class="poster" style="--pc:${p.color || '#1b1f8a'}"><p class="pkick">Askolar · ${E(d.name)}</p><h1>${E(d.head)}</h1>
       <ul>${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>
       <div class="pscan"><div class="pqr">${qr}</div><div><b>Scan to start</b><p>Free. Works on a phone, even with slow internet.</p><p class="purl">${E(url.replace(/^https?:\/\//, ''))}</p></div></div>
       <p class="pfoot">English · አማርኛ · Afaan Oromoo</p></article>`;

@@ -2,6 +2,18 @@
 STEM.SKINS = {
  "askolar": {
   "name": "Askolar",
+  "line": "Blue ink and Meskel yellow on white, with letter tiles.",
+  "theme": "#1b1f8a",
+  "swatch": [
+   "#1b1f8a",
+   "#ffc61a",
+   "#1b1f8a",
+   "#d0342c",
+   "#fcfcff"
+  ]
+ },
+ "classroom": {
+  "name": "Classroom green",
   "line": "Deep green, gold and clay red on warm paper. A friendly serif for headings.",
   "theme": "#0c2a1f",
   "swatch": [

@@ -31,7 +31,7 @@ class AccountTab extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
-                    color: kNight,
+                    color: kNavy,
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const AskolarMark(size: 46),
@@ -47,7 +47,6 @@ class AccountTab extends StatelessWidget {
                       ]),
                     ]),
                   ),
-                  const WeaveStripe(height: 5),
                   Padding(padding: const EdgeInsets.all(18), child: SignInForm(state: state, onDone: onSignedIn)),
                 ]),
               )
@@ -319,7 +318,7 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// Who is signed in, on the Askolar green with the three-colour stripe, with the role as a small badge and sign out one tap away.
+/// Who is signed in, on the ink-blue block, with the role as a small badge and sign out one tap away.
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({required this.state, required this.user});
   final AppState state;
@@ -331,7 +330,7 @@ class _ProfileHeader extends StatelessWidget {
     return HeroCard(
       padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
       child: Row(children: [
-        CircleAvatar(radius: 28, backgroundColor: kGold, child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Color(0xFF10261C)))),
+        CircleAvatar(radius: 28, backgroundColor: kYellow, child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: kInk))),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontSize: 19)),

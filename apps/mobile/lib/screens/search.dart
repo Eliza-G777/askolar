@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../brand.dart';
+import '../theme.dart';
 import '../models.dart';
 import '../state.dart';
 
@@ -32,13 +33,13 @@ IconData kindIcon(String kind) => switch (kind) {
     };
 
 Color kindColor(String kind) => switch (kind) {
-      'tutor' => const Color(0xFF0F5A3D),
+      'tutor' => kTutors,
       'tutor_course' => const Color(0xFF3F51B5),
       'competition' => const Color(0xFFE3A72F),
       'book' => const Color(0xFF8D6E63),
       'school' => const Color(0xFF00897B),
       'club' => const Color(0xFFB5452F),
-      _ => const Color(0xFF0F5A3D),
+      _ => kBlue,
     };
 
 enum _Phase { idle, short, loading, error, done }
