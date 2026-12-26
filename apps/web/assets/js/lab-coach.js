@@ -225,7 +225,8 @@ function attach(art, lab, api) {
     // rounding in the meters leaves a crumb where the line meets the axis: show it as the zero it is
     const top = Math.max(...points(st.rows, shown.x, shown.y, look()).map(p => Math.abs(p[1])));
     if (Math.abs(best.c) < top * .005) best.c = 0;
-    return { ...best, slope: `${short(best.m)}${u[0] || u[1] ? ` ${u[0] || '1'}${u[1] ? ` / ${u[1]}` : ''}` : ''}`, cut: `${short(best.c)}${u[0] ? ` ${u[0]}` : ''}` };
+    const per = u[0] === u[1] ? '' : `${u[0] || '1'}${u[1] ? ` / ${u[1]}` : ''}`;   // the same unit above and below cancels
+    return { ...best, slope: `${short(best.m)}${per ? ` ${per}` : ''}`, cut: `${short(best.c)}${u[0] ? ` ${u[0]}` : ''}` };
   };
   const graph = () => {
     const cv = coach.querySelector('.lc-graph'); if (!cv) return;
