@@ -279,6 +279,16 @@ class SchoolNotice {
         date: DateTime.tryParse('${j['date'] ?? ''}'), schoolId: '${j['school_id'] ?? ''}');
 }
 
+/// How many have opened the notices screen since a notice was posted: numbers only, never who.
+class NoticeReads {
+  const NoticeReads({this.students = 0, this.studentsRead = 0, this.families = 0, this.familiesRead = 0});
+  final int students, studentsRead, families, familiesRead;
+  factory NoticeReads.fromJson(Map<String, dynamic> j) {
+    int n(String k) => (j[k] as num?)?.toInt() ?? 0;
+    return NoticeReads(students: n('students'), studentsRead: n('students_read'), families: n('families'), familiesRead: n('families_read'));
+  }
+}
+
 /// A parent's School screen: the schools of the linked children, their newest notices and coming public events.
 class FamilySchool {
   const FamilySchool({this.schools = const [], this.notices = const [], this.events = const []});

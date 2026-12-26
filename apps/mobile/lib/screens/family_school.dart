@@ -34,12 +34,19 @@ class _SchoolTabState extends State<SchoolTab> {
     final key = s.user?.id ?? 'demo';
     if (key == _for) return;
     _for = key;
-    _data = _src.school();
+    _data = _read();
+  }
+
+  Future<FamilySchool?> _read() async {
+    final d = await _src.school();
+    // they are on the screen now: the school sees a number, never a name
+    if (d != null && d.notices.isNotEmpty) _src.seenNotices([for (final n in d.notices) n.id]).ignore();
+    return d;
   }
 
   Future<void> _reload() async {
     setState(() {
-      _data = _src.school();
+      _data = _read();
     });
     await _data.catchError((_) => null);
   }

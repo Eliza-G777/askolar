@@ -275,8 +275,10 @@ add('news', async el => {
   const sc = need(el); if (!sc) return;
   el.innerHTML = D.head('Notices', `Notices on ${E(sc.name)}'s site. All the school's teachers can post them.`, `<button class="btn y sm addn">${ico('plus')} New notice</button>`) + `<div class="nform"></div><div class="nlist">${ui.loading}</div>`;
   const list = el.querySelector('.nlist'), form = el.querySelector('.nform');
-  const draw = async () => { const n = await safe(() => store().getNews(sc.id), []);
-    list.innerHTML = n.length ? D.panel(`${n.length} notice${n.length === 1 ? '' : 's'}`, D.rows(n.map(x => `<li><div><span class="ricon">${ico('megaphone')}</span><span class="rtext"><b>${E(x.title)}</b><small>${E(ui.fmtDate(x.date))}${x.tag ? ' · ' + E(x.tag) : ''}</small></span><span class="rside"><button class="sib deln" data-id="${E(x.id)}" aria-label="Delete ${E(x.title)}">${ico('trash')}</button></span></div></li>`)))
+  // how many have opened the notices screen since each was posted: numbers only, never who
+  const readBy = c => !c || !c.students ? '' : `<small>Read by ${c.students_read} of ${c.students} students</small>${c.families ? `<small>Read by ${c.families_read} of ${c.families} families</small>` : ''}`;
+  const draw = async () => { const n = await safe(() => store().getNews(sc.id), []), reads = new Map((await safe(async () => store().noticeReadCounts ? store().noticeReadCounts(sc.id) : [], [])).map(c => [c.id, c]));
+    list.innerHTML = n.length ? D.panel(`${n.length} notice${n.length === 1 ? '' : 's'}`, D.rows(n.map(x => `<li><div><span class="ricon">${ico('megaphone')}</span><span class="rtext"><b>${E(x.title)}</b><small>${E(ui.fmtDate(x.date))}${x.tag ? ' · ' + E(x.tag) : ''}</small>${readBy(reads.get(x.id))}</span><span class="rside"><button class="sib deln" data-id="${E(x.id)}" aria-label="Delete ${E(x.title)}">${ico('trash')}</button></span></div></li>`)))
       : D.empty('No notices yet. Post the first one.');
     list.querySelectorAll('.deln').forEach(b => b.onclick = async () => { if (!await ui.confirm('Delete this notice?', 'Delete', true)) return; try { await store().deleteNews(b.dataset.id); draw(); } catch (e) { ui.toast(ui.err(e), 'bad'); } }); };
   el.querySelector('.addn').onclick = () => {

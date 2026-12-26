@@ -14,6 +14,14 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
 4. Done on 25 December: the demo's sample data is out of the first download (297 KB of scripts, limit and target 300), public pages opened from a link wait for the database instead of showing an empty list, and there is a privacy page with a way to ask for an account to be deleted, on the website and in the app.
 
+## Added on 26 December
+
+- **Labs on the website teach:** a predict, test, explain guide beside every lab, a data notebook with a graph, a best straight line with its gradient and units, squared, rooted and 1 ÷ x axes, a class vote, a printable worksheet, and redrawn pictures. A linked lab opens as its own screen on a phone.
+- **Parents and schools:** a school sees how many students and families have read each notice, as numbers only (migration `20270118120000`, for you to apply).
+- **Amharic and Afaan Oromoo:** the 65 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
+- **The app:** lessons can be marked done, with a course's progress.
+- **Not tried:** none of this has been used on a real phone or against the live project. GitHub could not give the iPhone build a Mac on the last push.
+
 ## Where each phase stands (2026-12-25)
 
 | Phase | State |

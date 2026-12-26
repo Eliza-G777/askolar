@@ -832,7 +832,7 @@ STEM.makeStore = () => (CFG.supabaseUrl && CFG.supabaseAnonKey ? liveStore() : S
 // and as soon as anything that is not a read is called.
 const SHARED_READS = ['listClasses', 'getClass', 'listCourses', 'getCourse', 'listExams', 'listProjects', 'listCompetitions', 'mySchoolWork', 'nextUp', 'myLiveClasses',
   'mySubmissions', 'myAttempts', 'myProgress', 'myLessonProgress', 'myCertificates', 'myFamily', 'familySchool'];
-const CHANGES_NOTHING = /^(get|list|all|next|unread|search|incoming|my|count|can)[A-Z]|^(familySchool|setMyLanguage|accessToken|authProviders|refreshMe|onChange)$/;
+const CHANGES_NOTHING = /^(get|list|all|next|unread|search|incoming|my|count|can)[A-Z]|^(familySchool|markNoticesRead|noticeReadCounts|setMyLanguage|accessToken|authProviders|refreshMe|onChange)$/;
 STEM.shareReads = (s, keep = 10000) => {
   const held = new Map(), forget = () => held.clear();
   const copy = v => v === null || typeof v !== 'object' ? v : typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));

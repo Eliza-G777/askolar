@@ -11,6 +11,7 @@ import 'config.dart';
 import 'handoff.dart';
 import 'models.dart';
 import 'offline.dart' show fromServer;
+import 'refusals.dart';
 import 'rules.dart';
 
 /// "name" becomes name@LOGIN_DOMAIN, the same rule as the website. A full address is kept as typed.
@@ -190,8 +191,12 @@ class LiveBooks implements BookSource {
 
 /// Something the person tried that did not work, with a message safe to show (it comes from the database rules or is ours).
 class ActionFailure implements Exception {
-  const ActionFailure(this.message);
-  final String message;
+  const ActionFailure(this.raw);
+  /// The words as they were sent, in English.
+  final String raw;
+  /// The person's language, set by the app: a refusal the database is known to send is shown in it.
+  static String language = 'en';
+  String get message => refusals[language]?[raw] ?? raw;
   @override
   String toString() => message;
 }
@@ -1265,6 +1270,8 @@ abstract class FamilySource {
   Future<String> link(String code);
   /// The children's schools' notices and events; null while the database cannot answer yet.
   Future<FamilySchool?> school();
+  /// Says that these notices have been on this parent's screen.
+  Future<void> seenNotices(List<String> ids);
   /// What was paid for tutor course places: by me, or for a child of mine. Read only; paying is on the website.
   Future<List<Payment>> payments();
 }
@@ -1310,6 +1317,14 @@ class LiveFamily implements FamilySource {
   }
 
   @override
+  Future<void> seenNotices(List<String> ids) async {
+    if (ids.isEmpty) return;
+    try {
+      await _c.rpc('mark_notices_read', params: {'p_ids': ids.take(50).toList()});
+    } catch (_) {} // a read mark is never worth an error on screen
+  }
+
+  @override
   Future<FamilySchool?> school() async {
     try {
       final r = await _c.rpc('family_school', params: {'p_limit': 10});
@@ -1339,6 +1354,11 @@ class DemoFamily implements FamilySource {
   bool get isDemo => true;
   @override
   Future<List<Child>> children() async => List.of(_kids);
+
+  final seen = <String>[];
+
+  @override
+  Future<void> seenNotices(List<String> ids) async => seen.addAll(ids);
 
   @override
   Future<FamilySchool?> school() async {
@@ -1766,6 +1786,8 @@ class DemoTeacher implements TeacherSource {
 abstract class NoticeBoard {
   bool get isDemo;
   Future<List<SchoolNotice>> list(String schoolId);
+  /// Read counts by notice id; empty when they cannot be had.
+  Future<Map<String, NoticeReads>> reads(String schoolId);
   /// The school calendar from today on.
   Future<List<SchoolEvent>> events(String schoolId);
   Future<void> post(String schoolId, {required String title, required String body, String link = ''});
@@ -1774,6 +1796,16 @@ abstract class NoticeBoard {
 
 class LiveNoticeBoard implements NoticeBoard {
   SupabaseClient get _c => Supabase.instance.client;
+  @override
+  Future<Map<String, NoticeReads>> reads(String schoolId) async {
+    try {
+      final rows = await _c.rpc('notice_read_counts', params: {'p_school': schoolId});
+      return {for (final r in rows as List) '${(r as Map)['id']}': NoticeReads.fromJson(r.cast<String, dynamic>())};
+    } catch (_) {
+      return const {}; // before the database has the function: the board simply shows no numbers
+    }
+  }
+
   @override
   bool get isDemo => false;
 
@@ -1826,6 +1858,12 @@ class DemoNoticeBoard implements NoticeBoard {
 
   @override
   Future<List<SchoolNotice>> list(String schoolId) async => List.of(_list);
+
+  @override
+  Future<Map<String, NoticeReads>> reads(String schoolId) async => const {
+        'n1': NoticeReads(students: 34, studentsRead: 19, families: 27, familiesRead: 12),
+        'n2': NoticeReads(students: 34, studentsRead: 31, families: 27, familiesRead: 20),
+      };
 
   @override
   Future<List<SchoolEvent>> events(String schoolId) async => [

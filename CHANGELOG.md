@@ -4,6 +4,12 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Who has read a school notice (website and app, one new migration: `20270118120000_askolar_notice_reads.sql`).** A school's staff see how many of its students, and how many families, have opened the notices screen since a notice was posted. Numbers only, never names; only a student of the school or an active adult parent is counted. Until the migration is applied, no numbers show.
+
+**A best straight line in every lab's data notebook.** One press draws the line closest to the readings and gives its gradient with units, where it crosses the axis, and how close the readings are to it (R²). Either side can be shown squared, rooted or as 1 ÷ x, so a curve can be turned into a straight line. The line and gradient go into the student's lab report too.
+
+**Refusals in your own language (website and app).** When the database says no (a wrong class code, a full team, a fifth photo, no exam attempts left), the 65 refusals people are most likely to meet now show in Amharic or Afaan Oromoo. They are written once in `packages/contracts/refusals.json`; a check fails if a line no longer matches what the database sends. Admin-only refusals are still in English, and a native speaker has not read the new text.
+
 **Labs that teach: an investigation beside every lab (website, no database change).**
 - Every built-in lab (29) has a lesson: predict an answer, try three things, then explain what you saw and compare it with what really happens, why, and where it matters outside school.
 - A data notebook records the lab's own settings and readouts with one press, draws the graph from them, and downloads as a table. For a student, one press puts it into the lab report they already have (prediction as hypothesis, readings and graph as results, explanation as conclusion); others can print the same report.

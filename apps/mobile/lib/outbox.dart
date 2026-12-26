@@ -329,7 +329,7 @@ class Outbox extends ChangeNotifier {
       } on ActionFailure catch (e) {
         // the text is still worth keeping when the whole hand-in was refused
         if (answer.isNotEmpty && (e.message == 'locked' || e.message == 'notOpen')) {
-          await _put(who.id, item..state = UnsentState.refused..reason = e.message);
+          await _put(who.id, item..state = UnsentState.refused..reason = e.raw);
         }
         rethrow;
       } catch (e) {

@@ -16,7 +16,9 @@ class AppState extends ChangeNotifier {
         themeMode = ThemeMode.values.firstWhere((m) => m.name == _prefs.getString('theme'), orElse: () => ThemeMode.system),
         user = auth.current,
         saved = {...?_prefs.getStringList('saved')},
-        linked = [for (final r in _prefs.getStringList('linked') ?? const <String>[]) ?LinkedAccount.tryParse(r)].take(maxLinked).toList();
+        linked = [for (final r in _prefs.getStringList('linked') ?? const <String>[]) ?LinkedAccount.tryParse(r)].take(maxLinked).toList() {
+    ActionFailure.language = lang.name;
+  }
 
   final AuthService auth;
   final SharedPreferences _prefs;
@@ -84,6 +86,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setLang(Lang l) async {
     lang = l;
+    ActionFailure.language = l.name;
     notifyListeners();
     await _prefs.setString('lang', l.name);
     syncLanguage();

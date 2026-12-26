@@ -1545,6 +1545,7 @@ void main() {
     await t.tap(find.text('Notices').last);
     await t.pumpAndSettle();
     expect(find.text('Parents meeting on Friday'), findsOneWidget);
+    expect(find.text('Read by 19 of 34 students · 12 of 27 families'), findsOneWidget);   // numbers, never names
     await tapVisible(t, find.byKey(const Key('new-notice')));
     await tapVisible(t, find.byKey(const Key('post-notice')));
     expect(find.text('Give the notice a title'), findsOneWidget);
@@ -1563,6 +1564,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Parents meeting on Friday'), findsNothing);
     expect(find.text('No classes on Monday'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('notices-web')), 200, scrollable: find.byType(Scrollable).last);
     await tapVisible(t, find.byKey(const Key('notices-web')));
     expect(find.text('site:https://askolar.netlify.app/#my/school/notices'), findsOneWidget);
   });
@@ -2326,6 +2328,7 @@ void main() {
       expect(find.text('Tana Demo Secondary School'), findsOneWidget);
       expect(find.text('Liya, Yared'), findsOneWidget);
       expect(find.text('Semester 1 courses are open'), findsOneWidget);
+      expect((t.widget<SchoolTab>(find.byType(SchoolTab)).demo as DemoFamily).seen, contains('sn1'));   // counted for the school
       await t.scrollUntilVisible(find.text('Science fair'), 200, scrollable: find.byType(Scrollable).last);
       expect(find.text('Science fair'), findsOneWidget);
     });

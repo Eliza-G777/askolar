@@ -495,6 +495,8 @@ const Map<String, Map<Lang, String>> _t = {
   'markDone': {Lang.en: 'Mark as done', Lang.am: 'እንደተጠናቀቀ ምልክት አድርግ', Lang.om: 'Xumurameera jedhii mallatteessi'},
   'lessonDone': {Lang.en: 'Done', Lang.am: 'ተጠናቋል', Lang.om: 'Xumurameera'},
   'lessonsDone': {Lang.en: '{n} of {m} lessons done', Lang.am: 'ከ{m} ትምህርቶች {n} ተጠናቀዋል', Lang.om: 'Barnoota {m} keessaa {n} xumurameera'},
+  'readByStudents': {Lang.en: 'Read by {n} of {m} students', Lang.am: 'ከ{m} ተማሪዎች {n} አንብበዋል', Lang.om: 'Barattoota {m} keessaa {n} dubbisaniiru'},
+  'readByFamilies': {Lang.en: '{n} of {m} families', Lang.am: 'ከ{m} ቤተሰቦች {n}', Lang.om: 'Maatii {m} keessaa {n}'},
   'courseOnWeb': {Lang.en: 'Files, quizzes and more on the website', Lang.am: 'ፋይሎች፣ ጥያቄዎችና ሌላም በድር ጣቢያው', Lang.om: 'Faayiloota, qormaata fi kan biroo marsariitii irratti'},
   'takeRoll': {Lang.en: 'Take attendance', Lang.am: 'ክትትል ይውሰዱ', Lang.om: 'Argama galmeessi'},
   'rollToday': {Lang.en: 'Today', Lang.am: 'ዛሬ', Lang.om: 'Har’a'},

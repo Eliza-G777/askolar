@@ -405,3 +405,4 @@ Object.assign(STEM.i18n.dict, { 'Your phone alerts also arrive as Telegram messa
 STEM.AM_PATTERNS.push([/^(\d+) of (\d+) students$/, 'ከ$2 ተማሪዎች $1'], [/^Attendance (\d+)% in the last 30 days: (\d+) of (\d+) days$/, 'ባለፉት 30 ቀናት ተገኝነት $1%፦ ከ$3 ቀናት በ$2 ተገኝቷል'],
   [/^(\d+) assignments past their date and not handed in$/, 'ቀናቸው ያለፈ $1 የቤት ሥራዎች አልገቡም'], [/^Marks falling: the last 3 average (\d+)%, earlier ones (\d+)%$/, 'ውጤት እየወረደ ነው፦ የመጨረሻዎቹ 3 አማካይ $1%፣ የቀደሙት $2%']);
 })();
+STEM.AM_PATTERNS.push([/^Read by (\d+) of (\d+) students$/, 'ከ$2 ተማሪዎች $1 አንብበዋል'], [/^Read by (\d+) of (\d+) families$/, 'ከ$2 ቤተሰቦች $1 አንብበዋል']);

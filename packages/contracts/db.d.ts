@@ -73,6 +73,7 @@ export interface Tables {
   library_books: { id: string; country: string; kind: string; subject: string; grade: string; title: string; lang: string; source: string; url: string | null; how: string; checked: string | null; note: string; position: number; published: boolean; created_at: string; added_by: string | null; status: string; file_path: string; review_note: string; created_day: string };
   memberships: { id: string; user_id: string; school_id: string | null; role: string; status: string; source: string; created_by: string | null; created_at: string; updated_at: string };
   news: { id: string; date: string; tag: string; title: string; body: string; link: string; link_text: string; created_by: string | null; created_at: string; school_id: string | null };
+  notice_reads: { news_id: string; user_id: string; read_at: string };
   notification_prefs: { user_id: string; grp: string; in_app: boolean; push: boolean };
   notification_templates: { template: string; lang: string; title: string; body: string };
   notifications: { id: string; user_id: string; kind: string; title: string; body: string; link: string; read_at: string | null; created_at: string; template: string | null; params: Json };
@@ -262,6 +263,7 @@ export interface FunctionArgs {
   make_competition_team: { p_comp: string; p_name: string; p_for?: string; p_club?: string };
   make_family_code: { p_student?: string };
   mark_competition_award: { p_award: string; p_handed?: boolean };
+  mark_notices_read: { p_ids: string[] };
   mark_notifications_read: { p_ids?: string[] };
   mark_submission: { p_id: string; p_score: number; p_passed: boolean; p_feedback?: string };
   may_host_competition: { p_school: string; p_visibility: string };
@@ -310,6 +312,7 @@ export interface FunctionArgs {
   my_ward_ids: Record<string, never>;
   new_team_code: Record<string, never>;
   next_up: { p_limit?: number };
+  notice_read_counts: { p_school: string };
   notification_group: { p_kind: string };
   notify: { p_user: string; p_kind: string; p_title: string; p_body?: string; p_link?: string };
   notify_t: { p_user: string; p_kind: string; p_template: string; p_params?: Json; p_link?: string };

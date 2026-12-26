@@ -88,7 +88,7 @@ jobs:
       - name: Backup, restore and staging tools refuse the live project
         run: python3 tools/ops/test_guards.py
       - name: Every database call and shared rule matches the contract (packages/contracts)
-        run: node tests/contracts/check_calls.mjs && node tests/contracts/check_rules.mjs
+        run: node tests/contracts/check_calls.mjs && node tests/contracts/check_rules.mjs && python3 tools/build_refusals.py --check
       - name: Install the browser
         run: pip install playwright==1.* && python -m playwright install --with-deps chromium
       - name: Browser tests (against the built site)

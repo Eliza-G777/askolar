@@ -65,7 +65,9 @@ const paintButtons = () => {
 // In the built site the two dictionaries are separate files, fetched only for a language in use (tools/build-web.mjs sets
 // window.STEM_PACKS). From the source they are already on the page, and there is nothing to fetch.
 const PACKS = window.STEM_PACKS || {}, fetching = {}, loaded = {};
-const load = l => !PACKS[l] || loaded[l] ? null : fetching[l] || (fetching[l] = new Promise(done => {
+// The database's refusals in the same language, fetched only for Amharic and Afaan Oromoo (STEM.ui.err reads them)
+const words = l => { if (l !== 'en' && STEM.loadScript) STEM.loadScript('assets/js/lang/refusals.js').catch(() => {}); };
+const load = l => words(l) || !PACKS[l] || loaded[l] ? null : fetching[l] || (fetching[l] = new Promise(done => {
   const s = document.createElement('script'); s.src = PACKS[l];
   s.onload = () => { loaded[l] = true; done(true); };
   s.onerror = () => { delete fetching[l]; s.remove(); done(false); };

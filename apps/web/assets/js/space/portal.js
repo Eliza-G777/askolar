@@ -103,6 +103,7 @@ P.school.notices = async el => {
   el.innerHTML = D.head('Notices', `From ${E(sc.name)}.`) + ui.loading;
   const list = await safe(() => store().getNews(sc.id), []);
   el.innerHTML = D.head('Notices', `From ${E(sc.name)}.`) + (list.length ? `<div class="notices">${list.slice(0, 50).map(STEM.noticeHTML).join('')}</div>` : D.empty('No notices yet.'));
+  if (list.length && store().markNoticesRead) store().markNoticesRead(list.slice(0, 50).map(n => n.id)).catch(() => {});
 };
 P.school.clubs = async el => { // (3.3: replaced by the Clubs page of Community, kept below only as the old address)
 

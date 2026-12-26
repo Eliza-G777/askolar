@@ -86,7 +86,7 @@ const ui = STEM.ui = {
   },
   band: (title, sub = '', color = 'var(--blue)', extra = '') =>
     `<div class="band subhead" style="--c:${color};--on:${ui.onColor(color.startsWith('#') ? color : '')}"><div class="wrap">${extra}<h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div></div>`,
-  err: e => (e && e.message) || String(e),
+  err: e => { const m = (e && e.message) || String(e), r = STEM.REFUSALS && STEM.REFUSALS[STEM.i18n.lang]; return (r && r[m]) || m; },
   loading: skeleton(),
   slowMs: 8000,
 

@@ -23,6 +23,7 @@ class NoticesTab extends StatefulWidget {
 
 class _NoticesTabState extends State<NoticesTab> {
   late Future<(List<SchoolNotice>, List<SchoolEvent>)> _data;
+  Map<String, NoticeReads> _reads = const {};
   String? _for;
   AppState get s => widget.state;
   NoticeBoard get _src => AppConfig.live ? widget.live : widget.demo;
@@ -37,6 +38,10 @@ class _NoticesTabState extends State<NoticesTab> {
 
   Future<(List<SchoolNotice>, List<SchoolEvent>)> _load() async {
     final notices = await _src.list(_school);
+    _reads = const {};
+    try {
+      _reads = await _src.reads(_school);
+    } catch (_) {}
     var events = <SchoolEvent>[];
     try {
       events = await _src.events(_school);
@@ -118,11 +123,24 @@ class _NoticesTabState extends State<NoticesTab> {
                     child: ListTile(
                       leading: Icon(Icons.campaign_outlined, color: cs.primary),
                       title: Text(n.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      subtitle: Text(
-                        [if (n.date != null) shortDate(n.date!), if (n.body.isNotEmpty) n.body].join(' · '),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(
+                          [if (n.date != null) shortDate(n.date!), if (n.body.isNotEmpty) n.body].join(' · '),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if ((_reads[n.id]?.students ?? 0) > 0) Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            [
+                              s.t('readByStudents').replaceFirst('{n}', '${_reads[n.id]!.studentsRead}').replaceFirst('{m}', '${_reads[n.id]!.students}'),
+                              if (_reads[n.id]!.families > 0) s.t('readByFamilies').replaceFirst('{n}', '${_reads[n.id]!.familiesRead}').replaceFirst('{m}', '${_reads[n.id]!.families}'),
+                            ].join(' · '),
+                            key: Key('notice-reads-${n.id}'),
+                            style: tt.bodySmall?.copyWith(color: cs.primary, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ]),
                       trailing: IconButton(key: Key('delete-notice-${n.id}'), tooltip: s.t('noticeRemoveYes'), icon: const Icon(Icons.delete_outline), onPressed: () => _remove(n)),
                     ),
                   ),

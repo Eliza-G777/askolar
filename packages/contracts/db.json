@@ -1549,6 +1549,19 @@
     "created_at"
    ]
   },
+  "notice_reads": {
+   "kind": "table",
+   "columns": {
+    "news_id": "uuid",
+    "user_id": "uuid",
+    "read_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "news_id",
+    "user_id",
+    "read_at"
+   ]
+  },
   "notification_prefs": {
    "kind": "table",
    "columns": {
@@ -4429,6 +4442,19 @@
     "definer": true
    }
   ],
+  "mark_notices_read": [
+   {
+    "args": [
+     "p_ids"
+    ],
+    "types": [
+     "uuid[]"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
   "mark_notifications_read": [
    {
     "args": [
@@ -4919,6 +4945,19 @@
     "required": 0,
     "returns": "record",
     "definer": false
+   }
+  ],
+  "notice_read_counts": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
    }
   ],
   "notification_group": [
