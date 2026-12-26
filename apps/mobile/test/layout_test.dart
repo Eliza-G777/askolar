@@ -1,13 +1,16 @@
-// Every place on every person's bottom bar, in the three languages, on a small phone with large text: nothing may
-// overflow. Real fonts are used for Latin letters so the widths are close to a phone's.
+// Every place on every person's bottom bar, and the sheets and pages behind it, on a small phone with large text.
+// Nothing may overflow (all three languages, light and dark), and what can be tapped is at least 44 px, has a name a
+// screen reader can say, and text stands out from its background. Real fonts are used for Latin letters so the
+// widths are close to a phone's.
 import 'dart:io';
 
 import 'package:askolar_mobile/i18n.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show AppBar, Card, IconButton, InkWell, NavigationBar, NavigationDestination, Tab, TabBar;
+import 'package:material_ui/material_ui.dart' show AppBar, Card, ThemeMode, IconButton, InkWell, NavigationBar, NavigationDestination, Tab, TabBar;
 
 import 'app_test.dart' show boot, liya, makeState, person;
 
@@ -23,6 +26,15 @@ Future<void> loadFonts() async {
     await l.load();
   }
   await (FontLoader('Bricolage')..addFont(bytes('assets/fonts/Bricolage-ExtraBold.ttf'))).load();
+}
+
+/// The contrast rule, for the letters a test can draw. There is no Amharic font in a test run, so Ethiopic
+/// letters come out as blank shapes and measure as faint whatever their real colour is. The colours are the
+/// same in every language, so English and Afaan Oromoo cover them.
+class _Readable extends MinimumTextContrastGuideline {
+  const _Readable();
+  @override
+  bool shouldSkipNode(SemanticsData data) => super.shouldSkipNode(data) || RegExp('[\u1200-\u139F]').hasMatch('${data.label}${data.value}');
 }
 
 void main() {
@@ -58,8 +70,26 @@ void main() {
 
   NavigatorState root(WidgetTester t) => t.state<NavigatorState>(find.byType(Navigator).first);
 
+  // what is on screen now: big enough to tap, named, and readable
+  Future<void> usable(WidgetTester t, Set<String> found, String place) async {
+    for (final (name, rule) in [('tap target', iOSTapTargetGuideline), ('unnamed', labeledTapTargetGuideline), ('contrast', const _Readable())]) {
+      // colours are measured on a tall screen, so nothing is half hidden behind the bottom bar while it is measured
+      final size = t.view.physicalSize;
+      if (name == 'contrast') {
+        t.view.physicalSize = Size(size.width, size.height * 3);
+        await settle(t);
+      }
+      final r = await rule.evaluate(t);
+      if (!r.passed) found.add('$place: $name: ${r.reason}');
+      if (name == 'contrast') {
+        t.view.physicalSize = size;
+        await settle(t);
+      }
+    }
+  }
+
   // the first few things that can be tapped open sheets and pages: each is scrolled through, then closed
-  Future<int> openEach(WidgetTester t, Finder taps, void Function(int) name) async {
+  Future<int> openEach(WidgetTester t, Finder taps, void Function(int) name, Future<void> Function() check) async {
     var opened = 0;
     for (var k = 0; k < 5 && k < taps.evaluate().length; k++) {
       name(k);
@@ -67,6 +97,7 @@ void main() {
       await settle(t);
       if (!root(t).canPop()) continue;
       opened++;
+      await check();
       await scrollThrough(t);
       root(t).popUntil((r) => r.isFirst);
       await settle(t);
@@ -84,6 +115,9 @@ void main() {
       final found = <String>{};
       var place = '';
       var opened = 0;
+      var mode = ThemeMode.light;
+      final handle = t.ensureSemantics();
+      Future<void> check() => usable(t, found, '${mode.name} $place');
       final before = FlutterError.onError;
       FlutterError.onError = (d) {
         final text = d.toString();
@@ -91,9 +125,11 @@ void main() {
         found.add('$place: ${d.exceptionAsString().split('\n').first} $where');
       };
       try {
-        for (final lang in Lang.values) {
+        for (final (lang, theme) in [for (final l in Lang.values) (l, ThemeMode.light), (Lang.en, ThemeMode.dark)]) {
+          mode = theme;
           final s = await makeState(user: who.value);
           await s.setLang(lang);
+          await s.setTheme(theme);
           await boot(t, s);
           await t.binding.setSurfaceSize(const Size(320, 640));
           await t.pumpAndSettle();
@@ -103,8 +139,10 @@ void main() {
             place = '${lang.name} tab $i';
             await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.byType(NavigationDestination)).at(i));
             await t.pumpAndSettle();
-            opened += await openEach(t, onTopBar(), (k) => place = '${lang.name} tab $i, top button $k');
-            opened += await openEach(t, inCards(), (k) => place = '${lang.name} tab $i, card $k');
+            place = '${lang.name} tab $i';
+            await check();
+            opened += await openEach(t, onTopBar(), (k) => place = '${lang.name} tab $i, top button $k', check);
+            opened += await openEach(t, inCards(), (k) => place = '${lang.name} tab $i, card $k', check);
             place = '${lang.name} tab $i';
             await scrollThrough(t);
             final tops = find.descendant(of: find.byType(TabBar).hitTestable(), matching: find.byType(Tab));
@@ -112,13 +150,14 @@ void main() {
               place = '${lang.name} tab $i.$j';
               await t.tap(tops.at(j));
               await t.pumpAndSettle();
-              opened += await openEach(t, inCards(), (k) => place = '${lang.name} tab $i.$j, card $k');
+              opened += await openEach(t, inCards(), (k) => place = '${lang.name} tab $i.$j, card $k', check);
               place = '${lang.name} tab $i.$j';
               await scrollThrough(t);
             }
           }
         }
       } finally {
+        handle.dispose();
         FlutterError.onError = before;
       }
       expect(found, isEmpty, reason: found.join('\n'));

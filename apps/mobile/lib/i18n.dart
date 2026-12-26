@@ -154,6 +154,8 @@ const Map<String, Map<Lang, String>> _t = {
   'showPassword': {Lang.en: 'Show password', Lang.am: 'የይለፍ ቃል አሳይ', Lang.om: 'Jecha iccitii agarsiisi'},
   'hidePassword': {Lang.en: 'Hide password', Lang.am: 'የይለፍ ቃል ደብቅ', Lang.om: 'Jecha iccitii dhoksi'},
   'welcomeBack': {Lang.en: 'Welcome back', Lang.am: 'እንኳን ደህና መጡ', Lang.om: 'Baga nagaan dhuftan'},
+  'oneLess': {Lang.en: 'One less', Lang.am: 'አንድ ቀንስ', Lang.om: 'Tokko hir’isi'},
+  'oneMore': {Lang.en: 'One more', Lang.am: 'አንድ ጨምር', Lang.om: 'Tokko dabali'},
   'toTop': {Lang.en: 'Back to the top', Lang.am: 'ወደ ላይ ተመለስ', Lang.om: 'Gara ol deebi’i'},
   'reload': {Lang.en: 'Reload the page', Lang.am: 'ገጹን እንደገና ጫን', Lang.om: 'Fuula deebisii fe’i'},
   'signIn': {Lang.en: 'Log in', Lang.am: 'ግባ', Lang.om: 'Seeni'},

@@ -152,10 +152,17 @@ class _BooksTabState extends State<BooksTab> {
                 builder: (context, show, _) => AnimatedScale(
                   scale: show ? 1 : 0,
                   duration: const Duration(milliseconds: 180),
-                  child: FloatingActionButton.small(
-                    tooltip: s.t('toTop'),
-                    onPressed: () => _scroll.animateTo(0, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic),
-                    child: const Icon(Icons.keyboard_arrow_up),
+                  // While it is scaled away it must also be gone for a screen reader and for touch.
+                  child: Visibility(
+                    visible: show,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: FloatingActionButton.small(
+                      tooltip: s.t('toTop'),
+                      onPressed: () => _scroll.animateTo(0, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic),
+                      child: const Icon(Icons.keyboard_arrow_up),
+                    ),
                   ),
                 ),
               ),

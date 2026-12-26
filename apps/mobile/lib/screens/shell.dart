@@ -451,10 +451,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         ),
         bottomNavigationBar: ValueListenableBuilder<Map<String, int>>(
           valueListenable: _badges,
-          builder: (context, badges, _) => NavigationBar(
-            selectedIndex: _tab,
-            onDestinationSelected: _go,
-            destinations: [for (final b in _items) _destination(s, b, badges[b.key] ?? 0)],
+          // Five words share the width of the phone. Very large text would break them in the middle, so the bar's
+          // words grow only as far as they still fit; everything above the bar grows in full.
+          builder: (context, badges, _) => MediaQuery.withClampedTextScaling(
+            maxScaleFactor: MediaQuery.sizeOf(context).width < 360 ? 1.0 : 1.15,
+            child: NavigationBar(
+              selectedIndex: _tab,
+              onDestinationSelected: _go,
+              destinations: [for (final b in _items) _destination(s, b, badges[b.key] ?? 0)],
+            ),
           ),
         ),
       ),
@@ -524,9 +529,14 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       titleSpacing: 14,
       title: Row(children: [
-        const AskolarMark(size: 30),
-        const SizedBox(width: 10),
-        Expanded(child: Semantics(header: true, child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(color: cs.primary)))),
+        // on a narrow phone the mark makes way, so the name of the place is read in full
+        if (MediaQuery.sizeOf(context).width >= 360) ...[const AskolarMark(size: 30), const SizedBox(width: 10)],
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(title, maxLines: 1, style: tt.titleLarge?.copyWith(color: cs.primary))),
+          ),
+        ),
       ]),
       actions: [
         if (onShare != null)

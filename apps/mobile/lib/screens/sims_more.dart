@@ -637,9 +637,9 @@ class _BalancePageState extends State<BalancePage> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: cs.primary.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        IconButton(visualDensity: VisualDensity.compact, tooltip: '-', onPressed: () => setState(() => _p.bump(idx, -1)), icon: const Icon(Icons.remove_circle_outline)),
+        IconButton(tooltip: '${_s.t('oneLess')} ${sp.formula}', onPressed: () => setState(() => _p.bump(idx, -1)), icon: const Icon(Icons.remove_circle_outline)),
         Text('${_p.coeff[idx]}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-        IconButton(visualDensity: VisualDensity.compact, tooltip: '+', onPressed: () => setState(() => _p.bump(idx, 1)), icon: const Icon(Icons.add_circle_outline)),
+        IconButton(tooltip: '${_s.t('oneMore')} ${sp.formula}', onPressed: () => setState(() => _p.bump(idx, 1)), icon: const Icon(Icons.add_circle_outline)),
         Text(sp.formula, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       ]),
     );

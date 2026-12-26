@@ -451,8 +451,8 @@ void main() {
     await back();
     await open('balancing', 'Balancing chemical equations');
     expect(find.text('Not balanced yet'), findsOneWidget);
-    await t.tap(find.byTooltip('+').at(0));
-    await t.tap(find.byTooltip('+').at(2));
+    await t.tap(find.byTooltip(RegExp('^One more')).at(0));
+    await t.tap(find.byTooltip(RegExp('^One more')).at(2));
     await t.pump();
     expect(find.text('Balanced!'), findsOneWidget);
     await back();
