@@ -18,7 +18,7 @@ SIMS.push({id:'pendulum-energy',subject:'physics',title:'Pendulum and energy',le
  return{frame(dt){const steps=8,hh=dt/steps;for(let i=0;i<steps;i++){const k1a=om,k1w=acc(th,om),k2a=om+hh/2*k1w,k2w=acc(th+hh/2*k1a,om+hh/2*k1w),k3a=om+hh/2*k2w,k3w=acc(th+hh/2*k2a,om+hh/2*k2w),k4a=om+hh*k3w,k4w=acc(th+hh*k3a,om+hh*k3w);
    th+=hh/6*(k1a+2*k2a+2*k3a+k4a);om+=hh/6*(k1w+2*k2w+2*k3w+k4w);t+=hh;const s=Math.sign(th);if(prevSign<0&&s>0){if(lastCross!=null){period=t-lastCross;$('.pm',el).textContent=period.toFixed(2)+' s'}lastCross=t}if(s)prevSign=s}
   const cv=$('canvas',el),{c,w,h}=fit(cv);c.clearRect(0,0,w,h);const L=g('len'),m=g('mass'),Gv=G();
-  const bw=Math.min(150,w*.3),px=(w-bw)/2,py=24,scale=(h-70)/3.1,len=L*scale,bx=px+Math.sin(th)*len,by=py+Math.cos(th)*len;
+  const bw=Math.min(150,w*.3),px=(w-bw)/2,py=24,len=(h-70)*(.45+.55*Math.sqrt((L-.2)/2.8)),bx=px+Math.sin(th)*len,by=py+Math.cos(th)*len;
   c.strokeStyle=T.mut;c.lineWidth=4;c.beginPath();c.moveTo(px-50,py);c.lineTo(px+50,py);c.stroke();
   c.setLineDash([3,4]);c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(px,py+len+20);c.stroke();c.setLineDash([]);
   const lowest=py+len;c.strokeStyle=T.mut;c.beginPath();c.moveTo(px-40,lowest+18);c.lineTo(px+40,lowest+18);c.stroke();

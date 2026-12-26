@@ -28,7 +28,7 @@ SIMS.push({id:'balance-equations',subject:'chemistry',title:'Balancing chemical 
   const lc=count(L,0),rc=count(R,L.length),els=[...new Set([...Object.keys(lc),...Object.keys(rc)])];
   const ok=els.every(e=>lc[e]===rc[e]);
   $('.atomtable',el).innerHTML=`<table><thead><tr><th>Atom</th><th class="num">Left</th><th class="num">Right</th><th></th></tr></thead><tbody>${els.map(e=>`<tr><td><span class="atom" style="background:${COL[e]||'#999'}"></span> ${e}</td><td class="num">${lc[e]||0}</td><td class="num">${rc[e]||0}</td><td>${lc[e]===rc[e]?'<span class="badge ok">✓</span>':'<span class="badge bad">✗</span>'}</td></tr>`).join('')}</tbody></table>`;
-  const mol=f=>{const a=parse(f);return`<span class="mol">${Object.entries(a).flatMap(([e,n])=>Array(Math.min(n,12)).fill(`<i style="background:${COL[e]||'#999'}" title="${e}"></i>`)).join('')}</span>`};
+  const mol=f=>{const a=parse(f);return`<span class="mol">${Object.entries(a).flatMap(([e,n])=>Array(Math.min(n,12)).fill(`<i style="background:${COL[e]||'#999'};color:${['H','S','Al','Mg','Ca'].includes(e)?'#141a2c':'#fff'}" title="${e}">${e}</i>`)).join('')}</span>`};
   const pics=(arr,off)=>arr.map((f,k)=>`<span class="molgrp">${Array(co[k+off]).fill(mol(f)).join('')}</span>`).join('<span class="op">+</span>');
   $('.mols',el).innerHTML=pics(L,0)+'<span class="op arrow">→</span>'+pics(R,L.length);
   const simplest=co.reduce((a,b)=>{let x=a,y=b;while(y){[x,y]=[y,x%y]}return x})===1;

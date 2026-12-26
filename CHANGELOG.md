@@ -12,6 +12,8 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - A notebook is kept in the browser, under the signed-in person's own id; a visitor's is gone when the tab closes. Nothing new is sent to the server.
 - The first visit is no heavier: the lessons and their styles load when a lab page opens.
 - Three plainer labs are redrawn so the idea can be seen: pH is a beaker with its hydrogen and hydroxide ions and a dropper, Ohm's law shows the circuit with charge moving above the graph, and forces has a free-body diagram with clear labels and a person pushing.
+- The reaction mixer shows the two chemicals before they are mixed, the dice lab shows the two dice, molecules are big enough to count with their symbols, and the pendulum fills its space.
+- Fixed: a slider's value was sometimes drawn inside an avatar circle, and the unit circle's step button showed rating stars.
 
 **A clearer Askolar look in Classic blue, and one button for language and theme (website and phone app, no database change).**
 - The default look is a soft chalk blue with gentle gold and Bricolage headings, chosen to be easy on the eyes. A thin green, yellow and red thread, the flag's colours, runs under the top bar, along the heading cards and over the footer. Pink is gone: red alerts sit on apricot and demo labels are gold.

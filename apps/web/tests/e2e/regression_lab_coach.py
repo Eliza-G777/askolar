@@ -185,6 +185,16 @@ async def main():
         check(await lab.locator('.lreport .rh').input_value() == 'My own words.' and await lab.locator('.lreport .rtable').count() == 1, 'sending again keeps their words and does not double the table')
         check(await lab.locator('.lreport').count() == 1, 'there is one report drawer')
 
+        # ---------- the avatar and star-rating styles stay off the lab controls ----------
+        pg = await new(1100)
+        await pg.goto(B + '#unit-circle')
+        await pg.wait_for_selector('#unit-circle button.st', timeout=40000, state='attached')
+        stars = await pg.evaluate("getComputedStyle(document.querySelector('#unit-circle button.st'), '::before').content")
+        check(stars in ('none', 'normal'), 'the step button has no rating stars on it')
+        await pg.goto(B + '#graph-transformer')
+        await pg.wait_for_selector('#graph-transformer em.av', timeout=40000, state='attached')
+        check(await pg.evaluate("getComputedStyle(document.querySelector('#graph-transformer em.av')).borderRadius") == '0px', 'a slider value is not drawn as an avatar')
+
         check(not errs, 'no page errors: ' + '; '.join(errs[:3]))
         await br.close()
     print(f'{len(fails)} problem(s)')

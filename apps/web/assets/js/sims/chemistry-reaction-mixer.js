@@ -70,6 +70,13 @@ SIMS.push({id:'reaction-mixer',subject:'chemistry',title:'Reaction mixer',level:
    S.ppt=S.ppt.filter(q=>{q.y+=q.v*dt;if(q.y>bot-8-S.settled){S.settled=Math.min(28,S.settled+.02);return false}c.fillRect(q.x,q.y,3,3);return true});
    c.fillStyle=`rgb(${pc[0]},${pc[1]},${pc[2]})`;c.fillRect(bx+4,bot-4-S.settled,bw-8,S.settled);
    c.fillStyle=`rgba(${pc[0]},${pc[1]},${pc[2]},${.25*(1-p)})`;c.fillRect(bx+4,lv,bw-8,bot-lv-4)}
+  // before mixing: the two chemicals stand ready beside the beaker, each with its own look
+  if(!S.liq&&!S.solid){const gap=(w-bw)/2,bwB=Math.min(70,gap-20);if(bwB>30)[A.value,B.value].forEach((id,k)=>{const rg=RG.find(q=>q.id===id),mx=k?bx+bw+gap/2:gap/2,y0=bot-110;
+    c.fillStyle=T.bg;c.fillRect(mx-bwB/2,y0,bwB,110);
+    if(rg.solid){c.fillStyle=rg.solid==='heap'?'#f7f7f2':'rgb(150,156,168)';if(rg.solid==='nail'){c.save();c.translate(mx,bot-14);c.rotate(-.5);c.fillRect(-bwB*.4,-4,bwB*.8,8);c.restore()}else{c.beginPath();c.ellipse(mx,bot-5,bwB*.42,22,0,Math.PI,0);c.fill();c.strokeStyle=T.mut;c.lineWidth=1;c.stroke()}}
+    else{c.fillStyle=`rgba(${rg.col[0]},${rg.col[1]},${rg.col[2]},${Math.min(1,rg.col[3]+.25)})`;c.fillRect(mx-bwB/2,y0+38,bwB,72)}
+    c.strokeStyle=T.ink;c.lineWidth=2;c.strokeRect(mx-bwB/2,y0,bwB,110);c.fillStyle=T.ink;c.fillRect(mx-bwB/4,y0-12,bwB/2,12);
+    c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.fillText(rg.f,mx,y0+22);c.textAlign='left'})}
   // beaker glass
   c.strokeStyle=T.ink;c.lineWidth=3;c.beginPath();c.moveTo(bx-10,by);c.lineTo(bx,by+8);c.lineTo(bx,bot);c.lineTo(bx+bw,bot);c.lineTo(bx+bw,by+8);c.lineTo(bx+bw+10,by);c.stroke();
   c.lineWidth=1.5;c.fillStyle=T.mut;c.font='12px system-ui,sans-serif';for(let i=1;i<5;i++){const y=bot-(bot-by)*i/5;c.beginPath();c.moveTo(bx+bw-22,y);c.lineTo(bx+bw-6,y);c.strokeStyle=T.mut;c.stroke()}
