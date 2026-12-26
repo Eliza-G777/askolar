@@ -11,6 +11,16 @@ STEM.SIMS.push(...[
   "lazy": true
  },
  {
+  "id": "breathing-lab",
+  "subject": "biology",
+  "position": 1,
+  "title": "Breathing and gas exchange",
+  "level": "Grade 9–12",
+  "blurb": "Pull the diaphragm down yourself and feel how the chest draws air in. Then run, climb to Addis Ababa and Ras Dashen, or see what asthma and smoking do, and follow the oxygen into the blood.",
+  "file": "biology-breathing.js",
+  "lazy": true
+ },
+ {
   "id": "cell-explorer",
   "subject": "biology",
   "title": "Cell explorer: animal and plant cells",
@@ -150,6 +160,16 @@ STEM.SIMS.push(...[
   "level": "Grade 9–12",
   "blurb": "3D Geometry & Surface Area Explorer (unfold solids into nets), Probability & Statistics Sandbox (dice, coins, live distributions and line fitting), and Vectors & Trigonometry Visualizer (forces and waves).",
   "file": "math-applied.js",
+  "lazy": true
+ },
+ {
+  "id": "calculus-steps",
+  "subject": "math",
+  "position": 1,
+  "title": "Take a function apart: derivatives and integrals",
+  "level": "Grade 11–12",
+  "blurb": "Type any function and break it down one rule at a time: you choose the rule, the lab shows what each part becomes and how the parts join. Then slide along the curve, or stretch the area under it, and see the answer drawn.",
+  "file": "math-calculus-steps.js",
   "lazy": true
  },
  {
