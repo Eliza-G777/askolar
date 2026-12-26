@@ -42,6 +42,8 @@ SIMS.push({ id: 'titration-lab', subject: 'chemistry', position: 0, title: 'Acid
     const colName = ph => { const I = ind(); return ph < I.lo ? I.from : ph > I.hi ? I.to : 'changing'; };
     const setTap = r => { rate = r; el.querySelectorAll('.tap button').forEach(b => b.classList.toggle('on', +b.dataset.r === r)); };
     el.querySelectorAll('.tap button').forEach(b => b.onclick = () => setTap(+b.dataset.r));
+    // hold the tap on the burette to pour; let go and it closes
+    const hand = kit.grab($('.fig canvas', el), { tap: { down() { setTap(0.6); STEM.markTried('titration-lab'); }, up() { setTap(0); } } }, 'Hold to pour');
     const restart = () => { vb = 0; curve = [[0, pHof(weak(), ca(), 0)]]; lastLog = -1; overshot = false; drops = []; setTap(0); msg(); };
     const msg = (t) => { $('.msg', el).innerHTML = `<p>${t || (unknown != null ? 'Unknown acid! Titrate it with 0.200 M NaOH, find the equivalence volume, then work out its concentration: C<sub>acid</sub> = 0.200 × V<sub>base</sub> ÷ 10.0 mL.' : `10.0 mL of ${weak() ? 'ethanoic acid' : 'hydrochloric acid'} in the flask, 0.200 M NaOH in the burette. Open the tap slowly and watch the indicator.`)}</p>`; };
     g('acid').onchange = () => { restart(); };
@@ -92,7 +94,7 @@ SIMS.push({ id: 'titration-lab', subject: 'chemistry', position: 0, title: 'Acid
         c.strokeStyle = T.ink; c.lineWidth = 1.5; c.strokeRect(bx - bw / 2, top, bw, bh);
         c.fillStyle = T.mut; c.font = '10px system-ui,sans-serif'; c.textAlign = 'right';
         for (let m = 0; m <= 50; m += 5) { const y = top + bh * m / 50; c.fillRect(bx - bw / 2, y, m % 10 ? 5 : 9, 1); if (m % 10 === 0) c.fillText(m, bx - bw / 2 - 4, y + 3); }
-        c.fillStyle = T.ink; c.fillRect(bx - 3, top + bh, 6, 22); c.save(); c.translate(bx, top + bh + 10); c.rotate(rate > 0 ? 0 : Math.PI / 2); c.fillStyle = rate > 1 ? '#d64535' : rate > 0 ? '#e9a400' : T.mut; c.fillRect(-12, -3, 24, 6); c.restore();
+        c.fillStyle = T.ink; c.fillRect(bx - 3, top + bh, 6, 22); c.save(); c.translate(bx, top + bh + 10); c.rotate(rate > 0 ? 0 : Math.PI / 2); c.fillStyle = rate > 1 ? '#d64535' : rate > 0 ? '#e9a400' : T.mut; c.fillRect(-12, -3, 24, 6); c.restore(); hand.at('tap', bx, top + bh + 10, 11);
         c.textAlign = 'left'; c.fillStyle = T.ink; c.font = '12px system-ui,sans-serif'; c.fillText('NaOH 0.200 M', bx + 16, top + 14); c.fillText('Reading: ' + vb.toFixed(2) + ' mL', bx + 16, top + 30);
         // flask
         const fx = bx, fy = H * .62, fw = Math.min(170, w * .3), fh = H * .27;
@@ -134,6 +136,7 @@ SIMS.push({ id: 'titration-lab', subject: 'chemistry', position: 0, title: 'Acid
         [['#e5483a', 'H⁺'], ['#3d6fe6', 'OH⁻'], ['#8c96aa', 'H₂O'], ...(weak() ? [['#7a4fd6', 'CH₃COOH (HA, not split up)']] : [])].forEach(([cc, t]) => { c.fillStyle = cc; c.beginPath(); c.arc(lx + 5, ly - 4, 5, 0, 7); c.fill(); c.fillStyle = T.ink; c.fillText(t, lx + 14, ly); lx += c.measureText(t).width + 30; });
         c.fillStyle = T.ink; c.fillText(`H⁺ + OH⁻ → H₂O   (pH ${ph.toFixed(2)}: ${ph < 6.9 ? 'more H⁺' : ph > 7.1 ? 'more OH⁻' : 'neutral'})`, 12, 20);
       }
+      if (view) hand.off('tap'); hand.draw(c);
       // curve
       const gc = $('.kgraph', el), G = fit(gc); G.c.clearRect(0, 0, G.w, G.h);
       const xmax = Math.max(10, Math.min(50, Math.ceil((Math.max(vb, unknown != null ? 10 : V * 1.6)) / 5) * 5));

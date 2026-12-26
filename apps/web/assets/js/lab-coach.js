@@ -197,8 +197,8 @@ function attach(art, lab, api) {
       <button type="button" class="lc-pen" aria-pressed="${penOn}">${E(t('pen'))}</button>${penOn ? `<button type="button" class="lc-wipe">${E(t('wipe'))}</button>` : ''}`;
     tools.querySelector('.lc-go').onclick = () => show(!open);
     const pause = tools.querySelector('.lc-pause'), slow = tools.querySelector('.lc-slow');
-    if (pause) pause.onclick = () => { api.speed = speed === 0 ? 1 : 0; drawTools(); tools.querySelector('.lc-pause').focus(); };
-    if (slow) slow.onclick = () => { api.speed = speed === .25 ? 1 : .25; drawTools(); tools.querySelector('.lc-slow').focus(); };
+    if (pause) pause.onclick = () => { api.speed = speed === 0 ? 1 : 0; tools.parentNode.classList.toggle('labpaused', !api.speed); drawTools(); tools.querySelector('.lc-pause').focus(); };
+    if (slow) slow.onclick = () => { api.speed = speed === .25 ? 1 : .25; tools.parentNode.classList.remove('labpaused'); drawTools(); tools.querySelector('.lc-slow').focus(); };
     tools.querySelector('.lc-hide').onclick = () => { hidden = !hidden; art.classList.toggle('hush', hidden); drawTools(); tools.querySelector('.lc-hide').focus(); };
     tools.querySelector('.lc-pen').onclick = () => { penOn = !penOn; setPen(); drawTools(); tools.querySelector('.lc-pen').focus(); };
     const wipe = tools.querySelector('.lc-wipe'); if (wipe) wipe.onclick = () => pen.getContext('2d').clearRect(0, 0, pen.width, pen.height);

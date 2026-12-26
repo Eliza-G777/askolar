@@ -1,6 +1,6 @@
 /* Chemistry: Ph — one simulation. Copy this file to make a new one. */
 (()=>{
-const {$,clamp,fit,slider,markTried,SIMS,T}=STEM;
+const {$,clamp,fit,slider,markTried,SIMS,T,kit}=STEM;
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const PHC=['#e0261c','#ec4a20','#f47a22','#f9a825','#fcc729','#f2e130','#bfe03a','#5cbd4a','#2aa66a','#1f9d9a','#2a7fc9','#3c58b8','#5a3fa8','#6b2f98','#5c2184'];
 const PHS=[['Stomach acid',1.5],['Lemon juice',2.2],['Vinegar',2.9],['Tomato',4.3],['Black coffee',5],['Milk',6.6],['Pure water',7],['Blood',7.4],['Baking soda',8.4],['Soap',10],['Ammonia cleaner',11.5],['Bleach',12.6]];
@@ -19,6 +19,9 @@ SIMS.push({id:'ph-scale',subject:'chemistry',title:'pH and indicators',level:'Gr
  const ions=Array.from({length:56},(_,i)=>({x:Math.random(),y:Math.random(),a:Math.random()*7,s:.05+Math.random()*.07,rank:(i*37%56)/56}));
  let drops=[],colour=hex(PHC[7]);
  const pour=()=>{drops=Array.from({length:5},(_,i)=>({y:-i*.16,x:(Math.random()-.5)*.08}))};
+ // two droppers to hold: acid lowers the pH, alkali raises it, a tenth at a time
+ let drip=0,wait=0;const start=d=>({down(){drip=d;wait=0},up(){drip=0}});
+ const hand=kit.grab($('canvas',el),{acid:start(-1),alkali:start(1)},'Hold to drip');
  sl.oninput=()=>{show(sl.value);markTried('ph-scale')};
  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{sl.value=b.dataset.v;show(b.dataset.v);pour();markTried('ph-scale')});show(7);
  return{frame(dt){const cv=$('canvas',el),{c,w,h}=fit(cv);c.clearRect(0,0,w,h);
@@ -37,6 +40,9 @@ SIMS.push({id:'ph-scale',subject:'chemistry',title:'pH and indicators',level:'Gr
   c.lineWidth=1.5;for(let i=1;i<=4;i++){const Y=bot-(bot-surf)*i/5;c.beginPath();c.moveTo(x0+bw-18,Y);c.lineTo(x0+bw,Y);c.stroke()}
   // the dropper and its drops
   c.fillStyle=T.mut;c.fillRect(w/2-6,0,12,top*.45);c.beginPath();c.moveTo(w/2-6,top*.45);c.lineTo(w/2+6,top*.45);c.lineTo(w/2,top*.66);c.fill();
-  drops.forEach(d=>{d.y+=dt*1.6;if(d.y>0){const Y=top*.66+d.y*(surf-top*.66);if(Y<surf){c.fillStyle=`rgb(${want.map(Math.round)})`;c.beginPath();c.arc(w/2+d.x*bw,Y,5,0,7);c.fill()}}});drops=drops.filter(d=>d.y<1);
-  c.textBaseline='alphabetic'}}}});
+  if(drip&&(wait-=dt)<=0){wait=.09;kit.put(el,'ph',+sl.value+drip*.1);drops.push({y:0,x:drip*.3,col:drip<0?[217,55,43]:[36,87,197]});if(STEM.sound)STEM.sound.play('drip',90)}
+  [[-1,'acid','#d9372b'],[1,'alkali','#2457c5']].forEach(([d,name,col])=>{const X=w/2+d*bw*.3,on=drip===d,Y=26;c.fillStyle=col;c.beginPath();c.ellipse(X,Y,on?8:11,on?15:13,0,0,7);c.fill();c.fillStyle=T.mut;c.fillRect(X-4,Y+12,8,top*.22);c.beginPath();c.moveTo(X-4,Y+12+top*.22);c.lineTo(X+4,Y+12+top*.22);c.lineTo(X,Y+20+top*.22);c.fill();
+   c.fillStyle=T.ink;c.font='600 13px system-ui,sans-serif';c.textBaseline='middle';c.textAlign=d<0?'right':'left';c.fillText('+ '+name,X+d*30,Y);hand.at(name,X,Y,13)});
+  drops.forEach(d=>{d.y+=dt*1.6;if(d.y>0){const Y=top*.66+d.y*(surf-top*.66);if(Y<surf){c.fillStyle=`rgb(${(d.col||want).map(Math.round)})`;c.beginPath();c.arc(w/2+d.x*bw,Y,5,0,7);c.fill()}}});drops=drops.filter(d=>d.y<1);
+  c.textBaseline='alphabetic';hand.draw(c)}}}});
 })();

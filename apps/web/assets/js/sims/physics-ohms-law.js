@@ -1,13 +1,13 @@
 /* Electricity: Ohm'S Law Graph — one simulation. Copy this file to make a new one. */
 (()=>{
-const {$,clamp,lerp,fit,slider,markTried,SIMS,T}=STEM;
+const {$,clamp,lerp,fit,slider,markTried,SIMS,T,kit}=STEM;
 SIMS.push({id:'ohms-law',subject:'physics',title:'Ohm’s law lab',level:'Grade 9',blurb:'Take readings like a real experiment and plot current against voltage to find resistance.',mount(el){
  el.innerHTML=`<div class="split"><div><div class="fig small"><canvas class="cir" aria-label="The circuit: battery, ammeter and resistor, with charge moving round"></canvas></div><div class="fig"><canvas class="gr" aria-label="Current against voltage graph"></canvas></div></div><div class="panel">
  ${slider('r','Mystery resistor',2,40,1,12,' Ω')}${slider('v','Voltage',0,12,.5,4,' V')}
  <div class="stats"><div class="stat"><small>Ammeter reading</small><b class="i"></b></div><div class="stat"><small>Points taken</small><b class="n">0</b></div></div>
  <div class="row"><button class="btn rec">Record reading</button><button class="btn ghost clr">Clear</button><button class="btn ghost hide">Hide resistor value</button></div>
  <div class="out res" aria-live="polite"><p>Record at least 3 readings at different voltages.</p></div></div></div>`;
- let pts=[],hidden=false,go=0;const R=()=>+$('.r',el).value,V=()=>+$('.v',el).value;
+ let pts=[],hidden=false,go=0,geo=null;const hand=kit.grab($('.gr',el),{point:{move(x){if(geo)kit.put(el,'v',(x-geo.L)/geo.Wd*12)}}});const R=()=>+$('.r',el).value,V=()=>+$('.v',el).value;
  const upd=()=>{$('.rv',el).textContent=hidden?'?':R()+' Ω';$('.vv',el).textContent=V()+' V';$('.i',el).textContent=(V()/R()).toFixed(3)+' A';$('.n',el).textContent=pts.length;
   if(pts.length>=3){const sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0);const m=sxy/sxx;$('.res',el).innerHTML=`<p class="eq">Gradient = ${m.toFixed(3)} A/V</p><p>Resistance = 1 ÷ gradient = <b>${(1/m).toFixed(1)} Ω</b>. A straight line through zero means current is proportional to voltage: that is Ohm’s law.</p>`}else $('.res',el).innerHTML='<p>Record at least 3 readings at different voltages.</p>'};
  el.querySelectorAll('input').forEach(i=>i.oninput=()=>{if(i.classList.contains('r'))pts=[];upd()});
@@ -29,5 +29,5 @@ SIMS.push({id:'ohms-law',subject:'physics',title:'Ohm’s law lab',level:'Grade 
   c.textAlign='right';for(let i=0;i<=imax+1e-9;i+=st)c.fillText(+i.toFixed(2),L-6,py(i)+4);c.save();c.translate(14,20+Ht/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('Current (A)',0,0);c.restore();
   if(pts.length>=3){const m=pts.reduce((s,p)=>s+p[0]*p[1],0)/pts.reduce((s,p)=>s+p[0]*p[0],0);c.strokeStyle='#e9a400';c.lineWidth=3;c.beginPath();c.moveTo(px(0),py(0));c.lineTo(px(12),py(Math.min(imax,12*m)));c.stroke()}
   c.fillStyle='#e5483a';pts.forEach(p=>{c.beginPath();c.arc(px(p[0]),py(Math.min(p[1],imax)),6,0,7);c.fill()});
-  const v=V(),i=v/R();c.strokeStyle='#3d6fe6';c.setLineDash([4,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(px(v),B);c.lineTo(px(v),py(Math.min(i,imax)));c.stroke();c.setLineDash([])}}}});
+  const v=V(),i=v/R();c.strokeStyle='#3d6fe6';c.setLineDash([4,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(px(v),B);c.lineTo(px(v),py(Math.min(i,imax)));c.stroke();c.setLineDash([]);geo={L,Wd};const hy=py(Math.min(i,imax));c.fillStyle='#3d6fe6';c.beginPath();c.arc(px(v),hy,8,0,7);c.fill();hand.at('point',px(v),hy,8);hand.draw(c)}}}});
 })();

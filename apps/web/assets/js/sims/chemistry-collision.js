@@ -1,6 +1,6 @@
 /* Chemistry: reactions at the particle level — collision theory and reaction rate. */
 (()=>{
-const {$,fit,slider,markTried,SIMS,T}=STEM;
+const {$,fit,slider,markTried,SIMS,T,kit}=STEM;
 SIMS.push({id:'collision-theory',subject:'chemistry',title:'Reactions up close: collision theory',level:'Grade 10–11',blurb:'Watch particles A and B collide and react to make AB. Change the temperature, concentration and catalyst and compare the reaction rates.',mount(el){
  el.innerHTML=`<div class="split"><div><div class="fig"><canvas aria-label="Reacting particles"></canvas></div><div class="fig small"><canvas class="gr" aria-label="Amount of product over time"></canvas></div>
  <div class="legend" style="margin-top:8px"><span><i style="background:#e5483a;height:10px;width:10px;border-radius:50%"></i>A</span><span><i style="background:#3d6fe6;height:10px;width:10px;border-radius:50%"></i>B</span><span><i style="background:#7a4fd6;height:10px;width:16px;border-radius:5px"></i>Product AB</span><span><i style="background:#e9a400"></i>Bouncing collision (not enough energy)</span></div></div><div class="panel">
@@ -14,7 +14,7 @@ SIMS.push({id:'collision-theory',subject:'chemistry',title:'Reactions up close: 
   for(let i=0;i<g('n')*2;i++){const a=Math.random()*7;P.push({x:10+Math.random()*(W-20),y:10+Math.random()*(H-20),a,s:0,k:i%2?'B':'A',r:6})}};
  el.querySelectorAll('input').forEach(i=>i.oninput=()=>{$('.tempv',el).textContent=g('temp')+' °C';$('.nv',el).textContent=g('n');if(i.classList.contains('n'))init();markTried('collision-theory')});
  $('.rs',el).onclick=init;$('.keep',el).onclick=()=>{if(hist.length){old.push({h:hist.slice(),lab:`${g('temp')}°C, ${g('n')}${$('.cat',el).checked?', catalyst':''}`});if(old.length>3)old.shift()}init()};
- let started=false;
+ let started=false,geo={y:26,h:120};const hand=kit.grab($('canvas',el),{heat:{move(x,y){kit.put(el,'temp',10+(1-(y-geo.y)/geo.h)*90)}}});
  return{frame(dt){const cv=$('canvas',el),{c,w,h}=fit(cv);if(!started&&w>10){init();started=true}t+=dt;
   const speed=30+g('temp')*2.2,Ea=$('.cat',el).checked?0.6:1.05;
   P.forEach(p=>{if(!p.s)p.s=speed*(0.5+Math.random());p.s+=(speed*(0.5+Math.random())-p.s)*dt*.5;p.a+=(Math.random()-.5)*.3;p.x+=Math.cos(p.a)*p.s*dt;p.y+=Math.sin(p.a)*p.s*dt;
@@ -27,6 +27,7 @@ SIMS.push({id:'collision-theory',subject:'chemistry',title:'Reactions up close: 
   P.forEach(p=>{if(p.k==='AB'){c.fillStyle='#e5483a';c.beginPath();c.arc(p.x-4,p.y,6,0,7);c.fill();c.fillStyle='#3d6fe6';c.beginPath();c.arc(p.x+4,p.y,6,0,7);c.fill();c.strokeStyle='#7a4fd6';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,11,0,7);c.stroke()}
    else{c.fillStyle=p.k==='A'?'#e5483a':'#3d6fe6';c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill()}});
   flashes=flashes.filter(f=>(f.t-=dt)>0);flashes.forEach(f=>{c.strokeStyle=f.ok?'rgba(122,79,214,'+f.t*2+')':'rgba(233,164,0,'+f.t*3+')';c.lineWidth=2;c.beginPath();c.arc(f.x,f.y,14+(1-f.t)*10,0,7);c.stroke()});
+  geo={y:26,h:h*.5};hand.at('heat',26,kit.thermo(c,26,geo.y,geo.h,g('temp'),10,100),9);hand.draw(c);
   const made=P.filter(p=>p.k==='AB').length;
   if((tick+=dt)>0.2){tick=0;hist.push(made);if(hist.length>300)hist.shift();$('.pd',el).textContent=made+' of '+g('n');$('.sc',el).textContent=(tries?Math.round(100*hits/tries):0)+'%'}
   const gc=$('.gr',el),G=fit(gc),c2=G.c;c2.clearRect(0,0,G.w,G.h);const n=g('n');

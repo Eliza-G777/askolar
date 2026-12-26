@@ -72,6 +72,64 @@ K.plot = (c, x0, y0, w, h, { xr, yr, xl = '', yl = '', series = [], marks = [], 
   return { X, Y };
 };
 
+/* Taking hold of the thing itself. A lab names what can be moved once, and says every frame where it is:
+     const hand = K.grab(canvas, { bob: { move: (x, y) => …, down: () => …, up: () => … } });
+     in frame(): hand.at('bob', x, y, radius); … hand.draw(c);
+   A move goes through the lab's own slider (K.put), so readouts, the notebook and the keyboard stay in step.
+   A touch that misses every handle still scrolls the page. '*' answers a tap anywhere else. */
+K.put = (el, cls, v) => { const i = $('.' + cls, el), was = i.value; i.value = v; if (i.value !== was) i.dispatchEvent(new Event('input', { bubbles: true })); return +i.value; };
+K.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.head.insertAdjacentHTML('beforeend', '<style>.grabtip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:7px 11px;border-radius:9px;background:#14233a;color:#fff;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px rgba(10,20,40,.25)}</style>');
+K.grab = (cv, can, tip = 'Drag this') => {
+  const at = {}; let held = null, over = null, used = false, off = [0, 0], t = 0, put = '';
+  const note = document.createElement('span'); note.className = 'grabtip'; note.setAttribute('aria-hidden', 'true'); note.textContent = tip; note.hidden = true; cv.after(note);
+  cv.style.touchAction = 'pan-y';
+  const where = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const inZone = (x, y) => { const k = Object.keys(at).find(k => { const q = at[k].zone; return q && x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]; }); return k ? [k, 0, true] : null; };
+  const hit = (x, y, wide) => Object.keys(at).reduce((best, k) => { const p = at[k], d = Math.hypot(x - p.x, y - p.y); return d <= Math.max(p.r + 6, wide ? 30 : 16) && (!best || d < best[1]) ? [k, d] : best; }, null) || inZone(x, y);
+  const done = () => { used = true; note.remove(); };
+  cv.addEventListener('touchstart', e => { if (e.touches.length === 1 && hit(...where(e.touches[0]), true)) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = where(e), h = held ? null : hit(x, y, e.pointerType !== 'mouse'); if (!h) return;
+    held = h[0]; done(); const p = at[held], c = can[held]; off = h[2] ? [0, 0] : [p.x - x, p.y - y];
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    cv.style.cursor = 'grabbing'; if (e.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(8);
+    if (c.down) c.down(p.x, p.y); if (c.move) c.move(x + off[0], y + off[1]);
+  });
+  cv.addEventListener('pointermove', e => { const [x, y] = where(e); if (held) { const c = can[held]; if (c.move) c.move(x + off[0], y + off[1]); return; } const h = hit(x, y, false); over = h && h[0]; cv.style.cursor = over ? 'grab' : can['*'] ? 'pointer' : ''; });
+  let ended = 0;
+  const drop = () => { if (!held) return; const c = can[held]; held = null; ended = performance.now(); cv.style.cursor = over ? 'grab' : ''; if (c.up) c.up(); };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, drop));
+  if (can['*']) cv.addEventListener('click', e => { if (performance.now() - ended < 250) return; done(); can['*'](...where(e)); });
+  cv.__hand = at;   // where everything is (the tests take hold of it too)
+  return {
+    get held() { return held; },
+    get over() { return over; },
+    at(k, x, y, r = 12, quiet = false, zone = null) { at[k] = { x, y, r, quiet, zone }; },   // zone [x0, y0, x1, y1]: touching anywhere in it brings the handle there   // quiet: no ring (the lab lights it up itself)
+    off(k) { delete at[k]; if (over === k) over = null; },
+    // a ring round what can be moved: until it has been moved once, then while the pointer is on it
+    draw(c, tx, ty) {
+      if (!cv.closest('.labpaused')) t += .016;   // Pause holds the ring still too
+      for (const k in at) {
+        const p = at[k]; if (p.quiet || (used && k !== held && k !== over)) continue; const r = p.r + 6 + (k === held || K.calm ? 0 : 2.5 + 2.5 * Math.sin(t * 4));
+        c.save(); c.setLineDash([]); c.globalAlpha = 1; [[5, 'rgba(255,255,255,.8)'], [2.5, '#1f5fd0']].forEach(([wd, col]) => { c.lineWidth = wd; c.strokeStyle = col; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.stroke(); }); c.restore();
+      }
+      if (used) return; const p = tx != null ? { x: tx, y: ty, r: 0 } : at[Object.keys(at)[0]]; if (!p) { note.hidden = true; put = ''; return; }
+      const w = cv.clientWidth, up = p.y - p.r > 60, to = `translate(${Math.round(Math.max(62, Math.min(w - 62, p.x)))}px,${Math.round(up ? p.y - p.r - 16 : p.y + p.r + 16)}px) translate(-50%,${up ? '-100%' : '0'})`;
+      if (to !== put) { note.style.transform = put = to; note.hidden = false; }
+    }
+  };
+};
+// A thermometer to pull up and down: draws it and returns where its handle is
+K.thermo = (c, x, y, h, v, lo, hi) => {
+  const f = (v - lo) / (hi - lo), top = y + h - f * h; c.save(); c.setLineDash([]); c.globalAlpha = 1;
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.strokeStyle = '#33415c'; c.lineWidth = 2; c.beginPath(); c.roundRect(x - 7, y - 10, 14, h + 22, 7); c.fill(); c.stroke();
+  c.fillStyle = '#d9372b'; c.beginPath(); c.arc(x, y + h + 16, 12, 0, 7); c.fill(); c.stroke(); c.fillRect(x - 3.5, top, 7, y + h + 8 - top);
+  c.fillStyle = '#33415c'; for (let i = 0; i <= 4; i++) c.fillRect(x + 8, y + h * i / 4, 6, 1.5);
+  c.fillStyle = '#d9372b'; c.beginPath(); c.arc(x, top, 9, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.restore();
+  return top;
+};
+
 // The standard layout for a big lab: [views] [canvas] | [panel] ; then missions + log
 K.shell = ({ views = [], panel = '', aria = 'Simulation', tall = false, extra = '' }) => `
   <div class="klab">

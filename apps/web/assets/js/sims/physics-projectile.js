@@ -36,6 +36,12 @@ SIMS.push({ id: 'projectile-motion', subject: 'physics', title: 'Projectile rang
     };
     $('.lg', el).onclick = () => { if (!last) { STEM.ui.toast('Fire a shot first'); return; } const L = last; log.add([L.ang, L.v.toFixed(1), WORLDS[L.world].name, WORLDS[L.world].g, L.m, L.air ? 'on' : 'off', L.maxH.toFixed(1), L.R.toFixed(1), L.t.toFixed(2), L.hit ? 'yes' : 'no']); };
     $('.clr', el).onclick = () => { trails = []; };
+    // one pull on the arrow sets angle and speed together; the flag can be carried to a new distance
+    let geo = null, held = null;
+    const hand = kit.grab($('.fig canvas', el), {
+      aim: { move(x, y) { const dx = x - geo.x0, dy = geo.y0 - y; kit.put(el, 'ang', clamp(Math.atan2(dy, Math.max(dx, 0.01)) * 180 / Math.PI, 0, 90)); kit.put(el, 'spd', (Math.hypot(dx, dy) - 44) / 2.4); } },
+      flag: { down() { held = geo.xmax; }, move(x) { kit.put(el, 'tg', (x - geo.L) / geo.sc); }, up() { held = null; } }
+    });
     let windT = 0; const wind = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random() }));
     return { frame(dt) {
       const W = WORLDS[world], ang = g('ang'), spd = g('spd');
@@ -67,7 +73,7 @@ SIMS.push({ id: 'projectile-motion', subject: 'physics', title: 'Projectile rang
       $('.o-t', el).textContent = (cur ? cur.t : 0).toFixed(2) + ' s'; $('.o-x', el).textContent = (cur ? cur.x : 0).toFixed(1) + ' m'; $('.o-y', el).textContent = Math.max(0, cur ? cur.y : 0).toFixed(1) + ' m'; $('.o-h', el).textContent = cur ? cur.maxH.toFixed(1) + ' m' : '–';
       // ---- draw the range
       const cv = $('.fig canvas', el), { c, w, h: H } = fit(cv);
-      const ideal = spd * spd / W.g, xmax = Math.max(g('tg') * 1.25, Math.min(ideal * 1.1, 400), ...trails.map(t => t.R * 1.08), 20);
+      const ideal = spd * spd / W.g, xmax = held || Math.max(g('tg') * 1.25, Math.min(ideal * 1.1, 400), ...trails.map(t => t.R * 1.08), 20);
       const L = 40, B = H - 40, sc = Math.min((w - L - 20) / xmax, (B - 30) / Math.max(10, xmax * 0.55)), X = x => L + x * sc, Y = y => B - y * sc;
       const sky = c.createLinearGradient(0, 0, 0, B); sky.addColorStop(0, W.sky); sky.addColorStop(1, view ? T.card : '#ffffff'); c.fillStyle = view ? T.card : sky; c.fillRect(0, 0, w, H);
       c.fillStyle = W.ground; c.fillRect(0, B, w, H - B); c.fillStyle = 'rgba(0,0,0,.08)'; for (let x = 0; x < w; x += 14) c.fillRect(x, B + 6 + (x % 28 ? 6 : 0), 6, 2);
@@ -77,6 +83,8 @@ SIMS.push({ id: 'projectile-motion', subject: 'physics', title: 'Projectile rang
       // target
       const tx = X(g('tg')); c.fillStyle = '#d64535'; c.fillRect(tx - 2 * sc, B - 3, 4 * sc, 6); c.fillRect(tx - 1, B - 34, 2, 34); c.beginPath(); c.moveTo(tx + 1, B - 34); c.lineTo(tx + 20, B - 27); c.lineTo(tx + 1, B - 20); c.fill();
       c.fillStyle = view ? T.ink : '#1f2937'; c.fillText(g('tg') + ' m', tx, B - 40);
+      geo = { L, sc, xmax, x0: X(0), y0: B - 6 }; if (ball) hand.off('aim'); else hand.at('aim', X(0) + Math.cos(ang * Math.PI / 180) * (44 + spd * 2.4), B - 6 - Math.sin(ang * Math.PI / 180) * (44 + spd * 2.4), 9);
+      if (!view) hand.at('flag', tx + 9, B - 27, 11); else hand.off('flag');
       // cannon
       c.save(); c.translate(X(0), B - 6); c.rotate(-ang * Math.PI / 180); c.fillStyle = '#374151'; c.beginPath(); c.roundRect(-6, -7, 40, 14, 5); c.fill(); c.restore();
       c.fillStyle = '#1f2937'; c.beginPath(); c.arc(X(0), B - 4, 11, 0, 7); c.fill();
@@ -102,6 +110,11 @@ SIMS.push({ id: 'projectile-motion', subject: 'physics', title: 'Projectile rang
           [['KE', KE, '#3d6fe6'], ['PE', PE, '#2c9a59'], ['Lost to air', lost, '#d64535']].forEach(([n, v, col], i) => { const hh = bh * v / E0; c.fillStyle = col; c.fillRect(bx0 + i * 52, by0 + bh - hh, 36, hh); c.fillStyle = T.ink; c.font = '11px system-ui'; c.textAlign = 'center'; c.fillText(n, bx0 + i * 52 + 18, by0 + bh + 14); c.fillText(Math.round(v) + ' J', bx0 + i * 52 + 18, by0 + bh + 28); });
         }
       }
+      if (!ball) { // the pull: an arrow as long as the launch speed
+        const a = ang * Math.PI / 180, len = 44 + spd * 2.4, ex = X(0) + Math.cos(a) * len, ey = B - 6 - Math.sin(a) * len;
+        c.strokeStyle = '#d64535'; c.lineWidth = 3; c.setLineDash([7, 5]); c.beginPath(); c.moveTo(X(0) + Math.cos(a) * 38, B - 6 - Math.sin(a) * 38); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]); c.fillStyle = '#d64535'; c.beginPath(); c.arc(ex, ey, 9, 0, 7); c.fill();
+      }
+      hand.draw(c);
       c.textAlign = 'left'; c.font = '12px system-ui,sans-serif'; c.fillStyle = view ? T.ink : (world === 'moon' ? '#fff' : '#1f2937');
       c.fillText(`${W.name}: g = ${W.g} m/s²${$('.drag', el).checked ? (W.rho ? ' · air on' : ' · no air here') : ''}${$('.slow', el).checked ? ' · slow motion' : ''}`, 12, 20);
       // graph of all shots

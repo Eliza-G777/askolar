@@ -1,6 +1,6 @@
 /* Physics: forces and motion — Newton's second law with friction. */
 (()=>{
-const {$,clamp,fit,slider,markTried,SIMS,T}=STEM;
+const {$,clamp,fit,slider,markTried,SIMS,T,kit}=STEM;
 const SURF=[['Ice',0.03,'#bfe3f5'],['Wooden floor',0.3,'#c99a6b'],['Rough road',0.6,'#8a8f99']];
 SIMS.push({id:'forces-motion',subject:'physics',title:'Forces and motion: F = m × a',level:'Grade 9–10',blurb:'Push a box with different forces, masses and surfaces. See how friction and net force decide the acceleration.',mount(el){
  el.innerHTML=`<div class="split"><div><div class="fig"><canvas aria-label="Box being pushed with force arrows"></canvas></div><div class="fig small"><canvas class="gr" aria-label="Velocity against time"></canvas></div></div><div class="panel">
@@ -9,7 +9,8 @@ SIMS.push({id:'forces-motion',subject:'physics',title:'Forces and motion: F = m 
  <div class="row"><button class="btn ghost stop">Stop the box</button></div>
  <div class="stats"><div class="stat"><small>Friction</small><b class="fr">–</b></div><div class="stat"><small>Net force</small><b class="fn">–</b></div><div class="stat"><small>Acceleration</small><b class="ac">–</b></div><div class="stat"><small>Velocity</small><b class="ve">–</b></div></div>
  <div class="out ex" aria-live="polite"></div></div></div>`;
- const g=k=>+$('.'+k,el).value;let v=0,x=0,hist=[],acc=0,tick=0;
+ const g=k=>+$('.'+k,el).value;let v=0,x=0,hist=[],acc=0,tick=0,geo={mid:0,half:0,k:1};
+ const hand=kit.grab($('canvas',el),{push:{move(px){const d=px-geo.mid;kit.put(el,'f',Math.sign(d)*Math.max(0,Math.abs(d)-geo.half-8)/geo.k)}}});
  el.querySelectorAll('input').forEach(i=>i.oninput=()=>{$('.fv',el).textContent=g('f')+' N';$('.mv',el).textContent=g('m')+' kg';markTried('forces-motion')});
  $('.stop',el).onclick=()=>{v=0;$('.f',el).value=0;$('.fv',el).textContent='0 N'};
  return{frame(dt){const F=g('f'),m=g('m'),s=SURF[+$('.sf',el).value],mu=s[1],N=m*9.8,fmax=mu*N;let fr=0;
@@ -29,10 +30,11 @@ SIMS.push({id:'forces-motion',subject:'physics',title:'Forces and motion: F = m 
   const tag=(text,X,Y,col)=>{c.font='600 12px system-ui,sans-serif';const tw=c.measureText(text).width+12,xx=clamp(X,tw/2+2,w-tw/2-2),yy=clamp(Y,12,h-12);c.fillStyle=T.bg;c.fillRect(xx-tw/2,yy-10,tw,20);c.strokeStyle=col;c.lineWidth=1.5;c.strokeRect(xx-tw/2,yy-10,tw,20);c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(text,xx,yy+.5);c.textBaseline='alphabetic'};
   const arrow=(x0,y0,dx,dy,col)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+dx,y0+dy);c.stroke();const a=Math.atan2(dy,dx);c.beginPath();c.moveTo(x0+dx+5*Math.cos(a),y0+dy+5*Math.sin(a));c.lineTo(x0+dx-9*Math.cos(a-.5),y0+dy-9*Math.sin(a-.5));c.lineTo(x0+dx-9*Math.cos(a+.5),y0+dy-9*Math.sin(a+.5));c.fill()};
   const k=(w*.42-bs/2)/Math.max(200,N),len=f=>Math.sign(f)*(bs/2+Math.abs(f)*k),cy=by+bs/2,up=Math.min(by-26,bs/2+22+N*k*.3);
+  geo={mid:w/2,half:bs/2,k};hand.at('push',w/2+(F?len(F)+Math.sign(F)*8:bs/2+8),cy,9);if(!F){c.fillStyle='#d9372b';c.beginPath();c.arc(w/2+bs/2+8,cy,8,0,7);c.fill()}
   if(F){arrow(w/2,cy,len(F),0,'#d9372b');tag('Push '+Math.abs(F)+' N',w/2+len(F)+Math.sign(F)*40,cy-18,'#d9372b')}
   if(Math.abs(fr)>=1){arrow(w/2,gy+9,len(fr),0,'#2457c5');tag('Friction '+Math.abs(fr).toFixed(0)+' N',w/2+len(fr)+Math.sign(fr)*48,gy+28,'#2457c5')}
   arrow(w/2,cy,0,-up,'#1f7a46');tag('Normal '+N.toFixed(0)+' N',w/2,cy-up-16,'#1f7a46');
-  const down=Math.min(h-gy-30,30+N*k*.3);arrow(w/2,cy,0,bs/2+down,'#6b3fb5');tag('Weight '+N.toFixed(0)+' N',w/2,gy+down+16,'#6b3fb5');
+  const down=Math.min(h-gy-30,30+N*k*.3);arrow(w/2,cy,0,bs/2+down,'#6b3fb5');tag('Weight '+N.toFixed(0)+' N',w/2,gy+down+16,'#6b3fb5');hand.draw(c);
   const gc=$('.gr',el),G2=fit(gc),c2=G2.c;c2.clearRect(0,0,G2.w,G2.h);const mid=G2.h/2;c2.strokeStyle=T.mut;c2.lineWidth=1;c2.beginPath();c2.moveTo(0,mid);c2.lineTo(G2.w,mid);c2.stroke();
   c2.strokeStyle='#e9a400';c2.lineWidth=2.5;c2.beginPath();hist.forEach((q,i)=>{const X=i*G2.w/240,Y=mid-q/40*(mid-8);i?c2.lineTo(X,Y):c2.moveTo(X,Y)});c2.stroke();c2.fillStyle=T.mut;c2.font='11px system-ui,sans-serif';c2.textAlign='left';c2.fillText('velocity over time',6,14)
  }}}});

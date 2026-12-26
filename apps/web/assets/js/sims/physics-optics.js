@@ -41,6 +41,13 @@ SIMS.push({ id: 'optics-bench', subject: 'physics', position: 12, title: 'Ray op
     ], 'optics-bench');
     let res = {};
     $('.rec', el).onclick = () => { const k = $('.oe', el).value; if (kind() === 'lens' || kind() === 'mirror') log.add([EL[k].name, g('ff') + ' cm', g('uu') + ' cm', isFinite(res.v) ? r2(res.v) + ' cm' : '∞', isFinite(res.m) ? r2(res.m) : '–', res.desc]); else log.add([EL[k].name, 'n = ' + g('nn'), g('ia') + '°', res.out != null ? r2(res.out) + '°' : 'TIR', '', res.desc]); };
+    // move the object, the focal point or the ray itself (the scale stays still while something is held)
+    let geo = {}, still = null; const hold = { down() { still = geo.s; }, up() { still = null; } };
+    const hand = kit.grab($('.fig canvas', el), {
+      object: { ...hold, move(x, y) { kit.put(el, 'uu', (geo.ox - x) / geo.s); kit.put(el, 'ho', (geo.oy - y) / geo.s); } },
+      focus: { ...hold, move(x) { kit.put(el, 'ff', (geo.ox - x) / geo.s); } },
+      ray: { move(x, y) { kit.put(el, 'ia', geo.angle(x, y)); } }
+    });
     let lastMsg = '';
     const msg = t => { if (t !== lastMsg) { $('.msg', el).innerHTML = `<p>${t}</p>`; lastMsg = t; } };
     return { frame() {
@@ -60,7 +67,7 @@ SIMS.push({ id: 'optics-bench', subject: 'physics', position: 12, title: 'Ray op
         msg(k === 'convex' ? (u > 2 * g('ff') ? 'Object beyond 2f: the image is real, inverted and smaller, like in a camera or your eye.' : Math.abs(u - 2 * g('ff')) < .3 ? 'Object at 2f: the image is at 2f on the other side, the same size, inverted.' : u > g('ff') ? 'Between f and 2f: a real, inverted, magnified image, like a projector.' : Math.abs(u - g('ff')) < .3 ? 'At the focal point the rays come out parallel: no image forms (a torch or lighthouse).' : 'Inside f: rays spread out, but seem to come from a bigger, upright, virtual image: a magnifying glass.')
           : k === 'concave' ? 'A diverging lens always makes a virtual, upright, smaller image. Used in glasses for short sight.' : k === 'cmirror' ? 'A concave mirror works like a convex lens but reflects: make-up mirrors and car headlights.' : 'A convex mirror always gives a small, upright, virtual image with a wide view: shop and road safety mirrors.');
         // drawing
-        const span = Math.max(u * 1.15, isFinite(v) ? Math.abs(v) * 1.15 : 0, g('ff') * 2.4, 20), s = Math.min((w * .46) / span, h * .38 / Math.max(ho, Math.min(Math.abs(isFinite(hi) ? hi : ho), 30), 4)), ox = mirror ? w * .7 : w * .5, oy = h * .55;
+        const span = Math.max(u * 1.15, isFinite(v) ? Math.abs(v) * 1.15 : 0, g('ff') * 2.4, 20), s = still || Math.min((w * .46) / span, h * .38 / Math.max(ho, Math.min(Math.abs(isFinite(hi) ? hi : ho), 30), 4)), ox = mirror ? w * .7 : w * .5, oy = h * .55;
         const X = d => ox - d * s; // object side is to the left; distances measured towards the left are positive for u
         c.strokeStyle = T.mut; c.lineWidth = 1; c.beginPath(); c.moveTo(0, oy); c.lineTo(w, oy); c.stroke();
         // focal points
@@ -74,7 +81,7 @@ SIMS.push({ id: 'optics-bench', subject: 'physics', position: 12, title: 'Ray op
         // object arrow
         const objX = X(u), objT = oy - ho * s;
         const arrow = (x, y0, y1, col, dash) => { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3.5; c.setLineDash(dash ? [6, 4] : []); c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); c.setLineDash([]); const d = y1 < y0 ? 1 : -1; c.beginPath(); c.moveTo(x, y1); c.lineTo(x - 7, y1 + 10 * d); c.lineTo(x + 7, y1 + 10 * d); c.fill(); };
-        arrow(objX, oy, objT, '#e5483a');
+        arrow(objX, oy, objT, '#e5483a'); geo = { s, ox, oy }; hand.off('ray'); hand.at('object', objX, objT, 9); hand.at('focus', ox - F * s, oy, 7);
         // image position. Lens: image at +v (right of the lens; negative v = left, virtual).
         // Mirror: light goes back to the left, so the image is at −v (in front if real, behind the mirror if virtual).
         const imgX = !isFinite(v) ? null : mirror ? ox - v * s : ox + v * s, imgT = isFinite(hi) ? oy - hi * s : null;
@@ -100,6 +107,8 @@ SIMS.push({ id: 'optics-bench', subject: 'physics', position: 12, title: 'Ray op
         const dIn = rotv([-nL[0], -nL[1]], -i1); // incoming ray direction (angle i1 from the inward normal)
         c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 2; c.beginPath(); c.moveTo(ent[0] - dIn[0] * 400, ent[1] - dIn[1] * 400); c.lineTo(ent[0], ent[1]); c.stroke(); c.shadowBlur = 0;
         c.strokeStyle = T.ink; c.lineWidth = 3; c.globalAlpha = .5; c.beginPath(); c.moveTo(ent[0] - dIn[0] * 400, ent[1] - dIn[1] * 400); c.lineTo(ent[0], ent[1]); c.stroke(); c.globalAlpha = 1;
+        const lamp = Math.min(120, ent[0] * .8); geo = { angle: (x, y) => 30 - Math.atan2(ent[1] - y, ent[0] - x) / DEG }; hand.off('object'); hand.off('focus');
+        const lx = ent[0] - dIn[0] * lamp, ly = ent[1] - dIn[1] * lamp; c.fillStyle = '#e9a400'; c.beginPath(); c.arc(lx, ly, 9, 0, 7); c.fill(); hand.at('ray', lx, ly, 9);
         const outs = [];
         (($('.white', el).checked) ? RAINBOW : [['#e5483a', 0]]).forEach(([col, dn]) => {
           const nc = n + dn * 0.03 * (n - 1) / 0.5; const r1 = Math.asin(Math.sin(i1) / nc); const d1 = rotv([-nL[0], -nL[1]], -r1);
@@ -126,6 +135,7 @@ SIMS.push({ id: 'optics-bench', subject: 'physics', position: 12, title: 'Ray op
         c.strokeStyle = T.mut; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(cx, cy - R * .8); c.lineTo(cx, cy + R * 1.05); c.stroke(); c.setLineDash([]);
         const src = [cx - Math.sin(a) * R * 1.4, cy + Math.cos(a) * R * 1.4];
         c.strokeStyle = '#e5483a'; c.lineWidth = 3; c.beginPath(); c.moveTo(src[0], src[1]); c.lineTo(cx, cy); c.stroke();
+        geo = { angle: (x, y) => Math.atan2(cx - x, y - cy) / DEG }; hand.off('object'); hand.off('focus'); c.fillStyle = '#e9a400'; c.beginPath(); c.arc(src[0], src[1], 9, 0, 7); c.fill(); hand.at('ray', src[0], src[1], 9);
         const sr = n * Math.sin(a), tir = sr > 1;
         const refl = [cx + Math.sin(a) * R, cy + Math.cos(a) * R]; c.globalAlpha = tir ? 1 : clamp(.15 + Math.pow(Math.sin(a) * n, 8), .15, .9); c.beginPath(); c.moveTo(cx, cy); c.lineTo(refl[0], refl[1]); c.stroke(); c.globalAlpha = 1;
         let out = null; if (!tir) { const r = Math.asin(sr); out = r / DEG; c.lineWidth = 3 * (1 - Math.pow(sr, 6)) + .5; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.sin(r) * R * 1.4, cy - Math.cos(r) * R * 1.4); c.stroke(); }
@@ -138,6 +148,7 @@ SIMS.push({ id: 'optics-bench', subject: 'physics', position: 12, title: 'Ray op
         if (tir && STEM.sound && !res.played) { STEM.sound.play('ding', 2000); }
         c.fillStyle = T.ink; c.font = 'bold 13px system-ui'; c.textAlign = 'left'; c.fillText(`Semicircular block, n = ${n}`, 12, 22); c.font = '12px system-ui'; c.fillStyle = T.mut; c.fillText('Dashed line: the normal', 12, 40);
       }
+      hand.draw(c);
     } };
   } });
 })();

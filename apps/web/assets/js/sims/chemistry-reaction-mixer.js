@@ -1,6 +1,6 @@
 /* Chemistry: Reaction Mixer — one simulation. Copy this file to make a new one. */
 (()=>{
-const {$,clamp,lerp,fit,slider,markTried,SIMS,T}=STEM;
+const {$,clamp,lerp,fit,slider,markTried,SIMS,T,kit}=STEM;
 const RG=[
  {id:'hcl',n:'Hydrochloric acid',f:'HCl',col:[205,228,255,.35]},
  {id:'naoh',n:'Sodium hydroxide',f:'NaOH',col:[215,232,255,.35]},
@@ -34,8 +34,12 @@ SIMS.push({id:'reaction-mixer',subject:'chemistry',title:'Reaction mixer',level:
  <p class="note">Try: vinegar + baking soda, copper sulfate + iron nail, silver nitrate + salt water.</p></div></div>`;
  const cv=$('canvas',el),out=$('.out',el),A=$('.a',el),B=$('.b',el);A.value='vin';B.value='soda';
  let S=null;
- const reset=()=>{S={liq:null,solid:null,rx:null,p:0,col:[230,236,245,0],tcol:[230,236,245,0],bub:[],ppt:[],settled:0,foam:0,temp:22,ttemp:22,eaten:0,coat:0};out.innerHTML='Pick two chemicals and press <b>Mix</b>.'};
- const mix=()=>{reset();const a=RG.find(r=>r.id===A.value),b=RG.find(r=>r.id===B.value);
+ const reset=()=>{S={liq:null,solid:null,rx:null,p:0,col:[230,236,245,0],tcol:[230,236,245,0],bub:[],ppt:[],settled:0,foam:0,temp:22,ttemp:22,eaten:0,coat:0,in:[0,0],mixed:0};out.innerHTML='Pick two chemicals, then drag each one into the beaker (or press <b>Mix</b>).'};
+ // pour it yourself: carry each bottle over the beaker and let go
+ let geo=null,carry=[null,null],hint=[];const over=k=>carry[k]&&geo&&carry[k][0]>geo.bx-14&&carry[k][0]<geo.bx+geo.bw+14;
+ const bottle=k=>({move(x,y){carry[k]=[x,y-16]},up(){const ok=over(k);carry[k]=null;if(!ok||S.mixed)return;S.in[k]=1;if(STEM.sound)STEM.sound.play('bubble');if(S.in[0]&&S.in[1])mix()}});
+ const hand=kit.grab(cv,{first:bottle(0),second:bottle(1)});
+ const mix=()=>{reset();S.mixed=1;const a=RG.find(r=>r.id===A.value),b=RG.find(r=>r.id===B.value);
   const liqs=[a,b].filter(r=>!r.solid),sol=[a,b].find(r=>r.solid);S.solid=sol?sol.solid:null;
   if(liqs.length){const c=liqs.reduce((s,r)=>s.map((v,i)=>v+r.col[i]/liqs.length),[0,0,0,0]);S.col=c.slice();S.tcol=c.slice();S.liq=1}
   if(a.id===b.id){out.innerHTML='<p class="eq">Same chemical twice</p><p>Nothing new happens: you need two different substances for a reaction.</p>';return}
@@ -71,17 +75,21 @@ SIMS.push({id:'reaction-mixer',subject:'chemistry',title:'Reaction mixer',level:
    c.fillStyle=`rgb(${pc[0]},${pc[1]},${pc[2]})`;c.fillRect(bx+4,bot-4-S.settled,bw-8,S.settled);
    c.fillStyle=`rgba(${pc[0]},${pc[1]},${pc[2]},${.25*(1-p)})`;c.fillRect(bx+4,lv,bw-8,bot-lv-4)}
   // before mixing: the two chemicals stand ready beside the beaker, each with its own look
-  if(!S.liq&&!S.solid){const gap=(w-bw)/2,bwB=Math.min(70,gap-20);if(bwB>30)[A.value,B.value].forEach((id,k)=>{const rg=RG.find(q=>q.id===id),mx=k?bx+bw+gap/2:gap/2,y0=bot-110;
+  geo={bx,bw};hand.off('first');hand.off('second');
+  if(!S.mixed){const gap=(w-bw)/2,bwB=Math.min(70,gap-20);if(bwB>30)[A.value,B.value].forEach((id,k)=>{const rg=RG.find(q=>q.id===id);
+    if(S.in[k]){if(rg.solid){c.fillStyle=rg.solid==='heap'?'#f7f7f2':'rgb(150,156,168)';c.beginPath();c.ellipse(w/2,bot-5,46,18,0,Math.PI,0);c.fill()}else{c.fillStyle=`rgba(${rg.col[0]},${rg.col[1]},${rg.col[2]},${Math.min(1,rg.col[3]+.25)})`;c.fillRect(bx+4,(lv+bot)/2,bw-8,(bot-lv)/2-4)}return}
+    const home=[k?bx+bw+gap/2:gap/2,bot-55],[mx,my]=carry[k]||home,y0=my-55;hand.at(k?'second':'first',mx,my+16,22);if(!k)hint=[mx,y0-12];c.save();if(over(k)){c.translate(mx,my);c.rotate(k?-1.1:1.1);c.translate(-mx,-my)}
     c.fillStyle=T.bg;c.fillRect(mx-bwB/2,y0,bwB,110);
     if(rg.solid){c.fillStyle=rg.solid==='heap'?'#f7f7f2':'rgb(150,156,168)';if(rg.solid==='nail'){c.save();c.translate(mx,bot-14);c.rotate(-.5);c.fillRect(-bwB*.4,-4,bwB*.8,8);c.restore()}else{c.beginPath();c.ellipse(mx,bot-5,bwB*.42,22,0,Math.PI,0);c.fill();c.strokeStyle=T.mut;c.lineWidth=1;c.stroke()}}
     else{c.fillStyle=`rgba(${rg.col[0]},${rg.col[1]},${rg.col[2]},${Math.min(1,rg.col[3]+.25)})`;c.fillRect(mx-bwB/2,y0+38,bwB,72)}
     c.strokeStyle=T.ink;c.lineWidth=2;c.strokeRect(mx-bwB/2,y0,bwB,110);c.fillStyle=T.ink;c.fillRect(mx-bwB/4,y0-12,bwB/2,12);
-    c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.fillText(rg.f,mx,y0+22);c.textAlign='left'})}
+    c.font='700 13px system-ui,sans-serif';c.textAlign='center';c.fillText(rg.f,mx,y0+22);c.textAlign='left';c.restore()})}
   // beaker glass
   c.strokeStyle=T.ink;c.lineWidth=3;c.beginPath();c.moveTo(bx-10,by);c.lineTo(bx,by+8);c.lineTo(bx,bot);c.lineTo(bx+bw,bot);c.lineTo(bx+bw,by+8);c.lineTo(bx+bw+10,by);c.stroke();
   c.lineWidth=1.5;c.fillStyle=T.mut;c.font='12px system-ui,sans-serif';for(let i=1;i<5;i++){const y=bot-(bot-by)*i/5;c.beginPath();c.moveTo(bx+bw-22,y);c.lineTo(bx+bw-6,y);c.strokeStyle=T.mut;c.stroke()}
   // thermometer
   c.fillStyle=T.ink;c.font='600 15px system-ui,sans-serif';c.textAlign='left';c.fillText(`${S.temp.toFixed(1)} °C`,14,26);
   if(r&&r.heat>0&&p>.1){c.strokeStyle='rgba(229,72,58,.55)';c.lineWidth=2;for(let i=0;i<3;i++){const x=cx-30+i*30;c.beginPath();for(let y=0;y<34;y+=2)c.lineTo(x+Math.sin((y+performance.now()/60)/5)*4,by-6-y);c.stroke()}}
+  hand.draw(c,...hint);
  }}}});
 })();

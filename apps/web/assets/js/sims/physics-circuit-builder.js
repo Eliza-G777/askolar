@@ -1,6 +1,6 @@
 /* Electricity: Circuit — one simulation. Copy this file to make a new one. */
 (()=>{
-const {$,clamp,lerp,fit,slider,markTried,SIMS,T}=STEM;
+const {$,clamp,lerp,fit,slider,markTried,SIMS,T,kit}=STEM;
 SIMS.push({id:'circuit-builder',subject:'physics',title:'Circuit builder: series and parallel',level:'Grade 9–10',blurb:'Change the battery and two bulbs, then compare series and parallel circuits using Ohm’s law (V = I × R).',mount(el){
  el.innerHTML=`<div class="split"><div class="fig"><canvas aria-label="Circuit animation"></canvas></div><div class="panel">
  <div class="row"><button class="btn md on" data-m="s">Series</button><button class="btn ghost md" data-m="p">Parallel</button><button class="btn ghost sw">Open switch</button></div>
@@ -21,6 +21,7 @@ SIMS.push({id:'circuit-builder',subject:'physics',title:'Circuit builder: series
  el.querySelectorAll('.md').forEach(b=>b.onclick=()=>{mode=b.dataset.m;el.querySelectorAll('.md').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('ghost',x!==b)});calc()});
  $('.sw',el).onclick=e=>{closed=!closed;e.target.textContent=closed?'Open switch':'Close switch';calc()};
  $('.fix',el).onclick=()=>{blown=[false,false];calc()};calc();
+ const hand=kit.grab($('canvas',el),{key:{down(){$('.sw',el).click();if(STEM.sound)STEM.sound.play('click')}}},'Tap here');
  const along=(pts,s)=>{for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=L)return[a[0]+(b[0]-a[0])*s/L,a[1]+(b[1]-a[1])*s/L];s-=L}return pts[pts.length-1]};
  const len=pts=>pts.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0);
  return{frame(dt){const{c,w,h}=fit($('canvas',el));c.clearRect(0,0,w,h);
@@ -43,6 +44,6 @@ SIMS.push({id:'circuit-builder',subject:'physics',title:'Circuit builder: series
    c.fillStyle=blown[i]?'#7a7f8c':`rgb(${lerp(235,255,b)|0},${lerp(238,236,b)|0},${lerp(245,140,b)|0})`;c.strokeStyle=T.ink;c.lineWidth=2.5;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.stroke();
    c.beginPath();c.moveTo(x-8,y+4);c.quadraticCurveTo(x-4,y-8,x,y+4);c.quadraticCurveTo(x+4,y-8,x+8,y+4);c.stroke();
    c.fillStyle=T.ink;c.font='500 13px system-ui,sans-serif';c.textAlign='center';if(i===0&&mode==='s')c.fillText('Bulb 1',x,y-28);else{c.textAlign='right';c.fillText(`Bulb ${i+1}`,x-24,y+5)}});
-  c.textAlign='left';c.fillStyle=T.mut;c.font='12px system-ui,sans-serif';c.fillText('Blue dots: electrons',12,h-10);
+  c.textAlign='left';c.fillStyle=T.mut;c.font='12px system-ui,sans-serif';c.fillText('Blue dots: electrons',12,h-10);hand.at('key',sx,sy-6,20);hand.draw(c);
  }}}});
 })();
