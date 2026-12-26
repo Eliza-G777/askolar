@@ -74,6 +74,9 @@ insert into competition_teams (id, competition_id, name, code, captain_id) value
 insert into competition_entries (competition_id, user_id, team_id, note) values ('d8000000-0000-4000-8000-000000000001', pg_temp.uid('md_student'), 'd8100000-0000-4000-8000-000000000001', 'MINE-entry'),
   ('d8000000-0000-4000-8000-000000000001', pg_temp.uid('md_other'), 'd8100000-0000-4000-8000-000000000001', 'OTHER-entry');
 insert into audit_log (actor_id, actor_name, action, target_type, details) values (pg_temp.uid('md_teacher'), 'Tola Teacher', 'accounts.create', 'profiles', '{"name":"OTHER-audit"}');
+-- Telegram links arrive with a later migration: a stand-in table where this database does not have it yet (rolled back below)
+create table if not exists public.telegram_links (user_id uuid primary key references public.profiles on delete cascade, chat_id bigint not null unique, linked_at timestamptz not null default now());
+insert into telegram_links (user_id, chat_id) values (pg_temp.uid('md_student'), 987654321012), (pg_temp.uid('md_other'), 555000111222);
 set session_replication_role = origin;
 
 set role anon;
@@ -87,8 +90,8 @@ select pg_temp.refused($q$select my_data()$q$, 'a sign-in without a profile asks
 select pg_temp.login('md_student');
 select null from set_config('md.doc', my_data()::text, false);
 select pg_temp.has(current_setting('md.doc'), array['md_student', 'Selam Mine', 'MD School', '10Z', 'MD Class', 'MINE-att-note', 'MINE-comment', 'MINE-answer', 'MINE-feedback',
-  'MINE-score-comment', 'MINE-request', 'MINE-chat', 'MINE-notice', 'MINE-reason', 'MINE-entry', 'MD Team', 'MD Competition', 'MD paid course', 'Worku Parent', '"push": false', 'android'], 'the student''s own data');
-select pg_temp.lacks(current_setting('md.doc'), array['OTHER', 'md_other', 'Odaa', 'HIDDEN', 'SECRET', 'TUTOR-chat', 'TEACHER-post', 'TUTOR-review-note', 'md_teacher', 'Tola'], 'the student''s file');
+  'MINE-score-comment', 'MINE-request', 'MINE-chat', 'MINE-notice', 'MINE-reason', 'MINE-entry', 'MD Team', 'MD Competition', 'MD paid course', 'Worku Parent', '"push": false', 'android', '987654321012'], 'the student''s own data');
+select pg_temp.lacks(current_setting('md.doc'), array['OTHER', 'md_other', 'Odaa', 'HIDDEN', 'SECRET', 'TUTOR-chat', 'TEACHER-post', 'TUTOR-review-note', 'md_teacher', 'Tola', '555000111222'], 'the student''s file');
 select pg_temp.yes((current_setting('md.doc')::jsonb -> 'hand_ins_and_marks' -> 'assignments' -> 0 ->> 'mark')::numeric = 7, 'their mark is there');
 select pg_temp.yes(current_setting('md.doc')::jsonb ? 'attendance' and current_setting('md.doc')::jsonb ? 'payments' and current_setting('md.doc')::jsonb ? 'account_deletion_requests', 'plain section names');
 

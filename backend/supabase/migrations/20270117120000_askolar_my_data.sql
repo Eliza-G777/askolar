@@ -6,10 +6,14 @@
 
 create or replace function public.my_data() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare me profiles;
+declare me profiles; tg jsonb;
 begin
   select * into me from profiles where id = auth.uid();
   if me.id is null then raise exception 'Please log in'; end if;
+  -- the Telegram link comes with a later migration, so it is read only where that table exists (its one-time codes never are)
+  if to_regclass('public.telegram_links') is not null then
+    select jsonb_build_object('linked', l.linked_at, 'chat_number', l.chat_id) into tg from telegram_links l where l.user_id = me.id;
+  end if;
   return jsonb_build_object(
     'about_this_file', jsonb_build_object(
       'made_at', now(),
@@ -149,6 +153,7 @@ begin
     'notifications', jsonb_build_object(
       'settings', coalesce((select jsonb_agg(jsonb_build_object('group', n.grp, 'in_app', n.in_app, 'push', n.push) order by n.grp) from notification_prefs n where n.user_id = me.id), '[]'::jsonb),
       'phones_and_browsers_that_get_push', coalesce((select jsonb_agg(jsonb_build_object('platform', d.platform, 'last_seen', d.seen_at) order by d.seen_at) from device_tokens d where d.user_id = me.id), '[]'::jsonb),
+      'telegram', tg,
       -- the words only for kinds that are about your own work or account: the others may name another person
       'received', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('kind', n.kind, 'at', n.created_at, 'read', n.read_at,
             'title', case when w.words then n.title end, 'text', case when w.words then n.body end)) order by n.created_at)
