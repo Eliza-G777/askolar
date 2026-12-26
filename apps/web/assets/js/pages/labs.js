@@ -222,7 +222,9 @@ STEM.pages.push({
     // the guided investigation beside each lab, fetched after the labs themselves are running
     STEM.loadScript('assets/js/lab-lessons.js').then(() => STEM.loadScript('assets/js/lab-coach.js'))
       .then(() => active.forEach(a => { if (a.__el.isConnected) STEM.labCoach.attach(a.__el.closest('article'), a.lab, a); })).catch(() => {});
-    if (target) requestAnimationFrame(() => { const t = el.querySelector('#' + CSS.escape(target)); if (!t) return; const g = t.closest('.branchgroup'); if (g && g.hidden) { const b = el.querySelector('.branchbar button[data-b="*"]'); if (b) b.click(); } t.scrollIntoView({ block: 'start' }); });
+    if (target) requestAnimationFrame(() => { const t = el.querySelector('#' + CSS.escape(target)); if (!t) return; const g = t.closest('.branchgroup'); if (g && g.hidden) { const b = el.querySelector('.branchbar button[data-b="*"]'); if (b) b.click(); }
+      // on a phone a linked lab opens by itself, as its own screen: the subject page is very long
+      if (innerWidth <= 700 && t.querySelector('.simbody')) STEM.labFocus.open(t); else t.scrollIntoView({ block: 'start' }); });
   }
 });
 })();

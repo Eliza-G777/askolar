@@ -227,6 +227,21 @@ async def main():
         check('Name' in sheet and '☐' in sheet and await pg.evaluate('window.__rows') == 6 and await pg.evaluate('window.__cols') >= 3, 'the worksheet has the question, the boxes and an empty table with this lab\u2019s columns')
         check(await pg.evaluate("!document.querySelector('.lc-sheet') && !document.body.classList.contains('printing-report')"), 'the page is put back after printing')
 
+        # ---------- a linked lab on a phone opens by itself ----------
+        pg = await new(380)
+        await pg.goto(B + '#ohms-law')
+        await pg.wait_for_selector('.focusbar', timeout=40000)
+        check(await pg.locator('article.sim.focused#ohms-law').count() == 1 and not await pg.locator('#circuit-builder').is_visible(), 'a phone shows the linked lab alone')
+        bar = [await e.bounding_box() for e in await pg.locator('.focusbar button:visible').all()]
+        check(len(bar) == 3 and all(b['height'] >= 44 and b['x'] + b['width'] <= 380 for b in bar), 'previous, next and exit fit the phone')
+        await pg.locator('.focusbar .fexit').click()
+        check(await pg.locator('.focusbar').count() == 0 and await pg.locator('#circuit-builder').count() == 1, 'exit gives the whole subject back')
+        pg = await new(1280)
+        await pg.goto(B + '#ohms-law')
+        await pg.wait_for_selector('#ohms-law .labtools', timeout=40000, state='attached')
+        await pg.wait_for_timeout(800)
+        check(await pg.locator('.focusbar').count() == 0, 'a wide screen keeps the subject page')
+
         check(not errs, 'no page errors: ' + '; '.join(errs[:3]))
         await br.close()
     print(f'{len(fails)} problem(s)')

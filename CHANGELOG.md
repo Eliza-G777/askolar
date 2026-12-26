@@ -12,6 +12,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - A notebook is kept in the browser, under the signed-in person's own id; a visitor's is gone when the tab closes. Nothing new is sent to the server.
 - The first visit is no heavier: the lessons and their styles load when a lab page opens.
 - For teaching a class: count votes for each answer on the screen and then show what happens (not offered to students), and print a worksheet with the question, the steps and an empty table with that lab's own columns.
+- On a phone, a link to one lab opens that lab as its own screen, with previous, next and exit, instead of dropping into the middle of a very long subject page.
 - Three plainer labs are redrawn so the idea can be seen: pH is a beaker with its hydrogen and hydroxide ions and a dropper, Ohm's law shows the circuit with charge moving above the graph, and forces has a free-body diagram with clear labels and a person pushing.
 - The reaction mixer shows the two chemicals before they are mixed, the dice lab shows the two dice, molecules are big enough to count with their symbols, and the pendulum fills its space.
 - Fixed: a slider's value was sometimes drawn inside an avatar circle, and the unit circle's step button showed rating stars.
@@ -31,6 +32,8 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 **Your data, and early warnings (run `supabase/migrations/20270117120000_askolar_my_data.sql` and `20270117130000_askolar_early_warnings.sql`).**
 - "Download my data" in account settings saves one file with what Askolar keeps about you. The phone app links to it and shows the data to copy.
 - Teachers get an "Early warnings" list of their own students, and school admins get one for their school. Each row says why: attendance under 80% (over at least five days of the last 30), two or more assignments overdue in the last 120 days, or the last three marks at least 15 points below the three before. The database decides who may see what. Both are in English, Amharic and Afaan Oromoo.
+
+**Lesson progress in the app (no database change).** A course shows how many lessons are done, and a lesson can be marked as done or unmarked, the same marks the website uses.
 
 **Easier to read and press (phone app, no database change).**
 - Every place on every role's bottom bar, and the sheets behind it, is now checked by a test for contrast, for buttons at least 44 px and for buttons a screen reader can name.

@@ -939,6 +939,7 @@ body.labfocus main{margin-inline-start:0!important}
 .focusbar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.focusbar small{color:var(--mut);white-space:nowrap}.focusbar .fsp{flex:1}
 .focusbar button{font:inherit;font-size:14px;min-height:38px;min-width:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer}
 .focusbar button:disabled{opacity:.4;cursor:default}.focusbar .fexit{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:700px){.focusbar{gap:6px;padding:6px 8px}.focusbar button{min-width:44px;min-height:44px;padding:4px 10px}.focusbar .ffull,.focusbar small,.focusbar .fsp{display:none}.focusbar b{flex:1;min-width:0}body.labfocus .sims{padding-top:64px}}
 @media(max-width:640px){.focusbar small,.focusbar .ffull{display:none}}
 
 /* ---------- Schools on Askolar ---------- */
