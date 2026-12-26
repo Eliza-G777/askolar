@@ -49,8 +49,11 @@ window.STEM = (() => {
   const loadSim = async id => {
     const s = SIMS.find(x => x.id === id);
     if (!s || !s.lazy) return s;
-    await loadScript('assets/js/labkit.js');
-    await loadScript('assets/js/sims/' + s.file);
+    const kit = loadScript('assets/js/labkit.js');
+    // fetched side by side; scripts added this way still run in order, so the kit is there first
+    const src = 'assets/js/sims/' + s.file, code = loadScript(src); code.catch(() => {});
+    await kit.catch(e => { delete scripts[src]; throw e; });
+    await code;
     const full = SIMS.find(x => x.id === id);
     if (!full || full.lazy) throw new Error('The simulation ' + id + ' did not load');
     return full;

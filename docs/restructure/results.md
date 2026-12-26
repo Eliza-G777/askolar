@@ -34,10 +34,10 @@ Same method as [the baseline](1-baseline.md): a slow 4G phone four times slower 
 | Lecture Hall | 6.8 s → 4.1 s | 4.0 s → 2.4 s | 4.4 s → 1.3 s | 96 → 15 |
 | Tutors | 7.0 s → 4.3 s | 4.1 s → 2.4 s | 4.5 s → 1.5 s | 96 → 17 |
 | Compete | 7.5 s → 4.4 s | 4.0 s → 2.4 s | 5.3 s → 1.6 s | 96 → 15 |
-| A lab (pendulum) | 10.9 s → 6.6 s | 4.1 s → 2.4 s | 7.7 s → 3.8 s | 108 → about 35 |
+| A lab (pendulum) | 10.9 s → 4.5 s | 4.1 s → 2.4 s | 7.7 s → 1.4 s | 108 → 21 |
 
 - **Weight of a first visit:** the front page is 575 KB (646 KB before, which did not count the fonts, then fetched from Google). The measurement showed every English visitor to it also downloading the 190 KB Amharic font, for a few ornamental letters and subject names; those now use the phone's own font.
-- **Still the slowest:** a lab, at about 6.6 s on a first visit.
+- **What held a lab back (6.6 s earlier the same day):** not the download but the phone's processor. Opening one lab built an empty frame for each of its subject's twenty or more outside labs, laid out the whole subject page to show one lab, and started all eight Askolar labs. A linked lab now starts alone. Skipping the layout of off-screen labs on the subject page itself (`content-visibility`) was tried too and gained nothing, so it is not used.
 - **Not measured:** a real phone, and the time the database adds.
 
 ## Where each phase stands (2026-12-25)

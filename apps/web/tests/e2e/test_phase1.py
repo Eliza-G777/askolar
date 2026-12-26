@@ -50,10 +50,13 @@ async def main():
             check(got.startswith(h) and mark == cur, f'#{r} opens "{h}" with {cur or "no product"} marked (got "{got[:40]}", {mark})')
         check('switched off' not in await pg.inner_text('#dyn'), 'no product is switched off by default')
 
-        # labs load when first opened, and every built-in lab on a subject page starts
+        # a lab is downloaded and started when it comes near the screen; by the end of the page all of them have
         await go('chemistry', 2000)
+        check(await pg.evaluate("STEM.SIMS.some(s => s.subject === 'chemistry' && s.lazy)"), 'labs far down the page are not downloaded yet')
+        await pg.evaluate("""async () => { for (const a of document.querySelectorAll('#dyn article.sim')) { a.scrollIntoView({ block: 'start', behavior: 'instant' }); await new Promise(r => setTimeout(r, 250)); } }""")
+        await pg.wait_for_timeout(1500)
         n = await pg.evaluate("STEM.SIMS.filter(s => !s.lazy && s.subject === 'chemistry').length")
-        check(n == await pg.evaluate("STEM.SIMS.filter(s => s.subject === 'chemistry').length"), 'opening Chemistry loads all its labs')
+        check(n == await pg.evaluate("STEM.SIMS.filter(s => s.subject === 'chemistry').length"), 'going down the Chemistry page loads all its labs')
         check(await pg.evaluate("STEM.SIMS.some(s => s.subject === 'math' && s.lazy)"), 'other subjects are not downloaded yet')
         check(await pg.locator('.simfail').count() == 0, 'no lab failed to load')
 

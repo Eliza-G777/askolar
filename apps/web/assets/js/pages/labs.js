@@ -82,9 +82,10 @@ STEM.renderHomeLabs = (progress = [], at = {}) => {
 let simIO = null;
 STEM.watchSims = list => {
   if (simIO) simIO.disconnect();
-  if (!('IntersectionObserver' in window)) return;
+  if (!('IntersectionObserver' in window)) { STEM.watchSims.add = () => {}; return; }
   simIO = new IntersectionObserver(es => es.forEach(e => { const s = list.find(x => x.__el === e.target); if (s) s.__vis = e.isIntersecting; }), { rootMargin: '150px 0px' });
-  list.forEach(s => { if (s.__el) { s.__vis = false; simIO.observe(s.__el); } });
+  STEM.watchSims.add = s => { if (s.__el) { s.__vis = false; simIO.observe(s.__el); } };   // a lab that starts later joins in
+  list.forEach(STEM.watchSims.add);
 };
 
 /* ---------- Subject lab page ---------- */
@@ -111,7 +112,7 @@ const labCard = (l, prog) => {
     // an open-source lab: a cover first, so a subject with many of them stays fast; the simulation starts on a click
     const safe = /^https:\/\//i.test(l.embed_url || '') ? E(l.embed_url) : '', s = subj(l.subject_id);
     body = `<div class="oslab" style="--c:${E(s.color)}"><div class="oscover"><span class="osart" aria-hidden="true"><i></i><i></i><i></i></span><div><span class="ostag">Open source</span><b>${E(l.title)}</b><p>${E(l.blurb || '')}</p>
-      <button type="button" class="btn y osgo" data-src="${safe}">▶ Start the simulation</button></div></div><div class="embed" hidden><iframe title="${E(l.title)}" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe></div>
+      <button type="button" class="btn y osgo" data-src="${safe}">▶ Start the simulation</button></div></div><div class="embed" hidden></div>
       <p class="note oscredit">By ${E(l.source || 'its authors')}${l.license ? ' · ' + E(l.license) : ''} · <a href="${safe}" target="_blank" rel="noopener">Open in a new tab ↗</a>${navigator.onLine === false ? ' · ⚠ needs the internet' : ''}</p></div>`;
   } else if (l.kind === 'embed') {
     const safe = /^https:\/\//i.test(l.embed_url || '') ? E(l.embed_url) : '';
@@ -129,6 +130,10 @@ const labCard = (l, prog) => {
   return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">⤢ Focus</button>${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
 };
 
+const loadQuiz = async () => {
+  if (!QUIZ) { try { const r = await fetch('content/quizzes.json'); QUIZ = r.ok ? await r.json() : null; } catch (e) { QUIZ = null; } }
+  if (!QUIZ) { try { QUIZ = JSON.parse(document.getElementById('quizFallback').textContent); } catch (e) { QUIZ = {}; } }
+};
 const quizHTML = (id) => {
   const qs = QUIZ && QUIZ[id]; if (!qs || !qs.length) return '';
   return `<article class="sim quiz"><header><h3>Check yourself</h3><span class="lvl">${qs.length} questions</span><p>Quick practice after trying the labs above. ${STEM.state.user ? 'For marked exams, open <a href="#exams">Exams</a>.' : ''}</p></header>
@@ -148,7 +153,8 @@ const wireQuiz = (el, id) => {
 STEM.labFocus = {
   open(art) {
     if (!art) return; this.close(true);
-    const all = [...document.querySelectorAll('#dyn article.sim[id], .view.on article.sim[id]')].filter((a, i, l) => l.indexOf(a) === i);
+    if (art.__begin) art.__begin();
+    const all = [...(art.closest('.sims, .view') || document).querySelectorAll('article.sim[id]')];   // its own page's labs, also while that page is being swapped in
     document.body.classList.add('labfocus'); art.classList.add('focused');
     const i = all.indexOf(art), bar = document.createElement('div'); bar.className = 'focusbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Focus mode');
     bar.innerHTML = `<button type="button" class="fprev" ${i <= 0 ? 'disabled' : ''} aria-label="Previous lab">‹</button><b>${E(art.querySelector('h3') ? art.querySelector('h3').textContent : '')}</b><small>${i + 1} of ${all.length}</small><button type="button" class="fnext" ${i >= all.length - 1 ? 'disabled' : ''} aria-label="Next lab">›</button>
@@ -173,8 +179,11 @@ STEM.pages.push({
   name: 'subject',
   match: r => { const s = STEM.state.subjects.find(x => x.id === r); if (s) return { s }; const l = STEM.state.labs.find(x => x.id === r && x.published); return l ? { s: subj(l.subject_id), target: l.id } : null; },
   async render(el, { s, target }) {
-    if (!QUIZ) { try { const r = await fetch('content/quizzes.json'); QUIZ = r.ok ? await r.json() : null; } catch (e) { QUIZ = null; } if (!QUIZ) { try { QUIZ = JSON.parse(document.getElementById('quizFallback').textContent); } catch (e) { QUIZ = {}; } } }
-    let prog = []; if (learner()) { try { prog = await store().myProgress(); } catch (e) {} }
+    if (target) STEM.loadSim(target).catch(() => {});   // the lab a link asks for starts downloading at once
+    const mine = learner() ? store().myProgress().catch(() => []) : [];
+    const quiz = loadQuiz();
+    const phone = innerWidth <= 700;   // asked before the page is written: afterwards the browser would lay all of it out to answer
+    const prog = (await mine) || [];
     const labs = labsOf(s.id), col = s.color, on = onColor(col);
     const own = labs.filter(l => !l.open), opened = labs.filter(l => l.open), done = own.filter(l => (prog.find(p => p.lab_id === l.id) || {}).completed).length;
     const TAG = { physics: 'Forces, energy, electricity, waves and space', chemistry: 'Atoms, bonds, reactions and solutions', biology: 'Cells, bodies, genes and ecosystems', math: 'Numbers, functions, shapes and chance', coding: 'Write code that runs, draws and solves' };
@@ -185,17 +194,35 @@ STEM.pages.push({
           : teacher() ? `<p class="note on">Teaching with these labs: open one full screen for the class, assign it to a class, or set a challenge in it. <a href="#my/labs/teach" data-subject="${E(s.id)}">Assign labs from ${E(s.name)} →</a></p>`
           : STEM.state.user ? `<p class="note on">Every lab is free to use. Progress and certificates are for student accounts.</p>`
           : `<p class="note on">Every lab is free to use, no account needed. <a href="#login">Log in</a> as a student to save your progress, write lab reports and earn certificates.</p>`}</div></div>
-      <div class="band"><div class="wrap sims">${groupLabs(labs, prog) || '<p class="empty">No labs in this subject yet.</p>'}${quizHTML(s.id)}</div></div></div>`;
+      <div class="band"><div class="wrap sims">${groupLabs(labs, prog) || '<p class="empty">No labs in this subject yet.</p>'}</div></div></div>`;
+    quiz.then(() => { if (!el.isConnected) return; el.querySelector('.sims').insertAdjacentHTML('beforeend', quizHTML(s.id)); wireQuiz(el, s.id); });
     wireBranches(el, s.id);
-    const active = [], builtins = labs.filter(l => l.kind === 'builtin');
-    // Each lab's code is downloaded the first time it is opened (and kept for offline use by the app)
-    await Promise.all(builtins.map(l => STEM.loadSim(l.id).catch(e => { console.warn(e); return null; })));
-    if (!el.isConnected) return;
-    builtins.forEach(l => {
-      const sim = STEM.SIMS.find(x => x.id === l.id), box = el.querySelector('#' + CSS.escape(l.id) + ' .simbody'); if (!sim || !box) return;
+    const active = [], builtins = labs.filter(l => l.kind === 'builtin'), artOf = l => el.querySelector('#' + CSS.escape(l.id));
+    STEM.activeSims = active; STEM.watchSims(active);
+    // Each lab is downloaded and started when it comes near the screen: a subject has eight, and a link asks for one.
+    let coach = null;
+    const started = {}, begin = l => started[l.id] = started[l.id] || start(l);
+    const start = async l => {
+      const art = artOf(l), box = art && art.querySelector('.simbody'); if (!box) return;
+      await STEM.loadSim(l.id).catch(e => console.warn(e));
+      const sim = STEM.SIMS.find(x => x.id === l.id); if (!sim || !box.isConnected) return;
+      const above = art.getBoundingClientRect().bottom < 0, tall = art.offsetHeight;
       if (sim.lazy) { box.innerHTML = '<p class="empty simfail">This lab could not be loaded. Check the internet connection and reload the page.</p>'; return; }
-      try { const api = sim.mount(box) || {}; api.__el = box; api.lab = l; active.push(api); } catch (e) { console.error(e); box.textContent = 'This simulation could not start.'; }
-    });
+      let api; try { api = sim.mount(box) || {}; } catch (e) { console.error(e); box.textContent = 'This simulation could not start.'; return; }
+      api.__el = box; api.lab = l; active.push(api); STEM.watchSims.add(api);
+      // a lab that grows above what is being read must not push it down (Safari does not hold the place itself)
+      if (above && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) scrollBy(0, art.offsetHeight - tall);
+      // the guided investigation beside each lab, fetched after the first lab is running
+      coach = coach || Promise.all([STEM.loadScript('assets/js/lab-lessons.js'), STEM.loadScript('assets/js/lab-coach.js')]);
+      coach.then(() => { if (box.isConnected) STEM.labCoach.attach(art, l, api); }).catch(() => {});
+    };
+    builtins.forEach(l => { const a = artOf(l); if (a) a.__begin = () => begin(l); });
+    const linked = builtins.find(l => l.id === target);
+    // on a phone a linked lab opens by itself, as its own screen, before the very long subject page is ever laid out
+    const alone = !!linked && phone;
+    if (alone) STEM.labFocus.open(artOf(linked));
+    if (linked) await begin(linked);
+    if (!el.isConnected || (linked && !artOf(linked))) return;   // they have gone to another page meanwhile
     labs.filter(l => l.kind === 'code').forEach(l => { const a = el.querySelector('#' + CSS.escape(l.id)); if (a) STEM.mountCodeLab(a, l); });
     // opened from a lecture: offer to save what the lab shows to that lecture
     let from = null; try { from = JSON.parse(sessionStorage.getItem('askolarLabFor') || 'null'); } catch (e) {}
@@ -208,9 +235,10 @@ STEM.pages.push({
       try { await store().trackLab(lab.id, lab.subject_id, 'guide', 60, 1); await store().trackLab(lab.id, lab.subject_id, 'guide', 60, 1); ui.toast('Marked as done. Well done!'); b.disabled = true; b.textContent = '✓ Recorded'; }
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     });
-    el.querySelectorAll('.osgo').forEach(b => b.onclick = () => { const w = b.closest('.oslab'), f = w.querySelector('iframe'); if (!b.dataset.src) return;
-      f.src = b.dataset.src; w.querySelector('.embed').hidden = false; w.querySelector('.oscover').hidden = true; f.focus(); });
-    wireQuiz(el, s.id);
+    // the frame is made on the click: twenty empty ones on a page cost a cheap phone half a second
+    el.querySelectorAll('.osgo').forEach(b => b.onclick = () => { const w = b.closest('.oslab'), box = w.querySelector('.embed'), f = document.createElement('iframe'); if (!b.dataset.src) return;
+      f.title = w.querySelector('.oscover b').textContent; f.allowFullscreen = true; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms'); f.src = b.dataset.src;
+      box.replaceChildren(f); box.hidden = false; w.querySelector('.oscover').hidden = true; f.focus(); });
     // Focus: one lab, as big as the screen (for a projector, or to work without distractions); teachers: "assign" opens with this lab picked
     el.querySelectorAll('.focusBtn').forEach(b => b.onclick = () => STEM.labFocus.open(b.closest('article')));
     el.querySelectorAll('[data-teachlab]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaTeachLab', a.dataset.teachlab); } catch (e) {} });
@@ -218,13 +246,17 @@ STEM.pages.push({
     STEM.stars.fill(el);
     Tracker.onUpdate = row => { const a = el.querySelector('#' + CSS.escape(row.lab_id) + ' .pbadge'); if (a) a.innerHTML = row.completed ? '<span class="badge ok">✓ Completed</span>' : `<span class="badge">In progress · ${ui.fmtDur(row.seconds)}</span>`; };
     Tracker.start([...el.querySelectorAll('article.sim[id]')]);
-    STEM.activeSims = active; STEM.watchSims(active);
-    // the guided investigation beside each lab, fetched after the labs themselves are running
-    STEM.loadScript('assets/js/lab-lessons.js').then(() => STEM.loadScript('assets/js/lab-coach.js'))
-      .then(() => active.forEach(a => { if (a.__el.isConnected) STEM.labCoach.attach(a.__el.closest('article'), a.lab, a); })).catch(() => {});
-    if (target) requestAnimationFrame(() => { const t = el.querySelector('#' + CSS.escape(target)); if (!t) return; const g = t.closest('.branchgroup'); if (g && g.hidden) { const b = el.querySelector('.branchbar button[data-b="*"]'); if (b) b.click(); }
-      // on a phone a linked lab opens by itself, as its own screen: the subject page is very long
-      if (innerWidth <= 700 && t.querySelector('.simbody')) STEM.labFocus.open(t); else t.scrollIntoView({ block: 'start' }); });
+    const near = () => {
+      if (!('IntersectionObserver' in window)) return builtins.forEach(begin);
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target.__begin(); } }), { rootMargin: '600px 0px' });
+      builtins.forEach(l => { const a = artOf(l); if (a) io.observe(a); });
+    };
+    if (!target) near();
+    if (target) requestAnimationFrame(() => { const t = el.querySelector('#' + CSS.escape(target)); if (!t) return near(); const g = t.closest('.branchgroup'); if (g && g.hidden) { const b = el.querySelector('.branchbar button[data-b="*"]'); if (b) b.click(); }
+      if (!alone) t.scrollIntoView({ block: 'start' });
+      near(); });
   }
 });
+// a link to one lab: its code starts downloading while the rest of the site is still starting
+if (STEM.SIMS.some(x => x.id === location.hash.slice(1))) STEM.loadSim(location.hash.slice(1)).catch(() => {});
 })();

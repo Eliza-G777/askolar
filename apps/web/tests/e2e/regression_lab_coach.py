@@ -31,6 +31,7 @@ async def main():
         for subject in ['physics', 'chemistry', 'biology', 'math']:
             await pg.goto(B + '#' + subject)
             await pg.wait_for_function("document.querySelectorAll('#dyn article.sim .simbody').length > 0 && document.querySelector('#dyn .labtools')", timeout=40000)
+            await pg.evaluate("""async () => { for (const a of document.querySelectorAll('#dyn article.sim')) { a.scrollIntoView({ block: 'start', behavior: 'instant' }); await new Promise(r => setTimeout(r, 250)); } }""")   # a lab starts when it comes near the screen
             await pg.wait_for_timeout(800)
             n, bare = await pg.evaluate("""() => { const all = [...document.querySelectorAll('#dyn article.sim')].filter(a => a.querySelector('.simbody'));
                 return [all.length, all.filter(a => !a.querySelector('.labtools .lc-go')).map(a => a.id)]; }""")
@@ -248,6 +249,12 @@ async def main():
         await pg.goto(B + '#ohms-law')
         await pg.wait_for_selector('.focusbar', timeout=40000)
         check(await pg.locator('article.sim.focused#ohms-law').count() == 1 and not await pg.locator('#circuit-builder').is_visible(), 'a phone shows the linked lab alone')
+        started = await pg.evaluate("STEM.SIMS.filter(s => s.subject === 'physics' && !s.lazy).length")
+        check(started == 1, f'and downloads only that lab ({started})')
+        await pg.evaluate("STEM.labFocus.open(document.querySelector('#circuit-builder'))")
+        await pg.wait_for_selector('article.sim.focused .labtools', timeout=20000)
+        check(await pg.locator('article.sim.focused .simbody *').count() > 3, 'another lab starts when it is opened')
+        await pg.evaluate("STEM.labFocus.open(document.querySelector('#ohms-law'))")
         bar = [await e.bounding_box() for e in await pg.locator('.focusbar button:visible').all()]
         check(len(bar) == 3 and all(b['height'] >= 44 and b['x'] + b['width'] <= 380 for b in bar), 'previous, next and exit fit the phone')
         await pg.locator('.focusbar .fexit').click()

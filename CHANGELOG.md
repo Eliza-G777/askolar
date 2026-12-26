@@ -6,6 +6,8 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 
 **Who has read a school notice (website and app, one new migration: `20270118120000_askolar_notice_reads.sql`).** A school's staff see how many of its students, and how many families, have opened the notices screen since a notice was posted. Numbers only, never names; only a student of the school or an active adult parent is counted. Until the migration is applied, no numbers show.
 
+**A lab opens in less than half the time (website, no database change).** On a slow phone and slow 4G, a link to one lab is usable after 4.5 s on a first visit (10.9 s before) and 1.4 s after that (7.7 s before). A lab starts when it comes near the screen instead of all of its subject's labs starting together, a linked lab on a phone opens as its own screen straight away, and the frame of an outside simulation is made when someone presses Start.
+
 **A best straight line in every lab's data notebook.** One press draws the line closest to the readings and gives its gradient with units, where it crosses the axis, and how close the readings are to it (R²). Either side can be shown squared, rooted or as 1 ÷ x, so a curve can be turned into a straight line. The line and gradient go into the student's lab report too. Five labs now ask for it in their steps, so the law is found from the gradient: resistance in Ohm's law, the pendulum's √length, mass from F = ma, 1/f for a lens, and density.
 
 **Lighter for English and Afaan Oromoo readers.** The front page, tutor pages and labs no longer download the 190 KB Amharic font for a few ornamental letters and names; the phone's own font draws them. Choosing Amharic fetches it as before.
