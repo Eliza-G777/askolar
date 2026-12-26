@@ -4,7 +4,7 @@
 
 | Product | What it is | Status |
 |---|---|---|
-| **Askolar Studio** (`#studio`) | 29 interactive labs in physics, chemistry, biology and maths, 5 project studios, a Python coding lab, AI tutor and AI Studio, lab reports, certificates. Works offline once installed. | Working |
+| **Askolar Studio** (`#studio`) | 31 interactive labs in physics, chemistry, biology and maths, 5 project studios, a Python coding lab, AI tutor and AI Studio, lab reports, certificates. Works offline once installed. | Working |
 | **Askolar Tutors** (`#tutors`) | Home and online tutoring for K–12: checked tutors, guardian approval, tutor courses with an optional fee in birr (paid to the tutor directly, or online through Chapa when the Askolar team switches it on), and live classes in a Jitsi video room. | Tutor courses: 3.0; fees and live classes: 3.1 (see CHANGELOG) |
 | **Askolar Projects** (`#projects`) | Projects from the studios, shareable profiles and CVs. | Working (team projects in Phase 5) |
 | **Askolar Academy** (`#academy`) | A school's classes, courses, assignments, exams and notices. Dangila General Secondary School is school 1. | Working for one school (several schools in Phase 4) |

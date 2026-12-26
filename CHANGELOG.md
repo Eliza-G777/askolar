@@ -4,6 +4,15 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Labs you work with your hands (website, one new migration: `20270119120000_askolar_two_labs.sql`).**
+- In 15 labs you take hold of the thing itself: pull the pendulum aside, push the crate, aim the ball, tap the switch, hold the burette tap, carry the bottles over the beaker, warm the thermometer. The sliders and the keyboard still do the same. A finger that misses still scrolls the page.
+- **Take a function apart** (new): derivatives and integrals broken down one rule at a time. The student picks each rule and gets a hint when it is the wrong one; every answer is checked against the numbers, and a graph shows the slope or the area.
+- **Breathing and gas exchange** (new): pull the diaphragm down to take a breath, look inside one air sac, and compare Addis Ababa, Ras Dashen, asthma and emphysema.
+- **Inside the heart** is redrawn: squeezing chambers, valves that open and shut, blood that waits at a closed valve, and one beat's ECG and pressure to drag through.
+- **Virtual dissection** is redrawn: cut the skin, muscles and ribs with a scalpel, fold them back, lift the organs out and find what lies behind. The trail Body, organ, tissue, cell, molecule can be seen again (the site's own style had hidden it).
+- Pause holds the whole picture still.
+- Until the migration is applied, the live site does not list the two new labs.
+
 **Who has read a school notice (website and app, one new migration: `20270118120000_askolar_notice_reads.sql`).** A school's staff see how many of its students, and how many families, have opened the notices screen since a notice was posted. Numbers only, never names; only a student of the school or an active adult parent is counted. Until the migration is applied, no numbers show.
 
 **A lab opens in less than half the time (website, no database change).** On a slow phone and slow 4G, a link to one lab is usable after 4.5 s on a first visit (10.9 s before) and 1.4 s after that (7.7 s before). A lab starts when it comes near the screen instead of all of its subject's labs starting together, a linked lab on a phone opens as its own screen straight away, and the frame of an outside simulation is made when someone presses Start.
