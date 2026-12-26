@@ -240,6 +240,10 @@ abstract class SchoolWorkSource {
   Future<ClassInfo> joinClass(String code);
   /// A course's weeks and lessons (only what the database releases to this person).
   Future<List<CourseWeek>> outline(String courseId);
+  /// The lessons of a course this person has marked as done.
+  Future<Set<String>> doneLessons(Profile who, String courseId);
+  /// Marks a lesson as done, or takes the mark away.
+  Future<void> setLessonDone(Profile who, Lecture lesson, bool done);
   /// Sends a question about a lecture to the teacher.
   Future<void> askLecture(Lecture l, String question);
   /// This person's saved result for a lecture's lab (null when there is none yet).
@@ -336,6 +340,22 @@ class LiveSchoolWork implements SchoolWorkSource {
         .select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,lab_id,position,courses(title),course_units(position,title)')
         .eq('course_id', courseId).order('position', ascending: true).limit(200);
     return CourseWeek.fromRows(List<Map<String, dynamic>>.from(rows));
+  }
+
+  @override
+  Future<Set<String>> doneLessons(Profile who, String courseId) => _asked(() => fromServer(() async {
+        final rows = await Supabase.instance.client.from('lesson_progress').select('lesson_id').eq('user_id', who.id).eq('course_id', courseId).limit(500);
+        return {for (final r in rows) '${r['lesson_id']}'};
+      }));
+
+  @override
+  Future<void> setLessonDone(Profile who, Lecture lesson, bool done) async {
+    final t = Supabase.instance.client.from('lesson_progress');
+    if (done) {
+      await t.upsert({'user_id': who.id, 'lesson_id': lesson.id, 'course_id': lesson.courseId}, onConflict: 'user_id,lesson_id', ignoreDuplicates: true);
+    } else {
+      await t.delete().eq('user_id', who.id).eq('lesson_id', lesson.id);
+    }
   }
 
   @override
@@ -477,6 +497,17 @@ class DemoSchoolWork implements SchoolWorkSource {
   Future<List<CourseWeek>> outline(String courseId) async {
     final mine = _lectures().where((l) => l.courseId == courseId).toList()..sort((a, b) => a.at!.compareTo(b.at!));
     return mine.isEmpty ? const [] : [CourseWeek('Week 1', mine)];
+  }
+
+  final _done = <String, Set<String>>{};
+
+  @override
+  Future<Set<String>> doneLessons(Profile who, String courseId) async => {...?_done['${who.id}|$courseId']};
+
+  @override
+  Future<void> setLessonDone(Profile who, Lecture lesson, bool done) async {
+    final mine = _done.putIfAbsent('${who.id}|${lesson.courseId}', () => <String>{});
+    done ? mine.add(lesson.id) : mine.remove(lesson.id);
   }
 
   @override

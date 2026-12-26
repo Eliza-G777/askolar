@@ -373,7 +373,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     final src = _source;
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => CoursePage(
-              state: s, course: c, load: () => src.outline(c.id), onLesson: (l, at) => _lecture(l, at),
+              state: s, course: c, load: () => src.outline(c.id), loadDone: () => src.doneLessons(_who, c.id), saveDone: (l, v) => src.setLessonDone(_who, l, v),
+              onLesson: (l, at, done, setDone) => _lecture(l, at, done, setDone),
               onWeb: widget.openSite == null ? null : () => widget.openSite!(src.isDemo ? '#learn' : '#course-${c.id}', c.title),
             )));
   }
@@ -388,7 +389,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     }
   }
 
-  void _lecture(Lecture l, [BuildContext? at]) {
+  void _lecture(Lecture l, [BuildContext? at, bool? done, Future<void> Function(bool)? setDone]) {
     HapticFeedback.selectionClick();
     final source = _source, who = _who, title = l.labId.isEmpty ? null : _labTitle(l.labId);
     showModalBottomSheet<void>(
@@ -398,7 +399,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
       // a long lecture still leaves a strip above it to tap and close
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9),
       builder: (_) => _LectureSheet(
-        state: s, lecture: l,
+        state: s, lecture: l, done: done, onDone: setDone,
         lab: title == null
             ? null
             : LabSection(
@@ -816,11 +817,14 @@ class _LectureCard extends StatelessWidget {
 }
 
 class _LectureSheet extends StatefulWidget {
-  const _LectureSheet({required this.state, required this.lecture, required this.onAsk, required this.failText, this.lab});
+  const _LectureSheet({required this.state, required this.lecture, required this.onAsk, required this.failText, this.lab, this.done, this.onDone});
   final AppState state;
   final Lecture lecture;
   /// The lecture's lab, when it has one.
   final Widget? lab;
+  /// Whether this lesson is marked as done; null when that is not offered here.
+  final bool? done;
+  final Future<void> Function(bool done)? onDone;
   final Future<void> Function(String text) onAsk;
   final String Function(Object e) failText;
   @override
@@ -831,6 +835,19 @@ class _LectureSheetState extends State<_LectureSheet> {
   final _q = TextEditingController();
   bool _busy = false;
   String? _error;
+  late bool? _done = widget.done;
+  bool _marking = false;
+
+  Future<void> _toggle() async {
+    final next = !_done!;
+    setState(() => _marking = true);
+    try {
+      await widget.onDone!(next);
+      if (mounted) setState(() { _done = next; _marking = false; });
+    } catch (e) {
+      if (mounted) setState(() { _marking = false; _error = widget.failText(e); });
+    }
+  }
 
   @override
   void dispose() {
@@ -880,6 +897,14 @@ class _LectureSheetState extends State<_LectureSheet> {
             ]),
           ],
           if (widget.lab != null) ...[const SizedBox(height: 14), widget.lab!],
+          if (_done != null && widget.onDone != null) Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(key: const Key('lesson-done'), onPressed: _marking ? null : _toggle,
+                  icon: Icon(_done! ? Icons.check_circle : Icons.radio_button_unchecked), label: Text(s.t(_done! ? 'lessonDone' : 'markDone'))),
+            ),
+          ),
           const SizedBox(height: 18),
           TextField(controller: _q, minLines: 2, maxLines: 5, maxLength: 2000, decoration: InputDecoration(labelText: s.t('yourQuestion'), alignLabelWithHint: true, errorText: _error)),
           const SizedBox(height: 4),

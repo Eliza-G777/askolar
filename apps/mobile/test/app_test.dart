@@ -490,11 +490,15 @@ void main() {
     expect(find.text('Week 1'), findsOneWidget);
     final older = t.getTopLeft(find.text('Describing motion')).dy;
     expect(older, lessThan(t.getTopLeft(find.text('Newton\'s second law')).dy));   // lessons in their order
+    expect(find.textContaining('0 of '), findsOneWidget);
     await t.tap(find.text('Describing motion'));
     await t.pumpAndSettle();
     expect(find.text('Distance, displacement, speed and velocity.'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('lesson-done')));
+    expect(find.text('Done'), findsOneWidget);
     await t.tapAt(const Offset(20, 40));   // closes the reader, back to the course
     await t.pumpAndSettle();
+    expect(find.textContaining('1 of '), findsOneWidget);   // and the course shows it
     await t.tap(find.byKey(const Key('course-web')));
     await t.pumpAndSettle();
     expect(find.text('site:https://askolar.netlify.app/#learn'), findsOneWidget);   // the demo course is not on the live site

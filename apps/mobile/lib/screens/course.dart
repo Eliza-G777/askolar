@@ -8,11 +8,14 @@ import 'learn.dart' show EmptyNote;
 /// One course on the phone: its weeks and lessons. A lesson opens the same reader as a lecture. Files, quizzes and the rest
 /// of a course stay on the website, one tap away.
 class CoursePage extends StatefulWidget {
-  const CoursePage({super.key, required this.state, required this.course, required this.load, required this.onLesson, this.onWeb});
+  const CoursePage({super.key, required this.state, required this.course, required this.load, required this.loadDone, required this.saveDone, required this.onLesson, this.onWeb});
   final AppState state;
   final CourseInfo course;
   final Future<List<CourseWeek>> Function() load;
-  final void Function(Lecture lesson, BuildContext at) onLesson;
+  final Future<Set<String>> Function() loadDone;
+  final Future<void> Function(Lecture lesson, bool done) saveDone;
+  /// Opens the lesson's reader. [done] is null while the marks could not be read.
+  final void Function(Lecture lesson, BuildContext at, bool? done, Future<void> Function(bool) setDone) onLesson;
   final VoidCallback? onWeb;
   @override
   State<CoursePage> createState() => _CoursePageState();
@@ -20,9 +23,30 @@ class CoursePage extends StatefulWidget {
 
 class _CoursePageState extends State<CoursePage> {
   late Future<List<CourseWeek>> _data = widget.load();
+  /// Null until read, and stays null when it could not be read: then nothing about progress is claimed.
+  Set<String>? _done;
+
+  @override
+  void initState() {
+    super.initState();
+    _readDone();
+  }
+
+  Future<void> _readDone() async {
+    try {
+      final d = await widget.loadDone();
+      if (mounted) setState(() => _done = d);
+    } catch (_) {}
+  }
+
+  Future<void> _mark(Lecture l, bool done) async {
+    await widget.saveDone(l, done);
+    if (mounted) setState(() => done ? _done?.add(l.id) : _done?.remove(l.id));
+  }
 
   void _reload() => setState(() {
         _data = widget.load();
+        _readDone();
       });
 
   @override
@@ -42,7 +66,17 @@ class _CoursePageState extends State<CoursePage> {
             if (snap.hasError) return LoadError(text: s.t('courseLoadError'), again: s.t('retry'), onRetry: _reload);
             final weeks = snap.data!;
             if (weeks.isEmpty) return EmptyNote(s.t('noLessons'));
+            final all = [for (final w in weeks) ...w.lessons], done = _done;
+            final read = done == null ? 0 : all.where((l) => done.contains(l.id)).length;
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (done != null && all.isNotEmpty) Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.t('lessonsDone').replaceFirst('{n}', '$read').replaceFirst('{m}', '${all.length}'), key: const Key('course-progress'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  const SizedBox(height: 6),
+                  LinearProgressIndicator(value: read / all.length, minHeight: 8, borderRadius: BorderRadius.circular(4), color: accent, backgroundColor: accent.withValues(alpha: .16)),
+                ]),
+              ),
               for (final w in weeks) ...[
                 if (w.title.isNotEmpty) Padding(
                   padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
@@ -52,8 +86,10 @@ class _CoursePageState extends State<CoursePage> {
                   Card(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
-                      onTap: () => widget.onLesson(l, context),
-                      leading: CircleAvatar(backgroundColor: accent.withValues(alpha: .14), foregroundColor: accent, child: const Icon(Icons.menu_book_outlined, size: 20)),
+                      onTap: () => widget.onLesson(l, context, done?.contains(l.id), (v) => _mark(l, v)),
+                      leading: done?.contains(l.id) == true
+                          ? CircleAvatar(backgroundColor: cs.primary, foregroundColor: cs.onPrimary, child: Icon(Icons.check, size: 20, semanticLabel: s.t('lessonDone')))
+                          : CircleAvatar(backgroundColor: accent.withValues(alpha: .14), foregroundColor: accent, child: const Icon(Icons.menu_book_outlined, size: 20)),
                       title: Text(l.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       subtitle: l.minutes > 0 ? Text(s.t('compMinutes').replaceFirst('{n}', '${l.minutes}')) : null,
                       trailing: const Icon(Icons.chevron_right),
