@@ -228,16 +228,11 @@ class _TeacherTabState extends State<TeacherTab> {
               ]);
             }
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: _Tile(icon: Icons.groups_2_outlined, value: d.classes.length, label: s.t('classes'), color: cs.primary)),
-                const SizedBox(width: 10),
-                Expanded(child: _Tile(icon: Icons.person_outline, value: d.students, label: s.t('teachStudents'), color: atNight(cs.brightness, const Color(0xFF8A5A06)))),
-              ]),
-              const SizedBox(height: 10),
-              Row(children: [
-                Expanded(child: _Tile(icon: Icons.rate_review_outlined, value: d.toMark.length, label: s.t('teachToMark'), color: d.toMark.isEmpty ? cs.primary : cs.error)),
-                const SizedBox(width: 10),
-                Expanded(child: _Tile(icon: Icons.quiz_outlined, value: d.publishedExams, label: s.t('teachExams'), color: cs.onSurfaceVariant)),
+              Register(columns: 2, [
+                Figure(d.classes.length, s.t('classes')),
+                Figure(d.students, s.t('teachStudents')),
+                Figure(d.toMark.length, s.t('teachToMark'), color: d.toMark.isEmpty ? null : cs.error),
+                Figure(d.publishedExams, s.t('teachExams')),
               ]),
               if (_src.isDemo || (s.user?.schoolId.isNotEmpty ?? false)) ...[
                 const SizedBox(height: 10),
@@ -276,30 +271,6 @@ class _Title extends StatelessWidget {
         padding: const EdgeInsets.only(top: 20, bottom: 8),
         child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       );
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.value, required this.label, required this.color});
-  final IconData icon;
-  final int value;
-  final String label;
-  final Color color;
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(16)),
-      child: Row(children: [
-        Icon(icon, color: color, size: 28),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('$value', style: tt.headlineSmall?.copyWith(color: color)),
-          Text(label, style: tt.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-        ])),
-      ]),
-    );
-  }
 }
 
 class _ClassCard extends StatelessWidget {

@@ -30,6 +30,7 @@ const shareForm = (subs) => `<h3>Share a book</h3><p class="note">Share a link t
 STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: () => 'Books and exams', async render(el) {
   const u = me(), canShare = !!(u && store().canShare && store().canShare());
   el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies. It does not host them, because they belong to their publishers. Teachers can share their own copy.', 'var(--ac)', canShare ? '<button type="button" class="btn y bkopen">' + ico('plus') + ' Share a book</button>' : '') + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
+  const band = el.querySelector('.band'); if (band) band.dataset.p = 'books';
   let all = []; const load = async () => { try { all = await store().listBooks(); } catch (e) { all = STEM.BOOKS || []; } };
   await load();
   const box = el.querySelector('.bkbox'), st = { c: 'ET', k: '', s: '', g: '', q: '' };

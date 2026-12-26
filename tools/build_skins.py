@@ -7,17 +7,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SERIF = '"Literata","Iowan Old Style",Georgia,"Noto Serif","Noto Sans Ethiopic",serif'
 DISPLAY = '"Bricolage","Noto Sans Ethiopic",var(--font)'
 # the flag's green, yellow and red, as one thread under the top bar, along the blue cards and over the footer
-FLAG = 'linear-gradient(90deg,#0a8f3c 0 33.34%,#fcd116 33.34% 66.67%,#da121a 66.67%)'
+FLAG = 'linear-gradient(90deg,#4a9068 0 33.34%,#e4c566 33.34% 66.67%,#c4655c 66.67%)'
 # the woven tibeb edge of Ethiopian cotton cloth: gold diamonds with clay half-diamonds on forest green (a 20 by 5 tile)
 TIBEB = ('url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%275%27%3E%3Cpath fill=%27%23e5a62b%27 d=%27M10 0l2.5 2.5L10 5 7.5 2.5z%27/%3E'
          '%3Cpath fill=%27%23b8432e%27 d=%27M0 .5l2 2-2 2zM20 .5l-2 2 2 2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M10 1.6l.9.9-.9.9-.9-.9z%27/%3E%3C/svg%3E") 0 0/20px 5px,#0f5a3d')
 SKINS = {
  # the main look: Classic blue (bright royal blue and gold) with the flag's thread, letter tiles and Bricolage headings
- 'askolar': dict(name='Askolar', blurb='Classic navy blue with gold buttons and a green, yellow and red thread.', theme='#0b1b4d', serif=False, display=True, r='12px',
-   bg=('#ffffff','#0b1120'), ink=('#0f172a','#e5e9f2'), mut=('#526077','#9aa6bb'), surface=('#f5f7fb','#0f1729'), card=('#f5f7fb','#131d33'), line=('#e1e6ef','#243049'), glass=('#ffffff','#16213a'),
-   brand=('#1d4ed8','#4f7cff'), brandink=('#1d4ed8','#9db8ff'), ac=('#4f46e5','#7aa2ff'), soft=('#f6f8fc','#0d1528'), panel=('#ffffff','#111a2e'), line2=('#e6eaf2','#223049'),
-   yel='#f2b705', gold='#c99400', red='#d64535', navy='#0b1b4d', navy2='#12286b', hero='#4f46e5', foot='#0f1a33', onyel='#141a2c',
-   stripe='#0a8f3c 0 34%,#fcd116 34% 67%,#da121a 67%', weave=FLAG, warm='15,23,42', glow='37,87,214'),
+ 'askolar': dict(name='Askolar', blurb='Soft chalk blue and gentle gold, easy on the eyes, with a green, yellow and red thread.', theme='#f8f9fb', serif=False, display=True, r='12px',
+   bg=('#f8f9fb','#12161f'), ink=('#23304a','#e3e8f0'), mut=('#59657a','#9ca7b9'), surface=('#f0f3f8','#171d28'), card=('#f0f3f8','#1b2230'), line=('#dfe4ec','#2b3445'), glass=('#ffffff','#1d2533'),
+   brand=('#35558a','#8faadb'), brandink=('#2f4b7c','#b3c6ea'), ac=('#4a6aa5','#9fb6e2'), soft=('#f3f5f9','#151b25'), panel=('#ffffff','#1a202c'), line2=('#e6eaf1','#262f3e'),
+   yel='#e9be62', gold='#a8802c', red='#b8514a', navy='#2a3652', navy2='#374668', hero='#4a6aa5', foot='#232d42', onyel='#23293a',
+   stripe='#4a9068 0 34%,#e4c566 34% 67%,#c4655c 67%', weave=FLAG, warm='35,48,74', glow='53,85,138'),
  'classroom': dict(name='Classroom green', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
    bg=('#f7f6f1','#0c1310'), ink=('#15231c','#e8eee9'), mut=('#55645b','#a2b1a8'), surface=('#eeede6','#111a16'), card=('#ffffff','#151f1a'), line=('#e2e1d8','#243229'), glass=('#ffffff','#18231e'),
    brand=('#0f5a3d','#62c79a'), brandink=('#0f5a3d','#93deba'), ac=('#0f5a3d','#6fcb9e'), soft=('#f1f0ea','#101814'), panel=('#ffffff','#151f1a'), line2=('#eae9e1','#1f2b25'),
@@ -98,8 +98,8 @@ out.append('''/* Tiles: a product is a block of its own colour with its drawn ic
 .chartrow{padding:4px max(5vw,16px) 0}
 .chartrow+.lband{margin-top:20px}
 .chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
-.chart a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;padding:12px;border-radius:var(--r);background:var(--tc);color:#fff;text-decoration:none;min-width:0}
-.chart a svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chart a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;padding:12px;border-radius:var(--r);background:var(--panel);background-image:var(--grad);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);text-decoration:none;min-width:0}
+.chart a svg{width:34px;height:34px;fill:none;color:var(--brand);stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .chart a b{font-size:clamp(.82rem,1.5vw,1rem);line-height:1.2;overflow-wrap:anywhere}
 .chart a[hidden]{display:none}.chart a:hover{filter:brightness(1.08)}.chart a:active{transform:translateY(2px)}
 /* each tile rises while the phone above shows its part */

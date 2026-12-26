@@ -11,7 +11,7 @@ const initials = n => String(n || '?').split(/\s+/).map(x => x[0] || '').join(''
 
 /* ---------- Building blocks ---------- */
 const L = STEM.lp = {
-  hero: ({ p, title, lead, ctas, visual, tone = '' }) => `<section class="lhero ${tone}" style="--pc:${p.color}"><div class="lwrap">
+  hero: ({ p, title, lead, ctas, visual, tone = '' }) => `<section class="lhero ${tone}" data-p="${p.id}" style="--pc:${p.color}"><div class="lwrap">
     <div class="lhtext"><p class="lkicker"><span class="lkicon tile" aria-hidden="true">${STEM.ico(p.id)}</span>${E(p.name)}<span class="lam" lang="am">${E(p.am)}</span>${STEM.products.state(p.id) === 'preview' ? '<span class="chip2 amber">Coming soon</span>' : ''}</p>
       <h1>${title}</h1><p class="llead">${lead}</p><div class="lctas">${ctas}</div></div>
     <div class="lhvis">${visual}</div></div></section>`,

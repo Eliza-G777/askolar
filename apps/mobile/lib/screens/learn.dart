@@ -330,12 +330,10 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
         if (g == _todayViews) ...[
           _LearnHero(state: s, todo: todo.length, done: marked.length + waiting.length),
           const SizedBox(height: 12),
-          Row(children: [
-            _Stat(icon: Icons.assignment_outlined, value: todo.length, label: s.t('todo'), color: cs.secondary),
-            const SizedBox(width: 8),
-            _Stat(icon: Icons.check_circle_outline, value: marked.length, label: s.t('marked'), color: cs.primary),
-            const SizedBox(width: 8),
-            _Stat(icon: Icons.groups_outlined, value: w.classes.length, label: s.t('classes'), color: cs.tertiary),
+          Register([
+            Figure(todo.length, s.t('todo')),
+            Figure(marked.length, s.t('marked')),
+            Figure(w.classes.length, s.t('classes')),
           ]),
           const SizedBox(height: 12),
         ],
@@ -446,33 +444,6 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
       ),
     );
   }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.value, required this.label, required this.color});
-  final IconData icon;
-  final int value;
-  final String label;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Expanded(
-        child: Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 34, height: 34,
-                decoration: BoxDecoration(color: color.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: 8),
-              Text('$value', style: Theme.of(context).textTheme.headlineSmall),
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
-            ]),
-          ),
-        ),
-      );
 }
 
 Color stateColor(ColorScheme cs, WorkState st) => switch (st) {
@@ -592,14 +563,14 @@ class _LearnHero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(todo == 0 ? state.t('learnAllDone') : state.t('learnHeroTodo').replaceFirst('{n}', '$todo'),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 20, height: 1.2)),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20, height: 1.2)),
           const SizedBox(height: 4),
           Text(total == 0 ? state.t('learnHeroNone') : state.t('learnHeroSub').replaceFirst('{a}', '$done').replaceFirst('{b}', '$total'),
-              style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 13.5)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13.5)),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(value: value, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .22), valueColor: const AlwaysStoppedAnimation(kYellow)),
+            child: LinearProgressIndicator(value: value, minHeight: 8, backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .15), valueColor: AlwaysStoppedAnimation(Theme.of(context).colorScheme.primary)),
           ),
         ]),
     );
@@ -875,7 +846,7 @@ class _LectureSheetState extends State<_LectureSheet> {
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SheetHeader(icon: Icons.menu_book_outlined, color: kLearn, title: l.title, subtitle: l.course),
+          SheetHeader(icon: Icons.menu_book_outlined, title: l.title, subtitle: l.course),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 6, children: [
             if (l.at != null) Chip(label: Text(_when(l.at))),

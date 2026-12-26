@@ -2,14 +2,14 @@
 STEM.SKINS = {
  "askolar": {
   "name": "Askolar",
-  "line": "Classic navy blue with gold buttons and a green, yellow and red thread.",
-  "theme": "#0b1b4d",
+  "line": "Soft chalk blue and gentle gold, easy on the eyes, with a green, yellow and red thread.",
+  "theme": "#f8f9fb",
   "swatch": [
-   "#1d4ed8",
-   "#f2b705",
-   "#0b1b4d",
-   "#4f46e5",
-   "#ffffff"
+   "#35558a",
+   "#e9be62",
+   "#2a3652",
+   "#4a6aa5",
+   "#f8f9fb"
   ]
  },
  "classroom": {

@@ -96,7 +96,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .dash .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 .dash .stat{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i v" "i l" "i s";column-gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh1);text-decoration:none;transition:box-shadow .15s,transform .15s}
 .dash a.stat:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
-.sicon{grid-area:i;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 12%,var(--panel));color:var(--tone)}
+.sicon{grid-area:i;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand)}
 .sval{grid-area:v;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .slabel{grid-area:l;font-size:13.5px;color:var(--mut)}.ssub{grid-area:s;font-size:12.5px;color:var(--mut)}
 .dash .panel{display:block;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh1);overflow:hidden}
@@ -113,7 +113,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .drows li{position:relative;border-radius:10px}.drows li+li{border-top:1px solid var(--line2)}
 .drows li>a,.drows li>div{display:flex;align-items:center;gap:12px;padding:10px;text-decoration:none;border-radius:10px}
 .drows li>a:hover{background:var(--soft)}
-.ricon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--tone,var(--pc,var(--ac))) 11%,var(--panel));color:var(--tone,var(--pc,var(--ac)))}.ricon .ico{width:18px;height:18px}
+.ricon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--brand) 11%,var(--panel));color:var(--brand)}.ricon .ico{width:18px;height:18px}
 .rtext{flex:1;display:grid;min-width:0}.rtext b{font-weight:550;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:640px){.rtext b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}.rtext small{color:var(--mut);font-size:13px}
 .rside{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}
@@ -207,6 +207,22 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .lkicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:#dbe4ff;margin:0 0 18px}
 .lkicon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}.lkicon svg{width:20px;height:20px}
 .lam{font-family:"Noto Sans Ethiopic",var(--font);color:#ffd25c;font-weight:500}
+/* each product page draws its own subject on the same pale wash */
+.lhero[data-p]:not(.home)::after{content:"";position:absolute;right:-24px;bottom:5px;width:360px;height:360px;background-repeat:no-repeat;background-position:right bottom;background-size:contain;opacity:.2;pointer-events:none}
+.lhero[data-p=studio]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 12h100'/%3E%3Cpath d='M100 12L150 150'/%3E%3Ccircle cx='154' cy='162' r='18' fill='%23c9992f' stroke='none'/%3E%3Cpath d='M42 146A140 140 0 0 0 158 146' stroke-dasharray='2 14'/%3E%3Cpath d='M100 12L50 142' stroke-width='2' stroke-dasharray='6 8'/%3E%3C/svg%3E")}
+.lhero[data-p=challenges]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 190V128h56v62M72 190V96h56v94M130 190v-44h56v44M8 190h184'/%3E%3Cpath d='M84 30h32v18a16 16 0 0 1-32 0zM84 36H72a12 12 0 0 0 13 14M116 36h12a12 12 0 0 1-13 14M100 64v14M88 80h24' stroke='%23c9992f'/%3E%3C/svg%3E")}
+.lhero[data-p=school]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 190v-86l64-40 64 40v86M8 190h184M68 190v-42h32v42M40 120h16M112 120h16M40 148h16M112 148h16'/%3E%3Cpath d='M168 190V24'/%3E%3Cpath d='M170 28h26v10h-26z' fill='%234a9068' stroke='none'/%3E%3Cpath d='M170 38h26v10h-26z' fill='%23e4c566' stroke='none'/%3E%3Cpath d='M170 48h26v10h-26z' fill='%23c4655c' stroke='none'/%3E%3C/svg%3E")}
+.lhero[data-p=explore]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='44' cy='150' r='22'/%3E%3Ccircle cx='150' cy='58' r='26'/%3E%3Ccircle cx='160' cy='164' r='14'/%3E%3Ccircle cx='58' cy='44' r='14'/%3E%3Cpath d='M62 134L130 76M70 50l52 6M154 86l6 62M66 152l78 10' stroke-dasharray='2 14'/%3E%3C/svg%3E")}
+/* Learn: the pages of an exercise book */
+:root .lhero[data-p=academy]:not(.home){background-image:repeating-linear-gradient(180deg,transparent 0 33px,rgba(53,85,138,.13) 33px 34px),linear-gradient(90deg,transparent 0 calc(max(5vw,16px) - 12px),rgba(196,101,92,.55) calc(max(5vw,16px) - 12px) calc(max(5vw,16px) - 9px),transparent 0)}
+.lhero[data-p=academy]::after{display:none}
+/* Tutors: the first letters a tutor chalks up */
+.lhero[data-p=tutors]:not(.home)::after{content:"ሀ ለ ሐ\A መ ሠ ረ";white-space:pre;width:auto;height:auto;right:2%;bottom:14px;text-align:end;font:600 clamp(64px,9vw,120px)/1.15 "Noto Sans Ethiopic",sans-serif;color:var(--brand);opacity:.13}
+@media(max-width:900px){.lhero[data-p]:not(.home)::after{width:92px;height:92px;top:16px;bottom:auto;right:10px;opacity:.34}.lhero[data-p=tutors]:not(.home)::after{width:auto;height:auto;font-size:30px;line-height:1.5}}
+/* Books: the same, on its page heading */
+.band[data-p=books]{position:relative;overflow:hidden;}.band[data-p=books] h2,.band[data-p=books] p{position:relative;z-index:1}
+.band[data-p=books]::after{content:"";position:absolute;right:2%;bottom:0;width:190px;height:190px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 184h184'/%3E%3Cpath d='M22 184V62h26v122M54 184V40h30v144M90 184V78h22v106M118 184V54h28v130'/%3E%3Cpath d='M154 184l24-112 22 5-24 112' stroke='%23c9992f'/%3E%3Cpath d='M22 86h26M54 66h30M118 80h28'/%3E%3C/svg%3E") no-repeat right bottom/contain;opacity:.22;pointer-events:none}
+@media(max-width:700px){.band[data-p=books]::after{width:54px;height:54px;opacity:.45;top:12px;right:14px;bottom:auto}}
 .lhero h1{color:#fff;font-size:clamp(36px,5.6vw,62px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 18px;max-width:15ch}
 
 .llead{font-size:clamp(16.5px,1.6vw,19px);color:#d4ddf5;max-width:54ch;margin:0 0 26px}
@@ -357,6 +373,10 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .sprog>a:hover{background:var(--soft)}
 .sprog>a>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sprog b{font-weight:550;color:var(--ink);font-size:14.5px}.sprog small{color:var(--mut);font-size:12.5px}
 .cdhero .btn.ghost,.chero .btn.ghost{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+/* a page inside a product wears that product's colour, like the screens on the home page's phone */
+body.appmode .phead:has(>div>h2){background:var(--panel);background-image:var(--grad);box-shadow:inset 0 0 0 1px var(--edge);padding:18px 18px 16px;border-radius:16px}
+body.appmode .phead:has(>div>h2) p{color:var(--mut)}
+body.appmode .phead:has(>div>h2) .btn:not(.y){background:var(--panel);color:var(--ink);border-color:var(--edge);box-shadow:inset 0 0 0 1px var(--edge)}
 .phead .pacts{flex-direction:row;align-items:center;margin:0;border:0;padding:0}
 .lhero .lhvis{margin-bottom:12px}
 
@@ -1131,12 +1151,15 @@ body.labfocus main{margin-inline-start:0!important}
 .hmain{display:grid;gap:22px;min-width:0}
 .hhero{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:20px;padding:28px 30px 32px;border-radius:20px;color:#fff;background:var(--navy)}
 .hhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--weave)}
+.hhero>*{position:relative;z-index:1}
+.hhero::before{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ ቀ\A በ ተ ነ አ";white-space:pre;position:absolute;right:10px;top:8px;font:600 46px/1.45 "Noto Sans Ethiopic",sans-serif;text-align:end;color:#fff;opacity:.07;pointer-events:none}
+@media(max-width:640px){.hhero::before{font-size:30px}}
 .hhero h2{color:#fff;font-size:clamp(1.5rem,3vw,2.1rem);margin:2px 0 14px}
 .hkick{margin:0;font-size:.86rem;font-weight:600;opacity:.8}
 .hpick{display:grid;gap:2px;margin-bottom:18px;max-width:46ch}.hpick small{opacity:.8;font-weight:600}.hpick b{font-size:1.25rem}.hpick span{opacity:.85}
 .hbtn{background:var(--yel);color:var(--onyel);border:0;border-radius:10px;padding:11px 20px;min-height:44px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
 .hbtn:hover{background:var(--yel);filter:brightness(1.06)}.hbtn .ico{width:18px;height:18px}
-.hbtn2{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600}
+.hbtn2{background:var(--panel);color:var(--ink);border:1px solid var(--edge,var(--line));border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600}
 @media(max-width:640px){.hhero{padding:22px 18px 26px}}
 .htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .htile{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);color:var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
@@ -1717,6 +1740,10 @@ a.nuw:focus-visible{outline:2px solid var(--pc,#3f51a0);outline-offset:1px}
 .nut b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
 .nut small{font-size:12.5px;color:var(--mut)}
 .nuw.late .nut small{color:light-dark(#b42318,#ffb4ab);font-weight:600}
+/* "Next up" is the same thread as the day on the home page, coloured by when: red is late, gold is now, green can wait */
+.nuw{--th:#0a8f3c;position:relative}.nuw.today{--th:#e0a800}.nuw.late{--th:#da121a}
+.nuw .nui{box-shadow:0 0 0 2px var(--th)}
+.nuw:not(:last-child)::after{content:"";position:absolute;inset-inline-start:22px;top:calc(50% + 21px);bottom:calc(-50% + 21px);width:4px;border-radius:2px;background:var(--th)}
 .nua{flex:none;width:18px;height:18px;color:var(--mut)}
 [dir=rtl] .nua{transform:scaleX(-1)}
 @media(max-width:600px){.nextup{padding:12px 12px 6px;border-radius:16px}}
@@ -1727,3 +1754,38 @@ html[lang=am] .pv [data-l=en],html[lang=om] .pv [data-l=en]{display:none}
 html[lang=am] .pv [data-l=am],html[lang=om] .pv [data-l=om]{display:block}
 .pv h2{font-size:1.2rem;margin:26px 0 8px}.pv h2:first-child{margin-top:0}
 .pv ul{padding-inline-start:20px}.pv li{margin:6px 0;line-height:1.6}
+/* One calm heading on every page: a pale wash of the look's blue with dark words, easy to read in daylight. Dark blocks tired the eyes. */
+:root{--sky:var(--brand);--grad:linear-gradient(135deg,color-mix(in srgb,var(--sky) 17%,var(--panel)),color-mix(in srgb,var(--sky) 7%,var(--panel)));--edge:color-mix(in srgb,var(--sky) 26%,var(--panel))}
+:root:is([data-skin=askolar],:not([data-skin])){--sky:#4f97e8}
+:root .hhero,:root .cdhero,:root .chero,:root .lcta,:root .phhead,:root .lhero:not(.home),:root .clubhero,:root .band[data-p=books]{background-color:var(--panel);background-image:var(--grad);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+:root :is(.hhero,.cdhero,.chero,.lcta,.lhero:not(.home),.clubhero,.band[data-p=books]) :is(h1,h2,h3,h4,p,li,small,b,strong,em,a:not(.btn),.lkicker,.lam){color:inherit}
+:root :is(.hhero,.cdhero,.chero,.lcta,.lhero:not(.home),.clubhero,.band[data-p=books]) li::before{color:var(--brand)}
+:root :is(.hhero,.cdhero,.chero,.lcta,.lhero:not(.home),.clubhero,.band[data-p=books]) .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--edge);box-shadow:inset 0 0 0 1px var(--edge)}
+:root .hhero::before{color:var(--brand);opacity:.09}
+.fti,.hti,.ppicon{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.phscr{--tc:var(--brand)}.phdock label{--tc:var(--navy2)}.day a{--pc:var(--brand)}
+/* Numbers read like a school mark register: one ruled sheet, not a row of little cards. */
+.dash .stats{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:var(--r,14px);overflow:hidden}
+.dash .stats .stat{flex:1 1 150px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px 12px;border:0;border-radius:0;box-shadow:none;transform:none;min-width:0;overflow-wrap:anywhere}
+.dash .stats a.stat:hover{box-shadow:none;transform:none;background:var(--soft)}.stats .sicon{display:none}
+.stats .sval{font-family:var(--font-head);font-size:32px;font-weight:700;line-height:1}.stats .slabel{line-height:1.3}
+/* The places on Home are lines of one list. */
+.htiles,.htiles:has(>:nth-child(4):last-child){display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r,14px);overflow:hidden}
+:root .htiles>a.htile{flex:1 1 260px;flex-direction:row;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:0;box-shadow:none;transform:none}
+:root .htiles>a.htile:hover{background:var(--soft);transform:none}:root .htiles>a.htile .hta{display:block;flex:none}
+.htiles .hti{width:28px;height:28px;border-radius:0;background:none;color:var(--brand)}.htiles .hti .ico{width:26px;height:26px}
+/* The fidel chart, faint, on every page heading card: the same hand on each. */
+body.appmode .phead:has(>div>h2){position:relative}body.appmode .phead:has(>div>h2)>*{position:relative;z-index:1}
+body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ ቀ";white-space:pre;position:absolute;right:12px;top:6px;text-align:right;font:600 30px/1.4 "Noto Sans Ethiopic",sans-serif;color:var(--brand);opacity:.09;pointer-events:none}
+/* Page titles carry the same wash, whatever colour a page asks for. */
+:root .band.subhead:not(.subhero){background-color:var(--panel);background-image:var(--grad);border-top-color:var(--brand);border-bottom-color:var(--edge)}:root .band.subhead:not(.subhero) .am{color:var(--brand-ink)}
+/* The menus under the top bar: the same pale wash as page headings, and the Labs menu in three columns. */
+:root .ddmenu.pm .pmfeat{background:var(--panel);background-image:var(--grad);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink)}
+:root .ddmenu.pm .pmfeat :is(small,p,.note,a.pmgo,a.pmcomp){color:var(--ink);opacity:1}
+:root nav.main .ddmenu.pm a.pmgo{color:var(--brand-ink)}
+:root nav.main .ddmenu.pm a.pmcomp{background:var(--panel);border-left-color:var(--brand)}
+@media(min-width:900px){
+.ddmenu.lm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-areas:"ask ask" "find find" "body nav";align-content:start;column-gap:14px;width:min(980px,96vw)}
+.ddmenu.lm .lmask{grid-area:ask}.ddmenu.lm .lmfind{grid-area:find}.ddmenu.lm .lmbody{grid-area:body;align-content:start}
+.ddmenu.lm .lmnav{grid-area:nav;align-self:stretch;padding-inline-start:10px;border-inline-start:1px solid var(--line2)}.ddmenu.lm .lmnav small{display:none}
+}

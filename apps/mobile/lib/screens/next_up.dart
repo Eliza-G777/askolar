@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import '../theme.dart';
 import '../state.dart';
 
 /// "Next up" on Home: the few things this person should do next, the same list the website's home shows.
@@ -89,7 +90,7 @@ class _NextUpCardState extends State<NextUpCard> with WidgetsBindingObserver {
                 Padding(padding: const EdgeInsets.only(right: 8), child: Chip(label: Text(s.t('sample')), visualDensity: VisualDensity.compact)),
             ]),
             const SizedBox(height: 4),
-            for (final it in _items) _Row(state: s, item: it, open: widget.open),
+            for (var i = 0; i < _items.length; i++) _Row(state: s, item: _items[i], last: i == _items.length - 1, open: widget.open),
           ]),
         ),
       ),
@@ -98,7 +99,8 @@ class _NextUpCardState extends State<NextUpCard> with WidgetsBindingObserver {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.state, required this.item, required this.open});
+  const _Row({required this.state, required this.item, required this.last, required this.open});
+  final bool last;
   final AppState state;
   final NextUp item;
   final void Function(String link, String title) open;
@@ -143,30 +145,46 @@ class _Row extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final x = _text();
     final overdue = item.kind == 'handin' && _when(DateTime.now()) == state.t('nuOverdue');
-    final tone = overdue ? cs.error : cs.primary;
+    // The thread's colour says when: red is late, gold is now, green can wait.
+    final late = overdue || item.kind == 'absent';
+    final now = !late && (_when(DateTime.now()) == state.t('nuToday') || const {'mark', 'request', 'approve'}.contains(item.kind));
+    final tone = late ? kFlagRed : now ? const Color(0xFFD3A32E) : kFlagGreen;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? Color.lerp(tone, Colors.white, .4)! : now ? const Color(0xFF7A5B00) : Color.lerp(tone, Colors.black, .12)!;
     return InkWell(
       key: ValueKey('nu-${item.kind}-${item.ref.isEmpty ? item.n : item.ref}'),
       borderRadius: BorderRadius.circular(12),
       onTap: item.hasLink ? () => open(item.link, x.title) : null,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-          child: Row(children: [
-            CircleAvatar(radius: 18, backgroundColor: tone.withValues(alpha: .13), child: Icon(x.icon, size: 20, color: tone)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(x.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
-                if (x.sub.isNotEmpty)
-                  Text(x.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: overdue ? cs.error : cs.onSurfaceVariant, fontWeight: overdue ? FontWeight.w600 : FontWeight.w400)),
-              ]),
-            ),
+      child: Stack(children: [
+        if (!last) Positioned(left: 19, top: 44, bottom: 0, child: ColoredBox(color: tone.withValues(alpha: .55), child: const SizedBox(width: 2.5))),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: tone.withValues(alpha: .1), border: Border.all(color: tone, width: 2)),
+                child: Icon(x.icon, size: 18, color: ink),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 36),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(x.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+                    if (x.sub.isNotEmpty)
+                      Text(x.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: overdue ? cs.error : cs.onSurfaceVariant, fontWeight: overdue ? FontWeight.w600 : FontWeight.w400)),
+                  ]),
+                ),
+              ),
             if (item.hasLink) Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
             const SizedBox(width: 6),
-          ]),
+            ]),
+          ),
         ),
-      ),
+      ]),
     );
   }
 }

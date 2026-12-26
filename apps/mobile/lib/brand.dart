@@ -18,7 +18,7 @@ class _MarkPainter extends CustomPainter {
     const box = Rect.fromLTWH(0, 0, 40, 40);
     canvas.drawRRect(
         RRect.fromRectAndRadius(box, const Radius.circular(11)),
-        Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2563EB), kNavy]).createShader(box));
+        Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2563EB), Color(0xFF0B1B4D)]).createShader(box));
     Paint stroke(Color c, double w) => Paint()
       ..color = c
       ..style = PaintingStyle.stroke
@@ -50,9 +50,8 @@ class _MarkPainter extends CustomPainter {
 /// A square block of a product's colour with its icon, like the tiles on the website's home page.
 /// Decoration only: the name is always written next to it.
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, required this.color, this.ink = Colors.white, this.size = 52});
+  const IconTile(this.icon, {super.key, this.size = 52});
   final IconData icon;
-  final Color color, ink;
   final double size;
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -60,8 +59,8 @@ class IconTile extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(size * .14)),
-          child: Icon(icon, size: size * .54, color: ink),
+          decoration: BoxDecoration(gradient: washOf(Theme.of(context).brightness), border: Border.all(color: edgeOf(Theme.of(context).brightness)), borderRadius: BorderRadius.circular(size * .2)),
+          child: Icon(icon, size: size * .54, color: Theme.of(context).colorScheme.primary),
         ),
       );
 }
@@ -75,30 +74,46 @@ class FlagThread extends StatelessWidget {
         child: SizedBox(
           height: height,
           child: const Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: ColoredBox(color: Color(0xFF0A8F3C))),
-            Expanded(child: ColoredBox(color: Color(0xFFFCD116))),
-            Expanded(child: ColoredBox(color: Color(0xFFDA121A))),
+            Expanded(child: ColoredBox(color: kFlagGreen)),
+            Expanded(child: ColoredBox(color: kFlagYellow)),
+            Expanded(child: ColoredBox(color: kFlagRed)),
           ]),
         ),
       );
 }
 
-/// The one strong block on a screen (a greeting, a summary of where you are): classic blue with white words.
+/// The one heading block on a screen (a greeting, a summary of where you are): a pale wash with dark words and a few
+/// letters of the fidel chart, as on the website.
 class HeroCard extends StatelessWidget {
   const HeroCard({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(20, 20, 20, 18)});
   final Widget child;
   final EdgeInsets padding;
   @override
-  Widget build(BuildContext context) => ClipRRect(
+  Widget build(BuildContext context) {
+    final b = Theme.of(context).brightness, cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: edgeOf(b))),
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: ColoredBox(
-          color: kNavy,
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: washOf(b)),
           child: Stack(children: [
+            Positioned(
+              right: -4,
+              top: -2,
+              child: ExcludeSemantics(
+                child: Text('\u1200 \u1201 \u1202\n\u1208 \u1209 \u120A\n\u1218 \u1219 \u121A', textAlign: TextAlign.right, textScaler: TextScaler.noScaling,
+                    style: TextStyle(color: cs.primary.withValues(alpha: .09), fontSize: 32, height: 1.2, fontWeight: FontWeight.w700)),
+              ),
+            ),
             Padding(padding: padding, child: child),
             const Positioned(left: 0, right: 0, bottom: 0, child: FlagThread()),
           ]),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// A colour picked for daylight, lightened at night so words and icons stay readable on the dark page.
@@ -196,6 +211,55 @@ class SmallChip extends StatelessWidget {
         if (icon != null) ...[Icon(icon, size: 14, color: c), const SizedBox(width: 4)],
         Flexible(child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w700))),
       ]),
+    );
+  }
+}
+
+/// One figure in a [Register]. [color] is only for a figure that needs attention.
+class Figure {
+  const Figure(this.value, this.label, {this.color});
+  final int value;
+  final String label;
+  final Color? color;
+}
+
+/// Figures ruled off like a mark book: one sheet, a brand line on top,
+/// thin lines between, no icons or coloured boxes.
+class Register extends StatelessWidget {
+  const Register(this.figures, {super.key, this.columns = 3});
+  final List<Figure> figures;
+  final int columns;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context), cs = theme.colorScheme;
+    final rule = BorderSide(color: edgeOf(theme.brightness));
+    Widget cell(int i) {
+      final f = figures[i];
+      return Container(
+        decoration: BoxDecoration(border: Border(left: i % columns == 0 ? BorderSide.none : rule, top: i < columns ? BorderSide.none : rule)),
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 12),
+        child: MergeSemantics(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${f.value}', style: theme.textTheme.headlineMedium?.copyWith(color: f.color)),
+            Text(f.label, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
+          ]),
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        decoration: BoxDecoration(color: theme.cardTheme.color ?? cs.surface, border: Border(top: BorderSide(color: cs.primary, width: 3))),
+        child: Column(children: [
+          for (var r = 0; r < figures.length; r += columns)
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (var i = r; i < r + columns; i++) Expanded(child: i < figures.length ? cell(i) : const SizedBox.shrink()),
+              ]),
+            ),
+        ]),
+      ),
     );
   }
 }

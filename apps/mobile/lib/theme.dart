@@ -1,9 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The Askolar look on the phone, matching the website: Classic blue for the big blocks and the words you can tap, gold for
-/// the main action and the chosen tab, red only for what needs attention, the flag's green, yellow and red as one thread
-/// (see FlagThread), and a soft navy night theme. No pink: alerts sit on apricot.
-const kBlue = Color(0xFF1D4ED8), kNavy = Color(0xFF0B1B4D), kInk = Color(0xFF0F172A), kYellow = Color(0xFFF2B705), kRed = Color(0xFFD64535);
+/// The Askolar look on the phone, matching the website, chosen to be easy on the eyes: chalk blue for headings and the words
+/// you can tap, a soft gold for the main action and the chosen tab, red only for what needs attention, and the flag's green,
+/// yellow and red as one gentle thread (see FlagThread). Big blocks are a pale wash, never a dark slab.
+const kBlue = Color(0xFF35558A), kNavy = Color(0xFF2A3652), kInk = Color(0xFF23304A), kYellow = Color(0xFFE9BE62), kRed = Color(0xFFB8514A);
+
+/// The flag's colours, softened, for the thread and for "when" on the next-up list.
+const kFlagGreen = Color(0xFF4A9068), kFlagYellow = Color(0xFFE4C566), kFlagRed = Color(0xFFC4655C);
+
+/// The one pale wash behind headings, main cards and icon tiles, and the line around them.
+LinearGradient washOf(Brightness b) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+    colors: b == Brightness.dark ? const [Color(0xFF23344C), Color(0xFF1D2737)] : const [Color(0xFFE1EDFB), Color(0xFFF2F8FD)]);
+Color edgeOf(Brightness b) => b == Brightness.dark ? const Color(0xFF2F4766) : const Color(0xFFD2E4F8);
 
 /// The product colours of the icon tiles (the website uses the same).
 const kLabs = Color(0xFF0B7A75), kLearn = kBlue, kTutors = Color(0xFF0F7A3E), kCompete = Color(0xFFD0342C),
@@ -14,16 +22,16 @@ const kDisplay = 'Bricolage';
 
 ThemeData askolarTheme(Brightness b) {
   final dark = b == Brightness.dark;
-  final page = dark ? const Color(0xFF0B1120) : const Color(0xFFF5F7FB);
-  final card = dark ? const Color(0xFF131D33) : Colors.white;
-  final soft = dark ? const Color(0xFF16213A) : const Color(0xFFEDF1F9);
-  final line = dark ? const Color(0xFF243049) : const Color(0xFFE1E6EF);
-  final ink = dark ? const Color(0xFFE5E9F2) : kInk;
+  final page = dark ? const Color(0xFF12161F) : const Color(0xFFF8F9FB);
+  final card = dark ? const Color(0xFF1A202C) : Colors.white;
+  final soft = dark ? const Color(0xFF202A3B) : const Color(0xFFF0F3F8);
+  final line = dark ? const Color(0xFF2B3445) : const Color(0xFFDFE4EC);
+  final ink = dark ? const Color(0xFFE3E8F0) : kInk;
   final cs = ColorScheme.fromSeed(seedColor: kBlue, brightness: b).copyWith(
-    primary: dark ? const Color(0xFF9DB8FF) : kBlue,
-    onPrimary: dark ? const Color(0xFF0B1120) : Colors.white,
-    primaryContainer: dark ? const Color(0xFF12286B) : const Color(0xFFE0E9FF),
-    onPrimaryContainer: dark ? const Color(0xFFD8E2FF) : kNavy,
+    primary: dark ? const Color(0xFF8FAADB) : kBlue,
+    onPrimary: dark ? const Color(0xFF12161F) : Colors.white,
+    primaryContainer: dark ? const Color(0xFF2A3A57) : const Color(0xFFE3EDFA),
+    onPrimaryContainer: dark ? const Color(0xFFD8E4F8) : kNavy,
     secondary: kYellow,
     onSecondary: kInk,
     secondaryContainer: dark ? const Color(0xFF3A300C) : const Color(0xFFFFF0C2),
@@ -36,7 +44,7 @@ ThemeData askolarTheme(Brightness b) {
     onErrorContainer: dark ? const Color(0xFFFFD0B8) : const Color(0xFF8A1C0C),
     surface: page,
     onSurface: ink,
-    onSurfaceVariant: dark ? const Color(0xFF9AA6BB) : const Color(0xFF526077),
+    onSurfaceVariant: dark ? const Color(0xFF9CA7B9) : const Color(0xFF59657A),
     surfaceContainerLowest: card,
     surfaceContainerLow: card,
     surfaceContainer: card,

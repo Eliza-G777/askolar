@@ -158,10 +158,10 @@ const nuSub = it => {
   const w = nuWhen(it), parts = [];
   if (it.detail) parts.push(`<span>${E(it.detail)}</span>`);
   if (w) parts.push((w[0] ? `<span>${w[0]}</span>` : '') + (w[0] && w[1] ? ' ' : '') + (w[1] ? `<span>${E(w[1])}</span>` : ''));
-  return { html: parts.join(' · '), late: !!(w && w[2]) };
+  return { html: parts.join(' · '), late: !!(w && w[2]), today: !!(w && w[0] === 'Today') };
 };
 const nuText = it => {
-  if (it.kind === 'handin' || it.kind === 'lecture') { const s = nuSub(it); return { icon: it.kind === 'handin' ? 'file' : 'book', title: `<span>${E(it.title)}</span>`, sub: s.html, late: s.late }; }
+  if (it.kind === 'handin' || it.kind === 'lecture') { const s = nuSub(it); return { icon: it.kind === 'handin' ? 'file' : 'book', title: `<span>${E(it.title)}</span>`, sub: s.html, late: s.late, today: s.today }; }
   if (it.kind === 'mark') return { icon: 'check', title: it.n === 1 ? '<span>1 hand-in to mark</span>' : `<span>${+it.n || 0}</span> <span>hand-ins to mark</span>`, sub: '' };
   if (it.kind === 'request') return { icon: 'inbox', title: it.n === 1 ? '<span>1 new request</span>' : `<span>${+it.n || 0}</span> <span>new requests</span>`, sub: '' };
   if (it.kind === 'approve') return { icon: 'inbox', title: it.n === 1 ? '<span>1 request to approve</span>' : `<span>${+it.n || 0}</span> <span>requests to approve</span>`, sub: '' };
@@ -170,7 +170,8 @@ const nuText = it => {
 };
 STEM.nextUpHtml = items => {
   const rows = (items || []).filter(it => it && it.kind).map(it => { const x = nuText(it), ok = STEM.APP_LINK.test(String(it.link || '')), tag = ok ? 'a' : 'div';
-    return `<${tag} class="nuw${x.late ? ' late' : ''}"${ok ? ` href="${E(it.link)}"` : ''}><span class="nui">${ico(x.icon)}</span><span class="nut"><b>${x.title}</b>${x.sub ? `<small>${x.sub}</small>` : ''}</span>${ok ? ico('arrow', 'nua') : ''}</${tag}>`; });
+    const when = x.late || it.kind === 'absent' ? ' late' : x.today || ['mark', 'request', 'approve'].includes(it.kind) ? ' today' : '';
+    return `<${tag} class="nuw${when}"${ok ? ` href="${E(it.link)}"` : ''}><span class="nui">${ico(x.icon)}</span><span class="nut"><b>${x.title}</b>${x.sub ? `<small>${x.sub}</small>` : ''}</span>${ok ? ico('arrow', 'nua') : ''}</${tag}>`; });
   return rows.length ? `<h3 id="nuh"><span>Next up</span>${STEM.store.mode === 'demo' ? ' <span class="nuS">Sample</span>' : ''}</h3><div class="nul">${rows.join('')}</div>` : '';
 };
 STEM.nextUpCard = async (el, u, preloaded) => {   // preloaded: a home that already asked for the list (so it is asked once)

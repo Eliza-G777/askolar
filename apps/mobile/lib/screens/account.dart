@@ -33,14 +33,14 @@ class AccountTab extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
-                    color: kNavy,
+                    decoration: BoxDecoration(gradient: washOf(Theme.of(context).brightness)),
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const AskolarMark(size: 46),
                       const SizedBox(height: 14),
-                      Text(state.t('signIn'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white)),
+                      Text(state.t('signIn'), style: Theme.of(context).textTheme.headlineSmall),
                       const SizedBox(height: 6),
-                      Text(state.t('signInHint'), style: const TextStyle(color: Color(0xE0FFFFFF), height: 1.35)),
+                      Text(state.t('signInHint'), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.35)),
                       const SizedBox(height: 14),
                       Wrap(spacing: 8, runSpacing: 8, children: [
                         _WhoPill(icon: Icons.school_outlined, text: state.t('roleStudent')),
@@ -281,11 +281,14 @@ class _WhoPill extends StatelessWidget {
   final IconData icon;
   final String text;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(20)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: Colors.white), const SizedBox(width: 6), Text(text, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))]),
-      );
+  Widget build(BuildContext context) {
+    final b = Theme.of(context).brightness, cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: cs.surface, border: Border.all(color: edgeOf(b)), borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: cs.primary), const SizedBox(width: 6), Text(text, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w600))]),
+    );
+  }
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -322,19 +325,19 @@ class _ProfileHeader extends StatelessWidget {
         CircleAvatar(radius: 28, backgroundColor: kYellow, child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: kInk))),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontSize: 19)),
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19)),
           const SizedBox(height: 2),
-          Text('${state.t('signedInAs')} ${user.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 13)),
+          Text('${state.t('signedInAs')} ${user.username}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
           if (role.isNotEmpty) Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(20)),
-              child: Text(role, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+              decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(20)),
+              child: Text(role, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
         ])),
-        TextButton(onPressed: () async { if (await mayLeaveAccount(context, state)) state.signOut(); }, style: TextButton.styleFrom(foregroundColor: Colors.white), child: Text(state.t('signOut'))),
+        TextButton(onPressed: () async { if (await mayLeaveAccount(context, state)) state.signOut(); }, child: Text(state.t('signOut'))),
       ]),
     );
   }

@@ -32,15 +32,8 @@ IconData kindIcon(String kind) => switch (kind) {
       _ => Icons.search,
     };
 
-Color kindColor(String kind) => switch (kind) {
-      'tutor' => kTutors,
-      'tutor_course' => const Color(0xFF3F51B5),
-      'competition' => const Color(0xFFE3A72F),
-      'book' => const Color(0xFF8D6E63),
-      'school' => const Color(0xFF00897B),
-      'club' => const Color(0xFFB5452F),
-      _ => kBlue,
-    };
+/// One calm blue for every kind: the icon says what it is.
+Color kindColor(String kind) => kBlue;
 
 enum _Phase { idle, short, loading, error, done }
 

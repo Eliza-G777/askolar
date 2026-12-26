@@ -310,10 +310,9 @@ class _ChildPageState extends State<ChildPage> {
             _title(s.t('classes')),
             if (o.classes.isEmpty) EmptyNote(s.t('childNoClasses')) else ...[for (final c in o.classes) _ClassBar(state: s, c: c)],
             const SizedBox(height: 4),
-            Row(children: [
-              Expanded(child: _Count(icon: Icons.science_outlined, value: o.labs, label: s.t('childLabs'), color: cs.primary)),
-              const SizedBox(width: 10),
-              Expanded(child: _Count(icon: Icons.workspace_premium_outlined, value: o.certificates, label: s.t('childCerts'), color: atNight(cs.brightness, const Color(0xFF8A5A06)))),
+            Register(columns: 2, [
+              Figure(o.labs, s.t('childLabs')),
+              Figure(o.certificates, s.t('childCerts')),
             ]),
             _title(s.t('childExams')),
             if (o.exams.isEmpty) EmptyNote(s.t('childNoExams')) else ...[
@@ -358,26 +357,3 @@ class _ClassBar extends StatelessWidget {
   }
 }
 
-class _Count extends StatelessWidget {
-  const _Count({required this.icon, required this.value, required this.label, required this.color});
-  final IconData icon;
-  final int value;
-  final String label;
-  final Color color;
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(14)),
-      child: Row(children: [
-        Icon(icon, color: color),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('$value', style: tt.titleLarge?.copyWith(color: color)),
-          Text(label, style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ])),
-      ]),
-    );
-  }
-}

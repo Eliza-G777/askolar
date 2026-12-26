@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
-import '../theme.dart';
 import '../models.dart';
 import '../state.dart';
 import 'next_up.dart';
@@ -42,18 +41,18 @@ class HomeTab extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               // A Wrap, so a long role name (such as "School admin" in Amharic) drops under the greeting instead of overflowing.
               Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(_dayPart(state), style: const TextStyle(color: kYellow, fontWeight: FontWeight.w600, fontSize: 14)),
+                Text(_dayPart(state), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600, fontSize: 14)),
                 if (u != null)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(10)),
-                    child: Text(_roleLabel(state, u), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                    decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)),
+                    child: Text(_roleLabel(state, u), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
               ]),
               const SizedBox(height: 6),
-              Text(u == null ? state.t('welcome') : '${state.t('hello')}, ${u.firstName}!', style: tt.headlineSmall?.copyWith(color: Colors.white, height: 1.2)),
+              Text(u == null ? state.t('welcome') : '${state.t('hello')}, ${u.firstName}!', style: tt.headlineSmall?.copyWith(height: 1.2)),
               const SizedBox(height: 6),
-              Text(state.t('tagline'), style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 15)),
+              Text(state.t('tagline'), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 15)),
               if (u == null) ...[
                 const SizedBox(height: 16),
                 FilledButton(onPressed: () => go('account'), child: Text(state.t('signIn'))),
@@ -62,23 +61,23 @@ class HomeTab extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           NextUpCard(state: state, open: open),
-          _Door(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: kLabs, onTap: () => go('labs')),
+          _Door(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), onTap: () => go('labs')),
           switch (u?.role) {
-            'parent' => _Door(icon: Icons.family_restroom, title: state.t('openFamily'), body: state.t('familyDesc'), color: kLabs, onTap: () => go('family')),
-            'tutor' => _Door(icon: Icons.inbox, title: state.t('openTutoring'), body: state.t('tutoringDesc'), color: kTutors, onTap: () => go('requests')),
-            'teacher' || 'educator' when u!.schoolAdmin => _Door(icon: Icons.account_balance, title: state.t('openSchoolWork'), body: state.t('schoolWorkDesc'), color: kSchools, onTap: () => go('people')),
-            'teacher' || 'educator' => _Door(icon: Icons.fact_check, title: state.t('openTeach'), body: state.t('teachDesc'), color: kLearn, onTap: () => go('classes')),
-            _ => _Door(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: kLearn, onTap: () => go('learn')),
+            'parent' => _Door(icon: Icons.family_restroom, title: state.t('openFamily'), body: state.t('familyDesc'), onTap: () => go('family')),
+            'tutor' => _Door(icon: Icons.inbox, title: state.t('openTutoring'), body: state.t('tutoringDesc'), onTap: () => go('requests')),
+            'teacher' || 'educator' when u!.schoolAdmin => _Door(icon: Icons.account_balance, title: state.t('openSchoolWork'), body: state.t('schoolWorkDesc'), onTap: () => go('people')),
+            'teacher' || 'educator' => _Door(icon: Icons.fact_check, title: state.t('openTeach'), body: state.t('teachDesc'), onTap: () => go('classes')),
+            _ => _Door(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), onTap: () => go('learn')),
           },
           _Pair(
-            left: _Tile(icon: Icons.person_search, title: state.t('tutors'), body: state.t('tutorsDesc'), color: kTutors, onTap: () => open('#my/tutors', state.t('tutors'))),
-            right: _Tile(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), color: kCompete, onTap: openCompete),
+            left: _Tile(icon: Icons.person_search, title: state.t('tutors'), body: state.t('tutorsDesc'), onTap: () => open('#my/tutors', state.t('tutors'))),
+            right: _Tile(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), onTap: openCompete),
           ),
           _Pair(
-            left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), color: kSchools, onTap: () => open('#my/school', state.t('schools'))),
-            right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), color: kBooks, onTap: () => open('#my/community', state.t('explore'))),
+            left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), onTap: () => open('#my/school', state.t('schools'))),
+            right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), onTap: () => open('#my/community', state.t('explore'))),
           ),
-          _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: kBooks, onTap: () => go('books')),
+          _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), onTap: () => go('books')),
         ]);
       },
     );
@@ -87,10 +86,9 @@ class HomeTab extends StatelessWidget {
 
 /// A main place as one row: its icon tile, its name and a short line about it (the "Next up" rows above keep the chevron).
 class _Door extends StatelessWidget {
-  const _Door({required this.icon, required this.title, required this.body, required this.color, required this.onTap});
+  const _Door({required this.icon, required this.title, required this.body, required this.onTap});
   final IconData icon;
   final String title, body;
-  final Color color;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
@@ -103,7 +101,7 @@ class _Door extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
           child: Row(children: [
-            IconTile(icon, color: color, size: 56),
+            IconTile(icon, size: 56),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
@@ -131,10 +129,9 @@ class _Pair extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.title, required this.body, required this.color, required this.onTap});
+  const _Tile({required this.icon, required this.title, required this.body, required this.onTap});
   final IconData icon;
   final String title, body;
-  final Color color;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
@@ -147,7 +144,7 @@ class _Tile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            IconTile(icon, color: color, size: 56),
+            IconTile(icon, size: 56),
             const SizedBox(height: 12),
             Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 3),
