@@ -325,7 +325,7 @@ const loop = t => {
   const sims = STEM.activeSims;
   if (sims && sims.length) {
     if (STEM.themeDirty || ++themeTick > 90) { readTheme(); STEM.themeDirty = false; themeTick = 0; }
-    for (const s of sims) if (s.frame && s.__vis !== false) { try { s.frame(dt); } catch (e) { if (!s.__err) { s.__err = 1; console.error(e); } } }
+    for (const s of sims) if (s.frame && s.__vis !== false) { try { s.frame(dt * (s.speed ?? 1)); } catch (e) { if (!s.__err) { s.__err = 1; console.error(e); } } }
   }
   requestAnimationFrame(loop);
 };

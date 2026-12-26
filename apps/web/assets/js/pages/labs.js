@@ -194,7 +194,7 @@ STEM.pages.push({
     builtins.forEach(l => {
       const sim = STEM.SIMS.find(x => x.id === l.id), box = el.querySelector('#' + CSS.escape(l.id) + ' .simbody'); if (!sim || !box) return;
       if (sim.lazy) { box.innerHTML = '<p class="empty simfail">This lab could not be loaded. Check the internet connection and reload the page.</p>'; return; }
-      try { const api = sim.mount(box) || {}; api.__el = box; active.push(api); } catch (e) { console.error(e); box.textContent = 'This simulation could not start.'; }
+      try { const api = sim.mount(box) || {}; api.__el = box; api.lab = l; active.push(api); } catch (e) { console.error(e); box.textContent = 'This simulation could not start.'; }
     });
     labs.filter(l => l.kind === 'code').forEach(l => { const a = el.querySelector('#' + CSS.escape(l.id)); if (a) STEM.mountCodeLab(a, l); });
     // opened from a lecture: offer to save what the lab shows to that lecture
@@ -219,6 +219,9 @@ STEM.pages.push({
     Tracker.onUpdate = row => { const a = el.querySelector('#' + CSS.escape(row.lab_id) + ' .pbadge'); if (a) a.innerHTML = row.completed ? '<span class="badge ok">✓ Completed</span>' : `<span class="badge">In progress · ${ui.fmtDur(row.seconds)}</span>`; };
     Tracker.start([...el.querySelectorAll('article.sim[id]')]);
     STEM.activeSims = active; STEM.watchSims(active);
+    // the guided investigation beside each lab, fetched after the labs themselves are running
+    STEM.loadScript('assets/js/lab-lessons.js').then(() => STEM.loadScript('assets/js/lab-coach.js'))
+      .then(() => active.forEach(a => { if (a.__el.isConnected) STEM.labCoach.attach(a.__el.closest('article'), a.lab, a); })).catch(() => {});
     if (target) requestAnimationFrame(() => { const t = el.querySelector('#' + CSS.escape(target)); if (!t) return; const g = t.closest('.branchgroup'); if (g && g.hidden) { const b = el.querySelector('.branchbar button[data-b="*"]'); if (b) b.click(); } t.scrollIntoView({ block: 'start' }); });
   }
 });

@@ -1,0 +1,291 @@
+/* The investigation beside every lab: predict, test, explain, with a data notebook that reads the lab's own controls
+   and readouts and draws the graph, classroom tools (pause, slow motion, hide the numbers, a pen), and a printable
+   report. It works from the page, so a new simulation gets it by adding a lesson in lab-lessons.js. Loaded only when a
+   lab page is open; its styles come with it, so the first visit pays nothing. */
+(() => {
+const ui = STEM.ui, { E } = ui;
+const MAX = 30;
+
+const TEXT = {
+  en: { go: 'Investigate', predict: 'Predict', test: 'Test', explain: 'Explain', lock: 'This is my prediction', change: 'Change my prediction', mine: 'Your prediction',
+    steps: 'Try this', note: 'What do you notice? (optional)', record: 'Record this reading', recorded: 'Reading {n} recorded', full: 'The notebook holds 30 readings. Clear some first.',
+    book: 'Data notebook', empty: 'Set the lab the way you want it, then record. Change one thing and record again.', clear: 'Clear readings', sure: 'Remove every reading in this notebook?',
+    csv: 'Download the table', across: 'Across', up: 'Up', graphNeed: 'Record two readings with different numbers to draw a graph.', next: 'Now explain it', say: 'Explain what happened. Use your readings as evidence.',
+    check: 'Check my prediction', right: 'Your prediction was right.', wrong: 'Not what you predicted. That is how science moves.', answer: 'What happens', life: 'Where this matters', report: 'Print my report', toreport: 'Add to my lab report', added: 'Added to your lab report, below the lab',
+    none: 'You have not made a prediction yet.', pause: 'Pause', play: 'Play', slow: 'Slow motion', hide: 'Hide the numbers', show: 'Show the numbers', pen: 'Pen', wipe: 'Wipe the pen', tools: 'Lab tools', seen: 'Seen', yes: 'Yes', no: 'No', rname: 'lab report' },
+  am: { go: 'መርምር', predict: 'ገምት', test: 'ሞክር', explain: 'አብራራ', lock: 'ይህ የእኔ ግምት ነው', change: 'ግምቴን ልቀይር', mine: 'የእርስዎ ግምት',
+    steps: 'ይህን ይሞክሩ', note: 'ምን አስተዋሉ? (አማራጭ)', record: 'ይህን ንባብ መዝግብ', recorded: 'ንባብ {n} ተመዝግቧል', full: 'ማስታወሻው 30 ንባቦች ይይዛል። መጀመሪያ ጥቂት ያጥፉ።',
+    book: 'የመረጃ ማስታወሻ', empty: 'ቤተ ሙከራውን እንደሚፈልጉት ያዘጋጁና ይመዝግቡ። አንድ ነገር ቀይረው እንደገና ይመዝግቡ።', clear: 'ንባቦችን አጥፋ', sure: 'በዚህ ማስታወሻ ያሉት ንባቦች በሙሉ ይጥፉ?',
+    csv: 'ሠንጠረዡን አውርድ', across: 'አግድም', up: 'ቁልቁል', graphNeed: 'ግራፍ ለመሳል የተለያዩ ቁጥሮች ያሏቸው ሁለት ንባቦች ይመዝግቡ።', next: 'አሁን ያብራሩ', say: 'ምን እንደተከሰተ ያብራሩ። ንባቦችዎን እንደ ማስረጃ ይጠቀሙ።',
+    check: 'ግምቴን አረጋግጥ', right: 'ግምትዎ ትክክል ነበር።', wrong: 'ከገመቱት የተለየ ነው። ሳይንስ የሚያድገው እንዲህ ነው።', answer: 'የሚሆነው', life: 'ይህ የሚጠቅምበት', report: 'ሪፖርቴን አትም', toreport: 'ወደ ቤተ ሙከራ ሪፖርቴ ጨምር', added: 'ከቤተ ሙከራው በታች ወዳለው ሪፖርትዎ ተጨምሯል',
+    none: 'እስካሁን ግምት አልሰጡም።', pause: 'አቁም', play: 'ቀጥል', slow: 'ቀስ ብሎ', hide: 'ቁጥሮቹን ደብቅ', show: 'ቁጥሮቹን አሳይ', pen: 'ብዕር', wipe: 'የብዕሩን ጽሑፍ አጥፋ', tools: 'የቤተ ሙከራ መሣሪያዎች', seen: 'የታየው', yes: 'አዎ', no: 'አይ', rname: 'የቤተ ሙከራ ሪፖርት' },
+  om: { go: 'Qoradhu', predict: 'Tilmaami', test: 'Yaali', explain: 'Ibsi', lock: 'Kun tilmaama kooti', change: 'Tilmaama koo jijjiiri', mine: 'Tilmaama kee',
+    steps: 'Kana yaali', note: 'Maal hubatte? (filannoo)', record: 'Dubbisa kana galmeessi', recorded: 'Dubbisni {n} galmaa’eera', full: 'Yaadannoon dubbisa 30 qabata. Dura muraasa haqi.',
+    book: 'Yaadannoo ragaa', empty: 'Laaboraatorii akka barbaaddutti qopheessii galmeessi. Waan tokko jijjiirii ammas galmeessi.', clear: 'Dubbisa haqi', sure: 'Dubbisni yaadannoo kana keessa jiru hundi haa haqamuu?',
+    csv: 'Gabatee buufadhu', across: 'Dalgee', up: 'Ol', graphNeed: 'Giraafii kaasuuf dubbisa lakkoofsa adda addaa qaban lama galmeessi.', next: 'Amma ibsi', say: 'Maaltu akka ta’e ibsi. Dubbisa kee akka ragaatti fayyadami.',
+    check: 'Tilmaama koo mirkaneessi', right: 'Tilmaamni kee sirrii ture.', wrong: 'Waan tilmaamte irraa adda. Saayinsiin akkasitti guddata.', answer: 'Wanti ta’u', life: 'Bakka itti fayyadu', report: 'Gabaasa koo maxxansi', toreport: 'Gabaasa laaboraatorii kootti dabali', added: 'Gabaasa kee laaboraatorii jala jiru keessatti dabalameera',
+    none: 'Hamma ammaatti tilmaama hin kennine.', pause: 'Dhaabi', play: 'Itti fufi', slow: 'Suuta', hide: 'Lakkoofsota dhoksi', show: 'Lakkoofsota agarsiisi', pen: 'Qalama', wipe: 'Barreeffama qalamaa haqi', tools: 'Meeshaalee laaboraatorii', seen: 'Kan mul’ate', yes: 'Eeyyee', no: 'Lakki', rname: 'gabaasa laaboraatorii' }
+};
+const t = k => (TEXT[STEM.i18n.lang] || TEXT.en)[k];
+
+const CSS_TEXT = `
+.labtools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.labtools button{font:inherit;font-size:14px;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.labtools button[aria-pressed=true],.labtools button[aria-expanded=true]{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue);font-weight:600}
+.labtools .lc-go{background:#35558a;border-color:#35558a;color:#fff;font-weight:600}
+.labtools .lc-go[aria-expanded=true]{box-shadow:inset 0 -3px 0 #e3b341}
+.labstagebox{position:relative;min-width:0}
+.labpen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.labpen.on{pointer-events:auto;cursor:crosshair;touch-action:none}
+.labwork{display:grid;gap:16px;min-width:0}
+.coach{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden;min-width:0;align-content:start}
+.coach::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#2f7d4f 0 33.4%,#e3b341 0 66.7%,#c0473a 0)}
+.lc-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.lc-tabs button{font:inherit;font-weight:600;min-height:48px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}
+.lc-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.lc-tabs i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:6px;border-radius:50%;border:2px solid currentColor;font-size:12px}
+.lc-tabs button.done i{background:#35558a;border-color:#35558a;color:#fff}
+.lc-body{padding:16px;display:grid;gap:12px;justify-items:stretch}
+.lc-q{font-size:18px;line-height:1.45;font-weight:600;margin:0;max-width:60ch}
+.lc-opts{display:grid;gap:8px;border:0;padding:0;margin:0}
+.lc-opts label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-weight:400;cursor:pointer}
+.lc-opts input{width:20px;height:20px;flex:none;accent-color:var(--blue)}
+.lc-opts label:has(input:checked){border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.lc-steps{margin:0;padding-inline-start:22px;display:grid;gap:6px;line-height:1.5;max-width:68ch}
+.lc-body h4{margin:4px 0 0;font-size:15px}
+.lc-body input[type=text],.lc-body textarea,.lc-body select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.lc-body .btn{min-height:44px;justify-self:start}
+.lc-table{overflow:auto;max-height:240px;border:1px solid var(--line);border-radius:10px}
+.lc-table table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.lc-table th,.lc-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;white-space:nowrap}
+.lc-table th{position:sticky;top:0;background:var(--card)}
+.lc-table td.wide{white-space:normal;min-width:180px}
+.lc-axes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lc-axes label{font-size:13px;font-weight:600;min-width:0}
+.lc-graph{width:100%;height:240px;display:block}
+.lc-row{display:flex;flex-wrap:wrap;gap:8px}
+.lc-verdict{border-inline-start:4px solid var(--blue);padding:8px 14px;background:var(--card);border-radius:0 10px 10px 0;line-height:1.55;max-width:68ch}
+.lc-verdict p{margin:4px 0}
+body.labfocus article.sim.focused .focusBtn{display:none}
+body.labfocus article.sim.focused.coaching .fig{min-height:60vh}
+.sim.hush .stat b,.sim.hush .ph-big,.sim.hush .klog td,.sim.hush .lc-table td{filter:blur(9px);user-select:none}
+@media(min-width:1100px){
+  body.labfocus article.sim.focused.coaching .labwork{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
+  body.labfocus article.sim.focused.coaching .coach{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+}}`;
+const style = () => { if (document.getElementById('labCoachCss')) return; const s = document.createElement('style'); s.id = 'labCoachCss'; s.textContent = CSS_TEXT; document.head.appendChild(s); };
+
+/* ---------- What the lab shows right now ---------- */
+const flat = s => String(s || '').replace(/\s+/g, ' ').trim();
+// switches that only change the picture, and helper boxes, are not measurements
+const SKIP = /label|tangent|curve|shading|slow motion|white light|my notes|points taken|^move |^turn /i;
+const seen = n => n && n.offsetParent !== null;
+const nameOf = c => { const l = c.closest('label'); if (!l) return flat(c.getAttribute('aria-label')); const b = l.querySelector('b') || l; const em = b.querySelector('em');
+  return flat([...b.childNodes].filter(n => n !== em && !/^(SELECT|INPUT|TEXTAREA)$/.test(n.nodeName)).map(n => n.textContent).join('')); };
+function snapshot(box, lesson) {
+  const out = [], add = (label, value, input) => { if (!label || out.some(c => c.label === label)) return; out.push({ label: label.slice(0, 60), value: flat(value).slice(0, 120), input }); };
+  box.querySelectorAll('input[type=range], input[type=number], input[type=checkbox], select').forEach(c => {
+    if (!seen(c)) return; const label = nameOf(c); if (!label || SKIP.test(label)) return;
+    if (c.type === 'checkbox') add(label, c.checked ? t('yes') : t('no'), true);
+    else if (c.tagName === 'SELECT') add(label, c.selectedOptions[0] ? c.selectedOptions[0].textContent : '', true);
+    else { const em = c.closest('label') && c.closest('label').querySelector('em'); add(label, c.value + (em ? flat(em.textContent).replace(/^[−-]?[\d.,]+/, '') : ''), true); }
+  });
+  let measured = 0;
+  box.querySelectorAll('.stat').forEach(s => { if (!seen(s)) return; const k = s.querySelector('small'), v = s.querySelector('b'); if (!k || !v) return;
+    const val = flat(v.textContent); if (/^[–—-]?$|…$/.test(val)) return; add(flat(k.textContent), val, false); measured++; });
+  (lesson.read || []).forEach(([label, sel]) => { const n = box.querySelector(sel); if (n && seen(n)) { add(label, n.textContent, false); measured++; } });
+  // a lab that shows pictures and words rather than numbers: keep what it says about what is selected
+  if (!measured) { const o = [...box.querySelectorAll('.out')].find(n => seen(n) && !n.querySelector('input, select, button') && flat(n.textContent)); if (o) add(t('seen'), o.textContent, false); }
+  return out;
+}
+
+const num = v => { const m = /^\s*([−-]?\d[\d,]*(\.\d+)?)/.exec(v || ''); return m ? parseFloat(m[1].replace('−', '-').replace(/,/g, '')) : null; };
+const columns = rows => { const all = []; rows.forEach(r => r.cells.forEach(c => { if (!all.some(a => a.label === c.label)) all.push({ label: c.label, input: c.input }); })); return all; };
+const cell = (r, label) => (r.cells.find(c => c.label === label) || {}).value || '';
+// columns a graph can use: a number in at least two readings
+const numeric = rows => columns(rows).filter(c => rows.filter(r => num(cell(r, c.label)) !== null).length > 1);
+const varies = (rows, label) => new Set(rows.map(r => num(cell(r, label))).filter(v => v !== null)).size > 1;
+
+/* ---------- The graph ---------- */
+const nice = (lo, hi) => { if (lo === hi) { lo -= 1; hi += 1; } const step0 = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(step0))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const a = Math.floor(lo / step) * step, out = []; for (let v = a; v < hi + step * .999; v += step) out.push(+v.toFixed(10)); return out; };
+function plot(cv, rows, x, y, paper) {
+  const css = getComputedStyle(cv), ink = paper ? '#111' : css.color, grid = paper ? '#ccc' : css.borderTopColor, dot = paper ? '#1d3f73' : css.outlineColor;
+  const w = paper ? 640 : cv.clientWidth, h = paper ? 320 : cv.clientHeight, k = paper ? 1 : devicePixelRatio || 1;
+  if (!w) return;
+  cv.width = w * k; cv.height = h * k; const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h);
+  if (paper) { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); }
+  const pts = rows.map(r => [num(cell(r, x)), num(cell(r, y))]).filter(p => p[0] !== null && p[1] !== null).sort((a, b) => a[0] - b[0]);
+  if (!pts.length) return;
+  const xs = nice(Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))), ys = nice(Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1])));
+  const L = 56, R = 14, T = 22, B = 40, X = v => L + (v - xs[0]) / (xs[xs.length - 1] - xs[0]) * (w - L - R), Y = v => h - B - (v - ys[0]) / (ys[ys.length - 1] - ys[0]) * (h - T - B);
+  c.font = '12px system-ui, sans-serif'; c.lineWidth = 1; c.strokeStyle = grid; c.fillStyle = ink;
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  ys.forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); c.fillText(String(v), L - 6, Y(v)); });
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  xs.forEach(v => { c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), h - B); c.stroke(); c.fillText(String(v), X(v), h - B + 6); });
+  c.textBaseline = 'bottom'; c.fillText(x, L + (w - L - R) / 2, h - 2); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(y, 4, 4);
+  c.strokeStyle = dot; c.fillStyle = dot; c.lineWidth = 2;
+  c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](X(a), Y(b))); c.stroke();
+  pts.forEach(([a, b]) => { c.beginPath(); c.arc(X(a), Y(b), 5, 0, 7); c.fill(); });
+}
+
+/* ---------- One lab ---------- */
+const mounted = new Set();
+function attach(art, lab, api) {
+  const lesson = STEM.LESSONS[lab.id], body = art.querySelector('.simbody');
+  if (!lesson || !body || art.querySelector('.labtools')) return;
+  style();
+  const uid = STEM.state.user && STEM.state.user.id;
+  // a signed-in person's notebook stays on this device under their own id; a visitor's goes when the tab is closed
+  const store = () => (uid ? localStorage : sessionStorage), key = `askolarLab:${uid || 'guest'}:${lab.id}`;
+  let st = { pick: null, locked: false, rows: [], text: '', checked: false, x: '', y: '' };
+  try { st = { ...st, ...JSON.parse(store().getItem(key) || '{}') }; } catch (e) {}
+  const save = () => { try { store().setItem(key, JSON.stringify(st)); } catch (e) {} };
+  let tab = 'predict', open = false, hidden = false, penOn = false, shown = { x: '', y: '' };
+
+  const tools = document.createElement('div'); tools.className = 'labtools'; tools.setAttribute('role', 'toolbar'); tools.setAttribute('data-noi18n', '');
+  const work = document.createElement('div'); work.className = 'labwork';
+  const stage = document.createElement('div'); stage.className = 'labstagebox';
+  const coach = document.createElement('section'); coach.className = 'coach'; coach.hidden = true; coach.setAttribute('data-noi18n', '');
+  const pen = document.createElement('canvas'); pen.className = 'labpen'; pen.setAttribute('aria-hidden', 'true');
+  body.before(tools, work); stage.append(body, pen); work.append(stage, coach);
+  const uidTab = 'lc-' + lab.id;
+
+  const drawTools = () => {
+    const speed = api && api.speed !== undefined ? api.speed : 1, motion = lesson.motion && api && api.frame;
+    tools.setAttribute('aria-label', t('tools'));
+    tools.innerHTML = `<button type="button" class="lc-go" aria-expanded="${open}">${E(t('go'))}</button>
+      ${motion ? `<button type="button" class="lc-pause" aria-pressed="${speed === 0}">${E(t(speed === 0 ? 'play' : 'pause'))}</button><button type="button" class="lc-slow" aria-pressed="${speed === .25}">${E(t('slow'))}</button>` : ''}
+      <button type="button" class="lc-hide" aria-pressed="${hidden}">${E(t(hidden ? 'show' : 'hide'))}</button>
+      <button type="button" class="lc-pen" aria-pressed="${penOn}">${E(t('pen'))}</button>${penOn ? `<button type="button" class="lc-wipe">${E(t('wipe'))}</button>` : ''}`;
+    tools.querySelector('.lc-go').onclick = () => show(!open);
+    const pause = tools.querySelector('.lc-pause'), slow = tools.querySelector('.lc-slow');
+    if (pause) pause.onclick = () => { api.speed = speed === 0 ? 1 : 0; drawTools(); tools.querySelector('.lc-pause').focus(); };
+    if (slow) slow.onclick = () => { api.speed = speed === .25 ? 1 : .25; drawTools(); tools.querySelector('.lc-slow').focus(); };
+    tools.querySelector('.lc-hide').onclick = () => { hidden = !hidden; art.classList.toggle('hush', hidden); drawTools(); tools.querySelector('.lc-hide').focus(); };
+    tools.querySelector('.lc-pen').onclick = () => { penOn = !penOn; setPen(); drawTools(); tools.querySelector('.lc-pen').focus(); };
+    const wipe = tools.querySelector('.lc-wipe'); if (wipe) wipe.onclick = () => pen.getContext('2d').clearRect(0, 0, pen.width, pen.height);
+  };
+
+  // The pen: a teacher circles things on the projector without leaving the lab
+  const setPen = () => {
+    pen.classList.toggle('on', penOn);
+    if (penOn && (pen.width !== stage.clientWidth || pen.height !== stage.clientHeight)) { pen.width = stage.clientWidth; pen.height = stage.clientHeight; }
+  };
+  let last = null;
+  const at = e => { const r = pen.getBoundingClientRect(); return [(e.clientX - r.left) * pen.width / r.width, (e.clientY - r.top) * pen.height / r.height]; };
+  pen.onpointerdown = e => { last = at(e); pen.setPointerCapture(e.pointerId); };
+  pen.onpointermove = e => { if (!last) return; const p = at(e), c = pen.getContext('2d'); c.strokeStyle = '#e8590c'; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(...last); c.lineTo(...p); c.stroke(); last = p; };
+  pen.onpointerup = pen.onpointercancel = () => { last = null; };
+
+  const show = v => { open = v; coach.hidden = !v; art.classList.toggle('coaching', v); drawTools(); if (v) drawCoach(); dispatchEvent(new Event('resize')); };
+
+  const graph = () => {
+    const cv = coach.querySelector('.lc-graph'); if (!cv) return;
+    plot(cv, st.rows, shown.x, shown.y, false);
+  };
+  const axes = () => {
+    const cols = numeric(st.rows); if (cols.length < 2 || !cols.some(c => varies(st.rows, c.label))) return null;
+    const pick = (want, fallback) => cols.some(c => c.label === want) ? want : fallback.label;
+    const x = pick(st.x, cols.find(c => c.input && varies(st.rows, c.label)) || cols.find(c => varies(st.rows, c.label)));
+    const results = cols.filter(c => !c.input && c.label !== x && varies(st.rows, c.label));
+    const y = pick(st.y, results.find(c => !/formula|theory/i.test(c.label)) || results[0] || cols.find(c => c.label !== x));
+    shown = { x, y }; return cols;
+  };
+  const bookHTML = () => {
+    const cols = columns(st.rows), ax = axes();
+    if (!st.rows.length) return `<p class="muted">${E(t('empty'))}</p>`;
+    const opts = sel => ax.map(c => `<option${c.label === sel ? ' selected' : ''}>${E(c.label)}</option>`).join('');
+    return `<div class="lc-table" tabindex="0"><table><thead><tr><th>#</th>${cols.map(c => `<th>${E(c.label)}</th>`).join('')}</tr></thead><tbody>
+      ${st.rows.map((r, i) => `<tr><td>${i + 1}</td>${cols.map(c => { const v = cell(r, c.label); return `<td${v.length > 40 ? ' class="wide"' : ''}>${E(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+      ${ax ? `<div class="lc-axes"><label>${E(t('up'))}<select class="lc-y">${opts(shown.y)}</select></label><label>${E(t('across'))}<select class="lc-x">${opts(shown.x)}</select></label></div>
+        <canvas class="lc-graph" role="img" aria-label="${E(shown.y)} / ${E(shown.x)}" style="color:var(--ink);border-top-color:var(--line);outline-color:var(--blue)"></canvas>`
+        : st.rows.length > 1 && columns(st.rows).filter(c => st.rows.some(r => num(cell(r, c.label)) !== null)).length < 2 ? '' : `<p class="muted">${E(t('graphNeed'))}</p>`}
+      <div class="lc-row"><button type="button" class="btn ghost sm lc-csv">${E(t('csv'))}</button><button type="button" class="btn ghost sm lc-clear">${E(t('clear'))}</button></div>`;
+  };
+
+  const verdictHTML = () => `<div class="lc-verdict" role="status">${st.pick === null ? '' : `<p><b>${E(t(st.pick === lesson.r ? 'right' : 'wrong'))}</b></p>`}
+    <p><b>${E(t('answer'))}:</b> <span lang="en">${E(lesson.a[lesson.r])}. ${E(lesson.why)}</span></p><p><b>${E(t('life'))}:</b> <span lang="en">${E(lesson.life)}</span></p></div>`;
+
+  const panes = {
+    predict: () => `<p class="lc-q" lang="en">${E(lesson.q)}</p><fieldset class="lc-opts" lang="en">${lesson.a.map((o, i) => `<label><input type="radio" name="${uidTab}" value="${i}"${st.pick === i ? ' checked' : ''}${st.locked ? ' disabled' : ''}> ${E(o)}</label>`).join('')}</fieldset>
+      <button type="button" class="btn ${st.locked ? 'ghost' : 'y'} lc-lock"${st.pick === null ? ' disabled' : ''}>${E(t(st.locked ? 'change' : 'lock'))}</button>`,
+    test: () => `<h4>${E(t('steps'))}</h4><ol class="lc-steps" lang="en">${lesson.steps.map(s => `<li>${E(s)}</li>`).join('')}</ol>
+      <input type="text" class="lc-note" maxlength="120" placeholder="${E(t('note'))}" aria-label="${E(t('note'))}">
+      <button type="button" class="btn y lc-rec">${E(t('record'))}</button><h4>${E(t('book'))}</h4><div class="lc-book">${bookHTML()}</div>
+      <button type="button" class="btn ghost lc-next">${E(t('next'))}</button>`,
+    explain: () => `<p class="lc-q" lang="en">${E(lesson.ask)}</p><p class="muted">${st.pick === null ? E(t('none')) : `${E(t('mine'))}: <b lang="en">${E(lesson.a[st.pick])}</b>`}</p>
+      <textarea class="lc-text" rows="4" maxlength="2000" aria-label="${E(t('say'))}" placeholder="${E(t('say'))}">${E(st.text)}</textarea>
+      ${st.checked ? verdictHTML() : `<button type="button" class="btn y lc-check">${E(t('check'))}</button>`}
+      <button type="button" class="btn ghost lc-print">${E(t(art.querySelector('.lreport') ? 'toreport' : 'report'))}</button>`
+  };
+
+  const done = k => (k === 'predict' ? st.locked : k === 'test' ? st.rows.length > 1 : st.checked);
+  const go = k => { tab = k; drawCoach(); coach.querySelector('[aria-selected=true]').focus(); };
+  const drawCoach = () => {
+    coach.setAttribute('aria-label', t('go'));
+    coach.innerHTML = `<div class="lc-tabs" role="tablist">${['predict', 'test', 'explain'].map((k, i) => `<button type="button" role="tab" data-k="${k}" aria-selected="${tab === k}" class="${done(k) ? 'done' : ''}"><i>${done(k) ? '✓' : i + 1}</i>${E(t(k))}</button>`).join('')}</div>
+      <div class="lc-body" role="tabpanel">${panes[tab]()}</div>`;
+    coach.querySelectorAll('.lc-tabs button').forEach(b => b.onclick = () => go(b.dataset.k));
+    const q = s => coach.querySelector(s);
+    coach.querySelectorAll('.lc-opts input').forEach(i => i.onchange = () => { st.pick = +i.value; save(); q('.lc-lock').disabled = false; });
+    if (q('.lc-lock')) q('.lc-lock').onclick = () => { st.locked = !st.locked; if (!st.locked) st.checked = false; save(); if (st.locked) go('test'); else drawCoach(); };
+    if (q('.lc-rec')) q('.lc-rec').onclick = () => {
+      if (st.rows.length >= MAX) return ui.toast(t('full'), 'bad');
+      const cells = snapshot(body, lesson), note = flat(q('.lc-note').value);
+      if (note) cells.push({ label: t('note').replace(/\?.*$/, '?'), value: note, input: false });
+      st.rows.push({ cells }); save(); const n = st.rows.length; drawCoach(); ui.toast(t('recorded').replace('{n}', n)); coach.querySelector('.lc-rec').focus();
+    };
+    if (q('.lc-next')) q('.lc-next').onclick = () => go('explain');
+    if (q('.lc-x')) { q('.lc-x').onchange = e => { st.x = e.target.value; save(); axes(); graph(); }; q('.lc-y').onchange = e => { st.y = e.target.value; save(); axes(); graph(); }; }
+    if (q('.lc-clear')) q('.lc-clear').onclick = async () => { if (!await ui.confirm(t('sure'), t('clear'), true)) return; st.rows = []; st.x = st.y = ''; save(); drawCoach(); };
+    if (q('.lc-csv')) q('.lc-csv').onclick = () => {
+      const cols = columns(st.rows), esc = v => `"${String(v).replace(/"/g, '""').replace(/^([=+\-@])(?![\d.])/, "'$1")}"`;
+      const csv = [cols.map(c => esc(c.label)).join(','), ...st.rows.map(r => cols.map(c => esc(cell(r, c.label))).join(','))].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = `${lab.id}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    if (q('.lc-text')) q('.lc-text').oninput = e => { st.text = e.target.value; save(); };
+    if (q('.lc-check')) q('.lc-check').onclick = () => { st.checked = true; save(); drawCoach(); };
+    if (q('.lc-print')) q('.lc-print').onclick = report;
+    requestAnimationFrame(graph);
+  };
+
+  // What is in the notebook, as the parts of a lab report: the prediction is the hypothesis, the readings and the graph
+  // are the results, the explanation is the conclusion. Marked parts are replaced when sent again; the rest stays.
+  const parts = () => {
+    const out = { hypothesis: st.pick === null ? '' : `${lesson.q}\n${t('mine')}: ${lesson.a[st.pick]}`, results: [], conclusion: st.text.trim() };
+    const cols = columns(st.rows);
+    if (st.rows.length) out.results.push({ type: 'table', from: 'notebook', cols: ['#', ...cols.map(c => c.label)], rows: st.rows.map((r, i) => [i + 1, ...cols.map(c => cell(r, c.label))]) });
+    if (axes()) { const cv = document.createElement('canvas'); plot(cv, st.rows, shown.x, shown.y, true); out.results.push({ type: 'image', from: 'notebook', src: cv.toDataURL('image/jpeg', 0.8), caption: `${shown.y} / ${shown.x}` }); }
+    return out;
+  };
+  const report = () => {
+    const now = parts(), drawer = art.querySelector('.lreport');
+    if (!drawer) return STEM.reports.print({ lab_id: lab.id, title: `${lab.title}: ${t('rname')}`, ...now }, STEM.state.user ? STEM.state.user.full_name : '');
+    const dkey = 'branaReport:' + lab.id;
+    let r = null; try { r = JSON.parse(localStorage.getItem(dkey) || 'null'); } catch (e) {}
+    r = r || { id: null, lab_id: lab.id, title: `${lab.title}: ${t('rname')}`, hypothesis: '', method: '', results: [], conclusion: '', shared: false };
+    // words the student has since changed in the report itself are theirs: they are not written over
+    ['hypothesis', 'conclusion'].forEach(k => { if (now[k] && (!r[k] || r[k] === (st.sent || {})[k])) r[k] = now[k]; });
+    r.results = [...(r.results || []).filter(x => x.from !== 'notebook'), ...now.results];
+    try { localStorage.setItem(dkey, JSON.stringify(r)); } catch (e) { return ui.toast(ui.err(e), 'bad'); }
+    st.sent = { hypothesis: now.hypothesis, conclusion: now.conclusion }; save();
+    drawer.remove(); STEM.reports.attach(art, lab);   // a fresh drawer reads the new draft
+    const fresh = art.querySelector('.lreport'); fresh.open = true; fresh.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    ui.toast(t('added'));
+  };
+
+  // "Focus" is the lab stage: the investigation opens beside the lab
+  const focus = art.querySelector('.focusBtn'); if (focus) focus.addEventListener('click', () => { if (!open) show(true); });
+  drawTools();
+  mounted.add({ art, redraw: () => { drawTools(); if (open) drawCoach(); } });
+}
+
+// a change of language or of day and night redraws what is on the screen
+new MutationObserver(() => mounted.forEach(m => (m.art.isConnected ? m.redraw() : mounted.delete(m)))).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-theme'] });
+addEventListener('resize', () => mounted.forEach(m => { if (!m.art.isConnected) mounted.delete(m); }));
+
+STEM.labCoach = { attach };
+})();
