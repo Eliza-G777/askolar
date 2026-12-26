@@ -25,7 +25,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - Added a release and rollback checklist, a read-only health check (run by hand), four ready-made SQL questions for the Supabase editor, and a cost-per-student estimate. See `docs/ops/`.
 - Not yet tried against a real Supabase project.
 
-**Telegram notices, switched off (run `supabase/migrations/20270117150000_askolar_telegram.sql`).** The database side and the bot (`backend/supabase/functions/telegram/`): a person links their own private chat with a one-time code, gets the notices they get on their phone, and can stop it. The settings button follows. Nothing is sent until you create a bot and turn it on.
+**Telegram notices, switched off (run `supabase/migrations/20270117150000_askolar_telegram.sql`).** The database side and the bot (`backend/supabase/functions/telegram/`): a person links their own private chat with a one-time code from account settings, gets the notices they get on their phone, and can stop it. Nothing is sent until you create a bot and turn it on.
 
 **School addresses (run `supabase/migrations/20270117140000_askolar_reserved_school_names.sql`).**
 - No school can take an address Askolar needs itself (`www`, `api`, `admin` and so on). Existing schools keep theirs.

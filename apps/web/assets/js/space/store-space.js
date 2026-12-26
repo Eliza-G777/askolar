@@ -102,6 +102,9 @@ const live = s => {
       await q(sb().from('notification_prefs').upsert({ user_id: me().id, grp, in_app: v.in_app !== false, push: v.push !== false }, { onConflict: 'user_id,grp' })); },
     async sendToMyComputer(link) { if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar'); return rpc('send_to_my_computer', { p_link: link }); },
     async setMyLanguage(lang) { if (!me()) return; return rpc('set_my_language', { p_lang: lang }); },
+    async telegramStatus() { return rpc('telegram_status'); },
+    async telegramLinkCode() { return rpc('telegram_link_code'); },
+    async unlinkTelegram() { return rpc('unlink_telegram'); },
     // asking for the account to be deleted (the screens are in account-privacy.js)
     async myDeletionRequest() { return me() ? rpc('my_deletion_request') : null; },
     async requestAccountDeletion(note) { return rpc('request_account_deletion', { p_note: String(note || '').slice(0, 500) }); },
@@ -332,6 +335,9 @@ const demo = s => {
       if (hour >= 20) throw new Error('You have sent many pages in the last hour. Try again later');
       notify(u.id, 'handoff.computer', 'Open this on your computer', 'You sent this page from your phone. Tap to open it.', link); }),
     setMyLanguage: () => Promise.resolve(),   // the demo keeps the language in this browser only
+    telegramStatus: () => run(() => ({ on: true, linked: !!(D().telegram || {})[need().id], bot: '' })),
+    telegramLinkCode: () => run(() => { const d = D(); d.telegram = d.telegram || {}; d.telegram[need().id] = true; return 'demo'; }),
+    unlinkTelegram: () => run(() => { const d = D(); if (d.telegram) delete d.telegram[need().id]; }),
     // The same list the database's next_up() gives, worked out from the demo data (same kinds, same order, same links).
     nextUp: (limit = 6) => run(() => { const u = me(); if (!u) return []; const d = db(), now = Date.now(), today = new Date(); today.setHours(0, 0, 0, 0);
       const ymd = x => { const t = new Date(x); return isNaN(t) ? null : `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };

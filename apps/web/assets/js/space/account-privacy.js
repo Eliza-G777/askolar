@@ -25,7 +25,8 @@ const TEXT = {
       'If you use the AI tutor, what you type is sent to the AI company the site uses (Anthropic, OpenAI or Google).',
       'When online payment is on, Chapa takes a course fee on its own page. Askolar does not send Chapa your name, email or phone number.',
       'Some lessons show pages from other websites, such as YouTube or PhET. Those sites have their own rules.',
-      'If something breaks, a short error report without names may be sent to us.']],
+      'If something breaks, a short error report without names may be sent to us.',
+      'If you connect Telegram, your notices are sent to you through Telegram. You can stop it in Account settings.']],
     ['Your choices', ['Choose your notifications in Account settings.', 'Download what Askolar keeps about you as one file in Account settings.', 'Ask for your account to be deleted in Account settings (in the phone app: Me). The Askolar team does it by hand.']]
   ],
   am: [
@@ -41,7 +42,8 @@ const TEXT = {
       'የAI አስጠኚውን ከተጠቀሙ፣ የሚጽፉት ጣቢያው ወደሚጠቀምበት የAI ኩባንያ (Anthropic፣ OpenAI ወይም Google) ይላካል።',
       'የመስመር ላይ ክፍያ ሲበራ፣ የኮርስ ክፍያ በChapa የራሱ ገጽ ይፈጸማል። አስኮላር ስምዎን፣ ኢሜይልዎን ወይም ስልክ ቁጥርዎን ለChapa አይልክም።',
       'አንዳንድ ትምህርቶች እንደ YouTube ወይም PhET ካሉ ሌሎች ድረ ገጾች ይዘት ያሳያሉ። እነዚያ ጣቢያዎች የራሳቸው ደንብ አላቸው።',
-      'ችግር ሲፈጠር፣ ስም የሌለበት አጭር የስህተት ሪፖርት ሊላክልን ይችላል።']],
+      'ችግር ሲፈጠር፣ ስም የሌለበት አጭር የስህተት ሪፖርት ሊላክልን ይችላል።',
+      'Telegram ካገናኙ፣ ማሳወቂያዎችዎ በTelegram ይላኩልዎታል። በመለያ ቅንብሮች ማቆም ይችላሉ።']],
     ['የእርስዎ ምርጫዎች', ['ማሳወቂያዎችዎን በመለያ ቅንብሮች ይምረጡ።', 'አስኮላር ስለ እርስዎ የሚያስቀምጠውን መረጃ በመለያ ቅንብሮች ውስጥ እንደ አንድ ፋይል ያውርዱ።', 'መለያዎ እንዲሰረዝ በመለያ ቅንብሮች (በስልክ መተግበሪያው፦ እኔ) ይጠይቁ። የአስኮላር ቡድን በእጅ ያደርገዋል።']]
   ],
   om: [
@@ -57,7 +59,8 @@ const TEXT = {
       'Barsiisaa AI yoo fayyadamtan, wanti barreessitan dhaabbata AI marsariitiin fayyadamutti (Anthropic, OpenAI ykn Google) ergama.',
       'Kaffaltiin toora interneetii yeroo banamu, kaffaltiin koorsii fuula Chapa irratti raawwatama. Askolar maqaa, imeelii ykn lakkoofsa bilbilaa keessan Chapa’f hin ergu.',
       'Barnoonni tokko tokko qabiyyee marsariitii biroo, kan akka YouTube ykn PhET, ni agarsiisu. Marsariitonni sun seera mataa isaanii qabu.',
-      'Rakkoon yoo uumame, gabaasni dogoggoraa gabaabaan maqaa hin qabne nuuf ergamuu danda’a.']],
+      'Rakkoon yoo uumame, gabaasni dogoggoraa gabaabaan maqaa hin qabne nuuf ergamuu danda’a.',
+      'Telegram yoo walqabsiiftan, beeksisni keessan karaa Telegram isiniif ergama. Qindaa’ina Herregaa keessatti dhaabuu dandeessu.']],
     ['Filannoo keessan', ['Beeksisa keessan Qindaa’ina Herregaa keessatti filadhaa.', 'Odeeffannoo Askolar waa’ee keessan kuusu faayilii tokkoon Qindaa’ina Herregaa keessatti buufadhaa.', 'Herregni keessan akka haqamu Qindaa’ina Herregaa keessatti (app bilbilaa irratti: Ana) gaafadhaa. Gareen Askolar harkaan raawwata.']]
   ]
 };
