@@ -176,6 +176,15 @@ class _PrivacyCardState extends State<_PrivacyCard> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => widget.openSite!('#privacy', t('privacyPage')),
           ),
+        // the file itself is made by the website, where account settings has the button
+        if (widget.openSite != null && widget.user != null)
+          ListTile(
+            key: const Key('download-data'),
+            leading: const Icon(Icons.download_outlined),
+            title: Text(t('downloadData')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => widget.openSite!('#my/home/settings', t('downloadData')),
+          ),
         if (widget.user != null && asked == null)
           ListTile(key: const Key('ask-delete'), leading: const Icon(Icons.delete_outline), title: Text(t('askDelete')), enabled: !_busy, onTap: _ask),
         if (widget.user != null && asked != null)
