@@ -185,10 +185,14 @@ class DateBadge extends StatelessWidget {
       decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
       child: date == null
           ? Icon(Icons.event, color: ink)
-          : Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('${date!.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: ink, height: 1.1)),
-              Text(m[date!.month - 1], style: tt.labelSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
-            ]),
+          // a list row gives the tile a fixed height: with large text the date shrinks to fit it
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('${date!.day}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: ink, height: 1.1)),
+                Text(m[date!.month - 1], style: tt.labelSmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
+              ]),
+            ),
     );
   }
 }
