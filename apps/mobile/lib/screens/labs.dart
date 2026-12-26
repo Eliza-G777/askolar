@@ -28,7 +28,9 @@ void openLab(BuildContext context, AppState state, String id, String title, void
     _ => null,
   };
   if (page != null) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    // the guided investigation (predict, test, explain) is part of the website's lab, one press away
+    final guide = openSite == null ? null : () => openSite('#$id', title);
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabGuide(open: guide, label: state.t('labsGuide'), child: page)));
   } else {
     openSite?.call('#$id', title);
   }

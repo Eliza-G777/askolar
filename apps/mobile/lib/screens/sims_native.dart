@@ -8,6 +8,27 @@ import '../brand.dart';
 import '../sims.dart';
 import '../state.dart';
 
+/// Lets a lab that runs in the app offer the website's guided investigation of the same lab.
+class LabGuide extends InheritedWidget {
+  const LabGuide({super.key, required this.open, required this.label, required super.child});
+  final VoidCallback? open;
+  final String label;
+  @override
+  bool updateShouldNotify(LabGuide old) => open != old.open || label != old.label;
+}
+
+/// The top bar of a lab: its name, and Investigate when the guide can be opened.
+AppBar labBar(BuildContext context, String title) {
+  final guide = context.dependOnInheritedWidgetOfExactType<LabGuide>();
+  final open = guide?.open;
+  return AppBar(
+    title: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(title)),
+    actions: [
+      if (open != null) TextButton.icon(key: const Key('lab-guide'), onPressed: open, icon: const Icon(Icons.science_outlined, size: 18), label: Text(guide!.label)),
+    ],
+  );
+}
+
 Widget _planetPicker(AppState s, Planet value, void Function(Planet) onChanged) => SegmentedButton<Planet>(
       showSelectedIcon: false,
       segments: [for (final p in Planet.values) ButtonSegment(value: p, label: Text(s.t('planet_${p.name}'), maxLines: 1, overflow: TextOverflow.ellipsis))],
@@ -88,7 +109,7 @@ class _PendulumPageState extends State<PendulumPage> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(_s.t('simPendulum'))),
+      appBar: labBar(context, _s.t('simPendulum')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(18),
@@ -204,7 +225,7 @@ class _ProjectilePageState extends State<ProjectilePage> with SingleTickerProvid
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, m = _now;
     return Scaffold(
-      appBar: AppBar(title: Text(_s.t('simProjectile'))),
+      appBar: labBar(context, _s.t('simProjectile')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(18),

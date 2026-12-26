@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../brand.dart';
 import '../sims.dart';
 import '../state.dart';
-import 'sims_native.dart' show SimReadout, SimSlider;
+import 'sims_native.dart' show SimReadout, SimSlider, labBar;
 
 /// The page every lab shares: a title, a drawing, three readouts, the controls and a note.
 class _Frame extends StatelessWidget {
@@ -21,7 +21,7 @@ class _Frame extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: labBar(context, title),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         ClipRRect(borderRadius: BorderRadius.circular(18), child: Container(height: height, color: cs.primary.withValues(alpha: .06), child: canvas)),
         const SizedBox(height: 12),
@@ -663,7 +663,7 @@ class _BalancePageState extends State<BalancePage> {
     final leftIdx = [for (var k = 0; k < p.species.length; k++) if (p.species[k].left) k];
     final rightIdx = [for (var k = 0; k < p.species.length; k++) if (!p.species[k].left) k];
     return Scaffold(
-      appBar: AppBar(title: Text(_s.t('simBalance'))),
+      appBar: labBar(context, _s.t('simBalance')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(_s.t('simBalanceHint'), style: tt.bodyMedium),
         const SizedBox(height: 12),

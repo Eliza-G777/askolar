@@ -424,6 +424,7 @@ void main() {
     }
 
     await open('ohm', 'Ohm\u2019s law lab');
+    expect(find.byKey(const Key('lab-guide')), findsOneWidget); // the guided version is one press away
     expect(find.text('0.30 A'), findsOneWidget);
     await back();
     await open('forces', 'Forces and motion: F = m \u00d7 a');

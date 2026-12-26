@@ -313,6 +313,7 @@ const Map<String, Map<Lang, String>> _t = {
   'labsHint': {Lang.en: 'Try an experiment. The ones marked Runs in the app work with no internet.', Lang.am: 'ሙከራ ሞክር። «በመተግበሪያው ውስጥ ይሰራል» የተባሉት ያለ ኢንተርኔት ይሰራሉ።', Lang.om: 'Qorannoo yaali. Kan \'Appii keessatti hojjata\' jedhaman interneetii malee hojjatu.'},
   'labsSearch': {Lang.en: 'Search the labs', Lang.am: 'ላቦራቶሪዎችን ፈልግ', Lang.om: 'Laaboraatoriiwwan barbaadi'},
   'labsAll': {Lang.en: 'All', Lang.am: 'ሁሉም', Lang.om: 'Hunda'},
+  'labsGuide': {Lang.en: 'Investigate', Lang.am: 'መርምር', Lang.om: 'Qoradhu'},
   'labsNative': {Lang.en: 'Runs in the app', Lang.am: 'በመተግበሪያው ውስጥ ይሰራል', Lang.om: 'Appii keessatti hojjata'},
   'labsOnSite': {Lang.en: 'Opens on the website', Lang.am: 'በድረ ገጹ ላይ ይከፈታል', Lang.om: 'Marsariitii irratti banama'},
   'labsAllSite': {Lang.en: 'All labs on the website', Lang.am: 'ሁሉም ላቦራቶሪዎች በድረ ገጹ', Lang.om: 'Laaboraatoriiwwan hunda marsariitii irratti'},
