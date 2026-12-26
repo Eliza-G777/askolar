@@ -1,5 +1,6 @@
-/* Privacy and your account: the privacy page, the panel in account settings where a person asks for their account to be
-   deleted (both app stores require that this can be started inside the app), and the Askolar team's list of those requests.
+/* Privacy and your account: the privacy page, the panel in account settings where a person downloads their
+   data or asks for their account to be deleted (both app stores require that this can be started inside
+   the app), and the Askolar team's list of those requests.
    Loaded by name the first time it is needed, so it is not part of the first visit. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
@@ -25,7 +26,7 @@ const TEXT = {
       'When online payment is on, Chapa takes a course fee on its own page. Askolar does not send Chapa your name, email or phone number.',
       'Some lessons show pages from other websites, such as YouTube or PhET. Those sites have their own rules.',
       'If something breaks, a short error report without names may be sent to us.']],
-    ['Your choices', ['Choose your notifications in Account settings.', 'Ask for your account to be deleted in Account settings (in the phone app: Me). The Askolar team does it by hand.']]
+    ['Your choices', ['Choose your notifications in Account settings.', 'Download what Askolar keeps about you as one file in Account settings.', 'Ask for your account to be deleted in Account settings (in the phone app: Me). The Askolar team does it by hand.']]
   ],
   am: [
     ['የምናስቀምጠው', ['መለያዎ፦ ስምዎ፣ የተጠቃሚ ስምዎና ክፍልዎ፤ በኢሜይል ወይም በGoogle የሚገቡ ከሆነ የኢሜይል አድራሻዎ።',
@@ -41,7 +42,7 @@ const TEXT = {
       'የመስመር ላይ ክፍያ ሲበራ፣ የኮርስ ክፍያ በChapa የራሱ ገጽ ይፈጸማል። አስኮላር ስምዎን፣ ኢሜይልዎን ወይም ስልክ ቁጥርዎን ለChapa አይልክም።',
       'አንዳንድ ትምህርቶች እንደ YouTube ወይም PhET ካሉ ሌሎች ድረ ገጾች ይዘት ያሳያሉ። እነዚያ ጣቢያዎች የራሳቸው ደንብ አላቸው።',
       'ችግር ሲፈጠር፣ ስም የሌለበት አጭር የስህተት ሪፖርት ሊላክልን ይችላል።']],
-    ['የእርስዎ ምርጫዎች', ['ማሳወቂያዎችዎን በመለያ ቅንብሮች ይምረጡ።', 'መለያዎ እንዲሰረዝ በመለያ ቅንብሮች (በስልክ መተግበሪያው፦ እኔ) ይጠይቁ። የአስኮላር ቡድን በእጅ ያደርገዋል።']]
+    ['የእርስዎ ምርጫዎች', ['ማሳወቂያዎችዎን በመለያ ቅንብሮች ይምረጡ።', 'አስኮላር ስለ እርስዎ የሚያስቀምጠውን መረጃ በመለያ ቅንብሮች ውስጥ እንደ አንድ ፋይል ያውርዱ።', 'መለያዎ እንዲሰረዝ በመለያ ቅንብሮች (በስልክ መተግበሪያው፦ እኔ) ይጠይቁ። የአስኮላር ቡድን በእጅ ያደርገዋል።']]
   ],
   om: [
     ['Maal kuusna', ['Herrega keessan: maqaa, maqaa itti fayyadamaa fi kutaa keessan; yoo imeelii ykn Google’n seentan immoo teessoo imeelii keessan.',
@@ -57,7 +58,7 @@ const TEXT = {
       'Kaffaltiin toora interneetii yeroo banamu, kaffaltiin koorsii fuula Chapa irratti raawwatama. Askolar maqaa, imeelii ykn lakkoofsa bilbilaa keessan Chapa’f hin ergu.',
       'Barnoonni tokko tokko qabiyyee marsariitii biroo, kan akka YouTube ykn PhET, ni agarsiisu. Marsariitonni sun seera mataa isaanii qabu.',
       'Rakkoon yoo uumame, gabaasni dogoggoraa gabaabaan maqaa hin qabne nuuf ergamuu danda’a.']],
-    ['Filannoo keessan', ['Beeksisa keessan Qindaa’ina Herregaa keessatti filadhaa.', 'Herregni keessan akka haqamu Qindaa’ina Herregaa keessatti (app bilbilaa irratti: Ana) gaafadhaa. Gareen Askolar harkaan raawwata.']]
+    ['Filannoo keessan', ['Beeksisa keessan Qindaa’ina Herregaa keessatti filadhaa.', 'Odeeffannoo Askolar waa’ee keessan kuusu faayilii tokkoon Qindaa’ina Herregaa keessatti buufadhaa.', 'Herregni keessan akka haqamu Qindaa’ina Herregaa keessatti (app bilbilaa irratti: Ana) gaafadhaa. Gareen Askolar harkaan raawwata.']]
   ]
 };
 const ASK = { en: 'For anything else about your information, ask your school or the Askolar team.', am: 'ስለ መረጃዎ ሌላ ጥያቄ ካለዎት ትምህርት ቤትዎን ወይም የአስኮላር ቡድንን ይጠይቁ።', om: 'Waa’ee odeeffannoo keessanii gaaffii biraa yoo qabaattan, mana barumsaa keessan ykn garee Askolar gaafadhaa.' };
@@ -82,6 +83,13 @@ function ask(done) {
     catch (x) { f.querySelector('.err').textContent = ui.err(x); b.disabled = false; }
   };
 }
+// "Download my data": everything the database (my_data) holds about this person, as one readable file
+async function download(b) {
+  b.disabled = true;
+  try { ui.download(`askolar-my-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await store().myData(), null, 2), 'application/json'); ui.toast('Your data file is ready'); }
+  catch (x) { ui.toast(notReady(x) ? 'Downloading your data needs the latest database update.' : ui.err(x), 'bad'); }
+  b.disabled = false;
+}
 async function panel(grid) {
   if (!grid || typeof store().myDeletionRequest !== 'function') return;
   const out = grid.lastElementChild;   // the sign-out panel stays last
@@ -91,11 +99,12 @@ async function panel(grid) {
     let r = null, missing = false, failed = '';
     try { r = await store().myDeletionRequest(); } catch (x) { if (notReady(x)) missing = true; else failed = ui.err(x); }
     if (!card.isConnected) return;
-    body.innerHTML = `<p><a href="#privacy">What we keep about you</a></p>` + (failed ? `<p class="note err">${E(failed)}</p>`
+    body.innerHTML = `<p><a href="#privacy">What we keep about you</a></p><p style="margin-bottom:18px"><button type="button" class="btn ghost sm pddata">Download my data</button></p>` + (failed ? `<p class="note err">${E(failed)}</p>`
       : missing ? '<p class="note">Asking to delete an account needs the latest database update.</p>'
         : r ? `<p>You have asked for your account to be deleted. The Askolar team does this by hand.</p><p class="note"><span>Asked on</span> <span data-noi18n>${E(when(r.created_at))}</span></p><button type="button" class="btn ghost sm pdkeep">Keep my account</button>`
           : '<p>You can ask for your account and what is in it to be deleted.</p><button type="button" class="btn ghost sm pdask">Ask to delete my account</button>');
-    const a = body.querySelector('.pdask'), k = body.querySelector('.pdkeep');
+    const a = body.querySelector('.pdask'), k = body.querySelector('.pdkeep'), dl = body.querySelector('.pddata');
+    dl.onclick = () => download(dl);
     if (a) a.onclick = () => ask(draw);
     if (k) k.onclick = async () => { k.disabled = true; try { await store().cancelAccountDeletion(); ui.toast('Request taken back'); await draw(); } catch (x) { ui.toast(ui.err(x), 'bad'); k.disabled = false; } };
   };

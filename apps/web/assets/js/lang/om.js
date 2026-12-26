@@ -331,4 +331,11 @@ Object.assign(STEM.i18n.dicts.om, {
   'What was paid for your tutor courses and sessions.': 'Waan koorsii fi yeroo barnootaa barsiisaa keetiif kaffalame.',
 });
 STEM.OM_PATTERNS.push([/^(\d+) minutes$/, 'Daqiiqaa $1'], [/^Did you pay ([\d.,]+) birr to (.+)\? The tutor will be asked to confirm\.$/, 'Birrii $1 $2f kaffalteettaa? Barsiisaan akka mirkaneessu ni gaafatama.'], [/^Did you give ([\d.,]+) birr back to the family\?$/, 'Birrii $1 maatiidhaaf deebisteettaa?']);
+// download my data, early warnings (first translations, to be reviewed by a native speaker)
+Object.assign(STEM.i18n.dicts.om, {
+  'Download my data': 'Odeeffannoo koo buufadhu', 'Your data file is ready': 'Faayiliin odeeffannoo keessanii qophaa’eera', 'Downloading your data needs the latest database update.': 'Odeeffannoo keessan buufachuuf haaromsa kuusaa deetaa isa dhumaa barbaachisa.',
+  'Early warnings': 'Akeekkachiisa dursaa', 'No one needs attention right now.': 'Yeroo ammaa barataan xiyyeeffannaa barbaadu hin jiru.', 'Show all': 'Hunda agarsiisi',
+  'Listed for attendance under 80% in the last 30 days (an excused day counts as missed), 2 or more assignments past their date and not handed in, or marks clearly falling.': 'Kan tarreeffaman: guyyoota 30 darban keessatti argamni isaanii 80% gadi kan ta’e (guyyaan hayyamaan hafan akka hafetti lakkaa’ama), hojii manaa guyyaan isaa darbe 2 fi isaa ol kan hin galfatin, yookaan qabxiin isaanii ifatti gadi bu’aa kan jiru.' });
+STEM.OM_PATTERNS.push([/^(\d+) of (\d+) students$/, 'barattoota $2 keessaa $1'], [/^Attendance (\d+)% in the last 30 days: (\d+) of (\d+) days$/, 'Argama guyyoota 30 darban: $1% (guyyaa $3 keessaa $2)'],
+  [/^(\d+) assignments past their date and not handed in$/, 'Hojiin manaa $1 guyyaan isaanii darbe hin galfamne'], [/^Marks falling: the last 3 average (\d+)%, earlier ones (\d+)%$/, 'Qabxiin gadi bu’aa jira: 3 dhumaa giddugaleessaan $1%, kanaan duraa $2%']);
 })();

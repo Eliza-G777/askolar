@@ -39,6 +39,7 @@ const live = s => {
     async attendanceFor(sectionId, day) { return q(sb().from('attendance').select('*').eq('section_id', sectionId).eq('day', day)); },
     async attendanceRange(sectionId, from, to) { return q(sb().from('attendance').select('*').eq('section_id', sectionId).gte('day', from).lte('day', to)); },
     async saveAttendance(sectionId, day, rows) { return rpc('save_attendance', { p_section: sectionId, p_day: day, p_rows: rows }); },
+    async earlyWarnings(schoolId) { return rpc('early_warnings', { p_school: schoolId || null }); },   // who needs attention (early-warnings.js)
     async myAttendance() { return q(sb().from('attendance').select('*').eq('user_id', me().id).order('day', { ascending: false }).limit(200)); },
     async listAssessments(classId) { return q(sb().from('assessments').select('*').eq('class_id', classId).order('due_on', { ascending: true, nullsFirst: false }).order('created_at')); },
     async saveAssessment(a) { const f = assessOk(a); if (a.id) await q(sb().from('assessments').update(f).eq('id', a.id)); else await q(sb().from('assessments').insert({ ...f, class_id: a.class_id })); },
@@ -127,6 +128,51 @@ const demo = s => {
       T().section_members = T().section_members.filter(m => m.section_id !== sectionId && !ids.includes(m.user_id)).concat(ids.map(user_id => ({ section_id: sectionId, user_id, added_at: nowISO() }))); }),
     attendanceFor: (sectionId, day) => run(() => { need(); if (!staffIn(secSchool(sectionId))) return []; return T().attendance.filter(a => a.section_id === sectionId && a.day === day); }),
     attendanceRange: (sectionId, from, to) => run(() => { need(); if (!staffIn(secSchool(sectionId))) return []; return T().attendance.filter(a => a.section_id === sectionId && a.day >= from && a.day <= to); }),
+    // early warnings: the same people, rules and numbers as early_warnings() in the database
+    earlyWarnings: schoolId => run(() => {
+      const u = need(), d = T(), all = k => db()[k] || [], teach = ['teacher', 'admin', 'educator'].includes(u.role);
+      if (!schoolId && !teach) throw new Error('Only teachers can see this');
+      if (schoolId && !(teach && SA(schoolId))) throw new Error('Only the school\'s admins can see this');
+      const mine = schoolId || (['teacher', 'admin'].includes(u.role) ? schoolOf(u) : null), S1 = (STEM.DEMO_SCHOOL || {}).id;
+      const courseSchool = c => c.school_id === undefined || c.school_id === 'school-1' ? S1 : c.school_id;
+      const myRooms = d.school_sections.filter(x => !!mine && x.school_id === mine);
+      const students = all('users').filter(x => x.role === 'student' && (schoolId ? schoolOf(x) === schoolId
+        : all('classes').some(c => c.owner_id === u.id && !c.archived && isStudentIn(c.id, x.id))
+          || (schoolOf(x) === mine && d.section_members.some(m => m.user_id === x.id && myRooms.some(r => r.id === m.section_id && r.homeroom_teacher === u.id && !r.archived)))));
+      const today = iso(Date.now()), month = iso(Date.now() - 30 * 864e5), since = iso(Date.now() - 120 * 864e5);
+      const inScope = c => schoolId ? courseSchool(c) === schoolId : u.role === 'admin' || (!!mine && courseSchool(c) === mine) || (c.created_by === u.id && !c.tutor_id) || c.tutor_id === u.id;
+      const courses = all('courses').filter(inScope), sectionsOf = id => (d.course_sections || []).filter(x => x.course_id === id).map(x => x.section_id);
+      const takes = (c, x) => { const sc = courseSchool(c), secs = sectionsOf(c.id); if (!c.published) return false;
+        if (c.tutor_id) return all('course_members').some(m => m.course_id === c.id && m.user_id === x.id && m.status === 'active');
+        if (!sc) return all('lesson_progress').some(p => p.course_id === c.id && p.user_id === x.id);
+        return schoolOf(x) === sc && (!secs.length || d.section_members.some(m => m.user_id === x.id && secs.includes(m.section_id))); };
+      const due = all('assignments').filter(a => a.published !== false && a.due_date && a.due_date < today && a.due_date >= since);
+      const owed = x => due.filter(a => { const c = courses.find(k => k.id === a.course_id);
+        return c && takes(c, x) && a.due_date >= String(x.created_at || '').slice(0, 10) && !all('submissions').some(h => h.assignment_id === a.id && h.user_id === x.id); })
+        .sort((a, b) => b.due_date.localeCompare(a.due_date) || a.title.localeCompare(b.title));
+      const marks = x => {
+        const best = {}; all('attempts').filter(a => a.user_id === x.id).forEach(a => { const b = best[a.exam_id]; if (!b || a.percent > b.percent || (a.percent === b.percent && a.submitted_at < b.submitted_at)) best[a.exam_id] = a; });
+        return [
+          ...d.assessment_scores.filter(v => v.user_id === x.id && v.score != null).map(v => { const a = d.assessments.find(k => k.id === v.assessment_id), c = a && cls(a.class_id);
+            return c && a.published !== false && ((!!mine && S.classSchool(c.id) === mine) || (!schoolId && c.owner_id === u.id)) ? { pct: 100 * v.score / a.max_points, day: a.due_on || String(v.updated_at || '').slice(0, 10), at: v.updated_at || '' } : null; }),
+          ...all('submissions').filter(h => h.user_id === x.id && h.grade != null).map(h => { const a = all('assignments').find(k => k.id === h.assignment_id), c = a && courses.find(k => k.id === a.course_id), when = h.graded_at || h.submitted_at || '';
+            return c && a.points > 0 ? { pct: 100 * h.grade / a.points, day: when.slice(0, 10), at: when } : null; }),
+          ...Object.values(best).map(a => ({ pct: a.percent, day: String(a.submitted_at).slice(0, 10), at: a.submitted_at }))
+        ].filter(m => m && m.day > since).sort((a, b) => b.day.localeCompare(a.day) || String(b.at).localeCompare(String(a.at)));
+      };
+      const avg = l => Math.round(l.reduce((t, m) => t + m.pct, 0) / l.length);
+      const found = students.map(x => {
+        const rows = d.attendance.filter(a => a.user_id === x.id && a.day > month && a.day <= today && myRooms.some(r => r.id === a.section_id)), c = counts(rows), pct = STEM.attendancePercent(c);
+        const work = owed(x), m = marks(x), drop = m.length >= 5 && avg(m.slice(3, 6)) - avg(m.slice(0, 3)) >= 15;
+        const room = myRooms.find(r => !r.archived && d.section_members.some(s => s.user_id === x.id && s.section_id === r.id));
+        return { user_id: x.id, full_name: x.full_name, grade: x.grade || '', section: room ? room.name : null,
+          attendance: rows.length >= 5 && pct < 80 ? { percent: pct, there: c.present + c.late, marked: rows.length } : null,
+          missing: work.length >= 2 ? { count: work.length, titles: work.slice(0, 3).map(a => a.title) } : null,
+          marks: drop ? { recent: avg(m.slice(0, 3)), before: avg(m.slice(3, 6)) } : null };
+      }).filter(r => r.attendance || r.missing || r.marks);
+      const signals = r => !!r.attendance + !!r.missing + !!r.marks;
+      return { checked: students.length, students: found.sort((a, b) => signals(b) - signals(a) || String(a.full_name).localeCompare(String(b.full_name))) };
+    }),
     saveAttendance: (sectionId, day, rows) => run(() => { const u = need(); if (!staffIn(secSchool(sectionId))) throw new Error('Only teachers of this school can take attendance');
       const today = iso(Date.now()); if (day > today) throw new Error('You cannot take attendance for a day in the future'); if (day < iso(Date.now() - 60 * 864e5)) throw new Error('That day is too long ago to change');
       let n = 0; rows.forEach(r => { if (!T().section_members.some(m => m.section_id === sectionId && m.user_id === r.user_id)) return; if (!STATUSES.includes(r.status)) throw new Error('Unknown status');

@@ -97,6 +97,7 @@ const live = s => {
     async cancelAccountDeletion() { return rpc('cancel_account_deletion'); },
     async deletionRequests() { return rpc('deletion_request_list'); },
     async closeDeletionRequest(id, done = true) { return rpc('close_deletion_request', { p_id: id, p_done: !!done }); },
+    async myData() { return rpc('my_data'); },   // "Download my data" (account-privacy.js)
     // "Next up": the few things you should do next, from the database's own next_up() (it runs with your access rules). Before the database is updated, none.
     async nextUp(limit = 6) { if (!me()) return [];
       try { return await rpc('next_up', { p_limit: limit }); }
@@ -171,6 +172,96 @@ const demo = s => {
     deletionRequests: () => run(() => { need('admin'); return deletions().filter(r => r.status === 'open').map(r => { const p = db().users.find(x => x.id === r.user_id) || {}; const sc = D().schools.find(s => s.id === (p.id && schoolOf(p)));
       return { id: r.id, created_at: r.created_at, note: r.note, user_id: r.user_id, username: p.username || '', full_name: p.full_name || '', role: p.role || '', school: (sc && sc.name) || '', child: p.age_band ? p.age_band !== 'adult' : ['student', 'pending'].includes(p.role) }; }); }),
     closeDeletionRequest: (id, done = true) => run(() => { need('admin'); const r = deletions().find(x => x.id === id && x.status === 'open'); if (!r) throw new Error('That request is not open any more'); r.status = done ? 'done' : 'cancelled'; r.note = ''; }),
+    // the same sections, with the same limits, as my_data() in the database, from this browser's demo data
+    myData: () => run(() => {
+      const u = need(), id = u.id, d = D(), all = k => d[k] || [], mine = (k, f = 'user_id') => all(k).filter(r => r[f] === id), at = (k, i) => all(k).find(r => r.id === i) || {};
+      const pick = (r, map) => Object.fromEntries(Object.entries(map).map(([out, from]) => [out, r[from] ?? null])), each = (rows, map, more) => rows.map(r => ({ ...(more ? more(r) : {}), ...pick(r, map) }));
+      const school = sid => at('schools', sid).name ?? null, course = i => at('courses', i).title ?? null, lesson = i => at('lessons', i).title ?? null, lab = i => at('labs', i).title ?? i, club = i => at('communities', i).name ?? null, comp = i => at('competitions', i).title ?? null;
+      const person = i => (at('users', i).full_name || '').split(' ').map((w, k) => k ? w[0] + '.' : w).slice(0, 2).join(' ');
+      const link = (mineKey, other) => mine('guardianships', mineKey).map(g => ({ name: g.status === 'active' ? at('users', g[other]).full_name ?? null : null, ...pick(g, { relation: 'relation', status: 'status', since: 'created_at' }) }));
+      const tutorSees = r => r.tutor_id === id && (!r.needs_parent || r.parent_ok === true), WORDS = ['assignment.marked', 'challenge.marked', 'account.approved', 'report.closed', 'school.ready', 'competition.judged', 'competition.certificate', 'competition.advanced',
+        'lecture.answer', 'classroom.started', 'tutor.approved', 'tutor.rejected', 'tutor.suspended', 'community.joined', 'handoff.computer', 'payment.claimed', 'payment.paid', 'payment.failed', 'payment.refunded', 'payment.return'];
+      const made = (rows, more = {}) => each(rows, { title: 'title', made: 'created_at', ...more });
+      const profile = all('tutor_profiles').find(t => t.user_id === id);
+      return {
+        about_this_file: { made_at: nowISO(), what: "What Askolar keeps about your account. Other people's names, words and records are left out. Passwords, sign-in keys and codes are never in it." },
+        profile: { ...pick(u, { username: 'username', full_name: 'full_name', role: 'role', grade: 'grade', age_band: 'age_band', language: 'lang', interests: 'interests', account_made: 'created_at', signed_up_with: 'via' }), independent: !!u.independent, school: school(schoolOf(u)) },
+        school_and_classes: {
+          memberships: each(mine('memberships'), { role: 'role', status: 'status', since: 'created_at' }, m => ({ school: school(m.school_id) })),
+          sections: each(mine('section_members'), { since: 'added_at' }, m => ({ section: at('school_sections', m.section_id).name, grade: at('school_sections', m.section_id).grade })),
+          classes: each(mine('class_members'), { your_role: 'role', joined: 'joined_at' }, m => ({ class: at('classes', m.class_id).name })),
+          tutor_course_places: each(mine('course_members'), { status: 'status', note: 'note', since: 'created_at' }, m => ({ course: course(m.course_id) })),
+          live_classes_you_joined: each(mine('classroom_visits'), { as: 'role', at: 'joined_at' }, v => ({ lesson: lesson(v.lesson_id) })) },
+        family: { your_children: link('guardian_id', 'student_id'), your_parents: link('student_id', 'guardian_id') },
+        hand_ins_and_marks: {
+          assignments: each(mine('submissions'), { handed_in: 'submitted_at', answer: 'answer', photos: 'files', mark: 'grade', feedback: 'feedback', marked: 'graded_at', auto_score: 'auto_score', auto_out_of: 'auto_max', steps_done: 'steps_done' },
+            r => { const a = at('assignments', r.assignment_id); return { assignment: a.title, course: course(a.course_id), out_of: a.points }; }),
+          gradebook: mine('assessment_scores').filter(r => at('assessments', r.assessment_id).published !== false).map(r => { const a = at('assessments', r.assessment_id); return { title: a.title, class: at('classes', a.class_id).name, kind: a.kind, score: r.score, out_of: a.max_points, comment: r.comment, due_on: a.due_on, updated: r.updated_at }; }),
+          challenges: each(mine('challenge_submissions'), { value: 'value', passed: 'passed', score: 'score', feedback: 'feedback', at: 'created_at' }, r => ({ challenge: at('challenges', r.challenge_id).title })),
+          report_cards: each(mine('report_cards').filter(r => r.published), { homeroom_comment: 'homeroom_comment', principal_comment: 'principal_comment', published: 'published_at' }, r => ({ term: at('school_terms', r.term_id).name, school: school(r.school_id) })) },
+        exam_results: each(mine('attempts'), { started: 'started_at', submitted: 'submitted_at', score: 'score', out_of: 'max_score', percent: 'percent', passed: 'passed', your_answers: 'answers', question_results: 'detail' }, r => ({ exam: at('exams', r.exam_id).title })),
+        attendance: each(mine('attendance'), { day: 'day', status: 'status', note: 'note' }, r => ({ section: at('school_sections', r.section_id).name })),
+        competitions: {
+          entries: each(mine('competition_entries'), { status: 'status', score: 'score', out_of: 'max_score', feedback: 'feedback', answers: 'answers', link: 'link', note: 'note', started: 'started_at', sent: 'submitted_at' }, r => ({ competition: comp(r.competition_id), team: at('competition_teams', r.team_id).name ?? null })),
+          teams_you_lead: all('competition_teams').filter(t => t.captain_id === id || t.coach_id === id).map(t => ({ team: t.name, competition: comp(t.competition_id), as: t.captain_id === id ? 'captain' : 'coach', made: t.created_at })),
+          practice_and_tries: each(mine('competition_attempts'), { kind: 'kind', value: 'value', score: 'score', at: 'at' }, r => ({ competition: comp(r.competition_id) })),
+          prizes: each(mine('competition_awards'), { prize: 'prize_title', place: 'place', status: 'status', handed: 'handed_at', at: 'created_at' }, r => ({ competition: comp(r.competition_id) })),
+          judging: each(mine('competition_judges'), { since: 'added_at' }, r => ({ competition: comp(r.competition_id), marks_you_gave: mine('competition_marks', 'judge_id').filter(k => at('competition_entries', k.entry_id).competition_id === r.competition_id).length })) },
+        certificates_and_badges: {
+          certificates: each(mine('certificates'), { code: 'code', level: 'level', title: 'title', place: 'place', team: 'team', issued: 'issued_at' }, r => ({ subject: at('subjects', r.subject_id).name ?? null })),
+          badges: each(mine('badges'), { name: 'name', place: 'place', awarded: 'awarded_at' }) },
+        labs_and_lessons: {
+          labs: each(mine('progress'), { seconds: 'seconds', actions: 'interactions', completed: 'completed', first: 'first_at', last: 'last_at' }, r => ({ lab: lab(r.lab_id) })),
+          lessons_finished: each(mine('lesson_progress'), { at: 'completed_at' }, r => ({ course: course(r.course_id), lesson: lesson(r.lesson_id) })),
+          lab_results: each(mine('lab_results'), { note: 'note', readings: 'readings', saved: 'saved_at' }, r => ({ lab: lab(r.lab_id), lesson: lesson(r.lesson_id) })),
+          lab_reports: each(mine('reports'), { title: 'title', hypothesis: 'hypothesis', method: 'method', results: 'results', conclusion: 'conclusion', shared: 'shared', made: 'created_at', changed: 'updated_at' }, r => ({ lab: lab(r.lab_id) })),
+          private_lecture_notes: each(mine('lecture_notes'), { note: 'body', changed: 'updated_at' }, r => ({ lesson: lesson(r.lesson_id) })),
+          lecture_questions: each(mine('lecture_questions', 'author_id'), { question: 'body', answer: 'answer', answered: 'answered_at', hidden: 'hidden', asked: 'created_at' }, r => ({ lesson: lesson(r.lesson_id) })),
+          questions_you_voted_for: mine('lecture_question_votes').length },
+        projects_and_cv: {
+          projects: each(mine('projects'), { kind: 'kind', title: 'title', notes: 'notes', content: 'data', public: 'is_public', made: 'created_at', changed: 'updated_at' }),
+          cv: each(mine('cvs'), { headline: 'headline', bio: 'bio', photo: 'photo', profession: 'profession', linkedin: 'linkedin', skills: 'skills', interests: 'interests', links: 'links', public: 'is_public', changed: 'updated_at' })[0] || null },
+        posts_and_messages: {
+          class_posts: each(mine('class_posts', 'author_id'), { kind: 'kind', title: 'title', text: 'body', link: 'link', due: 'due_date', at: 'created_at' }, r => ({ class: at('classes', r.class_id).name })),
+          class_comments: each(mine('post_comments', 'author_id'), { text: 'body', at: 'created_at' }), class_posts_you_liked: mine('post_likes').length,
+          course_announcements: each(mine('course_announcements', 'author_id'), { title: 'title', text: 'body', at: 'created_at' }, r => ({ course: course(r.course_id) })),
+          blog_posts: each(mine('blog'), { title: 'title', text: 'body', tags: 'tags', published: 'published', made: 'created_at', changed: 'updated_at' }),
+          blog_comments: each(mine('blog_comments'), { text: 'body', at: 'created_at' }), blog_posts_you_liked: mine('blog_likes').length,
+          clubs: each(mine('community_members'), { your_role: 'role', joined: 'joined_at' }, r => ({ club: club(r.community_id) })),
+          club_requests: each(mine('community_requests'), { at: 'created_at' }, r => ({ club: club(r.community_id) })),
+          club_posts: each(mine('community_posts', 'author_id'), { kind: 'kind', title: 'title', text: 'body', hidden: 'hidden', at: 'created_at' }, r => ({ club: club(r.community_id) })),
+          club_replies: each(mine('community_comments', 'author_id'), { text: 'body', hidden: 'hidden', at: 'created_at' }, r => ({ club: club(at('community_posts', r.post_id).community_id) })),
+          club_posts_you_liked: mine('community_likes').length,
+          ratings: each(mine('ratings'), { of: 'target_type', stars: 'stars', comment: 'comment', at: 'created_at' }),
+          reports_you_made: each(mine('reports', 'reporter_id'), { about: 'target_type', reason: 'reason', details: 'details', status: 'status', answer: 'resolution', at: 'created_at', closed: 'handled_at' }) },
+        tutoring: {
+          your_requests: each(mine('tutor_requests', 'requester_id'), { learner_name: 'learner_name', learner_grade: 'learner_grade', subject: 'subject', mode: 'mode', area: 'area', times: 'times', your_message: 'message', status: 'status', tutor_reply: 'tutor_note', parent_said_yes: 'parent_ok', asked: 'created_at', answered: 'responded_at' }, r => ({ tutor: person(r.tutor_id) })),
+          requests_to_you: each(all('tutor_requests').filter(tutorSees), { subject: 'subject', mode: 'mode', status: 'status', your_reply: 'tutor_note', asked: 'created_at', answered: 'responded_at' }),
+          your_answers_as_a_parent: each(mine('tutor_requests', 'parent_id').filter(r => r.parent_answered_at), { you_said_yes: 'parent_ok', at: 'parent_answered_at' }),
+          your_messages: each(mine('tutor_messages', 'sender_id'), { text: 'body', at: 'created_at' }),
+          sessions: all('tutor_sessions').map(x => [x, at('tutor_requests', x.request_id)]).filter(([, r]) => r.requester_id === id || tutorSees(r)).map(([x, r]) => ({ your_side: r.tutor_id === id ? 'tutor' : 'family', subject: r.subject, starts: x.starts_at, minutes: x.minutes, fee_birr: (x.fee_minor || 0) / 100, currency: x.currency || 'ETB', status: x.status, note: x.note })),
+          reviews_you_wrote: each(mine('tutor_reviews', 'author_id'), { stars: 'stars', comment: 'comment', at: 'created_at' }, r => ({ tutor: person(r.tutor_id) })),
+          your_tutor_profile: profile ? Object.fromEntries(Object.entries(profile).filter(([k]) => !['user_id', 'reviewed_by'].includes(k))) : null },
+        payments: {
+          for_you_or_by_you: all('payments').filter(p => p.payer_id === id || p.user_id === id).map(p => ({ for: p.course_title, amount_birr: (p.amount_minor || 0) / 100, currency: p.currency || 'ETB', paid_with: p.provider, status: p.status, you_paid: p.payer_id === id, ...pick(p, { note: 'note', said_paid: 'claimed_at', confirmed: 'paid_at', made: 'created_at' }) })),
+          paid_to_you_as_a_tutor: all('payments').filter(p => p.tutor_id === id && p.payer_id !== id && p.user_id !== id).map(p => ({ for: p.course_title, amount_birr: (p.amount_minor || 0) / 100, currency: p.currency || 'ETB', ...pick(p, { status: 'status', confirmed: 'paid_at', made: 'created_at' }) })) },
+        notifications: {
+          settings: Object.entries((d.notify_prefs || {})[id] || {}).map(([group, v]) => ({ group, in_app: v.in_app, push: v.push })), phones_and_browsers_that_get_push: [],
+          received: mine('notifications').map(n => ({ kind: n.kind, at: n.created_at, ...(n.read_at ? { read: n.read_at } : {}), ...(WORDS.includes(n.kind) || (n.kind === 'report.published' && u.role === 'student') ? { title: n.title, text: n.body } : {}) })) },
+        account_deletion_requests: each(mine('deletion_requests'), { your_reason: 'note', status: 'status', asked: 'created_at', closed: 'closed_at' }),
+        school_requests: each(mine('school_requests'), { school_name: 'school_name', city: 'city', region: 'region', country: 'country', students: 'students', contact_name: 'contact_name', contact_role: 'contact_role', phone: 'phone', email: 'email', message: 'message', status: 'status', asked: 'created_at' }),
+        ai_tutor_use: each(mine('aiUsage'), { day: 'day', questions: 'count' }),
+        things_you_made: {
+          courses: made(all('courses').filter(c => c.created_by === id || c.tutor_id === id), { published: 'published' }),
+          classes: each(mine('classes', 'owner_id'), { name: 'name', archived: 'archived', made: 'created_at' }),
+          homeroom_sections: each(mine('school_sections', 'homeroom_teacher'), { section: 'name', grade: 'grade' }),
+          gradebook_items: made(mine('assessments', 'created_by')), exams: made(mine('exams', 'created_by')), challenges: made(mine('challenges', 'created_by')), competitions: made(mine('competitions', 'created_by')),
+          school_events: each(mine('school_events', 'created_by'), { title: 'title', on: 'starts_on' }), school_pages: made(mine('school_pages', 'created_by')), notices: each(mine('news', 'created_by'), { title: 'title', on: 'date' }),
+          studio_files: each(mine('studio_files', 'owner_id'), { title: 'title', kind: 'kind', bytes: 'size_bytes', made: 'created_at' }),
+          whiteboards_you_saved: each(mine('lesson_boards', 'saved_by'), { saved: 'saved_at' }, r => ({ lesson: lesson(r.lesson_id) })),
+          library_books: each(mine('library_books', 'added_by'), { title: 'title', kind: 'kind', status: 'status', added: 'created_at' }), background_jobs_you_started: [] },
+        activity_record: each(mine('audit', 'actor_id'), { at: 'at', action: 'action', on: 'target_type' }) };
+    }),
     getProducts: () => Promise.resolve(copy((db().settings || {}).products || STEM.DEFAULT_PRODUCT_SWITCHES)),
     saveProducts: v => run(() => { need('admin'); db().settings = { ...(db().settings || {}), products: productsOk(v) }; audit('settings.update', 'setting', 'products', { value: v }); }),
     listSchools: (all = false) => run(() => D().schools.filter(x => all ? (x.status === 'active' || schoolAdminOf(x.id)) : x.status === 'active' && x.listed !== false).sort((a, b) => a.name.localeCompare(b.name))),

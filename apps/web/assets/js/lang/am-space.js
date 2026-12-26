@@ -353,4 +353,11 @@ Object.assign(STEM.i18n.dict, {
   'What was paid for your tutor courses and sessions.': 'ለአስጠኚ ኮርሶችዎና ክፍለ ጊዜዎችዎ የተከፈለው።',
 });
 STEM.AM_PATTERNS.push([/^(\d+) minutes$/, '$1 ደቂቃ'], [/^Did you pay ([\d.,]+) birr to (.+)\? The tutor will be asked to confirm\.$/, '$1 ብር ለ$2 ከፍለዋል? አስጠኚው እንዲያረጋግጡ ይጠየቃሉ።'], [/^Did you give ([\d.,]+) birr back to the family\?$/, '$1 ብር ለቤተሰቡ መልሰዋል?']);
+// download my data, early warnings (first translations, to be reviewed by a native speaker)
+Object.assign(STEM.i18n.dict, {
+  'Download my data': 'መረጃዬን አውርድ', 'Your data file is ready': 'የመረጃ ፋይልዎ ተዘጋጅቷል', 'Downloading your data needs the latest database update.': 'መረጃዎን ለማውረድ የቅርብ ጊዜው የውሂብ ጎታ ማሻሻያ ያስፈልጋል።',
+  'Early warnings': 'ቅድመ ማስጠንቀቂያዎች', 'No one needs attention right now.': 'በአሁኑ ጊዜ ትኩረት የሚያስፈልገው ተማሪ የለም።', 'Show all': 'ሁሉንም አሳይ',
+  'Listed for attendance under 80% in the last 30 days (an excused day counts as missed), 2 or more assignments past their date and not handed in, or marks clearly falling.': 'የተዘረዘሩት፦ ባለፉት 30 ቀናት ተገኝነታቸው ከ80% በታች የሆኑ (በፈቃድ የቀሩበት ቀን እንደ ቀሪ ይቆጠራል)፣ ቀናቸው ያለፈ 2 ወይም ከዚያ በላይ የቤት ሥራዎች ያላስገቡ፣ ወይም ውጤታቸው በግልጽ እየወረደ ያሉ ተማሪዎች ናቸው።' });
+STEM.AM_PATTERNS.push([/^(\d+) of (\d+) students$/, 'ከ$2 ተማሪዎች $1'], [/^Attendance (\d+)% in the last 30 days: (\d+) of (\d+) days$/, 'ባለፉት 30 ቀናት ተገኝነት $1%፦ ከ$3 ቀናት በ$2 ተገኝቷል'],
+  [/^(\d+) assignments past their date and not handed in$/, 'ቀናቸው ያለፈ $1 የቤት ሥራዎች አልገቡም'], [/^Marks falling: the last 3 average (\d+)%, earlier ones (\d+)%$/, 'ውጤት እየወረደ ነው፦ የመጨረሻዎቹ 3 አማካይ $1%፣ የቀደሙት $2%']);
 })();
