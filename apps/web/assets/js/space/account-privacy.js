@@ -83,10 +83,24 @@ function ask(done) {
     catch (x) { f.querySelector('.err').textContent = ui.err(x); b.disabled = false; }
   };
 }
-// "Download my data": everything the database (my_data) holds about this person, as one readable file
+// "Download my data": everything the database (my_data) holds about this person, as one readable file.
+// A page inside an Android or iPhone app (the Askolar app's too) cannot save a file, so there the text is shown to copy.
+const insideApp = () => { const ua = navigator.userAgent; return /; wv\)/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone); };
+function showData(text) {
+  const m = ui.modal(`<h3>Your data</h3><p>Files cannot be saved from inside an app. Copy the text, or open Askolar in a web browser and download it there.</p>
+    <textarea class="pdtext" readonly rows="9" style="width:100%;box-sizing:border-box;font:12px ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)"></textarea>
+    <div class="row end"><button type="button" class="btn ghost cancel">Close</button><button type="button" class="btn pdcopy">Copy</button></div>`);
+  const t = m.el.querySelector('.pdtext'); t.value = text; t.setSelectionRange(0, 0);   // opened at the top, not the end
+  m.el.querySelector('.cancel').onclick = m.close;
+  m.el.querySelector('.pdcopy').onclick = () => ui.copy(text);
+}
 async function download(b) {
   b.disabled = true;
-  try { ui.download(`askolar-my-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await store().myData(), null, 2), 'application/json'); ui.toast('Your data file is ready'); }
+  try {
+    const text = JSON.stringify(await store().myData(), null, 2);
+    if (insideApp()) showData(text);
+    else { ui.download(`askolar-my-data-${new Date().toISOString().slice(0, 10)}.json`, text, 'application/json'); ui.toast('Your data file is ready'); }
+  }
   catch (x) { ui.toast(notReady(x) ? 'Downloading your data needs the latest database update.' : ui.err(x), 'bad'); }
   b.disabled = false;
 }

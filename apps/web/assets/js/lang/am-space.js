@@ -356,6 +356,7 @@ STEM.AM_PATTERNS.push([/^(\d+) minutes$/, '$1 ደቂቃ'], [/^Did you pay ([\d.,
 // download my data, early warnings (first translations, to be reviewed by a native speaker)
 Object.assign(STEM.i18n.dict, {
   'Download my data': 'መረጃዬን አውርድ', 'Your data file is ready': 'የመረጃ ፋይልዎ ተዘጋጅቷል', 'Downloading your data needs the latest database update.': 'መረጃዎን ለማውረድ የቅርብ ጊዜው የውሂብ ጎታ ማሻሻያ ያስፈልጋል።',
+  'Your data': 'መረጃዎ', 'Copied': 'ተቀድቷል', 'Files cannot be saved from inside an app. Copy the text, or open Askolar in a web browser and download it there.': 'ከመተግበሪያ ውስጥ ፋይል ማስቀመጥ አይቻልም። ጽሑፉን ይቅዱ፣ ወይም አስኮላርን በድር አሳሽ ከፍተው ከዚያ ያውርዱ።',
   'Early warnings': 'ቅድመ ማስጠንቀቂያዎች', 'No one needs attention right now.': 'በአሁኑ ጊዜ ትኩረት የሚያስፈልገው ተማሪ የለም።', 'Show all': 'ሁሉንም አሳይ',
   'Listed for attendance under 80% in the last 30 days (an excused day counts as missed), 2 or more assignments past their date and not handed in, or marks clearly falling.': 'የተዘረዘሩት፦ ባለፉት 30 ቀናት ተገኝነታቸው ከ80% በታች የሆኑ (በፈቃድ የቀሩበት ቀን እንደ ቀሪ ይቆጠራል)፣ ቀናቸው ያለፈ 2 ወይም ከዚያ በላይ የቤት ሥራዎች ያላስገቡ፣ ወይም ውጤታቸው በግልጽ እየወረደ ያሉ ተማሪዎች ናቸው።' });
 STEM.AM_PATTERNS.push([/^(\d+) of (\d+) students$/, 'ከ$2 ተማሪዎች $1'], [/^Attendance (\d+)% in the last 30 days: (\d+) of (\d+) days$/, 'ባለፉት 30 ቀናት ተገኝነት $1%፦ ከ$3 ቀናት በ$2 ተገኝቷል'],

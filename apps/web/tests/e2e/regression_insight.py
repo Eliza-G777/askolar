@@ -122,6 +122,14 @@ async def main():
         ok([c['name'] for c in doc['family']['your_children']] == ['Liya Demo-Girma'], 'the parent sees the link to their child')
         ok('Liya private' not in text and not doc['attendance'] and not doc['hand_ins_and_marks']['assignments'] and 'demo.liya' not in text, 'but none of the child\'s records')
 
+        # a page inside the phone app cannot save a file: the same data is shown to copy instead
+        app = await b.new_context(viewport={'width': 380, 'height': 800}, user_agent='Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0 Mobile Safari/537.36')
+        pg = await app.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(B); await pg.wait_for_function("window.STEM && STEM.store && STEM.pages.length && STEM.state.labs.length", timeout=30000)
+        await login('abebe', 'student123'); await go('#my/home/settings')
+        await pg.locator('.pddata').click(); await pg.locator('.pdtext').wait_for(timeout=8000)
+        ok(json.loads(await pg.input_value('.pdtext'))['profile']['username'] == 'abebe' and await narrow(), 'inside the app the data is shown to copy')
+
         ok(not errs, 'no page errors: ' + '; '.join(errs[:3]))
         await b.close()
     print('FAILED: %d' % len(fails) if fails else 'all insight checks passed')
