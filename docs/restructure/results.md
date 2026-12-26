@@ -144,6 +144,16 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 - **Partitioning and clean-up jobs:** no data is removed until retention periods are agreed (decision D16).
 - **Paging** for the tutor directory and the platform team's lists (listed with reasons in `tests/contracts/unbounded_lists.json`).
 
+## Since then (25 to 26 December)
+
+- A softer look on the website and in the app: pale blue instead of dark navy, counts ruled like a mark book, a Labs menu in three columns.
+- A written hand-in or a register made without a network is kept on the phone and sent later.
+- "Download my data", and early warnings for teachers and school admins (two migrations, `20270117120000` and `20270117130000`).
+- Telegram notices, switched off, with the connect button in account settings (migration `20270117150000`).
+- Backup, restore, staging, health check and release checklist in `docs/ops/`. Not yet tried against a real Supabase project.
+
+Also yours to do: apply those three migrations and `20270117140000`; read `docs/ops/backup-and-restore.md` and take a first backup; to turn Telegram on, create a bot and set it up as `backend/supabase/functions/telegram/` describes. New Amharic and Afaan Oromoo sentences need a native reader.
+
 ## What you need to do
 
 0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`, and it still did at 09:03. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. The later fixes, the website sign-out fix among them, were pushed to GitHub at about 08:50 (`e595ea9`) and are not live yet. Once the account is sorted, if the site comes back with an old version, use Netlify → Deploys → Trigger deploy.

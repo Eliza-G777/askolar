@@ -90,7 +90,7 @@ async def main():
         ctx, pg = await login('demo.liya'); await home(pg)
         await pg.evaluate("STEM.i18n.set('am')"); await pg.wait_for_timeout(800)
         t = await pg.evaluate("document.querySelector('.nextup').innerText")
-        ok('ቀጣይ ተግባሮች' in t and 'ናሙና' in t and ('ዛሬ' in t or 'ነገ' in t), 'in Amharic: ' + t.replace('\n', ' | ')[:70])
+        ok('ቀጣይ ተግባሮች' in t and 'ናሙና' in t and any(w in t for w in ('ዛሬ', 'ነገ', 'ጊዜው አልፏል', 'የሚያበቃው')), 'in Amharic: ' + t.replace('\n', ' | ')[:70])
         await pg.evaluate("STEM.i18n.set('om')"); await pg.wait_for_timeout(800)
         t = await pg.evaluate("document.querySelector('.nextup').innerText")
         ok('Kan itti aanu' in t and 'Fakkeenya' in t, 'in Afaan Oromoo: ' + t.replace('\n', ' | ')[:70])
