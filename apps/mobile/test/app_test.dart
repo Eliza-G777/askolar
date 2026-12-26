@@ -19,7 +19,7 @@ import 'package:askolar_mobile/screens/tutors.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, ChoiceChip, FilledButton, Icons, ListView, NavigationBar, Scrollable, Image, MaterialApp, Scaffold, SwitchListTile, TabBar, TextField, Tooltip;
+import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, ChoiceChip, FilledButton, Icons, ListView, NavigationBar, Scrollable, Image, MaterialApp, Scaffold, SwitchListTile, TabBar, TextField, ThemeMode, Tooltip;
 import 'package:askolar_mobile/config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1185,10 +1185,32 @@ void main() {
     await boot(t, s);
     await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('me-preferences')));
+    await t.pumpAndSettle();
     await t.tap(find.text('አማርኛ'));
     await t.pumpAndSettle();
     expect(find.text('ቤት'), findsWidgets);
     expect((await SharedPreferences.getInstance()).getString('lang'), 'am');
+  });
+
+  testWidgets('the top bar opens language and theme together, on a small phone', (t) async {
+    t.view.physicalSize = const Size(360, 700);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.byKey(const Key('open-preferences')));
+    await t.pumpAndSettle();
+    expect(find.text('Afaan Oromoo'), findsOneWidget);
+    await t.tap(find.text('Dark'));
+    await t.pumpAndSettle();
+    expect(s.themeMode, ThemeMode.dark);
+    expect((await SharedPreferences.getInstance()).getString('theme'), 'dark');
+    await t.tap(find.byKey(const Key('lang-om')));
+    await t.pumpAndSettle();
+    expect(s.lang, Lang.om);
+    expect(find.byKey(const Key('lang-om')), findsNothing, reason: 'choosing a language closes the sheet');
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('a bookmark is saved on the phone, the Saved filter shows only saved books, and Clear resets it', (t) async {

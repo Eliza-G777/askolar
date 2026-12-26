@@ -12,7 +12,7 @@ const initials = n => String(n || '?').split(/\s+/).map(x => x[0] || '').join(''
 /* ---------- Building blocks ---------- */
 const L = STEM.lp = {
   hero: ({ p, title, lead, ctas, visual, tone = '' }) => `<section class="lhero ${tone}" style="--pc:${p.color}"><div class="lwrap">
-    <div class="lhtext"><p class="lkicker"><span class="lkicon tile" aria-hidden="true">${E(p.name)}</span>${E(p.name)}<span class="lam" lang="am">${E(p.am)}</span>${STEM.products.state(p.id) === 'preview' ? '<span class="chip2 amber">Coming soon</span>' : ''}</p>
+    <div class="lhtext"><p class="lkicker"><span class="lkicon tile" aria-hidden="true">${STEM.ico(p.id)}</span>${E(p.name)}<span class="lam" lang="am">${E(p.am)}</span>${STEM.products.state(p.id) === 'preview' ? '<span class="chip2 amber">Coming soon</span>' : ''}</p>
       <h1>${title}</h1><p class="llead">${lead}</p><div class="lctas">${ctas}</div></div>
     <div class="lhvis">${visual}</div></div></section>`,
   sec: (title, sub, body, cls = '') => `<section class="lsec ${cls}"><div class="lwrap">${title ? `<div class="lsh"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>` : ''}${body}</div></section>`,
@@ -143,7 +143,7 @@ page('community', async (el, p) => {
   const pub = posts.filter(x => x.published !== false).slice(0, 3);
   el.querySelector('.lposts').innerHTML = pub.length ? pub.map(x => `<a class="lpost" href="#post-${E(x.id)}"><span class="avatar">${E(initials(x.author_name))}</span><span><small>${E(x.author_name || '')} · ${E(ui.fmtDate(x.created_at))}</small><b>${E(x.title)}</b><span>${E(String(x.excerpt || '').slice(0, 110))}</span></span></a>`).join('')
     : L.frame(`<p class="empty">No stories yet. The first ones will appear here.</p>`, '');
-  el.querySelector('.lclubs').innerHTML = clubs.map(c => `<a class="pcard" href="#community/${E(c.slug)}" style="--pc:#8a4a7a">${ico('community', 'picon')}<span class="pctext"><b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}<span>${E(c.description || '')}</span></span></a>`).join('');
+  el.querySelector('.lclubs').innerHTML = clubs.map(c => `<a class="pcard" href="#community/${E(c.slug)}" style="--pc:#3f4e66">${ico('community', 'picon')}<span class="pctext"><b>${E(c.name)}</b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}<span>${E(c.description || '')}</span></span></a>`).join('');
   el.querySelector('.lnews').innerHTML = news.length ? news.slice(0, 3).map(STEM.noticeHTML).join('') : '<p class="empty">No notices yet.</p>';
 });
 })();

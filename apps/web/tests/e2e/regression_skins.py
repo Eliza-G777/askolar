@@ -22,7 +22,8 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(2000)
         ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'the default look is Askolar')
         names = await pg.evaluate("Object.values(STEM.SKINS).map(s => s.name)")
-        ok(len(names) >= 4 and 'Classic blue' in names, 'at least four looks are offered: ' + ', '.join(names))
+        brand = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--brand')")
+        ok(len(names) >= 4 and '#1d4ed8' in brand, 'at least four looks are offered, and the main one is Classic blue: ' + ', '.join(names))
         # every look: a readable button, text on paper, and its own colours
         seen = {}
         for k in await pg.evaluate("Object.keys(STEM.SKINS)"):

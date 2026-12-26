@@ -330,5 +330,46 @@ Object.assign(STEM.i18n.dicts.om, {
   'What you paid for your children\'s tutor courses and sessions.': 'Waan ilmaan keetiif koorsii fi yeroo barnootaa barsiisaaf kaffalte.',
   'What was paid for your tutor courses and sessions.': 'Waan koorsii fi yeroo barnootaa barsiisaa keetiif kaffalame.',
 });
+Object.assign(STEM.i18n.dicts.om, {
+  // the phone on the home page
+  'Your next session': 'Yeroo barnootaa kee itti aanu',
+  'Saturday at 10:00': 'Sanbata 10:00',
+  'Physics · Mechanics': 'Fiiziksii · Meekaaniksii',
+  'Pendulum and energy': 'Pendulamii fi anniisaa',
+  '68% · keep going': '68% · itti fufi',
+  'Find g with a pendulum': 'Pendulamiin g barbaadi',
+  'Ohm’s law · 12 min': 'Seera Oom · daqiiqaa 12',
+  'Physics · Explorer': 'Fiiziksii · Qorataa',
+  'Grade 10 A · due Friday': 'Kutaa 10A · hanga Jimaataa',
+  'Lecture at 10:00': 'Barnoota sa’aatii 10:00',
+  'Exam on Monday': 'Qormaata Wiixata',
+  '✓ Checked tutor': '✓ Barsiisaa mirkanaa’e',
+  'Chemistry · online or at home': 'Keemistrii · toora irratti yookaan manatti',
+  'Ask for a session': 'Yeroo barnootaa gaafadhu',
+  'Class leaderboard': 'Sadarkaa daree',
+  'Attendance this week': 'Argama torban kanaa',
+  'Report card is ready': 'Kaardiin qabxii qophaa’eera',
+  'Notice from school': 'Beeksisa mana barumsaa',
+  'Parents’ day on Friday': 'Guyyaa maatii Jimaata',
+  'Books and past exams': 'Kitaabota fi qormaata darbe',
+});
+Object.assign(STEM.i18n.dicts.om, {
+  // the school day on the home page
+  'Checked tutors': 'Barsiistota mirkanaa’an',
+  'A day with Askolar': 'Guyyaa tokko Askolar wajjin',
+  'One account follows a student from the morning register to the evening’s reading.': 'Herregni tokko barataa maqaa waamuu ganamaa irraa hanga dubbisa galgalaatti hordofa.',
+  '8:00 in the morning': 'Ganama sa’aatii 2:00',
+  '9:30 in the morning': 'Ganama sa’aatii 3:30',
+  '11:00 before noon': 'Waaree dura sa’aatii 5:00',
+  '3:00 in the afternoon': 'Waaree booda sa’aatii 9:00',
+  '5:00 in the afternoon': 'Waaree booda sa’aatii 11:00',
+  '8:00 at night': 'Halkan sa’aatii 2:00',
+  'The register is taken, and a parent can see it the same day.': 'Maqaan ni waamama; maatiinis guyyaadhuma sana arguu danda’u.',
+  'Today’s lecture, with room under it to ask a question.': 'Barnoota har’aa, jalaan gaaffii gaafachuun ni danda’ama.',
+  'Swing a pendulum, change its length and measure g.': 'Pendulamii sochoosi, dheerina isaa jijjiiri, g safari.',
+  'The team opens this week’s challenge together.': 'Gareen qormaata dorgommii torban kanaa waliin bana.',
+  'A checked tutor, online or at home. Under 18, a parent agrees first.': 'Barsiisaa mirkanaa’e, toora irratti yookaan manatti. Umurii 18 gaditti jalqaba maatiin ni eeyyamu.',
+  'Textbooks and past national exams, sorted by grade and subject.': 'Kitaabota barnootaa fi qormaata biyyoolessaa darbe, kutaa fi gosa barnootaatiin qindaa’e.',
+});
 STEM.OM_PATTERNS.push([/^(\d+) minutes$/, 'Daqiiqaa $1'], [/^Did you pay ([\d.,]+) birr to (.+)\? The tutor will be asked to confirm\.$/, 'Birrii $1 $2f kaffalteettaa? Barsiisaan akka mirkaneessu ni gaafatama.'], [/^Did you give ([\d.,]+) birr back to the family\?$/, 'Birrii $1 maatiidhaaf deebisteettaa?']);
 })();

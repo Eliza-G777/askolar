@@ -117,7 +117,7 @@ const demo = s => {
       [['What is the unit of force?', ['Joule', 'Newton', 'Watt', 'Pascal'], 1], ['Which gas do plants take in for photosynthesis?', ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], 2], ['What is 15% of 200?', ['15', '30', '20', '35'], 1, 2],
        ['What is the chemical symbol for sodium?', ['So', 'Sd', 'Na', 'S'], 2], ['Which organ pumps blood around the body?', ['Lungs', 'Heart', 'Liver', 'Kidney'], 1], ['Solve: 3x + 5 = 20', ['x = 3', 'x = 5', 'x = 15', 'x = 25'], 1, 2],
        ['Light travels fastest in…', ['Water', 'Glass', 'Air', 'A vacuum'], 3], ['Lake Tana is the source of which river?', ['The Awash', 'The Blue Nile', 'The Omo', 'The Tekeze'], 1]]);
-    add({ title: 'Hackathon: solve a problem in your town', subject: 'Engineering', kind: 'project', color: '#7c3aed', prize: 'The winning team presents to the Askolar team',
+    add({ title: 'Hackathon: solve a problem in your town', subject: 'Engineering', kind: 'project', color: '#4f46e5', prize: 'The winning team presents to the Askolar team',
       summary: 'Build something that helps your town: a water filter, a solar charger, an app, a better school timetable. Share a link to your project.', details: 'Work alone or with friends (one person hands in).\nShare a link (a video, photos, a document or code) starting with https://.\nJudges look at the idea, how well it works, and how clearly you explain it.',
       starts_at: new Date(now - 2 * day).toISOString(), ends_at: new Date(now + 20 * day).toISOString() });
     add({ title: 'History and Amharic bee', subject: 'History', kind: 'quiz', color: '#0f766e', minutes: 10, summary: 'Questions about Ethiopian history and the Amharic language. Opens next week.',

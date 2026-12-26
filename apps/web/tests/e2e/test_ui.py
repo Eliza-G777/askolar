@@ -40,9 +40,8 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         # Public website
         check(not await appmode(), 'visitors see the website layout, not the app shell')
-        check(await pg.locator('#heroStats > div').count() == 4, 'the home page shows the stats band')
-        check(await pg.locator('.journey li').count() == 5, 'the home page shows the learner journey')
-        check(await pg.locator('#productCards .pcard').count() == 6, 'the home page shows six product cards')
+        check(await pg.locator('.day li a').count() == 6, 'the home page walks through a school day, one moment for each part')
+        check(await pg.locator('.chart a').count() == 6 and await pg.locator('.psr').count() == 6, 'the six parts have a tile each and a screen each on the phone')
         heads = set()
         for prod in ['studio', 'tutors', 'academy', 'challenges', 'community']:
             await go(prod, 1300)
@@ -165,6 +164,16 @@ async def main():
         await pg.click('#drawer [data-settheme=light]'); await pg.wait_for_timeout(300)
         check(await pg.evaluate("document.documentElement.dataset.theme") == 'light', 'the phone menu switches the theme')
         await pg.evaluate("STEM.closeMenu()"); await pg.wait_for_timeout(300)
+        # one button in the header for language and theme; on a phone it opens a sheet from the bottom
+        await pg.click('header .langbtn'); await pg.wait_for_timeout(400)
+        box = await pg.evaluate("(() => { const r = document.querySelector('.langmenu').getBoundingClientRect(); return [r.left, r.width, innerHeight - r.bottom]; })()")
+        check(box[0] == 0 and box[1] == 390 and abs(box[2]) <= 1, f'on a phone the language and theme panel is a sheet at the bottom {box}')
+        await pg.click('.langmenu [data-settheme=dark]'); await pg.wait_for_timeout(700)
+        check(await pg.evaluate("document.documentElement.dataset.theme") == 'dark' and await pg.locator('.langmenu [data-settheme=dark][aria-pressed=true]').count() == 1, 'the panel switches the theme and stays open')
+        await pg.click('.langmenu [data-setlang=am]'); await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("document.documentElement.lang") == 'am' and await pg.locator('.langmenu').count() == 0, 'choosing a language closes the panel')
+        await pg.click('header .langbtn'); await pg.click('.langmenu [data-setlang=en]'); await pg.wait_for_timeout(800)
+        await pg.evaluate("STEM.theme.set('light')"); await pg.wait_for_timeout(500)
         await logout()
         await go('home', 800)
         check(not await appmode(), 'after logging out the website layout comes back')

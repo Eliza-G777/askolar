@@ -222,7 +222,7 @@ const demo = s => {
     approveSchoolRequest: (id, slug, name) => run(() => { need('admin'); const r = (db().school_requests || []).find(x => x.id === id); if (!r) throw new Error('Request not found'); if (r.school_id) return r.school_id;
       slug = String(slug || '').toLowerCase().trim(); if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).');
       if (STEM.reservedSchoolNames.includes(slug)) throw new Error('That address is kept for Askolar itself. Choose another.'); if (D().schools.some(x => x.slug === slug)) throw new Error('Another school already uses that address');
-      const sc = { ...JSON.parse(JSON.stringify(SCHOOL)), id: uid(), slug, name: String(name || r.school_name).trim(), name_am: '', city: r.city || '', region: r.region || '', country: r.country || 'Ethiopia', about: '', tagline: '', color: '#7c3aed', email: r.email || '', phone: r.phone || '', status: 'active', created_at: nowISO() };
+      const sc = { ...JSON.parse(JSON.stringify(SCHOOL)), id: uid(), slug, name: String(name || r.school_name).trim(), name_am: '', city: r.city || '', region: r.region || '', country: r.country || 'Ethiopia', about: '', tagline: '', color: '#4f46e5', email: r.email || '', phone: r.phone || '', status: 'active', created_at: nowISO() };
       D().schools.push(sc); D().school_secrets[sc.id] = gen(7, 'T');
       const u = db().users.find(x => x.id === r.user_id); if (u) { u.role = 'teacher'; u.school_id = sc.id; u.independent = false; D().memberships.push({ user_id: u.id, school_id: sc.id, role: 'school_admin' });
         notify(u.id, 'school.ready', 'Your school is ready on Askolar', 'Open My school to set up your school\'s site, pages and teachers.', '#my/school'); }

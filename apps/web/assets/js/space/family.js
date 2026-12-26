@@ -33,7 +33,7 @@ P.home.space = async (el, u) => { // 3.3: My Space was a page of links that the 
   el.innerHTML = `<section class="spacehead"><span class="avatar big" style="--pc:#4338ca">${E((u.full_name || u.username || '?').split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase())}</span>
     <div><h2>${E(u.full_name || u.username)}</h2><p>${E(role)}${sc ? ' · ' + E(sc.name) : ''}${u.grade ? ' · ' + E(u.grade) : ''}</p></div></section>` + tiles([
       learner && ['#profile', 'user', 'Portfolio', 'Your projects, certificates and CV', '#4338ca'],
-      ['student', 'pending'].includes(u.role) && ['#certificates', 'award', 'Certificates', 'What you have earned', '#7c3aed'],
+      ['student', 'pending'].includes(u.role) && ['#certificates', 'award', 'Certificates', 'What you have earned', '#4f46e5'],
       ['#my/home/notifications', 'bell', 'Notifications', 'Marked work, messages and news', '#d97706'],
       u.role === 'student' && ['#my/home/family', 'users', 'My family', 'Let a parent follow your progress', '#0f766e'],
       u.role === 'parent' && ['#my/family', 'users', 'My children', 'Marks, attendance and report cards', '#0f766e'],

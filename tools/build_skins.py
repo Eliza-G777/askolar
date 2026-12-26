@@ -6,25 +6,23 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SERIF = '"Literata","Iowan Old Style",Georgia,"Noto Serif","Noto Sans Ethiopic",serif'
 DISPLAY = '"Bricolage","Noto Sans Ethiopic",var(--font)'
+# the flag's green, yellow and red, as one thread under the top bar, along the blue cards and over the footer
+FLAG = 'linear-gradient(90deg,#0a8f3c 0 33.34%,#fcd116 33.34% 66.67%,#da121a 66.67%)'
 # the woven tibeb edge of Ethiopian cotton cloth: gold diamonds with clay half-diamonds on forest green (a 20 by 5 tile)
 TIBEB = ('url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%275%27%3E%3Cpath fill=%27%23e5a62b%27 d=%27M10 0l2.5 2.5L10 5 7.5 2.5z%27/%3E'
          '%3Cpath fill=%27%23b8432e%27 d=%27M0 .5l2 2-2 2zM20 .5l-2 2 2 2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M10 1.6l.9.9-.9.9-.9-.9z%27/%3E%3C/svg%3E") 0 0/20px 5px,#0f5a3d')
 SKINS = {
- 'askolar': dict(name='Askolar', blurb='Blue ink and Meskel yellow on white, with letter tiles.', theme='#1b1f8a', serif=False, display=True, r='8px',
-   bg=('#fcfcff','#0d0e2b'), ink=('#16183b','#ecedff'), mut=('#545880','#aaaed6'), surface=('#f2f3fb','#14163a'), card=('#ffffff','#181a44'), line=('#d8daf0','#2e3170'), glass=('#ffffff','#1c1f4e'),
-   brand=('#1b1f8a','#9498ff'), brandink=('#1b1f8a','#bbbeff'), ac=('#2a2fc0','#a2a6ff'), soft=('#f6f7fd','#111333'), panel=('#ffffff','#181a44'), line2=('#e5e6f6','#282b63'),
-   yel='#ffc61a', gold='#8a6100', red='#d0342c', navy='#1b1f8a', navy2='#262bb0', hero='#2a2fc0', foot='#11134a', onyel='#16183b',
-   stripe='transparent,transparent', weave='none', warm='22,24,59', glow='42,47,192'),
+ # the main look: Classic blue (bright royal blue and gold) with the flag's thread, letter tiles and Bricolage headings
+ 'askolar': dict(name='Askolar', blurb='Classic navy blue with gold buttons and a green, yellow and red thread.', theme='#0b1b4d', serif=False, display=True, r='12px',
+   bg=('#ffffff','#0b1120'), ink=('#0f172a','#e5e9f2'), mut=('#526077','#9aa6bb'), surface=('#f5f7fb','#0f1729'), card=('#f5f7fb','#131d33'), line=('#e1e6ef','#243049'), glass=('#ffffff','#16213a'),
+   brand=('#1d4ed8','#4f7cff'), brandink=('#1d4ed8','#9db8ff'), ac=('#4f46e5','#7aa2ff'), soft=('#f6f8fc','#0d1528'), panel=('#ffffff','#111a2e'), line2=('#e6eaf2','#223049'),
+   yel='#f2b705', gold='#c99400', red='#d64535', navy='#0b1b4d', navy2='#12286b', hero='#4f46e5', foot='#0f1a33', onyel='#141a2c',
+   stripe='#0a8f3c 0 34%,#fcd116 34% 67%,#da121a 67%', weave=FLAG, warm='15,23,42', glow='37,87,214'),
  'classroom': dict(name='Classroom green', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
    bg=('#f7f6f1','#0c1310'), ink=('#15231c','#e8eee9'), mut=('#55645b','#a2b1a8'), surface=('#eeede6','#111a16'), card=('#ffffff','#151f1a'), line=('#e2e1d8','#243229'), glass=('#ffffff','#18231e'),
    brand=('#0f5a3d','#62c79a'), brandink=('#0f5a3d','#93deba'), ac=('#0f5a3d','#6fcb9e'), soft=('#f1f0ea','#101814'), panel=('#ffffff','#151f1a'), line2=('#eae9e1','#1f2b25'),
    yel='#e5a62b', gold='#a8720f', red='#b8432e', navy='#0c2a1f', navy2='#123d2c', hero='#1b7a52', foot='#0c2a1f', onyel='#1d2a22',
    stripe='#0f5a3d 0 34%,#e3a72f 34% 67%,#b5452f 67%', weave=TIBEB, warm='20,40,30', glow='227,167,47'),
- 'classic': dict(name='Classic blue', blurb='The first Askolar look: navy and blue on white, with an indigo accent.', theme='#0b1b4d', serif=False,
-   bg=('#ffffff','#0b1120'), ink=('#0f172a','#e5e9f2'), mut=('#526077','#9aa6bb'), surface=('#f5f7fb','#0f1729'), card=('#f5f7fb','#131d33'), line=('#e1e6ef','#243049'), glass=('#ffffff','#16213a'),
-   brand=('#1d4ed8','#4f7cff'), brandink=('#1d4ed8','#9db8ff'), ac=('#4f46e5','#7aa2ff'), soft=('#f6f8fc','#0d1528'), panel=('#ffffff','#111a2e'), line2=('#e6eaf2','#223049'),
-   yel='#f2b705', gold='#c99400', red='#d64535', navy='#0b1b4d', navy2='#12286b', hero='#4f46e5', foot='#0f1a33', onyel='#141a2c',
-   stripe='transparent,transparent', weave='none', warm='15,23,42', glow='37,87,214'),
  'lake': dict(name='Lake Tana', blurb='Calm teal and sand with a coral spark. Clean and scientific, no serif.', theme='#072f33', serif=False,
    bg=('#f6fbfa','#0a1517'), ink=('#14302f','#e4f0ee'), mut=('#566e6c','#9bb3b0'), surface=('#e9f3f1','#0f1d20'), card=('#eef6f4','#112428'), line=('#d3e4e1','#223a3e'), glass=('#fcfffe','#142a2e'),
    brand=('#0b6e75','#4fc3cb'), brandink=('#0b6e75','#8adde2'), ac=('#0e7c86','#5fd0d6'), soft=('#edf6f4','#0c1a1c'), panel=('#fcfffe','#102226'), line2=('#d9e9e6','#213639'),
@@ -72,7 +70,7 @@ p,li{text-wrap:pretty}
 /* the top bar's woven edge (looks without one keep a plain line) */
 header.top{border-bottom:1px solid var(--line)}
 header.top::after{content:"";display:block;height:5px;background:var(--weave);margin-bottom:-1px}
-:root[data-skin=classic] header.top::after,:root[data-skin=lake] header.top::after,:root[data-skin=askolar] header.top::after,:root:not([data-skin]) header.top::after{display:none}
+:root[data-skin=lake] header.top::after{display:none}
 /* front pages: one solid field */
 .lhero{background:var(--navy)}
 .dtop span{background:var(--brand);color:#fff}
@@ -80,7 +78,7 @@ header.top::after{content:"";display:block;height:5px;background:var(--weave);ma
 .lcta{background:var(--navy)}
 footer.site{background:var(--foot)}
 /* corners: large for the few hero blocks, medium for cards, small for controls */
-.panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.luse,.bkrow{border-radius:var(--r)}
+.panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.bkrow{border-radius:var(--r)}
 .btn{border-radius:calc(var(--r) - 4px)}
 .btn.y,.btn.on{background:var(--yel);color:var(--onyel)}
 .btn.y:hover{filter:brightness(1.06)}
@@ -93,27 +91,31 @@ footer.site{background:var(--foot)}
 .skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}''')
 # letter tiles and the home chart: every look has them
-out.append('''/* A letter tile shows the first letter of its word, so it follows the reader's language (A, አ, B) with no extra strings.
-   font-size:0 hides the rest of the word; ::first-letter needs a block box. */
-.tile{display:inline-block;flex:none;width:52px;height:52px;overflow:hidden;font-size:0;text-align:center;border-radius:calc(var(--r) - 4px);font-family:var(--font-head);background:var(--yel);color:var(--onyel)}
-.tile::first-letter{font-size:31px;line-height:52px;font-weight:800}
-.lkicker .lkicon.tile{display:inline-block;width:52px;height:52px;border:0;background:var(--yel);color:var(--onyel);border-radius:calc(var(--r) - 4px);margin-inline-end:4px}
-.chart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-.chart a{display:flex;flex-direction:column;justify-content:space-between;min-height:104px;aspect-ratio:1/1;padding:10px 12px;border-radius:var(--r);background:var(--tc);color:#fff;text-decoration:none;min-width:0}
-.chart a span{display:block;overflow:hidden;font-size:0;font-family:var(--font-head);height:clamp(48px,9vw,82px)}
-.chart a span::first-letter{font-size:clamp(44px,8.4vw,76px);line-height:1;font-weight:800}
-.chart a b{font-size:clamp(.82rem,1.5vw,1.05rem);line-height:1.2;overflow-wrap:anywhere}
-.chart a:hover{filter:brightness(1.08)}.chart a:active{transform:translateY(2px)}
-@media (max-width:720px){
-.lhero.home>.lwrap{display:flex;flex-direction:column;align-items:stretch;gap:0}
-.lhero.home .lhtext{display:contents}
-.lhero.home .lkicker{order:1}.lhero.home h1{order:2}.lhero.home .lhvis{order:3;margin:0 0 20px}.lhero.home .llead{order:4}.lhero.home .lctas{order:5}.lhero.home .ltrust{order:6}
-}''')
+out.append('''/* Tiles: a product is a block of its own colour with its drawn icon and its name. */
+.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 4px);background:var(--yel);color:var(--onyel)}
+.tile svg{width:30px;height:30px;stroke-width:1.8}
+.lkicker .lkicon.tile{width:52px;height:52px;border:0;background:var(--yel);color:var(--onyel);border-radius:calc(var(--r) - 4px);margin-inline-end:4px}
+.chartrow{padding:4px max(5vw,16px) 0}
+.chartrow+.lband{margin-top:20px}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
+.chart a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;padding:12px;border-radius:var(--r);background:var(--tc);color:#fff;text-decoration:none;min-width:0}
+.chart a svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chart a b{font-size:clamp(.82rem,1.5vw,1rem);line-height:1.2;overflow-wrap:anywhere}
+.chart a[hidden]{display:none}.chart a:hover{filter:brightness(1.08)}.chart a:active{transform:translateY(2px)}
+/* each tile rises while the phone above shows its part */
+.chart a{animation:lift 24s infinite}.chart a:nth-child(2){animation-delay:4s}.chart a:nth-child(3){animation-delay:8s}.chart a:nth-child(4){animation-delay:12s}.chart a:nth-child(5){animation-delay:16s}.chart a:nth-child(6){animation-delay:20s}
+@keyframes lift{1%,17%{transform:translateY(-7px)}19%,100%{transform:none}}
+.lhero.home:has(.psr:checked)+.chartrow a{animation:none}
+.lhero.home:has(.device:hover)+.chartrow a{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.chart a{animation:none}}
+@media (max-width:760px){.chart{grid-template-columns:repeat(3,minmax(0,1fr))}}''')
 # the Askolar look's own shapes: ink borders instead of soft shadows, a key-like main button, headings in Bricolage
 HOUSE = '''& h1,& h2,& .lsh h1,& .lsec h2,& .dhead h1,& .lhero h1{font-weight:800}
 &:not(:lang(am)) h1,&:not(:lang(am)) h2{letter-spacing:-.018em}
-& header.top{border-bottom:2px solid var(--brand)}
-& .panel,& .card,& .dstat,& .lcard,& .subcard,& .pcard,& .ftile,& .luse,& .lfeat,& .bkrow,& .tucard,& .lhcard,& .nextup,& .htile{border:1.5px solid var(--line);box-shadow:none}
+& header.top{border-bottom:0}
+& header.top::after{height:4px;margin-bottom:0}
+& footer.site{border-top:4px solid;border-image:var(--weave) 1}
+& .panel,& .card,& .dstat,& .lcard,& .subcard,& .pcard,& .ftile,& .lfeat,& .bkrow,& .tucard,& .lhcard,& .nextup,& .htile{border:1.5px solid var(--line);box-shadow:none}
 & .btn{font-weight:650}
 & .btn.y{box-shadow:0 3px 0 #b07a00}
 & .btn.y:active{transform:translateY(2px);box-shadow:0 1px 0 #b07a00}
@@ -123,7 +125,7 @@ HOUSE = '''& h1,& h2,& .lsh h1,& .lsec h2,& .dhead h1,& .lhero h1{font-weight:80
 & .htile:hover{transform:none;box-shadow:none;border-color:var(--brand)}
 & .tabbar a[aria-current=page]{color:var(--onyel);background:var(--yel);border-radius:6px}
 & .tabbar a[aria-current=page] svg{stroke:var(--onyel);background:none}
-& .lbar i,& .lfloat{display:none}
+& .lbar i{display:none}
 & .lhero.home{background:var(--bg)}
 & .lhero.home::before{display:none}
 & .lhero.home h1{color:var(--brand);font-size:clamp(40px,6.4vw,76px);line-height:.98;max-width:12ch}
@@ -137,5 +139,5 @@ out.append(HOUSE.replace('&', pre))
 (ROOT / 'apps' / 'web' / 'assets' / 'css' / 'askolar.css').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')
 import json
 (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'skins.js').write_text('/* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */\nSTEM.SKINS = ' + json.dumps(
-  {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k != 'classic' else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n', encoding='utf-8', newline='\n')
+  {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k != 'askolar' else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n', encoding='utf-8', newline='\n')
 print('skins:', ', '.join(ORDER))

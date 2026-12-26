@@ -48,7 +48,7 @@ const inSchool = () => !!STEM.state.mySchool, isSA = () => !!STEM.state.mySchool
 const inSchool2 = () => !!STEM.state.mySchool || !!(STEM.state.user && STEM.state.user.school_id);
 const isSubject = r => STEM.state.subjects.some(s => s.id === r), isLab = r => STEM.state.labs.some(l => l.id === r);
 const APPS = STEM.APPS = {
-  home: { name: 'Home', color: '#1b1f8a', icon: 'user', roles: EVERY, extra: ['space'], groups: [
+  home: { name: 'Home', color: '#1d4ed8', icon: 'user', roles: EVERY, extra: ['space'], groups: [
     { items: [it('overview', 'Home', 'home', '#dashboard', EVERY), it('notifications', 'Notifications', 'bell', '#my/home/notifications', EVERY),
       it('profile', 'Portfolio', 'user', '#profile', LEARN, { match: r => r === 'profile' || (r.startsWith('u-') && !!STEM.state.user && r === 'u-' + STEM.state.user.username) }), it('achievements', 'Certificates', 'award', '#certificates', LEARNER), it('family', 'My family', 'users', '#my/home/family', STUDENT), it('settings', 'Account settings', 'gear', '#my/home/settings', EVERY)] }] },
   // Parents: their children's report cards, attendance and classes (linked with a family code), and tutoring

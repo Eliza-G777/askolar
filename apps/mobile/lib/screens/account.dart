@@ -10,6 +10,7 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'notify_settings.dart';
+import 'preferences.dart';
 import 'waiting.dart';
 
 class AccountTab extends StatelessWidget {
@@ -55,31 +56,17 @@ class AccountTab extends StatelessWidget {
               _ProfileHeader(state: state, user: u),
             if (u != null) ...[const SizedBox(height: 12), _LinkedAccounts(state: state, me: u)],
             const SizedBox(height: 14),
-            Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _SectionTitle(icon: Icons.translate, text: state.t('language')),
-            const SizedBox(height: 10),
-            SegmentedButton<Lang>(
-              showSelectedIcon: false,
-              segments: [for (final l in Lang.values) ButtonSegment(value: l, label: Text(l.shortLabel, maxLines: 1, overflow: TextOverflow.ellipsis))],
-              selected: {state.lang},
-              onSelectionChanged: (v) => state.setLang(v.first),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                key: const Key('me-preferences'),
+                leading: const Icon(Icons.language),
+                title: Text(state.t('langTheme')),
+                subtitle: Text('${state.lang.label}, ${state.t(themeKey(state.themeMode))}'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showPreferences(context, state),
+              ),
             ),
-            ]))),
-            const SizedBox(height: 12),
-            Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _SectionTitle(icon: Icons.brightness_6_outlined, text: state.t('theme')),
-            const SizedBox(height: 10),
-            SegmentedButton<ThemeMode>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: ThemeMode.system, label: Text(state.t('themeSystem'), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                ButtonSegment(value: ThemeMode.light, label: Text(state.t('themeLight'))),
-                ButtonSegment(value: ThemeMode.dark, label: Text(state.t('themeDark'))),
-              ],
-              selected: {state.themeMode},
-              onSelectionChanged: (v) => state.setTheme(v.first),
-            ),
-            ]))),
             if (u != null || !AppConfig.live) ...[
               const SizedBox(height: 12),
               Card(

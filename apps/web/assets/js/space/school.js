@@ -6,7 +6,7 @@
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const P = STEM.appPages, add = (k, f) => { (P.school = P.school || {})[k] = f; };
 const me = () => STEM.state.user;
-const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c3aed';
+const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#4f46e5';
 const SITE = () => location.origin && location.origin !== 'null' ? location.origin.replace(/^https?:\/\//, '') : 'askolar.com';
 const siteUrl = sc => `${location.origin && location.origin !== 'null' ? location.origin : 'https://askolar.com'}/${sc.slug}`;
 const refreshSchool = async () => { await STEM.reloadMySchool(); STEM.renderNav(); };
@@ -167,7 +167,7 @@ add('overview', async el => {
     [people.some(p => p.role === 'teacher' && !p.school_admin), 'Bring in your teachers with the teacher code', '#my/school/join']];
   el.innerHTML = D.head(E(sc.name), E([sc.city, sc.region].filter(Boolean).join(', ') || 'Your school on Askolar.'), `<a class="btn ghost sm" href="#s/${E(sc.slug)}">${ico('globe')} Open the site</a>${sc.admin ? `<a class="btn y sm" href="#my/school/site">${ico('pen')} Customize</a>` : ''}`) +
     D.stats([{ label: 'Students', value: (stats || {}).students || 0, icon: 'user', href: '#my/school/people' }, { label: 'Teachers', value: (stats || {}).teachers || 0, icon: 'users', tone: '#0891b2', href: '#my/school/people' },
-      { label: 'Classes', value: (stats || {}).classes || 0, icon: 'school', tone: '#7c3aed', href: '#my/school/classes' }, { label: 'Waiting for approval', value: waiting.length, icon: 'clock', tone: waiting.length ? '#d97706' : '#16a34a', href: '#my/school/people' }]) +
+      { label: 'Classes', value: (stats || {}).classes || 0, icon: 'school', tone: '#4f46e5', href: '#my/school/classes' }, { label: 'Waiting for approval', value: waiting.length, icon: 'clock', tone: waiting.length ? '#d97706' : '#16a34a', href: '#my/school/people' }]) +
     `<div class="dgrid">${sc.admin && waiting.length ? D.panel('Teachers waiting for approval', D.rows(waiting.map(p => D.row({ href: '#my/school/people', icon: 'user', tone: '#d97706', title: p.full_name, sub: `${p.username}${p.grade ? ' · ' + p.grade : ''} · asked ${D.ago(p.created_at)}`, side: D.chip('Approve or decline', 'amber') })))) : ''}
       ${sc.admin ? D.panel('Set up your school', `<ul class="setup">${steps.map(([done, t, h]) => `<li class="${done ? 'done' : ''}">${ico(done ? 'check' : 'dot')}<a href="${h}">${E(t)}</a></li>`).join('')}</ul>`) : ''}
       ${D.panel('Your school\'s address', `<p class="saddr"><a href="#s/${E(sc.slug)}"><b>${E(SITE())}/${E(sc.slug)}</b></a></p><p class="muted">Share it with families and visitors: it shows your school\'s site, pages and notices.</p><button class="btn ghost sm cpaddr">${ico('copy')} Copy the address</button>`)}

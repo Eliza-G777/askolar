@@ -6,7 +6,7 @@
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 const P = STEM.appPages = STEM.appPages || {};
 const me = () => STEM.state.user;
-const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#7c3aed';
+const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#4f46e5';
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const place = s => [s.city, s.region].filter(Boolean).join(', ');
 const logo = (s, cls = 'slg') => s.logo && !STEM.lowData.skip(s.logo) ? `<img class="${cls}" src="${E(s.logo)}" alt="">` : `<span class="${cls} none" style="--sc:${hex(s.color)};--son:${ui.onColor(hex(s.color))}">${E((s.name || '?').trim().charAt(0))}</span>`;
@@ -15,7 +15,7 @@ const logo = (s, cls = 'slg') => s.logo && !STEM.lowData.skip(s.logo) ? `<img cl
 STEM.pages.push({
   name: 'schools', match: r => r === 'schools' ? {} : null, title: () => 'Schools',
   async render(el) {
-    el.innerHTML = ui.band('Schools on Askolar', 'Every school has its own page: notices, calendar, clubs and how to join.', '#7c3aed') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+    el.innerHTML = ui.band('Schools on Askolar', 'Every school has its own page: notices, calendar, clubs and how to join.', '#4f46e5') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const list = await safe(() => store().listSchools(), []), mine = (STEM.state.mySchool || {}).id;
     const regions = [...new Set(list.map(s => s.region).filter(Boolean))].sort();
     const card = s => `<a class="schcard${s.id === mine ? ' mine' : ''}" href="#s/${E(s.slug)}" style="--sc:${hex(s.color)}" data-q="${E([s.name, s.name_am, s.city, s.region, s.tagline].join(' ').toLowerCase())}" data-r="${E(s.region || '')}">
@@ -70,7 +70,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
   const totalDone = subjects.reduce((a, x) => a + x.d, 0), total = subjects.reduce((a, x) => a + x.n, 0);
   const todo = [
     next && `<a class="todocard big" href="#${E(next.id)}" style="--c:${subj(next.subject_id).color}"><small>${last ? 'Continue where you left off' : 'Start your next lab'}</small><b>${E(next.title)}</b><span>${E(subj(next.subject_id).name)}</span></a>`,
-    newCard && `<a class="todocard" href="#my/academy/reportcards" style="--c:#7c3aed"><small>New</small><b>Your report card is ready</b><span>${E((newCard.term || {}).name || '')}</span></a>`,
+    newCard && `<a class="todocard" href="#my/academy/reportcards" style="--c:#4f46e5"><small>New</small><b>Your report card is ready</b><span>${E((newCard.term || {}).name || '')}</span></a>`,
     ...openExams.map(e => `<a class="todocard" href="#exam-${E(e.id)}" style="--c:${subj(e.subject_id).color}"><small>Exam waiting</small><b>${E(e.title)}</b><span>${E(subj(e.subject_id).name)}${e.time_limit ? ' · ' + e.time_limit + ' min' : ''}</span></a>`),
     earnable && `<a class="todocard" href="#certificates" style="--c:#5a3fa8"><small>New certificate ready</small><b>Collect your certificate</b><span>You reached a new level</span></a>`].filter(Boolean);
   const tiles = [['#classes', 'users', 'Classes'], ['#my/academy/assignments', 'file', 'Assignments'], ['#exams', 'edit', 'Exams'], ['#my/academy/grades', 'chart', 'Grades'],

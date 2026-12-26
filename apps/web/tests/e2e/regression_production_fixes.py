@@ -12,7 +12,7 @@ async def main():
         pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
         await pg.goto(B); await pg.wait_for_timeout(1500)
         print('header install btn:', await pg.locator('header .installbtn').count(), '| footer install:', await pg.locator('footer .installlink').count(), '| setup link visible:', await pg.locator('footer .adminonly').is_visible())
-        await pg.click('.themebtn'); await pg.wait_for_timeout(100); cls=await pg.evaluate("document.documentElement.className"); await pg.wait_for_timeout(600)
+        await pg.click('header .langbtn'); await pg.click('.langmenu [data-settheme=dark]'); await pg.wait_for_timeout(100); cls=await pg.evaluate("document.documentElement.className"); await pg.wait_for_timeout(600)
         print('theme during:', cls, '| after:', await pg.evaluate("document.documentElement.dataset.theme"), await pg.evaluate("document.documentElement.className"))
         await pg.reload(); print('theme on reload (before scripts):', await pg.evaluate("document.documentElement.dataset.theme"))
         # admin sees setup link

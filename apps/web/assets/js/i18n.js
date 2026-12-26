@@ -59,7 +59,7 @@ const obs = new MutationObserver(ms => { if (lang === 'en') return; ms.forEach(m
 const label = () => (LANGS.find(x => x[0] === lang) || LANGS[0]);
 const GLOBE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
 const paintButtons = () => {
-  document.querySelectorAll('.langbtn').forEach(b => { b.innerHTML = GLOBE + `<span>${label()[2]}</span>`; b.setAttribute('aria-label', 'Language: ' + label()[1]); b.setAttribute('aria-haspopup', 'true'); });
+  document.querySelectorAll('.langbtn').forEach(b => { b.innerHTML = GLOBE + `<span>${label()[2]}</span>`; b.setAttribute('aria-label', 'Language and theme: ' + label()[1]); b.setAttribute('aria-haspopup', 'true'); });
   document.querySelectorAll('[data-setlang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setlang === lang)));
 };
 // In the built site the two dictionaries are separate files, fetched only for a language in use (tools/build-web.mjs sets
@@ -99,56 +99,48 @@ STEM.i18n = {
   dict: AM,
   dicts: DICTS
 };
-// The language menu: one list for the header button, the phone menu and settings
+// Language and theme in one panel, opened from the header: a small card on computers, a sheet from the bottom on phones
 const langMenu = btn => {
   const old = document.querySelector('.langmenu'); if (old) { old.remove(); if (old.__for === btn) return; }
-  const m = document.createElement('div'); m.className = 'langmenu'; m.setAttribute('role', 'menu'); m.setAttribute('data-noi18n', ''); m.__for = btn;
-  m.innerHTML = LANGS.map(([k, n]) => `<button type="button" role="menuitemradio" aria-checked="${k === lang}" data-setlang="${k}" lang="${k}">${n}${k === lang ? ' <span aria-hidden="true">✓</span>' : ''}</button>`).join('');
+  const m = document.createElement('div'); m.className = 'langmenu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Language'); m.__for = btn;
+  m.innerHTML = `<p>Language</p><div class="lmlist" data-noi18n>${LANGS.map(([k, n, s]) => `<button type="button" data-setlang="${k}" lang="${k}" aria-pressed="${k === lang}"><i aria-hidden="true">${s}</i>${n}</button>`).join('')}</div><p>Theme</p><div class="seg">${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(([k, n]) => `<button type="button" data-settheme="${k}" aria-pressed="${k === theme}">${n}</button>`).join('')}</div>`;
   document.body.appendChild(m);
-  const r = btn.getBoundingClientRect();
-  m.style.top = (r.bottom + 6 + window.scrollY) + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
-  const f = m.querySelector('[aria-checked=true]') || m.firstChild; f.focus();
+  if (innerWidth > 760) { const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6 + window.scrollY) + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px'; }
+  m.querySelector('[aria-pressed=true]').focus();
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.querySelector('.langmenu'); if (m) m.remove(); } });
 
 /* ---------- Day / night mode ---------- */
-const SUN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const MOON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>';
 let theme = 'auto';
 try { theme = localStorage.getItem('dscTheme') || 'auto'; } catch (e) {}
 const applyTheme = () => { STEM.themeDirty = true;
   const root = document.documentElement;
   if (theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', theme);
-  const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('.themebtn').forEach(b => { b.innerHTML = dark ? SUN : MOON; b.title = dark ? 'Switch to day mode' : 'Switch to night mode'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(dark)); });
   document.querySelectorAll('[data-settheme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.settheme === theme)));
 };
 STEM.theme = {
-  // A gentle cross-fade between day and night. Browsers with View Transitions fade the whole page as one picture
-  // (smooth even on slow phones); others fade colours for a moment. Nothing moves when "reduce motion" is on.
-  toggle() {
-    const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); theme = dark ? 'light' : 'dark';
+  apply: applyTheme,
+  // Light, dark, or follow the device ("auto"), with a gentle cross-fade. Browsers with View Transitions fade the whole page
+  // as one picture (smooth even on slow phones); others fade colours for a moment. Nothing moves with "reduce motion".
+  set(t) {
+    theme = ['light', 'dark', 'auto'].includes(t) ? t : 'auto';
     try { localStorage.setItem('dscTheme', theme); } catch (e) {}
-    const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still) return applyTheme();
+    const root = document.documentElement;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return applyTheme();
     if (document.startViewTransition) { root.classList.add('vt-theme'); const vt = document.startViewTransition(() => applyTheme()); vt.finished.finally(() => root.classList.remove('vt-theme')); return; }
     root.classList.add('theme-anim'); applyTheme(); clearTimeout(STEM._themeT); STEM._themeT = setTimeout(() => root.classList.remove('theme-anim'), 450);
   },
-  apply: applyTheme,
-  // Light, dark, or follow the device ("auto")
-  set(t) { theme = ['light', 'dark', 'auto'].includes(t) ? t : 'auto'; try { localStorage.setItem('dscTheme', theme); } catch (e) {} applyTheme(); },
   get mode() { return theme; }
 };
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-/* The two buttons work on their own, even before the rest of the site has loaded. */
+/* The header button and the choices work on their own, even before the rest of the site has loaded. */
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('.themebtn, .langbtn, [data-setlang], [data-settheme]');
+  const t = e.target.closest && e.target.closest('.langbtn, [data-setlang], [data-settheme]');
   if (!t) { const m = document.querySelector('.langmenu'); if (m && !e.target.closest('.langmenu')) m.remove(); return; }
   e.preventDefault();
-  if (t.classList.contains('themebtn')) STEM.theme.toggle();
-  else if (t.dataset.settheme) STEM.theme.set(t.dataset.settheme);
+  if (t.dataset.settheme) STEM.theme.set(t.dataset.settheme);
   else if (t.dataset.setlang) { const m = document.querySelector('.langmenu'); if (m) m.remove(); STEM.i18n.set(t.dataset.setlang); if (t.closest('.dash')) STEM.route({ keepScroll: true }); }
   else langMenu(t);
 });

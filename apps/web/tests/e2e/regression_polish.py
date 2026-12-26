@@ -44,10 +44,13 @@ async def main():
             await fresh()
             if lang != 'en':
                 await pg.evaluate(f"STEM.i18n.set('{lang}')"); await pg.wait_for_timeout(300)
-            cards = await pg.evaluate(PROBE, await pg.evaluate_handle("document.getElementById('productCards')"))
+            # the home page no longer lists the product cards (they are on each product's page): draw the same six here
+            await pg.evaluate("() => { let b = document.getElementById('cardProbe'); if (!b) { b = document.createElement('div'); b.id = 'cardProbe'; b.className = 'pcards'; document.body.appendChild(b); } b.innerHTML = STEM.productCards(); }")
+            await pg.wait_for_timeout(200)
+            cards = await pg.evaluate(PROBE, await pg.evaluate_handle("document.getElementById('cardProbe')"))
             check(len(cards) == 6 and not bad_icons(cards), f'{name}: the six product cards each draw an icon (bad: {bad_icons(cards)})')
             check(len({c['d'] for c in cards}) == 6, f'{name}: the six product cards use six different icons')
-            labels = await pg.evaluate("[...document.querySelectorAll('#productCards .pcard b')].map(b => b.innerText.trim())")
+            labels = await pg.evaluate("[...document.querySelectorAll('#cardProbe .pcard b')].map(b => b.innerText.trim())")
             check(len(labels) == 6 and all(labels), f'{name}: every product card has a label {labels}')
             for who, role in ((None, 'guest'), (('abebe', 'student123'), 'student'), (('teacher', 'teacher123'), 'teacher'), (('mekdes', 'tutor123'), 'tutor'), (('elizabeth', 'admin123'), 'admin')):
                 if who: await as_(*who)

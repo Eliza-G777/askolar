@@ -3,8 +3,8 @@ enum Lang { en, am, om }
 
 extension LangInfo on Lang {
   String get label => switch (this) { Lang.en => 'English', Lang.am => 'አማርኛ', Lang.om => 'Afaan Oromoo' };
-  /// A short name for tight places such as the language switch.
-  String get shortLabel => switch (this) { Lang.en => 'English', Lang.am => 'አማርኛ', Lang.om => 'Oromoo' };
+  /// Two letters for the chip beside each language.
+  String get code => switch (this) { Lang.en => 'EN', Lang.am => 'አማ', Lang.om => 'OM' };
 }
 
 const Map<String, Map<Lang, String>> _t = {
@@ -168,6 +168,7 @@ const Map<String, Map<Lang, String>> _t = {
   'signedInAs': {Lang.en: 'Signed in as', Lang.am: 'የገቡት እንደ', Lang.om: 'Akka seentetti'},
   'language': {Lang.en: 'Language', Lang.am: 'ቋንቋ', Lang.om: 'Afaan'},
   'theme': {Lang.en: 'Theme', Lang.am: 'ገጽታ', Lang.om: 'Bifa'},
+  'langTheme': {Lang.en: 'Language and theme', Lang.am: 'ቋንቋ እና ገጽታ', Lang.om: 'Afaan fi bifa'},
   'themeSystem': {Lang.en: 'Auto', Lang.am: 'ራስ-ሰር', Lang.om: 'Ofumaan'},
   'themeLight': {Lang.en: 'Light', Lang.am: 'ብርሃን', Lang.om: 'Ifa'},
   'themeDark': {Lang.en: 'Dark', Lang.am: 'ጨለማ', Lang.om: 'Dukkana'},

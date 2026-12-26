@@ -352,5 +352,47 @@ Object.assign(STEM.i18n.dict, {
   'What you paid for your children\'s tutor courses and sessions.': 'ለልጆችዎ የአስጠኚ ኮርሶችና ክፍለ ጊዜዎች የከፈሉት።',
   'What was paid for your tutor courses and sessions.': 'ለአስጠኚ ኮርሶችዎና ክፍለ ጊዜዎችዎ የተከፈለው።',
 });
+Object.assign(STEM.i18n.dict, {
+  // the phone on the home page
+  'Your next session': 'ቀጣዩ ክፍለ ጊዜህ',
+  'Saturday at 10:00': 'ቅዳሜ 10:00',
+  'Physics · Mechanics': 'ፊዚክስ · መካኒክስ',
+  '68% · keep going': '68% · ቀጥልበት',
+  'Maths': 'ሒሳብ',
+  'Challenge': 'ተግዳሮት',
+  'Find g with a pendulum': 'በፔንዱለም g ን ፈልግ',
+  'Ohm’s law · 12 min': 'የኦም ሕግ · 12 ደቂቃ',
+  'Physics · Explorer': 'ፊዚክስ · አሳሽ',
+  'Grade 10 A · due Friday': '10ኛ ክፍል A · እስከ ዓርብ',
+  'Lecture at 10:00': 'ትምህርት በ10:00',
+  'Exam on Monday': 'ፈተና ሰኞ',
+  '✓ Checked tutor': '✓ የተረጋገጠ አስጠኚ',
+  'Chemistry · online or at home': 'ኬሚስትሪ · በኢንተርኔት ወይም ቤት',
+  'Ask for a session': 'ክፍለ ጊዜ ጠይቅ',
+  'Class leaderboard': 'የክፍል ደረጃ',
+  'Attendance this week': 'የዚህ ሳምንት መገኘት',
+  'Report card is ready': 'የውጤት ካርድ ደርሷል',
+  'Notice from school': 'የትምህርት ቤት ማስታወቂያ',
+  'Parents’ day on Friday': 'የወላጆች ቀን ዓርብ',
+  'Books and past exams': 'መጻሕፍትና ያለፉ ፈተናዎች',
+});
+Object.assign(STEM.i18n.dict, {
+  // the school day on the home page
+  'Checked tutors': 'የተረጋገጡ አስጠኚዎች',
+  'A day with Askolar': 'አንድ ቀን ከአስኮላር ጋር',
+  'One account follows a student from the morning register to the evening’s reading.': 'አንድ መለያ ተማሪውን ከጠዋቱ ስም ጥሪ እስከ ማታው ንባብ ይከተላል።',
+  '8:00 in the morning': 'ጠዋት 2:00',
+  '9:30 in the morning': 'ጠዋት 3:30',
+  '11:00 before noon': 'ረፋድ 5:00',
+  '3:00 in the afternoon': 'ከሰዓት 9:00',
+  '5:00 in the afternoon': 'ከሰዓት 11:00',
+  '8:00 at night': 'ማታ 2:00',
+  'The register is taken, and a parent can see it the same day.': 'ስም ይጠራል፤ ወላጅም በዚያው ቀን ማየት ይችላል።',
+  'Today’s lecture, with room under it to ask a question.': 'የዛሬው ትምህርት፤ ከሥሩ ጥያቄ መጠየቅ ይቻላል።',
+  'Swing a pendulum, change its length and measure g.': 'ፔንዱለሙን አወዛውዝ፣ ርዝመቱን ቀይር፣ g ን ለካ።',
+  'The team opens this week’s challenge together.': 'ቡድኑ የሳምንቱን ተግዳሮት በአንድነት ይከፍታል።',
+  'A checked tutor, online or at home. Under 18, a parent agrees first.': 'የተረጋገጠ አስጠኚ፣ በኢንተርኔት ወይም ቤት። ከ18 ዓመት በታች ከሆነ መጀመሪያ ወላጅ ይፈቅዳል።',
+  'Textbooks and past national exams, sorted by grade and subject.': 'የመማሪያ መጻሕፍትና ያለፉ ብሔራዊ ፈተናዎች፣ በክፍልና በትምህርት ዓይነት ተደርድረዋል።',
+});
 STEM.AM_PATTERNS.push([/^(\d+) minutes$/, '$1 ደቂቃ'], [/^Did you pay ([\d.,]+) birr to (.+)\? The tutor will be asked to confirm\.$/, '$1 ብር ለ$2 ከፍለዋል? አስጠኚው እንዲያረጋግጡ ይጠየቃሉ።'], [/^Did you give ([\d.,]+) birr back to the family\?$/, '$1 ብር ለቤተሰቡ መልሰዋል?']);
 })();

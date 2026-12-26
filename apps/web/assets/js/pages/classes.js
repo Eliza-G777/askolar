@@ -250,7 +250,7 @@ async function workDialog(classId) {
 const ACCOUNT_KINDS = {
   student:  { icon: 'user', title: 'I am a student', line: 'Join your class with a code, or learn on your own with the labs, projects and challenges.', tone: '#2563eb' },
   educator: { icon: 'pen', title: 'I teach on my own', line: 'An independent teacher or tutor: make your own classes, courses and exams, and invite your students.', tone: '#059669' },
-  teacher:  { icon: 'school', title: 'I teach at a school on Askolar', line: 'Your school already uses Askolar. Use the school teacher code, or wait for approval.', tone: '#7c3aed' },
+  teacher:  { icon: 'school', title: 'I teach at a school on Askolar', line: 'Your school already uses Askolar. Use the school teacher code, or wait for approval.', tone: '#4f46e5' },
   school:   { icon: 'users', title: 'We are a school', line: 'Bring Askolar to your whole school. Tell us about your school and we will set it up with you.', tone: '#e11d48' },
   tutor:    { icon: 'star', title: 'I tutor', line: 'Offer lessons online or at home. The Askolar team checks your ID and a reference, then families can find you.', tone: '#0891b2' },
   parent:   { icon: 'home', title: 'I am a parent', line: 'Find a checked tutor for your child, and follow their learning.', tone: '#d97706' }

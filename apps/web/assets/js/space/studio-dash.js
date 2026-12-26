@@ -85,7 +85,7 @@ const teacherOverview = async (el, u) => {
   const classes = await safe(() => store().listClasses(), []), mine = classes.filter(c => !u || c.owner_id === u.id || ui.isSchoolStaff());
   const labs = pub(), subs = subjects();
   el.innerHTML = D.head('Labs for teachers', 'Use the labs in class, assign them to your classes, and set challenges in any lab.', '<a class="btn y sm" href="#my/labs/teach">' + ico('plus') + ' Assign a lab</a>') +
-    D.stats([{ label: 'Labs ready to use', value: labs.length, icon: 'flask', href: '#my/labs/labs' }, { label: 'Subjects', value: subs.length, icon: 'layers', tone: '#7c3aed', href: '#my/labs/subjects' },
+    D.stats([{ label: 'Labs ready to use', value: labs.length, icon: 'flask', href: '#my/labs/labs' }, { label: 'Subjects', value: subs.length, icon: 'layers', tone: '#4f46e5', href: '#my/labs/subjects' },
       { label: 'Project studios', value: STEM.STUDIOS.filter(x => labs.some(l => l.id === x.id)).length, icon: 'cube', tone: '#0891b2', href: '#my/labs/studios' }, { label: 'Your classes', value: mine.length, icon: 'users', tone: '#059669', href: '#classes' }]) +
     `<section class="ssec"><div class="ssh"><h3>Subjects</h3><a href="#my/labs/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, {}, true)}</section>` +
     `<div class="dgrid2">${D.panel('In class', `<ul class="checks"><li>Open any lab on the projector: it works full screen and offline.</li><li><b>Assign a lab</b> to a class: it appears in the class's classwork.</li><li>Set a <b>challenge</b> in a lab: a value to find, a mission or a lab report.</li><li>Students' lab reports come to you for marking.</li></ul>`)}
@@ -153,7 +153,7 @@ add('subjects', async el => {
 /* ---------- Projects: create and templates ---------- */
 // [label, studio lab, colour, icon] by project kind
 const KIND = { circuit: ['Circuit design', 'circuit-studio', '#d97706', 'spark'], cad: ['3D part (CAD)', 'cad-studio', '#2563eb', 'cube'], molecule: ['Chemistry builder', 'molecule-studio', '#dc2626', 'flask'],
-  dissection: ['Dissection notes', 'dissection-lab', '#16a34a', 'users'], math: ['Calculus work', 'math-studio', '#7c3aed', 'chart'], other: ['Project', '', '#64748b', 'folder'] };
+  dissection: ['Dissection notes', 'dissection-lab', '#16a34a', 'users'], math: ['Calculus work', 'math-studio', '#4f46e5', 'chart'], other: ['Project', '', '#64748b', 'folder'] };
 STEM.PROJECT_KINDS = KIND;
 // Real starting projects: a brief (goal, steps, what "done" looks like) and, where the studio allows, a starting setup
 const box = (name, x, y, z, w, d, h, color = '#7c93b8', op = 'add') => ({ type: 'box', op, x, y, z, w, d, h, rot: 0, color, name });

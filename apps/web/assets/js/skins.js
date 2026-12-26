@@ -2,14 +2,14 @@
 STEM.SKINS = {
  "askolar": {
   "name": "Askolar",
-  "line": "Blue ink and Meskel yellow on white, with letter tiles.",
-  "theme": "#1b1f8a",
+  "line": "Classic navy blue with gold buttons and a green, yellow and red thread.",
+  "theme": "#0b1b4d",
   "swatch": [
-   "#1b1f8a",
-   "#ffc61a",
-   "#1b1f8a",
-   "#d0342c",
-   "#fcfcff"
+   "#1d4ed8",
+   "#f2b705",
+   "#0b1b4d",
+   "#4f46e5",
+   "#ffffff"
   ]
  },
  "classroom": {
@@ -22,18 +22,6 @@ STEM.SKINS = {
    "#0c2a1f",
    "#b8432e",
    "#f7f6f1"
-  ]
- },
- "classic": {
-  "name": "Classic blue",
-  "line": "The first Askolar look: navy and blue on white, with an indigo accent.",
-  "theme": "#0b1b4d",
-  "swatch": [
-   "#1d4ed8",
-   "#f2b705",
-   "#0b1b4d",
-   "#4f46e5",
-   "#ffffff"
   ]
  },
  "lake": {

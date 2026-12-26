@@ -31,6 +31,9 @@ STEM.productCards = (skip = '') => STEM.products.visible().filter(p => p.id !== 
   <a class="pcard" href="${STEM.products.pub(p.id)}" style="--pc:${p.color}">${icon(p.id)}<span class="pctext"><b>${E(pname(p))}</b><small lang="am">${E(p.am)}</small><span>${E(p.line)}</span></span>${soon(p.id)}</a>`).join('');
 STEM.renderHomeProducts = () => {
   const box = document.getElementById('productCards'); if (box) box.innerHTML = STEM.productCards();
+  // the home tiles and the day are written in the page: a product switched off leaves them too
+  const part = { '#schools': 'school', '#learn': 'academy', '#labs': 'studio', '#competitions': 'challenges', '#tutors': 'tutors' };
+  document.querySelectorAll('.chart a, .day a').forEach(a => { const id = part[a.getAttribute('href')]; if (id) (a.closest('li') || a).hidden = STEM.products.state(id) === 'off'; });
   const f = document.getElementById('fProducts'); if (f) f.innerHTML = STEM.products.visible().map(p => `<li><a href="${STEM.products.pub(p.id)}">${E(p.name)}</a></li>`).join('');
 };
 
@@ -109,7 +112,7 @@ page('projects', async (el, p) => {
 });
 
 /* ---------- Academy ---------- */
-const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#7c3aed'}">${s.logo && !STEM.lowData.skip(s.logo) ? `<img class="slogo" src="${E(s.logo)}" alt="">` : icon('academy')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
+const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#4f46e5'}">${s.logo && !STEM.lowData.skip(s.logo) ? `<img class="slogo" src="${E(s.logo)}" alt="">` : icon('academy')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
   const u = me(), staff = ui.isStaff();
   el.innerHTML = hero(p, 'Each school has its own space for classes, courses, assignments, exams and notices. Teachers see their classes; students see their own work.') +

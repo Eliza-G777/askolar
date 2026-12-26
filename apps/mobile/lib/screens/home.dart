@@ -62,33 +62,34 @@ class HomeTab extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           NextUpCard(state: state, open: open),
-          _Door(word: state.t('labs'), title: state.t('openLabs'), body: state.t('labsDesc'), color: kLabs, onTap: () => go('labs')),
+          _Door(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), color: kLabs, onTap: () => go('labs')),
           switch (u?.role) {
-            'parent' => _Door(word: state.t('family'), title: state.t('openFamily'), body: state.t('familyDesc'), color: kLabs, onTap: () => go('family')),
-            'tutor' => _Door(word: state.t('tutors'), title: state.t('openTutoring'), body: state.t('tutoringDesc'), color: kTutors, onTap: () => go('requests')),
-            'teacher' || 'educator' when u!.schoolAdmin => _Door(word: state.t('schools'), title: state.t('openSchoolWork'), body: state.t('schoolWorkDesc'), color: kSchools, onTap: () => go('people')),
-            'teacher' || 'educator' => _Door(word: state.t('classes'), title: state.t('openTeach'), body: state.t('teachDesc'), color: kLearn, onTap: () => go('classes')),
-            _ => _Door(word: state.t('learn'), title: state.t('openLearn'), body: state.t('learnDesc'), color: kLearn, onTap: () => go('learn')),
+            'parent' => _Door(icon: Icons.family_restroom, title: state.t('openFamily'), body: state.t('familyDesc'), color: kLabs, onTap: () => go('family')),
+            'tutor' => _Door(icon: Icons.inbox, title: state.t('openTutoring'), body: state.t('tutoringDesc'), color: kTutors, onTap: () => go('requests')),
+            'teacher' || 'educator' when u!.schoolAdmin => _Door(icon: Icons.account_balance, title: state.t('openSchoolWork'), body: state.t('schoolWorkDesc'), color: kSchools, onTap: () => go('people')),
+            'teacher' || 'educator' => _Door(icon: Icons.fact_check, title: state.t('openTeach'), body: state.t('teachDesc'), color: kLearn, onTap: () => go('classes')),
+            _ => _Door(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), color: kLearn, onTap: () => go('learn')),
           },
           _Pair(
-            left: _Tile(title: state.t('tutors'), body: state.t('tutorsDesc'), color: kTutors, onTap: () => open('#my/tutors', state.t('tutors'))),
-            right: _Tile(title: state.t('compete'), body: state.t('competeDesc'), color: kCompete, onTap: openCompete),
+            left: _Tile(icon: Icons.person_search, title: state.t('tutors'), body: state.t('tutorsDesc'), color: kTutors, onTap: () => open('#my/tutors', state.t('tutors'))),
+            right: _Tile(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), color: kCompete, onTap: openCompete),
           ),
           _Pair(
-            left: _Tile(title: state.t('schools'), body: state.t('schoolsDesc'), color: kSchools, onTap: () => open('#my/school', state.t('schools'))),
-            right: _Tile(title: state.t('explore'), body: state.t('exploreDesc'), color: kBooks, onTap: () => open('#my/community', state.t('explore'))),
+            left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), color: kSchools, onTap: () => open('#my/school', state.t('schools'))),
+            right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), color: kBooks, onTap: () => open('#my/community', state.t('explore'))),
           ),
-          _Door(word: state.t('books'), title: state.t('openBooks'), body: state.t('booksDesc'), color: kBooks, onTap: () => go('books')),
+          _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), color: kBooks, onTap: () => go('books')),
         ]);
       },
     );
   }
 }
 
-/// A main place as one row: its letter tile, its name and a short line about it (the "Next up" rows above keep the chevron).
+/// A main place as one row: its icon tile, its name and a short line about it (the "Next up" rows above keep the chevron).
 class _Door extends StatelessWidget {
-  const _Door({required this.word, required this.title, required this.body, required this.color, required this.onTap});
-  final String word, title, body;
+  const _Door({required this.icon, required this.title, required this.body, required this.color, required this.onTap});
+  final IconData icon;
+  final String title, body;
   final Color color;
   final VoidCallback onTap;
   @override
@@ -102,7 +103,7 @@ class _Door extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
           child: Row(children: [
-            LetterTile(word, color: color, size: 56),
+            IconTile(icon, color: color, size: 56),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
@@ -130,7 +131,8 @@ class _Pair extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.title, required this.body, required this.color, required this.onTap});
+  const _Tile({required this.icon, required this.title, required this.body, required this.color, required this.onTap});
+  final IconData icon;
   final String title, body;
   final Color color;
   final VoidCallback onTap;
@@ -145,7 +147,7 @@ class _Tile extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            LetterTile(title, color: color, size: 56),
+            IconTile(icon, color: color, size: 56),
             const SizedBox(height: 12),
             Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 3),

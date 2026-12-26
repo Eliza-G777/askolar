@@ -4,12 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
-**A new look: blue ink, Meskel yellow and letter tiles (website and phone app, no database change).**
-- The default look is now white with blue-ink headings (Bricolage Grotesque), a yellow main button and ink borders instead of soft shadows. The product colours are brighter.
-- Letter tiles, like a Fidel chart, stand for each part: they show the first letter of its name in the reader's language (L, ቤ, B). The home page has six large ones in place of the phone mock-up; the app's home uses them too.
-- New logo, website icons and app icons (the app had Flutter's default icon).
-- The old green look is still there as "Classroom green" in Administration → Site and branding, with Classic blue, Lake Tana and Sunrise.
-- Also: the home page's main paragraph was not translated into Amharic; it is now.
+**A clearer Askolar look in Classic blue, and one button for language and theme (website and phone app, no database change).**
+- The default look is Classic navy blue with gold buttons and Bricolage headings. A thin green, yellow and red thread, the flag's colours, runs under the top bar, along the navy cards and over the footer. Pink is gone: red alerts sit on apricot, demo labels are gold, and the purple product and tile colours are slate. Each product has a tile in its own colour with a drawn icon; and the app's home uses the same colours.
+- The phone on the home page now plays through all six parts of Askolar, each screen in its own colour: the pendulum swings, a class leaderboard shows first names and initials, a report card arrives. Its bottom bar switches screens, the matching tile below rises with it, and a faint fidel chart sits behind it. It uses no script, stops while you point at it, and stays still for people who ask for less motion.
+- The home page says each thing once. The four-number strip, the six product cards and the five-step journey are replaced by "A day with Askolar": six moments from the morning register to evening reading, on a green, yellow and red thread, with Ethiopian clock times in Amharic and Afaan Oromoo. The small name above the headline is gone, "Who it is for" is four plain lists, and tutors are no longer marked "coming soon".
+- One "language and theme" button in the top bar, on phones too: a small panel on computers and a sheet from the bottom on phones, with each language written in itself and Light, Dark or Auto. It replaces the separate day and night button; on phones, language was only inside a menu.
+- The app has the same sheet on its top bar; Me has one row that opens it. Its icon is now the website's navy "A" (it had Flutter's default icon).
+- "Classroom green", Lake Tana and Sunrise can still be chosen in Administration → Site and branding. The separate "Classic blue" choice is gone because it is now the main look; a site that had chosen it gets the main look.
+- Also: the home page's main paragraph was not translated into Amharic, and the school admin's home tiles ran off a 360 px screen in Afaan Oromoo; both are fixed.
 
 **Telegram notices, switched off (run `supabase/migrations/20270117150000_askolar_telegram.sql`).** The database side and the bot (`backend/supabase/functions/telegram/`): a person links their own private chat with a one-time code, gets the notices they get on their phone, and can stop it. The settings button follows. Nothing is sent until you create a bot and turn it on.
 

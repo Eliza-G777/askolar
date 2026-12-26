@@ -7,7 +7,6 @@ import '../bar.dart';
 import '../brand.dart';
 import '../config.dart';
 import '../handoff.dart';
-import '../i18n.dart';
 import '../routes.dart';
 import '../share.dart';
 import '../services.dart';
@@ -22,6 +21,7 @@ import 'fees.dart';
 import 'family_school.dart';
 import 'learn.dart';
 import 'notices.dart';
+import 'preferences.dart';
 import 'school_notices.dart';
 import 'school_people.dart';
 import 'school_reports.dart';
@@ -499,13 +499,14 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
   final void Function(BuildContext button)? onShare;
 
   @override
-  Size get preferredSize => const Size.fromHeight(52);
+  Size get preferredSize => const Size.fromHeight(56);
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     return AppBar(
       toolbarHeight: 52,
+      bottom: const PreferredSize(preferredSize: Size.fromHeight(4), child: FlagThread()),
       automaticallyImplyLeading: false,
       titleSpacing: 14,
       title: Row(children: [
@@ -518,12 +519,7 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
           Builder(builder: (bc) => IconButton(key: const Key('share-page'), tooltip: state.t('shareLabel'), icon: const Icon(Icons.ios_share), onPressed: () => onShare!(bc))),
         IconButton(key: const Key('open-search'), tooltip: state.t('search'), icon: const Icon(Icons.search), onPressed: openSearch),
         if (notices != null) NoticeBell(key: ValueKey('bell-${state.user?.id}'), state: state, source: notices!, onOpen: openNotices),
-        PopupMenuButton<Lang>(
-          tooltip: state.t('language'),
-          icon: const Icon(Icons.translate),
-          onSelected: state.setLang,
-          itemBuilder: (_) => [for (final l in Lang.values) CheckedPopupMenuItem(value: l, checked: l == state.lang, child: Text(l.label))],
-        ),
+        IconButton(key: const Key('open-preferences'), tooltip: state.t('langTheme'), icon: const Icon(Icons.language), onPressed: () => showPreferences(context, state)),
       ],
     );
   }

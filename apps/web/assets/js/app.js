@@ -47,7 +47,7 @@ STEM.renderNav = () => {
   const labs = $('#nav .navdd[data-p="studio"] .ddmenu'); if (labs) STEM.labsMenu.wire(labs, u);
   requestAnimationFrame(STEM.fitNav);
   // the school the person belongs to, next to their name (students: their school portal)
-  const sc = u && STEM.state.mySchool, scol = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#7c3aed';
+  const sc = u && STEM.state.mySchool, scol = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#4f46e5';
   const first = u ? (u.full_name || u.username).split(' ')[0] : '', inits = u ? (u.full_name || u.username || '?').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase() : '';
   const profile = !u ? '' : u.role === 'tutor' ? '#my/tutors/profile' : u.role === 'parent' ? '#my/home/settings' : '#profile';
   const dark = STEM.theme && STEM.theme.mode === 'dark';

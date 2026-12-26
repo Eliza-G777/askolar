@@ -33,7 +33,7 @@ async def main():
         check(await pg.title() == 'Askolar', 'the site is called Askolar')
         nav = (await pg.inner_text('#nav')).replace('\n', ' ')
         check(all(w in nav for w in ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'More']) and 'Studio' not in nav and 'Askolar' not in nav, 'the top menu lists the products: Labs, Learn, Tutors, Compete, Schools, More')
-        check(await pg.locator('#productCards .pcard').count() == 6, 'the home page shows six product cards')
+        check(await pg.locator('.chart a').count() == 6 and await pg.locator('.day li a').count() == 6, 'the home page shows all six parts, as tiles and through the day')
         check(await pg.locator('#labCards .lab').count() >= 5, 'the home page still shows the Studio subjects')
         check(await pg.locator('#bellBtn .bell').count() == 0, 'no bell for visitors')
 

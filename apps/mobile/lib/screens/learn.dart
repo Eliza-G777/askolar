@@ -875,7 +875,7 @@ class _LectureSheetState extends State<_LectureSheet> {
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SheetHeader(icon: Icons.menu_book_outlined, color: const Color(0xFF2A2FC0), title: l.title, subtitle: l.course),
+          SheetHeader(icon: Icons.menu_book_outlined, color: kLearn, title: l.title, subtitle: l.course),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 6, children: [
             if (l.at != null) Chip(label: Text(_when(l.at))),
@@ -943,7 +943,7 @@ class SchoolEventCard extends StatelessWidget {
 Color _kindColor(ColorScheme cs, String kind) => switch (kind) {
       'holiday' => const Color(0xFF2E7D4F),
       'exam' => const Color(0xFFB5452F),
-      'meeting' => const Color(0xFF2A2FC0),
+      'meeting' => kLearn,
       'term' => const Color(0xFFB07A10),
       _ => cs.primary,
     };
