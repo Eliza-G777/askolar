@@ -7,8 +7,9 @@ import '../rules.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote, SchoolEventCard;
+import 'sessions.dart' show shortDate;
 
-String _short(DateTime d) => '${d.day}/${d.month}/${d.year}';
+String _short(DateTime d) => shortDate(d);
 
 /// A parent's School place: the notices and coming events of the linked children's schools.
 class SchoolTab extends StatefulWidget {

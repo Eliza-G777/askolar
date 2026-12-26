@@ -7,8 +7,9 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show AttendanceRow, AttendanceSummaryCard, EmptyNote, ReportSheet, ReportTile, percentColor;
+import 'sessions.dart' show shortDate;
 
-String _short(DateTime d) => '${d.day}/${d.month}/${d.year}';
+String _short(DateTime d) => shortDate(d);
 
 /// The parent's dashboard: the children, and for each child attendance, report cards, classes and exams.
 class FamilyTab extends StatefulWidget {
@@ -165,7 +166,7 @@ class _PaymentsPageState extends State<PaymentsPage> {
                       Text(p.amount, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     ]),
                     const SizedBox(height: 4),
-                    Text([p.student, s.t(_way[p.way] ?? 'payDirect'), if (p.at != null) '${p.at!.day}/${p.at!.month}/${p.at!.year}'].where((x) => x.isNotEmpty).join(' · '),
+                    Text([p.student, s.t(_way[p.way] ?? 'payDirect'), if (p.at != null) shortDate(p.at!)].where((x) => x.isNotEmpty).join(' · '),
                         style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                     const SizedBox(height: 6),
                     Text(s.t(_status[p.status] ?? 'payWaiting'), style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: p.status == 'paid' ? cs.primary : p.status == 'pending' ? atNight(cs.brightness, const Color(0xFF8A5A06)) : cs.error)),

@@ -10,8 +10,9 @@ import 'judge.dart';
 import 'photos.dart';
 import 'learn.dart' show EmptyNote, percentColor;
 import 'roll.dart';
+import 'sessions.dart' show shortDate;
 
-String _when(DateTime? d) => d == null ? '' : '${d.day}/${d.month}/${d.year}';
+String _when(DateTime? d) => d == null ? '' : shortDate(d);
 
 /// The teacher's dashboard: classes, work waiting for a mark, and how the latest exams went.
 /// With [markingOnly] it is the Marking place: just what waits for a mark, and the website for the rest.

@@ -12,6 +12,9 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 
 String clockTime(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 String dayMonth(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+/// A date as the whole app writes it: "26 Dec", with the year only when it is not this year.
+String shortDate(DateTime d) => d.year == DateTime.now().year ? dayMonth(d) : '${dayMonth(d)} ${d.year}';
 String timeRange(TutorSession x) => '${clockTime(x.startsAt)}–${clockTime(x.endsAt)}';
 /// "27 Dec, 15:00–16:00"
 String sessionWhen(TutorSession x) => '${dayMonth(x.startsAt)}, ${timeRange(x)}';

@@ -17,6 +17,7 @@ import 'labs.dart';
 import 'photos.dart';
 import 'course.dart';
 import 'waiting.dart';
+import 'sessions.dart' show clockTime;
 
 /// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
 Future<bool> openWebsite(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}/$path'), mode: LaunchMode.externalApplication);
@@ -791,7 +792,7 @@ class _LectureCard extends StatelessWidget {
                 ]),
               ),
               const SizedBox(width: 8),
-              Text(_when(lecture.at), style: tt.labelMedium?.copyWith(color: cs.tertiary, fontWeight: FontWeight.w700)),
+              if (lecture.at != null) Text(clockTime(lecture.at!), style: tt.labelMedium?.copyWith(color: cs.tertiary, fontWeight: FontWeight.w700)),
               Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
             ]),
           ),

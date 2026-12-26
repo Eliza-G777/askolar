@@ -7,6 +7,7 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote, SchoolEventCard;
+import 'sessions.dart' show shortDate;
 
 /// The school board for its staff (a teacher's School place, a school admin's Notices place): what is on it, a new notice from
 /// the phone, taking one down, and what is coming up. The database decides who may; the website has the rest.
@@ -118,7 +119,7 @@ class _NoticesTabState extends State<NoticesTab> {
                       leading: Icon(Icons.campaign_outlined, color: cs.primary),
                       title: Text(n.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       subtitle: Text(
-                        [if (n.date != null) '${n.date!.day}/${n.date!.month}/${n.date!.year}', if (n.body.isNotEmpty) n.body].join(' · '),
+                        [if (n.date != null) shortDate(n.date!), if (n.body.isNotEmpty) n.body].join(' · '),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),

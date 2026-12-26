@@ -8,6 +8,7 @@ import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote;
 import 'waiting.dart';
+import 'sessions.dart' show shortDate;
 
 const rollStatuses = ['present', 'late', 'absent', 'excused'];
 
@@ -223,7 +224,7 @@ class _RollPageState extends State<RollPage> {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     final sections = _sections;
     final ready = !_loading && !_failed && _rows.isNotEmpty;
-    final label = '${_day.day}/${_day.month}/${_day.year}';
+    final label = shortDate(_day);
 
     Widget body;
     if (sections != null && sections.isEmpty) {

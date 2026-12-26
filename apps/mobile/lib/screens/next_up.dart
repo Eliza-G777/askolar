@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../state.dart';
+import 'sessions.dart' show dayMonth;
 
 /// "Next up" on Home: the few things this person should do next, the same list the website's home shows.
 /// The database gives a kind and plain values; this card writes the sentence in the reader's language.
@@ -115,7 +116,7 @@ class _Row extends StatelessWidget {
     if (item.kind == 'handin' && diff < 0) return state.t('nuOverdue');
     if (diff == 0) return state.t('nuToday');
     if (diff == 1) return state.t('nuTomorrow');
-    return '${d.day}/${d.month}';
+    return dayMonth(d);
   }
 
   ({IconData icon, String title, String sub}) _text() {

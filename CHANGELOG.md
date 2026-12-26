@@ -23,6 +23,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 **Smoother moving around (phone app, no database change).**
 - A loading list shows the shape of what is coming instead of a spinner, and every screen that fails to load says so the same way, with "Try again".
 - Tapping the place you are already in goes back to its top.
+- Dates read the same everywhere (26 Dec, with the year only when it is another year), and a lecture row shows the time beside its date so the course name fits.
 
 **Safe running (tools for the owner, no database change).**
 - The owner can back up the database and stored files, restore them into a new project, and build a staging copy from the migrations. Restore and staging refuse the live project and databases with real accounts.
