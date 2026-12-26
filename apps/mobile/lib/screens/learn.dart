@@ -612,11 +612,22 @@ class _WorkSheet extends StatefulWidget {
 
 class _WorkSheetState extends State<_WorkSheet> {
   late final UnsentHandIn? _unsent = widget.state.outbox.handInFor(widget.work.id);
-  late final TextEditingController _answer = TextEditingController(text: _unsent?.answer ?? widget.work.answer);
+  late final String _draftKey = '${widget.state.user?.id}/${widget.work.id}';
+  late final String _saved = _unsent?.answer ?? widget.work.answer;
+  // closing the sheet by mistake does not lose what was typed
+  late final TextEditingController _answer = TextEditingController(text: widget.work.locked ? _saved : widget.state.drafts[_draftKey] ?? _saved)..addListener(_keepDraft);
   late final List<String> _keep = [..._unsent?.keep ?? widget.work.files];
   final List<HandInPhoto> _add = [];
   bool _busy = false;
   String? _error;
+
+  void _keepDraft() {
+    if (_answer.text == _saved) {
+      widget.state.drafts.remove(_draftKey);
+    } else {
+      widget.state.drafts[_draftKey] = _answer.text;
+    }
+  }
 
   @override
   void dispose() {
@@ -650,6 +661,7 @@ class _WorkSheetState extends State<_WorkSheet> {
                 if (sent) { Navigator.pop(context); return; }
                 // thrown away: back to what the teacher has
                 setState(() { _answer.text = widget.work.answer; _keep..clear()..addAll(widget.work.files); _error = null; });
+                widget.state.drafts.remove(_draftKey);
               }),
               // a mark arrived before this was sent: the words are not lost
               if (widget.work.locked) ...[
@@ -667,6 +679,7 @@ class _WorkSheetState extends State<_WorkSheet> {
     setState(() { _busy = true; _error = null; });
     try {
       await widget.onSubmit(text, _keep, _add);
+      widget.state.drafts.remove(_draftKey);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) setState(() { _busy = false; _error = widget.failText(e); });

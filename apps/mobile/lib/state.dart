@@ -38,6 +38,9 @@ class AppState extends ChangeNotifier {
   static const maxLinked = 5;
   final List<LinkedAccount> linked;
 
+  /// Words typed into a hand-in and not yet sent, by person and piece of work. Only while the app is open.
+  final drafts = <String, String>{};
+
   /// A username to put in the sign-in form after "Switch": read once by the form.
   String? prefillUser;
   String? takePrefill() {
@@ -119,6 +122,7 @@ class AppState extends ChangeNotifier {
       await auth.signOut();
     } catch (_) {}   // with no network the server cannot be told; the phone is signed out all the same
     user = null;
+    drafts.clear();
     notifyListeners();
     try {
       await onSignedOut?.call();

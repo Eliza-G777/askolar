@@ -610,6 +610,24 @@ void main() {
     expect(find.text('x = 2 or x = 3'), findsOneWidget);
   });
 
+  testWidgets('closing a piece of work keeps the words typed, and logging out forgets them', (t) async {
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.text('Learn').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Quadratics worksheet'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'half an answer');
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await t.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    await tapVisible(t, find.text('Quadratics worksheet'));
+    expect(find.text('half an answer'), findsOneWidget);
+    expect(s.drafts, hasLength(1));
+    await s.signOut();
+    expect(s.drafts, isEmpty);
+  });
+
   testWidgets('handing in a photo of paper work: taken, removable, sent on its own, and seen again', (t) async {
     final shots = <bool>[];
     final before = pickPhoto;

@@ -87,6 +87,13 @@ class AskolarApp extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: state,
         builder: (context, _) => MaterialApp(
+          // the keyboard goes away when the person scrolls or taps beside the field
+          scrollBehavior: const MaterialScrollBehavior().copyWith(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag),
+          builder: (_, child) => GestureDetector(
+            excludeFromSemantics: true,
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: child,
+          ),
           title: 'Askolar',
           debugShowCheckedModeBanner: false,
           theme: askolarTheme(Brightness.light),
