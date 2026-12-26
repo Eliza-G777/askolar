@@ -59,7 +59,7 @@ STEM.renderHomeLabs = (progress = [], at = {}) => {
   const cards = $(S.cards); if (cards) cards.innerHTML = STEM.state.subjects.filter(s => s.published !== false).map(s => {
     const labs = labsOf(s.id), c = labs.filter(l => done.has(l.id)).length;
     const branches = [...new Set(labs.map(STEM.branchOf).filter(Boolean))];
-    return `<a class="lab" href="#${s.id}" style="--c:${s.color}">${icon(s.id)}<b>${E(s.name)}</b><small>${E(s.am || '')}</small><span>${E(s.description)}</span>
+    return `<a class="lab" href="#${s.id}" style="--c:${s.color}">${icon(s.id)}<b>${E(s.name)}</b><small lang="am">${E(s.am || '')}</small><span>${E(s.description)}</span>
       ${branches.length ? `<div class="branches">${branches.map(b => `<em>${E(b)}</em>`).join('')}</div>` : ''}
       ${learner() ? `<div class="labprog">${ui.bar(c, labs.length, s.color)}<small>${c} of ${labs.length} labs completed</small></div>` : `<div class="labgo">${labs.length} labs →</div>`}</a>`;
   }).join('');
@@ -179,7 +179,7 @@ STEM.pages.push({
     const own = labs.filter(l => !l.open), opened = labs.filter(l => l.open), done = own.filter(l => (prog.find(p => p.lab_id === l.id) || {}).completed).length;
     const TAG = { physics: 'Forces, energy, electricity, waves and space', chemistry: 'Atoms, bonds, reactions and solutions', biology: 'Cells, bodies, genes and ecosystems', math: 'Numbers, functions, shapes and chance', coding: 'Write code that runs, draws and solves' };
     el.innerHTML = `<div style="--c:${col};--on:${on}">
-      <div class="band subhead subhero s-${E(s.id)}"><span class="subart" aria-hidden="true"></span><div class="wrap"><p class="am">${E(s.am || '')}</p><h2>${E(s.name)} lab</h2><p class="subtag">${E(TAG[s.id] || '')}</p><p>${E(s.description)}</p>
+      <div class="band subhead subhero s-${E(s.id)}"><span class="subart" aria-hidden="true"></span><div class="wrap"><p class="am" lang="am">${E(s.am || '')}</p><h2>${E(s.name)} lab</h2><p class="subtag">${E(TAG[s.id] || '')}</p><p>${E(s.description)}</p>
         <div class="substats"><span><b>${own.length}</b> Askolar labs</span>${opened.length ? `<span><b>${opened.length}</b> open-source labs</span>` : ''}<span><b>${new Set(labs.map(STEM.branchOf).filter(Boolean)).size}</b> topics</span>${learner() ? `<span><b>${done}</b> finished</span>` : ''}</div>
         ${learner() ? `<div class="subprog">${ui.bar(done, own.length, on)}<span>${done} of ${own.length} Askolar labs completed. A lab counts as completed after ${STEM.COMPLETE.seconds / 60} minutes of real use.</span></div>`
           : teacher() ? `<p class="note on">Teaching with these labs: open one full screen for the class, assign it to a class, or set a challenge in it. <a href="#my/labs/teach" data-subject="${E(s.id)}">Assign labs from ${E(s.name)} →</a></p>`

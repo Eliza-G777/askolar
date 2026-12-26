@@ -207,6 +207,8 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .lkicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:#dbe4ff;margin:0 0 18px}
 .lkicon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}.lkicon svg{width:20px;height:20px}
 .lam{font-family:"Noto Sans Ethiopic",var(--font);color:#ffd25c;font-weight:500}
+/* A few Amharic words on an English or Oromo page (a subject or product name) take the device’s own font too */
+html:not([lang=am]) [lang=am]{font-family:"Nyala","Ebrima",sans-serif}
 /* each product page draws its own subject on the same pale wash */
 .lhero[data-p]:not(.home)::after{content:"";position:absolute;right:-24px;bottom:5px;width:360px;height:360px;background-repeat:no-repeat;background-position:right bottom;background-size:contain;opacity:.2;pointer-events:none}
 .lhero[data-p=studio]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 12h100'/%3E%3Cpath d='M100 12L150 150'/%3E%3Ccircle cx='154' cy='162' r='18' fill='%23c9992f' stroke='none'/%3E%3Cpath d='M42 146A140 140 0 0 0 158 146' stroke-dasharray='2 14'/%3E%3Cpath d='M100 12L50 142' stroke-width='2' stroke-dasharray='6 8'/%3E%3C/svg%3E")}
@@ -217,7 +219,8 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 :root .lhero[data-p=academy]:not(.home){background-image:repeating-linear-gradient(180deg,transparent 0 33px,rgba(53,85,138,.13) 33px 34px),linear-gradient(90deg,transparent 0 calc(max(5vw,16px) - 12px),rgba(196,101,92,.55) calc(max(5vw,16px) - 12px) calc(max(5vw,16px) - 9px),transparent 0)}
 .lhero[data-p=academy]::after{display:none}
 /* Tutors: the first letters a tutor chalks up */
-.lhero[data-p=tutors]:not(.home)::after{content:"ሀ ለ ሐ\A መ ሠ ረ";white-space:pre;width:auto;height:auto;right:2%;bottom:14px;text-align:end;font:600 clamp(64px,9vw,120px)/1.15 "Noto Sans Ethiopic",sans-serif;color:var(--brand);opacity:.13}
+/* The Ge’ez letters used as ornament take the device’s own font: naming ours made every English visitor download it (190 KB) */
+.lhero[data-p=tutors]:not(.home)::after{content:"ሀ ለ ሐ\A መ ሠ ረ";white-space:pre;width:auto;height:auto;right:2%;bottom:14px;text-align:end;font:600 clamp(64px,9vw,120px)/1.15 "Nyala","Ebrima",sans-serif;color:var(--brand);opacity:.13}
 @media(max-width:900px){.lhero[data-p]:not(.home)::after{width:92px;height:92px;top:16px;bottom:auto;right:10px;opacity:.34}.lhero[data-p=tutors]:not(.home)::after{width:auto;height:auto;font-size:30px;line-height:1.5}}
 /* Books: the same, on its page heading */
 .band[data-p=books]{position:relative;overflow:hidden;}.band[data-p=books] h2,.band[data-p=books] p{position:relative;z-index:1}
@@ -286,7 +289,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .dshelf{display:flex;align-items:flex-end;gap:5px;border-bottom:4px solid var(--line);padding-top:6px}.dshelf i{flex:1;background:var(--c);border-radius:4px 4px 0 0}
 .dline{grid-template-columns:1fr auto;align-items:center;padding-block:8px}
 /* a fidel chart, the first thing many of us learned to read, behind the phone */
-.lhero.home .lhvis::before{content:"ሀ ሁ ሂ ሃ ሄ ህ ሆ\A ለ ሉ ሊ ላ ሌ ል ሎ\A መ ሙ ሚ ማ ሜ ም ሞ\A ረ ሩ ሪ ራ ሬ ር ሮ\A ሰ ሱ ሲ ሳ ሴ ስ ሶ\A ቀ ቁ ቂ ቃ ቄ ቅ ቆ\A በ ቡ ቢ ባ ቤ ብ ቦ\A ተ ቱ ቲ ታ ቴ ት ቶ\A ነ ኑ ኒ ና ኔ ን ኖ\A ከ ኩ ኪ ካ ኬ ክ ኮ";white-space:pre;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,2.4vw,30px);line-height:2.1;letter-spacing:.9em;color:var(--brand,#1d4ed8);opacity:.22;-webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent);mask-image:radial-gradient(closest-side,#000 76%,transparent);overflow:hidden;pointer-events:none}
+.lhero.home .lhvis::before{content:"ሀ ሁ ሂ ሃ ሄ ህ ሆ\A ለ ሉ ሊ ላ ሌ ል ሎ\A መ ሙ ሚ ማ ሜ ም ሞ\A ረ ሩ ሪ ራ ሬ ር ሮ\A ሰ ሱ ሲ ሳ ሴ ስ ሶ\A ቀ ቁ ቂ ቃ ቄ ቅ ቆ\A በ ቡ ቢ ባ ቤ ብ ቦ\A ተ ቱ ቲ ታ ቴ ት ቶ\A ነ ኑ ኒ ና ኔ ን ኖ\A ከ ኩ ኪ ካ ኬ ክ ኮ";white-space:pre;position:absolute;inset:0;font-family:"Nyala","Ebrima",sans-serif;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,2.4vw,30px);line-height:2.1;letter-spacing:.9em;color:var(--brand,#1d4ed8);opacity:.22;-webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent);mask-image:radial-gradient(closest-side,#000 76%,transparent);overflow:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.phscr,.phdock label,.swing{animation:none}.s1{opacity:1}.psr:checked~.dscreen .s1{opacity:0}#ps1:checked~.dscreen .s1{opacity:1}.phdock label[for=ps1]{background:var(--tc);color:#fff}.psr:checked~.dscreen label[for=ps1]{background:transparent;color:var(--mut)}#ps1:checked~.dscreen label[for=ps1]{background:var(--tc);color:#fff}}
 .lhero.home .lfloat{pointer-events:none}.lhero.home .lfloat.a{bottom:92px}.lhero.home .lfloat.b{top:-30px}.lhero.home .lfloat.c{bottom:132px;right:-8px}
 @media(max-width:560px){.lhero.home .lfloat.a{bottom:66px}.lhero.home .lfloat.b{top:-18px}}
@@ -1153,7 +1156,7 @@ body.labfocus main{margin-inline-start:0!important}
 .hhero{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:20px;padding:28px 30px 32px;border-radius:20px;color:#fff;background:var(--navy)}
 .hhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--weave)}
 .hhero>*{position:relative;z-index:1}
-.hhero::before{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ ቀ\A በ ተ ነ አ";white-space:pre;position:absolute;right:10px;top:8px;font:600 46px/1.45 "Noto Sans Ethiopic",sans-serif;text-align:end;color:#fff;opacity:.07;pointer-events:none}
+.hhero::before{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ ቀ\A በ ተ ነ አ";white-space:pre;position:absolute;right:10px;top:8px;font:600 46px/1.45 "Nyala","Ebrima",sans-serif;text-align:end;color:#fff;opacity:.07;pointer-events:none}
 @media(max-width:640px){.hhero::before{font-size:30px}}
 .hhero h2{color:#fff;font-size:clamp(1.5rem,3vw,2.1rem);margin:2px 0 14px}
 .hkick{margin:0;font-size:.86rem;font-weight:600;opacity:.8}
@@ -1777,7 +1780,7 @@ html[lang=am] .pv [data-l=am],html[lang=om] .pv [data-l=om]{display:block}
 .htiles .hti{width:28px;height:28px;border-radius:0;background:none;color:var(--brand)}.htiles .hti .ico{width:26px;height:26px}
 /* The fidel chart, faint, on every page heading card: the same hand on each. */
 body.appmode .phead:has(>div>h2){position:relative}body.appmode .phead:has(>div>h2)>*{position:relative;z-index:1}
-body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ ቀ";white-space:pre;position:absolute;right:12px;top:6px;text-align:right;font:600 30px/1.4 "Noto Sans Ethiopic",sans-serif;color:var(--brand);opacity:.09;pointer-events:none}
+body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ ቀ";white-space:pre;position:absolute;right:12px;top:6px;text-align:right;font:600 30px/1.4 "Nyala","Ebrima",sans-serif;color:var(--brand);opacity:.09;pointer-events:none}
 /* Page titles carry the same wash, whatever colour a page asks for. */
 :root .band.subhead:not(.subhero){background-color:var(--panel);background-image:var(--grad);border-top-color:var(--brand);border-bottom-color:var(--edge)}:root .band.subhead:not(.subhero) .am{color:var(--brand-ink)}
 /* The menus under the top bar: the same pale wash as page headings, and the Labs menu in three columns. */

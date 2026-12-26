@@ -22,6 +22,24 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 - **The app:** lessons can be marked done, with a course's progress.
 - **Not tried:** none of this has been used on a real phone or against the live project. GitHub could not give the iPhone build a Mac on the last push.
 
+## Page timing, measured again (26 December)
+
+Same method as [the baseline](1-baseline.md): a slow 4G phone four times slower than the PC, demo mode, so no database time, the middle of three runs. "Usable" is when the screen has been drawn.
+
+| Screen | First visit usable, before → now | First paint | Repeat visit usable | Requests |
+|---|---|---|---|---|
+| Front page (visitor) | 6.1 s → 4.1 s | 4.1 s → 2.4 s | 3.6 s → 1.1 s | 97 → 16 |
+| Student home | 7.4 s → 4.4 s | 4.0 s → 2.4 s | 4.8 s → 1.6 s | 96 → 17 |
+| Learn | 6.4 s → 3.9 s | 4.0 s → 2.4 s | 3.7 s → 1.2 s | 96 → 15 |
+| Lecture Hall | 6.8 s → 4.1 s | 4.0 s → 2.4 s | 4.4 s → 1.3 s | 96 → 15 |
+| Tutors | 7.0 s → 4.3 s | 4.1 s → 2.4 s | 4.5 s → 1.5 s | 96 → 17 |
+| Compete | 7.5 s → 4.4 s | 4.0 s → 2.4 s | 5.3 s → 1.6 s | 96 → 15 |
+| A lab (pendulum) | 10.9 s → 6.6 s | 4.1 s → 2.4 s | 7.7 s → 3.8 s | 108 → about 35 |
+
+- **Weight of a first visit:** the front page is 575 KB (646 KB before, which did not count the fonts, then fetched from Google). The measurement showed every English visitor to it also downloading the 190 KB Amharic font, for a few ornamental letters and subject names; those now use the phone's own font.
+- **Still the slowest:** a lab, at about 6.6 s on a first visit.
+- **Not measured:** a real phone, and the time the database adds.
+
 ## Where each phase stands (2026-12-25)
 
 | Phase | State |
@@ -144,7 +162,6 @@ At 20,000 people online with their pages in front of them, the bell alone goes f
 
 ## Not done yet, and why
 
-- **Page timing after Phase 2** on the baseline's phone profile: it needs a quiet machine; it is next when no tests are running.
 - **Real delay from Ethiopian phones:** only you can collect it. Send people `https://askolar.netlify.app/speedtest.html`.
 - **A load test on a staging server:** the run with many students at once was on the development PC only.
 - **Whole-screen database functions** for the student home, a lecture page, a tutor profile and a parent's family view: the student's school work now has one; the home still makes 18 requests. Each of the others needs a migration.

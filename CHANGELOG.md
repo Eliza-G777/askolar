@@ -8,6 +8,8 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 
 **A best straight line in every lab's data notebook.** One press draws the line closest to the readings and gives its gradient with units, where it crosses the axis, and how close the readings are to it (R²). Either side can be shown squared, rooted or as 1 ÷ x, so a curve can be turned into a straight line. The line and gradient go into the student's lab report too.
 
+**Lighter for English and Afaan Oromoo readers.** The front page, tutor pages and labs no longer download the 190 KB Amharic font for a few ornamental letters and names; the phone's own font draws them. Choosing Amharic fetches it as before.
+
 **Refusals in your own language (website and app).** When the database says no (a wrong class code, a full team, a fifth photo, no exam attempts left), the 65 refusals people are most likely to meet now show in Amharic or Afaan Oromoo. They are written once in `packages/contracts/refusals.json`; a check fails if a line no longer matches what the database sends. Admin-only refusals are still in English, and a native speaker has not read the new text.
 
 **Labs that teach: an investigation beside every lab (website, no database change).**
