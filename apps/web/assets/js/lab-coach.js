@@ -13,21 +13,24 @@ const TEXT = {
     csv: 'Download the table', across: 'Across', up: 'Up', graphNeed: 'Record two readings with different numbers to draw a graph.', next: 'Now explain it', say: 'Explain what happened. Use your readings as evidence.',
     check: 'Check my prediction', right: 'Your prediction was right.', wrong: 'Not what you predicted. That is how science moves.', answer: 'What happens', life: 'Where this matters', report: 'Print my report', toreport: 'Add to my lab report', added: 'Added to your lab report, below the lab',
     none: 'You have not made a prediction yet.', pause: 'Pause', play: 'Play', slow: 'Slow motion', hide: 'Hide the numbers', show: 'Show the numbers', pen: 'Pen', wipe: 'Wipe the pen', tools: 'Lab tools', seen: 'Seen', yes: 'Yes', no: 'No', rname: 'lab report',
-    vote: 'Class vote', reveal: 'Show the answer', vclear: 'Clear votes', more: 'One more vote', less: 'One vote fewer', sheet: 'Print a worksheet', name: 'Name', date: 'Date' },
+    vote: 'Class vote', reveal: 'Show the answer', vclear: 'Clear votes', more: 'One more vote', less: 'One vote fewer', sheet: 'Print a worksheet', name: 'Name', date: 'Date',
+    shape: 'shown as', fit: 'Best straight line', slope: 'Gradient', cuts: 'Crosses the up axis at', r2: 'How close to a straight line (R²)', third: 'Two points always make a straight line. Record a third to test it.' },
   am: { go: 'መርምር', predict: 'ገምት', test: 'ሞክር', explain: 'አብራራ', lock: 'ይህ የእኔ ግምት ነው', change: 'ግምቴን ልቀይር', mine: 'የእርስዎ ግምት',
     steps: 'ይህን ይሞክሩ', note: 'ምን አስተዋሉ? (አማራጭ)', record: 'ይህን ንባብ መዝግብ', recorded: 'ንባብ {n} ተመዝግቧል', full: 'ማስታወሻው 30 ንባቦች ይይዛል። መጀመሪያ ጥቂት ያጥፉ።',
     book: 'የመረጃ ማስታወሻ', empty: 'ቤተ ሙከራውን እንደሚፈልጉት ያዘጋጁና ይመዝግቡ። አንድ ነገር ቀይረው እንደገና ይመዝግቡ።', clear: 'ንባቦችን አጥፋ', sure: 'በዚህ ማስታወሻ ያሉት ንባቦች በሙሉ ይጥፉ?',
     csv: 'ሠንጠረዡን አውርድ', across: 'አግድም', up: 'ቁልቁል', graphNeed: 'ግራፍ ለመሳል የተለያዩ ቁጥሮች ያሏቸው ሁለት ንባቦች ይመዝግቡ።', next: 'አሁን ያብራሩ', say: 'ምን እንደተከሰተ ያብራሩ። ንባቦችዎን እንደ ማስረጃ ይጠቀሙ።',
     check: 'ግምቴን አረጋግጥ', right: 'ግምትዎ ትክክል ነበር።', wrong: 'ከገመቱት የተለየ ነው። ሳይንስ የሚያድገው እንዲህ ነው።', answer: 'የሚሆነው', life: 'ይህ የሚጠቅምበት', report: 'ሪፖርቴን አትም', toreport: 'ወደ ቤተ ሙከራ ሪፖርቴ ጨምር', added: 'ከቤተ ሙከራው በታች ወዳለው ሪፖርትዎ ተጨምሯል',
     none: 'እስካሁን ግምት አልሰጡም።', pause: 'አቁም', play: 'ቀጥል', slow: 'ቀስ ብሎ', hide: 'ቁጥሮቹን ደብቅ', show: 'ቁጥሮቹን አሳይ', pen: 'ብዕር', wipe: 'የብዕሩን ጽሑፍ አጥፋ', tools: 'የቤተ ሙከራ መሣሪያዎች', seen: 'የታየው', yes: 'አዎ', no: 'አይ', rname: 'የቤተ ሙከራ ሪፖርት',
-    vote: 'የክፍል ድምፅ', reveal: 'መልሱን አሳይ', vclear: 'ድምፆችን አጥፋ', more: 'አንድ ድምፅ ጨምር', less: 'አንድ ድምፅ ቀንስ', sheet: 'የሥራ ወረቀት አትም', name: 'ስም', date: 'ቀን' },
+    vote: 'የክፍል ድምፅ', reveal: 'መልሱን አሳይ', vclear: 'ድምፆችን አጥፋ', more: 'አንድ ድምፅ ጨምር', less: 'አንድ ድምፅ ቀንስ', sheet: 'የሥራ ወረቀት አትም', name: 'ስም', date: 'ቀን',
+    shape: 'የሚታየው እንደ', fit: 'ምርጥ ቀጥተኛ መስመር', slope: 'ዘንበል (ግራዲየንት)', cuts: 'ቁልቁል ዘንጉን የሚቆርጥበት', r2: 'ለቀጥተኛ መስመር ያለው ቅርበት (R²)', third: 'ሁለት ነጥቦች ሁልጊዜ ቀጥተኛ መስመር ይሠራሉ። ለመፈተን ሦስተኛ ንባብ ይመዝግቡ።' },
   om: { go: 'Qoradhu', predict: 'Tilmaami', test: 'Yaali', explain: 'Ibsi', lock: 'Kun tilmaama kooti', change: 'Tilmaama koo jijjiiri', mine: 'Tilmaama kee',
     steps: 'Kana yaali', note: 'Maal hubatte? (filannoo)', record: 'Dubbisa kana galmeessi', recorded: 'Dubbisni {n} galmaa’eera', full: 'Yaadannoon dubbisa 30 qabata. Dura muraasa haqi.',
     book: 'Yaadannoo ragaa', empty: 'Laaboraatorii akka barbaaddutti qopheessii galmeessi. Waan tokko jijjiirii ammas galmeessi.', clear: 'Dubbisa haqi', sure: 'Dubbisni yaadannoo kana keessa jiru hundi haa haqamuu?',
     csv: 'Gabatee buufadhu', across: 'Dalgee', up: 'Ol', graphNeed: 'Giraafii kaasuuf dubbisa lakkoofsa adda addaa qaban lama galmeessi.', next: 'Amma ibsi', say: 'Maaltu akka ta’e ibsi. Dubbisa kee akka ragaatti fayyadami.',
     check: 'Tilmaama koo mirkaneessi', right: 'Tilmaamni kee sirrii ture.', wrong: 'Waan tilmaamte irraa adda. Saayinsiin akkasitti guddata.', answer: 'Wanti ta’u', life: 'Bakka itti fayyadu', report: 'Gabaasa koo maxxansi', toreport: 'Gabaasa laaboraatorii kootti dabali', added: 'Gabaasa kee laaboraatorii jala jiru keessatti dabalameera',
     none: 'Hamma ammaatti tilmaama hin kennine.', pause: 'Dhaabi', play: 'Itti fufi', slow: 'Suuta', hide: 'Lakkoofsota dhoksi', show: 'Lakkoofsota agarsiisi', pen: 'Qalama', wipe: 'Barreeffama qalamaa haqi', tools: 'Meeshaalee laaboraatorii', seen: 'Kan mul’ate', yes: 'Eeyyee', no: 'Lakki', rname: 'gabaasa laaboraatorii',
-    vote: 'Sagalee daree', reveal: 'Deebii agarsiisi', vclear: 'Sagalee haqi', more: 'Sagalee tokko dabali', less: 'Sagalee tokko hir’isi', sheet: 'Waraqaa hojii maxxansi', name: 'Maqaa', date: 'Guyyaa' }
+    vote: 'Sagalee daree', reveal: 'Deebii agarsiisi', vclear: 'Sagalee haqi', more: 'Sagalee tokko dabali', less: 'Sagalee tokko hir’isi', sheet: 'Waraqaa hojii maxxansi', name: 'Maqaa', date: 'Guyyaa',
+    shape: 'akkaataa agarsiisaa', fit: 'Sarara qajeelaa hunda caalu', slope: 'Jallina (gradient)', cuts: 'Bakka siiqqee ol-aanaa itti muru', r2: 'Sarara qajeelaatti dhiheenya (R²)', third: 'Tuqaaleen lama yeroo hunda sarara qajeelaa uumu. Qorachuuf dubbisa sadaffaa galmeessi.' }
 };
 const t = k => (TEXT[STEM.i18n.lang] || TEXT.en)[k];
 
@@ -63,9 +66,12 @@ const CSS_TEXT = `
 .lc-table th,.lc-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;white-space:nowrap}
 .lc-table th{position:sticky;top:0;background:var(--card)}
 .lc-table td.wide{white-space:normal;min-width:180px}
-.lc-axes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lc-axes{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .lc-axes label{font-size:13px;font-weight:600;min-width:0}
+.lc-pick{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:4px}
 .lc-graph{width:100%;height:240px;display:block}
+.labwork .lc-fitb[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue);font-weight:600}
+.lc-fit{margin:0;font-variant-numeric:tabular-nums;line-height:1.6}
 .lc-row{display:flex;flex-wrap:wrap;gap:8px}
 .lc-verdict{border-inline-start:4px solid var(--blue);padding:8px 14px;background:var(--card);border-radius:0 10px 10px 0;line-height:1.55;max-width:68ch}
 .lc-verdict p{margin:4px 0}
@@ -119,15 +125,30 @@ const numeric = rows => columns(rows).filter(c => rows.filter(r => num(cell(r, c
 const varies = (rows, label) => new Set(rows.map(r => num(cell(r, label))).filter(v => v !== null)).size > 1;
 
 /* ---------- The graph ---------- */
+// A curve often becomes a straight line when one side is squared, rooted or turned over: that is how the law is found
+const SHAPES = { v: ['x', v => v, n => n, u => u], sq: ['x²', v => v * v, n => `${n}²`, u => `${u}²`], sqrt: ['√x', v => (v < 0 ? null : Math.sqrt(v)), n => `√ ${n}`, u => `√${u}`], inv: ['1/x', v => (v ? 1 / v : null), n => `1 ÷ ${n}`, u => `1/${u}`] };
+const shape = k => SHAPES[k] || SHAPES.v;
+const points = (rows, x, y, o) => rows.map(r => { const a = num(cell(r, x)), b = num(cell(r, y)); return [a === null ? null : shape(o.tx)[1](a), b === null ? null : shape(o.ty)[1](b)]; })
+  .filter(p => p[0] !== null && p[1] !== null).sort((a, b) => a[0] - b[0]);
+// least squares: the straight line that passes closest to the points
+const line = pts => {
+  const n = pts.length, mx = pts.reduce((t, p) => t + p[0], 0) / n, my = pts.reduce((t, p) => t + p[1], 0) / n;
+  const sxx = pts.reduce((t, p) => t + (p[0] - mx) ** 2, 0), sxy = pts.reduce((t, p) => t + (p[0] - mx) * (p[1] - my), 0), syy = pts.reduce((t, p) => t + (p[1] - my) ** 2, 0);
+  if (n < 2 || !sxx) return null;
+  const m = sxy / sxx; return { m, c: my - m * mx, r2: syy ? (sxy * sxy) / (sxx * syy) : 1, n };
+};
+const short = v => String(+v.toPrecision(3)).replace('-', '−');
+// the unit every reading of a column shares, such as V or s
+const unitOf = (rows, label) => { const u = new Set(rows.map(r => cell(r, label)).filter(v => num(v) !== null).map(v => v.replace(/^\s*[−-]?[\d.,]+\s*/, ''))); const only = u.size === 1 ? [...u][0] : ''; return only.length <= 8 ? only : ''; };
 const nice = (lo, hi) => { if (lo === hi) { lo -= 1; hi += 1; } const step0 = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(step0))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
   const a = Math.floor(lo / step) * step, out = []; for (let v = a; v < hi + step * .999; v += step) out.push(+v.toFixed(10)); return out; };
-function plot(cv, rows, x, y, paper) {
+function plot(cv, rows, x, y, paper, o = {}) {
   const css = getComputedStyle(cv), ink = paper ? '#111' : css.color, grid = paper ? '#ccc' : css.borderTopColor, dot = paper ? '#1d3f73' : css.outlineColor;
   const w = paper ? 640 : cv.clientWidth, h = paper ? 320 : cv.clientHeight, k = paper ? 1 : devicePixelRatio || 1;
   if (!w) return;
   cv.width = w * k; cv.height = h * k; const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, w, h);
   if (paper) { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); }
-  const pts = rows.map(r => [num(cell(r, x)), num(cell(r, y))]).filter(p => p[0] !== null && p[1] !== null).sort((a, b) => a[0] - b[0]);
+  const pts = points(rows, x, y, o), best = o.fit ? line(pts) : null;
   if (!pts.length) return;
   const xs = nice(Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))), ys = nice(Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1])));
   const L = 56, R = 14, T = 22, B = 40, X = v => L + (v - xs[0]) / (xs[xs.length - 1] - xs[0]) * (w - L - R), Y = v => h - B - (v - ys[0]) / (ys[ys.length - 1] - ys[0]) * (h - T - B);
@@ -136,9 +157,12 @@ function plot(cv, rows, x, y, paper) {
   ys.forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(w - R, Y(v)); c.stroke(); c.fillText(String(v), L - 6, Y(v)); });
   c.textAlign = 'center'; c.textBaseline = 'top';
   xs.forEach(v => { c.beginPath(); c.moveTo(X(v), T); c.lineTo(X(v), h - B); c.stroke(); c.fillText(String(v), X(v), h - B + 6); });
-  c.textBaseline = 'bottom'; c.fillText(x, L + (w - L - R) / 2, h - 2); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(y, 4, 4);
+  c.textBaseline = 'bottom'; c.fillText(shape(o.tx)[2](x), L + (w - L - R) / 2, h - 2); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(shape(o.ty)[2](y), 4, 4);
   c.strokeStyle = dot; c.fillStyle = dot; c.lineWidth = 2;
-  c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](X(a), Y(b))); c.stroke();
+  if (best) {   // the points stay as they were measured; the line is what they suggest
+    c.save(); c.beginPath(); c.rect(L, T, w - L - R, h - T - B); c.clip(); c.setLineDash([7, 5]);
+    const a = xs[0], b = xs[xs.length - 1]; c.beginPath(); c.moveTo(X(a), Y(best.m * a + best.c)); c.lineTo(X(b), Y(best.m * b + best.c)); c.stroke(); c.restore();
+  } else { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](X(a), Y(b))); c.stroke(); }
   pts.forEach(([a, b]) => { c.beginPath(); c.arc(X(a), Y(b), 5, 0, 7); c.fill(); });
 }
 
@@ -194,9 +218,21 @@ function attach(art, lab, api) {
 
   const show = v => { open = v; coach.hidden = !v; art.classList.toggle('coaching', v); drawTools(); if (v) drawCoach(); dispatchEvent(new Event('resize')); };
 
+  const look = () => ({ tx: st.tx, ty: st.ty, fit: st.fit });
+  const found = () => {
+    const best = st.fit && line(points(st.rows, shown.x, shown.y, look())); if (!best) return null;
+    const ux = unitOf(st.rows, shown.x), uy = unitOf(st.rows, shown.y), u = [uy && shape(st.ty)[3](uy), ux && shape(st.tx)[3](ux)];
+    // rounding in the meters leaves a crumb where the line meets the axis: show it as the zero it is
+    const top = Math.max(...points(st.rows, shown.x, shown.y, look()).map(p => Math.abs(p[1])));
+    if (Math.abs(best.c) < top * .005) best.c = 0;
+    return { ...best, slope: `${short(best.m)}${u[0] || u[1] ? ` ${u[0] || '1'}${u[1] ? ` / ${u[1]}` : ''}` : ''}`, cut: `${short(best.c)}${u[0] ? ` ${u[0]}` : ''}` };
+  };
   const graph = () => {
     const cv = coach.querySelector('.lc-graph'); if (!cv) return;
-    plot(cv, st.rows, shown.x, shown.y, false);
+    plot(cv, st.rows, shown.x, shown.y, false, look());
+    const out = coach.querySelector('.lc-fit'); if (!out) return;
+    const best = found();
+    out.innerHTML = !best ? '' : `${E(t('slope'))}: <b>${E(best.slope)}</b><br>${E(t('cuts'))}: <b>${E(best.cut)}</b><br>${best.n > 2 ? `${E(t('r2'))}: <b>${best.r2.toFixed(3)}</b>` : E(t('third'))}`;
   };
   const axes = () => {
     const cols = numeric(st.rows); if (cols.length < 2 || !cols.some(c => varies(st.rows, c.label))) return null;
@@ -210,10 +246,12 @@ function attach(art, lab, api) {
     const cols = columns(st.rows), ax = axes();
     if (!st.rows.length) return `<p class="muted">${E(t('empty'))}</p>`;
     const opts = sel => ax.map(c => `<option${c.label === sel ? ' selected' : ''}>${E(c.label)}</option>`).join('');
+    const pick = (cls, name, sel, k) => `<label>${E(name)}<span class="lc-pick"><select class="lc-${cls}">${opts(sel)}</select><select class="lc-t${cls}" aria-label="${E(name)}: ${E(t('shape'))}">${Object.keys(SHAPES).map(s => `<option value="${s}"${(k || 'v') === s ? ' selected' : ''}>${SHAPES[s][0]}</option>`).join('')}</select></span></label>`;
     return `<div class="lc-table" tabindex="0"><table><thead><tr><th>#</th>${cols.map(c => `<th>${E(c.label)}</th>`).join('')}</tr></thead><tbody>
       ${st.rows.map((r, i) => `<tr><td>${i + 1}</td>${cols.map(c => { const v = cell(r, c.label); return `<td${v.length > 40 ? ' class="wide"' : ''}>${E(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-      ${ax ? `<div class="lc-axes"><label>${E(t('up'))}<select class="lc-y">${opts(shown.y)}</select></label><label>${E(t('across'))}<select class="lc-x">${opts(shown.x)}</select></label></div>
-        <canvas class="lc-graph" role="img" aria-label="${E(shown.y)} / ${E(shown.x)}" style="color:var(--ink);border-top-color:var(--line);outline-color:var(--blue)"></canvas>`
+      ${ax ? `<div class="lc-axes">${pick('y', t('up'), shown.y, st.ty)}${pick('x', t('across'), shown.x, st.tx)}</div>
+        <button type="button" class="btn ghost sm lc-fitb" aria-pressed="${!!st.fit}">${E(t('fit'))}</button>
+        <canvas class="lc-graph" role="img" aria-label="${E(shown.y)} / ${E(shown.x)}" style="color:var(--ink);border-top-color:var(--line);outline-color:var(--blue)"></canvas><p class="lc-fit" role="status"></p>`
         : st.rows.length > 1 && columns(st.rows).filter(c => st.rows.some(r => num(cell(r, c.label)) !== null)).length < 2 ? '' : `<p class="muted">${E(t('graphNeed'))}</p>`}
       <div class="lc-row"><button type="button" class="btn ghost sm lc-csv">${E(t('csv'))}</button><button type="button" class="btn ghost sm lc-clear">${E(t('clear'))}</button></div>`;
   };
@@ -281,6 +319,8 @@ function attach(art, lab, api) {
     coach.querySelectorAll('.lc-more, .lc-less').forEach(b => b.onclick = () => { const i = +b.dataset.i, more = b.classList.contains('lc-more');
       st.votes = lesson.a.map((_, j) => Math.max(0, ((st.votes || [])[j] || 0) + (j === i ? (more ? 1 : -1) : 0))); again(`.${more ? 'lc-more' : 'lc-less'}[data-i="${i}"]`); });
     if (q('.lc-x')) { q('.lc-x').onchange = e => { st.x = e.target.value; save(); axes(); graph(); }; q('.lc-y').onchange = e => { st.y = e.target.value; save(); axes(); graph(); }; }
+    if (q('.lc-fitb')) q('.lc-fitb').onclick = e => { st.fit = !st.fit; save(); e.currentTarget.setAttribute('aria-pressed', st.fit); graph(); };
+    ['tx', 'ty'].forEach(k => { const sel = q('.lc-' + k); if (sel) sel.onchange = e => { st[k] = e.target.value; save(); graph(); }; });
     if (q('.lc-clear')) q('.lc-clear').onclick = async () => { if (!await ui.confirm(t('sure'), t('clear'), true)) return; st.rows = []; st.x = st.y = ''; save(); drawCoach(); };
     if (q('.lc-csv')) q('.lc-csv').onclick = () => {
       const cols = columns(st.rows), esc = v => `"${String(v).replace(/"/g, '""').replace(/^([=+\-@])(?![\d.])/, "'$1")}"`;
@@ -299,7 +339,11 @@ function attach(art, lab, api) {
     const out = { hypothesis: st.pick === null ? '' : `${lesson.q}\n${t('mine')}: ${lesson.a[st.pick]}`, results: [], conclusion: st.text.trim() };
     const cols = columns(st.rows);
     if (st.rows.length) out.results.push({ type: 'table', from: 'notebook', cols: ['#', ...cols.map(c => c.label)], rows: st.rows.map((r, i) => [i + 1, ...cols.map(c => cell(r, c.label))]) });
-    if (axes()) { const cv = document.createElement('canvas'); plot(cv, st.rows, shown.x, shown.y, true); out.results.push({ type: 'image', from: 'notebook', src: cv.toDataURL('image/jpeg', 0.8), caption: `${shown.y} / ${shown.x}` }); }
+    if (axes()) {
+      const cv = document.createElement('canvas'), best = found(); plot(cv, st.rows, shown.x, shown.y, true, look());
+      const caption = `${shape(st.ty)[2](shown.y)} / ${shape(st.tx)[2](shown.x)}${best ? ` · ${t('slope')}: ${best.slope}` : ''}`;
+      out.results.push({ type: 'image', from: 'notebook', src: cv.toDataURL('image/jpeg', 0.8), caption });
+    }
     return out;
   };
   const report = () => {
