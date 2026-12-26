@@ -47,10 +47,11 @@ const KEYS = Object.keys(ORGANS);
 SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 10, title: 'Virtual dissection: organ to molecule', level: 'Grade 9–12',
   blurb: 'Peel back skin and muscle, pick an organ, and zoom in level by level: organ, tissue, cell and molecule, with what each part does.',
   mount(el) {
-    el.innerHTML = `<div class="kproj"></div>` + kit.shell({ aria: 'Body: peel the layers, then click an organ', tall: true, panel: `
+    el.innerHTML = `<div class="kproj"></div>` + kit.shell({ aria: 'A body to open: cut the layers with the scalpel, then tap an organ or lift it out', tall: true, panel: `
       <div><b class="flabel">Layers</b><div class="chips layers"><button type="button" data-l="skin" class="on">Skin</button><button type="button" data-l="muscle" class="on">Muscles</button><button type="button" data-l="bone" class="on">Ribs</button></div>
-        <div class="row" style="margin-top:6px"><button type="button" class="btn y peel">Peel the next layer</button><button type="button" class="btn ghost reset">Close up</button></div></div>
-      <nav class="crumbs" aria-label="Zoom level"></nav>
+        <div class="row" style="margin-top:6px"><button type="button" class="btn y peel">Cut the next layer</button><button type="button" class="btn ghost reset">Close up</button></div></div>
+      <nav class="zoomtrail" aria-label="Zoom level" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px"></nav>
+      <div class="chips orgs" role="group" aria-label="Organs" hidden>${KEYS.map(k => `<button type="button" data-o="${k}">${ORGANS[k].name}</button>`).join('')}</div>
       <div class="row"><button type="button" class="btn ghost out">− Zoom out</button><button type="button" class="btn y in">+ Zoom in</button></div>
       <div class="out kinfo"></div>
       <label><b>My notes on this organ</b><textarea class="notes" rows="3" maxlength="600" placeholder="What surprised you? How does the structure fit the job?"></textarea></label>
@@ -61,35 +62,33 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 10, title: 'Virt
     $('.rec', el).onclick = () => { if (!organ) { STEM.ui.toast('Choose an organ first'); return; } const L = ORGANS[organ].L[level]; log.add([ORGANS[organ].name, LEVELS[level], L[0], L[1].split('. ')[0]]); };
     const mis = kit.missions(el, [
       { id: 'deep', title: 'Go all the way down one organ', hint: 'Organ → tissue → cell → molecule.', check: () => Object.values(visited).some(v => v.size === 4) },
+      { id: 'behind', title: 'Lift the intestines out and find the kidneys', check: () => out.has('intestine') && !!visited.kidney },
       { id: 'four', title: 'Explore four different organs', hint: 'Different organs, different jobs: compare their cells.', check: () => Object.keys(visited).length >= 4 },
       { id: 'o2', title: 'Find where oxygen joins the blood', hint: 'Which molecule carries oxygen, and in which organ does it pick it up?', check: () => visited.lungs && visited.lungs.has(3) }
     ], 'dissection-lab');
     kit.projects(el, { kind: 'dissection', defaultTitle: 'My dissection notes', getData: () => ({ notes }), setData: d => { notes = (d && d.notes) || {}; show(); }, describe: () => `Notes on ${Object.keys(notes).filter(k => notes[k]).map(k => ORGANS[k].name).join(', ') || 'no organs yet'}.` });
     const setLayers = () => el.querySelectorAll('.layers button').forEach(b => b.classList.toggle('on', layers[b.dataset.l]));
-    el.querySelectorAll('.layers button').forEach(b => b.onclick = () => { layers[b.dataset.l] = !layers[b.dataset.l]; setLayers(); });
-    $('.peel', el).onclick = () => { const k = ['skin', 'muscle', 'bone'].find(k => layers[k]); if (k) { layers[k] = false; setLayers(); } else STEM.ui.toast('All layers are open: click an organ.'); STEM.markTried('dissection-lab'); };
-    $('.reset', el).onclick = () => { layers = { skin: true, muscle: true, bone: true }; setLayers(); organ = null; level = -1; show(); };
+    el.querySelectorAll('.layers button').forEach(b => b.onclick = () => { layers[b.dataset.l] = !layers[b.dataset.l]; cut = 0; auto = false; setLayers(); show(); });
+    $('.peel', el).onclick = () => { if (organ) go(null, -1); if (top()) { auto = true; spent = false; } else STEM.ui.toast('All layers are open: tap an organ.'); STEM.markTried('dissection-lab'); };
+    $('.reset', el).onclick = () => { layers = { skin: true, muscle: true, bone: true }; out.clear(); cut = 0; auto = false; setLayers(); organ = null; level = -1; show(); };
+    el.querySelectorAll('.orgs button').forEach(b => b.onclick = () => go(b.dataset.o, 0));
     const go = (o, l) => { organ = o; level = l; anim = 0; if (o) (visited[o] = visited[o] || new Set()).add(l); show(); };
-    $('.in', el).onclick = () => { if (!organ) { STEM.ui.toast(layers.skin || layers.muscle || layers.bone ? 'Peel the layers, then click an organ' : 'Click an organ'); return; } if (level < 3) go(organ, level + 1); };
+    $('.in', el).onclick = () => { if (!organ) { STEM.ui.toast(layers.skin || layers.muscle || layers.bone ? 'Open the layers, then tap an organ' : 'Tap an organ'); return; } if (level < 3) go(organ, level + 1); };
     $('.out', el).onclick = () => { if (level > 0) go(organ, level - 1); else go(null, -1); };
     $('.notes', el).oninput = e => { if (organ) notes[organ] = e.target.value; };
     function show() {
-      $('.crumbs', el).innerHTML = `<button type="button" data-l="-1">Body</button>${organ ? LEVELS.map((n, i) => i <= level ? `<span>›</span><button type="button" data-l="${i}" class="${i === level ? 'on' : ''}">${i === 0 ? ORGANS[organ].name : n}</button>` : '').join('') : ''}`;
-      el.querySelectorAll('.crumbs button').forEach(b => b.onclick = () => +b.dataset.l < 0 ? go(null, -1) : go(organ, +b.dataset.l));
+      $('.zoomtrail', el).innerHTML = `<button type="button" class="btn ghost sm" data-l="-1">Body</button>${organ ? LEVELS.map((n, i) => i <= level ? `<span>›</span><button type="button" data-l="${i}" class="btn ghost sm"${i === level ? ' aria-current="step"' : ''}>${i === 0 ? ORGANS[organ].name : n}</button>` : '').join('') : ''}`;
+      el.querySelectorAll('.zoomtrail button').forEach(b => b.onclick = () => +b.dataset.l < 0 ? go(null, -1) : go(organ, +b.dataset.l));
       const box = $('.kinfo', el);
-      if (!organ) box.innerHTML = `<h4>The human torso</h4><p>${layers.skin || layers.muscle || layers.bone ? 'Peel back the skin, the muscles and the rib cage to see the organs.' : 'Click an organ to study it. Hover to see its name.'}</p>`;
+      if (!organ) box.innerHTML = `<h4>${layers.skin ? 'Open the skin' : layers.muscle ? 'Open the muscles' : layers.bone ? 'Open the rib cage' : 'Every organ is in view'}</h4><p>${layers.skin ? 'Drag the scalpel down the dotted line. The skin is the body’s largest organ: it keeps water in and germs out.' : layers.muscle ? 'Cut down the middle again. Surgeons use this line because it is tough tissue between the muscles, with little blood in it.' : layers.bone ? 'Cut down the breastbone. The ribs guard the heart and lungs, and swing up each time you breathe in.' : 'Tap an organ to study it, or lift it out to see what lies behind. Where are the kidneys?'}</p>`;
       else { const O = ORGANS[organ], L = O.L[level]; box.innerHTML = `<p class="note">${E(O.sys)} · level ${level + 1} of 4: ${LEVELS[level].toLowerCase()}</p><h4>${E(L[0])}</h4><p>${E(L[1])}</p><p class="note">💡 ${E(L[2])}</p>${level < 3 ? '<p class="note">Click the glowing ring, or press “Zoom in”, to go deeper.</p>' : ''}`; }
       $('.notes', el).value = organ ? notes[organ] || '' : ''; $('.notes', el).disabled = !organ;
-      $('.in', el).disabled = !!organ && level >= 3;
+      $('.in', el).disabled = !!organ && level >= 3; $('.orgs', el).hidden = !!organ || layers.skin || layers.muscle || layers.bone;
     }
     show();
-    const HIT_ORDER = ['heart', 'kidney', 'stomach', 'brain', 'liver', 'lungs', 'intestine'];
-    const organHit = (px, py, B) => HIT_ORDER.find(k => { const o = ORGANS[k], cx = B.x + o.x * B.w, cy = B.y + o.y * B.h, r = o.r * B.w * (k === 'lungs' ? 1.1 : 1); if (o.twin) return [-1, 1].some(s => Math.hypot(px - (cx + s * o.twin * B.w), py - cy) < r); return Math.hypot(px - cx, py - cy) < r; });
-    let B = { x: 0, y: 0, w: 1, h: 1 }, ring = null;
-    cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; hoverO = !organ && !layers.skin && !layers.muscle && !layers.bone ? organHit(px, py, B) : null; cv.style.cursor = hoverO || (ring && Math.hypot(px - ring.x, py - ring.y) < ring.r) ? 'pointer' : 'default'; });
-    cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
-      if (!organ) { if (layers.skin || layers.muscle || layers.bone) { STEM.ui.toast('Peel the layers first'); return; } const o = organHit(px, py, B); if (o) go(o, 0); return; }
-      if (ring && level < 3 && Math.hypot(px - ring.x, py - ring.y) < ring.r) go(organ, level + 1); });
+    let ring = null;
+    cv.addEventListener('pointermove', e => { if (!organ) return; const r = cv.getBoundingClientRect(); cv.style.cursor = ring && Math.hypot(e.clientX - r.left - ring.x, e.clientY - r.top - ring.y) < ring.r ? 'pointer' : 'default'; });
+    cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); if (organ && anim > .5 && ring && level < 3 && Math.hypot(e.clientX - r.left - ring.x, e.clientY - r.top - ring.y) < ring.r) go(organ, level + 1); });
     // ---------- drawing helpers
     const blob = (c, x, y, rx, ry, col, wob = .06, seed = 0) => { c.beginPath(); for (let k = 0; k <= 48; k++) { const a = k / 48 * Math.PI * 2, f = 1 + wob * Math.sin(a * 3 + seed) + wob * .6 * Math.sin(a * 5 + seed * 2); c.lineTo(x + Math.cos(a) * rx * f, y + Math.sin(a) * ry * f); } c.closePath(); c.fillStyle = col; c.fill(); };
     const label = (c, x, y, txt, tx, ty) => { const W = c.canvas.width / (devicePixelRatio || 1), H = c.canvas.height / (devicePixelRatio || 1); c.font = '12px system-ui'; const tw = c.measureText(txt).width; tx = clamp(tx, 8, W - 8); ty = clamp(ty, 34, H - 10);
@@ -97,32 +96,76 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 10, title: 'Virt
       c.strokeStyle = T.ink; c.globalAlpha = .6; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(tx, ty); c.stroke(); c.globalAlpha = 1;
       c.fillStyle = T.card; c.fillRect(right ? tx - tw - 7 : tx + 1, ty - 9, tw + 6, 16); c.fillStyle = T.ink; c.textAlign = right ? 'right' : 'left'; c.fillText(txt, tx + (right ? -4 : 4), ty + 4); };
     const glowRing = (c, x, y, r) => { ring = { x, y, r }; c.strokeStyle = '#f2b705'; c.lineWidth = 3; c.setLineDash([6, 5]); c.lineDashOffset = -t * 20; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.setLineDash([]); };
-    function body(c, w, h) {
-      const bw = Math.min(w * .62, h * .6), bh = bw * 1.55; B = { x: (w - bw) / 2, y: (h - bh) / 2 + 10, w: bw, h: bh };
-      const X = v => B.x + v * B.w, Y = v => B.y + v * B.h;
-      const skinCol = '#c8916b';
-      // silhouette (head, neck, torso)
-      c.fillStyle = '#f3d6c4'; c.beginPath(); c.ellipse(X(.5), Y(.08), B.w * .13, B.h * .085, 0, 0, 7); c.fill(); c.fillRect(X(.44), Y(.15), B.w * .12, B.h * .05);
-      c.beginPath(); c.moveTo(X(.15), Y(.2)); c.quadraticCurveTo(X(.5), Y(.17), X(.85), Y(.2)); c.lineTo(X(.82), Y(.62)); c.quadraticCurveTo(X(.86), Y(.86), X(.75), Y(.98)); c.lineTo(X(.25), Y(.98)); c.quadraticCurveTo(X(.14), Y(.86), X(.18), Y(.62)); c.closePath(); c.fillStyle = '#f1cdb8'; c.fill();
-      const torso = () => { c.beginPath(); c.moveTo(X(.15), Y(.2)); c.quadraticCurveTo(X(.5), Y(.17), X(.85), Y(.2)); c.lineTo(X(.82), Y(.62)); c.quadraticCurveTo(X(.86), Y(.86), X(.75), Y(.98)); c.lineTo(X(.25), Y(.98)); c.quadraticCurveTo(X(.14), Y(.86), X(.18), Y(.62)); c.closePath(); };
-      // organs
-      const beat = 1 + .04 * Math.max(0, Math.sin(t * 7.5)), breath = 1 + .04 * Math.sin(t * 1.6);
-      KEYS.forEach(k => { const o = ORGANS[k], cx = X(o.x), cy = Y(o.y), r = o.r * B.w, hl = hoverO === k;
-        if (k === 'brain') { blob(c, cx, cy, r * 1.35, r, o.col, .08, 1); c.strokeStyle = 'rgba(120,40,60,.5)'; c.lineWidth = 1.2; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(cx - r + i * r * .5, cy, r * .4, 0, 3); c.stroke(); } }
-        else if (k === 'lungs') { [-1, 1].forEach(s => blob(c, cx + s * r * .55, cy, r * .48 * breath, r * .95 * breath, o.col, .05, s)); c.strokeStyle = '#d9d9d9'; c.lineWidth = 5; c.beginPath(); c.moveTo(cx, Y(.13)); c.lineTo(cx, cy - r * .6); c.moveTo(cx, cy - r * .6); c.lineTo(cx - r * .35, cy - r * .2); c.moveTo(cx, cy - r * .6); c.lineTo(cx + r * .35, cy - r * .2); c.stroke(); }
-        else if (k === 'heart') { c.save(); c.translate(cx, cy); c.scale(beat, beat); c.rotate(-.35); blob(c, 0, 0, r * .9, r * 1.1, o.col, .05, 2); c.restore(); }
-        else if (k === 'liver') blob(c, cx, cy, r * 1.5, r * .8, o.col, .07, 3);
-        else if (k === 'stomach') { c.save(); c.translate(cx, cy); c.rotate(.5); blob(c, 0, 0, r * 1.2, r * .75, o.col, .1, 4); c.restore(); }
-        else if (k === 'intestine') { c.strokeStyle = '#c98a5e'; c.lineWidth = r * .22; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - r * 1.05, cy + r * .75); c.lineTo(cx - r * 1.05, cy - r * .6); c.lineTo(cx + r * 1.05, cy - r * .6); c.lineTo(cx + r * 1.05, cy + r * .75); c.stroke();
-          coil(c, cx, cy + r * .1, r * .8, r * .55, o.col, r * .13); }
-        else if (k === 'kidney') [-1, 1].forEach(s => { blob(c, cx + s * o.twin * B.w, cy, r * .55, r * .9, o.col, .08, s * 3); });
-        if (hl) { c.strokeStyle = '#f2b705'; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, r * (k === 'lungs' ? 1.15 : k === 'kidney' ? 2.6 : 1.3), 0, 7); c.stroke(); c.fillStyle = T.ink; c.font = 'bold 14px system-ui'; c.textAlign = 'center'; c.fillText(o.name, cx, cy - r * 1.4); } });
-      // rib cage
-      if (layers.bone) { c.strokeStyle = '#efe9dc'; c.lineWidth = 6; for (let i = 0; i < 7; i++) { const y = Y(.22 + i * .052); [-1, 1].forEach(s => { c.beginPath(); c.moveTo(X(.5), y); c.quadraticCurveTo(X(.5 + s * .38), y + B.h * .02, X(.5 + s * .3), y + B.h * .07); c.stroke(); }); } c.fillStyle = '#efe9dc'; c.fillRect(X(.485), Y(.21), B.w * .03, B.h * .33); }
-      if (layers.muscle) { c.save(); torso(); c.clip(); c.fillStyle = 'rgba(178,58,58,.93)'; c.fillRect(B.x, Y(.16), B.w, B.h); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1.4; for (let i = 0; i < 40; i++) { c.beginPath(); c.moveTo(X(.1 + i * .02), Y(.2)); c.lineTo(X(.3 + i * .015), Y(.98)); c.stroke(); } c.strokeStyle = 'rgba(80,20,20,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(.5), Y(.2)); c.lineTo(X(.5), Y(.98)); for (let i = 0; i < 4; i++) { c.moveTo(X(.36), Y(.56 + i * .1)); c.lineTo(X(.64), Y(.56 + i * .1)); } c.stroke(); c.restore(); }
-      if (layers.skin) { c.save(); torso(); c.fillStyle = '#f1cdb8'; c.fill(); c.restore(); c.fillStyle = skinCol; c.globalAlpha = .25; c.beginPath(); c.arc(X(.4), Y(.36), 3, 0, 7); c.arc(X(.6), Y(.36), 3, 0, 7); c.arc(X(.5), Y(.7), 4, 0, 7); c.fill(); c.globalAlpha = 1; }
-      c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left';
-      c.fillText(layers.skin ? 'Layer: skin' : layers.muscle ? 'Layer: muscles' : layers.bone ? 'Layer: rib cage' : 'All organs visible: click one', 12, 20);
+    // ---------- the body: cut each layer with the scalpel, fold it back, then lift the organs out
+    const LAY = ['skin', 'muscle', 'bone'], opened = { skin: 0, muscle: 0, bone: 0 }, off = {}, out = new Set(); KEYS.forEach(k => off[k] = [0, 0]);
+    const top = () => LAY.find(k => layers[k]), y0 = () => top() === 'bone' ? 126 : 112, y1 = () => top() === 'bone' ? 262 : 404;
+    const HOME = { brain: [0, 34], lungs: [0, 196], heart: [9, 214], liver: [-22, 287], stomach: [38, 300], intestine: [0, 342], kidney: [0, 322] }, BACK = ['kidney', 'lungs', 'heart', 'liver', 'stomach', 'intestine'];
+    const SPOT = { brain: [[0, 0, 26]], lungs: [[-54, 0, 38], [54, -8, 34]], heart: [[0, 4, 27]], liver: [[-28, -4, 36]], stomach: [[8, 0, 27]], intestine: [[-34, 8, 30], [34, 8, 30], [0, 12, 34]], kidney: [[-46, 0, 22], [46, 0, 22]] };
+    let cut = 0, auto = false, spent = false, lift = null, G = { S: 1, cx: 0, oy: 0 };
+    const cutTo = v => { const L = top(); if (!L || spent) return; cut = Math.max(cut, clamp(v, 0, 1)); if (cut < .97) return; layers[L] = false; cut = 0; auto = false; spent = true; setLayers(); show(); STEM.markTried('dissection-lab'); if (STEM.sound) STEM.sound.play('whoosh'); };
+    const inside = k => { const x = HOME[k][0] + off[k][0], y = HOME[k][1] + off[k][1]; return k === 'brain' ? Math.hypot(...off[k]) < 34 : Math.abs(x) < 108 && y > 100 && y < 404; };
+    const can = { knife: { down() { spent = false; auto = false; }, move(x, y) { cutTo(((y - G.oy) / G.S - y0()) / (y1() - y0())); }, up() { spent = false; } } };
+    KEYS.forEach(k => SPOT[k].forEach((_, i) => can[k + i] = {
+      down(x, y) { lift = { k, x, y, from: [...off[k]], far: 0 }; },
+      move(x, y) { const d = [(x - lift.x) / G.S, (y - lift.y) / G.S]; lift.far = Math.max(lift.far, Math.hypot(...d) * G.S); if (lift.far > 6) off[k] = [lift.from[0] + d[0], lift.from[1] + d[1]]; },
+      up() { const tap = lift.far <= 6; lift = null; if (tap) { go(k, 0); return; } if (inside(k)) out.delete(k); else out.add(k); STEM.markTried('dissection-lab'); if (STEM.sound) STEM.sound.play('pop'); } }));
+    const hand = kit.grab(cv, can, 'Drag the scalpel down');
+    const curve = (c, p, X = x => x, Y = y => y) => { c.beginPath(); c.moveTo(X(p[0]), Y(p[1])); for (let i = 2; i + 5 < p.length; i += 6) c.bezierCurveTo(X(p[i]), Y(p[i + 1]), X(p[i + 2]), Y(p[i + 3]), X(p[i + 4]), Y(p[i + 5])); };
+    const shade = (c, x0, ya, x1, yb, a, b) => { const g = c.createLinearGradient(x0, ya, x1, yb); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+    const rim = (c, col = 'rgba(60,15,15,.75)', wd = 1.6) => { c.strokeStyle = col; c.lineWidth = wd; c.stroke(); }, wire = (c, p, col, wd) => { curve(c, p); c.strokeStyle = col; c.lineWidth = wd; c.stroke(); };
+    // each organ is drawn round its own middle
+    const PIC = {
+      brain(c) { curve(c, [0, -26, 16, -30, 28, -16, 27, 0, 27, 14, 14, 22, 0, 20, -14, 22, -27, 14, -27, 0, -28, -16, -16, -30, 0, -26]); c.fillStyle = shade(c, 0, -28, 0, 22, '#f0bac2', '#d58c9c'); c.fill(); rim(c, '#8f4a5e'); c.lineCap = 'round';
+        wire(c, [0, -26, 2, -10, -2, 6, 0, 20], '#8f4a5e', 1.8); [-1, 1].forEach(s => [[s * 5, -18, s * 12, -24, s * 16, -10, s * 22, -14], [s * 4, -8, s * 10, -14, s * 14, 0, s * 24, -5], [s * 4, 3, s * 12, -4, s * 14, 10, s * 24, 5], [s * 4, 12, s * 10, 6, s * 14, 18, s * 19, 12]].forEach(p => wire(c, p, 'rgba(143,74,94,.75)', 1.5))); },
+      kidney(c) { [-1, 1].forEach(s => { wire(c, [s * 38, 4, s * 26, 20, s * 22, 50, s * 8, 76], '#dcb873', 3); wire(c, [s * 38, -2, s * 26, -6, s * 16, -8, s * 6, -6], s < 0 ? '#4c68b4' : '#c0392f', 3.4); curve(c, [s * 38, -22, s * 52, -30, s * 70, -14, s * 66, 6, s * 62, 26, s * 44, 32, s * 37, 20, s * 33, 10, s * 43, 6, s * 42, -1, s * 42, -8, s * 32, -12, s * 38, -22]); c.fillStyle = shade(c, 0, -26, 0, 28, '#b05355', '#7c2c34'); c.fill(); rim(c); curve(c, [s * 38, -23, s * 42, -36, s * 56, -32, s * 60, -22, s * 52, -27, s * 44, -27, s * 38, -23]); c.fillStyle = '#e2b765'; c.fill(); }); },
+      lungs(c) { const b = 1 + .035 * Math.sin(t * 1.6); c.lineCap = 'butt'; wire(c, [0, -85, 0, -78, 0, -70, 0, -58], '#efe3d6', 13); [-1, 1].forEach(s => wire(c, [0, -62, s * 6, -54, s * 14, -48, s * 24, -42], '#efe3d6', 8)); for (let y = -82; y < -60; y += 7) wire(c, [-6, y, -2, y + 1, 2, y + 1, 6, y], '#c3a994', 1.6);
+        c.save(); c.scale(b, b); curve(c, [-13, -66, -46, -86, -86, -40, -90, 30, -92, 66, -70, 76, -46, 62, -26, 52, -13, 40, -13, 8, -13, -20, -11, -40, -13, -66]); c.fillStyle = shade(c, -20, -70, -90, 70, '#f3b1aa', '#d6807c'); c.fill(); rim(c, '#8f4644'); wire(c, [-14, -8, -40, -14, -64, -10, -88, 2], '#a85b58', 1.6); wire(c, [-22, -34, -50, -6, -62, 30, -66, 68], '#a85b58', 1.6);
+        curve(c, [13, -66, 46, -86, 86, -40, 90, 30, 92, 66, 72, 76, 54, 62, 40, 52, 46, 30, 32, 20, 18, 12, 13, -2, 13, -12, 13, -30, 11, -46, 13, -66]); c.fillStyle = shade(c, 20, -70, 90, 70, '#f3b1aa', '#d6807c'); c.fill(); rim(c, '#8f4644'); wire(c, [18, -36, 48, -10, 66, 26, 70, 68], '#a85b58', 1.6); c.restore(); },
+      heart(c) { const b = 1 + .05 * Math.max(0, Math.sin(t * 7.5)); c.lineCap = 'butt'; wire(c, [-13, -20, -14, -34, -14, -42, -14, -54], '#4c68b4', 9); wire(c, [-2, -20, -4, -46, 4, -56, 14, -52, 24, -48, 24, -38, 23, -26], '#c93a35', 10); c.save(); c.scale(b, b); curve(c, [-6, -28, -28, -26, -32, 2, -20, 18, -8, 34, 14, 44, 24, 42, 34, 34, 34, 2, 28, -14, 22, -28, 6, -32, -6, -28]); c.fillStyle = shade(c, -24, -28, 26, 40, '#d2544a', '#8f2226'); c.fill(); rim(c); wire(c, [2, -28, 0, -6, 12, 14, 24, 38], '#e9b45e', 2.4); wire(c, [2, -14, 10, -8, 20, -2, 26, 8], '#e9b45e', 1.6); wire(c, [2, -2, -8, 4, -12, 12, -12, 20], '#e9b45e', 1.6); c.restore(); },
+      liver(c) { curve(c, [-74, 6, -80, -30, -44, -42, -4, -38, 36, -36, 66, -32, 80, -22, 62, -4, 32, 10, 2, 18, -20, 26, -62, 40, -74, 6]); c.fillStyle = shade(c, -40, -40, 0, 34, '#a04a38', '#6a231d'); c.fill(); rim(c, '#46130f'); wire(c, [14, -36, 10, -18, 8, 0, 6, 16], '#d9b08a', 2); curve(c, [-22, 14, -30, 18, -32, 32, -23, 34, -14, 34, -14, 20, -22, 14]); c.fillStyle = '#6f8b3c'; c.fill(); rim(c, '#3c4d1d'); },
+      stomach(c) { curve(c, [-15, -44, -8, -50, 2, -40, 5, -28, 34, -46, 56, -10, 40, 18, 26, 42, -14, 46, -42, 32, -52, 26, -46, 12, -36, 16, -16, 22, 2, 10, -4, -12, -8, -24, -18, -32, -15, -44]); c.fillStyle = shade(c, -10, -40, 30, 40, '#eeb3a2', '#cd7f6e'); c.fill(); rim(c, '#8a4436'); [[12, -20, 32, -14, 30, 8, 14, 22], [22, -24, 44, -12, 38, 14, 20, 28], [4, -8, 12, 4, 4, 18, -16, 26]].forEach(p => wire(c, p, 'rgba(138,68,54,.55)', 1.6)); },
+      intestine(c) { const P = [[-34, 50], [-58, 44], [-70, 30], [-72, 14], [-73, -2], [-70, -18], [-52, -24], [-32, -20], [-12, -16], [10, -16], [30, -20], [50, -25], [69, -20], [73, -4], [72, 12], [69, 28], [56, 42], [36, 48], [18, 52]]; P.forEach(([x, y], i) => { c.beginPath(); c.arc(x, y, 11.5, 0, 7); c.fillStyle = '#8f4a3c'; c.fill(); }); P.forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 9.8, 0, 7); c.fillStyle = shade(c, x, y - 10, x, y + 10, '#dba08a', '#bb7561'); c.fill(); }); c.lineCap = c.lineJoin = 'round'; for (let r = 0; r < 5; r++) { const y = -9 + r * 11.5, s = r % 2 ? -1 : 1; [['#9c5647', 15], ['#eab0a4', 12], ['rgba(255,238,232,.6)', 3]].forEach(([col, wd], j) => { c.strokeStyle = col; c.lineWidth = wd; c.beginPath(); for (let i = 0; i <= 40; i++) { const x = -46 + i * 2.3, yy = y - j * (j > 1 ? 1.5 : 0) + s * 4.6 * Math.sin(i * .62 + r * 1.9); i ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke(); }); } }
+    };
+    const SKIN = [-17, 70, -17, 92, -30, 102, -62, 108, -104, 114, -140, 120, -146, 160, -150, 210, -128, 262, -122, 300, -120, 340, -134, 384, -130, 432, -60, 440, 60, 440, 130, 432, 134, 384, 120, 340, 122, 300, 128, 262, 150, 210, 146, 160, 140, 120, 104, 114, 62, 108, 30, 102, 17, 92, 17, 70], HALF = [0, 108, 56, 104, 98, 116, 104, 150, 110, 220, 88, 290, 98, 350, 99, 400, 50, 413, 0, 413];
+    function body(c, w, h, dt) {
+      const S = Math.min(w / 340, h / 446), cx = w / 2, oy = (h - 446 * S) / 2 + 3 * S, X = x => cx + x * S, Y = y => oy + y * S, L = top(), free = !L && LAY.every(k => opened[k] > .9); G = { S, cx, oy };
+      if (auto) { cutTo(cut + dt * 1.3); spent = false; }
+      LAY.forEach(k => opened[k] = clamp(opened[k] + (layers[k] ? -1 : 1) * dt * (kit.calm ? 9 : 1.7), 0, 1)); KEYS.forEach(k => { if (!(lift && lift.k === k) && !out.has(k)) off[k] = off[k].map(v => Math.abs(v) < .3 ? 0 : v * Math.max(0, 1 - dt * 9)); });
+      // the skin of the whole body, then the space inside it
+      const tone = shade(c, X(-140), 0, X(140), 0, '#a8724b', '#bd8a62'), skull = opened.bone; c.fillStyle = tone; [-1, 1].forEach(s => { c.beginPath(); c.ellipse(X(s * 33), Y(42), 5 * S, 9 * S, 0, 0, 7); c.fill(); }); c.beginPath(); c.ellipse(X(0), Y(38), 33 * S, 42 * S, 0, 0, 7); c.fill(); curve(c, SKIN, X, Y); c.fill(); rim(c, '#7d5232', 2 * S);
+      if (skull < 1) { c.globalAlpha = 1 - skull; c.fillStyle = '#2a1c16'; c.beginPath(); c.ellipse(X(0), Y(32), 35 * S, 38 * S, 0, Math.PI, 0); c.quadraticCurveTo(X(0), Y(6), X(-35), Y(32)); c.fill(); c.globalAlpha = 1; }
+      if (skull > 0) { c.globalAlpha = skull; c.fillStyle = '#eee3cc'; c.beginPath(); c.ellipse(X(0), Y(33), 34 * S, 34 * S, 0, 0, 7); c.fill(); rim(c, '#b9a98a', 1.5 * S); c.fillStyle = '#4b2023'; c.beginPath(); c.ellipse(X(0), Y(33), 29.5 * S, 28 * S, 0, 0, 7); c.fill(); c.globalAlpha = 1; }
+      [-1, 1].forEach(s => { curve(c, HALF, x => X(x * s), Y); c.fillStyle = '#4b1f1f'; c.fill(); });
+      for (let y = 122; y < 396; y += 13) { c.fillStyle = '#d8cbb0'; c.fillRect(X(-8), Y(y), 16 * S, 9 * S); c.fillStyle = '#b8a888'; c.fillRect(X(-15), Y(y + 2.5), 6 * S, 4 * S); c.fillRect(X(9), Y(y + 2.5), 6 * S, 4 * S); }
+      [[-5, '#4c68b4'], [6, '#c0392f']].forEach(([x, col]) => { c.strokeStyle = col; c.lineWidth = 8 * S; c.lineCap = 'butt'; c.beginPath(); c.moveTo(X(x), Y(236)); c.lineTo(X(x), Y(388)); c.moveTo(X(x), Y(384)); c.lineTo(X(x * 4), Y(400)); c.stroke(); });
+      const over = free && hand.over && hand.over !== 'knife' ? hand.over.slice(0, -1) : null, name = lift ? lift.k : over;
+      const organ1 = k => { const [ox, y] = HOME[k], up = lift && lift.k === k && lift.far > 6; c.save(); c.translate(X(ox + off[k][0]), Y(y + off[k][1])); c.scale(S * (up ? 1.12 : 1), S * (up ? 1.12 : 1)); if (up || out.has(k)) { c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 14; c.shadowOffsetY = 8; } else if (name === k) { c.shadowColor = '#ffd24a'; c.shadowBlur = 16; } PIC[k](c); c.restore(); };
+      const loose = k => out.has(k) || (lift && lift.k === k && lift.far > 6);
+      if (skull > .5 && !loose('brain')) organ1('brain');
+      BACK.forEach(k => { if (!loose(k)) organ1(k); if (k === 'heart') { c.strokeStyle = '#8d302c'; c.lineWidth = 7 * S; c.lineCap = 'round'; c.beginPath(); c.moveTo(X(-84), Y(284)); c.bezierCurveTo(X(-52), Y(248), X(52), Y(248), X(84), Y(284)); c.stroke(); } });
+      // the layers over it: each half folds back on its outer edge
+      const fold = k => { const o = opened[k]; return 1 - 1.3 * o * o * (3 - 2 * o); }, gap = L ? cut : 0;
+      LAY.slice().reverse().forEach(k => { const f = fold(k); if (k === 'bone' && f < -.28) return; [-1, 1].forEach(s => {
+        const m = x => X(s * (104 + (x - 104) * f)), dim = f < 0;
+        if (k === 'bone') {
+          curve(c, [0, 108, 56, 104, 98, 116, 104, 150, 107, 206, 98, 250, 90, 288, 62, 268, 34, 256, 0, 264], m, Y); c.fillStyle = 'rgba(128,48,44,.72)'; c.fill(); c.lineCap = 'round';
+          for (let i = 0; i < 9; i++) { const y = 126 + i * 15.5, far = 101 - Math.abs(i - 4) * 1.6; [['#a8977a', 9.5], ['#f1e8d4', 7]].forEach(([col, wd]) => { c.strokeStyle = col; c.lineWidth = wd * S; c.beginPath(); c.moveTo(m(i > 6 ? 24 + (i - 6) * 14 : 6), Y(y + 12 - i * .5)); c.quadraticCurveTo(m(62), Y(y - 6), m(far), Y(y + 22)); c.stroke(); }); }
+          c.fillStyle = '#f1e8d4'; c.beginPath(); c.moveTo(m(0), Y(120)); c.lineTo(m(9), Y(122)); c.lineTo(m(6.5), Y(252)); c.lineTo(m(0), Y(264)); c.fill(); rim(c, '#a8977a', 1.2 * S); return;
+        }
+        curve(c, HALF, m, Y); c.fillStyle = k === 'skin' ? (dim ? '#e9bd9c' : tone) : dim ? '#d38a80' : '#a93c39'; c.fill(); if (opened.skin > .02) rim(c, k === 'skin' ? '#7d5232' : '#6d2022', 1.4 * S); if (dim) { if (opened[k] > .95) [128, 256, 396].forEach(y => { c.fillStyle = '#5f6d7c'; c.beginPath(); c.arc(m(k === 'skin' ? 9 : 16), Y(y), 3.6 * S, 0, 7); c.fill(); c.fillStyle = '#e8edf2'; c.beginPath(); c.arc(m(k === 'skin' ? 9 : 16) - S, Y(y) - S, 1.5 * S, 0, 7); c.fill(); }); return; }
+        if (k === 'skin') { c.fillStyle = '#7f4f33'; c.beginPath(); c.ellipse(m(56), Y(176), 6 * S * f, 5 * S, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(m(0), Y(330), 5 * S * f, 6 * S, 0, 0, 7); c.fill(); return; }
+        curve(c, [3, 126, 44, 118, 90, 122, 99, 150, 102, 188, 62, 206, 4, 198], m, Y); c.fillStyle = '#c4524c'; c.fill(); rim(c, '#7a2526', 1.4 * S); c.strokeStyle = 'rgba(255,225,215,.4)'; c.lineWidth = 1.2 * S; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(m(8), Y(132 + i * 8.5)); c.quadraticCurveTo(m(56), Y(130 + i * 8), m(96), Y(144 + i * 4)); c.stroke(); }
+        for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(m(46), Y(216 + i * 24)); c.lineTo(m(96), Y(240 + i * 22)); c.stroke(); }
+        for (let i = 0; i < 5; i++) { const a = 208 + i * 37; curve(c, [5, a + 3, 14, a, 32, a, 41, a + 4, 43, a + 14, 43, a + 24, 40, a + 31, 30, a + 34, 14, a + 34, 5, a + 31, 4, a + 22, 4, a + 12, 5, a + 3], m, Y); c.fillStyle = '#c95a52'; c.fill(); rim(c, '#7a2526', 1.2 * S); }
+      }); });
+      // the cut so far, the line still to cut, and the scalpel
+      hand.off('knife'); if (L && opened[L] < .05) {
+        const a = y0(), b = y1(), k = a + (b - a) * gap; if (gap > .01) { const q = (4 + 9 * gap) * (L === 'bone' ? .45 : 1); curve(c, [0, a, q, a + (k - a) * .3, q, a + (k - a) * .75, 0, k, -q, a + (k - a) * .75, -q, a + (k - a) * .3, 0, a], X, Y); c.fillStyle = L === 'skin' ? '#b4433f' : '#2e1010'; c.fill(); rim(c, L === 'skin' ? '#f0cdb0' : '#e79a90', 1.8 * S); }
+        c.strokeStyle = '#fff'; c.lineWidth = 2 * S; c.setLineDash([5 * S, 5 * S]); c.beginPath(); c.moveTo(X(0), Y(k + 6)); c.lineTo(X(0), Y(b)); c.stroke(); c.setLineDash([]);
+        c.save(); c.translate(X(0), Y(k)); c.scale(S, S); c.rotate(.55); c.fillStyle = '#e8edf2'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-7, -14, -4, -30); c.lineTo(4, -30); c.closePath(); c.fill(); rim(c, '#5f6d7c', 1.1); c.fillStyle = '#7c8a99'; c.fillRect(-4.5, -78, 9, 48); c.fillStyle = '#5f6d7c'; for (let i = 0; i < 5; i++) c.fillRect(-4.5, -50 + i * 4, 9, 1.4); c.restore(); if (!auto) hand.at('knife', X(0), Y(k), 11);
+      }
+      KEYS.forEach(k => { if (loose(k)) organ1(k); SPOT[k].forEach(([x, y, r], i) => { const hid = k === 'kidney' && !out.has('intestine') && !loose('kidney'); if (free && !hid) hand.at(k + i, X(HOME[k][0] + off[k][0] + x), Y(HOME[k][1] + off[k][1] + y), r * S, true); else if (!(lift && lift.k === k)) hand.off(k + i); }); });
+      if (name) { const n = name === 'intestine' ? 'Intestines' : ORGANS[name].name, fs = Math.max(13, 13 * S); c.font = `600 ${fs}px system-ui,sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; const tw = c.measureText(n).width, lx = clamp(X(HOME[name][0] + off[name][0]) - tw / 2, 8, w - tw - 8), ly = clamp(Y(HOME[name][1] + off[name][1] - (name === 'lungs' ? 84 : name === 'brain' ? 40 : 50)), 14, h - 14); c.fillStyle = '#14233a'; c.beginPath(); c.roundRect ? c.roundRect(lx - 9, ly - 13, tw + 18, 26, 7) : c.rect(lx - 9, ly - 13, tw + 18, 26); c.fill(); c.fillStyle = '#fff'; c.fillText(n, lx, ly + 1); c.textBaseline = 'alphabetic'; }
     }
     // ---------- organ / tissue / cell / molecule pictures
     function zoomed(c, w, h) {
@@ -258,12 +301,30 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 10, title: 'Virt
           label(c, x - R * .7, y, 'aquaporin channel', x - R * 1.5, y - R * 1); label(c, x + R * .9, y - R * .6, 'water molecules in single file', x + R * .6, y - R * 1.1); label(c, x + R * 1.5, y + R * .35, 'cell membrane', x + R * 1, y + R * .9); }
       ]
     };
+    // the organ you tapped, close up: the same drawing as in the body, with its parts named and a ring where the next zoom goes
+    const cutKidney = c => { const O = (a, b) => [38, -22, 52, -30, 70, -14, 66, 6, 62, 26, 44, 32, 37, 20, 33, 10, 43, 6, 42, -1, 42, -8, 32, -12, 38, -22].map((v, i) => i % 2 ? v * a : 53 + (v - 53) * a + b);
+      wire(c, [36, -6, 28, -9, 20, -9, 14, -8], '#c0392f', 4.5); wire(c, [36, 2, 28, 1, 20, 1, 14, 2], '#4c68b4', 5); wire(c, [42, 3, 30, 8, 27, 22, 25, 44], '#e3c078', 5); curve(c, [38, -23, 42, -36, 56, -32, 60, -22, 52, -27, 44, -27, 38, -23]); c.fillStyle = '#e2b765'; c.fill(); rim(c, '#9a7630', .7);
+      curve(c, O(1, 0)); c.fillStyle = '#8c343c'; c.fill(); rim(c, '#4d161c', .9); curve(c, O(.93, .4)); c.fillStyle = '#d98a80'; c.fill();
+      for (let i = 0; i < 7; i++) { const a = -1.32 + i * .44, q = (r, d) => [45 + Math.cos(a + d) * r * .92, Math.sin(a + d) * r * 1.12]; c.beginPath(); c.moveTo(...q(7, 0)); c.lineTo(...q(18.5, -.17)); c.quadraticCurveTo(...q(20.5, 0), ...q(18.5, .17)); c.closePath(); c.fillStyle = '#a9434a'; c.fill(); }
+      curve(c, [40, -6, 46, -13, 53, -7, 52, 0, 53, 7, 46, 13, 40, 6, 42, 3, 42, -3, 40, -6]); c.fillStyle = '#f0d9a2'; c.fill(); rim(c, '#b9974f', .6); };
+    const CLOSE = {
+      heart: { at: [2, -7], span: [76, 108], parts: [[13, -52, 'aorta: blood to the body', 1], [-14, -46, 'vena cava: blood from the body', -1], [-22, -8, 'right atrium', -1], [10, 8, 'coronary artery: feeds the heart itself', 1], [-6, 22, 'right ventricle', -1], [28, 22, 'left ventricle: the thickest wall', 1]], ring: [21, 16, 8] },
+      lungs: { at: [0, -5], span: [190, 168], parts: [[0, -78, 'windpipe (trachea)', 1], [9, -53, 'bronchus', 1], [-66, -22, 'right lung: three lobes', -1], [72, 8, 'left lung: two lobes, with room for the heart', 1]], ring: [-46, 34, 13] },
+      brain: { at: [0, -3], span: [62, 56], parts: [[-9, -20, 'front: thinking and planning', -1], [0, -12, 'groove between the two halves', 1], [15, 1, 'parietal: touch', 1], [-8, 17, 'back: seeing', -1]], ring: [13, -7, 4.5] },
+      liver: { at: [0, -4], span: [170, 90], parts: [[-52, -12, 'right lobe', -1], [52, -20, 'left lobe', 1], [10, -14, 'ligament between the lobes', 1], [-23, 28, 'gall bladder: stores bile', -1]], ring: [-40, 2, 9] },
+      stomach: { at: [2, -3], span: [120, 106], parts: [[-7, -46, 'from the food pipe', -1], [32, -30, 'top of the stomach', 1], [-48, 22, 'to the small intestine', -1], [40, 2, 'folded wall of muscle', 1]], ring: [16, 18, 9] },
+      intestine: { at: [0, 13], span: [172, 106], parts: [[-72, -4, 'large intestine: takes water back', -1], [20, 14, 'small intestine: about 6 metres long', 1]], ring: [-14, 14, 9] },
+      kidney: { at: [44, 3], span: [66, 84], draw: cutKidney, parts: [[49, -31, 'adrenal gland', 1], [20, -9, 'renal artery: blood in', -1], [20, 1, 'renal vein: blood out', -1], [58, -19, 'cortex: filters the blood', 1], [58, 2, 'medulla: saves water', 1], [26, 34, 'ureter: urine to the bladder', -1]], ring: [59, 12, 5] }
+    };
+    KEYS.forEach(k => { const q = CLOSE[k]; DRAW[k][0] = (c, x, y, R, w, h) => { const s = Math.min((h - 70) / q.span[1], w * .74 / q.span[0]), P = (a, b) => [x + (a - q.at[0]) * s, y + 12 + (b - q.at[1]) * s];
+      c.save(); c.translate(...P(0, 0)); c.scale(s, s); (q.draw || PIC[k])(c); c.restore(); c.lineCap = 'butt'; c.lineJoin = 'miter'; glowRing(c, ...P(q.ring[0], q.ring[1]), q.ring[2] * s);
+      q.parts.forEach(([a, b, txt, side]) => { const [px, py] = P(a, b); label(c, px, py, txt, side < 0 ? 10 : w - 10, clamp(py - (side > 0 ? 14 : 6), 44, h - 16)); }); }; });
     return { frame(dt) {
       t += dt; anim = Math.min(1, anim + dt * 3); mis.check({});
       const { c, w, h } = fit(cv); c.fillStyle = T.card; c.fillRect(0, 0, w, h);
       c.save(); if (anim < 1) { const k = .6 + .4 * anim; c.globalAlpha = anim; c.translate(w / 2, h / 2); c.scale(k, k); c.translate(-w / 2, -h / 2); }
-      if (!organ) { ring = null; body(c, w, h); } else zoomed(c, w, h);
-      c.restore();
+      if (!organ) { ring = null; body(c, w, h, Math.min(dt, .1)); } else zoomed(c, w, h);
+      c.restore(); if (organ) { hand.off('knife'); KEYS.forEach(k => SPOT[k].forEach((_, i) => hand.off(k + i))); } hand.draw(c);
     } };
   } });
 })();
