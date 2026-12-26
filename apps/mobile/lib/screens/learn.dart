@@ -7,6 +7,7 @@ import '../brand.dart';
 import '../theme.dart';
 import '../config.dart';
 import '../models.dart';
+import '../outbox.dart';
 import '../services.dart';
 import '../sims.dart';
 import '../state.dart';
@@ -15,6 +16,7 @@ import 'lab_result.dart';
 import 'labs.dart';
 import 'photos.dart';
 import 'course.dart';
+import 'waiting.dart';
 
 /// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
 Future<bool> openWebsite(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}/$path'), mode: LaunchMode.externalApplication);
@@ -95,6 +97,17 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   void initState() {
     super.initState();
     widget.requests?.addListener(_onRequest);
+    _delivered = widget.state.outbox.delivered;
+    widget.state.outbox.addListener(_onOutbox);
+  }
+
+  int _delivered = 0;
+
+  /// Something kept on the phone has reached the server: read the work again.
+  void _onOutbox() {
+    if (!mounted || widget.state.outbox.delivered == _delivered) return;
+    _delivered = widget.state.outbox.delivered;
+    if (_load != null) _refresh();
   }
 
   void _onRequest() {
@@ -110,6 +123,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   /// Loads the work, and tells the bottom bar how many pieces are waiting.
   Future<SchoolWork> _track(Future<SchoolWork> f) => f.then((w) {
         widget.onWaiting?.call(w.todo(_now).length);
+        _st.outbox.flush();   // the read worked, so what waits may go now
         return w;
       });
 
@@ -121,7 +135,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     _forUser = key;
     if (!AppConfig.live) {
       _isDemo = true;
-      _load = _track(widget.demo.load(u ?? const Profile(id: 'demo', username: 'demo', fullName: 'Liya', role: 'student')));
+      _load = _track(widget.demo.load(u ?? demoVisitor));
     } else if (u != null && u.role == 'student') {
       _isDemo = false;
       _load = _track(widget.live.load(u));
@@ -131,12 +145,13 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   }
 
   AppState get _st => widget.state;
-  Profile get _who => s.user ?? const Profile(id: 'demo', username: 'demo', fullName: 'Liya', role: 'student');
+  Profile get _who => s.user ?? demoVisitor;
   SchoolWorkSource get _source => _isDemo ? widget.demo : widget.live;
 
   String _failText(Object e) {
+    if (e is NewerOnServer) return _st.t('unsentNewer');
     final m = e is ActionFailure ? e.message : _st.t('loadError');
-    return switch (m) { 'locked' => _st.t('answerLocked'), 'photosOff' => _st.t('photosOff'), 'photoMax' => _st.t('photoMax'), 'photoGone' => _st.t('photoGone'), _ => m };
+    return switch (m) { 'photosOff' || 'photoMax' || 'photoGone' || 'photoOffline' || 'unsentNoRoom' => _st.t(m), _ => refusalText(_st, m) };
   }
 
   void _openExam(ExamInfo e) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamPage(state: s, source: _source, exam: e, onFinished: _refresh)));
@@ -148,6 +163,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   @override
   void dispose() {
     widget.requests?.removeListener(_onRequest);
+    widget.state.outbox.removeListener(_onOutbox);
     _tc.dispose();
     _code.dispose();
     super.dispose();
@@ -196,7 +212,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: s,
+      listenable: Listenable.merge([s, s.outbox]),
       builder: (context, _) {
         _plan();
         final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
@@ -408,6 +424,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
 
   void _detail(Work x) {
     HapticFeedback.selectionClick();
+    // whoever wrote it owns what is kept, even if the login ends while the sheet is open
+    final who = _who;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -416,8 +434,13 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
         state: s, work: x, now: _now,
         photo: _source.photo,
         onSubmit: (text, keep, add) async {
-          await _source.submit(_who, x, text, keep: keep, add: add);
-          if (mounted) { _toast(_st.t('answerSaved')); await _refresh(); }
+          try {
+            final sent = await s.outbox.handIn(who, x, text, keep: keep, add: add);
+            if (mounted) { _toast(_st.t(sent ? 'answerSaved' : 'unsentKept')); await _refresh(); }
+          } on NewerOnServer {
+            if (mounted) _refresh();   // so that the list behind shows what the server holds
+            rethrow;
+          }
         },
         failText: _failText,
       ),
@@ -476,6 +499,7 @@ class _WorkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, st = work.state(now), c = stateColor(cs, st);
+    final unsent = state.outbox.handInFor(work.id);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
@@ -496,10 +520,12 @@ class _WorkCard extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(work.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   if (work.course.isNotEmpty) Text(work.course, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  if (unsent != null) Text(state.t(unsent.held ? 'workNotSent' : 'workWaiting'), style: tt.labelMedium?.copyWith(color: unsent.held ? cs.error : cs.tertiary, fontWeight: FontWeight.w700)),
                 ]),
               ),
               const SizedBox(width: 8),
-              Text(stateText(state, work, now), style: tt.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w700)),
+              // long wording (some languages, small phones) wraps here instead of pushing the card off the screen
+              ConstrainedBox(constraints: const BoxConstraints(maxWidth: 120), child: Text(stateText(state, work, now), textAlign: TextAlign.end, style: tt.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w700))),
               Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
             ]),
           ),
@@ -613,8 +639,9 @@ class _WorkSheet extends StatefulWidget {
 }
 
 class _WorkSheetState extends State<_WorkSheet> {
-  late final TextEditingController _answer = TextEditingController(text: widget.work.answer);
-  late final List<String> _keep = [...widget.work.files];
+  late final UnsentHandIn? _unsent = widget.state.outbox.handInFor(widget.work.id);
+  late final TextEditingController _answer = TextEditingController(text: _unsent?.answer ?? widget.work.answer);
+  late final List<String> _keep = [..._unsent?.keep ?? widget.work.files];
   final List<HandInPhoto> _add = [];
   bool _busy = false;
   String? _error;
@@ -636,6 +663,31 @@ class _WorkSheetState extends State<_WorkSheet> {
       if (mounted) setState(() => _error = widget.state.t('photoNoAccess'));
     }
   }
+
+  /// The note about what is kept on the phone, while there is something.
+  Widget _keptNote() => ListenableBuilder(
+        listenable: widget.state.outbox,
+        builder: (context, _) {
+          final item = widget.state.outbox.handInFor(widget.work.id);
+          if (item == null) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              UnsentNote(state: widget.state, item: item, onDone: (sent) {
+                if (!mounted) return;
+                if (sent) { Navigator.pop(context); return; }
+                // thrown away: back to what the teacher has
+                setState(() { _answer.text = widget.work.answer; _keep..clear()..addAll(widget.work.files); _error = null; });
+              }),
+              // a mark arrived before this was sent: the words are not lost
+              if (widget.work.locked) ...[
+                const SizedBox(height: 10),
+                InfoBox(title: widget.state.t('yourAnswer'), icon: Icons.schedule_send_outlined, color: Theme.of(context).colorScheme.error, child: SelectableText(item.answer)),
+              ],
+            ]),
+          );
+        },
+      );
 
   Future<void> _send() async {
     final text = _answer.text.trim();
@@ -670,6 +722,7 @@ class _WorkSheetState extends State<_WorkSheet> {
             const SizedBox(height: 14),
             InfoBox(title: state.t('instructions'), icon: Icons.notes, child: Text(work.instructions, style: tt.bodyMedium)),
           ],
+          _keptNote(),
           if (work.grade != null) ...[
             const SizedBox(height: 14),
             Container(
@@ -701,7 +754,7 @@ class _WorkSheetState extends State<_WorkSheet> {
               minLines: 3,
               maxLines: 8,
               textInputAction: TextInputAction.newline,
-              decoration: InputDecoration(labelText: state.t('yourAnswer'), alignLabelWithHint: true, errorText: _error, errorMaxLines: 3),
+              decoration: InputDecoration(labelText: state.t('yourAnswer'), alignLabelWithHint: true, errorText: _error, errorMaxLines: 8),
             ),
             const SizedBox(height: 10),
             if (_keep.isNotEmpty || _add.isNotEmpty) ...[
@@ -719,6 +772,8 @@ class _WorkSheetState extends State<_WorkSheet> {
               ])
             else
               Text(state.t('photoMax'), style: tt.bodySmall),
+            const SizedBox(height: 6),
+            Text(state.t('unsentPhotoOnly'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _send, child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(state.t(work.submitted ? 'updateAnswer' : 'handIn')))),
             const SizedBox(height: 8),

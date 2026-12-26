@@ -140,6 +140,15 @@ class Work {
   }
 }
 
+/// What the server holds for one hand-in right now, asked just before writing to it. [open] is false when the person can no
+/// longer see the assignment.
+class HandInState {
+  const HandInState({this.open = true, this.handedIn = false, this.marked = false, this.answer = '', this.files = const []});
+  final bool open, handedIn, marked;
+  final String answer;
+  final List<String> files;
+}
+
 /// The most photos one hand-in may carry (the database refuses more).
 const maxHandInPhotos = 4;
 
@@ -721,9 +730,11 @@ class RollSection {
 
 /// One student on the register for one day. [status] is '' while nobody has marked it; [note] is kept as it was written.
 class RollEntry {
-  const RollEntry({required this.userId, required this.name, this.status = '', this.note = ''});
+  const RollEntry({required this.userId, required this.name, this.status = '', this.note = '', this.unchecked = false});
   final String userId, name, status, note;
-  RollEntry mark(String s) => RollEntry(userId: userId, name: name, status: s, note: note);
+  /// The register could not be read (no network), so an empty [status] does not mean nobody marked this student.
+  final bool unchecked;
+  RollEntry mark(String s) => RollEntry(userId: userId, name: name, status: s, note: note, unchecked: unchecked);
 }
 
 /// Someone who belongs to a school, as its admin sees them.

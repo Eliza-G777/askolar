@@ -66,6 +66,7 @@ class _TeacherTabState extends State<TeacherTab> {
 
   Future<TeacherData> _track(Future<TeacherData> f) => f.then((d) {
         widget.onToMark?.call(d.toMark.length);
+        widget.state.outbox.flush();   // the read worked, so what waits may go now
         return d;
       });
 

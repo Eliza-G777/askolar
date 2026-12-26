@@ -10,6 +10,7 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'notify_settings.dart';
+import 'waiting.dart';
 
 class AccountTab extends StatelessWidget {
   const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite});
@@ -265,7 +266,7 @@ class _LinkedAccounts extends StatelessWidget {
             ),
           Padding(
             padding: const EdgeInsets.only(right: 8, top: 2, bottom: 4),
-            child: OutlinedButton.icon(key: const Key('add-account'), onPressed: () => state.switchAccount(), icon: const Icon(Icons.person_add_alt_1_outlined), label: Text(state.t('addAccount'))),
+            child: OutlinedButton.icon(key: const Key('add-account'), onPressed: () async { if (await mayLeaveAccount(context, state)) state.switchAccount(); }, icon: const Icon(Icons.person_add_alt_1_outlined), label: Text(state.t('addAccount'))),
           ),
           Padding(padding: const EdgeInsets.only(right: 8, bottom: 6), child: Text(state.t('accountsNote'), style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant, height: 1.35))),
         ]),
@@ -273,9 +274,10 @@ class _LinkedAccounts extends StatelessWidget {
     );
   }
 
-  void _switch(BuildContext context, LinkedAccount a) {
+  Future<void> _switch(BuildContext context, LinkedAccount a) async {
     HapticFeedback.selectionClick();
     final m = ScaffoldMessenger.maybeOf(context);
+    if (!await mayLeaveAccount(context, state)) return;
     state.switchAccount(a);
     m?.showSnackBar(SnackBar(content: Text('${state.t('enterPasswordFor')} ${a.label}')));
   }
@@ -345,7 +347,7 @@ class _ProfileHeader extends StatelessWidget {
             ),
           ),
         ])),
-        TextButton(onPressed: state.signOut, style: TextButton.styleFrom(foregroundColor: Colors.white), child: Text(state.t('signOut'))),
+        TextButton(onPressed: () async { if (await mayLeaveAccount(context, state)) state.signOut(); }, style: TextButton.styleFrom(foregroundColor: Colors.white), child: Text(state.t('signOut'))),
       ]),
     );
   }

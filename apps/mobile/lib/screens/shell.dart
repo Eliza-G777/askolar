@@ -28,6 +28,7 @@ import 'school_reports.dart';
 import 'schedule.dart';
 import 'search.dart';
 import 'teacher.dart';
+import 'waiting.dart';
 import 'tutors.dart';
 import 'site_tab.dart';
 
@@ -66,7 +67,7 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   int _tab = 0;
   late List<BarItem> _items = barFor(widget.state.user);
   // Website places are only built when first opened, because each one is a whole embedded browser.
@@ -105,6 +106,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     widget.state.addListener(_onState);
+    // What was written without a network is sent when the app starts, and each time it comes back to the front.
+    widget.state.outbox
+      ..work = (() => AppConfig.live ? _liveWork : _demoWork)
+      ..teacher = (() => AppConfig.live ? _liveTeacher : _demoTeacher);
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) widget.state.outbox.flush(); });
     _loadBadges();
     _links = widget.linkStream?.listen((u) => _openLink(u.toString()), onError: (_) {});
     final first = widget.initialLink;
@@ -118,6 +125,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     widget.state.removeListener(_onState);
+    WidgetsBinding.instance.removeObserver(this);
     _links?.cancel();
     _learnRequests.dispose();
     _tutorsChanged.dispose();
@@ -127,9 +135,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState phase) {
+    if (phase == AppLifecycleState.resumed) widget.state.outbox.flush();
+  }
+
   /// A different person (signing in or out) gets their own set of five places, starting at Home, with no badges from the last person.
   void _onState() {
     if (!mounted) return;
+    widget.state.outbox.flush();   // signing in sends what that account left unsent
     final next = barFor(widget.state.user);
     if (barSignature(next) != barSignature(_items)) {
       setState(() {
@@ -412,6 +426,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
               valueListenable: s.offlineNow!,
               builder: (context, offline, _) => offline ? _OfflineBanner(text: s.t('offlineBanner')) : const SizedBox.shrink(),
             ),
+            UnsentBanner(state: s),
             Expanded(
               child: FadeTransition(
                 opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),

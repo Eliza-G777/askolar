@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'config.dart';
 import 'i18n.dart';
 import 'models.dart';
+import 'outbox.dart';
 import 'services.dart';
 import 'share.dart';
 
@@ -19,6 +20,8 @@ class AppState extends ChangeNotifier {
 
   final AuthService auth;
   final SharedPreferences _prefs;
+  /// What was written without a network and waits to be sent, for the person using the app only.
+  late final Outbox outbox = Outbox(_prefs, owner: () => user ?? (AppConfig.live ? null : demoVisitor));
   /// Notification settings, the saved language and "open on my computer". Connected: the person's own account. Not connected: labelled samples.
   late AccountTools tools = AppConfig.live ? LiveAccountTools() : DemoAccountTools();
   /// The "Next up" list on Home: the person's own when connected, labelled samples when not.

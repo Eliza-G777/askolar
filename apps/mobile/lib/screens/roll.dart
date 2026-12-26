@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import '../models.dart';
+import '../outbox.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote;
+import 'waiting.dart';
 
 const rollStatuses = ['present', 'late', 'absent', 'excused'];
 
@@ -36,6 +38,12 @@ class _RollPageState extends State<RollPage> {
   List<RollEntry> _rows = const [];
   bool _loading = true, _failed = false, _taken = false, _dirty = false, _saving = false;
   int _asked = 0; // only the newest request may fill the screen
+  /// What the server's register said when it was read; null when there was no network to read it.
+  Map<String, String>? _loaded;
+  bool _noNetwork = false;
+  int _delivered = 0;
+  /// Whoever opened the page owns what it keeps, even if the login ends while it is open.
+  late final Profile _me = widget.state.user ?? demoVisitor;
 
   AppState get s => widget.state;
   DateTime get _yesterday => DateTime(_today.year, _today.month, _today.day - 1);
@@ -47,7 +55,22 @@ class _RollPageState extends State<RollPage> {
     final n = (widget.now ?? DateTime.now()).toUtc();
     _today = DateTime(n.year, n.month, n.day);
     _day = _today;
+    _delivered = s.outbox.delivered;
+    s.outbox.addListener(_onOutbox);
     _start();
+  }
+
+  @override
+  void dispose() {
+    widget.state.outbox.removeListener(_onOutbox);
+    super.dispose();
+  }
+
+  /// Something kept on the phone has reached the server: read the register again, unless there are marks not yet saved.
+  void _onOutbox() {
+    if (!mounted || s.outbox.delivered == _delivered) return;
+    _delivered = s.outbox.delivered;
+    if (!_dirty && _section.isNotEmpty) _load();
   }
 
   Future<void> _start() async {
@@ -66,11 +89,12 @@ class _RollPageState extends State<RollPage> {
       }
       _section = sections.any((x) => x.id == widget.initialSection) ? widget.initialSection! : sections.first.id;
       await _load();
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _loading = false;
           _failed = true;
+          _noNetwork = isNetworkProblem(e);
         });
       }
     }
@@ -86,17 +110,22 @@ class _RollPageState extends State<RollPage> {
     try {
       final rows = await widget.source.roll(_section, dayKey(_day));
       if (!mounted || n != _asked) return;
+      // marks still waiting on this phone are shown as the teacher left them
+      final kept = s.outbox.registerFor(_section, dayKey(_day))?.marks ?? const <String, String>{};
       setState(() {
         _taken = rows.any((r) => r.status.isNotEmpty);
+        _loaded = rows.any((r) => r.unchecked) ? null : {for (final r in rows) r.userId: r.status};
         // like the website: everyone starts as present, and the teacher changes who was not
-        _rows = [for (final r in rows) r.status.isEmpty ? r.mark('present') : r];
+        _rows = [for (final r in rows) r.mark(kept[r.userId] ?? (r.status.isEmpty ? 'present' : r.status))];
         _loading = false;
       });
-    } catch (_) {
+      if (_loaded != null) s.outbox.flush();   // the read worked, so what waits may go now
+    } catch (e) {
       if (mounted && n == _asked) {
         setState(() {
           _loading = false;
           _failed = true;
+          _noNetwork = isNetworkProblem(e);
         });
       }
     }
@@ -150,19 +179,35 @@ class _RollPageState extends State<RollPage> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      final n = await widget.source.saveRoll(_section, dayKey(_day), _rows);
+      final rows = _rows, section = _section, day = dayKey(_day);
+      final missed = await s.outbox.takeRoll(_me, _sections!.firstWhere((x) => x.id == section), day, rows, _loaded);
+      // read it once more, so that the copy the phone shows without a network is the saved one
+      if (missed != null) widget.source.roll(section, day).then((_) {}, onError: (_) {});
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       setState(() {
         _saving = false;
         _dirty = false;
-        _taken = true;
+        if (missed != null) {
+          _taken = true;
+          _loaded = {for (final r in rows) r.userId: r.status};
+        }
       });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('rollSaved').replaceFirst('{n}', '$n'))));
+      final say = missed == null
+          ? s.t('unsentKept')
+          : missed == 0
+              ? s.t('rollSaved').replaceFirst('{n}', '${rows.length}')
+              : s.t('unsentPart').replaceFirst('{n}', '${rows.length - missed}').replaceFirst('{m}', '$missed');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(say)));
     } catch (e) {
       if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is ActionFailure ? e.message : s.t('rollSaveError'))));
+      setState(() {
+        _saving = false;
+        // refused or held back: the marks are kept on the phone all the same
+        if (s.outbox.registerFor(_section, dayKey(_day)) != null) _dirty = false;
+      });
+      final say = e is NewerOnServer ? s.t('unsentNewer') : e is ActionFailure ? refusalText(s, e.message) : s.t('rollSaveError');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(say)));
     }
   }
 
@@ -186,7 +231,7 @@ class _RollPageState extends State<RollPage> {
     } else if (_failed) {
       body = Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          EmptyNote(s.t('rollLoadError')),
+          EmptyNote(s.t(_noNetwork ? 'rollOpenOnce' : 'rollLoadError')),
           TextButton(onPressed: sections == null ? _start : _load, child: Text(s.t('retry'))),
         ]),
       );
@@ -206,15 +251,26 @@ class _RollPageState extends State<RollPage> {
           ChoiceChip(key: const Key('roll-other'), avatar: const Icon(Icons.calendar_month, size: 18), label: Text(other ? label : s.t('rollOtherDay')), selected: other, showCheckmark: false, onSelected: _saving ? null : (_) => _otherDay()),
         ]),
         const SizedBox(height: 6),
+        ListenableBuilder(
+          listenable: s.outbox,
+          builder: (context, _) {
+            final item = s.outbox.registerFor(_section, dayKey(_day));
+            if (item == null || _loading) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: UnsentNote(state: s, item: item, onDone: (sent) { if (mounted && !sent) _load(); }),
+            );
+          },
+        ),
         if (_loading)
           const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
         else if (_rows.isEmpty)
           EmptyNote(s.t('rollNoStudents'))
         else ...[
           Row(children: [
-            Icon(_taken ? Icons.check_circle : Icons.radio_button_unchecked, size: 18, color: _taken ? cs.primary : cs.onSurfaceVariant),
+            Icon(_loaded == null ? Icons.cloud_off : _taken ? Icons.check_circle : Icons.radio_button_unchecked, size: 18, color: _taken ? cs.primary : cs.onSurfaceVariant),
             const SizedBox(width: 6),
-            Expanded(child: Text('$label · ${s.t(_taken ? 'rollTaken' : 'rollNotTaken')}', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
+            Expanded(child: Text('$label · ${s.t(_loaded == null ? 'rollUnchecked' : _taken ? 'rollTaken' : 'rollNotTaken')}', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
           ]),
           const SizedBox(height: 8),
           Wrap(key: const Key('roll-counts'), spacing: 8, runSpacing: 6, children: [

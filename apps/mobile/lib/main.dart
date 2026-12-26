@@ -38,6 +38,7 @@ Future<void> main() async {
   if (kIsWeb && !AppConfig.live) auth = DemoAuth(prefs);   // the preview: the demo people can sign in
   final state = AppState(auth, prefs);
   state.offlineNow = reading?.offline;
+  reading?.onRead = () => state.outbox.flush();   // the server is answering again: send what waits
   // The server can end a login by itself. The screens must not carry on as if signed in, nor keep what was read.
   if (AppConfig.live) {
     final ga = Supabase.instance.client.auth;

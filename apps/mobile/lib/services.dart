@@ -1,12 +1,16 @@
+import 'dart:async' show TimeoutException;
+import 'dart:io' show IOException;
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'handoff.dart';
 import 'models.dart';
+import 'offline.dart' show fromServer;
 import 'rules.dart';
 
 /// "name" becomes name@LOGIN_DOMAIN, the same rule as the website. A full address is kept as typed.
@@ -192,6 +196,35 @@ class ActionFailure implements Exception {
   String toString() => message;
 }
 
+/// The server could not be reached, or was too busy to take it: what was written is worth keeping and sending later.
+class NoNetwork implements Exception {
+  const NoNetwork();
+  @override
+  String toString() => 'No network';
+}
+
+bool isNetworkProblem(Object e) =>
+    e is NoNetwork || e is IOException || e is TimeoutException || e is http.ClientException || e is AuthRetryableFetchException || (e is PostgrestException && _busy(e));
+
+/// A server that is busy, restarting, waiting for a fresh login or hidden behind a sign-in page: none of these is a refusal.
+bool _busy(PostgrestException e) => RegExp(r'^(\d{3}$|PGRST00|PGRST30[13]|08|53|57|40001|40P01)').hasMatch(e.code ?? '');
+
+/// How long one write, or the look at the server before it, may take on a slow line.
+const _patience = Duration(seconds: 30);
+
+/// Asks or tells the server: "could not be reached" comes out as [NoNetwork], a refusal as [ActionFailure].
+Future<T> _asked<T>(Future<T> Function() ask) async {
+  try {
+    return await ask();
+  } on PostgrestException catch (e) {
+    if (_busy(e)) throw const NoNetwork();
+    throw ActionFailure(e.message);
+  } catch (e) {
+    if (isNetworkProblem(e)) throw const NoNetwork();
+    rethrow;
+  }
+}
+
 abstract class SchoolWorkSource {
   /// True for sample data, so the screen can say so.
   bool get isDemo;
@@ -199,6 +232,8 @@ abstract class SchoolWorkSource {
   /// Hands in (or changes) the person's own answer. Work that already has a mark cannot be changed.
   /// [keep] are the photos already sent that stay (all of them when not given); [add] are new ones.
   Future<void> submit(Profile who, Work w, String answer, {List<String>? keep, List<HandInPhoto> add = const []});
+  /// What the server holds for one hand-in right now, never a copy saved on the phone. Throws [NoNetwork].
+  Future<HandInState> handInNow(Profile who, String assignmentId);
   /// The picture at a path from [Work.files].
   Future<Uint8List> photo(String path);
   /// Joins a class with the code the teacher gave out.
@@ -285,6 +320,17 @@ class LiveSchoolWork implements SchoolWorkSource {
   }
 
   @override
+  Future<HandInState> handInNow(Profile who, String assignmentId) => _asked(() => fromServer(() async {
+        final a = await Supabase.instance.client.from('assignments').select('id,submissions(*)').eq('id', assignmentId).eq('submissions.user_id', who.id)
+            .maybeSingle().retry(enabled: false, requestTimeout: _patience);
+        if (a == null) return const HandInState(open: false);
+        final mine = a['submissions'];
+        final s = mine is List ? mine.firstOrNull : mine;
+        if (s is! Map) return const HandInState();
+        return HandInState(handedIn: true, marked: s['grade'] != null, answer: '${s['answer'] ?? ''}', files: photoPaths(s['files']));
+      }));
+
+  @override
   Future<List<CourseWeek>> outline(String courseId) async {
     final rows = await Supabase.instance.client.from('lessons')
         .select('id,course_id,title,body,video_url,slides_url,takeaways,scheduled_at,room,minutes,lab_id,position,courses(title),course_units(position,title)')
@@ -359,17 +405,27 @@ class LiveSchoolWork implements SchoolWorkSource {
         files.add(path);
       }
     } on StorageException catch (e) {
+      // no answer, or a server error: the photo can be sent another time
+      if ((int.tryParse(e.statusCode ?? '') ?? 500) >= 500) throw const NoNetwork();
       // no bucket yet: the database update for photos has not been applied
       throw ActionFailure(RegExp('not found', caseSensitive: false).hasMatch(e.message) ? 'photosOff' : e.message);
+    } catch (e) {
+      if (isNetworkProblem(e)) throw const NoNetwork();
+      rethrow;
     }
     try {
       // the files column is only named when there is something to say about it, so typed answers work without the update
       await Supabase.instance.client.from('submissions').upsert(
-          {'assignment_id': w.id, 'user_id': who.id, 'answer': answer, if (files.isNotEmpty || w.files.isNotEmpty) 'files': files}, onConflict: 'assignment_id,user_id');
+          {'assignment_id': w.id, 'user_id': who.id, 'answer': answer, if (files.isNotEmpty || w.files.isNotEmpty) 'files': files}, onConflict: 'assignment_id,user_id')
+          .retry(enabled: false, requestTimeout: _patience);
       final gone = [for (final f in w.files) if (!files.contains(f)) f];
-      if (gone.isNotEmpty) await Supabase.instance.client.storage.from('hand-ins').remove(gone).catchError((_) => <FileObject>[]);
+      if (gone.isNotEmpty) await Supabase.instance.client.storage.from('hand-ins').remove(gone).timeout(_patience).catchError((_) => <FileObject>[]);
     } on PostgrestException catch (e) {
+      if (_busy(e)) throw const NoNetwork();
       throw ActionFailure(RegExp('row-level|policy', caseSensitive: false).hasMatch(e.message) ? 'locked' : e.message);
+    } catch (e) {
+      if (isNetworkProblem(e)) throw const NoNetwork();
+      rethrow;
     }
   }
 
@@ -410,6 +466,9 @@ class DemoSchoolWork implements SchoolWorkSource {
   }
   final DateTime _now;
   late List<ClassInfo> _classes;
+  /// For trying "send later" on sample data: pretend there is no network, or that some work is no longer open to this person.
+  bool offline = false;
+  final closed = <String>{};
   late List<Work> _work;
   @override
   bool get isDemo => true;
@@ -551,6 +610,8 @@ class DemoSchoolWork implements SchoolWorkSource {
 
   @override
   Future<void> submit(Profile who, Work w, String answer, {List<String>? keep, List<HandInPhoto> add = const []}) async {
+    if (offline) throw const NoNetwork();
+    if (closed.contains(w.id)) throw const ActionFailure('notOpen');
     final i = _work.indexWhere((x) => x.id == w.id);
     if (i < 0) throw const ActionFailure('Could not find that assignment.');
     if (_work[i].locked) throw const ActionFailure('locked');
@@ -562,6 +623,14 @@ class DemoSchoolWork implements SchoolWorkSource {
       files.add(path);
     }
     _work[i] = _work[i].withAnswer(answer, files);
+  }
+
+  @override
+  Future<HandInState> handInNow(Profile who, String assignmentId) async {
+    if (offline) throw const NoNetwork();
+    final w = closed.contains(assignmentId) ? null : _work.where((x) => x.id == assignmentId).firstOrNull;
+    if (w == null) return const HandInState(open: false);
+    return HandInState(handedIn: w.submitted, marked: w.locked, answer: w.answer, files: w.files);
   }
 
   @override
@@ -1323,6 +1392,9 @@ abstract class TeacherSource {
   Future<List<RollEntry>> roll(String sectionId, String day);
   /// Saves the register through the database's function, which checks who may and which days; returns how many were saved.
   Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows);
+  /// What the server's register holds right now for [day]: each marked student's status and note. Never a copy saved on the
+  /// phone. Throws [NoNetwork].
+  Future<Map<String, (String, String)>> registerNow(String sectionId, String day);
   /// For each section whose register is taken on [day]: how many are present, late, absent and excused.
   Future<Map<String, Map<String, int>>> dayCounts(List<String> sectionIds, String day);
 }
@@ -1481,30 +1553,40 @@ class LiveTeacher implements TeacherSource {
     if (members.isEmpty) return const [];
     final ids = [for (final m in members) '${m['user_id']}'];
     final people = _rows(await _c.from('profiles').select('id,full_name').inFilter('id', ids));
-    final taken = _rows(await _c.from('attendance').select('user_id,status,note').eq('section_id', sectionId).eq('day', day));
     final names = {for (final p in people) '${p['id']}': '${p['full_name'] ?? ''}'};
-    final said = {for (final t in taken) '${t['user_id']}': t};
+    // Without a network the class list still opens (from the copy on the phone), with the marks left unchecked.
+    Map<String, Map<String, dynamic>>? said;
+    try {
+      final taken = _rows(await _c.from('attendance').select('user_id,status,note').eq('section_id', sectionId).eq('day', day).retry(count: 1));
+      said = {for (final t in taken) '${t['user_id']}': t};
+    } catch (e) {
+      if (!isNetworkProblem(e)) rethrow;
+    }
     final out = [
       for (final id in ids)
-        if (names.containsKey(id)) RollEntry(userId: id, name: names[id]!, status: '${said[id]?['status'] ?? ''}', note: '${said[id]?['note'] ?? ''}'),
+        if (names.containsKey(id))
+          RollEntry(userId: id, name: names[id]!, status: '${said?[id]?['status'] ?? ''}', note: '${said?[id]?['note'] ?? ''}', unchecked: said == null),
     ];
     out.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return out;
   }
 
   @override
-  Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows) async {
-    try {
-      final n = await _c.rpc('save_attendance', params: {
-        'p_section': sectionId,
-        'p_day': day,
-        'p_rows': [for (final r in rows) {'user_id': r.userId, 'status': r.status.isEmpty ? 'present' : r.status, 'note': r.note}],
+  Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows) => _asked(() async {
+        final n = await _c.rpc('save_attendance', params: {
+          'p_section': sectionId,
+          'p_day': day,
+          'p_rows': [for (final r in rows) {'user_id': r.userId, 'status': r.status.isEmpty ? 'present' : r.status, 'note': r.note}],
+        }).retry(enabled: false, requestTimeout: _patience);
+        return (n as num?)?.toInt() ?? 0;
       });
-      return (n as num?)?.toInt() ?? 0;
-    } on PostgrestException catch (e) {
-      throw ActionFailure(e.message);
-    }
-  }
+
+  @override
+  Future<Map<String, (String, String)>> registerNow(String sectionId, String day) => _asked(() => fromServer(() async {
+        final rows = await _c.from('attendance').select('user_id,status,note').eq('section_id', sectionId).eq('day', day).limit(300)
+            .retry(enabled: false, requestTimeout: _patience);
+        return {for (final r in rows) '${r['user_id']}': ('${r['status'] ?? ''}', '${r['note'] ?? ''}')};
+      }));
 
   @override
   Future<Map<String, Map<String, int>>> dayCounts(List<String> sectionIds, String day) async {
@@ -1600,24 +1682,38 @@ class DemoTeacher implements TeacherSource {
   };
   /// What has been saved: section and day to each student's mark and note.
   final Map<String, Map<String, (String, String)>> _register = {};
+  /// For trying "send later" on sample data: pretend there is no network, or that some students have left their class.
+  bool offline = false;
+  final gone = <String>{};
 
   @override
   Future<List<RollSection>> sections(Profile me) async => _sections;
 
   @override
   Future<List<RollEntry>> roll(String sectionId, String day) async {
-    final said = _register['$sectionId|$day'] ?? const <String, (String, String)>{};
-    return [for (final (id, name) in _students[sectionId] ?? const <(String, String)>[]) RollEntry(userId: id, name: name, status: said[id]?.$1 ?? '', note: said[id]?.$2 ?? '')];
+    final said = offline ? const <String, (String, String)>{} : _register['$sectionId|$day'] ?? const <String, (String, String)>{};
+    return [
+      for (final (id, name) in _students[sectionId] ?? const <(String, String)>[])
+        RollEntry(userId: id, name: name, status: said[id]?.$1 ?? '', note: said[id]?.$2 ?? '', unchecked: offline)
+    ];
+  }
+
+  @override
+  Future<Map<String, (String, String)>> registerNow(String sectionId, String day) async {
+    if (offline) throw const NoNetwork();
+    return {...?_register['$sectionId|$day']};
   }
 
   @override
   Future<int> saveRoll(String sectionId, String day, List<RollEntry> rows) async {
+    if (offline) throw const NoNetwork();
     final d = DateTime.tryParse(day), today = DateTime.now().toUtc();
     final t = DateTime(today.year, today.month, today.day);
     if (d == null || d.isAfter(t)) throw const ActionFailure('You cannot take attendance for a day in the future');
     if (t.difference(d).inDays > 60) throw const ActionFailure('That day is too long ago to change');
-    _register['$sectionId|$day'] = {for (final r in rows) r.userId: (r.status.isEmpty ? 'present' : r.status, r.note)};
-    return rows.length;
+    final here = [for (final r in rows) if (!gone.contains(r.userId)) r];
+    _register['$sectionId|$day'] = {...?_register['$sectionId|$day'], for (final r in here) r.userId: (r.status.isEmpty ? 'present' : r.status, r.note)};
+    return here.length;
   }
 
   @override

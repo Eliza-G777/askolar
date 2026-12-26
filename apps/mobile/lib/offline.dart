@@ -68,6 +68,12 @@ const readOnlyCalls = {
 /// Tables whose rows are never kept on the phone.
 const _neverKept = {'exam_questions', 'competition_questions', 'competition_lab_keys'};
 
+const _onlyServer = #askolarOnlyServer;
+
+/// Runs [read] so that the server answers it or nobody does, never the saved copy: for seeing what the server holds before
+/// writing to it.
+Future<T> fromServer<T>(Future<T> Function() read) => runZoned(read, zoneValues: {_onlyServer: true});
+
 /// Keeps the last answer to each read, and gives it back when the network does not answer. Writes, sign-in and files pass through
 /// untouched. Answers are kept per signed-in person and thrown away on sign-out.
 class OfflineClient extends http.BaseClient {
@@ -79,6 +85,9 @@ class OfflineClient extends http.BaseClient {
 
   /// True while the last read came from the phone because the network did not answer.
   final offline = ValueNotifier<bool>(false);
+
+  /// Told each time the server has just answered a read: a good moment to send what waits.
+  void Function()? onRead;
 
   /// Raised on sign-out, so an answer still on its way for the last person is not written back.
   var _gen = 0;
@@ -98,6 +107,7 @@ class OfflineClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     if (!_keeps(request)) return _inner.send(request);
+    final checking = Zone.current[_onlyServer] == true;
     final body = (request as http.Request).body;
     // these headers change the shape of an answer (one row or a list, which rows, whether it is counted)
     final shape = [for (final h in ['accept', 'range', 'prefer']) request.headers[h] ?? ''].join('\n');
@@ -108,15 +118,16 @@ class OfflineClient extends http.BaseClient {
       final bytes = await res.stream.toBytes().timeout(wait);
       if (res.statusCode >= 200 && res.statusCode < 300) {
         offline.value = false;
-        if (gen == _gen) {
+        if (gen == _gen && !checking) {
           try {
             await store.write(_name(key), jsonEncode({'k': key, 's': res.statusCode, 't': res.headers['content-type'], 'r': res.headers['content-range'], 'b': base64Encode(bytes)}));
           } catch (_) {/* a full phone must not stop the app from reading */}
         }
+        if (!checking) onRead?.call();
       }
       return http.StreamedResponse(Stream.value(bytes), res.statusCode, contentLength: bytes.length, request: request, headers: res.headers, reasonPhrase: res.reasonPhrase);
     } catch (e) {
-      if (e is! SocketException && e is! TimeoutException && e is! http.ClientException) rethrow;
+      if (checking || (e is! SocketException && e is! TimeoutException && e is! http.ClientException)) rethrow;
       final saved = await _saved(key);
       if (saved == null) rethrow;
       offline.value = true;
