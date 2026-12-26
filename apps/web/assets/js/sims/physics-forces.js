@@ -20,11 +20,19 @@ SIMS.push({id:'forces-motion',subject:'physics',title:'Forces and motion: F = m 
    $('.ex',el).innerHTML=Math.abs(v)<0.02&&Math.abs(F)<=fmax&&F!==0?`<p>The box does not move: friction can push back up to μ × m × g = ${fmax.toFixed(0)} N, which is more than your ${Math.abs(F)} N push.</p>`:F===0&&Math.abs(v)>0.02?'<p>No push, but the box is still moving: friction is the only force, so it slows down.</p>':`<p>Net force = push − friction = ${F} − ${Math.abs(fr).toFixed(0)} = ${net.toFixed(0)} N. a = F ÷ m = ${net.toFixed(0)} ÷ ${m} = <b>${acc.toFixed(2)} m/s²</b>.</p>`}
   const cv=$('canvas',el),{c,w,h}=fit(cv);c.clearRect(0,0,w,h);const gy=h*.7;
   c.fillStyle=s[2];c.fillRect(0,gy,w,h-gy);c.strokeStyle=T.ink;c.globalAlpha=.25;const off=((x*30)%60+60)%60;for(let i=-60;i<w+60;i+=60){c.beginPath();c.moveTo(i-off,gy);c.lineTo(i-off-14,h);c.stroke()}c.globalAlpha=1;
-  const bs=40+Math.sqrt(m)*8,bx=w/2-bs/2,by=gy-bs;c.fillStyle='#c98a00';c.fillRect(bx,by,bs,bs);c.strokeStyle='#7a5200';c.lineWidth=2;c.strokeRect(bx,by,bs,bs);c.fillStyle='#fff';c.font='600 13px system-ui,sans-serif';c.textAlign='center';c.fillText(m+' kg',w/2,by+bs/2+5);
-  const arrow=(x0,y0,dx,dy,col,lab)=>{if(Math.abs(dx)+Math.abs(dy)<2)return;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+dx,y0+dy);c.stroke();const a=Math.atan2(dy,dx);c.beginPath();c.moveTo(x0+dx,y0+dy);c.lineTo(x0+dx-10*Math.cos(a-.4),y0+dy-10*Math.sin(a-.4));c.lineTo(x0+dx-10*Math.cos(a+.4),y0+dy-10*Math.sin(a+.4));c.fill();c.font='12px system-ui,sans-serif';c.fillText(lab,x0+dx+(dx>0?22:dx<0?-22:0),y0+dy+(dy>0?14:dy<0?-6:4))};
-  const k=Math.min(.5,(w*.35)/Math.max(200,N));
-  arrow(F>=0?bx:bx+bs,by+bs/2,F*k*.9||0,0,'#e5483a','Push '+F+' N');arrow(F>=0?bx+bs:bx,gy-6,fr*k*.9,0,'#3d6fe6','Friction');
-  arrow(w/2,gy,0,Math.min(70,N*k*.4),'#7a4fd6','Weight');arrow(w/2,by,0,-Math.min(70,N*k*.4),'#2c9a59','Normal');
+  const bs=58+Math.sqrt(m)*9,bx=w/2-bs/2,by=gy-bs;c.fillStyle='#c98a00';c.fillRect(bx,by,bs,bs);c.strokeStyle='#7a5200';c.lineWidth=2;c.strokeRect(bx,by,bs,bs);c.beginPath();c.moveTo(bx,by);c.lineTo(bx+bs,by+bs);c.moveTo(bx+bs,by);c.lineTo(bx,by+bs);c.globalAlpha=.3;c.stroke();c.globalAlpha=1;
+  // someone pushing (or pulling back), on the side the force comes from
+  if(F){const d=F>0?-1:1,hx=F>0?bx:bx+bs,sx=hx+d*26,lean=d*Math.min(14,Math.abs(F)/12),step=Math.abs(v)>0.05?Math.sin(x*9)*9:6;c.strokeStyle=T.ink;c.lineWidth=4;c.lineCap='round';
+   c.beginPath();c.moveTo(hx,by+bs*.45);c.lineTo(sx,by+bs*.35);c.lineTo(sx+lean,gy-34);c.lineTo(sx+lean-9-step,gy);c.moveTo(sx+lean,gy-34);c.lineTo(sx+lean+9+step,gy);c.stroke();
+   c.beginPath();c.arc(sx-lean*.4,by+bs*.35-14,10,0,7);c.stroke();c.lineCap='butt'}
+  // each arrow starts at the middle of the box or its floor, and its name sits clear of it on a plain label
+  const tag=(text,X,Y,col)=>{c.font='600 12px system-ui,sans-serif';const tw=c.measureText(text).width+12,xx=clamp(X,tw/2+2,w-tw/2-2),yy=clamp(Y,12,h-12);c.fillStyle=T.bg;c.fillRect(xx-tw/2,yy-10,tw,20);c.strokeStyle=col;c.lineWidth=1.5;c.strokeRect(xx-tw/2,yy-10,tw,20);c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(text,xx,yy+.5);c.textBaseline='alphabetic'};
+  const arrow=(x0,y0,dx,dy,col)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=5;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+dx,y0+dy);c.stroke();const a=Math.atan2(dy,dx);c.beginPath();c.moveTo(x0+dx+5*Math.cos(a),y0+dy+5*Math.sin(a));c.lineTo(x0+dx-9*Math.cos(a-.5),y0+dy-9*Math.sin(a-.5));c.lineTo(x0+dx-9*Math.cos(a+.5),y0+dy-9*Math.sin(a+.5));c.fill()};
+  const k=(w*.42-bs/2)/Math.max(200,N),len=f=>Math.sign(f)*(bs/2+Math.abs(f)*k),cy=by+bs/2,up=Math.min(by-26,bs/2+22+N*k*.3);
+  if(F){arrow(w/2,cy,len(F),0,'#d9372b');tag('Push '+Math.abs(F)+' N',w/2+len(F)+Math.sign(F)*40,cy-18,'#d9372b')}
+  if(Math.abs(fr)>=1){arrow(w/2,gy+9,len(fr),0,'#2457c5');tag('Friction '+Math.abs(fr).toFixed(0)+' N',w/2+len(fr)+Math.sign(fr)*48,gy+28,'#2457c5')}
+  arrow(w/2,cy,0,-up,'#1f7a46');tag('Normal '+N.toFixed(0)+' N',w/2,cy-up-16,'#1f7a46');
+  const down=Math.min(h-gy-30,30+N*k*.3);arrow(w/2,cy,0,bs/2+down,'#6b3fb5');tag('Weight '+N.toFixed(0)+' N',w/2,gy+down+16,'#6b3fb5');
   const gc=$('.gr',el),G2=fit(gc),c2=G2.c;c2.clearRect(0,0,G2.w,G2.h);const mid=G2.h/2;c2.strokeStyle=T.mut;c2.lineWidth=1;c2.beginPath();c2.moveTo(0,mid);c2.lineTo(G2.w,mid);c2.stroke();
   c2.strokeStyle='#e9a400';c2.lineWidth=2.5;c2.beginPath();hist.forEach((q,i)=>{const X=i*G2.w/240,Y=mid-q/40*(mid-8);i?c2.lineTo(X,Y):c2.moveTo(X,Y)});c2.stroke();c2.fillStyle=T.mut;c2.font='11px system-ui,sans-serif';c2.textAlign='left';c2.fillText('velocity over time',6,14)
  }}}});

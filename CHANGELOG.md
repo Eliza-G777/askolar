@@ -4,6 +4,15 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Labs that teach: an investigation beside every lab (website, no database change).**
+- Every built-in lab (29) has a lesson: predict an answer, try three things, then explain what you saw and compare it with what really happens, why, and where it matters outside school.
+- A data notebook records the lab's own settings and readouts with one press, draws the graph from them, and downloads as a table. For a student, one press puts it into the lab report they already have (prediction as hypothesis, readings and graph as results, explanation as conclusion); others can print the same report.
+- Classroom tools for a projector: pause and slow motion on moving labs, hide the numbers so the class predicts first, and a pen to circle things. "Focus" now opens a lab stage with the guide beside the lab.
+- The buttons and headings are in English, Amharic and Afaan Oromoo. The lesson text is in English, like the simulations.
+- A notebook is kept in the browser, under the signed-in person's own id; a visitor's is gone when the tab closes. Nothing new is sent to the server.
+- The first visit is no heavier: the lessons and their styles load when a lab page opens.
+- Three plainer labs are redrawn so the idea can be seen: pH is a beaker with its hydrogen and hydroxide ions and a dropper, Ohm's law shows the circuit with charge moving above the graph, and forces has a free-body diagram with clear labels and a person pushing.
+
 **A clearer Askolar look in Classic blue, and one button for language and theme (website and phone app, no database change).**
 - The default look is a soft chalk blue with gentle gold and Bricolage headings, chosen to be easy on the eyes. A thin green, yellow and red thread, the flag's colours, runs under the top bar, along the heading cards and over the footer. Pink is gone: red alerts sit on apricot and demo labels are gold.
 - The phone on the home page now plays through all six parts of Askolar: the pendulum swings, a class leaderboard shows first names and initials, a report card arrives. Its bottom bar switches screens, the matching tile below rises with it, and a faint fidel chart sits behind it. It uses no script, stops while you point at it, and stays still for people who ask for less motion.
@@ -19,6 +28,10 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 **Your data, and early warnings (run `supabase/migrations/20270117120000_askolar_my_data.sql` and `20270117130000_askolar_early_warnings.sql`).**
 - "Download my data" in account settings saves one file with what Askolar keeps about you. The phone app links to it and shows the data to copy.
 - Teachers get an "Early warnings" list of their own students, and school admins get one for their school. Each row says why: attendance under 80% (over at least five days of the last 30), two or more assignments overdue in the last 120 days, or the last three marks at least 15 points below the three before. The database decides who may see what. Both are in English, Amharic and Afaan Oromoo.
+
+**Easier to read and press (phone app, no database change).**
+- Every place on every role's bottom bar, and the sheets behind it, is now checked by a test for contrast, for buttons at least 44 px and for buttons a screen reader can name.
+- Found and fixed: the minus and plus buttons of the balancing lab were too small and unnamed; the hidden "back to the top" button in Books could still be reached by a screen reader; on small phones with large text the bottom bar broke words in two and cut the title short.
 
 **Smoother moving around (phone app, no database change).**
 - A loading list shows the shape of what is coming instead of a spinner, and every screen that fails to load says so the same way, with "Try again".
