@@ -88,7 +88,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
           _Empty(widget.doors.state.t('exNoPosts')),
           Center(child: FilledButton.tonal(onPressed: () => DefaultTabController.of(context).animateTo(1), child: Text(widget.doors.state.t('exFindClub')))),
         ] else
-          PostList(key: ValueKey(Object.hashAll(posts)), doors: widget.doors, first: posts),
+          PostList(key: ValueKey(Object.hashAll(posts)), doors: widget.doors, first: posts, again: again),
       ]),
     );
   }
@@ -103,10 +103,12 @@ class _Empty extends StatelessWidget {
 
 /// Posts, newest first, with a button for older ones.
 class PostList extends StatefulWidget {
-  const PostList({super.key, required this.doors, required this.first, this.clubId});
+  const PostList({super.key, required this.doors, required this.first, this.clubId, this.again});
   final ExploreDoors doors;
   final List<ClubPost> first;
   final String? clubId;
+  /// Reads the posts again, after somebody was blocked.
+  final VoidCallback? again;
   @override
   State<PostList> createState() => _PostListState();
 }
@@ -133,19 +135,21 @@ class _PostListState extends State<PostList> {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final p in _posts) PostCard(key: ValueKey('post-${p.id}'), doors: widget.doors, post: p, inClub: widget.clubId != null, onGone: () { if (mounted) setState(() => _posts.removeWhere((x) => x.id == p.id)); }),
+        for (final p in _posts) PostCard(key: ValueKey('post-${p.id}'), doors: widget.doors, post: p, inClub: widget.clubId != null, onBlocked: widget.again, onGone: () { if (mounted) setState(() => _posts.removeWhere((x) => x.id == p.id)); }),
         if (_more) OutlinedButton(onPressed: _busy ? null : _older, child: Text(widget.doors.state.t('exOlder'))),
       ]);
 }
 
 /// One post. [whole] is the post on its own page.
 class PostCard extends StatefulWidget {
-  const PostCard({super.key, required this.doors, required this.post, this.whole = false, this.inClub = false, this.onGone});
+  const PostCard({super.key, required this.doors, required this.post, this.whole = false, this.inClub = false, this.onGone, this.onBlocked});
   final ExploreDoors doors;
   final ClubPost post;
   final bool whole, inClub;
   /// The post was deleted on its own page: its list lets it go.
   final VoidCallback? onGone;
+  /// Its writer was blocked: whatever shows this card reads again.
+  final VoidCallback? onBlocked;
   @override
   State<PostCard> createState() => _PostCardState();
 }
@@ -227,7 +231,7 @@ class _PostCardState extends State<PostCard> {
                   PopupMenuItem(value: 'hide', child: Text(s.t(p.hidden ? 'crShow' : 'crHide'))),
                 ],
               ),
-              if (signed && !p.mine) _ReportButton(doors: widget.doors, what: ReportAbout(type: 'community_post', id: p.id, label: p.title.isEmpty ? p.body : p.title, link: '#community/${p.slug}/${p.id}')),
+              if (signed && !p.mine) _ReportButton(doors: widget.doors, what: ReportAbout(type: 'community_post', id: p.id, label: p.title.isEmpty ? p.body : p.title, link: '#community/${p.slug}/${p.id}', author: p.access < 3 ? p.author : ''), onBlocked: widget.onBlocked),
             ]),
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -419,7 +423,7 @@ class _ClubPageState extends State<ClubPage> {
                   onPressed: () async { await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ClubRunPage(doors: widget.doors, club: c))); await again(); }),
             ]),
             const SizedBox(height: 16),
-            if (posts.isEmpty) _Empty(s.t('exNoClubPosts')) else PostList(key: ValueKey(Object.hashAll(posts)), doors: widget.doors, first: posts, clubId: c.id),
+            if (posts.isEmpty) _Empty(s.t('exNoClubPosts')) else PostList(key: ValueKey(Object.hashAll(posts)), doors: widget.doors, first: posts, clubId: c.id, again: again),
           ]);
         },
       ),
@@ -547,7 +551,7 @@ class PostPage extends StatelessWidget {
           }
           final (p, replies) = got;
           return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
-            PostCard(doors: doors, post: p, whole: true),
+            PostCard(doors: doors, post: p, whole: true, onBlocked: () => Navigator.pop(context, true)),
             if (p.slug.isNotEmpty) Align(alignment: AlignmentDirectional.centerStart, child: TextButton.icon(onPressed: () => doors.club(context, p.slug), icon: const Icon(Icons.groups_outlined), label: Text(p.club))),
             if (p.mine || p.access == 3) Align(alignment: AlignmentDirectional.centerStart, child: TextButton.icon(
               key: const Key('post-remove'), style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error), icon: const Icon(Icons.delete_outline), label: Text(s.t('exRemovePost')),
@@ -649,7 +653,7 @@ class _AnswersState extends State<_Answers> {
             ]))),
             if (widget.hide != null) IconButton(key: Key('hide-${r.id}'), tooltip: s.t(r.hidden ? 'crShow' : 'crHide'), onPressed: () => _hide(r), icon: Icon(r.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined)),
             if (r.mine) IconButton(key: Key('remove-${r.id}'), tooltip: s.t('exRemove'), onPressed: () => _remove(r), icon: const Icon(Icons.delete_outline))
-            else if (s.user != null) _ReportButton(doors: widget.doors, what: ReportAbout(type: widget.type, id: r.id, label: r.body, link: widget.link)),
+            else if (s.user != null) _ReportButton(doors: widget.doors, what: ReportAbout(type: widget.type, id: r.id, label: r.body, link: widget.link, author: widget.type == 'community_comment' && widget.hide == null ? r.author : ''), onBlocked: widget.again),
           ]),
         ),
       if (widget.closed != null) Text(widget.closed!, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
@@ -667,28 +671,33 @@ class _AnswersState extends State<_Answers> {
 /* ---------- Telling a teacher ---------- */
 
 class _ReportButton extends StatelessWidget {
-  const _ReportButton({required this.doors, required this.what});
+  const _ReportButton({required this.doors, required this.what, this.onBlocked});
   final ExploreDoors doors;
   final ReportAbout what;
+  final VoidCallback? onBlocked;
   @override
   Widget build(BuildContext context) => IconButton(
         key: Key('report-${what.id}'),
         tooltip: doors.state.t('exReport'),
         icon: const Icon(Icons.flag_outlined, size: 20),
-        onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true, builder: (_) => _ReportSheet(doors: doors, what: what, onSent: () => toast(context, doors.state.t('exReportSent')))),
+        onPressed: () => showReport(context, doors, what, onBlocked: onBlocked),
       );
 }
 
 /// The sheet that tells a teacher what is wrong with something somebody wrote.
-void showReport(BuildContext context, ExploreDoors doors, ReportAbout what) => showModalBottomSheet<void>(
+void showReport(BuildContext context, ExploreDoors doors, ReportAbout what, {VoidCallback? onBlocked}) => showModalBottomSheet<void>(
     context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
-    builder: (_) => _ReportSheet(doors: doors, what: what, onSent: () => toast(context, doors.state.t('exReportSent'))));
+    builder: (_) => _ReportSheet(doors: doors, what: what, onSent: () => toast(context, doors.state.t('exReportSent')), onBlocked: (name) {
+          toast(context, doors.state.t('blDone').replaceAll('{name}', name));
+          onBlocked?.call();
+        }));
 
 class _ReportSheet extends StatefulWidget {
-  const _ReportSheet({required this.doors, required this.what, required this.onSent});
+  const _ReportSheet({required this.doors, required this.what, required this.onSent, required this.onBlocked});
   final ExploreDoors doors;
   final ReportAbout what;
   final VoidCallback onSent;
+  final void Function(String name) onBlocked;
   @override
   State<_ReportSheet> createState() => _ReportSheetState();
 }
@@ -712,6 +721,22 @@ class _ReportSheetState extends State<_ReportSheet> {
     }
   }
 
+  Future<void> _block() async {
+    final s = widget.doors.state;
+    if (!await askFirst(context, s, title: _named('blAsk'), text: s.t('blAskWhat'), yes: s.t('blYes')) || !mounted) return;
+    setState(() { _busy = true; _error = ''; });
+    try {
+      final name = await widget.doors.source.block(widget.what);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      widget.onBlocked(name.isEmpty ? widget.what.author : name);
+    } catch (e) {
+      if (mounted) setState(() { _error = failText(s, e); _busy = false; });
+    }
+  }
+
+  String _named(String key) => widget.doors.state.t(key).replaceAll('{name}', widget.what.author);
+
   @override
   Widget build(BuildContext context) {
     final s = widget.doors.state, tt = Theme.of(context).textTheme;
@@ -734,6 +759,12 @@ class _ReportSheetState extends State<_ReportSheet> {
         if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(color: Theme.of(context).colorScheme.error))),
         const SizedBox(height: 12),
         FilledButton(key: const Key('report-send'), onPressed: _busy || _reason.isEmpty ? null : _send, child: Text(s.t('exReportSend'))),
+        if (widget.what.author.isNotEmpty) ...[
+          const Divider(height: 32),
+          Text(s.t('blHint')),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(key: const Key('block-person'), onPressed: _busy ? null : _block, icon: const Icon(Icons.block), label: Text(_named('blBlock'))),
+        ],
       ]),
     );
   }

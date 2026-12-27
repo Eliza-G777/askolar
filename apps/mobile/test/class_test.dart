@@ -32,7 +32,7 @@ void main() {
     await s.setLang(lang);
     src = from ?? DemoClassroom(() => who);
     opened = []; reported = []; changes = 0;
-    final d = ClassDoors(state: s, source: src, openLink: opened.add, report: (_, c) => reported.add(c.id), changed: () => changes++);
+    final d = ClassDoors(state: s, source: src, openLink: opened.add, report: (_, c, {String author = '', VoidCallback? onBlocked}) => reported.add('${c.id} $author'), changed: () => changes++);
     await t.pumpWidget(MaterialApp(
         theme: askolarTheme(dark ? Brightness.dark : Brightness.light),
         builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(text)), child: child!),
@@ -85,7 +85,7 @@ void main() {
     expect(find.textContaining('Natnael K.'), findsOneWidget);
     expect(find.textContaining('Natnael Kebede'), findsNothing);
     await t.tap(find.byKey(const Key('flag-cc1')));
-    expect(reported, ['cc1']);
+    expect(reported, ['cc1 Natnael K.']);   // the writer may be blocked from the same sheet
     expect(find.byKey(const Key('unsay-cc1')), findsNothing);       // somebody else's
     await t.enterText(find.byKey(const Key('comment-text')), 'I have a spare one.');
     await t.tap(find.byKey(const Key('comment-send')));

@@ -322,7 +322,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   void _openTeaching() => _pushTutors(TeachingCoursesPage(state: widget.state, market: _market, openSite: _openPage));
 
   ClassDoors get _classes => ClassDoors(state: widget.state, source: classroom(() => widget.state.user), openLink: _openLink, changed: () => _teachingChanged.value++,
-      report: (c, x) => showReport(c, _exploreDoors, ReportAbout(type: 'post_comment', id: x.id, label: x.body, link: '#classes')));
+      report: (c, x, {String author = '', VoidCallback? onBlocked}) => showReport(c, _exploreDoors, ReportAbout(type: 'post_comment', id: x.id, label: x.body, link: '#classes', author: author), onBlocked: onBlocked));
   SchoolDoors get _school => SchoolDoors(state: widget.state, office: _office, schoolId: schoolOf(widget.state.user), board: AppConfig.live ? _liveBoard : _demoBoard,
       openLink: _openLink, openPublic: _openSchools,
       openRoll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RollPage(state: widget.state, source: AppConfig.live ? _liveTeacher : _demoTeacher))));
@@ -637,7 +637,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:
-        return AccountTab(state: s, onSignedIn: _signedIn, openSite: _openPage, openLink: _openLink);
+        return AccountTab(state: s, people: _exploreDoors.source, onSignedIn: _signedIn, openSite: _openPage, openLink: _openLink);
       case BarKind.portal:
         return MySchoolPage(key: ValueKey('portal-${s.user?.id}'), doors: _school, embedded: true);
       case BarKind.schools:

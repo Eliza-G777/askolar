@@ -158,11 +158,15 @@ class StoryDraft {
 
 /// Something a person tells the teachers about.
 class ReportAbout {
-  const ReportAbout({required this.type, required this.id, required this.label, required this.link});
+  const ReportAbout({required this.type, required this.id, required this.label, required this.link, this.author = ''});
   /// community_post, community_comment, blog_post or blog_comment.
   final String type;
   final String id, label, link;
+  /// The writer's name as shown, when this person may block them. Empty where nobody can be blocked: one's own words, stories, and groups one looks after.
+  final String author;
 }
+/// Somebody I blocked. The database never says who that is beyond a short name.
+typedef BlockedPerson = ({String id, String name, DateTime? since});
 const reportReasons = ['unsafe', 'bullying', 'inappropriate', 'spam', 'privacy', 'other'];
 
 abstract class ExploreSource {
@@ -204,6 +208,10 @@ abstract class ExploreSource {
   Future<void> removeStory(String id);
 
   Future<void> report(ReportAbout what, String reason, String details);
+  /// Hides from me what the writer of this writes in clubs and under class posts. They are not told. Gives their short name.
+  Future<String> block(ReportAbout what);
+  Future<List<BlockedPerson>> blocked();
+  Future<void> unblock(String id);
 }
 
 /// How many posts one page of the feed brings.
@@ -341,6 +349,14 @@ class LiveExplore implements ExploreSource {
         'reporter_id': _me, 'target_type': what.type, 'target_id': what.id, 'target_label': what.label.length > 200 ? what.label.substring(0, 200) : what.label,
         'target_link': what.link, 'reason': reason, 'details': details.trim(),
       }));
+  @override
+  Future<String> block(ReportAbout what) => _try(() async => '${await _c.rpc('block_author', params: {'p_type': what.type, 'p_id': what.id}) ?? ''}');
+  @override
+  Future<List<BlockedPerson>> blocked() => _try(() async => [
+        for (final r in _rows(await _c.rpc('my_blocks'))) (id: '${r['id']}', name: '${r['name'] ?? ''}', since: DateTime.tryParse('${r['since'] ?? ''}')),
+      ]);
+  @override
+  Future<void> unblock(String id) => _try(() async => await _c.rpc('unblock_person', params: {'p_id': id}));
 }
 
 /// Sample clubs and stories, kept while the app is open. The rules here follow the database's.
@@ -394,7 +410,7 @@ class DemoExplore implements ExploreSource {
   ClubPost _seen(ClubPost p) {
     final c = _clubs.firstWhere((x) => x.id == p.clubId), on = _liked.contains('${who()?.id} ${p.id}'), now = _state[p.id] ?? (p.pinned, false, false);
     return ClubPost(id: p.id, kind: p.kind, clubId: p.clubId, club: p.club, slug: p.slug, title: p.title, body: p.body, startsAt: p.startsAt, endsAt: p.endsAt, place: p.place, pinned: now.$1, locked: now.$2, hidden: now.$3, createdAt: p.createdAt,
-        author: p.author, byStaff: p.byStaff, mine: _wrote[p.id] == who()?.id && who() != null, likes: p.likes + (on ? 1 : 0), liked: on, replies: _access(c) >= 2 ? (_said[p.id]?.length ?? 0) : 0, access: _access(c));
+        author: p.author, byStaff: p.byStaff, mine: _wrote[p.id] == who()?.id && who() != null, likes: p.likes + (on ? 1 : 0), liked: on, replies: _access(c) >= 2 ? _heard(p.id).length : 0, access: _access(c));
   }
 
   final _wrote = <String, String>{};   // post id -> who wrote it here
@@ -477,7 +493,7 @@ class DemoExplore implements ExploreSource {
     _posts.removeWhere((x) => x.id == id);
   }
 
-  bool _reads(ClubPost p) => p.hidden ? p.access == 3 || p.mine : p.access >= 2 || (p.access == 1 && const {'announcement', 'event'}.contains(p.kind));
+  bool _reads(ClubPost p) => isBlocked(who(), p.author) && p.access < 3 && !(p.byStaff && const {'announcement', 'event'}.contains(p.kind)) ? false : p.hidden ? p.access == 3 || p.mine : p.access >= 2 || (p.access == 1 && const {'announcement', 'event'}.contains(p.kind));
 
   @override
   Future<List<Club>> clubs() async => [for (final c in _clubs) _with(c)];
@@ -496,7 +512,7 @@ class DemoExplore implements ExploreSource {
   @override
   Future<ClubPost?> post(String id) async => _posts.map(_seen).where((p) => p.id == id && _reads(p)).firstOrNull;
 
-  List<Reply> _heard(String id) => [for (final (r, by) in _said[id] ?? const <(Reply, String)>[]) Reply(id: r.id, body: r.body, author: r.author, at: r.at, byStaff: r.byStaff, mine: by == who()?.id, hidden: _hiddenReplies.contains(r.id))];
+  List<Reply> _heard(String id) => [for (final (r, by) in _said[id] ?? const <(Reply, String)>[]) if (id.startsWith('story') || !isBlocked(who(), r.author)) Reply(id: r.id, body: r.body, author: r.author, at: r.at, byStaff: r.byStaff, mine: by == who()?.id, hidden: _hiddenReplies.contains(r.id))];
   @override
   Future<List<Reply>> replies(String postId) async {
     final a = (await post(postId))?.access ?? 0;
@@ -583,6 +599,21 @@ class DemoExplore implements ExploreSource {
   final reported = <(ReportAbout, String, String)>[];
   @override
   Future<void> report(ReportAbout what, String reason, String details) async { _need(); reported.add((what, reason, details)); }
+
+  /// Blocked here: my id, then the short name of the other person. The sample class reads it too.
+  static final blocks = <String, Map<String, DateTime>>{};
+  static bool isBlocked(Profile? me, String name) => blocks[me?.id]?.containsKey(name) ?? false;
+  @override
+  Future<String> block(ReportAbout what) async {
+    final me = _need();
+    if (what.author.isEmpty) throw const ActionFailure('Nobody can be blocked from here');
+    (blocks[me.id] ??= {})[what.author] = DateTime.now();
+    return what.author;
+  }
+  @override
+  Future<List<BlockedPerson>> blocked() async => [for (final e in (blocks[who()?.id] ?? const <String, DateTime>{}).entries) (id: e.key, name: e.key, since: e.value)];
+  @override
+  Future<void> unblock(String id) async => blocks[_need().id]?.remove(id);
 }
 
 DemoExplore? _demo;

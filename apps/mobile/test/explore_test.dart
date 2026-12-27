@@ -5,7 +5,9 @@ import 'package:askolar_mobile/explore_data.dart';
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/offline.dart';
+import 'package:askolar_mobile/classroom.dart';
 import 'package:askolar_mobile/screens/account.dart';
+import 'package:askolar_mobile/screens/blocked.dart';
 import 'package:askolar_mobile/screens/explore.dart';
 import 'package:askolar_mobile/screens/photos.dart' show pickCover;
 import 'package:askolar_mobile/services.dart';
@@ -380,6 +382,47 @@ void main() {
     await t.pumpAndSettle();
     expect((source.reported.single.$1.type, source.reported.single.$1.link, source.reported.single.$2), ('community_post', '#community/robotics-club/post-event', 'spam'));
     expect(find.textContaining('A teacher will look at it'), findsOneWidget);
+  });
+
+  testWidgets('blocking somebody hides what they write from me alone, and can be undone', (t) async {
+    addTearDown(DemoExplore.blocks.clear);
+    await open(t);
+    const theirs = 'My line follower stops on corners';
+    expect(find.text(theirs), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('report-post-question')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('report-post-question')));
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(find.byKey(const Key('block-person')), find.byType(ListView).last, const Offset(0, -80));
+    await t.pumpAndSettle();
+    expect(find.text('Block Natnael K.'), findsOneWidget);
+    await t.tap(find.byKey(const Key('block-person')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await t.pumpAndSettle();
+    expect(find.text(theirs), findsNothing);
+    expect(find.text('Robot build afternoon'), findsOneWidget);
+    expect(find.text('You no longer see what Natnael K. writes.'), findsOneWidget);
+    // under class posts too, and nobody else misses anything
+    expect((await DemoClassroom(() => _liya).room('c1'))!.comments.map((c) => c.id), ['cc2']);
+    expect((await DemoClassroom(() => _tigist).room('c1'))!.comments.length, 2);
+    // the way back
+    final prefs = await SharedPreferences.getInstance(), s = AppState(DemoAuth(prefs), prefs)..user = _liya;
+    await t.pumpWidget(MaterialApp(home: BlockedPage(state: s, source: source)));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('unblock-Natnael K.')));
+    await t.pumpAndSettle();
+    expect(find.text('You have not blocked anyone.'), findsOneWidget);
+    expect((await source.feed()).map((p) => p.title), contains(theirs));
+  });
+
+  test('what cannot be blocked: a school\'s announcements stay, and there is no door where a group is looked after', () async {
+    addTearDown(DemoExplore.blocks.clear);
+    final x = DemoExplore(() => _liya);
+    await x.block(const ReportAbout(type: 'community_post', id: 'post-plan', label: '', link: '', author: 'Bekele Hailu'));
+    expect((await x.feed()).map((p) => p.id), containsAll(['post-plan', 'post-event']));
+    expect((await x.replies('post-question')), isEmpty);
+    expect(() => x.block(const ReportAbout(type: 'blog_post', id: 'story-1', label: '', link: '')), throwsA(isA<ActionFailure>()));
   });
 
   testWidgets('a visitor finds clubs and stories, sees no names in a club, and is asked to sign in', (t) async {

@@ -5,6 +5,7 @@ library;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'explore_data.dart' show DemoExplore;
 import 'models.dart';
 import 'school_office.dart' show dayText, schoolOf;
 import 'services.dart';
@@ -215,7 +216,7 @@ class DemoClassroom implements Classroom {
 
   ClassRoom _with(ClassRoom c, {List<ClassPerson>? people, String? code}) => ClassRoom(
       id: c.id, name: c.name, subject: c.subject, grade: c.grade, about: c.about, code: code ?? c.code, owner: c.owner, school: c.school, archived: c.archived, people: people ?? c.people,
-      posts: List.of(_posts[c.id] ?? const []), comments: List.of(_comments), likes: {for (final e in _likes.entries) e.key: {...e.value}});
+      posts: List.of(_posts[c.id] ?? const []), comments: [for (final x in _comments) if (c.runBy(who()) || !DemoExplore.isBlocked(who(), c.nameOf(x.author, who()))) x], likes: {for (final e in _likes.entries) e.key: {...e.value}});
 
   /// The sample classes' names, for the list of them.
   List<ClassRoom> get all => [for (final c in _rooms.values) if (!c.archived) c];

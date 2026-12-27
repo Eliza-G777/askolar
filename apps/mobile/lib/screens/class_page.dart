@@ -8,7 +8,7 @@ class ClassDoors {
   final Classroom source;
   final void Function(String link) openLink;
   /// Tells the school's teachers about a comment.
-  final void Function(BuildContext context, ClassComment c) report;
+  final void Function(BuildContext context, ClassComment c, {String author, VoidCallback? onBlocked}) report;
   /// Told when a class was made, changed or left, so lists of classes read again.
   final VoidCallback? changed;
 
@@ -357,7 +357,7 @@ class _ClassCommentsPageState extends State<ClassCommentsPage> {
                       const SizedBox(height: 2),
                       Text(x.body),
                     ])),
-                    if (x.author != me) IconButton(key: Key('flag-${x.id}'), tooltip: s.t('exReport'), icon: const Icon(Icons.flag_outlined, size: 20), onPressed: () => widget.doors.report(context, x)),
+                    if (x.author != me) IconButton(key: Key('flag-${x.id}'), tooltip: s.t('exReport'), icon: const Icon(Icons.flag_outlined, size: 20), onPressed: () => widget.doors.report(context, x, author: staff ? '' : c.nameOf(x.author, s.user), onBlocked: again)),
                     if (staff || x.author == me) IconButton(
                       key: Key('unsay-${x.id}'), tooltip: s.t('soDelete'), icon: const Icon(Icons.delete_outline, size: 20),
                       onPressed: () async { if (await askFirst(context, s, title: s.t('soDelete'), text: s.t('clDeleteCommentAsk'), yes: s.t('soDelete')) && context.mounted) await _do(context, s, () => widget.doors.source.removeComment(x.id), done: 'clDeleted', again: again); }),

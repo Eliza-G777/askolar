@@ -9,6 +9,8 @@ import '../i18n.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import '../explore_data.dart' show ExploreSource;
+import 'blocked.dart';
 import 'parts.dart' show failText, toast;
 import 'notify_settings.dart';
 import 'password.dart';
@@ -16,8 +18,10 @@ import 'preferences.dart';
 import 'waiting.dart';
 
 class AccountTab extends StatelessWidget {
-  const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite, this.openLink});
+  const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite, this.openLink, this.people});
   final AppState state;
+  /// Whom this person blocked; null hides that door.
+  final ExploreSource? people;
   /// Opens a place of the app by its website address; null hides those doors.
   final void Function(String route)? openLink;
   /// Opens a website page inside the app (the privacy page); null hides the link.
@@ -92,7 +96,7 @@ class AccountTab extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            _PrivacyCard(key: ValueKey('privacy-${u?.id ?? ''}'), state: state, user: u, openSite: openSite),
+            _PrivacyCard(key: ValueKey('privacy-${u?.id ?? ''}'), state: state, user: u, openSite: openSite, people: people),
             const SizedBox(height: 14),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(AppConfig.live ? Icons.cloud_done_outlined : Icons.cloud_off_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -106,7 +110,8 @@ class AccountTab extends StatelessWidget {
 
 /// The privacy page, and asking for this account to be deleted: both app stores require that this can be started inside the app.
 class _PrivacyCard extends StatefulWidget {
-  const _PrivacyCard({super.key, required this.state, required this.user, this.openSite});
+  const _PrivacyCard({super.key, required this.state, required this.user, this.openSite, this.people});
+  final ExploreSource? people;
   final AppState state;
   final Profile? user;
   final void Function(String route, String title)? openSite;
@@ -205,6 +210,14 @@ class _PrivacyCardState extends State<_PrivacyCard> {
             title: Text(t('pwChange')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PasswordPage(state: widget.state, user: widget.user!))),
+          ),
+        if (widget.user != null && widget.people != null)
+          ListTile(
+            key: const Key('me-blocked'),
+            leading: const Icon(Icons.block),
+            title: Text(t('blTitle')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BlockedPage(state: widget.state, source: widget.people!))),
           ),
         if (widget.user != null)
           Builder(builder: (row) => ListTile(
