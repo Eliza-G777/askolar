@@ -1,0 +1,27 @@
+# Looks at the site once an hour and writes to you once when it breaks and once when it is back (tools/ops/watch.py).
+# OFF until you switch it on: Settings -> Secrets and variables -> Actions -> Variables -> New repository variable,
+# name HEALTH_WATCH, value on. Delete the variable to switch it off. No secrets are needed. docs/ops/health.md
+name: Site watch
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: site-watch
+
+jobs:
+  watch:
+    name: Does Askolar answer?
+    if: vars.HEALTH_WATCH == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look, and tell the owner when something changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/ops/watch.py
