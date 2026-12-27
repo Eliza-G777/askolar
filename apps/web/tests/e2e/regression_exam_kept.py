@@ -51,7 +51,7 @@ async def main():
         check(await pg.evaluate('location.hash') == '#exams' and await pg.evaluate("() => !Object.keys(localStorage).some(k => k.includes('exam:'))"), 'and the student is back at the list, with nothing left behind')
         # the same, but the page was closed before the reply: next time the exam says the answers arrived
         await pg.evaluate("id => STEM.kept('exam:' + id).set({ started: new Date().toISOString(), answers: { x: 1 }, used: 0 })", ids[0])
-        await pg.goto(url); await pg.reload(); await pg.wait_for_selector('#dyn [role=status], #dyn .examintro'); t = await pg.inner_text('#dyn')
+        await pg.goto(url); await pg.wait_for_selector('text=You have used all your attempts'); t = await pg.inner_text('body')
         check('Your answers were received.' in t and 'still here' not in t, 'a page closed before the reply says next time that the answers were received')
         check(not errs, f'no errors {errs}'); await b.close()
     print('FAIL' if fails else 'all passed'); raise SystemExit(bool(fails))
