@@ -4,14 +4,6 @@
   if (m && m[1] !== 'index' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
-document.documentElement.dataset.appReady = 'false';
-let resolveAppReady;
-STEM.appReady = new Promise(resolve => { resolveAppReady = resolve; });
-const markAppReady = () => {
-  document.documentElement.dataset.appReady = 'true';
-  resolveAppReady();
-  document.dispatchEvent(new CustomEvent('askolar:ready'));
-};
 STEM.configSource = await STEM.resolveConfig();
 // <school>.<your domain> is a school's address too (off until a domain is set)
 (() => { const slug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
@@ -295,7 +287,7 @@ if (store.mode === 'demo') { // demo data lives in this browser: instant, so loa
 } else ui.loadCachedSiteData();
 STEM.renderNav();
 STEM.theme.apply();
-const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang)).then(markAppReady);
+const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang));
 const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPage();
 (async () => {
   if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; } }); return; }
