@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../lesson_record.dart' show lessonRecordings;
 import '../models.dart';
 import '../state.dart';
+import 'parts.dart' show toast;
 import 'writing.dart';
 
 /// The rest of a lecture: its slides one at a time, what was said, and notes only their writer can read.
@@ -79,6 +82,17 @@ class _LectureNotesState extends State<LectureNotes> {
     }
   }
 
+  Future<void> _watch(LectureFile f) async {
+    try {
+      final u = await lessonRecordings().watch(f.path);
+      if (u == null) { if (mounted) toast(context, _s.t('reDemo')); return; }
+      // only the part the teacher kept is played
+      await launchUrl(f.pdf || (f.from == 0 && f.to == null) ? u : u.replace(fragment: 't=${f.from}${f.to == null ? '' : ',${f.to}'}'), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      if (mounted) toast(context, widget.failText(e));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = _more, t = _s.t, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
@@ -88,6 +102,11 @@ class _LectureNotesState extends State<LectureNotes> {
     if (m == null) return const Padding(padding: EdgeInsets.only(top: 16), child: LinearProgressIndicator());
     final n = m.slides.length, at = _slide.clamp(0, n == 0 ? 0 : n - 1);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final f in m.files) ListTile(
+        key: ValueKey('lecture-file-${f.path}'), contentPadding: EdgeInsets.zero,
+        leading: Icon(f.pdf ? Icons.picture_as_pdf_outlined : Icons.play_circle_outline, color: cs.primary),
+        title: Text(f.title.isEmpty ? t('video') : f.title), subtitle: f.length.isEmpty ? null : Text(f.length), onTap: () => _watch(f),
+      ),
       if (n > 0) ...[
         const SizedBox(height: 16),
         Container(

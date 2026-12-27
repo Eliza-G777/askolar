@@ -12,8 +12,10 @@ import 'sessions.dart';
 
 /// A tutor's Schedule place: their tutoring sessions, then the lectures they are due to give. A lecture gets its new time here; its slides and notes are written on the website.
 class ScheduleTab extends StatefulWidget {
-  const ScheduleTab({super.key, required this.state, required this.live, required this.demo, required this.tutors, required this.openSite, required this.openCourse, this.changed, this.onSessions});
+  const ScheduleTab({super.key, required this.state, required this.live, required this.demo, required this.tutors, required this.openSite, required this.openCourse, this.openEarnings, this.openRecord, this.changed, this.onSessions});
   final AppState state;
+  /// The tutor's earnings, and recording a short lesson.
+  final VoidCallback? openEarnings, openRecord;
   final Diary live;
   final Diary demo;
   final TutorSource tutors;
@@ -147,6 +149,10 @@ class _ScheduleTabState extends State<ScheduleTab> {
       const SizedBox(height: 8),
       FilledButton.icon(key: const Key('set-session'), onPressed: _accepted.isEmpty ? null : _add, icon: const Icon(Icons.add), label: Text(s.t('seSet'))),
       if (_accepted.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('seNeedAccept'), style: tt.bodySmall)),
+      if (widget.openEarnings != null || widget.openRecord != null) Padding(padding: const EdgeInsets.only(top: 4), child: Wrap(spacing: 8, children: [
+        if (widget.openEarnings != null) TextButton.icon(key: const Key('sc-earnings'), onPressed: widget.openEarnings, icon: const Icon(Icons.payments_outlined), label: Text(s.t('eaTitle'))),
+        if (widget.openRecord != null) TextButton.icon(key: const Key('sc-record'), onPressed: widget.openRecord, icon: const Icon(Icons.videocam_outlined), label: Text(s.t('reTitle'))),
+      ])),
       const SizedBox(height: 8),
       if (all.isEmpty) EmptyNote(s.t('seNone')),
       if (money.isNotEmpty) ...[label('seMoney'), for (final x in money) card(x)],

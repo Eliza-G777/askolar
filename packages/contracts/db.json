@@ -1656,6 +1656,21 @@
     "updated_at"
    ]
   },
+  "person_blocks": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "blocked_id": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "blocked_id",
+    "created_at"
+   ]
+  },
   "post_comments": {
    "kind": "table",
    "columns": {
@@ -2643,6 +2658,34 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "block_author": [
+   {
+    "args": [
+     "p_type",
+     "p_id"
+    ],
+    "types": [
+     "text",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "block_name": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
     "definer": true
    }
   ],
@@ -3844,6 +3887,19 @@
     "definer": true
    }
   ],
+  "i_blocked": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "idem_begin": [
    {
     "args": [
@@ -4607,6 +4663,15 @@
     "types": [],
     "required": 0,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_blocks": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -6513,6 +6578,19 @@
     ],
     "required": 1,
     "returns": "record",
+    "definer": true
+   }
+  ],
+  "unblock_person": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
     "definer": true
    }
   ],

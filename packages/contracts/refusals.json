@@ -65,6 +65,13 @@
     "Sign-up for students is closed at the moment. Ask your teacher for a class code.": { "am": "የተማሪዎች ምዝገባ ለጊዜው ተዘግቷል። መምህርዎን የክፍል ኮድ ይጠይቁ።", "om": "Galmeen barattootaa yeroof cufaadha. Koodii daree barsiisaa kee gaafadhu." },
     "Give a phone number or an email address so we can reach you.": { "am": "እንድናገኝዎ ስልክ ቁጥር ወይም ኢሜይል ይስጡ።", "om": "Akka si argannuuf lakkoofsa bilbilaa yookaan imeelii kenni." },
     "That request is not open any more": { "am": "ያ ጥያቄ ከዚህ በኋላ ክፍት አይደለም", "om": "Gaaffiin sun siʼachi banaa miti" },
-    "Only teachers of this school can take attendance": { "am": "መገኘት መመዝገብ የሚችሉት የዚህ ትምህርት ቤት መምህራን ብቻ ናቸው", "om": "Argama galmeessuu kan danda’an barsiisota mana barumsaa kanaa qofa" }
+    "Only teachers of this school can take attendance": { "am": "መገኘት መመዝገብ የሚችሉት የዚህ ትምህርት ቤት መምህራን ብቻ ናቸው", "om": "Argama galmeessuu kan danda’an barsiisota mana barumsaa kanaa qofa" },
+    "Nobody can be blocked from here": { "am": "ከዚህ ማንንም ማገድ አይቻልም", "om": "Asirraa nama cufuun hin danda’amu" },
+    "That post no longer exists": { "am": "ያ ጽሑፍ ከእንግዲህ የለም", "om": "Barreeffamni sun amma hin jiru" },
+    "You cannot block yourself": { "am": "ራስዎን ማገድ አይችሉም", "om": "Of cufuu hin dandeessan" },
+    "You look after this group. Hide what was written or remove the person instead": { "am": "ይህን ቡድን የሚመሩት እርስዎ ነዎት። በምትኩ የተጻፈውን ይደብቁ ወይም ሰውየውን ያስወግዱ", "om": "Garee kana isintu hoggana. Bakka isaa wanta barreeffame dhoksaa yookaan namicha baasaa" },
+    "You have blocked too many people. Unblock somebody first": { "am": "በጣም ብዙ ሰዎችን አግደዋል። መጀመሪያ የአንዱን እገዳ ያንሱ", "om": "Nama baay’ee cuftaniittu. Dura nama tokko banaa" },
+    "Only tutors and teachers can use the studio": { "am": "ስቱዲዮውን መጠቀም የሚችሉት አስጠኚዎችና መምህራን ብቻ ናቸው", "om": "Istuudiyoo fayyadamuu kan danda’an qorsiistotaa fi barsiisota qofa" },
+    "You can only add files to your own lectures": { "am": "ፋይል ማከል የሚችሉት ወደ ራስዎ ትምህርቶች ብቻ ነው", "om": "Faayila barnoota keessan qofatti dabaluu dandeessu" }
   }
 }

@@ -448,7 +448,11 @@ class LiveSchoolWork implements SchoolWorkSource {
       c.from('lessons').select('slides,transcript').eq('id', l.id).maybeSingle(),
       c.from('lecture_notes').select('body').eq('lesson_id', l.id).eq('user_id', who.id).maybeSingle(),
     ]).timeout(const Duration(seconds: 20));
-    return LectureMore(slides: LectureMore.split('${got[0]?['slides'] ?? ''}'), transcript: '${got[0]?['transcript'] ?? ''}'.trim(), note: '${got[1]?['body'] ?? ''}');
+    var files = const <LectureFile>[];
+    try {
+      files = [for (final r in (await c.rpc('lesson_files', params: {'p_lesson': l.id}).timeout(const Duration(seconds: 20))) as List) LectureFile.fromJson(Map<String, dynamic>.from(r as Map))];
+    } catch (_) {/* the slides and the notes still open */}
+    return LectureMore(files: files, slides: LectureMore.split('${got[0]?['slides'] ?? ''}'), transcript: '${got[0]?['transcript'] ?? ''}'.trim(), note: '${got[1]?['body'] ?? ''}');
   }
 
   @override
@@ -698,6 +702,7 @@ class DemoSchoolWork implements SchoolWorkSource {
   final lectureNotes = <String, String>{};
   @override
   Future<LectureMore> lectureMore(Profile who, Lecture l) async => LectureMore(
+        files: l.id != 'l1' ? const [] : const [LectureFile(path: 'demo/newton.mp4', title: 'Newton’s second law in three minutes', seconds: 182)],
         slides: l.id != 'l1' ? const [] : LectureMore.split('## Three things to remember\n- **Force** is a push or a pull, in newtons\n- **Mass** is how much matter there is, in kilograms\n- **Acceleration** is how fast the speed changes\n\n---\n\n## One rule\n**F = m × a**\n\nTwice the force gives twice the acceleration. Twice the mass gives half of it.\n\n---\n\n## Try it\n1. A trolley of 2 kg is pulled with 6 N.\n2. How fast does it speed up?'),
         transcript: l.id != 'l1' ? '' : 'Good morning. Today we pull a trolley with a falling mass. Before we start, write down what you think will happen when I double the mass on the string.',
         note: lectureNotes['${who.id} ${l.id}'] ?? '');

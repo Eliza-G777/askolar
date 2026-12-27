@@ -6,7 +6,9 @@ import '../brand.dart';
 import '../theme.dart';
 import '../config.dart';
 import '../i18n.dart';
+import '../lesson_record.dart' show canRecordLessons;
 import '../models.dart';
+import '../portfolio.dart' show hasPortfolio;
 import '../services.dart';
 import '../state.dart';
 import '../explore_data.dart' show ExploreSource;
@@ -18,7 +20,8 @@ import 'preferences.dart';
 import 'waiting.dart';
 
 class AccountTab extends StatelessWidget {
-  const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite, this.openLink, this.people});
+  const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite, this.openLink, this.people, this.onRecord});
+  final VoidCallback? onRecord;
   final AppState state;
   /// Whom this person blocked; null hides that door.
   final ExploreSource? people;
@@ -68,6 +71,17 @@ class AccountTab extends StatelessWidget {
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(key: const Key('me-certificates'), leading: const Icon(Icons.workspace_premium_outlined), title: Text(state.t('compCerts')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#certificates')),
+              ),
+            ],
+            if (openLink != null && (hasPortfolio(u) || canRecordLessons(u))) ...[
+              const SizedBox(height: 14),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(children: [
+                  if (u!.role == 'tutor') ListTile(key: const Key('me-earnings'), leading: const Icon(Icons.payments_outlined), title: Text(state.t('eaTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#my/tutors/payments'))
+                  else ListTile(key: const Key('me-portfolio'), leading: const Icon(Icons.badge_outlined), title: Text(state.t('poTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#profile')),
+                  if (onRecord != null && canRecordLessons(u)) ListTile(key: const Key('me-record'), leading: const Icon(Icons.videocam_outlined), title: Text(state.t('reTitle')), trailing: const Icon(Icons.chevron_right), onTap: onRecord),
+                ]),
               ),
             ],
             const SizedBox(height: 14),

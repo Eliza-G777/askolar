@@ -78,6 +78,7 @@ export interface Tables {
   notification_templates: { template: string; lang: string; title: string; body: string };
   notifications: { id: string; user_id: string; kind: string; title: string; body: string; link: string; read_at: string | null; created_at: string; template: string | null; params: Json };
   payments: { id: string; course_id: string | null; course_title: string; tutor_id: string | null; user_id: string | null; payer_id: string | null; amount_minor: number; currency: string; provider: string; status: string; tx_ref: string; provider_ref: string; claimed_at: string | null; paid_at: string | null; confirmed_by: string | null; note: string; created_at: string; updated_at: string; session_id: string | null };
+  person_blocks: { id: string; user_id: string; blocked_id: string; created_at: string };
   post_comments: { id: string; post_id: string; author_id: string; body: string; created_at: string };
   post_likes: { post_id: string; user_id: string; created_at: string };
   profiles: { id: string; username: string; full_name: string; role: string; grade: string; created_at: string; via: string; age_band: string | null; independent: boolean; school_id: string | null; interests: string[] | null; is_demo: boolean; lang: string | null };
@@ -128,6 +129,8 @@ export interface FunctionArgs {
   assessment_class: { p_assessment: string };
   attach_file_to_lesson: { p_id: string; p_lesson: string };
   audit: { p_action: string; p_target_type?: string; p_target_id?: string; p_details?: Json; p_school?: string };
+  block_author: { p_type: string; p_id: string };
+  block_name: { p_user: string };
   blog_get: { p_id: string };
   blog_list: { p_username?: string };
   can_confirm_team: { t: string };
@@ -218,6 +221,7 @@ export interface FunctionArgs {
   hand_in_upload_ok: { p_name: string };
   has_contact_details: { p: string };
   has_school_role: { p_school: string; p_roles: string[] };
+  i_blocked: { p_user: string };
   idem_begin: { p_person: string; p_key: string; p_hash: string };
   idem_finish: { p_person: string; p_key: string; p_status?: number; p_response?: Json };
   in_competition_team: { p_team: string };
@@ -274,6 +278,7 @@ export interface FunctionArgs {
   moderate_community: { p_type: string; p_id: string; p_hidden: boolean; p_reason?: string };
   my_admin_school: Record<string, never>;
   my_admin_section_ids: Record<string, never>;
+  my_blocks: Record<string, never>;
   my_class_ids: Record<string, never>;
   my_competition_awards: Record<string, never>;
   my_competition_clubs: Record<string, never>;
@@ -418,6 +423,7 @@ export interface FunctionArgs {
   tutor_not_paused: Record<string, never>;
   tutor_page: { p_username: string };
   tutor_request_people: { p_ids: string[] };
+  unblock_person: { p_id: string };
   unlink_family: { p_guardian: string; p_student: string };
   unlink_telegram: Record<string, never>;
   unlist_project: { p_id: string };

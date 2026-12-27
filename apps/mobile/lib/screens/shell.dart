@@ -7,8 +7,10 @@ import '../bar.dart';
 import '../brand.dart';
 import '../classroom.dart' show classroom;
 import '../config.dart';
+import '../earnings.dart';
 import '../explore_data.dart';
 import '../handoff.dart';
+import '../portfolio.dart';
 import '../push.dart';
 import '../routes.dart';
 import '../share.dart';
@@ -24,19 +26,23 @@ import 'family.dart';
 import 'fees.dart';
 import 'family_school.dart';
 import 'learn.dart';
+import '../lesson_record.dart';
 import '../levels.dart';
 import '../schools.dart';
 import 'levels.dart';
 import 'schools.dart';
 import 'teaching_courses.dart';
+import 'earnings.dart';
 import 'explore.dart';
 import 'notices.dart';
+import 'portfolio.dart';
 import 'preferences.dart';
 import 'school_notices.dart';
 import 'school_people.dart';
 import 'school_reports.dart';
 import 'school_office.dart';
 import '../school_office.dart';
+import 'record_lesson.dart';
 import 'roll.dart';
 import 'schedule.dart';
 import 'search.dart';
@@ -298,6 +304,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 
   /// A page opened over the Tutors place (from a link or a notification), then the place reads the requests again.
+  void _recordLesson() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RecordLessonPage(state: widget.state, recordings: lessonRecordings(), camera: lessonCamera())));
+
   Future<void> _pushTutors(Widget page) async {
     HapticFeedback.selectionClick();
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -499,6 +507,14 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // members and the school's staff; a visitor logs in first
         if (widget.state.user == null && AppConfig.live) { toRoot(); _goKey('account'); return; }
         _classes.open(context, l.args['id'] ?? '');
+      case 'portfolio':
+        // a parent or a tutor has none: their own page of the app
+        if (!hasPortfolio(widget.state.user)) { toRoot(); _goKey('account'); return; }
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PortfolioPage(state: widget.state, source: portfolioSource(), openLink: _openLink)));
+      case 'earnings':
+        // what a tutor earned; a family's own payments are the website's page
+        if (widget.state.user?.role != 'tutor') return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+        _pushTutors(EarningsPage(state: widget.state, tutors: _tutorSource, market: _market, fees: incomeSource(), openCourse: (id) => _openLink('#tutor-course/$id'), changed: () => _tutorsChanged.value++));
       case 'gradebook':
         if (!_marks) return _openPage(l.hash, title.isEmpty ? widget.state.t('gbTitlePage') : title);
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GradebookPage(state: widget.state, book: markBook())));
@@ -615,7 +631,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         return ReportsTab(state: s, live: _liveTeacher, demo: _demoTeacher, openLink: _openLink);
       case BarKind.schedule:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
-        return ScheduleTab(state: s, live: _liveDiary, demo: _demoDiary, tutors: _tutorSource, openSite: _openPage, openCourse: (id) => _pushTutors(TutorCoursePage(state: widget.state, market: _market, doors: _courseDoors, id: id)), changed: _tutorsChanged, onSessions: () => _tutorsChanged.value++);
+        return ScheduleTab(openEarnings: () => _openLink('#my/tutors/payments'), openRecord: _recordLesson, state: s, live: _liveDiary, demo: _demoDiary, tutors: _tutorSource, openSite: _openPage, openCourse: (id) => _pushTutors(TutorCoursePage(state: widget.state, market: _market, doors: _courseDoors, id: id)), changed: _tutorsChanged, onSessions: () => _tutorsChanged.value++);
       case BarKind.roster:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return PeopleTab(state: s, live: _liveRoster, demo: _demoRoster, school: _school);
@@ -637,7 +653,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:
-        return AccountTab(state: s, people: _exploreDoors.source, onSignedIn: _signedIn, openSite: _openPage, openLink: _openLink);
+        return AccountTab(onRecord: _recordLesson, state: s, people: _exploreDoors.source, onSignedIn: _signedIn, openSite: _openPage, openLink: _openLink);
       case BarKind.portal:
         return MySchoolPage(key: ValueKey('portal-${s.user?.id}'), doors: _school, embedded: true);
       case BarKind.schools:

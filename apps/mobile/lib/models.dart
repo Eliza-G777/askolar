@@ -237,8 +237,22 @@ class Lecture {
 }
 
 /// The long parts of a lecture, read when it is opened: slides typed in Askolar, what was said, and the person's own notes.
+/// A video (or a PDF) kept with a lecture. The database lists only what this person may open.
+class LectureFile {
+  const LectureFile({required this.path, this.title = '', this.seconds = 0, this.from = 0, this.to, this.pdf = false});
+  final String path, title;
+  final int seconds, from;
+  final int? to;
+  final bool pdf;
+  /// Minutes and seconds of the part that is shown.
+  String get length { final n = (to ?? seconds) - from; return pdf || n <= 0 ? '' : '${n ~/ 60}:${(n % 60).toString().padLeft(2, '0')}'; }
+  factory LectureFile.fromJson(Map<String, dynamic> j) => LectureFile(path: '${j['path']}', title: '${j['title'] ?? ''}', seconds: (j['seconds'] as num?)?.toInt() ?? 0,
+      from: (j['trim_start'] as num?)?.toInt() ?? 0, to: (j['trim_end'] as num?)?.toInt(), pdf: j['mime'] == 'application/pdf');
+}
+
 class LectureMore {
-  const LectureMore({this.slides = const [], this.transcript = '', this.note = ''});
+  const LectureMore({this.slides = const [], this.transcript = '', this.note = '', this.files = const []});
+  final List<LectureFile> files;
   final List<String> slides;
   final String transcript, note;
 

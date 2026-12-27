@@ -86,9 +86,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>To photograph work you hand in, and to be seen in a live class if you want to.</string>
+	<string>To photograph work you hand in, to record a short lesson, and to be seen in a live class if you want to.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>To record a voice note and to speak in a live class.</string>
+	<string>To record a voice note or a short lesson, and to speak in a live class.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To attach a photo of work you hand in.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

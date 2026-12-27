@@ -248,7 +248,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'class-room', 'gradebook', 'certificate-check', 'join-class', 'tutor-chats', 'sign-up', 'my-school', 'explore', 'club', 'story', 'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'course', 'certificates', 'schools', 'school-site', 'teaching-courses', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
+      const apps = {'portfolio', 'earnings', 'class-room', 'gradebook', 'certificate-check', 'join-class', 'tutor-chats', 'sign-up', 'my-school', 'explore', 'club', 'story', 'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'course', 'certificates', 'schools', 'school-site', 'teaching-courses', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
