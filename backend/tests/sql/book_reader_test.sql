@@ -65,6 +65,14 @@ do $$ begin
   begin perform public.library_set_pdf((select id from br_ids), 'https://example.org/p9.pdf', '', true); exception when others then if position('not in the library' in sqlerrm) = 0 then raise; end if; return; end;
   raise exception 'TEST FAILED: the PDF of a shared book was changed';
 end $$;
+-- a stored file that no book uses any more can be removed by the team, and an unused one by the person who uploaded it; nobody else sees either
+reset role; insert into storage.objects (bucket_id, name) select 'library-files', id || '/old.pdf' from public.profiles where username in ('br_admin', 'br_teach');
+select pg_temp.login('br_stu'); set role authenticated;
+do $$ begin if exists (select 1 from storage.objects where bucket_id = 'library-files' and name like '%/old.pdf') then raise exception 'SECURITY TEST FAILED: a student sees a file no book uses'; end if; end $$;
+reset role; select pg_temp.login('br_teach'); set role authenticated;
+do $$ declare n int; begin delete from storage.objects where bucket_id = 'library-files' and name like '%/old.pdf'; get diagnostics n = row_count; if n <> 1 then raise exception 'TEST FAILED: a teacher removed % unused files, not just their own', n; end if; end $$;
+reset role; select pg_temp.login('br_admin'); set role authenticated;
+do $$ declare n int; begin delete from storage.objects where bucket_id = 'library-files' and name like '%/old.pdf'; get diagnostics n = row_count; if n <> 1 then raise exception 'TEST FAILED: the team cannot remove a file no book uses (% removed)', n; end if; end $$;
 reset role;
 delete from public.library_books where id in (select id from br_ids);
 -- clean up: the people made for this test
