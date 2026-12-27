@@ -1122,7 +1122,9 @@ const W = [
 ['Smallest team', 'ትንሹ ቡድን', 'Garee xiqqaa'],
 ['Largest team', 'ትልቁ ቡድን', 'Garee guddaa'],
 ['Edit', 'አስተካክል', 'Gulaali'],
-['· Notice', '· ማሳሰቢያ', '· Beeksisa']
+['· Notice', '· ማሳሰቢያ', '· Beeksisa'],
+['No lab matches. Try another word or subject.', 'የሚዛመድ ቤተ ሙከራ የለም። ሌላ ቃል ወይም ትምህርት ይሞክሩ።', 'Laaboraatoriin walsimu hin jiru. Jecha yookaan barnoota biraa yaali.'],
+['Nobody has opened a lab yet.', 'እስካሁን ቤተ ሙከራ የከፈተ የለም።', 'Ammatti namni laaboraatorii bane hin jiru.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [
@@ -1172,6 +1174,7 @@ P.push([/^(\d+) labs$/, '$1 ቤተ ሙከራዎች', 'Laaboraatorii $1'], [/^Lea
 P.push([/^Notices on (.+?)[’']s site\. All the school[’']s teachers can post them\.$/, 'በ$1 ድር ጣቢያ ላይ ያሉ ማሳሰቢያዎች። የትምህርት ቤቱ መምህራን ሁሉ መለጠፍ ይችላሉ።', 'Beeksisa marsariitii $1. Barsiisonni mana barumsaa hundi maxxansuu danda’u.'],
   [/^No tests or tasks in (.+) yet\. Add one, then type each student[’']s mark\.$/, 'በ$1 እስካሁን ፈተና ወይም ሥራ የለም። አንድ ይጨምሩ፣ ከዚያ የእያንዳንዱን ተማሪ ውጤት ይጻፉ።', '$1 keessatti ammatti qormaanni yookaan hojiin hin jiru. Tokko dabali, sana booda qabxii barataa hundaa barreessi.'],
   [/^until (.+)$/, 'እስከ $1', 'hanga $1'], [/^Semester (\d+)$/, '$1ኛ ሴሚስተር', 'Semistera $1'], [/^Semester (\d+) \(current\)$/, '$1ኛ ሴሚስተር (የአሁኑ)', 'Semistera $1 (kan ammaa)']);
+P.push([/^(\d+) labs · (\d+) hidden$/, '$1 ቤተ ሙከራዎች · $2 የተደበቁ', 'Laaboraatorii $1 · $2 dhokfaman'], [/^Show all (\d+) labs in use$/, 'ጥቅም ላይ ያሉትን $1 ቤተ ሙከራዎች ሁሉ አሳይ', 'Laaboraatorii hojiirra jiran $1 hunda agarsiisi'], [/^(\d+) of (\d+) published labs opened so far\.$/, 'ከታተሙት $2 ቤተ ሙከራዎች እስካሁን $1 ተከፍተዋል።', 'Laaboraatorii maxxanfaman $2 keessaa hanga ammaa $1 banameera.']);
 const has = {};
 STEM.siteWords = l => {   // once for each language, after its own list
   const i = ['am', 'om'].indexOf(l); if (i < 0 || has[l]) return; has[l] = true;

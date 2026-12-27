@@ -6,11 +6,13 @@ them. The app joins the page and one lab's files when the lab is opened (apps/mo
   apps/mobile/assets/labs/am.js, om.js   the two languages, used only when chosen
   apps/mobile/assets/labs/<file>.js   one lab each
   apps/mobile/assets/labs/labs.json   which files each lab needs"""
-import base64, json, pathlib, re
+import base64, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB, APP = ROOT / 'apps' / 'web', ROOT / 'apps' / 'mobile'
 JS, OUT = WEB / 'assets' / 'js', APP / 'assets' / 'labs'
+sys.path.insert(0, str(ROOT / 'tools'))
+from site_words import words
 
 # before the lab's own file, in index.html's order, then what a lab page fetches by itself
 CORE = ['core.js', 'config.js', 'i18n.js', 'skins.js', 'sound.js', 'sims/index.js', 'ui.js', 'pages/labs.js', 'labkit.js', 'lab-lessons.js', 'lab-coach.js', 'space/lab-projects.js']
@@ -48,8 +50,11 @@ for x in sims:
     wanted |= set(files)
 for f in sorted(wanted):
     write(f.split('/')[-1], script(read(JS / f)))
+# the language's own list, then those everyday words of the site (lang/site-words.js) that a lab page can show
+shown = '\n'.join(read(JS / f) for f in [*CORE, *sorted(wanted)])
 for lang, files in WORDS.items():
-    write(lang + '.js', script('\n'.join(read(JS / f) for f in files)))
+    more = {k: v for k, v in words(lang).items() if k in shown}
+    write(lang + '.js', script('\n'.join(read(JS / f) for f in files) + '\n(() => { const d = STEM.i18n.dicts.%s, w = %s; for (const k in w) if (!(k in d)) d[k] = w[k]; })();\n' % (lang, json.dumps(more, ensure_ascii=False, sort_keys=True))))
 write('labs.json', json.dumps(needs, indent=1, sort_keys=True) + '\n')
 
 faces = ''.join("@font-face{font-family:'%s';font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (

@@ -68,7 +68,7 @@ class _LabsTabState extends State<LabsTab> {
     _s.labTime.refresh();
   }
 
-  void _open(Sim x) => openLab(context, _s, x.id, x.title, widget.openSite);
+  void _open(Sim x) => openLab(context, _s, x.id, x.titleIn(_s.lang.name), widget.openSite);
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +81,7 @@ class _LabsTabState extends State<LabsTab> {
           final all = snap.data ?? const <Sim>[];
           final mine = _s.labTime.all, done = all.where((x) => mine[x.id]?.completed ?? false).length;
           final q = _q.trim().toLowerCase();
-          final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && (q.isEmpty || '${x.title} ${x.blurb}'.toLowerCase().contains(q))) x]
+          final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && x.matches(q, _s.lang.name)) x]
             ..sort((a, b) => (_here(a) ? 0 : 1).compareTo(_here(b) ? 0 : 1));
           return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
             Text(_s.t('labsHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
@@ -146,11 +146,11 @@ class _SimCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(sim.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.25)),
+                Text(sim.titleIn(state.lang.name), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.25)),
                 const SizedBox(height: 3),
-                Text('${state.t('subj_${sim.subject}')}${sim.level.isEmpty ? '' : ' · ${sim.level}'}', style: tt.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                Text('${state.t('subj_${sim.subject}')}${sim.level.isEmpty ? '' : ' · ${sim.levelIn(state.lang.name)}'}', style: tt.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(sim.blurb, maxLines: 3, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
+                Text(sim.blurbIn(state.lang.name), maxLines: 3, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
                 const SizedBox(height: 8),
                 Row(children: [
                   Icon(here ? Icons.offline_bolt_outlined : Icons.open_in_new, size: 16, color: here ? cs.primary : cs.onSurfaceVariant),

@@ -412,7 +412,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   Future<String> _labTitle(String id) async {
     _sims ??= (widget.loadSims ?? () => rootBundle.loadString('assets/sims.json'))().then(parseSims);
     try {
-      return (await _sims!).firstWhere((x) => x.id == id).title;
+      return (await _sims!).firstWhere((x) => x.id == id).titleIn(s.lang.name);
     } catch (_) {
       return ''; // a lab the app's catalogue does not know yet: the section still opens it
     }

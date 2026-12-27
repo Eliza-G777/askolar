@@ -40,7 +40,7 @@ const HUB = (st, comps) => [
   ['tutors', 'Tutors', 'tutors', 'Check Fayda ID and a reference before families see a tutor.', '#my/admin/tutors', null, st && (+st.tutors_waiting || 0) + ' waiting'],
   ['courses', 'Courses', 'book', 'Courses, lessons and assignments.', '#learn', '#learn', ''],
   ['competitions', 'Competitions', 'trophy', 'Quizzes and hackathons: teams, rounds, entries.', '#my/challenges/competitions', '#my/challenges/organize', comps == null ? '' : comps + ' open now'],
-  ['classes', 'Classes', 'layers', 'Classes and sections, with their codes.', '#classes', '#my/school/classes', st && (+st.classes || 0) + ' classes'],
+  ['classes', 'Classes', 'layers', 'Classes and sections, with their codes.', '#classes', '#my/school/classes', st && (+st.classes || 0) + (+st.classes === 1 ? ' class' : ' classes')],
   ['notices', 'Notices', 'megaphone', 'News on the Askolar site and noticeboards.', '#my/admin/news', '#my/school/notices', ''],
   ['products', 'Products', 'switch', 'Switch Learn, Labs, Studio, Explore and School on or off.', '#my/admin/products', null, ''],
   ['brand', 'Site and branding', 'gear', 'Name, colours, logo and the public pages.', '#my/admin/brand', '#my/school/site', ''],

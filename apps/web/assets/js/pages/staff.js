@@ -25,6 +25,7 @@ STEM.renderStaffHome = async el => {
   const who = id => people.find(p => p.id === id) || { full_name: '?' }, ex = id => exams.find(e => e.id === id) || { title: '?' };
   const labTotal = STEM.state.labs.filter(l => l.published).length;
   const perLab = STEM.state.labs.filter(l => l.published).map(l => ({ l, n: progress.filter(p => p.lab_id === l.id).length, c: progress.filter(p => p.lab_id === l.id && p.completed).length })).sort((a, b) => b.n - a.n);
+  const used = perLab.filter(x => x.n), useRow = x => `<div class="itemrow"><span>${E(x.l.title)} <small class="muted">${E(subj(x.l.subject_id).name)}</small></span>${ui.bar(x.c, S.length || 1, subj(x.l.subject_id).color)}<b>${x.c}/${x.n}</b></div>`;   // the labs somebody opened, the most used first
   const waiting = ui.isAdmin() ? people.filter(p => p.role === 'pending').length : 0;
   el.querySelector('.band:last-child .wrap').innerHTML = `${waiting ? `<a class="out approvenote" href="#my/admin/users">⏳ <b>${waiting} teacher${waiting > 1 ? 's are' : ' is'} waiting for your approval.</b> Open the accounts to approve.</a>` : ''}
     <div class="stats four"><div class="stat"><small>Students</small><b>${S.length}</b></div><div class="stat"><small>Active this week</small><b>${active}</b></div><div class="stat"><small>Exams published</small><b>${exams.filter(e => e.published).length}</b></div><div class="stat"><small>Certificates earned</small><b>${certs.length}</b></div></div>
@@ -32,8 +33,8 @@ STEM.renderStaffHome = async el => {
     <div class="grid2 top">
       <div><h3 class="sec">Latest exam results</h3>${ui.table([{ h: 'Student', v: a => `<a href="#student-${E(a.user_id)}">${E(who(a.user_id).full_name)}</a>` }, { h: 'Exam', v: a => `<a href="#results-${E(a.exam_id)}">${E(ex(a.exam_id).title)}</a>` }, { h: '%', v: a => `${a.percent}% ${a.passed ? '✓' : ''}`, cls: 'num' }, { h: 'Date', v: a => fmtDate(a.submitted_at) }], recent, 'No results yet.')}</div>
       <div><h3 class="sec">Lab use</h3><p class="note">How many students opened and completed each lab (of ${S.length}).</p>
-        <div class="items">${perLab.map(x => `<div class="itemrow"><span>${E(x.l.title)} <small class="muted">${E(subj(x.l.subject_id).name)}</small></span>${ui.bar(x.c, S.length || 1, subj(x.l.subject_id).color)}<b>${x.c}/${x.n}</b></div>`).join('')}</div>
-        <p class="note">${labTotal} labs published.</p></div>
+        ${used.length ? `<div class="items">${used.slice(0, 10).map(useRow).join('')}</div>${used.length > 10 ? `<details><summary class="btn ghost sm">Show all ${used.length} labs in use</summary><div class="items">${used.slice(10).map(useRow).join('')}</div></details>` : ''}` : '<p class="empty">Nobody has opened a lab yet.</p>'}
+        <p class="note">${used.length} of ${labTotal} published labs opened so far.</p></div>
     </div>`;
 };
 

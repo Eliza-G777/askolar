@@ -368,7 +368,7 @@ class _TutorPageState extends State<TutorPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(t?.name ?? s.t('barTutors')),
-        actions: [if (t != null) IconButton(key: const Key('share-tutor'), tooltip: s.t('share'), icon: const Icon(Icons.share_outlined), onPressed: () => _share(t))],
+        actions: [if (t != null) IconButton(key: const Key('share-tutor'), tooltip: s.t('shareLabel'), icon: const Icon(Icons.share_outlined), onPressed: () => _share(t))],
       ),
       body: SafeArea(
         child: _loading

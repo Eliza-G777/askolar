@@ -1,8 +1,10 @@
 """Copies the book list, the simulation catalogue and the route table the website uses into the mobile app, so all three work with no internet.
     python3 tools/build_mobile_assets.py
 Source of truth: tools/library/books.json (edit that, then run this and tools/build_library.py)."""
-import json, pathlib
+import json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+from site_words import words
 src = json.loads((ROOT / 'tools' / 'library' / 'books.json').read_text(encoding='utf-8'))['books']
 keep = ('id', 'kind', 'subject', 'grade', 'title', 'url', 'note', 'country', 'how', 'source')
 out = [{k: b.get(k, '') for k in keep} for b in src]
@@ -16,6 +18,11 @@ body = text[text.index('push(...') + len('push(...'): text.rindex(']);') + 1]
 sims = json.loads(body)
 keep = ('id', 'subject', 'title', 'level', 'blurb')
 out = [{k: x.get(k, '') for k in keep} for x in sims]
+# their titles and descriptions in the other two languages, from the website's own lists
+for lang in ('am', 'om'):
+    said = words(lang)
+    for x in out:
+        x[lang] = {k: said[x[k]] for k in ('title', 'blurb') if x[k] in said}
 dst = ROOT / 'apps' / 'mobile' / 'assets' / 'sims.json'
 dst.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 print('apps/mobile/assets/sims.json:', len(out), 'simulations')

@@ -4,237 +4,509 @@
   "subject": "biology",
   "title": "Breathing and gas exchange",
   "level": "Grade 9–12",
-  "blurb": "Pull the diaphragm down yourself and feel how the chest draws air in. Then run, climb to Addis Ababa and Ras Dashen, or see what asthma and smoking do, and follow the oxygen into the blood."
+  "blurb": "Pull the diaphragm down yourself and feel how the chest draws air in. Then run, climb to Addis Ababa and Ras Dashen, or see what asthma and smoking do, and follow the oxygen into the blood.",
+  "am": {
+   "title": "መተንፈስና የጋዝ ልውውጥ",
+   "blurb": "ዳያፍራሙን ራስዎ ወደ ታች ይሳቡና ደረት አየር እንዴት እንደሚስብ ይመልከቱ። ከዚያ ይሩጡ፣ ወደ አዲስ አበባና ራስ ዳሸን ይውጡ፣ ወይም አስምና ማጨስ የሚያደርሱትን ይዩ፤ ኦክስጅኑንም እስከ ደም ድረስ ይከተሉ።"
+  },
+  "om": {
+   "title": "Hargansuu fi wal jijjiirraa gaasii",
+   "blurb": "Daayaafiraamii ofii keetiin gadi harkisiitii qomni akkamitti qilleensa akka fudhatu ilaali. Sana booda fiigi, gara Finfinnee fi Raas Daashan ol ba’i, yookaan asmii fi tamboon maal akka godhan ilaali; oksijiinii hanga dhiigaatti hordofi."
+  }
  },
  {
   "id": "cell-explorer",
   "subject": "biology",
   "title": "Cell explorer: animal and plant cells",
   "level": "Grade 9",
-  "blurb": "Compare an animal cell with a plant cell. Click each part to find out what it does."
+  "blurb": "Compare an animal cell with a plant cell. Click each part to find out what it does.",
+  "am": {
+   "title": "የሕዋስ ዳሰሳ፡ የእንስሳና የዕፅዋት ሕዋሳት",
+   "blurb": "የእንስሳ ሕዋስን ከዕፅዋት ሕዋስ ጋር ያወዳድሩ። እያንዳንዱ ክፍል ምን እንደሚሠራ ለማወቅ ይጫኑት።"
+  },
+  "om": {
+   "title": "Qorannoo seelii: seelii bineensaa fi biqiltuu",
+   "blurb": "Seelii bineensaa fi seelii biqiltuu wal bira qabi. Kutaan tokkoon tokkoon isaa maal akka hojjetu baruuf tuqi."
+  }
  },
  {
   "id": "dissection-lab",
   "subject": "biology",
   "title": "The human body: explore and dissect",
   "level": "Grade 9–12",
-  "blurb": "A living body in 3D. Turn it, switch on its systems, make it run and give it a meal. Then start the dissection: take the scalpel, lift the organs out, and zoom from an organ to its cells and molecules."
+  "blurb": "A living body in 3D. Turn it, switch on its systems, make it run and give it a meal. Then start the dissection: take the scalpel, lift the organs out, and zoom from an organ to its cells and molecules.",
+  "am": {
+   "title": "የሰው አካል፦ መርምርና ክፈት",
+   "blurb": "ሕያው አካል በ3D። አዙረው፣ ሥርዓቶቹን አብራ፣ እንዲሮጥ አድርገው፣ ምግብ ስጠው። ከዚያ ምርመራውን ጀምር፦ ስካልፔሉን ያዝ፣ አካላቱን አውጣ፣ ከአካል ወደ ህዋሶቹና ሞለኪውሎቹ አጉላ።"
+  },
+  "om": {
+   "title": "Qaama namaa: qoradhuu bani",
+   "blurb": "Qaama lubbuu qabu 3D’n. Naannessi, sirnoota isaa bani, akka fiigu taasisi, nyaata kenni. Sana booda qorannoo jalqabi: iskaalpelii fudhadhu, qaamolee keessaa baasi, qaama irraa gara seelii fi molakiyuulotaatti guddisi."
+  }
  },
  {
   "id": "enzyme-lab",
   "subject": "biology",
   "title": "Enzymes: catalysis and denaturation",
   "level": "Grade 10–12",
-  "blurb": "Heat, cool and change the pH around catalase. Watch oxygen bubbles, zoom in to the molecules, and see the enzyme unfold when it gets too hot."
+  "blurb": "Heat, cool and change the pH around catalase. Watch oxygen bubbles, zoom in to the molecules, and see the enzyme unfold when it gets too hot.",
+  "am": {
+   "title": "ኢንዛይሞች፦ ማፋጠንና መበላሸት",
+   "blurb": "በካታሌዝ ዙሪያ ያለውን ሙቀትና pH ይቀይሩ። የኦክስጅን አረፋዎችን ይመልከቱ፣ ወደ ሞለኪውሎቹ ያጉሉ፣ በጣም ሲሞቅ ኢንዛይሙ ሲፈታ ይዩ።"
+  },
+  "om": {
+   "title": "Inzaayimoota: saffisiisuu fi caccabuu",
+   "blurb": "Ho’aa fi pH naannoo kaataaleezii jijjiiri. Hoomacha oksijiinii ilaali, gara molakiyuulotaatti dhiheessi, yeroo baay’ee ho’u inzaayimichi yeroo hiikkamu argi."
+  }
  },
  {
   "id": "genetics-lab",
   "subject": "biology",
   "title": "Genetics: DNA to protein and Punnett squares",
   "level": "Grade 10–12",
-  "blurb": "Transcribe DNA into mRNA, translate it into a protein, and see what different mutations do. Then cross parents in Punnett squares with up to three traits and test the ratios by breeding."
+  "blurb": "Transcribe DNA into mRNA, translate it into a protein, and see what different mutations do. Then cross parents in Punnett squares with up to three traits and test the ratios by breeding.",
+  "am": {
+   "title": "ዘረመል፦ ከዲኤንኤ ወደ ፕሮቲን እና የፑኔት ሰንጠረዥ",
+   "blurb": "DNAን ወደ mRNA ይገልብጡ፣ ወደ ፕሮቲን ይተርጉሙ፣ የተለያዩ ሚውቴሽኖች ምን እንደሚያደርጉ ይመልከቱ። ከዚያ እስከ ሦስት ባሕርያት ባለው የፑኔት ሠንጠረዥ ወላጆችን ያዳቅሉና ምጥጥኑን ይፈትሹ።"
+  },
+  "om": {
+   "title": "Jeneetiksii: DNA irraa gara pirootiiniitti, fi gabatee Punnett",
+   "blurb": "DNA gara mRNA tti garagalchi, gara pirootiiniitti hiiki, jijjiiramoonni garaa garaa maal akka godhan ilaali. Sana booda gabatee Punnett amaloota hanga sadii qabuun warra wal diqaalchi, reeshiyoo isaas yaali."
+  }
  },
  {
   "id": "heart-detail",
   "subject": "biology",
   "title": "Inside the heart",
   "level": "Grade 10–12",
-  "blurb": "Watch the four chambers, valves and blood flow through one heartbeat. Slow it down to see each step."
+  "blurb": "Watch the four chambers, valves and blood flow through one heartbeat. Slow it down to see each step.",
+  "am": {
+   "title": "የልብ ውስጣዊ ክፍል",
+   "blurb": "በአንድ የልብ ምት ውስጥ አራቱን ክፍሎች፣ ቫልቮችና የደም ፍሰቱን ይመልከቱ። እያንዳንዱን ደረጃ ለማየት ያዘግዩት።"
+  },
+  "om": {
+   "title": "Keessa onnee",
+   "blurb": "Dha’annaa onnee tokko keessatti kutaalee afran, vaalvotaa fi yaa’insa dhiigaa ilaali. Tarkaanfii hunda arguuf suuta godhi."
+  }
  },
  {
   "id": "membrane-diffusion",
   "subject": "biology",
   "title": "Diffusion through a cell membrane",
   "level": "Grade 9–10",
-  "blurb": "Small molecules slip through the pores of a membrane; big ones are blocked. Change pore size and temperature."
+  "blurb": "Small molecules slip through the pores of a membrane; big ones are blocked. Change pore size and temperature.",
+  "am": {
+   "title": "በሕዋስ ሽፋን በኩል ስርጭት",
+   "blurb": "ትንንሽ ሞለኪውሎች በሽፋኑ ቀዳዳዎች ያልፋሉ፤ ትልልቆቹ ይታገዳሉ። የቀዳዳውን መጠንና ሙቀቱን ይቀይሩ።"
+  },
+  "om": {
+   "title": "Faca’iinsa golgaa seelii keessaan",
+   "blurb": "Molakiyuuloonni xixiqqoon qaawwa golgaa keessa darbu; gurguddoon ni dhorkamu. Hamma qaawwaa fi ho’a jijjiiri."
+  }
  },
  {
   "id": "nerve-muscle",
   "subject": "biology",
   "title": "Nerve signals and muscles",
   "level": "Grade 10–12",
-  "blurb": "Touch a hot coffee pot and time the reflex. Then follow the signal down the nerve ion by ion, across the gap, and into the muscle, and find out what insulation, cold, a numbing injection and insect killer do to it."
+  "blurb": "Touch a hot coffee pot and time the reflex. Then follow the signal down the nerve ion by ion, across the gap, and into the muscle, and find out what insulation, cold, a numbing injection and insect killer do to it.",
+  "am": {
+   "title": "የነርቭ መልእክቶችና ጡንቻዎች",
+   "blurb": "የጋለ ጀበና ይንኩና የምላሹን ፍጥነት ይለኩ። ከዚያ መልእክቱን በነርቩ ውስጥ አዮን በአዮን፣ ክፍተቱን ተሻግሮ እስከ ጡንቻው ይከተሉት፤ ሽፋን፣ ቅዝቃዜ፣ የማደንዘዣ መርፌና የነፍሳት መግደያ ምን እንደሚያደርጉትም ይወቁ።"
+  },
+  "om": {
+   "title": "Ergaa narvii fi maashaalee",
+   "blurb": "Jabanaa ho’aa tuqiitii saffisa deebii isaa safari. Sana booda ergaa narvii keessaa ayoonii ayooniin, qaawwa ce’ee hanga maashaatti hordofi; haguuggiin, qorri, lilmoon hadoochuu fi qorichi ilbiisaa maal akka isa godhan bari."
+  }
  },
  {
   "id": "predator-prey",
   "subject": "biology",
   "title": "Predators and prey",
   "level": "Grade 10–11",
-  "blurb": "Antelope eat grass and lions eat antelope. Change the rates and watch both populations rise and fall in cycles."
+  "blurb": "Antelope eat grass and lions eat antelope. Change the rates and watch both populations rise and fall in cycles.",
+  "am": {
+   "title": "አዳኞችና ታዳኞች",
+   "blurb": "ድኩላዎች ሣር ይበላሉ፣ አንበሶች ድኩላዎችን ይበላሉ። መጠኖቹን ይቀይሩና ሁለቱም ብዛቶች በዑደት ሲጨምሩና ሲቀንሱ ይመልከቱ።"
+  },
+  "om": {
+   "title": "Adamsituu fi adamfamaa",
+   "blurb": "Borofni marga nyaata, leenci borofa nyaata. Saffisa isaanii jijjiiriitii baay’inni lamaan marsaan yeroo dabaluu fi hir’atu ilaali."
+  }
  },
  {
   "id": "balance-equations",
   "subject": "chemistry",
   "title": "Balancing chemical equations",
   "level": "Grade 9–10",
-  "blurb": "Atoms are never created or destroyed in a reaction. Change the numbers in front of each formula until every atom is balanced."
+  "blurb": "Atoms are never created or destroyed in a reaction. Change the numbers in front of each formula until every atom is balanced.",
+  "am": {
+   "title": "የኬሚካል እኩልታዎችን ማመጣጠን",
+   "blurb": "በኬሚካዊ ምላሽ ውስጥ አተሞች አይፈጠሩም፣ አይጠፉምም። እያንዳንዱ አተም እስኪመጣጠን ድረስ ከቀመሮቹ ፊት ያሉትን ቁጥሮች ይቀይሩ።"
+  },
+  "om": {
+   "title": "Walqixxaattota keemikaalaa madaaluu",
+   "blurb": "Walnyaatinsa keessatti atomoonni hin uumaman, hin badanis. Hanga atomiin hundi wal qixxaatutti lakkoofsota foormulaa dura jiran jijjiiri."
+  }
  },
  {
   "id": "collision-theory",
   "subject": "chemistry",
   "title": "Reactions up close: collision theory",
   "level": "Grade 10–11",
-  "blurb": "Watch particles A and B collide and react to make AB. Change the temperature, concentration and catalyst and compare the reaction rates."
+  "blurb": "Watch particles A and B collide and react to make AB. Change the temperature, concentration and catalyst and compare the reaction rates.",
+  "am": {
+   "title": "ኬሚካላዊ ምላሽ በቅርበት፡ የግጭት ንድፈ ሐሳብ",
+   "blurb": "ቅንጣቶች A እና B ተጋጭተው AB ሲሠሩ ይመልከቱ። ሙቀትን፣ ክምችትንና አፋጣኝን ይቀይሩና የምላሽ ፍጥነቶቹን ያወዳድሩ።"
+  },
+  "om": {
+   "title": "Walnyaatinsa dhiheenyaan: yaadiddama walitti bu’iinsaa",
+   "blurb": "Suudoowwan A fi B wal rukutanii AB yeroo uuman ilaali. Ho’a, tuuta fi kaataalistii jijjiiriitii saffisa walnyaatinsaa wal bira qabi."
+  }
  },
  {
   "id": "molecule-studio",
   "subject": "chemistry",
   "title": "Hydrocarbon and reaction builder",
   "level": "Grade 10–12",
-  "blurb": "Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you."
+  "blurb": "Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you.",
+  "am": {
+   "title": "የሃይድሮካርቦንና የአጸግብሮት መሥሪያ",
+   "blurb": "ሰንሰለቶችንና ቀለበቶችን (ሳይክሎሄክሴን)፣ አልኪኖችን፣ አልካይኖችን፣ አልኮሎችንና ካርቦክሲሊክ አሲዶችን ከቅርንጫፎችና ከሃሎጅኖች ጋር ሥራ። የIUPAC ስሙን፣ ቀመሩንና ክብደቱን አግኝ፤ ከዚያ የተመጣጠኑ አጸግብሮቶችን ሞክር።"
+  },
+  "om": {
+   "title": "Ijaarsa haayidirookaarboonii fi walnyaatinsaa",
+   "blurb": "Hidhata fi qubeelaa (cyclohexane), alkiinota, alkaayinota, alkoolota fi asiidota kaarboksiilikii damee fi haloojiniin ijaari. Maqaa IUPAC, foormulaa fi hanga isaa argadhu; sana booda walnyaatinsa madaalame yaali."
+  }
  },
  {
   "id": "ph-scale",
   "subject": "chemistry",
   "title": "pH and indicators",
   "level": "Grade 9",
-  "blurb": "Test everyday substances with universal indicator and see how acidic or alkaline they are."
+  "blurb": "Test everyday substances with universal indicator and see how acidic or alkaline they are.",
+  "am": {
+   "title": "pH እና አመልካቾች",
+   "blurb": "የዕለት ተዕለት ነገሮችን በሁለንተናዊ አመልካች ይፈትሹና ምን ያህል አሲዳማ ወይም አልካላይን እንደሆኑ ይመልከቱ።"
+  },
+  "om": {
+   "title": "pH fi mallattoowwan",
+   "blurb": "Wantoota guyyaa guyyaa agarsiistuu waliigalaatiin qoriitii hammam asiidawaa yookaan alkaalaawaa akka ta’an ilaali."
+  }
  },
  {
   "id": "reaction-mixer",
   "subject": "chemistry",
   "title": "Reaction mixer",
   "level": "Grade 9–10",
-  "blurb": "Choose two chemicals, mix them, and see what happens and why."
+  "blurb": "Choose two chemicals, mix them, and see what happens and why.",
+  "am": {
+   "title": "የኬሚካል ቅልቅል",
+   "blurb": "ሁለት ኬሚካሎችን ይምረጡ፣ ይቀላቅሏቸው፣ ምን እንደሚሆንና ለምን እንደሚሆን ይመልከቱ።"
+  },
+  "om": {
+   "title": "Makaa walnyaatinsaa",
+   "blurb": "Keemikaala lama filadhu, walitti maki, maal akka ta’uu fi maaliif akka ta’u ilaali."
+  }
  },
  {
   "id": "titration-lab",
   "subject": "chemistry",
   "title": "Acid–base titration",
   "level": "Grade 10–12",
-  "blurb": "Drip a base into an acid, watch the indicator change colour and the pH curve rise. Hit the equivalence point and find an unknown concentration."
+  "blurb": "Drip a base into an acid, watch the indicator change colour and the pH curve rise. Hit the equivalence point and find an unknown concentration.",
+  "am": {
+   "title": "የአሲድና ቤዝ ታይትሬሽን",
+   "blurb": "ቤዝን በአሲድ ውስጥ ጠብ ጠብ ያድርጉ፣ አመልካቹ ቀለም ሲቀይርና የpH ኩርባው ሲወጣ ይመልከቱ። የእኩልነት ነጥቡ ላይ ይድረሱና ያልታወቀውን ክምችት ያግኙ።"
+  },
+  "om": {
+   "title": "Taayitireeshinii asiidii fi beezii",
+   "blurb": "Beezii asiidii keessatti copsi, agarsiistuun halluu yeroo jijjiiruu fi qixxeen pH yeroo ol ka’u ilaali. Tuqaa wal qixxaa’insaa ga’iitii tuuta hin beekamne argadhu."
+  }
  },
  {
   "id": "advanced-calculus",
   "subject": "math",
   "title": "Advanced calculus: integrals, series and slope fields",
   "level": "Grade 12+",
-  "blurb": "Find areas under curves and spin them into solids (volume of revolution). Watch polynomials wrap around sin x, cos x and eˣ term by term. Draw slope fields and trace solutions to differential equations."
+  "blurb": "Find areas under curves and spin them into solids (volume of revolution). Watch polynomials wrap around sin x, cos x and eˣ term by term. Draw slope fields and trace solutions to differential equations.",
+  "am": {
+   "title": "ከፍተኛ ካልኩለስ፦ ኢንቴግራል፣ ሲሪስ እና የተዳፋት መስኮች",
+   "blurb": "ከኩርባዎች በታች ያለውን ስፋት ያግኙና በማሽከርከር ወደ ጠጣር ቅርፆች ይቀይሩት። ፖሊኖሚያሎች በsin x፣ cos x እና eˣ ዙሪያ ተራ በተራ ሲጠጉ ይመልከቱ። የተዳፋት መስኮችን ይሳሉና የዲፈረንሺያል እኩልታዎችን መፍትሔ ይከተሉ።"
+  },
+  "om": {
+   "title": "Kaalkulasii ol’aanaa: intigraalii, tartiibaa fi dirree caasaa",
+   "blurb": "Bal’ina golboo jalaa argiitii naannessuun gara boca jajjabootti jijjiiri. Poolinoomiyaaloonni sin x, cos x fi eˣ tti kutaa kutaan yeroo dhihaatan ilaali. Dirree caasaa kaasi, furmaata walqixxaattota difarenshiyaalaas hordofi."
+  }
  },
  {
   "id": "applied-math",
   "subject": "math",
   "title": "Applied maths: 3D shapes, chance and vectors",
   "level": "Grade 9–12",
-  "blurb": "3D Geometry & Surface Area Explorer (unfold solids into nets), Probability & Statistics Sandbox (dice, coins, live distributions and line fitting), and Vectors & Trigonometry Visualizer (forces and waves)."
+  "blurb": "3D Geometry & Surface Area Explorer (unfold solids into nets), Probability & Statistics Sandbox (dice, coins, live distributions and line fitting), and Vectors & Trigonometry Visualizer (forces and waves).",
+  "am": {
+   "title": "ተግባራዊ ሒሳብ፦ ባለ 3D ቅርጾች፣ ዕድል እና ቬክተሮች",
+   "blurb": "የ3D ጂኦሜትሪና የገጽታ ስፋት (ጠጣር ቅርፆችን ወደ ዝርግ መፍታት)፣ ፕሮባቢሊቲና ስታቲስቲክስ (ዳይስ፣ ሳንቲሞች፣ ሥርጭቶችና መስመር ማስማማት)፣ እንዲሁም ቬክተሮችና ትሪጎኖሜትሪ (ኃይሎችና ሞገዶች)።"
+  },
+  "om": {
+   "title": "Herrega hojiirraa: boca 3D, carraa fi veektaroota",
+   "blurb": "Ji’oomeetirii 3D fi bal’ina irra keessaa (boca jajjaboo gara diriiraatti hiikuu), carraa fi istaatistiksii (daayisii, saantima, raabsaa fi sarara madaqsuu), akkasumas veektaroota fi tirigonoomeetirii (humnootaa fi dambalii)."
+  }
  },
  {
   "id": "calculus-steps",
   "subject": "math",
   "title": "Take a function apart: derivatives and integrals",
   "level": "Grade 11–12",
-  "blurb": "Type any function and break it down one rule at a time: you choose the rule, the lab shows what each part becomes and how the parts join. Then slide along the curve, or stretch the area under it, and see the answer drawn."
+  "blurb": "Type any function and break it down one rule at a time: you choose the rule, the lab shows what each part becomes and how the parts join. Then slide along the curve, or stretch the area under it, and see the answer drawn.",
+  "am": {
+   "title": "ፈንክሽንን መበተን፦ ዴሪቫቲቭና ኢንተግራል",
+   "blurb": "ማንኛውንም ፈንክሽን ይጻፉና በአንድ ጊዜ በአንድ ሕግ ይበትኑት፦ ሕጉን እርስዎ ይመርጣሉ፣ ቤተ ሙከራው እያንዳንዱ ክፍል ምን እንደሚሆንና ክፍሎቹ እንዴት እንደሚገናኙ ያሳያል። ከዚያ በኩርባው ላይ ይንሸራተቱ ወይም ከሥሩ ያለውን ስፋት ይዘርጉና መልሱን በሥዕል ይዩ።"
+  },
+  "om": {
+   "title": "Fankishinii hiikuu: deriivaatiivii fi intigraalii",
+   "blurb": "Fankishinii kamiyyuu barreessiitii seera tokko tokkoon hiiki: seera ati filatta, laaboraatoriin kutaan hundi maal akka ta’uu fi akkamitti akka walitti makaman agarsiisa. Sana booda golboo irra siqi, yookaan bal’ina jala jiru diriirsi, deebii kaafames ilaali."
+  }
  },
  {
   "id": "calculus-motion",
   "subject": "math",
   "title": "Calculus in motion",
   "level": "Grade 11–12",
-  "blurb": "Drag a tangent along a curve, shade the area with Riemann rectangles, and drive a car whose position, speed and acceleration come from f, f′ and f″."
+  "blurb": "Drag a tangent along a curve, shade the area with Riemann rectangles, and drive a car whose position, speed and acceleration come from f, f′ and f″.",
+  "am": {
+   "title": "ካልኩለስ በእንቅስቃሴ",
+   "blurb": "ታንጀንትን በኩርባ ላይ ይጎትቱ፣ ስፋቱን በሪማን አራት ማዕዘኖች ይሙሉ፣ ቦታው፣ ፍጥነቱና ማፋጠኑ ከf፣ f′ እና f″ የሚመጣ መኪና ይንዱ።"
+  },
+  "om": {
+   "title": "Kaalkulasii sochii keessatti",
+   "blurb": "Taanjantii golboo irra harkisi, bal’ina rog-arfee Riemann tiin guuti, konkolaataa iddoon, saffisnii fi ariitiin isaa f, f′ fi f″ irraa dhufu oofi."
+  }
  },
  {
   "id": "dice-probability",
   "subject": "math",
   "title": "Two dice: probability",
   "level": "Grade 9–11",
-  "blurb": "Roll two dice many times. Why is 7 the most common total? Compare results with the theory."
+  "blurb": "Roll two dice many times. Why is 7 the most common total? Compare results with the theory.",
+  "am": {
+   "title": "ሁለት ዳይስ፡ ዕድል",
+   "blurb": "ሁለት ዳይሶችን ብዙ ጊዜ ይጣሉ። ለምን 7 በብዛት የሚወጣው ድምር ሆነ? ውጤቶቹን ከንድፈ ሐሳቡ ጋር ያወዳድሩ።"
+  },
+  "om": {
+   "title": "Daayisii lama: carraa",
+   "blurb": "Daayisii lama yeroo baay’ee darbi. Ida’amni 7 maaliif baay’inaan argama? Bu’aawwan yaadiddama waliin wal bira qabi."
+  }
  },
  {
   "id": "geometry-hands",
   "subject": "math",
   "title": "Geometry by hand: triangles, circles and heights",
   "level": "Grade 9–10",
-  "blurb": "Tear the corners off a triangle and see why they make 180°. Watch c² turn into a² + b², slide points round a circle to find its rules, then measure the stele at Aksum without climbing it."
+  "blurb": "Tear the corners off a triangle and see why they make 180°. Watch c² turn into a² + b², slide points round a circle to find its rules, then measure the stele at Aksum without climbing it.",
+  "am": {
+   "title": "ጂኦሜትሪ በእጅ፦ ሦስት ማዕዘኖች፣ ክቦችና ከፍታዎች",
+   "blurb": "የሦስት ማዕዘንን ማዕዘኖች ይቅደዱና ለምን 180° እንደሚሆኑ ይመልከቱ። c² ወደ a² + b² ሲቀየር ይዩ፣ ሕጎቹን ለማግኘት ነጥቦችን በክብ ዙሪያ ያንሸራትቱ፣ ከዚያ የአክሱምን ሐውልት ሳይወጡ ቁመቱን ይለኩ።"
+  },
+  "om": {
+   "title": "Ji’oomeetirii harkaan: rog-sadee, geengoo fi dheerina",
+   "blurb": "Rogoota rog-sadee tarsaasiitii maaliif 180° akka ta’an ilaali. c² gara a² + b² tti yeroo jijjiiramu argi, seera geengoo argachuuf tuqaalee naannoo isaa sochoosi, sana booda siidaa Aksum osoo hin yaabbatin safari."
+  }
  },
  {
   "id": "graph-transformer",
   "subject": "math",
   "title": "Graph transformer",
   "level": "Grade 9–12",
-  "blurb": "Pick a function and stretch, squash and shift it with sliders: y = a·f(b(x − h)) + k."
+  "blurb": "Pick a function and stretch, squash and shift it with sliders: y = a·f(b(x − h)) + k.",
+  "am": {
+   "title": "የግራፍ ለዋጭ",
+   "blurb": "ፈንክሽን ይምረጡና በተንሸራታቾች ይለጥጡት፣ ይጨምቁት፣ ያንቀሳቅሱት፦ y = a·f(b(x − h)) + k።"
+  },
+  "om": {
+   "title": "Jijjiirtuu giraafii",
+   "blurb": "Fankishinii filadhuutii siqsituudhaan diriirsi, cuunfi, sochoosi: y = a·f(b(x − h)) + k."
+  }
  },
  {
   "id": "math-studio",
   "subject": "math",
   "title": "Calculus solver and gradient descent",
   "level": "Grade 11–12",
-  "blurb": "Type any function and get its derivative step by step, the integral area, and a gradient-descent run on a 3D-style contour map."
+  "blurb": "Type any function and get its derivative step by step, the integral area, and a gradient-descent run on a 3D-style contour map.",
+  "am": {
+   "title": "የካልኩለስ ፈቺና ግራዲየንት ዲሰንት",
+   "blurb": "ማንኛውንም ፈንክሽን ጻፍ፤ ደሪቫቲቩን ደረጃ በደረጃ፣ የኢንተግራሉን ስፋትና የግራዲየንት ዲሰንት ጉዞን በካርታ ላይ አግኝ።"
+  },
+  "om": {
+   "title": "Hiikaa kaalkulasii fi giraadiyentii disentii",
+   "blurb": "Faankishinii kamiyyuu barreessi; deerivaatiivii isaa tarkaanfiin, bal’ina integiraalaa fi adeemsa giraadiyentii disentii kaartaa irratti argadhu."
+  }
  },
  {
   "id": "unit-circle",
   "subject": "math",
   "title": "Unit circle and the sine wave",
   "level": "Grade 10–12",
-  "blurb": "A point goes round a circle of radius 1. Its height traces the sine wave, its sideways position is cosine."
+  "blurb": "A point goes round a circle of radius 1. Its height traces the sine wave, its sideways position is cosine.",
+  "am": {
+   "title": "የአሃድ ክብና የሳይን ሞገድ",
+   "blurb": "ነጥብ ራዲየሱ 1 በሆነ ክብ ዙሪያ ይዞራል። ከፍታው የሳይን ሞገድን ይስላል፣ የጎን ቦታው ኮሳይን ነው።"
+  },
+  "om": {
+   "title": "Geengoo tokkee fi dambalii saayinii",
+   "blurb": "Tuqaan geengoo raadiyasiin isaa 1 ta’e irra naanna’a. Dheerinni isaa dambalii saayinii kaasa, iddoon cinaa isaa immoo koosaayinii dha."
+  }
  },
  {
   "id": "cad-studio",
   "subject": "physics",
   "title": "Mini CAD: design a 3D part",
   "level": "Grade 9–12",
-  "blurb": "Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project."
+  "blurb": "Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project.",
+  "am": {
+   "title": "ሚኒ CAD፦ ባለ 3D ክፍል ንደፍ",
+   "blurb": "ከሳጥኖች፣ ከሲሊንደሮችና ከንድፎች አንድ ክፍል ሥራ፣ በ3D አዙረው፣ ቁሳቁስ ምረጥና መጠኑንና ክብደቱን አግኝ። እንደ ፕሮጀክት አስቀምጠው።"
+  },
+  "om": {
+   "title": "CAD xiqqaa: kutaa 3D saxaxi",
+   "blurb": "Saanduqa, silindarii fi saxaxa irraa kutaa ijaari, 3D’n naannessi, meeshaa filadhuutii qabee fi hanga isaa argadhu. Akka pirojektiitti olkaa’i."
+  }
  },
  {
   "id": "circuit-builder",
   "subject": "physics",
   "title": "Circuit builder: series and parallel",
   "level": "Grade 9–10",
-  "blurb": "Change the battery and two bulbs, then compare series and parallel circuits using Ohm’s law (V = I × R)."
+  "blurb": "Change the battery and two bulbs, then compare series and parallel circuits using Ohm’s law (V = I × R).",
+  "am": {
+   "title": "የዑደት ግንባታ፡ ተከታታይና ትይዩ",
+   "blurb": "ባትሪውንና ሁለት አምፖሎችን ይቀይሩ፤ ከዚያ በኦም ሕግ (V = I × R) የተከታታይና የትይዩ ዑደቶችን ያወዳድሩ።"
+  },
+  "om": {
+   "title": "Ijaartuu sarkiyuutii: tartiibaa fi cinaa",
+   "blurb": "Baatirii fi ampuulii lama jijjiiri, sana booda seera Ohm (V = I × R) fayyadamuun sarkiyuutii tartiibaa fi cinaa wal bira qabi."
+  }
  },
  {
   "id": "circuit-studio",
   "subject": "physics",
   "title": "Circuit designer studio",
   "level": "Grade 9–12",
-  "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project."
+  "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project.",
+  "am": {
+   "title": "የሰርኪውት ንድፍ ስቱዲዮ",
+   "blurb": "እንደ መሐንዲስ የራስህን ሰርኪውት ንደፍ፦ ባትሪ፣ ሬዚስተር፣ አምፖል፣ LED፣ ማብሪያና መለኪያ በሰሌዳው ላይ አስቀምጥ፣ በሽቦ አገናኝ፣ እያንዳንዱን ኩረንትና ቮልቴጅ ተመልከት። እንደ ፕሮጀክት አስቀምጠው።"
+  },
+  "om": {
+   "title": "Istuudiyoo saxaxa sarkiyuutii",
+   "blurb": "Akka injinaraatti sarkiyuutii mataa keetii saxaxi: baatirii, reezistarii, ampoolii, LED, banaa-cufaa fi safartuu gabatee irra kaa’i, shiboon walqabsiisi, karentii fi vooltejii hunda ilaali. Akka pirojektiitti olkaa’i."
+  }
  },
  {
   "id": "electricity-maker",
   "subject": "physics",
   "title": "Make electricity: magnet, dam and power line",
   "level": "Grade 10–12",
-  "blurb": "Push a magnet through a coil with your own hand and light a bulb. Then open the gate of a dam to give a village 220 volts, and send the power to a town without losing it on the way."
+  "blurb": "Push a magnet through a coil with your own hand and light a bulb. Then open the gate of a dam to give a village 220 volts, and send the power to a town without losing it on the way.",
+  "am": {
+   "title": "ኤሌክትሪክ ማመንጨት፦ ማግኔት፣ ግድብና የኃይል መስመር",
+   "blurb": "ማግኔትን በእጅዎ በሽቦ ጥቅል ውስጥ ይግፉና አምፖል ያብሩ። ከዚያ ለአንድ መንደር 220 ቮልት ለመስጠት የግድቡን በር ይክፈቱ፣ ኃይሉንም በመንገድ ሳይባክን ወደ ከተማ ይላኩ።"
+  },
+  "om": {
+   "title": "Elektirikii maddisiisuu: maagneetii, hidha bishaanii fi sarara humnaa",
+   "blurb": "Maagneetii harka keetiin marsaa shiboo keessa dhiibiitii ampuulii ibsi. Sana booda ganda tokkoof voltii 220 kennuuf balbala hidhichaa bani, humnichas osoo karaatti hin badin gara magaalaatti ergi."
+  }
  },
  {
   "id": "forces-motion",
   "subject": "physics",
   "title": "Forces and motion: F = m × a",
   "level": "Grade 9–10",
-  "blurb": "Push a box with different forces, masses and surfaces. See how friction and net force decide the acceleration."
+  "blurb": "Push a box with different forces, masses and surfaces. See how friction and net force decide the acceleration.",
+  "am": {
+   "title": "ኃይልና እንቅስቃሴ፡ F = m × a",
+   "blurb": "ሳጥንን በተለያዩ ኃይሎች፣ ክብደቶችና ገጽታዎች ይግፉ። ሰበቃና የተጣራ ኃይል ማፋጠኑን እንዴት እንደሚወስኑ ይመልከቱ።"
+  },
+  "om": {
+   "title": "Humnaa fi sochii: F = m × a",
+   "blurb": "Saanduqa humna, hanga fi irra keessa garaa garaatiin dhiibi. Rigataa fi humni waliigalaa ariitii akkamitti akka murteessan ilaali."
+  }
  },
  {
   "id": "machines-lab",
   "subject": "physics",
   "title": "Machine workshop: lever, pulleys, gears and engine",
   "level": "Grade 9–12",
-  "blurb": "Lift a rock with a plank, haul a sack of teff up to the loft, crank gears with your hand, then turn an engine through its four strokes and watch the pressure."
+  "blurb": "Lift a rock with a plank, haul a sack of teff up to the loft, crank gears with your hand, then turn an engine through its four strokes and watch the pressure.",
+  "am": {
+   "title": "የማሽን ወርክሾፕ፦ ማንሻ፣ ፑሊ፣ ጊርና ሞተር",
+   "blurb": "ድንጋይን በጣውላ ያንሱ፣ የጤፍ ጆንያን ወደ ቆጥ ይሳቡ፣ ጊሮችን በእጅዎ ያዙሩ፣ ከዚያ ሞተርን በአራቱ ምቶቹ ያዙሩና ግፊቱን ይመልከቱ።"
+  },
+  "om": {
+   "title": "Mana hojii maashinii: kaastuu, puulii, giirii fi motora",
+   "blurb": "Dhagaa muka diriiraan kaasi, keeshaa xaafii gara qooxii ol harkisi, giirota harka keetiin naannessi, sana booda motora dha’annaa isaa afraniin naannessiitii dhiibbaa ilaali."
+  }
  },
  {
   "id": "ohms-law",
   "subject": "physics",
   "title": "Ohm’s law lab",
   "level": "Grade 9",
-  "blurb": "Take readings like a real experiment and plot current against voltage to find resistance."
+  "blurb": "Take readings like a real experiment and plot current against voltage to find resistance.",
+  "am": {
+   "title": "የኦም ሕግ ቤተ ሙከራ",
+   "blurb": "እንደ እውነተኛ ሙከራ ንባቦችን ይውሰዱና ተቃውሞን ለማግኘት ኩረንትን ከቮልቴጅ ጋር በግራፍ ይሳሉ።"
+  },
+  "om": {
+   "title": "Laaboraatorii seera Ohm",
+   "blurb": "Akka yaalii dhugaatti dubbisa fudhadhuutii danqaa argachuuf karantii fi voolteejii giraafii irratti kaasi."
+  }
  },
  {
   "id": "optics-bench",
   "subject": "physics",
   "title": "Ray optics bench: lenses, mirrors and prisms",
   "level": "Grade 10–12",
-  "blurb": "Move an object in front of lenses and mirrors and watch the rays find the image. Split white light with a prism, and find the critical angle where light is totally reflected."
+  "blurb": "Move an object in front of lenses and mirrors and watch the rays find the image. Split white light with a prism, and find the critical angle where light is totally reflected.",
+  "am": {
+   "title": "የብርሃን ጨረር መሞከሪያ፦ ሌንሶች፣ መስታወቶችና ፕሪዝሞች",
+   "blurb": "ዕቃን በሌንሶችና በመስተዋቶች ፊት ያንቀሳቅሱና ጨረሮቹ ምስሉን ሲያገኙ ይመልከቱ። ነጭ ብርሃንን በፕሪዝም ይበትኑ፣ ብርሃን ሙሉ በሙሉ የሚንጸባረቅበትን ወሳኝ ማዕዘን ያግኙ።"
+  },
+  "om": {
+   "title": "Minjaala ifaa: lensii, daawwitii fi piriizimii",
+   "blurb": "Meeshaa lensii fi daawwitii dura sochoosiitii raayyaawwan yeroo suuraa argatan ilaali. Ifa adii piriizimiidhaan addaan baasi, kofa murteessaa ifni guutummaatti itti calaqqisu argadhu."
+  }
  },
  {
   "id": "pendulum-energy",
   "subject": "physics",
   "title": "Pendulum and energy",
   "level": "Grade 10–12",
-  "blurb": "Watch energy change between kinetic and potential as a pendulum swings. What changes the time of one swing?"
+  "blurb": "Watch energy change between kinetic and potential as a pendulum swings. What changes the time of one swing?",
+  "am": {
+   "title": "ፔንዱለምና ኃይል",
+   "blurb": "ፔንዱለም ሲወዛወዝ ኃይል በእንቅስቃሴና በአቅም መካከል ሲለዋወጥ ይመልከቱ። የአንድ ውዝዋዜን ጊዜ የሚቀይረው ምንድን ነው?"
+  },
+  "om": {
+   "title": "Pendulamii fi anniisaa",
+   "blurb": "Peendulamiin yeroo raafamu anniisaan kaayinetikii fi pooteenshaalii gidduutti yeroo jijjiiramu ilaali. Yeroo raafama tokkoo maaltu jijjiira?"
+  }
  },
  {
   "id": "projectile-motion",
   "subject": "physics",
   "title": "Projectile range: Earth, Moon and Mars",
   "level": "Grade 9–12",
-  "blurb": "Aim a cannon, switch planets and air resistance, and see velocity and energy as the ball flies. Log every shot and hit the targets."
+  "blurb": "Aim a cannon, switch planets and air resistance, and see velocity and energy as the ball flies. Log every shot and hit the targets.",
+  "am": {
+   "title": "የተወርዋሪ ርቀት፦ ምድር፣ ጨረቃና ማርስ",
+   "blurb": "መድፍ ያነጣጥሩ፣ ፕላኔቶችንና የአየር ተቃውሞን ይቀይሩ፣ ኳሱ ሲበር ፍጥነቱንና ኃይሉን ይመልከቱ። እያንዳንዱን ውርወራ ይመዝግቡና ዒላማዎቹን ይምቱ።"
+  },
+  "om": {
+   "title": "Fageenya darbataa: Lafa, Ji’a fi Maarsii",
+   "blurb": "Madfii xiyyeeffadhu, pilaaneetotaa fi danqaa qilleensaa jijjiiri, kubbaan yeroo balali’u saffisaa fi anniisaa isaa ilaali. Darbannaa hunda galmeessiitii galma rukuti."
+  }
  }
 ]

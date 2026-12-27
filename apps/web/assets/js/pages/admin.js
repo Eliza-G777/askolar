@@ -93,15 +93,25 @@ async function brandTab(el) {
 }
 
 /* ---------- Labs ---------- */
+const labView = { q: '', open: new Set() };   // the search and the open subjects stay as they were when a change draws the list again
 async function labsTab(el) {
   const known = new Set(STEM.state.labs.map(l => l.id));
   const missing = STEM.SIMS.filter(s => !known.has(s.id));
   el.innerHTML = `<div class="row between"><p class="note">Four kinds of lab: <b>built-in</b> simulations (from the code), <b>outside simulations</b> (any https link, e.g. PhET or GeoGebra), <b>hands-on guides</b> for real experiments, and <b>coding exercises</b> in Python that check students' answers automatically.</p><button class="btn y add">+ Add a lab</button></div>
     ${missing.length ? `<div class="out"><b>New simulation files found:</b> ${missing.map(s => E(s.title)).join(', ')}. <button class="btn sm reg">Add them to the site</button></div>` : ''}
-    ${STEM.state.subjects.map(s => { const labs = ui.labsOf(s.id, true); return `<h3 class="sec" style="color:color-mix(in srgb,${s.color} 65%,var(--ink))">${E(s.name)} <small class="muted">${labs.length} labs</small></h3>
+    <div class="filters" style="margin:16px 0"><div class="fsearch">${STEM.ico('search')}<input type="search" class="labq" style="padding-left:36px" placeholder="Search labs" aria-label="Search labs" value="${E(labView.q)}"></div></div><p class="empty nolab" hidden>No lab matches. Try another word or subject.</p>
+    ${STEM.state.subjects.map(s => { const labs = ui.labsOf(s.id, true), hid = labs.filter(l => !l.published).length; return `<details class="lgroup" data-s="${E(s.id)}" style="--c:${E(s.color)}"${labView.open.has(s.id) ? ' open' : ''}><summary><span class="lgt"><b>${E(s.name)}</b><small>${labs.length} lab${labs.length === 1 ? '' : 's'}${hid ? ` · ${hid} hidden` : ''}</small></span><span style="margin-left:auto">${STEM.ico('chev')}</span></summary>
       ${ui.table([{ h: 'Lab', v: l => `<b>${E(l.title)}</b> <span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span><br><small class="muted">${E(l.id)} · ${({ builtin: 'built-in', embed: 'outside simulation', guide: 'hands-on guide', code: 'coding exercise' })[l.kind] || l.kind}</small>` },
         { h: 'Level', v: l => E(l.level || '') }, { h: 'Shown', v: l => l.published ? '<span class="badge ok">Visible</span>' : '<span class="badge soft">Hidden</span>' },
-        { h: '', v: l => `<div class="row tight"><button class="btn ghost sm mv" data-id="${E(l.id)}" data-d="-1" aria-label="Move up">↑</button><button class="btn ghost sm mv" data-id="${E(l.id)}" data-d="1" aria-label="Move down">↓</button><button class="btn ghost sm tg" data-id="${E(l.id)}">${l.published ? 'Hide' : 'Show'}</button><button class="btn ghost sm ed" data-id="${E(l.id)}">Edit</button>${l.kind !== 'builtin' ? `<button class="btn ghost sm rm" data-id="${E(l.id)}">Delete</button>` : ''}</div>` }], labs, 'No labs yet.')}`; }).join('')}`;
+        { h: '', v: l => `<div class="row tight"><button class="btn ghost sm mv" data-id="${E(l.id)}" data-d="-1" aria-label="Move up">↑</button><button class="btn ghost sm mv" data-id="${E(l.id)}" data-d="1" aria-label="Move down">↓</button><button class="btn ghost sm tg" data-id="${E(l.id)}">${l.published ? 'Hide' : 'Show'}</button><button class="btn ghost sm ed" data-id="${E(l.id)}">Edit</button>${l.kind !== 'builtin' ? `<button class="btn ghost sm rm" data-id="${E(l.id)}">Delete</button>` : ''}</div>` }], labs, 'No labs yet.')}</details>`; }).join('')}`;
+  // searching opens the subjects that have a match and hides the other rows; emptying the box puts the folded list back
+  const box = el.querySelector('.labq'), groups = [...el.querySelectorAll('.lgroup')];
+  const sift = () => { let any = !labView.q;
+    groups.forEach(g => { let n = 0; g.querySelectorAll('tbody tr').forEach(r => { const hit = !labView.q || r.textContent.toLowerCase().includes(labView.q); r.style.display = hit ? '' : 'none'; n += hit; });
+      g.hidden = !!labView.q && !n; g.open = labView.q ? n > 0 : labView.open.has(g.dataset.s); any = any || n > 0; });
+    el.querySelector('.nolab').hidden = any; };
+  groups.forEach(g => g.querySelector('summary').addEventListener('click', () => { if (!labView.q) labView.open[g.open ? 'delete' : 'add'](g.dataset.s); }));
+  box.oninput = () => { labView.q = box.value.toLowerCase().trim(); sift(); }; if (labView.q) sift();
   const find = id => STEM.state.labs.find(l => l.id === id);
   el.querySelector('.add').onclick = () => labDialog();
   STEM.stars.fill(el);

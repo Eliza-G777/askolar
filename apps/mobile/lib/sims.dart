@@ -3,9 +3,31 @@ import 'dart:math' as math;
 
 /// One simulation from the website's catalogue (a copy ships inside the app).
 class Sim {
-  const Sim({required this.id, required this.subject, required this.title, this.level = '', this.blurb = ''});
+  const Sim({required this.id, required this.subject, required this.title, this.level = '', this.blurb = '', this.words = const {}});
   final String id, subject, title, level, blurb;
-  factory Sim.fromJson(Map<String, dynamic> j) => Sim(id: '${j['id']}', subject: '${j['subject'] ?? ''}', title: '${j['title'] ?? ''}', level: '${j['level'] ?? ''}', blurb: '${j['blurb'] ?? ''}');
+
+  /// The title and the description in the other languages: 'am' and 'om', each with 'title' and 'blurb'.
+  final Map<String, Map<String, String>> words;
+  factory Sim.fromJson(Map<String, dynamic> j) => Sim(id: '${j['id']}', subject: '${j['subject'] ?? ''}', title: '${j['title'] ?? ''}', level: '${j['level'] ?? ''}', blurb: '${j['blurb'] ?? ''}', words: {
+        for (final l in const ['am', 'om'])
+          if (j[l] is Map) l: {for (final e in (j[l] as Map).entries) '${e.key}': '${e.value}'},
+      });
+
+  /// In the language of the app ('en', 'am' or 'om'); English where the list has no translation.
+  String titleIn(String lang) => words[lang]?['title'] ?? title;
+  String blurbIn(String lang) => words[lang]?['blurb'] ?? blurb;
+
+  /// "Grade 9–10" in the language of the app; anything written another way stays as it is.
+  String levelIn(String lang) {
+    final m = lang == 'en' ? null : RegExp(r'^Grade (\d+)(?:[–-](\d+)|(\+))?$').firstMatch(level);
+    if (m == null) return level;
+    final a = m[1]!, b = m[2], up = m[3] != null;
+    if (lang == 'om') return up ? 'Kutaa $a fi isaa ol' : b == null ? 'Kutaa $a' : 'Kutaa $a–$b';
+    return up ? '$aኛ ክፍልና ከዚያ በላይ' : b == null ? '$aኛ ክፍል' : 'ከ$aኛ–$bኛ ክፍል';
+  }
+
+  /// Finds a lab by its English words or by the words shown.
+  bool matches(String q, String lang) => q.isEmpty || '$title $blurb ${titleIn(lang)} ${blurbIn(lang)}'.toLowerCase().contains(q);
 
   /// The simulations that also run inside the app, with no internet.
   static const nativeIds = {

@@ -560,7 +560,7 @@ body.searching{overflow:hidden}
 .pjthumb svg{width:20px;height:20px}
 .lgroup{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;margin-bottom:12px;background:var(--bg)}
 .lgroup summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
-.lgroup summary::-webkit-details-marker{display:none}
+.lgroup summary::-webkit-details-marker{display:none}.lgroup .i-chev{transform:rotate(90deg)}.lgroup[open] .i-chev{transform:rotate(-90deg)}
 .lgt{display:flex;flex-direction:column;flex:1;min-width:0}.lgt small{color:var(--mut);font-size:12.5px}
 .lgo{font-size:13px;font-weight:600;color:var(--brand-ink);text-decoration:none;white-space:nowrap}
 .lgroup .pbar{width:90px}@media(max-width:600px){.lgroup .pbar{display:none}}

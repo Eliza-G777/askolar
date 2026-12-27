@@ -197,7 +197,7 @@ class _TutorCoursePageState extends State<TutorCoursePage> {
           final waiting = snap.connectionState != ConnectionState.done;
           return Scaffold(
             appBar: AppBar(title: Text(d?.course.info.title ?? s.t('tuCourses'), maxLines: 1, overflow: TextOverflow.ellipsis), actions: [
-              if (d != null && shareUrlFor('${AppConfig.siteUrl}/#tutor-course/${d.course.id}') != null) IconButton(tooltip: s.t('share'), icon: const Icon(Icons.share_outlined), onPressed: () => _share(d.course)),
+              if (d != null && shareUrlFor('${AppConfig.siteUrl}/#tutor-course/${d.course.id}') != null) IconButton(tooltip: s.t('shareLabel'), icon: const Icon(Icons.share_outlined), onPressed: () => _share(d.course)),
             ]),
             body: SafeArea(child: waiting && d == null ? ListView(padding: const EdgeInsets.all(16), children: const [Loading()])
                 : snap.hasError ? LoadError(text: s.t('courseLoadError'), again: s.t('retry'), onRetry: _again)

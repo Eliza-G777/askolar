@@ -86,6 +86,24 @@ void main() {
     });
   });
 
+  test('every lab has a title, a description and a grade in the three languages', () {
+    for (final s in parseSims(File('assets/sims.json').readAsStringSync())) {
+      for (final l in ['am', 'om']) {
+        expect(s.titleIn(l), isNot(s.title), reason: '${s.id} title $l');
+        expect(s.blurbIn(l), isNot(s.blurb), reason: '${s.id} blurb $l');
+        expect(s.levelIn(l), isNot(contains('Grade')), reason: '${s.id} level $l');
+        expect(s.matches(s.titleIn(l).toLowerCase(), l), isTrue);
+        expect(s.matches(s.title.toLowerCase(), l), isTrue);
+      }
+      expect(s.titleIn('en'), s.title);
+      expect(s.levelIn('en'), s.level);
+    }
+    const odd = Sim(id: 'x', subject: 'physics', title: 'New lab', level: 'Everyone');
+    expect(odd.titleIn('am'), 'New lab');
+    expect(odd.levelIn('om'), 'Everyone');
+    expect(const Sim(id: 'x', subject: 'math', title: 'T', level: 'Grade 12+').levelIn('om'), 'Kutaa 12 fi isaa ol');
+  });
+
   group('lab time', () {
     Future<(LabLog, Desk, SharedPreferences)> log({Profile? Function()? who}) async {
       SharedPreferences.setMockInitialValues({});

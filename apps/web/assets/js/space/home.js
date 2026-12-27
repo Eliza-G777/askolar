@@ -146,7 +146,7 @@ const nextAction = async (el, u) => {
       : acc ? [`${acc} account${acc === 1 ? '' : 's'} waiting for approval`, 'Check who they are, then approve them.', '#my/admin/users', 'Open the accounts']
       : ['Everything is checked', 'Nothing is waiting for the Askolar team.', '#my/admin', 'Open administration']; }
   const box = document.createElement('section'); box.className = 'nexta'; box.innerHTML = `<div><small>Next</small><b>${E(a[0])}</b><span>${E(a[1])}</span></div><a class="btn y" href="${E(a[2])}">${E(a[3])} ${ico('arrow')}</a>`;
-  el.prepend(box);
+  el.prepend(box); const note = a[2] === '#my/admin/users' && el.querySelector('.approvenote'); if (note) note.remove();   // the line on the page below says the same
 };
 
 STEM.nextAction = nextAction;

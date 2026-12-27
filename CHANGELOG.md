@@ -15,6 +15,9 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - The search sheet closes with Escape and on a page change. One menu is open at a time.
 - About 180 more phrases on the public pages are in Amharic and Afaan Oromoo.
 - The pages behind the login are in Amharic and Afaan Oromoo too: 375 more phrases (labs for teachers, project briefs, competitions, challenges, school settings, tutor safety) and the titles and descriptions of all 34 Askolar labs. A native speaker should check them. A visitor downloads only their own language's words.
+- 407 phrases that had an Amharic version but no Afaan Oromoo one (labs, exams, class pages, reports) now have both.
+- In the phone app the labs have their titles, descriptions and grades in the language of the app.
+- Administration: the list of labs is folded by subject and can be searched, and the team's home lists only the labs somebody used. On a phone the labs list was 34 screens long.
 - The phone app has its own screens for creating an account, the school portal (year, sections, calendar, report cards, family codes, how people join), Explore (feed, clubs, stories), writing a post or a story, reviewing a tutor, moving a lecture and downloading your data.
 
 **Nothing typed is lost (website and phone app, no database change).**
