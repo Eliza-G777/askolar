@@ -77,13 +77,14 @@ const shrink = async file => {
   const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', small ? 0.5 : 0.75));
   return { blob, data: cv.toDataURL('image/jpeg', small ? 0.5 : 0.75) };
 };
+const recount = () => { if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); };   // the menu's number follows at once
 STEM.pages.push({
   name: 'assignment', match: r => r.startsWith('assignment-') ? { id: r.slice(11) } : null, roles: ['student', 'teacher', 'admin', 'educator', 'tutor'],
   async render(el, { id }) {
     let d; try { d = await store().getAssignment(id); } catch (e) { el.innerHTML = ui.band('Assignment not found'); return; }
     const { assignment: a, course: c } = d;
     const head = ui.band(E(a.title), `${E(c ? c.title : '')} · ${a.points} points${a.due_date ? ' · Due ' + fmtDate(a.due_date) : ''}`, c ? cc(c) : undefined);
-    const back = c ? `<a class="btn ghost" href="#course-${E(c.id)}">← ${E(c.title)}</a>` : '';
+    const back = c ? `<a class="btn ghost" style="margin-bottom:12px" href="#course-${E(c.id)}">← ${E(c.title)}</a>` : '';
     if (teaches(c)) {
       const [subs, people] = await Promise.all([store().submissionsFor(id), peopleOf(c)]);
       const who = u => people.find(p => p.id === u) || { full_name: 'Deleted user', grade: '' };
@@ -102,20 +103,24 @@ STEM.pages.push({
       showPhotos(el);
       el.querySelectorAll('.subcard').forEach(card => card.querySelector('.sg').onclick = async () => {
         const g = card.querySelector('.gv').value; if (g === '' || +g < 0 || +g > a.points) { ui.toast(`Enter a grade from 0 to ${a.points}`, 'bad'); return; }
-        try { await store().gradeSubmission(card.dataset.id, Math.round(+g), card.querySelector('.fbk').value.trim()); ui.toast('Grade saved'); card.querySelector('.sg').className = 'btn ghost sg'; } catch (e) { ui.toast(ui.err(e), 'bad'); }
+        try { await store().gradeSubmission(card.dataset.id, Math.round(+g), card.querySelector('.fbk').value.trim()); ui.toast('Grade saved'); recount(); card.querySelector('.sg').className = 'btn ghost sg'; } catch (e) { ui.toast(ui.err(e), 'bad'); }
       });
       return;
     }
     const mine = (await store().mySubmissions()).find(s => s.assignment_id === id), graded = mine && mine.grade != null;
+    // an answer not sent yet is kept on this device, for this person only, until it is handed in
+    const DK = `askolarAnswer:${STEM.state.user.id}:${id}`, sent = mine ? mine.answer || '' : '';
+    let kept = ''; try { kept = graded ? '' : localStorage.getItem(DK) || ''; if (graded || kept === sent) { localStorage.removeItem(DK); kept = ''; } } catch (e) {}
     el.innerHTML = head + `<div class="band"><div class="wrap narrow2">${back}
       <div class="out task"><b>Instructions</b>${ui.richText(a.instructions)}</div>
       ${graded ? `<div class="out okbox"><p class="eq">Grade: ${mine.grade} / ${a.points}</p>${mine.feedback ? `<p><b>Feedback from your teacher:</b> ${E(mine.feedback)}</p>` : ''}</div>` : ''}
-      <form class="card stackform"><label>Your answer<textarea name="ans" rows="10" ${graded ? 'disabled' : ''}>${E(mine ? mine.answer : '')}</textarea></label>
+      <form class="card stackform"><label>Your answer<textarea name="ans" rows="10" ${graded ? 'disabled' : ''}>${E(kept || sent)}</textarea></label>${kept ? '<p class="note keptnote" role="status">This is your unsent answer, kept on this device.</p>' : ''}
         ${photoRow(mine && mine.files, !graded)}<div class="photorow newshots"></div>
         ${graded ? '' : '<label>Photos of your work<input type="file" class="shots" accept="image/*" multiple></label>'}
         ${graded ? '<p class="note">This work has been marked, so it can no longer be changed.</p>' : `<div class="row between"><span class="note">${mine ? 'Submitted ' + fmtDate(mine.submitted_at) + '. You can update your answer until it is marked.' : 'Not submitted'}</span><button class="btn y">${mine ? 'Update answer' : 'Submit'}</button></div>`}
       </form><p class="note">Write in your own words. You may ask the AI tutor for hints, but your teacher wants to see your thinking.</p></div></div>`;
     const f = el.querySelector('form');
+    f.ans.oninput = () => { try { if (f.ans.value.trim() && f.ans.value !== sent) localStorage.setItem(DK, f.ans.value); else localStorage.removeItem(DK); } catch (e) {} };
     showPhotos(el);
     const had = (mine && mine.files) || [], add = [];
     let keep = [...had];
@@ -135,7 +140,7 @@ STEM.pages.push({
     };
     f.onsubmit = async e => { e.preventDefault(); const ans = f.ans.value.trim(); if (!ans && !keep.length && !add.length) { ui.toast('Write your answer or add a photo first', 'bad'); return; }
       const btn = f.querySelector('button.y'); btn.disabled = true;
-      try { await store().submitAssignment(id, ans, { add, keep, had }); ui.toast('Submitted. Your teacher will mark it.'); STEM.route({ keepScroll: true }); } catch (er) { btn.disabled = false; ui.toast(ui.err(er), 'bad'); } };
+      try { await store().submitAssignment(id, ans, { add, keep, had }); try { localStorage.removeItem(DK); } catch (er) {} ui.toast('Submitted. Your teacher will mark it.'); recount(); STEM.route({ keepScroll: true }); } catch (er) { btn.disabled = false; ui.toast(ui.err(er), 'bad'); } };
   }
 });
 

@@ -533,7 +533,9 @@ const W = [
 ['labs to set challenges in', 'ውድድር የሚዘጋጅባቸው ቤተ ሙከራዎች', 'laaboraatorii dorgommiin itti qophaa’u'],
 ['marking when the answer is a value', 'መልሱ ቁጥር ሲሆን ማረም', 'sirreessuu yeroo deebiin lakkoofsa ta’e'],
 ['School-against-school leaderboards', 'ትምህርት ቤት ከትምህርት ቤት የደረጃ ሰንጠረዦች', 'Gabatee sadarkaa mana barumsaa fi mana barumsaa gidduu'],
-['How Askolar works', 'Askolar እንዴት እንደሚሠራ', 'Akkaataa Askolar itti hojjetu']
+['How Askolar works', 'Askolar እንዴት እንደሚሠራ', 'Akkaataa Askolar itti hojjetu'],
+// tutors, school, library and challenges, public pages
+['This is your unsent answer, kept on this device.', 'ያልተላከው መልስዎ በዚህ መሣሪያ ላይ ተቀምጧል።', 'Kun deebii keessan isa hin ergamne, meeshaa kana irratti kan olkaaʼame.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [
