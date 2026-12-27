@@ -11,6 +11,11 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - Fixed: an empty option in the middle of a question could move the right answer to the next option when the exam was saved.
 - The number on Learn, Marking and Requests changes as soon as the work is done. A tutor's page shows subjects, price and free times first on a phone.
 
+**Clearer dashboards (website, no database change).**
+- Buttons at the top of a page sit side by side again. Faint text on the dashboards can be read, in light and dark; the browser test now also reads text on coloured backgrounds.
+- A wrong dashboard address goes to the page it means, or offers search and places to go. Parents land on My family.
+- Empty pages say what is true: a student without challenges is no longer told that they tried them all, and the exams page says how to begin.
+
 **The phone app: labs, courses and schools inside the app (no database change).**
 - Every built-in lab is packed in the app and opens without internet, in three languages.
 - **Keep on this phone** saves a course and its lessons for reading offline. A data-saving switch waits for a tap before it loads photos.
