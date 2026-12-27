@@ -14,8 +14,10 @@ import 'preferences.dart';
 import 'waiting.dart';
 
 class AccountTab extends StatelessWidget {
-  const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite});
+  const AccountTab({super.key, required this.state, this.onSignedIn, this.openSite, this.openLink});
   final AppState state;
+  /// Opens a place of the app by its website address; null hides those doors.
+  final void Function(String route)? openLink;
   /// Opens a website page inside the app (the privacy page); null hides the link.
   final void Function(String route, String title)? openSite;
   /// Called after a successful log in, so the app can take the person Home.
@@ -55,6 +57,13 @@ class AccountTab extends StatelessWidget {
             else
               _ProfileHeader(state: state, user: u),
             if (u != null) ...[const SizedBox(height: 12), _LinkedAccounts(state: state, me: u)],
+            if (const {'student', 'pending'}.contains(u?.role) && openLink != null) ...[
+              const SizedBox(height: 14),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(key: const Key('me-certificates'), leading: const Icon(Icons.workspace_premium_outlined), title: Text(state.t('compCerts')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#certificates')),
+              ),
+            ],
             const SizedBox(height: 14),
             Card(
               clipBehavior: Clip.antiAlias,

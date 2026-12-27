@@ -2405,6 +2405,7 @@ void main() {
     testWidgets('a student asks for sessions: the rules first, then it waits for a parent and says so', (t) async {
       await boot(t, await makeState(user: liya));
       await openTutors(t);
+      await scrollTo(t, TutorsTab, find.text('Dawit Tesfaye'));
       await tapVisible(t, find.text('Dawit Tesfaye'));
       await t.tap(find.byKey(const Key('ask-tutor')));
       await t.pumpAndSettle();

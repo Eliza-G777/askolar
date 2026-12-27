@@ -22,6 +22,8 @@ import 'family.dart';
 import 'fees.dart';
 import 'family_school.dart';
 import 'learn.dart';
+import '../levels.dart';
+import 'levels.dart';
 import 'notices.dart';
 import 'preferences.dart';
 import 'school_notices.dart';
@@ -295,6 +297,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     openTutor: (u) => _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: u, onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses)),
     openSite: _openPage, onSignIn: () => _goKey('account'), rules: () => _tutorSource.familyRules(),
   );
+  void _openLevels() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LevelsPage(state: widget.state, source: levelSource(),
+      openLabs: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('labs'); },
+      openExams: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('learn'); WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest('exams'); }); })));
   void _openCourses(String? tutor) => _pushTutors(TutorCoursesPage(state: widget.state, market: _market, doors: _courseDoors, tutor: tutor));
   void _openPlaces() => _pushTutors(CoursePlacesPage(state: widget.state, market: _market, doors: _courseDoors));
 
@@ -397,6 +402,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // Families only; a tutor or a teacher has no places of their own.
         if (!canAsk(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
         _openPlaces();
+      case 'certificates':
+        // A learner's own; a visitor signs in first, and anyone else has the website's page.
+        if (!const {'student', 'pending'}.contains(widget.state.user?.role)) return _openPage(l.hash, title.isEmpty ? widget.state.t('compCerts') : title);
+        _openLevels();
       case 'compete': _openCompete(tab: l.args['tab']);
       case 'competition': _openCompete(id: l.args['id']);
       case 'notifications': _openNotices();
@@ -457,7 +466,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:
-        return AccountTab(state: s, onSignedIn: () => _go(0), openSite: _openPage);
+        return AccountTab(state: s, onSignedIn: () => _go(0), openSite: _openPage, openLink: _openLink);
       case BarKind.site:
         if (!_visited.contains(i)) return const SizedBox.shrink();
         final back = _back.putIfAbsent(b.key, SiteBack.new);
