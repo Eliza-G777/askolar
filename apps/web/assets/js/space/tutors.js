@@ -45,7 +45,7 @@ const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` :
   <div class="tbadges">${t.verified ? `<span class="tb ok" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
   <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
   <p class="thead">${E(t.headline || 'Your headline')}</p>
-  <div class="tstats"><span>${ico('users')} ${+t.sessions || 0} session${+t.sessions === 1 ? '' : 's'}</span><span>${ico('star')} ${+t.reviews || 0} review${+t.reviews === 1 ? '' : 's'}</span><span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
+  <div class="tstats">${+t.sessions ? `<span>${ico('users')} ${+t.sessions} session${+t.sessions === 1 ? '' : 's'}</span>` : ''}${+t.reviews ? `<span>${ico('star')} ${+t.reviews} review${+t.reviews === 1 ? '' : 's'}</span>` : ''}<span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
   <div class="tfoot">${price(t)}<span class="btn sm tview">View more</span></div>
 </${link ? 'a' : 'div'}>`;
 

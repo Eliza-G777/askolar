@@ -21,6 +21,8 @@ async def main():
             const a = d.assignments.find(a => a.published !== false && !mine.some(s => s.assignment_id === a.id)); if (a) return a.id; } }""")
         ok(bool(aid), 'there is an assignment still to hand in')
         await pg.goto(B + '#assignment-' + aid); await pg.wait_for_selector('input.shots')
+        past = await pg.evaluate("async a => { const d = await STEM.store.getAssignment(a); return !!d.assignment.due_date && String(d.assignment.due_date).slice(0, 10) < new Date().toLocaleDateString('en-CA'); }", aid)
+        ok(past and await pg.locator('.latenote').count() == 1, 'after the due date the page says the work can still be handed in, late')
         photo = lambda n: {'name': n, 'mimeType': 'image/png', 'buffer': PNG}
         await pg.set_input_files('input.shots', [photo('one.png'), photo('two.png')]); await pg.wait_for_timeout(600)
         ok(await pg.locator('.newshots .shot').count() == 2, 'two photos are shown before sending')
@@ -43,6 +45,14 @@ async def main():
         ok(await card.count() == 1 and await card.locator('.rm').count() == 0, 'the teacher sees the photo, with no way to remove it')
         await card.locator('img[data-path]').click()
         ok(await pg.locator('.modal img.shotfull').count() == 1, 'and can open it large')
+        # work handed in after its last day says so, to the student before and to the teacher after
+        due = """n => { const st = STEM.store, was = st.was = st.was || st.getAssignment.bind(st); st.getAssignment = async id => { const d = await was(id); return { ...d, assignment: { ...d.assignment, due_date: new Date(Date.now() + n * 864e5).toISOString().slice(0, 10) } }; }; }"""
+        badge = lambda: pg.locator('.subcard').filter(has=pg.locator('img[data-path]')).get_by_text('Late', exact=True).count()
+        async def look():
+            await pg.goto(B + '#books'); await pg.wait_for_timeout(400); await pg.goto(B + '#assignment-' + aid)
+        await pg.keyboard.press('Escape'); await pg.evaluate(due, -4); await look(); await pg.wait_for_selector('.subcard')
+        ok(await badge() == 1, 'the teacher sees that work came after the due date')
+        await pg.evaluate(due, 4); await look(); await pg.wait_for_selector('.subcard'); ok(await badge() == 0, 'and nothing about late when it was in time')
         await b.close()
     print('ERRORS', errs)
     if fails or errs: raise SystemExit(1)

@@ -716,7 +716,9 @@ const W = [
 ['Create a student account', 'የተማሪ መለያ ይፍጠሩ', 'Herrega barataa uumi'],
 ['The code is filled in for you.', 'ኮዱ ተሞልቶልዎታል።', 'Koodichi siif guutameera.'],
 ['Class codes are for students and teachers. Log out, then open this link again with that account.', 'የክፍል ኮዶች ለተማሪዎችና ለመምህራን ናቸው። ይውጡና ይህን አገናኝ በዚያ መለያ እንደገና ይክፈቱት።', 'Koodiin kutaa barattootaa fi barsiisotaaf. Ba’iitii liinkii kana herrega sanaan irra deebi’ii bani.'],
-['Or join a colleague\'s class with its code.', 'ወይም የሥራ ባልደረባዎን ክፍል በኮዱ ይቀላቀሉ።', 'Yookaan kutaa hiriyaa hojii keetiitti koodii isaatiin makami.']
+['Or join a colleague\'s class with its code.', 'ወይም የሥራ ባልደረባዎን ክፍል በኮዱ ይቀላቀሉ።', 'Yookaan kutaa hiriyaa hojii keetiitti koodii isaatiin makami.'],
+// tutors, school, library and challenges, public pages
+['The due date has passed. You can still hand this in: your teacher will see that it is late.', 'የማስረከቢያ ቀኑ አልፏል። አሁንም ማስረከብ ትችላለህ፤ መምህርህ እንደዘገየ ያያል።', 'Guyyaan galchuu darbeera. Ammas galchuu dandeessa: barsiisaan kee akka tures ni arga.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

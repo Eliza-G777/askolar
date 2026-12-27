@@ -100,6 +100,7 @@ STEM.pages.push({
     let d; try { d = await store().getAssignment(id); } catch (e) { el.innerHTML = ui.band('Assignment not found'); return; }
     const { assignment: a, course: c } = d;
     const head = ui.band(E(a.title), `${E(c ? c.title : '')} · ${a.points} points${a.due_date ? ' · Due ' + fmtDate(a.due_date) : ''}`, c ? cc(c) : undefined);
+    const lastDay = String(a.due_date || '').slice(0, 10), after = d => !!lastDay && new Date(d || Date.now()).toLocaleDateString('en-CA') > lastDay;   // work is late from the day after
     const back = c ? `<a class="btn ghost" style="margin-bottom:12px" href="#course-${E(c.id)}">← ${E(c.title)}</a>` : '';
     if (teaches(c)) {
       const [subs, people] = await Promise.all([store().submissionsFor(id), peopleOf(c)]);
@@ -110,7 +111,7 @@ STEM.pages.push({
         <div class="stats four"><div class="stat"><small>Submitted</small><b>${subs.length} / ${students}</b></div><div class="stat"><small>Marked</small><b>${subs.filter(s => s.grade != null).length}</b></div><div class="stat"><small>Average</small><b>${subs.some(s => s.grade != null) ? Math.round(10 * subs.filter(s => s.grade != null).reduce((t, s) => t + s.grade, 0) / subs.filter(s => s.grade != null).length) / 10 + ' / ' + a.points : '—'}</b></div><div class="stat"><small>Points</small><b>${a.points}</b></div></div>
         <h3 class="sec">Submissions</h3>
         ${subs.length ? subs.sort((x, y) => (x.grade != null) - (y.grade != null) || String(y.submitted_at).localeCompare(String(x.submitted_at))).map(s => `<div class="card subcard" data-id="${E(s.id)}">
-          <div class="row between"><b>${E(who(s.user_id).full_name)} <small class="muted">${E(who(s.user_id).grade)}</small></b><small class="muted">Submitted ${fmtDate(s.submitted_at)}</small></div>
+          <div class="row between"><b>${E(who(s.user_id).full_name)} <small class="muted">${E(who(s.user_id).grade)}</small></b><small class="muted">Submitted ${fmtDate(s.submitted_at)}${after(s.submitted_at) ? ' <span class="badge soft">Late</span>' : ''}</small></div>
           <div class="answerbox">${E(s.answer).replace(/\n/g, '<br>')}</div>
           ${photoRow(s.files)}
           <div class="gradeRow"><label class="inline">Grade <input type="number" class="gv" min="0" max="${a.points}" value="${s.grade ?? ''}"> / ${a.points}</label>
@@ -130,7 +131,7 @@ STEM.pages.push({
     el.innerHTML = head + `<div class="band"><div class="wrap narrow2">${back}
       <div class="out task"><b>Instructions</b>${ui.richText(a.instructions)}</div>
       ${graded ? `<div class="out okbox"><p class="eq">Grade: ${mine.grade} / ${a.points}</p>${mine.feedback ? `<p><b>Feedback from your teacher:</b> ${E(mine.feedback)}</p>` : ''}</div>` : ''}
-      <form class="card stackform"><label>Your answer<textarea name="ans" rows="10" ${graded ? 'disabled' : ''}>${E(kept || sent)}</textarea></label>${kept ? '<p class="note keptnote" role="status">This is your unsent answer, kept on this device.</p>' : ''}
+      ${!mine && after() ? '<p class="out latenote" role="status">The due date has passed. You can still hand this in: your teacher will see that it is late.</p>' : ''}<form class="card stackform"><label>Your answer<textarea name="ans" rows="10" ${graded ? 'disabled' : ''}>${E(kept || sent)}</textarea></label>${kept ? '<p class="note keptnote" role="status">This is your unsent answer, kept on this device.</p>' : ''}
         ${photoRow(mine && mine.files, !graded)}<div class="photorow newshots"></div>
         ${graded ? '' : '<label>Photos of your work<input type="file" class="shots" accept="image/*" multiple></label>'}
         ${graded ? '<p class="note">This work has been marked, so it can no longer be changed.</p>' : `<div class="row between"><span class="note">${mine ? 'Submitted ' + fmtDate(mine.submitted_at) + '. You can update your answer until it is marked.' : 'Not submitted'}</span><button class="btn y">${mine ? 'Update answer' : 'Submit'}</button></div>`}
