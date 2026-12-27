@@ -1698,6 +1698,8 @@ header.top{z-index:50}
 .bkshare .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
 
 /* books: the reading room (shelf index, shelves by kind, textbooks by subject, a tile with a coloured spine per book) */
+.bkgo{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 22px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.bkgo>div{flex:1 1 300px}.bkgo h3{margin:0 0 4px;font-size:21px}.bkgo p{margin:0;color:var(--mut);font-size:14.5px}
+.bkon{flex:1 1 190px;max-width:270px;display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:start;cursor:pointer}.bkon:hover{border-color:var(--sp)}.bkon b{font-size:14.5px;line-height:1.35}.bkon small{color:var(--mut)}.bkon i{height:5px;border-radius:9px;background:linear-gradient(var(--sp),var(--sp)) no-repeat 0/var(--w) 100%,var(--line)}
 .bklay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start;margin-top:10px}.bklay.one{grid-template-columns:minmax(0,1fr)}.bklay.one .bkrail{display:none}
 .bkrail{position:sticky;top:84px;display:grid;gap:4px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .bkrail h3{margin:0 0 6px;font-size:12px;color:var(--mut)}

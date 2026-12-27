@@ -54,4 +54,31 @@ Object.assign(STEM.i18n.dicts.am, {
 Object.assign(STEM.i18n.dicts.am, {
   'Display': 'ማሳያ', 'Save data': 'ዳታ ቆጥብ', 'On': 'በርቷል', 'Off': 'ጠፍቷል', 'Pictures and videos wait for a tap, and screens refresh less often. Automatic follows your phone.': 'ምስሎችና ቪዲዮዎች እስኪነኩ ይጠብቃሉ፤ ገጾችም ባነሰ ጊዜ ይታደሳሉ። ራስ-ሰር የስልክዎን ምርጫ ይከተላል።', 'Show picture': 'ምስሉን አሳይ', 'Play video': 'ቪዲዮውን አጫውት', 'Show slides': 'ስላይዶቹን አሳይ'
 });
+// the book reader on the library page
+Object.assign(STEM.i18n.dicts.am, {
+  'Read here': 'እዚህ ያንብቡ',
+  'Go on reading': 'ንባብዎን ይቀጥሉ',
+  'Read a book like a story': 'መጽሐፍን እንደ ታሪክ ያንብቡ',
+  'One topic at a time: the main points light up, the pictures stay beside the words, and you tell it back at the end.': 'አንድ ርዕስ በአንድ ጊዜ፦ ዋና ዋና ነጥቦች ይበራሉ፣ ሥዕሎቹ ከቃላቱ ጎን ይቆያሉ፣ በመጨረሻም በራስዎ ቃል ይነግሩታል።',
+  'Read a PDF from this device': 'ከዚህ መሣሪያ PDF ያንብቡ',
+  'Page': 'ገጽ',
+  'Add the PDF link': 'የPDF አድራሻ ጨምር',
+  'Change the PDF link': 'የPDF አድራሻ ቀይር',
+  'The PDF of this book': 'የዚህ መጽሐፍ PDF',
+  'Paste the address of the PDF itself, not of a page about it. Google Drive and Dropbox links work if anyone with the link can open the file. Askolar keeps only the address; the PDF stays where it is.': 'ስለ PDFው የሚናገር ገጽ ሳይሆን የPDFውን ራሱን አድራሻ ይለጥፉ። የGoogle Drive እና Dropbox አድራሻዎች አድራሻው ያለው ሁሉ ፋይሉን መክፈት ከቻለ ይሠራሉ። አስኮላር የሚይዘው አድራሻውን ብቻ ነው፤ PDFው ባለበት ይቆያል።',
+  'Link to the PDF': 'የPDF አድራሻ',
+  '(starts with https://)': '(በ https:// የሚጀምር)',
+  'The publisher allows Askolar to show this book to students.': 'አሳታሚው አስኮላር ይህን መጽሐፍ ለተማሪዎች እንዲያሳይ ፈቅዷል።',
+  'Save and open it': 'አስቀምጥና ክፈት',
+  'Take the link away': 'አድራሻውን አንሳ',
+  'Link taken away': 'አድራሻው ተነሥቷል',
+  'Paste the link first.': 'መጀመሪያ አድራሻውን ይለጥፉ።',
+  'Book not found': 'መጽሐፉ አልተገኘም',
+  'This book is not in the library.': 'ይህ መጽሐፍ በቤተ መጻሕፍቱ ውስጥ የለም።',
+  'Confirm that Askolar may show this PDF': 'አስኮላር ይህን PDF ማሳየት እንደሚችል ያረጋግጡ',
+  'The link must start with https://': 'አድራሻው በ https:// መጀመር አለበት',
+  'Only the Askolar team can set the PDF of a book': 'የመጽሐፍን PDF ማስገባት የሚችለው የአስኮላር ቡድን ብቻ ነው',
+  'This part of the library needs the latest database update. Ask the site admin to run the newest migrations.': 'ይህ የቤተ መጻሕፍቱ ክፍል የቅርብ ጊዜውን የመረጃ ቋት ማሻሻያ ይፈልጋል። የድረ ገጹን አስተዳዳሪ ይጠይቁ።',
+});
+STEM.AM_PATTERNS.push([/^The publisher’s website answered “(\d+)” for this book\. The link may have changed\.$/, 'የአሳታሚው ድረ ገጽ ለዚህ መጽሐፍ “$1” ብሎ መልሷል። አድራሻው ተቀይሮ ሊሆን ይችላል።']);
 })();
