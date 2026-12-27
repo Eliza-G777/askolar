@@ -390,7 +390,7 @@ class _CompetePageState extends State<CompetePage> {
           ])),
           if (_view != _CView.mine && subjects.length > 1) SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
             for (final x in ['', ...subjects]) Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(
-              key: Key('comp-subject-$x'), visualDensity: VisualDensity.compact, label: Text(x.isEmpty ? _s.t('allSubjects') : x), selected: _subject == x, onSelected: (_) => setState(() => _subject = x))),
+              key: Key('comp-subject-$x'), label: Text(x.isEmpty ? _s.t('allSubjects') : x), selected: _subject == x, onSelected: (_) => setState(() => _subject = x))),
           ])),
           const SizedBox(height: 10),
           ...body,

@@ -523,8 +523,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'sign-up': _openSignUp(kind: l.args['kind'] ?? '');
       case 'join-class': _joinClass((l.args['code'] ?? '').toUpperCase(), title);
       case 'tutors' || 'tutor-requests':
-        // A tutor's, a teacher's or a school's tutor pages are their own pages of the website.
-        if (_indexOf('tutors') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+        if (_indexOf('tutors') < 0) {
+          // Someone without a Tutors place in the bar: a tutor's own work is their Requests; the list of tutors is a page of its own.
+          if (l.app == 'tutor-requests') return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+          _pushTutors(Scaffold(appBar: AppBar(title: Text(widget.state.t('barTutors'))), body: SafeArea(child: TutorsTab(state: widget.state, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses))));
+          return;
+        }
         toRoot();
         _goKey('tutors');
         if (l.app == 'tutor-requests' && canAsk(widget.state.user)) _pushTutors(RequestsPage(state: widget.state, source: _tutorSource, openSite: _openPage));

@@ -141,14 +141,14 @@ class _TutorsTabState extends State<TutorsTab> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          PageHero(icon: Icons.co_present_outlined, name: widget.source.isDemo ? '${s.t('barTutors')} · ${s.t('sample')}' : s.t('barTutors'), title: s.t('phTutors'), text: s.t('phTutorsText'), actions: [
+          PageHero(small: canAsk(s.user), icon: Icons.co_present_outlined, name: widget.source.isDemo ? '${s.t('barTutors')} · ${s.t('sample')}' : s.t('barTutors'), title: s.t('phTutors'), text: s.t('phTutorsText'), actions: [
             if (canAsk(s.user)) FilledButton.icon(key: const Key('my-requests'), onPressed: _openRequests, icon: const Icon(Icons.inbox_outlined, size: 20), label: Text(_mine.isEmpty ? s.t('tuMine') : '${s.t('tuMine')} (${_mine.length})')),
-            OutlinedButton.icon(
-              key: const Key('tutor-courses'),
+            OutlinedButton(
+              key: const Key('tutor-courses'), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
               onPressed: () => widget.onCourses == null ? widget.openSite('#tutors/courses', s.t('tuCourses')) : widget.onCourses!(null),
-              icon: const Icon(Icons.school_outlined, size: 20), label: Text(s.t('tuCourses'))),
-            if (canAsk(s.user) && widget.onPlaces != null) OutlinedButton.icon(
-              key: const Key('my-course-places'), onPressed: widget.onPlaces, icon: const Icon(Icons.event_seat_outlined, size: 20), label: Text(s.t(s.user!.role == 'parent' ? 'tcMyChildren' : 'tcMine'))),
+              child: Text(s.t('tuCourses'))),
+            if (canAsk(s.user) && widget.onPlaces != null) OutlinedButton(
+              key: const Key('my-course-places'), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: widget.onPlaces, child: Text(s.t(s.user!.role == 'parent' ? 'tcMyChildren' : 'tcMine'))),
           ]),
           const SizedBox(height: 14),
           if (waiting > 0)
@@ -173,6 +173,7 @@ class _TutorsTabState extends State<TutorsTab> {
                 onTap: _openRequests,
               ),
             ),
+          if (waiting > 0 || canAsk(s.user) && _next != null) const SizedBox(height: 8),
           TextField(
             key: const Key('tutor-search'),
             controller: _search,

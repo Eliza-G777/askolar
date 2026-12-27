@@ -7,12 +7,14 @@ import '../brand.dart';
 import '../config.dart';
 import '../state.dart';
 import '../student_desk.dart';
+import '../words_desk.dart' show deskWords;
 import 'learn.dart' show EmptyNote, percentColor;
 import 'parts.dart';
 import 'sessions.dart' show shortDate;
 
 const deskGrades = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
-String _n(AppState s, String key, Object n) => s.t(key).replaceAll('{n}', '$n');
+/// One of a thing has its own words, where there are any.
+String _n(AppState s, String key, Object n) => s.t('$n' == '1' && deskWords.containsKey('${key}1') ? '${key}1' : key).replaceAll('{n}', '$n');
 
 /// A teacher's students by name, each with where they stand. More are read as the list is asked for them.
 class StudentsPage extends StatefulWidget {

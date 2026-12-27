@@ -87,6 +87,7 @@ flutter:
     - assets/lab_pics/
     - assets/fonts/OFL-bricolage.txt
     - assets/fonts/OFL-inter.txt
+    - assets/fonts/OFL-notosansethiopic.txt
 
   # headings, as on the website: Bricolage Grotesque ExtraBold (SIL Open Font License, text above)
   fonts:
@@ -94,6 +95,12 @@ flutter:
       fonts:
         - asset: assets/fonts/Bricolage-ExtraBold.ttf
           weight: 800
+    - family: NotoEthiopic
+      fonts:
+        - asset: assets/fonts/NotoEthiopic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoEthiopic-Bold.ttf
+          weight: 700
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Regular.ttf

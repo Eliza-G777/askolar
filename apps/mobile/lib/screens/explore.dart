@@ -95,7 +95,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
   }
 }
 
-Widget _hero(AppState s) => Padding(padding: const EdgeInsets.only(bottom: 14), child: PageHero(icon: Icons.groups_2_outlined, name: s.t('explore'), title: s.t('phCommunity'), text: s.t('phCommunityText')));
+Widget _hero(AppState s) => Padding(padding: const EdgeInsets.only(bottom: 14), child: PageHero(small: true, icon: Icons.groups_2_outlined, name: s.t('explore'), title: s.t('phCommunity'), text: s.t('phCommunityText')));
 
 class _Empty extends StatelessWidget {
   const _Empty(this.text);

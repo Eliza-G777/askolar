@@ -10,6 +10,7 @@ import '../exam_desk.dart';
 import '../services.dart';
 import '../site_calls.dart';
 import '../state.dart';
+import '../words_desk.dart' show deskWords;
 import 'learn.dart' show EmptyNote, percentColor;
 import 'parts.dart';
 import 'sessions.dart' show shortDate;
@@ -17,7 +18,8 @@ import 'sessions.dart' show shortDate;
 typedef Subjects = List<({String id, String name})>;
 String subjectLabel(AppState s, String id, [Subjects all = const []]) =>
     const {'physics', 'chemistry', 'biology', 'math'}.contains(id) ? s.t('subj_$id') : all.where((x) => x.id == id).firstOrNull?.name ?? id;
-String _n(AppState s, String key, Object n) => s.t(key).replaceAll('{n}', '$n');
+/// One of a thing has its own words, where there are any.
+String _n(AppState s, String key, Object n) => s.t('$n' == '1' && deskWords.containsKey('${key}1') ? '${key}1' : key).replaceAll('{n}', '$n');
 
 /// What the exam pages need. [openStudent] opens one student's record.
 class ExamDoors {

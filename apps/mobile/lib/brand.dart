@@ -104,7 +104,7 @@ class HeroCard extends StatelessWidget {
               top: -2,
               child: ExcludeSemantics(
                 child: Text('\u1200 \u1201 \u1202\n\u1208 \u1209 \u120A\n\u1218 \u1219 \u121A', textAlign: TextAlign.right, textScaler: TextScaler.noScaling,
-                    style: TextStyle(color: cs.primary.withValues(alpha: .09), fontSize: 32, height: 1.2, fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontFamily: kEthiopic, color: cs.primary.withValues(alpha: .09), fontSize: 32, height: 1.2, fontWeight: FontWeight.w700)),
               ),
             ),
             Padding(padding: padding, child: child),
@@ -119,7 +119,9 @@ class HeroCard extends StatelessWidget {
 /// What opens a product's page (Tutors, Compete, Explore), as on the website: the product, one strong line, what it is, what
 /// one can do, and a few figures.
 class PageHero extends StatelessWidget {
-  const PageHero({super.key, required this.icon, required this.name, required this.title, required this.text, this.actions = const [], this.figures = const []});
+  const PageHero({super.key, required this.icon, required this.name, required this.title, required this.text, this.actions = const [], this.figures = const [], this.small = false});
+  /// A lower heading, without the text, for a page people come back to for what is under it.
+  final bool small;
   final IconData icon;
   final String name, title, text;
   final List<Widget> actions;
@@ -128,17 +130,17 @@ class PageHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
     return HeroCard(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
+      padding: small ? const EdgeInsets.fromLTRB(16, 14, 16, 18) : const EdgeInsets.fromLTRB(18, 18, 18, 22),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 36, height: 36, decoration: BoxDecoration(color: kYellow, borderRadius: BorderRadius.circular(kRoundSmall)), child: Icon(icon, size: 21, color: kInk)),
           const SizedBox(width: 10),
           Flexible(child: Text(name, style: tt.labelLarge)),
         ]),
-        const SizedBox(height: 12),
-        Semantics(header: true, child: Text(title, style: tt.headlineMedium)),
-        const SizedBox(height: 8),
-        Text(text, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
+        SizedBox(height: small ? 8 : 12),
+        Semantics(header: true, child: Text(title, style: small ? tt.titleLarge : tt.headlineMedium)),
+        if (!small) const SizedBox(height: 8),
+        if (!small) Text(text, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
         if (actions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Wrap(spacing: 10, runSpacing: 10, children: actions)),
         if (figures.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Wrap(spacing: 20, runSpacing: 4, children: [
           for (final (n, word) in figures) Text.rich(TextSpan(children: [TextSpan(text: '$n ', style: tt.titleLarge), TextSpan(text: word, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))])),

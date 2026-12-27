@@ -182,10 +182,14 @@ class LiveExamDesk implements ExamDesk {
 
   @override
   Future<List<DeskExam>> exams() => asked(() async {
-        final got = await Future.wait([
-          allRows(() => _c.from('exams').select('id,title,subject_id,grade,description,time_limit,pass_mark,max_attempts,published,created_by').order('created_at', ascending: false).order('id', ascending: true)),
-          allRows(() => _c.from('exam_questions').select('exam_id').order('id', ascending: true)),
-          allRows(() => _c.from('attempts').select('exam_id').order('id', ascending: true)),
+        // the newest 500: a school's list is far shorter, and the page is read on a phone
+        final exams = await _c.from('exams').select('id,title,subject_id,grade,description,time_limit,pass_mark,max_attempts,published,created_by').order('created_at', ascending: false).order('id', ascending: true).limit(500);
+        final ids = [for (final r in exams) '${r['id']}'], asks0 = <Map<String, dynamic>>[], tries0 = <Map<String, dynamic>>[];
+        await Future.wait([
+          for (var i = 0; i < ids.length; i += 100) ...[
+            allRows(() => _c.from('exam_questions').select('exam_id').inFilter('exam_id', ids.skip(i).take(100).toList()).order('id', ascending: true)).then(asks0.addAll),
+            allRows(() => _c.from('attempts').select('exam_id').inFilter('exam_id', ids.skip(i).take(100).toList()).order('id', ascending: true)).then(tries0.addAll),
+          ],
         ]);
         Map<String, int> count(List<Map<String, dynamic>> rows) {
           final n = <String, int>{};
@@ -193,8 +197,8 @@ class LiveExamDesk implements ExamDesk {
           return n;
         }
 
-        final asks = count(got[1]), tries = count(got[2]);
-        return [for (final r in got[0]) DeskExam.fromRow(r, questions: asks[r['id']] ?? 0, attempts: tries[r['id']] ?? 0)];
+        final asks = count(asks0), tries = count(tries0);
+        return [for (final r in exams) DeskExam.fromRow(r, questions: asks[r['id']] ?? 0, attempts: tries[r['id']] ?? 0)];
       });
 
   @override

@@ -28,6 +28,7 @@ Future<void> loadFonts() async {
   final inter = FontLoader('Inter');
   for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) { inter.addFont(bytes('assets/fonts/Inter-$w.ttf')); }
   await inter.load();
+  await (FontLoader('NotoEthiopic')..addFont(bytes('assets/fonts/NotoEthiopic-Regular.ttf'))..addFont(bytes('assets/fonts/NotoEthiopic-Bold.ttf'))).load();
   await (FontLoader('Bricolage')..addFont(bytes('assets/fonts/Bricolage-ExtraBold.ttf'))).load();
 }
 

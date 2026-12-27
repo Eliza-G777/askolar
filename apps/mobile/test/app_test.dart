@@ -210,7 +210,7 @@ RouteTable realRoutes() => RouteTable.parse(File('assets/routes.json').readAsStr
 
 /// [links] stands in for links that reach the app while it runs; [first] for the link that started it.
 Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first, FamilySource? family, TutorSource? tutors, SchoolWorkSource? work}) async {
-  await t.binding.setSurfaceSize(const Size(390, 800));
+  await t.binding.setSurfaceSize(Size(390, _high));
   // A fresh tree each time, as when the app starts (a test may start it more than once).
   await t.pumpWidget(const SizedBox.shrink());
   await t.pumpWidget(AskolarApp(state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), demoWork: work, loadSims: () async => File('assets/sims.json').readAsStringSync(), routes: realRoutes(), linkStream: links, initialLink: first, demoFamily: family, demoTutors: tutors));
@@ -255,10 +255,10 @@ class _FinishedTutors extends DemoTutors {
 }
 
 /// A long screen: the pages open with a heading, and a list below it is only built when it is in view.
+var _high = 800.0;
 void tall(WidgetTester t) {
-  t.view.physicalSize = const Size(800, 1600);
-  t.view.devicePixelRatio = 1;
-  addTearDown(t.view.reset);
+  _high = 1600;
+  addTearDown(() => _high = 800);
 }
 
 void main() {
@@ -1136,7 +1136,7 @@ void main() {
     expect(find.byKey(const Key('team-box')), findsOneWidget);
     Navigator.pop(t.element(find.byKey(const Key('team-box'))));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Join a team with its code'));
+    await tapVisible(t, find.byKey(const Key('join-team')));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'WRONG');
     await t.tap(find.text('Join').last);
@@ -2789,7 +2789,7 @@ void main() {
       await boot(t, await makeState(user: person('teacher')), links: c.stream);
       c.add(Uri.parse('https://askolar.netlify.app/#tutors'));
       await t.pumpAndSettle();
-      expect(find.text('site:https://askolar.netlify.app/#tutors'), findsOneWidget);
+      expect(find.byType(TutorsTab), findsOneWidget);   // the same list, as a page of its own
     });
 
     testWidgets('a tutor answers a new request with a note, and the number on the bar goes', (t) async {

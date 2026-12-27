@@ -31,9 +31,9 @@ class BrowserCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.science_outlined, size: 44, color: Theme.of(context).colorScheme.primary),
+            Icon(Icons.public, size: 44, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 12),
-            Text(state.t('labsDesc'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+            Text(state.t('siteOpens'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 16),
             FilledButton.icon(onPressed: () => launchUrl(Uri.parse(url)), icon: const Icon(Icons.open_in_new), label: Text(state.t('openSite'))),
           ]),

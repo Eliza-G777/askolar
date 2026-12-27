@@ -25,6 +25,10 @@ const kDisplay = 'Bricolage';
 /// The font of everything else, the website's (Latin; Amharic falls back to the phone's own Ethiopic font).
 const kText = 'Inter';
 
+/// Amharic letters, packed with the app so that they look the same on every phone; the other two fonts have none.
+const kEthiopic = 'NotoEthiopic';
+const kFallback = [kEthiopic];
+
 /// Corners: cards and panels, then buttons and fields.
 const kRound = 14.0, kRoundSmall = 10.0;
 
@@ -82,15 +86,19 @@ ThemeData askolarTheme(Brightness b) {
     outline: dark ? const Color(0xFF6F7C99) : const Color(0xFF8391AC),
     outlineVariant: line,
   );
-  const display = TextStyle(fontFamily: kDisplay, fontWeight: FontWeight.w800);
+  const display = TextStyle(fontFamily: kDisplay, fontFamilyFallback: kFallback, fontWeight: FontWeight.w800);
   final control = RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRoundSmall));
   final edge = BorderSide(color: line);
   final chosen = dark ? const Color(0xFFD8E4F8) : kNavy, onChosen = dark ? const Color(0xFF12161F) : Colors.white;
   // Inter is set without the extra space between letters that Material gives its own font
-  TextStyle plain(double size, double height, [FontWeight w = FontWeight.w400]) => TextStyle(fontFamily: kText, fontSize: size, height: height, letterSpacing: 0, fontWeight: w);
+  TextStyle plain(double size, double height, [FontWeight w = FontWeight.w400]) => TextStyle(fontFamily: kText, fontFamilyFallback: kFallback, fontSize: size, height: height, letterSpacing: 0, fontWeight: w);
   return ThemeData(
     fontFamily: kText,
+    fontFamilyFallback: kFallback,
     useMaterial3: true,
+    // the browser preview too is spaced as on a phone, not as on a computer
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     colorScheme: cs,
     scaffoldBackgroundColor: page,
     textTheme: TextTheme(
@@ -105,9 +113,9 @@ ThemeData askolarTheme(Brightness b) {
       foregroundColor: ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: kDisplay, fontWeight: FontWeight.w800, fontSize: 20, color: ink),
+      titleTextStyle: TextStyle(fontFamily: kDisplay, fontFamilyFallback: kFallback, fontWeight: FontWeight.w800, fontSize: 20, color: ink),
     ),
-    cardTheme: CardThemeData(color: card, elevation: dark ? 0 : 2, shadowColor: const Color(0x3823304A), surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRound), side: edge)),
+    cardTheme: CardThemeData(margin: const EdgeInsets.symmetric(vertical: 5), color: card, elevation: dark ? 0 : 2, shadowColor: const Color(0x3823304A), surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRound), side: edge)),
     dividerTheme: DividerThemeData(color: line),
     navigationBarTheme: NavigationBarThemeData(
       // the gold tile behind the chosen place is drawn by the bar itself (BottomBar), around the picture and the word
@@ -116,7 +124,7 @@ ThemeData askolarTheme(Brightness b) {
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       height: BottomBar.height,
       elevation: 0,
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontFamily: kText, fontSize: 11.5, letterSpacing: 0, fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w600, color: s.contains(WidgetState.selected) ? kInk : cs.onSurfaceVariant)),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(fontFamily: kText, fontFamilyFallback: kFallback, fontSize: 11.5, letterSpacing: 0, fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w600, color: s.contains(WidgetState.selected) ? kInk : cs.onSurfaceVariant)),
       iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? kInk : cs.onSurfaceVariant)),
     ),
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: kYellow, foregroundColor: kInk, minimumSize: const Size(48, 46), textStyle: plain(15, 1.2, FontWeight.w700)).copyWith(

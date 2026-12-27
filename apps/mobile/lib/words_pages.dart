@@ -69,7 +69,7 @@ const pageWords = <String, Map<Lang, String>>{
   'ai_solve_d': {Lang.en: 'Maths and science problems, one step at a time.', Lang.am: 'የሒሳብና የሳይንስ ጥያቄዎች፣ ደረጃ በደረጃ።', Lang.om: 'Gaaffiiwwan herregaa fi saayinsii, tarkaanfii tokko tokkoon.'},
   'ai_solve_p': {Lang.en: 'Paste a problem… e.g. A car goes 120 km in 2 hours. What is its speed?', Lang.am: 'ጥያቄውን ይጻፉ… ለምሳሌ፦ መኪና በ2 ሰዓት 120 ኪ.ሜ ይጓዛል። ፍጥነቱ ስንት ነው?', Lang.om: 'Gaaffii barreessi… fkn. Konkolaataan sa’aatii 2 keessatti km 120 deema. Saffisni isaa meeqa?'},
   'ai_translate': {Lang.en: 'Translate', Lang.am: 'ተርጉም', Lang.om: 'Hiiki'},
-  'ai_translate_d': {Lang.en: 'English ↔ Amharic, with key science words.', Lang.am: 'እንግሊዝኛ ↔ አማርኛ፣ ከዋና የሳይንስ ቃላት ጋር።', Lang.om: 'Ingiliffa ↔ Amaariffa, jechoota saayinsii ijoo waliin.'},
+  'ai_translate_d': {Lang.en: 'English to Amharic and back, with key science words.', Lang.am: 'ከእንግሊዝኛ ወደ አማርኛና ከአማርኛ ወደ እንግሊዝኛ፣ ከዋና የሳይንስ ቃላት ጋር።', Lang.om: 'Ingiliffa irraa gara Amaariffaa fi deebi’ee, jechoota saayinsii ijoo waliin.'},
   'ai_translate_p': {Lang.en: 'Text to translate between English and Amharic…', Lang.am: 'በእንግሊዝኛና በአማርኛ መካከል የሚተረጎም ጽሑፍ…', Lang.om: 'Barreeffama Ingiliffaa fi Amaariffa gidduutti hiikamu…'},
   'ai_flashcards': {Lang.en: 'Flashcards', Lang.am: 'የማስታወሻ ካርዶች', Lang.om: 'Kaardii yaadannoo'},
   'ai_flashcards_d': {Lang.en: 'Study cards you can flip, on any topic.', Lang.am: 'በማንኛውም ርዕስ ላይ የሚገለበጡ የጥናት ካርዶች።', Lang.om: 'Kaardiiwwan qo’annoo garagalfaman, mata duree kamiyyuu irratti.'},
