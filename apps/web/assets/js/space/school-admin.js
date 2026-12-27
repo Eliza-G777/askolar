@@ -5,14 +5,14 @@
    The pages only make the work easy: the database checks every rule again (see *_askolar_school_admin.sql). */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
-const P = STEM.appPages = STEM.appPages || {};
-const add = (app, key, f) => { (P[app] = P[app] || {})[key] = f; };
+// Loaded when one of these pages is opened: staff-pages.js keeps their places in the menus and holds what they replace
+const add = (app, key, f) => { STEM.schoolPages[app + '/' + key] = f; }, before = STEM.schoolPages.before;
 const me = () => STEM.state.user, school = () => STEM.state.mySchool;
 const SA = () => !!school() && !!school().admin;
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const dayOf = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
 const KIND = { test: 'Test', quiz: 'Quiz', assignment: 'Assignment', exam: 'Exam', project: 'Project', lab: 'Lab work', other: 'Other' };
-const EVK = { holiday: ['Holiday', 'green'], exam: ['Exams', 'red'], event: ['Event', ''], meeting: ['Meeting', 'amber'], term: ['Term', ''] };
+const EVK = STEM.EVENT_KINDS, eventRow = STEM.eventRow;   // staff-pages.js
 const ST = { present: ['Present', 'P', 'green'], late: ['Late', 'L', 'amber'], absent: ['Absent', 'A', 'red'], excused: ['Excused', 'E', ''] };
 const gradeText = g => !g ? '' : /^\d+$/.test(String(g).trim()) ? 'grade ' + g : String(g);
 const pctText = p => p == null ? '—' : (Math.round(+p * 10) / 10) + '%';
@@ -126,10 +126,6 @@ add('school', 'sections', async el => {
 });
 
 /* =================================================================== My school: Calendar */
-const eventRow = (e, admin) => { const k = EVK[e.kind] || EVK.event, d = new Date(e.starts_on + 'T12:00:00');
-  return `<li class="evrow${(e.ends_on || e.starts_on) < today() ? ' past' : ''}"><div><span class="evdate"><b>${d.getDate()}</b><small>${d.toLocaleDateString(STEM.fmt.loc(), { month: 'short' })}</small></span><span class="rtext"><b>${E(e.title)}</b><small>${E(ui.fmtDate(e.starts_on))}${e.ends_on && e.ends_on !== e.starts_on ? ' – ' + E(ui.fmtDate(e.ends_on)) : ''}${e.details ? ' · ' + E(e.details) : ''}</small></span>
-    <span class="rside">${D.chip(k[0], k[1])}${e.public ? '' : D.chip('Staff and students only')}${admin ? `<button class="btn ghost sm ed" data-id="${E(e.id)}">Edit</button>` : ''}</span></div></li>`; };
-STEM.eventRow = eventRow;
 add('school', 'calendar', async el => {
   const sc = needSchool(el); if (!sc) return;
   const head = D.head('School calendar', 'Holidays, exam weeks, meetings and events. Public ones also show on the school\'s site.', SA() ? `<button class="btn y sm adde">${ico('plus')} Add to the calendar</button>` : '');
@@ -220,7 +216,7 @@ add('school', 'families', async el => {
 });
 
 /* ---------- My school overview: the school year at a glance ---------- */
-const schoolOverview = P.school && P.school.overview;
+const schoolOverview = before['school/overview'];
 add('school', 'overview', async (el, u, rest) => {
   if (schoolOverview) await schoolOverview(el, u, rest);
   const sc = school(); if (!sc || !el.isConnected) return;
@@ -348,7 +344,7 @@ add('academy', 'reportcards', async el => {
     : D.empty('No report card yet. It appears here when your school publishes it, and you get a notification.'));
   el.querySelectorAll('.vw').forEach(b => b.onclick = () => showCard(u.id, b.dataset.t));
 });
-const grades0 = P.academy && P.academy.grades;
+const grades0 = before['academy/grades'];
 add('academy', 'grades', async (el, u, rest) => {
   if (grades0) await grades0(el, u, rest);
   if (!el.isConnected || ui.isStaff()) return;
@@ -362,7 +358,7 @@ add('academy', 'grades', async (el, u, rest) => {
       { h: 'Mark', v: x => `<b>${+x.score}</b> / ${+x.assessment.max_points}` }, { h: '%', v: x => Math.round(100 * x.score / x.assessment.max_points) + '%' }, { h: 'Comment', v: x => E(x.comment || '—') }], list.sort((a, b) => String(b.assessment.due_on || '').localeCompare(String(a.assessment.due_on || ''))))}</div></details>`; }).join('') +
     `<p class="note">The class result is the weighted average of the marked tasks. <a href="#my/academy/reportcards">Report cards →</a></p>`));
 });
-const cal0 = P.academy && P.academy.calendar;
+const cal0 = before['academy/calendar'];
 add('academy', 'calendar', async (el, u, rest) => {
   if (cal0) await cal0(el, u, rest);
   const sc = school(); if (!sc || !el.isConnected) return;
@@ -423,12 +419,4 @@ const childPage = async (el, id) => {
     try { await store().unlinkFamily(me().id, id); ui.toast('Removed'); location.hash = 'my/family'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };
 };
 add('family', 'child', async (el, u, rest) => { if (rest && rest[0]) return childPage(el, rest[0]); location.replace('#my/family'); });
-// the old address of the school settings
-add('academy', 'settings', async () => { location.replace('#my/school/settings'); });
-add('academy', 'school', async () => { location.replace('#my/school'); });
-add('academy', 'teachers', async () => { location.replace('#my/school/people'); });
-add('family', 'tutors', async () => { location.replace('#my/tutors'); });
-// where a school notice points a parent: the phone app opens its School screen there, the website its Family page
-add('family', 'school', async () => { location.replace('#my/family'); });
-add('family', 'notifications', async () => { location.replace('#my/home/notifications'); });
 })();

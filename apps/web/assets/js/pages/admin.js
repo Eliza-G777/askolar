@@ -6,9 +6,7 @@ STEM.userListeners.push(() => { tab = 'labs'; });
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 const refresh = async () => { await ui.loadSiteData(); STEM.renderNav(); STEM.route({ keepScroll: true }); };
 
-STEM.pages.push({
-  name: 'admin', match: r => r === 'admin' ? {} : null, roles: ['teacher', 'admin'],
-  async render(el) {
+STEM.adminPage = async el => {   // its place among the pages: space/staff-pages.js
     const admin = ui.isAdmin(); if (!admin && !(STEM.adminTabs || []).some(t => t.staff && t.key === tab)) tab = 'news';
     const want = sessionStorage.getItem('dscAdminTab'); if (want) { tab = want; sessionStorage.removeItem('dscAdminTab'); }
     // more tabs come from other parts of Askolar (assets/js/space/admin-space.js): { key, name, render(el), staff }
@@ -21,8 +19,7 @@ STEM.pages.push({
     const body = el.querySelector('.tabbody');
     try { await ({ labs: labsTab, subjects: subjectsTab, users: usersTab, brand: brandTab, about: STEM.aboutAdminTab, ai: aiTab, news: newsTab, ...Object.fromEntries(extra.map(t => [t.key, t.render])) })[tab](body); }
     catch (e) { body.innerHTML = `<p class="empty">${E(ui.err(e))}</p>`; }
-  }
-});
+};
 
 /* ---------- Bulk student import from a CSV file (a whole class at once) ---------- */
 const parseCSV = text => { const rows = []; let row = [], cur = '', q = false;
