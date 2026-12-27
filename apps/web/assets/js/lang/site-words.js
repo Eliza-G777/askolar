@@ -431,7 +431,41 @@ const W = [
 ['Write about a lab, a project or something you learned. A picture and a few lines are enough.', 'ስለ ቤተ ሙከራ፣ ስለ ፕሮጀክት ወይም ስለተማርከው ነገር ጻፍ። አንድ ሥዕልና ጥቂት መስመሮች ይበቃሉ።', 'Waa’ee laaboraatorii, pirojektii yookaan waan baratte barreessi. Suuraa fi sararoota muraasni ni ga’u.'],
 ['A lab I tried and what surprised me', 'የሞከርኩት ቤተ ሙከራ እና ያስገረመኝ ነገር', 'Laaboraatorii ani yaalee fi waan na dinqisiise'],
 ['Something I built', 'የሠራሁት ነገር', 'Waan ani ijaare'],
-['A topic I finally understood', 'በመጨረሻ የገባኝ ርዕስ', 'Mata duree dhuma irratti naaf gale']
+['A topic I finally understood', 'በመጨረሻ የገባኝ ርዕስ', 'Mata duree dhuma irratti naaf gale'],
+// tutors, school, library and challenges, the help page
+['Getting in', 'መግባት', 'Seenuu'],
+['For parents', 'ለወላጆች', 'Maatiif'],
+['Privacy and safety', 'ግላዊነትና ደህንነት', 'Iccitii fi nageenya'],
+['How do I join a class?', 'ክፍል እንዴት እቀላቀላለሁ?', 'Daree akkamitti makama?'],
+['Ask your teacher for the class code. Open Classes and type it there.', 'የክፍሉን ኮድ ከመምህርህ ጠይቅ። “ክፍሎች”ን ከፍተህ እዚያ ጻፈው።', 'Koodii daree barsiisaa kee gaafadhu. Daree banii achitti barreessi.'],
+['My internet is slow or costs a lot', 'ኢንተርኔቴ ቀርፋፋ ነው ወይም ብዙ ያስከፍላል', 'Intarneetiin koo suuta yookaan baasii guddaa qaba'],
+['Turn on “Save data” in Account settings. Pictures and videos then wait for a tap.', 'በመለያ ቅንብሮች ውስጥ “ዳታ ቆጥብ”ን አብራ። ከዚያ ሥዕሎችና ቪዲዮዎች እስክትነካቸው ይጠብቃሉ።', 'Qindaa’ina herregaa keessatti “Daataa qusadhu” bani. Sana booda suuraa fi viidiyoon hanga tuqtutti eegu.'],
+['How do I earn a certificate?', 'ሰርተፊኬት እንዴት አገኛለሁ?', 'Ragaa akkamitti argadha?'],
+['Do the labs of a subject and pass its exams. The Certificates page shows what is left to do.', 'የአንድ ትምህርት ቤተ ሙከራዎችን ሥራና ፈተናዎቹን እለፍ። የሰርተፊኬቶች ገጽ የቀረውን ያሳያል።', 'Laaboraatorii gosa barnootaa tokkoo hojjedhuu qormaata isaa darbi. Fuulli Ragaalee waan hafe agarsiisa.'],
+['How do I see my child’s marks?', 'የልጄን ውጤት እንዴት አያለሁ?', 'Qabxii mucaa koo akkamittan ilaala?'],
+['Link your child with a family code. Your child makes one in “My family”, or the school gives you a printed slip.', 'ልጅዎን በቤተሰብ ኮድ ያገናኙ። ልጅዎ “ቤተሰቤ” ውስጥ ኮድ ይፈጥራል፣ ወይም ትምህርት ቤቱ የታተመ ወረቀት ይሰጥዎታል።', 'Mucaa keessan koodii maatiitiin walqabsiisaa. Mucaan keessan “Maatii koo” keessatti uuma, yookaan manni barumsaa waraqaa maxxanfame isiniif kenna.'],
+['How do I bring my school to Askolar?', 'ትምህርት ቤቴን ወደ Askolar እንዴት አመጣለሁ?', 'Mana barumsaa koo gara Askolar akkamitti fida?'],
+['Make a school account. Then add your teachers, make classes and give each class its code.', 'የትምህርት ቤት መለያ ይክፈቱ። ከዚያ መምህራንን ይጨምሩ፣ ክፍሎችን ይፍጠሩ፣ ለእያንዳንዱ ክፍል ኮዱን ይስጡ።', 'Herrega mana barumsaa uumaa. Sana booda barsiisota dabalaa, daree uumaa, tokkoon tokkoon dareef koodii isaa kennaa.'],
+['Add your school', 'ትምህርት ቤትዎን ያክሉ', 'Mana barumsaa keessan dabalaa'],
+['How do marks reach the report card?', 'ውጤቶች ወደ ሪፖርት ካርድ እንዴት ይደርሳሉ?', 'Qabxiin gara kaardii gabaasaa akkamitti ga’a?'],
+['Add tests and tasks in the Gradebook and type each mark. The weighted result goes on the report card.', 'ፈተናዎችንና ሥራዎችን በውጤት መዝገብ ውስጥ ይጨምሩና እያንዳንዱን ውጤት ይጻፉ። የተመዘነው ውጤት በሪፖርት ካርዱ ላይ ይወጣል።', 'Galmee qabxii keessatti battallee fi hojii dabalaatii qabxii hunda barreessaa. Bu’aan madaalame kaardii gabaasaa irra ga’a.'],
+['Something is wrong or unkind', 'ስህተት ወይም ደግነት የጎደለው ነገር አለ', 'Wanti dogoggoraa yookaan gaarii hin taane jira'],
+['Press “Report” under the post or comment. The answer comes to your notifications.', 'ከልጥፉ ወይም ከአስተያየቱ ሥር “ሪፖርት”ን ተጫን። መልሱ ወደ ማሳወቂያዎችህ ይመጣል።', 'Barreeffama yookaan yaada jala “Gabaasi” tuqi. Deebiin beeksisa keetti dhufa.'],
+['How do I get or delete my data?', 'መረጃዬን እንዴት አገኛለሁ ወይም እሰርዛለሁ?', 'Daataa koo akkamitti argadha yookaan haqa?'],
+['Open Account settings. You can download what we keep about you, or delete your account.', 'የመለያ ቅንብሮችን ክፈት። ስለ አንተ የምንይዘውን ማውረድ ወይም መለያህን መሰረዝ ትችላለህ።', 'Qindaa’ina herregaa bani. Waan waa’ee kee qabannu buufachuu yookaan herrega kee haquu dandeessa.'],
+['Search the answers', 'መልሶቹን ፈልግ', 'Deebiiwwan keessa barbaadi'],
+['No answer has these words. Try another word.', 'እነዚህ ቃላት ያሉት መልስ የለም። ሌላ ቃል ሞክር።', 'Deebiin jechoota kana qabu hin jiru. Jecha biraa yaali.'],
+['Nothing here yet. News from your child’s school appears here.', 'ገና ምንም የለም። ከልጅዎ ትምህርት ቤት የሚመጣ ዜና እዚህ ይታያል።', 'Ammaaf homtuu hin jiru. Oduun mana barumsaa mucaa keessanii as mul’ata.'],
+// tutors, school, library and challenges, the help page
+['For teachers and schools', 'ለመምህራንና ለትምህርት ቤቶች', 'Barsiisotaa fi manneen barnootaatiif'],
+['Labs and learning', 'ቤተ ሙከራና ትምህርት', 'Laaboraatorii fi barnoota'],
+// tutors, school, library and challenges, the install page
+['Installing takes a few seconds and uses very little space.', 'መጫን ጥቂት ሰከንዶች ብቻ ይወስዳል፤ በጣም ትንሽ ቦታ ይይዛል።', 'Fe’uun sekondii muraasa fudhata, iddoo baay’ee xiqqaas fayyadama.'],
+['One app for everyone: students and teachers log in with the same account they use on the website.', 'ለሁሉም አንድ መተግበሪያ፦ ተማሪዎችና መምህራን በድረ ገጹ በሚጠቀሙበት መለያ ይገባሉ።', 'Appii tokko hundaaf: barattoonni fi barsiisonni herrega marsariitii irratti fayyadamaniin seenu.'],
+['✓ You are using the installed app.', '✓ የተጫነውን መተግበሪያ እየተጠቀሙ ነው።', '✓ Appii fe’ame fayyadamaa jirtu.'],
+['Askolar appears with your other apps.', 'Askolar ከሌሎች መተግበሪያዎችዎ ጋር ይታያል።', 'Askolar appiiwwan keessan biroo waliin mul’ata.'],
+['Askolar opens in its own window and gets a desktop icon.', 'Askolar በራሱ መስኮት ይከፈታል፤ በዴስክቶፕ ላይም ምልክት ያገኛል።', 'Askolar foddaa mataa isaa keessatti banama, mallattoo desktooppii irrattis ni argata.'],
+['Open each lab once while online. After that, the simulations and the Python editor work offline. Logins, classes, exams and the AI tutor need the internet.', 'ኢንተርኔት ሲኖር እያንዳንዱን ቤተ ሙከራ አንድ ጊዜ ይክፈቱ። ከዚያ በኋላ ሲሙሌሽኖቹና የPython አርታኢው ያለ ኢንተርኔት ይሠራሉ። መግባት፣ ክፍሎች፣ ፈተናዎችና የAI አስጠኚው ኢንተርኔት ያስፈልጋቸዋል።', 'Yeroo intarneetiin jiru laaboraatorii tokkoon tokkoon si’a tokko banaa. Sana booda simuleeshiniin fi gulaalaan Python intarneetii malee hojjetu. Seenuun, daree, qormaanni fi barsiisaan AI intarneetii barbaadu.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

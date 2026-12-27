@@ -216,7 +216,6 @@ STEM.pages.push({
         <article class="card"><h3>Windows, Mac, Linux or Chromebook</h3><ol class="howto"><li>Open this website in <b>Chrome</b> or <b>Edge</b>.</li><li>Click the install icon <b>⊕</b> at the right end of the address bar.</li><li>Askolar opens in its own window and gets a desktop icon.</li></ol></article>
         <article class="card"><h3>Computer lab with no internet</h3><p>Open each lab once while online. After that, the simulations and the Python editor work offline. Logins, classes, exams and the AI tutor need the internet.</p></article>
       </div>
-      <p class="note">For teachers: the app can also be published on the Google Play Store and Microsoft Store. See APP.md in the project files.</p>
     </div></div>`;
     updateInstall();
   }

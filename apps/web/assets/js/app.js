@@ -225,6 +225,7 @@ STEM.route = async (opts = {}) => {
     else if (page.roles && !u) { try { sessionStorage.setItem('dscNext', r); } catch (e) {} location.hash = 'login'; return; }
     // an account made with Google or an email that has not said who it is yet (pending): always choose first, never land inside a teacher's menus
     else if (page.roles && u.role === 'pending' && u.via && page.name !== 'welcome') { location.replace('#welcome'); return; }
+    else if (page.name === 'profile' && u.role === 'parent') { location.replace('#my/home/settings'); return; }   // a parent has no student CV
     else if (page.roles && !page.roles.includes(u.role)) { holder.innerHTML = ui.band('Not available', 'Your account does not have access to this page.') + '<div class="band"><div class="wrap"><a class="btn" href="#dashboard">Go to my dashboard</a></div></div>'; }
     else {
       const slow = setTimeout(() => {

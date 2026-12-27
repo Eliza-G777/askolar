@@ -110,15 +110,7 @@ add({ name: 'tutors-how', match: r => r === 'tutors/how' ? {} : null, title: () 
     <div class="row"><a class="btn y" href="${me() ? '#my/tutors' : '#signup-parent'}"${me() ? '' : ' data-from="tutors"'}>Find a tutor</a><a class="btn ghost" href="${me() ? '#my/tutors/profile' : '#signup-tutor'}"${me() ? '' : ' data-from="tutors"'}>Become a tutor</a></div></div></div>`; } });
 
 // Help
-add({ name: 'help', match: r => r === 'help' ? {} : null, title: () => 'Help', async render(el) {
-  el.innerHTML = ui.band('Help', 'Answers to the questions people ask most.', '#1d4ed8') + `<div class="band"><div class="wrap narrow">${L.faq([
-    ['I forgot my password', 'Ask your teacher or school admin to reset it, or use the Askolar team if you are on your own. Your username stays the same.'],
-    ['Do I need the internet?', 'Install Askolar on your phone or computer from the Install page. Labs you have opened work without internet.'],
-    ['Is it free?', 'Labs, the code playground and competitions are free for everyone. Some tutors and courses ask a fee, shown before you agree.'],
-    ['Is it safe for children?', 'Children are shown by first name and an initial. Under-18s cannot pay. A parent must say yes before a tutor can teach a child.'],
-    ['How do I join my school?', 'Ask your school for its code, or find the school on the Schools page.'],
-    ['In which languages?', 'English, Amharic and Afaan Oromoo. Change the language in the account menu or the globe button.']])}
-    <div class="row"><a class="btn" href="#about">About Askolar</a><a class="btn ghost" href="#app">Install the app</a><a class="btn ghost" href="#schools">Find your school</a></div></div></div>`; } });
+add({ name: 'help', match: r => r === 'help' ? {} : null, title: () => 'Help', async render(el) { if (!STEM.helpPage) { el.innerHTML = ui.loading; await STEM.loadScript('assets/js/pages/help.js'); } STEM.helpPage(el); } });
 
 // The printable poster: #poster/<product>
 add({ name: 'poster', match: r => { const m = /^poster\/([a-z]+)$/.exec(r); return m && STEM.DOORS[m[1]] ? { id: m[1] } : null; }, title: p => 'Poster', async render(el, { id }) {

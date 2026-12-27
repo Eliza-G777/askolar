@@ -27,6 +27,14 @@ async def main():
             check(await pg.locator('.nfound a.btn').count() >= 8, f'{who}: and shows places to go')
             await pg.click('.nfs'); check(await pg.locator('.ssheet input').is_visible(), f'{who}: and opens search'); await pg.keyboard.press('Escape')
             check(await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'{who}: nothing runs off the side')
+            await pg.evaluate("location.hash='help'"); await pg.wait_for_selector('.hgroup')
+            n = await pg.locator('.lfaq details:visible').count(); await pg.fill('.hq', 'password'); m = await pg.locator('.lfaq details:visible').count()
+            check(n >= 12 and 0 < m < n and not await pg.locator('.hnone').is_visible(), f'{who}: Help finds answers by their words ({m} of {n})')
+            await pg.fill('.hq', 'zzzz'); check(await pg.locator('.hnone').is_visible(), f'{who}: and says when there is none')
+            dead = await pg.evaluate("()=>[...document.querySelectorAll('.lfaq a')].map(a=>a.hash).filter(Boolean)")
+            for h in dead:
+                await pg.evaluate('h=>{location.hash=h}', h); await pg.wait_for_timeout(200)
+                if await pg.evaluate(LOST): check(False, f'{who}: {h} from Help is a page')
             await pg.evaluate("location.hash='blog'"); await pg.wait_for_selector('.dempty')
             if who != 'guest':
                 await pg.locator('.bidea').nth(1).click(); await pg.wait_for_selector('.bform')

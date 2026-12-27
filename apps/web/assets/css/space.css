@@ -102,7 +102,7 @@ html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .dash .panel{display:block;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh1);overflow:hidden}
 .dash .panel>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
 .dash .panel>header h3{font-size:16px;margin:0;font-weight:650}.dash .panel>header a{font-size:13.5px;text-decoration:none;color:var(--ac);font-weight:550;white-space:nowrap;flex:none}.dash .panel>header h3{min-width:0}
-.dash .pbody{padding:16px 18px}.dash .pbody>:last-child{margin-bottom:0}
+.dash .pbody{padding:16px 18px;margin:0}.dash .pbody>:last-child{margin-bottom:0}
 .dash .pbody:has(>.drows),.dash .pbody:has(>.scroll),.dash .pbody:has(>.board){padding:6px 8px}
 .dash .panel .scroll table{margin:0}
 .dgrid,.dgrid2,.dgrid3{display:grid;gap:20px}

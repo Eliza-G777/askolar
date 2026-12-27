@@ -43,7 +43,7 @@ const noteList = async (el, limit = 100) => {
   const draw = async () => {
     let list = []; try { list = await store().listNotifications(limit); } catch (e) { box.innerHTML = D.empty(E(ui.err(e))); return; }
     box.innerHTML = list.length ? D.panel('All notifications', D.rows(list.map(n => `<li class="${n.read_at ? '' : 'unread'}"><${n.link ? `a href="${E(n.link)}"` : 'div'} class="nrow"><span class="ricon">${ico('bell')}</span><span class="rtext"><b>${E(n.title)}</b>${n.body ? `<small>${E(n.body)}</small>` : ''}</span><span class="rside">${E(D.ago(n.created_at))}</span></${n.link ? 'a' : 'div'}><button class="x" data-id="${E(n.id)}" aria-label="Remove">×</button></li>`)))
-      : D.empty('Nothing here yet. When a teacher marks your work or posts in your class, it appears here.');
+      : D.empty(STEM.state.user && STEM.state.user.role === 'parent' ? 'Nothing here yet. News from your child’s school appears here.' : 'Nothing here yet. When a teacher marks your work or posts in your class, it appears here.');
     box.querySelectorAll('.x').forEach(x => x.onclick = async () => { try { await store().deleteNotification(x.dataset.id); draw(); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
   };
   el.querySelector('.mall').onclick = async () => { try { await store().markNotificationsRead(null); draw(); if (STEM.renderBell) STEM.renderBell(); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
@@ -190,11 +190,11 @@ add('academy', 'assignments', async el => {
   el.innerHTML = D.head('Assignments', 'Everything your teachers have set, from classes and courses.') + `<div class="dgrid">${D.panel(`To do (${todo.length})`, todo.length ? D.rows(todo.map(workRow)) : D.empty('Nothing waiting.'))}${D.panel(`Done (${done.length})`, done.length ? D.rows(done.map(workRow)) : D.empty('Finished work appears here.'))}</div>`;
 });
 add('academy', 'grades', async el => {
-  el.innerHTML = D.head('Grades', 'Your best exam results and your marked assignments.') + ui.loading;
+  el.innerHTML = D.head('Marks', 'Your best exam results and your marked assignments.') + ui.loading;
   const [att, exams, subs] = await Promise.all([safe(() => store().myAttempts(), []), safe(() => store().listExams(), []), safe(() => store().mySubmissions(), [])]);
   const best = Object.values(att.reduce((m, a) => { if (!m[a.exam_id] || +a.percent > +m[a.exam_id].percent) m[a.exam_id] = a; return m; }, {}));
   const graded = subs.filter(s => s.grade != null), titles = await assignmentTitles(graded.map(s => s.assignment_id));
-  el.innerHTML = D.head('Grades', 'Your best exam results and your marked assignments.') +
+  el.innerHTML = D.head('Marks', 'Your best exam results and your marked assignments.') +
     D.panel('Exams', best.length ? `<div class="scroll">${ui.table([{ h: 'Exam', v: a => `<a href="#exam-${E(a.exam_id)}"><b>${E((exams.find(e => e.id === a.exam_id) || {}).title || 'Exam')}</b></a>` }, { h: 'Best score', v: a => `${Math.round(+a.percent)}% ${D.bar(+a.percent)}` }, { h: 'Result', v: a => a.passed ? D.chip('Passed', 'green') : D.chip('Not passed yet', 'amber') }, { h: 'Attempts', v: a => String(att.filter(x => x.exam_id === a.exam_id).length) }], best)}</div>` : D.empty('No exams taken yet.', '<a class="btn sm" href="#exams">See exams</a>')) +
     D.panel('Assignments', graded.length ? `<div class="scroll">${ui.table([{ h: 'Assignment', v: s => `<a href="#assignment-${E(s.assignment_id)}"><b>${E(titles[s.assignment_id] || 'Assignment')}</b></a>` }, { h: 'Mark', v: s => D.chip(String(s.grade), 'green') }, { h: 'Teacher’s comment', v: s => E(s.feedback || '—') }, { h: 'Marked', v: s => E(D.date(s.graded_at)) }], graded)}</div>` : D.empty('No marked assignments yet.'));
 });

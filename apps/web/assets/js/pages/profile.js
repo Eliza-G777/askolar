@@ -44,7 +44,7 @@ STEM.pages.push({
         <p><a class="btn ghost sm" href="#blog-${E(me.username)}">My blog</a> <a class="btn ghost sm" href="#write">Write a blog post</a></p></div>
       ${STEM.offline ? STEM.offline.card() : ''}</div>`;
     if (STEM.offline) STEM.offline.wire(el);
-    const prev = el.querySelector('.phprev'), show = () => { prev.style.backgroundImage = photo ? `url('${photo}')` : ''; prev.textContent = photo ? '' : initials(me.full_name); };
+    const prev = el.querySelector('.phprev'), show = () => { prev.style.backgroundImage = photo ? `url('${photo}')` : ''; prev.textContent = photo ? '' : initials(me.full_name); el.querySelector('.nopic').hidden = !photo; };
     show();
     el.querySelector('.pick').onclick = async () => { try { const d = await STEM.pickImage(320); if (d) { photo = d; show(); } } catch (e) { ui.toast(ui.err(e), 'bad'); } };
     el.querySelector('.nopic').onclick = () => { photo = ''; show(); };
