@@ -2,6 +2,7 @@
 /// rules on each table) and how a person's name is shown; the app only asks and shows.
 library;
 
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -16,7 +17,9 @@ String _s(Object? v) => '${v ?? ''}'.trim();
 
 class Club {
   const Club({required this.id, required this.slug, required this.name, this.nameAm = '', this.description = '', this.schoolId = '', this.joinRule = 'ask',
-      this.members = 0, this.access = 0, this.role = '', this.asked = false, this.canJoin = false});
+      this.members = 0, this.access = 0, this.role = '', this.asked = false, this.canJoin = false, this.visibility = 'school'});
+  /// Who can find it: public, school or members.
+  final String visibility;
   final String id, slug, name, nameAm, description, schoolId;
   /// open (at once), ask (a leader answers) or closed (only a leader adds people).
   final String joinRule;
@@ -30,7 +33,32 @@ class Club {
   factory Club.fromRow(Map<String, dynamic> r, [Map<String, dynamic>? status]) => Club(
       id: _s(r['id']), slug: _s(r['slug']), name: _s(r['name']), nameAm: _s(r['name_am']), description: _s(r['description']), schoolId: _s(r['school_id']),
       joinRule: _s(r['join_rule']).isEmpty ? 'ask' : _s(r['join_rule']), members: _n(status?['members']), access: _n(status?['access']), role: _s(status?['role']),
-      asked: status?['asked'] == true, canJoin: status?['can_join'] == true);
+      asked: status?['asked'] == true, canJoin: status?['can_join'] == true, visibility: _s(r['visibility']).isEmpty ? 'school' : _s(r['visibility']));
+}
+
+/// Somebody in a club, or asking to be: only its leaders read this.
+class ClubPerson {
+  const ClubPerson({required this.id, required this.name, this.grade = '', this.account = '', this.leads = false, this.asked = false});
+  final String id, name, grade, account;
+  final bool leads, asked;
+  factory ClubPerson.fromRow(Map<String, dynamic> r) =>
+      ClubPerson(id: _s(r['user_id']), name: _s(r['name']), grade: _s(r['grade']), account: _s(r['account']), leads: r['role'] == 'leader', asked: r['asked'] == true);
+}
+
+/// What a leader writes about a club. [id] is empty for a new one, which its school's admin makes.
+class ClubDraft {
+  const ClubDraft({this.id = '', this.schoolId = '', required this.name, this.nameAm = '', this.description = '', this.visibility = 'school', this.joinRule = 'ask'});
+  final String id, schoolId, name, nameAm, description, visibility, joinRule;
+  Map<String, Object?> get row => {'name': name.trim(), 'name_am': nameAm.trim(), 'description': description.trim(), 'visibility': visibility, 'join_rule': joinRule};
+
+  /// The end of the club's web address: from its name, with four letters that nobody else has.
+  static String slug(String name, [Random? r]) {
+    var s = name.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+    if (s.length > 40) s = s.substring(0, 40).replaceAll(RegExp(r'-+$'), '');
+    const letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final dice = r ?? Random();
+    return '${s.length > 1 ? s : 'club'}-${[for (var i = 0; i < 4; i++) letters[dice.nextInt(letters.length)]].join()}';
+  }
 }
 
 class ClubPost {
@@ -157,6 +185,16 @@ abstract class ExploreSource {
   /// My own post, or any post of a club I lead.
   Future<void> removePost(String id);
 
+  /// Running a club: only its leaders, its school's teachers and admins may. People who asked come first.
+  Future<List<ClubPerson>> people(String clubId);
+  /// accept or decline a request; leader or member for the role; remove.
+  Future<void> setPerson(String clubId, String userId, String action);
+  /// The club's address, which a new club only gets here.
+  Future<String> saveClub(ClubDraft d);
+  Future<void> setPost(String id, {bool? pinned, bool? locked});
+  /// Hides or shows again a post or a reply ([type] is community_post or community_comment). Its writer is told, with [why].
+  Future<void> hide(String type, String id, bool hidden, String why);
+
   Future<List<Story>> stories();
   Future<Story?> story(String id);
   Future<void> likeStory(String id, bool on);
@@ -176,7 +214,7 @@ final _uuid = RegExp(r'^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$');
 class LiveExplore implements ExploreSource {
   SupabaseClient get _c => Supabase.instance.client;
   String get _me => _c.auth.currentUser?.id ?? '';
-  static const _card = 'id,slug,name,name_am,description,school_id,join_rule';
+  static const _card = 'id,slug,name,name_am,description,school_id,join_rule,visibility';
 
   Future<T> _try<T>(Future<T> Function() ask) async {
     try {
@@ -248,6 +286,28 @@ class LiveExplore implements ExploreSource {
         if ((await _c.from('community_posts').delete().eq('id', id).select('id')).isEmpty) throw const ActionFailure('Not allowed');
       });
   @override
+  Future<List<ClubPerson>> people(String clubId) => _try(() async => [for (final r in _rows(await _c.rpc('community_people', params: {'p_community': clubId}))) ClubPerson.fromRow(r)]);
+  @override
+  Future<void> setPerson(String clubId, String userId, String action) => _try(() async => await _c.rpc('set_community_member', params: {'p_community': clubId, 'p_user': userId, 'p_action': action}));
+  @override
+  Future<String> saveClub(ClubDraft d) => _try(() async {
+        if (d.id.isNotEmpty) {
+          final got = await _c.from('communities').update(d.row).eq('id', d.id).select('slug');
+          if (got.isEmpty) throw const ActionFailure('Not allowed');
+          return '${got.first['slug']}';
+        }
+        final slug = ClubDraft.slug(d.name);   // no .select() here: the maker becomes the leader only after the row is in
+        await _c.from('communities').insert({...d.row, 'slug': slug, 'kind': 'club', 'school_id': d.schoolId});
+        return slug;
+      });
+  @override
+  Future<void> setPost(String id, {bool? pinned, bool? locked}) => _try(() async {
+        final got = await _c.from('community_posts').update({'pinned': ?pinned, 'locked': ?locked}).eq('id', id).select('id');
+        if (got.isEmpty) throw const ActionFailure('Not allowed');
+      });
+  @override
+  Future<void> hide(String type, String id, bool hidden, String why) => _try(() async => await _c.rpc('moderate_community', params: {'p_type': type, 'p_id': id, 'p_hidden': hidden, 'p_reason': why.trim()}));
+  @override
   Future<void> reply(String postId, String body) => _try(() async => await _c.from('community_comments').insert({'post_id': postId, 'body': body.trim()}));
   @override
   Future<void> removeReply(String id) => _try(() async => await _c.from('community_comments').delete().eq('id', id));
@@ -288,10 +348,14 @@ class DemoExplore implements ExploreSource {
   DemoExplore(this.who);
   final Profile? Function() who;
 
-  static const _robotics = Club(id: 'club-robotics', slug: 'robotics-club', name: 'Robotics Club', nameAm: 'የሮቦቲክስ ክበብ', description: 'We build small robots and learn to program them.', schoolId: 'demo-school', joinRule: 'open');
-  static const _science = Club(id: 'club-science', slug: 'science-club', name: 'Science Club', nameAm: 'የሳይንስ ክበብ', description: 'Experiments after class, every Wednesday.', schoolId: 'demo-school');
+  static const _first = Club(id: 'club-robotics', slug: 'robotics-club', name: 'Robotics Club', nameAm: 'የሮቦቲክስ ክበብ', description: 'We build small robots and learn to program them.', schoolId: 'demo-school', joinRule: 'open');
+  static const _second = Club(id: 'club-science', slug: 'science-club', name: 'Science Club', nameAm: 'የሳይንስ ክበብ', description: 'Experiments after class, every Wednesday.', schoolId: 'demo-school');
+  late final _clubs = <Club>[_first, _second];
+  /// Leaders made here, beside the club's teachers.
+  final _leads = <String, Set<String>>{};
+  static const _names = {'demo-student': 'Liya Tesfaye', 'demo-teacher': 'Bekele Hailu', 'x1': 'Natnael Kebede', 'x2': 'Ruth Alemu', 'x3': 'Yared Bekele', 'x4': 'Bethel Assefa', 'x5': 'Hermela Tadesse'};
   final _members = <String, Set<String>>{'club-robotics': {'demo-student', 'demo-teacher', 'x1', 'x2', 'x3'}, 'club-science': {'demo-teacher', 'x1', 'x4'}};
-  final _asked = <String>{}, _liked = <String>{};
+  final _asked = <String>{'x5 club-robotics'}, _liked = <String>{};
   final _said = <String, List<(Reply, String)>>{
     'post-question': [(Reply(id: 'r1', body: 'Check the battery first, then turn the motor by hand. If it is stiff, the gear is too tight.', author: 'Bekele Hailu', byStaff: true, at: DateTime.now().subtract(const Duration(hours: 20))), 'demo-teacher')],
     'story-1': [(Reply(id: 'r2', body: 'Clear photos! What did you use for the wheels?', author: 'Natnael K.', at: DateTime.now().subtract(const Duration(days: 1))), 'x1')],
@@ -304,14 +368,15 @@ class DemoExplore implements ExploreSource {
   int _access(Club c) {
     final p = who();
     if (p == null) return 0;
-    if (_members[c.id]!.contains(p.id)) return _teaches(p) ? 3 : 2;
+    if (p.schoolAdmin && c.schoolId.isNotEmpty) return 3;
+    if (_members[c.id]!.contains(p.id)) return _teaches(p) || (_leads[c.id]?.contains(p.id) ?? false) ? 3 : 2;
     return _may(p) ? 1 : 0;
   }
 
   Club _with(Club c) {
     final p = who(), a = _access(c);
     return Club(id: c.id, slug: c.slug, name: c.name, nameAm: c.nameAm, description: c.description, schoolId: c.schoolId, joinRule: c.joinRule, members: _members[c.id]!.length, access: a,
-        role: a == 3 ? 'leader' : a == 2 ? 'member' : '', asked: _asked.contains('${p?.id} ${c.id}'), canJoin: _may(p) && a < 2);
+        role: a == 3 ? 'leader' : a == 2 ? 'member' : '', asked: _asked.contains('${p?.id} ${c.id}'), canJoin: _may(p) && a < 2, visibility: c.visibility);
   }
 
   late final List<ClubPost> _posts = () {
@@ -319,16 +384,16 @@ class DemoExplore implements ExploreSource {
     ClubPost p(Club c, String id, String kind, String title, String body, Duration ago, String author, {bool staff = false, bool pinned = false, DateTime? at, String place = ''}) =>
         ClubPost(id: id, kind: kind, clubId: c.id, club: c.name, slug: c.slug, title: title, body: body, createdAt: now.subtract(ago), author: author, byStaff: staff, pinned: pinned, startsAt: at, endsAt: at?.add(const Duration(hours: 2)), place: place, likes: id.length % 4);
     return [
-      p(_robotics, 'post-event', 'event', 'Robot build afternoon', 'Bring a bottle cap and a small battery if you have one.', const Duration(hours: 5), 'Bekele Hailu', staff: true, at: DateTime(day.year, day.month, day.day, 15), place: 'Physics lab'),
-      p(_robotics, 'post-question', 'question', 'My line follower stops on corners', 'It follows a straight line well, then stops at the first corner. What should I try?', const Duration(days: 1), 'Natnael K.'),
-      p(_robotics, 'post-plan', 'announcement', 'What we build this term', 'First a line follower, then a small arm. Everyone can join, no experience needed.', const Duration(days: 4), 'Bekele Hailu', staff: true, pinned: true),
-      p(_science, 'post-science', 'announcement', 'Wednesday: how soap works', 'We mix oil and water, then find out what soap changes.', const Duration(days: 2), 'Bekele Hailu', staff: true),
+      p(_first, 'post-event', 'event', 'Robot build afternoon', 'Bring a bottle cap and a small battery if you have one.', const Duration(hours: 5), 'Bekele Hailu', staff: true, at: DateTime(day.year, day.month, day.day, 15), place: 'Physics lab'),
+      p(_first, 'post-question', 'question', 'My line follower stops on corners', 'It follows a straight line well, then stops at the first corner. What should I try?', const Duration(days: 1), 'Natnael K.'),
+      p(_first, 'post-plan', 'announcement', 'What we build this term', 'First a line follower, then a small arm. Everyone can join, no experience needed.', const Duration(days: 4), 'Bekele Hailu', staff: true, pinned: true),
+      p(_second, 'post-science', 'announcement', 'Wednesday: how soap works', 'We mix oil and water, then find out what soap changes.', const Duration(days: 2), 'Bekele Hailu', staff: true),
     ];
   }();
 
   ClubPost _seen(ClubPost p) {
-    final c = [_robotics, _science].firstWhere((x) => x.id == p.clubId), on = _liked.contains('${who()?.id} ${p.id}');
-    return ClubPost(id: p.id, kind: p.kind, clubId: p.clubId, club: p.club, slug: p.slug, title: p.title, body: p.body, startsAt: p.startsAt, endsAt: p.endsAt, place: p.place, pinned: p.pinned, createdAt: p.createdAt,
+    final c = _clubs.firstWhere((x) => x.id == p.clubId), on = _liked.contains('${who()?.id} ${p.id}'), now = _state[p.id] ?? (p.pinned, false, false);
+    return ClubPost(id: p.id, kind: p.kind, clubId: p.clubId, club: p.club, slug: p.slug, title: p.title, body: p.body, startsAt: p.startsAt, endsAt: p.endsAt, place: p.place, pinned: now.$1, locked: now.$2, hidden: now.$3, createdAt: p.createdAt,
         author: p.author, byStaff: p.byStaff, mine: _wrote[p.id] == who()?.id && who() != null, likes: p.likes + (on ? 1 : 0), liked: on, replies: _access(c) >= 2 ? (_said[p.id]?.length ?? 0) : 0, access: _access(c));
   }
 
@@ -337,7 +402,7 @@ class DemoExplore implements ExploreSource {
 
   @override
   Future<void> write(String clubId, PostDraft post) async {
-    final p = _need(), c = [_robotics, _science].firstWhere((x) => x.id == clubId), a = _access(c);
+    final p = _need(), c = _clubs.firstWhere((x) => x.id == clubId), a = _access(c);
     if (a < 2) throw const ActionFailure('Join the club to post in it');
     if (a < 3 && PostDraft.forLeaders(post.kind)) throw const ActionFailure('Only the club\'s leaders can post announcements and events');
     if (_contact.hasMatch('${post.title} ${post.body} ${post.place}')) throw const ActionFailure('Please do not share phone numbers or email addresses here');
@@ -347,6 +412,64 @@ class DemoExplore implements ExploreSource {
         author: p.fullName, byStaff: p.role == 'teacher'));
   }
 
+  final _state = <String, (bool pinned, bool locked, bool hidden)>{};
+  final _hiddenReplies = <String>{};
+  Club _lead(String clubId) {
+    final c = _clubs.firstWhere((x) => x.id == clubId);
+    if (_access(c) < 3) throw const ActionFailure('Only the club\'s leaders can do this');
+    return c;
+  }
+
+  bool _isLead(String clubId, String id) => id == 'demo-teacher' || (_leads[clubId]?.contains(id) ?? false);
+  @override
+  Future<List<ClubPerson>> people(String clubId) async {
+    if (_access(_clubs.firstWhere((x) => x.id == clubId)) < 3) return const [];
+    ClubPerson one(String id, bool asked) => ClubPerson(id: id, name: _names[id] ?? 'Demo person', grade: id == 'demo-teacher' ? '' : '11A', account: id == 'demo-teacher' ? 'teacher' : 'student', leads: !asked && _isLead(clubId, id), asked: asked);
+    return [
+      for (final a in _asked) if (a.endsWith(' $clubId')) one(a.split(' ').first, true),
+      ...([for (final id in _members[clubId]!) one(id, false)]..sort((a, b) => a.leads != b.leads ? (a.leads ? -1 : 1) : a.name.compareTo(b.name))),
+    ];
+  }
+
+  @override
+  Future<void> setPerson(String clubId, String userId, String action) async {
+    _lead(clubId);
+    if (action == 'accept' || action == 'decline') {
+      if (!_asked.remove('$userId $clubId')) throw const ActionFailure('That request is no longer open');
+      if (action == 'accept') _members[clubId]!.add(userId);
+      return;
+    }
+    final leaders = [for (final id in _members[clubId]!) if (_isLead(clubId, id)) id];
+    if (action != 'leader' && leaders.length == 1 && leaders.single == userId) throw const ActionFailure('A club needs a leader. Make someone else a leader first.');
+    action == 'leader' ? (_leads[clubId] ??= {}).add(userId) : _leads[clubId]?.remove(userId);
+    if (action == 'remove') _members[clubId]!.remove(userId);
+  }
+
+  @override
+  Future<String> saveClub(ClubDraft d) async {
+    final p = _need(), i = _clubs.indexWhere((x) => x.id == d.id);
+    if (i >= 0) { _lead(d.id); } else if (!p.schoolAdmin) { throw const ActionFailure('Only a school\'s admins can make a club'); }
+    final slug = i >= 0 ? _clubs[i].slug : ClubDraft.slug(d.name), id = i >= 0 ? d.id : 'club-$slug';
+    final c = Club(id: id, slug: slug, name: d.name.trim(), nameAm: d.nameAm.trim(), description: d.description.trim(), schoolId: i >= 0 ? _clubs[i].schoolId : d.schoolId, joinRule: d.joinRule, visibility: d.visibility);
+    if (i >= 0) { _clubs[i] = c; } else { _clubs.add(c); _members[id] = {p.id}; _leads[id] = {p.id}; }
+    return slug;
+  }
+
+  @override
+  Future<void> setPost(String id, {bool? pinned, bool? locked}) async {
+    final p = _posts.firstWhere((x) => x.id == id), was = _state[id] ?? (p.pinned, false, false);
+    _lead(p.clubId);
+    _state[id] = (pinned ?? was.$1, locked ?? was.$2, was.$3);
+  }
+
+  @override
+  Future<void> hide(String type, String id, bool hidden, String why) async {
+    if (type == 'community_comment') { hidden ? _hiddenReplies.add(id) : _hiddenReplies.remove(id); return; }
+    final p = _posts.firstWhere((x) => x.id == id), was = _state[id] ?? (p.pinned, false, false);
+    _lead(p.clubId);
+    _state[id] = (was.$1, was.$2, hidden);
+  }
+
   @override
   Future<void> removePost(String id) async {
     final p = (await post(id)) ?? (throw const ActionFailure('Not allowed'));
@@ -354,10 +477,10 @@ class DemoExplore implements ExploreSource {
     _posts.removeWhere((x) => x.id == id);
   }
 
-  bool _reads(ClubPost p) => p.access >= 2 || (p.access == 1 && const {'announcement', 'event'}.contains(p.kind));
+  bool _reads(ClubPost p) => p.hidden ? p.access == 3 || p.mine : p.access >= 2 || (p.access == 1 && const {'announcement', 'event'}.contains(p.kind));
 
   @override
-  Future<List<Club>> clubs() async => [_with(_robotics), _with(_science)];
+  Future<List<Club>> clubs() async => [for (final c in _clubs) _with(c)];
   @override
   Future<Club?> club(String slug) async => (await clubs()).where((c) => c.slug == slug).firstOrNull;
   @override
@@ -373,15 +496,18 @@ class DemoExplore implements ExploreSource {
   @override
   Future<ClubPost?> post(String id) async => _posts.map(_seen).where((p) => p.id == id && _reads(p)).firstOrNull;
 
-  List<Reply> _heard(String id) => [for (final (r, by) in _said[id] ?? const <(Reply, String)>[]) Reply(id: r.id, body: r.body, author: r.author, at: r.at, byStaff: r.byStaff, mine: by == who()?.id)];
+  List<Reply> _heard(String id) => [for (final (r, by) in _said[id] ?? const <(Reply, String)>[]) Reply(id: r.id, body: r.body, author: r.author, at: r.at, byStaff: r.byStaff, mine: by == who()?.id, hidden: _hiddenReplies.contains(r.id))];
   @override
-  Future<List<Reply>> replies(String postId) async => ((await post(postId))?.access ?? 0) < 2 ? [] : _heard(postId);
+  Future<List<Reply>> replies(String postId) async {
+    final a = (await post(postId))?.access ?? 0;
+    return a < 2 ? [] : [for (final r in _heard(postId)) if (!r.hidden || a == 3 || r.mine) r];
+  }
 
   @override
   Future<String> join(String clubId) async {
     final p = _need();
     if (!_may(p)) throw const ActionFailure('This club is only for people of its school');
-    if (clubId == _robotics.id) { _members[clubId]!.add(p.id); return 'member'; }
+    if (_clubs.firstWhere((c) => c.id == clubId).joinRule == 'open') { _members[clubId]!.add(p.id); return 'member'; }
     _asked.add('${p.id} $clubId');
     return 'asked';
   }

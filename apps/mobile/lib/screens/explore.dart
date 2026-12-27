@@ -6,6 +6,7 @@ import '../explore_data.dart';
 import '../models.dart' show pictureBytes;
 import '../schools.dart' show plainWriting;
 import '../state.dart';
+import 'club_run.dart';
 import 'parts.dart';
 import 'notices.dart' show ago;
 import 'photos.dart' show pickCover, pictureUrl;
@@ -164,6 +165,27 @@ class _PostCardState extends State<PostCard> {
     if (await widget.doors.post(context, _p.id)) widget.onGone?.call();
   }
 
+  /// A leader pins or hides a post, or closes its replies; then the post is read again, as the database has it now.
+  Future<void> _lead(String what) async {
+    final p = _p, src = widget.doors.source, s = widget.doors.state;
+    String? why;
+    if (what == 'hide' && !p.hidden) {
+      why = await askWhy(context, s);
+      if (why == null) return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = true);
+    try {
+      await switch (what) { 'pin' => src.setPost(p.id, pinned: !p.pinned), 'lock' => src.setPost(p.id, locked: !p.locked), _ => src.hide('community_post', p.id, !p.hidden, why ?? '') };
+      final now = await src.post(p.id);
+      if (mounted) setState(() => _p = now ?? p);
+    } catch (e) {
+      if (mounted) toast(context, failText(s, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _like() async {
     if (_busy) return;
     final before = _p;
@@ -198,6 +220,14 @@ class _PostCardState extends State<PostCard> {
                 Text(by, style: quiet),
                 if (p.isEvent) Text([_when(p), if (p.place.isNotEmpty) p.place].join('\n'), style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
               ])),
+              if (p.access == 3) PopupMenuButton<String>(
+                key: Key('lead-${p.id}'), tooltip: s.t('crPostMenu'), enabled: !_busy, onSelected: _lead,
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'pin', child: Text(s.t(p.pinned ? 'crUnpin' : 'crPin'))),
+                  PopupMenuItem(value: 'lock', child: Text(s.t(p.locked ? 'crUnlock' : 'crLock'))),
+                  PopupMenuItem(value: 'hide', child: Text(s.t(p.hidden ? 'crShow' : 'crHide'))),
+                ],
+              ),
               if (signed && !p.mine) _ReportButton(doors: widget.doors, what: ReportAbout(type: 'community_post', id: p.id, label: p.title.isEmpty ? p.body : p.title, link: '#community/${p.slug}/${p.id}')),
             ]),
             Padding(
@@ -265,6 +295,18 @@ class _ClubsState extends State<_Clubs> with AutomaticKeepAliveClientMixin {
           if (all.isEmpty) _Empty(s.t('exNoClubs')),
           if (mine.isNotEmpty) head('exYourClubs'),
           for (final c in mine) _ClubCard(doors: widget.doors, club: c, again: again),
+          if (me?.schoolAdmin == true) Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: OutlinedButton.icon(
+              key: const Key('club-new'), icon: const Icon(Icons.add), label: Text(s.t('crNew')),
+              onPressed: () async {
+                final slug = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => ClubForm(doors: widget.doors, schoolId: me!.schoolId)));
+                if (slug == null) return;
+                await again();
+                if (context.mounted) await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ClubPage(doors: widget.doors, slug: slug)));
+              },
+            )),
+          ),
           if (rest.isNotEmpty) head(mine.isEmpty ? 'ex_clubs' : 'exOtherClubs'),
           for (final c in rest) _ClubCard(doors: widget.doors, club: c, again: again),
         ]);
@@ -374,8 +416,8 @@ class _ClubPageState extends State<ClubPage> {
                 FilledButton(key: const Key('club-join'), onPressed: _busy ? null : () => _do(() async => s.t(await widget.doors.source.join(c.id) == 'member' ? 'exWelcome' : 'exWillAnswer'), again),
                     child: Text(s.t(c.joinRule == 'open' ? 'join' : 'exAsk'))),
               if (c.access >= 2) OutlinedButton.icon(key: const Key('club-write'), onPressed: () async { if (await writeInClub(context, widget.doors, c)) again(); }, icon: const Icon(Icons.edit_outlined), label: Text(s.t('exWrite'))),
-              // its people, name and rules are run on the website
-              if (c.access == 3) TextButton(key: const Key('club-run'), onPressed: () => widget.doors.openSite('#community/${c.slug}', _clubName(s, c)), child: Text(s.t('exRun'))),
+              if (c.access == 3) TextButton.icon(key: const Key('club-run'), icon: const Icon(Icons.manage_accounts_outlined), label: Text(s.t('exRun')),
+                  onPressed: () async { await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ClubRunPage(doors: widget.doors, club: c))); await again(); }),
             ]),
             const SizedBox(height: 16),
             if (posts.isEmpty) _Empty(s.t('exNoClubPosts')) else PostList(key: ValueKey(Object.hashAll(posts)), doors: widget.doors, first: posts, clubId: c.id),
@@ -522,6 +564,7 @@ class PostPage extends StatelessWidget {
             )),
             if (p.access >= 2) _Answers(
               doors: doors, replies: replies, type: 'community_comment', link: '#community/${p.slug}/${p.id}', again: again, closed: p.locked && p.access < 3 ? s.t('exClosed') : null,
+              hide: p.access == 3 ? (r, why) => doors.source.hide('community_comment', r.id, !r.hidden, why) : null,
               send: p.canReply ? (t) => doors.source.reply(p.id, t) : null, remove: doors.source.removeReply, limit: 2000,
             ) else Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.t('exJoinToReply'))),
           ]);
@@ -532,7 +575,9 @@ class PostPage extends StatelessWidget {
 }
 
 class _Answers extends StatefulWidget {
-  const _Answers({required this.doors, required this.replies, required this.type, required this.link, required this.again, required this.remove, required this.limit, this.send, this.closed});
+  const _Answers({required this.doors, required this.replies, required this.type, required this.link, required this.again, required this.remove, required this.limit, this.send, this.closed, this.hide});
+  /// Only for the club's leaders.
+  final Future<void> Function(Reply r, String why)? hide;
   final ExploreDoors doors;
   final List<Reply> replies;
   final String type, link;
@@ -568,6 +613,17 @@ class _AnswersState extends State<_Answers> {
     }
   }
 
+  Future<void> _hide(Reply r) async {
+    final why = r.hidden ? '' : await askWhy(context, _s);
+    if (why == null) return;
+    try {
+      await widget.hide!(r, why);
+      await widget.again();
+    } catch (e) {
+      if (mounted) toast(context, failText(_s, e));
+    }
+  }
+
   Future<void> _remove(Reply r) async {
     if (!await _sure(context, _s, _s.t('exRemoveAsk'), _s.t('exRemove'))) return;
     try {
@@ -592,6 +648,7 @@ class _AnswersState extends State<_Answers> {
               Text([r.author, if (r.byStaff) s.t('roleTeacher'), ago(s, r.at, now), if (r.hidden) s.t('exHidden')].where((x) => x.isNotEmpty).join(', '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               Text(r.body, style: tt.bodyMedium?.copyWith(height: 1.4)),
             ]))),
+            if (widget.hide != null) IconButton(key: Key('hide-${r.id}'), tooltip: s.t(r.hidden ? 'crShow' : 'crHide'), onPressed: () => _hide(r), icon: Icon(r.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined)),
             if (r.mine) IconButton(key: Key('remove-${r.id}'), tooltip: s.t('exRemove'), onPressed: () => _remove(r), icon: const Icon(Icons.delete_outline))
             else if (s.user != null) _ReportButton(doors: widget.doors, what: ReportAbout(type: widget.type, id: r.id, label: r.body, link: widget.link)),
           ]),

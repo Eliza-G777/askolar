@@ -74,10 +74,11 @@ void main() {
 
   ExploreDoors doors() => ExploreDoors(state: state, source: source, openSite: (r, _) => web.add(r), onSignIn: () => web.add('sign-in'));
 
-  Future<void> open(WidgetTester t, {bool signedIn = true, Lang lang = Lang.en, Widget Function()? page}) async {
+  Future<void> open(WidgetTester t, {bool signedIn = true, Lang lang = Lang.en, Widget Function()? page, Profile? who}) async {
     SharedPreferences.setMockInitialValues(signedIn ? {'demoUser': 'demo.liya'} : {});
     final prefs = await SharedPreferences.getInstance();
     state = AppState(DemoAuth(prefs), prefs);
+    if (who != null) state.user = who;
     source = _Flaky(() => state.user);
     web = [];
     await state.setLang(lang);
@@ -277,6 +278,93 @@ void main() {
     final other = (await source.stories()).firstWhere((x) => !x.mine);
     await expectLater(source.saveStory(StoryDraft(id: other.id, title: 'Mine now', body: 'x')), throwsA(isA<ActionFailure>()));
     expect(web, isEmpty);
+  });
+
+  testWidgets('a leader says yes to a request, makes a member a leader, and changes the club\'s name', (t) async {
+    await open(t, page: () => ClubPage(doors: doors(), slug: 'robotics-club'), who: DemoAuth.find('demo.bekele'));
+    await t.tap(find.byKey(const Key('club-run')));
+    await t.pumpAndSettle();
+    expect(web, isEmpty);
+    expect(find.text('Asked to join (1)'), findsOneWidget);
+    await t.tap(find.byKey(const Key('accept-x5')));
+    await t.pumpAndSettle();
+    expect(find.text('Nobody is waiting.'), findsOneWidget);
+    Future<void> choose(String who, String what) async {
+      await t.ensureVisible(find.byKey(Key('person-$who')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(Key('person-$who')));
+      await t.pumpAndSettle();
+      await t.tap(find.text(what));
+      await t.pumpAndSettle();
+    }
+    await choose('demo-teacher', 'Stop leading');   // the only leader cannot stop
+    expect(find.text('A club needs a leader. Make someone else a leader first.'), findsOneWidget);
+    await choose('x5', 'Make a leader');
+    expect((await source.people('club-robotics')).where((p) => p.leads).map((p) => p.id), containsAll(['x5', 'demo-teacher']));
+    await choose('x5', 'Remove from the club');
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await t.pumpAndSettle();
+    expect((await source.people('club-robotics')).any((p) => p.id == 'x5'), isFalse);
+    await t.ensureVisible(find.byKey(const Key('club-settings')));
+    await t.tap(find.byKey(const Key('club-settings')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('cr-name')), ' ');
+    await t.ensureVisible(find.byKey(const Key('cr-save')));
+    await t.tap(find.byKey(const Key('cr-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('cr-error')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('cr-name')), 'Robot Makers');
+    await t.ensureVisible(find.byKey(const Key('cr-save')));
+    await t.tap(find.byKey(const Key('cr-save')));
+    await t.pumpAndSettle();
+    expect(find.text('Robot Makers'), findsWidgets);   // back on the club's page, with its new name
+  });
+
+  testWidgets('a leader pins a post, hides it with a reason, and hides a reply; a member then sees neither', (t) async {
+    final teacher = DemoAuth.find('demo.bekele');
+    await open(t, page: () => ClubPage(doors: doors(), slug: 'robotics-club'), who: teacher);
+    Future<void> choose(String what) async {
+      final menu = find.byKey(const Key('lead-post-question'));
+      await t.ensureVisible(menu);
+      await t.pumpAndSettle();
+      await t.tap(menu);
+      await t.pumpAndSettle();
+      await t.tap(find.text(what));
+      await t.pumpAndSettle();
+    }
+    await choose('Pin to the top');
+    expect((await source.post('post-question'))!.pinned, isTrue);
+    await source.hide('community_comment', 'r1', true, '');
+    await choose('Hide');
+    await t.enterText(find.byKey(const Key('hide-why')), 'Please ask kindly.');
+    await t.tap(find.byKey(const Key('hide-yes')));
+    await t.pumpAndSettle();
+    expect((await source.post('post-question'))!.hidden, isTrue);
+    state.user = _liya;
+    expect(await source.post('post-question'), isNull);
+    state.user = teacher;
+    await choose('Show again');
+    state.user = _liya;
+    expect(await source.replies('post-question'), isEmpty);
+    expect((await source.post('post-question'))!.access, 2);
+    await expectLater(source.setPost('post-question', pinned: false), throwsA(isA<ActionFailure>()));
+    expect(await source.people('club-robotics'), isEmpty);
+  });
+
+  testWidgets('a school admin makes a club and leads it; its address is made from its name', (t) async {
+    expect(ClubDraft.slug('  Green Earth! Club '), matches(r'^green-earth-club-[a-z0-9]{4}$'));
+    expect(ClubDraft.slug('የሳይንስ ክበብ'), matches(r'^club-[a-z0-9]{4}$'));
+    await open(t, who: DemoAuth.find('demo.almaz'));
+    await t.tap(find.text('Clubs'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('club-new')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('cr-name')), 'Green Earth');
+    await t.ensureVisible(find.byKey(const Key('cr-save')));
+    await t.tap(find.byKey(const Key('cr-save')));
+    await t.pumpAndSettle();
+    expect(find.text('Green Earth'), findsWidgets);
+    expect(find.byKey(const Key('club-run')), findsOneWidget);
   });
 
   testWidgets('something wrong is reported to the teachers', (t) async {
