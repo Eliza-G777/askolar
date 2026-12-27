@@ -75,7 +75,7 @@ const pack = l => !PACKS[l] ? Promise.resolve(true) : new Promise(done => {
 });
 // then the everyday words of the pages (site-words.js), which only fill what the list does not have
 const load = l => { words(l); return l === 'en' || loaded[l] ? null : fetching[l] || (fetching[l] = pack(l).then(ok => ok && STEM.loadScript('assets/js/lang/site-words.js')
-  .then(() => { STEM.siteWords(l); loaded[l] = true; return true; }, () => true)).then(ok => { delete fetching[l]; return ok; })); };
+  .then(() => { if (STEM.siteWords) STEM.siteWords(l); loaded[l] = true; return true; }, () => true)).then(ok => { delete fetching[l]; return ok; })); };
 const show = () => {
   if (lang !== 'en') { obs.disconnect(); walk(document.body); obs.observe(document.body, { childList: true, subtree: true }); }
   paintButtons();
