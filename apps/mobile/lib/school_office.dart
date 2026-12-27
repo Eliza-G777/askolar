@@ -68,8 +68,8 @@ class SchoolCounts {
 }
 
 class SchoolClass {
-  const SchoolClass({required this.name, required this.code, this.teacher = '', this.archived = false});
-  final String name, code, teacher;
+  const SchoolClass({this.id = '', required this.name, required this.code, this.teacher = '', this.archived = false});
+  final String id, name, code, teacher;
   final bool archived;
 }
 
@@ -259,9 +259,9 @@ class LiveOffice implements SchoolOffice {
   Future<void> letTeachersAsk(String schoolId, bool on) => _changed(() => _c.from('schools').update({'teacher_requests': on}).eq('id', schoolId).select('id'));
   @override
   Future<List<SchoolClass>> classes(String schoolId) => _try(() async {
-        final rows = await _c.from('classes').select('name,code,owner_id,archived').eq('school_id', schoolId).order('name', ascending: true).limit(500);
+        final rows = await _c.from('classes').select('id,name,code,owner_id,archived').eq('school_id', schoolId).order('name', ascending: true).limit(500);
         final names = {for (final p in await people(schoolId)) p.id: p.name};
-        return [for (final r in rows) SchoolClass(name: _s(r['name']), code: _s(r['code']), teacher: names['${r['owner_id']}'] ?? '', archived: r['archived'] == true)];
+        return [for (final r in rows) SchoolClass(id: _s(r['id']), name: _s(r['name']), code: _s(r['code']), teacher: names['${r['owner_id']}'] ?? '', archived: r['archived'] == true)];
       });
 
   @override
@@ -412,7 +412,7 @@ class DemoOffice implements SchoolOffice {
   @override
   Future<void> letTeachersAsk(String schoolId, bool on) async => _school = _copy(_school, ask: on);
   @override
-  Future<List<SchoolClass>> classes(String schoolId) async => const [SchoolClass(name: 'Grade 11 chemistry', code: 'DEMO11', teacher: 'Bekele Hailu'), SchoolClass(name: 'Grade 9 maths group', code: 'DEMO09', teacher: 'Almaz Girma')];
+  Future<List<SchoolClass>> classes(String schoolId) async => const [SchoolClass(id: 'c1', name: 'Grade 11 physics lab group', code: 'PHYS11', teacher: 'Bekele Hailu'), SchoolClass(id: 'c2', name: 'Grade 11 mathematics', code: 'MATH11', teacher: 'Bekele Hailu')];
   @override
   Future<void> changeMember(String userId, String action) async {
     if (action != 'admin' && !(await people('')).any((p) => p.admin && p.id != userId)) throw const ActionFailure('A school needs at least one admin. Make someone else an admin first.');

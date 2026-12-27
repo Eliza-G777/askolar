@@ -680,6 +680,11 @@ class _ReportButton extends StatelessWidget {
       );
 }
 
+/// The sheet that tells a teacher what is wrong with something somebody wrote.
+void showReport(BuildContext context, ExploreDoors doors, ReportAbout what) => showModalBottomSheet<void>(
+    context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
+    builder: (_) => _ReportSheet(doors: doors, what: what, onSent: () => toast(context, doors.state.t('exReportSent'))));
+
 class _ReportSheet extends StatefulWidget {
   const _ReportSheet({required this.doors, required this.what, required this.onSent});
   final ExploreDoors doors;

@@ -1,11 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../brand.dart';
+import '../classroom.dart';
+import '../config.dart';
 import '../models.dart';
 import '../school_office.dart';
 import '../schools.dart';
 import '../services.dart';
+import '../share.dart' show shareUrlFor;
 import '../state.dart';
 import 'learn.dart' show EmptyNote, ReportSheet, SchoolEventCard;
 import 'photos.dart' show pickCover, pictureUrl;
@@ -14,6 +18,7 @@ import 'parts.dart';
 import 'schools.dart' show SchoolCrest;
 import 'sessions.dart' show shortDate;
 
+part 'class_page.dart';
 part 'gradebook.dart';
 
 /// What the school's pages need.
@@ -849,7 +854,10 @@ class ClassesPage extends StatelessWidget {
           for (final c in list)
             Card(
               margin: const EdgeInsets.only(bottom: 8),
+              clipBehavior: Clip.antiAlias,
               child: ListTile(
+                key: Key('class-${c.id}'),
+                onTap: c.id.isEmpty ? null : () => doors.openLink('#class-${c.id}'),
                 title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text([if (c.teacher.isNotEmpty) c.teacher, if (c.code.isNotEmpty) '${s.t('soCode')} ${c.code}', if (c.archived) s.t('soArchived')].join(' · ')),
                 trailing: c.code.isEmpty ? null : IconButton(tooltip: s.t('copyCode'), icon: const Icon(Icons.copy), onPressed: () async { await Clipboard.setData(ClipboardData(text: c.code)); if (context.mounted) toast(context, s.t('copied')); }),

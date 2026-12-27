@@ -11,17 +11,21 @@ import 'photos.dart';
 import 'learn.dart' show EmptyNote, percentColor;
 import 'roll.dart';
 import 'sessions.dart' show shortDate;
+import 'school_office.dart' show ClassDoors;
 
 String _when(DateTime? d) => d == null ? '' : shortDate(d);
 
 /// The teacher's dashboard: classes, work waiting for a mark, and how the latest exams went.
 /// With [markingOnly] it is the Marking place: just what waits for a mark, and the website for the rest.
 class TeacherTab extends StatefulWidget {
-  const TeacherTab({super.key, required this.state, required this.live, required this.demo, this.onToMark, this.changed, this.markingOnly = false, this.openSite});
+  const TeacherTab({super.key, required this.state, required this.live, required this.demo, this.onToMark, this.changed, this.markingOnly = false, this.openSite, this.classes});
   final AppState state;
   final TeacherSource live;
   final TeacherSource demo;
   final bool markingOnly;
+
+  /// Opens a class, and makes new ones.
+  final ClassDoors? classes;
 
   /// Told when a mark was saved, so Classes and Marking both read again.
   final ValueNotifier<int>? changed;
@@ -241,7 +245,13 @@ class _TeacherTabState extends State<TeacherTab> {
               ],
               ...waiting,
               _Title(s.t('myClasses')),
-              if (d.classes.isEmpty) EmptyNote(s.t('teachNoClasses')) else for (final c in d.classes) _ClassCard(state: s, c: c),
+              if (widget.classes != null) Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: OutlinedButton.icon(
+                  key: const Key('class-new'), icon: const Icon(Icons.add), label: Text(s.t('clNew')),
+                  onPressed: () async { final id = await widget.classes!.edit(context, null); if (id != null && context.mounted) widget.classes!.open(context, id); }),
+              ),
+              if (d.classes.isEmpty) EmptyNote(s.t('teachNoClasses')) else for (final c in d.classes) _ClassCard(state: s, c: c, onTap: widget.classes == null ? null : () => widget.classes!.open(context, c.id)),
               _Title(s.t('recentExams')),
               if (d.recent.isEmpty)
                 EmptyNote(s.t('teachNoAttempts'))
@@ -275,7 +285,8 @@ class _Title extends StatelessWidget {
 }
 
 class _ClassCard extends StatelessWidget {
-  const _ClassCard({required this.state, required this.c});
+  const _ClassCard({required this.state, required this.c, this.onTap});
+  final VoidCallback? onTap;
   final AppState state;
   final TeachClass c;
   @override
@@ -283,7 +294,8 @@ class _ClassCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(key: Key('teach-class-${c.id}'), onTap: onTap, child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
         child: Row(children: [
           Container(width: 44, height: 44, decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.groups_2_outlined, color: cs.primary)),
@@ -303,7 +315,7 @@ class _ClassCard extends StatelessWidget {
               },
             ),
         ]),
-      ),
+      )),
     );
   }
 }

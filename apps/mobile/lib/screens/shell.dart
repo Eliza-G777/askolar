@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bar.dart';
 import '../brand.dart';
+import '../classroom.dart' show classroom;
 import '../config.dart';
 import '../explore_data.dart';
 import '../handoff.dart';
@@ -277,7 +278,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
-        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees());
+        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees(),
+        openClass: (id) => _openLink('#class-$id'));
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 
@@ -311,6 +313,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   );
   void _openTeaching() => _pushTutors(TeachingCoursesPage(state: widget.state, market: _market, openSite: _openPage));
 
+  ClassDoors get _classes => ClassDoors(state: widget.state, source: classroom(() => widget.state.user), openLink: _openLink, changed: () => _teachingChanged.value++,
+      report: (c, x) => showReport(c, _exploreDoors, ReportAbout(type: 'post_comment', id: x.id, label: x.body, link: '#classes')));
   SchoolDoors get _school => SchoolDoors(state: widget.state, office: _office, schoolId: schoolOf(widget.state.user), board: AppConfig.live ? _liveBoard : _demoBoard,
       openLink: _openLink, openPublic: _openSchools,
       openRoll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RollPage(state: widget.state, source: AppConfig.live ? _liveTeacher : _demoTeacher))));
@@ -483,6 +487,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // a parent's own place; anyone else's My school
         _openMySchool();
       case 'my-school': _openMySchool(l.args['place'] ?? '');
+      case 'class-room':
+        // members and the school's staff; a visitor logs in first
+        if (widget.state.user == null && AppConfig.live) { toRoot(); _goKey('account'); return; }
+        _classes.open(context, l.args['id'] ?? '');
       case 'gradebook':
         if (!_marks) return _openPage(l.hash, title.isEmpty ? widget.state.t('gbTitlePage') : title);
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GradebookPage(state: widget.state, book: markBook())));
@@ -590,7 +598,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return SchoolTab(state: s, live: _liveFamily, demo: _demoFamily, openSite: _openPage, openLink: _openLink);
       case BarKind.classes:
-        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, classes: _classes, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.marking:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openLink, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });

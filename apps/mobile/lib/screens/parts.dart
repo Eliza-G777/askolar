@@ -28,10 +28,13 @@ Future<bool> askFirst(BuildContext context, AppState s, {required String title, 
 
 /// Loads something, and shows waiting, trouble, "gone" or the page.
 class Loaded<T> extends StatefulWidget {
-  const Loaded({super.key, required this.state, required this.load, required this.builder});
+  const Loaded({super.key, required this.state, required this.load, required this.builder, this.frame});
   final AppState state;
   final Future<T> Function() load;
   final Widget Function(BuildContext, T, Future<void> Function() again) builder;
+
+  /// For a page whose top bar needs what was loaded: it builds its own Scaffold, and this one stands around the waiting and the trouble.
+  final Widget Function(Widget body)? frame;
   @override
   State<Loaded<T>> createState() => _LoadedState<T>();
 }
@@ -45,15 +48,16 @@ class _LoadedState<T> extends State<Loaded<T>> {
   }
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-        onRefresh: _again,
-        child: FutureBuilder<T>(
-          future: _data,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done && !snap.hasData) return const Loading();
-            if (snap.hasError) return ListView(children: [LoadError(text: failText(widget.state, snap.error!), again: widget.state.t('retry'), onRetry: _again)]);
-            return widget.builder(context, snap.data as T, _again);
-          },
-        ),
-      );
+  Widget build(BuildContext context) {
+    final frame = widget.frame ?? (Widget w) => w;
+    final page = FutureBuilder<T>(
+      future: _data,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done && !snap.hasData) return frame(const Loading());
+        if (snap.hasError) return frame(ListView(children: [LoadError(text: failText(widget.state, snap.error!), again: widget.state.t('retry'), onRetry: _again)]));
+        return widget.builder(context, snap.data as T, _again);
+      },
+    );
+    return widget.frame != null ? page : RefreshIndicator(onRefresh: _again, child: page);
+  }
 }

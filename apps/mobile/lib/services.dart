@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'classroom.dart' show sampleClassesMade;
 import 'config.dart';
 import 'handoff.dart';
 import 'models.dart';
@@ -1841,9 +1842,10 @@ class DemoTeacher implements TeacherSource {
         teams: _teams,
         questions: List.of(_questions),
         judging: const [JudgingComp(id: 'demo-judging', title: 'Demo Physics Lab Round')],
-        classes: const [
-          TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
-          TeachClass(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11', code: 'MATH11', students: 31),
+        classes: [
+          for (final c in sampleClassesMade()) TeachClass(id: c.id, name: c.name, subject: c.subject, grade: c.grade.replaceAll('Grade ', ''), code: c.code),
+          const TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
+          const TeachClass(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11', code: 'MATH11', students: 31),
         ],
         toMark: List.of(_todo),
         publishedExams: 3,
