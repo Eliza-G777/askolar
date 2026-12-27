@@ -76,7 +76,7 @@ const editorTools = async (box, l, cid) => {
     ${cid !== 'new' ? `<label class="check"><input type="checkbox" class="stshare" ${shared ? 'checked' : ''}> Let other tutors and teachers reuse this course <small class="muted">(they can add it to their lectures; they cannot change it)</small></label>` : ''}
     <div class="stdinfo"></div></fieldset>`;
   const info = box.querySelector('.stdinfo'), refresh = () => lessonExtras(info, { lid: l.id, cid, edit: true, title: l.title });
-  box.querySelector('.strecord').onclick = () => STEM.recorder && STEM.recorder.start({ lessonId: l.id, title: l.title, onsaved: refresh });
+  box.querySelector('.strecord').onclick = () => STEM.record({ lessonId: l.id, title: l.title, onsaved: refresh });
   box.querySelector('.stupload').onclick = () => pick({ lessonId: l.id }, refresh); box.querySelector('.stlib').onclick = () => libraryDialog(l.id, refresh);
   box.querySelector('.stprev').onchange = e => act(async () => { await store().setFreePreview(l.id, e.target.checked); l.free_preview = e.target.checked; }, e.target.checked ? 'This lecture is the free preview' : 'The free preview is off');
   const sh = box.querySelector('.stshare'); if (sh) sh.onchange = e => act(() => store().setCourseShared(cid, e.target.checked), e.target.checked ? 'Others can reuse this course' : 'Others can no longer add this course');
@@ -94,7 +94,7 @@ STEM.appPages.tutors.studio = async el => {
       `<p class="note">${ico('shield')} Class recordings are only for that course's students and their parents, and are deleted after 30 days. To keep a lesson, record it alone, add it to a lecture and publish it.</p>
       ${files.length ? `<ul class="stfiles">${files.map(f => fileRow(f, `${f.kind === 'class' ? '' : `<button type="button" class="btn ghost sm stpub">${f.published ? 'Unpublish' : 'Publish'}</button>`}${f.kind === 'intro' ? '<button type="button" class="btn ghost sm stintro">Use as my introduction</button>' : ''}<button type="button" class="btn ghost sm stdel">Delete</button>`)).join('')}</ul>` : D.empty('No recordings or files yet. Record your first lesson, or add a video or PDF.')}`;
     wirePlay(el, files);
-    el.querySelector('.strecord').onclick = () => STEM.recorder && STEM.recorder.start({ onsaved: draw }); el.querySelector('.stupload').onclick = () => pick({}, draw);
+    el.querySelector('.strecord').onclick = () => STEM.record({ onsaved: draw }); el.querySelector('.stupload').onclick = () => pick({}, draw);
     el.querySelectorAll('.stfile').forEach(li => { const f = files.find(x => x.id === li.dataset.id), b = s => li.querySelector(s);
       if (b('.stpub')) b('.stpub').onclick = () => act(() => store().setFilePublished(f.id, !f.published), f.published ? 'Unpublished' : 'Published', draw);
       if (b('.stintro')) b('.stintro').onclick = () => act(() => store().setTutorIntro(f.id), 'This is your introduction video now', draw);
@@ -130,5 +130,7 @@ STEM.pages.unshift({ name: 'poster-tutor', match: r => { const m = /^poster\/tut
     el.querySelector('#posterPrint').onclick = () => window.print();
   } });
 
+// the recorder (recorder.js) is fetched when someone presses Record
+STEM.record = o => STEM.loadScript('assets/js/space/recorder.js').then(() => STEM.recorder.start(o)).catch(() => ui.toast('The recorder could not load. Check the internet and try again.', 'bad'));
 STEM.studio = { lessonExtras, editorTools, front, library: libraryDialog, play };
 })();

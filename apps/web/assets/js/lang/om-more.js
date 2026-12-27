@@ -50,4 +50,31 @@ Object.assign(STEM.i18n.dicts.om, {
 Object.assign(STEM.i18n.dicts.om, {
   'Display': 'Agarsiisa', 'Save data': 'Daataa qusadhu', 'On': 'Banaa', 'Off': 'Cufaa', 'Pictures and videos wait for a tap, and screens refresh less often. Automatic follows your phone.': 'Suuraa fi viidiyoon hanga tuqamanitti eegu; fuulonnis yeroo muraasaaf haaromfamu. Ofumaan filannoo bilbila kee hordofa.', 'Show picture': 'Suuraa agarsiisi', 'Play video': 'Viidiyoo taphachiisi', 'Show slides': 'Islaayidii agarsiisi'
 });
+// the book reader on the library page
+Object.assign(STEM.i18n.dicts.om, {
+  'Read here': 'Asitti dubbisi',
+  'Go on reading': 'Dubbisuu itti fufi',
+  'Read a book like a story': 'Kitaaba akka seenaatti dubbisi',
+  'One topic at a time: the main points light up, the pictures stay beside the words, and you tell it back at the end.': 'Yeroo tokkotti mata duree tokko: qabxiileen ijoon ni ifu, suuraawwan jechoota bira turu, dhuma irratti deebistee himta.',
+  'Read a PDF from this device': 'PDF meeshaa kana irraa dubbisi',
+  'Page': 'Fuula',
+  'Add the PDF link': 'Hidhaa PDF dabali',
+  'Change the PDF link': 'Hidhaa PDF jijjiiri',
+  'The PDF of this book': 'PDF kitaaba kanaa',
+  'Paste the address of the PDF itself, not of a page about it. Google Drive and Dropbox links work if anyone with the link can open the file. Askolar keeps only the address; the PDF stays where it is.': 'Teessoo PDF mataa isaa maxxansi, kan fuula waa’ee isaa miti. Hidhaan Google Drive fi Dropbox yoo namni hidhaa qabu hundi faayilicha banuu danda’e ni hojjeta. Askolar teessoo qofa qabata; PDF’n iddoo jirutti hafa.',
+  'Link to the PDF': 'Hidhaa PDF',
+  '(starts with https://)': '(https:// kan jalqabu)',
+  'The publisher allows Askolar to show this book to students.': 'Maxxansaan Askolar kitaaba kana barattootatti akka agarsiisu hayyameera.',
+  'Save and open it': 'Olkaa’iitii bani',
+  'Take the link away': 'Hidhaa kaasi',
+  'Link taken away': 'Hidhaan kaafameera',
+  'Paste the link first.': 'Dura hidhaa maxxansi.',
+  'Book not found': 'Kitaabni hin argamne',
+  'This book is not in the library.': 'Kitaabni kun mana kitaabaa keessa hin jiru.',
+  'Confirm that Askolar may show this PDF': 'Askolar PDF kana agarsiisuu akka danda’u mirkaneessi',
+  'The link must start with https://': 'Hidhaan https:// jalqabuu qaba',
+  'Only the Askolar team can set the PDF of a book': 'Garee Askolar qofatu PDF kitaabaa galchuu danda’a',
+  'This part of the library needs the latest database update. Ask the site admin to run the newest migrations.': 'Kutaan mana kitaabaa kun haaromsa kuusaa deetaa isa dhihoo barbaada. Bulchaa marsariitii gaafadhu.',
+});
+STEM.OM_PATTERNS.push([/^The publisher’s website answered “(\d+)” for this book\. The link may have changed\.$/, 'Marsariitiin maxxansaa kitaaba kanaaf “$1” jedhee deebiseera. Hidhaan jijjiiramee ta’uu danda’a.']);
 })();

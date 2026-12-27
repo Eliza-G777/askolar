@@ -62,7 +62,7 @@ jobs:
           fi
       - name: Every script parses
         run: |
-          find apps/web/assets netlify -name '*.js' -o -name '*.mjs' | while read f; do node --check "$f" || exit 1; done
+          find apps/web/assets netlify -path '*/vendor/*' -prune -o \( -name '*.js' -o -name '*.mjs' \) -print | while read f; do node --check "$f" || exit 1; done
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -83,6 +83,8 @@ jobs:
         run: node tests/tools/card_test.mjs
       - name: Push sender rules (which links travel, what each Firebase answer means)
         run: node tests/tools/push_test.mjs && node tests/tools/telegram_test.mjs
+      - name: The book reader (paragraphs, main points, the PDF relay) and its AI help
+        run: node tests/tools/book_reader_test.mjs && node tests/tools/tutor_read_test.mjs
       - name: API server and worker (with a pretend Supabase)
         run: node tests/tools/api_test.mjs
       - name: Backup, restore and staging tools refuse the live project

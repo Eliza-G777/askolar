@@ -71,6 +71,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
     if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') { e.respondWith(fetch(req).catch(() => caches.match('/index.html'))); return; }
+    // the PDF engine of the book reader: large, and its folder names its version, so it is saved once, when a book is first opened
+    if (url.pathname.startsWith('/assets/vendor/')) { e.respondWith(cacheFirst(req)); return; }
     e.respondWith(NAMED(url.pathname) ? keptForever(req) : staleWhileRevalidate(e));
     return;
   }

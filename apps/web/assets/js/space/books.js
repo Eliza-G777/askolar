@@ -11,11 +11,15 @@ const shared = b => !!b.added_by;
 const SPINE = { mathematics: '#3d7dca', physics: '#c98a1b', chemistry: '#d0583d', biology: '#3f9b66', ict: '#2a8fb0', 'technical-drawing': '#8f7a63', 'general-science': '#d08a3a', english: '#9a62b3', all: '#7a8a7f' };
 const SHELF = { textbook: 'Student books by subject, STEM first. Ministry books open the eLearn portal: choose the subject and the grade.', teacher_guide: 'Guides that go with the textbooks, for teachers.', exam: 'National exam information and practice, including the Grade 12 exam.', framework: 'How the national curriculum is planned.', guide: 'Free study guides and tools from other publishers.' };
 const gradeName = g => g === 'all' ? 'All grades' : /^\d+-\d+$/.test(String(g)) ? 'Grades ' + String(g).replace('-', ' to ') : 'Grade ' + g;
+// a book opens in the reader when there is a PDF: a shared file, a link an Askolar admin gave, or a link straight to a PDF
+const inReader = b => !!(b.file_path || b.read_url || /\.pdf($|[?#])/i.test(b.url || ''));
+const isAdmin = () => !!me() && me().role === 'admin';
 const card = b => `<li class="bkrow" data-id="${E(b.id)}" style="--sp:${SPINE[b.subject] || SPINE.all}"><div class="bktop"><span class="bkg">${E(gradeName(b.grade))}</span><span class="bks">${E(SUBJECT[b.subject] || b.subject)}</span></div>
   <div class="bkmain"><b>${E(b.title)}</b><small>${E(b.source || '')}${b.note && b.how !== 'portal' ? ' · ' + E(b.note) : ''}${b.review_note ? ' · Team note: ' + E(b.review_note) : ''}</small>
   <span class="bkchips">${shared(b) ? `<em class="bkshared">Shared by a teacher</em>` : ''}${b.status && b.status !== 'approved' ? `<em class="bkst ${STATUS[b.status] ? STATUS[b.status][1] : ''}">${E(STATUS[b.status] ? STATUS[b.status][0] : b.status)}</em>` : ''}${b.country === 'ALL' ? `<em>${E(COUNTRY.ALL)}</em>` : ''}</span></div>
-  <div class="bkact">${b.file_path ? `<button type="button" class="btn ghost sm bkfile">${E('Open the PDF')} ${ico('arrow')}</button>` : `<a class="btn ghost sm" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">${E(b.how === 'file' ? 'Open the PDF' : 'Open the site')} ${ico('arrow')}</a>`}
+  <div class="bkact">${inReader(b) ? '<button type="button" class="btn y sm bkread">Read here</button>' : ''}${b.file_path ? `<button type="button" class="btn ghost sm bkfile">${E('Open the PDF')} ${ico('arrow')}</button>` : `<a class="btn ghost sm" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">${E(b.how === 'file' ? 'Open the PDF' : 'Open the site')} ${ico('arrow')}</a>`}
   ${b.status === 'pending' && me() && me().role === 'admin' ? '<button type="button" class="btn sm bkok">Approve</button><button type="button" class="btn ghost sm bkno">Turn down</button>' : ''}
+  ${isAdmin() && !shared(b) ? `<button type="button" class="btn ghost sm bklink">${b.read_url ? 'Change the PDF link' : 'Add the PDF link'}</button>` : ''}
   ${shared(b) && me() && b.added_by === me().id ? '<button type="button" class="btn ghost sm bkback">Take back</button>' : ''}</div></li>`;
 const shareForm = (subs) => `<h3>Share a book</h3><p class="note">Share a link to a book, or a PDF you have the right to share. The Askolar team checks it before others can see it.</p>
   <form class="stackform bkshare"><label>Title<input name="title" required minlength="3" maxlength="200"></label>
@@ -27,6 +31,15 @@ const shareForm = (subs) => `<h3>Share a book</h3><p class="note">Share a link t
   <label>A short note <small class="muted">(optional)</small><input name="note" maxlength="300"></label>
   <label class="check"><input type="checkbox" name="rights"> I made this, or I am allowed to share it. It has no student names, marks or private information.</label>
   <div class="row"><button class="btn y">Send for review</button></div><p class="formmsg" aria-live="polite"></p></form>`;
+// books being read on this device (written by reader.js), newest first
+const reading = () => { try { const m = JSON.parse(localStorage.getItem('askRead:' + ((me() || {}).id || 'guest')) || '{}'); return Object.entries(m.books || {}).filter(([, b]) => b.n && b.at).map(([id, b]) => ({ id, ...b })).sort((a, b) => b.at - a.at); } catch (e) { return []; } };
+const readerCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/reader-words.js').catch(() => {}); for (const f of ['reader-core', 'reader-look', 'reader']) await STEM.loadScript(`assets/js/space/${f}.js`); return STEM.reader; };
+STEM.pages.push({ name: 'read', match: r => { const m = /^read\/([a-z0-9-]{1,80})$/.exec(r); return m ? { id: m[1] } : null; }, title: () => 'Book reader', async render(el, { id }) {
+  el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+  if (id !== 'device' && STEM.authReady && !STEM.authReady.done) await STEM.authReady;   // a waiting book shows only to the person who shared it and the team
+  const b = id === 'device' ? null : (await store().listBooks()).find(x => x.id === id);
+  if (id !== 'device' && !b) { el.innerHTML = ui.band('Book not found', 'This book is not in the library.') + '<div class="band"><div class="wrap"><a class="btn" href="#books">Books and exams</a></div></div>'; return; }
+  const reader = await readerCode(); if (location.hash === '#read/' + id) reader.start(id, b); } });
 STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: () => 'Books and exams', async render(el) {
   const u = me(), canShare = !!(u && store().canShare && store().canShare());
   el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies. It does not host them, because they belong to their publishers. Teachers can share their own copy.', 'var(--ac)', canShare ? '<button type="button" class="btn y bkopen">' + ico('plus') + ' Share a book</button>' : '') + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
@@ -38,14 +51,21 @@ STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: (
   const grades = [...new Set(all.map(b => b.grade))].filter(g => /^\d+$/.test(g)).sort((a, b) => a - b);
   const fits = b => (b.country === st.c || b.country === 'ALL' || !st.c) && (!st.k || b.kind === st.k) && (!st.s || b.subject === st.s || b.subject === 'all') &&
     (!st.g || b.grade === st.g || b.grade === 'all' || (/^\d+-\d+$/.test(b.grade) && +b.grade.split('-')[0] <= +st.g && +st.g <= +b.grade.split('-')[1])) && (!st.q || (b.title + ' ' + (b.note || '')).toLowerCase().includes(st.q));
-  box.innerHTML = `<div class="bkpanels"></div><form class="bkfilter" role="search" aria-label="Find a book"><label>Country<select name="c">${countries.map(c => `<option value="${c}">${E(COUNTRY[c] || c)}</option>`).join('')}<option value="">Every country</option></select></label>
+  const on = reading().filter(x => x.id.startsWith('device-') || all.some(b => b.id === x.id)).filter((x, i, l) => !x.id.startsWith('device-') || l.findIndex(y => y.id.startsWith('device-')) === i).slice(0, 3);
+  box.innerHTML = `<section class="bkgo"><div><h3>${on.length ? 'Go on reading' : 'Read a book like a story'}</h3><p>One topic at a time: the main points light up, the pictures stay beside the words, and you tell it back at the end.</p></div>
+      ${on.map(x => `<button type="button" class="bkon" data-on="${E(x.id.startsWith('device-') ? 'device' : x.id)}" style="--sp:${SPINE[x.subject] || SPINE.all}"><b data-noi18n>${E(x.title)}</b><small><span>Page</span> <span data-noi18n>${+x.on || 1} / ${+x.n}</span></small><i style="--w:${Math.round((+x.on || 1) / x.n * 100)}%"></i></button>`).join('')}
+      <button type="button" class="btn ghost bkown">${ico('upload')} Read a PDF from this device</button></section><div class="bkpanels"></div><form class="bkfilter" role="search" aria-label="Find a book"><label>Country<select name="c">${countries.map(c => `<option value="${c}">${E(COUNTRY[c] || c)}</option>`).join('')}<option value="">Every country</option></select></label>
     <label>Kind<select name="k"><option value="">All kinds</option>${Object.entries(KIND).map(([k, v]) => `<option value="${k}">${E(v)}</option>`).join('')}</select></label>
     <label>Subject<select name="s"><option value="">All subjects</option>${subs.map(s => `<option value="${s}">${E(SUBJECT[s])}</option>`).join('')}</select></label>
     <label>Grade<select name="g"><option value="">All grades</option>${grades.map(g => `<option value="${g}">Grade ${g}</option>`).join('')}</select></label>
     <label class="bkq">Search<input name="q" type="search" placeholder="Title or word" autocomplete="off"></label></form><p class="bkcount" aria-live="polite"></p><div class="bklay"><nav class="bkrail" aria-label="Shelves"></nav><div class="bkall"></div></div>
     <p class="note">${ico('shield')} Links go to the Ministry of Education and other publishers. If a link does not open, search the title on the publisher's site.</p>`;
   const f = box.querySelector('form'); f.elements.c.value = countries.includes('ET') ? 'ET' : countries[0] || ''; st.c = f.elements.c.value;
+  box.querySelectorAll('.bkon').forEach(b => { b.onclick = () => { location.hash = 'read/' + b.dataset.on; }; });
+  box.querySelector('.bkown').onclick = async e => { const t = e.currentTarget; t.disabled = true; try { (await readerCode()).pick(); } catch (x) { ui.toast(ui.err(x), 'bad'); } t.disabled = false; };
   const wire = root => {
+    root.querySelectorAll('.bkread').forEach(b => { b.onclick = () => { location.hash = 'read/' + b.closest('.bkrow').dataset.id; }; });
+    root.querySelectorAll('.bklink').forEach(b => { b.onclick = async () => { await STEM.loadScript('assets/js/space/reader-link.js'); STEM.readerLink(all.find(x => x.id === b.closest('.bkrow').dataset.id), async () => { await load(); draw(); }); }; });
     root.querySelectorAll('.bkfile').forEach(b => b.onclick = async () => { const id = b.closest('.bkrow').dataset.id, bk = all.find(x => x.id === id); b.disabled = true;
       try { const url = await store().bookFileUrl(bk); window.open(url, '_blank', 'noopener'); } catch (e) { ui.toast(ui.err(e), 'bad'); } b.disabled = false; });
     root.querySelectorAll('.bkok,.bkno').forEach(b => b.onclick = async () => { const id = b.closest('.bkrow').dataset.id, yes = b.classList.contains('bkok');

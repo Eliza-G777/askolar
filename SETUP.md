@@ -149,6 +149,17 @@ Everyone (students, teachers, parents, tutors and school admins) can sign up and
 
 Everyone with an account can write posts (**Blog → Write a post**) with a cover picture and tags; anyone can read published posts, and logged-in users can like and comment. Teachers and the admin can hide or delete any post or comment.
 
+## Books that open in the reader
+
+**Books and exams** has a reader that turns a PDF into a story, one topic at a time. A book needs the address of its PDF:
+
+1. Apply the migration `20270121120000_askolar_book_reader.sql`.
+2. Log in as an Askolar admin, open **Books and exams**, find the book and press **Add the PDF link**.
+3. Paste the address of the PDF itself (`https://…`), not of a page about it. For Google Drive or Dropbox, share the file so that anyone with the link can open it, then paste the share link.
+4. Tick the box only if the publisher allows Askolar to show the book. Press **Save and open it**: the book opens at once, or the reader says what is wrong with the link.
+
+A book of up to 300 MB works; a smaller file opens faster on slow internet. The PDF is not stored by Askolar. It passes through the site's own function (`/api/book`, which needs `SUPABASE_URL` and `SUPABASE_ANON_KEY`, already set for the site), so reading uses some of the Netlify plan's bandwidth and function calls; each part is kept by the network for a day, so a class reading the same book shares one copy. The AI help in the reader uses the same AI setup and daily limit as the AI tutor.
+
 ## Simulation library and bulk import
 
 - **Simulations → Simulation library**: 37 free simulations from PhET and Falstad. The admin can add any of them to a subject with one click. They need the internet; our own labs work offline.

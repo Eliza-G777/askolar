@@ -1479,7 +1479,8 @@
     "status": "text",
     "file_path": "text",
     "review_note": "text",
-    "created_day": "date"
+    "created_day": "date",
+    "read_url": "text"
    },
    "notNull": [
     "id",
@@ -1498,7 +1499,8 @@
     "status",
     "file_path",
     "review_note",
-    "created_day"
+    "created_day",
+    "read_url"
    ]
   },
   "memberships": {
@@ -4339,6 +4341,23 @@
     ],
     "required": 0,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "library_set_reader": [
+   {
+    "args": [
+     "p_id",
+     "p_url",
+     "p_rights"
+    ],
+    "types": [
+     "text",
+     "text",
+     "boolean"
+    ],
+    "required": 3,
+    "returns": "void",
     "definer": true
    }
   ],

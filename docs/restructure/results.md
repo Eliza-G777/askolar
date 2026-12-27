@@ -20,6 +20,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 - **Labs you work by hand:** 15 labs where you take hold of the thing itself, a lab that takes any function apart rule by rule (derivatives and integrals), breathing and gas exchange, and a redrawn heart (migration `20270119120000`, for you to apply).
 - **Nerve signals and muscles:** a new lab, from a reflex to the ions, the gap and the muscle's pull (migration `20270122120000`, for you to apply).
 - **One lab for the human body:** the explorer and the dissection are merged into a 3D body with ten live vital signs, and a drawn version for phones without a graphics chip (migration `20270120120000`, for you to apply). Until it is applied the live site still shows the old title, and work saved under the old lab's name is not yet counted for the merged one.
+- **Reading:** a book with a PDF opens in Askolar's own reader as a story, one topic at a time (migration `20270121120000`, for you to apply; then an admin adds the PDF links, see `SETUP.md`). Only two built-in books have a direct PDF today: English Grade 9 and the curriculum framework.
 - **Parents and schools:** a school sees how many students and families have read each notice, as numbers only (migration `20270118120000`, for you to apply).
 - **Amharic and Afaan Oromoo:** the 65 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
 - **The app:** lessons can be marked done, with a course's progress.

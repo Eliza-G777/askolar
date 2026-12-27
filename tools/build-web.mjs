@@ -26,7 +26,7 @@ const GROUPS = [
 // Amharic and Afaan Oromoo: each is one file, fetched only while that language is in use (assets/js/i18n.js)
 const PACK = /^assets\/js\/lang\/(am|om)(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
-const BY_NAME = ['assets/js/labkit.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
+const BY_NAME = ['assets/js/labkit.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/reader-words.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/reader.js', 'assets/js/space/reader-link.js', 'assets/js/space/recorder.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
 const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];
@@ -119,8 +119,8 @@ if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built')
 put('index.html', html);
 
 // the offline helper: the built files are named by content, so the copy saved by name is kept for good
-// Not saved in advance: the large install icons (the phone fetches them when installing) and the link-preview pictures.
-const NOT_SAVED = ['assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/'];
+// Not saved in advance: the large install icons (the phone fetches them when installing), the link-preview pictures, and the PDF engine (saved when a book is first opened).
+const NOT_SAVED = ['assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/', 'assets/vendor/'];
 const walk = d => readdirSync(join(OUT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
 const files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', ...['inter-latin.woff2', 'literata-latin.woff2'].filter(n => fonts.has(n)).map(n => '/' + fonts.get(n)),   // the two fonts every page uses
   ...['assets', 'b', 'content'].filter(d => existsSync(join(OUT, d))).flatMap(walk)

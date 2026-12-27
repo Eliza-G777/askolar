@@ -45,7 +45,7 @@ def sims_index():
     (SIMS / 'index.js').write_text(out, encoding='utf-8', newline='\n')   # LF on every machine, so the hash below is the same on Windows and Linux
     print(f'assets/js/sims/index.js: {len(items)} simulations')
 
-NOT_SAVED = ('assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/')
+NOT_SAVED = ('assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/', 'assets/vendor/')
 
 
 def service_worker():
@@ -53,7 +53,7 @@ def service_worker():
     for d in ('assets', 'content'):
         for p in sorted((WEB / d).rglob('*')):
             rel = p.relative_to(WEB).as_posix()
-            # not saved in advance: the large install icons (the phone fetches them when installing) and the link-preview pictures
+            # not saved in advance: the large install icons (the phone fetches them when installing) the link-preview pictures, or the PDF engine
             if p.is_file() and p.suffix in ('.js', '.css', '.json', '.png', '.svg') and not rel.startswith(NOT_SAVED):
                 files.append('/' + rel)
     h = hashlib.sha1()

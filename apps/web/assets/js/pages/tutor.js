@@ -67,6 +67,7 @@ async function ask(q, codeCtx) {
 }
 
 STEM.tutor = {
+  fmt,
   open({ subjectId, labId, code, context } = {}) {
     if (!panel) build();
     if (!STEM.state.user) { ui.toast('Log in to use the AI tutor'); location.hash = 'login'; return; }

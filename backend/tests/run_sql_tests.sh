@@ -36,6 +36,7 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/studio_test.sql | grep -v "
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/hardening_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/library_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/library_shared_test.sql | grep -v "^$"
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/book_reader_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/notifications_v2_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/next_up_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/search_test.sql | grep -v "^$"

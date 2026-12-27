@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "980da9f4e5";
+const VERSION = "81a958da58";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -23,6 +23,7 @@ const FILES = [
  "/assets/icons/maskable-192.png",
  "/assets/img/arena-cup.svg",
  "/assets/js/app.js",
+ "/assets/js/body3d.js",
  "/assets/js/brand.js",
  "/assets/js/coderun.js",
  "/assets/js/config.js",
@@ -37,6 +38,7 @@ const FILES = [
  "/assets/js/lang/am.js",
  "/assets/js/lang/om-more.js",
  "/assets/js/lang/om.js",
+ "/assets/js/lang/reader-words.js",
  "/assets/js/lang/refusals.js",
  "/assets/js/live.js",
  "/assets/js/logos.js",
@@ -63,7 +65,6 @@ const FILES = [
  "/assets/js/python.js",
  "/assets/js/qr.js",
  "/assets/js/ratings.js",
- "/assets/js/sims/biology-body-explorer.js",
  "/assets/js/sims/biology-breathing.js",
  "/assets/js/sims/biology-cell-explorer.js",
  "/assets/js/sims/biology-dissection.js",
@@ -71,6 +72,7 @@ const FILES = [
  "/assets/js/sims/biology-genetics.js",
  "/assets/js/sims/biology-heart.js",
  "/assets/js/sims/biology-membrane-diffusion.js",
+ "/assets/js/sims/biology-nerve.js",
  "/assets/js/sims/biology-predator-prey.js",
  "/assets/js/sims/chemistry-balance.js",
  "/assets/js/sims/chemistry-collision.js",
@@ -126,6 +128,10 @@ const FILES = [
  "/assets/js/space/pilot-data.js",
  "/assets/js/space/portal.js",
  "/assets/js/space/products.js",
+ "/assets/js/space/reader-core.js",
+ "/assets/js/space/reader-link.js",
+ "/assets/js/space/reader-look.js",
+ "/assets/js/space/reader.js",
  "/assets/js/space/recorder.js",
  "/assets/js/space/school-admin.js",
  "/assets/js/space/school.js",
@@ -222,6 +228,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
     if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') { e.respondWith(fetch(req).catch(() => caches.match('/index.html'))); return; }
+    // the PDF engine of the book reader: large, and its folder names its version, so it is saved once, when a book is first opened
+    if (url.pathname.startsWith('/assets/vendor/')) { e.respondWith(cacheFirst(req)); return; }
     e.respondWith(NAMED(url.pathname) ? keptForever(req) : staleWhileRevalidate(e));
     return;
   }

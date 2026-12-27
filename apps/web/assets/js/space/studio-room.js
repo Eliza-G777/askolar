@@ -124,7 +124,7 @@ const mount = (box, o) => {
     cv.onpointerup = cv.onpointercancel = e => { if (!drawing) return; const p = pos(e); if (drawing.k !== 'pen') drawing.b = p; const op = drawing; drawing = null; add(op); };
     q('.stundo').onclick = () => { S.board.pop(); say({ t: 'undo' }); paint(cv, S.board); };
     q('.stclear').onclick = async () => { if (!S.board.length || await ui.confirm('Clear the whiteboard for everyone?', 'Clear', true)) { S.board = []; say({ t: 'clear' }); paint(cv, S.board); } };
-    q('.strec').onclick = () => STEM.recorder ? STEM.recorder.start({ lessonId: lid, title: (o.title || 'Class') + ' (class)', kinds: [['class', 'Class recording: only this course\'s students and parents, for 30 days'], ['solo', 'A lesson I recorded alone: I can publish it']], onsaved: () => ui.toast('Saved. It is under "Recordings and files" of this lecture.') }) : 0;
+    q('.strec').onclick = () => STEM.record({ lessonId: lid, title: (o.title || 'Class') + ' (class)', kinds: [['class', 'Class recording: only this course\'s students and parents, for 30 days'], ['solo', 'A lesson I recorded alone: I can publish it']], onsaved: () => ui.toast('Saved. It is under "Recordings and files" of this lecture.') });
     setTimeout(() => say(state()), 800);
   }
   paint(cv, S.board); drawShow();
