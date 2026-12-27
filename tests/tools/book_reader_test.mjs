@@ -1,5 +1,5 @@
 // The book reader without a browser: how a page becomes a story (reader-core.js), and what the book relay will and will not fetch
-// (netlify/functions/book.mjs).   node tests/tools/book_reader_test.mjs
+// (netlify/functions/book.mjs, netlify/lib/pdf-source.mjs), and who may test a link (book-check.mjs).   node tests/tools/book_reader_test.mjs
 import dns from 'node:dns/promises';
 let failed = 0;
 const check = (ok, label) => { console.log((ok ? 'ok   ' : 'FAIL ') + label); if (!ok) failed++; };
@@ -72,7 +72,7 @@ const sims = [{ id: 'forces-motion', subject: 'physics', title: 'Forces and moti
 check((core.labFor(sims, 'physics', ['The force on a body and its motion.', 'A force changes motion. Friction is a force.']) || {}).id === 'forces-motion' && core.labFor(sims, 'physics', ['Light travels in straight lines.']) === null, 'a lab is offered only when the topic is about it');
 
 /* ---------- The relay ---------- */
-const { default: relay, direct, tag, PART } = await import('../../netlify/functions/book.mjs');
+const { default: relay } = await import('../../netlify/functions/book.mjs'), { direct, tag, PART } = await import('../../netlify/lib/pdf-source.mjs');
 check(direct('https://drive.google.com/file/d/1AbCdEfGhIjKlMn/view?usp=sharing') === 'https://drive.usercontent.google.com/download?id=1AbCdEfGhIjKlMn&export=download&confirm=t', 'a Google Drive share link becomes the address of the file');
 check(direct('https://www.dropbox.com/s/abc/book.pdf?dl=0').endsWith('dl=1'), 'so does a Dropbox link');
 process.env.SUPABASE_URL = 'https://abc.supabase.co'; process.env.SUPABASE_ANON_KEY = 'public-key';
@@ -89,6 +89,12 @@ let r = await get('id=p9&part=0&v=' + tag(row.read_url));
 check(r.status === 200 && r.body.length === PART && r.h.get('x-book-size') === String(pdf.length), 'the first part comes with the whole size');
 check(asked[0].includes('published=is.true') && asked[0].includes('id=eq.p9') && asked[1] === row.read_url, 'the address comes from the library, never from the request');
 check(/max-age/.test(r.h.get('netlify-cdn-cache-control') || ''), 'a part may be kept by the network for a day');
+const mine = { url: 'https://portal.example/', read_url: null, file_path: 'u1/a b.pdf' }, was = row; let sent = []; row = mine; publisher = (u, i) => { sent.push([u, i.headers]); return ranged(u, i); };
+globalThis.fetch = async (u, i = {}) => { asked.push(String(u)); return String(u).includes('/rest/v1/') ? new Response(JSON.stringify(row ? [row] : [])) : publisher(String(u), i); };
+r = await get('id=p9&part=1&v=' + tag(mine.file_path)); check(r.status === 200 && r.body.length === PART && sent[0][0] === 'https://abc.supabase.co/storage/v1/object/authenticated/library-files/u1/a%20b.pdf' && sent[0][1].Authorization === 'Bearer public-key' && /max-age/.test(r.h.get('netlify-cdn-cache-control') || ''), 'an uploaded book comes in parts too, read with the public key, so the row rules still decide');
+sent = []; publisher = (u, i) => { sent.push([u, i.headers]); return u.includes('supabase') ? new Response('', { status: 302, headers: { location: 'https://cdn.example/x.pdf' } }) : ranged(u, i); }; await get('id=p9&part=0');
+check(sent.length === 2 && sent[0][1].apikey && !sent[1][1].apikey && !sent[1][1].Authorization, 'the key never goes to another website');
+row = was; sent = []; publisher = (u, i) => { sent.push([u, i.headers]); return ranged(u, i); }; await get('id=p9&part=0'); check(sent.length === 1 && !sent[0][1].apikey, 'a publisher never sees the key');
 r = await get('id=p9&part=2&v=old'); check(r.status === 200 && r.body.length === 1000 && r.h.get('cache-control') === 'no-store', 'the last part is short, and an old tag is never kept');
 check((await get('id=p9&part=9')).status === 416, 'there is no part after the last');
 publisher = () => new Response(pdf, { headers: { 'content-length': String(pdf.length) } });
@@ -106,5 +112,19 @@ row = { url: 'https://books.example/English%209.pdf' }; check((await get('id=p9&
 row = null; check((await get('id=p9&part=0')).status === 404, 'a book that is not published is not found');
 for (const q of ['id=../x&part=0', 'id=p9&part=-1', 'id=p9&part=1e9', 'part=0']) { const x = await get(q); check(x.status === 400 && !asked.length, 'bad request, nothing asked: ' + q); }
 check((await get('id=p9&part=0', 'POST')).status === 405, 'reading only');
+
+/* ---------- The library desk's link test ---------- */
+const { default: tester } = await import('../../netlify/functions/book-check.mjs'); process.env.SUPABASE_SERVICE_ROLE_KEY = 'secret-key';
+let person = 'admin'; const plain = globalThis.fetch;
+globalThis.fetch = async (u, i = {}) => { u = String(u); if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'u1' }), { status: person ? 200 : 401 }); if (u.includes('/profiles')) return new Response(JSON.stringify([{ role: person }])); return plain(u, i); };
+const test = async (url, token = 'x') => { asked = []; const r = await tester(new Request('https://askolar.example/api/book-check', { method: 'POST', headers: token ? { 'x-brana-auth': 'Bearer ' + token } : {}, body: JSON.stringify({ url }) })); return { status: r.status, ...await r.json() }; };
+const good = 'https://books.example/p9.pdf'; publisher = ranged;
+r = await test(good); check(r.ok === true && r.size === pdf.length && r.whole === false, 'a good link passes, with its size');
+publisher = () => new Response(pdf, { headers: { 'content-length': String(pdf.length) } }); check((await test(good)).whole === true, 'a website that only sends whole files is pointed out');
+publisher = () => new Response('<html>', { headers: { 'content-type': 'text/html' } }); r = await test(good); check(r.status === 200 && r.ok === false && r.error.includes('not a PDF'), 'a web page does not pass, and says why');
+publisher = () => { throw new Error('timeout'); }; r = await test(good); check(r.ok === false && r.error.includes('did not answer'), 'a website that does not answer is said to be so');
+publisher = ranged; ip = '192.168.1.1'; r = await test(good); check(r.ok === false && !asked.length, 'an address inside a network is never asked'); ip = '93.184.216.34';
+for (const bad of ['http://books.example/a.pdf', 'file:///etc/passwd', '', 'https://']) { r = await test(bad); check(r.ok === false && !asked.length, 'refused: ' + (bad || 'an empty link')); }
+for (const [who, token, label] of [['teacher', 'x', 'a teacher'], ['student', 'x', 'a student'], ['', 'x', 'an ended login'], ['admin', '', 'a visitor']]) { person = who; r = await test(good, token); check(r.status === 403 && !asked.length, label + ' cannot test links'); }
 
 console.log(failed ? `${failed} FAILED` : 'All book reader checks passed'); process.exit(failed ? 1 : 0);
