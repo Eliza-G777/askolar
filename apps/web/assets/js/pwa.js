@@ -121,7 +121,7 @@ STEM.tabSet = (u = STEM.state.user) => {
     return [home, T('people', t ? '#my/admin/users' : '#my/school/people', 'People', 'users'), T('notices', t ? '#my/admin/news' : '#my/school/notices', 'Notices', 'megaphone'), T('reports', t ? '#my/admin/reports' : '#my/school/reportcards', 'Reports', 'chart'), me];
   }
   if (u.role === 'parent') return [home, T('family', '#my/family', 'Family', 'users', 'school'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), T('school', '#schools', 'School', 'school'), me];
-  if (u.role === 'tutor') return [home, T('requests', '#my/tutors/requests', 'Requests', 'inbox', 'tutors'), T('schedule', '#lectures', 'Schedule', 'calendar'), T('messages', '#my/tutors/requests', 'Messages', 'message'), me];
+  if (u.role === 'tutor') return [home, T('requests', '#my/tutors/requests', 'Requests', 'inbox', 'tutors'), T('schedule', '#lectures', 'Schedule', 'calendar'), T('messages', '#my/tutors/messages', 'Messages', 'message'), me];
   if (u.role === 'teacher' || u.role === 'educator') return [home, T('classes', '#classes', 'Classes', 'users', 'academy'), T('marking', '#my/academy/marking', 'Marking', 'check', 'academy'), T('school', u.role === 'teacher' ? at('school') : '#schools', 'School', 'school', 'school'), me];
   return [home, T('learn', at('academy'), 'Learn', 'academy', 'academy'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), T('compete', at('challenges'), 'Compete', 'challenges', 'challenges'), me];   // a student, or someone waiting for approval
 };
@@ -194,7 +194,7 @@ STEM.markTabbar = () => {
   const hit = (r === 'dashboard' || r === 'home' || (u && r === HOME_OF(u)) ? links.find(a => a.dataset.key === 'home') : null)
     || links.find(a => a.getAttribute('href') === '#' + r)
     || (r.startsWith('my/home') || r === 'profile' || r === 'certificates' ? links.find(a => a.dataset.key === 'me') : null)
-    || (prod ? links.find(a => a.dataset.product === prod) : null);
+    || (prod && !(u && u.role === 'tutor') ? links.find(a => a.dataset.product === prod) : null);   // a tutor's own pages have their own tabs, or none
   links.forEach(a => a === hit ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 };
 window.addEventListener('hashchange', () => STEM.renderTabbar && STEM.renderTabbar());

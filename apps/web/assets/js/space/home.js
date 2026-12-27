@@ -129,10 +129,14 @@ const teacherHome = async (el, u) => {
 const nextAction = async (el, u) => {
   if (!['parent', 'tutor', 'admin'].includes(u.role)) return;
   let a;
-  if (u.role === 'tutor') { const [reqs, t, mine] = await Promise.all([safe(() => store().incomingTutorRequests(), []), safe(() => store().myTutorProfile(), null), safe(() => store().myTutorCourses(), [])]), w = reqs.filter(r => r.status === 'requested').length, pay = mine.reduce((s, c) => s + (+c.to_confirm || 0), 0);
+  if (u.role === 'tutor') { const [reqs, t, mine] = await Promise.all([safe(() => store().incomingTutorRequests(), []), safe(() => store().myTutorProfile(), null), safe(() => store().myTutorCourses(), [])]), w = reqs.filter(r => r.status === 'requested').length, pay = mine.reduce((s, c) => s + (+c.to_confirm || 0), 0), ask = mine.reduce((s, c) => s + (+c.waiting || 0), 0), draft = mine.find(c => !c.published);
     a = w ? [`${w} request${w === 1 ? '' : 's'} to answer`, 'Families are waiting for your reply.', '#my/tutors/requests', 'Answer them']
       : pay ? [`${pay} payment${pay === 1 ? '' : 's'} to confirm`, 'Families say they paid you. Confirm when it arrives, and the course opens.', '#my/tutors/courses', 'My courses']
-      : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Askolar team can check it.', '#my/tutors/profile', 'Open my profile'] : ['Build a course', 'Weekly online lectures that families can ask to join.', '#my/tutors/courses', 'My courses']; }
+      : ask ? [`${ask} place${ask === 1 ? '' : 's'} to give`, 'Someone asked to join your course. Say yes or no.', '#my/tutors/courses', 'My courses']
+      : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Askolar team can check it.', '#my/tutors/profile', 'Open my profile']
+      : !mine.length ? ['Build a course', 'Weekly online lectures that families can ask to join.', '#my/tutors/courses', 'My courses']
+      : draft ? ['Finish your course', 'Families cannot see it until you publish it.', '#course-edit-' + draft.id, 'Open the course']
+      : ['Tell families about your page', 'Send its link to parents and school groups you know.', '#tutor/' + u.username, 'My public page']; }
   else if (u.role === 'parent') { const f = await safe(() => store().myFamily(), { children: [] }), kids = (f && f.children) || [];
     a = kids.length ? ['See how your children are doing', `${kids.length} linked child${kids.length === 1 ? '' : 'ren'}`, '#my/family', 'My children'] : ['Link your child', 'Use the family code your child makes in My family.', '#my/family/link', 'Link a child']; }
   else { const st = await safe(() => store().platformStats(), {}), w = +st.tutors_waiting || 0, rep = +st.reports_open || 0, sc = +st.school_requests || 0, acc = +st.pending || 0;   // the same numbers as "Needs attention" in Administration

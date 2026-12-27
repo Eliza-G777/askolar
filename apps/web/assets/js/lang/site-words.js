@@ -718,7 +718,18 @@ const W = [
 ['Class codes are for students and teachers. Log out, then open this link again with that account.', 'የክፍል ኮዶች ለተማሪዎችና ለመምህራን ናቸው። ይውጡና ይህን አገናኝ በዚያ መለያ እንደገና ይክፈቱት።', 'Koodiin kutaa barattootaa fi barsiisotaaf. Ba’iitii liinkii kana herrega sanaan irra deebi’ii bani.'],
 ['Or join a colleague\'s class with its code.', 'ወይም የሥራ ባልደረባዎን ክፍል በኮዱ ይቀላቀሉ።', 'Yookaan kutaa hiriyaa hojii keetiitti koodii isaatiin makami.'],
 // tutors, school, library and challenges, public pages
-['The due date has passed. You can still hand this in: your teacher will see that it is late.', 'የማስረከቢያ ቀኑ አልፏል። አሁንም ማስረከብ ትችላለህ፤ መምህርህ እንደዘገየ ያያል።', 'Guyyaan galchuu darbeera. Ammas galchuu dandeessa: barsiisaan kee akka tures ni arga.']
+['The due date has passed. You can still hand this in: your teacher will see that it is late.', 'የማስረከቢያ ቀኑ አልፏል። አሁንም ማስረከብ ትችላለህ፤ መምህርህ እንደዘገየ ያያል።', 'Guyyaan galchuu darbeera. Ammas galchuu dandeessa: barsiisaan kee akka tures ni arga.'],
+// tutors, school, library and challenges, public pages
+['Your conversations with the families you teach.', 'ከምታስተምራቸው ቤተሰቦች ጋር ያደረግካቸው ውይይቶች።', 'Haasaa kee maatii ati barsiiftu waliin.'],
+['A conversation opens here when you accept a request.', 'ጥያቄ ስትቀበል ውይይት እዚህ ይከፈታል።', 'Yeroo gaaffii fudhattu haasaan asitti banama.'],
+['Someone asked to join your course. Say yes or no.', 'አንድ ሰው ኮርስህን ለመቀላቀል ጠይቋል። አዎ ወይም አይ በል።', 'Namni tokko koorsii kee keessatti hirmaachuu gaafateera. Eeyyee yookiin lakki jedhi.'],
+['Finish your course', 'ኮርስህን ጨርስ', 'Koorsii kee xumuri'],
+['Families cannot see it until you publish it.', 'እስክታወጣው ድረስ ቤተሰቦች ሊያዩት አይችሉም።', 'Hanga ati maxxansitutti maatiin arguu hin danda\'an.'],
+['Open the course', 'ኮርሱን ክፈት', 'Koorsicha bani'],
+['Tell families about your page', 'ስለ ገጽህ ለቤተሰቦች ንገር', 'Waa\'ee fuula keetii maatiitti himi'],
+['Send its link to parents and school groups you know.', 'አድራሻውን ለምታውቃቸው ወላጆችና የትምህርት ቤት ቡድኖች ላክ።', 'Geessituu isaa warra fi garee mana barumsaa beektutti ergi.'],
+// tutors, school, library and challenges, public pages
+['Write to the families you teach', 'ለምታስተምራቸው ቤተሰቦች ጻፍ', 'Maatii barsiiftuuf barreessi']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [
@@ -727,7 +738,7 @@ const P = [
 [/^(\d+)\/(\d+) labs finished$/, 'ከ$2 ቤተ ሙከራዎች $1 ተጠናቀዋል', 'Laaboraatorii $2 keessaa $1 xumurameera'], [/^(\d+) of (\d+) labs finished$/, 'ከ$2 ቤተ ሙከራዎች $1 ተጠናቀዋል', 'Laaboraatorii $2 keessaa $1 xumurameera'], [/^(\d+) of (\d+)$/, 'ከ$2 $1', '$2 keessaa $1'], [/^of (\d+)$/, 'ከ$1', '$1 keessaa'],
 [/^(\d+) open competitions?$/, '$1 ክፍት ውድድሮች', 'Dorgommii banaa $1'], [/^Overdue(?: by)? (\d+) d$/, '$1 ቀን አልፎበታል', 'Guyyaa $1 darbeera'], [/^Due in (\d+) (?:d|days?)$/, 'በ$1 ቀን ውስጥ', 'Guyyaa $1 keessatti'], [/^Ends in (\d+) days?$/, 'በ$1 ቀን ውስጥ ያበቃል', 'Guyyaa $1 keessatti dhuma'], [/^Starts in (\d+) days?$/, 'በ$1 ቀን ውስጥ ይጀምራል', 'Guyyaa $1 keessatti jalqaba'],
 [/^(\d+) lectures? · (\d+) assignments?$/, '$1 ገለጻዎች · $2 የቤት ሥራዎች', 'Leektara $1 · hojii manaa $2'], [/^(\d+) open · (\d+) coming$/, '$1 ክፍት · $2 የሚመጡ', '$1 banaa · $2 kan dhufan'], [/^(\d+) joined$/, '$1 ተቀላቅለዋል', '$1 makamaniiru'], [/^(\d+) schools?$/, '$1 ትምህርት ቤቶች', 'Manneen barnootaa $1'], [/^(\d+) students?$/, '$1 ተማሪዎች', 'Barattoota $1'], [/^(\d+) sessions?$/, '$1 ክፍለ ጊዜዎች', 'Yeroowwan $1'], [/^(\d+) reviews?$/, '$1 አስተያየቶች', 'Yaada $1'], [/^(\d+) checked tutors?$/, '$1 የተረጋገጡ አስጠኚዎች', 'Barsiisota mirkanaa\'an $1'], [/^(\d+) books and guides$/, '$1 መጻሕፍትና መምሪያዎች', 'Kitaabilee fi qajeelchawwan $1'],
-[/^(\d+) pieces? of work to mark$/, 'የሚታረሙ $1 ሥራዎች', 'Hojii sirreeffamu $1'], [/^(\d+) waiting$/, '$1 የሚጠብቁ', '$1 eegaa jiru'], [/^(\d+) active$/, '$1 ንቁ', '$1 hojii irra'], [/^(\d+) to mark$/, '$1 የሚታረሙ', '$1 kan sirreeffaman'], [/^(\d+) present$/, '$1 ተገኝተዋል', '$1 argamaniiru'], [/^(\d+) attempts?$/, '$1 ሙከራዎች', 'Yaalii $1'], [/^(\d+) of (\d+) handed-in pieces marked$/, 'ከተሰጡ $2 ሥራዎች $1 ታርመዋል', 'Hojii galchame $2 keessaa $1 sirreeffameera'], [/^(\d+) students · code (\w+)$/, '$1 ተማሪዎች · ኮድ $2', 'Barattoota $1 · koodii $2'], [/^Section (\w+)$/, 'ምድብ $1', 'Garee $1'], [/^Question (\d+)$/, 'ጥያቄ $1', 'Gaaffii $1'], [/^Option (\d+)$/, 'አማራጭ $1', 'Filannoo $1'], [/^At least (\d+) characters\.$/, 'ቢያንስ $1 ፊደላት።', 'Yoo xiqqaate qubee $1.'], [/^Grades (\d+) to (\d+)$/, 'ከ$1ኛ እስከ $2ኛ ክፍል', 'Kutaa $1 hanga $2']
+[/^(\d+) pieces? of work to mark$/, 'የሚታረሙ $1 ሥራዎች', 'Hojii sirreeffamu $1'], [/^(\d+) places? to give$/, 'የሚሰጡ $1 ቦታዎች', 'Iddoo kennamu $1'], [/^(\d+) waiting$/, '$1 የሚጠብቁ', '$1 eegaa jiru'], [/^(\d+) active$/, '$1 ንቁ', '$1 hojii irra'], [/^(\d+) to mark$/, '$1 የሚታረሙ', '$1 kan sirreeffaman'], [/^(\d+) present$/, '$1 ተገኝተዋል', '$1 argamaniiru'], [/^(\d+) attempts?$/, '$1 ሙከራዎች', 'Yaalii $1'], [/^(\d+) of (\d+) handed-in pieces marked$/, 'ከተሰጡ $2 ሥራዎች $1 ታርመዋል', 'Hojii galchame $2 keessaa $1 sirreeffameera'], [/^(\d+) students · code (\w+)$/, '$1 ተማሪዎች · ኮድ $2', 'Barattoota $1 · koodii $2'], [/^Section (\w+)$/, 'ምድብ $1', 'Garee $1'], [/^Question (\d+)$/, 'ጥያቄ $1', 'Gaaffii $1'], [/^Option (\d+)$/, 'አማራጭ $1', 'Filannoo $1'], [/^At least (\d+) characters\.$/, 'ቢያንስ $1 ፊደላት።', 'Yoo xiqqaate qubee $1.'], [/^Grades (\d+) to (\d+)$/, 'ከ$1ኛ እስከ $2ኛ ክፍል', 'Kutaa $1 hanga $2']
 ];
 // the titles of the textbooks: one line for each subject instead of one for each book
 [['Biology', 'ባዮሎጂ', 'Baayoloojii'], ['Chemistry', 'ኬሚስትሪ', 'Keemistirii'], ['Physics', 'ፊዚክስ', 'Fiiziksii'], ['Mathematics', 'ሂሳብ', 'Herrega'], ['English', 'እንግሊዝኛ', 'Afaan Ingilizii'], ['General science', 'አጠቃላይ ሳይንስ', 'Saayinsii waliigalaa'], ['Information technology', 'ኢንፎርሜሽን ቴክኖሎጂ', 'Teeknooloojii odeeffannoo'], ['Technical drawing', 'ቴክኒካል ድሮዊንግ', 'Kaasaa teeknikaa']].forEach(([e, a, o]) => P.push(

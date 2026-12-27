@@ -57,6 +57,11 @@ async def main():
             if role == 'tutor':
                 badge = await pg.evaluate("(document.querySelector('#tabbar a:nth-child(2) .tbadge')||{}).textContent||''")
                 ok(badge.strip().isdigit() and int(badge) >= 1, f'tutor: Requests shows how many are waiting ({badge})')
+                lit = "(document.querySelector('#tabbar [aria-current=page] span')||{}).textContent||''"
+                await pg.click('#tabbar a:nth-child(4)'); await pg.wait_for_selector('.tchats .tsend textarea')
+                await pg.fill('.tchats .tsend textarea', 'See you on Tuesday'); await pg.click('.tchats .tsend button'); await pg.wait_for_function("() => document.querySelector('.tthread')?.innerText.includes('See you on Tuesday')")
+                ok(await pg.evaluate(lit) == 'Messages', 'tutor: Messages opens the conversations, ready to write')
+                await pg.evaluate("location.hash = 'my/tutors/courses'"); await pg.wait_for_timeout(700); ok(await pg.evaluate(lit) == '', 'tutor: My courses lights no other place')
             if role in ('parent', 'school admin', 'visitor'):
                 ok(await pg.locator('#tabbar .tbadge').count() == 0, f'{role}: no badge when nothing is waiting')
             # the same five places in Amharic and Afaan Oromoo: one word each, from the phone bar's own table

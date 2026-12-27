@@ -225,7 +225,7 @@ const tutorOverview = async el => {
     D.stats([{ label: 'Profile', value: (PSTATUS[s] || [s])[0], icon: 'user', tone: s === 'approved' ? '#16a34a' : '#d97706', href: '#my/tutors/profile' }, { label: 'New requests', value: waiting.length, icon: 'inbox', tone: waiting.length ? '#d97706' : '#64748b', href: '#my/tutors/requests' },
       { label: 'Active', value: active.length, icon: 'users', tone: '#059669', href: '#my/tutors/requests' }, { label: 'Finished', value: reqs.filter(r => r.status === 'completed').length, icon: 'check', tone: '#4f46e5', href: '#my/tutors/requests' }]) +
     (sessions ? STEM.sessions.nextRow(sessions, true) : '') +
-    `<div class="dgrid">${D.panel('Getting listed', `<ol class="tstepper">${S.map(([done, title, sub, href], i) => `<li class="${done ? 'done' : next && next[1] === title ? 'now' : ''}"><span>${done ? ico('check') : i + 1}</span><div>${href && !done ? `<a href="${href}"><b>${E(title)}</b></a>` : `<b>${E(title)}</b>`}<small>${E(sub)}</small></div></li>`).join('')}</ol>`)}
+    `<div class="dgrid">${!next ? '' : D.panel('Getting listed', `<ol class="tstepper">${S.map(([done, title, sub, href], i) => `<li class="${done ? 'done' : next && next[1] === title ? 'now' : ''}"><span>${done ? ico('check') : i + 1}</span><div>${href && !done ? `<a href="${href}"><b>${E(title)}</b></a>` : `<b>${E(title)}</b>`}<small>${E(sub)}</small></div></li>`).join('')}</ol>`)}
       ${D.panel('New requests', waiting.length ? D.rows(waiting.slice(0, 5).map(r => D.row({ href: '#my/tutors/requests', icon: 'inbox', tone: '#d97706', title: `${r.subject} · ${r.mode === 'online' ? 'online' : 'in person'}`, sub: `${(r.requester || {}).name || ''} · ${D.ago(r.created_at)}` }))) : D.empty(s === 'approved' ? 'No new requests. Families see your profile in Find a tutor.' : 'Requests arrive here once you are listed.'), '<a href="#my/tutors/requests">All →</a>')}</div>`;
   if (STEM.nextAction) await STEM.nextAction(el, me());
   if (STEM.classroom) await STEM.classroom.strip(el);
@@ -286,12 +286,25 @@ add('profile', async el => {
 });
 
 // Tutors: incoming requests
+// A tutor's conversations: one for each accepted or finished request (the phone app has the same place)
+add('messages', async el => {
+  if (role() !== 'tutor') { location.replace('#my/tutors/mine'); return; }
+  el.innerHTML = D.head('Messages') + ui.loading;
+  const list = (await safe(() => store().incomingTutorRequests(), [])).filter(r => ['accepted', 'completed'].includes(r.status));
+  el.innerHTML = D.head('Messages', 'Your conversations with the families you teach.') + (!list.length ? D.empty('A conversation opens here when you accept a request.', '<a class="btn y" href="#my/tutors/requests">Requests</a>')
+    : `<div class="tchats"><nav class="minis one" aria-label="Messages">${list.map(r => `<button type="button" class="mini" data-id="${E(r.id)}" aria-pressed="false">${ico('message')}<span><b>${E((r.requester || {}).name || '')}</b><small>${E([r.subject, r.learner_name].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</nav><section class="panel tconv" aria-live="polite" hidden></section></div>`);
+  const box = el.querySelector('.tconv'), open = async (b, go) => { el.querySelectorAll('.mini').forEach(x => x.setAttribute('aria-pressed', String(x === b))); box.hidden = false;
+    await thread(box, list.find(r => r.id === b.dataset.id)); if (go && box.isConnected) box.scrollIntoView({ block: 'nearest' }); };
+  el.querySelectorAll('.mini').forEach(b => b.onclick = () => open(b, true));
+  if (list.length === 1 || (list.length && innerWidth > 900)) await open(el.querySelector('.mini'));
+});
 let rtab = 'new';
 add('requests', async el => {
   if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
   el.innerHTML = D.head('Requests', 'Families who asked you for sessions.') + ui.loading;
   const [reqs, sessions] = await Promise.all([safe(() => store().incomingTutorRequests(), []), sessionList()]);
   const G = { new: reqs.filter(r => r.status === 'requested'), active: reqs.filter(r => r.status === 'accepted'), past: reqs.filter(r => ['declined', 'cancelled', 'completed'].includes(r.status)) };
+  if (!G[rtab].length) rtab = Object.keys(G).find(k => G[k].length) || 'new';
   el.innerHTML = D.head('Requests', 'Families who asked you for sessions. Accept to start writing to each other.') +
     `<div class="tabs" role="tablist">${[['new', 'New'], ['active', 'Active'], ['past', 'Past']].map(([k, l]) => `<button role="tab" data-t="${k}" class="${k === rtab ? 'on' : ''}" aria-selected="${k === rtab}">${l} <span class="badge">${G[k].length}</span></button>`).join('')}</div><div class="tlist2"></div>`;
   const box = el.querySelector('.tlist2');
