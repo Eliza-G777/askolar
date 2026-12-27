@@ -8,28 +8,37 @@
 - **Q, quick job:** a small part of a bigger product, done in a few taps (take attendance, give a mark, accept a tutor request, send a notice).
 - **B, big screen, opened from the app:** work that needs space or a keyboard (building courses and exams, school setup, running competitions, the Askolar team pages, labs with a large canvas). The app shows the website page inside the app with the person already signed in, says "best on a tablet or computer", and can send the link to their computer.
 
-Nothing is left out: a page either has a native screen or opens inside the app signed in. **Parity is therefore measured by the route table** (`packages/contracts/routes.json`, 78 website routes): a route is "native" when it maps to a native screen, and "in the app" otherwise. The goal is not that every route becomes native, but that every route is reachable from the app signed in, and that every phone-native journey in `docs/device-split.md` is native.
+Nothing is left out: a page either has a native screen or opens inside the app signed in. **Parity is therefore measured by the route table** (`packages/contracts/routes.json`, 99 website routes): a route is "native" when it maps to a native screen, and "in the app" otherwise. The goal is not that every route becomes native, but that every route is reachable from the app signed in, and that every phone-native journey in `docs/device-split.md` is native.
 
 Companion documents: `docs/connected-journeys.md` (eight journeys, step by step, with what is missing), `docs/device-split.md` (N, Q or B for each product), `docs/session-handoff.md` (the one sign-in).
 
 **Status words:** done = built, tested and pushed; built = built and tested here but not tried on a phone or a live project; open = not started. Sizes are rough guesses for planning, not promises: S is about a day of focused work, M a few days, L a couple of weeks, and live testing can add time.
 
-## Where we are (25 December 2026)
+## Where we are (27 December 2026)
 
 | Measure | Now |
 |---|---|
-| Website routes (the route table) | 86 |
-| ...that open a native screen in the app | 45 (Learn 16, Labs 6, Account 3, Compete 3, Competition 3, Tutors 2, Books 2, and one each for Home, Notifications, a tutor's page, a family's school, a parent's requests, a tutor's inbox, marking, school reports, people and notices) |
-| ...that open the website page inside the app | 41 (all reachable; signed in once the one sign-in is tried on a phone) |
-| Labs that run in the app | 11 of 29 (the other 18 open the lab on the website) |
-| Bottom-bar places that are still website pages | the Askolar team's three, and the School place of a teacher without a school |
-| Flutter tests | 320, and `flutter analyze` is clean |
+| Website routes (the route table) | 99 |
+| ...that open a native screen in the app | 70 |
+| ...that open the website page inside the app | 29 (listed under "What still opens the website"; signed in once the one sign-in is tried on a phone) |
+| Labs that run in the app | all 34, packed with the app, without internet |
+| Bottom-bar places that are still website pages | the Askolar team's three |
+| Flutter tests | 438 written, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
-| Checks on GitHub | Mobile app (tests and the unsigned iPhone build) and the live checks: passing |
+| Checks on GitHub | the app's tests, the unsigned iPhone build, and the app on a simulated iPhone and Android phone; see the latest run |
 | Tried on a real phone | **no** (the web preview only) |
 | Tried against a hosted Supabase project | **no** (a staging project is needed for real sign-in, file storage and live updates) |
 
+**What still opens the website, on purpose:**
+- Wide-screen work: Tutor Studio, course and exam editors, lecture writing, running a competition, results tables, printing posters and report cards, the first setup and the Askolar team pages.
+- Paying online: the pay page is the website's, because no payment is taken inside the app.
+- Pages to read or show: help, about, privacy, a printable certificate, a public profile, a project or lab report, the Python page and the AI helper.
+- Parts of a class page: its challenges, leaderboard, ratings, the table of all marks, and adding a student who already has an account.
+
+**Known gap:** people can report a post, and leaders can hide it or remove a member, but one person cannot block another. Apple asks for that in apps where people post, and it needs a database change.
+
 **Built and tested:**
+- **27 December:** the school portal for each kind of person, the school admin's screens, class pages, the gradebook, Explore with clubs and stories, sign-up, password, certificate check, reviews, and lab and project entries.
 - **Also since 07:00 on 25 December:** leaving a competition; teachers confirm school teams and judge competition entries; parents see what was paid for tutor courses; with no network the app shows what it last read; teachers answer questions asked on their lectures; school admins let in or decline people waiting to join.
 - **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Askolar look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
 - **Connected to Supabase:** the app reads the website's public settings, so a plain build is connected; Account shows whether it is.
@@ -65,11 +74,11 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **mostly done**: links, bar, one sign-in, notifications, Next up and the app's switcher, search and sharing; the website's switcher and search page, push, and your review of `docs/multi-role-design.md` open |
 | 2 | Tutors, native, with the parent step, sessions and fees | L | **done**: search, profile, request, parent step, chat, sessions, timetable and session fees, in the app and on the website (not tried on a phone or a live project) |
 | 3 | Parents, finished: marks, approvals, fees, school notices | M | **mostly done**: told about marks, approvals, session fees, course fees (migration `20270115120000`), school notices, payment history; notice read receipts open |
-| 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app; lab-challenge and project entries open the website |
-| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, and lab results saved to a lecture (migration `20270114120000`) built; lecture progress and portfolio open |
+| 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app, with lab and project entries |
+| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | **mostly done**: photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, lab results saved to a lecture (migration `20270114120000`), test marks; lecture notes, progress and portfolio open |
 | 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable, approving people, lecture questions; recording a short lesson is left to the website |
-| 7 | Big-screen products bridged, and the remaining 18 labs | L | open |
-| 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | open |
+| 7 | Big-screen products bridged, and the labs | L | **mostly done**: every lab is packed in the app, and wide pages open signed in with a note; a phone view of Tutor Studio is open |
+| 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | **built, waiting for your accounts and keys** (`docs/mobile-release.md`); real phones not tried |
 
 ### Phase 1: the connection layer *(mostly done)*
 
@@ -159,31 +168,32 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | Product | Final | Now | Phase |
 |---|---|---|---|
 | Home and the bar | N | N | done |
-| Sign-in, language, theme, settings | N | N (settings screens for notifications: open) | 0, 1c |
-| Notifications | N | N list; no push, no settings | 1c, 8 |
+| Sign-in, sign-up, language, theme, settings | N | N | done |
+| Notifications | N | N, with settings; push waits for keys | 8 |
 | Learn: to do, marks, lectures, calendar, attendance, report cards, classes, exams | N | N | done |
-| Learn: lecture notes and progress, courses and lessons, portfolio | N | W (website) | 5 |
+| Learn: lecture notes and progress, courses and lessons, portfolio | N | courses, lessons, and a lecture's slides, video and questions N; lecture notes, progress and portfolio W | 5 |
 | Learn: hand in a photo | N | built | 5 |
-| Labs (29) | N for the phone-friendly ones, B for the rest | 11 N, 18 W | 7 |
+| Labs (34) | N | N, packed with the app | done |
 | Books and the exam library | N | N | done |
 | Tutors (search, profile, request, chat, sessions, fees) | N | N | done |
-| Tutor's own work (requests, timetable, earnings, short lessons) | Q | W | 6 |
-| Tutor Studio (build courses) | B, with a phone view | W | 7 |
+| Tutor's own work (requests, timetable, earnings, short lessons) | Q | requests, timetable and the fee of each session Q; total earnings and recording a short lesson W | 6 |
+| Tutor Studio (build courses) | B, with a phone view | B | 7 |
 | Compete (list, enter, teams, leaderboards) | N | N | done |
-| Compete (quiz rounds, team management, certificates) | N | W | 4 |
-| Running competitions, judging | B (score an entry: Q) | W | 6, 7 |
+| Compete (quiz rounds, team management, certificates) | N | N | done |
+| Running competitions, judging | B (score an entry: Q) | B, scoring Q | done |
 | Parents (children, attendance, report cards, exams) | N | N | done |
-| Parents (marks, approvals, fees, notices) | N | W | 3 |
-| Teachers: classes, marking, exam results | N / Q | N (marking as its own tab: W) | 6 |
-| Teachers: attendance, notices, lecture questions | Q | W | 6 |
-| Lecture Hall writing, exam and quiz building | B | W | 7 |
-| School admin: approvals, notices, today's attendance | Q | W | 6 |
-| School setup, terms, sections, timetables, report-card printing | B | W | 7 |
-| Schools, public pages | N | W | 7 |
-| Explore (clubs, community posts, stories) | N to read and post short text; B to manage | W | 7 |
-| Certificates | N view and share | W | 4, 5 |
-| Askolar team pages | B | W | 7 |
-| Search, sharing, Next up | N | none | 1d, 1f, 1g |
+| Parents (marks, approvals, fees, notices) | N | N; read receipts for notices open | 3 |
+| Teachers: classes, marking, gradebook, exam results | N / Q | N | done |
+| Teachers: attendance, notices, lecture questions | Q | Q | done |
+| Lecture Hall writing, exam and quiz building | B | B; a lecture's time Q | done |
+| School admin: approvals, notices, today's attendance | Q | Q | done |
+| School year, sections, calendar, families, classes, the school's page | B | N | done |
+| Timetables and report-card printing | B | B | done |
+| Schools, public pages | N | N | done |
+| Explore (clubs, community posts, stories) | N to read and post short text; B to manage | N, and running a club N | done |
+| Certificates | N view and share | N, and checking a code N; the printable page W | done |
+| Askolar team pages | B | B | done |
+| Search, sharing, Next up | N | N | done |
 
 ## Database needs (all new migration files with SQL tests; none applied by me)
 

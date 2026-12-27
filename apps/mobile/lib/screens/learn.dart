@@ -52,9 +52,11 @@ class ViewRequest {
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.fees, this.loadSims, this.openClass});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.fees, this.loadSims, this.openClass, this.ownPlace});
   /// Opens one of my classes.
   final void Function(String id)? openClass;
+  /// Where a person who is not a student does their own work.
+  final VoidCallback? ownPlace;
   final AppState state;
   /// Used when the app is connected and a student is signed in.
   final SchoolWorkSource live;
@@ -238,7 +240,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
         if (AppConfig.live && u == null) {
           gate = _Prompt(icon: Icons.lock_outline, text: s.t('signInToSee'), button: s.t('signIn'), onTap: widget.onLogin);
         } else if (AppConfig.live && u != null && u.role != 'student') {
-          gate = _Prompt(icon: Icons.school_outlined, text: s.t('teacherNote'), button: s.t('openSite'), onTap: () => openWebsite('#my/academy'));
+          gate = _Prompt(icon: Icons.school_outlined, text: s.t('teacherNote'), button: s.t('openSite'), onTap: () => widget.ownPlace == null ? Navigator.of(context).maybePop() : widget.ownPlace!());
         }
         Widget group(List<_View> g, _View cur) => gate ?? FutureBuilder<SchoolWork>(
               future: _load,

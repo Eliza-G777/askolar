@@ -23,6 +23,18 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - Administration: the list of labs is folded by subject and can be searched, and the team's home lists only the labs somebody used. On a phone the labs list was 34 screens long.
 - The phone app has its own screens for creating an account, the school portal (year, sections, calendar, report cards, family codes, how people join), Explore (feed, clubs, stories), writing a post or a story, reviewing a tutor, moving a lecture and downloading your data.
 
+**The school system inside the phone app (no database change).**
+- The School place is a portal for each kind of person: a student, a parent, a teacher and a school admin each see their own tiles, and they open app screens.
+- School admins: school year, sections, calendar, families, joining, classes, settings, and the school's own page with its look.
+- A class has its own page: posts, class work, people, comments and the class code. Teachers make and change classes there. Students see other students as first name and initial.
+- Gradebook: tests with a weight, a score for each student, and the average. Students see their test marks in Learn, under Marked.
+
+**More of Askolar inside the phone app (no database change).**
+- Explore: posts, clubs and stories, with writing, comments and reporting. Club leaders accept members, give roles, and pin, lock or hide posts.
+- Sign up for every kind of person, change my password, download my data, and check a certificate by its code.
+- Compete: lab and project entries, who you compete for, the rules and the prizes. Tutors: write a review. Teachers: change the time of a lecture.
+- Links to a class, a club, a story, Explore and a school's old address (`#academy/...`) open the app's own screen.
+
 **Nothing typed is lost (website and phone app, no database change).**
 - Exam, quiz, activity and assignment answers are kept on the device until they are handed in, for the person who wrote them only. Before, closing the page lost them, and the next person in the same browser tab could see exam and quiz answers.
 - An exam keeps its clock when sending fails. After the time is up the kept answers can still be sent, unchanged. If only the reply was lost, sending again does not use a second attempt.

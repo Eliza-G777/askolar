@@ -18,7 +18,7 @@ const Map<String, Map<Lang, String>> _t = {
   'noClasses': {Lang.en: 'You are not in a class yet. Join one with a code on the website.', Lang.am: 'ገና በክፍል ውስጥ የሉም። በድር ጣቢያው በኮድ ይቀላቀሉ።', Lang.om: 'Ammallee kutaa keessa hin jirtu. Weebsaayitii irratti koodiidhaan makami.'},
   'signInToSee': {Lang.en: 'Log in to see your classes, assignments and marks.', Lang.am: 'ክፍሎችዎን፣ ስራዎችዎንና ውጤትዎን ለማየት ይግቡ።', Lang.om: 'Kutaalee, hojiiwwan fi madaallii kee ilaaluuf seeni.'},
   'demoNote': {Lang.en: 'Sample school work. Log in to see your own.', Lang.am: 'ናሙና የትምህርት ቤት ስራ። የራስዎን ለማየት ይግቡ።', Lang.om: 'Fakkeenya hojii mana barumsaa. Kan kee ilaaluuf seeni.'},
-  'teacherNote': {Lang.en: 'Teaching tools are on the website.', Lang.am: 'የማስተማሪያ መሳሪያዎች በድር ጣቢያው ላይ ናቸው።', Lang.om: 'Meeshaaleen barsiisuu weebsaayitii irratti argamu.'},
+  'teacherNote': {Lang.en: 'This page is for students. Your own work is on your own pages.', Lang.am: 'ይህ ገጽ ለተማሪዎች ነው። የእርስዎ ሥራ በራስዎ ገጾች ላይ ነው።', Lang.om: 'Fuulli kun kan barattootaati. Hojiin kee fuulota kee irra jira.'},
   'loadError': {Lang.en: 'Could not load your school work.', Lang.am: 'የትምህርት ቤት ስራዎን መጫን አልተቻለም።', Lang.om: 'Hojii mana barumsaa kee fe’uun hin danda’amne.'},
   'overdueBy': {Lang.en: 'Overdue by {n} d', Lang.am: 'በ{n} ቀን ዘግይቷል', Lang.om: 'Guyyaa {n} darbeera'},
   'dueToday': {Lang.en: 'Due today', Lang.am: 'ዛሬ ይደርሳል', Lang.om: 'Har’a dhumata'},

@@ -255,6 +255,12 @@ void routeTests() {
       for (final e in t.entries) { if (e.view != null) expect(learnViewNames, contains(e.view), reason: e.page); }
     });
 
+    test('a school\'s old address, Explore and a class open app screens', () {
+      expect((t.resolve('#academy/tana-demo')?.app, t.resolve('#academy/tana-demo')?.args['slug']), ('school-site', 'tana-demo'));
+      expect(t.resolve('#explore')?.app, 'explore');
+      expect((t.resolve('#class-c1')?.app, t.resolve('#class-c1')?.args['id']), ('class-room', 'c1'));
+    });
+
     test('reads every way of writing the same address', () {
       for (final a in ['#competition/cup-2026-r1', '/#competition/cup-2026-r1', 'competition/cup-2026-r1', '$_site/#competition/cup-2026-r1', 'https://AskoLar.netlify.app/#competition/cup-2026-r1', 'askolar://competition/cup-2026-r1', 'askolar:///competition/cup-2026-r1']) {
         final l = t.resolve(a);

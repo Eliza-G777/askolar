@@ -279,7 +279,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
         labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees(),
-        openClass: (id) => _openLink('#class-$id'));
+        openClass: (id) => _openLink('#class-$id'), ownPlace: _ownPlace);
+
+  /// A tutor's courses, a school admin's or a teacher's school, a parent's family.
+  void _ownPlace() => switch (widget.state.user?.role) {
+        'tutor' => _openTeaching(),
+        'parent' => _goKey('family'),
+        _ when _indexOf('classes') >= 0 => _goKey('classes'),
+        _ => _openLink('#my/school'),
+      };
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 
