@@ -74,7 +74,30 @@ class CoursePlace {
   bool get waiting => status == 'invited' || status == 'requested';
 }
 
+/// A course the tutor runs, with what waits there for an answer.
+class OwnCourse {
+  const OwnCourse({required this.course, this.waiting = 0, this.toConfirm = 0, this.published = true});
+  final TutorCourse course;
+  final int waiting, toConfirm;
+  final bool published;
+  factory OwnCourse.fromJson(Map<String, dynamic> j) => OwnCourse(course: TutorCourse.fromJson(j), waiting: _int(j['waiting']), toConfirm: _int(j['to_confirm']), published: j['published'] != false);
+}
+
+/// One person of a tutor's course, as the tutor may see them: a short name, a grade and their progress here.
+class CoursePerson {
+  const CoursePerson({required this.userId, required this.name, required this.status, this.grade = '', this.note = '', this.done = 0, this.feeMet = true});
+  final String userId, name, status, grade, note;
+  final int done;
+  final bool feeMet;
+  factory CoursePerson.fromJson(Map<String, dynamic> j) => CoursePerson(userId: '${j['user_id']}', name: '${j['name'] ?? ''}', status: '${j['status']}', grade: '${j['grade'] ?? ''}',
+      note: '${j['note'] ?? ''}', done: _int(j['done']), feeMet: j['fee_met'] != false);
+}
+
 abstract class CourseMarket {
+  /// A tutor's own courses.
+  Future<List<OwnCourse>> own();
+  /// The people of one of the tutor's own courses.
+  Future<List<CoursePerson>> people(String courseId);
   bool get isDemo;
   /// The open courses of listed tutors, or of one tutor.
   Future<List<TutorCourse>> courses({String? tutor});
@@ -85,7 +108,7 @@ abstract class CourseMarket {
   Future<List<CoursePlace>> places(Profile who);
   /// Asks for a place, or says yes to an invitation: gives back "requested" or "active".
   Future<String> ask(Profile who, String courseId, {required bool agree, String note = '', String? childId});
-  /// left, declined (the student), stopped (a parent).
+  /// left, declined (the student), stopped (a parent), active, declined, removed (the tutor).
   Future<void> setPlace(String courseId, String userId, String status);
 }
 
@@ -126,6 +149,12 @@ class LiveMarket implements CourseMarket {
       rethrow;
     }
   }
+
+  @override
+  Future<List<OwnCourse>> own() async => [for (final r in await _list(() => _c.rpc('my_tutor_courses'))) OwnCourse.fromJson(r)];
+
+  @override
+  Future<List<CoursePerson>> people(String courseId) async => [for (final r in await _list(() => _c.rpc('tutor_course_people', params: {'p_course': courseId}))) CoursePerson.fromJson(r)];
 
   @override
   Future<List<Child>> children() => LiveFamily().children();
@@ -169,6 +198,19 @@ class DemoMarket implements CourseMarket {
         ]);
   }
 
+  final _people = <CoursePerson>[
+    const CoursePerson(userId: 'p1', name: 'Hana M.', grade: 'Grade 10', status: 'requested', note: 'I want to get better at balancing equations.'),
+    const CoursePerson(userId: 'p2', name: 'Samuel T.', grade: 'Grade 10', status: 'active', done: 3),
+    const CoursePerson(userId: 'p3', name: 'Ruth A.', grade: 'Grade 9', status: 'active', done: 1, feeMet: false),
+  ];
+  @override
+  Future<List<OwnCourse>> own() async => [
+        OwnCourse(course: _chem, waiting: _people.where((p) => p.status == 'requested').length),
+        const OwnCourse(course: _py, published: false),
+      ];
+  @override
+  Future<List<CoursePerson>> people(String courseId) async => courseId == _chem.id ? [..._people] : const [];
+
   @override
   Future<List<Child>> children() async => const [Child(id: 'k1', name: 'Liya Tesfaye', grade: 'Grade 11'), Child(id: 'k2', name: 'Yared Abebe', grade: 'Grade 9')];
   @override
@@ -188,6 +230,12 @@ class DemoMarket implements CourseMarket {
 
   @override
   Future<void> setPlace(String courseId, String userId, String status) async {
+    final i = _people.indexWhere((p) => p.userId == userId);
+    if (i >= 0) {
+      final p = _people[i];
+      _people[i] = CoursePerson(userId: p.userId, name: p.name, grade: p.grade, note: p.note, done: p.done, feeMet: p.feeMet, status: status);
+      return;
+    }
     final at = _places.indexWhere((p) => p.course.id == courseId && p.userId == userId);
     if (at < 0) throw const ActionFailure('Place not found');
     _places[at] = _places[at].copyWith(status);

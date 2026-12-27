@@ -248,7 +248,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'certificates', 'schools', 'school-site', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'certificates', 'schools', 'school-site', 'teaching-courses', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
@@ -289,7 +289,8 @@ void routeTests() {
       expect(l('#my/academy/reportcards').view, 'reports');
       expect(l('#my/tutors/places').app, 'course-places');
       expect(l('#tutor-course/0b9f6a52-1111-4222-8333-444455556666').args['id'], '0b9f6a52-1111-4222-8333-444455556666');
-      expect(l('#my/tutors/courses').app, isNull);
+      expect(l('#my/tutors/courses').app, 'teaching-courses');
+      expect(l('#my/tutors/studio').app, isNull);
       expect(l('#my/tutors/places').entry?.page, 'my');
       expect(l('#exams').view, 'exams');
       expect(l('#exam-abc').args['id'], 'abc');

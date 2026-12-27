@@ -26,6 +26,7 @@ import '../levels.dart';
 import '../schools.dart';
 import 'levels.dart';
 import 'schools.dart';
+import 'teaching_courses.dart';
 import 'notices.dart';
 import 'preferences.dart';
 import 'school_notices.dart';
@@ -299,6 +300,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     openTutor: (u) => _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: u, onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses)),
     openSite: _openPage, onSignIn: () => _goKey('account'), rules: () => _tutorSource.familyRules(),
   );
+  void _openTeaching() => _pushTutors(TeachingCoursesPage(state: widget.state, market: _market, openSite: _openPage));
+
   void _openSchools([String? slug]) {
     final from = schoolDirectory();
     void signIn() { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); }
@@ -412,6 +415,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // Families only; a tutor or a teacher has no places of their own.
         if (!canAsk(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
         _openPlaces();
+      case 'teaching-courses':
+        if (widget.state.user?.role != 'tutor') return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+        _openTeaching();
       case 'schools': _openSchools();
       case 'school-site':
         // its own pages, club pages and the like are the website's
@@ -474,7 +480,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         return TutorsTab(state: s, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, changed: _tutorsChanged, onWaiting: (n) => _badge('tutors', n), onCourses: _openCourses, onPlaces: _openPlaces);
       case BarKind.inbox:
         if (!_visited.contains(i)) return const SizedBox.shrink();
-        return TutorInboxTab(state: s, source: _tutorSource, changed: _tutorsChanged, onWaiting: (n) => _badge('requests', n), onSessions: () => _tutorsChanged.value++);
+        return TutorInboxTab(state: s, source: _tutorSource, changed: _tutorsChanged, onWaiting: (n) => _badge('requests', n), onSessions: () => _tutorsChanged.value++, onCourses: _openTeaching);
       case BarKind.chats:
         if (!_visited.contains(i)) return const SizedBox.shrink();
         return TutorChatsTab(state: s, source: _tutorSource, changed: _tutorsChanged);

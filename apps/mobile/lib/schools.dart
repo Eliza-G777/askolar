@@ -62,7 +62,7 @@ class LiveSchools implements SchoolDirectory {
 
   @override
   Future<List<School>> all() async => [
-        for (final r in await _c.from('schools').select(_card).eq('status', 'active').eq('listed', true).order('name').limit(500)) School.fromRow(r),
+        for (final r in await _c.from('schools').select(_card).eq('status', 'active').eq('listed', true).order('name', ascending: true).limit(500)) School.fromRow(r),
       ];
 
   @override
@@ -73,8 +73,8 @@ class LiveSchools implements SchoolDirectory {
     // one part that does not load must not hide the school
     Future<List<Map<String, dynamic>>> part(Future<List<Map<String, dynamic>>> f) => f.catchError((_) => <Map<String, dynamic>>[]);
     final parts = await Future.wait([
-      part(_c.from('school_pages').select('title,body,position').eq('school_id', s.id).eq('published', true).order('position').limit(20)),
-      part(_c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', s.id).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on').limit(6)),
+      part(_c.from('school_pages').select('title,body,position').eq('school_id', s.id).eq('published', true).order('position', ascending: true).limit(20)),
+      part(_c.from('school_events').select('id,title,kind,starts_on,ends_on,details').eq('school_id', s.id).or('starts_on.gte.$today,ends_on.gte.$today').order('starts_on', ascending: true).limit(6)),
       part(_c.from('news').select('id,title,body,link,date,school_id').eq('school_id', s.id).order('date', ascending: false).limit(5)),
     ]);
     return SchoolSite(school: s, pages: [for (final p in parts[0]) SchoolText('${p['title'] ?? ''}', plainWriting('${p['body'] ?? ''}'))],

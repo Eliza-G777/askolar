@@ -896,7 +896,9 @@ mixin _TutorInbox<T extends StatefulWidget> on State<T> {
 
 /// A tutor's Requests place: new ones to answer, the students being taught, and the closed ones.
 class TutorInboxTab extends StatefulWidget {
-  const TutorInboxTab({super.key, required this.state, required this.source, this.changed, this.onWaiting, this.onSessions});
+  const TutorInboxTab({super.key, required this.state, required this.source, this.changed, this.onWaiting, this.onSessions, this.onCourses});
+  /// Opens the tutor's own courses and their students.
+  final VoidCallback? onCourses;
   final AppState state;
   final TutorSource source;
   final ValueListenable<int>? changed;
@@ -1010,6 +1012,7 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
               selected: _show == id,
               onSelected: (_) => setState(() => _show = id),
             ),
+          if (widget.onCourses != null) ActionChip(key: const Key('own-courses'), avatar: const Icon(Icons.school_outlined, size: 18), label: Text(s.t('tcOwn')), onPressed: widget.onCourses),
         ]),
         const SizedBox(height: 10),
         if (loading)
