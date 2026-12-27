@@ -95,10 +95,10 @@ STEM.pages.push({
 const coursesHome = async el => {
   el.innerHTML = D.head('My courses') + ui.loading;
   const [all, t] = await Promise.all([safe(() => store().myTutorCourses(), []), safe(() => store().myTutorProfile(), null)]), st = t ? t.status : 'draft';
-  el.innerHTML = D.head('My courses', 'Online courses with weekly lectures. You decide who gets a place.', st === 'suspended' ? '' : `<a class="btn ghost sm" href="#my/tutors/studio">${ico('video')} Studio</a><a class="btn y sm" href="#course-edit-new">${ico('plus')} New course</a>`) +
+  el.innerHTML = D.head('My courses', 'Online courses with weekly lectures. You decide who gets a place.', st === 'suspended' ? '' : `<a class="btn ghost sm" href="#my/tutors/studio">${ico('video')} Studio</a><a class="btn ghost sm" href="#course-edit-new">${ico('edit')} Write a course</a><a class="btn y sm" href="#my/tutors/make">${ico('plus')} Course from videos</a>`) +
     (st === 'suspended' ? `<div class="badbox">${ico('clock')} Your tutor profile is paused, so your courses are closed. The Askolar team wrote to you in My tutoring.</div>` : st !== 'approved' ? `<p class="note">${ico('clock')} You can build courses now and save them as drafts. You can publish them once the Askolar team lists your profile. <a href="#my/tutors">See the steps</a></p>` : '') +
-    (all.length ? `<div class="tugrid">${all.map(c => card(c, '#course-' + c.id, `<div class="row tufoot">${c.waiting ? `<a class="btn y sm" href="#my/tutors/courses/${E(c.id)}">${n(c.waiting, 'request')} to answer</a>` : ''}${c.to_confirm ? `<a class="btn y sm" href="#my/tutors/courses/${E(c.id)}">${n(c.to_confirm, 'payment')} to confirm</a>` : ''}<a class="btn ghost sm" href="#my/tutors/courses/${E(c.id)}">${ico('users')} ${n(c.students, 'student')}</a><a class="btn ghost sm" href="#course-edit-${E(c.id)}">${ico('edit')} Edit</a></div>`)).join('')}</div>`
-      : st === 'suspended' ? '' : D.empty('No courses yet. A course has weeks, and each week has lectures with slides, notes, a recording and questions.', '<a class="btn sm" href="#course-edit-new">Build my first course</a>'));
+    (all.length ? `<div class="tugrid">${all.map(c => card(c, '#course-' + c.id, `<div class="row tufoot">${c.waiting ? `<a class="btn y sm" href="#my/tutors/courses/${E(c.id)}">${n(c.waiting, 'request')} to answer</a>` : ''}${c.to_confirm ? `<a class="btn y sm" href="#my/tutors/courses/${E(c.id)}">${n(c.to_confirm, 'payment')} to confirm</a>` : ''}<a class="btn ghost sm" href="#my/tutors/courses/${E(c.id)}">${ico('users')} ${n(c.students, 'student')}</a><a class="btn ghost sm" href="#my/tutors/make/${E(c.id)}">${ico('plus')} Lessons</a><a class="btn ghost sm" href="#course-edit-${E(c.id)}">${ico('edit')} Edit</a></div>`)).join('')}</div>`
+      : st === 'suspended' ? '' : D.empty('No courses yet. Have videos on YouTube or on this computer? They can be a course in a few minutes.', '<a class="btn y sm" href="#my/tutors/make">Make my first course</a>'));
 };
 const courseHome = async (el, id) => {
   el.innerHTML = D.head('Students') + ui.loading;
@@ -124,6 +124,8 @@ const courseHome = async (el, id) => {
     if (b('.tuinv')) b('.tuinv').onclick = () => act(() => store().inviteTutorCourse(id, li.dataset.r), 'Invitation sent'); });
 };
 add('courses', async (el, u, rest = []) => { if (role() !== 'tutor') { location.replace('#my/tutors'); return; } return rest[0] ? courseHome(el, rest[0]) : coursesHome(el); });
+
+add('make', async (el, u, rest = []) => { if (role() !== 'tutor') { location.replace('#my/tutors'); return; } el.innerHTML = D.head('Make a course from videos') + ui.loading; if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/maker-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/course-maker.js'); return STEM.courseMaker(el, rest[0]); });
 
 /* ---------- Families: places in tutor courses ---------- */
 add('places', async (el, u) => {

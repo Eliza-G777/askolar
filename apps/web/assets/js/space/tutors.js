@@ -97,6 +97,11 @@ const overrideLanding = () => {
 };
 overrideLanding();
 
+/* ---------- YouTube on a tutor's page: nothing is fetched from YouTube but the pictures until a video is pressed ---------- */
+const tube = t => { const vs = t.videos || [], ch = STEM.youtube.channel(t.channel_url); if (!vs.length && !ch) return '';
+  return `<section class="ytshelf"><h3>${ico('video')} Watch me teach</h3>${vs.length ? `<div class="tubes">${vs.map((v, i) => `<button type="button" class="tubev" data-v="${E(v.id)}"><span class="tubep">${STEM.lowData.on() ? '' : `<img src="https://i.ytimg.com/vi/${E(v.id)}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">`}<i aria-hidden="true">▶</i></span><b>${E(v.title || 'Video ' + (i + 1))}</b></button>`).join('')}</div>` : ''}${ch ? `<p><a href="${E(ch)}" target="_blank" rel="noopener">My YouTube channel ↗</a></p>` : ''}</section>`; };
+const tubeWire = el => el.querySelectorAll('.tubev').forEach(b => b.onclick = () => { const d = document.createElement('div'); d.className = 'tubev on'; d.innerHTML = `<div class="embed video"><iframe src="https://www.youtube-nocookie.com/embed/${E(b.dataset.v)}?autoplay=1" title="${E(b.querySelector('b').textContent)}" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><b>${E(b.querySelector('b').textContent)}</b>`; b.replaceWith(d); });
+
 /* ---------- A tutor's public page ---------- */
 STEM.pages.push({
   name: 'tutor', match: r => { const m = /^tutor\/([a-z0-9._-]{2,40})$/.exec(r); return m ? { username: m[1] } : null; },
@@ -116,6 +121,7 @@ STEM.pages.push({
       <div class="band"><div class="wrap tcols">
         <section><h3>About</h3>${ui.richText(t.bio || '')}
           <div class="tfront"></div>
+          ${tube(t)}
           <div class="tcbox"></div>
           ${t.review_list && t.review_list.length ? `<h3>Reviews</h3><div class="treviews">${t.review_list.map(r => `<article>${stars(r.stars)}<p>${E(r.comment || '')}</p><small>${E(r.author)} · ${E(ui.fmtDate(r.created_at))}</small></article>`).join('')}</div>` : ''}</section>
         <aside class="tfacts">
@@ -127,6 +133,7 @@ STEM.pages.push({
           ${hasAv ? `<div><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
+    tubeWire(el);
     const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
     el.querySelector('.sharepage').onclick = () => ui.share('tutor/' + t.username, t.full_name, t.headline);
     if (STEM.studio) STEM.studio.front(el.querySelector('.tfront'), t);
@@ -239,6 +246,9 @@ add('profile', async el => {
         <label>Headline<input name="headline" maxlength="120" placeholder="e.g. Maths and physics for grades 9 to 12" value="${E(t.headline)}"></label>
         <label>About you <small class="muted">(your studies, experience and how you teach; at least 40 letters)</small><textarea name="bio" rows="6" maxlength="4000">${E(t.bio)}</textarea></label>
         <label>Profile colour<input name="color" type="color" value="${E(hex(t.color))}"></label>`)}
+      ${D.panel('My YouTube', `<label>Your channel <small class="muted">(optional)</small><input name="channel" maxlength="160" inputmode="url" placeholder="youtube.com/@yourname" value="${E(t.channel_url || '')}"></label>
+        <label>Up to 6 videos for your page <small class="muted">(one link on each line; write a title first if you like: My title | link)</small><textarea name="tube" rows="4" placeholder="https://www.youtube.com/watch?v=…">${E((t.videos || []).map(v => `${v.title ? v.title + ' | ' : ''}https://www.youtube.com/watch?v=${v.id}`).join('\n'))}</textarea></label>
+        <p class="note">Families see them on your page. To teach with your videos, <a href="#my/tutors/make">make a course from them</a>.</p>`)}
       ${D.panel('What you teach', `<p class="lbl">Subjects</p><div class="tchoose">${SUBJECTS().map(([k]) => chip('subjects', k, t.subjects.includes(k))).join('')}</div>
         <p class="lbl">Grades</p><div class="tchoose">${GRADES.map(g => chip('grades', g, t.grades.includes(g))).join('')}</div>
         <p class="lbl">Languages</p><div class="tchoose">${LANGS.map(g => chip('languages', g, t.languages.includes(g))).join('')}</div>`)}
@@ -258,13 +268,16 @@ add('profile', async el => {
   const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
   const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
     return { headline: f.headline.value, bio: f.bio.value, color: f.color.value, subjects: all('subjects'), grades: all('grades'), languages: all('languages'), online: f.online.checked, in_person: f.in_person.checked,
-      areas: f.in_person.checked ? f.areas.value : '', rate_note: f.rate_note.value, hour_rate: f.hour_rate.value, availability: av, listed: f.listed.checked, photo: pic }; };
+      areas: f.in_person.checked ? f.areas.value : '', rate_note: f.rate_note.value, hour_rate: f.hour_rate.value, availability: av, listed: f.listed.checked, photo: pic, channel_url: f.channel.value }; };
+  // the links on the page, with YouTube's own titles for those without one
+  const videos = async () => { const rows = f.tube.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = /https?:\/\/\S+/.exec(s), id = m && STEM.youtube.video(m[0]); if (!id) throw new Error('This is not a YouTube video link: ' + s.slice(0, 80)); return { id, title: s.slice(0, m.index).replace(/[\s|:–-]+$/, '') }; }).filter((v, i, a) => a.findIndex(x => x.id === v.id) === i);
+    if (rows.length > 6) throw new Error('Choose at most 6 videos for your page'); const no = rows.filter(v => !v.title); if (no.length) { const got = await safe(() => store().videoInfo(no.map(v => v.id)), { videos: [] }); no.forEach(v => { v.title = (got.videos.find(x => x.id === v.id) || {}).title || ''; }); } return rows; };
   const preview = () => { el.querySelector('.tpp').innerHTML = photo({ photo: pic, color: f.color.value, full_name: me().full_name }); f.querySelector('.areasf').hidden = !f.in_person.checked;
     el.querySelector('.tprev').innerHTML = card({ ...fields(), full_name: me().full_name, verified: s === 'approved' }, false); };
   f.oninput = preview; preview();
   f.querySelector('.fphoto').onchange = async e => { try { pic = await readImage(e.target.files[0]); preview(); } catch (er) { ui.toast(ui.err(er), 'bad'); } e.target.value = ''; };
   f.querySelector('.rmp').onclick = () => { pic = ''; preview(); };
-  const save = async (quiet) => { const m = f.querySelector('.formmsg'); m.textContent = 'Saving…'; try { await store().saveTutorProfile(fields()); m.textContent = ''; if (!quiet) ui.toast('Saved'); return true; } catch (er) { m.textContent = ui.err(er); return false; } };
+  const save = async (quiet) => { const m = f.querySelector('.formmsg'); m.textContent = 'Saving…'; try { await store().saveTutorProfile({ ...fields(), videos: await videos() }); m.textContent = ''; if (!quiet) ui.toast('Saved'); return true; } catch (er) { m.textContent = ui.err(er); return false; } };
   f.onsubmit = async e => { e.preventDefault(); await save(); };
   const ag = f.querySelector('.agreeb'); if (ag) ag.onclick = async () => { if (!await save(true)) return; try { await store().acceptTutorAgreement(); ui.toast('Thank you. You accepted the tutor agreement.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
   const sb = f.querySelector('.subm'); if (sb) sb.onclick = async () => { if (!await save(true)) return; try { await store().submitTutorProfile(); ui.toast('Sent. The Askolar team will contact you.'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
@@ -370,6 +383,7 @@ const adminTutors = async el => {
     `<div class="tabs" role="tablist">${F.map(([k, l]) => `<button role="tab" data-f="${k}" class="${k === afilter ? 'on' : ''}">${l} <span class="badge">${list.filter(t => t.status === k).length}</span></button>`).join('')}</div>
     <div class="alist">${list.filter(t => t.status === afilter).map(t => `<article class="treq" data-id="${E(t.user_id)}"><header><div class="row">${photo(t, 'tphoto sm')}<div><b>${E(t.full_name)}</b> <small class="muted">${E(t.username)}</small><br><small>${E(t.headline)}</small></div></div>${D.chip((PSTATUS[t.status] || [t.status])[0], (PSTATUS[t.status] || [])[1] || '')}</header>
       <p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p><p class="muted small">${E(modes(t))}${t.submitted_at ? ' · sent ' + E(D.ago(t.submitted_at)) : ''}${t.agreed_at ? ' · agreement accepted' : ' · agreement not accepted'}</p>
+      ${t.channel_url || (t.videos || []).length ? `<p class="small">${ico('video')} YouTube: ${[t.channel_url && `<a href="${E(STEM.youtube.channel(t.channel_url))}" target="_blank" rel="noopener">channel ↗</a>`, ...(t.videos || []).map((v, i) => `<a href="https://www.youtube.com/watch?v=${E(v.id)}" target="_blank" rel="noopener">${E(v.title || 'video ' + (i + 1))} ↗</a>`)].filter(Boolean).join(', ')}</p>` : ''}
       <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their Fayda ID in person, and it matches the name</label>
         <label class="check"><input type="checkbox" class="rfc" ${t.reference_checked ? 'checked' : ''}> I called a reference (a school, an employer or a family they taught)</label>
         <label>Note to the tutor <small class="muted">(they see it)</small><input class="rnote" maxlength="1000" value="${E(t.review_note || '')}"></label></div>
