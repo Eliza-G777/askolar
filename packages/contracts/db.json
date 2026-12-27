@@ -1726,7 +1726,9 @@
     "data": "jsonb",
     "is_public": "boolean",
     "updated_at": "timestamp with time zone",
-    "created_at": "timestamp with time zone"
+    "created_at": "timestamp with time zone",
+    "lab_id": "text",
+    "listed": "boolean"
    },
    "notNull": [
     "id",
@@ -1737,7 +1739,8 @@
     "data",
     "is_public",
     "updated_at",
-    "created_at"
+    "created_at",
+    "listed"
    ]
   },
   "push_outbox": {
@@ -4186,6 +4189,21 @@
     "definer": true
    }
   ],
+  "lab_projects": [
+   {
+    "args": [
+     "p_lab",
+     "p_limit"
+    ],
+    "types": [
+     "text",
+     "integer"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "leave_community": [
    {
     "args": [
@@ -5144,6 +5162,19 @@
     "types": [],
     "required": 0,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "project_owner": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
     "definer": true
    }
   ],
@@ -6499,6 +6530,19 @@
     "args": [],
     "types": [],
     "required": 0,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "unlist_project": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
     "returns": "void",
     "definer": true
    }

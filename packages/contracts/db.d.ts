@@ -81,7 +81,7 @@ export interface Tables {
   post_comments: { id: string; post_id: string; author_id: string; body: string; created_at: string };
   post_likes: { post_id: string; user_id: string; created_at: string };
   profiles: { id: string; username: string; full_name: string; role: string; grade: string; created_at: string; via: string; age_band: string | null; independent: boolean; school_id: string | null; interests: string[] | null; is_demo: boolean; lang: string | null };
-  projects: { id: string; user_id: string; kind: string; title: string; notes: string; data: Json; is_public: boolean; updated_at: string; created_at: string };
+  projects: { id: string; user_id: string; kind: string; title: string; notes: string; data: Json; is_public: boolean; updated_at: string; created_at: string; lab_id: string | null; listed: boolean };
   push_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
   rate_limits: { key: string; window_start: string; hits: number };
   ratings: { id: string; target_type: string; target_id: string; user_id: string; stars: number; comment: string; created_at: string; updated_at: string };
@@ -245,6 +245,7 @@ export interface FunctionArgs {
   judge_competition_entry: { p_entry: string; p_score: number; p_feedback?: string };
   judge_competition_rubric: { p_entry: string; p_scores: Json; p_feedback?: string };
   judge_conflict: { p_entry: string };
+  lab_projects: { p_lab: string; p_limit?: number };
   leave_community: { p_community: string };
   leave_competition: { p_comp: string };
   lecture_qa: { p_lesson: string };
@@ -326,6 +327,7 @@ export interface FunctionArgs {
   payment_link: { p: string; p_for_tutor: boolean };
   payment_providers: Record<string, never>;
   platform_stats: Record<string, never>;
+  project_owner: { p_user: string };
   public_cv: { p_username: string };
   public_project: { p_id: string };
   public_report: { p_id: string };
@@ -418,6 +420,7 @@ export interface FunctionArgs {
   tutor_request_people: { p_ids: string[] };
   unlink_family: { p_guardian: string; p_student: string };
   unlink_telegram: Record<string, never>;
+  unlist_project: { p_id: string };
   unregister_device: { p_token: string };
   use_family_code: { p_code: string };
   verify_certificate: { p_code: string };
