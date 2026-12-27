@@ -558,7 +558,17 @@ const W = [
 // tutors, school, library and challenges, public pages
 ['Unit circle and the sine wave', 'የአሃድ ክብና የሳይን ሞገድ', 'Geengoo tokkee fi dambalii saayinii'],
 ['pH and indicators', 'pH እና አመልካቾች', 'pH fi mallattoowwan'],
-['after the first visit', 'ከመጀመሪያው ጉብኝት በኋላ', 'daawwannaa jalqabaa booda']
+['after the first visit', 'ከመጀመሪያው ጉብኝት በኋላ', 'daawwannaa jalqabaa booda'],
+// tutors, school, library and challenges, public pages
+['Create your first class', 'የመጀመሪያ ክፍልዎን ይፍጠሩ', 'Daree kee jalqabaa uumi'],
+['It takes a minute. Your students join with its code.', 'አንድ ደቂቃ ይወስዳል። ተማሪዎችዎ በኮዱ ይቀላቀላሉ።', 'Daqiiqaa tokko fudhata. Barattoonni kee koodii isaatiin makamu.'],
+['Getting started', 'ለመጀመር', 'Jalqabuuf'],
+['You get a code to share.', 'የሚያጋሩት ኮድ ያገኛሉ።', 'Koodii qooddattu ni argatta.'],
+['Share the code with your students', 'ኮዱን ለተማሪዎችዎ ያጋሩ', 'Koodicha barattoota keetiif qoodi'],
+['They join with it, or you import a list.', 'በኮዱ ይቀላቀላሉ፣ ወይም ዝርዝር ያስገባሉ።', 'Ittiin makamu, yookaan tarree galchita.'],
+['Give the first work', 'የመጀመሪያውን ሥራ ይስጡ', 'Hojii jalqabaa kenni'],
+['A lab, a lesson, a quiz or an exam.', 'ቤተ ሙከራ፣ ትምህርት፣ ጥያቄ ወይም ፈተና።', 'Laaboraatorii, barnoota, gaaffii yookaan qormaata.'],
+['Hide the password', 'የይለፍ ቃሉን ደብቅ', 'Jecha darbii dhoksi']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

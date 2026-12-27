@@ -511,7 +511,7 @@ body.searching{overflow:hidden}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .choice{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
 .opt{color:var(--mut);font-weight:400;font-size:13px}
-.codef input{letter-spacing:.12em;text-transform:uppercase}
+.codef input{letter-spacing:.12em;text-transform:uppercase}.signform ::placeholder{font-weight:400;font-size:.93em;text-transform:none;letter-spacing:0}.signform .lin input{padding:10px 44px 10px 12px!important;min-height:0;border-radius:8px!important}
 .fsub{width:100%}
 
 /* ---------- Studio dashboard (studio-dash.js) ---------- */
@@ -1188,7 +1188,7 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .hti{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--pc) 13%,transparent);color:var(--pc);flex:none}.hti .ico{width:22px;height:22px}
 .htile>span:nth-child(2){flex:1;display:grid}.htile small{color:var(--mut);font-size:.78rem}.htile b{font-size:1.02rem}.htile .hta{width:16px;height:16px;color:var(--mut)}
 .hsec{background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:18px 20px}
-.hsh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.hsh h3{margin:0;font-size:1.12rem}.hsh a{font-weight:600;font-size:.9rem}.hsh small{color:var(--mut)}
+.hsh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.hsh h3{margin:0;font-size:1.12rem}.hsh a{font-weight:600;font-size:.9rem;white-space:nowrap}.hsh small{color:var(--mut)}
 .hconts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .ccont{display:grid;gap:8px;color:var(--ink);text-decoration:none;padding:10px;border-radius:18px;transition:background .12s}
 .ccont:hover{background:var(--soft)}
@@ -1811,3 +1811,4 @@ body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ �
 .tubev.on{grid-column:1/-1;cursor:auto}.tubep{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--brand) 12%,var(--panel))}.tubep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tubep i{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(11,27,77,.82);color:#fff;font-style:normal;font-size:18px;padding-inline-start:4px}.tubev:hover .tubep i,.tubev:focus-visible .tubep i{background:#0b1b4d}
 /* fingers need 44px; a mouse keeps the compact sizes */
 @media (pointer:coarse){.chips2 button,.seg button,.acctset .seg button,.langmenu .seg button,.cchips button,.ctabs button,.ctabs.small button,.lhtog{min-height:44px}}
+@media(max-width:600px){.hhero::before,body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ"}}

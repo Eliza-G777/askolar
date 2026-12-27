@@ -255,7 +255,8 @@ const ACCOUNT_KINDS = {
   tutor:    { icon: 'star', title: 'I tutor', line: 'Offer lessons online or at home. The Askolar team checks your ID and a reference, then families can find you.', tone: '#0891b2' },
   parent:   { icon: 'home', title: 'I am a parent', line: 'Find a checked tutor for your child, and follow their learning.', tone: '#d97706' }
 };
-const pwField = n => `<label>Choose a password<input name="password" type="password" required minlength="${n}" autocomplete="new-password"><small class="note">At least ${n} characters.</small></label>
+const eye = () => `<button type="button" class="lpeek" aria-label="Show the password" aria-pressed="false">${STEM.ico ? STEM.ico('eye') : ''}</button>`;
+const pwField = n => `<label>Choose a password<span class="lin"><input name="password" type="password" required minlength="${n}" autocomplete="new-password">${eye()}</span><small class="note">At least ${n} characters.</small></label>
   <label>Type the password again<input name="password2" type="password" required minlength="${n}" autocomplete="new-password"></label>`;
 const userField = ph => `<label>Choose a username<input name="username" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="letters and numbers, e.g. ${ph}"></label>`;
 STEM.pages.push({
@@ -289,7 +290,7 @@ STEM.pages.push({
         ${userField('meron.t')}${pwField(n)}
         <p class="note">You will see only the students who join one of your classes with its code. School data stays with each school.</p>`,
       teacher: `<label>Your school<select name="school" required><option value="">Loading the schools…</option></select></label>
-        <label>School teacher code <small class="muted">(from your school's admin)</small><input name="code" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="Leave empty to ask the school to approve you"></label>
+        <label>School teacher code <small class="muted">(from your school's admin)</small><input name="code" maxlength="20" autocapitalize="characters" spellcheck="false"><small class="note">Leave empty to ask the school to approve you</small></label>
         <label>Full name<input name="full_name" required maxlength="80" autocomplete="name" placeholder="e.g. Ato Tesfaye Alemu"></label>
         <label>Subject(s) you teach<input name="subject" maxlength="40" placeholder="e.g. Physics, Maths"></label>
         ${userField('tesfaye.a')}${pwField(n)}`,
@@ -318,6 +319,8 @@ STEM.pages.push({
       <button class="btn y">${kind === 'school' ? 'Send our request' : 'Create my account'}</button><p class="formmsg" aria-live="polite"></p>
       <p class="note">Already have an account? <a href="#login">Log in</a></p><p class="note"><a href="#privacy">What we keep about you</a></p></form></div></div>`;
     const f = el.querySelector('form'), msg = f.querySelector('.formmsg'), v = k => f.elements[k] ? f.elements[k].value : '';
+    const peek = f.querySelector('.lpeek');
+    peek.onclick = () => { const show = f.password.type === 'password'; f.password.type = f.password2.type = show ? 'text' : 'password'; peek.setAttribute('aria-pressed', String(show)); peek.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password'); f.password.focus(); };
     f.username.oninput = () => { f.username.value = f.username.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''); };
     if (kind === 'student') {
       const sync = () => { const own = f.querySelector('input[name=how]:checked').value === 'own'; f.querySelector('.codef').hidden = own; f.code.required = !own; };
