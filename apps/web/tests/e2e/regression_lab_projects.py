@@ -78,6 +78,10 @@ async def main():
         await art.locator('.lplists li').first.wait_for()
         check('A clock from string' in await art.locator('.lplists').inner_text() and 'Draft' in await art.locator('.lplists').inner_text(), 'the lab lists it as a draft')
         row = await pg.evaluate("STEM.store.listProjects().then(l => l.find(p => p.title === 'A clock from string'))")
+        if not row:   # seen once on GitHub (27 December 2026) and never here: say what the store holds, so that the cause can be found
+            print('FAIL the saved project is not in my projects:', await pg.evaluate('''async () => { const s = STEM.store, t = l => l.map(p => [p.title, p.updated_at]), read = t(await s.listProjects()); STEM.forgetReads();
+              return JSON.stringify({ user: STEM.state.user && STEM.state.user.username, now: new Date().toISOString(), read, asked_again: t(await s.listProjects()), lab: t(await s.labProjects('pendulum-energy')) }); }'''))
+            raise SystemExit(1)
         check(row['kind'] == 'lab' and row['lab_id'] == 'pendulum-energy' and row['data'].get('pic', '').startswith('data:image/jpeg;base64,') and len(row['data'].get('read', [])) > 0, 'it keeps its lab, a picture and the readings')
         pid = row['id']
 

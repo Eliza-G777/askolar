@@ -169,7 +169,7 @@ STEM.pages.push({
         li.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => q.answer = +r.value);
         li.querySelector('.qp').oninput = e => { q.points = Math.max(0, +e.target.value || 0); el.querySelector('.qcount').textContent = `(${qs.length}, ${qs.reduce((t, x) => t + (+x.points || 0), 0)} marks)`; };
         li.querySelector('.ao').onclick = () => { q.options.push(''); draw(); };
-        li.querySelectorAll('.ro').forEach(b => b.onclick = () => { const j = +b.dataset.j; q.options.splice(j, 1); if (q.answer >= q.options.length || q.answer === j) q.answer = 0; else if (q.answer > j) q.answer--; draw(); });
+        li.querySelectorAll('.ro').forEach(b => b.onclick = () => { const j = +b.dataset.j; q.options.splice(j, 1); if (q.answer === j) q.answer = 0; else if (q.answer > j) q.answer--; draw(); });
         li.querySelector('.rm').onclick = () => { qs.splice(i, 1); if (!qs.length) qs.push({ question: '', options: ['', ''], answer: 0, points: 1 }); draw(); };
         li.querySelector('.up').onclick = () => { [qs[i - 1], qs[i]] = [qs[i], qs[i - 1]]; draw(); };
         li.querySelector('.down').onclick = () => { [qs[i + 1], qs[i]] = [qs[i], qs[i + 1]]; draw(); };

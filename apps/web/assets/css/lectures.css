@@ -42,7 +42,7 @@
 .lhrow>a:hover{border-color:var(--c,var(--brand))}.lhrow.locked{opacity:.7;border-style:dashed}
 .lhk{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--ac)) 12%,transparent);color:var(--c,var(--ac))}
 .lhrow.done .lhk{background:#16a34a;color:#fff}.lhrt{display:grid;min-width:0}.lhrt small{color:var(--mut)}.lhrt b{overflow:hidden;text-overflow:ellipsis}
-.lhst{font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap}.lhrow.open .lhst{color:var(--c,var(--brand))}.lhrow.done .lhst{color:#16a34a}
+.lhst{font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap}.lhrow.open .lhst{color:light-dark(color-mix(in srgb,var(--c,var(--brand)) 60%,#000),var(--c,var(--brand)))}.lhrow.done .lhst{color:light-dark(#15803d,#4ade80)}
 .lhnews{border-top:1px solid var(--line);padding:12px 0}.lhnews:first-of-type{border-top:0;padding-top:0}.lhnews header{display:flex;justify-content:space-between;gap:10px}.lhnews header b{display:inline-flex;gap:6px;align-items:center}.lhnews header small{color:var(--mut)}
 .lhbody>.wrap>.lhnews{background:var(--glass,#fff);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
 .lhpost{margin-bottom:18px}.lhpost h3{margin-top:0}
