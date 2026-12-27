@@ -4,6 +4,13 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Theatre view for every lab (website, no database change).** It replaces Focus.
+- The picture fills the screen and stays in sight. Beside it, or under it on a phone, one tab at a time: **Controls**, **Missions**, **Investigate** or **Data**, and only the ones that lab has. Missions and Investigate keep the controls below them.
+- A slim row under the picture has pause, slow motion, hide the numbers and the pen. The rest of the site is out of the way.
+- **Picture only** hides the panel too, for a projector. **Full screen** hides the browser. Escape or Close gives the page back.
+- On a phone, a link to one lab opens in this view straight away. Held sideways, the panel sits beside the picture.
+- Balancing equations and Two dice have no single picture, so they keep one scrolling page.
+
 **Nerve signals and muscles, a new lab (website, one new migration: `20270122120000_askolar_nerve_lab.sql`).**
 - **Reflex:** carry the hand to a hot coffee pot. The hand pulls away before the brain knows, and both times are shown.
 - **Nerve:** follow one signal along the fibre with the sodium and potassium that carry it. Move a marker, record when the signal arrives at two places, and work out its speed.

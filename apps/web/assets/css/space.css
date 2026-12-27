@@ -938,14 +938,39 @@ body.labfocus .branchgroup:has(.focused){display:block!important}
 body.labfocus .sims{padding-top:58px}
 body.labfocus #dyn .band{padding:0 12px 12px!important}
 body.labfocus #dyn .wrap{max-width:none!important}
-body.labfocus article.sim.focused{margin:0;min-height:calc(100vh - 70px)}
+body.labfocus article.sim.focused:not(.staged){margin:0 auto;max-width:1100px;min-height:calc(100vh - 70px)}
 body.labfocus main{margin-inline-start:0!important}
-.focusbar{position:fixed;z-index:80;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line2);box-shadow:var(--sh1)}
+body.labfocus article.sim.focused>header h3,body.labfocus .focusBtn,body:not(:has(.staged)) .fpic{display:none}
+.focusbar{position:fixed;z-index:45;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line2)}
 .focusbar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.focusbar small{color:var(--mut);white-space:nowrap}.focusbar .fsp{flex:1}
-.focusbar button{font:inherit;font-size:14px;min-height:38px;min-width:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer}
+.focusbar button{font:inherit;font-size:14px;min-height:44px;min-width:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.focusbar button i{font-style:normal;margin-inline-end:6px}.focusbar button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
 .focusbar button:disabled{opacity:.4;cursor:default}.focusbar .fexit{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:700px){.focusbar{gap:6px;padding:6px 8px}.focusbar button{min-width:44px;min-height:44px;padding:4px 10px}.focusbar .ffull,.focusbar small,.focusbar .fsp{display:none}.focusbar b{flex:1;min-width:0}body.labfocus .sims{padding-top:64px}}
-@media(max-width:640px){.focusbar small,.focusbar .ffull{display:none}}
+/* theatre view: the picture is fixed, its tools sit in a strip under it, and the card itself becomes the side panel that scrolls */
+body.labfocus{--fw:clamp(300px,28vw,400px)}body.labfocus:has(.staged){overflow:hidden}
+article.sim.staged.focused{position:fixed;z-index:20;inset:56px 0 0 auto;width:var(--fw);max-width:none;min-height:0;margin:0;padding:0 14px 20px;overflow:auto;border:0;border-inline-start:1px solid var(--line2);border-radius:0;box-shadow:none;content-visibility:visible}
+.staged>header,.staged .legend:empty,.staged .labtools .lc-go{display:none!important}
+.staged .fstage,.staged .labpen{position:fixed;z-index:1;top:56px;left:0;right:var(--fw);bottom:56px;width:auto;height:auto}
+.staged .fstage{display:flex;flex-direction:column;gap:8px;padding:10px;margin:0;border-radius:0;background:var(--bg)}
+.staged .labpen{width:calc(100vw - var(--fw));height:calc(100vh - 112px);height:calc(100dvh - 112px);z-index:3}
+.staged .fstage .fig{flex:1 1 0;min-height:0!important;height:auto!important;aspect-ratio:auto;width:100%}.staged .fstage .fig.small{flex:0 0 30%}.staged .fstage>.kviews{align-self:flex-start}
+.staged .fstage.fig{display:block;padding:0;border:0}.staged .bodyfig svg{height:100%;max-height:none}.staged .ph-big{font-size:30px}
+.staged .labtools{position:fixed;z-index:2;left:0;right:var(--fw);bottom:0;height:56px;margin:0;padding:6px 10px;flex-wrap:nowrap;overflow-x:auto;background:var(--bg);border-top:1px solid var(--line2)}.staged .labtools button{white-space:nowrap;flex:none}
+.staged .split,.staged .kmain,.staged .klab,.staged .labwork,.staged .simbody{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.staged .panel,.staged .kpanel{border:0!important;padding:0!important;background:none!important}.staged .kbottom{display:none}
+.ftabs{position:sticky;top:0;z-index:4;display:flex;margin:0 -14px 12px;padding:0 6px;background:var(--bg);border-bottom:1px solid var(--line2)}
+.ftabs button{flex:1;font:inherit;font-size:14px;font-weight:600;min-height:48px;padding:4px 6px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}.ftabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.staged .coach,.staged[data-fp=missions] .kbottom,.staged[data-fp=data] .kbottom{order:-1}
+.staged[data-fp=missions] .kbottom,.staged[data-fp=data] .kbottom{display:block}.staged[data-fp=missions] .klog,.staged[data-fp=data] .kmis,.staged:not([data-fp=data]) .lreport{display:none}
+.staged[data-fp=data] .klab>:not(.kmain,.kbottom),.staged[data-fp=data] .panel{display:none}
+body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibility:hidden}body.labpic .staged :is(.fstage,.labtools,.labpen){visibility:visible}
+@media(max-width:900px){.focusbar button span,.focusbar small{display:none}.focusbar button i{margin:0}.focusbar b{flex:0 1 auto;min-width:0}}
+@media(max-width:700px){.focusbar{gap:6px;padding:6px 8px}.focusbar button{padding:4px 8px}body.labfocus .sims{padding-top:64px}.staged .labtools{gap:6px;padding:6px 8px}.staged .labtools button{font-size:13px;padding:4px 9px}}
+@media(max-width:820px) and (orientation:portrait){body.labfocus{--fw:0px;--fh:46vh}body.labpic{--fh:calc(100vh - 112px)}@supports(height:1dvh){body.labfocus{--fh:46dvh}body.labpic{--fh:calc(100dvh - 112px)}}
+  article.sim.staged.focused{inset:calc(112px + var(--fh)) 0 0 0;width:auto;border:0}body.labpic article.sim.staged.focused{width:auto;top:60vh}
+  .staged .fstage,.staged .labpen{bottom:auto;height:var(--fh)}.staged .fstage{padding:6px;gap:6px}
+  .staged .labtools{top:calc(56px + var(--fh));bottom:auto;border-bottom:1px solid var(--line2)}}
+@media(max-height:480px){.staged .fstage{padding:4px}}
 
 /* ---------- Schools on Askolar ---------- */
 .schfind{margin-bottom:6px}.scount{margin:6px 0 14px}

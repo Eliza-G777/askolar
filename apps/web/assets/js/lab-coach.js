@@ -76,7 +76,6 @@ const CSS_TEXT = `
 .lc-verdict{border-inline-start:4px solid var(--blue);padding:8px 14px;background:var(--card);border-radius:0 10px 10px 0;line-height:1.55;max-width:68ch}
 .lc-verdict p{margin:4px 0}
 body.labfocus article.sim.focused .focusBtn{display:none}
-body.labfocus article.sim.focused.coaching .fig{min-height:60vh}
 .sim.hush .stat b,.sim.hush .ph-big,.sim.hush .klog td,.sim.hush .lc-table td{filter:blur(9px);user-select:none}
 .lc-vrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 32px 44px;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 16%,transparent) var(--w),transparent 0)}
 .lc-vrow button{font:inherit;font-size:20px;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -86,11 +85,7 @@ body.labfocus article.sim.focused.coaching .fig{min-height:60vh}
 .lc-sheet h1{font-size:22px;margin:0 0 8px}.lc-sheet h2{font-size:15px;margin:14px 0 4px}
 .lc-sheet ul{list-style:none;padding:0;margin:4px 0}
 .lc-sheet table{width:100%;border-collapse:collapse;margin-top:8px}.lc-sheet th,.lc-sheet td{border:1px solid #000;padding:4px 6px;height:9mm;text-align:start;font-size:12px}
-.lc-sheet .line{border-bottom:1px solid #000;height:9mm}
-@media(min-width:1100px){
-  body.labfocus article.sim.focused.coaching .labwork{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
-  body.labfocus article.sim.focused.coaching .coach{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
-}}`;
+.lc-sheet .line{border-bottom:1px solid #000;height:9mm}`;
 const style = () => { if (document.getElementById('labCoachCss')) return; const s = document.createElement('style'); s.id = 'labCoachCss'; s.textContent = CSS_TEXT; document.head.appendChild(s); };
 
 /* ---------- What the lab shows right now ---------- */
@@ -207,7 +202,7 @@ function attach(art, lab, api) {
   // The pen: a teacher circles things on the projector without leaving the lab
   const setPen = () => {
     pen.classList.toggle('on', penOn);
-    if (penOn && (pen.width !== stage.clientWidth || pen.height !== stage.clientHeight)) { pen.width = stage.clientWidth; pen.height = stage.clientHeight; }
+    if (penOn && (pen.width !== pen.clientWidth || pen.height !== pen.clientHeight)) { pen.width = pen.clientWidth; pen.height = pen.clientHeight; }
   };
   let last = null;
   const at = e => { const r = pen.getBoundingClientRect(); return [(e.clientX - r.left) * pen.width / r.width, (e.clientY - r.top) * pen.height / r.height]; };
@@ -364,7 +359,7 @@ function attach(art, lab, api) {
   };
 
   // "Focus" is the lab stage: the investigation opens beside the lab
-  const focus = art.querySelector('.focusBtn'); if (focus) focus.addEventListener('click', () => { if (!open) show(true); });
+  art.__coach = v => { if (v !== open) show(v); };   // the theatre view's Investigate tab (pages/labs.js)
   drawTools();
   mounted.add({ art, redraw: () => { drawTools(); if (open) drawCoach(); } });
 }

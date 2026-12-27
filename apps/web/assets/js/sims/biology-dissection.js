@@ -170,7 +170,8 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     $('.run', el).onclick = () => { run = 8; organ = null; level = -1; meal = -1; tried(); show(); };
     el.querySelectorAll('.place button').forEach(b => b.onclick = () => { at = +b.dataset.p; el.querySelectorAll('.place button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); run = 0; settle = .01; thin = at ? 8 : 0; tried(); });
     el.querySelectorAll('.vgrid button').forEach(b => b.onclick = () => { sign = sign === b.dataset.m ? null : b.dataset.m; organ = null; level = -1; tried(); show(); });
-    const home = () => { const V = $('.vitals', el), A = $('.acts', el); if (small.matches) $('.kfigwrap', el).append(A, V); else { $('.forx', el).append(A); $('.kmain', el).after(V); } }; home(); small.addEventListener('change', home);
+    let place = ''; const home = () => { const at = el.closest('.staged') ? 'side' : small.matches ? 'under' : 'wide'; if (at === place || !el.isConnected) return; place = at; const V = $('.vitals', el), A = $('.acts', el), F = $('.forx', el);
+      if (at === 'under') $('.kfigwrap', el).append(A, V); else { F[at === 'side' ? 'prepend' : 'append'](A); $('.kmain', el).after(V); } }; home(); addEventListener('resize', home);   // theatre view: under its tabs, never over the picture
     $('.eat', el).onclick = () => { meal = 0; organ = null; level = -1; tried(); show(); };
     const setLayers = () => el.querySelectorAll('.layers button').forEach(b => { b.classList.toggle('on', layers[b.dataset.l]); b.setAttribute('aria-pressed', layers[b.dataset.l]); });
     el.querySelectorAll('.layers button').forEach(b => b.onclick = () => { layers[b.dataset.l] = !layers[b.dataset.l]; cut = 0; auto = false; setLayers(); go(null, -1); });

@@ -83,8 +83,8 @@ let simIO = null;
 STEM.watchSims = list => {
   if (simIO) simIO.disconnect();
   if (!('IntersectionObserver' in window)) { STEM.watchSims.add = () => {}; return; }
-  simIO = new IntersectionObserver(es => es.forEach(e => { const s = list.find(x => x.__el === e.target); if (s) s.__vis = e.isIntersecting; }), { rootMargin: '150px 0px' });
-  STEM.watchSims.add = s => { if (s.__el) { s.__vis = false; simIO.observe(s.__el); } };   // a lab that starts later joins in
+  simIO = new IntersectionObserver(es => es.forEach(e => { const s = list.find(x => x.__el === e.target); if (s) s.__vis = e.isIntersecting || !!s.__el.closest('.staged'); }), { rootMargin: '150px 0px' });
+  STEM.watchSims.add = s => { if (s.__el) { s.__vis = false; simIO.unobserve(s.__el); simIO.observe(s.__el); } };   // a lab that starts later joins in
   list.forEach(STEM.watchSims.add);
 };
 
@@ -127,7 +127,7 @@ const labCard = (l, prog) => {
   }
   const kindTag = l.kind === 'embed' && l.open ? '<span class="lvl ostagsm">Open source</span>' : l.kind === 'embed' ? '<span class="lvl">Outside simulation</span>' : l.kind === 'guide' ? '<span class="lvl">Hands-on</span>' : l.kind === 'code' ? '<span class="lvl">Python</span>' : '';
   const s = subj(l.subject_id), ask = STEM.state.user && (s.ai_enabled !== false || ui.isStaff()) && l.kind !== 'code' ? `<button class="linkbtn askBtn" data-lab="${E(l.id)}">✦ Ask the tutor about this lab</button>` : '';
-  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">⤢ Focus</button>${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
+  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">⛶ Theatre view</button>${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
 };
 
 const loadQuiz = async () => {
@@ -149,27 +149,46 @@ const wireQuiz = (el, id) => {
   });
 };
 
-/* ---------- Focus mode: one lab at a time, nothing else on the screen ---------- */
+/* ---------- Theatre view: one lab as big as the screen. The picture stays in sight; beside it (under it on a phone) one tab at a time ---------- */
+const stageOf = art => art.querySelector('.kfigwrap') || [...art.querySelectorAll('.simbody .split > :first-child')].find(x => x.matches('.fig') || x.querySelector('.fig'));
+const bigger = () => dispatchEvent(new Event('resize'));
 STEM.labFocus = {
   open(art) {
-    if (!art) return; this.close(true);
+    if (!art) return; const pic = document.body.classList.contains('labpic'); this.close(true);
     if (art.__begin) art.__begin();
     const all = [...(art.closest('.sims, .view') || document).querySelectorAll('article.sim[id]')];   // its own page's labs, also while that page is being swapped in
-    document.body.classList.add('labfocus'); art.classList.add('focused');
-    const i = all.indexOf(art), bar = document.createElement('div'); bar.className = 'focusbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Focus mode');
+    document.body.classList.add('labfocus'); document.body.classList.toggle('labpic', pic); art.classList.add('focused');
+    const i = all.indexOf(art), bar = document.createElement('div'), full = !!document.documentElement.requestFullscreen; bar.className = 'focusbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Theatre view');
     bar.innerHTML = `<button type="button" class="fprev" ${i <= 0 ? 'disabled' : ''} aria-label="Previous lab">‹</button><b>${E(art.querySelector('h3') ? art.querySelector('h3').textContent : '')}</b><small>${i + 1} of ${all.length}</small><button type="button" class="fnext" ${i >= all.length - 1 ? 'disabled' : ''} aria-label="Next lab">›</button>
-      <span class="fsp"></span><button type="button" class="ffull">⛶ Full screen</button><button type="button" class="fexit">✕ Exit focus</button>`;
+      <span class="fsp"></span><button type="button" class="fpic" aria-pressed="${pic}" title="Picture only"><i aria-hidden="true">▣</i><span>Picture only</span></button>${full ? '<button type="button" class="ffull" title="Full screen"><i aria-hidden="true">⛶</i><span>Full screen</span></button>' : ''}<button type="button" class="fexit" title="Close"><i aria-hidden="true">✕</i><span>Close</span></button>`;
     document.body.appendChild(bar);
     bar.querySelector('.fprev').onclick = () => this.open(all[i - 1]); bar.querySelector('.fnext').onclick = () => this.open(all[i + 1]);
     bar.querySelector('.fexit').onclick = () => this.close();
-    bar.querySelector('.ffull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => ui.toast('Full screen is not available in this browser', 'bad')); };
-    scrollTo(0, 0); dispatchEvent(new Event('resize'));
+    bar.querySelector('.fpic').onclick = e => { e.currentTarget.setAttribute('aria-pressed', document.body.classList.toggle('labpic')); bigger(); };
+    if (full) bar.querySelector('.ffull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => ui.toast('Full screen is not available in this browser', 'bad')); };
+    this.dress(art); scrollTo(0, 0); bigger();
+  },
+  // Called again when the lab, and then its investigation, have arrived: the tabs are the parts this lab really has.
+  dress(art) {
+    if (!art || !art.classList.contains('focused')) return;
+    const stage = stageOf(art), was = art.querySelector('.ftabs'); if (was) was.remove(); if (!stage) return;
+    stage.classList.add('fstage'); art.classList.add('staged');
+    const running = (STEM.activeSims || []).find(s => s.__el && art.contains(s.__el)); if (running) running.__vis = true;   // it runs on while its side panel is scrolled away
+    const has = q => { const x = art.querySelector(q); return x && x.childElementCount; };
+    const tabs = [['controls', 'Controls', true], ['missions', 'Missions', has('.kmis')], ['investigate', 'Investigate', art.__coach], ['data', 'Data', has('.klog') || art.querySelector('.lreport')]].filter(t => t[2]);
+    const row = document.createElement('div'); row.className = 'ftabs'; row.setAttribute('role', 'tablist'); row.setAttribute('aria-label', 'Parts of this lab');
+    row.innerHTML = tabs.map(([k, name]) => `<button type="button" role="tab" data-k="${k}">${name}</button>`).join('');
+    const pick = (k, focus) => { art.dataset.fp = k; row.querySelectorAll('button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); }); if (art.__coach) art.__coach(k === 'investigate'); art.scrollTop = 0; };
+    row.onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.k); };
+    row.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const at = tabs.findIndex(t => t[0] === art.dataset.fp); pick(tabs[(at + d + tabs.length) % tabs.length][0], true); };
+    art.prepend(row); pick(tabs.some(t => t[0] === art.dataset.fp) ? art.dataset.fp : 'controls'); bigger();
   },
   close(quiet) {
     const was = document.querySelector('article.sim.focused');
-    document.body.classList.remove('labfocus'); document.querySelectorAll('article.sim.focused').forEach(a => a.classList.remove('focused'));
-    document.querySelectorAll('.focusbar').forEach(b => b.remove());
-    if (!quiet) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (was) was.scrollIntoView({ block: 'start' }); dispatchEvent(new Event('resize')); }
+    document.body.classList.remove('labfocus', 'labpic'); document.querySelectorAll('.ftabs, .focusbar').forEach(b => b.remove()); document.querySelectorAll('.fstage').forEach(x => x.classList.remove('fstage'));
+    if (was) (STEM.activeSims || []).filter(s => s.__el && was.contains(s.__el)).forEach(s => STEM.watchSims.add(s));
+    document.querySelectorAll('article.sim.focused').forEach(a => { a.classList.remove('focused', 'staged'); delete a.dataset.fp; });
+    if (!quiet) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (was) was.scrollIntoView({ block: 'start' }); bigger(); }
   }
 };
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('labfocus') && !document.querySelector('.modal')) STEM.labFocus.close(); });
@@ -209,12 +228,12 @@ STEM.pages.push({
       const above = art.getBoundingClientRect().bottom < 0, tall = art.offsetHeight;
       if (sim.lazy) { box.innerHTML = '<p class="empty simfail">This lab could not be loaded. Check the internet connection and reload the page.</p>'; return; }
       let api; try { api = sim.mount(box) || {}; } catch (e) { console.error(e); box.textContent = 'This simulation could not start.'; return; }
-      api.__el = box; api.lab = l; active.push(api); STEM.watchSims.add(api);
+      api.__el = box; api.lab = l; active.push(api); STEM.watchSims.add(api); STEM.labFocus.dress(art);
       // a lab that grows above what is being read must not push it down (Safari does not hold the place itself)
       if (above && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) scrollBy(0, art.offsetHeight - tall);
       // the guided investigation beside each lab, fetched after the first lab is running
       coach = coach || Promise.all([STEM.loadScript('assets/js/lab-lessons.js'), STEM.loadScript('assets/js/lab-coach.js')]);
-      coach.then(() => { if (box.isConnected) STEM.labCoach.attach(art, l, api); }).catch(() => {});
+      coach.then(() => { if (box.isConnected) STEM.labCoach.attach(art, l, api), STEM.labFocus.dress(art); }).catch(() => {});
     };
     builtins.forEach(l => { const a = artOf(l); if (a) a.__begin = () => begin(l); });
     const linked = builtins.find(l => l.id === target);

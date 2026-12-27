@@ -154,6 +154,7 @@ Object.assign(STEM.i18n.dict, {
   'Check the ID and a reference, then list them.': 'መታወቂያውንና አንድ ማጣቀሻ ይፈትሹ፣ ከዚያ ያስመዝግቡ።', 'Check them': 'ይፈትሿቸው', 'Everything is checked': 'ሁሉም ተፈትሿል',
   'Nothing is waiting for the Askolar team.': 'የአስኮላር ቡድንን የሚጠብቅ ምንም ነገር የለም።', 'Open administration': 'አስተዳደሩን ክፈት', 'Demo': 'ማሳያ',
   'School only': 'ለትምህርት ቤቱ ብቻ', 'Public': 'ለሁሉም ክፍት', 'Checked tutor': 'የተረጋገጠ አስጠኚ',
+  'Theatre view': 'ሰፊ እይታ', 'Controls': 'መቆጣጠሪያ', 'Investigate': 'መርምር', 'Data': 'መረጃ', 'Picture only': 'ምስሉ ብቻ', 'Full screen': 'ሙሉ ስክሪን', 'Previous lab': 'ያለፈው ቤተ ሙከራ', 'Parts of this lab': 'የዚህ ቤተ ሙከራ ክፍሎች', 'Show only this lab, as big as the screen': 'ይህን ቤተ ሙከራ ብቻ በሙሉ ስክሪን አሳይ',
   'Online': 'ኦንላይን', 'Place needed': 'ቦታ ያስፈልጋል', 'Focus': 'ትኩረት',
   'Leave focus': 'ከትኩረት ውጣ', 'Tutor course': 'የአስጠኚ ኮርስ', 'Tutor courses': 'የአስጠኚ ኮርሶች',
   'About this course': 'ስለዚህ ኮርስ', 'Course information': 'የኮርሱ መረጃ', 'Accept the invitation': 'ግብዣውን ተቀበል',

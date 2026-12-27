@@ -127,6 +127,7 @@ Object.assign(STEM.i18n.dicts.om, {
   'Everything is checked': 'Hundi mirkanaa’eera', 'Nothing is waiting for the Askolar team.': 'Gareen Askolar waan eegu hin jiru.', 'Open administration': 'Bulchiinsa bani',
   'Demo': 'Yaalii', 'School only': 'Mana barumsaaf qofa', 'Public': 'Hundaaf banaa',
   'Checked tutor': 'Barsiisaa mirkanaa’e', 'Online': 'Toora interneetii', 'Place needed': 'Bakki barbaachisa',
+  'Theatre view': 'Mul’ata bal’aa', 'Controls': 'To’annoo', 'Investigate': 'Qoradhu', 'Data': 'Ragaa', 'Picture only': 'Suuraa qofa', 'Full screen': 'Iskiriinii guutuu', 'Previous lab': 'Laaboraatorii duraa', 'Parts of this lab': 'Kutaalee laaboraatorii kanaa', 'Show only this lab, as big as the screen': 'Laaboraatorii kana qofa guutuu iskiriinii irratti agarsiisi', 'Missions': 'Ergama', 'Next lab': 'Laaboraatorii itti aanu',
   'Focus': 'Xiyyeeffannoo', 'Leave focus': 'Xiyyeeffannoo ba’i', 'Tutor course': 'Koorsii barsiisaa',
   'Tutor courses': 'Koorsiiwwan barsiisaa', 'About this course': 'Waa’ee koorsii kanaa', 'Course information': 'Odeeffannoo koorsii',
   'Accept the invitation': 'Affeerraa fudhadhu', 'Are you sure?': 'Mirkanaa’aadhaa?', 'Ask for a place': 'Bakka gaafadhu',

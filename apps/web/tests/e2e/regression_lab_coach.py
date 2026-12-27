@@ -7,6 +7,12 @@ B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
 OUT = os.environ.get('SHOTS')
 
 
+async def investigate(lab):
+    # on a phone a linked lab opens in the theatre view, where Investigate is a tab
+    tab = lab.locator('.ftabs [data-k=investigate]')
+    await (tab if await tab.count() else lab.locator('.lc-go')).click()
+
+
 async def main():
     fails = []
 
@@ -53,7 +59,7 @@ async def main():
             await lab.locator('input[type=range]').nth(1).evaluate('(i, v) => { i.value = v; i.dispatchEvent(new Event("input", {bubbles: true})) }', v)
             await pg.wait_for_timeout(250)
 
-        await lab.locator('.lc-go').click()
+        await investigate(lab)
         check(await lab.locator('.coach').is_visible(), 'Investigate opens the guide')
         check(await lab.locator('.lc-lock').is_disabled(), 'a prediction cannot be locked before choosing')
         await lab.locator('.lc-opts label').nth(0).click()
@@ -112,15 +118,15 @@ async def main():
         # ---------- kept on this device, and in the chosen language ----------
         await pg.reload()
         await pg.wait_for_selector('#ohms-law .labtools', timeout=40000, state='attached')
-        await lab.locator('.lc-go').click()
+        await investigate(lab)
         await lab.locator('.lc-tabs button').nth(1).click()
         check(await lab.locator('.lc-table tbody tr').count() == 3, 'the notebook is still there after a reload')
         await pg.evaluate("STEM.i18n.set('am')")
         await pg.wait_for_timeout(1500)
-        check('መርምር' in await lab.locator('.labtools').inner_text() and 'ሞክር' in await lab.locator('.lc-tabs').inner_text(), 'the guide is in Amharic')
+        check('መርምር' in await lab.locator('.ftabs').inner_text() and 'ሞክር' in await lab.locator('.lc-tabs').inner_text(), 'the guide is in Amharic')
         await pg.evaluate("STEM.i18n.set('om')")
         await pg.wait_for_timeout(1500)
-        check('Qoradhu' in await lab.locator('.labtools').inner_text(), 'and in Afaan Oromoo')
+        check('Qoradhu' in await lab.locator('.ftabs').inner_text(), 'and in Afaan Oromoo')
         await pg.evaluate("STEM.i18n.set('en')")
         await pg.close()
 
@@ -129,7 +135,7 @@ async def main():
         await pg.goto(B + '#ph-scale')
         await pg.wait_for_selector('#ph-scale .labtools', timeout=40000, state='attached')
         lab = pg.locator('#ph-scale')
-        await lab.locator('.lc-go').click()
+        await investigate(lab)
         await lab.locator('.lc-tabs button').nth(1).click()
         await lab.locator('.lc-rec').click()
         await lab.locator('.chips button', has_text='Vinegar').click()
@@ -165,9 +171,10 @@ async def main():
         check(not await lab.locator('.labpen').evaluate(ink), 'and wipes clean')
         await lab.locator('.lc-pen').click()
         await lab.locator('.focusBtn').click()
+        await investigate(lab)
         await pg.wait_for_timeout(400)
-        s, c = await lab.locator('.labstagebox').bounding_box(), await lab.locator('.coach').bounding_box()
-        check(await lab.locator('.coach').is_visible() and c['x'] >= s['x'] + s['width'], 'in the lab stage the guide sits beside the lab')
+        s, c = await lab.locator('.fstage').bounding_box(), await lab.locator('.coach').bounding_box()
+        check(await lab.locator('.coach').is_visible() and c['x'] >= s['x'] + s['width'], 'in the theatre view the guide sits beside the picture')
         if OUT:
             await pg.screenshot(path=os.path.join(OUT, 'lab_stage.png'))
 
@@ -181,7 +188,7 @@ async def main():
         await pg.wait_for_selector('#ohms-law .lreport', timeout=40000, state='attached')
         await pg.wait_for_selector('#ohms-law .labtools', timeout=40000, state='attached')
         lab = pg.locator('#ohms-law')
-        await lab.locator('.lc-go').click()
+        await investigate(lab)
         await lab.locator('.lc-opts label').nth(0).click()
         await lab.locator('.lc-lock').click()
         await lab.locator('.lc-rec').click()
@@ -220,7 +227,7 @@ async def main():
         await pg.goto(B + '#ohms-law')
         await pg.wait_for_selector('#ohms-law .labtools', timeout=40000, state='attached')
         lab = pg.locator('#ohms-law')
-        await lab.locator('.lc-go').click()
+        await investigate(lab)
         await lab.locator('.lc-vote').click()
         check(await lab.locator('.lc-vrow').count() == 3, 'a class can vote on the three answers')
         for _ in range(3):
@@ -256,7 +263,7 @@ async def main():
         check(await pg.locator('article.sim.focused .simbody *').count() > 3, 'another lab starts when it is opened')
         await pg.evaluate("STEM.labFocus.open(document.querySelector('#ohms-law'))")
         bar = [await e.bounding_box() for e in await pg.locator('.focusbar button:visible').all()]
-        check(len(bar) == 3 and all(b['height'] >= 44 and b['x'] + b['width'] <= 380 for b in bar), 'previous, next and exit fit the phone')
+        check(len(bar) == 5 and all(b['height'] >= 44 and b['x'] + b['width'] <= 380 for b in bar), 'previous, next, picture only, full screen and close fit the phone')
         await pg.locator('.focusbar .fexit').click()
         check(await pg.locator('.focusbar').count() == 0 and await pg.locator('#circuit-builder').count() == 1, 'exit gives the whole subject back')
         pg = await new(1280)
