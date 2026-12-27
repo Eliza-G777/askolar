@@ -297,6 +297,10 @@ STEM.pages.push({
         li.querySelector('.up').onclick = () => move(asg, i, -1, drawA); li.querySelector('.dn').onclick = () => move(asg, i, 1, drawA);
         li.querySelector('.rm').onclick = async () => { if (a.id && !await ui.confirm('Remove this assignment and all student answers to it when you save?', 'Remove', true)) return; asg.splice(i, 1); drawA(); }; }); };
     drawU(); drawL(); drawA();
+    const FIELDS = ['title', 'code', 'subject_id', 'grade', 'description', 'color', 'meets', 'instructor_id', 'term_id'].filter(k => f[k]), syl = [...el.querySelectorAll('[data-syl]')], ticks = [...el.querySelectorAll('[name=sec]')];
+    const work = STEM.keepEditor(el, 'course:' + id, { fresh: id === 'new', take: () => ({ f: FIELDS.map(k => f[k].value), pub: f.published.checked, syl: syl.map(t => t.value), sec: ticks.filter(t => t.checked).map(t => t.value), units, lessons: lessons.map(({ _open, ...l }) => l), asg }),
+      put: d => { FIELDS.forEach((k, i) => { f[k].value = d.f[i] || ''; }); f.published.checked = d.pub; syl.forEach((t, i) => { t.value = d.syl[i] || ''; }); ticks.forEach(t => { t.checked = d.sec.includes(t.value); });
+        units.splice(0, units.length, ...d.units); lessons.splice(0, lessons.length, ...d.lessons); asg.splice(0, asg.length, ...d.asg); drawU(); drawL(); drawA(); } });
     el.querySelector('.addu').onclick = () => { units.push({ id: STEM.newId(), title: 'Week ' + (units.length + 1), summary: '', starts_on: null }); drawU(); drawL(); el.querySelector('.uni').lastElementChild.querySelector('.ut').select(); };
     el.querySelector('.addl').onclick = () => { lessons.forEach(x => x._open = false); lessons.push(blankLesson(units.length ? units[units.length - 1].id : null)); drawL(); el.querySelector('.les').lastElementChild.querySelector('.lt').focus(); };
     el.querySelector('.adda').onclick = () => { asg.push({ title: '', instructions: '', due_date: null, points: 10, published: true }); drawA(); el.querySelector('.asg').lastElementChild.querySelector('.at').focus(); };
@@ -310,7 +314,7 @@ STEM.pages.push({
       const bad = ls.find(l => l.video_url && !/^https:\/\//i.test(l.video_url)); if (bad) { ui.toast(`The recording link in "${bad.title}" must start with https://`, 'bad'); return; }
       const early = ls.find(l => l.release_mode === 'given' && !l.scheduled_at); if (early) { ui.toast(`"${early.title}" opens when it is given: choose when it is given`, 'bad'); return; }
       const secIds = secs.length ? [...el.querySelectorAll('[name=sec]:checked')].map(x => x.value) : null;
-      try { const nid = await store().saveCourseFull(data, units, ls, as, secIds); ui.toast(data.published ? 'Course saved and published' : 'Course saved as draft'); location.hash = 'course-' + nid; }
+      try { const nid = await store().saveCourseFull(data, units, ls, as, secIds); work.saved(); ui.toast(data.published ? 'Course saved and published' : 'Course saved as draft'); location.hash = 'course-' + nid; }
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     };
   }

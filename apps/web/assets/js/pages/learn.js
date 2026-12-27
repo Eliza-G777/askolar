@@ -77,6 +77,22 @@ const shrink = async file => {
   const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', small ? 0.5 : 0.75));
   return { blob, data: cv.toDataURL('image/jpeg', small ? 0.5 : 0.75) };
 };
+/* Long editors (an exam, a course): what is typed is kept on this device until it is saved.
+   take() gives the editor's contents, put(contents) shows them. Returns { saved() } for after a successful save. */
+STEM.keepEditor = (el, name, { take, put, fresh }) => {
+  const K = STEM.kept('edit:' + name), text = () => JSON.stringify(take()), stampOf = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h; };
+  const first = text(), stamp = fresh ? 0 : stampOf(first), old = K.get(); let timer = null, over = false;
+  const bar = (msg, label, act) => { const b = document.createElement('div'); b.className = 'out row between keptbar'; b.setAttribute('role', 'status'); b.style.marginBottom = '14px';
+    b.innerHTML = `<span>${E(msg)}</span><button type="button" class="btn ghost sm">${E(label)}</button>`; b.querySelector('button').onclick = () => { b.remove(); act(); }; (el.querySelector('.wrap form') || el.firstElementChild).before(b); };
+  const drop = () => { clearTimeout(timer); K.clear(); };
+  if (old && old.text && old.text !== first) {
+    if (old.stamp === stamp) { put(JSON.parse(old.text)); bar('Your unsaved changes are back.', 'Discard them', () => { over = true; drop(); STEM.route(); }); }
+    else { over = true; bar('This was saved again after your unsaved changes.', 'Show my changes', () => { over = false; put(JSON.parse(old.text)); }); }   // never over a colleague's work without asking
+  }
+  const look = () => { if (over) return; clearTimeout(timer); timer = setTimeout(() => { const now = text(); if (now === first) K.clear(); else K.set({ stamp, text: now }); }, 300); };
+  ['input', 'change', 'click'].forEach(ev => el.addEventListener(ev, look));
+  return { saved: () => { over = true; drop(); } };
+};
 const recount = () => { if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); };   // the menu's number follows at once
 STEM.pages.push({
   name: 'assignment', match: r => r.startsWith('assignment-') ? { id: r.slice(11) } : null, roles: ['student', 'teacher', 'admin', 'educator', 'tutor'],

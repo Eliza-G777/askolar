@@ -174,6 +174,9 @@ STEM.pages.push({
       });
     };
     draw();
+    const FIELDS = ['title', 'subject_id', 'grade', 'description', 'time_limit', 'pass_mark', 'max_attempts'];
+    const work = STEM.keepEditor(el, 'exam:' + id, { fresh: id === 'new', take: () => ({ f: FIELDS.map(k => f[k].value), pub: f.published.checked, qs }),
+      put: d => { FIELDS.forEach((k, i) => { f[k].value = d.f[i]; }); f.published.checked = d.pub; qs.splice(0, qs.length, ...d.qs); draw(); } });
     el.querySelector('.addq').onclick = () => { qs.push({ question: '', options: ['', '', '', ''], answer: 0, points: 1 }); draw(); list.lastElementChild.querySelector('textarea').focus(); };
     el.querySelector('.imp').onclick = () => {
       const m = ui.modal(`<h3>Paste questions</h3><p class="note">One question per block, with a blank line between questions. Put a * before the correct option.</p>
@@ -209,11 +212,12 @@ STEM.pages.push({
       const data = { id: id === 'new' ? null : id, title: f.title.value.trim(), subject_id: f.subject_id.value, grade: f.grade.value.trim(), description: f.description.value.trim(),
         time_limit: +f.time_limit.value || 0, pass_mark: Math.min(100, Math.max(0, +f.pass_mark.value || 0)), max_attempts: Math.max(0, +f.max_attempts.value || 0), published: f.published.checked };
       if (!data.title) { ui.toast('Give the exam a title', 'bad'); f.title.focus(); return; }
-      const clean = qs.map(q => ({ ...q, question: q.question.trim(), options: q.options.map(o => o.trim()).filter(Boolean) })).filter(q => q.question);
-      const bad = clean.findIndex(q => q.options.length < 2 || q.answer >= q.options.length);
+      // an empty option is left out, and the tick stays with the option it was put on
+      const clean = qs.map(q => { const o = q.options.map(x => x.trim()); return { ...q, question: q.question.trim(), options: o.filter(Boolean), answer: o[q.answer] ? o.slice(0, q.answer).filter(Boolean).length : -1 }; }).filter(q => q.question);
+      const bad = clean.findIndex(q => q.options.length < 2 || q.answer < 0);
       if (!clean.length) { ui.toast('Add at least one question', 'bad'); return; }
       if (bad >= 0) { ui.toast(`Question ${bad + 1} needs at least 2 options and a correct answer`, 'bad'); return; }
-      try { const newId = await store().saveExam(data, clean); ui.toast(data.published ? 'Saved and published' : 'Saved as draft'); location.hash = 'edit-' + newId; if (id === newId) STEM.route(); }
+      try { const newId = await store().saveExam(data, clean); work.saved(); ui.toast(data.published ? 'Saved and published' : 'Saved as draft'); location.hash = 'edit-' + newId; if (id === newId) STEM.route(); }
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     };
   }

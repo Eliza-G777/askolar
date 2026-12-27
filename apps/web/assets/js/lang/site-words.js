@@ -543,7 +543,12 @@ const W = [
 ['No connection. Your answers are kept on this device and will not be lost.', 'ግንኙነት የለም። መልሶችዎ በዚህ መሣሪያ ላይ ተቀምጠዋል፤ አይጠፉም።', 'Walqunnamtiin hin jiru. Deebiin keessan meeshaa kana irratti olkaaʼameera, hin badu.'],
 ['Your answers are kept on this device. Try again.', 'መልሶችዎ በዚህ መሣሪያ ላይ ተቀምጠዋል። እንደገና ይሞክሩ።', 'Deebiin keessan meeshaa kana irratti olkaaʼameera. Irra deebiʼaa yaalaa.'],
 // tutors, school, library and challenges, public pages
-['Your answers were received.', 'መልሶችዎ ደርሰዋል።', 'Deebiin keessan nu gaʼeera.']
+['Your answers were received.', 'መልሶችዎ ደርሰዋል።', 'Deebiin keessan nu gaʼeera.'],
+// tutors, school, library and challenges, public pages
+['Your unsaved changes are back.', 'ያልተቀመጡ ለውጦችዎ ተመልሰዋል።', 'Jijjiiramni keessan hin olkaaʼamne deebiʼeera.'],
+['Discard them', 'አስወግዳቸው', 'Isaan gati'],
+['This was saved again after your unsaved changes.', 'ይህ ካልተቀመጡት ለውጦችዎ በኋላ እንደገና ተቀምጧል።', 'Kun jijjiirama keessan hin olkaaʼamne booda irra deebiʼee olkaaʼameera.'],
+['Show my changes', 'ለውጦቼን አሳይ', 'Jijjiirama koo agarsiisi']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [
