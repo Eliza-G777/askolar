@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
@@ -7,6 +8,7 @@ import '../models.dart';
 import '../services.dart';
 import '../share.dart';
 import '../state.dart';
+import 'parts.dart' show failText, toast;
 import 'sessions.dart';
 
 /// Which source applies: the person's own when connected, labelled samples when not.
@@ -610,7 +612,12 @@ class _RequestsPageState extends State<RequestsPage> {
         // the requests still show
       }
       if (!mounted) return;
-      setState(() { _mine = mine; _kids = kids; _sessions = sessions; _loading = false; });
+      var reviewed = _reviewed;
+      if (mine.any((r) => r.status == 'completed')) {
+        try { reviewed = await widget.source.reviewed(who); } catch (_) {} // the button stays; the database refuses a second one
+        if (!mounted) return;
+      }
+      setState(() { _mine = mine; _kids = kids; _sessions = sessions; _reviewed = reviewed; _loading = false; });
     } catch (_) {
       if (mounted) setState(() { _failed = true; _loading = false; });
     }
@@ -628,6 +635,12 @@ class _RequestsPageState extends State<RequestsPage> {
     if (!mounted) return;
     setState(() => _busy = '');
     await _load();
+  }
+
+  Set<String> _reviewed = const {};
+  Future<void> _review(TutorRequest r) async {
+    final sent = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, showDragHandle: true, useSafeArea: true, builder: (_) => _ReviewForm(state: _s, source: widget.source, request: r));
+    if (sent == true && mounted) await _load();
   }
 
   Future<void> _cancel(TutorRequest r) async {
@@ -747,13 +760,78 @@ class _RequestsPageState extends State<RequestsPage> {
           if (!parent) ...[
             if (r.waitingParent) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.t('tuParentFirst'), style: tt.bodySmall)),
             Wrap(spacing: 10, runSpacing: 6, children: [
-              if (r.waitingParent) TextButton.icon(icon: const Icon(Icons.family_restroom), label: Text(s.t('tuLinkParent')), onPressed: () => widget.openSite('my/home/family', s.t('tuLinkParent'))),
+              if (r.waitingParent) TextButton.icon(key: Key('link-${r.id}'), icon: const Icon(Icons.family_restroom), label: Text(s.t('tuLinkParent')), onPressed: () => widget.openSite('#my/home/family', s.t('tuLinkParent'))),
               if (r.canMessage) TextButton.icon(key: Key('talk-${r.id}'), icon: const Icon(Icons.chat_bubble_outline), label: Text(s.t('tuMessages')),
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ThreadPage(state: s, source: widget.source, request: r)))),
-              if (r.status == 'completed') TextButton.icon(icon: const Icon(Icons.star_outline), label: Text(s.t('tuReview')), onPressed: () => widget.openSite('my/tutors/mine', s.t('tuMine'))),
+              if (r.status == 'completed' && _reviewed.contains(r.id)) SmallChip(s.t('tuReviewed'))
+              else if (r.status == 'completed') TextButton.icon(key: Key('review-${r.id}'), icon: const Icon(Icons.star_outline), label: Text(s.t('tuReview')), onPressed: busy ? null : () => _review(r)),
               if (r.canCancel) TextButton(key: Key('cancel-${r.id}'), onPressed: busy ? null : () => _cancel(r), child: Text(s.t('cancel'))),
             ]),
           ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// One to five stars and a few words for other families, for sessions that are over.
+class _ReviewForm extends StatefulWidget {
+  const _ReviewForm({required this.state, required this.source, required this.request});
+  final AppState state;
+  final TutorSource source;
+  final TutorRequest request;
+  @override
+  State<_ReviewForm> createState() => _ReviewFormState();
+}
+
+class _ReviewFormState extends State<_ReviewForm> {
+  final _words = TextEditingController();
+  int _stars = 0;
+  bool _busy = false;
+  String _error = '';
+  AppState get s => widget.state;
+
+  @override
+  void dispose() {
+    _words.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_stars == 0) return setState(() => _error = s.t('tuPickStars'));
+    setState(() { _busy = true; _error = ''; });
+    try {
+      await widget.source.review(s.user!, widget.request, _stars, _words.text);
+      if (!mounted) return;
+      toast(context, s.t('tuThanksReview'));
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) setState(() { _busy = false; _error = failText(s, e); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Semantics(header: true, child: Text(s.t('tuHowWas').replaceAll('{name}', widget.request.tutorName), style: tt.titleLarge)),
+          const SizedBox(height: 10),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            for (var i = 1; i <= 5; i++)
+              IconButton(
+                key: Key('star-$i'), tooltip: s.t('tuStarsOf').replaceAll('{n}', '$i'), iconSize: 36, isSelected: i <= _stars, color: cs.onSurfaceVariant,
+                onPressed: _busy ? null : () { HapticFeedback.selectionClick(); setState(() { _stars = i; _error = ''; }); },
+                icon: const Icon(Icons.star_outline), selectedIcon: const Icon(Icons.star, color: _gold),
+              ),
+          ]),
+          const SizedBox(height: 10),
+          TextField(key: const Key('review-words'), controller: _words, enabled: !_busy, maxLength: 1000, minLines: 3, maxLines: 6, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(labelText: s.t('tuSayMore'), helperText: s.t('exNoContacts'), helperMaxLines: 3, counterText: '')),
+          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Semantics(liveRegion: true, child: Text(_error, key: const Key('review-error'), style: TextStyle(color: cs.error)))),
+          const SizedBox(height: 14),
+          FilledButton(key: const Key('review-send'), onPressed: _busy ? null : _send, child: Text(s.t('tuSendReview'))),
         ]),
       ),
     );

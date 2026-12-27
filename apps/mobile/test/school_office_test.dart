@@ -22,6 +22,8 @@ class _Sharer implements ShareTool {
   Future<void> share(String text, {String? subject, Rect? origin}) async => sent.add((text, origin));
   @override
   Future<void> shareFile(String path, {required String type, Rect? origin}) async {}
+  @override
+  Future<void> shareText(String text, {required String name, required String type, Rect? origin}) async {}
 }
 
 class _Fails extends DemoOffice {

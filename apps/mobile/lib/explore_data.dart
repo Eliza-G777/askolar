@@ -58,6 +58,27 @@ class ClubPost {
       pinned: pinned, locked: locked, hidden: hidden, createdAt: createdAt, author: author, byStaff: byStaff, mine: mine, likes: likes + (on ? 1 : -1), liked: on, replies: replies, access: access);
 }
 
+/// What someone writes in a club. Announcements and events are for its leaders, and only those two can be shown to visitors.
+class PostDraft {
+  const PostDraft({required this.kind, this.title = '', this.body = '', this.startsAt, this.endsAt, this.place = '', this.public = false});
+  final String kind, title, body, place;
+  final DateTime? startsAt, endsAt;
+  final bool public;
+
+  static const kinds = ['question', 'post', 'announcement', 'event'];
+  static bool forLeaders(String kind) => kind == 'announcement' || kind == 'event';
+
+  /// The key of what is still missing, or null.
+  String? get problem => title.trim().isEmpty && body.trim().isEmpty
+      ? 'exNeedText'
+      : kind != 'event' ? null : title.trim().isEmpty ? 'exNeedTitle' : startsAt == null ? 'exNeedWhen' : endsAt != null && endsAt!.isBefore(startsAt!) ? 'exEndsFirst' : null;
+
+  Map<String, Object?> get row => {
+        'kind': kind, 'title': title.trim(), 'body': body.trim(), 'place': kind == 'event' ? place.trim() : '',
+        'starts_at': kind == 'event' ? startsAt?.toUtc().toIso8601String() : null, 'ends_at': kind == 'event' ? endsAt?.toUtc().toIso8601String() : null, 'is_public': public && forLeaders(kind),
+      };
+}
+
 /// An answer to a post or a story.
 class Reply {
   const Reply({required this.id, required this.body, required this.author, this.at, this.byStaff = false, this.mine = false, this.hidden = false});
@@ -71,29 +92,46 @@ class Reply {
 
 class Story {
   const Story({required this.id, required this.title, this.excerpt = '', this.body = '', this.cover = '', this.tags = const [], this.at, this.author = '', this.username = '', this.likes = 0, this.liked = false,
-      this.published = true, this.replyCount = 0, this.replies = const []});
+      this.published = true, this.mine = false, this.replyCount = 0, this.replies = const []});
   final String id, title, excerpt, body, cover, author, username;
   final List<String> tags;
   final DateTime? at;
   final int likes, replyCount;
-  final bool liked, published;
+  final bool liked, published, mine;
   final List<Reply> replies;
 
   factory Story.fromRow(Map<String, dynamic> r, {String me = ''}) {
     final c = r['comments'], replies = c is List ? [for (final x in c) Reply.fromRow(Map<String, dynamic>.from(x as Map), me: me)] : const <Reply>[];
     return Story(id: _s(r['id']), title: _s(r['title']), excerpt: _s(r['excerpt']), body: _s(r['body']), cover: _s(r['cover']), tags: [for (final t in (r['tags'] as List? ?? const [])) '$t'],
         at: _at(r['created_at']), author: _s(r['author_name']), username: _s(r['author_username']), likes: _n(r['likes']), liked: r['liked'] == true, published: r['published'] != false,
-        replyCount: c is num ? c.toInt() : replies.length, replies: replies);
+        mine: me.isNotEmpty && r['user_id'] == me, replyCount: c is num ? c.toInt() : replies.length, replies: replies);
   }
 
   /// The cover when it came inside the answer (that is how the website stores one); nothing is fetched from another address.
-  Uint8List? get coverBytes {
+  Uint8List? get coverBytes => pictureBytes(cover);
+  static Uint8List? pictureBytes(String cover) {
     final m = RegExp(r'^data:image/(?:png|jpe?g|webp|gif);base64,').firstMatch(cover);
     if (m == null) return null;
     try { return base64Decode(cover.substring(m.end)); } catch (_) { return null; }
   }
 
   bool matches(String q, String tag) => (tag.isEmpty || tags.contains(tag)) && (q.trim().isEmpty || '$title $excerpt $author'.toLowerCase().contains(q.trim().toLowerCase()));
+}
+
+/// A story being written or changed. The limits are the database's.
+class StoryDraft {
+  const StoryDraft({this.id = '', required this.title, this.body = '', this.cover = '', this.tags = '', this.published = true});
+  /// Empty for a new story.
+  final String id;
+  final String title, body, cover, tags;
+  final bool published;
+  static const maxCover = 300000;
+
+  /// The first thing that is still wrong, as a phrase key.
+  String? get problem => title.trim().isEmpty ? 'exNeedStoryTitle' : published && body.trim().isEmpty ? 'exNeedStoryBody' : cover.length > maxCover ? 'exCoverBig' : null;
+  /// Up to eight, small letters, without the # some people type.
+  List<String> get tagList => {for (final t in tags.split(RegExp('[,፣]'))) t.trim().toLowerCase().replaceFirst(RegExp('^#+'), '')}.where((t) => t.isNotEmpty).take(8).toList();
+  Map<String, dynamic> get row => {'title': title.trim(), 'body': body.trim(), 'cover': cover, 'tags': tagList, 'published': published};
 }
 
 /// Something a person tells the teachers about.
@@ -121,12 +159,17 @@ abstract class ExploreSource {
   Future<void> like(String postId, bool on);
   Future<void> reply(String postId, String body);
   Future<void> removeReply(String id);
+  Future<void> write(String clubId, PostDraft post);
+  /// My own post, or any post of a club I lead.
+  Future<void> removePost(String id);
 
   Future<List<Story>> stories();
   Future<Story?> story(String id);
   Future<void> likeStory(String id, bool on);
   Future<void> replyToStory(String id, String body);
   Future<void> removeStoryReply(String id);
+  Future<void> saveStory(StoryDraft d);
+  Future<void> removeStory(String id);
 
   Future<void> report(ReportAbout what, String reason, String details);
 }
@@ -204,12 +247,19 @@ class LiveExplore implements ExploreSource {
   @override
   Future<void> like(String postId, bool on) => _like('community_likes', postId, on);
   @override
+  Future<void> write(String clubId, PostDraft post) => _try(() async => await _c.from('community_posts').insert({...post.row, 'community_id': clubId}));
+  @override
+  Future<void> removePost(String id) => _try(() async {
+        // the database removes nothing, without complaint, for someone who may not
+        if ((await _c.from('community_posts').delete().eq('id', id).select('id')).isEmpty) throw const ActionFailure('Not allowed');
+      });
+  @override
   Future<void> reply(String postId, String body) => _try(() async => await _c.from('community_comments').insert({'post_id': postId, 'body': body.trim()}));
   @override
   Future<void> removeReply(String id) => _try(() async => await _c.from('community_comments').delete().eq('id', id));
 
   @override
-  Future<List<Story>> stories() => _try(() async => [for (final r in _rows(await _c.rpc('blog_list'))) Story.fromRow(r)]);
+  Future<List<Story>> stories() => _try(() async => [for (final r in _rows(await _c.rpc('blog_list'))) Story.fromRow(r, me: _me)]);
   @override
   Future<Story?> story(String id) async {
     if (!_uuid.hasMatch(id)) return null;
@@ -223,6 +273,14 @@ class LiveExplore implements ExploreSource {
   Future<void> replyToStory(String id, String body) => _try(() async => await _c.from('blog_comments').insert({'post_id': id, 'body': body.trim()}));
   @override
   Future<void> removeStoryReply(String id) => _try(() async => await _c.from('blog_comments').delete().eq('id', id));
+  @override
+  Future<void> saveStory(StoryDraft d) => _try(() async {
+        if (d.id.isEmpty) return await _c.from('blog_posts').insert(d.row);
+        final got = await _c.from('blog_posts').update({...d.row, 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', d.id).select('id');
+        if (got.isEmpty) throw const ActionFailure('Not allowed');
+      });
+  @override
+  Future<void> removeStory(String id) => _try(() async => await _c.from('blog_posts').delete().eq('id', id));
 
   @override
   Future<void> report(ReportAbout what, String reason, String details) => _try(() async => await _c.from('reports').insert({
@@ -277,7 +335,29 @@ class DemoExplore implements ExploreSource {
   ClubPost _seen(ClubPost p) {
     final c = [_robotics, _science].firstWhere((x) => x.id == p.clubId), on = _liked.contains('${who()?.id} ${p.id}');
     return ClubPost(id: p.id, kind: p.kind, clubId: p.clubId, club: p.club, slug: p.slug, title: p.title, body: p.body, startsAt: p.startsAt, endsAt: p.endsAt, place: p.place, pinned: p.pinned, createdAt: p.createdAt,
-        author: p.author, byStaff: p.byStaff, likes: p.likes + (on ? 1 : 0), liked: on, replies: _access(c) >= 2 ? (_said[p.id]?.length ?? 0) : 0, access: _access(c));
+        author: p.author, byStaff: p.byStaff, mine: _wrote[p.id] == who()?.id && who() != null, likes: p.likes + (on ? 1 : 0), liked: on, replies: _access(c) >= 2 ? (_said[p.id]?.length ?? 0) : 0, access: _access(c));
+  }
+
+  final _wrote = <String, String>{};   // post id -> who wrote it here
+  static final _contact = RegExp(r'[\w.+-]+@[\w-]+\.\w+|(?:\+?\d[\s-]?){9,}');
+
+  @override
+  Future<void> write(String clubId, PostDraft post) async {
+    final p = _need(), c = [_robotics, _science].firstWhere((x) => x.id == clubId), a = _access(c);
+    if (a < 2) throw const ActionFailure('Join the club to post in it');
+    if (a < 3 && PostDraft.forLeaders(post.kind)) throw const ActionFailure('Only the club\'s leaders can post announcements and events');
+    if (_contact.hasMatch('${post.title} ${post.body} ${post.place}')) throw const ActionFailure('Please do not share phone numbers or email addresses here');
+    final id = 'wrote-${_wrote.length}';
+    _wrote[id] = p.id;
+    _posts.add(ClubPost(id: id, kind: post.kind, clubId: c.id, club: c.name, slug: c.slug, title: post.title.trim(), body: post.body.trim(), startsAt: post.startsAt, endsAt: post.endsAt, place: post.place.trim(), createdAt: DateTime.now(),
+        author: p.fullName, byStaff: p.role == 'teacher'));
+  }
+
+  @override
+  Future<void> removePost(String id) async {
+    final p = (await post(id)) ?? (throw const ActionFailure('Not allowed'));
+    if (!p.mine && p.access < 3) throw const ActionFailure('Not allowed');
+    _posts.removeWhere((x) => x.id == id);
   }
 
   bool _reads(ClubPost p) => p.access >= 2 || (p.access == 1 && const {'announcement', 'event'}.contains(p.kind));
@@ -343,7 +423,7 @@ class DemoExplore implements ExploreSource {
 
   Story _told(Story s, {bool whole = false}) {
     final on = _liked.contains('${who()?.id} ${s.id}'), r = _heard(s.id);
-    return Story(id: s.id, title: s.title, excerpt: s.excerpt, body: whole ? s.body : '', tags: s.tags, at: s.at, author: s.author, username: s.username, likes: s.likes + (on ? 1 : 0), liked: on, replyCount: r.length, replies: whole ? r : const []);
+    return Story(id: s.id, title: s.title, excerpt: s.excerpt, body: whole ? s.body : '', cover: s.cover, published: s.published, mine: _isMine(s), tags: s.tags, at: s.at, author: s.author, username: s.username, likes: s.likes + (on ? 1 : 0), liked: on, replyCount: r.length, replies: whole ? r : const []);
   }
 
   late final List<Story> _stories = [
@@ -352,10 +432,26 @@ class DemoExplore implements ExploreSource {
     Story(id: 'story-2', title: 'Why does a pendulum keep its time?', excerpt: 'I changed the weight, the length and the push. Only one of them mattered.', tags: const ['physics'], at: DateTime.now().subtract(const Duration(days: 6)), author: 'Natnael K.', username: 'demo.natnael', likes: 2,
         body: 'I changed the weight, the length and the push. Only one of them mattered: the length.\n\nTry it in the pendulum lab and see.'),
   ];
+  bool _isMine(Story s) => who() != null && s.username == who()!.username;
   @override
-  Future<List<Story>> stories() async => [for (final s in _stories) _told(s)];
+  Future<List<Story>> stories() async => [for (final s in _stories) if (s.published || _isMine(s)) _told(s)];
   @override
-  Future<Story?> story(String id) async => [for (final s in _stories) if (s.id == id) _told(s, whole: true)].firstOrNull;
+  Future<Story?> story(String id) async => [for (final s in _stories) if (s.id == id && (s.published || _isMine(s))) _told(s, whole: true)].firstOrNull;
+  @override
+  Future<void> saveStory(StoryDraft d) async {
+    _need();
+    final me = who()!, i = _stories.indexWhere((s) => s.id == d.id), old = i < 0 ? null : _stories[i];
+    if (old != null && !_isMine(old)) throw const ActionFailure('Not allowed');
+    final flat = d.body.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final now = Story(id: old?.id ?? 'story-${_stories.length + 1}-${DateTime.now().microsecondsSinceEpoch}', title: d.title.trim(), body: d.body.trim(), excerpt: flat.length > 220 ? flat.substring(0, 220) : flat,
+        cover: d.cover, tags: d.tagList, published: d.published, at: old?.at ?? DateTime.now(), author: old?.author ?? me.fullName, username: me.username, likes: old?.likes ?? 0);
+    old == null ? _stories.insert(0, now) : _stories[i] = now;
+  }
+  @override
+  Future<void> removeStory(String id) async {
+    _need();
+    _stories.removeWhere((s) => s.id == id && _isMine(s));
+  }
   @override
   Future<void> likeStory(String id, bool on) => like(id, on);
   @override
