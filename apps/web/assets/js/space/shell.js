@@ -291,7 +291,7 @@ document.addEventListener('click', e => { const a = e.target.closest('a[data-boo
 STEM.search = {
   open() {
     if (document.querySelector('.ssheet')) return;
-    const back = document.createElement('div'); back.className = 'ssheet';
+    const from = document.activeElement, back = document.createElement('div'); back.className = 'ssheet';
     back.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sbar">${ico('search')}<input type="search" placeholder="Search labs, books, tutors and schools" aria-label="Search Askolar" autocomplete="off" enterkeyhint="go"><button type="button" class="sclose">Close</button></div>
       <div class="slist" role="listbox"></div></div>`;
     document.body.appendChild(back); document.body.classList.add('searching');
@@ -301,17 +301,18 @@ STEM.search = {
       <p class="shint">Subjects</p><div class="ssubs">${subs().map(x => `<a href="#${E(x.id)}" style="--c:${E(x.color)}"><i></i>${E(x.name)}</a>`).join('')}</div>`;
     const show = v => { list.innerHTML = !v ? start() : items.length ? rows(items, pos) : '<p class="empty">Nothing found. Try another word.</p>'; };
     const draw = () => { const v = q.value.trim(); items = findIn(v); pos = 0; show(v); more(v, items, () => back.isConnected && q.value.trim() === v, l => { items = l; show(v); }); };
-    const close = () => { back.remove(); document.body.classList.remove('searching'); };
-    STEM.search.close = close;
+    // Escape closes it wherever the focus is, and so does going to another page (the back button too)
+    const esc = e => { if (e.key === 'Escape') { close(); if (from && from.isConnected) from.focus(); } };
+    const close = () => { back.remove(); document.body.classList.remove('searching'); document.removeEventListener('keydown', esc); removeEventListener('hashchange', close); };
+    STEM.search.close = close; document.addEventListener('keydown', esc); addEventListener('hashchange', close);
     q.oninput = draw; draw();
     q.onkeydown = e => {
-      if (e.key === 'Escape') return close();
       if (!items.length) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pos = (pos + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; list.querySelectorAll('a').forEach((a, i) => a.classList.toggle('on', i === pos)); }
       if (e.key === 'Enter') { e.preventDefault(); const a = list.querySelectorAll('a')[pos]; if (a) a.click(); }
     };
     back.onclick = e => { if (e.target === back || e.target.closest('.sclose') || e.target.closest('a[href]')) close(); };
-    requestAnimationFrame(() => q.focus());
+    q.focus();   // at once: a phone opens its keyboard only for a focus inside the tap
   },
   close() {}, find: v => findIn(v)
 };
