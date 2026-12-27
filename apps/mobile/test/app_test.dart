@@ -6,6 +6,7 @@ import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
+import 'package:askolar_mobile/screens/schools.dart' show SchoolsPage;
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/account.dart';
 import 'package:askolar_mobile/screens/family.dart';
@@ -702,7 +703,7 @@ void main() {
     expect(find.text('Grade 11 chemistry club'), findsOneWidget);
   });
 
-  testWidgets('every product has a door on Home and opens its website page with a Back button', (t) async {
+  testWidgets('every product has a door on Home: a screen of the app or its website page, each with a way back', (t) async {
     await boot(t, await makeState());
     await t.scrollUntilVisible(find.text('Tutors').first, 200, scrollable: find.byType(Scrollable).first);
     await t.tap(find.text('Tutors').first);
@@ -715,7 +716,8 @@ void main() {
       await t.scrollUntilVisible(find.text(name).first, 200, scrollable: find.byType(Scrollable).first);
       await t.tap(find.text(name).first);
       await t.pumpAndSettle();
-      expect(find.textContaining('site:https://askolar.netlify.app/#my/'), findsOneWidget, reason: name);
+      expect(find.textContaining('site:https://askolar.netlify.app/#my/'), name == 'Schools' ? findsNothing : findsOneWidget, reason: name);
+      if (name == 'Schools') expect(find.byType(SchoolsPage), findsOneWidget);
       await t.tap(find.byTooltip('Back'));
       await t.pumpAndSettle();
       expect(find.byTooltip('Back'), findsNothing, reason: name);
