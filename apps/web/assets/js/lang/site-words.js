@@ -710,7 +710,13 @@ const W = [
 ['and types the code.', 'ኮዱንም ይጽፋሉ።', 'koodichas ni barreessu.'],
 // tutors, school, library and challenges, public pages
 ['I meet a child in person only when a parent has asked for the session, and a parent or another adult is at home or we meet in a public place.', 'ልጅን በአካል የማገኘው ወላጅ ትምህርቱን ሲጠይቅና ወላጅ ወይም ሌላ አዋቂ ቤት ውስጥ ሲኖር፣ ወይም በሕዝብ ቦታ ስንገናኝ ብቻ ነው።', 'Mucaa qaamaan kanan argu yoo maatiin barnooticha gaafate, akkasumas maatiin yookaan namni guddaan biraa mana yoo jiraate yookaan iddoo uummataatti yoo wal arginee qofa.'],
-['Build this assignment from a short reading, a lab, a Python exercise and a quiz. Students go through them in order and hand in once; the quiz is marked for you.', 'ይህን የቤት ሥራ ከአጭር ንባብ፣ ከቤተ ሙከራ፣ ከPython መልመጃና ከጥያቄዎች ይገንቡ። ተማሪዎች በቅደም ተከተል ይሠሯቸውና አንድ ጊዜ ያስረክባሉ፤ ጥያቄዎቹ ራሳቸው ይታረማሉ።', 'Hojii manaa kana dubbisa gabaabaa, laaboraatorii, shaakala Python fi gaaffii irraa ijaari. Barattoonni tartiibaan hojjetanii yeroo tokko galchu; gaaffiin siif sirreeffama.']
+['Build this assignment from a short reading, a lab, a Python exercise and a quiz. Students go through them in order and hand in once; the quiz is marked for you.', 'ይህን የቤት ሥራ ከአጭር ንባብ፣ ከቤተ ሙከራ፣ ከPython መልመጃና ከጥያቄዎች ይገንቡ። ተማሪዎች በቅደም ተከተል ይሠሯቸውና አንድ ጊዜ ያስረክባሉ፤ ጥያቄዎቹ ራሳቸው ይታረማሉ።', 'Hojii manaa kana dubbisa gabaabaa, laaboraatorii, shaakala Python fi gaaffii irraa ijaari. Barattoonni tartiibaan hojjetanii yeroo tokko galchu; gaaffiin siif sirreeffama.'],
+// tutors, school, library and challenges, public pages
+['A teacher shared this class with you.', 'መምህር ይህን ክፍል አጋርተውዎታል።', 'Barsiisaan kutaa kana siif qoode.'],
+['Create a student account', 'የተማሪ መለያ ይፍጠሩ', 'Herrega barataa uumi'],
+['The code is filled in for you.', 'ኮዱ ተሞልቶልዎታል።', 'Koodichi siif guutameera.'],
+['Class codes are for students and teachers. Log out, then open this link again with that account.', 'የክፍል ኮዶች ለተማሪዎችና ለመምህራን ናቸው። ይውጡና ይህን አገናኝ በዚያ መለያ እንደገና ይክፈቱት።', 'Koodiin kutaa barattootaa fi barsiisotaaf. Ba’iitii liinkii kana herrega sanaan irra deebi’ii bani.'],
+['Or join a colleague\'s class with its code.', 'ወይም የሥራ ባልደረባዎን ክፍል በኮዱ ይቀላቀሉ።', 'Yookaan kutaa hiriyaa hojii keetiitti koodii isaatiin makami.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

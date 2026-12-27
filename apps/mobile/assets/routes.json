@@ -50,6 +50,7 @@
     {"page": "lectures", "pattern": "^lectures(?:/(\\d{4}-\\d{2}-\\d{2}))?$", "sample": "lectures/2026-01-05", "params": ["from"], "app": "learn", "view": "lectures"},
     {"page": "classes", "pattern": "^classes$", "sample": "classes", "app": "learn", "view": "classes"},
     {"page": "class", "pattern": "^class-(.+)$", "sample": "class-abc", "params": ["id"], "app": "learn", "view": "classes"},
+    {"page": "join", "pattern": "^join-([A-Za-z0-9]{4,8})$", "sample": "join-TANA26", "params": ["code"]},
     {"page": "about", "pattern": "^about$", "sample": "about"},
     {"page": "profile", "pattern": "^profile$", "sample": "profile", "app": "account"},
     {"page": "cv", "pattern": "^u-(.+)$", "sample": "u-liya", "params": ["user"]},
