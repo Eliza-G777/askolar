@@ -70,10 +70,10 @@ class _EarningsPageState extends State<EarningsPage> {
           const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             if (f.waiting) ...[
-              FilledButton(key: Key('fee-yes-${f.id}'), onPressed: busy ? null : () => _fee(f, true, again), child: Text(s.t('eaReceived'))),
-              TextButton(key: Key('fee-no-${f.id}'), onPressed: busy ? null : () => _fee(f, false, again), child: Text(s.t('eaMissing'))),
+              FilledButton(key: Key('fee-yes-${f.id}'), onPressed: busy ? null : () => _fee(f, true, again), child: Text(s.t('seReceived'))),
+              OutlinedButton(key: Key('fee-no-${f.id}'), onPressed: busy ? null : () => _fee(f, false, again), child: Text(s.t('seNotReceived'))),
             ] else ...[
-              SmallChip(s.t(f.status == 'paid' ? 'eaPaid' : 'eaBack')),
+              SmallChip(s.t(f.status == 'paid' ? 'sePaid' : 'seReturned'), color: Color(f.status == 'paid' ? 0xFF1F8A5B : 0xFF9A6A07)),
               TextButton(onPressed: () => widget.openCourse(f.courseId), child: Text(s.t('eaCourse'))),
             ],
           ]),
