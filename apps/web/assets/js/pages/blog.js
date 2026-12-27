@@ -11,6 +11,11 @@ const body = t => ui.richText(t).replace(/<p>##\s*(.+?)<\/p>/g, '<h3>$1</h3>').r
 const card = p => `<a class="bcard" href="#post-${E(p.id)}">${p.cover ? `<span class="bcover" style="background-image:url('${E(p.cover)}')"></span>` : '<span class="bcover none" aria-hidden="true">✎</span>'}
   <span class="bbody"><b>${E(p.title)}</b><small>${E(p.author_name || p.author_username || '')} · ${fmt(p.created_at)}${p.published === false ? ' · <em>draft</em>' : ''}</small><span class="bex">${E(p.excerpt || '')}${(p.excerpt || '').length >= 220 ? '…' : ''}</span>
   <span class="bmeta">${(p.tags || []).slice(0, 3).map(t => `<i>#${E(t)}</i>`).join('')}<span>♥ ${p.likes || 0} · 💬 ${p.comments || 0}</span></span></span></a>`;
+// an empty blog: a few ways to begin; an idea becomes the title of the draft
+const IDEAS = ['A lab I tried and what surprised me', 'Something I built', 'A topic I finally understood'];
+const first = () => { const me = STEM.state.user, can = me && me.role !== 'pending';
+  return `<div class="dempty" style="grid-column:1/-1"><p><b>No posts yet. Be the first to write one!</b></p><p>Write about a lab, a project or something you learned. A picture and a few lines are enough.</p>${can ? `<div class="row">${IDEAS.map(t => `<a class="btn ghost sm bidea" href="#write">${t}</a>`).join('')}</div>` : ''}</div>`; };
+document.addEventListener('click', e => { const b = e.target.closest('.bidea'), k = 'branaBlogDraft:new'; if (b) try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ title: b.textContent })); } catch (er) {} });
 const listPage = async (el, username) => {
   const me = STEM.state.user;
   el.innerHTML = ui.band(username ? 'Blog' : 'Blog', username ? '' : 'Stories, projects and ideas from our students and teachers.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
@@ -23,7 +28,7 @@ const listPage = async (el, username) => {
     <div class="bgrid"></div>`;
   let tag = '';
   const draw = () => { const q = w.querySelector('.bq').value.toLowerCase().trim(); const m = posts.filter(p => (!tag || (p.tags || []).includes(tag)) && (!q || (p.title + ' ' + p.excerpt + ' ' + p.author_name).toLowerCase().includes(q)));
-    w.querySelector('.bgrid').innerHTML = m.length ? m.map(card).join('') : `<p class="empty">${posts.length ? 'No posts match.' : 'No posts yet. Be the first to write one!'}</p>`; };
+    w.querySelector('.bgrid').innerHTML = m.length ? m.map(card).join('') : posts.length ? '<p class="empty">No posts match.</p>' : first(); };
   w.querySelector('.bq').oninput = draw;
   w.querySelectorAll('.btags button').forEach(b => b.onclick = () => { tag = b.dataset.t; w.querySelectorAll('.btags button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
   draw();

@@ -423,7 +423,15 @@ const W = [
 ['Open the accounts', 'መለያዎቹን ክፈት', 'Herregoota bani'],
 ['Open the reports', 'ሪፖርቶቹን ክፈት', 'Gabaasota bani'],
 ['Check who they are, then approve them.', 'ማንነታቸውን አይተው ያጽድቁ።', 'Eenyummaa isaanii ilaali, ergasii hayyami.'],
-['Someone reported a post or a person. Look at it first.', 'አንድ ሰው ጽሑፍ ወይም ሰው ሪፖርት አድርጓል። መጀመሪያ እሱን ይመልከቱ።', 'Namni tokko barreeffama yookaan nama gabaaseera. Dura isa ilaali.']
+['Someone reported a post or a person. Look at it first.', 'አንድ ሰው ጽሑፍ ወይም ሰው ሪፖርት አድርጓል። መጀመሪያ እሱን ይመልከቱ።', 'Namni tokko barreeffama yookaan nama gabaaseera. Dura isa ilaali.'],
+// tutors, school, library and challenges, lost addresses and the empty blog
+['The address may be old or have a typing mistake. Search, or choose a place below.', 'አድራሻው የቆየ ወይም የፊደል ስህተት ያለው ሊሆን ይችላል። ፈልግ፣ ወይም ከታች አንድ ቦታ ምረጥ።', 'Teessoon kun moofaa yookaan dogoggora qubee qabaachuu danda’a. Barbaadi, yookaan gadii bakka tokko filadhu.'],
+['Main places', 'ዋና ዋና ቦታዎች', 'Bakkeewwan ijoo'],
+['Did you mean', 'ይህን ማለትህ ነው?', 'Kana jechuu keetii?'],
+['Write about a lab, a project or something you learned. A picture and a few lines are enough.', 'ስለ ቤተ ሙከራ፣ ስለ ፕሮጀክት ወይም ስለተማርከው ነገር ጻፍ። አንድ ሥዕልና ጥቂት መስመሮች ይበቃሉ።', 'Waa’ee laaboraatorii, pirojektii yookaan waan baratte barreessi. Suuraa fi sararoota muraasni ni ga’u.'],
+['A lab I tried and what surprised me', 'የሞከርኩት ቤተ ሙከራ እና ያስገረመኝ ነገር', 'Laaboraatorii ani yaalee fi waan na dinqisiise'],
+['Something I built', 'የሠራሁት ነገር', 'Waan ani ijaare'],
+['A topic I finally understood', 'በመጨረሻ የገባኝ ርዕስ', 'Mata duree dhuma irratti naaf gale']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

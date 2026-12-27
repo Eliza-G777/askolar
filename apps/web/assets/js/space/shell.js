@@ -237,7 +237,7 @@ const crumbsHTML = (ctx, title) => {
   if (ctx.app.id !== 'home') parts.push(`<a href="#my/${['admin', 'school', 'family'].includes(ctx.app.id) ? ctx.app.id : STEM.productPath(ctx.app.id)}">${E(ctx.app.name)}</a>`);
   if (ctx.section && ctx.section.key !== 'overview') parts.push(`<a href="${E(ctx.section.href)}">${E(ctx.section.label)}</a>`);
   const last = parts[parts.length - 1].replace(/<[^>]+>/g, '');
-  if (title && title !== last && title !== ctx.app.name) parts.push(`<span aria-current="page">${E(title)}</span>`);
+  if (title && !last.toLowerCase().includes(title.toLowerCase()) && title !== ctx.app.name) parts.push(`<span aria-current="page">${E(title)}</span>`);
   return parts.join('<span class="sep" aria-hidden="true">/</span>');
 };
 
@@ -303,7 +303,7 @@ STEM.search = {
     back.onclick = e => { if (e.target === back || e.target.closest('.sclose') || e.target.closest('a[href]')) close(); };
     requestAnimationFrame(() => q.focus());
   },
-  close() {}
+  close() {}, find: v => findIn(v)
 };
 document.addEventListener('click', e => { if (e.target.closest('.searchbtn')) { e.preventDefault(); STEM.search.open(); } });
 document.addEventListener('keydown', e => {

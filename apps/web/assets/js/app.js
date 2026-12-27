@@ -220,7 +220,7 @@ STEM.route = async (opts = {}) => {
     // opts.soft (live updates): draw the new copy out of sight next to the old one, then swap, so the page does not blink or jump
     const old = opts.soft && page && dyn.firstElementChild && (!page.roles || (u && page.roles.includes(u.role))) ? dyn.firstElementChild : null;
     const holder = document.createElement('div'); if (old) { holder.className = 'softnext'; dyn.appendChild(holder); } else dyn.replaceChildren(holder);
-    if (!page) { holder.innerHTML = ui.band('Page not found', 'That page does not exist.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; }
+    if (!page) { const to = STEM.notFound.means(r); if (to) { location.replace('#' + to); return; } STEM.notFound.draw(holder, r); }
     else if (page.roles && !u && !STEM.authReady.done) { holder.innerHTML = ui.loading; await STEM.authReady; if (no === routeNo) return STEM.route(opts); return; }
     else if (page.roles && !u) { try { sessionStorage.setItem('dscNext', r); } catch (e) {} location.hash = 'login'; return; }
     // an account made with Google or an email that has not said who it is yet (pending): always choose first, never land inside a teacher's menus

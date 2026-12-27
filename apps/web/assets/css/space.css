@@ -225,7 +225,9 @@ html:not([lang=am]) [lang=am]{font-family:"Nyala","Ebrima",sans-serif}
 /* Books: the same, on its page heading */
 .band[data-p=books]{position:relative;overflow:hidden;}.band[data-p=books] h2,.band[data-p=books] p{position:relative;z-index:1}
 .band[data-p=books]::after{content:"";position:absolute;right:2%;bottom:0;width:190px;height:190px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 184h184'/%3E%3Cpath d='M22 184V62h26v122M54 184V40h30v144M90 184V78h22v106M118 184V54h28v130'/%3E%3Cpath d='M154 184l24-112 22 5-24 112' stroke='%23c9992f'/%3E%3Cpath d='M22 86h26M54 66h30M118 80h28'/%3E%3C/svg%3E") no-repeat right bottom/contain;opacity:.22;pointer-events:none}
-@media(max-width:700px){.band[data-p=books]::after{width:54px;height:54px;opacity:.45;top:12px;right:14px;bottom:auto}}
+@media(max-width:700px){.band[data-p=books]::after{display:none}}
+.appmode #dyn .band.subhead[data-p=books]{padding:20px 24px;border-radius:16px;background:var(--grad) var(--panel)}
+.nfound h3{margin:26px 0 10px}
 .lhero h1{color:#fff;font-size:clamp(36px,5.6vw,62px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 18px;max-width:15ch}
 
 .llead{font-size:clamp(16.5px,1.6vw,19px);color:#d4ddf5;max-width:54ch;margin:0 0 26px}
