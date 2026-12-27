@@ -4,6 +4,23 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Tutors make a course from their videos (website, one new migration: `20270125120000_askolar_tutor_videos.sql`).**
+- **My courses > Course from videos:** paste YouTube links or one playlist, or choose video and PDF files, name the lessons, save. A line without a link starts a new week. Titles are fetched on the live site; in demo mode the tutor types them.
+- The result is an ordinary tutor course, so notes, labs, fees and places work as before. An unfinished course is kept on the computer. **Lessons** on a course adds more in the same way.
+- A tutor can put a YouTube channel and up to 6 videos on their public page. Nothing is loaded from YouTube except the small pictures until a visitor presses one, and with low data not even those.
+- Until the migration is applied, the course maker works and the YouTube part of the profile says it comes with the next update.
+
+**Three new labs (website, no database change).**
+- **Make electricity:** push a magnet through a coil by hand, give a village 220 V at 50 Hz from a small dam, then send power to a town without losing it.
+- **Machine workshop:** lever, pulleys, gears and a four-stroke engine, each moved by hand.
+- **Geometry by hand:** the angles of a triangle, Pythagoras, five circle theorems, and measuring a tall object with one angle.
+- Each has missions, a guided investigation, readings to record and project ideas.
+
+**A calmer Labs menu, theatre view and home page (website, no database change).**
+- The Labs menu lists the subjects on the left and the labs of the chosen one by topic. It loads after the page.
+- The theatre view has one colour, one kind of button and lined-up readings.
+- The phone on the home page now shows the current app. The Labs page opens with the 3D body from Explore and dissect.
+
 **Projects in every lab (website, one new migration: `20270124120000_askolar_lab_projects.sql`).**
 - Every built-in lab has a **Projects** part, also a tab in the theatre view: ideas to start from, **Save project**, and the projects made in that lab. A project keeps the lab's settings, its readings, a picture and the student's notes; **Open in the lab** puts the settings back.
 - Each project remembers its lab. **My projects** shows the lab and can be narrowed to one. The studios (circuits, CAD, molecules, dissection, calculus) join the same lists.
