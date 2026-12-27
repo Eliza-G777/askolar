@@ -258,7 +258,7 @@ export interface FunctionArgs {
   library_can_share: Record<string, never>;
   library_review: { p_id: string; p_approve: boolean; p_note?: string };
   library_search: { p_q?: string };
-  library_set_reader: { p_id: string; p_url: string; p_rights: boolean };
+  library_set_pdf: { p_id: string; p_url: string; p_file_path: string; p_rights: boolean };
   library_submit: { p_title: string; p_kind: string; p_subject: string; p_grade: string; p_url: string; p_file_path: string; p_note: string; p_rights: boolean };
   library_unshare: { p_id: string };
   linked_child_name: { p_child: string };

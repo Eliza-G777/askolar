@@ -4,10 +4,11 @@
    DEMO: the built-in list plus what was shared in this browser (PDFs are kept in this browser's IndexedDB). */
 (() => {
 const builtin = () => (STEM.BOOKS || []).map(b => ({ ...b, status: 'approved' }));
-const SHARE_ROLES = ['teacher', 'educator', 'tutor', 'admin'], KINDS = ['textbook', 'teacher_guide', 'exam', 'guide'], MAX = 20 * 1024 * 1024;
-// the PDF address an Askolar admin gives a book, so it opens in the reader (migration 20270121120000)
-const readerLink = (url, rights) => { const v = String(url || '').trim(); if (v && rights !== true) throw new Error('Confirm that Askolar may show this PDF'); if (v && (!/^https:\/\/\S+$/.test(v) || v.length > 500)) throw new Error('The link must start with https://'); return v; };
-const need = e => { const m = String((e && e.message) || e); return /library_set_reader|library_submit|library_review|library_unshare|schema cache|PGRST202|library-files|Bucket not found/i.test(m) ? new Error('This part of the library needs the latest database update. Ask the site admin to run the newest migrations.') : e; };
+const SHARE_ROLES = ['teacher', 'educator', 'tutor', 'admin'], KINDS = ['textbook', 'teacher_guide', 'exam', 'guide'], MAX = 20 * 1024 * 1024, WHOLE = 50 * 1024 * 1024;
+// the PDF an Askolar admin gives a listed book, a link or a file, so it opens in the reader (migration 20270123120000)
+const bookPdf = ({ url, file }, rights) => { const v = String(url || '').trim(); if ((v || file) && rights !== true) throw new Error('Confirm that Askolar may show this PDF'); if (v && file) throw new Error('Give either a link or a PDF file, not both');
+  if (v && (!/^https:\/\/\S+$/.test(v) || v.length > 500)) throw new Error('The link must start with https://'); if (file && !/\.pdf$/i.test(file.name || '')) throw new Error('The file must be a PDF'); if (file && file.size > WHOLE) throw new Error('The PDF must be 50 MB or smaller'); return v; };
+const need = e => { const m = String((e && e.message) || e); return /library_set_pdf|library_submit|library_review|library_unshare|schema cache|PGRST202|library-files|Bucket not found/i.test(m) ? new Error('This part of the library needs the latest database update. Ask the site admin to run the newest migrations.') : e; };
 // checks shared by both modes (the database repeats them)
 const check = (f, role, rights) => {
   if (!SHARE_ROLES.includes(role)) throw new Error('Only teachers and tutors can share a book');
@@ -39,15 +40,25 @@ const live = s => ({
   },
   async reviewBook(id, approve, note = '') { try { await s._space.rpc('library_review', { p_id: id, p_approve: !!approve, p_note: note }); } catch (e) { throw need(e); } },
   async unshareBook(id) { try { await s._space.rpc('library_unshare', { p_id: id }); } catch (e) { throw need(e); } },
-  async setBookReader(id, url, rights) { const v = readerLink(url, rights); try { await s._space.rpc('library_set_reader', { p_id: id, p_url: v, p_rights: rights === true }); } catch (e) { throw need(e); } },
+  async setBookPdf(id, pdf, rights) {
+    const v = bookPdf(pdf, rights), files = s._space.sb().storage.from('library-files'); let path = '', old;
+    try { if (pdf.file) { path = `${s._space.me().id}/${STEM.id()}.pdf`; const up = await files.upload(path, pdf.file, { contentType: 'application/pdf' }); if (up.error) throw up.error; }
+      old = await s._space.rpc('library_set_pdf', { p_id: id, p_url: v, p_file_path: path, p_rights: rights === true });
+    } catch (e) { if (path) await files.remove([path]).catch(() => {}); throw need(e); }
+    if (old) await files.remove([old]).catch(() => {}); },
+  // from the site's own server, so a link that passes also opens in the reader
+  async testBookLink(url) { const { data } = await s._space.sb().auth.getSession(), r = await fetch('/api/book-check', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-brana-auth': 'Bearer ' + ((data.session || {}).access_token || '') }, body: JSON.stringify({ url }) }).catch(() => null), j = r && await r.json().catch(() => null);
+    if (!j || !r.ok) throw new Error((j && j.error) || 'The link could not be tested. Try again in a minute.'); return j; },
   async bookFileUrl(b) { const r = await s._space.sb().storage.from('library-files').createSignedUrl(b.file_path, 3600); if (r.error) throw r.error; return r.data.signedUrl; }
 });
 /* @demo-only const demo = () => ({}); */
 const demo = s => {
   const { db, me, save, uid, nowISO } = s._space, shared = () => (db().library_shared = db().library_shared || []);
   return {
-    async listBooks() { const u = me(); return [...builtin(), ...shared().filter(b => (b.published && b.status === 'approved') || (u && (b.added_by === u.id || u.role === 'admin')))].map(b => ({ ...b, read_url: (db().library_links || {})[b.id] || b.read_url || '' })); },
-    async setBookReader(id, url, rights) { const u = me(); if (!u || u.role !== 'admin') throw new Error('Only the Askolar team can set the PDF of a book'); const v = readerLink(url, rights); (db().library_links = db().library_links || {})[id] = v; save(); },
+    async listBooks() { const u = me(); return [...builtin(), ...shared().filter(b => (b.published && b.status === 'approved') || (u && (b.added_by === u.id || u.role === 'admin')))].map(b => ({ ...b, read_url: '', ...((db().library_pdfs || {})[b.id] || {}) })); },
+    async setBookPdf(id, pdf, rights) { const u = me(); if (!u || u.role !== 'admin') throw new Error('Only the Askolar team can set the PDF of a book'); const v = bookPdf(pdf, rights); if (!builtin().some(b => b.id === id)) throw new Error('That book is not in the library');
+      if (pdf.file) await idbDo('readwrite', st => st.put(pdf.file, id)); else { try { await idbDo('readwrite', st => st.delete(id)); } catch (e) {} } (db().library_pdfs = db().library_pdfs || {})[id] = { read_url: v, file_path: pdf.file ? 'demo/' + id + '.pdf' : '' }; save(); },
+    testBookLink: async () => ({ ok: true, untested: true }),   // no server here to ask with
     canShare: () => SHARE_ROLES.includes((me() || {}).role),
     async shareBook(f, rights) {
       const u = me(); const v = check(f, u && u.role, rights);

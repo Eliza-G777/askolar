@@ -151,14 +151,18 @@ Everyone with an account can write posts (**Blog → Write a post**) with a cove
 
 ## Books that open in the reader
 
-**Books and exams** has a reader that turns a PDF into a story, one topic at a time. A book needs the address of its PDF:
+**Books and exams** has a reader that turns a PDF into a story, one topic at a time. A book needs its PDF:
 
-1. Apply the migration `20270121120000_askolar_book_reader.sql`.
-2. Log in as an Askolar admin, open **Books and exams**, find the book and press **Add the PDF link**.
-3. Paste the address of the PDF itself (`https://…`), not of a page about it. For Google Drive or Dropbox, share the file so that anyone with the link can open it, then paste the share link.
-4. Tick the box only if the publisher allows Askolar to show the book. Press **Save and open it**: the book opens at once, or the reader says what is wrong with the link.
+1. Apply the migrations `20270121120000_askolar_book_reader.sql` and `20270123120000_askolar_library_desk.sql`.
+2. Log in as an Askolar admin and open **Books and exams > Library desk**. The table shows which textbooks are ready.
+3. For many books at once, paste the links, one on each line, with the name of the book before the link when the address does not say it (`Physics grade 9 https://…`), and press **Find the books**. Or choose the PDF files. For one book, press its place in the table.
+4. Look at each row: the book the desk chose, and the result of its check. Change the book if it is wrong. Rows with a red message are not saved.
+5. Tick the box only if the publishers allow Askolar to show the books, then press **Save**.
+6. Press **Test every link** from time to time: a publisher can move or remove a file.
 
-A book of up to 300 MB works; a smaller file opens faster on slow internet. The PDF is not stored by Askolar. It passes through the site's own function (`/api/book`, which needs `SUPABASE_URL` and `SUPABASE_ANON_KEY`, already set for the site), so reading uses some of the Netlify plan's bandwidth and function calls; each part is kept by the network for a day, so a class reading the same book shares one copy. The AI help in the reader uses the same AI setup and daily limit as the AI tutor.
+**A link is better than an upload.** Use the address of the PDF itself (`https://…`), not of a page about it. For Google Drive or Dropbox, share the file so that anyone with the link can open it, then use the share link. A linked book can be up to 300 MB. An uploaded one can be up to 50 MB, and it uses the storage of your Supabase plan; if the plan's own limit for one file is lower, that limit counts.
+
+Either way the book passes through the site's own function (`/api/book`, which needs `SUPABASE_URL` and `SUPABASE_ANON_KEY`, already set for the site), so reading uses some of the Netlify plan's bandwidth and function calls; each part is kept by the network for a day, so a class reading the same book shares one copy. Testing a link (`/api/book-check`) also needs `SUPABASE_SERVICE_ROLE_KEY`, to know that an admin is asking. Links can be tested only on the live site, not in demo mode. The AI help in the reader uses the same AI setup and daily limit as the AI tutor.
 
 ## Simulation library and bulk import
 

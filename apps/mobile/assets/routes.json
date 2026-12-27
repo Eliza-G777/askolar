@@ -61,6 +61,7 @@
     {"page": "library", "pattern": "^library$", "sample": "library", "app": "books"},
     {"page": "read", "pattern": "^read/([a-z0-9-]{1,80})$", "sample": "read/et-english-g9-student", "params": ["id"]},
     {"page": "books", "pattern": "^books$", "sample": "books", "app": "books"},
+    {"page": "library-desk", "pattern": "^books/desk$", "sample": "books/desk"},
     {"page": "certificates", "pattern": "^certificates$", "sample": "certificates"},
     {"page": "cert", "pattern": "^cert-(.+)$", "sample": "cert-abc", "params": ["id"]},
     {"page": "verify", "pattern": "^verify(?:-(.+))?$", "sample": "verify-ABC", "params": ["code"]},

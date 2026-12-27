@@ -157,7 +157,7 @@ function demoStore() {
   const ownsClass = id => !!me && db.classes.some(c => c.id === id && c.owner_id === me.id);
   const teaches = id => staffIn(classSchool(id)) || ownsClass(id);
   const myStudents = () => new Set(db.class_members.filter(m => m.role === 'student' && ownsClass(m.class_id)).map(m => m.user_id));
-  // projects: the lab each was made in, who their school lets see them, and a child's name (as in 20270123120000_askolar_lab_projects.sql)
+  // projects: the lab each was made in, who their school lets see them, and a child's name (as in 20270124120000_askolar_lab_projects.sql)
   const labOf = p => p.lab_id || { circuit: 'circuit-studio', cad: 'cad-studio', molecule: 'molecule-studio', dissection: 'dissection-lab', math: 'math-studio' }[p.kind] || null;
   const schoolSees = p => !!(p.listed && me && ['student', 'teacher', 'admin'].includes(me.role) && uSchool(me) && uSchool(db.users.find(u => u.id === p.user_id)) === uSchool(me));
   const projectOwner = u => { if (!['student', 'pending'].includes(u.role) || (me && (u.id === me.id || seesUser(u.id)))) return u.full_name; const [a, b] = String(u.full_name || '').trim().split(/\s+/); return a + (b ? ' ' + b[0] + '.' : ''); };
@@ -604,7 +604,7 @@ function liveStore() {
     async listTeam() { try { return await q(sb.from('team_members').select('*').order('position').order('name')); } catch (e) { return []; } },
     saveTeam: m => { const { id, created_at, ...f } = m; return id ? q(sb.from('team_members').update(f).eq('id', id).select().single()) : q(sb.from('team_members').insert(f).select().single()); },
     deleteTeam: id => q(sb.from('team_members').delete().eq('id', id)),
-    // until 20270123120000 is applied the table has no lab_id and no listed: the studios go on saving without them
+    // until 20270124120000 is applied the table has no lab_id and no listed: the studios go on saving without them
     listProjects: async () => { const ask = more => q(sb.from('projects').select('id,kind,title,notes,is_public,updated_at,created_at' + more).eq('user_id', me.id).order('updated_at', { ascending: false }));
       try { return await ask(',lab_id,listed'); } catch (e) { if (!oldProjects(e)) throw e; return ask(''); } },
     labProjects: async lab => { try { return await rpc('lab_projects', { p_lab: lab }); } catch (e) { if (!oldProjects(e)) throw e; return []; } },
