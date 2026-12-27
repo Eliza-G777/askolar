@@ -54,7 +54,7 @@ def service_worker():
         for p in sorted((WEB / d).rglob('*')):
             rel = p.relative_to(WEB).as_posix()
             # not saved in advance: the large install icons (the phone fetches them when installing) the link-preview pictures, or the PDF engine
-            if p.is_file() and p.suffix in ('.js', '.css', '.json', '.png', '.svg') and not rel.startswith(NOT_SAVED):
+            if p.is_file() and p.suffix in ('.js', '.css', '.json', '.png', '.svg', '.webp') and not rel.startswith(NOT_SAVED):
                 files.append('/' + rel)
     h = hashlib.sha1()
     for f in files[1:]:

@@ -4,6 +4,14 @@
   if (m && m[1] !== 'index' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
+document.documentElement.dataset.appReady = 'false';
+let resolveAppReady;
+STEM.appReady = new Promise(resolve => { resolveAppReady = resolve; });
+const markAppReady = () => {
+  document.documentElement.dataset.appReady = 'true';
+  resolveAppReady();
+  document.dispatchEvent(new CustomEvent('askolar:ready'));
+};
 STEM.configSource = await STEM.resolveConfig();
 // <school>.<your domain> is a school's address too (off until a domain is set)
 (() => { const slug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
@@ -18,7 +26,7 @@ if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey
 }
 STEM.store = STEM.makeStore();
 if (STEM.store.mode !== 'unavailable') STEM.shareReads(STEM.store);
-{ const signIn = STEM.store.signIn; if (signIn) STEM.store.signIn = (...a) => { if (STEM.labsMenu) STEM.labsMenu.forget(); return signIn.apply(STEM.store, a); }; }
+{ const signIn = STEM.store.signIn; if (signIn) STEM.store.signIn = (...a) => { if (STEM.labsMenu) STEM.labsMenu.forget(); else try { sessionStorage.removeItem('askolarLabIntent'); } catch (e) {} return signIn.apply(STEM.store, a); }; }
 const store = STEM.store;
 STEM.onLeave = STEM.onLeave || [];
 
@@ -40,11 +48,14 @@ STEM.renderNav = () => {
   // Askolar 3.2: Labs · Learn · Tutors · Compete · Schools · Studio · More. Logged in: the person's own products come first (the one they came for is first), the rest sit under More.
   const { mine, rest } = STEM.productSplit(u);
   const link = p => { const soon = pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : '';
-    if (p.id === 'studio') return `<div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">${E(p.short)} ${chev}</button><div class="ddmenu lm" hidden>${STEM.labsMenu.html(u)}</div></div>`;
+    if (p.id === 'studio') return `<div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">${E(p.short)} ${chev}</button><div class="ddmenu lm" hidden>${STEM.labsMenu ? STEM.labsMenu.html(u) : '<a class="ddall" href="#labs">Labs →</a>'}</div></div>`;
     return `<div class="navdd pdd" data-p="${p.id}"><a class="ddlink" href="${STEM.productHref(p, u)}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${soon}</a><button type="button" class="ddbtn ddchev" aria-expanded="false" aria-haspopup="true" aria-label="What is in ${E(p.name)}">${chev}</button><div class="ddmenu pm" hidden>${STEM.productMenu(p.id, u)}</div></div>`; };
   $('#nav').innerHTML = `${mine.map(link).join('')}<div class="navdd pdd" data-p="more"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">More ${chev}</button><div class="ddmenu pm" hidden>${STEM.moreMenu(u, rest)}</div></div>`;
   wireDropdown();
-  const labs = $('#nav .navdd[data-p="studio"] .ddmenu'); if (labs) STEM.labsMenu.wire(labs, u);
+  // the Labs menu arrives once the page stands, or as soon as someone reaches for it
+  const labs = $('#nav .navdd[data-p="studio"] .ddmenu');
+  if (labs && STEM.labsMenu) STEM.labsMenu.wire(labs, u);
+  else if (labs) { const fill = () => (STEM.i18n.lang === 'en' ? Promise.resolve() : STEM.loadScript('assets/js/lang/menu-words.js').catch(() => {})).then(() => STEM.loadScript('assets/js/space/labsmenu.js')).then(() => { if (labs.isConnected && !labs.dataset.on) { labs.dataset.on = 1; labs.innerHTML = STEM.labsMenu.html(u); STEM.labsMenu.wire(labs, u); } }).catch(() => {}); ['pointerenter', 'focusin', 'click'].forEach(e => labs.parentElement.addEventListener(e, fill, { once: true })); setTimeout(() => (window.requestIdleCallback || setTimeout)(fill), 1500); }
   requestAnimationFrame(STEM.fitNav);
   // the school the person belongs to, next to their name (students: their school portal)
   const sc = u && STEM.state.mySchool, scol = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#4f46e5';
@@ -284,7 +295,7 @@ if (store.mode === 'demo') { // demo data lives in this browser: instant, so loa
 } else ui.loadCachedSiteData();
 STEM.renderNav();
 STEM.theme.apply();
-const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang));
+const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang)).then(markAppReady);
 const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPage();
 (async () => {
   if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; } }); return; }
