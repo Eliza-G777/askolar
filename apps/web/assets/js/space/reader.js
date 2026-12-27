@@ -23,7 +23,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 
 /* ---------- The PDF ---------- */
 const tag = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };   // the same as in book.mjs
-const linkOf = b => b.read_url || (/\.pdf($|[?#])/i.test(b.url || '') ? b.url : '');
+const linkOf = b => b.read_url || (/\.pdf($|[?#])/i.test(b.url || '') ? b.url : ''), sourceOf = b => b.file_path || linkOf(b);
 const lib = async () => { const L = await import(LIB + 'pdf.min.js'); L.GlobalWorkerOptions.workerSrc = LIB + 'pdf.worker.min.js'; return L; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const files = (mode, f) => new Promise((res, rej) => { const r = indexedDB.open('askolarReader', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onerror = () => rej(r.error);
@@ -31,11 +31,11 @@ const files = (mode, f) => new Promise((res, rej) => { const r = indexedDB.open(
 
 // the parts of a book, saved on this device as they are read, so a page opened once opens again with no internet
 const partsOf = b => {
-  const link = linkOf(b), name = 'askolar-book-' + b.id + '-' + tag(link), live = new Map(); let size = 0;
+  const from = tag(sourceOf(b)), name = 'askolar-book-' + b.id + '-' + from, live = new Map(); let size = 0;
   const box = async () => { try { return window.caches ? await caches.open(name) : null; } catch (e) { return null; } };
   const lost = (status, text) => Object.assign(new Error(text || 'The book could not be fetched. Try again in a minute.'), { status });
   const load = async n => {
-    const url = `/api/book?id=${encodeURIComponent(b.id)}&part=${n}&v=${tag(link)}`, c = await box(), hit = c && await c.match(url); let r = hit;
+    const url = `/api/book?id=${encodeURIComponent(b.id)}&part=${n}&v=${from}`, c = await box(), hit = c && await c.match(url); let r = hit;
     if (!r) { r = await fetch(url); if (!r.ok) { const j = await r.json().catch(() => null); throw lost(j ? r.status : 0, j && j.error); } }
     const s = +r.headers.get('X-Book-Size'); if (!s) throw lost(0);
     size = s; if (!hit && c) { try { await c.put(url, r.clone()); } catch (e) {} }
@@ -54,12 +54,13 @@ const tidy = async now => { try {
 async function openPdf(b, L) {
   const opt = { isEvalSupported: false, enableXfa: false, verbosity: 0 }, open = async o => ({ doc: await L.getDocument({ ...o, ...opt }).promise });
   if (b.file) return open({ data: await b.file.arrayBuffer() });
-  if (b.file_path) return open({ url: await store().bookFileUrl(b) });
-  if (!linkOf(b)) throw new Error('This book has no PDF link yet.');
+  const upload = async () => open({ url: await store().bookFileUrl(b) });   // the whole file at once
+  if (b.file_path && (store().mode === 'demo' || (b.status && b.status !== 'approved'))) return upload();   // only a published book comes in parts
+  if (!sourceOf(b)) throw new Error('This book has no PDF link yet.');
   const parts = partsOf(b); let first;
   try { first = await parts.get(0); }
   catch (e) {   // no relay here (a copy of the site without its server functions): a few publishers let any site read their files
-    if (e.status) throw e; try { return await open({ url: linkOf(b) }); } catch (x) { throw navigator.onLine === false ? new Error('No internet. The parts of this book you have already read open without it.') : e; } }
+    if (e.status && !b.file_path) throw e; try { return await (b.file_path ? upload() : open({ url: linkOf(b) })); } catch (x) { throw navigator.onLine === false ? new Error('No internet. The parts of this book you have already read open without it.') : e; } }
   tidy(parts.name);
   if (parts.size() <= first.length) return { ...await open({ data: first.slice() }), parts };
   for (const n of [parts.count() - 1, parts.count() - 2]) if (n > 0) parts.get(n).catch(() => {});   // a PDF keeps its index at the end: ask for it at once, not one part after another

@@ -34,7 +34,7 @@ async def main():
         ok(await pg.locator('.bkgo .bkown').count() == 1 and 'like a story' in await pg.inner_text('.bkgo'), 'the library offers to read a PDF from this device')
         ok(await pg.locator('.bkrow[data-id="et-english-g9-student"] .bkread').count() == 1 and await pg.locator(row + ' .bkread').count() == 0, 'a book with a PDF says "Read here"; one without does not')
         ok(await pg.locator('.bklink').count() == 0, 'a visitor cannot set the PDF of a book')
-        ok('Only the Askolar team' in await pg.evaluate("STEM.store.setBookReader('et-physics-g9-student', 'https://example.org/a.pdf', true).then(() => 'allowed', e => e.message)"), 'and the data layer refuses it')
+        ok('Only the Askolar team' in await pg.evaluate("STEM.store.setBookPdf('et-physics-g9-student', { url: 'https://example.org/a.pdf' }, true).then(() => 'allowed', e => e.message)"), 'and the data layer refuses it')
 
         # the admin gives the final link
         await sign('elizabeth', 'admin123'); await books(); await pg.click(row + ' .bklink')
@@ -116,7 +116,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.click('.rdtop .x'); await pg.wait_for_selector('.bkgo')
 
         # trouble is said in plain words; a file from this device works too
-        await pg.evaluate("STEM.store.setBookReader('et-physics-g9-student', 'https://books.example/a-page', true)"); mode['relay'] = 'page'
+        await pg.evaluate("STEM.store.setBookPdf('et-physics-g9-student', { url: 'https://books.example/a-page' }, true)"); mode['relay'] = 'page'
         await pg.evaluate("location.hash = 'read/et-physics-g9-student'"); await pg.wait_for_selector('.rdmid h2')
         ok('not a PDF' in await pg.inner_text('.rdmid') and await pg.locator('.rdmid .own').count() == 1, 'a wrong link says what is wrong and offers another way')
         async with pg.expect_file_chooser() as fc: await pg.click('.rdmid .own')
@@ -124,6 +124,13 @@ async def main():
         await pg.wait_for_selector('.rdscene h2')
         ok(await pg.evaluate("location.hash") == '#read/device' and 'My forces' in await pg.inner_text('.rdname'), 'a PDF from this device opens in the same reader')
         await pg.evaluate("history.back()"); await pg.wait_for_timeout(600); ok(await pg.evaluate("!document.querySelector('.rd') || STEM.reader.state().id0 !== 'device'"), 'the back button leaves the book')
+        # an uploaded book on the live site: in parts through the relay, and whole from storage only when the relay is down
+        await pg.evaluate("() => { const l = STEM.store.listBooks; STEM.store.listBooks = async () => (await l()).map(b => b.id === 'et-physics-g10-student' ? { ...b, file_path: 'u1/a.pdf', status: 'approved' } : b); STEM.store.mode = 'live'; STEM.store.bookFileUrl = async () => { window.whole = (window.whole || 0) + 1; return URL.createObjectURL(await new Promise((res, rej) => { const r = indexedDB.open('askolarReader', 1); r.onsuccess = () => { const q = r.result.transaction('files').objectStore('files').get('device'); q.onsuccess = () => { r.result.close(); res(q.result); }; }; r.onerror = rej; })); }; }")
+        mode['relay'] = 'on'; asked.clear(); await pg.evaluate("location.hash = 'read/et-physics-g10-student'"); await pg.wait_for_selector('.rdscene h2')
+        ok(asked and asked[0]['id'] == ['et-physics-g10-student'] and await pg.evaluate("!window.whole && !!STEM.reader.state().parts"), 'an uploaded book comes in parts, and can be saved for reading without internet')
+        await pg.evaluate("caches.keys().then(l => Promise.all(l.filter(k => k.includes('et-physics-g10')).map(k => caches.delete(k))))"); mode['relay'] = 'page'
+        await pg.evaluate("location.hash = 'books'"); await pg.wait_for_selector('.bkgo'); await pg.evaluate("location.hash = 'read/et-physics-g10-student'"); await pg.wait_for_selector('.rdscene h2')
+        ok(await pg.evaluate("window.whole") == 1, 'if the relay is down, it still opens from storage'); await pg.evaluate("STEM.store.mode = 'demo'; location.hash = 'books'"); await pg.wait_for_selector('.bkgo')
         await pg.evaluate("location.hash = 'read/no-such-book'"); await pg.wait_for_function("document.querySelector('#dyn').innerText.includes('Book not found')"); ok(True, 'an unknown book says so')
 
         # Amharic: the reader's own words change, the book's do not

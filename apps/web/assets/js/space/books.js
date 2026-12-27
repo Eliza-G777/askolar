@@ -19,21 +19,14 @@ const card = b => `<li class="bkrow" data-id="${E(b.id)}" style="--sp:${SPINE[b.
   <span class="bkchips">${shared(b) ? `<em class="bkshared">Shared by a teacher</em>` : ''}${b.status && b.status !== 'approved' ? `<em class="bkst ${STATUS[b.status] ? STATUS[b.status][1] : ''}">${E(STATUS[b.status] ? STATUS[b.status][0] : b.status)}</em>` : ''}${b.country === 'ALL' ? `<em>${E(COUNTRY.ALL)}</em>` : ''}</span></div>
   <div class="bkact">${inReader(b) ? '<button type="button" class="btn y sm bkread">Read here</button>' : ''}${b.file_path ? `<button type="button" class="btn ghost sm bkfile">${E('Open the PDF')} ${ico('arrow')}</button>` : `<a class="btn ghost sm" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">${E(b.how === 'file' ? 'Open the PDF' : 'Open the site')} ${ico('arrow')}</a>`}
   ${b.status === 'pending' && me() && me().role === 'admin' ? '<button type="button" class="btn sm bkok">Approve</button><button type="button" class="btn ghost sm bkno">Turn down</button>' : ''}
-  ${isAdmin() && !shared(b) ? `<button type="button" class="btn ghost sm bklink">${b.read_url ? 'Change the PDF link' : 'Add the PDF link'}</button>` : ''}
+  ${isAdmin() && !shared(b) ? `<button type="button" class="btn ghost sm bklink">${inReader(b) ? 'Change the PDF' : 'Add the PDF'}</button>` : ''}
   ${shared(b) && me() && b.added_by === me().id ? '<button type="button" class="btn ghost sm bkback">Take back</button>' : ''}</div></li>`;
-const shareForm = (subs) => `<h3>Share a book</h3><p class="note">Share a link to a book, or a PDF you have the right to share. The Askolar team checks it before others can see it.</p>
-  <form class="stackform bkshare"><label>Title<input name="title" required minlength="3" maxlength="200"></label>
-  <div class="grid2"><label>Kind<select name="kind"><option value="textbook">Textbook</option><option value="teacher_guide">Teacher guide</option><option value="exam">National exam</option><option value="guide" selected>Guide or notes</option></select></label>
-  <label>Subject<select name="subject">${subs.filter(s => s !== 'all').map(s => `<option value="${s}">${E(SUBJECT[s])}</option>`).join('')}</select></label>
-  <label>Grade<select name="grade">${[7, 8, 9, 10, 11, 12].map(g => `<option>${g}</option>`).join('')}<option value="all">All grades</option></select></label></div>
-  <label>Link <small class="muted">(starts with https://)</small><input name="url" type="url" maxlength="500" placeholder="https://"></label>
-  <label>or a PDF file <small class="muted">(up to 20 MB)</small><input name="file" type="file" accept="application/pdf,.pdf"></label>
-  <label>A short note <small class="muted">(optional)</small><input name="note" maxlength="300"></label>
-  <label class="check"><input type="checkbox" name="rights"> I made this, or I am allowed to share it. It has no student names, marks or private information.</label>
-  <div class="row"><button class="btn y">Send for review</button></div><p class="formmsg" aria-live="polite"></p></form>`;
 // books being read on this device (written by reader.js), newest first
 const reading = () => { try { const m = JSON.parse(localStorage.getItem('askRead:' + ((me() || {}).id || 'guest')) || '{}'); return Object.entries(m.books || {}).filter(([, b]) => b.n && b.at).map(([id, b]) => ({ id, ...b })).sort((a, b) => b.at - a.at); } catch (e) { return []; } };
 const readerCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/reader-words.js').catch(() => {}); for (const f of ['reader-core', 'reader-look', 'reader']) await STEM.loadScript(`assets/js/space/${f}.js`); return STEM.reader; };
+// the forms and the library desk load only for the people who use them
+const deskCode = async () => { STEM.booksKit = { SUBJECT, ORDER, KIND, SPINE, gradeName, inReader, shared }; await STEM.loadScript('assets/js/space/library-desk.js'); return STEM.libraryDesk; };
+STEM.pages.push({ name: 'library-desk', match: r => r === 'books/desk' ? {} : null, title: () => 'Library desk', async render(el) { if (STEM.authReady && !STEM.authReady.done) await STEM.authReady; (await deskCode()).open(el); } });
 STEM.pages.push({ name: 'read', match: r => { const m = /^read\/([a-z0-9-]{1,80})$/.exec(r); return m ? { id: m[1] } : null; }, title: () => 'Book reader', async render(el, { id }) {
   el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
   if (id !== 'device' && STEM.authReady && !STEM.authReady.done) await STEM.authReady;   // a waiting book shows only to the person who shared it and the team
@@ -42,7 +35,7 @@ STEM.pages.push({ name: 'read', match: r => { const m = /^read\/([a-z0-9-]{1,80}
   const reader = await readerCode(); if (location.hash === '#read/' + id) reader.start(id, b); } });
 STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: () => 'Books and exams', async render(el) {
   const u = me(), canShare = !!(u && store().canShare && store().canShare());
-  el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies. It does not host them, because they belong to their publishers. Teachers can share their own copy.', 'var(--ac)', canShare ? '<button type="button" class="btn y bkopen">' + ico('plus') + ' Share a book</button>' : '') + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
+  el.innerHTML = ui.band('Books and exams', 'Textbooks, national exam information and free guides, with STEM first. Askolar links to the official copies and does not host them, unless the publisher allows it. Teachers can share their own copy.', 'var(--ac)', (canShare ? '<button type="button" class="btn y bkopen">' + ico('plus') + ' Share a book</button>' : '') + (isAdmin() ? ' <a class="btn ghost" href="#books/desk">Library desk</a>' : '')) + `<div class="band"><div class="wrap"><div class="bkbox">${ui.loading}</div></div></div>`;
   const band = el.querySelector('.band'); if (band) band.dataset.p = 'books';
   let all = []; const load = async () => { try { all = await store().listBooks(); } catch (e) { all = STEM.BOOKS || []; } };
   await load();
@@ -65,7 +58,7 @@ STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: (
   box.querySelector('.bkown').onclick = async e => { const t = e.currentTarget; t.disabled = true; try { (await readerCode()).pick(); } catch (x) { ui.toast(ui.err(x), 'bad'); } t.disabled = false; };
   const wire = root => {
     root.querySelectorAll('.bkread').forEach(b => { b.onclick = () => { location.hash = 'read/' + b.closest('.bkrow').dataset.id; }; });
-    root.querySelectorAll('.bklink').forEach(b => { b.onclick = async () => { await STEM.loadScript('assets/js/space/reader-link.js'); STEM.readerLink(all.find(x => x.id === b.closest('.bkrow').dataset.id), async () => { await load(); draw(); }); }; });
+    root.querySelectorAll('.bklink').forEach(b => { b.onclick = async () => (await deskCode()).pdf(all.find(x => x.id === b.closest('.bkrow').dataset.id), async () => { await load(); draw(); }); });
     root.querySelectorAll('.bkfile').forEach(b => b.onclick = async () => { const id = b.closest('.bkrow').dataset.id, bk = all.find(x => x.id === id); b.disabled = true;
       try { const url = await store().bookFileUrl(bk); window.open(url, '_blank', 'noopener'); } catch (e) { ui.toast(ui.err(e), 'bad'); } b.disabled = false; });
     root.querySelectorAll('.bkok,.bkno').forEach(b => b.onclick = async () => { const id = b.closest('.bkrow').dataset.id, yes = b.classList.contains('bkok');
@@ -89,9 +82,6 @@ STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: (
   f.onsubmit = e => e.preventDefault();
   f.oninput = () => { ['c', 'k', 's', 'g'].forEach(k => { st[k] = f.elements[k].value; }); st.q = f.elements.q.value.trim().toLowerCase(); draw(); };
   const open = el.querySelector('.bkopen');
-  if (open) open.onclick = () => { const m = ui.modal(shareForm(ORDER)), sf = m.el.querySelector('form'), msg = sf.querySelector('.formmsg');
-    sf.onsubmit = async e => { e.preventDefault(); msg.textContent = 'One moment…'; const fl = sf.elements.file.files[0] || null;
-      try { await store().shareBook({ title: sf.elements.title.value, kind: sf.elements.kind.value, subject: sf.elements.subject.value, grade: sf.elements.grade.value, url: sf.elements.url.value, file: fl, note: sf.elements.note.value }, sf.elements.rights.checked);
-        m.close(); ui.toast(u.role === 'admin' ? 'Published' : 'Thank you. The Askolar team will check it first.'); await load(); draw(); } catch (er) { msg.textContent = ui.err(er); } }; };
+  if (open) open.onclick = async () => (await deskCode()).share(async () => { await load(); draw(); });
   draw(); } });
 })();

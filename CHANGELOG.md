@@ -4,6 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**The library desk: many books ready at once (website, one new migration: `20270123120000_askolar_library_desk.sql`).**
+- Admins open **Books and exams > Library desk**. A table shows which textbooks open in the reader, by subject and grade; pressing an empty place adds its PDF.
+- Paste many links, one on each line, or choose many PDF files. The desk finds the book from the name or the address and says so when it is not sure. Every link and file is checked before it can be saved, and one press saves them all.
+- A book can now have an uploaded PDF of up to 50 MB as well as a link. Teachers' own shared PDFs stay at 20 MB.
+- **Test every link** finds the books whose publisher has moved or removed the file. The test runs on the site's server (`/api/book-check`, admins only), the same way the reader opens a book.
+- An uploaded book reaches the reader in parts, like a linked one: a student downloads only the pages they open, once, and can save the whole book for reading without internet.
+- Links can be tested only on the live site, and the desk is in English only. Until the migration is applied, admins cannot save a PDF.
+
 **Nerve signals and muscles, a new lab (website, one new migration: `20270122120000_askolar_nerve_lab.sql`).**
 - **Reflex:** carry the hand to a hot coffee pot. The hand pulls away before the brain knows, and both times are shown.
 - **Nerve:** follow one signal along the fibre with the sodium and potassium that carry it. Move a marker, record when the signal arrives at two places, and work out its speed.
@@ -25,7 +33,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - A book with a PDF opens in Askolar's own reader (**Read here** in Books and exams). One topic at a time, in the book's own words: the sentence that carries the main point lights up when the student reaches it, and the picture a paragraph talks about stays beside it and changes as the story moves on.
 - The main points gather into a thread. At the end of a topic the student tells them back with the key words hidden, then sees what comes next. Activities are set apart as "Your turn"; formulas and photographed pages show as they are printed; **Real page** shows the printed page with the paragraph lit and tied to its picture.
 - Help on the way: read aloud, larger letters, day and night, lines to keep, minutes read today, and a lab when the topic matches one. With a signed-in account, AI can open a topic with a short scene, explain a passage simply, translate it, answer a question or explain a picture. It always says that it is AI, and each use counts in the daily AI limit.
-- An Askolar admin gives a book its PDF (**Add the PDF link** on the book). Students can also open a PDF from their own device; that file stays on the device, except a passage or picture the student asks the AI about.
+- An Askolar admin gives a book its PDF (**Add the PDF** on the book). Students can also open a PDF from their own device; that file stays on the device, except a passage or picture the student asks the AI about.
 - Pages already read open again without internet, and a whole book can be saved. The place in each book is kept on the device, not in the account.
 - The PDF stays with its publisher. `/api/book` passes it on in parts, only for books in the library. The first visit is no heavier: the reader and PDF.js load when a book is opened.
 - The reader's own words are in English, Amharic and Afaan Oromoo; a native speaker should check them. The phone app has no reader screen of its own yet.
