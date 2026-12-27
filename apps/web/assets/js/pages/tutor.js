@@ -21,12 +21,12 @@ function build() {
   panel.innerHTML = `<header><div><b>AI tutor</b><small class="tsub"></small></div><span class="tuse"></span><button class="x" aria-label="Close tutor">×</button></header>
     <div class="tmsgs" aria-live="polite"></div>
     <div class="tchips"></div>
-    <form class="tform"><textarea rows="2" placeholder="Ask a question in English or Amharic…" aria-label="Your question"></textarea><button class="btn y" type="submit">Send</button></form>
+    <form class="aichat"><textarea rows="2" placeholder="Ask a question in English or Amharic…" aria-label="Your question"></textarea><button class="btn y" type="submit">Send</button></form>
     <p class="tnote">The tutor can make mistakes. Check important facts with your teacher. <button class="linkbtn tclear">New chat</button></p>`;
   document.body.appendChild(panel);
   panel.querySelector('.x').onclick = () => STEM.tutor.close();
   panel.querySelector('.tclear').onclick = () => { state.msgs = []; persist(); draw(); };
-  const f = panel.querySelector('.tform'), ta = f.querySelector('textarea');
+  const f = panel.querySelector('.aichat'), ta = f.querySelector('textarea');
   f.onsubmit = e => { e.preventDefault(); const q = ta.value.trim(); if (q) { ta.value = ''; ask(q); } };
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
   const fab = document.createElement('button');
@@ -55,7 +55,7 @@ function draw(thinking) {
 
 async function ask(q, codeCtx) {
   state.msgs.push({ role: 'user', content: q }); persist(); draw(true);
-  const form = panel.querySelector('.tform button'); form.disabled = true;
+  const form = panel.querySelector('.aichat button'); form.disabled = true;
   try {
     const body = codeCtx ? { mode: 'code', subject_id: state.subjectId, lab_id: state.labId, code: codeCtx.code, output: codeCtx.output, language: codeCtx.language || 'Python', question: q }
       : { mode: 'tutor', subject_id: state.subjectId, lab_id: state.labId, context: state.context, messages: state.msgs.filter(m => !m.error).map(({ role, content }) => ({ role, content })) };

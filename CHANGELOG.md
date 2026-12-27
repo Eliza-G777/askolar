@@ -16,6 +16,11 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - **Geometry by hand:** the angles of a triangle, Pythagoras, five circle theorems, and measuring a tall object with one angle.
 - Each has missions, a guided investigation, readings to record and project ideas.
 
+**The tutor's profile form (website, no database change).**
+- The form is laid out in full again: its Save button had shrunk to a thin strip. On a phone, Save now stays above the bottom bar.
+- A price of 0 reads "Free" instead of "0 birr/hour".
+- Teachers no longer see My progress and My lab reports in the Labs menu; those pages are for people who learn.
+
 **Labs on a phone (website, no database change).**
 - No mission is ticked before the student does something. The circuit designer and Math Studio used to complete one as they opened, and a ready-made circuit no longer completes any.
 - The circuit designer draws a wide circuit smaller, so it fits the screen. The caption under the titration flask is no longer cut off.

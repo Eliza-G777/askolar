@@ -59,7 +59,7 @@ const APPS = STEM.APPS = {
   studio: { roles: EVERY, extra: ['allprojects'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/labs', EVERY)] },
     { title: 'Labs', items: [it('labs', 'Explore labs', 'compass', '#my/labs/labs', EVERY, { match: r => isLab(r) && !isStudio(r) }),
-      it('subjects', 'Subjects', 'layers', '#my/labs/subjects', EVERY, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/labs/mylabs', EVERY), it('reports', 'Lab reports', 'file', '#reports', LEARNER, { match: r => r.startsWith('report-') }),
+      it('subjects', 'Subjects', 'layers', '#my/labs/subjects', EVERY, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/labs/mylabs', [...LEARNER, 'tutor', 'parent']), it('reports', 'Lab reports', 'file', '#reports', LEARNER, { match: r => r.startsWith('report-') }),
       it('library', 'Simulation library', 'book', '#library', EVERY)] },
     { title: 'Teaching with labs', roles: STAFF, items: [it('teach', 'Assign a lab to a class', 'users', '#my/labs/teach', STAFF), it('challenge', 'Set a challenge', 'target', '#my/challenges/create', STAFF)] }] },
   // Tutors: tutors run their profile and requests; students and parents find a tutor; teachers can look

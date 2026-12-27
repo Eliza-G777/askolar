@@ -674,6 +674,7 @@ body.searching{overflow:hidden}
 .upl{cursor:pointer}
 .sticky-save{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:14px;align-items:center;gap:12px}
 .sticky-save .formmsg{margin:0}
+@media(max-width:760px){body:has(.tabbar) .sticky-save{bottom:calc(60px + env(safe-area-inset-bottom))}.sticky-save .btn{min-height:44px}}
 .fhelp{font-size:13px;color:var(--mut);margin:-4px 0 8px}.fhelp summary{cursor:pointer;font-weight:600}.fhelp ul{margin:6px 0 0;padding-left:18px}
 .slugf{display:flex;align-items:center;gap:4px}.slugf small{color:var(--mut);white-space:nowrap;font-weight:400}
 .prows .rside{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1245,10 +1246,10 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .tchips{padding:10px 14px 4px;background:light-dark(#f7f7fd,#0e1628)}
 .tchips button{border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line2));color:var(--ac);background:var(--panel);font-weight:600}
 .tchips button:hover{background:color-mix(in srgb,var(--ac) 8%,var(--panel))}
-.tform{align-items:flex-end;background:var(--panel)}
-.tform textarea{border:1px solid var(--line2);border-radius:18px;font-size:15px;background:var(--soft)}
-.tform textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
-.tform .btn{border-radius:999px;background:var(--ac);color:#fff;border-color:var(--ac)}
+.aichat{align-items:flex-end;background:var(--panel)}
+.aichat textarea{border:1px solid var(--line2);border-radius:18px;font-size:15px;background:var(--soft)}
+.aichat textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.aichat .btn{border-radius:999px;background:var(--ac);color:#fff;border-color:var(--ac)}
 @media(min-width:900px){.appmode .tutor{top:calc(var(--hh,64px) + 12px);bottom:12px;height:auto}}
 
 /* ===================== Activities: build and go through ===================== */
