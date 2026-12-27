@@ -548,7 +548,10 @@ const W = [
 ['Your unsaved changes are back.', 'ያልተቀመጡ ለውጦችዎ ተመልሰዋል።', 'Jijjiiramni keessan hin olkaaʼamne deebiʼeera.'],
 ['Discard them', 'አስወግዳቸው', 'Isaan gati'],
 ['This was saved again after your unsaved changes.', 'ይህ ካልተቀመጡት ለውጦችዎ በኋላ እንደገና ተቀምጧል።', 'Kun jijjiirama keessan hin olkaaʼamne booda irra deebiʼee olkaaʼameera.'],
-['Show my changes', 'ለውጦቼን አሳይ', 'Jijjiirama koo agarsiisi']
+['Show my changes', 'ለውጦቼን አሳይ', 'Jijjiirama koo agarsiisi'],
+// tutors, school, library and challenges, public pages
+['No exams in this subject yet.', 'በዚህ ትምህርት እስካሁን ፈተና የለም።', 'Barnoota kanaan ammaaf qormaanni hin jiru.'],
+['No exams yet. Write the questions yourself, paste them from a text, or let the AI draft them for you to check.', 'እስካሁን ፈተና የለም። ጥያቄዎቹን ራስዎ ይጻፉ፣ ከጽሑፍ ይለጥፉ፣ ወይም AI ረቂቁን አዘጋጅቶ እርስዎ ያረጋግጡ።', 'Ammaaf qormaanni hin jiru. Gaaffilee ofii keessanii barreessaa, barreeffama irraa maxxansaa, yookaan AIn akka wixineessu godhaatii mirkaneessaa.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

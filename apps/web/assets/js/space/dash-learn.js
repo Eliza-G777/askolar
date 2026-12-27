@@ -20,19 +20,20 @@ STEM.pages.push({
     if (parts[0] === 'school' && me() && me().role === 'parent') { location.replace('#my/family'); return; }
     const app = parts[0] === 'labs' ? 'studio' : parts[0], sec = parts[1] || 'overview';
     el.classList.add('dash');
+    if (!app && me().role === 'parent') { location.replace('#my/family'); return; }
     if (!app) { location.replace('#my/' + STEM.productPath(STEM.shell.lastApp() || 'studio')); return; }
     // Projects live in Labs: old #my/projects addresses still work
     if (app === 'projects') { location.replace('#my/labs/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
     if (app === 'academy' && sec === 'assignments' && ui.isStaff()) { location.replace('#my/academy/marking'); return; }   // "hand-ins to mark" and older notices point here
     const A = STEM.APPS[app], u = me();
-    if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
+    if (!A || !P[app]) { const to = STEM.notFound.means(parts[0]); if (to) location.replace('#' + to); else STEM.notFound.draw(el, parts.join(' ')); return; }
     // the Askolar team has no school of its own: choose one to manage
     if (app === 'school' && u.role === 'admin' && !STEM.state.mySchool) { ui.toast('The Askolar team belongs to no school. Choose a school to manage.'); location.replace('#my/admin/schools'); return; }
     if ((A.roles && !A.roles.includes(u.role)) || (A.when && !A.when())) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Askolar is switched off at the moment.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     const item = STEM.shell.groupsFor(A).flatMap(g => g.items).find(i => i.key === sec) || ((A.extra || []).includes(sec) ? { key: sec } : null);
     const f = P[app][sec];
-    if (!f || (app !== 'admin' && !item && sec !== 'overview')) { el.innerHTML = D.head('Not available', 'This page is not part of your ' + E(A.name) + '.') + D.empty('', `<a class="btn" href="#my/${app}">Back to ${E(A.name)}</a>`); return; }
+    if (!f || (app !== 'admin' && !item && sec !== 'overview')) { el.innerHTML = D.head('Not available', 'This page is not in ' + E(A.name) + ', or your account cannot open it.') + D.empty('', `<a class="btn" href="#my/${app}">Back to ${E(A.name)}</a>`); return; }
     await f(el, u, parts.slice(2));
   }
 });

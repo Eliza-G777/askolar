@@ -4,6 +4,13 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Nothing typed is lost (website and phone app, no database change).**
+- Exam, quiz, activity and assignment answers are kept on the device until they are handed in, for the person who wrote them only. Before, closing the page lost them, and the next person in the same browser tab could see exam and quiz answers.
+- An exam keeps its clock when sending fails. After the time is up the kept answers can still be sent, unchanged. If only the reply was lost, sending again does not use a second attempt.
+- Teachers: unsaved work in the exam and course editors comes back after a closed page. If somebody saved in the meantime, the editor asks before it shows your version.
+- Fixed: an empty option in the middle of a question could move the right answer to the next option when the exam was saved.
+- The number on Learn, Marking and Requests changes as soon as the work is done. A tutor's page shows subjects, price and free times first on a phone.
+
 **The phone app: labs, courses and schools inside the app (no database change).**
 - Every built-in lab is packed in the app and opens without internet, in three languages.
 - **Keep on this phone** saves a course and its lessons for reading offline. A data-saving switch waits for a tap before it loads photos.
@@ -12,7 +19,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 
 **Easier to read, in every language (website, no database change).**
 - The sign-up heading, the login panel in dark mode and other faint text can be read. A new browser test keeps it so, in light and dark.
-- About 820 more phrases are in Amharic and Afaan Oromoo, among them the home page, the subjects, sign-up, help, the tutor safety rules and the book list. A native speaker should check them.
+- About 830 more phrases are in Amharic and Afaan Oromoo, among them the home page, the subjects, sign-up, help, the tutor safety rules and the book list. A native speaker should check them.
 - A lost connection is said in plain words. A book that is slow to arrive offers other ways to read it after 20 seconds.
 - Messages no longer stay over the menu on a phone. "Due soon" also lists course assignments. Teachers see hand-ins from the courses they teach.
 

@@ -18,13 +18,14 @@ STEM.pages.push({
       wrap.innerHTML = `<div class="row between"><div class="row"><select class="fs" aria-label="Subject"><option value="">All subjects</option>${STEM.state.subjects.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select></div><a class="btn y" href="#edit-new">+ New exam</a></div><div class="list2"></div>`;
       const draw = () => {
         const f = wrap.querySelector('.fs').value;
+        if (!exams.length) { wrap.innerHTML = '<div class="dempty"><p>No exams yet. Write the questions yourself, paste them from a text, or let the AI draft them for you to check.</p><a class="btn y" href="#edit-new">+ New exam</a></div>'; return; }
         wrap.querySelector('.list2').innerHTML = ui.table([
           { h: 'Exam', v: e => `<b>${E(e.title)}</b><br><small class="muted">${E(subj(e.subject_id).name)}${e.grade ? ' · ' + E(e.grade) : ''}</small>` },
           { h: 'Questions', v: e => e.question_count ?? '', cls: 'num' },
           { h: 'Status', v: e => e.published ? '<span class="badge ok">Published</span>' : '<span class="badge soft">Draft</span>' },
           { h: 'Attempts', v: e => atts.filter(a => a.exam_id === e.id).length, cls: 'num' },
           { h: '', v: e => `<div class="row tight"><a class="btn ghost sm" href="#edit-${E(e.id)}">Edit</a><a class="btn ghost sm" href="#results-${E(e.id)}">Results</a><button class="btn ghost sm dup" data-id="${E(e.id)}">Copy</button><button class="btn ghost sm del" data-id="${E(e.id)}">Delete</button></div>` }
-        ], exams.filter(e => !f || e.subject_id === f), 'No exams yet. Create the first one.');
+        ], exams.filter(e => !f || e.subject_id === f), 'No exams in this subject yet.');
         wrap.querySelectorAll('.del').forEach(b => b.onclick = async () => {
           if (!await ui.confirm('Delete this exam and all its results? This cannot be undone.', 'Delete', true)) return;
           try { await store().deleteExam(b.dataset.id); ui.toast('Exam deleted'); STEM.route(); } catch (e) { ui.toast(ui.err(e), 'bad'); }

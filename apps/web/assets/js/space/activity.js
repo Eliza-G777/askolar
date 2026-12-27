@@ -89,7 +89,7 @@ const flow = async (el, a, c, mine) => {
     if (last && !graded) { const b = el.querySelector('.asend'), ta = el.querySelector('.actans'); ta.oninput = () => { st.answer = ta.value; save(); };
       b.onclick = async () => { const m = el.querySelector('.formmsg'); m.textContent = 'Handing in…';
         const code = steps.map((x, k) => x.kind === 'code' && st.code[k] ? `\n\nPython (step ${k + 1}):\n${st.code[k]}` : '').join('');
-        try { const r = await store().submitActivity(a.id, (st.answer || '') + code, st.quiz, st.done); kept.clear();
+        try { const r = await store().submitActivity(a.id, (st.answer || '') + code, st.quiz, st.done); kept.clear(); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true);
           ui.toast(r && r.max ? `Handed in. Quiz: ${r.score} of ${r.max}` : 'Handed in. Your teacher will mark it.'); STEM.route(); } catch (er) { m.textContent = ui.err(er); } }; }
     if (!s) return;
     if (s.kind === 'quiz') el.querySelectorAll('.actq input').forEach(r => r.onchange = () => { const [, a2, b2] = /^q(\d+)_(\d+)$/.exec(r.name); (st.quiz[a2] = st.quiz[a2] || [])[+b2] = +r.value; save();

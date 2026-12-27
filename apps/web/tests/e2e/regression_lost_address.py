@@ -55,6 +55,12 @@ async def main():
             await pg.evaluate("location.hash='my/community'"); await pg.wait_for_timeout(900)
             check((await pg.locator('#dyn a[href="#write"]').count() > 0) == (who == 'demo.bekele'), f'{who}: "Write a story" only for those who can')
             await pg.close()
+        # a half-remembered dashboard address, as a parent
+        pg = await b.new_page(); await pg.goto(B + '#login'); await pg.wait_for_selector('form.login [name=u]')
+        await pg.fill('form.login [name=u]', 'demo.tigist'); await pg.fill('form.login [name=p]', 'demo1234'); await pg.press('form.login [name=p]', 'Enter'); await pg.wait_for_function('()=>STEM.state.user'); await pg.wait_for_timeout(500)
+        for h, to in [('my', '#my/family'), ('my/settings', '#my/home/settings'), ('my/calendar', '#my/family'), ('grades', '#my/family')]:
+            await pg.evaluate('h=>{location.hash=h}', h); await pg.wait_for_timeout(700); got = await pg.evaluate('location.hash'); check(got == to, f'a parent: #{h} goes to {to} ({got})')
+        await pg.evaluate("location.hash='my/nonsense'"); await pg.wait_for_selector('.nfound'); await pg.close()
         await b.close()
     print('FAIL' if fails else 'all passed')
     raise SystemExit(bool(fails))

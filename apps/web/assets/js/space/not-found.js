@@ -15,7 +15,7 @@ const MEANS = {
 };
 const words = r => r.toLowerCase().replace(/[-_/]+/g, ' ').trim();
 STEM.notFound = {
-  means(r) { const k = r.toLowerCase().replace(/\/+$/, ''), m = Object.prototype.hasOwnProperty.call(MEANS, k) && MEANS[k].split('|'); return m ? m[STEM.state.user ? m.length - 1 : 0] : k !== r ? k : ''; },
+  means(r) { const k = r.toLowerCase().replace(/\/+$/, ''), m = Object.prototype.hasOwnProperty.call(MEANS, k) && MEANS[k].split('|'); return m && STEM.state.user && STEM.state.user.role === 'parent' && /^my\/academy/.test(m[m.length - 1]) ? 'my/family' : m ? m[STEM.state.user ? m.length - 1 : 0] : k !== r ? k : ''; },
   draw(el, r) {
     const near = STEM.search && STEM.search.find ? STEM.search.find(words(r)).slice(0, 4) : [], me = STEM.state.user;
     const places = [['labs', 'Labs'], ['learn', 'Learn'], ['books', 'Books and exams'], ['competitions', 'Compete'], ['tutors', 'Tutors'], ['schools', 'Schools'], ['help', 'Help']];
