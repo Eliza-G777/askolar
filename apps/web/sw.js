@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "980da9f4e5";
+const VERSION = "d5942ac7e2";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -37,6 +37,7 @@ const FILES = [
  "/assets/js/lang/am.js",
  "/assets/js/lang/om-more.js",
  "/assets/js/lang/om.js",
+ "/assets/js/lang/reader-words.js",
  "/assets/js/lang/refusals.js",
  "/assets/js/live.js",
  "/assets/js/logos.js",
@@ -126,6 +127,10 @@ const FILES = [
  "/assets/js/space/pilot-data.js",
  "/assets/js/space/portal.js",
  "/assets/js/space/products.js",
+ "/assets/js/space/reader-core.js",
+ "/assets/js/space/reader-link.js",
+ "/assets/js/space/reader-look.js",
+ "/assets/js/space/reader.js",
  "/assets/js/space/recorder.js",
  "/assets/js/space/school-admin.js",
  "/assets/js/space/school.js",
@@ -222,6 +227,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
     if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') { e.respondWith(fetch(req).catch(() => caches.match('/index.html'))); return; }
+    // the PDF engine of the book reader: large, and its folder names its version, so it is saved once, when a book is first opened
+    if (url.pathname.startsWith('/assets/vendor/')) { e.respondWith(cacheFirst(req)); return; }
     e.respondWith(NAMED(url.pathname) ? keptForever(req) : staleWhileRevalidate(e));
     return;
   }
