@@ -74,7 +74,7 @@ class HomeTab extends StatelessWidget {
             right: _Tile(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), onTap: openCompete),
           ),
           _Pair(
-            left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), onTap: () => open('#my/school', state.t('schools'))),
+            left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), onTap: () => open(u == null ? '#schools' : '#my/school', state.t('schools'))),
             right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), onTap: () => open('#my/community', state.t('explore'))),
           ),
           _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), onTap: () => go('books')),

@@ -248,7 +248,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'certificates', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'certificates', 'schools', 'school-site', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);

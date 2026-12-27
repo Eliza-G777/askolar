@@ -23,7 +23,9 @@ import 'fees.dart';
 import 'family_school.dart';
 import 'learn.dart';
 import '../levels.dart';
+import '../schools.dart';
 import 'levels.dart';
+import 'schools.dart';
 import 'notices.dart';
 import 'preferences.dart';
 import 'school_notices.dart';
@@ -297,6 +299,14 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     openTutor: (u) => _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: u, onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses)),
     openSite: _openPage, onSignIn: () => _goKey('account'), rules: () => _tutorSource.familyRules(),
   );
+  void _openSchools([String? slug]) {
+    final from = schoolDirectory();
+    void signIn() { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); }
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => slug == null
+        ? SchoolsPage(state: widget.state, source: from, openSite: _openPage, onSignIn: signIn)
+        : SchoolPage(state: widget.state, source: from, slug: slug, openSite: _openPage, onSignIn: signIn)));
+  }
+
   void _openLevels() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LevelsPage(state: widget.state, source: levelSource(),
       openLabs: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('labs'); },
       openExams: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('learn'); WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest('exams'); }); })));
@@ -402,6 +412,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // Families only; a tutor or a teacher has no places of their own.
         if (!canAsk(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
         _openPlaces();
+      case 'schools': _openSchools();
+      case 'school-site':
+        // its own pages, club pages and the like are the website's
+        if (!const {null, '', 'news', 'join'}.contains(l.args['sub'])) return _openPage(l.hash, title.isEmpty ? widget.state.t('school') : title);
+        _openSchools(l.args['slug']);
       case 'certificates':
         // A learner's own; a visitor signs in first, and anyone else has the website's page.
         if (!const {'student', 'pending'}.contains(widget.state.user?.role)) return _openPage(l.hash, title.isEmpty ? widget.state.t('compCerts') : title);
