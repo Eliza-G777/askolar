@@ -44,7 +44,7 @@ Future<void> main() async {
   state.offlineNow = reading?.offline;
   // Kept courses live with the app's own files, which the phone does not empty by itself (the cache folder it may).
   if (!kIsWeb) state.shelfStore = FolderStore(folder: getApplicationSupportDirectory);
-  if (!kIsWeb) await (state.labPack = LabPack()).open();
+  await (state.labPack = LabPack()).open();
   // Books can be large. On Android they live with the app's own files (never backed up, see AndroidManifest.xml); on an iPhone in the cache
   // folder, which is not copied to iCloud but which the phone may empty when it is full: BookShelf.check then says so.
   if (!kIsWeb) await state.openBooks(BookFiles(defaultTargetPlatform == TargetPlatform.iOS ? getApplicationCacheDirectory : getApplicationSupportDirectory));

@@ -4,6 +4,13 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**The phone app looks like the website, and has its missing pages (no database change).**
+- **The look:** the website's letters, cards, gold buttons and page headings on every screen, and a new bottom bar.
+- **Teachers write exams on the phone:** questions typed, pasted or suggested by the AI, copies, results by student and by question, and a sheet to share. Also their students, each with a record, and new logins and passwords.
+- **Public profiles, projects, lab reports and a person's stories** open in the app.
+- **AI Studio** with its seven tools, **help**, and how tutoring works.
+- **A class's challenges and leaderboard:** a teacher sets challenges and marks reports; a student answers. Which mission of a lab counts is still chosen on the website.
+
 **Books read like a story in the phone app, and whole courses written on a phone (no database change).**
 - **The book reader is inside the app.** One topic at a time, with the main points lit up, the picture a paragraph names beside it, "Your turn" for activities, and "Tell it back" at the end: the website's own reader, packed with the app as the labs are. What was read once opens again without internet.
 - **The library in the app:** Go on reading (each book back at its line, with minutes read today), a button that saves a whole book on the phone, a filter for the books on this phone, and reading a PDF of one's own. A lab a topic points to opens over the book and comes back to the same line.
@@ -12,6 +19,14 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - The AI help in the reader (simpler words, translate, ask, a story to open a topic) works in the app for a signed-in person, and says it is AI.
 - **Write a course on the phone:** weeks, lessons with notes, key points, a video, slides, links, a lab, an opening time and files, and homework, for tutors (My courses) and teachers (Teach). A save puts only what changed on top of the course as it is now, so a phone and a computer working on the same course do not undo each other. Subtitles, sections, fees and the timeline stay on the website and are left as they are.
 - **A warning when something breaks** (`tools/ops/watch.py`, off until you switch it on, see `docs/ops/health.md`): once an hour GitHub looks at the site and the database's answer, opens one issue when they are broken and closes it when they are back.
+
+**The labs on the phone (no database change).**
+- **The list of labs in the app** has a picture of every lab for day and for night, search, subjects, your progress, "Carry on" and a lab of the day.
+- **Inside a lab:** the picture stays on top and the controls below it. Drag the bar between them to give either one more room, or turn the phone sideways. Sliders and buttons are thumb-sized, and the phone gives a small tap when something is reached.
+- All 34 labs also run in the browser preview of the app, as on a phone. Before, 23 of them could not open there.
+- Fixed: a lab always opened light, also in the app's night mode.
+- Fixed on the website too: labels that overlapped in the genetics lab, the cell's inner labels at night, the pH meter's background, and a "Drag this" hint that ran off the edge. The dice and equation-balancing labs now have a picture area that fills the full-screen view.
+- The card pictures are made by `tools/build_lab_pictures.py`; run it again after a lab's look changes.
 
 **Block a person, and the last missing pages of the phone app (migration `20270127120000_askolar_person_blocks.sql`, for you to apply).**
 - **Block a person:** from Report, under a club post, a club reply or a class comment, in the app and on the website. What they write there is not shown to you any more and sends you no notification, and they are not told. Notices and events by the school's staff still show, and people who look after a club or a class still see everything in it. Undo it in Account settings (website) or under Me (app). Before the migration is applied the button answers with an error and nothing else changes.

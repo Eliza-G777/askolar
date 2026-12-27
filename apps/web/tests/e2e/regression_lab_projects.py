@@ -78,6 +78,8 @@ async def main():
         await art.locator('.lplists li').first.wait_for()
         check('A clock from string' in await art.locator('.lplists').inner_text() and 'Draft' in await art.locator('.lplists').inner_text(), 'the lab lists it as a draft')
         row = await pg.evaluate("STEM.store.listProjects().then(l => l.find(p => p.title === 'A clock from string'))")
+        if not row:   # seen once on GitHub (27 December), never here: say what there was
+            print('FAIL no saved project; the store gave', await pg.evaluate("Promise.all([STEM.store.listProjects(), STEM.store.labProjects('pendulum-energy')]).then(x => JSON.stringify(x.map(l => l.map(p => [p.id, p.title, p.mine]))) + ' for ' + (STEM.state.user || {}).id)"))
         check(row['kind'] == 'lab' and row['lab_id'] == 'pendulum-energy' and row['data'].get('pic', '').startswith('data:image/jpeg;base64,') and len(row['data'].get('read', [])) > 0, 'it keeps its lab, a picture and the readings')
         pid = row['id']
 

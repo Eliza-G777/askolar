@@ -300,7 +300,7 @@ class _DicePageState extends State<DicePage> {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     final top = [for (var s = 2; s <= 12; s++) math.max(DiceModel.chanceOf(s), _d.seen(s))].reduce(math.max);
     return _Frame(
-      height: 210,
+      height: 226,
       title: _s.t('simDice'),
       canvas: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('${_faces[_d.a]} ${_faces[_d.b]}', style: const TextStyle(fontSize: 54, height: 1.1)),
@@ -362,7 +362,7 @@ class _PhPageState extends State<PhPage> {
     final litmus = m.litmus == 'red' ? const Color(0xFFD32F2F) : const Color(0xFF1976D2);
     Widget swatch(String label, Color c) => Expanded(
           child: Column(children: [
-            Container(height: 64, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(14))),
+            Container(height: 54, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(14))),
             const SizedBox(height: 6),
             Text(label, style: tt.labelMedium, textAlign: TextAlign.center),
           ]),

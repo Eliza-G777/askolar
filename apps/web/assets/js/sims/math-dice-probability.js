@@ -2,9 +2,9 @@
 (()=>{
 const {$,clamp,lerp,fit,slider,markTried,SIMS,T}=STEM;
 SIMS.push({id:'dice-probability',subject:'math',title:'Two dice: probability',level:'Grade 9–11',blurb:'Roll two dice many times. Why is 7 the most common total? Compare results with the theory.',mount(el){
- el.innerHTML=`<div><div class="dicepair" style="display:flex;justify-content:center;gap:16px;margin:0 0 12px;cursor:pointer" aria-hidden="true"></div><div class="bars"></div><div class="barlab">${[...Array(11)].map((_,i)=>`<span>${i+2}</span>`).join('')}</div>
- <div class="split" style="margin-top:16px"><div class="out res" aria-live="polite"></div><div class="panel"><div class="row"><button class="btn" data-n="1">Roll once</button><button class="btn" data-n="100">Roll 100</button><button class="btn" data-n="1000">Roll 1,000</button><button class="btn ghost rs">Reset</button></div>
- <p class="note">Tap the dice to throw them. Bars are your results. Dashed lines are the theory: there are 6 ways out of 36 to make 7, but only 1 way to make 2 or 12.</p></div></div></div>`;
+ el.innerHTML=`<div class="split"><div><div class="fig" style="height:400px;padding:16px;display:flex;flex-direction:column"><div class="dicepair" style="display:flex;justify-content:center;gap:16px;margin:0 0 12px;cursor:pointer" aria-hidden="true"></div><div class="bars" style="flex:1;height:auto;min-height:0"></div><div class="barlab">${[...Array(11)].map((_,i)=>`<span>${i+2}</span>`).join('')}</div></div></div>
+ <div class="panel"><div class="row"><button class="btn" data-n="1">Roll once</button><button class="btn" data-n="100">Roll 100</button><button class="btn" data-n="1000">Roll 1,000</button><button class="btn ghost rs">Reset</button></div><div class="out res" aria-live="polite"></div>
+ <p class="note">Tap the dice to throw them. Bars are your results. Dashed lines are the theory: there are 6 ways out of 36 to make 7, but only 1 way to make 2 or 12.</p></div></div>`;
  let cnt=Array(13).fill(0),N=0,last=null;const bars=$('.bars',el);bars.innerHTML=[...Array(11)].map(()=>'<div><span class="b"></span><span class="x"></span></div>').join('');
  // the last throw, drawn as two real dice
  const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};

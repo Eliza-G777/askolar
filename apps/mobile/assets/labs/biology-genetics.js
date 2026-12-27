@@ -94,18 +94,20 @@ SIMS.push({ id: 'genetics-lab', subject: 'biology', position: 1, title: 'Genetic
         const comp = { A: 'T', T: 'A', G: 'C', C: 'G' };
         const row = (y, label, seq, fn, upto) => { c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText(label, 10, y - 16);
           seq.split('').forEach((b, i) => { if (i >= upto) return; const x = x0 + i * bw; c.fillStyle = BASECOL[b] || '#888'; c.globalAlpha = .9; c.fillRect(x + 1, y - 10, bw - 2, 22); c.globalAlpha = 1; c.fillStyle = '#fff'; c.font = `bold ${Math.min(14, bw * .7)}px ui-monospace,monospace`; c.textAlign = 'center'; c.fillText(b, x + bw / 2, y + 6); if (fn) fn(i, x); }); };
-        row(h * .14, 'DNA coding strand (5′ → 3′)', s, null, n);
-        row(h * .27, 'DNA template strand (3′ → 5′)', s.split('').map(b => comp[b]).join(''), null, n);
+        // each line keeps room for its own label, however low the picture is
+        const y1 = Math.max(32, h * .14), y2 = Math.max(y1 + 44, h * .27), y3 = Math.max(y2 + 48, h * .46), y4 = Math.max(y3 + 78, h * .66);
+        row(y1, 'DNA coding strand (5′ → 3′)', s, null, n);
+        row(y2, 'DNA template strand (3′ → 5′)', s.split('').map(b => comp[b]).join(''), null, n);
         const m = s.replace(/T/g, 'U');
-        row(h * .46, 'mRNA (made by RNA polymerase, read 5′ → 3′)', m, null, shown);
-        if (playing && shown < n) { const x = x0 + shown * bw; c.fillStyle = 'rgba(122,79,214,.35)'; c.beginPath(); c.ellipse(x, h * .36, 26, 40, 0, 0, 7); c.fill(); c.fillStyle = T.ink; c.font = '11px system-ui'; c.textAlign = 'center'; c.fillText('RNA polymerase', x, h * .36 - 46); }
+        row(y3, 'mRNA (made by RNA polymerase, read 5′ → 3′)', m, null, shown);
+        if (playing && shown < n) { const x = x0 + shown * bw; c.fillStyle = 'rgba(122,79,214,.35)'; c.beginPath(); c.ellipse(x, (y2 + y3) / 2, 26, 40, 0, 0, 7); c.fill(); c.fillStyle = T.ink; c.font = '11px system-ui'; c.textAlign = 'center'; c.fillText('RNA polymerase', x, (y2 + y3) / 2 - 46); }
         // codons and amino acids
         const cod = t.codons.filter(cd => cd.i + 3 <= shown);
-        cod.forEach((cd, k) => { const x = x0 + cd.i * bw; c.strokeStyle = T.ink; c.lineWidth = 1.5; c.strokeRect(x + .5, h * .46 - 11, bw * 3 - 1, 24);
-          const cx = x + bw * 1.5, cy = h * .66; c.fillStyle = AACOL(cd.a); c.beginPath(); c.arc(cx, cy, Math.min(20, bw * 1.4), 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = `bold ${Math.min(12, bw * .8)}px system-ui`; c.textAlign = 'center'; c.fillText(NAME3[cd.a], cx, cy + 4);
+        cod.forEach((cd, k) => { const x = x0 + cd.i * bw; c.strokeStyle = T.ink; c.lineWidth = 1.5; c.strokeRect(x + .5, y3 - 11, bw * 3 - 1, 24);
+          const cx = x + bw * 1.5, cy = y4; c.fillStyle = AACOL(cd.a); c.beginPath(); c.arc(cx, cy, Math.min(20, bw * 1.4), 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = `bold ${Math.min(12, bw * .8)}px system-ui`; c.textAlign = 'center'; c.fillText(NAME3[cd.a], cx, cy + 4);
           if (k) { const px = x0 + cod[k - 1].i * bw + bw * 1.5; c.strokeStyle = T.mut; c.lineWidth = 3; c.beginPath(); c.moveTo(px + Math.min(20, bw * 1.4), cy); c.lineTo(cx - Math.min(20, bw * 1.4), cy); c.stroke(); } });
-        if (t.start >= 0 && (!playing || shown > t.start)) { const x = x0 + t.start * bw; c.fillStyle = '#2c9a59'; c.font = 'bold 11px system-ui'; c.textAlign = 'left'; c.fillText('START (AUG)', x, h * .46 + 28); }
-        c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText('Protein (chain of amino acids, made by a ribosome)', 10, h * .66 - 32);
+        if (t.start >= 0 && (!playing || shown > t.start)) { const x = x0 + t.start * bw; c.fillStyle = '#2c9a59'; c.font = 'bold 11px system-ui'; c.textAlign = 'left'; c.fillText('START (AUG)', x, y3 + 28); }
+        c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText('Protein (chain of amino acids, made by a ribosome)', 10, y4 - 30);
         c.fillText('Colours: A red · T/U yellow · G green · C blue', 10, h - 12);
       } else {
         const S = square(), n = S.A.length, size = Math.min((w - 80) / (n + 1), (h - 70) / (n + 1), 90), x0 = (w - size * (n + 1)) / 2, y0 = 30;

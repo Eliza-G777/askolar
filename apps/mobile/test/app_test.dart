@@ -425,7 +425,7 @@ void main() {
     await boot(t, await makeState());
     await t.tap(find.text('Labs').last);
     await t.pumpAndSettle();
-    expect(find.text('Runs in the app'), findsWidgets);
+    expect(find.text('Lab of the day'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'dissection');
     await t.pumpAndSettle();
     expect(find.text('Opens on the website'), findsOneWidget);
@@ -1678,7 +1678,7 @@ void main() {
       expect(find.descendant(of: find.byType(TabBar), matching: find.text(name)), findsOneWidget, reason: name);
     }
     await topTab(t, 'Labs');
-    expect(find.text('Runs in the app'), findsWidgets);
+    expect(find.text('Lab of the day'), findsOneWidget);
     await topTab(t, 'Books');
     expect(find.text('Textbooks'), findsWidgets);
     await topTab(t, 'Exams');
@@ -1987,7 +1987,7 @@ void main() {
     await boot(t, await makeState(), links: c.stream);
     c.add(Uri.parse('askolar://labs'));
     await t.pumpAndSettle();
-    expect(find.text('Runs in the app'), findsWidgets); // the visitor's Labs tab
+    expect(find.text('Lab of the day'), findsOneWidget); // the visitor's Labs tab
     final s = StreamController<Uri>();
     await boot(t, await makeState(user: liya), links: s.stream);
     s.add(Uri.parse('askolar://books'));
@@ -1997,7 +1997,7 @@ void main() {
     await boot(t, await makeState(user: person('parent')), links: p.stream);
     p.add(Uri.parse('askolar://labs'));
     await t.pumpAndSettle();
-    expect(find.text('Runs in the app'), findsWidgets); // a parent has no Labs place, so it opens as a page
+    expect(find.text('Lab of the day'), findsOneWidget); // a parent has no Labs place, so it opens as a page
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Labs')), findsOneWidget);
   });
 
