@@ -1036,6 +1036,60 @@ void main() {
     expect(find.text('Tana Demo Secondary School'), findsOneWidget);
   });
 
+  testWidgets('a lab challenge: the goal, three tries, the best one counts; and it says who one competes for', (t) async {
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.text(s.t('barCompete')).last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Demo Physics Lab Round'));
+    expect(find.byKey(const Key('comp-more')), findsOneWidget);
+    expect(find.text('Grades 9 to 12'), findsOneWidget);
+    expect(find.byKey(const Key('open-entry')), findsNothing);   // not before joining
+    await tapVisible(t, find.text(s.t('compMakeTeam')));
+    await tapVisible(t, find.byKey(const Key('side-school')));
+    await t.enterText(find.byType(TextField).last, 'Swing Set');
+    await t.tap(find.text(s.t('compMakeTeam')).last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('open-entry')));
+    expect(find.textContaining('one full swing takes 2.0 seconds'), findsOneWidget);
+    Future<void> tryOne(String v) async {
+      await t.enterText(find.byKey(const Key('entry-value')), v);
+      await tapVisible(t, find.byKey(const Key('entry-send')));
+    }
+    await tryOne('two');
+    expect(t.widget<Text>(find.byKey(const Key('entry-error'))).data, s.t('entNeedNumber'));
+    await tryOne('2,15');   // a comma is a decimal point too
+    expect(find.text('Not quite. This try: 50 of 100.'), findsOneWidget);
+    await tryOne('2.0');
+    expect(find.text('You hit the target! This try: 100 of 100.'), findsOneWidget);
+    await tryOne('5');
+    expect(find.byKey(const Key('entry-send')), findsNothing);
+    expect(t.widget<Text>(find.byKey(const Key('entry-tries'))).data, 'Tries left: 0 of 3. Your best one counts. Best so far: 100 of 100.');
+  });
+
+  testWidgets('a project is handed in once, with a link, and then waits for the judges', (t) async {
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.text(s.t('barCompete')).last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Demo Build Day'));
+    expect(find.text(s.t('compJudged')), findsOneWidget);
+    await tapVisible(t, find.text(s.t('compEnter')));   // not open to schools: nothing to ask
+    await tapVisible(t, find.text('Demo Build Day').first);
+    await tapVisible(t, find.byKey(const Key('open-entry')));
+    await t.enterText(find.byKey(const Key('entry-link')), 'my video');
+    await tapVisible(t, find.byKey(const Key('entry-send')));
+    expect(t.widget<Text>(find.byKey(const Key('entry-error'))).data, s.t('entNeedLink'));
+    await t.enterText(find.byKey(const Key('entry-link')), 'https://example.org/lamp');
+    await t.enterText(find.byKey(const Key('entry-note')), 'A lamp from a jar.');
+    await tapVisible(t, find.byKey(const Key('entry-send')));
+    expect(find.text(s.t('entOnce')), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('ask-yes')));
+    expect(find.text(s.t('entWaits')), findsOneWidget);
+    expect(find.text('https://example.org/lamp'), findsOneWidget);
+    expect(find.byKey(const Key('entry-send')), findsNothing);
+  });
+
   testWidgets('a team competition asks for a team name, and the team code joins a team', (t) async {
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
@@ -1045,6 +1099,7 @@ void main() {
     expect(find.text('Enter'), findsNothing);
     await t.tap(find.text('Make a team').last);
     await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('side-self')));   // first: for myself, my school or a club
     await t.enterText(find.byType(TextField), 'A');
     await t.tap(find.text('Make a team').last);
     await t.pumpAndSettle();
@@ -2447,6 +2502,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Make a team').last);
       await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('side-self')));   // first: for myself, my school or a club
       await t.enterText(find.byType(TextField), 'Swing Set');
       await t.tap(find.text('Make a team').last);
       await t.pumpAndSettle();

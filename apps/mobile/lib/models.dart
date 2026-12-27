@@ -458,7 +458,9 @@ enum CompPhase { open, soon, past }
 /// One competition, from the public list (`competition_list`).
 class Competition {
   const Competition({required this.id, required this.title, this.subject = '', this.kind = 'quiz', this.summary = '', this.prize = '', this.startsAt, this.endsAt,
-      this.status = 'published', this.entrants = 0, this.mine, this.teamMax = 1, this.minutes = 0, this.schoolName = ''});
+      this.status = 'published', this.entrants = 0, this.mine, this.teamMax = 1, this.minutes = 0, this.schoolName = '', this.forSchools = false, this.organizer = false});
+  /// Whether one may enter for a school or a club, and whether I run this competition.
+  final bool forSchools, organizer;
   final String id, title, subject, kind, summary, prize, status, schoolName;
   final DateTime? startsAt, endsAt;
   final int entrants, teamMax, minutes;
@@ -470,7 +472,8 @@ class Competition {
         id: '${j['id']}', title: '${j['title'] ?? ''}', subject: '${j['subject'] ?? ''}', kind: '${j['kind'] ?? 'quiz'}', summary: '${j['summary'] ?? ''}',
         prize: '${j['prize'] ?? ''}', startsAt: DateTime.tryParse('${j['starts_at'] ?? ''}')?.toLocal(), endsAt: DateTime.tryParse('${j['ends_at'] ?? ''}')?.toLocal(),
         status: '${j['status'] ?? 'published'}', entrants: (j['entrants'] as num?)?.toInt() ?? 0, mine: j['mine'] == null ? null : '${j['mine']}',
-        teamMax: (j['team_max'] as num?)?.toInt() ?? 1, minutes: (j['minutes'] as num?)?.toInt() ?? 0, schoolName: '${j['school_name'] ?? ''}');
+        teamMax: (j['team_max'] as num?)?.toInt() ?? 1, minutes: (j['minutes'] as num?)?.toInt() ?? 0, schoolName: '${j['school_name'] ?? ''}',
+        forSchools: j['for_schools'] == true, organizer: j['organizer'] == true);
 
   CompPhase phase(DateTime now) {
     if (status == 'closed' || (endsAt != null && !endsAt!.isAfter(now))) return CompPhase.past;
@@ -482,11 +485,76 @@ class Competition {
   bool get joined => mine != null;
 
   Competition withMine(String m) => Competition(id: id, title: title, subject: subject, kind: kind, summary: summary, prize: prize, startsAt: startsAt, endsAt: endsAt,
-      status: status, entrants: joined ? entrants : entrants + 1, mine: m, teamMax: teamMax, minutes: minutes, schoolName: schoolName);
+      status: status, entrants: joined ? entrants : entrants + 1, mine: m, teamMax: teamMax, minutes: minutes, schoolName: schoolName, forSchools: forSchools, organizer: organizer);
 
   /// After leaving: not mine any more, and one entrant fewer.
   Competition left() => Competition(id: id, title: title, subject: subject, kind: kind, summary: summary, prize: prize, startsAt: startsAt, endsAt: endsAt,
-      status: status, entrants: joined && entrants > 0 ? entrants - 1 : entrants, teamMax: teamMax, minutes: minutes, schoolName: schoolName);
+      status: status, entrants: joined && entrants > 0 ? entrants - 1 : entrants, teamMax: teamMax, minutes: minutes, schoolName: schoolName, forSchools: forSchools, organizer: organizer);
+}
+
+String _t(Object? v) => '${v ?? ''}'.trim();
+
+/// The lab of a lab challenge: what to reach, in which unit, and how many tries. The target number itself never leaves the database.
+class CompLab {
+  const CompLab({required this.labId, this.goal = '', this.unit = '', this.tries = 3});
+  final String labId, goal, unit;
+  final int tries;
+}
+
+/// The rest of a competition's page: who may enter, its rules and prizes, how it is judged, its rounds and its lab.
+class CompInfo {
+  const CompInfo({this.rules = '', this.eligibility = '', this.prizes = const [], this.judged = const [], this.rounds = const [], this.sponsors = const [], this.lab});
+  final String rules, eligibility;
+  final List<({int place, String title, String more})> prizes;
+  final List<({String name, String more, int points})> judged;
+  final List<({String title, DateTime? starts, DateTime? ends})> rounds;
+  final List<String> sponsors;
+  final CompLab? lab;
+
+  /// Reads `competition_public`, or a row of `competitions` (a school's own competition has no public page).
+  factory CompInfo.fromJson(Map<String, dynamic> j) {
+    List<Map> rows(String k) => [for (final x in (j[k] as List? ?? const [])) if (x is Map) x];
+    final lab = j['lab'] is Map ? j['lab'] as Map : j['kind'] == 'lab' ? {'lab_id': j['lab_id'], 'goal': j['lab_goal'], 'unit': j['lab_unit'], 'tries': j['lab_tries']} : null;
+    DateTime? day(Object? v) => DateTime.tryParse('${v ?? ''}')?.toLocal();
+    return CompInfo(
+      rules: _t(j['rules'] ?? j['details']), eligibility: _t(j['eligibility']),
+      prizes: [for (final x in rows('prizes')) (place: (x['place'] as num?)?.toInt() ?? 0, title: _t(x['title']), more: _t(x['details']))],
+      judged: [for (final x in rows('rubric')) (name: _t(x['name']), more: _t(x['details']), points: (x['points'] as num?)?.toInt() ?? 0)],
+      rounds: [for (final x in rows('rounds')) (title: _t(x['title']), starts: day(x['starts_at']), ends: day(x['ends_at']))],
+      sponsors: [for (final x in rows('sponsors')) if (_t(x['name']).isNotEmpty) _t(x['name'])],
+      lab: lab == null ? null : CompLab(labId: _t(lab['lab_id']), goal: _t(lab['goal']), unit: _t(lab['unit']), tries: (lab['tries'] as num?)?.toInt() ?? 3),
+    );
+  }
+}
+
+/// What I (or my team) sent in, and what came of it.
+class CompEntry {
+  const CompEntry({this.status = 'joined', this.score, this.max, this.feedback = '', this.link = '', this.note = '', this.used = 0});
+  final String status, feedback, link, note;
+  final num? score, max;
+  /// Tries of a lab challenge already used.
+  final int used;
+  bool get sent => status != 'joined';
+  factory CompEntry.fromJson(Map<String, dynamic> j) => CompEntry(
+        status: '${j['status'] ?? 'joined'}', score: j['score'] as num?, max: j['max_score'] as num?, feedback: _t(j['feedback']), link: _t(j['link']), note: _t(j['note']),
+        used: int.tryParse('${(j['answers'] is Map ? j['answers'] as Map : const {})['tries'] ?? 0}') ?? 0);
+}
+
+/// One try of a lab challenge, marked by the database.
+class LabTry {
+  const LabTry({required this.score, required this.best, required this.hit, required this.left});
+  final num score, best;
+  final bool hit;
+  final int left;
+}
+
+/// Who somebody competes for: themselves, their school, or a club they belong to.
+class CompSide {
+  const CompSide.self() : who = 'self', club = null;
+  const CompSide.school() : who = 'school', club = null;
+  const CompSide.club(String id) : who = 'club', club = id;
+  final String who;
+  final String? club;
 }
 
 /// My team in one competition (`my_competition_team`): its invite code and its members, first name and initial only.

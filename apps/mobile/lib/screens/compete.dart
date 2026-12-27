@@ -8,7 +8,9 @@ import '../models.dart';
 import '../services.dart';
 import '../share.dart';
 import '../state.dart';
+import 'comp_entry.dart';
 import 'comp_quiz.dart';
+import 'parts.dart' show askFirst;
 
 /// Which source applies: the person's own when connected, labelled samples when not.
 CompeteSource competeSourceFor(CompeteSource live, CompeteSource demo) => AppConfig.live ? live : demo;
@@ -21,7 +23,7 @@ String _day(DateTime? d) {
   return '${d.day} ${m[d.month - 1]}';
 }
 
-/// Competitions in the app: browse, join alone or with a team, and see my prizes. Taking a quiz stays on the website, because that is where answers are checked.
+/// Competitions in the app: browse, join alone or with a team, for oneself, a school or a club; take the quiz, send in the lab result or the project; and see my prizes.
 class CompetePage extends StatefulWidget {
   const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now, this.initialId, this.initialTab, this.embedded = false});
   final AppState state;
@@ -121,8 +123,10 @@ class _CompetePageState extends State<CompetePage> {
   }
 
   Future<void> _enter(Competition c) async {
+    final side = await pickSide(context, _s, widget.source, c);
+    if (side == null) return;
     try {
-      await widget.source.enter(c.id);
+      await widget.source.enter(c.id, side);
       HapticFeedback.mediumImpact();
       if (mounted) { Navigator.of(context).maybePop(); _toast(_s.t('compEntered')); await _load(); }
     } catch (e) {
@@ -165,6 +169,24 @@ class _CompetePageState extends State<CompetePage> {
     ScaffoldMessenger.of(context).clearSnackBars();   // "You are in." would sit over the quiz's buttons
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompQuizPage(state: _s, source: widget.source, comp: c, canHandIn: captain)));
     if (mounted) await _load();
+  }
+
+  /// My lab challenge or project: to send it in, or to see what came of it.
+  Future<void> _openEntry(Competition c) async {
+    if (c.kind == 'lab' && c.mine == 'joined' && c.minutes > 0 && !await askFirst(context, _s, title: c.title, text: _s.t('entClock').replaceFirst('{n}', '${c.minutes}'), yes: _s.t('entStart'))) return;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).clearSnackBars();
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompEntryPage(state: _s, source: widget.source, comp: c, openSite: widget.openSite, now: widget.now)));
+    if (mounted) await _load();
+  }
+
+  /// A team is made for somebody too: that is asked first, then its name.
+  Future<void> _makeTeam(Competition c) async {
+    final side = await pickSide(context, _s, widget.source, c);
+    if (side == null || !mounted) return;
+    await _ask(title: _s.t('compMakeTeam'), label: _s.t('compTeamName'), button: _s.t('compMakeTeam'), go: (v) => widget.source.makeTeam(c.id, v, side), done: _s.t('compEntered'),
+        // once made, the sheet opens again so the invite code is right there to send
+        then: () { final again = _all.where((x) => x.id == c.id).firstOrNull; if (again != null) _detail(again); });
   }
 
   /// Hands [text] to the phone's share sheet, anchored on the button that asked (an iPad needs that).
@@ -237,11 +259,18 @@ class _CompetePageState extends State<CompetePage> {
                 label: Text(_s.t('shareLabel')),
               ),
             )),
+            CompMore(state: _s, source: widget.source, comp: c),
             const SizedBox(height: 16),
             if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t(c.mine == 'joined' ? 'compJoined' : 'quizHandedIn'))),
             if (c.kind == 'quiz' && c.mine == 'joined' && ph == CompPhase.open) Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: SizedBox(width: double.infinity, child: FilledButton.icon(key: const Key('start-quiz'), onPressed: () { Navigator.pop(sctx); _openQuiz(c); }, icon: const Icon(Icons.play_arrow), label: Text(_s.t('quizStart')))),
+            ),
+            if (c.kind != 'quiz' && c.joined && ph != CompPhase.soon) Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: SizedBox(width: double.infinity, child: FilledButton.icon(key: const Key('open-entry'), onPressed: () { Navigator.pop(sctx); _openEntry(c); },
+                  icon: Icon(c.kind == 'lab' ? Icons.science_outlined : Icons.upload_outlined),
+                  label: Text(_s.t(ph != CompPhase.open || (c.kind == 'project' && c.mine != 'joined') ? 'entSee' : c.kind == 'lab' ? 'entOpenLab' : 'entSendProject')))),
             ),
             if (c.joined && c.isTeam) _TeamBox(state: _s, source: widget.source, comp: c, share: _shareText),
             if (c.mine == 'joined' && ph != CompPhase.past) Align(
@@ -252,8 +281,7 @@ class _CompetePageState extends State<CompetePage> {
             if (!c.joined && ph == CompPhase.open && signedIn) ...[
               if (!c.isTeam) SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => _enter(c), icon: const Icon(Icons.flag), label: Text(_s.t('compEnter')))),
               if (c.isTeam) SizedBox(width: double.infinity, child: FilledButton.icon(
-                // once made, the sheet opens again so the invite code is right there to send
-                onPressed: () { Navigator.pop(sctx); _ask(title: _s.t('compMakeTeam'), label: _s.t('compTeamName'), button: _s.t('compMakeTeam'), go: (v) => widget.source.makeTeam(c.id, v), done: _s.t('compEntered'), then: () { final now = _all.where((x) => x.id == c.id).firstOrNull; if (now != null && mounted) _detail(now); }); },
+                onPressed: () { Navigator.pop(sctx); _makeTeam(c); },
                 icon: const Icon(Icons.group_add),
                 label: Text(_s.t('compMakeTeam')),
               )),
@@ -268,10 +296,12 @@ class _CompetePageState extends State<CompetePage> {
                 label: Text(_s.t('compBoard')),
               )),
             ),
-            SizedBox(width: double.infinity, child: OutlinedButton.icon(
+            // running a competition (its questions, judges, rounds and results) is big-screen work
+            if (c.organizer) SizedBox(width: double.infinity, child: OutlinedButton.icon(
+              key: const Key('comp-run'),
               onPressed: () { Navigator.pop(sctx); widget.openSite('#my/challenges', c.title); },
-              icon: const Icon(Icons.open_in_new),
-              label: Text(c.joined && ph == CompPhase.open && c.kind != 'quiz' ? _s.t('compTake') : _s.t('compOnSite')),
+              icon: const Icon(Icons.tune),
+              label: Text(_s.t('compRun')),
             )),
           ]),
         ),
