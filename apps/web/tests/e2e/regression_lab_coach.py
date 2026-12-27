@@ -74,6 +74,9 @@ async def main():
         head = await lab.locator('.lc-table thead').inner_text()
         check('Voltage' in head and 'Ammeter reading' in head, 'the columns come from the lab itself: ' + ' | '.join(head.split()))
         check(await lab.locator('.lc-graph').is_visible(), 'and the graph is drawn')
+        for _ in range(40):   # it is drawn on the next frame, which can be late on a busy machine
+            if await lab.locator('.lc-graph').evaluate("c => c.width && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v)"): break
+            await pg.wait_for_timeout(250)
         drawn = await lab.locator('.lc-graph').evaluate("c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; }")
         check(drawn > 500, 'with something on it')
         async with pg.expect_download() as dl:
