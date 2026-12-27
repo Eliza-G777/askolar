@@ -22,23 +22,23 @@ export const direct = link => {
 
 // never an address inside a network: only public https websites
 const inside = ip => /^(0|10|127)\.|^169\.254\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|^(22[4-9]|2[3-5]\d)\.|^::|^f[cdef]/i.test(ip);
-async function open(link, headers, wait, hops = 0, key = null) {   // key: headers for this one website, never passed on to another
+async function open(link, headers, until, hops = 0, key = null) {   // until: one time limit for the whole way, redirects and all   // key: headers for this one website, never passed on to another
   const u = new URL(link);
   if (u.protocol !== 'https:' || u.port || u.username || isIP(u.hostname.replace(/^\[|\]$/g, '')) || !u.hostname.includes('.')) throw new Refused(422, 'This book’s link cannot be used in the reader. It must be an ordinary https address.');
-  let ips; try { ips = await dns.lookup(u.hostname, { all: true }); } catch { throw new Refused(502, 'The publisher’s website did not answer. Try again later.'); }
+  let ips; try { ips = await Promise.race([dns.lookup(u.hostname, { all: true }), new Promise((_, no) => { if (until.aborted) no(until.reason); until.addEventListener('abort', () => no(until.reason), { once: true }); })]); } catch { throw new Refused(502, 'The publisher’s website did not answer. Try again later.'); }
   if (!ips.length || ips.some(a => inside(a.address))) throw new Refused(422, 'This book’s link cannot be used in the reader. It must be an ordinary https address.');
-  let r; try { r = await fetch(u, { headers: { ...headers, ...(key && u.host === key.host ? key.headers : {}) }, redirect: 'manual', signal: AbortSignal.timeout(wait) }); } catch { throw new Refused(502, 'The publisher’s website did not answer. Try again later.'); }
+  let r; try { r = await fetch(u, { headers: { ...headers, ...(key && u.host === key.host ? key.headers : {}) }, redirect: 'manual', signal: until }); } catch { throw new Refused(502, 'The publisher’s website did not answer. Try again later.'); }
   if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
     if (hops > 4) throw new Refused(502, 'The publisher’s website did not answer. Try again later.');
     if (r.body) r.body.cancel().catch(() => {});
-    return open(new URL(r.headers.get('location'), u).href, headers, wait, hops + 1, key);
+    return open(new URL(r.headers.get('location'), u).href, headers, until, hops + 1, key);
   }
   return r;
 }
 
 // bytes from..to of the file, even from a website that can only send the whole of it
 export async function piece(link, from, { length = PART, wait = 20000, headers = null } = {}) {
-  const r = await open(link, { Range: `bytes=${from}-${from + length - 1}`, 'Accept-Encoding': 'identity', Accept: 'application/pdf,*/*' }, wait, 0, headers && { host: new URL(link).host, headers });
+  const r = await open(link, { Range: `bytes=${from}-${from + length - 1}`, 'Accept-Encoding': 'identity', Accept: 'application/pdf,*/*' }, AbortSignal.timeout(wait), 0, headers && { host: new URL(link).host, headers });
   if (r.status === 416) throw new Refused(416, 'There is no such part of this book.');
   if (r.status === 206) {
     const m = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(r.headers.get('content-range') || '');
@@ -67,6 +67,6 @@ async function take(r, skip, most = PART) {
 
 // Can this link be read, and how large is it? "whole": the website cannot send a part, so each part of the book costs it the whole file.
 export async function look(link) {
-  const { bytes, size, whole } = await piece(direct(link), 0, { length: 1024, wait: 8000 });
+  const { bytes, size, whole } = await piece(direct(link), 0, { length: 1024 });
   mustBePdf(bytes); return { size, whole };
 }
