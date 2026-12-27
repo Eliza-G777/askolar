@@ -20,6 +20,20 @@ public key every visitor's browser already gets.
 | `database: ...` fails | Supabase -> the project: is it paused? Then Logs, and <https://status.supabase.com>. |
 | `VISITORS CAN READ: <table>` | A security rule is wrong. In Supabase's SQL Editor close the table at once: `revoke select on public.<table> from anon;` then fix the rule with a new migration. |
 
+## Be told by itself (off until you switch it on)
+
+GitHub can look once an hour and write to you once when Askolar breaks and once when it is back: an issue in the
+repository, which GitHub also sends by email. Switch it on: the repository on GitHub -> Settings -> Secrets and
+variables -> Actions -> **Variables** -> New repository variable, name `HEALTH_WATCH`, value `on`. Delete the variable to
+switch it off. To get the emails, watch the repository or keep email notifications on in your GitHub settings.
+
+- It asks for the home page, the public settings, the sign-in service and one row of the public subjects list, with the
+  public key every browser gets. It needs no secret and never writes to the database.
+- It looks twice, 90 seconds apart, so one lost answer does not wake you.
+- The repository is public, so the message says what to do and never names a table, a key or an address.
+- GitHub stops hourly jobs in a repository where nothing was pushed for 60 days; it sends an email first.
+- Try it on your computer without writing anything: `python tools/ops/watch.py --dry-run`
+
 While the site is down you can still test the database:
 `python tools/ops/health.py --supabase-url https://<reference>.supabase.co --key <the anon or publishable key>`
 

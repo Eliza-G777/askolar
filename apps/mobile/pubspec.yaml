@@ -51,6 +51,7 @@ dependencies:
   webview_flutter_android: ^4.14.1
   webview_flutter_wkwebview: ^3.27.2
   camera: ^0.12.2
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:
@@ -82,7 +83,11 @@ flutter:
     - assets/sims.json
     - assets/routes.json
     - assets/labs/
+    - assets/reader/
+    - assets/lab_pics/
     - assets/fonts/OFL-bricolage.txt
+    - assets/fonts/OFL-inter.txt
+    - assets/fonts/OFL-notosansethiopic.txt
 
   # headings, as on the website: Bricolage Grotesque ExtraBold (SIL Open Font License, text above)
   fonts:
@@ -90,6 +95,22 @@ flutter:
       fonts:
         - asset: assets/fonts/Bricolage-ExtraBold.ttf
           weight: 800
+    - family: NotoEthiopic
+      fonts:
+        - asset: assets/fonts/NotoEthiopic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoEthiopic-Bold.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

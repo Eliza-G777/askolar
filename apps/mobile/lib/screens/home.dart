@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ai_studio.dart' show aiRoles;
 import '../brand.dart';
 import '../school_office.dart';
 import '../state.dart';
@@ -73,6 +74,7 @@ class HomeTab extends StatelessWidget {
             left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), onTap: () => open('#schools', state.t('schools'))),
             right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), onTap: () => open('#my/community', state.t('explore'))),
           ),
+          if (aiRoles.contains(u?.role)) _Door(key: const Key('home-ai'), icon: Icons.auto_awesome, title: state.t('aiTitle'), body: state.t('aiText'), onTap: () => open('#ai', state.t('aiTitle'))),
           _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), onTap: () => go('books')),
         ]);
       },

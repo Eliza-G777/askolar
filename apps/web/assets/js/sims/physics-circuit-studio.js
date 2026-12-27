@@ -362,7 +362,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
         // meter readings
         if (p.t === 'ammeter' || p.t === 'voltmeter' || p === sel) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = p.t === 'voltmeter' ? Math.abs(p.V).toFixed(2) + ' V' : p.t === 'ammeter' ? (Math.abs(p.I) * 1000).toFixed(1) + ' mA' : PARTS[p.t].unit ? short(p) : '';
           if (txt) { c.font = 'bold 12px system-ui'; const tw = c.measureText(txt).width + 10; c.fillStyle = p.t === 'voltmeter' || p.t === 'ammeter' ? '#0f172a' : T.bg; c.fillRect(mx - tw / 2, my + 18, tw, 18); c.fillStyle = p.t === 'voltmeter' || p.t === 'ammeter' ? '#7CFC9a' : T.ink; c.textAlign = 'center'; c.fillText(txt, mx, my + 31); } }
-        else if (PARTS[p.t].unit) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; c.font = `${11 / Z}px system-ui`; c.fillStyle = T.mut; c.textAlign = y1 === y2 ? 'center' : 'left'; c.fillText(short(p), mx + (y1 === y2 ? 0 : 20), my + (y1 === y2 ? 28 : 4)); }
+        else if (PARTS[p.t].unit) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; c.font = `${11 / Z}px system-ui`; c.fillStyle = T.mut; c.textAlign = y1 === y2 ? 'center' : 'left'; c.fillText(short(p), mx + (y1 === y2 ? 0 : p.t === 'pot' ? 32 : 20), my + (y1 === y2 ? (p.t === 'pot' ? 38 : 28) : 4)); }
       });
       // sparks (yellow) and smoke (grey) from a burnt LED or a short circuit
       fx = fx.filter(q => { q.t += dt; if (q.t > q.life) return false; q.x += q.vx * dt; q.y += q.vy * dt; const k = q.t / q.life;

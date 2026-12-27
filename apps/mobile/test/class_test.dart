@@ -1,3 +1,4 @@
+import 'package:askolar_mobile/class_play.dart';
 import 'package:askolar_mobile/classroom.dart';
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
@@ -42,6 +43,8 @@ void main() {
   }
 
   Future<void> tab(WidgetTester t, String name) async {
+    await t.ensureVisible(find.text(name).first);
+    await t.pumpAndSettle();
     await t.tap(find.text(name).first);
     await t.pumpAndSettle();
   }
@@ -203,6 +206,86 @@ void main() {
       await t.pumpAndSettle();
       await t.scrollUntilVisible(find.byKey(const Key('member-p3')), 150, scrollable: find.descendant(of: find.byKey(const PageStorageKey('class-people')), matching: find.byType(Scrollable)).first);
       expect(t.takeException(), isNull);
+    });
+  }
+
+  test('what counts for a challenge: a pass, else what waits, else the last try', () {
+    ChallengeTry x(String id, bool? ok) => ChallengeTry(id: id, challenge: 'c', person: 'a', passed: ok);
+    expect(ChallengeBoard(tries: [x('1', false), x('2', true), x('3', false)]).best('c', 'a')!.id, '2');
+    expect(ChallengeBoard(tries: [x('1', null), x('2', false)]).best('c', 'a')!.id, '1');
+    expect(ChallengeBoard(tries: [x('1', false), x('2', false)]).best('c', 'a')!.id, '2');
+    expect(const ChallengeBoard().best('c', 'a'), isNull);
+  });
+
+  Future<void> toTab(WidgetTester t, String key) async {
+    await t.ensureVisible(find.byKey(Key(key)));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(Key(key)));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('a student answers a challenge: wrong, then right', (t) async {
+    await show(t, _student);
+    await toTab(t, 'tab-challenges');
+    expect(find.byKey(const Key('cpNew')), findsNothing);
+    for (final (value, shown) in [('90', 'Not yet: try again'), ('150,5', 'Passed · 10 points')]) {
+      await t.tap(find.byKey(const Key('hand-ch1')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('f-cpYourAnswer')), value);
+      await t.tap(find.byKey(const Key('form-save')));
+      await t.pumpAndSettle();
+      expect(find.text(shown), findsWidgets);
+    }
+    expect(find.byKey(const Key('hand-ch1')), findsNothing);
+  });
+
+  testWidgets('a teacher sets a challenge and marks a report', (t) async {
+    await show(t, _teacher);
+    await toTab(t, 'tab-challenges');
+    await t.tap(find.byKey(const Key('to-mark-t2')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('f-cpPoints')), '50');
+    await t.tap(find.byKey(const Key('form-save')));
+    await t.pumpAndSettle();
+    expect(find.text('Give a number up to the points of this challenge'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('f-cpPoints')), '18');
+    await t.tap(find.byKey(const Key('form-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('to-mark-t2')), findsNothing);
+    await t.tap(find.byKey(const Key('cpNew')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('f-gbTitle')), 'Measure g');
+    await t.enterText(find.byKey(const Key('f-cpAnswer')), '9.8');
+    await t.ensureVisible(find.byKey(const Key('form-save')));
+    await t.tap(find.byKey(const Key('form-save')));
+    await t.pumpAndSettle();
+    expect(find.text('Measure g'), findsOneWidget);
+  });
+
+  testWidgets('the leaderboard shortens names for students, and a teacher can hide it', (t) async {
+    await show(t, _student);
+    await toTab(t, 'tab-leaders');
+    expect(find.text('Natnael K.'), findsOneWidget);
+    expect(find.byKey(const Key('leaders-shown')), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await show(t, _teacher);
+    await toTab(t, 'tab-leaders');
+    expect(find.text('Natnael Kebede'), findsOneWidget);
+    await t.tap(find.byKey(const Key('leaders-shown')));
+    await t.pumpAndSettle();
+    expect(t.widget<SwitchListTile>(find.byKey(const Key('leaders-shown'))).value, isFalse);
+  });
+
+  for (final lang in Lang.values) {
+    testWidgets('challenges and leaderboard fit large letters (${lang.name})', (t) async {
+      for (final who in [_student, _teacher]) {
+        for (final key in ['tab-challenges', 'tab-leaders']) {
+          await show(t, who, lang: lang, size: const Size(320, 2400), text: 1.6);
+          await toTab(t, key);
+          expect(t.takeException(), isNull, reason: '$key ${who.role}');
+          await t.pumpWidget(const SizedBox());
+        }
+      }
     });
   }
 }

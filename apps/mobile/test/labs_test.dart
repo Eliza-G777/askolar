@@ -2,16 +2,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/lab_pack.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/screens/lab_page.dart';
 import 'package:askolar_mobile/screens/labs.dart';
+import 'package:askolar_mobile/screens/sims_native.dart' show LabGuide;
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/sims.dart';
 import 'package:askolar_mobile/state.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
+import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold, TextField;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
@@ -81,9 +84,82 @@ void main() {
         expect(RegExp('<script>').allMatches(h).length, RegExp('</script>').allMatches(h).length);
         expect(RegExp(r'<(script|link|img|iframe)[^>]+(src|href)=').hasMatch(h.split('<body>').first), isFalse);
         expect(h, contains('"lang":"$lang"'));
-        expect(h, contains("'data-theme','dark'"));
+        expect(h, contains('"theme":"dark"'));
       }
     });
+  });
+
+  test('every lab has its picture, for day and for night', () {
+    for (final s in parseSims(File('assets/sims.json').readAsStringSync())) {
+      for (final look in ['light', 'dark']) {
+        expect(File('assets/lab_pics/${s.id}-$look.webp').existsSync(), isTrue, reason: '${s.id} $look: run tools/build_lab_pictures.py ${s.id}');
+      }
+    }
+  });
+
+  group('the list', () {
+    Future<AppState> list(WidgetTester t, {double letters = 1, Size size = const Size(390, 844)}) async {
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final s = await makeState();
+      s.user = liya;
+      s.labTime.desk = DemoLabDesk();
+      await (s.labPack = pack()).open();
+      await t.pumpWidget(MaterialApp(home: MediaQuery(data: MediaQueryData(size: size, textScaler: TextScaler.linear(letters)), child: Scaffold(body: LabsTab(key: UniqueKey(), state: s, openSite: (_, _) {}, load: () async => File('assets/sims.json').readAsStringSync())))));
+      await t.pumpAndSettle();
+      return s;
+    }
+
+    testWidgets('starts with the lab to carry on with and the lab of the day, and says nothing about the website', (t) async {
+      final s = await list(t);
+      expect(find.text(s.t('labsGoOn')), findsOneWidget);   // the sample student began the pH lab
+      expect(find.text('pH and indicators'), findsWidgets);
+      expect(find.text(s.t('labsDay')), findsOneWidget);
+      expect(find.text(s.t('labsOnSite')), findsNothing);
+      await t.enterText(find.byType(TextField), 'pendulum');
+      await t.pumpAndSettle();
+      expect(find.text(s.t('labsDay')), findsNothing);
+      expect(find.text('Pendulum and energy'), findsOneWidget);
+      expect(find.textContaining('Physics, '), findsWidgets);
+    });
+
+    testWidgets('fits a small phone, very large letters and a tablet', (t) async {
+      for (final (size, letters) in [(const Size(320, 640), 1.0), (const Size(360, 740), 2.0), (const Size(1024, 1366), 1.0)]) {
+        await list(t, letters: letters, size: size);
+        await t.drag(find.byType(ListView).first, const Offset(0, -3000));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull, reason: '$size x$letters');
+      }
+    });
+  });
+
+  // The lab of the day changes with the date, so the layout test meets these one at a time: here is every one of them.
+  testWidgets('each lab written for the app fits a small phone with large text', (t) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final s = await makeState();
+    const ids = ['pendulum-energy', 'projectile-motion', 'ohms-law', 'forces-motion', 'unit-circle', 'dice-probability', 'ph-scale', 'graph-transformer', 'predator-prey', 'titration-lab', 'balance-equations'];
+    final bad = <String>[];
+    for (final lang in Lang.values) {
+      s.lang = lang;
+      for (final id in ids) {
+        await t.pumpWidget(MaterialApp(
+          key: UniqueKey(),
+          builder: (c, child) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3)), child: child!),
+          home: Builder(builder: (c) => GestureDetector(onTap: () => openLab(c, s, id, id, null), child: const Text('open'))),
+        ));
+        await t.tap(find.text('open'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 600));
+        expect(find.byType(LabGuide), findsOneWidget, reason: id);
+        final e = t.takeException();
+        if (e != null) bad.add('$id in ${lang.name}: ${'$e'.split('\n').first}');
+      }
+    }
+    await t.pumpWidget(const SizedBox());
+    expect(bad, isEmpty);
   });
 
   test('every lab has a title, a description and a grade in the three languages', () {
@@ -206,6 +282,14 @@ void main() {
       expect(desk.sent, ['titration-lab chemistry 20 4']);
       await tells(t, {'t': 'progress', 'lab': 'another-lab', 'subject': 'chemistry', 'seconds': 20, 'interactions': 4});
       expect(desk.sent.length, 1);
+      // the page asks for a tap the hand can feel
+      final felt = <Object?>[];
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async { if (c.method == 'HapticFeedback.vibrate') felt.add(c.arguments); return null; });
+      await tells(t, {'t': 'feel', 'k': 'tick'});
+      await tells(t, {'t': 'feel', 'k': 'grab'});
+      await tells(t, {'t': 'mission', 'lab': 'titration-lab', 'mission': 'x'});
+      expect(felt, ['HapticFeedbackType.selectionClick', 'HapticFeedbackType.lightImpact', 'HapticFeedbackType.mediumImpact']);
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
       await t.tap(find.byKey(const Key('lab-picture')));
       await t.pump();
       expect(platform.page.scripts.last, contains("'labpic',true"));

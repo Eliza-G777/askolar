@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,10 +11,9 @@ import 'lab_page.dart';
 import 'sims_more.dart';
 import 'sims_native.dart';
 
-const _subjectColor = {'physics': Color(0xFFC98A1B), 'chemistry': Color(0xFFD0583D), 'biology': Color(0xFF3F9B66), 'math': Color(0xFF3D7DCA)};
 const _subjectIcon = {'physics': Icons.bolt, 'chemistry': Icons.science, 'biology': Icons.eco, 'math': Icons.calculate};
 
-/// Opens a lab. Every lab is packed inside the app ([LabPage]). Where there is no pack (the web preview), eleven have a version written
+/// Opens a lab. Every lab is packed inside the app ([LabPage]). Where there is no pack, eleven have a version written
 /// for the app, and the others open the website's page, when it can be opened.
 void openLab(BuildContext context, AppState state, String id, String title, void Function(String route, String title)? openSite) {
   HapticFeedback.selectionClick();
@@ -44,8 +45,8 @@ void openLab(BuildContext context, AppState state, String id, String title, void
   }
 }
 
-/// Labs and simulations: the website's whole catalogue, searchable by subject. The ones marked "Runs in the app" work with no internet;
-/// the rest open their lab on the website.
+/// Labs and simulations: the website's whole catalogue, with a picture of each lab. One to carry on with first, then one lab of the day,
+/// then every lab by subject. Where a lab is not packed in the app its card says it opens on the website.
 class LabsTab extends StatefulWidget {
   const LabsTab({super.key, required this.state, required this.openSite, this.load});
   final AppState state;
@@ -55,6 +56,9 @@ class LabsTab extends StatefulWidget {
   @override
   State<LabsTab> createState() => _LabsTabState();
 }
+
+/// The labs that make the best first look, one a day.
+const _showpieces = ['dissection-lab', 'pendulum-energy', 'heart-detail', 'machines-lab', 'ph-scale', 'nerve-muscle', 'forces-motion', 'breathing-lab', 'electricity-maker', 'titration-lab'];
 
 class _LabsTabState extends State<LabsTab> {
   late final Future<List<Sim>> _sims = (widget.load ?? () => rootBundle.loadString('assets/sims.json'))().then(parseSims);
@@ -77,21 +81,38 @@ class _LabsTabState extends State<LabsTab> {
       listenable: Listenable.merge([_s, _s.labTime]),
       builder: (context, _) => FutureBuilder<List<Sim>>(
         future: _sims,
-        builder: (context, snap) {
-          final all = snap.data ?? const <Sim>[];
+        builder: (context, snap) => LayoutBuilder(builder: (context, room) {
+          final all = snap.data ?? const <Sim>[], lang = _s.lang.name;
           final mine = _s.labTime.all, done = all.where((x) => mine[x.id]?.completed ?? false).length;
           final q = _q.trim().toLowerCase();
-          final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && x.matches(q, _s.lang.name)) x]
-            ..sort((a, b) => (_here(a) ? 0 : 1).compareTo(_here(b) ? 0 : 1));
+          final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && x.matches(q, lang)) x];
+          final browsing = q.isEmpty && _subject.isEmpty;
+          final started = [for (final x in all) if (mine[x.id] != null && !mine[x.id]!.completed) x];
+          final day = DateTime.now().difference(DateTime(2026)).inDays, star = all.where((x) => x.id == _showpieces[day % _showpieces.length]).firstOrNull;
+          // two cards beside each other on a phone, one where the letters are large, more on a tablet
+          final wide = room.maxWidth - 32, letters = MediaQuery.textScalerOf(context).scale(1), across = math.max(1, (wide + 12) ~/ (168 * math.max(1, letters)));
+          Widget grid(List<Sim> labs) => Column(children: [
+                for (var i = 0; i < labs.length; i += across)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: IntrinsicHeight(
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        for (var j = i; j < i + across; j++) ...[
+                          if (j > i) const SizedBox(width: 12),
+                          Expanded(child: j < labs.length ? _LabCard(state: _s, sim: labs[j], here: _here(labs[j]), time: mine[labs[j].id], subject: q.isNotEmpty, onTap: () => _open(labs[j])) : const SizedBox.shrink()),
+                        ],
+                      ]),
+                    ),
+                  ),
+              ]);
+          Widget heading(String text, {String? count}) => Padding(
+                padding: const EdgeInsets.fromLTRB(0, 14, 0, 10),
+                child: Row(children: [
+                  Expanded(child: Semantics(header: true, child: Text(text, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)))),
+                  if (count != null) Text(count, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                ]),
+              );
           return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-            Text(_s.t('labsHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-            if (mine.isNotEmpty && all.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Semantics(label: '$done / ${all.length}', child: LinearProgressIndicator(value: done / all.length, minHeight: 8, borderRadius: BorderRadius.circular(8))),
-              const SizedBox(height: 6),
-              Text(_s.t('labsDone').replaceFirst('{n}', '$done').replaceFirst('{all}', '${all.length}'), style: tt.labelMedium),
-            ],
-            const SizedBox(height: 12),
             TextField(
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: _s.t('labsSearch'), isDense: true),
               onChanged: (v) => setState(() => _q = v),
@@ -105,68 +126,122 @@ class _LabsTabState extends State<LabsTab> {
                   Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(avatar: Icon(_subjectIcon[k], size: 18), label: Text(_s.t('subj_$k')), selected: _subject == k, onSelected: (_) => setState(() => _subject = _subject == k ? '' : k))),
               ]),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
+            if (mine.isNotEmpty && all.isNotEmpty) ...[
+              Semantics(label: '$done / ${all.length}', child: LinearProgressIndicator(value: done / all.length, minHeight: 8, borderRadius: BorderRadius.circular(8))),
+              const SizedBox(height: 6),
+              Text(_s.t('labsDone').replaceFirst('{n}', '$done').replaceFirst('{all}', '${all.length}'), style: tt.labelMedium),
+            ] else
+              Text(_s.t(all.isNotEmpty && all.every(_here) ? 'labsOffline' : 'labsHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             if (snap.connectionState != ConnectionState.done) const Loading(),
             if (snap.connectionState == ConnectionState.done && shown.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(_s.t('noMatch'), textAlign: TextAlign.center))),
-            for (final x in shown) _SimCard(state: _s, sim: x, here: _here(x), time: mine[x.id], onTap: () => _open(x)),
+            if (browsing && started.isNotEmpty) ...[heading(_s.t('labsGoOn')), grid(started.take(across).toList())],
+            if (browsing && star != null) ...[heading(_s.t('labsDay')), _StarCard(state: _s, sim: star, onTap: () => _open(star)), const SizedBox(height: 4)],
+            if (q.isNotEmpty) ...[const SizedBox(height: 14), grid(shown)] else
+              for (final k in subjectKeys)
+                if (shown.any((x) => x.subject == k)) ...[
+                  heading(_s.t('subj_$k'), count: '${shown.where((x) => x.subject == k).length}'),
+                  grid([for (final x in shown) if (x.subject == k) x]),
+                ],
             const SizedBox(height: 8),
             OutlinedButton.icon(onPressed: () => widget.openSite('#labs', _s.t('labsTitle')), icon: const Icon(Icons.open_in_new), label: Text(_s.t('labsAllSite'))),
           ]);
-        },
+        }),
       ),
     );
   }
 }
 
-class _SimCard extends StatelessWidget {
-  const _SimCard({required this.state, required this.sim, required this.here, required this.onTap, this.time});
+/// The lab itself, as it looks when it runs (tools/build_lab_pictures.py). Decoration only: the lab's name is always written with it.
+class LabPicture extends StatelessWidget {
+  const LabPicture(this.id, {super.key});
+  final String id;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: AspectRatio(
+        aspectRatio: 1.5,
+        child: Image.asset(
+          'assets/lab_pics/$id-${Theme.of(context).brightness == Brightness.dark ? 'dark' : 'light'}.webp',
+          fit: BoxFit.cover, gaplessPlayback: true, filterQuality: FilterQuality.medium,
+          errorBuilder: (_, _, _) => ColoredBox(color: cs.surfaceContainerHighest, child: Icon(Icons.science_outlined, size: 36, color: cs.onSurfaceVariant)),
+        ),
+      ),
+    );
+  }
+}
+
+class _LabCard extends StatelessWidget {
+  const _LabCard({required this.state, required this.sim, required this.here, required this.subject, required this.onTap, this.time});
   final AppState state;
   final Sim sim;
   /// Runs inside the app, with no internet.
   final bool here;
+  /// Names the subject too: search results stand under no heading.
+  final bool subject;
   final LabTime? time;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, c = _subjectColor[sim.subject] ?? cs.primary;
-    final dark = Theme.of(context).brightness == Brightness.dark, ink = Color.lerp(c, dark ? Colors.white : Colors.black, dark ? .35 : .15)!;
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, lang = state.lang.name, soft = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final done = time?.completed ?? false;
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 48, height: 48,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: c.withValues(alpha: .14)),
-              child: Icon(_subjectIcon[sim.subject] ?? Icons.science, color: ink),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(sim.titleIn(state.lang.name), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.25)),
-                const SizedBox(height: 3),
-                Text('${state.t('subj_${sim.subject}')}${sim.level.isEmpty ? '' : ' · ${sim.levelIn(state.lang.name)}'}', style: tt.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(sim.blurbIn(state.lang.name), maxLines: 3, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
-                const SizedBox(height: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          LabPicture(sim.id),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(sim.titleIn(lang), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.25)),
+              const SizedBox(height: 4),
+              Text([if (subject) state.t('subj_${sim.subject}'), if (sim.level.isNotEmpty) sim.levelIn(lang)].join(', '), style: soft),
+              if (time != null || !here) ...[
+                const SizedBox(height: 6),
                 Row(children: [
-                  Icon(here ? Icons.offline_bolt_outlined : Icons.open_in_new, size: 16, color: here ? cs.primary : cs.onSurfaceVariant),
-                  const SizedBox(width: 6),
-                  Flexible(child: Text(state.t(here ? 'labsNative' : 'labsOnSite'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelMedium?.copyWith(color: here ? cs.primary : cs.onSurfaceVariant, fontWeight: FontWeight.w700))),
-                  if (time != null) ...[
-                    const SizedBox(width: 10),
-                    Icon(time!.completed ? Icons.check_circle : Icons.timelapse, size: 16, color: time!.completed ? Colors.green.shade700 : cs.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    Flexible(child: Text(state.t(time!.completed ? 'labDone' : 'labStarted'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelMedium)),
-                  ],
+                  Icon(!here ? Icons.open_in_new : done ? Icons.check_circle : Icons.timelapse, size: 16, color: done ? atNight(Theme.of(context).brightness, Colors.green.shade700) : cs.onSurfaceVariant),
+                  const SizedBox(width: 5),
+                  Flexible(child: Text(state.t(!here ? 'labsOnSite' : done ? 'labDone' : 'labStarted'), style: tt.labelMedium)),
                 ]),
-              ]),
-            ),
-          ]),
-        ),
+              ],
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// One lab across the whole width, with what it lets you do.
+class _StarCard extends StatelessWidget {
+  const _StarCard({required this.state, required this.sim, required this.onTap});
+  final AppState state;
+  final Sim sim;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, lang = state.lang.name;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('lab-of-the-day'),
+        onTap: onTap,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ConstrainedBox(constraints: const BoxConstraints(maxHeight: 280), child: LabPicture(sim.id)),
+          const FlagThread(),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(sim.titleIn(lang), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
+              const SizedBox(height: 6),
+              Text(sim.blurbIn(lang), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant, height: 1.4)),
+            ]),
+          ),
+        ]),
       ),
     );
   }

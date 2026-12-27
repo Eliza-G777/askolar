@@ -94,7 +94,7 @@ jobs:
       - name: API server and worker (with a pretend Supabase)
         run: node tests/tools/api_test.mjs
       - name: Backup, restore and staging tools refuse the live project
-        run: python3 tools/ops/test_guards.py
+        run: python3 tools/ops/test_guards.py && python3 tools/ops/test_watch.py
       - name: Every database call and shared rule matches the contract (packages/contracts)
         run: node tests/contracts/check_calls.mjs && node tests/contracts/check_rules.mjs && python3 tools/build_refusals.py --check
       - name: Install the browser

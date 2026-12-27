@@ -93,9 +93,9 @@ class HeroCard extends StatelessWidget {
     final b = Theme.of(context).brightness, cs = Theme.of(context).colorScheme;
     return DecoratedBox(
       position: DecorationPosition.foreground,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: edgeOf(b))),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(kRound), border: Border.all(color: edgeOf(b))),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(kRound),
         child: DecoratedBox(
           decoration: BoxDecoration(gradient: washOf(b)),
           child: Stack(children: [
@@ -104,7 +104,7 @@ class HeroCard extends StatelessWidget {
               top: -2,
               child: ExcludeSemantics(
                 child: Text('\u1200 \u1201 \u1202\n\u1208 \u1209 \u120A\n\u1218 \u1219 \u121A', textAlign: TextAlign.right, textScaler: TextScaler.noScaling,
-                    style: TextStyle(color: cs.primary.withValues(alpha: .09), fontSize: 32, height: 1.2, fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontFamily: kEthiopic, color: cs.primary.withValues(alpha: .09), fontSize: 32, height: 1.2, fontWeight: FontWeight.w700)),
               ),
             ),
             Padding(padding: padding, child: child),
@@ -112,6 +112,66 @@ class HeroCard extends StatelessWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// What opens a product's page (Tutors, Compete, Explore), as on the website: the product, one strong line, what it is, what
+/// one can do, and a few figures.
+class PageHero extends StatelessWidget {
+  const PageHero({super.key, required this.icon, required this.name, required this.title, required this.text, this.actions = const [], this.figures = const [], this.small = false});
+  /// A lower heading, without the text, for a page people come back to for what is under it.
+  final bool small;
+  final IconData icon;
+  final String name, title, text;
+  final List<Widget> actions;
+  final List<(int, String)> figures;
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
+    return HeroCard(
+      padding: small ? const EdgeInsets.fromLTRB(16, 14, 16, 18) : const EdgeInsets.fromLTRB(18, 18, 18, 22),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: kYellow, borderRadius: BorderRadius.circular(kRoundSmall)), child: Icon(icon, size: 21, color: kInk)),
+          const SizedBox(width: 10),
+          Flexible(child: Text(name, style: tt.labelLarge)),
+        ]),
+        SizedBox(height: small ? 8 : 12),
+        Semantics(header: true, child: Text(title, style: small ? tt.titleLarge : tt.headlineMedium)),
+        if (!small) const SizedBox(height: 8),
+        if (!small) Text(text, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
+        if (actions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Wrap(spacing: 10, runSpacing: 10, children: actions)),
+        if (figures.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Wrap(spacing: 20, runSpacing: 4, children: [
+          for (final (n, word) in figures) Text.rich(TextSpan(children: [TextSpan(text: '$n ', style: tt.titleLarge), TextSpan(text: word, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))])),
+        ])),
+      ]),
+    );
+  }
+}
+
+/// The five places at the foot of the app. The chosen one stands on a gold tile that holds its picture and its word.
+class BottomBar extends StatelessWidget {
+  const BottomBar({super.key, required this.selected, required this.count, required this.child});
+  final int selected, count;
+  final Widget child;
+  static const height = 66.0;
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context), still = MediaQuery.disableAnimationsOf(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: t.cardTheme.color, border: Border(top: BorderSide(color: t.dividerTheme.color ?? t.colorScheme.outlineVariant))),
+      child: Stack(children: [
+        Positioned(
+          left: 0, right: 0, top: 0, height: height,
+          child: AnimatedAlign(
+            duration: Duration(milliseconds: still ? 0 : 200), curve: Curves.easeOut,
+            alignment: AlignmentDirectional(count < 2 ? 0 : 2 * selected / (count - 1) - 1, 0),
+            child: FractionallySizedBox(widthFactor: 1 / count, heightFactor: 1, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5), child: DecoratedBox(decoration: BoxDecoration(color: kYellow, borderRadius: BorderRadius.circular(kRoundSmall))))),
+          ),
+        ),
+        child,
+      ]),
     );
   }
 }
@@ -251,7 +311,7 @@ class Register extends StatelessWidget {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(kRound),
       child: Container(
         decoration: BoxDecoration(color: theme.cardTheme.color ?? cs.surface, border: Border(top: BorderSide(color: cs.primary, width: 3))),
         // a table gives each row the height its longest label really takes

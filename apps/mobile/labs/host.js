@@ -33,6 +33,9 @@ STEM.store = {
 };
 ['listProjects', 'labProjects', 'getProject', 'saveProject', 'deleteProject'].forEach(n => { STEM.store[n] = a => ask(n, a); });
 
+// Light or dark as the app is, also where this page may keep nothing
+if (LAB.theme && document.documentElement.getAttribute('data-theme') !== LAB.theme) { STEM.theme.set(LAB.theme); document.documentElement.setAttribute('data-theme', LAB.theme); }
+
 // Everything is on this page already
 STEM.loadScript = () => Promise.resolve();
 window.fetch = () => Promise.reject(new Error('A lab in the app does not use the network'));
@@ -52,6 +55,33 @@ document.addEventListener('click', e => {
 }, true);
 addEventListener('error', e => tell({ t: 'error', text: String(e.message || e).slice(0, 300) }));
 
+// What the hand feels: the app gives the phone's own light taps (an iPhone's page cannot).
+let felt = 0;
+const feel = k => { const now = performance.now(); if (k === 'tick' && now - felt < 70) return; felt = now; tell({ t: 'feel', k }); };
+try { navigator.vibrate = () => { feel('grab'); return true; }; } catch (e) {}
+document.addEventListener('click', e => { if (e.target.closest('button, summary, select, input[type=checkbox], input[type=radio]')) feel('tick'); }, true);
+document.addEventListener('input', e => { if (e.target.type === 'range') { fill(e.target); feel('tick'); } }, true);
+
+// How far along each slider is, for its colour. A lab also moves its sliders by itself, when the picture is dragged.
+const fill = x => { const lo = +x.min || 0, hi = x.max === '' ? 100 : +x.max, p = Math.round((x.value - lo) / ((hi - lo) || 1) * 1000) / 10 + '%'; if (x.__p !== p) x.style.setProperty('--p', x.__p = p); };
+setInterval(() => document.querySelectorAll('input[type=range]').forEach(fill), 120);
+
+// The edge between the picture and the controls. Sizes are in shares of the screen, so turning the phone keeps them sensible.
+const edge = document.createElement('div'); edge.className = 'dragbar'; edge.tabIndex = 0; edge.innerHTML = '<i></i>';
+edge.setAttribute('role', 'separator'); edge.setAttribute('aria-orientation', 'horizontal'); edge.setAttribute('aria-label', 'Picture size'); edge.setAttribute('aria-valuemin', 28); edge.setAttribute('aria-valuemax', 74);
+let share = 52;
+const size = v => { share = Math.max(28, Math.min(74, v)); document.body.style.setProperty('--fhu', share / 100 * innerHeight + 'px'); edge.setAttribute('aria-valuenow', Math.round(share)); };
+const settled = () => dispatchEvent(new Event('resize'));
+edge.addEventListener('pointerdown', e => {
+  e.preventDefault(); edge.setPointerCapture(e.pointerId); feel('grab');
+  const from = e.clientY, was = share, move = m => size(was + (m.clientY - from) / innerHeight * 100);
+  const end = () => { edge.removeEventListener('pointermove', move); edge.removeEventListener('pointerup', end); edge.removeEventListener('pointercancel', end); settled(); };
+  edge.addEventListener('pointermove', move); edge.addEventListener('pointerup', end); edge.addEventListener('pointercancel', end);
+});
+edge.addEventListener('keydown', e => { const d = { ArrowDown: 6, ArrowUp: -6 }[e.key]; if (d) { e.preventDefault(); size(share + d); settled(); } });
+edge.addEventListener('dblclick', () => { size(52); settled(); });
+let high = innerHeight; addEventListener('resize', () => { if (innerHeight !== high) { high = innerHeight; size(share); } });
+
 // The same frame loop as the website (app.js), without the rest of the site
 let last = 0, tick = 0; STEM.themeDirty = true;
 const loop = t => {
@@ -68,6 +98,9 @@ window.LAB_READY = Promise.resolve(page.render(el, { s: ui.subj(sim.subject), ta
   const art = el.querySelector('article.sim[id]');
   if (!document.body.classList.contains('labfocus')) STEM.labFocus.open(art);
   if (LAB.lang !== 'en') STEM.i18n.set(LAB.lang);
+  art.append(edge); size(share);
+  // words under a picture would make it smaller on a phone: they lead the controls instead
+  const panel = art.querySelector('.panel'); if (panel) [...art.querySelectorAll('.fstage:not(.fig) > .out')].reverse().forEach(o => panel.prepend(o));
   tell({ t: 'ready', lab: LAB.id });
 }).catch(e => tell({ t: 'error', text: String(e && e.message || e).slice(0, 300) }));
 STEM.appStop = () => STEM.tracker.flush();

@@ -18,7 +18,7 @@ String _when(DateTime? d) => d == null ? '' : shortDate(d);
 /// The teacher's dashboard: classes, work waiting for a mark, and how the latest exams went.
 /// With [markingOnly] it is the Marking place: just what waits for a mark, and the website for the rest.
 class TeacherTab extends StatefulWidget {
-  const TeacherTab({super.key, required this.state, required this.live, required this.demo, this.onToMark, this.changed, this.markingOnly = false, this.openSite, this.classes});
+  const TeacherTab({super.key, required this.state, required this.live, required this.demo, this.onToMark, this.changed, this.markingOnly = false, this.openSite, this.classes, this.openCourses});
   final AppState state;
   final TeacherSource live;
   final TeacherSource demo;
@@ -26,6 +26,9 @@ class TeacherTab extends StatefulWidget {
 
   /// Opens a class, and makes new ones.
   final ClassDoors? classes;
+
+  /// Opens the courses this teacher writes.
+  final VoidCallback? openCourses;
 
   /// Told when a mark was saved, so Classes and Marking both read again.
   final ValueNotifier<int>? changed;
@@ -242,6 +245,18 @@ class _TeacherTabState extends State<TeacherTab> {
               if (_src.isDemo || (s.user?.schoolId.isNotEmpty ?? false)) ...[
                 const SizedBox(height: 10),
                 SizedBox(width: double.infinity, child: FilledButton.tonalIcon(key: const Key('take-attendance'), onPressed: _takeRoll, icon: const Icon(Icons.checklist), label: Text(s.t('takeRoll')))),
+              ],
+              if (widget.openSite != null) ...[
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(key: const Key('teach-exams'), onPressed: () => widget.openSite!('#exams', s.t('dkExams')), icon: const Icon(Icons.quiz_outlined), label: Text(s.t('dkExams')))),
+                  const SizedBox(width: 10),
+                  Expanded(child: OutlinedButton.icon(key: const Key('teach-students'), onPressed: () => widget.openSite!('#students', s.t('dkStudents')), icon: const Icon(Icons.groups_outlined), label: Text(s.t('dkStudents')))),
+                ]),
+              ],
+              if (widget.openCourses != null) ...[
+                const SizedBox(height: 8),
+                SizedBox(width: double.infinity, child: OutlinedButton.icon(key: const Key('teach-courses'), onPressed: widget.openCourses, icon: const Icon(Icons.menu_book_outlined), label: Text(s.t('ceWriteCourses')))),
               ],
               ...waiting,
               _Title(s.t('myClasses')),

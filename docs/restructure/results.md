@@ -28,7 +28,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 - **Reading:** a book with a PDF opens in Askolar's own reader as a story, one topic at a time (migrations `20270121120000` and `20270123120000`, for you to apply; then an admin adds the PDFs, many at once, in the **library desk**, see `SETUP.md`). Only two built-in books have a direct PDF today: English Grade 9 and the curriculum framework.
 - **Parents and schools:** a school sees how many students and families have read each notice, as numbers only (migration `20270118120000`, for you to apply).
 - **Amharic and Afaan Oromoo:** the 72 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
-- **The app:** lessons can be marked done, with a course's progress. Since 27 December every lab is inside the app and works offline, a course can be kept on the phone, and certificates, school pages and tutor courses have their own screens.
+- **The app:** lessons can be marked done, with a course's progress. Since 27 December every lab is inside the app and works offline, a course can be kept on the phone, and certificates, school pages and tutor courses have their own screens. The book reader is inside the app too: a book saved on the phone opens without internet, and the library goes on where somebody stopped. Tutors and teachers write a whole course on the phone.
 - **Not tried:** none of this has been used on a real phone or against the live project. GitHub could not give the iPhone build a Mac on the last push.
 
 ## Page timing, measured again (26 December)

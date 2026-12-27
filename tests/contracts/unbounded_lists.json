@@ -17,6 +17,7 @@
     "apps/web/assets/js/store.js lab_progress": { "count": 1, "why": "all(): the staff dashboard's lab time; one school's for school staff (server totals, Phase 5)" },
     "apps/web/assets/js/store.js attempts": { "count": 1, "why": "all(): the staff dashboard's exam results; one school's for school staff (server totals, Phase 5)" },
     "apps/web/assets/js/store.js certificates": { "count": 1, "why": "all(): the certificates page for staff; one school's for school staff" },
+    "apps/mobile/lib/student_desk.dart profiles": { "count": 1, "why": "read a page at a time with range(); the filters before it are added in steps, so the checker cannot see it" },
     "apps/mobile/lib/services.dart library_books": { "count": 1, "why": "the book shelf, saved for reading offline; hundreds of rows" },
     "apps/mobile/lib/services.dart assignments": { "count": 1, "why": "the assignments of the courses this person may see" },
     "apps/mobile/lib/services.dart lessons": { "count": 1, "why": "the lessons of the courses this person may see" },

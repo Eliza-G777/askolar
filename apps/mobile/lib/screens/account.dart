@@ -211,6 +211,14 @@ class _PrivacyCardState extends State<_PrivacyCard> {
           ),
         if (widget.openSite != null)
           ListTile(
+            key: const Key('open-help'),
+            leading: const Icon(Icons.help_outline),
+            title: Text(t('heTitle')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => widget.openSite!('#help', t('heTitle')),
+          ),
+        if (widget.openSite != null)
+          ListTile(
             key: const Key('open-privacy'),
             leading: const Icon(Icons.privacy_tip_outlined),
             title: Text(t('privacyPage')),

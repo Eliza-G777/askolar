@@ -34,12 +34,12 @@ class LabPack {
   Future<String> page(String id, {required String lang, required bool dark, required String siteUrl, Profile? user, LabTime? sofar}) async {
     final parts = await Future.wait([for (final f in ['page.html', if (lang != 'en') '$lang.js', ..._files[id]!]) _read(f)]);
     final settings = jsonEncode({
-      'id': id, 'lang': lang, 'site': siteUrl.replaceFirst(RegExp(r'/+$'), ''),
+      'id': id, 'lang': lang, 'theme': dark ? 'dark' : 'light', 'site': siteUrl.replaceFirst(RegExp(r'/+$'), ''),
       'user': user == null ? null : {'id': user.id, 'username': user.username, 'full_name': user.fullName, 'role': user.role, 'school_id': user.schoolId},
       'progress': sofar == null ? null : {'lab_id': id, 'seconds': sofar.seconds, 'interactions': sofar.touches, 'completed': sofar.completed},
     }).replaceAll('<', r'\u003c');   // a name can never end the script it stands in
     return parts.first
-        .replaceFirst('<!--LAB-->', "<script>window.LAB=$settings;document.documentElement.setAttribute('data-theme','${dark ? 'dark' : 'light'}');</script>")
+        .replaceFirst('<!--LAB-->', '<script>window.LAB=$settings;</script>')
         .replaceFirst('<!--FILES-->', [for (final p in parts.skip(1)) '<script>\n$p\n</script>'].join('\n'));
   }
 }

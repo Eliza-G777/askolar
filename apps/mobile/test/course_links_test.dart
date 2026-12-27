@@ -1,5 +1,8 @@
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/screens/course.dart';
+import 'package:askolar_mobile/screens/course_edit.dart';
+import 'package:askolar_mobile/screens/school_courses.dart';
+import 'package:askolar_mobile/screens/teaching_courses.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/routes.dart';
 import 'package:flutter/widgets.dart' show Key, Size;
@@ -46,11 +49,23 @@ void main() {
     expect(find.byType(CoursePage), findsNothing);
   });
 
+  testWidgets('a link to edit a course opens the course editor for whoever teaches, and the website for others', (t) async {
+    await open(t, 'course-edit-demo-c-chem', who: person('teacher'));
+    expect(find.byType(CourseEditPage), findsOneWidget);
+    expect(find.text('Balancing equations'), findsOneWidget);
+    await open(t, 'course-edit-new', who: person('teacher'));
+    expect(find.byType(SchoolCoursesPage), findsOneWidget);
+    await open(t, 'course-edit-new', who: person('tutor'));
+    expect(find.byType(TeachingCoursesPage), findsOneWidget);
+    await open(t, 'course-edit-$_mine');
+    expect(find.textContaining('site:'), findsOneWidget);
+  });
+
   testWidgets('a page made for a wide screen says so on a phone, and the note can be closed', (t) async {
     t.view.physicalSize = const Size(390, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await open(t, 'edit-new', who: person('teacher'));
+    await open(t, 'course-report-abc', who: person('teacher'));
     expect(find.byKey(const Key('big-note')), findsOneWidget);
     await t.tap(find.byKey(const Key('big-note-close')));
     await t.pumpAndSettle();

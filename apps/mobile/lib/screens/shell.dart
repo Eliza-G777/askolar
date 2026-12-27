@@ -8,18 +8,23 @@ import '../brand.dart';
 import '../classroom.dart' show classroom;
 import '../config.dart';
 import '../earnings.dart';
+import '../exam_desk.dart';
 import '../explore_data.dart';
 import '../handoff.dart';
+import '../ai_studio.dart';
 import '../portfolio.dart';
+import '../public_pages.dart';
 import '../push.dart';
 import '../routes.dart';
 import '../share.dart';
 import '../services.dart';
 import '../state.dart';
+import '../student_desk.dart';
 import '../tutor_courses.dart';
 import 'account.dart';
 import 'books.dart';
 import 'compete.dart';
+import 'course_edit.dart';
 import 'home.dart';
 import 'labs.dart';
 import 'family.dart';
@@ -27,25 +32,33 @@ import 'fees.dart';
 import 'family_school.dart';
 import 'learn.dart';
 import '../lesson_record.dart';
+import '../models.dart' show Book;
 import '../levels.dart';
 import '../schools.dart';
 import 'levels.dart';
 import 'schools.dart';
 import 'teaching_courses.dart';
 import 'earnings.dart';
+import 'exam_desk.dart';
 import 'explore.dart';
 import 'notices.dart';
+import 'ai_studio.dart';
+import 'help.dart';
 import 'portfolio.dart';
+import 'public_pages.dart';
 import 'preferences.dart';
+import 'school_courses.dart';
 import 'school_notices.dart';
 import 'school_people.dart';
 import 'school_reports.dart';
 import 'school_office.dart';
 import '../school_office.dart';
+import 'reader_page.dart';
 import 'record_lesson.dart';
 import 'roll.dart';
 import 'schedule.dart';
 import 'search.dart';
+import 'student_desk.dart';
 import 'teacher.dart';
 import 'waiting.dart';
 import 'tutor_courses.dart';
@@ -281,7 +294,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 
   Widget get _labsTab => LabsTab(state: widget.state, openSite: _openPage, load: widget.loadSims);
-  Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage);
+  Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage, openLink: _openLink);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
         labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees(),
@@ -327,6 +340,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     // a tutor's own course is run from the app's list of the courses they teach
     openSite: (r, t) => r.startsWith('#course-') && widget.state.user?.role == 'tutor' ? _openTeaching() : _openPage(r, t), onSignIn: () => _goKey('account'), rules: () => _tutorSource.familyRules(),
   );
+  void _openSchoolCourses() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SchoolCoursesPage(state: widget.state, openSite: _openPage)));
   void _openTeaching() => _pushTutors(TeachingCoursesPage(state: widget.state, market: _market, openSite: _openPage));
 
   ClassDoors get _classes => ClassDoors(state: widget.state, source: classroom(() => widget.state.user), openLink: _openLink, changed: () => _teachingChanged.value++,
@@ -450,9 +464,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   /// A product page of the website, full screen with its own Back button (Tutors, Compete, Schools, Explore).
   void _openPage(String route, String title) {
     // these are the app's own, whoever asks for them
-    if (route.startsWith('#signup') || route == '#my/home/family' || route == '#verify') return _openLink(route, title);
+    if (route.startsWith('#signup') || route == '#my/home/family' || route == '#verify' || route == '#help') return _openLink(route, title);
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
+  }
+
+  /// A link to one book. Without the app's own reader, or for a book this list does not have, the website's page opens.
+  Future<void> _readBook(String id, String hash, String title) async {
+    final shelf = widget.state.books;
+    if (id == 'device') { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('books'); return; }
+    Book? b;
+    if (shelf != null) {
+      try { b = (await widget.books.load()).where((x) => x.id == id && x.readable).firstOrNull; } catch (_) {}
+    }
+    if (!mounted) return;
+    b == null ? _openPage(hash, title.isEmpty ? widget.state.t('openBooks') : title) : openReader(context, widget.state, b, openSite: _openPage, openLink: _openLink);
   }
 
   /// Opens any address: a notification link, a poster, a message. The shared route table says whether the app has its own screen for it;
@@ -470,6 +496,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'learn' when widget.state.user?.role == 'student' && RegExp(r'^my/(home/)?family').hasMatch(l.route):
         // on a student's own account this page is the code that links a parent
         showCodeFor(context, _school, widget.state.user!.id, widget.state.user!.fullName);
+      case 'learn' when l.view == 'exams' && writesExams(widget.state.user):
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ExamDeskPage(doors: _examDoors)));
       case 'learn':
         toRoot();
         // A parent's or a teacher's own place stands where Learn would be.
@@ -490,12 +518,17 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
           if (v != null) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest(v); });
         }
       case 'books': toRoot(); _goKey('books');
+      case 'read': _readBook(l.args['id'] ?? '', l.hash, title);
       case 'account': toRoot(); _goKey('account');
       case 'sign-up': _openSignUp(kind: l.args['kind'] ?? '');
       case 'join-class': _joinClass((l.args['code'] ?? '').toUpperCase(), title);
       case 'tutors' || 'tutor-requests':
-        // A tutor's, a teacher's or a school's tutor pages are their own pages of the website.
-        if (_indexOf('tutors') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+        if (_indexOf('tutors') < 0) {
+          // Someone without a Tutors place in the bar: a tutor's own work is their Requests; the list of tutors is a page of its own.
+          if (l.app == 'tutor-requests') return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+          _pushTutors(Scaffold(appBar: AppBar(title: Text(widget.state.t('barTutors'))), body: SafeArea(child: TutorsTab(state: widget.state, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses))));
+          return;
+        }
         toRoot();
         _goKey('tutors');
         if (l.app == 'tutor-requests' && canAsk(widget.state.user)) _pushTutors(RequestsPage(state: widget.state, source: _tutorSource, openSite: _openPage));
@@ -578,6 +611,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         if (widget.state.user?.role != 'student' || !const {null, '', 'lectures'}.contains(tab)) return web();
         toRoot(); _goKey('learn');
         WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest('courses', courseId: id, lessonId: l.args['lesson'], otherwise: web); });
+      case 'course-edit':
+        // whoever may write a course; the database refuses the others
+        final id = l.args['id'] ?? '', role = widget.state.user?.role;
+        if (role != 'tutor' && !_marks) return _openPage(l.hash, title.isEmpty ? widget.state.t('courses') : title);
+        if (id == 'new') return role == 'tutor' ? _openTeaching() : _openSchoolCourses();
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CourseEditPage(state: widget.state, id: id, openSite: _openPage)));
       case 'teaching-courses':
         if (widget.state.user?.role != 'tutor') return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
         _openTeaching();
@@ -596,9 +635,41 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'compete': _openCompete(tab: l.args['tab']);
       case 'competition': _openCompete(id: l.args['id']);
       case 'notifications': _openNotices();
+      case 'exam-edit' || 'exam-results' || 'students' || 'student':
+        // Teachers have these in the app. The Askolar team works on every school at once, on the website.
+        if (!writesExams(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('dkExams') : title);
+        final id = l.args['id'] ?? '';
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => switch (l.app) {
+              'exam-edit' => ExamEditPage(doors: _examDoors, id: id == 'new' ? '' : id),
+              'exam-results' => ExamResultsPage(doors: _examDoors, id: id),
+              'student' => _studentPage(id),
+              _ => StudentsPage(state: widget.state, desk: studentDesk(), openResults: _examDoors.results),
+            }));
+      case 'public-profile' || 'project' || 'lab-report' || 'person-stories' || 'story-form':
+        final id = Uri.decodeComponent(l.args['id'] ?? l.args['user'] ?? '');
+        if (l.app == 'story-form' && !const {'student', 'teacher', 'admin', 'educator'}.contains(widget.state.user?.role)) return _openExplore('stories');
+        if (l.app == 'story-form' && id.isEmpty) { _exploreDoors.write(context); return; }
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => switch (l.app) {
+              'public-profile' => ProfilePage(doors: _publicDoors, username: id),
+              'project' => ProjectPage(doors: _publicDoors, id: id),
+              'lab-report' => ReportPage(doors: _publicDoors, id: id),
+              'person-stories' => PersonStoriesPage(doors: _publicDoors, username: id),
+              _ => StoryByLink(doors: _publicDoors, id: id),
+            }));
+      case 'ai-studio':
+        if (widget.state.user == null) { toRoot(); _goKey('account'); return; }
+        if (!aiRoles.contains(widget.state.user!.role)) return _openPage(l.hash, title.isEmpty ? widget.state.t('aiTitle') : title);
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AiStudioPage(state: widget.state, desk: aiDesk(() => widget.state.t('aiDemo')))));
+      case 'help': Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HelpPage(state: widget.state, openLink: _openLink)));
+      case 'tutoring-steps': Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TutoringStepsPage(state: widget.state, onFind: () => _openLink('#tutors'))));
       default: _openPage(l.hash, title.isEmpty ? l.route : title);
     }
   }
+
+  PublicDoors get _publicDoors => PublicDoors(state: widget.state, source: publicPages(), explore: _exploreDoors, openLink: _openLink, openSite: _openPage);
+  late final ExamDoors _examDoors = ExamDoors(state: widget.state, desk: examDesk(), classroom: classroom(() => widget.state.user),
+      openStudent: (c, id) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => _studentPage(id))));
+  Widget _studentPage(String id) => StudentPage(state: widget.state, desk: studentDesk(), id: id, openResults: _examDoors.results);
 
   /// Back goes: back inside a website page, then to Home, then out of the app.
   Future<void> _onBack() async {
@@ -622,7 +693,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return SchoolTab(state: s, live: _liveFamily, demo: _demoFamily, openSite: _openPage, openLink: _openLink);
       case BarKind.classes:
-        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, classes: _classes, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, classes: _classes, openSite: _openLink, openCourses: _openSchoolCourses, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.marking:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openLink, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
@@ -705,11 +776,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
           // words grow only as far as they still fit; everything above the bar grows in full.
           builder: (context, badges, _) => MediaQuery.withClampedTextScaling(
             maxScaleFactor: MediaQuery.sizeOf(context).width < 360 ? 1.0 : 1.15,
-            child: NavigationBar(
+            child: BottomBar(selected: _tab, count: _items.length, child: NavigationBar(
               selectedIndex: _tab,
               onDestinationSelected: _go,
               destinations: [for (final b in _items) _destination(s, b, badges[b.key] ?? 0)],
-            ),
+            )),
           ),
         ),
       ),

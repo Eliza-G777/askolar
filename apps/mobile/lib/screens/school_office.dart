@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../brand.dart';
+import '../class_play.dart';
 import '../classroom.dart';
 import '../config.dart';
 import '../models.dart';
@@ -11,6 +12,7 @@ import '../schools.dart';
 import '../services.dart';
 import '../share.dart' show shareUrlFor;
 import '../state.dart';
+import '../theme.dart' show kInk, kYellow;
 import 'learn.dart' show EmptyNote, ReportSheet, SchoolEventCard;
 import 'photos.dart' show pickCover, pictureUrl;
 import 'schools.dart' show SchoolBand;
@@ -19,6 +21,7 @@ import 'schools.dart' show SchoolCrest;
 import 'sessions.dart' show shortDate;
 
 part 'class_page.dart';
+part 'class_play.dart';
 part 'gradebook.dart';
 
 /// What the school's pages need.

@@ -154,6 +154,19 @@ class Phone {
     }
   }
 
+  /// Reads one sentence aloud and answers when it is finished: 'done', 'stopped', 'novoice' (none for this language) or 'none'. Android only.
+  static Future<String> say(String text, {required String lang, double rate = 1}) async {
+    try {
+      return await channel.invokeMethod<String>('say', {'text': text, 'lang': lang, 'rate': rate}) ?? 'none';
+    } catch (_) {
+      return 'none';
+    }
+  }
+
+  static Future<void> hush() async {
+    try { await channel.invokeMethod<void>('hush'); } catch (_) {}
+  }
+
   /// Opens Askolar's page in the phone's settings.
   static Future<bool> openSettings() async {
     try {

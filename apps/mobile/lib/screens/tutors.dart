@@ -132,7 +132,7 @@ class _TutorsTabState extends State<TutorsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final s = _s, cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final s = _s, cs = Theme.of(context).colorScheme;
     final waiting = _kids.where((r) => r.waitingParent).length;
     final subjects = [for (final id in tutorSubjectIds) if (_all.any((t) => t.subjects.contains(id))) id];
     final shown = _all.where((t) => t.matches(_search.text.trim(), _subject, _mode)).toList();
@@ -141,12 +141,16 @@ class _TutorsTabState extends State<TutorsTab> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(s.t('tuFind'), style: tt.headlineSmall),
-            if (widget.source.isDemo) SmallChip(s.t('sample'), color: _goldInk),
+          PageHero(small: canAsk(s.user), icon: Icons.co_present_outlined, name: widget.source.isDemo ? '${s.t('barTutors')} · ${s.t('sample')}' : s.t('barTutors'), title: s.t('phTutors'), text: s.t('phTutorsText'), actions: [
+            if (canAsk(s.user)) FilledButton.icon(key: const Key('my-requests'), onPressed: _openRequests, icon: const Icon(Icons.inbox_outlined, size: 20), label: Text(_mine.isEmpty ? s.t('tuMine') : '${s.t('tuMine')} (${_mine.length})')),
+            OutlinedButton(
+              key: const Key('tutor-courses'), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
+              onPressed: () => widget.onCourses == null ? widget.openSite('#tutors/courses', s.t('tuCourses')) : widget.onCourses!(null),
+              child: Text(s.t('tuCourses'))),
+            if (canAsk(s.user) && widget.onPlaces != null) OutlinedButton(
+              key: const Key('my-course-places'), style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: widget.onPlaces, child: Text(s.t(s.user!.role == 'parent' ? 'tcMyChildren' : 'tcMine'))),
           ]),
-          Text(s.t('tuFindSub'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           if (waiting > 0)
             Card(
               key: const Key('approve-card'),
@@ -169,36 +173,7 @@ class _TutorsTabState extends State<TutorsTab> {
                 onTap: _openRequests,
               ),
             ),
-          if (canAsk(s.user))
-            Card(
-              child: ListTile(
-                key: const Key('my-requests'),
-                leading: const Icon(Icons.inbox_outlined),
-                title: Text(s.t('tuMine')),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (_mine.isNotEmpty) Text('${_mine.length}', style: tt.titleMedium),
-                  const Icon(Icons.chevron_right),
-                ]),
-                onTap: _openRequests,
-              ),
-            ),
-          // One short row: the tutors themselves stay in sight.
-          Wrap(spacing: 8, children: [
-            ActionChip(
-              key: const Key('tutor-courses'),
-              avatar: const Icon(Icons.school_outlined, size: 18),
-              label: Text(s.t('tuCourses')),
-              onPressed: () => widget.onCourses == null ? widget.openSite('#tutors/courses', s.t('tuCourses')) : widget.onCourses!(null),
-            ),
-            if (canAsk(s.user) && widget.onPlaces != null)
-              ActionChip(
-                key: const Key('my-course-places'),
-                avatar: const Icon(Icons.event_seat_outlined, size: 18),
-                label: Text(s.t(s.user!.role == 'parent' ? 'tcMyChildren' : 'tcMine')),
-                onPressed: widget.onPlaces,
-              ),
-          ]),
-          const SizedBox(height: 8),
+          if (waiting > 0 || canAsk(s.user) && _next != null) const SizedBox(height: 8),
           TextField(
             key: const Key('tutor-search'),
             controller: _search,

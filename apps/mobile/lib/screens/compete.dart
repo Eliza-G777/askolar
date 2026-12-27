@@ -42,6 +42,8 @@ class CompetePage extends StatefulWidget {
 
 class _CompetePageState extends State<CompetePage> {
   _CView _view = _CView.open;
+  /// The subject to show; empty for all.
+  String _subject = '';
   List<Competition> _all = const [];
   List<CompAward> _awards = const [];
   List<Certificate> _certs = const [];
@@ -312,15 +314,17 @@ class _CompetePageState extends State<CompetePage> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
-    final shown = _view == _CView.mine ? <Competition>[] : inPhase(_all, {_CView.open: CompPhase.open, _CView.soon: CompPhase.soon, _CView.past: CompPhase.past}[_view]!, _now);
+    int count(CompPhase p) => inPhase(_all, p, _now).length;
+    final subjects = {for (final c in _all) if (c.subject.isNotEmpty) c.subject}.toList()..sort();
+    final shown = _view == _CView.mine ? <Competition>[] : inPhase([for (final c in _all) if (_subject.isEmpty || c.subject == _subject) c], {_CView.open: CompPhase.open, _CView.soon: CompPhase.soon, _CView.past: CompPhase.past}[_view]!, _now);
     final mine = _all.where((c) => c.joined).toList();
-    Widget body;
+    final List<Widget> body;
     if (_loading) {
-      body = const Loading();
+      body = const [Loading()];
     } else if (_failed) {
-      body = LoadError(text: _s.t('compLoadError'), again: _s.t('retry'), onRetry: _load);
+      body = [LoadError(text: _s.t('compLoadError'), again: _s.t('retry'), onRetry: _load)];
     } else if (_view == _CView.mine) {
-      body = ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      body = [
         Text(_s.t('compMyEntries'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         if (mine.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(_s.t('compNoEntries'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
@@ -357,38 +361,41 @@ class _CompetePageState extends State<CompetePage> {
               )),
             ),
           ),
-      ]);
+      ];
     } else if (shown.isEmpty) {
-      body = Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_s.t('compNone'), textAlign: TextAlign.center, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))));
+      body = [Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_s.t('compNone'), textAlign: TextAlign.center, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant))))];
     } else {
-      body = RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [for (final c in shown) _CompCard(state: _s, comp: c, phase: c.phase(_now), now: _now, onTap: () => _detail(c))]),
-      );
+      body = [for (final c in shown) _CompCard(state: _s, comp: c, phase: c.phase(_now), now: _now, onTap: () => _detail(c))];
     }
-    final joinTeam = IconButton(tooltip: _s.t('compJoinTeam'), icon: const Icon(Icons.group_add_outlined), onPressed: () => _ask(title: _s.t('compJoinTeam'), label: _s.t('compTeamCode'), button: _s.t('join'), go: widget.source.joinTeam, done: _s.t('compEntered')));
+    void ask() => _ask(title: _s.t('compJoinTeam'), label: _s.t('compTeamCode'), button: _s.t('join'), go: widget.source.joinTeam, done: _s.t('compEntered'));
+    final joinTeam = widget.embedded
+        ? OutlinedButton.icon(key: const Key('join-team'), onPressed: ask, icon: const Icon(Icons.group_add_outlined, size: 20), label: Text(_s.t('compJoinTeam')))
+        : IconButton(tooltip: _s.t('compJoinTeam'), icon: const Icon(Icons.group_add_outlined), onPressed: ask);
     return Scaffold(
       appBar: widget.embedded ? null : AppBar(title: Text(_s.t('compete')), actions: [joinTeam]),
-      body: Column(children: [
-        if (widget.source.isDemo) Container(width: double.infinity, color: cs.secondaryContainer, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: Text(_s.t('compDemoNote'), style: tt.bodySmall)),
-        Row(children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-              child: Row(children: [
-                for (final v in _CView.values)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(label: Text(_s.t({_CView.open: 'compOpen', _CView.soon: 'compSoon', _CView.past: 'compPast', _CView.mine: 'compMine'}[v]!)), selected: _view == v, onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); }),
-                  ),
-              ]),
-            ),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+          PageHero(
+            icon: Icons.emoji_events_outlined, name: widget.source.isDemo ? '${_s.t('compete')} · ${_s.t('sample')}' : _s.t('compete'), title: _s.t('phCompete'), text: _s.t('phCompeteText'),
+            actions: [if (widget.embedded) joinTeam],
+            figures: _loading || _failed ? const [] : [(count(CompPhase.open), _s.t('phOpenNow')), (_all.fold(0, (t, c) => t + c.entrants), _s.t('phEntries')), (subjects.length, _s.t('phSubjects'))],
           ),
-          if (widget.embedded) Padding(padding: const EdgeInsets.only(top: 4), child: joinTeam),
+          const SizedBox(height: 14),
+          SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+            for (final v in _CView.values)
+              Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(
+                label: Text(_s.t({_CView.open: 'compOpen', _CView.soon: 'compSoon', _CView.past: 'compPast', _CView.mine: 'compMine'}[v]!)),
+                selected: _view == v, onSelected: (_) { HapticFeedback.selectionClick(); setState(() => _view = v); })),
+          ])),
+          if (_view != _CView.mine && subjects.length > 1) SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+            for (final x in ['', ...subjects]) Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(
+              key: Key('comp-subject-$x'), label: Text(x.isEmpty ? _s.t('allSubjects') : x), selected: _subject == x, onSelected: (_) => setState(() => _subject = x))),
+          ])),
+          const SizedBox(height: 10),
+          ...body,
         ]),
-        Expanded(child: body),
-      ]),
+      ),
     );
   }
 }
@@ -507,11 +514,9 @@ class _CompCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Container(width: 6, color: accent),
-            Expanded(
-              child: Padding(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(height: 4, color: accent),
+            Padding(
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -541,9 +546,7 @@ class _CompCard extends StatelessWidget {
                   ]),
                 ]),
               ),
-            ),
           ]),
-        ),
       ),
     );
   }

@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
+import '../course_desk.dart';
 import '../services.dart';
 import '../state.dart';
 import '../tutor_courses.dart';
+import 'course_edit.dart';
 import 'course_maker.dart';
 
-/// A tutor's own courses: who asked for a place, and who studies there. A course can be made here from
-/// YouTube links; notes, labs, files and fees are added on the website, where there is room for them.
+/// A tutor's own courses: who asked for a place, and who studies there. A course can be written here, or made from
+/// YouTube links; its fee is set on the website.
 class TeachingCoursesPage extends StatefulWidget {
-  const TeachingCoursesPage({super.key, required this.state, required this.market, required this.openSite});
+  const TeachingCoursesPage({super.key, required this.state, required this.market, required this.openSite, this.desk});
   final AppState state;
   final CourseMarket market;
+  final CourseDesk? desk;
   final void Function(String route, String title) openSite;
   @override
   State<TeachingCoursesPage> createState() => _TeachingCoursesPageState();
@@ -28,7 +31,7 @@ class _TeachingCoursesPageState extends State<TeachingCoursesPage> {
   }
 
   Future<void> _open(OwnCourse c) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CoursePeoplePage(state: _s, market: widget.market, course: c, openSite: widget.openSite)));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CoursePeoplePage(state: _s, market: widget.market, course: c, openSite: widget.openSite, desk: _desk)));
     if (mounted) await _reload();
   }
 
@@ -37,6 +40,13 @@ class _TeachingCoursesPageState extends State<TeachingCoursesPage> {
     if (said == null || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said)));
     await _reload();
+  }
+
+  late final CourseDesk _desk = widget.desk ?? courseDesk();
+
+  Future<void> _write() async {
+    await writeCourse(context, _s, _desk, widget.openSite);
+    if (mounted) await _reload();
   }
 
   @override
@@ -74,6 +84,8 @@ class _TeachingCoursesPageState extends State<TeachingCoursesPage> {
               const SizedBox(height: 8),
               FilledButton.icon(key: const Key('make-course'), onPressed: _make, icon: const Icon(Icons.video_library_outlined), label: Text(_s.t('cmMake'), textAlign: TextAlign.center)),
               const SizedBox(height: 8),
+              FilledButton.tonalIcon(key: const Key('write-course'), onPressed: _write, icon: const Icon(Icons.edit_note), label: Text(_s.t('ceNew'), textAlign: TextAlign.center)),
+              const SizedBox(height: 8),
               OutlinedButton.icon(onPressed: () => widget.openSite('#my/tutors/courses', _s.t('tcOwn')), icon: const Icon(Icons.open_in_browser), label: Text(_s.t('tcBuild'), textAlign: TextAlign.center)),
             ]);
           },
@@ -85,9 +97,10 @@ class _TeachingCoursesPageState extends State<TeachingCoursesPage> {
 
 /// The people of one course: answer who asked, see who studies there, end a place.
 class CoursePeoplePage extends StatefulWidget {
-  const CoursePeoplePage({super.key, required this.state, required this.market, required this.course, required this.openSite});
+  const CoursePeoplePage({super.key, required this.state, required this.market, required this.course, required this.openSite, this.desk});
   final AppState state;
   final CourseMarket market;
+  final CourseDesk? desk;
   final OwnCourse course;
   final void Function(String route, String title) openSite;
   @override
@@ -152,6 +165,8 @@ class _CoursePeoplePageState extends State<CoursePeoplePage> {
             if (snap.hasError) return ListView(children: [LoadError(text: _s.t('loadError'), again: _s.t('retry'), onRetry: _reload)]);
             final all = snap.data!, asked = all.where((p) => p.status == 'requested').toList(), active = all.where((p) => p.status == 'active').toList(), invited = all.where((p) => p.status == 'invited').toList();
             return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+              FilledButton.tonalIcon(key: const Key('edit-course'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CourseEditPage(state: _s, id: c.id, desk: widget.desk, openSite: widget.openSite))), icon: const Icon(Icons.edit_outlined), label: Text(_s.t('ceEdit'), textAlign: TextAlign.center)),
+              const SizedBox(height: 16),
               Text(_s.t('tcWantPlace'), style: bold),
               const SizedBox(height: 8),
               if (asked.isEmpty) Text(_s.t('tcNobodyWaits'), style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),

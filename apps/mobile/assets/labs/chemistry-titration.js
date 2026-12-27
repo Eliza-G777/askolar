@@ -116,7 +116,7 @@ SIMS.push({ id: 'titration-lab', subject: 'chemistry', position: 0, title: 'Acid
         c.fillStyle = T.ink; c.fillRect(fx - fw / 2 - 10, fy + fh + 2, fw + 20, 16); c.fillStyle = '#2c9a59'; c.beginPath(); c.arc(fx + fw / 2 - 2, fy + fh + 10, 3, 0, 7); c.fill();
         c.save(); c.translate(fx, fy + fh - 6); c.rotate(spin); c.fillStyle = '#fff'; c.fillRect(-12, -2.5, 24, 5); c.restore();
         // pH meter
-        const mx = w * .74, my = H * .5; c.fillStyle = T.ink; c.beginPath(); c.roundRect(mx, my, w * .2, 64, 8); c.fill();
+        const mx = w * .74, my = H * .5; c.fillStyle = '#1f2a44'; c.beginPath(); c.roundRect(mx, my, w * .2, 64, 8); c.fill();
         c.fillStyle = '#7CFC9a'; c.font = 'bold 26px ui-monospace,monospace'; c.textAlign = 'center'; c.fillText(ph.toFixed(2), mx + w * .1, my + 38); c.font = '10px system-ui'; c.fillStyle = '#9aa6bb'; c.fillText('pH meter', mx + w * .1, my + 56);
         c.strokeStyle = T.mut; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, my + 32); c.quadraticCurveTo(fx + 30, my - 20, fx + 10, lvl + 10); c.stroke();
         c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'center'; c.fillText(`${(unknown != null ? '?' : ca().toFixed(2)) } M ${weak() ? 'CH₃COOH' : 'HCl'} + ${ind().name}`, fx, fy + fh + 36);
