@@ -79,6 +79,8 @@ ThemeData askolarTheme(Brightness b) {
     ),
     filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: kYellow, foregroundColor: kInk, minimumSize: const Size(48, 44), shape: control, textStyle: const TextStyle(fontWeight: FontWeight.w700))),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(48, 44), shape: control, side: edge)),
+    // short labels such as x² and |x| are a few thin strokes: in the lighter grey, at a regular weight, they are too faint
+    segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(foregroundColor: cs.onSurface, textStyle: const TextStyle(fontWeight: FontWeight.w600))),
     chipTheme: ChipThemeData(backgroundColor: card, side: edge, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: card, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14)))),
     dialogTheme: DialogThemeData(backgroundColor: card, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
