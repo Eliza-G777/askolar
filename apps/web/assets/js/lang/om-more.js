@@ -3,7 +3,7 @@
 (() => {
 // menus, front doors, poster
 Object.assign(STEM.i18n.dicts.om, {
-  'Books': 'Kitaabota', 'Books and exams': 'Kitaabota fi qormaata',
+  'Books': 'Kitaabota', 'Free': 'Bilisa', 'Books and exams': 'Kitaabota fi qormaata',
   'More': 'Kan biraa', 'Sign up': 'Galmaa’i', 'My products': 'Oomishoota koo', 'Settings': 'Qindaa’ina', 'Language': 'Afaan', 'Dark mode': 'Haalata dukkanaa\'aa', 'My profile': 'Seenaa koo', 'More products': 'Oomishoota biroo',
   'Community and clubs': 'Hawaasaa fi kilaboota', 'Blog': 'Blogii', 'About Askolar': 'Waa’ee Askolar', 'Help': 'Gargaarsa',
   'All labs': 'Laaboraatoriiwwan hunda', 'By subject': 'Gosa barnootaan', 'By grade': 'Kutaadhaan', 'My progress': 'Adeemsa koo', 'My lab reports': 'Gabaasa laaboraatorii koo', 'Assign a lab': 'Laaboraatorii kenni', 'Class results': 'Bu’aa kutaa',

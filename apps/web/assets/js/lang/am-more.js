@@ -5,7 +5,7 @@
 Object.assign(STEM.i18n.dicts.am, {
   'Experiment in virtual labs, learn with your school, build projects, take on challenges and learn with others. One account for all of it, in English, Amharic and Afaan Oromoo, even without internet.':
     'በምናባዊ ቤተ ሙከራዎች ይሞክሩ፣ ከትምህርት ቤትዎ ጋር ይማሩ፣ ፕሮጀክቶችን ይገንቡ፣ በውድድሮች ይሳተፉ እና ከሌሎች ጋር ይማሩ። ለሁሉም አንድ መለያ፣ በእንግሊዝኛ፣ በአማርኛ እና በአፋን ኦሮሞ፣ ያለ ኢንተርኔትም ጭምር።',
-  'Books': 'መጻሕፍት', 'Books and exams': 'መጻሕፍትና ፈተናዎች',
+  'Books': 'መጻሕፍት', 'Free': 'ነፃ', 'Books and exams': 'መጻሕፍትና ፈተናዎች',
   // top bar and menus
   'More': 'ተጨማሪ', 'Sign up': 'ይመዝገቡ', 'My products': 'የኔ ምርቶች', 'Settings': 'ቅንብሮች', 'Language': 'ቋንቋ', 'Dark mode': 'ጨለማ ገጽታ', 'My profile': 'የኔ መገለጫ', 'More products': 'ተጨማሪ ምርቶች',
   'Community and clubs': 'ማኅበረሰብና ክበቦች', 'Blog': 'ብሎግ', 'About Askolar': 'ስለ አስኮላር', 'Help': 'እገዛ',

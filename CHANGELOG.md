@@ -36,10 +36,21 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - **Geometry by hand:** the angles of a triangle, Pythagoras, five circle theorems, and measuring a tall object with one angle.
 - Each has missions, a guided investigation, readings to record and project ideas.
 
+**The tutor's profile form (website, no database change).**
+- The form is laid out in full again: its Save button had shrunk to a thin strip. On a phone, Save now stays above the bottom bar.
+- A price of 0 reads "Free" instead of "0 birr/hour".
+- Teachers no longer see My progress and My lab reports in the Labs menu; those pages are for people who learn.
+
 **Labs on a phone (website, no database change).**
 - No mission is ticked before the student does something. The circuit designer and Math Studio used to complete one as they opened, and a ready-made circuit no longer completes any.
 - The circuit designer draws a wide circuit smaller, so it fits the screen. The caption under the titration flask is no longer cut off.
-- Small buttons are 44 px high on touch screens.
+- Small buttons, tabs, filters and switches are at least 44 px to the finger on touch screens. A chosen filter uses the ink colour instead of pink-red.
+- The short address `#compete` opens the competitions.
+
+**No more dead ends (website, no database change).**
+- Parents, tutors and people waiting for approval can open My progress, My projects, Start a project and Templates in Labs. The page already offered these links but refused them. The database already lets every account save its own projects.
+- A student's "The school's site" link opens. "Become a tutor" and "My requests" show only to people who can use them.
+- Demo mode hides a course meant for other sections, and its work, from a student, as the real database already did.
 
 **A calmer Labs menu, theatre view and home page (website, no database change).**
 - The Labs menu lists the subjects on the left and the labs of the chosen one by topic. It loads after the page.

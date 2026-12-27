@@ -39,7 +39,7 @@ const readImage = (file, max = 400) => new Promise((res, rej) => {
 
 /* ---------- A tutor's card (the list, the preview in the editor) ---------- */
 // a marketplace card: who, what they teach, how they are checked and rated, and the price per hour
-const price = t => t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
+const price = t => +t.hour_rate === 0 && t.hour_rate != null ? '<span class="tprice note2">Free</span>' : t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
 const top = t => (+t.stars || 0) >= 4.5 && (+t.reviews || 0) >= 3;
 const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
   <div class="tbadges">${t.verified ? `<span class="tb ok" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
@@ -77,7 +77,7 @@ const overrideLanding = () => {
     if (STEM.products.state('tutors') === 'off') { el.innerHTML = ui.band('Tutors', 'This part of Askolar is switched off at the moment.'); return; }
     const list = await safe(() => store().tutorDirectory(), []);
     const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#signup-tutor">I want to tutor</a>'
-      : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a><a class="btn ghost" href="#my/tutors/mine">My requests</a>`;
+      : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a>${['student', 'parent'].includes(role()) ? '<a class="btn ghost" href="#my/tutors/mine">My requests</a>' : ''}`;
     const visual = list.length ? L.frame(`<div class="tgrid one">${list.slice(0, 2).map(t => card(t)).join('')}</div>`, '') : L.frame(`<div class="dempty"><p>Tutors appear here after the Askolar team checks them.</p></div>`, '');
     el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Askolar team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
         visual: visual + `<div class="lfloat a">${ico('shield')}<span><b>ID and reference checked</b><small>by the Askolar team</small></span></div>` }) +
@@ -129,7 +129,7 @@ STEM.pages.push({
           ${(t.grades || []).length ? `<div><span>Grades</span><p>${E(t.grades.join(', '))}</p></div>` : ''}
           <div><span>How</span><p>${E(modes(t))}</p></div>
           ${(t.languages || []).length ? `<div><span>Languages</span><p>${E(t.languages.join(', '))}</p></div>` : ''}
-          ${t.hour_rate != null || t.rate_note ? `<div><span>Price</span><p>${t.hour_rate != null ? `<b>${Number(t.hour_rate).toLocaleString()} birr per hour</b><br>` : ''}${E(t.rate_note || '')}<br><small class="muted">Agreed with the tutor. Askolar takes no payments.</small></p></div>` : ''}
+          ${t.hour_rate != null || t.rate_note ? `<div><span>Price</span><p>${t.hour_rate == null ? '' : +t.hour_rate === 0 ? '<b>Free</b><br>' : `<b>${Number(t.hour_rate).toLocaleString()} birr per hour</b><br>`}${E(t.rate_note || '')}<br><small class="muted">Agreed with the tutor. Askolar takes no payments.</small></p></div>` : ''}
           ${hasAv ? `<div><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;

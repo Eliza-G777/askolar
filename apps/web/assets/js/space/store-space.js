@@ -342,7 +342,8 @@ const demo = s => {
     nextUp: (limit = 6) => run(() => { const u = me(); if (!u) return []; const d = db(), now = Date.now(), today = new Date(); today.setHours(0, 0, 0, 0);
       const ymd = x => { const t = new Date(x); return isNaN(t) ? null : `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
       const out = [], mySch = schoolOf(u), course = id => (d.courses || []).find(c => c.id === id);
-      const visible = c => !!c && c.published && (c.tutor_id ? (d.course_members || []).some(m => m.course_id === c.id && m.user_id === u.id && m.status === 'active') : (!c.school_id || c.school_id === mySch));
+      const inSec = c => { const s = (d.course_sections || []).filter(x => x.course_id === c.id).map(x => x.section_id); return !s.length || (d.section_members || []).some(m => m.user_id === u.id && s.includes(m.section_id)); };
+      const visible = c => !!c && c.published && (c.tutor_id ? (d.course_members || []).some(m => m.course_id === c.id && m.user_id === u.id && m.status === 'active') : (!c.school_id || c.school_id === mySch) && inSec(c));
       if (u.role === 'student') {
         (d.assignments || []).forEach(a => { const c = course(a.course_id); if (!visible(c) || !a.published || !a.due_date) return;
           const end = Date.parse(a.due_date + 'T23:59:59'); if (!(end >= +today - 14 * 864e5) || (d.submissions || []).some(x => x.assignment_id === a.id && x.user_id === u.id)) return;

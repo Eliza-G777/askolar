@@ -676,6 +676,7 @@ body.searching{overflow:hidden}
 .upl{cursor:pointer}
 .sticky-save{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:14px;align-items:center;gap:12px}
 .sticky-save .formmsg{margin:0}
+@media(max-width:760px){body:has(.tabbar) .sticky-save{bottom:calc(60px + env(safe-area-inset-bottom))}.sticky-save .btn{min-height:44px}}
 .fhelp{font-size:13px;color:var(--mut);margin:-4px 0 8px}.fhelp summary{cursor:pointer;font-weight:600}.fhelp ul{margin:6px 0 0;padding-left:18px}
 .slugf{display:flex;align-items:center;gap:4px}.slugf small{color:var(--mut);white-space:nowrap;font-weight:400}
 .prows .rside{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1067,7 +1068,7 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .ctabs.small button{padding:5px 11px;font-size:.85rem}
 .cchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .cchips button{padding:5px 11px;border-radius:999px;border:1px dashed var(--line2);background:none;color:var(--mut);cursor:pointer;font-size:.85rem}
-.cchips button[aria-pressed=true]{border-style:solid;border-color:#e11d48;color:#e11d48;background:color-mix(in srgb,#e11d48 8%,transparent)}
+.cchips button[aria-pressed=true]{border-style:solid;border-color:var(--ink);color:var(--bg);background:var(--ink)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .kcard{position:relative;display:grid;gap:8px;align-content:start;padding:16px 16px 14px;border-radius:16px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .15s,box-shadow .15s}
 .kcard::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:var(--cc)}
@@ -1247,10 +1248,10 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .tchips{padding:10px 14px 4px;background:light-dark(#f7f7fd,#0e1628)}
 .tchips button{border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line2));color:var(--ac);background:var(--panel);font-weight:600}
 .tchips button:hover{background:color-mix(in srgb,var(--ac) 8%,var(--panel))}
-.tform{align-items:flex-end;background:var(--panel)}
-.tform textarea{border:1px solid var(--line2);border-radius:18px;font-size:15px;background:var(--soft)}
-.tform textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
-.tform .btn{border-radius:999px;background:var(--ac);color:#fff;border-color:var(--ac)}
+.aichat{align-items:flex-end;background:var(--panel)}
+.aichat textarea{border:1px solid var(--line2);border-radius:18px;font-size:15px;background:var(--soft)}
+.aichat textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.aichat .btn{border-radius:999px;background:var(--ac);color:#fff;border-color:var(--ac)}
 @media(min-width:900px){.appmode .tutor{top:calc(var(--hh,64px) + 12px);bottom:12px;height:auto}}
 
 /* ===================== Activities: build and go through ===================== */
@@ -1574,7 +1575,7 @@ header.top{z-index:50}
 .acctdark[aria-checked=true],.nsw[aria-checked=true]{background:var(--ac)}.acctdark[aria-checked=true] i,.nsw[aria-checked=true] i{transform:translateX(20px)}
 [dir=rtl] .acctdark[aria-checked=true] i,[dir=rtl] .nsw[aria-checked=true] i{transform:translateX(-20px)}
 /* notification settings: a row per kind, two switches (in the app, on my phone); the touch area is 44px tall */
-.nsw{border:0;border-radius:99px;background:var(--line);cursor:pointer;padding:0;flex:none}.nsw::after{content:"";position:absolute;inset:-9px -4px}
+.nsw{border:0;border-radius:99px;background:var(--line);cursor:pointer;padding:0;flex:none}.nsw::after,.acctdark::after{content:"";position:absolute;inset:-9px -4px}
 .nsw:disabled{opacity:.55;cursor:wait}.nsw:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
 .nsws{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end}.nswl{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mut);min-height:44px}
 .nset .setrow{min-height:56px}.nmiss{color:var(--bad,#b3261e)}
@@ -1807,3 +1808,5 @@ body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ �
 /* a tutor's course from videos (course-maker.js), and YouTube on a tutor's page */
 .ytshelf{margin:22px 0}.ytshelf h3{display:flex;align-items:center;gap:8px}.tubes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.tubev{display:grid;gap:8px;align-content:start;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}.tubev b{font-weight:600;font-size:15px;line-height:1.35}
 .tubev.on{grid-column:1/-1;cursor:auto}.tubep{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--brand) 12%,var(--panel))}.tubep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tubep i{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(11,27,77,.82);color:#fff;font-style:normal;font-size:18px;padding-inline-start:4px}.tubev:hover .tubep i,.tubev:focus-visible .tubep i{background:#0b1b4d}
+/* fingers need 44px; a mouse keeps the compact sizes */
+@media (pointer:coarse){.chips2 button,.seg button,.acctset .seg button,.langmenu .seg button,.cchips button,.ctabs button,.ctabs.small button,.lhtog{min-height:44px}}

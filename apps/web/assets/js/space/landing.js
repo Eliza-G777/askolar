@@ -32,6 +32,7 @@ const counts = () => { const pub = STEM.state.labs.filter(l => l.published !== f
 // Replace the simple product pages from pages.js with these
 // Studio is now Labs: the old address opens the new one
 STEM.pages.push({ name: 'studio-alias', match: r => r === 'studio' ? {} : null, render() { location.replace('#labs'); } });
+STEM.pages.push({ name: 'compete-alias', match: r => r === 'compete' ? {} : null, render() { location.replace('#competitions'); } });
 const page = (id, render) => {
   const i = STEM.pages.findIndex(x => x.name === 'product-' + id); if (i >= 0) STEM.pages.splice(i, 1);
   STEM.pages.push({ name: 'product-' + id, match: r => r === STEM.productPath(id) ? {} : null, title: () => STEM.products.get(id).name, async render(el) {
