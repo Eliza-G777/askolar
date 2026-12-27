@@ -26,3 +26,7 @@ json.loads(routes)
 dst = ROOT / 'apps' / 'mobile' / 'assets' / 'routes.json'
 dst.write_text(routes if routes.endswith('\n') else routes + '\n', encoding='utf-8', newline='\n')
 print('apps/mobile/assets/routes.json:', len(json.loads(routes)['routes']), 'routes')
+
+# the labs themselves (tools/build_mobile_labs.py)
+import runpy
+runpy.run_path(str(ROOT / 'tools' / 'build_mobile_labs.py'))

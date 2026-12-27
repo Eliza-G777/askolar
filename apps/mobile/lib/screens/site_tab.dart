@@ -117,7 +117,8 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
     if (!mounted) return false;
     if (mayAsk(url, home: AppConfig.siteHost)) return true;
     final now = await _c.currentUrl();
-    if (now == url && mounted) return true;
+    // A page the app wrote itself has no address on Android: the phone calls it about:blank, and no website can get there (pageLink stops it).
+    if ((now == url || now == 'about:blank') && mounted) return true;
     debugPrint('A question was not shown: asked by ${url.split('?').first}, page ${now?.split('?').first}');
     return false;
   }
@@ -205,18 +206,7 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
       case PageFileFailed():
         _say('pageFileFailed');
       case PageHandsFile(:final file):
-        try {
-          final dir = Directory('${(await getTemporaryDirectory()).path}/page-files');
-          if (await dir.exists()) await dir.delete(recursive: true);   // the last one was shared already
-          await dir.create(recursive: true);
-          final f = File('${dir.path}/${file.name}');
-          await f.writeAsBytes(file.bytes);
-          if (!mounted) return;
-          final box = context.findRenderObject();
-          await widget.state.sharer.shareFile(f.path, type: file.type, origin: box is RenderBox && box.hasSize ? box.localToGlobal(Offset.zero) & Size(box.size.width, 1) : null);
-        } catch (_) {
-          _say('pageFileFailed');
-        }
+        await handOverFile(context, widget.state, file);
       case null:
         break;
     }
@@ -296,6 +286,22 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
           FilledButton(onPressed: () { setState(() { _failed = false; _loading = true; }); _load(); }, child: Text(s.t('retry'))),
         ]))),
     ]);
+  }
+}
+
+/// Opens the phone's share sheet for a file a page made: save it, send it or print it.
+Future<void> handOverFile(BuildContext context, AppState state, PageFile file) async {
+  try {
+    final dir = Directory('${(await getTemporaryDirectory()).path}/page-files');
+    if (await dir.exists()) await dir.delete(recursive: true);   // the last one was shared already
+    await dir.create(recursive: true);
+    final f = File('${dir.path}/${file.name}');
+    await f.writeAsBytes(file.bytes);
+    if (!context.mounted) return;
+    final box = context.findRenderObject();
+    await state.sharer.shareFile(f.path, type: file.type, origin: box is RenderBox && box.hasSize ? box.localToGlobal(Offset.zero) & Size(box.size.width, 1) : null);
+  } catch (_) {
+    if (context.mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(persist: false, content: Text(state.t('pageFileFailed'))));
   }
 }
 

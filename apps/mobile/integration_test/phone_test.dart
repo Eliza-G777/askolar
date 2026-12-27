@@ -5,9 +5,12 @@
 import 'dart:io';
 
 import 'package:askolar_mobile/config.dart';
+import 'package:askolar_mobile/i18n.dart';
+import 'package:askolar_mobile/lab_pack.dart';
 import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/page_tools.dart';
 import 'package:askolar_mobile/routes.dart';
+import 'package:askolar_mobile/screens/lab_page.dart';
 import 'package:askolar_mobile/screens/shell.dart' show SiteBack;
 import 'package:askolar_mobile/screens/site_tab.dart';
 import 'package:askolar_mobile/services.dart';
@@ -117,6 +120,22 @@ void main() {
     expect(await read('document.title'), contains('ready'), reason: 'our page is still there');
 
     if (Platform.isAndroid) expect(await Phone.allow(camera: false, microphone: false), isTrue, reason: 'the Android side answers');
+    await t.pumpWidget(const SizedBox());
+    expect(missed, isEmpty);
+  });
+
+  testWidgets('the labs inside the app start, with nothing from the network', (t) async {
+    final s = await state('demo.liya'), pack = LabPack();
+    await pack.open();
+    for (final (id, lang) in [('pendulum-energy', Lang.en), ('dissection-lab', Lang.en), ('cad-studio', Lang.om), ('titration-lab', Lang.am)]) {
+      s.lang = lang;
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(MaterialApp(home: LabPage(key: ValueKey(id), state: s, pack: pack, id: id, title: id)));
+      if (await until(t, 'the lab $id starts', () async => find.byKey(const Key('lab-picture')).evaluate().isNotEmpty)) {
+        for (var n = 0; n < 6; n++) { await t.pump(const Duration(milliseconds: 250)); }
+        await picture(t, 'lab-$id');
+      }
+    }
     await t.pumpWidget(const SizedBox());
     expect(missed, isEmpty);
   });

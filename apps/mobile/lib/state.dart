@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config.dart';
 import 'i18n.dart';
+import 'lab_pack.dart';
 import 'models.dart';
 import 'outbox.dart';
 import 'push.dart';
@@ -33,6 +34,10 @@ class AppState extends ChangeNotifier {
   late ShareTool sharer = PlatformShare();
   /// Alerts on the lock screen; null where there are none (the web preview, no Firebase values, not connected).
   PhoneAlerts? alerts;
+  /// The labs packed inside the app; null where there is no web view to run them (tests, the web preview).
+  LabPack? labPack;
+  /// A student's time in the labs. Nobody else's is kept.
+  late final LabLog labTime = LabLog(_prefs, AppConfig.live ? LiveLabDesk() : DemoLabDesk(), owner: () => user != null && const {'student', 'pending'}.contains(user!.role) ? user : null);
   Lang lang;
   ThemeMode themeMode;
   Profile? user;

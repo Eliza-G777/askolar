@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'lab_pack.dart';
 import 'offline.dart';
 import 'push.dart';
 import 'remote_config.dart';
@@ -39,7 +40,8 @@ Future<void> main() async {
   if (kIsWeb && !AppConfig.live) auth = DemoAuth(prefs);   // the preview: the demo people can sign in
   final state = AppState(auth, prefs);
   state.offlineNow = reading?.offline;
-  reading?.onRead = () => state.outbox.flush();   // the server is answering again: send what waits
+  if (!kIsWeb) await (state.labPack = LabPack()).open();
+  reading?.onRead = () { state.outbox.flush(); state.labTime.flush(); };   // the server is answering again: send what waits
   // The server can end a login by itself. The screens must not carry on as if signed in, nor keep what was read.
   if (AppConfig.live) {
     final ga = Supabase.instance.client.auth;

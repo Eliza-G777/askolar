@@ -2,17 +2,25 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
+import '../lab_pack.dart';
 import '../sims.dart';
 import '../state.dart';
+import 'lab_page.dart';
 import 'sims_more.dart';
 import 'sims_native.dart';
 
 const _subjectColor = {'physics': Color(0xFFC98A1B), 'chemistry': Color(0xFFD0583D), 'biology': Color(0xFF3F9B66), 'math': Color(0xFF3D7DCA)};
 const _subjectIcon = {'physics': Icons.bolt, 'chemistry': Icons.science, 'biology': Icons.eco, 'math': Icons.calculate};
 
-/// Opens a lab: the ones built into the app run here; the others open the website's page, when it can be opened.
+/// Opens a lab. Every lab is packed inside the app ([LabPage]). Where there is no pack (the web preview), eleven have a version written
+/// for the app, and the others open the website's page, when it can be opened.
 void openLab(BuildContext context, AppState state, String id, String title, void Function(String route, String title)? openSite) {
   HapticFeedback.selectionClick();
+  final pack = state.labPack;
+  if (pack != null && pack.has(id)) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LabPage(state: state, pack: pack, id: id, title: title, openSite: openSite)));
+    return;
+  }
   final page = switch (id) {
     'pendulum-energy' => PendulumPage(state: state),
     'projectile-motion' => ProjectilePage(state: state),
@@ -52,6 +60,13 @@ class _LabsTabState extends State<LabsTab> {
   late final Future<List<Sim>> _sims = (widget.load ?? () => rootBundle.loadString('assets/sims.json'))().then(parseSims);
   String _subject = '', _q = '';
   AppState get _s => widget.state;
+  bool _here(Sim x) => x.native || (_s.labPack?.has(x.id) ?? false);
+
+  @override
+  void initState() {
+    super.initState();
+    _s.labTime.refresh();
+  }
 
   void _open(Sim x) => openLab(context, _s, x.id, x.title, widget.openSite);
 
@@ -59,16 +74,23 @@ class _LabsTabState extends State<LabsTab> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     return ListenableBuilder(
-      listenable: _s,
+      listenable: Listenable.merge([_s, _s.labTime]),
       builder: (context, _) => FutureBuilder<List<Sim>>(
         future: _sims,
         builder: (context, snap) {
           final all = snap.data ?? const <Sim>[];
+          final mine = _s.labTime.all, done = all.where((x) => mine[x.id]?.completed ?? false).length;
           final q = _q.trim().toLowerCase();
           final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && (q.isEmpty || '${x.title} ${x.blurb}'.toLowerCase().contains(q))) x]
-            ..sort((a, b) => (a.native ? 0 : 1).compareTo(b.native ? 0 : 1));
+            ..sort((a, b) => (_here(a) ? 0 : 1).compareTo(_here(b) ? 0 : 1));
           return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
             Text(_s.t('labsHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            if (mine.isNotEmpty && all.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Semantics(label: '$done / ${all.length}', child: LinearProgressIndicator(value: done / all.length, minHeight: 8, borderRadius: BorderRadius.circular(8))),
+              const SizedBox(height: 6),
+              Text(_s.t('labsDone').replaceFirst('{n}', '$done').replaceFirst('{all}', '${all.length}'), style: tt.labelMedium),
+            ],
             const SizedBox(height: 12),
             TextField(
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: _s.t('labsSearch'), isDense: true),
@@ -86,7 +108,7 @@ class _LabsTabState extends State<LabsTab> {
             const SizedBox(height: 8),
             if (snap.connectionState != ConnectionState.done) const Loading(),
             if (snap.connectionState == ConnectionState.done && shown.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(_s.t('noMatch'), textAlign: TextAlign.center))),
-            for (final x in shown) _SimCard(state: _s, sim: x, onTap: () => _open(x)),
+            for (final x in shown) _SimCard(state: _s, sim: x, here: _here(x), time: mine[x.id], onTap: () => _open(x)),
             const SizedBox(height: 8),
             OutlinedButton.icon(onPressed: () => widget.openSite('#labs', _s.t('labsTitle')), icon: const Icon(Icons.open_in_new), label: Text(_s.t('labsAllSite'))),
           ]);
@@ -97,9 +119,12 @@ class _LabsTabState extends State<LabsTab> {
 }
 
 class _SimCard extends StatelessWidget {
-  const _SimCard({required this.state, required this.sim, required this.onTap});
+  const _SimCard({required this.state, required this.sim, required this.here, required this.onTap, this.time});
   final AppState state;
   final Sim sim;
+  /// Runs inside the app, with no internet.
+  final bool here;
+  final LabTime? time;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
@@ -128,9 +153,15 @@ class _SimCard extends StatelessWidget {
                 Text(sim.blurb, maxLines: 3, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.35)),
                 const SizedBox(height: 8),
                 Row(children: [
-                  Icon(sim.native ? Icons.offline_bolt_outlined : Icons.open_in_new, size: 16, color: sim.native ? cs.primary : cs.onSurfaceVariant),
+                  Icon(here ? Icons.offline_bolt_outlined : Icons.open_in_new, size: 16, color: here ? cs.primary : cs.onSurfaceVariant),
                   const SizedBox(width: 6),
-                  Flexible(child: Text(state.t(sim.native ? 'labsNative' : 'labsOnSite'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelMedium?.copyWith(color: sim.native ? cs.primary : cs.onSurfaceVariant, fontWeight: FontWeight.w700))),
+                  Flexible(child: Text(state.t(here ? 'labsNative' : 'labsOnSite'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelMedium?.copyWith(color: here ? cs.primary : cs.onSurfaceVariant, fontWeight: FontWeight.w700))),
+                  if (time != null) ...[
+                    const SizedBox(width: 10),
+                    Icon(time!.completed ? Icons.check_circle : Icons.timelapse, size: 16, color: time!.completed ? Colors.green.shade700 : cs.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Flexible(child: Text(state.t(time!.completed ? 'labDone' : 'labStarted'), maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelMedium)),
+                  ],
                 ]),
               ]),
             ),

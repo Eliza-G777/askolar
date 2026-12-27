@@ -1,0 +1,97 @@
+{
+ "advanced-calculus": [
+  "math-advanced-calculus.js"
+ ],
+ "applied-math": [
+  "math-applied.js"
+ ],
+ "balance-equations": [
+  "chemistry-balance.js"
+ ],
+ "breathing-lab": [
+  "biology-breathing.js"
+ ],
+ "cad-studio": [
+  "physics-cad-studio.js"
+ ],
+ "calculus-motion": [
+  "math-calculus.js"
+ ],
+ "calculus-steps": [
+  "math-studio.js",
+  "math-calculus-steps.js"
+ ],
+ "cell-explorer": [
+  "biology-cell-explorer.js"
+ ],
+ "circuit-builder": [
+  "physics-circuit-builder.js"
+ ],
+ "circuit-studio": [
+  "physics-circuit-studio.js"
+ ],
+ "collision-theory": [
+  "chemistry-collision.js"
+ ],
+ "dice-probability": [
+  "math-dice-probability.js"
+ ],
+ "dissection-lab": [
+  "body3d.js",
+  "biology-dissection.js"
+ ],
+ "enzyme-lab": [
+  "biology-enzyme.js"
+ ],
+ "forces-motion": [
+  "physics-forces.js"
+ ],
+ "genetics-lab": [
+  "biology-genetics.js"
+ ],
+ "graph-transformer": [
+  "math-graph-transformer.js"
+ ],
+ "heart-detail": [
+  "biology-heart.js"
+ ],
+ "math-studio": [
+  "math-studio.js"
+ ],
+ "membrane-diffusion": [
+  "biology-membrane-diffusion.js"
+ ],
+ "molecule-studio": [
+  "chemistry-molecule-studio.js"
+ ],
+ "nerve-muscle": [
+  "biology-nerve.js"
+ ],
+ "ohms-law": [
+  "physics-ohms-law.js"
+ ],
+ "optics-bench": [
+  "physics-optics.js"
+ ],
+ "pendulum-energy": [
+  "physics-pendulum.js"
+ ],
+ "ph-scale": [
+  "chemistry-ph-scale.js"
+ ],
+ "predator-prey": [
+  "biology-predator-prey.js"
+ ],
+ "projectile-motion": [
+  "physics-projectile.js"
+ ],
+ "reaction-mixer": [
+  "chemistry-reaction-mixer.js"
+ ],
+ "titration-lab": [
+  "chemistry-titration.js"
+ ],
+ "unit-circle": [
+  "math-unit-circle.js"
+ ]
+}

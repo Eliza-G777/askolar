@@ -1,0 +1,14 @@
+/* A lab inside the app: the app has its own bar at the top, so the website's bar, the page around the lab and links to other pages go. */
+html, body.inapp { height: 100%; margin: 0; overscroll-behavior: none; }
+body.inapp { padding: 0; -webkit-tap-highlight-color: transparent; }
+body.inapp .focusbar, body.inapp .subhead, body.inapp .askBtn, body.inapp .rsum, body.inapp .focusBtn, body.inapp .lreport { display: none !important; }
+body.inapp.labfocus .sims { padding-top: 8px; }
+body.inapp article.sim.staged.focused { inset: 0 0 0 auto; }
+body.inapp .staged .fstage, body.inapp .staged .labpen { top: 0; }
+body.inapp .staged .labpen { height: calc(100dvh - 56px); }
+@media (max-width: 700px) {
+  body.inapp article.sim.staged.focused { inset: calc(56px + var(--fh)) 0 0 0; }
+  body.inapp.labpic article.sim.staged.focused { inset: 60vh 0 0 0; }
+  body.inapp .staged .labpen { height: var(--fh); }
+  body.inapp .staged .labtools { top: var(--fh); }
+}
