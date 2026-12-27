@@ -243,6 +243,14 @@ class _TeacherTabState extends State<TeacherTab> {
                 const SizedBox(height: 10),
                 SizedBox(width: double.infinity, child: FilledButton.tonalIcon(key: const Key('take-attendance'), onPressed: _takeRoll, icon: const Icon(Icons.checklist), label: Text(s.t('takeRoll')))),
               ],
+              if (widget.openSite != null) ...[
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(key: const Key('teach-exams'), onPressed: () => widget.openSite!('#exams', s.t('dkExams')), icon: const Icon(Icons.quiz_outlined), label: Text(s.t('dkExams')))),
+                  const SizedBox(width: 10),
+                  Expanded(child: OutlinedButton.icon(key: const Key('teach-students'), onPressed: () => widget.openSite!('#students', s.t('dkStudents')), icon: const Icon(Icons.groups_outlined), label: Text(s.t('dkStudents')))),
+                ]),
+              ],
               ...waiting,
               _Title(s.t('myClasses')),
               if (widget.classes != null) Padding(

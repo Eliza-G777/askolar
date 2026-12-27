@@ -8,6 +8,7 @@ import '../brand.dart';
 import '../classroom.dart' show classroom;
 import '../config.dart';
 import '../earnings.dart';
+import '../exam_desk.dart';
 import '../explore_data.dart';
 import '../handoff.dart';
 import '../portfolio.dart';
@@ -16,6 +17,7 @@ import '../routes.dart';
 import '../share.dart';
 import '../services.dart';
 import '../state.dart';
+import '../student_desk.dart';
 import '../tutor_courses.dart';
 import 'account.dart';
 import 'books.dart';
@@ -33,6 +35,7 @@ import 'levels.dart';
 import 'schools.dart';
 import 'teaching_courses.dart';
 import 'earnings.dart';
+import 'exam_desk.dart';
 import 'explore.dart';
 import 'notices.dart';
 import 'portfolio.dart';
@@ -46,6 +49,7 @@ import 'record_lesson.dart';
 import 'roll.dart';
 import 'schedule.dart';
 import 'search.dart';
+import 'student_desk.dart';
 import 'teacher.dart';
 import 'waiting.dart';
 import 'tutor_courses.dart';
@@ -470,6 +474,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'learn' when widget.state.user?.role == 'student' && RegExp(r'^my/(home/)?family').hasMatch(l.route):
         // on a student's own account this page is the code that links a parent
         showCodeFor(context, _school, widget.state.user!.id, widget.state.user!.fullName);
+      case 'learn' when l.view == 'exams' && writesExams(widget.state.user):
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ExamDeskPage(doors: _examDoors)));
       case 'learn':
         toRoot();
         // A parent's or a teacher's own place stands where Learn would be.
@@ -596,9 +602,23 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'compete': _openCompete(tab: l.args['tab']);
       case 'competition': _openCompete(id: l.args['id']);
       case 'notifications': _openNotices();
+      case 'exam-edit' || 'exam-results' || 'students' || 'student':
+        // Teachers have these in the app. The Askolar team works on every school at once, on the website.
+        if (!writesExams(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('dkExams') : title);
+        final id = l.args['id'] ?? '';
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => switch (l.app) {
+              'exam-edit' => ExamEditPage(doors: _examDoors, id: id == 'new' ? '' : id),
+              'exam-results' => ExamResultsPage(doors: _examDoors, id: id),
+              'student' => _studentPage(id),
+              _ => StudentsPage(state: widget.state, desk: studentDesk(), openResults: _examDoors.results),
+            }));
       default: _openPage(l.hash, title.isEmpty ? l.route : title);
     }
   }
+
+  late final ExamDoors _examDoors = ExamDoors(state: widget.state, desk: examDesk(), classroom: classroom(() => widget.state.user),
+      openStudent: (c, id) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => _studentPage(id))));
+  Widget _studentPage(String id) => StudentPage(state: widget.state, desk: studentDesk(), id: id, openResults: _examDoors.results);
 
   /// Back goes: back inside a website page, then to Home, then out of the app.
   Future<void> _onBack() async {
@@ -622,7 +642,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return SchoolTab(state: s, live: _liveFamily, demo: _demoFamily, openSite: _openPage, openLink: _openLink);
       case BarKind.classes:
-        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, classes: _classes, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, classes: _classes, openSite: _openLink, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.marking:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openLink, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });

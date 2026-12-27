@@ -1,3 +1,5 @@
+import 'words_desk.dart';
+
 /// English, Amharic and Afaan Oromoo. Amharic and Afaan Oromoo strings need a native-reader review before release.
 enum Lang { en, am, om }
 
@@ -1622,6 +1624,7 @@ const Map<String, Map<Lang, String>> _t = {
   'reDeleteAsk': {Lang.en: 'The video is deleted for good.', Lang.am: 'ቪዲዮው ለዘለቄታው ይሰረዛል።', Lang.om: 'Viidiyoon kun yeroo hundaaf haqama.'},
   'reDeleted': {Lang.en: 'Deleted', Lang.am: 'ተሰርዟል', Lang.om: 'Haqameera'},
   'reDemo': {Lang.en: 'In the sample version there is no real video.', Lang.am: 'በናሙና ስሪቱ እውነተኛ ቪዲዮ የለም።', Lang.om: 'Fakkeenya kana keessatti viidiyoon dhugaa hin jiru.'},
+  ...deskWords,
 };
 
 /// Looks up a phrase; falls back to English, then to the key, so a missing translation never crashes.
