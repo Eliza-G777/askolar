@@ -1075,7 +1075,7 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .rreasons{display:grid;gap:6px}.rreasons label{display:flex;gap:8px;align-items:center;font-weight:400}
 .phero + .band[style*="padding-top:0"]{padding-top:clamp(28px,4vw,64px)!important}
 ol.steps{list-style:decimal}ol.steps li::marker{color:var(--mut);font-weight:600}
-html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am]{display:none}
+html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am],html[lang=am] .lkicker .lam{display:none}
 /* photos of paper work */
 .photorow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.photorow:empty{display:none}
 .shot{position:relative;display:block;width:96px;height:96px}.shot img{width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--card);cursor:zoom-in;font-size:11px}
