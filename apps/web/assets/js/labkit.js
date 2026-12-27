@@ -85,7 +85,7 @@ K.put = (el, cls, v) => { const i = $('.' + cls, el), was = i.value; i.value = v
 K.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.head.insertAdjacentHTML('beforeend', '<style>.grabtip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:7px 11px;border-radius:9px;background:#14233a;color:#fff;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px rgba(10,20,40,.25)}</style>');
 K.grab = (cv, can, tip = 'Drag this') => {
-  const at = {}; let held = null, over = null, used = false, off = [0, 0], t = 0, put = '';
+  const at = {}; let held = null, over = null, used = false, off = [0, 0], t = 0, put = '', half = 62;
   const note = document.createElement('span'); note.className = 'grabtip'; note.setAttribute('aria-hidden', 'true'); note.textContent = tip; note.hidden = true; cv.after(note);
   cv.style.touchAction = 'pan-y';
   const where = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -120,8 +120,8 @@ K.grab = (cv, can, tip = 'Drag this') => {
         c.save(); c.setLineDash([]); c.globalAlpha = 1; [[5, 'rgba(255,255,255,.8)'], [2.5, '#1f5fd0']].forEach(([wd, col]) => { c.lineWidth = wd; c.strokeStyle = col; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.stroke(); }); c.restore();
       }
       if (used) return; const p = tx != null ? { x: tx, y: ty, r: 0 } : at[Object.keys(at)[0]]; if (!p) { note.hidden = true; put = ''; return; }
-      const w = cv.clientWidth, up = p.y - p.r > 60, to = `translate(${Math.round(Math.max(62, Math.min(w - 62, p.x)))}px,${Math.round(up ? p.y - p.r - 16 : p.y + p.r + 16)}px) translate(-50%,${up ? '-100%' : '0'})`;
-      if (to !== put) { note.style.transform = put = to; note.hidden = false; }
+      const w = cv.clientWidth, up = p.y - p.r > 60, to = `translate(${Math.round(Math.max(half, Math.min(w - half, p.x)))}px,${Math.round(up ? p.y - p.r - 16 : p.y + p.r + 16)}px) translate(-50%,${up ? '-100%' : '0'})`;
+      if (to !== put) { note.style.transform = put = to; note.hidden = false; half = Math.max(62, note.offsetWidth / 2 + 8); }
     }
   };
 };
