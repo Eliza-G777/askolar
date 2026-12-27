@@ -70,7 +70,7 @@ export interface Tables {
   lesson_progress: { user_id: string; lesson_id: string; course_id: string; completed_at: string };
   lesson_rooms: { lesson_id: string; course_id: string; room: string; started_at: string; started_by: string | null; ended_at: string | null };
   lessons: { id: string; course_id: string; position: number; title: string; body: string; video_url: string; resources: string; lab_id: string; exam_id: string | null; minutes: number; unit_id: string | null; kind: string; slides_url: string; slides: string; transcript: string; takeaways: string; scheduled_at: string | null; release_at: string | null; lecturer_id: string | null; room: string; free_preview: boolean };
-  library_books: { id: string; country: string; kind: string; subject: string; grade: string; title: string; lang: string; source: string; url: string | null; how: string; checked: string | null; note: string; position: number; published: boolean; created_at: string; added_by: string | null; status: string; file_path: string; review_note: string; created_day: string };
+  library_books: { id: string; country: string; kind: string; subject: string; grade: string; title: string; lang: string; source: string; url: string | null; how: string; checked: string | null; note: string; position: number; published: boolean; created_at: string; added_by: string | null; status: string; file_path: string; review_note: string; created_day: string; read_url: string };
   memberships: { id: string; user_id: string; school_id: string | null; role: string; status: string; source: string; created_by: string | null; created_at: string; updated_at: string };
   news: { id: string; date: string; tag: string; title: string; body: string; link: string; link_text: string; created_by: string | null; created_at: string; school_id: string | null };
   notice_reads: { news_id: string; user_id: string; read_at: string };
@@ -257,6 +257,7 @@ export interface FunctionArgs {
   library_can_share: Record<string, never>;
   library_review: { p_id: string; p_approve: boolean; p_note?: string };
   library_search: { p_q?: string };
+  library_set_reader: { p_id: string; p_url: string; p_rights: boolean };
   library_submit: { p_title: string; p_kind: string; p_subject: string; p_grade: string; p_url: string; p_file_path: string; p_note: string; p_rights: boolean };
   library_unshare: { p_id: string };
   linked_child_name: { p_child: string };

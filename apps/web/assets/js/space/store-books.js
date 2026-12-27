@@ -5,7 +5,9 @@
 (() => {
 const builtin = () => (STEM.BOOKS || []).map(b => ({ ...b, status: 'approved' }));
 const SHARE_ROLES = ['teacher', 'educator', 'tutor', 'admin'], KINDS = ['textbook', 'teacher_guide', 'exam', 'guide'], MAX = 20 * 1024 * 1024;
-const need = e => { const m = String((e && e.message) || e); return /library_submit|library_review|library_unshare|schema cache|PGRST202|library-files|Bucket not found/i.test(m) ? new Error('Sharing books needs the latest database update. Ask the site admin to run the newest migrations.') : e; };
+// the PDF address an Askolar admin gives a book, so it opens in the reader (migration 20270121120000)
+const readerLink = (url, rights) => { const v = String(url || '').trim(); if (v && rights !== true) throw new Error('Confirm that Askolar may show this PDF'); if (v && (!/^https:\/\/\S+$/.test(v) || v.length > 500)) throw new Error('The link must start with https://'); return v; };
+const need = e => { const m = String((e && e.message) || e); return /library_set_reader|library_submit|library_review|library_unshare|schema cache|PGRST202|library-files|Bucket not found/i.test(m) ? new Error('This part of the library needs the latest database update. Ask the site admin to run the newest migrations.') : e; };
 // checks shared by both modes (the database repeats them)
 const check = (f, role, rights) => {
   if (!SHARE_ROLES.includes(role)) throw new Error('Only teachers and tutors can share a book');
@@ -37,13 +39,15 @@ const live = s => ({
   },
   async reviewBook(id, approve, note = '') { try { await s._space.rpc('library_review', { p_id: id, p_approve: !!approve, p_note: note }); } catch (e) { throw need(e); } },
   async unshareBook(id) { try { await s._space.rpc('library_unshare', { p_id: id }); } catch (e) { throw need(e); } },
+  async setBookReader(id, url, rights) { const v = readerLink(url, rights); try { await s._space.rpc('library_set_reader', { p_id: id, p_url: v, p_rights: rights === true }); } catch (e) { throw need(e); } },
   async bookFileUrl(b) { const r = await s._space.sb().storage.from('library-files').createSignedUrl(b.file_path, 3600); if (r.error) throw r.error; return r.data.signedUrl; }
 });
 /* @demo-only const demo = () => ({}); */
 const demo = s => {
   const { db, me, save, uid, nowISO } = s._space, shared = () => (db().library_shared = db().library_shared || []);
   return {
-    async listBooks() { const u = me(); return [...builtin(), ...shared().filter(b => (b.published && b.status === 'approved') || (u && (b.added_by === u.id || u.role === 'admin')))].map(b => ({ ...b })); },
+    async listBooks() { const u = me(); return [...builtin(), ...shared().filter(b => (b.published && b.status === 'approved') || (u && (b.added_by === u.id || u.role === 'admin')))].map(b => ({ ...b, read_url: (db().library_links || {})[b.id] || b.read_url || '' })); },
+    async setBookReader(id, url, rights) { const u = me(); if (!u || u.role !== 'admin') throw new Error('Only the Askolar team can set the PDF of a book'); const v = readerLink(url, rights); (db().library_links = db().library_links || {})[id] = v; save(); },
     canShare: () => SHARE_ROLES.includes((me() || {}).role),
     async shareBook(f, rights) {
       const u = me(); const v = check(f, u && u.role, rights);
