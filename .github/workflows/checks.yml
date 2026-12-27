@@ -81,6 +81,8 @@ jobs:
         run: node tests/tools/report_test.mjs
       - name: Preview cards for shared links
         run: node tests/tools/card_test.mjs
+      - name: What the website tells phones about the app (alert settings, link files)
+        run: node tests/tools/phone_app_test.mjs
       - name: Push sender rules (which links travel, what each Firebase answer means)
         run: node tests/tools/push_test.mjs && node tests/tools/telegram_test.mjs
       - name: The book reader (paragraphs, main points, the PDF relay) and its AI help
