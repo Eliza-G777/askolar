@@ -6,8 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The public settings the website publishes at /api/config (the anon key is public by design: row-level security protects the data).
 /// Only a Supabase project address (`https://<ref>.supabase.co`) is accepted, so a wrong or tampered answer cannot point the app anywhere else.
 class RemoteConfig {
-  const RemoteConfig({required this.supabaseUrl, required this.supabaseAnonKey, required this.loginDomain});
+  const RemoteConfig({required this.supabaseUrl, required this.supabaseAnonKey, required this.loginDomain, this.push = ''});
   final String supabaseUrl, supabaseAnonKey, loginDomain;
+
+  /// The public Firebase values for phone alerts, as JSON text; empty while the website publishes none. push.dart checks every one of them.
+  final String push;
 
   static final _project = RegExp(r'^https://[a-z0-9-]+\.supabase\.co$');
   static final _domain = RegExp(r'^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$', caseSensitive: false);
@@ -22,13 +25,14 @@ class RemoteConfig {
       if (!_project.hasMatch(url)) return null;
       if (key.isEmpty || key.length > 1200 || RegExp(r'\s').hasMatch(key)) return null;
       if (!_domain.hasMatch(domain)) return null;
-      return RemoteConfig(supabaseUrl: url, supabaseAnonKey: key, loginDomain: domain);
+      final push = j['push'] is Map ? jsonEncode(j['push']) : '';
+      return RemoteConfig(supabaseUrl: url, supabaseAnonKey: key, loginDomain: domain, push: push.length > 2000 ? '' : push);
     } catch (_) {
       return null;
     }
   }
 
-  String toJson() => jsonEncode({'supabaseUrl': supabaseUrl, 'supabaseAnonKey': supabaseAnonKey, 'loginDomain': loginDomain});
+  String toJson() => jsonEncode({'supabaseUrl': supabaseUrl, 'supabaseAnonKey': supabaseAnonKey, 'loginDomain': loginDomain, if (push.isNotEmpty) 'push': jsonDecode(push)});
 }
 
 typedef ConfigFetch = Future<String> Function(Uri url);

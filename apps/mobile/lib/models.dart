@@ -53,16 +53,22 @@ class Profile {
 
 class Book {
   const Book({required this.id, required this.kind, required this.subject, required this.grade, required this.title, required this.url,
-      this.note = '', this.country = 'ET', this.how = '', this.source = ''});
+      this.note = '', this.country = 'ET', this.how = '', this.source = '', this.readUrl = '', this.filePath = ''});
   final String id, kind, subject, grade, title, url, note, country, how, source;
+  /// The book's PDF for our reader: an address, or a file in our own storage. Both are empty for a book that is only a link.
+  final String readUrl, filePath;
 
   factory Book.fromJson(Map<String, dynamic> j) => Book(
         id: '${j['id']}', kind: '${j['kind'] ?? 'guide'}', subject: '${j['subject'] ?? 'all'}', grade: '${j['grade'] ?? 'all'}',
         title: '${j['title'] ?? ''}', url: '${j['url'] ?? ''}', note: '${j['note'] ?? ''}', country: '${j['country'] ?? 'ET'}',
-        how: '${j['how'] ?? ''}', source: '${j['source'] ?? ''}');
+        how: '${j['how'] ?? ''}', source: '${j['source'] ?? ''}', readUrl: '${j['read_url'] ?? ''}', filePath: '${j['file_path'] ?? ''}');
 
   /// Only https links are ever opened.
   bool get openable => url.startsWith('https://');
+
+  /// The book opens in Askolar's own reader, by the website's rule (assets/js/space/reader.js, linkOf).
+  bool get readable => RegExp(r'^[a-z0-9-]{1,80}$').hasMatch(id) && (filePath.isNotEmpty || readUrl.startsWith('https://') || (openable && RegExp(r'\.pdf($|[?#])', caseSensitive: false).hasMatch(url)));
+  String get readRoute => '#read/$id';
   int get gradeNo => int.tryParse(grade.split('-').first) ?? 99;
 }
 
@@ -86,7 +92,7 @@ List<Book> filterBooks(List<Book> all, {String country = 'ET', String kind = '',
       (subject.isEmpty || b.subject == subject || b.subject == 'all') &&
       gradeFits(b.grade, grade) &&
       (q.isEmpty || '${b.title} ${b.note}'.toLowerCase().contains(q)) &&
-      b.openable).toList();
+      (b.openable || b.readable)).toList();
   int subj(Book b) { final i = subjectOrder.indexOf(b.subject); return i < 0 ? 99 : i; }
   out.sort((a, b) => subj(a) != subj(b) ? subj(a).compareTo(subj(b)) : a.gradeNo.compareTo(b.gradeNo));
   return out;

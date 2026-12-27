@@ -12,6 +12,8 @@ class AppConfig {
   static String supabaseAnonKey = const String.fromEnvironment('SUPABASE_ANON_KEY');
   /// Usernames become name@LOGIN_DOMAIN, the same rule as the website (same value as LOGIN_DOMAIN in Netlify).
   static String loginDomain = const String.fromEnvironment('LOGIN_DOMAIN');
+  /// Firebase's public values for phone alerts (JSON text), empty for none: see push.dart and docs/mobile-release.md.
+  static String push = const String.fromEnvironment('FIREBASE_APP');
   static const siteUrl = String.fromEnvironment('SITE_URL', defaultValue: 'https://askolar.netlify.app');
   static const useRemoteConfig = bool.fromEnvironment('REMOTE_CONFIG', defaultValue: true);
   static bool get live => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
@@ -19,9 +21,10 @@ class AppConfig {
   static String get siteHost => Uri.parse(siteUrl).host;
 
   /// Takes the settings the website published (see remote_config.dart).
-  static void apply({required String url, required String anonKey, required String domain}) {
+  static void apply({required String url, required String anonKey, required String domain, String pushKeys = ''}) {
     supabaseUrl = url;
     supabaseAnonKey = anonKey;
     loginDomain = domain;
+    if (pushKeys.isNotEmpty) push = pushKeys;
   }
 }

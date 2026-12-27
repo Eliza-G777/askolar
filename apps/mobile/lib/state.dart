@@ -6,6 +6,7 @@ import 'config.dart';
 import 'i18n.dart';
 import 'models.dart';
 import 'outbox.dart';
+import 'push.dart';
 import 'services.dart';
 import 'share.dart';
 
@@ -30,6 +31,8 @@ class AppState extends ChangeNotifier {
   late NextUpSource nextUp = AppConfig.live ? LiveNextUp() : DemoNextUp();
   late SearchSource search = AppConfig.live ? LiveSearch() : DemoSearch();
   late ShareTool sharer = PlatformShare();
+  /// Alerts on the lock screen; null where there are none (the web preview, no Firebase values, not connected).
+  PhoneAlerts? alerts;
   Lang lang;
   ThemeMode themeMode;
   Profile? user;
@@ -112,6 +115,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     if (user != null) await _remember(user!);
     syncLanguage();
+    if (user != null) alerts?.signedIn(user!.id).catchError((_) {});
   }
 
   /// Set by the app to clear the login the website pages hold (see handoff.dart); null where there are no web pages (tests, the web preview).
@@ -121,6 +125,9 @@ class AppState extends ChangeNotifier {
   ValueListenable<bool>? offlineNow;
 
   Future<void> signOut() async {
+    try {
+      await alerts?.signingOut();   // first: only the signed-in person may take this phone's address off the server
+    } catch (_) {}
     try {
       await auth.signOut();
     } catch (_) {}   // with no network the server cannot be told; the phone is signed out all the same

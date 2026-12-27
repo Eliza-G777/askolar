@@ -127,6 +127,13 @@ class FakeSharer implements ShareTool {
     if (fail) throw StateError('no share sheet');
     shared.add(text);
   }
+
+  final files = <String>[];
+  @override
+  Future<void> shareFile(String path, {required String type, Rect? origin}) async {
+    if (fail) throw StateError('no share sheet');
+    files.add('$path|$type|${File(path).lengthSync()}');
+  }
 }
 
 /// A family source with a single linked child (the child page then has nothing to switch to).

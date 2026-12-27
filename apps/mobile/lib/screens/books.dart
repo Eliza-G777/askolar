@@ -21,10 +21,12 @@ String gradeText(AppState s, String g) {
 }
 
 class BooksTab extends StatefulWidget {
-  const BooksTab({super.key, required this.state, required this.source, this.open = openBook});
+  const BooksTab({super.key, required this.state, required this.source, this.open = openBook, this.read});
   final AppState state;
   final BookSource source;
   final Future<bool> Function(Book) open;
+  /// Opens a book in Askolar's reader, inside the app. Without it every book opens outside.
+  final void Function(String route, String title)? read;
   @override
   State<BooksTab> createState() => _BooksTabState();
 }
@@ -57,6 +59,7 @@ class _BooksTabState extends State<BooksTab> {
 
   Future<void> _open(Book b) async {
     HapticFeedback.selectionClick();
+    if (b.readable && widget.read != null) return widget.read!(b.readRoute, b.title);
     var ok = false;
     try { ok = await widget.open(b); } catch (_) { ok = false; }
     if (!ok && mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(widget.state.t('cannotOpen'))));
@@ -140,7 +143,7 @@ class _BooksTabState extends State<BooksTab> {
                   ]),
                 ),
                 // The whole list is built at once (about 70 cards), so "jump to a shelf" always has somewhere to scroll to.
-                for (final b in e.value) _BookTile(book: b, state: s, open: _open),
+                for (final b in e.value) _BookTile(book: b, state: s, open: _open, here: b.readable && widget.read != null),
               ],
               const SizedBox(height: 88),
             ])),
@@ -222,10 +225,11 @@ class _Cover extends StatelessWidget {
 }
 
 class _BookTile extends StatelessWidget {
-  const _BookTile({required this.book, required this.state, required this.open});
+  const _BookTile({required this.book, required this.state, required this.open, required this.here});
   final Book book;
   final AppState state;
   final Future<void> Function(Book) open;
+  final bool here;
   @override
   Widget build(BuildContext context) {
     final c = _spine[book.subject] ?? const Color(0xFF7A8A7F), saved = state.isSaved(book.id);
@@ -249,6 +253,11 @@ class _BookTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(book.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                     if (book.source.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(book.source, style: Theme.of(context).textTheme.bodySmall)),
+                    if (here) Padding(padding: const EdgeInsets.only(top: 6), child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.auto_stories, size: 16, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(state.t('readHere'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700))),
+                    ])),
                   ]),
                 ),
               ),
@@ -258,7 +267,7 @@ class _BookTile extends StatelessWidget {
                   icon: AnimatedSwitcher(duration: const Duration(milliseconds: 160), child: Icon(saved ? Icons.bookmark : Icons.bookmark_border, key: ValueKey(saved), color: saved ? Theme.of(context).colorScheme.tertiary : null)),
                   onPressed: () { HapticFeedback.selectionClick(); state.toggleSaved(book.id); },
                 ),
-                Semantics(label: '${state.t('openSite')}: ${book.title}', button: true, child: const Padding(padding: EdgeInsets.only(bottom: 8), child: Icon(Icons.open_in_new, size: 20))),
+                Semantics(label: '${state.t(here ? 'readHere' : 'openSite')}: ${book.title}', button: true, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Icon(here ? Icons.chevron_right : Icons.open_in_new, size: here ? 24 : 20))),
               ]),
               const SizedBox(width: 6),
             ]),

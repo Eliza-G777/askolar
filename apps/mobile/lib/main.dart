@@ -1,5 +1,5 @@
 import 'package:app_links/app_links.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
 import 'offline.dart';
+import 'push.dart';
 import 'remote_config.dart';
 import 'routes.dart';
 import 'screens/shell.dart';
@@ -24,7 +25,7 @@ Future<void> main() async {
   // Not on the web preview, which stays on sample data.
   if (!AppConfig.live && !kIsWeb && AppConfig.useRemoteConfig) {
     final rc = await loadRemoteConfig(prefs, siteUrl: AppConfig.siteUrl);
-    if (rc != null) AppConfig.apply(url: rc.supabaseUrl, anonKey: rc.supabaseAnonKey, domain: rc.loginDomain);
+    if (rc != null) AppConfig.apply(url: rc.supabaseUrl, anonKey: rc.supabaseAnonKey, domain: rc.loginDomain, pushKeys: rc.push);
   }
   // The phone keeps the last answer to each read, for when there is no network. A web page has no folder to keep them in.
   OfflineClient? reading;
@@ -51,6 +52,11 @@ Future<void> main() async {
       await reading?.forget();   // nothing of the last person stays on the phone
       await clearSitePageLogin();
     };
+  }
+  // Alerts on the phone, only when the website publishes the Firebase values for this kind of phone. Not waited for: the app opens without it.
+  final phone = !kIsWeb && AppConfig.live ? PushKeys.fromText(AppConfig.push, ios: defaultTargetPlatform == TargetPlatform.iOS) : null;
+  if (phone != null) {
+    state.alerts = PhoneAlerts(prefs, FirebaseLine(phone), LivePushDesk())..start(state.user?.id);
   }
   // Web preview only, and only when the app is not connected (so there is no real data): ?as=parent or ?as=teacher open straight as that person.
   final as = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['as'] : null;

@@ -180,8 +180,9 @@ class LiveBooks implements BookSource {
   Future<List<Book>> load() async {
     if (!AppConfig.live) return fallback.load();
     try {
-      final rows = await Supabase.instance.client.from('library_books').select('id,kind,subject,grade,title,url,note,country,how,source').eq('published', true).eq('status', 'approved');
-      final live = [for (final r in rows) Book.fromJson(r)].where((b) => b.openable).toList();
+      // every column, as the website asks: the ones for the reader (read_url) are there only after migration 20270121120000
+      final rows = await Supabase.instance.client.from('library_books').select().eq('published', true).eq('status', 'approved');
+      final live = [for (final r in rows) Book.fromJson(r)].where((b) => b.openable || b.readable).toList();
       return live.isEmpty ? await fallback.load() : live;
     } catch (_) {
       return fallback.load();

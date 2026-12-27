@@ -7,6 +7,7 @@ import '../bar.dart';
 import '../brand.dart';
 import '../config.dart';
 import '../handoff.dart';
+import '../push.dart';
 import '../routes.dart';
 import '../share.dart';
 import '../services.dart';
@@ -114,6 +115,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) widget.state.outbox.flush(); });
     _loadBadges();
     _links = widget.linkStream?.listen((u) => _openLink(u.toString()), onError: (_) {});
+    // A tapped alert opens its page; one that comes while the app is open is shown here when the phone does not show it itself.
+    _alerts = widget.state.alerts;
+    _alerts?.link.addListener(_onAlertTap);
+    _alerts?.latest.addListener(_onAlert);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onAlertTap());
     final first = widget.initialLink;
     if (first != null) {
       first().then((u) {
@@ -122,9 +128,30 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     }
   }
 
+  PhoneAlerts? _alerts;
+
+  void _onAlertTap() {
+    final l = _alerts?.link.value;
+    if (l == null || !mounted) return;
+    _alerts!.link.value = null;
+    _openLink(l);
+  }
+
+  void _onAlert() {
+    final n = _alerts?.latest.value;
+    if (n == null || !mounted || n.shownByPhone || n.title.isEmpty) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      persist: false,   // it goes away by itself: the bell keeps it
+      content: Text(n.title),
+      action: n.link.isEmpty ? null : SnackBarAction(label: widget.state.t('openSite'), onPressed: () { if (mounted) _openLink(n.link, n.title); }),
+    ));
+  }
+
   @override
   void dispose() {
     widget.state.removeListener(_onState);
+    _alerts?.link.removeListener(_onAlertTap);
+    _alerts?.latest.removeListener(_onAlert);
     WidgetsBinding.instance.removeObserver(this);
     _links?.cancel();
     _learnRequests.dispose();
@@ -232,7 +259,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 
   Widget get _labsTab => LabsTab(state: widget.state, openSite: _openPage, load: widget.loadSims);
-  Widget get _booksTab => BooksTab(state: widget.state, source: widget.books);
+  Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
         labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees());

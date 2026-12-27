@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import '../models.dart';
+import '../push.dart' show AlertState;
 import '../state.dart';
+import 'alerts_card.dart';
 import 'notices.dart' show whoFor;
 
 /// Which notifications the person gets: for each kind (school, tutors, competitions, family) one switch for the app and one for the phone.
-/// Account, payment and safety messages always arrive, as the website says. Phone alerts are only saved for now; they start when push is switched on.
+/// Account, payment and safety messages always arrive, as the website says. Alerts on this phone are turned on or off in the card at the top;
+/// where they cannot work yet the choices are saved all the same.
 class NotifySettingsPage extends StatefulWidget {
   const NotifySettingsPage({super.key, required this.state});
   final AppState state;
@@ -56,6 +59,7 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
                   if (snap.hasError) return Center(child: Text(s.t('loadError')));
                   final prefs = _cur ??= snap.data!;
                   return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+                    AlertsCard(state: s),
                     if (prefs.missing) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(s.t('notifMissing'), style: tt.bodyMedium?.copyWith(color: cs.error))),
                     for (final g in notifyGroups)
                       Card(
@@ -85,8 +89,10 @@ class _NotifySettingsPageState extends State<NotifySettingsPage> {
                       ),
                     const SizedBox(height: 6),
                     Text(s.t('notifSystemNote'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                    const SizedBox(height: 6),
-                    Text(s.t('notifPhoneNote'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    if ((s.alerts?.state ?? AlertState.unavailable) == AlertState.unavailable) ...[
+                      const SizedBox(height: 6),
+                      Text(s.t('notifPhoneNote'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    ],
                   ]);
                 },
               ),

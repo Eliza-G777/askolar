@@ -6,6 +6,7 @@ import '../config.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import 'alerts_card.dart';
 import 'notify_settings.dart';
 
 /// Which notification source applies: the person's own when connected and signed in, labelled samples when not connected.
@@ -41,6 +42,13 @@ class _NoticeBellState extends State<NoticeBell> {
   void initState() {
     super.initState();
     _load();
+    widget.state.alerts?.latest.addListener(_load);   // an alert came while the app is open: count again
+  }
+
+  @override
+  void dispose() {
+    widget.state.alerts?.latest.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -105,13 +113,20 @@ class _NoticesPageState extends State<NoticesPage> {
             if (snap.connectionState != ConnectionState.done) return const Loading();
             if (snap.hasError) return Center(child: Text(s.t('loadError')));
             final list = snap.data ?? const [];
-            if (list.isEmpty) return Center(child: Text(s.t('noNotifications'), style: tt.bodyLarge));
+            final offer = AlertsCard(state: s, hint: true);
+            if (list.isEmpty) {
+              return Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: offer),
+                Expanded(child: Center(child: Text(s.t('noNotifications'), style: tt.bodyLarge))),
+              ]);
+            }
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemCount: list.length + 1,
+              separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 0 : 8),
               itemBuilder: (_, i) {
-                final n = list[i];
+                if (i == 0) return offer;
+                final n = list[i - 1];
                 return Card(
                   margin: EdgeInsets.zero,
                   child: ListTile(

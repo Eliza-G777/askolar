@@ -47,11 +47,18 @@ String? shareUrlForCertificate(String code, {String siteUrl = AppConfig.siteUrl}
 /// Opens the phone's share sheet. [origin] is where an iPad anchors the sheet (the share button's box).
 abstract class ShareTool {
   Future<void> share(String text, {String? subject, Rect? origin});
+  /// A file a page made: the person saves it, sends it or prints it from the same sheet.
+  Future<void> shareFile(String path, {required String type, Rect? origin});
 }
 
 class PlatformShare implements ShareTool {
   @override
   Future<void> share(String text, {String? subject, Rect? origin}) async {
     await SharePlus.instance.share(ShareParams(text: text, subject: subject, sharePositionOrigin: origin));
+  }
+
+  @override
+  Future<void> shareFile(String path, {required String type, Rect? origin}) async {
+    await SharePlus.instance.share(ShareParams(files: [XFile(path, mimeType: type)], sharePositionOrigin: origin));
   }
 }
