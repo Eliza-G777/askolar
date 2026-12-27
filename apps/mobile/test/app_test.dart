@@ -1231,7 +1231,7 @@ void main() {
     expect(find.text('Watch the recording'), findsNothing);
     await tapVisible(t, find.text('Ask a question'));
     expect(find.text('Type your question first.'), findsOneWidget);
-    await t.enterText(find.byType(TextField), 'Why does the trolley speed up?');
+    await t.enterText(find.byKey(const Key('lecture-question')), 'Why does the trolley speed up?');
     await tapVisible(t, find.text('Ask a question'));
     expect(find.text('Sent. Your teacher will answer in the lecture hall.'), findsOneWidget);
   });

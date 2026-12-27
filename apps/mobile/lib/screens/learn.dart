@@ -958,7 +958,7 @@ class _LectureSheetState extends State<_LectureSheet> {
             ),
           ),
           const SizedBox(height: 18),
-          TextField(controller: _q, minLines: 2, maxLines: 5, maxLength: 2000, decoration: InputDecoration(labelText: s.t('yourQuestion'), alignLabelWithHint: true, errorText: _error)),
+          TextField(key: const Key('lecture-question'), controller: _q, minLines: 2, maxLines: 5, maxLength: 2000, decoration: InputDecoration(labelText: s.t('yourQuestion'), alignLabelWithHint: true, errorText: _error)),
           const SizedBox(height: 4),
           SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _send, child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(s.t('askQuestion')))),
         ]),
