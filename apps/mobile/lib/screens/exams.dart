@@ -87,6 +87,8 @@ class _ExamPageState extends State<ExamPage> {
   /// The last hand-in got no reply: it may have arrived all the same.
   bool _unsure = false;
   KeptExam? _kept;
+  /// The answers kept here had arrived already; only the reply was lost.
+  bool _arrived = false;
 
   AppState get s => widget.state;
   ExamInfo get _info => _paper?.exam ?? widget.exam;
@@ -95,7 +97,12 @@ class _ExamPageState extends State<ExamPage> {
   void initState() {
     super.initState();
     final k = s.exams.read(widget.exam.id);
-    if (k != null && !(k.answers.isEmpty && k.over(widget.exam.minutes))) _kept = k;   // nothing answered in time: a fresh start
+    if (k != null && widget.exam.attemptsUsed > k.used) {
+      _arrived = true;
+      s.exams.drop(widget.exam.id);
+    } else if (k != null && !(k.answers.isEmpty && k.over(widget.exam.minutes))) {
+      _kept = k;   // nothing answered in time: a fresh start
+    }
   }
 
   @override
@@ -138,10 +145,16 @@ class _ExamPageState extends State<ExamPage> {
     void tick() {
       if (!mounted) return;
       setState(() => _left = _secondsLeft());
-      if (_left <= 0) { _timer?.cancel(); _timeUp = true; _submit(); }
+      if (_left <= 0) { _timer?.cancel(); _timeUp = true; _closeQuestions(); _submit(); }
     }
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
     if (_secondsLeft() <= 0) tick();
+  }
+
+  /// Closes "Hand in?" or "Leave?" if one is open over this page.
+  void _closeQuestions() {
+    final me = ModalRoute.of(context);
+    if (me != null && me.isActive && !me.isCurrent) Navigator.of(context).popUntil((r) => r == me);
   }
 
   /// The answers were already in: say so and go back to the list.
@@ -149,6 +162,7 @@ class _ExamPageState extends State<ExamPage> {
     await s.exams.drop(widget.exam.id);
     if (!mounted) return;
     widget.onFinished();
+    _closeQuestions();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('examReceived'))));
     Navigator.of(context).pop();
   }
@@ -271,6 +285,7 @@ class _ExamPageState extends State<ExamPage> {
       if (e.bestPercent != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text('${s.t('examBest')}: ${e.bestPercent!.round()}%', style: TextStyle(fontWeight: FontWeight.w700, color: percentColor(cs, e.bestPercent!)))),
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: cs.error))),
       if (_kept != null) Padding(padding: const EdgeInsets.only(top: 14), child: InfoBox(title: s.t(over ? 'examOverKept' : 'examStillHere'), icon: Icons.save_outlined, child: const SizedBox.shrink())),
+      if (_arrived) Padding(padding: const EdgeInsets.only(top: 14), child: InfoBox(title: s.t('examReceived'), icon: Icons.check_circle_outline, child: const SizedBox.shrink())),
       const SizedBox(height: 18),
       FilledButton.icon(onPressed: e.canStart ? _start : null, icon: const Icon(Icons.play_arrow), label: Text(s.t(_kept == null ? 'examStart' : over ? 'examHandKept' : 'examContinue'))),
     ]);

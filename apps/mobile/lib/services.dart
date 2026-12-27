@@ -367,7 +367,7 @@ class LiveSchoolWork implements SchoolWorkSource {
   @override
   Future<ExamPaper> examPaper(String examId) async {
     try {
-      final r = await Supabase.instance.client.rpc('get_exam_paper', params: {'p_exam': examId});
+      final r = await Supabase.instance.client.rpc('get_exam_paper', params: {'p_exam': examId}).timeout(_patience);
       return ExamPaper.fromJson(Map<String, dynamic>.from(r as Map));
     } on PostgrestException catch (e) {
       throw ActionFailure(e.message);
@@ -764,7 +764,7 @@ class DemoNextUp implements NextUpSource {
           NextUp(kind: 'lecture', ref: 'l1', title: 'Forces and motion', detail: 'Physics 11', due: day.add(const Duration(days: 1, hours: 9)), link: '#lectures', weight: 30),
         ],
       'teacher' || 'educator' => [NextUp(kind: 'mark', n: 7, due: day, link: '#my/academy/assignments', weight: 15)],
-      'tutor' => [NextUp(kind: 'request', n: 2, due: day, link: '#my/tutors/requests', weight: 12)],
+      'tutor' => [NextUp(kind: 'request', n: 1, due: day, link: '#my/tutors/requests', weight: 12)],
       'parent' => [NextUp(kind: 'approve', n: 1, due: day, link: '#my/tutors/mine', weight: 9), NextUp(kind: 'absent', ref: 'k1', title: 'Liya Tesfaye', due: day, link: '#my/family', weight: 11)],
       _ => const [],
     };

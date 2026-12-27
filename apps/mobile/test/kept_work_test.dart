@@ -45,8 +45,8 @@ void main() {
     line = ShakyLine();
   });
 
-  Future<void> open(WidgetTester t) async {
-    await t.pumpWidget(MaterialApp(key: UniqueKey(), home: Builder(builder: (c) => Scaffold(body: TextButton(child: const Text('list'), onPressed: () => Navigator.of(c).push(MaterialPageRoute(builder: (_) => ExamPage(state: s, source: line, exam: ShakyLine.exam, onFinished: () {}))))))));
+  Future<void> open(WidgetTester t, [ExamInfo exam = ShakyLine.exam]) async {
+    await t.pumpWidget(MaterialApp(key: UniqueKey(), home: Builder(builder: (c) => Scaffold(body: TextButton(child: const Text('list'), onPressed: () => Navigator.of(c).push(MaterialPageRoute(builder: (_) => ExamPage(state: s, source: line, exam: exam, onFinished: () {}))))))));
     await t.tap(find.text('list'));
     await t.pumpAndSettle();
   }
@@ -119,6 +119,42 @@ void main() {
     expect(find.text(s.t('examReceived')), findsOneWidget);
     expect(find.text('list'), findsOneWidget);
     expect(s.exams.read('x1'), isNull);
+  });
+
+  testWidgets('the last attempt arrived, the reply was lost and the app was closed: it says they were received', (t) async {
+    await s.exams.keep('x1', KeptExam(started: DateTime.now(), answers: const {'a': 1}, used: 1));
+    await open(t, const ExamInfo(id: 'x1', title: 'Motion check', minutes: 10, maxAttempts: 2, attemptsUsed: 2));
+    expect(find.text(s.t('examReceived')), findsOneWidget);
+    expect(find.text(s.t('examStillHere')), findsNothing);
+    expect(s.exams.read('x1'), isNull);
+    // the same with an attempt left: a fresh start, not the old answers
+    await s.exams.keep('x1', KeptExam(started: DateTime.now(), answers: const {'a': 1}, used: 0));
+    await open(t, const ExamInfo(id: 'x1', title: 'Motion check', minutes: 10, maxAttempts: 2, attemptsUsed: 1));
+    expect(find.text('Start exam'), findsOneWidget);
+  });
+
+  testWidgets('time runs out with a question open on top: the page is never left stuck', (t) async {
+    final over = DateTime.now().add(const Duration(seconds: 8));
+    await s.exams.keep('x1', KeptExam(started: over.subtract(const Duration(minutes: 10)), answers: const {'a': 1}, used: 0));
+    await open(t);
+    await t.tap(find.text('Continue'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Next'));
+    await t.pump();
+    line.loseReply = true;
+    await handIn(t);
+    expect(find.text(s.t('examNotSent')), findsOneWidget);
+    // the reply was lost, so the next hand-in asks first; time runs out while "Hand in?" is open
+    await t.tap(find.text(s.t('examSubmit')));
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await t.runAsync(() => Future<void>.delayed(over.difference(DateTime.now()) + const Duration(milliseconds: 300)));
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('list'), findsOneWidget);
+    expect(find.text(s.t('examReceived')), findsOneWidget);
+    expect(line.sends, 1);
   });
 
   testWidgets('time ran out while the app was closed: the kept answers are handed in, unchanged', (t) async {

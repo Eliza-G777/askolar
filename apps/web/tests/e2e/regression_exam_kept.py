@@ -49,6 +49,10 @@ async def main():
             await pg.wait_for_timeout(700)
         n = await pg.evaluate("async id => (await STEM.store.myAttempts()).filter(a => a.exam_id === id).length", ids[0]); check(n == 1, f'a lost reply never costs a second attempt ({n})')
         check(await pg.evaluate('location.hash') == '#exams' and await pg.evaluate("() => !Object.keys(localStorage).some(k => k.includes('exam:'))"), 'and the student is back at the list, with nothing left behind')
+        # the same, but the page was closed before the reply: next time the exam says the answers arrived
+        await pg.evaluate("id => STEM.kept('exam:' + id).set({ started: new Date().toISOString(), answers: { x: 1 }, used: 0 })", ids[0])
+        await pg.goto(url); await pg.reload(); await pg.wait_for_selector('#dyn [role=status], #dyn .examintro'); t = await pg.inner_text('#dyn')
+        check('Your answers were received.' in t and 'still here' not in t, 'a page closed before the reply says next time that the answers were received')
         check(not errs, f'no errors {errs}'); await b.close()
     print('FAIL' if fails else 'all passed'); raise SystemExit(bool(fails))
 asyncio.run(main())

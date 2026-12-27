@@ -65,13 +65,14 @@ STEM.pages.push({
     const kept = STEM.kept('exam:' + id); let saved = kept.get() || {};
     const over = saved.started && e.time_limit && Date.now() > new Date(saved.started).getTime() + e.time_limit * 60000;
     // it did arrive, only the reply was lost; or nothing was answered in time
-    if (saved.started && (attempts_used > (saved.used || 0) || (over && !Object.keys(saved.answers || {}).length))) { kept.clear(); saved = {}; }
-    if (left <= 0) { wrap.innerHTML = `<h2>${E(e.title)}</h2><p>You have used all your attempts for this exam.</p><a class="btn" href="#exams">Back to exams</a>`; return; }
+    const got = saved.started && attempts_used > (saved.used || 0) ? '<p class="out" role="status">Your answers were received.</p>' : '';
+    if (saved.started && (got || (over && !Object.keys(saved.answers || {}).length))) { kept.clear(); saved = {}; }
+    if (left <= 0) { wrap.innerHTML = `<h2>${E(e.title)}</h2>${got}<p>You have used all your attempts for this exam.</p><a class="btn" href="#exams">Back to exams</a>`; return; }
     wrap.innerHTML = `<div class="card examintro" style="--c:${S.color}"><small>${E(S.name)}</small><h2>${E(e.title)}</h2><p>${E(e.description || '')}</p>
       <div class="stats four"><div class="stat"><small>Questions</small><b>${qs.length}</b></div><div class="stat"><small>Marks</small><b>${total}</b></div><div class="stat"><small>Time</small><b>${e.time_limit ? e.time_limit + ' min' : 'No limit'}</b></div><div class="stat"><small>Pass mark</small><b>${e.pass_mark}%</b></div></div>
       <p class="note">${e.max_attempts === 0 ? 'Practice exam: unlimited attempts.' : `Attempts left: ${left}.`} ${e.time_limit ? 'The exam submits itself when time runs out.' : ''}</p>
       ${ui.isStaff() && !e.published ? '<p class="note">Draft preview: students cannot see this exam yet.</p>' : ''}
-      ${saved.started ? `<p class="out" role="status">${over ? 'Your time is up. Your answers were kept: hand them in now.' : 'You have started this exam. Your answers are still here.'}</p>` : ''}
+      ${got}${saved.started ? `<p class="out" role="status">${over ? 'Your time is up. Your answers were kept: hand them in now.' : 'You have started this exam. Your answers are still here.'}</p>` : ''}
       <button class="btn y go" ${qs.length ? '' : 'disabled'}>${!saved.started ? 'Start now' : over ? 'Hand in my answers' : 'Continue'}</button> <a class="btn ghost" href="#exams">Not now</a></div>`;
     wrap.querySelector('.go').onclick = () => start();
 
