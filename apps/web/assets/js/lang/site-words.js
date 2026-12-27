@@ -733,7 +733,8 @@ const W = [
 // tutors, school, library and challenges, public pages
 ['Make a code', 'ኮድ ፍጠር', 'Koodii uumi'],
 // tutors, school, library and challenges, public pages
-['Change my password', 'የይለፍ ቃሌን ቀይር', 'Jecha darbii koo jijjiiri'],
+['Change my password', 'የይለፍ ቃሌን ቀይር', 'Jecha darbii koo jijjiiri'], ['Switch account', 'መለያ ቀይር', 'Akkaawuntii jijjiiri'], ['Accounts on this device', 'በዚህ መሣሪያ ላይ ያሉ መለያዎች', 'Akkaawuntiiwwan meeshaa kana irra jiran'],
+['Press one, then type its password. Only the name is kept here, never a password.', 'አንዱን ይጫኑ፣ ከዚያ የይለፍ ቃሉን ይጻፉ። እዚህ የሚቀመጠው ስሙ ብቻ ነው፣ የይለፍ ቃል በፍጹም አይቀመጥም።', 'Tokko tuqi, achiis jecha darbii isaa barreessi. Maqaa qofatu as taa’a, jechi darbii gonkumaa hin taa’u.'],
 ['Change password', 'የይለፍ ቃል ቀይር', 'Jecha darbii jijjiiri'],
 ['Current password', 'አሁን ያለው የይለፍ ቃል', 'Jecha darbii ammaa'],
 ['New password', 'አዲስ የይለፍ ቃል', 'Jecha darbii haaraa'],

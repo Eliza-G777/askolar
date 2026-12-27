@@ -67,7 +67,8 @@ add('home', 'settings', async (el, u) => {
       <div class="setrow"><span><b>Save data</b><small>Pictures and videos wait for a tap, and screens refresh less often. Automatic follows your phone.</small></span><div class="seg">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, t]) => `<button type="button" data-setdata="${k}" aria-pressed="${STEM.lowData.setting() === k}">${t}</button>`).join('')}</div></div>
       <div class="setrow"><span><b>Language</b><small>For menus and pages. Text people write stays as written.</small></span><div class="seg" data-noi18n>${STEM.i18n.LANGS.map(([k, n]) => `<button type="button" data-setlang="${k}" lang="${k}" aria-pressed="${STEM.i18n.lang === k}">${n}</button>`).join('')}</div></div>`)}
     ${D.panel('Profile', `<p>Your profile, projects and CV, and who can see them.</p><a class="btn ghost sm" href="${me().role === 'tutor' ? '#my/tutors/profile' : '#profile'}">Open my profile</a>`)}
-    ${D.panel('Sign out', `<p>Sign out on shared computers, such as in the school lab.</p><button class="btn ghost sm sout">${ico('out')} Sign out</button>`)}</div>`;
+    ${D.panel('Sign out', `<p>Sign out on shared computers, such as in the school lab.</p><div class="row"><button class="btn ghost sm swapa">${ico('users')} Switch account</button><button class="btn ghost sm sout">${ico('out')} Sign out</button></div>`)}</div>`;
+  el.querySelector('.swapa').onclick = () => STEM.switchAccount();
   el.querySelector('.sout').onclick = async () => { await store().signOut(); location.hash = 'home'; };
   safe(() => store().hasPassword(), false).then(y => { const row = el.querySelector('.pwrow'); if (!y || !row) return; row.hidden = false;
     row.querySelector('.chpw').onclick = async () => { await STEM.loadScript('assets/js/space/account-privacy.js'); STEM.privacy.password(); }; });

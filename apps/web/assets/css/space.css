@@ -1573,8 +1573,8 @@ header.top{z-index:50}
 .acctpanel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:60;min-width:260px;display:grid;gap:2px;padding:8px;background:var(--panel,var(--bg));color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
 .acctpanel[hidden]{display:none}
 .acctwho{display:grid;margin:0;padding:8px 12px 10px;border-bottom:1px solid var(--line)}.acctwho small{color:var(--mut)}
-.acctpanel a,.acctpanel .acctout{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;text-align:start;width:100%}
-.acctpanel a:hover,.acctpanel .acctout:hover,.acctpanel a:focus-visible,.acctpanel .acctout:focus-visible{background:var(--surface)}
+.acctpanel a,.acctpanel>button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;text-align:start;width:100%}
+.acctpanel a:hover,.acctpanel>button:hover,.acctpanel a:focus-visible,.acctpanel>button:focus-visible{background:var(--surface)}
 .acctset{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 12px}.acctset>span:first-child{display:flex;align-items:center;gap:10px}
 .acctset .seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--surface)}
 .acctset .seg button{border:0;border-radius:8px;min-width:40px;min-height:34px;background:none;color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
@@ -1625,7 +1625,7 @@ header.top{z-index:50}
 #acctBtn .schip .schipn{display:none}
 #acctBtn .schip{padding:4px;min-width:0;justify-content:center}
 .acctpanel .ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
-.acctpanel a,.acctpanel .acctout,.acctset>span:first-child{align-items:center}
+.acctpanel a,.acctpanel>button,.acctset>span:first-child{align-items:center}
 .acctpanel{min-width:290px}.acctset{gap:16px}
 @media(min-width:761px){#acctBtn{flex-wrap:nowrap;flex-direction:row}#acctBtn .schip{display:inline-flex!important;flex:none;align-items:center}#acctBtn .schip .schipl,#acctBtn .schip img{width:30px;height:30px}}
 @media(min-width:761px){#acctBtn{display:flex!important;align-items:center;gap:8px}}

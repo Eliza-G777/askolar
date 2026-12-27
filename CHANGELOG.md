@@ -5,6 +5,9 @@
 Where it stands and what to do next: `docs/restructure/results.md`.
 
 **The first day, and the school in the phone app (no database change).**
+- **A course from videos, in the phone app:** a tutor pastes YouTube links or a playlist under My courses, names and orders the lessons, and saves a draft or publishes. It is the same course as one made on the website, and sending it twice does not make two. Notes, labs, own video files and the fee stay on the website.
+- **Switch account** on the website, in the account menu and in Settings. The login page then lists the accounts used on this device; a press fills in the username. Only the name is kept, never a password, and only after Switch account: logging out keeps nothing.
+- "Open this page on my computer" in the account menu looks like the rows around it (it was an unstyled button).
 - A teacher with no class is shown what to do first. The class form follows the class name, the code can be read on every class colour, and **Share** hands out a link (`#join-CODE`): a new student signs up with the code filled in, someone with an account joins at once.
 - **Change my password** in Account settings. It asks for the current password, and other devices have to log in again.
 - Tutors have a Messages page on the website, as in the app. Their home stops suggesting a first course once there is one.

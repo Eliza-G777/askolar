@@ -571,9 +571,10 @@ function liveStore() {
       if (!me) { STEM.lastLogin.error = 'Logged in, but no profile row was found. Was the database set up BEFORE this user was created?'; await sb.auth.signOut(); throw new Error(STEM.lastLogin.error); }
       emit(me); return me;
     },
-    async signOut() {
+    // here: only this browser, for switching to another account; otherwise every device of the account
+    async signOut(here) {
       let failed;
-      try { ({ error: failed } = await sb.auth.signOut()); } catch (e) { failed = e; }
+      try { ({ error: failed } = await sb.auth.signOut(here ? { scope: 'local' } : undefined)); } catch (e) { failed = e; }
       // With no network the library keeps the saved login, so the next reload would be signed in again: on a shared
       // computer, as the person who just left. Take it off this device all the same.
       const k = sb.auth.storageKey;

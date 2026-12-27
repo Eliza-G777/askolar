@@ -20,6 +20,23 @@ STEM.homeFor = async u => {
   // students start on their own home: where to pick up, what is due, their school's news in Learn and School
   return 'dashboard';
 };
+/* Several accounts of one person. "Switch account" keeps the name of the account being left on this device and opens the login page, where a
+   press fills it in. Only a username, a name and a role are kept, never a password or a login; logging out keeps nothing, because school
+   computers are shared. The phone app does the same. */
+const HERE = 'askolarAccounts';
+const here = () => { try { const v = JSON.parse(localStorage.getItem(HERE)); return Array.isArray(v) ? v.filter(a => a && typeof a.u === 'string' && a.u).slice(0, 5) : []; } catch (e) { return []; } };
+const keepHere = list => { try { if (list.length) localStorage.setItem(HERE, JSON.stringify(list.slice(0, 5))); else localStorage.removeItem(HERE); } catch (e) {} };
+STEM.switchAccount = async () => {
+  const u = STEM.state.user; if (u) keepHere([{ u: u.username, n: u.full_name || u.username, r: u.role }, ...here().filter(a => a.u !== u.username)]);
+  await store().signOut(true); location.hash = 'login';
+};
+const drawHere = (box, f) => {
+  const list = here(); box.hidden = !list.length; if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<h3>Accounts on this device</h3>${list.map((a, i) => `<div class="row between"><button type="button" class="btn ghost pick" data-i="${i}"><span id="hn${i}" class="notr" translate="no">${E(a.n || a.u)}</span> <small class="muted">${E({ student: 'Student', teacher: 'Teacher', admin: 'Askolar team', educator: 'Independent teacher', parent: 'Parent', tutor: 'Tutor' }[a.r] || '')}</small></button>
+    <button type="button" class="btn ghost sm drop" id="hd${i}" data-i="${i}" aria-labelledby="hd${i} hn${i}">Remove</button></div>`).join('')}<p class="note">Press one, then type its password. Only the name is kept here, never a password.</p>`;
+  box.querySelectorAll('.pick').forEach(b => b.onclick = () => { f.u.value = list[+b.dataset.i].u; f.p.value = ''; f.p.focus(); });
+  box.querySelectorAll('.drop').forEach(b => b.onclick = () => { keepHere(list.filter((_, i) => i !== +b.dataset.i)); drawHere(box, f); (box.querySelector('.pick') || f.u).focus(); });
+};
 STEM.pages.push({
   name: 'login', match: r => r === 'login' ? {} : null,
   render(el) {
@@ -31,7 +48,7 @@ STEM.pages.push({
     el.innerHTML = `<div class="band loginband lb2"><div class="wrap"><div class="lgrid">
       <aside class="lside"><div class="lsart" aria-hidden="true"><i></i><i></i><i></i></div><p class="hkick">Askolar</p><h2>Welcome back.</h2><p>One account opens everything: labs, classes, your school, competitions and tutors.</p>
         <ul class="lsroles">${KINDS.map(([, i, t]) => `<li>${ic(i)}${t}</li>`).join('')}</ul><p class="lsnote">Students, teachers, parents, tutors and school admins all log in here.</p></aside>
-      <div class="lmain"><form class="card login" autocomplete="on" novalidate>
+      <div class="lmain"><section class="card herebox" hidden></section><form class="card login" autocomplete="on" novalidate>
         <h2>Log in</h2><p class="note">With your username and password, or with Google.</p>
         <button type="button" class="btn ghost gbtn"${demo ? ' hidden' : ''}>${STEM.GOOGLE_G} Continue with Google</button>
         <p class="note gstate" hidden></p>
@@ -50,6 +67,7 @@ STEM.pages.push({
       </div></div></div></div>`;
     const f = el.querySelector('form'), msg = f.querySelector('.formmsg');
     const pw = f.querySelector('[name=p]'), peek = f.querySelector('.lpeek');
+    drawHere(el.querySelector('.herebox'), f);
     peek.onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; peek.setAttribute('aria-pressed', String(show)); peek.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password'); pw.focus(); };
     pw.onkeyup = e => { f.querySelector('.lcaps').hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
     const go = async (u, p) => {
