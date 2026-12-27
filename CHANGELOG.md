@@ -19,7 +19,8 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 **Labs on a phone (website, no database change).**
 - No mission is ticked before the student does something. The circuit designer and Math Studio used to complete one as they opened, and a ready-made circuit no longer completes any.
 - The circuit designer draws a wide circuit smaller, so it fits the screen. The caption under the titration flask is no longer cut off.
-- Small buttons are 44 px high on touch screens.
+- Small buttons, tabs, filters and switches are at least 44 px to the finger on touch screens. A chosen filter uses the ink colour instead of pink-red.
+- The short address `#compete` opens the competitions.
 
 **A calmer Labs menu, theatre view and home page (website, no database change).**
 - The Labs menu lists the subjects on the left and the labs of the chosen one by topic. It loads after the page.
