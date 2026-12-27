@@ -4344,20 +4344,22 @@
     "definer": true
    }
   ],
-  "library_set_reader": [
+  "library_set_pdf": [
    {
     "args": [
      "p_id",
      "p_url",
+     "p_file_path",
      "p_rights"
     ],
     "types": [
      "text",
      "text",
+     "text",
      "boolean"
     ],
-    "required": 3,
-    "returns": "void",
+    "required": 4,
+    "returns": "text",
     "definer": true
    }
   ],
