@@ -40,7 +40,7 @@ try:
         print(f"{'pass' if ok else 'FAIL'}  {t.name}  ({time.time() - start:.0f} s)")
         if not ok:
             failed.append(t.name)
-            print('\n'.join('      ' + l for l in (bad or out.splitlines()[-15:])))
+            print('\n'.join('      ' + l for l in dict.fromkeys(bad + [x for x in out.splitlines() if HERE.name in x or x.startswith('ok ')][-4:] + out.splitlines()[-9:])))   # where it stopped, and why
 finally:
     if server: server.terminate()
 print('All browser tests passed' if not failed else 'Failed: ' + ', '.join(failed))
