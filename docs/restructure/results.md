@@ -17,6 +17,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 ## Added on 26 December
 
 - **Labs on the website teach:** a predict, test, explain guide beside every lab, a data notebook with a graph, a best straight line with its gradient and units, squared, rooted and 1 ÷ x axes, a class vote, a printable worksheet, and redrawn pictures. A linked lab opens as its own screen on a phone.
+- **Reading:** a book with a PDF opens in Askolar's own reader as a story, one topic at a time (migration `20270121120000`, for you to apply; then an admin adds the PDF links, see `SETUP.md`). Only two built-in books have a direct PDF today: English Grade 9 and the curriculum framework.
 - **Parents and schools:** a school sees how many students and families have read each notice, as numbers only (migration `20270118120000`, for you to apply).
 - **Amharic and Afaan Oromoo:** the 65 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
 - **The app:** lessons can be marked done, with a course's progress.

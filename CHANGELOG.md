@@ -4,6 +4,16 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Read a school book like a story (website, one new migration: `20270121120000_askolar_book_reader.sql`).**
+- A book with a PDF opens in Askolar's own reader (**Read here** in Books and exams). One topic at a time, in the book's own words: the sentence that carries the main point lights up when the student reaches it, and the picture a paragraph talks about stays beside it and changes as the story moves on.
+- The main points gather into a thread. At the end of a topic the student tells them back with the key words hidden, then sees what comes next. Activities are set apart as "Your turn"; formulas and photographed pages show as they are printed; **Real page** shows the printed page with the paragraph lit and tied to its picture.
+- Help on the way: read aloud, larger letters, day and night, lines to keep, minutes read today, and a lab when the topic matches one. With a signed-in account, AI can open a topic with a short scene, explain a passage simply, translate it, answer a question or explain a picture. It always says that it is AI, and each use counts in the daily AI limit.
+- An Askolar admin gives a book its PDF (**Add the PDF link** on the book). Students can also open a PDF from their own device; that file stays on the device, except a passage or picture the student asks the AI about.
+- Pages already read open again without internet, and a whole book can be saved. The place in each book is kept on the device, not in the account.
+- The PDF stays with its publisher. `/api/book` passes it on in parts, only for books in the library. The first visit is no heavier: the reader and PDF.js load when a book is opened.
+- The reader's own words are in English, Amharic and Afaan Oromoo; a native speaker should check them. The phone app has no reader screen of its own yet.
+- Until the migration is applied, admins cannot save a PDF link; books whose library link is already a PDF open in the reader, and so do PDFs from the device.
+
 **Labs you work with your hands (website, one new migration: `20270119120000_askolar_two_labs.sql`).**
 - In 15 labs you take hold of the thing itself: pull the pendulum aside, push the crate, aim the ball, tap the switch, hold the burette tap, carry the bottles over the beaker, warm the thermometer. The sliders and the keyboard still do the same. A finger that misses still scrolls the page.
 - **Take a function apart** (new): derivatives and integrals broken down one rule at a time. The student picks each rule and gets a hint when it is the wrong one; every answer is checked against the numbers, and a graph shows the slope or the area.
