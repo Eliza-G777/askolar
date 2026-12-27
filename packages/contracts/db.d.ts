@@ -103,7 +103,7 @@ export interface Tables {
   telegram_links: { user_id: string; chat_id: number; linked_at: string };
   telegram_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
-  tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null };
+  tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json };
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
   tutor_sessions: { id: string; request_id: string; starts_at: string; minutes: number; fee_minor: number; currency: string; status: string; note: string; cancelled_by: string | null; created_at: string; updated_at: string };
@@ -424,6 +424,7 @@ export interface FunctionArgs {
   unregister_device: { p_token: string };
   use_family_code: { p_code: string };
   verify_certificate: { p_code: string };
+  video_list_ok: { v: Json };
   waive_course_fee: { p_course: string; p_user: string };
 }
 
