@@ -297,7 +297,7 @@ void main() {
     await topTab(t, 'Labs');
     await t.enterText(find.byType(TextField), 'dissection');
     await t.pumpAndSettle();
-    await t.tap(find.textContaining('Virtual dissection'));
+    await t.tap(find.textContaining('explore and dissect'));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('send-to-computer')));
     await t.pumpAndSettle();
@@ -313,7 +313,7 @@ void main() {
     await topTab(t, 'Labs');
     await t.enterText(find.byType(TextField), 'dissection');
     await t.pumpAndSettle();
-    await t.tap(find.textContaining('Virtual dissection'));
+    await t.tap(find.textContaining('explore and dissect'));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('send-to-computer')));
     await t.pumpAndSettle();
@@ -327,7 +327,7 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byType(TextField), 'dissection');
       await t.pumpAndSettle();
-      await t.tap(find.textContaining('Virtual dissection'));
+      await t.tap(find.textContaining('explore and dissect'));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('send-to-computer')), findsNothing);
     } finally {
@@ -371,7 +371,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Opens on the website'), findsOneWidget);
     expect(find.text('Ohm\u2019s law lab'), findsNothing);
-    await t.tap(find.textContaining('Virtual dissection'));
+    await t.tap(find.textContaining('explore and dissect'));
     await t.pumpAndSettle();
     expect(find.textContaining('/#dissection-lab'), findsOneWidget);
   });

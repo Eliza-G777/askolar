@@ -4,6 +4,15 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**The human body: explore and dissect (website, one new migration: `20270120120000_askolar_human_body_lab.sql`).**
+- **Human body explorer** and **Virtual dissection** are one lab now. The old address `#body-explorer` opens the merged lab. The migration moves what people already have under the old name (progress, lectures, class work, activities, challenges, reports, saved results, ratings) and hides the old lab; an admin's own title is kept.
+- The body is a 3D model you can turn: front, side and behind. The heart beats, the lungs fill, and food moves through. Switch on one system at a time, or zoom from an organ to its tissue, cells and molecules.
+- **Ten live vital signs** beside heart and breathing rate: blood pressure, blood oxygen, carbon dioxide, blood pumped, air breathed, temperature, blood sugar, energy used, urine made and the share of blood going to the muscles. They answer to exercise, a meal and the height of the place (sea level, Addis Ababa, Ras Dashen). Each one explains itself and lights up the organs that control it.
+- New missions, such as "Be the brain stem": keep carbon dioxide steady by breathing for the body.
+- A phone or computer without a graphics chip, or too slow for 3D, gets a drawn body with the same controls. The model is generated in the browser, so there is no large download.
+- Fixed in every lab: the picture sat 76 px too low and slid over what was under it. On phones, every button in a lab is now at least 44 px high.
+- The heights, rates and amounts are teaching values for a healthy adult, not medical advice.
+
 **Labs you work with your hands (website, one new migration: `20270119120000_askolar_two_labs.sql`).**
 - In 15 labs you take hold of the thing itself: pull the pendulum aside, push the crate, aim the ball, tap the switch, hold the burette tap, carry the bottles over the beaker, warm the thermometer. The sliders and the keyboard still do the same. A finger that misses still scrolls the page.
 - **Take a function apart** (new): derivatives and integrals broken down one rule at a time. The student picks each rule and gets a hint when it is the wrong one; every answer is checked against the numbers, and a graph shows the slope or the area.

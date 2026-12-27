@@ -1,12 +1,5 @@
 [
  {
-  "id": "body-explorer",
-  "subject": "biology",
-  "title": "Human body explorer",
-  "level": "Grade 9–10",
-  "blurb": "Click the organs to learn what they do, and switch on body systems to watch blood flow, breathing, digestion and nerve signals."
- },
- {
   "id": "breathing-lab",
   "subject": "biology",
   "title": "Breathing and gas exchange",
@@ -23,9 +16,9 @@
  {
   "id": "dissection-lab",
   "subject": "biology",
-  "title": "Virtual dissection: organ to molecule",
+  "title": "The human body: explore and dissect",
   "level": "Grade 9–12",
-  "blurb": "Peel back skin and muscle, pick an organ, and zoom in level by level: organ, tissue, cell and molecule, with what each part does."
+  "blurb": "A living body in 3D. Turn it, switch on its systems, make it run and give it a meal. Then start the dissection: take the scalpel, lift the organs out, and zoom from an organ to its cells and molecules."
  },
  {
   "id": "enzyme-lab",

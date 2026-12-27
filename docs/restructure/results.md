@@ -17,6 +17,8 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 ## Added on 26 December
 
 - **Labs on the website teach:** a predict, test, explain guide beside every lab, a data notebook with a graph, a best straight line with its gradient and units, squared, rooted and 1 ÷ x axes, a class vote, a printable worksheet, and redrawn pictures. A linked lab opens as its own screen on a phone.
+- **Labs you work by hand:** 15 labs where you take hold of the thing itself, a lab that takes any function apart rule by rule (derivatives and integrals), breathing and gas exchange, and a redrawn heart (migration `20270119120000`, for you to apply).
+- **One lab for the human body:** the explorer and the dissection are merged into a 3D body with ten live vital signs, and a drawn version for phones without a graphics chip (migration `20270120120000`, for you to apply). Until it is applied the live site still shows the old title, and work saved under the old lab's name is not yet counted for the merged one.
 - **Parents and schools:** a school sees how many students and families have read each notice, as numbers only (migration `20270118120000`, for you to apply).
 - **Amharic and Afaan Oromoo:** the 65 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
 - **The app:** lessons can be marked done, with a course's progress.
@@ -182,7 +184,7 @@ Also yours to do: apply those three migrations and `20270117140000`; read `docs/
 ## What you need to do
 
 0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`, and it still did at 09:03. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. The later fixes, the website sign-out fix among them, were pushed to GitHub at about 08:50 (`e595ea9`) and are not live yet. Once the account is sorted, if the site comes back with an old version, use Netlify → Deploys → Trigger deploy.
-1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). The newest two, `20270112120000` and `20270113120000`, are tutoring sessions and their fees. `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
+1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). The newest is `20270120120000` (the human body lab). `20270112120000` and `20270113120000` are tutoring sessions and their fees. `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. To switch to the new API server (not needed for anything to keep working): follow `backend/supabase/functions/api/README.md`. Then tell me, and I will point the website and app at it.
 3. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.
