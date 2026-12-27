@@ -2,8 +2,10 @@
 //   flutter drive --driver=test_driver/integration_test.dart --target=integration_test/phone_test.dart
 // It checks what the ordinary tests cannot, because they have no real web view: the page's questions, files, frames and links.
 // It uses sample data and a small page of its own. It never visits the live website or a database.
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:askolar_mobile/book_pack.dart';
 import 'package:askolar_mobile/config.dart';
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/lab_pack.dart';
@@ -11,6 +13,7 @@ import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/page_tools.dart';
 import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/screens/lab_page.dart';
+import 'package:askolar_mobile/screens/reader_page.dart';
 import 'package:askolar_mobile/screens/shell.dart' show SiteBack;
 import 'package:askolar_mobile/screens/site_tab.dart';
 import 'package:askolar_mobile/services.dart';
@@ -35,6 +38,28 @@ function write(){ window.said = String(prompt('Write on the whiteboard', 'old'))
 function save(){ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['Liya,9'], { type: 'text/csv' })); a.download = 'marks.csv'; document.body.appendChild(a); a.click(); URL.revokeObjectURL(a.href); a.remove(); }
 document.title = 'ready';
 </script></body></html>''';
+
+/// A made-up book of three pages, small enough to write here.
+List<int> smallBook() {
+  final out = StringBuffer('%PDF-1.4\n'), at = <int>[];
+  void obj(String body) { at.add(out.length); out.write('${at.length} 0 obj\n$body\nendobj\n'); }
+  const pages = [
+    ['Forces in daily life', 'A force is a push or a pull that one body applies to another body.', 'Every force has a size and a direction, and it is measured in newtons.'],
+    ['Friction slows things down', 'Friction is a force that acts between two surfaces that touch each other.', 'A smooth floor has less friction than a rough road, so a box slides more easily.'],
+    ['Weight', 'Weight is the force with which the Earth pulls a body towards its centre.', 'The weight of a body changes when it is taken to the Moon, but its mass does not.'],
+  ];
+  obj('<< /Type /Catalog /Pages 2 0 R >>');
+  obj('<< /Type /Pages /Count ${pages.length} /Kids [${[for (var i = 0; i < pages.length; i++) '${4 + i * 2} 0 R'].join(' ')}] >>');
+  obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  for (var i = 0; i < pages.length; i++) {
+    obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>');
+    final t = 'BT /F1 22 Tf 60 760 Td (${pages[i][0]}) Tj /F1 11 Tf 0 -40 Td (${pages[i][1]}) Tj 0 -40 Td (${pages[i][2]}) Tj ET';
+    obj('<< /Length ${t.length} >>\nstream\n$t\nendstream');
+  }
+  final x = out.length;
+  out.write('xref\n0 ${at.length + 1}\n0000000000 65535 f \n${[for (final a in at) '${'$a'.padLeft(10, '0')} 00000 n \n'].join()}trailer << /Size ${at.length + 1} /Root 1 0 R >>\nstartxref\n$x\n%%EOF');
+  return latin1.encode('$out');
+}
 
 class KeepShared implements ShareTool {
   final files = <String>[];
@@ -140,6 +165,28 @@ void main() {
       }
     }
     await t.pumpWidget(const SizedBox());
+    expect(missed, isEmpty);
+  });
+
+  testWidgets('a book opens in the packed reader, from the phone\'s own files', (t) async {
+    final s = await state('demo.liya'), dir = Directory.systemTemp.createTempSync('books'), pdf = smallBook();
+    await s.openBooks(BookFiles(() async => dir));
+    final b = await s.books!.addOwn('Forces.pdf', Stream.value(pdf), pdf.length);
+    for (final lang in [Lang.en, Lang.am]) {
+      s.lang = lang;
+      await s.books!.remember('{}');
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(MaterialApp(home: ReaderPage(key: ValueKey(lang), state: s, shelf: s.books!, book: b)));
+      // the reader tells the app where it is only after PDF.js has read the page
+      if (await until(t, 'the book opens (${lang.name})', () async => s.books!.reading.isNotEmpty)) {
+        if (s.books!.reading.single.pages != 3) missed.add('the book has three pages');
+        for (var n = 0; n < 6; n++) { await t.pump(const Duration(milliseconds: 250)); }
+        await picture(t, 'book-${lang.name}');
+      }
+    }
+    if (Platform.isAndroid) debugPrint('the phone\'s voice: ${await Phone.say('A force is a push or a pull.', lang: 'en').timeout(const Duration(seconds: 20), onTimeout: () => 'nothing')}');
+    await t.pumpWidget(const SizedBox());
+    dir.deleteSync(recursive: true);
     expect(missed, isEmpty);
   });
 

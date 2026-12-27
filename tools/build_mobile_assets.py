@@ -37,3 +37,6 @@ print('apps/mobile/assets/routes.json:', len(json.loads(routes)['routes']), 'rou
 # the labs themselves (tools/build_mobile_labs.py)
 import runpy
 runpy.run_path(str(ROOT / 'tools' / 'build_mobile_labs.py'))
+
+# the book reader (tools/build_mobile_reader.py)
+runpy.run_path(str(ROOT / 'tools' / 'build_mobile_reader.py'))

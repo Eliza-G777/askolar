@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:askolar_mobile/config.dart';
+import 'package:askolar_mobile/course_desk.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/offline.dart';
 import 'package:askolar_mobile/services.dart';
@@ -416,6 +417,54 @@ void main() {
     expect(list, isNotEmpty);
     expect([for (final l in list) l.at!], [for (final l in list) l.at!]..sort());
     expect(list.first.course, isNotEmpty);
+  });
+
+  test('a tutor writes a course while it is also changed on a computer: both changes are kept', () async {
+    final me = await signIn('demo.tutor'), desk = LiveDesk();
+    expect(await desk.canPublish(), isTrue);
+    expect(await desk.files(), isEmpty);
+    final fresh = CourseParts.fresh(owner: me.id, week: 'Week 1'), first = fresh.copy()..course['title'] = 'Live check: waves';
+    final week = '${first.units.single['id']}', soon = DateTime.now().toUtc().add(const Duration(days: 3)).toIso8601String();
+    first.lessons.addAll([
+      {...CourseParts.newLesson(week), 'title': 'What a wave is', 'body': '# A wave', 'transcript': 'said aloud'},
+      {...CourseParts.newLesson(week), 'title': 'Later', 'scheduled_at': soon, 'release_at': soon},
+    ]);
+    first.work.add({...CourseParts.newWork(), 'title': 'Draw a wave'});
+    addTearDown(() async => Supabase.instance.client.from('courses').delete().eq('id', first.id));
+    await desk.save(fresh, first);
+    await desk.save(fresh, first); // sent twice, as after a lost answer
+    final base = (await desk.read(first.id))!;
+    expect(base.lessons.map((l) => l['title']), ['What a wave is', 'Later']); // the tutor sees what is not open yet
+    expect(DateTime.parse('${base.lessons.last['release_at']}').isAtSameMomentAs(DateTime.parse(soon)), isTrue);
+
+    // the computer
+    final there = base.copy();
+    there.lessons.first['transcript'] = 'corrected on the computer';
+    there.lessons.add({...CourseParts.newLesson(week), 'title': 'Added on the computer'});
+    await desk.save(base, there);
+    // the phone, which still has the older copy
+    final here = base.copy();
+    here.lessons.first['body'] = 'written on the phone';
+    here.units.add(CourseParts.newWeek('Week 2'));
+    here.lessons.last['unit_id'] = here.units.last['id'];
+    here.course['published'] = true;
+    final saved = await desk.save(base, here), now = (await desk.read(first.id))!;
+    expect((now.lessons.first['body'], now.lessons.first['transcript']), ('written on the phone', 'corrected on the computer'));
+    expect(now.lessons.map((l) => l['title']).toSet(), {'What a wave is', 'Later', 'Added on the computer'});
+    expect(now.units.map((u) => u['title']), ['Week 1', 'Week 2']);
+    expect(now.published, isTrue);
+    expect(now.work.single['title'], 'Draw a wave');
+    expect([for (final l in saved.lessons) l['id']], [for (final l in now.lessons) l['id']]);
+  });
+
+  test('a teacher opens a school course and saves it untouched: nothing in it changes', () async {
+    final me = await signIn('demo.bekele'), desk = LiveDesk(), list = await desk.list(schoolId: me.schoolId);
+    print('courses to write in: ${list.length}, own: ${list.where((c) => c.mine).length}');
+    expect(list, isNotEmpty);
+    final before = (await desk.read(list.first.id))!;
+    expect(before.lessons, isNotEmpty);
+    await desk.save(before, before.copy());
+    expect(jsonEncode((await desk.read(list.first.id))!.toParams()), jsonEncode(before.toParams()));
   });
 
   test('notification settings, language and "open on my computer"', () async {

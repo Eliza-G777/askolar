@@ -9,9 +9,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.util.Locale
 
 /** The few things only Android can do for the app. The other side is `Phone` in lib/page_tools.dart. */
 class MainActivity : FlutterActivity() {
@@ -32,6 +35,11 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "allow" -> allow(call.argument<Boolean>("camera") == true, call.argument<Boolean>("microphone") == true, result)
                 "settings" -> result.success(openSettings())
+                "say" -> say(call.argument<String>("text") ?: "", call.argument<String>("lang") ?: "en", (call.argument<Double>("rate") ?: 1.0).toFloat(), result)
+                "hush" -> {
+                    hush()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -64,6 +72,73 @@ class MainActivity : FlutterActivity() {
         true
     } catch (e: Exception) {
         false
+    }
+
+    // Reading a book aloud: Android's web view has no voice, the phone does. One sentence at a time; the answer comes when it is finished.
+    private var voice: TextToSpeech? = null
+    private var speaking: MethodChannel.Result? = null
+    private var sentence = 0
+
+    private fun answer(word: String) {
+        speaking?.success(word)
+        speaking = null
+    }
+
+    private fun hush() {
+        sentence++
+        voice?.stop()
+        answer("stopped")
+    }
+
+    private fun say(text: String, lang: String, rate: Float, result: MethodChannel.Result) {
+        hush()
+        speaking = result
+        val mine = sentence
+        val ready = voice
+        if (ready != null) {
+            speak(ready, text, lang, rate, mine)
+            return
+        }
+        // the engine starts by itself the first time, and says when it is ready
+        var made: TextToSpeech? = null
+        made = TextToSpeech(applicationContext) { status ->
+            runOnUiThread {
+                val engine = made
+                if (status != TextToSpeech.SUCCESS || engine == null) {
+                    engine?.shutdown()
+                    if (mine == sentence) answer("none")
+                } else {
+                    engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                        override fun onStart(id: String?) = Unit
+                        override fun onDone(id: String?) = finished(id, "done")
+
+                        @Deprecated("Deprecated in Java")
+                        override fun onError(id: String?) = finished(id, "none")
+                    })
+                    voice?.shutdown()
+                    voice = engine
+                    if (mine == sentence) speak(engine, text, lang, rate, mine)
+                }
+            }
+        }
+    }
+
+    private fun finished(id: String?, word: String) = runOnUiThread { if (id == sentence.toString()) answer(word) }
+
+    private fun speak(engine: TextToSpeech, text: String, lang: String, rate: Float, mine: Int) {
+        if (engine.setLanguage(Locale.forLanguageTag(lang)) < TextToSpeech.LANG_AVAILABLE) {
+            answer("novoice")
+            return
+        }
+        engine.setSpeechRate(rate)
+        if (engine.speak(text.take(TextToSpeech.getMaxSpeechInputLength() - 1), TextToSpeech.QUEUE_FLUSH, null, mine.toString()) != TextToSpeech.SUCCESS) answer("none")
+    }
+
+    override fun onDestroy() {
+        hush()
+        voice?.shutdown()
+        voice = null
+        super.onDestroy()
     }
 
     private companion object {

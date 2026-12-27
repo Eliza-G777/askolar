@@ -19,9 +19,10 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | Measure | Now |
 |---|---|
 | Website routes (the route table) | 100 |
-| ...that open a native screen in the app | 71 |
-| ...that open the website page inside the app | 29 (listed under "What still opens the website"; signed in once the one sign-in is tried on a phone) |
+| ...that open a native screen in the app | 85 |
+| ...that open the website page inside the app | 15 (listed under "What still opens the website"; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | all 34, packed with the app, without internet |
+| Books | open in the app's own reader; what was read, or saved whole, opens without internet |
 | Bottom-bar places that are still website pages | the Askolar team's three |
 | Flutter tests | 499 written, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
@@ -30,14 +31,16 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | Tried against a hosted Supabase project | **no** (a staging project is needed for real sign-in, file storage and live updates) |
 
 **What still opens the website, on purpose:**
-- Wide-screen work: Tutor Studio, course and exam editors, lecture writing, running a competition, results tables, printing posters and report cards, the first setup and the Askolar team pages.
+- Wide-screen work: a course's sections, fees and subtitles, lecture writing, running a competition, results tables, printing posters and report cards, the first setup and the Askolar team pages.
 - Paying online: the pay page is the website's, because no payment is taken inside the app.
-- Pages to read or show: help, about, privacy, a printable certificate, a public profile, a project or lab report, the Python page and the AI helper.
-- Parts of a class page: its challenges, leaderboard, ratings, the table of all marks, and adding a student who already has an account.
+- Pages to read or show: about, privacy, a printable certificate, and the Python page.
+- Parts of a class page: ratings, the table of all marks, adding a student who already has an account, and choosing which mission of a lab a challenge asks for.
 
 **Blocking a person** works in the app and on the website once you apply migration `20270127120000`. Apple asks for it in apps where people post. What a blocked person writes in clubs and under class posts is not shown and sends no notification; notices and events by the school's staff still show, and whoever looks after a club or a class still sees everything in it.
 
 **Built and tested:**
+- **27 December, night:** the website's look across the app (its letters, cards, gold buttons, page headings and bottom bar); for teachers, writing exams, reading their results, and students with their records and logins; public profiles, projects, lab reports and a person's stories; the AI studio; help and how tutoring works; a class's challenges and leaderboard. Not tried on a real phone or against a real database.
+- **27 December, evening:** the book reader and the library inside the app (go on reading, save a book on the phone, a PDF of one's own, reading aloud), and writing a whole course on the phone for tutors and teachers. Not tried on a real phone.
 - **27 December, later:** blocking a person, a lecture's slides, videos and transcript with one's own notes, my portfolio, a tutor's earnings, and recording a short lesson with the phone's camera (not tried on a real phone).
 - **27 December:** the school portal for each kind of person, the school admin's screens, class pages, the gradebook, Explore with clubs and stories, sign-up, password, certificate check, reviews, and lab and project entries.
 - **Also since 07:00 on 25 December:** leaving a competition; teachers confirm school teams and judge competition entries; parents see what was paid for tutor courses; with no network the app shows what it last read; teachers answer questions asked on their lectures; school admins let in or decline people waiting to join.
@@ -51,7 +54,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 - **Teachers:** classes with their codes, work waiting for a mark, give a mark and a comment, exam results, take attendance, the school's notice board and coming events.
 - **Tutors:** requests, messages and a schedule of sessions (with their fees) and coming lectures.
 - **School admins:** people (with the teacher code), notices and today's attendance report.
-- **Labs:** the list of all 29, 11 of them running in the app. **Books:** the offline library with bookmarks. **Notifications:** an in-app list with an unread count.
+- **Labs:** all 34, running in the app. **Books:** the library with bookmarks, and the reader. **Notifications:** an in-app list with an unread count.
 - **Capacitor trial** (`apps/capacitor/`): the website packaged as an app with a native feel. D1 keeps it as a fallback; it is not shipped.
 
 ## Decisions (settled)
@@ -78,7 +81,7 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app, with lab and project entries |
 | 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | **mostly done**: photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, lab results saved to a lecture (migration `20270114120000`), test marks, lecture notes, lesson progress, portfolio |
 | 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable, approving people, lecture questions, a tutor's earnings, recording a short lesson |
-| 7 | Big-screen products bridged, and the labs | L | **mostly done**: every lab is packed in the app, and wide pages open signed in with a note; a phone view of Tutor Studio is open |
+| 7 | Big-screen products bridged, and the labs | L | **mostly done**: every lab is packed in the app, and wide pages open signed in with a note, and a course is written on the phone (weeks, lessons, files, homework); fees, sections and subtitles stay on the website |
 | 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | **built, waiting for your accounts and keys** (`docs/mobile-release.md`); real phones not tried |
 
 ### Phase 1: the connection layer *(mostly done)*
@@ -178,7 +181,7 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | Books and the exam library | N | N | done |
 | Tutors (search, profile, request, chat, sessions, fees) | N | N | done |
 | Tutor's own work (requests, timetable, earnings, short lessons) | Q | Q | 6 |
-| Tutor Studio (build courses) | B, with a phone view | B | 7 |
+| Tutor Studio (build courses) | N for the course itself, B for fees, sections and subtitles | B | 7 (done) |
 | Compete (list, enter, teams, leaderboards) | N | N | done |
 | Compete (quiz rounds, team management, certificates) | N | N | done |
 | Running competitions, judging | B (score an entry: Q) | B, scoring Q | done |

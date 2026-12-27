@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'book_pack.dart';
 import 'config.dart';
 import 'lab_pack.dart';
 import 'offline.dart';
@@ -44,6 +45,9 @@ Future<void> main() async {
   // Kept courses live with the app's own files, which the phone does not empty by itself (the cache folder it may).
   if (!kIsWeb) state.shelfStore = FolderStore(folder: getApplicationSupportDirectory);
   if (!kIsWeb) await (state.labPack = LabPack()).open();
+  // Books can be large. On Android they live with the app's own files (never backed up, see AndroidManifest.xml); on an iPhone in the cache
+  // folder, which is not copied to iCloud but which the phone may empty when it is full: BookShelf.check then says so.
+  if (!kIsWeb) await state.openBooks(BookFiles(defaultTargetPlatform == TargetPlatform.iOS ? getApplicationCacheDirectory : getApplicationSupportDirectory));
   reading?.onRead = () { state.outbox.flush(); state.labTime.flush(); };   // the server is answering again: send what waits
   // The server can end a login by itself. The screens must not carry on as if signed in, nor keep what was read.
   if (AppConfig.live) {

@@ -24,7 +24,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 /* ---------- The PDF ---------- */
 const tag = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };   // the same as in book.mjs
 const linkOf = b => b.read_url || (/\.pdf($|[?#])/i.test(b.url || '') ? b.url : ''), sourceOf = b => b.file_path || linkOf(b);
-const lib = async () => { const L = await import(LIB + 'pdf.min.js'); L.GlobalWorkerOptions.workerSrc = LIB + 'pdf.worker.min.js'; return L; };
+const lib = STEM.pdfLib || (async () => { const L = await import(LIB + 'pdf.min.js'); L.GlobalWorkerOptions.workerSrc = LIB + 'pdf.worker.min.js'; return L; });   // the phone app carries its own copy (apps/mobile/reader/host.js)
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const files = (mode, f) => new Promise((res, rej) => { const r = indexedDB.open('askolarReader', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onerror = () => rej(r.error);
   r.onsuccess = () => { const t = r.result.transaction('files', mode), q = f(t.objectStore('files')); t.oncomplete = () => { r.result.close(); res(q.result); }; t.onerror = t.onabort = () => rej(t.error); }; });

@@ -499,7 +499,7 @@ void main() {
       }
       await t.pumpWidget(const SizedBox());
       await open(t, lang: lang);
-      await t.scrollUntilVisible(find.byKey(const Key('report-post-event')), 200, scrollable: find.byType(Scrollable).last);
+      await t.scrollUntilVisible(find.byKey(const Key('report-post-event')), 200, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
       await t.ensureVisible(find.byKey(const Key('report-post-event')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('report-post-event')));
