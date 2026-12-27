@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page colour of the app (lib/theme.dart), so opening the app does not flash. -->
+    <color name="launch">#12161F</color>
+</resources>

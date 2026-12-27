@@ -1,9 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- For a page of ours that asks (a photo of homework, a voice note, a live class). The person is asked the first time, never at the start. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- Phones and tablets without a camera or a microphone can have the app all the same. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="Askolar"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/no_backup">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -26,7 +36,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- askolar://... links (a notification, a message). The app reads them itself with the app_links plugin, so Flutter's own link handling is off.
-                 https links to the website open the app only after Android App Links are set up (see docs/app-links.md); until then they open in the browser. -->
+                 The second filter is for shared links (a competition, a tutor, a course, a school, a certificate). Android opens them in the app only when the
+                 website names this app's signing key (docs/app-links.md); until then they open in the browser. The home address "/" is left to the
+                 browser on purpose: signing in with Google comes back to it. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -34,7 +46,23 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="askolar"/>
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="askolar.netlify.app"/>
+                <data android:pathPrefix="/c/"/>
+                <data android:pathPrefix="/t/"/>
+                <data android:pathPrefix="/k/"/>
+                <data android:pathPrefix="/s/"/>
+                <data android:pathPrefix="/v/"/>
+            </intent-filter>
         </activity>
+        <!-- Alerts (lib/push.dart). Firebase makes no address for this phone until the person turns alerts on. -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="askolar"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notify"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/alert"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -28,7 +28,13 @@
 		</dict>
 	</array>
 	<key>CFBundleName</key>
-	<string>askolar_mobile</string>
+	<string>Askolar</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>am</string>
+		<string>om</string>
+	</array>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -80,8 +86,14 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>To photograph work you hand in.</string>
+	<string>To photograph work you hand in, and to be seen in a live class if you want to.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To record a voice note and to speak in a live class.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To attach a photo of work you hand in.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 </dict>
 </plist>

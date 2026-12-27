@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing of the app is copied to another phone or to the cloud: it holds a person's login and what they last read. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root"/><exclude domain="file"/><exclude domain="database"/><exclude domain="sharedpref"/><exclude domain="external"/>
+    </device-transfer>
+</data-extraction-rules>

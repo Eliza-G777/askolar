@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- What shows while the app starts (phones before Android 12; newer ones draw the icon on the same colour themselves, see values-v31). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+    <item android:drawable="@color/launch"/>
+    <item android:drawable="@drawable/launch_logo" android:gravity="center" android:width="96dp" android:height="96dp"/>
 </layer-list>

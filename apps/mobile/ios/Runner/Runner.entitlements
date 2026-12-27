@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What the App Store build may do: alerts, and opening links of our website (docs/app-links.md). Only for Release and Profile builds, because a free
+     Apple ID, which is enough to try a Debug build on your own iPhone, may use neither. Apple turns "development" into "production" in the store build. -->
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>development</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:askolar.netlify.app</string>
+		<string>webcredentials:askolar.netlify.app</string>
+	</array>
+</dict>
+</plist>
