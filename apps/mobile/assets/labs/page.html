@@ -183,7 +183,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margi
 .row input[type=search]{width:auto;min-width:200px}.row select{width:auto}
 input[type=color]{width:64px;height:44px;border:2px solid var(--line);border-radius:10px;padding:2px;background:var(--glass)}
 .stackform{display:grid;gap:12px}
-label.check{display:flex!important;flex-direction:row;align-items:center;gap:10px;font-weight:500}label.check input{width:20px;height:20px}
+label.check{display:flex!important;flex-direction:row;align-items:center;gap:10px;font-weight:500}label.check input{width:20px;height:20px;flex:none}
 .lead{font-size:18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}.meter i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
@@ -1770,8 +1770,8 @@ body.searching{overflow:hidden}
 .cprev img{width:150px;height:56px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
 .upl{cursor:pointer}
 .sticky-save{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:14px;align-items:center;gap:12px}
-.sticky-save .formmsg{margin:0}
-@media(max-width:760px){body:has(.tabbar) .sticky-save{bottom:calc(60px + env(safe-area-inset-bottom))}.sticky-save .btn{min-height:44px}}
+.sticky-save .formmsg{margin:0}.panel:has(.sticky-save){overflow:clip}
+@media(max-width:760px){body:has(.tabbar) :is(.sticky-save,.savebar,.lhsave){bottom:calc(65px + env(safe-area-inset-bottom))}.sticky-save .btn{min-height:44px}}
 .fhelp{font-size:13px;color:var(--mut);margin:-4px 0 8px}.fhelp summary{cursor:pointer;font-weight:600}.fhelp ul{margin:6px 0 0;padding-left:18px}
 .slugf{display:flex;align-items:center;gap:4px}.slugf small{color:var(--mut);white-space:nowrap;font-weight:400}
 .prows .rside{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
