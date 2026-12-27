@@ -133,7 +133,9 @@ class _PeopleTabState extends State<PeopleTab> {
         if (snap.hasError) {
           return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [EmptyNote(s.t('peopleLoadError')), TextButton(onPressed: _reload, child: Text(s.t('retry')))]));
         }
-        final (all, code) = snap.data!;
+        final (everyone, code) = snap.data!;
+        // whoever waits to be let in has a card at the top, and joins the list and the numbers once approved
+        final waiting = [for (final p in everyone) if (p.role == 'pending') p], all = [for (final p in everyone) if (p.role != 'pending') p];
         final q = _query.trim().toLowerCase();
         final shown = [
           for (final p in all)
@@ -141,8 +143,7 @@ class _PeopleTabState extends State<PeopleTab> {
         ];
         int count(String g) => g == 'all' ? all.length : all.where((p) => p.group == g).length;
         final head = <Widget>[
-          for (final p in all)
-            if (p.role == 'pending') _waitingCard(p),
+          for (final p in waiting) _waitingCard(p),
           if (code != null)
             Card(
               child: ListTile(

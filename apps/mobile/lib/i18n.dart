@@ -736,6 +736,8 @@ const Map<String, Map<Lang, String>> _t = {
   'nextUp': {Lang.en: 'Next up', Lang.am: 'ቀጣይ ተግባሮች', Lang.om: 'Kan itti aanu'},
   'nuHandin': {Lang.en: 'Hand in', Lang.am: 'አስረክብ', Lang.om: 'Galchi'},
   'nuLecture': {Lang.en: 'Lecture', Lang.am: 'ንግግር', Lang.om: 'Leecturii'},
+  'nuJoinOne': {Lang.en: '1 person waiting to join your school', Lang.am: '1 ሰው ትምህርት ቤትዎን ለመቀላቀል እየጠበቀ ነው', Lang.om: 'Namni 1 mana barumsaa keessanitti makamuuf eegaa jira'},
+  'nuJoinMany': {Lang.en: 'people waiting to join your school', Lang.am: 'ሰዎች ትምህርት ቤትዎን ለመቀላቀል እየጠበቁ ነው', Lang.om: 'namoonni mana barumsaa keessanitti makamuuf eegaa jiru'},
   'nuMarkOne': {Lang.en: '1 hand-in to mark', Lang.am: '1 ሥራ ለመመርመር', Lang.om: 'Hojiin 1 sirreessuuf'},
   'nuMarkMany': {Lang.en: 'hand-ins to mark', Lang.am: 'ሥራዎች ለመመርመር', Lang.om: 'hojiiwwan sirreessuuf'},
   'nuRequestOne': {Lang.en: '1 new request', Lang.am: '1 አዲስ ጥያቄ', Lang.om: 'Gaaffiin haaraa 1'},

@@ -1803,7 +1803,8 @@ void main() {
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
     expect(find.text('TANA-T7'), findsOneWidget);
-    expect(find.text('All 7'), findsOneWidget);   // six, and one teacher waiting to be approved
+    expect(find.text('All 6'), findsOneWidget);
+    expect(find.text('Selam Abebe'), findsOneWidget);   // waits to be approved: a card at the top, not a second time in the list
     expect(find.text('Students 4'), findsOneWidget);
     await tapVisible(t, find.byKey(const Key('people-teacher')));
     expect(find.text('Bekele Hailu'), findsOneWidget);
@@ -2035,6 +2036,8 @@ void main() {
       }
       await check(person('teacher'), NextUp(kind: 'mark', n: 7, due: day, link: '#my/academy/assignments'), '7 hand-ins to mark');
       await check(person('teacher'), NextUp(kind: 'mark', n: 1, due: day, link: '#my/academy/assignments'), '1 hand-in to mark');
+      await check(person('teacher'), NextUp(kind: 'join', n: 1, due: day, link: '#my/school/people'), '1 person waiting to join your school');
+      await check(person('teacher'), NextUp(kind: 'join', n: 4, due: day, link: '#my/school/people'), '4 people waiting to join your school');
       await check(person('tutor'), NextUp(kind: 'request', n: 2, due: day, link: '#my/tutors/requests'), '2 new requests');
       await check(person('tutor'), NextUp(kind: 'request', n: 1, due: day, link: '#my/tutors/requests'), '1 new request');
       await check(person('parent'), NextUp(kind: 'approve', n: 1, due: day, link: '#my/tutors/mine'), '1 request to approve');

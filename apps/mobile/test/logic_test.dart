@@ -497,10 +497,14 @@ void nextUpTests() {
       // a parent: a child's request to approve comes first, then an absence
       expect((await d.load(as('parent'))).map((x) => x.kind).toList(), ['approve', 'absent']);
       expect(await d.load(as('visitor')), isEmpty);
+      // a school admin sees who waits to join, not a teacher's marking; the sample numbers match the sample lists
+      final admin = (await d.load(const Profile(id: 'a', username: 'a', fullName: 'A', role: 'educator', schoolAdmin: true))).single;
+      expect((admin.kind, admin.n, admin.link), ('join', 1, '#my/school/people'));
+      expect((await d.load(as('teacher'))).single.n, (await DemoTeacher().load()).toMark.length);
       for (final r in ['student', 'teacher', 'tutor', 'parent']) { for (final x in await d.load(as(r))) { expect(x.hasLink, isTrue, reason: '$r ${x.kind}'); } }
     });
     test('every phrase it uses is in all three languages', () {
-      for (final k in ['nextUp', 'nuHandin', 'nuLecture', 'nuMarkOne', 'nuMarkMany', 'nuRequestOne', 'nuRequestMany', 'nuAbsent', 'nuYourChild', 'nuOverdue', 'nuToday', 'nuTomorrow', 'nuDue', 'sample']) {
+      for (final k in ['nextUp', 'nuHandin', 'nuLecture', 'nuMarkOne', 'nuMarkMany', 'nuJoinOne', 'nuJoinMany', 'nuRequestOne', 'nuRequestMany', 'nuAbsent', 'nuYourChild', 'nuOverdue', 'nuToday', 'nuTomorrow', 'nuDue', 'sample']) {
         for (final l in Lang.values) { expect(tr(l, k).isNotEmpty && tr(l, k) != k, isTrue, reason: '$k in ${l.name}'); }
       }
     });

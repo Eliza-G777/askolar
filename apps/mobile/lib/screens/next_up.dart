@@ -134,6 +134,8 @@ class _Row extends StatelessWidget {
         return (icon: Icons.inbox_outlined, title: item.n == 1 ? state.t('nuRequestOne') : '${item.n} ${state.t('nuRequestMany')}', sub: '');
       case 'approve':
         return (icon: Icons.how_to_reg_outlined, title: item.n == 1 ? state.t('nuApproveOne') : '${item.n} ${state.t('nuApproveMany')}', sub: '');
+      case 'join':
+        return (icon: Icons.person_add_alt_outlined, title: item.n == 1 ? state.t('nuJoinOne') : '${item.n} ${state.t('nuJoinMany')}', sub: '');
       case 'absent':
         return (icon: Icons.event_busy_outlined, title: '${item.title.isEmpty ? state.t('nuYourChild') : item.title} ${state.t('nuAbsent')}', sub: '');
       default:
@@ -148,7 +150,7 @@ class _Row extends StatelessWidget {
     final overdue = item.kind == 'handin' && _when(DateTime.now()) == state.t('nuOverdue');
     // The thread's colour says when: red is late, gold is now, green can wait.
     final late = overdue || item.kind == 'absent';
-    final now = !late && (_when(DateTime.now()) == state.t('nuToday') || const {'mark', 'request', 'approve'}.contains(item.kind));
+    final now = !late && (_when(DateTime.now()) == state.t('nuToday') || const {'mark', 'request', 'approve', 'join'}.contains(item.kind));
     final tone = late ? kFlagRed : now ? const Color(0xFFD3A32E) : kFlagGreen;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final ink = dark ? Color.lerp(tone, Colors.white, .4)! : now ? const Color(0xFF7A5B00) : Color.lerp(tone, Colors.black, .12)!;

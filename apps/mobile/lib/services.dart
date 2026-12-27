@@ -782,11 +782,27 @@ class LiveNextUp implements NextUpSource {
   bool get isDemo => false;
   @override
   Future<List<NextUp>> load(Profile who) async {
+    final got = await Future.wait([_mine(), _joining(who)]);
+    return [...got[1], ...got[0]];
+  }
+
+  Future<List<NextUp>> _mine() async {
     try {
       final rows = await Supabase.instance.client.rpc('next_up', params: {'p_limit': 6});
       return [for (final r in rows as List) NextUp.fromJson(Map<String, dynamic>.from(r as Map))];
     } on PostgrestException {
       return const []; // the database is not updated yet: Home simply has no list
+    }
+  }
+
+  /// A school admin: how many people wait to be let into their school (one line, with the number).
+  Future<List<NextUp>> _joining(Profile who) async {
+    if (!who.schoolAdmin || who.schoolId.isEmpty) return const [];
+    try {
+      final n = await Supabase.instance.client.from('profiles').count(CountOption.exact).eq('school_id', who.schoolId).eq('role', 'pending');
+      return [if (n > 0) NextUp(kind: 'join', n: n, link: '#my/school/people', weight: 8)];
+    } on PostgrestException {
+      return const [];
     }
   }
 }
@@ -849,13 +865,14 @@ class DemoNextUp implements NextUpSource {
   @override
   Future<List<NextUp>> load(Profile who) async {
     final day = DateTime(_now.year, _now.month, _now.day);
+    if (who.schoolAdmin) return const [NextUp(kind: 'join', link: '#my/school/people', weight: 8)];
     return switch (who.role) {
       'student' => [
           NextUp(kind: 'handin', ref: 'a1', title: 'Vectors problem set', detail: 'Physics 11', due: day.subtract(const Duration(days: 1)), link: '#assignment-a1', weight: 10),
           NextUp(kind: 'handin', ref: 'a2', title: 'Lab report: pendulum', detail: 'Physics 11', due: day.add(const Duration(days: 2)), link: '#assignment-a2', weight: 20),
           NextUp(kind: 'lecture', ref: 'l1', title: 'Forces and motion', detail: 'Physics 11', due: day.add(const Duration(days: 1, hours: 9)), link: '#lectures', weight: 30),
         ],
-      'teacher' || 'educator' => [NextUp(kind: 'mark', n: 7, due: day, link: '#my/academy/assignments', weight: 15)],
+      'teacher' || 'educator' => [NextUp(kind: 'mark', n: 3, due: day, link: '#my/academy/assignments', weight: 15)],
       'tutor' => [NextUp(kind: 'request', n: 1, due: day, link: '#my/tutors/requests', weight: 12)],
       'parent' => [NextUp(kind: 'approve', n: 1, due: day, link: '#my/tutors/mine', weight: 9), NextUp(kind: 'absent', ref: 'k1', title: 'Liya Tesfaye', due: day, link: '#my/family', weight: 11)],
       _ => const [],
