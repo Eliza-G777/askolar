@@ -63,7 +63,8 @@ void main() {
   var drawn = false;
 
   Future<void> picture(WidgetTester t, String name) async {
-    if (Platform.isAndroid && !drawn) { await phone.convertFlutterSurfaceToImage(); drawn = true; }
+    // Android gives the screen back after every test, so each test asks for it again.
+    if (Platform.isAndroid && !drawn) { await phone.convertFlutterSurfaceToImage(); drawn = true; addTearDown(() => drawn = false); }
     await t.pump(const Duration(milliseconds: 400));
     await phone.takeScreenshot(name);
   }
