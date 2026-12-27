@@ -305,6 +305,10 @@ abstract class SchoolWorkSource {
   Future<void> setLessonDone(Profile who, Lecture lesson, bool done);
   /// Sends a question about a lecture to the teacher.
   Future<void> askLecture(Lecture l, String question);
+  /// Slides typed in Askolar, the transcript, and this person's own notes.
+  Future<LectureMore> lectureMore(Profile who, Lecture l);
+  /// Own notes under a lecture. Only their writer can read them.
+  Future<void> saveLectureNote(Profile who, Lecture l, String text);
   /// This person's saved result for a lecture's lab (null when there is none yet).
   Future<LabResult?> labResult(Profile who, Lecture l);
   /// Saves, or changes, what they found in the lecture's lab.
@@ -432,6 +436,26 @@ class LiveSchoolWork implements SchoolWorkSource {
     try {
       final r = await Supabase.instance.client.rpc('submit_exam', params: {'p_exam': examId, 'p_answers': answers, 'p_started': started.toUtc().toIso8601String()}).timeout(_patience);
       return ExamResult.fromJson(Map<String, dynamic>.from(r as Map));
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<LectureMore> lectureMore(Profile who, Lecture l) async {
+    final c = Supabase.instance.client;
+    final got = await Future.wait<Map<String, dynamic>?>([
+      c.from('lessons').select('slides,transcript').eq('id', l.id).maybeSingle(),
+      c.from('lecture_notes').select('body').eq('lesson_id', l.id).eq('user_id', who.id).maybeSingle(),
+    ]).timeout(const Duration(seconds: 20));
+    return LectureMore(slides: LectureMore.split('${got[0]?['slides'] ?? ''}'), transcript: '${got[0]?['transcript'] ?? ''}'.trim(), note: '${got[1]?['body'] ?? ''}');
+  }
+
+  @override
+  Future<void> saveLectureNote(Profile who, Lecture l, String text) async {
+    try {
+      await Supabase.instance.client.from('lecture_notes').upsert(
+          {'user_id': who.id, 'lesson_id': l.id, 'body': text.length > LectureMore.maxNote ? text.substring(0, LectureMore.maxNote) : text, 'updated_at': DateTime.now().toUtc().toIso8601String()}, onConflict: 'user_id,lesson_id');
     } on PostgrestException catch (e) {
       throw ActionFailure(e.message);
     }
@@ -662,13 +686,23 @@ class DemoSchoolWork implements SchoolWorkSource {
     DateTime at(int days, int hour) => DateTime(_now.year, _now.month, _now.day, hour).add(Duration(days: days));
     return [
       Lecture(id: 'l1', courseId: 'k1', title: 'Newton\'s second law', course: 'Physics: motion, forces and energy', at: at(0, 14), room: 'Lab 2', minutes: 45,
-          body: 'Force equals mass times acceleration. We will test it with the trolley and falling mass.', takeaways: 'F = ma\nDoubling the force doubles the acceleration.', slidesUrl: 'https://example.org/slides', labId: 'forces-motion'),
+          body: '## Newton\'s second law\nForce equals **mass times acceleration**. We will test it with the trolley and a falling mass.\n\n- Bring your lab notebook\n- Work in teams of three', takeaways: 'F = ma\nDoubling the force doubles the acceleration.', slidesUrl: 'https://example.org/slides', labId: 'forces-motion'),
       Lecture(id: 'l2', courseId: 'k2', title: 'Factorising quadratics', course: 'Mathematics: algebra', at: at(2, 9), room: 'Room 11', minutes: 40,
           body: 'Find two numbers that multiply to c and add to b.'),
       Lecture(id: 'l3', courseId: 'k1', title: 'Describing motion', course: 'Physics: motion, forces and energy', at: at(-3, 10), room: 'Lab 2', minutes: 45,
           body: 'Distance, displacement, speed and velocity.', takeaways: 'Velocity has a direction.', videoUrl: 'https://example.org/video', labId: 'projectile-motion'),
     ];
   }
+
+  /// Own notes, by person and lecture.
+  final lectureNotes = <String, String>{};
+  @override
+  Future<LectureMore> lectureMore(Profile who, Lecture l) async => LectureMore(
+        slides: l.id != 'l1' ? const [] : LectureMore.split('## Three things to remember\n- **Force** is a push or a pull, in newtons\n- **Mass** is how much matter there is, in kilograms\n- **Acceleration** is how fast the speed changes\n\n---\n\n## One rule\n**F = m × a**\n\nTwice the force gives twice the acceleration. Twice the mass gives half of it.\n\n---\n\n## Try it\n1. A trolley of 2 kg is pulled with 6 N.\n2. How fast does it speed up?'),
+        transcript: l.id != 'l1' ? '' : 'Good morning. Today we pull a trolley with a falling mass. Before we start, write down what you think will happen when I double the mass on the string.',
+        note: lectureNotes['${who.id} ${l.id}'] ?? '');
+  @override
+  Future<void> saveLectureNote(Profile who, Lecture l, String text) async => lectureNotes['${who.id} ${l.id}'] = text;
 
   @override
   Future<void> askLecture(Lecture l, String question) async {

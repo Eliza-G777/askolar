@@ -12,11 +12,13 @@ import '../services.dart';
 import '../sims.dart';
 import '../state.dart';
 import 'exams.dart';
+import 'lecture_notes.dart';
 import 'lab_result.dart';
 import 'labs.dart';
 import 'photos.dart';
 import 'course.dart';
 import 'waiting.dart';
+import 'writing.dart';
 import 'sessions.dart' show clockTime;
 import 'school_office.dart' show TestMarks;
 
@@ -439,6 +441,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9),
       builder: (_) => _LectureSheet(
         state: s, lecture: l, done: done, onDone: setDone,
+        more: s.user == null && !_isDemo ? null : () => source.lectureMore(who, l),
+        saveNote: (text) => source.saveLectureNote(who, l, text),
         lab: title == null
             ? null
             : LabSection(
@@ -861,7 +865,10 @@ class _LectureCard extends StatelessWidget {
 }
 
 class _LectureSheet extends StatefulWidget {
-  const _LectureSheet({required this.state, required this.lecture, required this.onAsk, required this.failText, this.lab, this.done, this.onDone});
+  const _LectureSheet({required this.state, required this.lecture, required this.onAsk, required this.failText, this.lab, this.done, this.onDone, this.more, this.saveNote});
+  /// Slides, transcript and own notes; null for somebody not signed in.
+  final Future<LectureMore> Function()? more;
+  final Future<void> Function(String text)? saveNote;
   final AppState state;
   final Lecture lecture;
   /// The lecture's lab, when it has one.
@@ -928,10 +935,10 @@ class _LectureSheetState extends State<_LectureSheet> {
             if (l.room.isNotEmpty) Chip(label: Text('${s.t('room')} ${l.room}')),
             if (l.minutes > 0) Chip(label: Text('${l.minutes} min')),
           ]),
-          if (l.body.isNotEmpty) ...[const SizedBox(height: 12), Text(l.body, style: tt.bodyMedium)],
+          if (l.body.isNotEmpty) ...[const SizedBox(height: 12), Writing(l.body)],
           if (l.takeaways.isNotEmpty) ...[
             const SizedBox(height: 14),
-            InfoBox(title: s.t('takeaways'), icon: Icons.lightbulb_outline, color: const Color(0xFFB07A10), child: Text(l.takeaways, style: tt.bodyMedium)),
+            InfoBox(title: s.t('takeaways'), icon: Icons.lightbulb_outline, color: const Color(0xFFB07A10), child: Writing(l.takeaways, style: tt.bodyMedium)),
           ],
           if (Lecture.openable(l.slidesUrl) || Lecture.openable(l.videoUrl)) ...[
             const SizedBox(height: 14),
@@ -940,6 +947,7 @@ class _LectureSheetState extends State<_LectureSheet> {
               if (Lecture.openable(l.videoUrl)) OutlinedButton.icon(onPressed: () => _open(l.videoUrl), icon: const Icon(Icons.play_circle_outline), label: Text(s.t('video'))),
             ]),
           ],
+          if (widget.more != null) LectureNotes(state: s, lecture: l, load: widget.more!, save: widget.saveNote!, failText: widget.failText),
           if (widget.lab != null) ...[const SizedBox(height: 14), widget.lab!],
           if (_done != null && widget.onDone != null) Padding(
             padding: const EdgeInsets.only(top: 14),

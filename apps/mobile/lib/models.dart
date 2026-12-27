@@ -236,6 +236,17 @@ class Lecture {
   static bool openable(String url) => url.startsWith('https://');
 }
 
+/// The long parts of a lecture, read when it is opened: slides typed in Askolar, what was said, and the person's own notes.
+class LectureMore {
+  const LectureMore({this.slides = const [], this.transcript = '', this.note = ''});
+  final List<String> slides;
+  final String transcript, note;
+
+  /// Slides are typed as one text, with a line of --- between them.
+  static List<String> split(String text) => [for (final x in text.replaceAll('\r\n', '\n').split(RegExp(r'\n\s*---+\s*\n'))) if (x.trim().isNotEmpty) x.trim()];
+  static const maxNote = 20000;
+}
+
 /// One thing a student measured in a lab: what, and its value.
 class LabReading {
   const LabReading(this.label, this.value);
