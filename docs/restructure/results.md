@@ -4,15 +4,13 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 ## Pick up here (phase stop, 27 December 2026)
 
-**Finished in this phase: the phone app has the school system, Explore and sign-up.** A student, a parent, a teacher and a school admin each have a school portal of their own. Class pages, the gradebook, clubs, stories, a school's page and its look, competition entries and checking a certificate are app screens. 70 of the 99 website addresses open an app screen; the other 29 are listed, with the reason, in `apps/mobile/ROADMAP.md`. All of it works with sample data. **None of it has been used on a real phone or against the live project.**
+**Finished in this phase: the phone app has the school system, Explore and sign-up.** A student, a parent, a teacher and a school admin each have a school portal of their own. Class pages, the gradebook, clubs, stories, a school's page and its look, competition entries and checking a certificate are app screens. 71 of the 100 website addresses open an app screen; the other 29 are listed, with the reason, in `apps/mobile/ROADMAP.md`. Then the last pieces that were missing: blocking a person, lecture notes, my portfolio, a tutor's earnings, and recording a short lesson. All of it works with sample data. **None of it has been used on a real phone or against the live project.**
 
 **The next phase: real phones and real data.** In this order:
 1. **You:** apply the waiting migrations, oldest first. Until then the live site and a connected app cannot use what depends on them.
 2. **You:** a staging Supabase project, and Apple Developer, Google Play and Firebase accounts (`docs/mobile-release.md`, step by step).
 3. **Then:** the app on one iPhone and one Android phone against staging, one journey for each kind of person, and the faults that shows.
-4. **Then:** blocking a person (Apple asks for it in apps where people post; it needs a new migration).
-5. **Then:** what is left of the student's day: lecture notes, progress and portfolio in the app; and a tutor's total earnings and recording a short lesson.
-6. **Then:** Phases 6 and 7: school web addresses, staging releases, monitoring and backups.
+4. **Then:** Phases 6 and 7: school web addresses, staging releases, monitoring and backups.
 
 **Also yours:** a contact address and a deletion time for the privacy page, whether digital courses may be paid for from the iPhone app, and a native speaker for the Amharic and Afaan Oromoo.
 
@@ -29,7 +27,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 - **One lab for the human body:** the explorer and the dissection are merged into a 3D body with ten live vital signs, and a drawn version for phones without a graphics chip (migration `20270120120000`, for you to apply). Until it is applied the live site still shows the old title, and work saved under the old lab's name is not yet counted for the merged one.
 - **Reading:** a book with a PDF opens in Askolar's own reader as a story, one topic at a time (migrations `20270121120000` and `20270123120000`, for you to apply; then an admin adds the PDFs, many at once, in the **library desk**, see `SETUP.md`). Only two built-in books have a direct PDF today: English Grade 9 and the curriculum framework.
 - **Parents and schools:** a school sees how many students and families have read each notice, as numbers only (migration `20270118120000`, for you to apply).
-- **Amharic and Afaan Oromoo:** the 65 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
+- **Amharic and Afaan Oromoo:** the 72 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
 - **The app:** lessons can be marked done, with a course's progress. Since 27 December every lab is inside the app and works offline, a course can be kept on the phone, and certificates, school pages and tutor courses have their own screens.
 - **Not tried:** none of this has been used on a real phone or against the live project. GitHub could not give the iPhone build a Mac on the last push.
 
@@ -70,16 +68,16 @@ Same method as [the baseline](1-baseline.md): a slow 4G phone four times slower 
 | Who | The app's own screens | Still the website, inside the app |
 |---|---|---|
 | Visitor | Home, Tutors, Compete, Labs, Explore, schools, sign-in and sign-up | Help and about pages |
-| Student | Home, Learn (today, classes, courses with their lessons, photo hand-ins, exams, test marks, all 34 labs, books), Tutors with sessions and fees, Compete (team, certificates, quizzes, lab and project entries), the school portal, clubs | Lecture notes, course quizzes, portfolio |
+| Student | Home, Learn (today, classes, courses with their lessons, photo hand-ins, exams, test marks, all 34 labs, books), Tutors with sessions and fees, Compete (team, certificates, quizzes, lab and project entries), the school portal, clubs | Course quizzes, the portfolio as others see it |
 | Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request, sessions and paying their fees), School, payment history, course fees | Paying online (the website's course page) |
 | Teacher | Home, Classes with their pages and attendance, gradebook, Marking (with confirming school teams and judging entries), School | Building courses, lectures and exams |
-| Tutor | Home, Requests, Schedule (tutoring sessions, their fees, and lectures), Messages | Courses and lessons, the studio, live teaching, earnings totals |
+| Tutor | Home, Requests, Schedule (tutoring sessions, their fees, and lectures), Messages, earnings, a course from videos, recording a short lesson | Writing lectures, the studio, live teaching |
 | School admin | Home, People, Notices, Reports, school year, sections, calendar, families, classes, the school's page and its look | Printing report cards, the first setup |
 | Askolar team | Home | Everything else |
 
 **With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. A hand-in or a register written with no network is kept and sent later; photos still need a connection.
 
-**How it is checked.** 481 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
+**How it is checked.** NNN app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 
 ## Shared rules (Phase 3)
 
@@ -193,7 +191,7 @@ Also yours to do: apply those three migrations and `20270117140000`; read `docs/
 ## What you need to do
 
 0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`, and it still did at 09:03. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. The later fixes, the website sign-out fix among them, were pushed to GitHub at about 08:50 (`e595ea9`) and are not live yet. Once the account is sorted, if the site comes back with an old version, use Netlify → Deploys → Trigger deploy.
-1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). The newest are `20270125120000` (a tutor's YouTube channel and videos), `20270124120000` (projects in every lab, with a privacy fix), `20270123120000` (the library desk), `20270122120000` (the nerve lab), `20270121120000` (the book reader) and `20270120120000` (the human body lab). `20270112120000` and `20270113120000` are tutoring sessions and their fees. `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
+1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). The newest are `20270127120000` (blocking a person), `20270125120000` (a tutor's YouTube channel and videos), `20270124120000` (projects in every lab, with a privacy fix), `20270123120000` (the library desk), `20270122120000` (the nerve lab), `20270121120000` (the book reader) and `20270120120000` (the human body lab). `20270112120000` and `20270113120000` are tutoring sessions and their fees. `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. To switch to the new API server (not needed for anything to keep working): follow `backend/supabase/functions/api/README.md`. Then tell me, and I will point the website and app at it.
 3. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.

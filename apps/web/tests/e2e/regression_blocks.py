@@ -42,7 +42,11 @@ async def main():
         check('line follower' in await text(), 'the question shows at first')
         card = pg.locator('article', has_text='line follower').first
         await card.locator('.reportlink').click(); await pg.wait_for_selector('.rblock')
+        if OUT: await pg.locator('.rblock').scroll_into_view_if_needed(); await pg.screenshot(path=os.path.join(OUT, 'block_dialog2.png'))
+        await pg.evaluate("document.querySelector('.rform').scrollIntoView()")
         if OUT: await pg.screenshot(path=os.path.join(OUT, 'block_dialog.png'))
+        x = await pg.evaluate("[...document.querySelectorAll('.rreasons input')].map(i => Math.round(i.getBoundingClientRect().left))")
+        check(len(x) == 6 and len(set(x)) == 1 and x[0] < 80, f'the six reasons stand in one column at the left {x}')
         await pg.click('.rblock'); await pg.wait_for_function("!/line follower/.test(document.querySelector('#dyn').innerText)", timeout=10000)
         t = await text()
         check('Robot build afternoon' in t, 'after blocking its writer the question is gone, and the staff event stays')

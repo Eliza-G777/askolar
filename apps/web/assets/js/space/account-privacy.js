@@ -16,6 +16,7 @@ const TEXT = {
     ['What we keep', ['Your account: your name, username and grade, and your email address if you sign in with email or Google.',
       'School work: your classes, marks, attendance, answers, handed-in work (including photos), lab results and certificates.',
       'What you write: messages, posts, comments and questions.',
+      'Teachers and tutors: the lessons they record. A recording is private until they show it to their students.',
       'Competitions and tutoring: your entries, tutoring requests and sessions, and payment records.',
       'Tutors: a public profile with a photo, subjects, towns taught in (never a home address) and whether ID and references have been checked.']],
     ['Who can see it', ['You.', 'Your teachers and your school’s staff, for school work.', 'A parent linked to a child’s account: the child’s marks, attendance and tutoring.',
@@ -33,6 +34,7 @@ const TEXT = {
     ['የምናስቀምጠው', ['መለያዎ፦ ስምዎ፣ የተጠቃሚ ስምዎና ክፍልዎ፤ በኢሜይል ወይም በGoogle የሚገቡ ከሆነ የኢሜይል አድራሻዎ።',
       'የትምህርት ሥራ፦ ክፍሎችዎ፣ ውጤቶችዎ፣ መገኘትዎ፣ መልሶችዎ፣ ያስረከቧቸው ሥራዎች (ፎቶዎችን ጨምሮ)፣ የቤተ ሙከራ ውጤቶችና የምስክር ወረቀቶች።',
       'የሚጽፉት፦ መልእክቶች፣ ልጥፎች፣ አስተያየቶችና ጥያቄዎች።',
+      'መምህራንና አስጠኚዎች፦ የሚቀርጿቸው ትምህርቶች። ቅጂው ለተማሪዎቻቸው እስኪያሳዩት ድረስ የግል ነው።',
       'ውድድሮችና አስጠኚ፦ ተሳትፎዎችዎ፣ የአስጠኚ ጥያቄዎችና ክፍለ ጊዜዎች፣ የክፍያ መዝገቦች።',
       'አስጠኚዎች፦ ፎቶ፣ የትምህርት ዓይነቶች፣ የሚያስተምሩባቸው ከተሞች (የቤት አድራሻ በጭራሽ አይደለም) እና መታወቂያና ማጣቀሻዎች መረጋገጣቸውን የሚያሳይ ይፋዊ ገጽ።']],
     ['ማን ማየት ይችላል', ['እርስዎ።', 'ለትምህርት ሥራ፣ አስተማሪዎችዎና የትምህርት ቤትዎ ሠራተኞች።', 'ከልጅ መለያ ጋር የተገናኘ ወላጅ፦ የልጁን ውጤት፣ መገኘትና አስጠኚ።',
@@ -50,6 +52,7 @@ const TEXT = {
     ['Maal kuusna', ['Herrega keessan: maqaa, maqaa itti fayyadamaa fi kutaa keessan; yoo imeelii ykn Google’n seentan immoo teessoo imeelii keessan.',
       'Hojii barnootaa: daree, qabxii, argamuu, deebii, hojii galchitan (suuraa dabalatee), bu’aa laaboraatorii fi waraqaa ragaa.',
       'Wanta barreessitan: ergaa, maxxansa, yaada fi gaaffii.',
+      'Barsiisotaa fi qorsiistota: barnoota isaan waraaban. Waraabbiin hanga barattoota isaaniitti agarsiisanitti dhuunfaadha.',
       'Dorgommii fi barsiisaa dhuunfaa: hirmaannaa keessan, gaaffii fi sagantaa barsiisaa dhuunfaa, fi galmee kaffaltii.',
       'Barsiistota dhuunfaa: fuula uummataaf mul’atu kan suuraa, gosa barnootaa, magaalaa itti barsiisan (teessoo manaa gonkumaa miti) fi waraqaan eenyummaa fi wabiiwwan mirkanaa’uu isaa qabu.']],
     ['Eenyutu arguu danda’a', ['Isin.', 'Hojii barnootaaf, barsiistota keessan fi hojjettoota mana barumsaa keessanii.', 'Maatiin herrega mucaa waliin walqabate: qabxii, argamuu fi barsiisaa dhuunfaa mucichaa.',
@@ -154,7 +157,7 @@ async function blockedPeople(card) {
   if (!rows.length || !card.isConnected) return;
   const box = document.createElement('div'); box.className = 'pdblocks'; card.querySelector('.pdbody').after(box);
   const draw = () => {
-    box.innerHTML = rows.length ? `<h4>People you blocked</h4><p class="note">You do not see what they write in clubs and under class posts.</p><ul class="plainlist">${rows.map(r => `<li class="row" style="justify-content:space-between;align-items:center;min-height:44px"><b data-noi18n>${E(r.name)}</b><button type="button" class="btn ghost sm" data-unblock="${E(r.id)}" aria-label="Unblock ${E(r.name)}">Unblock</button></li>`).join('')}</ul>` : '';
+    box.innerHTML = rows.length ? `<h4>People you blocked</h4><p class="note">You do not see what they write in clubs and under class posts.</p><ul style="list-style:none;margin:0;padding:0">${rows.map(r => `<li class="row" style="justify-content:space-between;align-items:center;min-height:44px"><b data-noi18n>${E(r.name)}</b><button type="button" class="btn ghost sm" data-unblock="${E(r.id)}" aria-label="Unblock ${E(r.name)}">Unblock</button></li>`).join('')}</ul>` : '';
     box.querySelectorAll('[data-unblock]').forEach(b => b.onclick = async () => { b.disabled = true; try { await store().unblockPerson(b.dataset.unblock); rows = rows.filter(r => r.id !== b.dataset.unblock); ui.toast('Unblocked'); draw(); } catch (x) { ui.toast(ui.err(x), 'bad'); b.disabled = false; } });
   };
   draw();

@@ -36,7 +36,7 @@ These must agree with the privacy page (`#privacy`) and, on the iPhone, with `ap
 | Adverts or selling data | No | |
 | Name, username | Collected, linked to the person | the account |
 | Email address | Collected, linked | only if the person signs in with email or Google on the website |
-| Photos, voice recordings | Collected, linked | only those the person hands in or sends |
+| Photos, videos, voice recordings | Collected, linked | only those the person hands in, sends, or records as a lesson |
 | Messages, answers and other things they write | Collected, linked | school work, tutoring, questions |
 | The phone's address for alerts (Apple: "Device ID") | Collected, linked | only while the person has alerts turned on |
 | Location, contacts, browsing history, health | Not collected | |
@@ -47,4 +47,4 @@ These must agree with the privacy page (`#privacy`) and, on the iPhone, with `ap
 The purpose for all of them is **App functionality**. If the AI tutor is on, name the AI company in Google's "shared data" answers, as the privacy page does.
 
 **Encryption question (Apple):** only standard https, so exempt. The app already says so.
-**Why the app asks for things:** camera (photos of homework, live classes), microphone (voice notes, live classes), notifications (alerts). Each is asked for when it is first used.
+**Why the app asks for things:** camera (photos of homework, recording a lesson, live classes), microphone (voice notes, recording a lesson, live classes), notifications (alerts). Each is asked for when it is first used.

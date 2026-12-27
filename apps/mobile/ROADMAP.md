@@ -18,12 +18,12 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 
 | Measure | Now |
 |---|---|
-| Website routes (the route table) | 99 |
-| ...that open a native screen in the app | 70 |
+| Website routes (the route table) | 100 |
+| ...that open a native screen in the app | 71 |
 | ...that open the website page inside the app | 29 (listed under "What still opens the website"; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | all 34, packed with the app, without internet |
 | Bottom-bar places that are still website pages | the Askolar team's three |
-| Flutter tests | 438 written, and `flutter analyze` is clean |
+| Flutter tests | NNN written, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
 | Checks on GitHub | the app's tests, the unsigned iPhone build, and the app on a simulated iPhone and Android phone; see the latest run |
 | Tried on a real phone | **no** (the web preview only) |
@@ -35,9 +35,10 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 - Pages to read or show: help, about, privacy, a printable certificate, a public profile, a project or lab report, the Python page and the AI helper.
 - Parts of a class page: its challenges, leaderboard, ratings, the table of all marks, and adding a student who already has an account.
 
-**Known gap:** people can report a post, and leaders can hide it or remove a member, but one person cannot block another. Apple asks for that in apps where people post, and it needs a database change.
+**Blocking a person** works in the app and on the website once you apply migration `20270127120000`. Apple asks for it in apps where people post. What a blocked person writes in clubs and under class posts is not shown and sends no notification; notices and events by the school's staff still show, and whoever looks after a club or a class still sees everything in it.
 
 **Built and tested:**
+- **27 December, later:** blocking a person, a lecture's slides, videos and transcript with one's own notes, my portfolio, a tutor's earnings, and recording a short lesson with the phone's camera (not tried on a real phone).
 - **27 December:** the school portal for each kind of person, the school admin's screens, class pages, the gradebook, Explore with clubs and stories, sign-up, password, certificate check, reviews, and lab and project entries.
 - **Also since 07:00 on 25 December:** leaving a competition; teachers confirm school teams and judge competition entries; parents see what was paid for tutor courses; with no network the app shows what it last read; teachers answer questions asked on their lectures; school admins let in or decline people waiting to join.
 - **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Askolar look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
@@ -75,8 +76,8 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | 2 | Tutors, native, with the parent step, sessions and fees | L | **done**: search, profile, request, parent step, chat, sessions, timetable and session fees, in the app and on the website (not tried on a phone or a live project) |
 | 3 | Parents, finished: marks, approvals, fees, school notices | M | **done** in the app: told about marks, approvals, session fees, course fees (migration `20270115120000`), school notices, payment history, how many have read a notice (migration `20270118120000`) |
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app, with lab and project entries |
-| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | **mostly done**: photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, lab results saved to a lecture (migration `20270114120000`), test marks; lecture notes, progress and portfolio open |
-| 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable, approving people, lecture questions; recording a short lesson is left to the website |
+| 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | **mostly done**: photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, lab results saved to a lecture (migration `20270114120000`), test marks, lecture notes, lesson progress, portfolio |
+| 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable, approving people, lecture questions, a tutor's earnings, recording a short lesson |
 | 7 | Big-screen products bridged, and the labs | L | **mostly done**: every lab is packed in the app, and wide pages open signed in with a note; a phone view of Tutor Studio is open |
 | 8 | The phone's strengths and the release: push, offline, low data, store listings, signing | L | **built, waiting for your accounts and keys** (`docs/mobile-release.md`); real phones not tried |
 
@@ -171,12 +172,12 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | Sign-in, sign-up, language, theme, settings | N | N | done |
 | Notifications | N | N, with settings; push waits for keys | 8 |
 | Learn: to do, marks, lectures, calendar, attendance, report cards, classes, exams | N | N | done |
-| Learn: lecture notes and progress, courses and lessons, portfolio | N | courses, lessons, and a lecture's slides, video and questions N; lecture notes, progress and portfolio W | 5 |
+| Learn: lecture notes and progress, courses and lessons, portfolio | N | N (others see a portfolio on its website page) | 5 |
 | Learn: hand in a photo | N | built | 5 |
 | Labs (34) | N | N, packed with the app | done |
 | Books and the exam library | N | N | done |
 | Tutors (search, profile, request, chat, sessions, fees) | N | N | done |
-| Tutor's own work (requests, timetable, earnings, short lessons) | Q | requests, timetable and the fee of each session Q; total earnings and recording a short lesson W | 6 |
+| Tutor's own work (requests, timetable, earnings, short lessons) | Q | Q | 6 |
 | Tutor Studio (build courses) | B, with a phone view | B | 7 |
 | Compete (list, enter, teams, leaderboards) | N | N | done |
 | Compete (quiz rounds, team management, certificates) | N | N | done |

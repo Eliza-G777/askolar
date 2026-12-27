@@ -4,6 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Block a person, and the last missing pages of the phone app (migration `20270127120000_askolar_person_blocks.sql`, for you to apply).**
+- **Block a person:** from Report, under a club post, a club reply or a class comment, in the app and on the website. What they write there is not shown to you any more and sends you no notification, and they are not told. Notices and events by the school's staff still show, and people who look after a club or a class still see everything in it. Undo it in Account settings (website) or under Me (app). Before the migration is applied the button answers with an error and nothing else changes.
+- **Lectures in the app:** the written slides one at a time, the videos and PDFs kept with the lecture, what was said, and your own notes, saved while you type.
+- **My portfolio in the app:** write it, choose a photo and which projects show, and make it public or not.
+- **Earnings in the app:** what families paid a tutor for sessions and courses, and what waits for the tutor's answer.
+- **Record a lesson in the app:** up to 5 minutes with the phone's camera. It is private until the teacher shows it to students.
+- Fixed: every portfolio on the website named Dangila General Secondary School, whichever school the person was at.
+
 **The first day, and the school in the phone app (no database change).**
 - **A course from videos, in the phone app:** a tutor pastes YouTube links or a playlist under My courses, names and orders the lessons, and saves a draft or publishes. It is the same course as one made on the website, and sending it twice does not make two. Notes, labs, own video files and the fee stay on the website.
 - **Switch account** on the website, in the account menu and in Settings. The login page then lists the accounts used on this device; a press fills in the username. Only the name is kept, never a password, and only after Switch account: logging out keeps nothing.

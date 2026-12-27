@@ -124,10 +124,10 @@ STEM.report = {
     }
     const m = ui.modal(`<h3>Report this</h3><p class="note">Your report goes to the school’s teachers and admins. The person you report is not told who sent it.</p>
       ${target.target_label ? `<blockquote class="rquote">${E(String(target.target_label).slice(0, 200))}</blockquote>` : ''}
-      <form class="stackform rform"><fieldset><legend>What is wrong?</legend><div class="checks rreasons">${STEM.REPORT_REASONS.map(([k, t], i) => `<label><input type="radio" name="reason" value="${k}" ${i === 0 ? 'required' : ''}> ${t}</label>`).join('')}</div></fieldset>
+      <form class="stackform rform"><fieldset><legend>What is wrong?</legend><div class="checks rreasons">${STEM.REPORT_REASONS.map(([k, t], i) => `<label style="display:flex;align-items:center;gap:12px;min-height:44px;width:100%"><input type="radio" name="reason" value="${k}" style="width:20px;height:20px;flex:none;margin:0" ${i === 0 ? 'required' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
       <label>Anything else a teacher should know (optional)<textarea name="details" rows="3" maxlength="2000"></textarea></label>
       <p class="note">If someone is in danger, tell a teacher or another adult you trust straight away.</p>
-      <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Send report</button></div><p class="formmsg" aria-live="polite"></p></form>${block && store().blockAuthor ? `<hr><p>You can also stop seeing what this person writes in clubs and under class posts. They are not told.</p><button type="button" class="btn ghost sm rblock">Block this person</button>` : ''}`);
+      <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Send report</button></div><p class="formmsg" aria-live="polite"></p></form>${block && store().blockAuthor ? `<div style="border-top:1px solid var(--line2);margin-top:16px;padding-top:16px"><p style="margin:0 0 12px">You can also stop seeing what this person writes in clubs and under class posts. They are not told.</p><button type="button" class="btn ghost sm rblock">Block this person</button></div>` : ''}`);
     const f = m.el.querySelector('.rform');
     const bl = m.el.querySelector('.rblock');
     if (bl) bl.onclick = async () => { bl.disabled = true;
