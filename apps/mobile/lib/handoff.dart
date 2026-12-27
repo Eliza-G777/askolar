@@ -60,6 +60,18 @@ String? signOutScript(Uri page, {required String siteHost, required String supab
   return "(function(){try{localStorage.removeItem(${_js(pageStorageKey(supabaseUrl))});return 'cleared';}catch(e){return 'error';}})()";
 }
 
+/// The script that gives a page of ours the language, theme and data saving chosen in the app, so that nobody goes from Amharic to
+/// English, or from a dark screen to a white one, by opening a page. Before the page has started it only leaves the choices in its
+/// storage; afterwards it changes what is on screen, and only what differs. Null for a page that is not ours.
+String? lookScript(Uri page, {required String siteHost, required String lang, required String theme, required bool lowData}) {
+  if (!isOurPage(page, siteHost)) return null;
+  return "(function(){try{var L=${_js(lang)},T=${_js(theme)},D=$lowData,s=localStorage,S=window.STEM||{};"
+      "if(S.i18n&&S.i18n.set){if(S.i18n.lang!==L)S.i18n.set(L);}else s.setItem('dscLang',L);"
+      "if(S.theme&&S.theme.set){if(S.theme.mode!==T)S.theme.set(T);}else s.setItem('dscTheme',T);"
+      "if(D)s.setItem('askolar_lowdata','on');else if(s.getItem('askolar_lowdata')==='on')s.removeItem('askolar_lowdata');"
+      "if(S.lowData&&S.lowData.mark)S.lowData.mark();}catch(e){}})()";
+}
+
 /// How soon before a token runs out the app renews it, and how often it checks while a page is open.
 const handoffRenewBeforeSeconds = 600;
 const handoffCheckEvery = Duration(minutes: 20);

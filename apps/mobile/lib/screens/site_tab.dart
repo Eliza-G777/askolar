@@ -85,6 +85,18 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
     } catch (_) {}
   }
 
+  /// The page follows the app's language, theme and data saving. Once it has them, a choice made on the page itself stays, until the
+  /// app's own choice changes.
+  String _look = '';
+  void _giveLook(String url, {bool done = false}) {
+    final s = widget.state, look = '${s.lang.name} ${s.themeMode.name} ${s.lowData}', page = Uri.tryParse(url);
+    if (look == _look || page == null) return;
+    final js = lookScript(page, siteHost: AppConfig.siteHost, lang: s.lang.name, theme: s.themeMode == ThemeMode.system ? 'auto' : s.themeMode.name, lowData: s.lowData);
+    if (js == null) return;
+    if (done) _look = look;
+    _c.runJavaScript(js).catchError((_) {});
+  }
+
   /// Notes which page is showing, and teaches one of our own to hand its files to the app. Sent twice (start and end of loading); the second time it does nothing.
   void _help(String url) {
     _now = Uri.tryParse(url);
@@ -254,8 +266,8 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
           }
           return NavigationDecision.prevent;
         },
-        onPageStarted: (url) { if (!mounted) return; setState(() { _loading = true; _failed = false; }); _help(url); _giveLogin(url); },
-        onPageFinished: (url) { if (!mounted) return; setState(() => _loading = false); _help(url); _giveLogin(url, reload: true); },
+        onPageStarted: (url) { if (!mounted) return; setState(() { _loading = true; _failed = false; }); _giveLook(url); _help(url); _giveLogin(url); },
+        onPageFinished: (url) { if (!mounted) return; setState(() => _loading = false); _giveLook(url, done: true); _help(url); _giveLogin(url, reload: true); },
         onWebResourceError: (e) { if (mounted && (e.isForMainFrame ?? true)) setState(() { _failed = true; _loading = false; }); },
       ));
     final p = _c.platform;

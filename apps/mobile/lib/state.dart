@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'config.dart';
 import 'i18n.dart';
 import 'lab_pack.dart';
+import 'lesson_shelf.dart';
 import 'models.dart';
+import 'offline.dart';
 import 'outbox.dart';
 import 'push.dart';
 import 'services.dart';
@@ -16,6 +18,7 @@ class AppState extends ChangeNotifier {
   AppState(this.auth, this._prefs)
       : lang = Lang.values.firstWhere((l) => l.name == _prefs.getString('lang'), orElse: () => Lang.en),
         themeMode = ThemeMode.values.firstWhere((m) => m.name == _prefs.getString('theme'), orElse: () => ThemeMode.system),
+        lowData = _prefs.getBool('lowdata') ?? false,
         user = auth.current,
         saved = {...?_prefs.getStringList('saved')},
         linked = [for (final r in _prefs.getStringList('linked') ?? const <String>[]) ?LinkedAccount.tryParse(r)].take(maxLinked).toList() {
@@ -38,8 +41,14 @@ class AppState extends ChangeNotifier {
   LabPack? labPack;
   /// A student's time in the labs. Nobody else's is kept.
   late final LabLog labTime = LabLog(_prefs, AppConfig.live ? LiveLabDesk() : DemoLabDesk(), owner: () => user != null && const {'student', 'pending'}.contains(user!.role) ? user : null);
+  /// Where kept courses are written; memory in tests and the web preview.
+  OfflineStore? shelfStore;
+  /// Courses kept on this phone, and lessons marked as done without a network.
+  late final LessonShelf shelf = LessonShelf(_prefs, shelfStore ?? MemoryStore(), owner: () => user ?? (AppConfig.live ? null : demoVisitor));
   Lang lang;
   ThemeMode themeMode;
+  /// Photos wait for a tap, and website pages opened in the app save data too.
+  bool lowData;
   Profile? user;
   /// Ids of books the person bookmarked; kept on the phone so they are there offline.
   final Set<String> saved;
@@ -114,6 +123,12 @@ class AppState extends ChangeNotifier {
     await _prefs.setString('theme', m.name);
   }
 
+  Future<void> setLowData(bool on) async {
+    lowData = on;
+    notifyListeners();
+    await _prefs.setBool('lowdata', on);
+  }
+
   Future<void> signIn(String username, String password) async {
     user = await auth.signIn(username, password);
     prefillUser = null;
@@ -139,6 +154,9 @@ class AppState extends ChangeNotifier {
     user = null;
     drafts.clear();
     notifyListeners();
+    try {
+      await shelf.forget();
+    } catch (_) {}
     try {
       await onSignedOut?.call();
     } catch (_) {}

@@ -39,6 +39,19 @@ class _CoursePageState extends State<CoursePage> {
     } catch (_) {}
   }
 
+  bool _keeping = false;
+  Future<void> _keep(List<CourseWeek> weeks, bool on) async {
+    if (_keeping) return;
+    setState(() => _keeping = true);
+    final shelf = widget.state.shelf;
+    try {
+      on ? await shelf.keep(widget.course, weeks) : await shelf.drop(widget.course.id);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.state.t('keepFailed'))));
+    }
+    if (mounted) setState(() => _keeping = false);
+  }
+
   Future<void> _mark(Lecture l, bool done) async {
     await widget.saveDone(l, done);
     if (mounted) setState(() => done ? _done?.add(l.id) : _done?.remove(l.id));
@@ -76,6 +89,15 @@ class _CoursePageState extends State<CoursePage> {
                   const SizedBox(height: 6),
                   LinearProgressIndicator(value: read / all.length, minHeight: 8, borderRadius: BorderRadius.circular(4), color: accent, backgroundColor: accent.withValues(alpha: .16)),
                 ]),
+              ),
+              SwitchListTile(
+                key: const Key('course-keep'),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                secondary: Icon(s.shelf.has(c.id) ? Icons.offline_pin : Icons.download_for_offline_outlined, color: accent),
+                title: Text(s.t('keepCourse')),
+                subtitle: Text(s.t('keepCourseSub')),
+                value: s.shelf.has(c.id),
+                onChanged: _keeping ? null : (v) => _keep(weeks, v),
               ),
               for (final w in weeks) ...[
                 if (w.title.isNotEmpty) Padding(
@@ -140,6 +162,7 @@ class CourseCard extends StatelessWidget {
                 ]),
               ),
             ),
+            if (state.shelf.has(course.id)) Padding(padding: const EdgeInsetsDirectional.only(end: 4), child: Icon(Icons.offline_pin, size: 20, color: accent, semanticLabel: state.t('keptHere'))),
             Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: Icon(Icons.chevron_right, color: cs.onSurfaceVariant)),
           ]),
         ),

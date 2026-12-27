@@ -23,6 +23,8 @@ Future<void> showPreferences(BuildContext context, AppState state) => showModalB
                 Semantics(header: true, child: Text(state.t('theme'), style: heading)),
                 const SizedBox(height: 8),
                 ThemeChoice(state: state),
+                const SizedBox(height: 8),
+                DataSaver(state: state),
               ]),
             ),
           );
@@ -69,6 +71,23 @@ class LanguageRows extends StatelessWidget {
         ),
     ]);
   }
+}
+
+/// For phones that pay for each megabyte.
+class DataSaver extends StatelessWidget {
+  const DataSaver({super.key, required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+        key: const Key('low-data'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+        secondary: const Icon(Icons.data_saver_on_outlined),
+        title: Text(state.t('lowData')),
+        subtitle: Text(state.t('lowDataSub')),
+        value: state.lowData,
+        onChanged: state.setLowData,
+      );
 }
 
 /// Light, dark, or follow the phone.

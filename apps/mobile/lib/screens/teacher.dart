@@ -439,7 +439,7 @@ class _MarkSheetState extends State<MarkSheet> {
           InfoBox(title: s.t('studentAnswer'), icon: Icons.notes, child: Text(w.answer.isEmpty ? '–' : w.answer)),
           if (w.files.isNotEmpty) ...[
             const SizedBox(height: 10),
-            PhotoStrip(load: widget.source.photo, paths: w.files, gone: s.t('photoGone')),
+            PhotoStrip(load: widget.source.photo, tapToLoad: s.lowData ? s.t('photoTap') : null, paths: w.files, gone: s.t('photoGone')),
           ],
           const SizedBox(height: 14),
           TextField(

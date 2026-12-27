@@ -180,26 +180,22 @@ class _TutorsTabState extends State<TutorsTab> {
                 onTap: _openRequests,
               ),
             ),
-          Card(
-            child: ListTile(
+          // One short row: the tutors themselves stay in sight.
+          Wrap(spacing: 8, children: [
+            ActionChip(
               key: const Key('tutor-courses'),
-              leading: const Icon(Icons.school_outlined),
-              title: Text(s.t('tuCourses')),
-              subtitle: Text(s.t('tcSub')),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => widget.onCourses == null ? widget.openSite('#tutors/courses', s.t('tuCourses')) : widget.onCourses!(null),
+              avatar: const Icon(Icons.school_outlined, size: 18),
+              label: Text(s.t('tuCourses')),
+              onPressed: () => widget.onCourses == null ? widget.openSite('#tutors/courses', s.t('tuCourses')) : widget.onCourses!(null),
             ),
-          ),
-          if (canAsk(s.user) && widget.onPlaces != null)
-            Card(
-              child: ListTile(
+            if (canAsk(s.user) && widget.onPlaces != null)
+              ActionChip(
                 key: const Key('my-course-places'),
-                leading: const Icon(Icons.event_seat_outlined),
-                title: Text(s.t(s.user!.role == 'parent' ? 'tcMyChildren' : 'tcMine')),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: widget.onPlaces,
+                avatar: const Icon(Icons.event_seat_outlined, size: 18),
+                label: Text(s.t(s.user!.role == 'parent' ? 'tcMyChildren' : 'tcMine')),
+                onPressed: widget.onPlaces,
               ),
-            ),
+          ]),
           const SizedBox(height: 8),
           TextField(
             key: const Key('tutor-search'),

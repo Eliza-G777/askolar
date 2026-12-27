@@ -248,7 +248,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
+      const apps = {'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
@@ -365,6 +365,11 @@ void oneSignInTests() {
       expect(js.contains('\u2028'), isFalse, reason: 'the line separator is escaped');
       expect(js, contains(r'a\"b\\c</script><b>\u2028'));
       expect(js.indexOf('"access_token":"a\\"b'), greaterThan(0));
+    });
+    test('a page of ours gets the language, theme and data saving of the app; no other page does', () {
+      final js = lookScript(Uri.parse('https://askolar.netlify.app/#learn'), siteHost: site, lang: 'am', theme: 'dark', lowData: true)!;
+      expect(js, contains('L="am",T="dark",D=true'));
+      expect(lookScript(Uri.parse('https://evil.example/'), siteHost: site, lang: 'am', theme: 'dark', lowData: true), isNull);
     });
     test('the sign-out script removes the key, and only for our pages', () {
       final js = signOutScript(Uri.parse('https://askolar.netlify.app/x'), siteHost: site, supabaseUrl: project)!;

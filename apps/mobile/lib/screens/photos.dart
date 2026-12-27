@@ -20,7 +20,9 @@ const maxPhotoBytes = 5 * 1024 * 1024;
 /// A row of photo thumbnails: the ones already sent ([paths]), then the ones waiting to be sent ([pending]).
 /// Tapping one shows it full size. A remove button is shown where a remove function is given.
 class PhotoStrip extends StatelessWidget {
-  const PhotoStrip({super.key, required this.load, this.paths = const [], this.pending = const [], this.onRemovePath, this.onRemovePending, this.removeLabel = '', this.gone = ''});
+  const PhotoStrip({super.key, required this.load, this.paths = const [], this.pending = const [], this.onRemovePath, this.onRemovePending, this.removeLabel = '', this.gone = '', this.tapToLoad});
+  /// With data saving on: photos already sent wait for a tap, under this label.
+  final String? tapToLoad;
   final Future<Uint8List> Function(String path) load;
   final List<String> paths;
   final List<HandInPhoto> pending;
@@ -30,14 +32,15 @@ class PhotoStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(spacing: 10, runSpacing: 10, children: [
-        for (final p in paths) _Thumb(key: ValueKey(p), load: () => load(p), onRemove: onRemovePath == null ? null : () => onRemovePath!(p), removeLabel: removeLabel, gone: gone),
+        for (final p in paths) _Thumb(key: ValueKey(p), load: () => load(p), tapToLoad: tapToLoad, onRemove: onRemovePath == null ? null : () => onRemovePath!(p), removeLabel: removeLabel, gone: gone),
         for (final p in pending) _Thumb(key: ObjectKey(p), load: () async => p.bytes, onRemove: onRemovePending == null ? null : () => onRemovePending!(p), removeLabel: removeLabel, gone: gone),
       ]);
 }
 
 class _Thumb extends StatefulWidget {
-  const _Thumb({super.key, required this.load, required this.onRemove, required this.removeLabel, required this.gone});
+  const _Thumb({super.key, required this.load, required this.onRemove, required this.removeLabel, required this.gone, this.tapToLoad});
   final Future<Uint8List> Function() load;
+  final String? tapToLoad;
   final VoidCallback? onRemove;
   final String removeLabel, gone;
   @override
@@ -45,7 +48,7 @@ class _Thumb extends StatefulWidget {
 }
 
 class _ThumbState extends State<_Thumb> {
-  late final Future<Uint8List> _bytes = widget.load();
+  late Future<Uint8List>? _bytes = widget.tapToLoad == null ? widget.load() : null;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,12 @@ class _ThumbState extends State<_Thumb> {
               color: cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
               clipBehavior: Clip.antiAlias,
-              child: data == null
+              child: _bytes == null
+                  ? InkWell(
+                      onTap: () => setState(() { _bytes = widget.load(); }),
+                      child: Semantics(button: true, label: widget.tapToLoad, child: Tooltip(message: widget.tapToLoad!, excludeFromSemantics: true, child: const Icon(Icons.download_outlined))),
+                    )
+                  : data == null
                   ? Center(child: snap.hasError ? Tooltip(message: widget.gone, child: const Icon(Icons.broken_image_outlined)) : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
                   : InkWell(
                       onTap: () => showDialog<void>(context: context, builder: (_) => Dialog.fullscreen(child: _FullPhoto(bytes: data))),

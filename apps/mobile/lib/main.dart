@@ -2,6 +2,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -40,6 +41,8 @@ Future<void> main() async {
   if (kIsWeb && !AppConfig.live) auth = DemoAuth(prefs);   // the preview: the demo people can sign in
   final state = AppState(auth, prefs);
   state.offlineNow = reading?.offline;
+  // Kept courses live with the app's own files, which the phone does not empty by itself (the cache folder it may).
+  if (!kIsWeb) state.shelfStore = FolderStore(folder: getApplicationSupportDirectory);
   if (!kIsWeb) await (state.labPack = LabPack()).open();
   reading?.onRead = () { state.outbox.flush(); state.labTime.flush(); };   // the server is answering again: send what waits
   // The server can end a login by itself. The screens must not carry on as if signed in, nor keep what was read.

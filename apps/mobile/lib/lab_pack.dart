@@ -219,6 +219,7 @@ class LabLog extends ChangeNotifier {
   Future<void> flush() => _sending ??= _send().whenComplete(() => _sending = null);
 
   Future<void> _send() async {
+    await null;   // a screen may ask while it is being built: never tell the listeners in the same breath
     final who = owner();
     if (who == null) return;
     for (final lab in _waiting(who.id).keys.toList()) {

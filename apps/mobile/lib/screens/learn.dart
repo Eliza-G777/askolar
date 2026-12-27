@@ -128,6 +128,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   Future<SchoolWork> _track(Future<SchoolWork> f) => f.then((w) {
         widget.onWaiting?.call(w.todo(_now).length);
         _st.outbox.flush();   // the read worked, so what waits may go now
+        _st.shelf.flush(_source.setLessonDone);
         return w;
       });
 
@@ -233,7 +234,14 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done) return const Loading();
                 if (snap.hasError || snap.data == null) {
-                  return _Prompt(icon: Icons.cloud_off_outlined, text: s.t('loadError'), button: s.t('retry'), onTap: _refresh);
+                  final sorry = _Prompt(icon: Icons.cloud_off_outlined, text: s.t('loadError'), button: s.t('retry'), onTap: _refresh), kept = s.shelf.courses;
+                  if (kept.isEmpty) return sorry;
+                  return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+                    SizedBox(height: 260, child: sorry),
+                    Text(s.t('keptCourses'), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 8),
+                    for (final c in kept) CourseCard(state: s, course: c, onTap: () => _openCourse(c)),
+                  ]);
                 }
                 return _content(context, snap.data!, cs, tt, g, cur);
               },
@@ -376,7 +384,11 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     final src = _source;
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => CoursePage(
-              state: s, course: c, load: () => src.outline(c.id), loadDone: () => src.doneLessons(_who, c.id), saveDone: (l, v) => src.setLessonDone(_who, l, v),
+              state: s, course: c, load: () => s.shelf.load(c, () => src.outline(c.id)), loadDone: () => s.shelf.done(c.id, () => src.doneLessons(_who, c.id)),
+              saveDone: (l, v) async {
+                final who = _who;
+                if (!await s.shelf.mark(l, v, (l, v) => src.setLessonDone(who, l, v)) && mounted) _toast(_st.t('unsentKept'));
+              },
               onLesson: (l, at, done, setDone) => _lecture(l, at, done, setDone),
               onWeb: widget.openSite == null ? null : () => widget.openSite!(src.isDemo ? '#learn' : '#course-${c.id}', c.title),
             )));
@@ -734,7 +746,7 @@ class _WorkSheetState extends State<_WorkSheet> {
             ],
             if (work.files.isNotEmpty) ...[
               const SizedBox(height: 10),
-              PhotoStrip(load: widget.photo, paths: work.files, gone: state.t('photoGone')),
+              PhotoStrip(load: widget.photo, tapToLoad: state.lowData ? state.t('photoTap') : null, paths: work.files, gone: state.t('photoGone')),
             ],
           ] else ...[
             const SizedBox(height: 16),
