@@ -53,15 +53,17 @@ class Profile {
 
 class Book {
   const Book({required this.id, required this.kind, required this.subject, required this.grade, required this.title, required this.url,
-      this.note = '', this.country = 'ET', this.how = '', this.source = '', this.readUrl = '', this.filePath = ''});
+      this.note = '', this.country = 'ET', this.how = '', this.source = '', this.readUrl = '', this.filePath = '', this.lang = 'en'});
   final String id, kind, subject, grade, title, url, note, country, how, source;
   /// The book's PDF for our reader: an address, or a file in our own storage. Both are empty for a book that is only a link.
   final String readUrl, filePath;
+  /// The language the book is written in, for reading aloud.
+  final String lang;
 
   factory Book.fromJson(Map<String, dynamic> j) => Book(
         id: '${j['id']}', kind: '${j['kind'] ?? 'guide'}', subject: '${j['subject'] ?? 'all'}', grade: '${j['grade'] ?? 'all'}',
         title: '${j['title'] ?? ''}', url: '${j['url'] ?? ''}', note: '${j['note'] ?? ''}', country: '${j['country'] ?? 'ET'}',
-        how: '${j['how'] ?? ''}', source: '${j['source'] ?? ''}', readUrl: '${j['read_url'] ?? ''}', filePath: '${j['file_path'] ?? ''}');
+        how: '${j['how'] ?? ''}', source: '${j['source'] ?? ''}', readUrl: '${j['read_url'] ?? ''}', filePath: '${j['file_path'] ?? ''}', lang: '${j['lang'] ?? 'en'}');
 
   /// Only https links are ever opened.
   bool get openable => url.startsWith('https://');

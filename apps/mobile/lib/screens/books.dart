@@ -2,10 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../book_pack.dart';
 import '../brand.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import 'book_shelf.dart';
+import 'reader_page.dart';
 
 /// Opens a book's link in the phone's browser. Only https links reach this point; false means the phone could not open it.
 Future<bool> openBook(Book b) async {
@@ -21,12 +24,15 @@ String gradeText(AppState s, String g) {
 }
 
 class BooksTab extends StatefulWidget {
-  const BooksTab({super.key, required this.state, required this.source, this.open = openBook, this.read});
+  const BooksTab({super.key, required this.state, required this.source, this.open = openBook, this.read, this.openLink, this.pick = pickOwnBook});
   final AppState state;
   final BookSource source;
   final Future<bool> Function(Book) open;
   /// Opens a book in Askolar's reader, inside the app. Without it every book opens outside.
   final void Function(String route, String title)? read;
+  final void Function(String link, [String title])? openLink;
+  /// Lets somebody choose a PDF of their own.
+  final Future<Book?> Function(BookShelf shelf) pick;
   @override
   State<BooksTab> createState() => _BooksTabState();
 }
@@ -37,7 +43,7 @@ class _BooksTabState extends State<BooksTab> {
   final _showTop = ValueNotifier<bool>(false);
   final _shelfKeys = <String, GlobalKey>{};
   String _kind = '', _subject = '', _grade = '', _q = '';
-  bool _savedOnly = false;
+  bool _savedOnly = false, _phoneOnly = false;
 
   @override
   void initState() {
@@ -52,13 +58,14 @@ class _BooksTabState extends State<BooksTab> {
     super.dispose();
   }
 
-  bool get _filtered => _kind.isNotEmpty || _subject.isNotEmpty || _grade.isNotEmpty || _q.isNotEmpty || _savedOnly;
+  bool get _filtered => _kind.isNotEmpty || _subject.isNotEmpty || _grade.isNotEmpty || _q.isNotEmpty || _savedOnly || _phoneOnly;
 
-  void _clear() => setState(() { _kind = _subject = _grade = _q = ''; _savedOnly = false; _search.clear(); });
+  void _clear() => setState(() { _kind = _subject = _grade = _q = ''; _savedOnly = _phoneOnly = false; _search.clear(); });
   final _search = TextEditingController();
 
   Future<void> _open(Book b) async {
     HapticFeedback.selectionClick();
+    if ((b.readable || b.id.startsWith('device-')) && openReader(context, widget.state, b, openSite: widget.read, openLink: widget.openLink)) return;
     if (b.readable && widget.read != null) return widget.read!(b.readRoute, b.title);
     var ok = false;
     try { ok = await widget.open(b); } catch (_) { ok = false; }
@@ -74,8 +81,9 @@ class _BooksTabState extends State<BooksTab> {
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
+    final phone = s.books;
     return ListenableBuilder(
-      listenable: s,
+      listenable: Listenable.merge([s, phone]),
       builder: (context, _) => FutureBuilder<List<Book>>(
         future: _load,
         builder: (context, snap) {
@@ -85,6 +93,8 @@ class _BooksTabState extends State<BooksTab> {
           final grades = {for (final b in all) if (RegExp(r'^\d+$').hasMatch(b.grade)) b.grade}.toList()..sort((a, b) => int.parse(a).compareTo(int.parse(b)));
           var list = filterBooks(all, kind: _kind, subject: _subject, grade: _grade, query: _q);
           if (_savedOnly) list = list.where((b) => s.isSaved(b.id)).toList();
+          final kept = phone == null ? 0 : all.where(phone.isSaved).length;
+          if (_phoneOnly && phone != null) list = list.where(phone.isSaved).toList();
           final shelf = shelves(list);
           final cs = Theme.of(context).colorScheme;
           return Stack(children: [
@@ -95,6 +105,7 @@ class _BooksTabState extends State<BooksTab> {
                     Text(s.t('openBooks'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     Text(s.t('hostNote'), style: Theme.of(context).textTheme.bodySmall),
+                    if (phone != null && !_filtered) GoOnReading(state: s, shelf: phone, books: all, pick: widget.pick, open: _open),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _search,
@@ -113,6 +124,13 @@ class _BooksTabState extends State<BooksTab> {
                         label: Text('${s.t('saved')} (${s.saved.length})'),
                         selected: _savedOnly,
                         onSelected: (v) { HapticFeedback.selectionClick(); setState(() => _savedOnly = v); },
+                      ),
+                      if (kept > 0 || _phoneOnly) FilterChip(
+                        key: const Key('on-phone'),
+                        avatar: Icon(_phoneOnly ? Icons.offline_pin : Icons.offline_pin_outlined, size: 18),
+                        label: Text('${s.t('rdSaved')} ($kept)'),
+                        selected: _phoneOnly,
+                        onSelected: (v) { HapticFeedback.selectionClick(); setState(() => _phoneOnly = v); },
                       ),
                       if (_filtered) TextButton.icon(onPressed: _clear, icon: const Icon(Icons.filter_alt_off, size: 18), label: Text(s.t('clearFilters'))),
                     ]),
@@ -143,7 +161,7 @@ class _BooksTabState extends State<BooksTab> {
                   ]),
                 ),
                 // The whole list is built at once (about 70 cards), so "jump to a shelf" always has somewhere to scroll to.
-                for (final b in e.value) _BookTile(book: b, state: s, open: _open, here: b.readable && widget.read != null),
+                for (final b in e.value) _BookTile(book: b, state: s, open: _open, here: b.readable && (widget.read != null || phone != null)),
               ],
               const SizedBox(height: 88),
             ])),
@@ -232,7 +250,7 @@ class _BookTile extends StatelessWidget {
   final bool here;
   @override
   Widget build(BuildContext context) {
-    final c = _spine[book.subject] ?? const Color(0xFF7A8A7F), saved = state.isSaved(book.id);
+    final c = _spine[book.subject] ?? const Color(0xFF7A8A7F), saved = state.isSaved(book.id), phone = here ? state.books : null, line = phone == null ? null : savedLine(state, phone, book);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Card(
@@ -254,9 +272,9 @@ class _BookTile extends StatelessWidget {
                     Text(book.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                     if (book.source.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(book.source, style: Theme.of(context).textTheme.bodySmall)),
                     if (here) Padding(padding: const EdgeInsets.only(top: 6), child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.auto_stories, size: 16, color: Theme.of(context).colorScheme.primary),
+                      Icon(line == null ? Icons.auto_stories : Icons.offline_pin, size: 16, color: Theme.of(context).colorScheme.primary),
                       const SizedBox(width: 6),
-                      Flexible(child: Text(state.t('readHere'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700))),
+                      Flexible(child: Text(line ?? state.t('readHere'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700))),
                     ])),
                   ]),
                 ),
@@ -267,6 +285,7 @@ class _BookTile extends StatelessWidget {
                   icon: AnimatedSwitcher(duration: const Duration(milliseconds: 160), child: Icon(saved ? Icons.bookmark : Icons.bookmark_border, key: ValueKey(saved), color: saved ? Theme.of(context).colorScheme.tertiary : null)),
                   onPressed: () { HapticFeedback.selectionClick(); state.toggleSaved(book.id); },
                 ),
+                if (phone != null) SaveBookButton(state: state, shelf: phone, book: book) else
                 Semantics(label: '${state.t(here ? 'readHere' : 'openSite')}: ${book.title}', button: true, child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Icon(here ? Icons.chevron_right : Icons.open_in_new, size: here ? 24 : 20))),
               ]),
               const SizedBox(width: 6),

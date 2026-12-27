@@ -28,6 +28,7 @@ import 'fees.dart';
 import 'family_school.dart';
 import 'learn.dart';
 import '../lesson_record.dart';
+import '../models.dart' show Book;
 import '../levels.dart';
 import '../schools.dart';
 import 'levels.dart';
@@ -44,6 +45,7 @@ import 'school_people.dart';
 import 'school_reports.dart';
 import 'school_office.dart';
 import '../school_office.dart';
+import 'reader_page.dart';
 import 'record_lesson.dart';
 import 'roll.dart';
 import 'schedule.dart';
@@ -283,7 +285,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 
   Widget get _labsTab => LabsTab(state: widget.state, openSite: _openPage, load: widget.loadSims);
-  Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage);
+  Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage, openLink: _openLink);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
         labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees(),
@@ -458,6 +460,18 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
   }
 
+  /// A link to one book. Without the app's own reader, or for a book this list does not have, the website's page opens.
+  Future<void> _readBook(String id, String hash, String title) async {
+    final shelf = widget.state.books;
+    if (id == 'device') { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('books'); return; }
+    Book? b;
+    if (shelf != null) {
+      try { b = (await widget.books.load()).where((x) => x.id == id && x.readable).firstOrNull; } catch (_) {}
+    }
+    if (!mounted) return;
+    b == null ? _openPage(hash, title.isEmpty ? widget.state.t('openBooks') : title) : openReader(context, widget.state, b, openSite: _openPage, openLink: _openLink);
+  }
+
   /// Opens any address: a notification link, a poster, a message. The shared route table says whether the app has its own screen for it;
   /// if not, the website page opens inside the app. An address that is not one of ours (another site, another scheme) opens nothing.
   void _openLink(String link, [String title = '']) {
@@ -493,6 +507,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
           if (v != null) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest(v); });
         }
       case 'books': toRoot(); _goKey('books');
+      case 'read': _readBook(l.args['id'] ?? '', l.hash, title);
       case 'account': toRoot(); _goKey('account');
       case 'sign-up': _openSignUp(kind: l.args['kind'] ?? '');
       case 'join-class': _joinClass((l.args['code'] ?? '').toUpperCase(), title);

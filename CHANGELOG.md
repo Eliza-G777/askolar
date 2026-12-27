@@ -4,6 +4,15 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Books read like a story in the phone app, and whole courses written on a phone (no database change).**
+- **The book reader is inside the app.** One topic at a time, with the main points lit up, the picture a paragraph names beside it, "Your turn" for activities, and "Tell it back" at the end: the website's own reader, packed with the app as the labs are. What was read once opens again without internet.
+- **The library in the app:** Go on reading (each book back at its line, with minutes read today), a button that saves a whole book on the phone, a filter for the books on this phone, and reading a PDF of one's own. A lab a topic points to opens over the book and comes back to the same line.
+- **Reading aloud in the Android app** uses the phone's own voice, because Android's web view has none. A phone without a voice for the book's language says so.
+- A book comes through Askolar's server, and straight from the publisher when that server does not answer.
+- The AI help in the reader (simpler words, translate, ask, a story to open a topic) works in the app for a signed-in person, and says it is AI.
+- **Write a course on the phone:** weeks, lessons with notes, key points, a video, slides, links, a lab, an opening time and files, and homework, for tutors (My courses) and teachers (Teach). A save puts only what changed on top of the course as it is now, so a phone and a computer working on the same course do not undo each other. Subtitles, sections, fees and the timeline stay on the website and are left as they are.
+- **A warning when something breaks** (`tools/ops/watch.py`, off until you switch it on, see `docs/ops/health.md`): once an hour GitHub looks at the site and the database's answer, opens one issue when they are broken and closes it when they are back.
+
 **Block a person, and the last missing pages of the phone app (migration `20270127120000_askolar_person_blocks.sql`, for you to apply).**
 - **Block a person:** from Report, under a club post, a club reply or a class comment, in the app and on the website. What they write there is not shown to you any more and sends you no notification, and they are not told. Notices and events by the school's staff still show, and people who look after a club or a class still see everything in it. Undo it in Account settings (website) or under Me (app). Before the migration is applied the button answers with an error and nothing else changes.
 - **Lectures in the app:** the written slides one at a time, the videos and PDFs kept with the lecture, what was said, and your own notes, saved while you type.

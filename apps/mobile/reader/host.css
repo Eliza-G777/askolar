@@ -1,0 +1,8 @@
+/* The reader inside the app fills the screen. A PDF that is on the phone already has nothing to save. */
+html, body { height: 100%; margin: 0; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+body.ownbook .rdsheet .all, body.ownbook .rdsheet .svd { display: none; }
+/* from the website's space.css, which is otherwise about its other pages */
+:root { --font: Inter, system-ui, -apple-system, Roboto, "Noto Sans Ethiopic", sans-serif; }
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* a book's own headings keep the book's letters in every language */
+html[lang] .rd h2, html[lang] .rd .rdp h3 { font-family: Literata, "Noto Sans Ethiopic", Georgia, serif; }

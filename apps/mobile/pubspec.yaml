@@ -82,6 +82,7 @@ flutter:
     - assets/sims.json
     - assets/routes.json
     - assets/labs/
+    - assets/reader/
     - assets/fonts/OFL-bricolage.txt
 
   # headings, as on the website: Bricolage Grotesque ExtraBold (SIL Open Font License, text above)

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'book_pack.dart';
 import 'config.dart';
 import 'i18n.dart';
 import 'kept_work.dart';
@@ -44,6 +45,10 @@ class AppState extends ChangeNotifier {
   LabPack? labPack;
   /// A student's time in the labs. Nobody else's is kept.
   late final LabLog labTime = LabLog(_prefs, AppConfig.live ? LiveLabDesk() : DemoLabDesk(), owner: () => user != null && const {'student', 'pending'}.contains(user!.role) ? user : null);
+  /// The books this person reads in the app's own reader; null where there is no web view to read them in (tests, the web preview).
+  BookShelf? books;
+  /// Puts the books in [files]. Called once, at the start of the app.
+  Future<void> openBooks(BookFiles files, {BookDoor? door}) => (books = BookShelf(_prefs, files, owner: () => user, door: door)).check();
   /// Where kept courses are written; memory in tests and the web preview.
   OfflineStore? shelfStore;
   /// Courses kept on this phone, and lessons marked as done without a network.

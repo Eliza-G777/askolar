@@ -12,7 +12,7 @@ Starting point: the split in the brief, corrected from the code. **Phone-native*
 | Compete: enter, teams, quiz rounds, leaderboards, results, certificates | A (list, enter, teams, leaderboards); quizzes open the website | Entering and checking a result are quick; quiz questions fit a phone. |
 | Student day: to do, hand in, lectures, calendar, attendance, report cards | A | Daily, short, and the reason most students own only a phone. |
 | Student day, still to build: multiple-choice exams, marks, **hand in a photo of paper work**, lecture progress and notes | exams A (built, not yet committed); the rest W | Photos of paper work are what a phone does best. |
-| Books and exams library (offline) | A | Reading and downloading; works with no signal. |
+| Books and exams library (offline), and the book reader | A | Reading and downloading; works with no signal. The website's reader is packed in the app. |
 | Notifications, "Next up", search, sharing | A bell (in-app list only) | The phone is where a reminder reaches a person. |
 | Labs that already work well on a phone | A (all 34, packed inside the app; a tablet is easier for CAD, circuits and the body explorer) | One slider-and-readout screen; no keyboard or big canvas needed. The other 18 stay "best on a big screen". |
 
@@ -32,7 +32,7 @@ Starting point: the split in the brief, corrected from the code. **Phone-native*
 | Product / page | Why |
 |---|---|
 | Labs not marked phone-friendly (cell explorer, circuit builder, CAD, calculus, optics, body explorer and others) | They need a large canvas, drag and drop, or a keyboard. The app keeps the lab list, saved results and a "best on a tablet or computer" note. |
-| Tutor Studio: building courses, editing video | Timelines, uploads and long text. The phone views, records a short lesson and publishes. |
+| Tutor Studio: editing video, subtitles, sections and fees | Timelines and wide tables. The phone writes the course itself: weeks, lessons, files and homework. |
 | Lecture Hall writing | Long text with slides and resources. The phone reads and asks. |
 | Exam and quiz building | Many questions, options and an answer key. |
 | School setup, terms and sections, timetables, report-card printing | Wide tables and print. |
