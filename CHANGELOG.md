@@ -16,6 +16,11 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - **Geometry by hand:** the angles of a triangle, Pythagoras, five circle theorems, and measuring a tall object with one angle.
 - Each has missions, a guided investigation, readings to record and project ideas.
 
+**Labs on a phone (website, no database change).**
+- No mission is ticked before the student does something. The circuit designer and Math Studio used to complete one as they opened, and a ready-made circuit no longer completes any.
+- The circuit designer draws a wide circuit smaller, so it fits the screen. The caption under the titration flask is no longer cut off.
+- Small buttons are 44 px high on touch screens.
+
 **A calmer Labs menu, theatre view and home page (website, no database change).**
 - The Labs menu lists the subjects on the left and the labs of the chosen one by topic. It loads after the page.
 - The theatre view has one colour, one kind of button and lined-up readings.

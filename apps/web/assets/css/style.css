@@ -634,6 +634,7 @@ html.navtight .menubtn{display:inline-flex!important}
 .btn.ghost{box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}
 .btn.ghost:hover{background:var(--surface)}
 .btn.sm{min-height:34px;padding:5px 12px;font-size:14px}
+@media (pointer:coarse){.btn.sm{min-height:44px}}
 .btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
 .installbtn{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
 

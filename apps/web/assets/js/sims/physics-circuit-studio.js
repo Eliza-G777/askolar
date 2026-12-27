@@ -69,10 +69,14 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Circ
       <div class="row"><button type="button" class="btn ghost rec">Record meter readings</button><button type="button" class="btn ghost clr">Clear board</button></div>` });
     let tool = 'wire', parts = [], sel = null, dragFrom = null, hover = null, flow = 0, nid = 1;
     const cv = $('.fig canvas', el), GRID = 40;
+    // Z: the board is drawn smaller when the opened circuit is wider or taller than the drawing (a phone). Set when a circuit opens or the drawing changes size, never while building.
+    let Z = 0, size = '', start = '';
+    const sig = () => JSON.stringify(parts.map(p => [p.t, p.a, p.b, p.v, p.on]));   // a ready-made circuit earns no mission until the student changes it
+    const zoom = (w, h) => { const far = i => Math.max(1, ...parts.flatMap(p => [p.a[i], p.b[i]])); return clamp(Math.min(w / ((far(0) + 1.4) * GRID), (h - 24) / ((far(1) + .7) * GRID)), .4, 1); };
     const setTool = t => { tool = t; el.querySelectorAll('.tools button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); };
     el.querySelectorAll('.tools button').forEach(b => b.onclick = () => setTool(b.dataset.t)); setTool('wire');
     const mk = (t, a, b, v, on) => ({ id: nid++, t, a, b, v: v ?? PARTS[t].def ?? 0, on: on ?? true, burnt: false });
-    const load = list => { parts = (list || []).map(p => Array.isArray(p) ? mk(p[0], p[1], p[2], p[3], p[4]) : { ...mk(p.t, p.a, p.b, p.v, p.on), ...p, id: nid++, burnt: false, ledOn: null }); sel = null; props(); };
+    const load = list => { parts = (list || []).map(p => Array.isArray(p) ? mk(p[0], p[1], p[2], p[3], p[4]) : { ...mk(p.t, p.a, p.b, p.v, p.on), ...p, id: nid++, burnt: false, ledOn: null }); sel = null; Z = 0; start = sig(); props(); };
     el.querySelectorAll('.tpl button').forEach(b => b.onclick = () => load(TEMPLATES[b.dataset.k]));
     $('.clr', el).onclick = async () => { if (!parts.length || await STEM.ui.confirm('Remove every part from the board?', 'Clear')) load([]); };
     const log = kit.logger(el, ['Part', 'Value', 'Voltage (V)', 'Current (A)', 'Power (W)'], { name: 'circuit-readings' });
@@ -101,9 +105,9 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Circ
       const fx = $('.fix', box); if (fx) fx.onclick = () => { sel.burnt = false; sel.ledOn = null; props(); };
     }
     // mouse: snap to grid dots
-    const snap = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / GRID), Math.round((e.clientY - r.top) / GRID)]; };
+    const snap = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / GRID / (Z || 1)), Math.round((e.clientY - r.top) / GRID / (Z || 1))]; };
     const segDist = (p, a, b) => { const ax = a[0] * GRID, ay = a[1] * GRID, bx = b[0] * GRID, by = b[1] * GRID, dx = bx - ax, dy = by - ay, t = clamp(((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy); };
-    const pick = e => { const r = cv.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top]; let best = null, bd = 9; parts.forEach(c => { const d = segDist(p, c.a, c.b); if (d < bd) { bd = d; best = c; } }); return best; };
+    const pick = e => { const r = cv.getBoundingClientRect(), p = [(e.clientX - r.left) / (Z || 1), (e.clientY - r.top) / (Z || 1)]; let best = null, bd = 9 / (Z || 1); parts.forEach(c => { const d = segDist(p, c.a, c.b); if (d < bd) { bd = d; best = c; } }); return best; };
     cv.addEventListener('pointerdown', e => { e.preventDefault(); if (tool === 'select') { const c = pick(e); if (c && c.t === 'switch' && c === sel) c.on = !c.on; sel = c; props(); return; } dragFrom = snap(e); hover = dragFrom; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', e => { hover = snap(e); });
     cv.addEventListener('pointerup', e => { if (!dragFrom) return; const to = snap(e);
@@ -141,12 +145,14 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Circ
       if (parts.some(p => p.t === 'battery' && Math.abs(p.I) > 5)) warn = '<b>Short circuit!</b> Current goes straight back to the battery with almost no resistance. A real battery gets hot and can catch fire. Add a bulb or resistor to the loop.';
       else if (parts.some(p => p.t === 'led' && p.burnt)) warn = '<b>LED burnt out!</b> More than 30 mA flowed through it. Put a resistor in series (try 330 Ω with a 9 V battery), then select the LED and press “Replace”.';
       else if (parts.some(p => p.t === 'ammeter' && parts.filter(q => q.t === 'battery').length && Math.abs(p.I) > 5)) warn = '<b>Ammeter in parallel!</b> An ammeter has almost no resistance: connect it in series, in line with the part.';
-      kit.warn(el, warn); mis.check({});
+      kit.warn(el, warn); if (mis.done.size < 3 && sig() !== start) mis.check({});
       const bats = parts.filter(p => p.t === 'battery');
       $('.o-i', el).textContent = bats.reduce((s, p) => s + Math.abs(p.I), 0).toFixed(3) + ' A'; $('.o-p', el).textContent = bats.reduce((s, p) => s + Math.abs(p.P), 0).toFixed(2) + ' W';
       if (sel) { const l = $('.props .live', el); if (l) l.textContent = sel.t === 'battery' ? `Gives ${Math.abs(sel.I).toFixed(3)} A, ${Math.abs(sel.P).toFixed(2)} W` : sel.t === 'switch' ? (sel.on ? 'Closed: current can flow' : 'Open: no current') : `Voltage across it ${Math.abs(sel.V).toFixed(2)} V · current ${(Math.abs(sel.I) * 1000).toFixed(1)} mA · power ${sel.P.toFixed(3)} W`; }
       // draw board
-      const { c, w, h } = fit(cv); c.fillStyle = T.card; c.fillRect(0, 0, w, h);
+      const { c, w: W, h: H } = fit(cv); c.fillStyle = T.card; c.fillRect(0, 0, W, H);
+      if (!dragFrom && (!Z || size !== W + 'x' + H)) { Z = zoom(W, H); size = W + 'x' + H; cv.dataset.zoom = Z.toFixed(4); }
+      const w = W / Z, h = H / Z; c.save(); c.scale(Z, Z);
       c.fillStyle = T.mut; c.globalAlpha = .35; for (let x = GRID; x < w; x += GRID) for (let y = GRID; y < h; y += GRID) { c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } c.globalAlpha = 1;
       flow += dt;
       parts.forEach(p => { const x1 = p.a[0] * GRID, y1 = p.a[1] * GRID, x2 = p.b[0] * GRID, y2 = p.b[1] * GRID; symbol(c, x1, y1, x2, y2, p);
@@ -156,7 +162,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Circ
         // meter readings
         if (p.t === 'ammeter' || p.t === 'voltmeter' || p === sel) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = p.t === 'voltmeter' ? Math.abs(p.V).toFixed(2) + ' V' : p.t === 'ammeter' ? (Math.abs(p.I) * 1000).toFixed(1) + ' mA' : p.t === 'battery' ? p.v + ' V' : p.t === 'resistor' || p.t === 'bulb' ? p.v + ' Ω' : '';
           if (txt) { c.font = 'bold 12px system-ui'; const tw = c.measureText(txt).width + 10; c.fillStyle = p.t === 'voltmeter' || p.t === 'ammeter' ? '#0f172a' : T.bg; c.fillRect(mx - tw / 2, my + 18, tw, 18); c.fillStyle = p.t === 'voltmeter' || p.t === 'ammeter' ? '#7CFC9a' : T.ink; c.textAlign = 'center'; c.fillText(txt, mx, my + 31); } }
-        else if (p.t === 'battery' || p.t === 'resistor' || p.t === 'bulb') { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; c.font = '11px system-ui'; c.fillStyle = T.mut; c.textAlign = 'center'; c.fillText(p.t === 'battery' ? p.v + ' V' : p.v + ' Ω', mx + (y1 === y2 ? 0 : 26), my + (y1 === y2 ? 26 : 4)); }
+        else if (p.t === 'battery' || p.t === 'resistor' || p.t === 'bulb') { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; c.font = `${11 / Z}px system-ui`; c.fillStyle = T.mut; c.textAlign = 'center'; c.fillText(p.t === 'battery' ? p.v + ' V' : p.v + ' Ω', mx + (y1 === y2 ? 0 : 26), my + (y1 === y2 ? 26 : 4)); }
       });
       // sparks (yellow) and smoke (grey) from a burnt LED or a short circuit
       fx = fx.filter(q => { q.t += dt; if (q.t > q.life) return false; q.x += q.vx * dt; q.y += q.vy * dt; const k = q.t / q.life;
@@ -165,7 +171,8 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Circ
       // placing preview
       if (dragFrom && hover) { c.strokeStyle = '#3d6fe6'; c.setLineDash([5, 4]); c.lineWidth = 2; c.beginPath(); c.moveTo(dragFrom[0] * GRID, dragFrom[1] * GRID); c.lineTo(hover[0] * GRID, hover[1] * GRID); c.stroke(); c.setLineDash([]); }
       if (hover) { c.strokeStyle = '#3d6fe6'; c.lineWidth = 2; c.beginPath(); c.arc(hover[0] * GRID, hover[1] * GRID, 6, 0, 7); c.stroke(); }
-      c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText(`Tool: ${tool === 'select' ? 'Select / switch' : PARTS[tool].name}. Drag from dot to dot.  ● = current flow (+ to −)`, 10, h - 10);
+      c.restore();
+      c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText(`Tool: ${tool === 'select' ? 'Select / switch' : PARTS[tool].name}. Drag from dot to dot.  ● = current flow (+ to −)`, 10, H - 10);
     } };
   } });
 })();
