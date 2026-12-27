@@ -9,6 +9,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../config.dart';
 import '../lab_pack.dart';
 import '../page_tools.dart';
+import '../rules.dart';
 import '../services.dart';
 import '../state.dart';
 import 'site_tab.dart' show handOverFile;
@@ -92,8 +93,8 @@ class _LabPageState extends State<LabPage> {
           if (bytes.length > maxPageFileBytes) return _say(_s.t('pageFileFailed'));
           await handOverFile(context, _s, PageFile(safeFileName('${m['name']}'), '${m['type']}'.split(';').first, bytes));
         case 'site':
-          final route = '${m['route']}';
-          if (RegExp(r'^[A-Za-z0-9/_-]{1,80}$').hasMatch(route)) widget.openSite?.call('#$route', widget.title);
+          final link = '#${m['route']}';
+          if (appLink.hasMatch(link)) widget.openSite?.call(link, widget.title);
         case 'link':
           final u = Uri.tryParse('${m['url']}');
           if (u != null && u.scheme == 'https') await launchUrl(u, mode: LaunchMode.externalApplication);
