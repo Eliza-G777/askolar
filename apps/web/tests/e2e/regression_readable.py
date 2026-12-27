@@ -12,8 +12,10 @@ def check(name, ok, extra=''):
 FAINT = r"""()=>{const P=c=>{const m=c.match(/[\d.]+/g).map(Number);return m.length<4?[...m,1]:m},L=c=>{const f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
 const out=new Set(),w=document.createTreeWalker(document.querySelector('.view.on')||document.body,4);let n;
 while(n=w.nextNode()){const t=n.nodeValue.trim(),e=n.parentElement;if(t.length<2||!e.getClientRects().length||e.closest('svg,canvas,.fig,[disabled],[aria-hidden=true]'))continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.5||!cs.color.startsWith('rgb'))continue;
-let x=e,skip=false;const lay=[];while(x){const c=getComputedStyle(x);if(c.backgroundImage!=='none'||!c.backgroundColor.startsWith('rgb')){skip=true;break}const k=P(c.backgroundColor);if(k[3]>0)lay.push(k);if(k[3]===1)break;x=x.parentElement}if(skip)continue;
-let b=[255,255,255];for(const k of lay.reverse())b=b.map((v,i)=>v*(1-k[3])+k[i]*k[3]);const f=P(cs.color),g=b.map((v,i)=>v*(1-f[3])+f[i]*f[3]),l1=L(g),l2=L(b),r=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05),z=parseFloat(cs.fontSize);
+let x=e,skip=false;const lay=[];while(x){const c=getComputedStyle(x);if(/url\(/.test(c.backgroundImage)||!c.backgroundColor.startsWith('rgb')){skip=true;break}if(c.backgroundImage!=='none'){const g=c.backgroundImage.match(/rgba?\([^)]*\)/g);if(!g||/color\(|oklab|color-mix/.test(c.backgroundImage)){skip=true;break}lay.push(g.map(P))}const k=P(c.backgroundColor);if(k[3]>0)lay.push(k);if(k[3]===1)break;x=x.parentElement}if(skip)continue;
+// on a gradient the text is tried on each of its colours, and is faint only when it is faint on all of them
+const on=(k,b)=>b.map((v,i)=>v*(1-k[3])+k[i]*k[3]),f=P(cs.color),z=parseFloat(cs.fontSize);let bs=[[255,255,255]];for(const k of lay.reverse())bs=Array.isArray(k[0])?bs.flatMap(b=>k.map(q=>on(q,b))).slice(0,24):bs.map(b=>on(k,b));
+const r=Math.max(...bs.map(b=>{const l1=L(on(f,b)),l2=L(b);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}));
 if(r<((z>=24||(z>=18.6&&+cs.fontWeight>=700))?3:4.5)-.05)out.add(r.toFixed(2)+' '+e.tagName+'.'+e.className+' '+t.slice(0,25))}return [...out]}"""
 
 async def main():
@@ -25,6 +27,11 @@ async def main():
             for r, at in (('login', '.lside h2'), ('signup', '.signhead h2'), ('signup-student', '.signform'), ('books', '.bkg'), ('competitions', '.view.on h2, .view.on h1')):
                 await g.evaluate('r=>{location.hash=r}', r); await g.wait_for_selector(at); await g.wait_for_timeout(400)
                 bad = await g.evaluate(FAINT); check(f'{theme}: all text on #{r} can be read', not bad, str(bad[:4]))
+            for who, pages in (('demo.liya', ('my/challenges', 'my/community/clubs', 'my/school/public', 'labs/grade', 'my/academy/assignments')), ('demo.tutor', ('my/tutors/profile', 'my/tutors/requests')), ('demo.almaz', ('library', 'my/school', 'my/school/site'))):
+                await g.evaluate("w=>STEM.store.signIn(w,'demo1234')", who); await g.wait_for_function('w=>STEM.state.user&&STEM.state.user.username===w', arg=who); await g.wait_for_timeout(300)
+                for r in pages:
+                    await g.evaluate('r=>{location.hash=r}', r); await g.wait_for_timeout(700)
+                    bad = await g.evaluate(FAINT); check(f'{theme}: all text on #{r} can be read', not bad, str(bad[:4]))
             await c.close()
         for lang, tag, word in (('am', 'Amharic', 'ፈልግ'), ('om', 'Afaan Oromoo', 'Barbaadi')):
             c = await b.new_context(viewport={'width': 390, 'height': 800}); await c.add_init_script(f"localStorage.setItem('dscLang','{lang}')"); g = await c.new_page()

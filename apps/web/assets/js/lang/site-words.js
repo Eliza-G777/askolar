@@ -551,7 +551,10 @@ const W = [
 ['Show my changes', 'ለውጦቼን አሳይ', 'Jijjiirama koo agarsiisi'],
 // tutors, school, library and challenges, public pages
 ['No exams in this subject yet.', 'በዚህ ትምህርት እስካሁን ፈተና የለም።', 'Barnoota kanaan ammaaf qormaanni hin jiru.'],
-['No exams yet. Write the questions yourself, paste them from a text, or let the AI draft them for you to check.', 'እስካሁን ፈተና የለም። ጥያቄዎቹን ራስዎ ይጻፉ፣ ከጽሑፍ ይለጥፉ፣ ወይም AI ረቂቁን አዘጋጅቶ እርስዎ ያረጋግጡ።', 'Ammaaf qormaanni hin jiru. Gaaffilee ofii keessanii barreessaa, barreeffama irraa maxxansaa, yookaan AIn akka wixineessu godhaatii mirkaneessaa.']
+['No exams yet. Write the questions yourself, paste them from a text, or let the AI draft them for you to check.', 'እስካሁን ፈተና የለም። ጥያቄዎቹን ራስዎ ይጻፉ፣ ከጽሑፍ ይለጥፉ፣ ወይም AI ረቂቁን አዘጋጅቶ እርስዎ ያረጋግጡ።', 'Ammaaf qormaanni hin jiru. Gaaffilee ofii keessanii barreessaa, barreeffama irraa maxxansaa, yookaan AIn akka wixineessu godhaatii mirkaneessaa.'],
+// tutors, school, library and challenges, public pages
+['No challenges yet', 'እስካሁን ቻሌንጅ የለም', 'Ammaaf dorgommiin hin jiru'],
+['When a teacher sets one in your class, it shows here. The labs are open to practise in.', 'መምህር በክፍልዎ ውስጥ ሲያዘጋጅ እዚህ ይታያል። ለመለማመድ ላቦራቶሪዎቹ ክፍት ናቸው።', 'Yeroo barsiisaan daree keessan keessatti kaaʼu asitti mulʼata. Shaakaluuf laabileen banaa dha.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

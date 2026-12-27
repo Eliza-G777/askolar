@@ -693,7 +693,7 @@ html.navtight .menubtn{display:inline-flex!important}
 .list a{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .list a:hover{border-color:var(--c);box-shadow:var(--shadow)}
 .chips button{border:1px solid var(--line);border-radius:8px}
-.chips button.on{background:var(--c,var(--brand));border-color:var(--c,var(--brand))}
+.chips button.on{background:color-mix(in srgb,var(--c,var(--brand)) 92%,#000);border-color:var(--c,var(--brand))}
 input[type=search],select,.card input:not([type=checkbox]),.card select,.card textarea{border:1px solid var(--line);border-radius:8px}
 input[type=search]:focus,select:focus,.card input:focus,.card textarea:focus{border-color:var(--brand-ink)}
 .badge{border-radius:6px}
@@ -983,7 +983,7 @@ footer.site .btagline{margin:6px 0 0;font-size:13px;opacity:.75}
 .libcard{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 14px;display:grid;gap:6px;align-content:start;background:var(--bg)}
 .libcard b{font-size:16px}.libcard p{margin:0;font-size:14.5px;color:var(--mut)}
 .libcard small i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px}
-.lsub button{--c:var(--brand)}.lsub button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.lsub button{--c:var(--brand)}.lsub button.on{background:var(--c);color:var(--bg);border-color:var(--c)}
 .modal.libmodal .box,.box.libmodal{width:min(100%,1200px)}
 .embed.big{aspect-ratio:16/10;min-height:60vh}
 /* Google sign-in */
