@@ -729,7 +729,22 @@ const W = [
 ['Tell families about your page', 'ስለ ገጽህ ለቤተሰቦች ንገር', 'Waa\'ee fuula keetii maatiitti himi'],
 ['Send its link to parents and school groups you know.', 'አድራሻውን ለምታውቃቸው ወላጆችና የትምህርት ቤት ቡድኖች ላክ።', 'Geessituu isaa warra fi garee mana barumsaa beektutti ergi.'],
 // tutors, school, library and challenges, public pages
-['Write to the families you teach', 'ለምታስተምራቸው ቤተሰቦች ጻፍ', 'Maatii barsiiftuuf barreessi']
+['Write to the families you teach', 'ለምታስተምራቸው ቤተሰቦች ጻፍ', 'Maatii barsiiftuuf barreessi'],
+// tutors, school, library and challenges, public pages
+['Make a code', 'ኮድ ፍጠር', 'Koodii uumi'],
+// tutors, school, library and challenges, public pages
+['Change my password', 'የይለፍ ቃሌን ቀይር', 'Jecha darbii koo jijjiiri'],
+['Change password', 'የይለፍ ቃል ቀይር', 'Jecha darbii jijjiiri'],
+['Current password', 'አሁን ያለው የይለፍ ቃል', 'Jecha darbii ammaa'],
+['New password', 'አዲስ የይለፍ ቃል', 'Jecha darbii haaraa'],
+['Type the new password again', 'አዲሱን የይለፍ ቃል ድገመው', 'Jecha darbii haaraa irra deebi\'ii barreessi'],
+['Show the passwords', 'የይለፍ ቃሎቹን አሳይ', 'Jechoota darbii agarsiisi'],
+['The two new passwords are not the same', 'ሁለቱ አዲስ የይለፍ ቃሎች አይመሳሰሉም', 'Jechoonni darbii haaraan lamaan wal hin fakkaatan'],
+['The current password is not right', 'አሁን ያለው የይለፍ ቃል ትክክል አይደለም', 'Jechi darbii ammaa sirrii miti'],
+['Choose a password that is not the old one', 'ከቀድሞው የተለየ የይለፍ ቃል ምረጥ', 'Jecha darbii isa durii irraa adda ta\'e filadhu'],
+['Password changed. Other devices have to log in again.', 'የይለፍ ቃል ተቀይሯል። ሌሎች መሣሪያዎች እንደገና መግባት አለባቸው።', 'Jechi darbii jijjiirameera. Meeshaaleen biroo irra deebi\'anii seenuu qabu.'],
+['Your school can change your name, and give you a new password if you forget yours.', 'ትምህርት ቤትህ ስምህን መቀየርና የይለፍ ቃልህን ከረሳህ አዲስ መስጠት ይችላል።', 'Manni barumsaa kee maqaa kee jijjiiruu, yoo jecha darbii irraanfattes haaraa siif kennuu danda\'a.'],
+['The Askolar team can change your name.', 'የአስኮላር ቡድን ስምህን መቀየር ይችላል።', 'Gareen Askolar maqaa kee jijjiiruu danda\'a.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

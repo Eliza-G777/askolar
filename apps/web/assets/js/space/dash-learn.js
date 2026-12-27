@@ -59,15 +59,18 @@ add('home', 'settings', async (el, u) => {
   const ms = await safe(() => store().myMemberships(), []);
   const roles = { platform_admin: 'Platform admin', school_admin: 'School admin', teacher: 'Teacher', student: 'Student', parent: 'Parent', tutor: 'Tutor' };
   el.innerHTML = D.head('Account settings', 'One account for every Askolar product.') + `<div class="dgrid2">
-    ${D.panel('Your account', `<dl class="kv"><dt>Name</dt><dd>${E(u.full_name || '')}</dd><dt>Username</dt><dd>${E(u.username || '')}</dd><dt>Account</dt><dd>${E({ student: 'Student', teacher: 'Teacher', admin: 'Admin', pending: 'Waiting for approval' }[u.role] || u.role)}</dd>
+    ${D.panel('Your account', `<dl class="kv"><dt>Name</dt><dd>${E(u.full_name || '')}</dd><dt>Username</dt><dd>${E(u.username || '')}</dd><dt>Account</dt><dd>${E({ student: 'Student', teacher: 'Teacher', educator: 'Teacher', parent: 'Parent', tutor: 'Tutor', admin: 'Admin', pending: 'Waiting for approval' }[u.role] || u.role)}</dd>
       ${ms.length ? `<dt>Roles</dt><dd>${ms.map(m => D.chip(roles[m.role] || m.role)).join(' ')}</dd>` : ''}${u.grade ? `<dt>Grade</dt><dd>${E(u.grade)}</dd>` : ''}</dl>
-      <p class="note">To change your name or password, ask your teacher or the admin. They can reset it in Admin → Users.</p>`)}
+      <p class="pwrow" hidden><button type="button" class="btn ghost sm chpw">Change my password</button></p>
+      <p class="note">${['student', 'teacher'].includes(u.role) && u.school_id ? 'Your school can change your name, and give you a new password if you forget yours.' : 'The Askolar team can change your name.'}</p>`)}
     ${D.panel('Display', `<div class="setrow"><span><b>Theme</b><small>Light, dark, or follow your device.</small></span><div class="seg">${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(([k, t]) => `<button type="button" data-settheme="${k}" aria-pressed="${STEM.theme.mode === k}">${t}</button>`).join('')}</div></div>
       <div class="setrow"><span><b>Save data</b><small>Pictures and videos wait for a tap, and screens refresh less often. Automatic follows your phone.</small></span><div class="seg">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, t]) => `<button type="button" data-setdata="${k}" aria-pressed="${STEM.lowData.setting() === k}">${t}</button>`).join('')}</div></div>
       <div class="setrow"><span><b>Language</b><small>For menus and pages. Text people write stays as written.</small></span><div class="seg" data-noi18n>${STEM.i18n.LANGS.map(([k, n]) => `<button type="button" data-setlang="${k}" lang="${k}" aria-pressed="${STEM.i18n.lang === k}">${n}</button>`).join('')}</div></div>`)}
     ${D.panel('Profile', `<p>Your profile, projects and CV, and who can see them.</p><a class="btn ghost sm" href="${me().role === 'tutor' ? '#my/tutors/profile' : '#profile'}">Open my profile</a>`)}
     ${D.panel('Sign out', `<p>Sign out on shared computers, such as in the school lab.</p><button class="btn ghost sm sout">${ico('out')} Sign out</button>`)}</div>`;
   el.querySelector('.sout').onclick = async () => { await store().signOut(); location.hash = 'home'; };
+  safe(() => store().hasPassword(), false).then(y => { const row = el.querySelector('.pwrow'); if (!y || !row) return; row.hidden = false;
+    row.querySelector('.chpw').onclick = async () => { await STEM.loadScript('assets/js/space/account-privacy.js'); STEM.privacy.password(); }; });
   if (STEM.notifySettings) STEM.notifySettings(el.querySelector('.dgrid2'));
   STEM.loadScript('assets/js/space/telegram.js').then(() => STEM.telegram(el.querySelector('.dgrid2'))).catch(() => {});
   STEM.loadScript('assets/js/space/account-privacy.js').then(() => STEM.privacy.panel(el.querySelector('.dgrid2'))).catch(() => {});

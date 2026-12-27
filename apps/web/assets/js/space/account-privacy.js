@@ -73,6 +73,24 @@ function page(el) {
     `<div class="band"><div class="wrap pv" data-noi18n>${Object.keys(TEXT).map(block).join('')}</div></div>`;
 }
 
+/* ---------- account settings: a new password ---------- */
+function password() {
+  const u = STEM.state.user, min = u.role === 'student' ? 6 : 8;   // the same lengths as when an account is made
+  const field = (label, name, auto) => `<label>${label}<input name="${name}" type="password" required ${name === 'current' ? '' : `minlength="${min}"`} maxlength="72" autocomplete="${auto}"></label>`;
+  const m = ui.modal(`<h3>Change my password</h3><form class="form pwform"><input type="text" name="username" value="${E(u.username || '')}" autocomplete="username" hidden>
+    ${field('Current password', 'current', 'current-password')}${field('New password', 'next', 'new-password')}<p class="note">At least ${min} characters.</p>${field('Type the new password again', 'again', 'new-password')}
+    <label class="check"><input type="checkbox" class="pwshow"> Show the passwords</label>
+    <p class="formmsg err" role="alert"></p><div class="row end"><button type="button" class="btn ghost cancel">Cancel</button><button class="btn y">Change password</button></div></form>`);
+  const f = m.el.querySelector('form'), err = t => { f.querySelector('.err').textContent = t; };
+  f.querySelector('.cancel').onclick = m.close;
+  f.querySelector('.pwshow').onchange = e => ['current', 'next', 'again'].forEach(n => { f.elements[n].type = e.target.checked ? 'text' : 'password'; });
+  f.onsubmit = async e => { e.preventDefault(); err('');
+    const { current, next, again } = f.elements; if (next.value !== again.value) { err('The two new passwords are not the same'); again.focus(); return; }
+    const b = f.querySelector('.btn.y'); b.disabled = true;
+    try { await store().changePassword(current.value, next.value); m.close(); ui.toast('Password changed. Other devices have to log in again.'); }
+    catch (x) { err(ui.err(x)); b.disabled = false; } };
+}
+
 /* ---------- account settings: ask for the account to be deleted, or take the request back ---------- */
 function ask(done) {
   const m = ui.modal(`<h3>Delete my account</h3><p>Your account, school work, messages and certificates will be deleted. Once it is done it cannot be undone.</p>
@@ -149,5 +167,5 @@ async function requests(el) {
   el.querySelectorAll('.pdclose').forEach(b => b.onclick = () => close(b, false, 'Close this request without deleting the account?', 'Close it'));
 }
 
-STEM.privacy = { page, panel, requests };
+STEM.privacy = { password, page, panel, requests };
 })();

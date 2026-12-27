@@ -287,8 +287,8 @@ label.inline{display:flex;align-items:center;gap:8px;font-weight:500}label.inlin
 .mono,.ed textarea,.console,pre.tcode{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
 textarea.mono{font-size:14px!important;line-height:1.5}
 .codepanel{display:grid;gap:10px}
-.ed{display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#0f1526;color:#e6ebf7}
-.ed:focus-within{border-color:var(--c,var(--blue))}
+.ed:not(.btn){display:grid;grid-template-columns:auto minmax(0,1fr);border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#0f1526;color:#e6ebf7}
+.ed:not(.btn):focus-within{border-color:var(--c,var(--blue))}
 .ed .gutter{padding:12px 8px 12px 12px;text-align:end;color:#6c7895;font:14px/22px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;user-select:none;background:#0b101d}
 .ed .gutter span{display:block}
 .ed textarea{border:0;outline:0;resize:none;background:transparent;color:inherit;padding:12px;font-size:14px;line-height:22px;tab-size:4;white-space:pre;overflow:auto;width:100%;min-height:220px}

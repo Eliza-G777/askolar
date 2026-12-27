@@ -330,11 +330,11 @@ add('people', async el => {
 /* ---------- How people join ---------- */
 add('join', async el => {
   const sc0 = need(el, true); if (!sc0) return;
-  const [sc, code, classes] = await Promise.all([safe(() => store().getSchoolById(sc0.id), sc0), safe(() => store().teacherCode(sc0.id), null), safe(() => store().listClasses(), [])]);
+  let [sc, code, classes] = await Promise.all([safe(() => store().getSchoolById(sc0.id), sc0), safe(() => store().teacherCode(sc0.id), null), safe(() => store().listClasses(), [])]);
   const mine = classes.filter(c => c.school_id === sc.id && !c.archived);
   el.innerHTML = D.head('How people join', `Codes and links for ${E(sc.name)}. Students and teachers make their own accounts with them.`) +
     `<div class="dgrid2">${D.panel('Teachers', `<p>Give new teachers the <b>teacher code</b>. With it they become teachers of ${E(sc.name)} at once.</p>
-        <div class="bigcode"><code class="tcode">${E(code || '—')}</code><button class="btn ghost sm cpc">${ico('copy')} Copy</button><button class="btn ghost sm newc">New code</button></div>
+        <div class="bigcode"></div>
         <p class="muted">Make a new code if the old one was shared too widely. The old code stops working.</p>
         <label class="check"><input type="checkbox" class="treq" ${sc.teacher_requests !== false ? 'checked' : ''}> Teachers without the code may ask to join (you approve them in Teachers and students)</label>
         <p>Sign-up link for teachers: <a href="#signup-teacher" data-jointeach>${E(SITE())}/#signup-teacher</a></p>`)}
@@ -342,11 +342,14 @@ add('join', async el => {
         ${mine.length ? `<div class="scroll">${ui.table([{ h: 'Class', v: c => `<a href="#class-${E(c.id)}"><b>${E(c.name)}</b></a>` }, { h: 'Students', v: c => String(+c.member_count || 0) }, { h: 'Code', v: c => `<code>${E(c.code || '')}</code>` }], mine)}</div>` : D.empty('No classes yet. Teachers create them in Academy.', '<a class="btn sm" href="#classes">Create a class</a>')}
         <p class="muted">You can also make student logins yourself in Teachers and students → Add students, and print login slips.</p>`)}
       ${D.panel('Your school\'s address', `<p class="saddr"><a href="#s/${E(sc.slug)}"><b>${E(SITE())}/${E(sc.slug)}</b></a></p><p class="muted">The site has a Join page that explains all of this to visitors.</p><button class="btn ghost sm cpaddr">${ico('copy')} Copy the address</button>`)}</div>`;
-  el.querySelector('.cpc').onclick = () => code && ui.copy(code);
   el.querySelector('.cpaddr').onclick = () => ui.copy(siteUrl(sc));
   el.querySelector('[data-jointeach]').onclick = () => { try { sessionStorage.setItem('branaSignupSchool', sc.slug); } catch (e) {} };
-  el.querySelector('.newc').onclick = async () => { if (!await ui.confirm('Make a new teacher code? The old one stops working.', 'Make a new code')) return;
-    try { const c = await store().resetTeacherCode(sc.id); el.querySelector('.tcode').textContent = c; ui.toast('New teacher code made'); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+  const show = () => { const box = el.querySelector('.bigcode');   // a school with no code yet is offered one; Copy always takes the code on the screen
+    box.innerHTML = code ? `<code class="tcode">${E(code)}</code><button class="btn ghost sm cpc">${ico('copy')} Copy</button><button class="btn ghost sm newc">New code</button>` : '<button class="btn y newc">Make a code</button>';
+    if (code) box.querySelector('.cpc').onclick = () => ui.copy(code);
+    box.querySelector('.newc').onclick = async () => { if (code && !await ui.confirm('Make a new teacher code? The old one stops working.', 'Make a new code')) return;
+      try { code = await store().resetTeacherCode(sc.id); show(); ui.toast('New teacher code made'); } catch (e) { ui.toast(ui.err(e), 'bad'); } }; };
+  show();
   el.querySelector('.treq').onchange = async e => { try { await store().saveSchool(sc.id, { teacher_requests: e.target.checked }); ui.toast('Saved'); } catch (er) { e.target.checked = !e.target.checked; ui.toast(ui.err(er), 'bad'); } };
 });
 

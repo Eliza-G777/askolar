@@ -161,7 +161,7 @@ button.mini{font:inherit;color:inherit;text-align:start;cursor:pointer}.mini[ari
 .fbacks{display:grid;gap:12px}
 .fback{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
 .fback blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--pc);background:var(--soft);border-radius:0 8px 8px 0}
-.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.setrow+.setrow{border-top:1px solid var(--line2)}.setrow b,.setrow small{display:block}.setrow small{color:var(--mut);font-weight:400;margin-top:2px}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.setrow>span{flex:1 1 190px}.setrow>.seg{flex:none}.setrow+.setrow{border-top:1px solid var(--line2)}.setrow b,.setrow small{display:block}.setrow small{color:var(--mut);font-weight:400;margin-top:2px}
 .sset{display:grid;gap:12px;max-width:560px}.sset label{display:grid;gap:4px;font-size:14px;font-weight:550}
 .sset input,.sset textarea{font:inherit;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
 .soonpanel{border-style:dashed!important}
@@ -330,7 +330,7 @@ article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--
 /* on a phone the icon stands beside its title, so a page is half as long */
 @media(max-width:560px){.lfeats,.lsteps{gap:10px}.lfeat,.lsteps li,.lab,.studio{display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding:16px;justify-items:start;text-align:start}
 .lfeat>*,.lsteps li>*,.lab>*,.studio>*{grid-column:2}.lfeat>.lfi,.lsteps .lsn,.lab>svg,.studio>.sic{grid-area:1/1/span 6;margin:0}.lab>svg{width:32px;height:32px;padding:6px}.labprog{width:100%}
-.drows li>a{flex-wrap:wrap}.drows .rtext{flex-basis:200px}.drows .rside{margin-inline-start:auto}}
+.drows li>:has(>.rside){flex-wrap:wrap}.drows .rtext{flex-basis:200px}.drows .rside{margin-inline-start:auto}}
 .lfaq{display:grid;gap:10px;max-width:820px}
 .lfaq details{border:1px solid var(--line2);border-radius:12px;background:var(--panel);padding:4px 16px}
 .lfaq summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}.lfaq summary::after{content:"+";color:var(--mut);font-size:20px;line-height:1}
@@ -1468,7 +1468,7 @@ nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{display:grid;gap:1px;padding:10
 .tucard .tumain{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}.tucard .tumain>span{min-width:0;display:grid}.tucard .tumain:hover b{text-decoration:underline}.tucard .tumain small{color:var(--mut)}
 .tucard>p{margin:0;font-size:14.5px}.tucard>p:not([class]){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tumeta,.tuby{color:var(--mut);font-size:13.5px!important}.tumeta .ico,.tuby .ico{width:14px;height:14px;vertical-align:-2px}
 .tufoot{margin-top:auto;flex-wrap:wrap;gap:8px;align-items:center}.tuacts{margin-top:16px;flex-wrap:wrap;gap:8px;align-items:center}
-.tupeople,.tukids{list-style:none;margin:0;padding:0}.tupeople li,.tukids li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line2)}.tupeople li:first-child,.tukids li:first-child{border-top:0}.tupeople q{font-size:14px;color:var(--mut)}
+.payrows li>span>b{display:block}.tupeople,.tukids{list-style:none;margin:0;padding:0}.tupeople li,.tukids li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line2)}.tupeople li:first-child,.tukids li:first-child{border-top:0}.tupeople q{font-size:14px;color:var(--mut)}
 .tuweek h4{margin:14px 0 2px}.tuweek ol{margin:4px 0 0;padding-inline-start:22px}.tuweek li{padding:3px 0}.tupast{margin-top:18px}.tupast summary{cursor:pointer}
 
 /* ---------- v3: next action, trust badges, focus mode ---------- */
@@ -1815,4 +1815,4 @@ body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ �
 .tubev.on{grid-column:1/-1;cursor:auto}.tubep{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--brand) 12%,var(--panel))}.tubep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tubep i{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(11,27,77,.82);color:#fff;font-style:normal;font-size:18px;padding-inline-start:4px}.tubev:hover .tubep i,.tubev:focus-visible .tubep i{background:#0b1b4d}
 /* fingers need 44px; a mouse keeps the compact sizes */
 @media (pointer:coarse){.chips2 button,.seg button,.acctset .seg button,.langmenu .seg button,.cchips button,.ctabs button,.ctabs.small button,.lhtog{min-height:44px}}
-@media(max-width:600px){.hhero::before,body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ"}}
+@media(max-width:600px){.hhero::before{content:"ሀ ለ ሐ መ"}body.appmode .phead:has(>div>h2)::after{content:none}}

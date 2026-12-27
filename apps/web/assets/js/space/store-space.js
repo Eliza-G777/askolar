@@ -105,6 +105,15 @@ const live = s => {
     async telegramStatus() { return rpc('telegram_status'); },
     async telegramLinkCode() { return rpc('telegram_link_code'); },
     async unlinkTelegram() { return rpc('unlink_telegram'); },
+    // The person changes their own password. The current one is checked by signing in with it again, so a phone left open on a
+    // table is not enough to take an account over; afterwards every other device has to sign in with the new one.
+    async hasPassword() { const { data } = await sb().auth.getSession(), a = ((data.session || {}).user || {}).app_metadata || {}; return !a.providers || a.providers.includes('email'); },   // not someone who only uses Google
+    async changePassword(current, next) {
+      const { data } = await sb().auth.getSession(), email = ((data.session || {}).user || {}).email; if (!email) throw new Error('Log in again first');
+      const a = await sb().auth.signInWithPassword({ email, password: current }); if (a.error) throw new Error(/invalid/i.test(a.error.message) ? 'The current password is not right' : a.error.message);
+      const { error } = await sb().auth.updateUser({ password: next }); if (error) throw new Error(/different from/i.test(error.message) ? 'Choose a password that is not the old one' : error.message);
+      try { await sb().auth.signOut({ scope: 'others' }); } catch (e) {}
+    },
     // asking for the account to be deleted (the screens are in account-privacy.js)
     async myDeletionRequest() { return me() ? rpc('my_deletion_request') : null; },
     async requestAccountDeletion(note) { return rpc('request_account_deletion', { p_note: String(note || '').slice(0, 500) }); },
@@ -175,6 +184,9 @@ const demo = s => {
   const deletions = () => { const d = D(); d.deletion_requests = d.deletion_requests || []; return d.deletion_requests; };
   const openOf = id => deletions().find(x => x.user_id === id && x.status === 'open') || null;
   return {
+    hasPassword: async () => true,
+    changePassword: (current, next) => run(() => { const u = D().users.find(x => x.id === need().id); if (u.password !== current) throw new Error('The current password is not right');
+      if (next === current) throw new Error('Choose a password that is not the old one'); u.password = next; }),
     myDeletionRequest: () => run(() => { const u = me(); return u ? openOf(u.id) : null; }),
     requestAccountDeletion: note => run(() => { const u = need(); let r = openOf(u.id); if (r) return r;
       if (String(note || '').length > 500) throw new Error('Keep the note under 500 characters');
