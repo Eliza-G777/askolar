@@ -4,7 +4,7 @@
 (() => {
 const W = [
 // menus and frame
-['Open the site', 'ድር ጣቢያውን ክፈት', 'Marsariitii bani'], ['Askolar home', 'የአስኮላር መነሻ', 'Fuula jalqabaa Askolar'], ['Ministry of Education, Ethiopia', 'የኢትዮጵያ ትምህርት ሚኒስቴር', 'Ministeera Barnootaa Itoophiyaa'],
+['No connection. Check your internet and try again.', 'ግንኙነት የለም። ኢንተርኔትዎን አይተው እንደገና ይሞክሩ።', 'Walqunnamtiin hin jiru. Intarneetii kee ilaali, irra deebi\'ii yaali.'], ['Open the site', 'ድር ጣቢያውን ክፈት', 'Marsariitii bani'], ['Askolar home', 'የአስኮላር መነሻ', 'Fuula jalqabaa Askolar'], ['Ministry of Education, Ethiopia', 'የኢትዮጵያ ትምህርት ሚኒስቴር', 'Ministeera Barnootaa Itoophiyaa'],
 ['Breadcrumb', 'የገጽ መንገድ', 'Daandii fuulaa'], ['Open the product menu', 'የምርቶች ምናሌን ክፈት', 'Baafata oomishaa bani'], ['Product menu', 'የምርቶች ምናሌ', 'Baafata oomishaa'], ['Search Askolar', 'አስኮላርን ፈልግ', 'Askolar keessa barbaadi'],
 ['Every subject', 'ሁሉም ትምህርት', 'Gosa barnootaa hunda'], ['Use offline', 'ያለ ኢንተርኔት ተጠቀም', 'Intarneetii malee fayyadami'], ['View more', 'ተጨማሪ አሳይ', 'Dabalata ilaali'], ['View all →', 'ሁሉንም አሳይ →', 'Hunda ilaali →'], ['All →', 'ሁሉም →', 'Hunda →'], ['Next:', 'ቀጣይ፦', 'Itti aanu:'],
 ['Every product, one account.', 'ሁሉም ምርቶች በአንድ መለያ።', 'Oomisha hunda, herrega tokkoon.'], ['One account for every Askolar product.', 'ለሁሉም የአስኮላር ምርቶች አንድ መለያ።', 'Oomisha Askolar hundaaf herrega tokko.'], ['Your account', 'የእርስዎ መለያ', 'Herrega kee'], ['Account', 'መለያ', 'Herrega'], ['Sign out', 'ውጣ', 'Ba\'i'],

@@ -14,7 +14,7 @@ Starting point: the split in the brief, corrected from the code. **Phone-native*
 | Student day, still to build: multiple-choice exams, marks, **hand in a photo of paper work**, lecture progress and notes | exams A (built, not yet committed); the rest W | Photos of paper work are what a phone does best. |
 | Books and exams library (offline) | A | Reading and downloading; works with no signal. |
 | Notifications, "Next up", search, sharing | A bell (in-app list only) | The phone is where a reminder reaches a person. |
-| Labs that already work well on a phone | A (11 of 29: pendulum, projectile, Ohm's law, forces, unit circle, dice, pH, graphs, predators and prey, titration, balancing) | One slider-and-readout screen; no keyboard or big canvas needed. The other 18 stay "best on a big screen". |
+| Labs that already work well on a phone | A (all 34, packed inside the app; a tablet is easier for CAD, circuits and the body explorer) | One slider-and-readout screen; no keyboard or big canvas needed. The other 18 stay "best on a big screen". |
 
 ## Phone quick jobs
 

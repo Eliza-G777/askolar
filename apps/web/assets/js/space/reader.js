@@ -332,9 +332,9 @@ const tick = () => {
   if (on && R.secs % 10 === 0) { remember(m => { m.days[today()] = R.secs; Object.keys(m.days).sort().slice(0, -60).forEach(k => delete m.days[k]); }); if (R.secs === GOAL) ui.toast('Ten minutes of reading today. Well done.'); }
   $('.mins').textContent = Math.floor(R.secs / 60); $('.go').style.strokeDashoffset = RING * (1 - Math.min(1, R.secs / GOAL));
 };
-function trouble(e) {
+function trouble(e, head = 'The book did not open') {
   const { id0, book: b } = R;
-  $('.rdscroll').innerHTML = `<div class="rdmid"><h2>The book did not open</h2><p>${E(ui.err(e))}</p>${b.file ? '' : '<p>If you have this book as a PDF on this device, you can read it here too.</p>'}<div class="row"><button type="button" class="rdb re">Try again</button><button type="button" class="rdb quiet own">Choose a PDF from this device</button>${/^https:/.test(b.url || '') ? `<a class="rdb quiet" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">Open the publisher’s site</a>` : ''}</div></div>`;
+  $('.rdscroll').innerHTML = `<div class="rdmid"><h2>${head}</h2><p>${E(ui.err(e))}</p>${b.file ? '' : '<p>If you have this book as a PDF on this device, you can read it here too.</p>'}<div class="row"><button type="button" class="rdb re">Try again</button><button type="button" class="rdb quiet own">Choose a PDF from this device</button>${/^https:/.test(b.url || '') ? `<a class="rdb quiet" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">Open the publisher’s site</a>` : ''}</div></div>`;
   $('.re').onclick = () => { close(true); start(id0, b); }; $('.own').onclick = pick;
 }
 const pick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/pdf,.pdf';
@@ -352,6 +352,7 @@ async function start(id, given) {
   document.body.append(el); document.documentElement.style.overflow = 'hidden'; looks(); $('.x').onclick = () => close(); $('.toc').onclick = contents; $('.look').onclick = look;
   $$('.rdbar button').forEach(x => { x.onclick = () => TOOLS[x.dataset.t](); }); let q = 0; $('.rdscroll').addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; scrolled(); }); }, { passive: true });
   document.addEventListener('keydown', keys, true); r.clock = setInterval(tick, 1000); tick();
+  r.slow = setTimeout(() => { if (R === r && !r.n && $('.rdspin')) trouble(new Error('The book is slow to arrive. Still trying…'), 'This is taking a while'); }, 20000);   // it still opens by itself when it comes
   try {
     r.L = await lib().catch(() => { throw new Error('The reader could not start. It needs the internet the first time, and a browser from the last few years.'); }); if (R !== r) return;
     const got = await openPdf(b, r.L); if (R !== r) { got.doc.destroy(); return; } r.doc = got.doc; r.parts = got.parts || null; r.n = r.doc.numPages;

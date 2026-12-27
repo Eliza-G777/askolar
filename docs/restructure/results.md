@@ -10,7 +10,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **Next, in this order:**
 1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
-2. The stores: the app is ready for your Firebase, Apple and Google Play accounts, step by step in `docs/mobile-release.md`. Offline lessons and a low-data mode are the only parts of Phase 8 still to build. Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
+2. The stores: the app is ready for your Firebase, Apple and Google Play accounts, step by step in `docs/mobile-release.md`. Offline lessons and a data-saving switch are built. Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
 4. Done on 25 December: the demo's sample data is out of the first download (297 KB of scripts, limit and target 300), public pages opened from a link wait for the database instead of showing an empty list, and there is a privacy page with a way to ask for an account to be deleted, on the website and in the app.
 
@@ -27,7 +27,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 - **Reading:** a book with a PDF opens in Askolar's own reader as a story, one topic at a time (migrations `20270121120000` and `20270123120000`, for you to apply; then an admin adds the PDFs, many at once, in the **library desk**, see `SETUP.md`). Only two built-in books have a direct PDF today: English Grade 9 and the curriculum framework.
 - **Parents and schools:** a school sees how many students and families have read each notice, as numbers only (migration `20270118120000`, for you to apply).
 - **Amharic and Afaan Oromoo:** the 65 database refusals people are most likely to meet are translated, written once in `packages/contracts/refusals.json`. A native speaker still needs to read them.
-- **The app:** lessons can be marked done, with a course's progress.
+- **The app:** lessons can be marked done, with a course's progress. Since 27 December every lab is inside the app and works offline, a course can be kept on the phone, and certificates, school pages and tutor courses have their own screens.
 - **Not tried:** none of this has been used on a real phone or against the live project. GitHub could not give the iPhone build a Mac on the last push.
 
 ## Page timing, measured again (26 December)

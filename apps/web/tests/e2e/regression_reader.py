@@ -119,6 +119,7 @@ async def main():
         await pg.evaluate("STEM.store.setBookPdf('et-physics-g9-student', { url: 'https://books.example/a-page' }, true)"); mode['relay'] = 'page'
         await pg.evaluate("location.hash = 'read/et-physics-g9-student'"); await pg.wait_for_selector('.rdmid h2')
         ok('not a PDF' in await pg.inner_text('.rdmid') and await pg.locator('.rdmid .own').count() == 1, 'a wrong link says what is wrong and offers another way')
+        said = await pg.evaluate("['Failed to fetch', 'Load failed'].map(m => STEM.ui.err(new TypeError(m)))"); ok(all('internet' in m for m in said), 'a lost connection is said in plain words')
         async with pg.expect_file_chooser() as fc: await pg.click('.rdmid .own')
         await (await fc.value).set_files(files=[{'name': 'My forces.pdf', 'mimeType': 'application/pdf', 'buffer': PDF}])
         await pg.wait_for_selector('.rdscene h2')

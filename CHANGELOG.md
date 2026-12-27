@@ -4,6 +4,18 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**The phone app: labs, courses and schools inside the app (no database change).**
+- Every built-in lab is packed in the app and opens without internet, in three languages.
+- **Keep on this phone** saves a course and its lessons for reading offline. A data-saving switch waits for a tap before it loads photos.
+- New screens: my certificates and levels, school pages, tutor courses, and a tutor's own courses with the requests for places.
+- A link to a course or lesson opens the app's own screen. Pages made for a wide screen say so.
+
+**Easier to read, in every language (website, no database change).**
+- The sign-up heading, the login panel in dark mode and other faint text can be read. A new browser test keeps it so, in light and dark.
+- About 590 more phrases are in Amharic and Afaan Oromoo, among them sign-up, help, the tutor safety rules and the book list. A native speaker should check them.
+- A lost connection is said in plain words. A book that is slow to arrive offers other ways to read it after 20 seconds.
+- Messages no longer stay over the menu on a phone. "Due soon" also lists course assignments. Teachers see hand-ins from the courses they teach.
+
 **The phone app, ready for the stores (Android and iPhone, no database change).** It waits for your accounts and keys: `docs/mobile-release.md`.
 - Website pages inside the app now work as they do in a browser: their questions, file buttons, camera and microphone, and saving a file. Videos, live classes and labs of other sites stay in the page on an iPhone.
 - A book with a PDF says **Read here** and opens in the reader inside the app.
