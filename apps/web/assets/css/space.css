@@ -742,7 +742,7 @@ a.tcard:hover{border-color:var(--tc);box-shadow:0 8px 22px rgba(15,23,42,.08)}
 .tcols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
 .tfacts{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
 .tfacts>div>span{display:block;font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px}
-.tfacts p{margin:0}
+.tfacts p{margin:0}.tfacts .tchips{padding:0;background:none}
 .tav{border-collapse:collapse;font-size:13px}.tav th,.tav td{padding:4px 8px;text-align:center}.tav td{color:var(--tc,#059669)}
 .tav.edit td input{width:18px;height:18px}
 .treviews{display:grid;gap:10px}.treviews article{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.treviews p{margin:4px 0}.treviews small{color:var(--mut)}
@@ -795,7 +795,7 @@ a.tcard:hover{border-color:var(--tc);box-shadow:0 8px 22px rgba(15,23,42,.08)}
 .acheck label{display:flex;gap:8px;align-items:center;font-size:14px}.acheck label:last-child{flex-direction:column;align-items:stretch;font-weight:600}
 .acheck input.rnote{font:inherit;font-weight:400;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .small{font-size:13px}
-@media (max-width:860px){.tcols{grid-template-columns:1fr}}
+@media (max-width:860px){.tcols{grid-template-columns:1fr}.tcols>section{display:contents}.tcols>section>*{order:2}.tcols>.tfacts{order:1}.tcols .tabout{order:0}}
 .tgrid.one{grid-template-columns:1fr;gap:10px}
 .tform .pbody{display:block}
 .tform input:not([type=checkbox]):not([type=color]):not([type=file]),.tform textarea{width:100%;box-sizing:border-box}

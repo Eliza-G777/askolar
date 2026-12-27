@@ -111,11 +111,10 @@ const front = async (box, t) => {
   const pv = (f && f.preview) || [];
   box.innerHTML = `${f && f.intro ? `<section class="tfintro"><h3>${ico('video')} Meet ${E((t.full_name || '').split(' ')[0])}</h3><div class="stplayer"></div></section>` : ''}
     ${pv.length ? `<section class="tfprev"><h3>${ico('eye')} Free preview lesson</h3>${pv.map((p, i) => `<article class="lhcard"><b>${E(p.title)}</b> <small class="muted">from ${E(p.course)}</small>${p.takeaways ? `<div class="lhmd">${ui.richText(p.takeaways)}</div>` : ''}${p.files.length ? `<div class="stplayer" data-i="${i}"></div>` : '<p class="muted">The video is not added yet.</p>'}<a class="btn y sm" href="#tutor-course/${E(p.course_id)}">See the course ${ico('arrow')}</a></article>`).join('')}</section>` : ''}
-    <section class="tfshare"><h3>${ico('link')} Share this page</h3><div class="row tight"><button type="button" class="btn ghost sm tfcopy">${ico('link')} Copy the link</button><a class="btn ghost sm" href="#poster/tutor/${E(t.username)}">${ico('file')} QR poster</a></div><p class="muted small">${E(tutorUrl(t.username).replace(/^https?:\/\//, ''))}</p></section>`;
+    ${!own ? '' : `<section class="tfshare"><h3>${ico('link')} Share this page</h3><div class="row tight"><button type="button" class="btn ghost sm tfcopy">${ico('link')} Copy the link</button><a class="btn ghost sm" href="#poster/tutor/${E(t.username)}">${ico('file')} QR poster</a></div><p class="muted small">${E(tutorUrl(t.username).replace(/^https?:\/\//, ''))}</p></section>`}`;
   if (f && f.intro) play(box.querySelector('.tfintro .stplayer'), { path: f.intro, mime: 'video/webm', title: 'Introduction', trim_start: 0 });
   box.querySelectorAll('.tfprev .stplayer').forEach(b => { const p = pv[+b.dataset.i], x = p.files[0]; play(b, { ...x, mime: /\.pdf$/i.test(x.path) ? 'application/pdf' : 'video/webm' }); });
-  box.querySelector('.tfcopy').onclick = async () => { const u = tutorUrl(t.username); try { await navigator.clipboard.writeText(u); ui.toast('Link copied'); } catch (e) { window.prompt('Copy this link', u); } };
-  void own;
+  if (own) box.querySelector('.tfcopy').onclick = async () => { const u = tutorUrl(t.username); try { await navigator.clipboard.writeText(u); ui.toast('Link copied'); } catch (e) { window.prompt('Copy this link', u); } };
 };
 STEM.pages.unshift({ name: 'poster-tutor', match: r => { const m = /^poster\/tutor\/([a-z0-9._-]{2,40})$/.exec(r); return m ? { username: m[1] } : null; }, title: () => 'Poster',
   async render(el, { username }) {

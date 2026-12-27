@@ -119,7 +119,7 @@ STEM.pages.push({
         <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button></div>
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Askolar team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
-        <section><h3>About</h3>${ui.richText(t.bio || '')}
+        <section><div class="tabout"><h3>About</h3>${ui.richText(t.bio || '')}</div>
           <div class="tfront"></div>
           ${tube(t)}
           <div class="tcbox"></div>
