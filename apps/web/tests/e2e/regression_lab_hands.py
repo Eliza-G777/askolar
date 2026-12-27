@@ -8,7 +8,8 @@ B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
 # lab: what to take hold of, how far to move it, and the slider it must change
 DRAG = [('pendulum-energy', 'bob', -70, 0, 'amp'), ('forces-motion', 'push', 60, 0, 'f'), ('graph-transformer', 'origin', 70, -40, 'h'), ('ohms-law', 'point', 80, 0, 'v'),
         ('projectile-motion', 'aim', 40, -10, 'spd'), ('projectile-motion', 'flag', -90, 0, 'tg'), ('optics-bench', 'object', 50, -30, 'uu'), ('optics-bench', 'focus', -30, 0, 'ff'),
-        ('membrane-diffusion', 'heat', 0, -40, 'temp'), ('collision-theory', 'heat', 0, -40, 'temp'), ('ph-scale', 'acid', 0, 0, 'ph'), ('calculus-steps', 'p', 60, 0, 'px')]
+        ('membrane-diffusion', 'heat', 0, -40, 'temp'), ('collision-theory', 'heat', 0, -40, 'temp'), ('ph-scale', 'acid', 0, 0, 'ph'), ('calculus-steps', 'p', 60, 0, 'px'),
+        ('electricity-maker', 'magnet', 80, 0, 'mx'), ('machines-lab', 'pivot', -40, 0, 'ld'), ('geometry-hands', 'C', 40, -30, 'tx')]
 # integrals and derivatives whose answers are checked by numbers, not by their wording
 WORK = [(0, 'x^2·sin(x)'), (0, 'sin(x^2)'), (0, 'x/(x^2+1)'), (0, 'x^x'), (0, '3^(2x)'), (1, '3x^2 - 4x + 7'), (1, 'x·exp(x)'), (1, 'x·cos(x^2)'), (1, 'ln(x)'), (1, '1/(x^2-1)'),
         (1, 'sin(x)^2'), (1, 'x^2/(x+1)'), (1, '1/(4+x^2)'), (1, 'x^2·exp(3x)')]
@@ -76,7 +77,7 @@ async def main():
             ok = await drag(pg, name, what, dx, dy)
             after = await pg.evaluate(val, [name, slider])
             check(ok and before != after, f'{name}: moving “{what}” changes {slider} ({before} to {after})')
-        check(await pg.locator('#calculus-steps .grabtip').count() == 0, 'the hint goes once it has been used')
+        check(await pg.locator('#geometry-hands .grabtip').count() == 0, 'the hint goes once it has been used')
 
         # ---------- pouring, tapping, throwing ----------
         await lab(pg, 'titration-lab')
@@ -186,7 +187,7 @@ async def main():
         stopped = "([l, n]) => { const a = document.getElementById(l), c = [...a.querySelectorAll('canvas')].find(c => c.__hand), r = c.getBoundingClientRect(), h = n ? c.__hand[n] : { x: 8, y: 8 }; const t = new Touch({ identifier: 1, target: c, clientX: r.x + h.x, clientY: r.y + h.y }); return !c.dispatchEvent(new TouchEvent('touchstart', { touches: [t], targetTouches: [t], cancelable: true, bubbles: true })) }"
         check(await pg.evaluate(stopped, ['forces-motion', 'push']), 'a finger on the arrow does not scroll the page')
         check(not await pg.evaluate(stopped, ['forces-motion', None]), 'a finger anywhere else still does')
-        for name in ('calculus-steps', 'breathing-lab', 'heart-detail'):
+        for name in ('calculus-steps', 'breathing-lab', 'heart-detail', 'electricity-maker', 'machines-lab', 'geometry-hands'):
             await lab(pg, name)
             over = await pg.evaluate('document.documentElement.scrollWidth - innerWidth')
             check(over <= 0, f'{name} fits a phone ({over}px over)')
