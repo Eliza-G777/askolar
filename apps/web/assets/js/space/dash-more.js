@@ -11,9 +11,9 @@ document.addEventListener('click', e => { const a = e.target.closest('a[data-cla
 
 /* ---------- Projects ---------- */
 const KIND = { circuit: ['Circuit design', 'circuit-studio', 'Physics'], cad: ['3D part (CAD)', 'cad-studio', 'Physics'], molecule: ['Chemistry brainstorm', 'molecule-studio', 'Chemistry'], dissection: ['Dissection notes', 'dissection-lab', 'Biology'], math: ['Calculus work', 'math-studio', 'Mathematics'], other: ['Project', '', ''] };
-const projRow = p => { const k = KIND[p.kind] || KIND.other; return D.row({ href: '#project-' + p.id, icon: 'folder', title: p.title || 'Untitled project', sub: `${k[0]} · updated ${D.ago(p.updated_at)}`, side: p.is_public ? D.chip('Published', 'green') : D.chip('Draft') }); };
+const projRow = p => { const k = STEM.projectKind(p); return D.row({ href: '#project-' + p.id, icon: 'folder', title: p.title || 'Untitled project', sub: `${k[0]} · updated ${D.ago(p.updated_at)}`, side: p.is_public ? D.chip('Published', 'green') : D.chip('Draft') }); };
 const projects = () => safe(() => store().listProjects(), []);
-const IDEAS = { 'circuit-studio': ['A traffic light with three bulbs and a switch', 'Batteries in series and in parallel: which is brighter?', 'A night light that turns on with a sensor'],
+const IDEAS = STEM.projectIdeas = { 'circuit-studio': ['A traffic light with three bulbs and a switch', 'Batteries in series and in parallel: which is brighter?', 'A night light that turns on with a sensor'],
   'cad-studio': ['A phone stand for the classroom', 'A gear for a model car', 'A name tag with your initials cut out'],
   'molecule-studio': ['Build every alkane up to octane and name them', 'Compare an alcohol and its carboxylic acid', 'Balance the combustion of methane'],
   'dissection-lab': ['Label the parts of the heart and their jobs', 'Follow the path of food through the digestive system', 'Compare a frog and a human'],
@@ -27,19 +27,21 @@ add('studio', 'projects', async el => {
       ${D.panel('Start from a studio', `<div class="minis">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a class="mini" href="#${E(l.id)}">${ico('cube')}<span><b>${E(l.title)}</b><small>${E(s.tag)}</small></span></a>` : ''; }).join('')}</div>`)}</div>
     ${D.panel('Who can see your work', `<p>Projects are <b>drafts</b> until you publish them on your profile. Your portfolio (profile and CV) is ${cv && cv.is_public ? '<b>shared</b>: anyone with the link can see it' : '<b>private</b>: only you and your teachers can see it'}. Visitors see a student’s first name and initial only.</p><a class="btn ghost sm" href="#profile">Manage my portfolio</a>`)}`;
 });
+let labPick = '';
 const projList = filter => async el => {
-  const all = await projects(), list = all.filter(filter.f);
-  el.innerHTML = D.head(filter.t, filter.s, '<a class="btn y sm" href="#my/labs/create">' + ico('plus') + ' New project</a>') + (list.length ? `<div class="panel"><div class="scroll">${ui.table([
+  const kept = (await projects()).filter(filter.f), labs = [...new Map(kept.map(p => STEM.projectKind(p)).filter(k => k[1]).map(k => [k[1], k[0]]))], at = labs.some(l => l[0] === labPick) ? labPick : '', list = kept.filter(p => !at || STEM.projectKind(p)[1] === at);
+  el.innerHTML = D.head(filter.t, filter.s, '<a class="btn y sm" href="#my/labs/create">' + ico('plus') + ' New project</a>') + (labs.length > 1 ? `<div class="chips2 plabs" role="group" aria-label="Lab"><button type="button" data-l="" class="${at ? '' : 'on'}">All labs</button>${labs.map(([id, n]) => `<button type="button" data-l="${E(id)}" class="${at === id ? 'on' : ''}">${E(n)}</button>`).join('')}</div>` : '') + (list.length ? `<div class="panel"><div class="scroll">${ui.table([
     { h: 'Project', v: p => `<a href="#project-${E(p.id)}"><b>${E(p.title || 'Untitled project')}</b></a>${p.notes ? `<br><small class="muted">${E(String(p.notes).slice(0, 90))}</small>` : ''}` },
-    { h: 'Kind', v: p => E((KIND[p.kind] || KIND.other)[0]) }, { h: 'Status', v: p => p.is_public ? D.chip('Published', 'green') : D.chip('Draft') }, { h: 'Updated', v: p => E(D.ago(p.updated_at)) },
-    { h: '', v: p => (KIND[p.kind] || KIND.other)[1] ? `<a class="btn ghost sm" href="#${E((KIND[p.kind] || KIND.other)[1])}">Open the studio</a>` : '' }], list)}</div></div>`
+    { h: 'Lab', v: p => E(STEM.projectKind(p)[0]) }, { h: 'Status', v: p => (p.is_public ? D.chip('Published', 'green') : p.listed ? '' : D.chip('Draft')) + (p.listed ? D.chip('My school', 'green') : '') }, { h: 'Updated', v: p => E(D.ago(p.updated_at)) },
+    { h: '', v: p => STEM.projectKind(p)[1] ? `<a class="btn ghost sm" href="#${E(STEM.projectKind(p)[1])}">Open the lab</a>` : '' }], list)}</div></div>`
     : D.empty(filter.e, '<a class="btn sm" href="#my/labs/create">Start a project</a>')) + (filter.k === 'mine' || filter.k === 'drafts' ? '<p class="note">To publish a project or delete it, use <a href="#profile">My profile</a>.</p>' : '');
+  el.querySelectorAll('.plabs button').forEach(b => b.onclick = () => { labPick = b.dataset.l; projList(filter)(el); });
 };
-add('studio', 'allprojects', projList({ k: 'mine', t: 'All my projects', s: 'Everything you saved from the studios.', f: () => true, e: 'No projects yet.' }));
-add('studio', 'drafts', projList({ k: 'drafts', t: 'Drafts', s: 'Projects only you and your teachers can see.', f: p => !p.is_public, e: 'No drafts.' }));
+add('studio', 'allprojects', projList({ k: 'mine', t: 'All my projects', s: 'Everything you saved from the labs and studios.', f: () => true, e: 'No projects yet.' }));
+add('studio', 'drafts', projList({ k: 'drafts', t: 'Drafts', s: 'Projects only you and your teachers can see.', f: p => !p.is_public && !p.listed, e: 'No drafts.' }));
 add('studio', 'published', projList({ k: 'published', t: 'Published', s: 'Projects shown on your profile.', f: p => p.is_public, e: 'Nothing published yet. Publish a project from My profile.' }));
 add('studio', 'create', async el => {
-  el.innerHTML = D.head('Create a project', 'Choose what you want to make. The studio opens; press Save there and it becomes a project here.') + `<div class="subgrid">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); if (!l) return ''; const sb = subj(l.subject_id);
+  el.innerHTML = D.head('Create a project', 'Choose what you want to make. The studio opens; press Save there and it becomes a project here. Any other lab can hold a project too: open it and choose Projects.') + `<div class="subgrid">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); if (!l) return ''; const sb = subj(l.subject_id);
     return `<a class="subcard" href="#${E(l.id)}" style="--c:${E(sb.color)}"><span class="subtop">${ico('cube')}<b>${E(l.title)}</b></span><p>${E(l.blurb || '')}</p><span class="subfoot"><span>${E(s.tag)}</span><span>Start →</span></span></a>`; }).join('')}</div>`;
 });
 add('studio', 'templates', async el => {

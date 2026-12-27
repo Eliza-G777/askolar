@@ -959,10 +959,12 @@ article.sim.staged.focused{position:fixed;z-index:20;inset:56px 0 0 auto;width:v
 .staged .split,.staged .kmain,.staged .klab,.staged .labwork,.staged .simbody{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .staged .panel,.staged .kpanel{border:0!important;padding:0!important;background:none!important}.staged .kbottom{display:none}
 .ftabs{position:sticky;top:0;z-index:4;display:flex;margin:0 -14px 12px;padding:0 6px;background:var(--bg);border-bottom:1px solid var(--line2)}
-.ftabs button{flex:1;font:inherit;font-size:14px;font-weight:600;min-height:48px;padding:4px 6px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}.ftabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.ftabs button{flex:1 1 auto;font:inherit;font-size:14px;font-weight:600;min-height:48px;padding:4px 6px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}.ftabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
 .staged .coach,.staged[data-fp=missions] .kbottom,.staged[data-fp=data] .kbottom{order:-1}
-.staged[data-fp=missions] .kbottom,.staged[data-fp=data] .kbottom{display:block}.staged[data-fp=missions] .klog,.staged[data-fp=data] .kmis,.staged:not([data-fp=data]) .lreport{display:none}
-.staged[data-fp=data] .klab>:not(.kmain,.kbottom),.staged[data-fp=data] .panel{display:none}
+.staged[data-fp=missions] .kbottom,.staged[data-fp=data] .kbottom{display:block}.staged[data-fp=missions] .klog,.staged[data-fp=data] .kmis,.staged:not([data-fp=data]) .lreport,.staged:not([data-fp=projects]) .labproj,.staged .labproj>summary{display:none}
+.staged[data-fp=data] .klab>:not(.kmain,.kbottom),.staged:is([data-fp=data],[data-fp=projects]) .panel,.staged[data-fp=projects] .klab>:not(.kmain){display:none}
+.labproj{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.labproj summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-weight:600}.labproj summary small{font-weight:400;color:var(--mut)}
+.lpbody,.lplists{display:grid;gap:12px;min-width:0}.lpbody{margin-top:8px}.lplists .chip2{white-space:nowrap;flex:none}.lplists li{flex-wrap:wrap}.lpbody h4{margin:0 0 4px;font-size:15px}.lpideas{margin:0;padding-inline-start:20px;display:grid;gap:6px;max-width:72ch}.staged .labproj{margin:0;border:0;padding:0}.projpic{display:block;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:10px 0}
 body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibility:hidden}body.labpic .staged :is(.fstage,.labtools,.labpen){visibility:visible}
 @media(max-width:900px){.focusbar button span,.focusbar small{display:none}.focusbar button i{margin:0}.focusbar b{flex:0 1 auto;min-width:0}}
 @media(max-width:700px){.focusbar{gap:6px;padding:6px 8px}.focusbar button{padding:4px 8px}body.labfocus .sims{padding-top:64px}.staged .labtools{gap:6px;padding:6px 8px}.staged .labtools button{font-size:13px;padding:4px 9px}}

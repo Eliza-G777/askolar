@@ -157,6 +157,10 @@ function demoStore() {
   const ownsClass = id => !!me && db.classes.some(c => c.id === id && c.owner_id === me.id);
   const teaches = id => staffIn(classSchool(id)) || ownsClass(id);
   const myStudents = () => new Set(db.class_members.filter(m => m.role === 'student' && ownsClass(m.class_id)).map(m => m.user_id));
+  // projects: the lab each was made in, who their school lets see them, and a child's name (as in 20270123120000_askolar_lab_projects.sql)
+  const labOf = p => p.lab_id || { circuit: 'circuit-studio', cad: 'cad-studio', molecule: 'molecule-studio', dissection: 'dissection-lab', math: 'math-studio' }[p.kind] || null;
+  const schoolSees = p => !!(p.listed && me && ['student', 'teacher', 'admin'].includes(me.role) && uSchool(me) && uSchool(db.users.find(u => u.id === p.user_id)) === uSchool(me));
+  const projectOwner = u => { if (!['student', 'pending'].includes(u.role) || (me && (u.id === me.id || seesUser(u.id)))) return u.full_name; const [a, b] = String(u.full_name || '').trim().split(/\s+/); return a + (b ? ' ' + b[0] + '.' : ''); };
   const seesUser = uid => isAdmin() || (isStaff() && !!mySchool() && uSchool(db.users.find(x => x.id === uid)) === mySchool()) || ((isStaff() || isEdu()) && (uid === me.id || myStudents().has(uid)));
   const isAdmin = () => !!me && me.role === 'admin';
   const ok = v => Promise.resolve(v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
@@ -221,8 +225,10 @@ function demoStore() {
     listTeam: () => ok((db.team || []).filter(m => m.published || isAdmin()).sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))),
     saveTeam: m => run(() => { need('admin'); db.team = db.team || []; const i = db.team.findIndex(x => x.id === m.id); const row = { published: true, position: 0, title: '', grade: '', bio: '', photo: '', grp: 'member', ...(i >= 0 ? db.team[i] : {}), ...m, id: m.id || uid() }; if (!String(row.name || '').trim()) throw new Error('Type a name'); if (i >= 0) db.team[i] = row; else db.team.push({ ...row, created_at: nowISO() }); save(); return row; }),
     deleteTeam: id => run(() => { need('admin'); db.team = (db.team || []).filter(x => x.id !== id); save(); }),
-    listProjects: () => run(() => { need(); return (db.projects || []).filter(p => p.user_id === me.id).sort((a, b) => b.updated_at.localeCompare(a.updated_at)); }),
-    getProject: id => run(() => { const x = (db.projects || []).find(p => p.id === id); if (!x || !(x.is_public || (me && (x.user_id === me.id || seesUser(x.user_id))))) return null; const u = db.users.find(u => u.id === x.user_id) || {}; return { ...x, owner: u.full_name, username: u.username, mine: !!me && x.user_id === me.id }; }),
+    listProjects: () => run(() => { need(); return (db.projects || []).filter(p => p.user_id === me.id).map(p => ({ ...p, lab_id: labOf(p) })).sort((a, b) => b.updated_at.localeCompare(a.updated_at)); }),
+    getProject: id => run(() => { const x = (db.projects || []).find(p => p.id === id); if (!x || !(x.is_public || (me && (x.user_id === me.id || seesUser(x.user_id) || schoolSees(x))))) return null; const u = db.users.find(u => u.id === x.user_id) || {}; return { ...x, owner: projectOwner(u), username: u.username, mine: !!me && x.user_id === me.id, can_unlist: !!(x.listed && me && x.user_id !== me.id && seesUser(x.user_id)) }; }),
+    labProjects: lab => run(() => { if (!me) return []; return (db.projects || []).filter(p => labOf(p) === lab && (p.user_id === me.id || seesUser(p.user_id) || schoolSees(p))).map(p => ({ id: p.id, title: p.title, mine: p.user_id === me.id, owner: p.user_id === me.id ? null : projectOwner(db.users.find(u => u.id === p.user_id) || {}), is_public: !!p.is_public, listed: !!p.listed, updated_at: p.updated_at })).sort((a, b) => b.mine - a.mine || b.updated_at.localeCompare(a.updated_at)).slice(0, 24); }),
+    unlistProject: id => run(() => { need(); const p = (db.projects || []).find(x => x.id === id); if (!p || !(p.user_id === me.id || seesUser(p.user_id))) throw new Error('Only the owner or their teacher can do this'); p.listed = false; save(); }),
     saveProject: p => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval'); db.projects = db.projects || []; const i = db.projects.findIndex(x => x.id === p.id && x.user_id === me.id); const row = { notes: '', data: {}, is_public: false, ...(i >= 0 ? db.projects[i] : { id: uid(), user_id: me.id, created_at: nowISO() }), ...p, user_id: me.id, updated_at: nowISO() }; if (!row.id) row.id = uid(); if (i >= 0) db.projects[i] = row; else db.projects.push(row); save(); return row; }),
     deleteProject: id => run(() => { need(); db.projects = (db.projects || []).filter(x => !(x.id === id && x.user_id === me.id)); save(); }),
     // ---- Lab reports
@@ -545,6 +551,7 @@ function liveStore() {
     me = rows[0] || null; return me;
   };
   const rpc = (fn, args) => q(sb.rpc(fn, args));
+  const oldProjects = e => /lab_id|listed|lab_projects|unlist_project|projects_kind_check/.test(String(e && e.message));
   let noSchoolWork = false;
   return {
     mode: 'live',
@@ -597,9 +604,15 @@ function liveStore() {
     async listTeam() { try { return await q(sb.from('team_members').select('*').order('position').order('name')); } catch (e) { return []; } },
     saveTeam: m => { const { id, created_at, ...f } = m; return id ? q(sb.from('team_members').update(f).eq('id', id).select().single()) : q(sb.from('team_members').insert(f).select().single()); },
     deleteTeam: id => q(sb.from('team_members').delete().eq('id', id)),
-    listProjects: () => q(sb.from('projects').select('id,kind,title,notes,is_public,updated_at,created_at').eq('user_id', me.id).order('updated_at', { ascending: false })),
+    // until 20270123120000 is applied the table has no lab_id and no listed: the studios go on saving without them
+    listProjects: async () => { const ask = more => q(sb.from('projects').select('id,kind,title,notes,is_public,updated_at,created_at' + more).eq('user_id', me.id).order('updated_at', { ascending: false }));
+      try { return await ask(',lab_id,listed'); } catch (e) { if (!oldProjects(e)) throw e; return ask(''); } },
+    labProjects: async lab => { try { return await rpc('lab_projects', { p_lab: lab }); } catch (e) { if (!oldProjects(e)) throw e; return []; } },
+    unlistProject: id => rpc('unlist_project', { p_id: id }),
     getProject: id => rpc('public_project', { p_id: id }),
-    saveProject: p => { const { id, owner, username, mine, created_at, user_id, ...f } = p; f.updated_at = new Date().toISOString(); return id ? q(sb.from('projects').update(f).eq('id', id).select().single()) : q(sb.from('projects').insert(f).select().single()); },
+    saveProject: async p => { const { id, owner, username, mine, created_at, user_id, can_unlist, ...f } = p; f.updated_at = new Date().toISOString();
+      const put = row => id ? q(sb.from('projects').update(row).eq('id', id).select().single()) : q(sb.from('projects').insert(row).select().single());
+      try { return await put(f); } catch (e) { if (!oldProjects(e)) throw e; if (f.kind === 'lab') throw new Error('Projects in this lab open after the next Askolar update'); const { lab_id, listed, ...old } = f; return put(old); } },
     deleteProject: id => q(sb.from('projects').delete().eq('id', id)),
     // ---- Lab reports
     listReports: () => q(sb.from('lab_reports').select('id,lab_id,title,shared,created_at,updated_at').eq('user_id', me.id).order('updated_at', { ascending: false })),

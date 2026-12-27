@@ -146,10 +146,18 @@ K.shell = ({ views = [], panel = '', aria = 'Simulation', tall = false, extra = 
   </div>`;
 
 /* ---------- Projects (studios) ---------- */
-K.projects = (el, { kind, getData, setData, defaultTitle = 'My project', describe }) => {
+// A small picture of the lab for the project's page; labs drawn in 3D offer __snap
+K.picture = el => {
+  const src = [...el.querySelectorAll('canvas')].filter(c => c.width > 50 && c.height > 50 && c.getClientRects().length).sort((a, b) => b.width * b.height - a.width * a.height)[0]; if (!src) return '';
+  try { const from = src.__snap ? src.__snap() : src, k = Math.min(1, 560 / from.width), out = document.createElement('canvas'), c = out.getContext('2d'); out.width = Math.round(from.width * k); out.height = Math.round(from.height * k);
+    c.fillStyle = getComputedStyle(document.body).backgroundColor; c.fillRect(0, 0, out.width, out.height); c.drawImage(from, 0, 0, out.width, out.height);
+    const pic = out.toDataURL('image/jpeg', .72); return pic.length < 90000 ? pic : out.toDataURL('image/jpeg', .4); } catch (e) { return ''; }
+};
+const inSchool = u => ['student', 'teacher'].includes(u.role) && (!!u.school_id || (STEM.store.mode === 'demo' && u.school_id === undefined && !u.independent));
+K.projects = (el, { kind, lab = (el.closest('article.sim') || {}).id || null, getData, setData, defaultTitle = 'My project', describe }) => {
   const bar = $('.kproj', el); if (!bar) return {};
   let current = null; // {id,title,notes,is_public}
-  const user = () => STEM.state.user;
+  const user = () => STEM.state.user, told = () => document.dispatchEvent(new CustomEvent('askolar:project', { detail: lab }));   // the lab's own list (space/lab-projects.js) reads again
   const draw = () => {
     bar.innerHTML = `<div class="kpinfo">${current ? `<b>${E(current.title)}</b><small>${current.is_public ? 'Shared on your profile' : 'Private'} · saved</small>` : `<b>New project</b><small>${user() ? 'Not saved yet' : 'Log in to save your work'}</small>`}</div>
       <div class="row tight"><button type="button" class="btn ghost sm knew">New</button>${user() ? `<button type="button" class="btn ghost sm kopen">Open</button><button type="button" class="btn y sm ksave">${current ? 'Save' : 'Save project'}</button>${current ? '<button type="button" class="btn ghost sm kshare">Share</button>' : ''}` : '<a class="btn y sm" href="#login">Log in to save</a>'}</div>`;
@@ -160,29 +168,29 @@ K.projects = (el, { kind, getData, setData, defaultTitle = 'My project', describ
   };
   const saveDialog = share => {
     const p = current || { title: defaultTitle, notes: describe ? describe() : '', is_public: false };
-    const m = STEM.ui.modal(`<h3>${share ? 'Share your project' : 'Save your project'}</h3><form class="stackform">
+    const pic = K.picture(el.closest('article.sim') || el), m = STEM.ui.modal(`<h3>${share ? 'Share your project' : 'Save your project'}</h3><form class="stackform">
       <label>Title<input name="title" required maxlength="100" value="${E(p.title)}"></label>
       <label>Notes: what it does and what you learned<textarea name="notes" rows="3" maxlength="2000">${E(p.notes || '')}</textarea></label>
-      <label class="check"><input type="checkbox" name="pub" ${p.is_public || share ? 'checked' : ''}> Show it on my profile (anyone with the link can see it)</label>
+      <label class="check"><input type="checkbox" name="pub" ${p.is_public || share ? 'checked' : ''}> Show it on my profile (anyone with the link can see it)</label>${lab && inSchool(user()) ? `<label class="check"><input type="checkbox" name="listed" ${p.listed ? 'checked' : ''}> Show it to my school on this lab’s page</label>` : ''}
       <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Save</button></div></form>`);
     m.el.querySelector('.c').onclick = m.close;
     m.el.querySelector('form').onsubmit = async e => { e.preventDefault(); const f = e.target;
-      try { const row = await STEM.store.saveProject({ ...(current ? { id: current.id } : {}), kind, title: f.title.value.trim(), notes: f.notes.value.trim(), data: getData(), is_public: f.pub.checked });
-        current = { id: row.id, title: row.title, notes: row.notes, is_public: row.is_public }; m.close(); draw();
-        if (current.is_public) { const url = `${location.origin}${location.pathname}#project-${current.id}`; STEM.ui.copy(url); STEM.ui.toast('Saved. The share link is copied.'); } else STEM.ui.toast('Saved to your projects');
+      try { const row = await STEM.store.saveProject({ ...(current ? { id: current.id } : {}), kind, title: f.title.value.trim(), notes: f.notes.value.trim(), data: { ...getData(), ...(pic ? { pic } : {}) }, is_public: f.pub.checked, lab_id: lab, listed: !!(f.listed && f.listed.checked) });
+        current = { id: row.id, title: row.title, notes: row.notes, is_public: row.is_public, listed: row.listed }; m.close(); draw(); told();
+        if (current.is_public) { STEM.ui.copy(STEM.ui.shareUrl('project-' + current.id)); STEM.ui.toast('Saved. The share link is copied.'); } else STEM.ui.toast('Saved to your projects');
       } catch (er) { STEM.ui.toast(STEM.ui.err(er), 'bad'); } };
   };
   const openDialog = async () => {
-    let list = []; try { list = (await STEM.store.listProjects()).filter(p => p.kind === kind); } catch (e) { STEM.ui.toast(STEM.ui.err(e), 'bad'); return; }
-    const m = STEM.ui.modal(`<h3>My ${E(kind)} projects</h3>${list.length ? `<ul class="plist">${list.map(p => `<li><span><b>${E(p.title)}</b> <small class="muted">${STEM.ui.fmtDate(p.updated_at)}${p.is_public ? ' · shared' : ''}</small></span><span class="row tight"><button class="btn sm y op" data-id="${E(p.id)}">Open</button><button class="btn sm ghost dl" data-id="${E(p.id)}">Delete</button></span></li>`).join('')}</ul>` : '<p class="empty">No saved projects yet.</p>'}`);
-    m.el.querySelectorAll('.op').forEach(b => b.onclick = async () => { try { const p = await STEM.store.getProject(b.dataset.id); setData(p.data); current = { id: p.id, title: p.title, notes: p.notes, is_public: p.is_public }; m.close(); draw(); } catch (e) { STEM.ui.toast(STEM.ui.err(e), 'bad'); } });
-    m.el.querySelectorAll('.dl').forEach(b => b.onclick = async () => { if (!await STEM.ui.confirm('Delete this project?', 'Delete', true)) return; try { await STEM.store.deleteProject(b.dataset.id); m.close(); if (current && current.id === b.dataset.id) { current = null; draw(); } openDialog(); } catch (e) { STEM.ui.toast(STEM.ui.err(e), 'bad'); } });
+    let list = []; try { list = (await STEM.store.listProjects()).filter(p => p.kind === kind && (kind !== 'lab' || p.lab_id === lab)); } catch (e) { STEM.ui.toast(STEM.ui.err(e), 'bad'); return; }
+    const m = STEM.ui.modal(`<h3>My projects</h3>${list.length ? `<ul class="plist">${list.map(p => `<li><span><b>${E(p.title)}</b> <small class="muted">${STEM.ui.fmtDate(p.updated_at)}${p.is_public ? ' · shared' : ''}</small></span><span class="row tight"><button class="btn sm y op" data-id="${E(p.id)}">Open</button><button class="btn sm ghost dl" data-id="${E(p.id)}">Delete</button></span></li>`).join('')}</ul>` : '<p class="empty">No saved projects yet.</p>'}`);
+    m.el.querySelectorAll('.op').forEach(b => b.onclick = async () => { try { const p = await STEM.store.getProject(b.dataset.id); setData(p.data); current = { id: p.id, title: p.title, notes: p.notes, is_public: p.is_public, listed: p.listed }; m.close(); draw(); } catch (e) { STEM.ui.toast(STEM.ui.err(e), 'bad'); } });
+    m.el.querySelectorAll('.dl').forEach(b => b.onclick = async () => { if (!await STEM.ui.confirm('Delete this project?', 'Delete', true)) return; try { await STEM.store.deleteProject(b.dataset.id); told(); m.close(); if (current && current.id === b.dataset.id) { current = null; draw(); } openDialog(); } catch (e) { STEM.ui.toast(STEM.ui.err(e), 'bad'); } });
   };
   draw();
   STEM.userListeners.push(() => draw());
   // Open a project passed in the address (#cad-studio?p=<id>) — used by "Open in studio" on shared projects
   const want = sessionStorage.getItem('branaOpenProject');
-  if (want) { try { const w = JSON.parse(want); if (w.kind === kind) { setTimeout(() => sessionStorage.removeItem('branaOpenProject'), 4000); setData(w.data); current = w.mine ? { id: w.id, title: w.title, notes: w.notes, is_public: w.is_public } : null; draw(); } } catch (e) {} }
+  if (want) { try { const w = JSON.parse(want); if (w.kind === kind && (kind !== 'lab' || w.lab_id === lab)) { setTimeout(() => sessionStorage.removeItem('branaOpenProject'), 4000); setData(w.data); current = w.mine ? { id: w.id, title: w.title, notes: w.notes, is_public: w.is_public, listed: w.listed } : null; draw(); } } catch (e) {} }
   return { draw };
 };
 })();

@@ -18,7 +18,7 @@ WALK = """async phone => { const out = [], wait = ms => new Promise(r => setTime
     if (fig.height < p.height * .4 || fig.bottom > p.bottom + 1) say(`the drawing does not fit its place: ${Math.round(fig.height)} of ${Math.round(p.height)}`);
     if (art.scrollWidth > art.clientWidth + 1) say(`the panel is ${art.scrollWidth - art.clientWidth}px too wide`);
     const tools = art.querySelector('.labtools'); if (phone && tools.scrollWidth > tools.clientWidth + 1) say('a tool is cut off');
-    for (const b of art.querySelectorAll('.ftabs button')) { b.click(); await wait(10); if (![...art.querySelectorAll('.panel, .kmis, .klog, .coach')].some(x => x.offsetParent || x.getClientRects().length)) say(b.textContent + ' is empty'); if (art.scrollWidth > art.clientWidth + 1) say(b.textContent + ' is too wide'); }
+    for (const b of art.querySelectorAll('.ftabs button')) { b.click(); await wait(10); if (![...art.querySelectorAll('.panel, .kmis, .klog, .coach, .labproj')].some(x => x.offsetParent || x.getClientRects().length)) say(b.textContent + ' is empty'); if (art.scrollWidth > art.clientWidth + 1) say(b.textContent + ' is too wide'); }
     const run = STEM.activeSims.find(s => art.contains(s.__el)); if (run && run.__vis === false) say('it stopped');
   } STEM.labFocus.close(); return out; }"""
 
@@ -54,7 +54,7 @@ async def main():
         pg = await start(1280, 800, 'nerve-muscle')
         art = pg.locator('#nerve-muscle')
         await art.locator('.focusBtn').click()
-        check([await b.inner_text() for b in await art.locator('.ftabs button').all()] == ['Controls', 'Missions', 'Investigate', 'Data'], 'the tabs are the parts this lab has')
+        check([await b.inner_text() for b in await art.locator('.ftabs button').all()] == ['Controls', 'Missions', 'Investigate', 'Data', 'Projects'], 'the tabs are the parts this lab has')
         check(await art.locator('.panel').is_visible() and not await art.locator('.kmis').is_visible() and not await art.locator('.klog').is_visible(), 'it opens on the controls alone')
         await art.locator('.ftabs [data-k=missions]').click()
         check(await art.locator('.kmis').is_visible() and await art.locator('.panel').is_visible() and not await art.locator('.klog').is_visible(), 'missions come with the controls they need')

@@ -4,6 +4,13 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Projects in every lab (website, one new migration: `20270123120000_askolar_lab_projects.sql`).**
+- Every built-in lab has a **Projects** part, also a tab in the theatre view: ideas to start from, **Save project**, and the projects made in that lab. A project keeps the lab's settings, its readings, a picture and the student's notes; **Open in the lab** puts the settings back.
+- Each project remembers its lab. **My projects** shows the lab and can be narrowed to one. The studios (circuits, CAD, molecules, dissection, calculus) join the same lists.
+- Two separate choices to share, both off at first: a link for anyone, and **Show it to my school on this lab's page**. A teacher of the student can take a project off the school's list; the student keeps it.
+- Privacy fix: the page of a shared project gave a student's full name to anyone with the link. It now gives the first name and an initial, except to the student, their parent and their teachers.
+- Until the migration is applied, the live site saves studio projects as before, and says that projects in other labs come with the next update. The privacy fix also needs the migration.
+
 **Theatre view for every lab (website, no database change).** It replaces Focus.
 - The picture fills the screen and stays in sight. Beside it, or under it on a phone, one tab at a time: **Controls**, **Missions**, **Investigate** or **Data**, and only the ones that lab has. Missions and Investigate keep the controls below them.
 - A slim row under the picture has pause, slow motion, hide the numbers and the pen. The rest of the site is out of the way.

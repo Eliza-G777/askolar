@@ -5,6 +5,9 @@
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
 const KIND = { circuit: ['Circuit design', 'circuit-studio'], cad: ['3D part (CAD)', 'cad-studio'], molecule: ['Chemistry brainstorm', 'molecule-studio'], dissection: ['Dissection notes', 'dissection-lab'], math: ['Calculus work', 'math-studio'], other: ['Project', ''] };
+// what kind of project it is, and the lab that opens it: any lab can hold one
+const kindOf = p => { const l = p.kind === 'lab' && STEM.state.labs.find(x => x.id === p.lab_id && x.kind === 'builtin'); return l ? [l.title, l.id] : KIND[p.kind] || KIND.other; };
+STEM.projectKind = kindOf;
 const link = u => `${location.origin}${location.pathname}#u-${encodeURIComponent(u)}`;
 const initials = n => ui.initials ? ui.initials(n) : (n || '?')[0];
 
@@ -34,7 +37,7 @@ STEM.pages.push({
         <p class="note">Your CV shows your name, grade, certificates, labs completed and the projects you choose below. It never shows your password or test answers.</p>
         <div class="row"><button class="btn y">Save profile</button><a class="btn ghost" href="#u-${E(me.username)}">View my CV</a><button type="button" class="btn ghost share">Copy share link</button></div><p class="formmsg" aria-live="polite"></p></form>
       <div class="card"><h3>My projects</h3><p class="note">Make projects in the studios: Circuit designer, Mini CAD, Hydrocarbon builder, Virtual dissection and Calculus solver. Tick a project to show it on your CV.</p>
-        ${projects.length ? `<ul class="plist projlist">${projects.map(p => `<li><span><b>${E(p.title)}</b> <small class="muted">${E((KIND[p.kind] || KIND.other)[0])} · ${ui.fmtDate(p.updated_at)}</small></span><label class="check"><input type="checkbox" class="ppub" data-id="${E(p.id)}" ${p.is_public ? 'checked' : ''}> On my CV</label><a class="btn ghost sm" href="#project-${E(p.id)}">Open</a></li>`).join('')}</ul>`
+        ${projects.length ? `<ul class="plist projlist">${projects.map(p => `<li><span><b>${E(p.title)}</b> <small class="muted">${E(kindOf(p)[0])} · ${ui.fmtDate(p.updated_at)}</small></span><label class="check"><input type="checkbox" class="ppub" data-id="${E(p.id)}" ${p.is_public ? 'checked' : ''}> On my CV</label><a class="btn ghost sm" href="#project-${E(p.id)}">Open</a></li>`).join('')}</ul>`
           : `<p class="empty">No projects yet.</p><div class="row">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a class="btn ghost sm" href="#${E(s.id)}">${E(l.title.split(':')[0])}</a>` : ''; }).join('')}</div>`}</div>
       <div class="card"><h3>My badges</h3>${badges.length ? `<div class="badgerow">${badges.map(b => `<span class="badgechip">🏅 ${E(b.name)}</span>`).join('')}</div>` : '<p class="note">Pass your teachers’ lab challenges (in your class → Challenges) to earn badges. They show on your CV.</p>'}</div>
       <div class="card"><h3>My lab reports</h3>${reports.length ? `<ul class="plist">${reports.slice(0, 6).map(r => `<li><a href="#report-${E(r.id)}">${E(r.title || 'Lab report')}</a> <small class="muted">${r.shared ? 'on my CV' : 'private'}</small></li>`).join('')}</ul><a href="#reports">All my reports →</a>` : '<p class="note">Open any lab and use the “📝 Lab report” drawer under it.</p>'}
@@ -75,7 +78,7 @@ STEM.pages.push({
         <div class="cvcols"><div>
           ${d.bio ? `<section><h2>About</h2>${ui.richText(d.bio)}</section>` : ''}
           ${(d.reports || []).length ? `<section><h2>Lab reports</h2>${d.reports.map(r => `<div class="cvproj"><b><a href="#report-${E(r.id)}">${E(r.title)}</a></b><small>${E((STEM.state.labs.find(l => l.id === r.lab_id) || {}).title || '')} · ${ui.fmtDate(String(r.updated_at).slice(0, 10))}</small></div>`).join('')}</section>` : ''}
-          ${projects.length ? `<section><h2>Projects</h2>${projects.map(p => `<div class="cvproj"><b><a href="#project-${E(p.id)}">${E(p.title)}</a></b><small>${E((KIND[p.kind] || KIND.other)[0])} · ${ui.fmtDate(p.updated_at)}</small>${p.notes ? `<p>${E(p.notes)}</p>` : ''}</div>`).join('')}</section>` : ''}
+          ${projects.length ? `<section><h2>Projects</h2>${projects.map(p => `<div class="cvproj"><b><a href="#project-${E(p.id)}">${E(p.title)}</a></b><small>${E(kindOf(p)[0])} · ${ui.fmtDate(p.updated_at)}</small>${p.notes ? `<p>${E(p.notes)}</p>` : ''}</div>`).join('')}</section>` : ''}
         </div><div>
           ${(d.badges || []).length ? `<section><h2>Badges</h2><div class="badgerow">${d.badges.map(b => `<span class="badgechip">🏅 ${E(b.name)}</span>`).join('')}</div></section>` : ''}
           ${(d.skills || []).length ? `<section><h2>Skills</h2><div class="cvchips">${d.skills.map(s => `<span>${E(s)}</span>`).join('')}</div></section>` : ''}
@@ -99,16 +102,19 @@ STEM.pages.push({
     let p = null; try { p = await store().getProject(id); } catch (e) {}
     const wrap = el.querySelector('.wrap');
     if (!p) { wrap.innerHTML = '<div class="card"><h2>Project not available</h2><p>This project is private, or the link is wrong.</p><a class="btn ghost" href="#home">Go to Askolar</a></div>'; return; }
-    const K = KIND[p.kind] || KIND.other, d = p.data || {};
+    const K = kindOf(p), d = p.data || {};
     const summary = p.kind === 'circuit' && d.parts ? `${d.parts.length} parts: ${Object.entries(d.parts.reduce((m, x) => (m[x.t] = (m[x.t] || 0) + 1, m), {})).map(([k, n]) => `${n} ${k}${n > 1 ? 's' : ''}`).join(', ')}`
       : p.kind === 'cad' && d.feats ? `${d.feats.length} features in ${d.material || 'a material'}: ${d.feats.map(f => f.name || f.type).join(', ')}`
       : p.kind === 'molecule' && d.pins ? `${d.pins.length} reactions on the brainstorm board` : p.kind === 'math' && d.fx ? `f(x) = ${d.fx}` : p.kind === 'dissection' && d.notes ? `Notes on ${Object.keys(d.notes).filter(k => d.notes[k]).length} organs` : '';
-    wrap.innerHTML = `<div class="card projview"><p class="eyebrow">${E(K[0])}</p><h2>${E(p.title)}</h2><p class="note">By <a href="#u-${E(p.username)}">${E(p.owner)}</a> · updated ${ui.fmtDate(p.updated_at)}${p.is_public ? '' : ' · private'}</p>
-      ${p.notes ? ui.richText(p.notes) : ''}${summary ? `<p class="mathbox">${E(summary)}</p>` : ''}
+    wrap.innerHTML = `<div class="card projview"><p class="eyebrow">${E(K[0])}</p><h2>${E(p.title)}</h2><p class="note">By ${p.username && (p.is_public || p.mine) ? `<a href="#u-${E(p.username)}">${E(p.owner)}</a>` : E(p.owner)} · updated ${ui.fmtDate(p.updated_at)}${p.is_public ? '' : p.listed ? ' · shown to the school' : ' · private'}</p>
+      ${p.notes ? ui.richText(p.notes) : ''}${summary ? `<p class="mathbox">${E(summary)}</p>` : ''}${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.pic || '') ? `<img class="projpic" src="${d.pic}" alt="${E('Picture of the project: ' + p.title)}">` : ''}
+      ${Array.isArray(d.read) && d.read.length ? `<div class="stats">${d.read.slice(0, 8).filter(Array.isArray).map(([k, v]) => `<div class="stat"><small>${E(k)}</small><b>${E(v)}</b></div>`).join('')}</div>` : ''}
       ${p.kind === 'molecule' && d.pins && d.pins.length ? `<ol class="pinlist">${d.pins.map(x => `<li><div><b>${E(x.title)}</b><div class="mathbox">${E(x.eq)}</div>${x.note ? `<small>${E(x.note)}</small>` : ''}</div></li>`).join('')}</ol>` : ''}
       ${p.kind === 'dissection' && d.notes ? Object.entries(d.notes).filter(([, v]) => v).map(([k, v]) => `<p><b>${E(k)}:</b> ${E(v)}</p>`).join('') : ''}
-      ${K[1] ? `<div class="row"><button class="btn y open">Open in the studio</button></div>` : ''}</div>`;
-    const o = wrap.querySelector('.open'); if (o) o.onclick = () => { sessionStorage.setItem('branaOpenProject', JSON.stringify({ kind: p.kind, data: p.data, id: p.id, title: p.title, notes: p.notes, is_public: p.is_public, mine: !!p.mine })); location.hash = K[1]; };
+      <div class="row">${K[1] ? '<button class="btn y open">Open in the lab</button>' : ''}${p.is_public ? '<button class="btn ghost pshare">Share</button>' : ''}${p.can_unlist ? '<button class="btn ghost punlist">Take it off the school’s list</button>' : ''}</div></div>`;
+    const o = wrap.querySelector('.open'); if (o) o.onclick = () => { sessionStorage.setItem('branaOpenProject', JSON.stringify({ kind: p.kind, data: p.data, id: p.id, title: p.title, notes: p.notes, is_public: p.is_public, listed: p.listed, lab_id: p.lab_id, mine: !!p.mine })); location.hash = K[1]; };
+    const sh = wrap.querySelector('.pshare'); if (sh) sh.onclick = () => ui.share('project-' + p.id, p.title);
+    const un = wrap.querySelector('.punlist'); if (un) un.onclick = async () => { try { await store().unlistProject(p.id); un.remove(); ui.toast('It is no longer on the school’s list'); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
   }
 });
 })();

@@ -127,7 +127,7 @@ const labCard = (l, prog) => {
   }
   const kindTag = l.kind === 'embed' && l.open ? '<span class="lvl ostagsm">Open source</span>' : l.kind === 'embed' ? '<span class="lvl">Outside simulation</span>' : l.kind === 'guide' ? '<span class="lvl">Hands-on</span>' : l.kind === 'code' ? '<span class="lvl">Python</span>' : '';
   const s = subj(l.subject_id), ask = STEM.state.user && (s.ai_enabled !== false || ui.isStaff()) && l.kind !== 'code' ? `<button class="linkbtn askBtn" data-lab="${E(l.id)}">✦ Ask the tutor about this lab</button>` : '';
-  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">⛶ Theatre view</button>${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
+  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">⛶ Theatre view</button>${l.kind === 'builtin' ? '<button type="button" class="linkbtn projBtn">Projects</button>' : ''}${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
 };
 
 const loadQuiz = async () => {
@@ -175,10 +175,10 @@ STEM.labFocus = {
     stage.classList.add('fstage'); art.classList.add('staged');
     const running = (STEM.activeSims || []).find(s => s.__el && art.contains(s.__el)); if (running) running.__vis = true;   // it runs on while its side panel is scrolled away
     const has = q => { const x = art.querySelector(q); return x && x.childElementCount; };
-    const tabs = [['controls', 'Controls', true], ['missions', 'Missions', has('.kmis')], ['investigate', 'Investigate', art.__coach], ['data', 'Data', has('.klog') || art.querySelector('.lreport')]].filter(t => t[2]);
+    const tabs = [['controls', 'Controls', true], ['missions', 'Missions', has('.kmis')], ['investigate', 'Investigate', art.__coach], ['data', 'Data', has('.klog') || art.querySelector('.lreport')], ['projects', 'Projects', art.querySelector('.labproj')]].filter(t => t[2]);
     const row = document.createElement('div'); row.className = 'ftabs'; row.setAttribute('role', 'tablist'); row.setAttribute('aria-label', 'Parts of this lab');
     row.innerHTML = tabs.map(([k, name]) => `<button type="button" role="tab" data-k="${k}">${name}</button>`).join('');
-    const pick = (k, focus) => { art.dataset.fp = k; row.querySelectorAll('button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); }); if (art.__coach) art.__coach(k === 'investigate'); art.scrollTop = 0; };
+    const pick = (k, focus) => { art.dataset.fp = k; row.querySelectorAll('button').forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); }); if (art.__coach) art.__coach(k === 'investigate'); if (k === 'projects') art.querySelector('.labproj').open = true; art.scrollTop = 0; };
     row.onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.k); };
     row.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const at = tabs.findIndex(t => t[0] === art.dataset.fp); pick(tabs[(at + d + tabs.length) % tabs.length][0], true); };
     art.prepend(row); pick(tabs.some(t => t[0] === art.dataset.fp) ? art.dataset.fp : 'controls'); bigger();
@@ -232,8 +232,8 @@ STEM.pages.push({
       // a lab that grows above what is being read must not push it down (Safari does not hold the place itself)
       if (above && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) scrollBy(0, art.offsetHeight - tall);
       // the guided investigation beside each lab, fetched after the first lab is running
-      coach = coach || Promise.all([STEM.loadScript('assets/js/lab-lessons.js'), STEM.loadScript('assets/js/lab-coach.js')]);
-      coach.then(() => { if (box.isConnected) STEM.labCoach.attach(art, l, api), STEM.labFocus.dress(art); }).catch(() => {});
+      coach = coach || Promise.all([STEM.loadScript('assets/js/lab-lessons.js'), STEM.loadScript('assets/js/lab-coach.js'), STEM.loadScript('assets/js/space/lab-projects.js')]);
+      coach.then(() => { if (box.isConnected) STEM.labCoach.attach(art, l, api), STEM.labProjects.attach(art, l), STEM.labFocus.dress(art); }).catch(() => {});
     };
     builtins.forEach(l => { const a = artOf(l); if (a) a.__begin = () => begin(l); });
     const linked = builtins.find(l => l.id === target);
@@ -260,6 +260,7 @@ STEM.pages.push({
       box.replaceChildren(f); box.hidden = false; w.querySelector('.oscover').hidden = true; f.focus(); });
     // Focus: one lab, as big as the screen (for a projector, or to work without distractions); teachers: "assign" opens with this lab picked
     el.querySelectorAll('.focusBtn').forEach(b => b.onclick = () => STEM.labFocus.open(b.closest('article')));
+    el.querySelectorAll('.projBtn').forEach(b => b.onclick = () => { const d = b.closest('article').querySelector('.labproj'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); d.querySelector('summary').focus({ preventScroll: true }); } });
     el.querySelectorAll('[data-teachlab]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('branaTeachLab', a.dataset.teachlab); } catch (e) {} });
     if (STEM.reports && learner()) el.querySelectorAll('article.sim[id]').forEach(a => { const lab = labs.find(l => l.id === a.id); if (lab && lab.kind !== 'code') STEM.reports.attach(a, lab); });
     STEM.stars.fill(el);
