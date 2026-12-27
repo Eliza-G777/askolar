@@ -136,7 +136,7 @@ const loadQuiz = async () => {
 };
 const quizHTML = (id) => {
   const qs = QUIZ && QUIZ[id]; if (!qs || !qs.length) return '';
-  return `<article class="sim quiz"><header><h3>Check yourself</h3><span class="lvl">${qs.length} questions</span><p>Quick practice after trying the labs above. ${STEM.state.user ? 'For marked exams, open <a href="#exams">Exams</a>.' : ''}</p></header>
+  return `<article class="sim quiz"><header><h3>Check yourself</h3><span class="lvl">${qs.length} questions</span><p>Quick practice after trying the labs above. ${STEM.state.user && !['parent', 'tutor', 'pending'].includes(STEM.state.user.role) ? 'For marked exams, open <a href="#exams">Exams</a>.' : ''}</p></header>
     <ol class="qz">${qs.map((q, i) => `<li><p>${E(q.q)}</p><div class="chips">${q.options.map((o, j) => `<button data-i="${i}" data-j="${j}">${E(o)}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></li>`).join('')}</ol><p class="score"></p></article>`;
 };
 const wireQuiz = (el, id) => {

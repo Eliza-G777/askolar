@@ -5,6 +5,8 @@
    #write, #write-<id> write or edit a post (with a cover picture, tags, draft or published) */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store;
+const WRITERS = ['student', 'teacher', 'admin', 'educator'];
+STEM.canWrite = u => !!u && WRITERS.includes(u.role);
 const fmt = d => ui.fmtDate(String(d || '').slice(0, 10));
 // light formatting: "## Heading", **bold**, lists and paragraphs (everything else is plain text)
 const body = t => ui.richText(t).replace(/<p>##\s*(.+?)<\/p>/g, '<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -13,7 +15,7 @@ const card = p => `<a class="bcard" href="#post-${E(p.id)}">${p.cover ? `<span c
   <span class="bmeta">${(p.tags || []).slice(0, 3).map(t => `<i>#${E(t)}</i>`).join('')}<span>♥ ${p.likes || 0} · 💬 ${p.comments || 0}</span></span></span></a>`;
 // an empty blog: a few ways to begin; an idea becomes the title of the draft
 const IDEAS = ['A lab I tried and what surprised me', 'Something I built', 'A topic I finally understood'];
-const first = () => { const me = STEM.state.user, can = me && me.role !== 'pending';
+const first = () => { const me = STEM.state.user, can = STEM.canWrite(me);
   return `<div class="dempty" style="grid-column:1/-1"><p><b>No posts yet. Be the first to write one!</b></p><p>Write about a lab, a project or something you learned. A picture and a few lines are enough.</p>${can ? `<div class="row">${IDEAS.map(t => `<a class="btn ghost sm bidea" href="#write">${t}</a>`).join('')}</div>` : ''}</div>`; };
 document.addEventListener('click', e => { const b = e.target.closest('.bidea'), k = 'branaBlogDraft:new'; if (b) try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ title: b.textContent })); } catch (er) {} });
 const listPage = async (el, username) => {
@@ -24,7 +26,7 @@ const listPage = async (el, username) => {
   const tags = [...new Set(posts.flatMap(p => p.tags || []))].slice(0, 16);
   const w = el.querySelector('.band:last-child .wrap');
   w.innerHTML = `<div class="row between blogtools"><div class="row tight"><input type="search" class="bq" placeholder="Search posts" aria-label="Search posts">${tags.length ? `<div class="chips btags"><button class="on" data-t="">All</button>${tags.map(t => `<button data-t="${E(t)}">#${E(t)}</button>`).join('')}</div>` : ''}</div>
-    <div class="row tight">${username ? `<a class="btn ghost" href="#u-${E(username)}">CV</a><a class="btn ghost" href="#blog">All posts</a>` : ''}${me && me.role !== 'pending' ? '<a class="btn y" href="#write">✎ Write a post</a>' : !me ? '<a class="btn ghost" href="#login">Log in to write</a>' : ''}</div></div>
+    <div class="row tight">${username ? `<a class="btn ghost" href="#u-${E(username)}">CV</a><a class="btn ghost" href="#blog">All posts</a>` : ''}${STEM.canWrite(me) ? '<a class="btn y" href="#write">✎ Write a post</a>' : !me ? '<a class="btn ghost" href="#login">Log in to write</a>' : ''}</div></div>
     <div class="bgrid"></div>`;
   let tag = '';
   const draw = () => { const q = w.querySelector('.bq').value.toLowerCase().trim(); const m = posts.filter(p => (!tag || (p.tags || []).includes(tag)) && (!q || (p.title + ' ' + p.excerpt + ' ' + p.author_name).toLowerCase().includes(q)));
@@ -66,7 +68,7 @@ STEM.pages.push({
 });
 
 STEM.pages.push({
-  name: 'write', match: r => r === 'write' ? {} : r.startsWith('write-') ? { id: r.slice(6) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
+  name: 'write', match: r => r === 'write' ? {} : r.startsWith('write-') ? { id: r.slice(6) } : null, roles: WRITERS,
   async render(el, { id }) {
     let p = { title: '', body: '', cover: '', tags: [], published: true };
     if (id) { try { p = await store().blogGet(id); } catch (e) { el.innerHTML = ui.band('Post not found'); return; } }

@@ -23,6 +23,7 @@ STEM.pages.push({
     if (!app) { location.replace('#my/' + STEM.productPath(STEM.shell.lastApp() || 'studio')); return; }
     // Projects live in Labs: old #my/projects addresses still work
     if (app === 'projects') { location.replace('#my/labs/' + ({ overview: 'projects', mine: 'allprojects', new: 'create' }[sec] || sec)); return; }
+    if (app === 'academy' && sec === 'assignments' && ui.isStaff()) { location.replace('#my/academy/marking'); return; }   // "hand-ins to mark" and older notices point here
     const A = STEM.APPS[app], u = me();
     if (!A || !P[app]) { el.innerHTML = D.head('Page not found') + D.empty('That page does not exist.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     // the Askolar team has no school of its own: choose one to manage
@@ -61,7 +62,7 @@ add('home', 'settings', async (el, u) => {
     ${D.panel('Display', `<div class="setrow"><span><b>Theme</b><small>Light, dark, or follow your device.</small></span><div class="seg">${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(([k, t]) => `<button type="button" data-settheme="${k}" aria-pressed="${STEM.theme.mode === k}">${t}</button>`).join('')}</div></div>
       <div class="setrow"><span><b>Save data</b><small>Pictures and videos wait for a tap, and screens refresh less often. Automatic follows your phone.</small></span><div class="seg">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, t]) => `<button type="button" data-setdata="${k}" aria-pressed="${STEM.lowData.setting() === k}">${t}</button>`).join('')}</div></div>
       <div class="setrow"><span><b>Language</b><small>For menus and pages. Text people write stays as written.</small></span><div class="seg" data-noi18n>${STEM.i18n.LANGS.map(([k, n]) => `<button type="button" data-setlang="${k}" lang="${k}" aria-pressed="${STEM.i18n.lang === k}">${n}</button>`).join('')}</div></div>`)}
-    ${D.panel('Profile', `<p>Your profile, projects and CV, and who can see them.</p><a class="btn ghost sm" href="#profile">Open my profile</a>`)}
+    ${D.panel('Profile', `<p>Your profile, projects and CV, and who can see them.</p><a class="btn ghost sm" href="${me().role === 'tutor' ? '#my/tutors/profile' : '#profile'}">Open my profile</a>`)}
     ${D.panel('Sign out', `<p>Sign out on shared computers, such as in the school lab.</p><button class="btn ghost sm sout">${ico('out')} Sign out</button>`)}</div>`;
   el.querySelector('.sout').onclick = async () => { await store().signOut(); location.hash = 'home'; };
   if (STEM.notifySettings) STEM.notifySettings(el.querySelector('.dgrid2'));

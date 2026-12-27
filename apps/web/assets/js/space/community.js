@@ -91,7 +91,7 @@ const feedPage = start => async function render(el) {
   if (!el.isConnected) return;
   const mine = clubs.filter(c => c.access >= 2 && (c.role || c.school_id === (STEM.state.mySchool || {}).id || me().role === 'admin')), again = () => render(el);
   const soon = posts.filter(p => p.kind === 'event' && !p.hidden && !past(p)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  const acts = `${mine.length ? `<button type="button" class="btn y sm cnew">${ico('plus')} ${start === 'event' ? 'New event' : 'New post'}</button>` : ''}${start === 'event' ? '' : `<a class="btn ghost sm" href="#write">${ico('pen')} Write a story</a>`}`;
+  const acts = `${mine.length ? `<button type="button" class="btn y sm cnew">${ico('plus')} ${start === 'event' ? 'New event' : 'New post'}</button>` : ''}${start === 'event' || !STEM.canWrite(me()) ? '' : `<a class="btn ghost sm" href="#write">${ico('pen')} Write a story</a>`}`;
   const canEvent = mine.some(c => c.access === 3);
   el.innerHTML = D.head(...title, start === 'event' && !canEvent ? '' : acts) +
     `<div class="fgrid"><div>${start === 'event' ? '' : `<div class="cfilter" role="group" aria-label="Show">${FILTERS.map(([k, t]) => `<button type="button" class="btn ghost sm" data-f="${k}" aria-pressed="${k === filter}">${t}</button>`).join('')}</div>`}<div class="feed cplist"></div></div>

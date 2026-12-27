@@ -135,7 +135,7 @@ page('challenges', async (el, p) => {
 /* ---------- Community: real stories, notices and clubs ---------- */
 page('community', async (el, p) => {
   el.innerHTML = L.hero({ p, title: 'Learn together, safely.', lead: 'Join a club, ask questions, hear about events and read stories. Club leaders and teachers look after every club, and anyone can report something that is not right.',
-      ctas: `${me() ? `<a class="btn y" href="#my/community">Open the community ${ico('arrow')}</a><a class="btn ghost" href="#write">Write a story</a>` : '<a class="btn y" href="#signup">Join Askolar</a><a class="btn ghost" href="#blog">Read the blog</a>'}`,
+      ctas: `${me() ? `<a class="btn y" href="#my/community">Open the community ${ico('arrow')}</a>${STEM.canWrite(me()) ? '<a class="btn ghost" href="#write">Write a story</a>' : ''}` : '<a class="btn y" href="#signup">Join Askolar</a><a class="btn ghost" href="#blog">Read the blog</a>'}`,
       visual: `<div class="lstack lposts">${ui.loading}</div>` }) +
     L.sec('Clubs', '', `<div class="pcards lclubs">${ui.loading}</div>`) +
     L.sec('Latest notices', 'News from schools and clubs on Askolar.', '<div class="notices lnews"></div><p><a href="#club">All notices and ideas →</a></p>') +

@@ -42,6 +42,15 @@ async def main():
             else: check(await pg.locator('.bidea').count() == 0, 'a guest is not offered a draft')
             check(not errs, f'{who}: no errors {errs}')
             await pg.close()
+        # links that depend on who is logged in: none may end at "Not available"
+        for who, h, want in [('demo.bekele', 'my/academy/assignments', 'my/academy/marking'), ('demo.hiwot', 'profile', 'my/home/settings')]:
+            pg = await b.new_page(); await pg.goto(B + '#login'); await pg.wait_for_selector('form.login [name=u]')
+            await pg.fill('form.login [name=u]', who); await pg.fill('form.login [name=p]', 'demo1234'); await pg.press('form.login [name=p]', 'Enter'); await pg.wait_for_function('()=>STEM.state.user')
+            await pg.evaluate('h=>{location.hash=h}', h); await pg.wait_for_timeout(900)
+            check(await pg.evaluate('location.hash') == '#' + want, f'{who}: #{h} opens #{want}')
+            await pg.evaluate("location.hash='my/community'"); await pg.wait_for_timeout(900)
+            check((await pg.locator('#dyn a[href="#write"]').count() > 0) == (who == 'demo.bekele'), f'{who}: "Write a story" only for those who can')
+            await pg.close()
         await b.close()
     print('FAIL' if fails else 'all passed')
     raise SystemExit(bool(fails))
