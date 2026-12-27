@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (51 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (52 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 97.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -11509,6 +11509,15 @@ update public.assignments a set steps = (
 update public.ratings r set target_id = 'dissection-lab'
  where r.target_type = 'lab' and r.target_id = 'body-explorer'
    and not exists (select 1 from public.ratings n where n.target_type = 'lab' and n.target_id = 'dissection-lab' and n.user_id = r.user_id);
+
+-- >>> 20270122120000_askolar_nerve_lab.sql
+-- Askolar: one new built-in lab.
+--   nerve-muscle   nerve signals and muscles: the reflex, the signal along a nerve, the gap, and the muscle's pull
+-- Only adds the row to the public list of labs. An admin who has already added, renamed or hidden it keeps their version.
+-- Safe to run again.
+insert into public.labs (id, subject_id, kind, title, level, blurb, position, branch) values
+  ('nerve-muscle', 'biology', 'builtin', 'Nerve signals and muscles', 'Grade 10–12', 'Touch a hot coffee pot and time the reflex. Then follow the signal down the nerve ion by ion, across the gap, and into the muscle, and find out what insulation, cold, a numbing injection and insect killer do to it.', 2, 'Human body')
+on conflict (id) do nothing;
 
 -- Check: this should say 97.
 select count(*) as tables_found from information_schema.tables
