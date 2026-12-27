@@ -2,15 +2,6 @@
    The list of built-in simulations; each one's code loads when it is first opened (STEM.loadSim). */
 STEM.SIMS.push(...[
  {
-  "id": "body-explorer",
-  "subject": "biology",
-  "title": "Human body explorer",
-  "level": "Grade 9–10",
-  "blurb": "Click the organs to learn what they do, and switch on body systems to watch blood flow, breathing, digestion and nerve signals.",
-  "file": "biology-body-explorer.js",
-  "lazy": true
- },
- {
   "id": "breathing-lab",
   "subject": "biology",
   "position": 1,
@@ -32,10 +23,10 @@ STEM.SIMS.push(...[
  {
   "id": "dissection-lab",
   "subject": "biology",
-  "position": 10,
-  "title": "Virtual dissection: organ to molecule",
+  "position": 0,
+  "title": "The human body: explore and dissect",
   "level": "Grade 9–12",
-  "blurb": "Peel back skin and muscle, pick an organ, and zoom in level by level: organ, tissue, cell and molecule, with what each part does.",
+  "blurb": "A living body in 3D. Turn it, switch on its systems, make it run and give it a meal. Then start the dissection: take the scalpel, lift the organs out, and zoom from an organ to its cells and molecules.",
   "file": "biology-dissection.js",
   "lazy": true
  },

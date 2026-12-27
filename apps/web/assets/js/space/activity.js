@@ -8,7 +8,7 @@ const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, ico = STEM.ico;
 const KINDS = { read: ['book', 'Read', '#4f46e5'], lab: ['flask', 'Lab', '#2563eb'], code: ['code', 'Python', '#0f766e'], quiz: ['check', 'Quiz', '#e11d48'] };
 
 /* ---------- Teachers: build the steps ---------- */
-const labOptions = sel => STEM.state.subjects.filter(s => s.published !== false).map(s => `<optgroup label="${E(s.name)}">${STEM.state.labs.filter(l => l.subject_id === s.id && l.published !== false).map(l => `<option value="${E(l.id)}" ${l.id === sel ? 'selected' : ''}>${E(l.title)}</option>`).join('')}</optgroup>`).join('');
+const labOptions = sel => STEM.state.subjects.filter(s => s.published !== false).map(s => `<optgroup label="${E(s.name)}">${STEM.state.labs.filter(l => l.subject_id === s.id && l.published !== false).map(l => `<option value="${E(l.id)}" ${l.id === STEM.labNow(sel) ? 'selected' : ''}>${E(l.title)}</option>`).join('')}</optgroup>`).join('');
 const builder = async (box, a) => {
   let steps = JSON.parse(JSON.stringify(a.steps || [])); const key = await STEM.ds.safe(() => store().activityKey(a.id), {});
   steps.forEach((s, i) => { if (s.kind === 'quiz') s.questions.forEach((q, j) => { q.correct = (key[i] || [])[j] || 0; }); });

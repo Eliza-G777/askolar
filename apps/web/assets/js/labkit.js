@@ -76,7 +76,9 @@ K.plot = (c, x0, y0, w, h, { xr, yr, xl = '', yl = '', series = [], marks = [], 
      const hand = K.grab(canvas, { bob: { move: (x, y) => …, down: () => …, up: () => … } });
      in frame(): hand.at('bob', x, y, radius); … hand.draw(c);
    A move goes through the lab's own slider (K.put), so readouts, the notebook and the keyboard stay in step.
-   A touch that misses every handle still scrolls the page. '*' answers a tap anywhere else. */
+   A touch that misses every handle still scrolls the page. '*' answers a tap anywhere else.
+   For a picture in 3D: pick(x, y) names the handle under a point when no circle is there, and turn { down, move, up(cancelled) } gets every
+   other drag (up and down still scrolls the page on a phone). A handle given a radius below 0 is only found by pick. */
 K.put = (el, cls, v) => { const i = $('.' + cls, el), was = i.value; i.value = v; if (i.value !== was) i.dispatchEvent(new Event('input', { bubbles: true })); return +i.value; };
 K.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.head.insertAdjacentHTML('beforeend', '<style>.grabtip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:7px 11px;border-radius:9px;background:#14233a;color:#fff;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px rgba(10,20,40,.25)}</style>');
@@ -86,19 +88,20 @@ K.grab = (cv, can, tip = 'Drag this') => {
   cv.style.touchAction = 'pan-y';
   const where = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const inZone = (x, y) => { const k = Object.keys(at).find(k => { const q = at[k].zone; return q && x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]; }); return k ? [k, 0, true] : null; };
-  const hit = (x, y, wide) => Object.keys(at).reduce((best, k) => { const p = at[k], d = Math.hypot(x - p.x, y - p.y); return d <= Math.max(p.r + 6, wide ? 30 : 16) && (!best || d < best[1]) ? [k, d] : best; }, null) || inZone(x, y);
+  const hit = (x, y, wide) => Object.keys(at).reduce((best, k) => { const p = at[k], d = Math.hypot(x - p.x, y - p.y); return p.r >= 0 && d <= Math.max(p.r + 6, wide ? 30 : 16) && (!best || d < best[1]) ? [k, d] : best; }, null) || inZone(x, y);
   const done = () => { used = true; note.remove(); };
-  cv.addEventListener('touchstart', e => { if (e.touches.length === 1 && hit(...where(e.touches[0]), true)) e.preventDefault(); }, { passive: false });
+  const seen = (x, y) => { const k = can.pick && can.pick(x, y); return k && can[k] ? [k, 0, true] : can.turn ? ['turn', 0, true] : null; };
+  cv.addEventListener('touchstart', e => { if (e.touches.length === 1 && (held ? held !== 'turn' : hit(...where(e.touches[0]), true))) e.preventDefault(); }, { passive: false });
   cv.addEventListener('pointerdown', e => {
-    const [x, y] = where(e), h = held ? null : hit(x, y, e.pointerType !== 'mouse'); if (!h) return;
-    held = h[0]; done(); const p = at[held], c = can[held]; off = h[2] ? [0, 0] : [p.x - x, p.y - y];
+    const [x, y] = where(e), h = held ? null : hit(x, y, e.pointerType !== 'mouse') || seen(x, y); if (!h) return;
+    held = h[0]; const turn = held === 'turn', p = at[held] || { x, y }, c = can[held]; if (!turn) done(); off = h[2] ? [0, 0] : [p.x - x, p.y - y];
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-    cv.style.cursor = 'grabbing'; if (e.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(8);
-    if (c.down) c.down(p.x, p.y); if (c.move) c.move(x + off[0], y + off[1]);
+    cv.style.cursor = 'grabbing'; if (!turn && e.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(8);
+    if (c.down) c.down(...(h[2] && !p.zone ? [x, y] : [p.x, p.y])); if (c.move) c.move(x + off[0], y + off[1]);
   });
   cv.addEventListener('pointermove', e => { const [x, y] = where(e); if (held) { const c = can[held]; if (c.move) c.move(x + off[0], y + off[1]); return; } const h = hit(x, y, false); over = h && h[0]; cv.style.cursor = over ? 'grab' : can['*'] ? 'pointer' : ''; });
   let ended = 0;
-  const drop = () => { if (!held) return; const c = can[held]; held = null; ended = performance.now(); cv.style.cursor = over ? 'grab' : ''; if (c.up) c.up(); };
+  const drop = e => { if (!held) return; const c = can[held]; held = null; ended = performance.now(); cv.style.cursor = over ? 'grab' : ''; if (c.up) c.up(e.type === 'pointercancel'); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, drop));
   if (can['*']) cv.addEventListener('click', e => { if (performance.now() - ended < 250) return; done(); can['*'](...where(e)); });
   cv.__hand = at;   // where everything is (the tests take hold of it too)

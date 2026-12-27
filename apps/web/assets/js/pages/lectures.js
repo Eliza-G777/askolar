@@ -246,7 +246,7 @@ STEM.pages.push({
     ['title', 'code', 'subject_id', 'grade', 'description', 'color', 'meets'].forEach(k => f[k].value = c[k] || ''); f.published.checked = !!c.published;
     const lp = STEM.logos.picker(el.querySelector('.logobox'), { logo: c.logo || '', color: cc(c), subjectId: c.subject_id, withColor: false });
     f.subject_id.addEventListener('change', () => lp.setSubject(f.subject_id.value, cc({ subject_id: f.subject_id.value, color: c.color })));
-    const labOpts = sel => `<option value="">None</option>${STEM.state.subjects.map(s => `<optgroup label="${E(s.name)}">${ui.labsOf(s.id, true).map(x => `<option value="${E(x.id)}" ${x.id === sel ? 'selected' : ''}>${E(x.title)}</option>`).join('')}</optgroup>`).join('')}`;
+    const labOpts = sel => `<option value="">None</option>${STEM.state.subjects.map(s => `<optgroup label="${E(s.name)}">${ui.labsOf(s.id, true).map(x => `<option value="${E(x.id)}" ${x.id === STEM.labNow(sel) ? 'selected' : ''}>${E(x.title)}</option>`).join('')}</optgroup>`).join('')}`;
     const examOpts = sel => `<option value="">None</option>${exams.map(e => `<option value="${E(e.id)}" ${e.id === sel ? 'selected' : ''}>${E(e.title)}${e.published ? '' : ' (draft)'}</option>`).join('')}`;
     const move = (arr, i, dlt, draw) => { const j = i + dlt; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; draw(); };
     const tools = (i, n) => `<div class="row tight"><button type="button" class="btn ghost sm up" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button type="button" class="btn ghost sm dn" ${i < n - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button type="button" class="btn ghost sm rm">Remove</button></div>`;

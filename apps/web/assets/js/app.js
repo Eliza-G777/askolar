@@ -193,7 +193,8 @@ STEM.route = async (opts = {}) => {
   STEM.tracker.stop(); STEM.activeSims = []; STEM.themeDirty = true;
   if (STEM.tutor) STEM.tutor.hideAll();
   if (!opts.keepModal) document.querySelectorAll('.modal').forEach(m => m.remove());
-  const r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
+  let r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
+  if (STEM.LAB_MOVED[r]) { r = STEM.LAB_MOVED[r]; history.replaceState(null, '', '#' + r); }   // an old link to a lab that was merged into another
   const u = STEM.state.user;
   if (u && STEM.siteReady) STEM.drawnFor = location.hash;   // drawn with the person and their school known
   if (STEM.forgetReads && STEM.current && !opts.keepReads) STEM.forgetReads();   // the next screen asks afresh

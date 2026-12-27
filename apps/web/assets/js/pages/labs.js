@@ -226,7 +226,7 @@ STEM.pages.push({
     labs.filter(l => l.kind === 'code').forEach(l => { const a = el.querySelector('#' + CSS.escape(l.id)); if (a) STEM.mountCodeLab(a, l); });
     // opened from a lecture: offer to save what the lab shows to that lecture
     let from = null; try { from = JSON.parse(sessionStorage.getItem('askolarLabFor') || 'null'); } catch (e) {}
-    if (from && from.lab === target && learner()) STEM.loadScript('assets/js/space/lab-results.js').then(() => { const a = el.querySelector('#' + CSS.escape(target)); if (a && el.isConnected) STEM.labResults.bar(a, from); }).catch(() => {});
+    if (from && STEM.labNow(from.lab) === target && learner()) STEM.loadScript('assets/js/space/lab-results.js').then(() => { const a = el.querySelector('#' + CSS.escape(target)); if (a && el.isConnected) STEM.labResults.bar(a, from); }).catch(() => {});
     el.querySelectorAll('.askBtn').forEach(b => b.onclick = () => STEM.tutor.open({ subjectId: s.id, labId: b.dataset.lab }));
     STEM.tutor.showFab(s.id);
     if (s.id === 'coding') el.querySelector('.subhead .wrap').insertAdjacentHTML('beforeend', '<p><a class="btn y" href="#code">Open the Python playground</a></p>');
@@ -258,5 +258,5 @@ STEM.pages.push({
   }
 });
 // a link to one lab: its code starts downloading while the rest of the site is still starting
-if (STEM.SIMS.some(x => x.id === location.hash.slice(1))) STEM.loadSim(location.hash.slice(1)).catch(() => {});
+const first = STEM.labNow(location.hash.slice(1)); if (STEM.SIMS.some(x => x.id === first)) STEM.loadSim(first).catch(() => {});
 })();

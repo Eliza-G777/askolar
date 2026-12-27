@@ -40,9 +40,10 @@ function demoStore() {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
   const code = (sub, l) => 'BRS-' + (sub === 'all' ? 'STEM-S' : sub.slice(0, 4).toUpperCase() + '-' + l) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
 
+  const simRow = (x, at) => ({ id: x.id, subject_id: x.subject, kind: 'builtin', title: x.title, level: x.level, blurb: x.blurb, instructions: '', embed_url: '', position: x.position ?? at, published: true, branch: STEM.LAB_BRANCH[x.id] || '' });
   function seed() {
     const subjects = STEM.DEFAULT_SUBJECTS.map((s, i) => ({ ...s, position: i + 1, published: true }));
-    const labs = STEM.SIMS.map((x, i) => ({ id: x.id, subject_id: x.subject, kind: 'builtin', title: x.title, level: x.level, blurb: x.blurb, instructions: '', embed_url: '', position: x.position ?? i + 1, published: true }));
+    const labs = STEM.SIMS.map((x, i) => simRow(x, i + 1));
     labs.push({ id: 'phet-circuit-kit', subject_id: 'physics', kind: 'embed', title: 'Circuit construction kit (PhET)', level: 'Grade 9–12', blurb: 'Build any circuit you like with wires, batteries, bulbs and switches. A free simulation from the University of Colorado.', instructions: 'Build a circuit with one battery and two bulbs in series. Then rebuild it in parallel. Which bulbs are brighter, and why?', embed_url: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_en.html', position: 30, published: true });
     subjects.push({ id: 'coding', name: 'Coding', am: 'ፕሮግራሚንግ', color: '#0e8a8a', description: 'Write real Python in your browser: solve science and maths problems with code, and get your work checked straight away.', position: 5, published: true, ai_enabled: true, ai_instructions: '' });
     STEM.SEED_CODE_LABS.forEach((l, i) => labs.push({ ...l, subject_id: 'coding', kind: 'code', embed_url: '', position: i + 1, published: true }));
@@ -124,6 +125,8 @@ function demoStore() {
 
   try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
   if (!db || !db.users) { db = seed(); save(); }
+  // a demo saved by an older version: labs added since are listed too, and a rewritten one gets its new words
+  STEM.SIMS.forEach(x => { const l = db.labs.find(y => y.id === x.id); if (!l) db.labs.push(simRow(x, 99)); else if (/^Virtual dissection/.test(l.title)) Object.assign(l, { title: x.title, blurb: x.blurb, position: x.position }); });
   let me = null;
   try { const s = localStorage.getItem(SKEY); me = db.users.find(u => u.id === s) || null; } catch (e) {}
   const pub = u => u && ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, independent: !!u.independent, school_id: uSchool(u), created_at: u.created_at, via: u.via || '', interests: u.interests === undefined ? (STEM.defaultInterests ? STEM.defaultInterests(u.role) : null) : u.interests });

@@ -90,6 +90,12 @@ const ui = STEM.ui = {
   loading: skeleton(),
   slowMs: 8000,
 
+  // A lab that was merged into another keeps a hidden row under its old name, so work saved with that name still shows a title and a link
+  movedLabs(labs) {
+    const out = labs.filter(l => !STEM.LAB_MOVED[l.id]);
+    Object.entries(STEM.LAB_MOVED).forEach(([old, to]) => { const l = out.find(x => x.id === to); if (l) out.push({ ...l, id: old, published: false, moved: to }); });
+    return out;
+  },
   // subjects + labs from the database, falling back to the built-in list
   // Instant first paint: last good copy from this browser, or the built-in list
   loadCachedSiteData() {
@@ -97,6 +103,7 @@ const ui = STEM.ui = {
     try { saved = JSON.parse(localStorage.getItem('branaSiteData') || 'null'); } catch (e) {}
     st.subjects = saved && saved.subjects && saved.subjects.length ? saved.subjects : STEM.DEFAULT_SUBJECTS.map((s, i) => ({ ...s, position: i, published: true }));
     st.labs = saved && saved.labs && saved.labs.length ? saved.labs : STEM.SIMS.map((x, i) => ({ id: x.id, subject_id: x.subject, kind: 'builtin', title: x.title, level: x.level, blurb: x.blurb, position: i, published: true }));
+    st.labs = this.movedLabs(st.labs);
     if (STEM.openLabs) st.labs = st.labs.concat(STEM.openLabs(st.labs, st.subjects));
     if (STEM.store.mode === 'demo') return; // demo data is local and instant anyway
   },
@@ -128,10 +135,11 @@ const ui = STEM.ui = {
     const have = new Set(st.labs.map(l => l.subject_id));
     STEM.SIMS.forEach((x, i) => { if (!have.has(x.subject) && st.subjects.some(s => s.id === x.subject)) st.labs.push({ id: x.id, subject_id: x.subject, kind: 'builtin', title: x.title, level: x.level, blurb: x.blurb, position: 100 + i, published: true }); });
     if (okS && okL && STEM.store.mode === 'live') { try { localStorage.setItem(KEY, JSON.stringify({ subjects: st.subjects, labs: st.labs })); } catch (e) {} }
+    st.labs = this.movedLabs(st.labs);
     // Askolar 2.0: the open-source library joins each subject (not saved, so the library list stays the one source)
     if (STEM.openLabs) st.labs = st.labs.concat(STEM.openLabs(st.labs, st.subjects));
   },
-  labsOf: (subjectId, includeHidden = false) => STEM.state.labs.filter(l => l.subject_id === subjectId && (includeHidden || l.published)).sort((a, b) => (a.position || 0) - (b.position || 0)),
+  labsOf: (subjectId, includeHidden = false) => STEM.state.labs.filter(l => l.subject_id === subjectId && !l.moved && (includeHidden || l.published)).sort((a, b) => (a.position || 0) - (b.position || 0)),
   // text with line breaks and numbered steps → HTML
   richText(t) {
     const lines = String(t || '').split(/\n/).map(s => s.trim()).filter(Boolean);

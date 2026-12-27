@@ -147,22 +147,35 @@ async def main():
         phase = []
         for part in (.25, .53, .74, .875):
             await pg.mouse.move(left + part * wide - (real[0] - at[0]), at[1])
-            await pg.wait_for_timeout(120)
+            want = str(len(phase) + 1)
+            try:   # on a slow computer the words follow the marker a moment later
+                await pg.wait_for_function("n => document.querySelector('#heart-detail .phase').innerText.startsWith(n)", arg=want, timeout=5000)
+            except Exception:
+                pass
             phase.append((await pg.inner_text('#heart-detail .phase'))[:1])
         await pg.mouse.up()
         check(phase == ['1', '2', '3', '4'], f'the marker moves through the beat ({phase})')
 
         # ---------- the dissection: cut down, fold back, lift out, look behind ----------
+        async def soon(what, arg=None):   # true as soon as it happens, false if it has not after 10 seconds
+            try:
+                await pg.wait_for_function(what, arg=arg, timeout=10000)
+                return True
+            except Exception:
+                return False
+        HELD = "n => [...document.querySelectorAll('#dissection-lab canvas')].some(c => c.__hand && c.__hand[n])"
         await lab(pg, 'dissection-lab')
+        await pg.click('#dissection-lab .kviews [data-v="1"]')
         for layer in ('skin', 'muscle', 'bone'):
+            await soon(HELD, 'knife')
             await drag(pg, 'dissection-lab', 'knife', 0, 700)
-            await pg.wait_for_timeout(900)
-            check(await pg.locator(f'#dissection-lab .layers button[data-l={layer}].on').count() == 0, f'the scalpel opens the {layer}')
-        await pg.wait_for_function("() => [...document.querySelectorAll('#dissection-lab canvas')].some(c => c.__hand && c.__hand.heart0)", timeout=8000)
+            check(await soon("l => !document.querySelector(`#dissection-lab .layers button[data-l=${l}].on`)", layer), f'the scalpel opens the {layer}')
+        await soon(HELD, 'intestine2')
         await drag(pg, 'dissection-lab', 'intestine2', 300, 0)
         await pg.click('#dissection-lab .orgs button[data-o=kidney]')
-        check('Kidney' in await pg.inner_text('#dissection-lab .zoomtrail'), 'the trail says where you are')
-        check(await pg.locator('#dissection-lab .kmis li.done').count() >= 1, 'the intestines lift out and the kidneys are behind them')
+        check(await soon("() => [...document.querySelectorAll('#dissection-lab .kmis li.done')].some(l => /kidneys/.test(l.innerText))"), 'the intestines lift out and the kidneys are behind them')
+        await pg.click('#dissection-lab .in')
+        check(await soon("() => /Kidney/.test(document.querySelector('#dissection-lab .zoomtrail').innerText)"), 'the trail says where you are')
         await pg.click('#dissection-lab .zoomtrail button')
         check(await pg.locator('#dissection-lab .orgs').is_visible(), 'and the trail goes back to the body')
 

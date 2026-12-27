@@ -14,7 +14,7 @@ const blank = lab => ({ id: null, lab_id: lab.id, title: `${lab.title}: lab repo
 const snapshot = article => {
   const cvs = [...article.querySelectorAll('canvas')].filter(c => c.width > 50 && c.height > 50).sort((a, b) => b.width * b.height - a.width * a.height);
   if (!cvs.length) return null;
-  const src = cvs[0], scale = Math.min(1, 720 / src.width), out = document.createElement('canvas');
+  const src = cvs[0].__snap ? cvs[0].__snap() : cvs[0], scale = Math.min(1, 720 / src.width), out = document.createElement('canvas');
   out.width = Math.round(src.width * scale); out.height = Math.round(src.height * scale);
   const c = out.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, out.width, out.height); c.drawImage(src, 0, 0, out.width, out.height);
   try { return out.toDataURL('image/jpeg', 0.72); } catch (e) { return null; }
