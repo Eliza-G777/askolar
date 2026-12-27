@@ -44,7 +44,7 @@ const page = (id, render) => {
 
 /* ---------- Labs: a real lab runs in the hero ---------- */
 const pj = (t, k, c, st) => `<div class="pjcard" style="--c:${c}"><span class="pjthumb">${ico(k)}</span><b>${t}</b><small>${st}</small></div>`;
-const DEMOS = [['dissection-lab', 'Human body'], ['pendulum-energy', 'Pendulum'], ['reaction-mixer', 'Reactions'], ['unit-circle', 'Unit circle']];
+const DEMOS = [['dissection-lab', 'Human body'], ['pendulum-energy', 'Pendulum'], ['ph-scale', 'Acids and bases'], ['unit-circle', 'Unit circle']];
 page('studio', async (el, p) => {
   const c = counts(), u = me();
   const demos = DEMOS.filter(([id]) => STEM.SIMS.some(s => s.id === id) && STEM.state.labs.some(l => l.id === id && l.published !== false));
@@ -70,10 +70,12 @@ page('studio', async (el, p) => {
     L.cta(p, 'Your lab bench is ready.', `<a class="btn ghost" href="#app">Install the app</a>`) + L.others('studio');
   STEM.renderHomeLabs(u ? await safe(() => store().myProgress(), []) : [], { root: el, cards: '.lscards', stats: null, studios: '.lsstudios', q: null, filter: null, list: null });
   const box = el.querySelector('.demo');
-  const show = async id => {
+  const SLIDES = Object.fromEntries(DEMOS.map(([id], k) => { const p = document.querySelectorAll('.phsl')[[2, 0, 1, 3][k]], svg = p && p.querySelector('svg'), t = q => E((n => n ? n.__en || n.nodeValue : '')(p && p.querySelector(q).firstChild));
+    return [id, { title: t('b'), line: t('small'), art: svg ? svg.outerHTML.replace(/phwave/g, 'lpwave').replace('slice', 'meet') : '<img src="assets/img/human-body.webp" alt="A human body in 3D with its organs" width="330" height="560">' }]; }));
+  const show = async (id, still) => {
     el.querySelectorAll('.dtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
-    // the picture of Labs is the 3D body itself; the lab, with its 3D file, opens on its own page
-    if (id === 'dissection-lab') { STEM.activeSims = []; box.innerHTML = `<a class="labpicture" href="#dissection-lab"><img src="assets/img/human-body.webp" alt="A human body in 3D with its organs" width="330" height="560"><span><b>The human body<small>Explore and dissect in 3D</small></b><i class="btn y sm">Open the lab</i></span></a>`; return; }
+    // a picture of the lab: the 3D body itself, and the drawings from the phone on the home page. The body's own lab, with its 3D file, opens on its own page
+    if (still || id === 'dissection-lab') { const s = SLIDES[id]; STEM.activeSims = []; box.innerHTML = `<a class="labpicture" href="#${id}">${s.art}<span><b>${s.title}<small>${s.line}</small></b><i class="btn y sm">Open the lab</i></span></a>`; return; }
     box.innerHTML = '<p class="empty">Loading a lab…</p>';
     const sim = await STEM.loadSim(id).catch(() => null); if (!el.isConnected) return;
     if (!sim || sim.lazy) { box.innerHTML = '<p class="empty simfail">The lab could not be loaded. Check the internet connection.</p>'; return; }
@@ -81,8 +83,14 @@ page('studio', async (el, p) => {
     try { const api = sim.mount(b) || {}; api.__el = b; STEM.activeSims = [api]; STEM.watchSims(STEM.activeSims); } catch (e) { console.error(e); box.innerHTML = '<p class="empty">This lab could not start.</p>'; }
     box.insertAdjacentHTML('beforeend', `<p class="demolink"><a href="#${E(id)}">Open the full lab with its tasks ${ico('arrow')}</a></p>`);
   };
-  el.querySelectorAll('.dtabs button').forEach(b => b.onclick = () => show(b.dataset.id));
-  if (demos.length) show(demos[0][0]); else box.innerHTML = '<p class="empty">No labs are published yet.</p>';
+  // one picture for each of the four subjects, in turn, until a tab is chosen: that runs the lab itself
+  let turn = 0;
+  const film = demos.length > 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches ? setInterval(() => {
+    if (!el.isConnected || !box.isConnected) return clearInterval(film);
+    if (document.hidden || box.closest('.lframe').matches(':hover,:focus-within')) return;
+    turn = (turn + 1) % demos.length; show(demos[turn][0], true); }, 4000) : 0;
+  el.querySelectorAll('.dtabs button').forEach(b => b.onclick = () => { clearInterval(film); show(b.dataset.id); });
+  if (demos.length) show(demos[0][0], true); else box.innerHTML = '<p class="empty">No labs are published yet.</p>';
 });
 
 /* ---------- Tutors: see tutors.js (real tutors, not examples) ---------- */
