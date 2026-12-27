@@ -433,3 +433,207 @@ class DemoOffice implements SchoolOffice {
   @override
   Future<void> deletePage(String id) async => _pages.removeWhere((p) => p.id == id);
 }
+
+// ---------------------------------------------------------------- the gradebook
+const testKinds = ['test', 'quiz', 'assignment', 'exam', 'project', 'lab', 'other'];
+
+/// A class whose marks this person may write.
+class MarkClass {
+  const MarkClass({required this.id, required this.name, this.schoolId = ''});
+  final String id, name, schoolId;
+}
+
+/// A test or task of a class: what it is out of, and how much it counts beside the others.
+class Assessment {
+  const Assessment({this.id = '', required this.title, this.kind = 'test', this.outOf = 100, this.weight = 10, this.day, this.termId = '', this.shown = true});
+  final String id, title, kind, termId;
+  final num outOf, weight;
+  final DateTime? day;
+  /// Students see their marks for it.
+  final bool shown;
+  factory Assessment.fromRow(Map<String, dynamic> r) => Assessment(
+      id: _s(r['id']), title: _s(r['title']), kind: testKinds.contains(r['kind']) ? '${r['kind']}' : 'other', outOf: r['max_points'] as num? ?? 100, weight: r['weight'] as num? ?? 0,
+      day: DateTime.tryParse('${r['due_on'] ?? ''}'), termId: _s(r['term_id']), shown: r['published'] != false);
+  Map<String, dynamic> get row => {
+        'title': title.trim(), 'kind': kind, 'max_points': outOf, 'weight': weight, 'term_id': termId.isEmpty ? null : termId, 'due_on': day == null ? null : dayText(day!), 'published': shown,
+      };
+}
+
+/// One class's marks: its students by name, its tests, and the scores as {test: {student: score}}.
+class MarkSheet {
+  const MarkSheet({this.students = const [], this.tests = const [], this.scores = const {}});
+  final List<({String id, String name})> students;
+  final List<Assessment> tests;
+  final Map<String, Map<String, num>> scores;
+}
+
+/// A student's own mark for one test.
+class TestMark {
+  const TestMark({required this.test, required this.score, this.className = '', this.comment = ''});
+  final Assessment test;
+  final num score;
+  final String className, comment;
+}
+
+/// 17.0 is written 17, and 17.5 stays 17.5.
+String plainNumber(num n) => n == n.roundToDouble() ? '${n.round()}' : '$n';
+
+/// What somebody typed as a mark: a number, null for an empty box (not marked), or an error for anything else. A comma is read as a point.
+({num? value, bool ok}) readMark(String typed, num outOf) {
+  final t = typed.trim().replaceAll(',', '.');
+  if (t.isEmpty) return (value: null, ok: true);
+  final n = RegExp(r'^\d+(\.\d+)?$').hasMatch(t) ? num.tryParse(t) : null;
+  return n == null || n > outOf ? (value: null, ok: false) : (value: n, ok: true);
+}
+
+/// The weighted percentage over the marked tests, to one decimal, the way the database works it out for the report card (class_percent):
+/// a hidden test and a test without a mark do not count. Null when nothing counts yet.
+double? weightedPercent(Iterable<(Assessment, num?)> marks) {
+  num weight = 0, sum = 0;
+  for (final (t, score) in marks) {
+    if (score == null || !t.shown) continue;
+    weight += t.weight;
+    sum += t.weight * score / t.outOf;
+  }
+  return weight > 0 ? (1000 * sum / weight).round() / 10 : null;
+}
+
+abstract class MarkBook {
+  /// My classes; a school admin gets the school's.
+  Future<List<MarkClass>> classes(Profile me);
+  Future<List<Term>> terms(String schoolId);
+  Future<MarkSheet> sheet(String classId);
+  Future<void> saveTest(String classId, Assessment a);
+  Future<void> deleteTest(String id);
+  /// Saves the scores of one test; null takes a mark away.
+  Future<void> saveScores(String testId, Map<String, num?> scores);
+  /// The signed-in student's marks for the tests their teachers show.
+  Future<List<TestMark>> mine();
+}
+
+class LiveMarkBook implements MarkBook {
+  SupabaseClient get _c => Supabase.instance.client;
+  final _office = LiveOffice();
+
+  Future<void> _changed(Future<List<Map<String, dynamic>>> Function() write) => _office._try(() async {
+        if ((await write()).isEmpty) throw const ActionFailure('Only the class\'s teachers can do this');
+      });
+
+  @override
+  Future<List<MarkClass>> classes(Profile me) => _office._try(() async {
+        final rows = await _c.from('classes').select('id,name,owner_id,school_id').eq('archived', false).order('name', ascending: true).limit(300);
+        return [
+          for (final r in rows)
+            if (r['owner_id'] == me.id || (me.schoolAdmin && me.schoolId.isNotEmpty && r['school_id'] == me.schoolId)) MarkClass(id: _s(r['id']), name: _s(r['name']), schoolId: _s(r['school_id'])),
+        ];
+      });
+  @override
+  Future<List<Term>> terms(String schoolId) async => schoolId.isEmpty ? const [] : _office.terms(schoolId);
+
+  @override
+  Future<MarkSheet> sheet(String classId) => _office._try(() async {
+        final tests = [
+          for (final r in await _c.from('assessments').select('id,title,kind,max_points,weight,due_on,term_id,published').eq('class_id', classId).order('due_on', ascending: true, nullsFirst: false).order('created_at', ascending: true).limit(300)) Assessment.fromRow(r),
+        ];
+        final ids = [for (final m in await _c.from('class_members').select('user_id').eq('class_id', classId).eq('role', 'student').limit(500)) '${m['user_id']}'];
+        final names = <String, String>{};
+        for (var i = 0; i < ids.length; i += 100) {
+          for (final p in await _c.from('profiles').select('id,full_name').inFilter('id', ids.skip(i).take(100).toList())) { names['${p['id']}'] = _s(p['full_name']); }
+        }
+        final scores = <String, Map<String, num>>{}, all = [for (final t in tests) t.id];
+        // the server gives at most 1,000 rows at a time
+        for (var from = 0; all.isNotEmpty; from += 1000) {
+          final got = await _c.from('assessment_scores').select('assessment_id,user_id,score').inFilter('assessment_id', all).order('assessment_id', ascending: true).order('user_id', ascending: true).range(from, from + 999);
+          for (final r in got) { if (r['score'] case final num n) (scores['${r['assessment_id']}'] ??= {})['${r['user_id']}'] = n; }
+          if (got.length < 1000) break;
+        }
+        final students = [for (final id in ids) (id: id, name: names[id] ?? '')]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        return MarkSheet(students: students, tests: tests, scores: scores);
+      });
+
+  @override
+  Future<void> saveTest(String classId, Assessment a) =>
+      _changed(() => a.id.isEmpty ? _c.from('assessments').insert({...a.row, 'class_id': classId}).select('id') : _c.from('assessments').update(a.row).eq('id', a.id).select('id'));
+  @override
+  Future<void> deleteTest(String id) => _changed(() => _c.from('assessments').delete().eq('id', id).select('id'));
+
+  @override
+  Future<void> saveScores(String testId, Map<String, num?> scores) => _office._try(() async {
+        final set = [for (final e in scores.entries) if (e.value != null) {'assessment_id': testId, 'user_id': e.key, 'score': e.value}];
+        final gone = [for (final e in scores.entries) if (e.value == null) e.key];
+        // a comment written on the website stays: only the score is sent
+        if (set.isNotEmpty) await _c.from('assessment_scores').upsert(set, onConflict: 'assessment_id,user_id');
+        if (gone.isNotEmpty) await _c.from('assessment_scores').delete().eq('assessment_id', testId).inFilter('user_id', gone);
+      });
+
+  @override
+  Future<List<TestMark>> mine() => _office._try(() async {
+        final me = _c.auth.currentUser?.id;
+        if (me == null) return const [];
+        // a teacher may also read their students' scores, so ask for one's own only
+        final rows = await _c.from('assessment_scores').select('assessment_id,score,comment').eq('user_id', me).order('updated_at', ascending: false).limit(200);
+        if (rows.isEmpty) return const [];
+        final tests = <String, Map<String, dynamic>>{
+          for (final r in await _c.from('assessments').select('id,title,kind,max_points,weight,due_on,term_id,published,class_id').inFilter('id', [for (final r in rows) '${r['assessment_id']}'])) '${r['id']}': r,
+        };
+        final classes = {for (final t in tests.values) '${t['class_id']}'}.toList();
+        final names = <String, String>{if (classes.isNotEmpty) for (final r in await _c.from('classes').select('id,name').inFilter('id', classes)) '${r['id']}': _s(r['name'])};
+        return [
+          for (final r in rows)
+            if ((r['score'], tests['${r['assessment_id']}']) case (final num score, final Map<String, dynamic> t))
+              TestMark(test: Assessment.fromRow(t), score: score, className: names['${t['class_id']}'] ?? '', comment: _s(r['comment'])),
+        ];
+      });
+}
+
+class DemoMarkBook implements MarkBook {
+  DemoMarkBook({DateTime? now}) : _now = now ?? DateTime.now();
+  final DateTime _now;
+  int _made = 0;
+  DateTime _in(int days) { final d = _now.add(Duration(days: days)); return DateTime(d.year, d.month, d.day); }
+  late final _tests = <String, List<Assessment>>{
+    'c11': [
+      Assessment(id: 'a1', title: 'Quiz: the periodic table', kind: 'quiz', outOf: 20, weight: 5, day: _in(-30), termId: 't1'),
+      Assessment(id: 'a2', title: 'Chapter 3 test', outOf: 40, weight: 20, day: _in(-12), termId: 't1'),
+      Assessment(id: 'a3', title: 'Titration in the lab', kind: 'lab', outOf: 10, weight: 10, day: _in(-2), termId: 't1', shown: false),
+    ],
+  };
+  final _scores = <String, Map<String, num>>{'a1': {'p3': 18, 'p4': 14, 'p5': 16.5}, 'a2': {'p3': 33, 'p4': 27}};
+
+  @override
+  Future<List<MarkClass>> classes(Profile me) async => const [MarkClass(id: 'c11', name: 'Grade 11 chemistry', schoolId: 'demo-school'), MarkClass(id: 'c9', name: 'Grade 9 maths', schoolId: 'demo-school')];
+  @override
+  Future<List<Term>> terms(String schoolId) async => [
+        Term(id: 't2', name: 'Semester 2', from: _in(70), to: _in(190)),
+        Term(id: 't1', name: 'Semester 1', from: _in(-80), to: _in(60), current: true),
+      ];
+  @override
+  Future<MarkSheet> sheet(String classId) async => MarkSheet(
+      students: classId == 'c11' ? const [(id: 'p3', name: 'Liya Tesfaye'), (id: 'p4', name: 'Natnael Kebede'), (id: 'p5', name: 'Ruth Mekonnen')] : const [(id: 'p6', name: 'Yared Tadesse')],
+      tests: List.of(_tests[classId] ?? const []), scores: {for (final e in _scores.entries) e.key: Map.of(e.value)});
+  @override
+  Future<void> saveTest(String classId, Assessment a) async {
+    final list = _tests[classId] ??= [], i = list.indexWhere((x) => x.id == a.id);
+    final made = Assessment(id: a.id.isEmpty ? 'made-${++_made}' : a.id, title: a.title.trim(), kind: a.kind, outOf: a.outOf, weight: a.weight, day: a.day, termId: a.termId, shown: a.shown);
+    i < 0 ? list.add(made) : list[i] = made;
+  }
+  @override
+  Future<void> deleteTest(String id) async {
+    for (final l in _tests.values) { l.removeWhere((a) => a.id == id); }
+    _scores.remove(id);
+  }
+  @override
+  Future<void> saveScores(String testId, Map<String, num?> scores) async {
+    final m = _scores[testId] ??= {};
+    scores.forEach((who, v) => v == null ? m.remove(who) : m[who] = v);
+  }
+  @override
+  Future<List<TestMark>> mine() async => [
+        for (final a in (_tests['c11'] ?? const <Assessment>[]).reversed)
+          if (a.shown && _scores[a.id]?['p3'] != null) TestMark(test: a, score: _scores[a.id]!['p3']!, className: 'Grade 11 chemistry', comment: a.id == 'a2' ? 'Good work. Look at question 7 again.' : ''),
+      ];
+}
+
+final MarkBook _liveBook = LiveMarkBook(), _demoBook = DemoMarkBook();
+/// The gradebook this app reads: the school's, or the sample one of the preview.
+MarkBook markBook() => AppConfig.live ? _liveBook : _demoBook;

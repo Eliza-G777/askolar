@@ -220,10 +220,10 @@ class _TeacherTabState extends State<TeacherTab> {
                 if (widget.openSite != null) Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: OutlinedButton.icon(
-                    key: const Key('gradebook-web'),
-                    onPressed: () => widget.openSite!('#my/academy/marking', s.t('barMarking')),
-                    icon: const Icon(Icons.open_in_browser),
-                    label: Text(s.t('gradebookOnWeb')),
+                    key: const Key('gradebook'),
+                    onPressed: () => widget.openSite!('#my/academy/gradebook', s.t('gbTitlePage')),
+                    icon: const Icon(Icons.table_chart_outlined),
+                    label: Text(s.t('gbTitlePage')),
                   ),
                 ),
               ]);

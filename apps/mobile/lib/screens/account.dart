@@ -184,6 +184,14 @@ class _PrivacyCardState extends State<_PrivacyCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (widget.openSite != null)
           ListTile(
+            key: const Key('check-certificate'),
+            leading: const Icon(Icons.verified_outlined),
+            title: Text(t('ccTitle')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => widget.openSite!('#verify', t('ccTitle')),
+          ),
+        if (widget.openSite != null)
+          ListTile(
             key: const Key('open-privacy'),
             leading: const Icon(Icons.privacy_tip_outlined),
             title: Text(t('privacyPage')),

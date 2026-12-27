@@ -14,6 +14,8 @@ import 'parts.dart';
 import 'schools.dart' show SchoolCrest;
 import 'sessions.dart' show shortDate;
 
+part 'gradebook.dart';
+
 /// What the school's pages need.
 class SchoolDoors {
   const SchoolDoors({required this.state, required this.office, required this.schoolId, required this.board, required this.openLink, required this.openPublic, required this.openRoll});
@@ -183,6 +185,7 @@ class MySchoolPage extends StatelessWidget {
             PortalGrid(state: s, tiles: [
               portalTile('soRegister', Icons.fact_check_outlined, doors.openRoll),
               if (!doors.admin) portalTile('barMarking', Icons.rate_review_outlined, () => link('#my/academy/marking')),
+              portalTile('gbTitlePage', Icons.table_chart_outlined, () => link('#my/academy/gradebook')),
               portalTile('barNotices', Icons.campaign_outlined, () => link('#my/school/notices')),
               if (doors.admin) portalTile('barPeople', Icons.people_outline, () => link('#my/school/people'), badge: n?.waiting ?? 0),
               portalTile('calendar', Icons.calendar_month_outlined, () => visit('calendar')),

@@ -1709,7 +1709,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Problem set 1: describing motion'), findsOneWidget);
     expect(find.text('My teaching'), findsNothing);
-    expect(find.byKey(const Key('gradebook-web')), findsOneWidget);
+    expect(find.byKey(const Key('gradebook')), findsOneWidget);
     await t.tap(find.text('Problem set 1: describing motion'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, '18');

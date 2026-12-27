@@ -18,6 +18,7 @@ import 'photos.dart';
 import 'course.dart';
 import 'waiting.dart';
 import 'sessions.dart' show clockTime;
+import 'school_office.dart' show TestMarks;
 
 /// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
 Future<bool> openWebsite(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}/$path'), mode: LaunchMode.externalApplication);
@@ -303,6 +304,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
           ],
         ],
       _View.marked => [
+          TestMarks(state: s),
           if (marked.isEmpty) EmptyNote(s.t('nothingMarked')),
           for (final x in marked) _WorkCard(state: s, work: x, now: now, onTap: () => _detail(x)),
         ],

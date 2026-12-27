@@ -360,14 +360,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         onDone: () { _joinCode = ''; Navigator.of(context).popUntil((r) => r.isFirst); _go(0); })));
   }
 
+  /// Teachers and school admins give marks.
+  bool get _marks { final u = widget.state.user; return u != null && (u.schoolAdmin || const {'teacher', 'educator'}.contains(u.role)); }
+
   /// The class of a link that a visitor followed, kept until they have logged in.
   String _joinCode = '';
 
   /// A class link (`join-CODE`). A student is asked to join it here; a visitor first chooses between a new account and their own; a teacher,
-  /// a tutor or a parent gets the website's page, which says who can join.
+  /// a tutor or a parent is told who can join.
   Future<void> _joinClass(String code, String title) async {
     final s = widget.state, u = s.user;
-    if (u != null && u.role != 'student') return _openPage('#join-$code', title.isEmpty ? s.t('joinClass') : title);
+    if (u != null && u.role != 'student') {
+      // only a student is in a class; whoever else followed the link is told what it is for
+      return showDialog<void>(context: context, builder: (d) => AlertDialog(
+          title: Text(s.t('joinClass')), content: Text(s.t('joinOnlyStudents').replaceFirst('{code}', code)), actions: [TextButton(onPressed: () => Navigator.pop(d), child: Text(s.t('close')))]));
+    }
     Navigator.of(context).popUntil((r) => r.isFirst);
     if (u != null) {
       _goKey('learn');
@@ -422,8 +429,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
 
   /// A product page of the website, full screen with its own Back button (Tutors, Compete, Schools, Explore).
   void _openPage(String route, String title) {
-    // these two are the app's own, whoever asks for them
-    if (route.startsWith('#signup') || route == '#my/home/family') return _openLink(route, title);
+    // these are the app's own, whoever asks for them
+    if (route.startsWith('#signup') || route == '#my/home/family' || route == '#verify') return _openLink(route, title);
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
   }
@@ -476,9 +483,20 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // a parent's own place; anyone else's My school
         _openMySchool();
       case 'my-school': _openMySchool(l.args['place'] ?? '');
+      case 'gradebook':
+        if (!_marks) return _openPage(l.hash, title.isEmpty ? widget.state.t('gbTitlePage') : title);
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GradebookPage(state: widget.state, book: markBook())));
+      case 'certificate-check':
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CertificateCheckPage(state: widget.state, source: levelSource(), code: l.args['code'] ?? '')));
       case 'marking':
-        // Only a teacher has the app's own Marking place; anyone else gets the website's page.
-        if (_indexOf('marking') < 0 || _items[_indexOf('marking')].kind != BarKind.marking) return _openPage(l.hash, title.isEmpty ? widget.state.t('barMarking') : title);
+        // A teacher has a Marking place in the bar; a school's admin, who may mark too, gets it as a page; anyone else the website's.
+        if (_indexOf('marking') < 0 || _items[_indexOf('marking')].kind != BarKind.marking) {
+          if (!_marks) return _openPage(l.hash, title.isEmpty ? widget.state.t('barMarking') : title);
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(
+              appBar: AppBar(title: Text(widget.state.t('barMarking'))),
+              body: SafeArea(child: TeacherTab(state: widget.state, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openLink, changed: _teachingChanged)))));
+          return;
+        }
         toRoot();
         _goKey('marking');
         _teachingChanged.value++;
@@ -575,7 +593,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.marking:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
-        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openPage, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openLink, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.reports:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return ReportsTab(state: s, live: _liveTeacher, demo: _demoTeacher, openLink: _openLink);
