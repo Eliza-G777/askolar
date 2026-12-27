@@ -178,6 +178,17 @@ void main() {
       expect('${line.log} ${prefs.getString('alertsToken')}', '[drop] null');
     });
 
+    test('someone who signs in while alerts are still starting keeps this phone\'s address', () async {
+      final a = await make();
+      await a.turnOn();
+      line.log.clear();
+      final b = PhoneAlerts(prefs, line, desk);
+      final starting = b.start(null);
+      await b.signedIn('u1');
+      await starting;
+      expect('${b.state} ${line.log}', 'AlertState.on []');
+    });
+
     test('the app tells the server first and signs out after, whatever goes wrong', () async {
       final order = <String>[];
       SharedPreferences.setMockInitialValues({});

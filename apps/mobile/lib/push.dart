@@ -121,7 +121,8 @@ class PhoneAlerts extends ChangeNotifier {
       ..add(_line.arrived.listen((n) => latest.value = n, onError: (_) {}))
       ..add(_line.tapped.listen(_open, onError: (_) {}));
     // Nobody is signed in, but this phone still has an address with the server: an earlier sign-out had no network. Take it back now.
-    if (user == null && _prefs.getString('alertsToken') != null) await _forget();
+    // (Asked of _user, not user: someone may have signed in while Firebase was starting.)
+    if (_user == null && _prefs.getString('alertsToken') != null) await _forget();
     await refresh();
     try {
       final first = await _line.openedWith();
