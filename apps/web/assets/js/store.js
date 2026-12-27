@@ -146,7 +146,9 @@ function demoStore() {
   // a tutor's fee (phase 14): a course with no fee, or a payment that is paid (or waived), is met
   const feeMet = (cid, uid) => !(db.course_prices || []).some(p => p.course_id === cid) || (db.payments || []).some(p => p.course_id === cid && p.user_id === uid && p.status === 'paid');
   const hasPlace = c => !!me && !!c.published && tutorStatus(c.tutor_id) === 'approved' && feeMet(c.id, me.id) && (db.course_members || []).some(m => m.course_id === c.id && m.user_id === me.id && m.status === 'active');
-  const visibleTo = x => x.tutor_id ? isAdmin() || owns(x) || hasPlace(x) : staffIn(schOf(x)) || (!!me && x.created_by === me.id) || (x.published && (schOf(x) === null || schOf(x) === mySchool()));
+  // a course for some sections only is for the people in them, as course_visible() says in the database
+  const inSection = c => { const s = (db.course_sections || []).filter(x => x.course_id === c.id).map(x => x.section_id); return !s.length || (!!me && (db.section_members || []).some(m => m.user_id === me.id && s.includes(m.section_id))); };
+  const visibleTo = x => x.tutor_id ? isAdmin() || owns(x) || hasPlace(x) : staffIn(schOf(x)) || (!!me && x.created_by === me.id) || (x.published && (schOf(x) === null || schOf(x) === mySchool()) && inSection(x));
   // 'staff' = anyone who teaches: school teachers and admins see the whole school; an independent teacher ('educator')
   // sees only their own classes, courses and exams and the students in their classes (the database does the same).
   const need = r => { if (!me) throw new Error('Please log in'); if (r === 'course' && me.role === 'tutor') return; if ((r === 'staff' || r === 'course') && !['teacher', 'admin', 'educator'].includes(me.role)) throw new Error('Teachers only'); if (r === 'admin' && me.role !== 'admin') throw new Error('Admin only'); };

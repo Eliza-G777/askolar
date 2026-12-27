@@ -77,7 +77,7 @@ const overrideLanding = () => {
     if (STEM.products.state('tutors') === 'off') { el.innerHTML = ui.band('Tutors', 'This part of Askolar is switched off at the moment.'); return; }
     const list = await safe(() => store().tutorDirectory(), []);
     const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#signup-tutor">I want to tutor</a>'
-      : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a><a class="btn ghost" href="#my/tutors/mine">My requests</a>`;
+      : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a>${['student', 'parent'].includes(role()) ? '<a class="btn ghost" href="#my/tutors/mine">My requests</a>' : ''}`;
     const visual = list.length ? L.frame(`<div class="tgrid one">${list.slice(0, 2).map(t => card(t)).join('')}</div>`, '') : L.frame(`<div class="dempty"><p>Tutors appear here after the Askolar team checks them.</p></div>`, '');
     el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Askolar team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
         visual: visual + `<div class="lfloat a">${ico('shield')}<span><b>ID and reference checked</b><small>by the Askolar team</small></span></div>` }) +

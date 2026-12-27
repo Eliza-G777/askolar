@@ -107,7 +107,7 @@ add({ name: 'tutors-how', match: r => r === 'tutors/how' ? {} : null, title: () 
     ['Find', 'Look at tutors the Askolar team has checked: their subjects, grades, languages and prices.'], ['Ask', 'Send a request. The tutor answers in the app, and you can ask a question first.'],
     ['Agree', 'Agree on the time, the place (online or at home) and the price. A parent says yes for a child.'], ['Review', 'After the lessons, say how it went. Reviews help other families.']])}
     <p class="note">${ico('shield')} Every tutor shows an ID check and a reference to the Askolar team before families can find them. The Askolar team never sees your payment details.</p>
-    <div class="row"><a class="btn y" href="${me() ? '#my/tutors' : '#signup-parent'}"${me() ? '' : ' data-from="tutors"'}>Find a tutor</a><a class="btn ghost" href="${me() ? '#my/tutors/profile' : '#signup-tutor'}"${me() ? '' : ' data-from="tutors"'}>Become a tutor</a></div></div></div>`; } });
+    <div class="row"><a class="btn y" href="${me() ? '#my/tutors' : '#signup-parent'}"${me() ? '' : ' data-from="tutors"'}>Find a tutor</a>${!me() ? '<a class="btn ghost" href="#signup-tutor" data-from="tutors">Become a tutor</a>' : me().role === 'tutor' ? '<a class="btn ghost" href="#my/tutors/profile">My tutor profile</a>' : ''}</div></div></div>`; } });
 
 // Help
 add({ name: 'help', match: r => r === 'help' ? {} : null, title: () => 'Help', async render(el) {

@@ -22,6 +22,11 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - Small buttons, tabs, filters and switches are at least 44 px to the finger on touch screens. A chosen filter uses the ink colour instead of pink-red.
 - The short address `#compete` opens the competitions.
 
+**No more dead ends (website, no database change).**
+- Parents, tutors and people waiting for approval can open My progress, My projects, Start a project and Templates in Labs. The page already offered these links but refused them. The database already lets every account save its own projects.
+- A student's "The school's site" link opens. "Become a tutor" and "My requests" show only to people who can use them.
+- Demo mode hides a course meant for other sections, and its work, from a student, as the real database already did.
+
 **A calmer Labs menu, theatre view and home page (website, no database change).**
 - The Labs menu lists the subjects on the left and the labs of the chosen one by topic. It loads after the page.
 - The theatre view has one colour, one kind of button and lined-up readings.

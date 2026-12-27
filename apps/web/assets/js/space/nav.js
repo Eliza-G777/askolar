@@ -27,10 +27,10 @@ const NAV = STEM.NAV = {
       i('studios', 'Project studios', 'cube', '#my/labs/studios', EVERY, { line: 'Circuits, models and maths you can save', match: r => isStudio(r) }),
       i('ai', 'AI studio', 'spark', '#ai', LEARN, { line: 'Ideas, practice and explanations' }),
       i('overview', 'Overview', 'grid', '#my/labs', EVERY, { side: true }), i('library', 'Simulation library', 'book', '#library', EVERY, { side: true })]),
-    g('My labs', [i('mylabs', 'My progress', 'chart', '#my/labs/mylabs', LEARNER, { line: 'Labs you started and finished' }), i('reports', 'My lab reports', 'file', '#reports', LEARNER, { line: 'Write up what you found', match: r => r.startsWith('report-') })], { roles: LEARNER }),
+    g('My labs', [i('mylabs', 'My progress', 'chart', '#my/labs/mylabs', EVERY, { line: 'Labs you started and finished' }), i('reports', 'My lab reports', 'file', '#reports', LEARNER, { line: 'Write up what you found', match: r => r.startsWith('report-') })], { roles: EVERY }),
     g('My projects', [i('portfolio', 'My portfolio', 'user', '#profile', LEARN, { side: true, match: r => r === 'profile' }),
-      i('projects', 'My projects', 'folder', '#my/labs/projects', LEARN, { side: true, match: r => r.startsWith('project-') || r === 'my/labs/allprojects' }), i('create', 'Start a project', 'plus', '#my/labs/create', LEARN, { side: true }),
-      i('templates', 'Templates', 'bookmark', '#my/labs/templates', LEARN, { side: true }), i('drafts', 'Drafts', 'pen', '#my/labs/drafts', LEARN, { side: true }), i('published', 'Published', 'check', '#my/labs/published', LEARN, { side: true })], { roles: LEARN }),
+      i('projects', 'My projects', 'folder', '#my/labs/projects', EVERY, { side: true, match: r => r.startsWith('project-') || r === 'my/labs/allprojects' }), i('create', 'Start a project', 'plus', '#my/labs/create', EVERY, { side: true }),
+      i('templates', 'Templates', 'bookmark', '#my/labs/templates', EVERY, { side: true }), i('drafts', 'Drafts', 'pen', '#my/labs/drafts', EVERY, { side: true }), i('published', 'Published', 'check', '#my/labs/published', EVERY, { side: true })], { roles: EVERY }),
     g('Teach', [i('teach', 'Assign a lab', 'users', '#my/labs/teach', STAFF, { line: 'Give a lab to a class' }), i('results', 'Class results', 'chart', '#my/labs/results', STAFF, { line: 'Who finished what', layout: 'wide' }),
       ], { roles: STAFF })] },
   // ---------- Learn ----------

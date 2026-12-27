@@ -59,7 +59,7 @@ const APPS = STEM.APPS = {
   studio: { roles: EVERY, extra: ['allprojects'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/labs', EVERY)] },
     { title: 'Labs', items: [it('labs', 'Explore labs', 'compass', '#my/labs/labs', EVERY, { match: r => isLab(r) && !isStudio(r) }),
-      it('subjects', 'Subjects', 'layers', '#my/labs/subjects', EVERY, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/labs/mylabs', LEARNER), it('reports', 'Lab reports', 'file', '#reports', LEARNER, { match: r => r.startsWith('report-') }),
+      it('subjects', 'Subjects', 'layers', '#my/labs/subjects', EVERY, { match: r => isSubject(r) }), it('mylabs', 'My labs', 'flask', '#my/labs/mylabs', EVERY), it('reports', 'Lab reports', 'file', '#reports', LEARNER, { match: r => r.startsWith('report-') }),
       it('library', 'Simulation library', 'book', '#library', EVERY)] },
     { title: 'Teaching with labs', roles: STAFF, items: [it('teach', 'Assign a lab to a class', 'users', '#my/labs/teach', STAFF), it('challenge', 'Set a challenge', 'target', '#my/challenges/create', STAFF)] }] },
   // Tutors: tutors run their profile and requests; students and parents find a tutor; teachers can look
@@ -85,7 +85,7 @@ const APPS = STEM.APPS = {
     { title: 'School', roles: SCHOOL, when: inSchool, items: [it('school', 'My school', 'school', '#my/school', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL),
       it('teachers', 'Teachers and students', 'users', '#my/school/people', SCHOOL)] }] },
   // A school's own space: its public site, pages, notices and people (school admins manage it; teachers see it)
-  school: { name: 'My school', color: 'var(--brand)', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, extra: ['news', 'clubs'], groups: [
+  school: { name: 'My school', color: 'var(--brand)', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, extra: ['news', 'clubs', 'public'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL), it('overview', 'Home', 'home', '#my/school', STUDENT)] },
     { title: 'My school', roles: STUDENT, items: [it('calendar', 'School calendar', 'calendar', '#my/school/calendar', STUDENT), it('notices', 'Notices', 'megaphone', '#my/school/notices', STUDENT),
       it('site', 'The school\'s site', 'globe', '#my/school/public', STUDENT)] },
