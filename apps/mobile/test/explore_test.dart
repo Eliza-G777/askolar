@@ -1,0 +1,238 @@
+import 'package:askolar_mobile/explore_data.dart';
+import 'package:askolar_mobile/i18n.dart';
+import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/offline.dart';
+import 'package:askolar_mobile/screens/account.dart';
+import 'package:askolar_mobile/screens/explore.dart';
+import 'package:askolar_mobile/services.dart';
+import 'package:askolar_mobile/state.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _liya = Profile(id: 'demo-student', username: 'demo.liya', fullName: 'Liya Tesfaye', role: 'student');
+const _tigist = Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent');
+
+/// The sample world, with one thing that can be made to fail.
+class _Flaky extends DemoExplore {
+  _Flaky(super.who);
+  bool down = false;
+  @override
+  Future<void> reply(String postId, String body) => down ? throw const NoNetwork() : super.reply(postId, body);
+  @override
+  Future<void> like(String postId, bool on) => down ? throw const NoNetwork() : super.like(postId, on);
+}
+
+void main() {
+  test('a post row: who may answer, when an event is over, and a like that counts once', () {
+    ClubPost p(Map<String, dynamic> r) => ClubPost.fromRow({'id': '1', 'kind': 'question', 'access': 2, ...r});
+    expect(p({}).canReply, isTrue);
+    expect(p({'locked': true}).canReply, isFalse);
+    expect(p({'locked': true, 'access': 3}).canReply, isTrue);
+    expect(p({'access': 1}).canReply, isFalse);
+    expect(p({'hidden': true, 'access': 3}).canReply, isFalse);
+    final now = DateTime(2027, 1, 10, 12);
+    expect(p({'kind': 'event', 'starts_at': '2027-01-10T08:00:00'}).over(now), isTrue);
+    expect(p({'kind': 'event', 'starts_at': '2027-01-10T08:00:00', 'ends_at': '2027-01-10T18:00:00'}).over(now), isFalse);
+    expect(p({'likes': 2}).withLike(true).withLike(true).likes, 3);
+  });
+
+  test('a story row: answers as a list or a number, mine is mine, and only a picture inside the answer is shown', () {
+    final s = Story.fromRow({'id': '1', 'title': 'T', 'cover': 'data:image/png;base64,AAEC', 'comments': [{'id': 'c', 'body': 'b', 'author_name': 'Liya T.', 'user_id': 'me'}]}, me: 'me');
+    expect((s.replyCount, s.replies.single.mine), (1, true));
+    expect(s.coverBytes, [0, 1, 2]);
+    expect(Story.fromRow({'id': '1', 'title': 'T', 'comments': 4}).replyCount, 4);
+    for (final bad in ['https://example.com/a.png', 'data:image/svg+xml;base64,AAEC', 'data:image/png;base64,***']) { expect(Story.fromRow({'cover': bad}).coverBytes, isNull, reason: bad); }
+  });
+
+  test('reading clubs and stories may be kept for offline; joining and leaving never is', () {
+    expect(readOnlyCalls, containsAll(['community_feed', 'community_status', 'community_thread', 'community_public', 'blog_list', 'blog_get']));
+    expect(readOnlyCalls.intersection({'join_community', 'leave_community'}), isEmpty);
+  });
+
+  test('the sample world follows the rules: a visitor sees no names, a parent cannot join, a phone number is refused', () async {
+    Profile? me;
+    final d = DemoExplore(() => me);
+    expect((await d.feed()), isEmpty);
+    expect((await d.shared('club-robotics')).every((p) => p.author.isEmpty), isTrue);
+    me = _tigist;
+    expect((await d.clubs()).any((c) => c.canJoin), isFalse);
+    await expectLater(d.join('club-robotics'), throwsA(isA<ActionFailure>()));
+    me = _liya;
+    await expectLater(d.reply('post-question', 'Call me on 0911 234 567'), throwsA(isA<ActionFailure>()));
+    expect((await d.post('post-science'))!.access, 1);
+    expect(await d.replies('post-science'), isEmpty);
+  });
+
+  late AppState state;
+  late _Flaky source;
+  late List<String> web;
+
+  ExploreDoors doors() => ExploreDoors(state: state, source: source, openSite: (r, _) => web.add(r), onSignIn: () => web.add('sign-in'));
+
+  Future<void> open(WidgetTester t, {bool signedIn = true, Lang lang = Lang.en, Widget Function()? page}) async {
+    SharedPreferences.setMockInitialValues(signedIn ? {'demoUser': 'demo.liya'} : {});
+    final prefs = await SharedPreferences.getInstance();
+    state = AppState(DemoAuth(prefs), prefs);
+    source = _Flaky(() => state.user);
+    web = [];
+    await state.setLang(lang);
+    await t.pumpWidget(MaterialApp(home: page?.call() ?? ExplorePage(doors: doors())));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('a student reads the posts, answers a question, and takes the answer back', (t) async {
+    await open(t);
+    expect(find.text('Robot build afternoon'), findsOneWidget);
+    await t.tap(find.text('My line follower stops on corners'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Check the battery first'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('answer-text')), 'Try it slower.');
+    source.down = true;
+    await t.ensureVisible(find.byKey(const Key('answer-send')));
+    await t.tap(find.byKey(const Key('answer-send')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('No connection'), findsOneWidget);
+    expect(find.text('Try it slower.'), findsOneWidget, reason: 'what was written stays');
+    source.down = false;
+    await t.ensureVisible(find.byKey(const Key('answer-send')));
+    await t.tap(find.byKey(const Key('answer-send')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Liya T.'), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('remove-said-0')));
+    await t.tap(find.byKey(const Key('remove-said-0')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sure')));
+    await t.pumpAndSettle();
+    expect(find.text('Try it slower.'), findsNothing);
+  });
+
+  testWidgets('"I am going" counts at once and goes back when it could not be sent', (t) async {
+    await open(t);
+    final going = find.descendant(of: find.byKey(const Key('like-post-event')), matching: find.textContaining('You are going'));
+    source.down = true;
+    await t.tap(find.byKey(const Key('like-post-event')));
+    await t.pumpAndSettle();
+    expect(going, findsNothing);
+    source.down = false;
+    await t.tap(find.byKey(const Key('like-post-event')));
+    await t.pumpAndSettle();
+    expect(going, findsOneWidget);
+  });
+
+  testWidgets('ask to join a club, take it back, and leave one', (t) async {
+    await open(t);
+    await t.tap(find.byKey(const Key('explore-clubs')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('club-science-club')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('club-join')));
+    await t.pumpAndSettle();
+    expect(find.text('You asked to join'), findsOneWidget);
+    await t.tap(find.byKey(const Key('club-unask')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('club-join')), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('club-robotics-club')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('club-write')));
+    expect(web, ['#community/robotics-club']);
+    await t.tap(find.byKey(const Key('club-leave')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sure')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('club-join')), findsOneWidget);
+    expect(find.text('My line follower stops on corners'), findsNothing, reason: 'questions are for members');
+  });
+
+  testWidgets('something wrong is reported to the teachers', (t) async {
+    await open(t);
+    await t.tap(find.byKey(const Key('report-post-event')));
+    await t.pumpAndSettle();
+    expect(t.widget<FilledButton>(find.byKey(const Key('report-send'))).onPressed, isNull, reason: 'a reason first');
+    await t.tap(find.byKey(const Key('reason-spam')));
+    await t.pump();
+    await t.ensureVisible(find.byKey(const Key('report-send')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('report-send')));
+    await t.pumpAndSettle();
+    expect((source.reported.single.$1.type, source.reported.single.$1.link, source.reported.single.$2), ('community_post', '#community/robotics-club/post-event', 'spam'));
+    expect(find.textContaining('A teacher will look at it'), findsOneWidget);
+  });
+
+  testWidgets('a visitor finds clubs and stories, sees no names in a club, and is asked to sign in', (t) async {
+    await open(t, signedIn: false);
+    expect(find.byKey(const Key('explore-feed')), findsNothing);
+    await t.tap(find.byKey(const Key('club-robotics-club')));
+    await t.pumpAndSettle();
+    expect(find.text('What we build this term'), findsOneWidget);
+    expect(find.textContaining('Bekele'), findsNothing);
+    await t.tap(find.text('Sign in to join'));
+    expect(web, ['sign-in']);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('explore-stories')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('story-search')), 'pendulum');
+    await t.pumpAndSettle();
+    expect(find.text('My first line follower'), findsNothing);
+    await t.tap(find.byKey(const Key('story-story-2')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('pendulum lab'), findsOneWidget);
+    expect(find.byKey(const Key('answer-text')), findsNothing);
+  });
+
+  testWidgets('a club, a post or a story that is gone says so', (t) async {
+    await open(t, page: () => ClubPage(doors: doors(), slug: 'nothing'));
+    expect(find.textContaining('This club is not here'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await open(t, page: () => PostPage(doors: doors(), id: 'nothing'));
+    expect(find.textContaining('This post is not here'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await open(t, page: () => StoryPage(doors: doors(), id: 'nothing'));
+    expect(find.textContaining('This story is not here'), findsOneWidget);
+  });
+
+  testWidgets('signing in: a new person finds the sign-up page, and a forgotten password says who to ask', (t) async {
+    await open(t, signedIn: false, page: () => Scaffold(body: AccountTab(state: state, openSite: (r, _) => web.add(r))));
+    await t.ensureVisible(find.byKey(const Key('sign-up')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sign-up')));
+    expect(web, ['#signup']);
+    await t.tap(find.byKey(const Key('forgot')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('ask your teacher to reset it'), findsOneWidget);
+  });
+
+  for (final lang in Lang.values) {
+    testWidgets('fits a small phone with large letters: ${lang.name}', (t) async {
+      t.view.physicalSize = const Size(320, 640);
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final pages = <Widget Function()>[
+        for (final tab in ['feed', 'clubs', 'stories']) () => ExplorePage(doors: doors(), tab: tab),
+        () => ClubPage(doors: doors(), slug: 'robotics-club'),
+        () => PostPage(doors: doors(), id: 'post-question'),
+        () => StoryPage(doors: doors(), id: 'story-1'),
+        () => Scaffold(body: AccountTab(state: state, openSite: (_, _) {})),
+      ];
+      for (final p in pages) {
+        await t.pumpWidget(const SizedBox());
+        await open(t, lang: lang, page: p, signedIn: p != pages.last);
+        for (var i = 0; i < 3; i++) {
+          await t.drag(find.byType(Scrollable).last, const Offset(0, -700), warnIfMissed: false);
+          await t.pumpAndSettle();
+        }
+        expect(t.takeException(), isNull);
+      }
+      await t.pumpWidget(const SizedBox());
+      await open(t, lang: lang);
+      await t.tap(find.byKey(const Key('report-post-event')));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    });
+  }
+}

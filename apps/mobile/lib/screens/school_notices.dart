@@ -12,11 +12,11 @@ import 'sessions.dart' show shortDate;
 /// The school board for its staff (a teacher's School place, a school admin's Notices place): what is on it, a new notice from
 /// the phone, taking one down, and what is coming up. The database decides who may; the website has the rest.
 class NoticesTab extends StatefulWidget {
-  const NoticesTab({super.key, required this.state, required this.live, required this.demo, required this.openSite});
+  const NoticesTab({super.key, required this.state, required this.live, required this.demo, required this.openLink});
   final AppState state;
   final NoticeBoard live;
   final NoticeBoard demo;
-  final void Function(String route, String title) openSite;
+  final void Function(String link) openLink;
   @override
   State<NoticesTab> createState() => _NoticesTabState();
 }
@@ -154,10 +154,17 @@ class _NoticesTabState extends State<NoticesTab> {
         ],
         const SizedBox(height: 12),
         OutlinedButton.icon(
-          key: const Key('notices-web'),
-          onPressed: () => widget.openSite('#my/school/notices', s.t('barNotices')),
-          icon: const Icon(Icons.open_in_browser),
-          label: Text(s.t('noticeOnWeb')),
+          key: const Key('notices-calendar'),
+          onPressed: () => widget.openLink('#my/school/calendar'),
+          icon: const Icon(Icons.calendar_month_outlined),
+          label: Text(s.t('soWholeCalendar')),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('notices-school'),
+          onPressed: () => widget.openLink('#my/school'),
+          icon: const Icon(Icons.account_balance_outlined),
+          label: Text(s.t('soMine')),
         ),
       ]),
     );

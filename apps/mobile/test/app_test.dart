@@ -6,9 +6,11 @@ import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/main.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
+import 'package:askolar_mobile/screens/explore.dart' show ExplorePage;
 import 'package:askolar_mobile/screens/schools.dart' show SchoolsPage;
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/account.dart';
+import 'package:askolar_mobile/screens/school_office.dart';
 import 'package:askolar_mobile/screens/family.dart';
 import 'package:askolar_mobile/screens/family_school.dart';
 import 'package:askolar_mobile/screens/photos.dart';
@@ -716,8 +718,8 @@ void main() {
       await t.scrollUntilVisible(find.text(name).first, 200, scrollable: find.byType(Scrollable).first);
       await t.tap(find.text(name).first);
       await t.pumpAndSettle();
-      expect(find.textContaining('site:https://askolar.netlify.app/#my/'), name == 'Schools' ? findsNothing : findsOneWidget, reason: name);
-      if (name == 'Schools') expect(find.byType(SchoolsPage), findsOneWidget);
+      expect(find.textContaining('site:'), findsNothing, reason: name);
+      expect(name == 'Schools' ? find.byType(SchoolsPage) : find.byType(ExplorePage), findsOneWidget);
       await t.tap(find.byTooltip('Back'));
       await t.pumpAndSettle();
       expect(find.byTooltip('Back'), findsNothing, reason: name);
@@ -1217,6 +1219,7 @@ void main() {
     await boot(t, s);
     await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('me-preferences')), 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first); // below the sign-in form
     await tapVisible(t, find.byKey(const Key('me-preferences')));
     await t.pumpAndSettle();
     await t.tap(find.text('አማርኛ'));
@@ -1375,13 +1378,28 @@ void main() {
     expect(find.byType(TutorInboxTab), findsOneWidget);   // the app's own requests screen
     expect(find.textContaining('site:'), findsNothing);
     await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
-    expect(find.text('My school'), findsOneWidget);
     expect(find.text('My teaching'), findsNothing);
+    expect(find.text('My school'), findsNothing);   // one door, not two: the portal has it all
     expect(find.text('School admin'), findsOneWidget);
-    await t.tap(find.text('My school'));
+    await t.tap(find.byKey(const Key('home-portal')));
     await t.pumpAndSettle();
+    expect(find.text('School admin portal'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('so-barPeople')));
     expect(find.byType(PeopleTab), findsOneWidget);   // the app's own list of the school's people
     expect(find.textContaining('site:'), findsNothing);
+    // a student's opens too; somebody without a school has no such door
+    await boot(t, await makeState(user: person('student', school: 's1')));
+    await tapVisible(t, find.byKey(const Key('home-portal')));
+    expect(find.text('Student portal'), findsOneWidget);
+    await boot(t, await makeState(user: person('tutor')));
+    expect(find.byKey(const Key('home-portal')), findsNothing);
+    await boot(t, await makeState());
+    expect(find.byKey(const Key('home-portal')), findsNothing);
+    // a parent's is the School place of the bar
+    await boot(t, await makeState(user: person('parent')));
+    await tapVisible(t, find.byKey(const Key('home-portal')));
+    expect(find.text('Family portal'), findsOneWidget);
+    expect(find.byKey(const Key('so-soMyChildren')), findsOneWidget);
   });
 
   testWidgets('the sign-in card says who it is for', (t) async {
@@ -1573,17 +1591,23 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Parents meeting on Friday'), findsNothing);
     expect(find.text('No classes on Monday'), findsOneWidget);
-    await t.scrollUntilVisible(find.byKey(const Key('notices-web')), 200, scrollable: find.byType(Scrollable).last);
-    await tapVisible(t, find.byKey(const Key('notices-web')));
-    expect(find.text('site:https://askolar.netlify.app/#my/school/notices'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('notices-calendar')), 200, scrollable: find.byType(Scrollable).last);
+    await tapVisible(t, find.byKey(const Key('notices-calendar')));
+    expect(find.byType(CalendarPage), findsOneWidget);       // the app's own calendar, not the website
+    expect(find.textContaining('site:'), findsNothing);
   });
 
-  testWidgets('a teacher at a school gets its board under School: notices and what is coming up', (t) async {
+  testWidgets('a teacher at a school gets the school portal under School, with its notices one tap away', (t) async {
     await boot(t, await makeState(user: person('teacher', school: 's1')));
     await t.tap(find.text('School').last);
     await t.pumpAndSettle();
+    expect(find.text('Teacher portal'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsNothing);   // a place of the bar, not a page on top
+    await tapVisible(t, find.byKey(const Key('so-barNotices')));
     expect(find.text('Science week'), findsOneWidget);
     expect(find.byKey(const Key('new-notice')), findsOneWidget);
+    await t.tap(find.byTooltip('Back'));
+    await t.pumpAndSettle();
     await t.scrollUntilVisible(find.text('Science fair'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('Coming up'), findsOneWidget);
     expect(find.textContaining('site:'), findsNothing);
@@ -1604,8 +1628,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Ruth Mekonnen'), findsOneWidget);
     expect(find.text('Almaz Girma'), findsNothing);
-    await tapVisible(t, find.byKey(const Key('people-web')));
-    expect(find.text('site:https://askolar.netlify.app/#my/school/people'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('people-families')));
+    expect(find.byType(FamilyCodesPage), findsOneWidget);
+    expect(find.textContaining('site:'), findsNothing);
   });
 
   testWidgets('a school admin lets a waiting teacher in, after being asked once more', (t) async {
@@ -1676,8 +1701,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('2 of 2 sections taken'), findsOneWidget);
     expect(find.text('83%'), findsOneWidget);
-    await tapVisible(t, find.byKey(const Key('reports-web')));
-    expect(find.text('site:https://askolar.netlify.app/#my/school/reportcards'), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('reports-cards')));
+    expect(find.byType(CardsPage), findsOneWidget);
+    expect(find.textContaining('site:'), findsNothing);
   });
 
   testWidgets('waiting work shows as a badge: Learn for a student, Classes and Marking for a teacher, Tutors for a parent with a request to approve', (t) async {
@@ -1712,7 +1738,8 @@ void main() {
     await boot(t, await makeState(user: person('teacher')));   // a teacher without a school: the public list of schools
     await t.tap(find.text('School').last);
     await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#schools'), findsOneWidget);
+    expect(find.byType(SchoolsPage), findsOneWidget);
+    expect(find.textContaining('site:'), findsNothing);
   });
 
   testWidgets('a tutor\'s Schedule is the app\'s own: coming lectures, soonest first, and a lectures link opens it', (t) async {
@@ -2237,9 +2264,10 @@ void main() {
       await tapVisible(t, find.byKey(const Key('share-page')));
       expect(sharer.shared, ['Tutors\nhttps://askolar.netlify.app/#tutors']);
       final teacher = await makeState(user: person('teacher'))..sharer = sharer;
-      await boot(t, teacher);                             // without a school, a teacher's School place is a public website page
+      await boot(t, teacher);                             // without a school, a teacher's School place is the public list, a screen of the app
       await t.tap(find.text('School').last);
       await t.pumpAndSettle();
+      expect(find.byType(SchoolsPage), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('share-page')));
       expect(sharer.shared.last, 'School\nhttps://askolar.netlify.app/#schools');
       await boot(t, await makeState(user: person('tutor')));   // a tutor's Requests place is private
