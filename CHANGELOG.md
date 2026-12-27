@@ -18,6 +18,7 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 
 **Fewer dead ends, and a lighter first visit (website, no database change).**
 - Everyday addresses such as `#courses`, `#join`, `#maths` and `#marks` open the page they mean. Any other wrong address offers search, close matches and the main places.
+- Search also finds textbooks, tutors, tutor courses, competitions, schools and clubs. Labs, pages and books are found without internet.
 - Help has 14 answers in five groups, with a search box and a button to the right page.
 - The school, family and Administration pages load when they are opened. The scripts of a first visit went from 299.7 to 283 KB.
 - An empty blog suggests three first posts. Panels no longer begin with a wide gap. The menu and the page both say Marks. Parents read their own wording.

@@ -128,7 +128,7 @@ Object.assign(STEM.i18n.dict, {
   'Students': 'ተማሪዎች', 'Question bank': 'የጥያቄ ባንክ', 'Marking': 'ማረሚያ', 'Reports': 'ሪፖርቶች', 'Teachers': 'መምህራን', 'Settings': 'ቅንብሮች',
   'Available': 'የሚገኙ', 'In progress': 'በሂደት ላይ', 'My submissions': 'ያስገባኋቸው', 'Results': 'ውጤቶች', 'Leaderboards': 'የደረጃ ሰንጠረዦች', 'Badges': 'ባጆች', 'Set a challenge': 'ውድድር ያዘጋጁ', 'Review submissions': 'የገቡትን ይገምግሙ',
   'Feed': 'ዜና መጋቢ', 'Clubs': 'ክበቦች', 'Discussions': 'ውይይቶች', 'Stories (blog)': 'ታሪኮች (ብሎግ)', 'Events': 'ዝግጅቶች', 'My posts': 'የእኔ ጽሑፎች', 'Saved': 'የተቀመጡ', 'Moderation': 'ቁጥጥር', 'Reports to review': 'የሚገመገሙ ሪፖርቶች', 'Notices': 'ማስታወቂያዎች',
-  'Soon': 'በቅርቡ', 'Student': 'ተማሪ', 'Teacher': 'መምህር', 'Admin': 'አስተዳዳሪ', 'Search labs, pages and subjects': 'ቤተ ሙከራዎችን፣ ገጾችንና ትምህርቶችን ይፈልጉ', 'Nothing found.': 'ምንም አልተገኘም።',
+  'Soon': 'በቅርቡ', 'Student': 'ተማሪ', 'Teacher': 'መምህር', 'Admin': 'አስተዳዳሪ', 'Search labs, books, tutors and schools': 'ቤተ ሙከራ፣ መጽሐፍ፣ አስጠኚና ትምህርት ቤት ይፈልጉ', 'Nothing found.': 'ምንም አልተገኘም።',
   // website
   'Everything in Askolar': 'በአስኮላር ያለው ሁሉ', 'A learner’s journey': 'የተማሪ ጉዞ', 'Built for everyone at school': 'በትምህርት ቤት ላለ ሁሉ የተሠራ',
   'Explore': 'ያስሱ', 'Learn': 'ይማሩ', 'Compete': 'ይወዳደሩ', 'Build': 'ይገንቡ', 'Share': 'ያጋሩ', 'Parents': 'ወላጆች', 'Schools': 'ትምህርት ቤቶች',
@@ -138,7 +138,7 @@ Object.assign(STEM.i18n.dict, {
   'interactive labs': 'በይነተገናኝ ቤተ ሙከራዎች', 'subjects': 'ትምህርቶች', 'project studios': 'የፕሮጀክት ስቱዲዮዎች', 'labs work without internet': 'ቤተ ሙከራዎቹ ያለ ኢንተርኔት ይሠራሉ',
   // Askolar, phone menu, search, settings
   'Theme': 'ገጽታ', 'Light': 'ብርሃን', 'Dark': 'ጨለማ', 'Auto': 'ራስ-ሰር', 'Language': 'ቋንቋ', 'Menu': 'ምናሌ', 'Teaching': 'ማስተማር',
-  'Search labs, pages and subjects': 'ቤተ ሙከራዎችን፣ ገጾችንና ትምህርቶችን ይፈልጉ', 'Jump to': 'ወደ', 'Nothing found. Try another word.': 'ምንም አልተገኘም። ሌላ ቃል ይሞክሩ።',
+  'Search labs, books, tutors and schools': 'ቤተ ሙከራ፣ መጽሐፍ፣ አስጠኚና ትምህርት ቤት ይፈልጉ', 'Jump to': 'ወደ', 'Nothing found. Try another word.': 'ምንም አልተገኘም። ሌላ ቃል ይሞክሩ።',
   'News from schools and clubs on Askolar.': 'በአስኮላር ካሉ ትምህርት ቤቶችና ክበቦች የመጡ ዜናዎች።', 'Free for students': 'ለተማሪዎች ነፃ', 'For schools of any size': 'ለማንኛውም መጠን ትምህርት ቤት',
   'Works offline, on phones and old computers': 'ያለ ኢንተርኔት፣ በስልክና በአሮጌ ኮምፒውተሮች ይሠራል', 'Five products that share one account. Each works on its own, and they get better together.': 'አንድ መለያ የሚጋሩ አምስት ምርቶች። እያንዳንዱ ለብቻው ይሠራል፤ አብረው ደግሞ የተሻሉ ይሆናሉ።',
   'Labs': 'ቤተ ሙከራዎች', 'Projects': 'ፕሮጀክቶች', 'Templates': 'አብነቶች', 'Achievements and tools': 'ስኬቶችና መሣሪያዎች', 'Askolar website': 'የአስኮላር ድረ ገጽ',

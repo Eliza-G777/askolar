@@ -250,47 +250,57 @@ const searchIndex = () => {
   if (STEM.state.user) appsFor().concat(role() === 'admin' ? [APPS.admin] : [], allowed(APPS.school) ? [APPS.school] : [], [APPS.home]).forEach(a => groupsFor(a).forEach(g => g.items.filter(i => !i.soon).forEach(i => out.push({ t: i.label, s: a.name, h: i.href, i: i.icon }))));
   STEM.state.subjects.forEach(s => out.push({ t: s.name, s: 'Subject', h: '#' + s.id, i: 'layers' }));
   STEM.state.labs.filter(l => l.published !== false).forEach(l => out.push({ t: l.title, s: 'Lab · ' + ((STEM.state.subjects.find(s => s.id === l.subject_id) || {}).name || ''), h: '#' + l.id, i: 'flask' }));
+  (STEM.BOOKS || []).forEach(b => out.push({ t: b.title, s: 'Book · ' + b.subject + (/^\d/.test(b.grade) ? ' · Grade ' + b.grade : ''), h: '#books', i: 'book', b: b.title, ref: b.id }));
   return out;
 };
-const searchHTML = `<div class="gsearch" role="search">${ico('search')}<input type="search" id="gq" placeholder="Search labs, pages and subjects" aria-label="Search Askolar" autocomplete="off"><kbd>/</kbd><div class="gres" hidden role="listbox"></div></div>`;
+const searchHTML = `<div class="gsearch" role="search">${ico('search')}<input type="search" id="gq" placeholder="Search labs, books, tutors and schools" aria-label="Search Askolar" autocomplete="off"><kbd>/</kbd><div class="gres" hidden role="listbox"></div></div>`;
 const wireSearch = box => {
   const q = box.querySelector('#gq'), res = box.querySelector('.gres'); let items = [], pos = 0;
+  const close = () => { q.value = ''; res.hidden = true; };
+  const show = () => { res.innerHTML = items.length ? rows(items, pos) : '<p class="empty">Nothing found.</p>'; res.hidden = false; };
   const draw = () => {
-    const v = q.value.trim().toLowerCase(); if (!v) { res.hidden = true; return; }
-    const words = v.split(/\s+/);
-    items = searchIndex().map(x => ({ x, score: words.every(w => (x.t + ' ' + x.s).toLowerCase().includes(w)) ? (x.t.toLowerCase().startsWith(v) ? 2 : 1) : 0 })).filter(y => y.score).sort((a, b) => b.score - a.score).slice(0, 8).map(y => y.x);
-    pos = 0;
-    res.innerHTML = items.length ? items.map((x, i) => `<a href="${E(x.h)}" role="option" class="${i === pos ? 'on' : ''}">${ico(x.i)}<span><b>${E(x.t)}</b><small>${E(x.s)}</small></span></a>`).join('') : '<p class="empty">Nothing found.</p>';
-    res.hidden = false;
-    res.querySelectorAll('a').forEach(a => a.onclick = () => { q.value = ''; res.hidden = true; });
+    const v = q.value.trim(); items = findIn(v, 8); pos = 0; if (!v) { res.hidden = true; return; }
+    show(); more(v, items, () => q.value.trim() === v && document.activeElement === q, l => { items = l; show(); });
   };
+  res.onclick = e => { if (e.target.closest('a')) close(); };
   q.oninput = draw;
   q.onkeydown = e => {
-    if (e.key === 'Escape') { q.value = ''; res.hidden = true; q.blur(); }
+    if (e.key === 'Escape') { close(); q.blur(); }
     if (!items.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pos = (pos + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; res.querySelectorAll('a').forEach((a, i) => a.classList.toggle('on', i === pos)); }
-    if (e.key === 'Enter') { e.preventDefault(); location.hash = items[pos].h; q.value = ''; res.hidden = true; q.blur(); }
+    if (e.key === 'Enter') { e.preventDefault(); const a = res.querySelectorAll('a')[pos]; if (a) a.click(); q.blur(); }
   };
   q.onblur = () => setTimeout(() => { res.hidden = true; }, 150);
 };
 // The search sheet: the header search button, the phone tab bar, Ctrl K, and "/" outside the app shell
-const findIn = v => { const words = v.toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return [];
-  return searchIndex().map(x => ({ x, score: words.every(w => (x.t + ' ' + x.s).toLowerCase().includes(w)) ? (x.t.toLowerCase().startsWith(words[0]) ? 2 : 1) : 0 })).filter(y => y.score).sort((a, b) => b.score - a.score).slice(0, 12).map(y => y.x); };
+const findIn = (v, n = 12) => { const words = v.toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return [];
+  return searchIndex().map(x => ({ x, score: words.every(w => (x.t + ' ' + x.s).toLowerCase().includes(w)) ? (!x.b && x.t.toLowerCase().startsWith(words[0]) ? 2 : 1) : 0 })).filter(y => y.score).sort((a, b) => b.score - a.score).slice(0, n).map(y => y.x); };
+const rows = (items, on) => items.map((x, i) => `<a href="${E(x.h)}" role="option"${x.b ? ` data-book="${E(x.b)}"` : ''} class="${i === on ? 'on' : ''}">${ico(x.i)}<span><b>${E(x.t)}</b><small>${E(x.s)}</small></span></a>`).join('');
+// after a short pause in the typing: tutors, courses, competitions, schools and clubs (store-search.js), under what this page already found
+const FOUND = { tutor: ['Tutor', 'tutors'], tutor_course: ['Tutor course', 'book'], competition: ['Competition', 'trophy'], book: ['Book', 'book'], school: ['School', 'school'], club: ['Club', 'users'] };
+let asking = 0; const asked = new Map();
+const more = (v, items, still, show) => { clearTimeout(asking); if (v.length < 2 || v.length > 60 || !STEM.store.searchAll) return;
+  asking = setTimeout(async () => { const k = v.toLowerCase(); let l = asked.get(k);
+    if (!l) { try { l = (await STEM.store.searchAll(v)) || []; asked.set(k, l); if (asked.size > 40) asked.delete(asked.keys().next().value); } catch (e) { return; } }
+    if (!still()) return;
+    const add = l.filter(h => FOUND[h.kind] && STEM.APP_LINK.test(h.link || '') && !items.some(x => (h.kind === 'book' && x.ref === h.ref) || x.h === h.link && h.kind !== 'book'))
+      .map(h => ({ t: h.title, s: FOUND[h.kind][0] + (h.detail ? ' · ' + h.detail : ''), h: h.kind === 'book' ? '#books' : h.link, i: FOUND[h.kind][1], b: h.kind === 'book' ? h.title : '' }));
+    if (add.length) show(items.concat(add)); }, 250); };
+// a book found by search: the Books page opens with its title already in the search box
+document.addEventListener('click', e => { const a = e.target.closest('a[data-book]'); if (a) try { sessionStorage.setItem('askolarFindBook', a.dataset.book); } catch (er) {} }, true);
 STEM.search = {
   open() {
     if (document.querySelector('.ssheet')) return;
     const back = document.createElement('div'); back.className = 'ssheet';
-    back.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sbar">${ico('search')}<input type="search" placeholder="Search labs, pages and subjects" aria-label="Search Askolar" autocomplete="off" enterkeyhint="go"><button type="button" class="sclose">Close</button></div>
+    back.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sbar">${ico('search')}<input type="search" placeholder="Search labs, books, tutors and schools" aria-label="Search Askolar" autocomplete="off" enterkeyhint="go"><button type="button" class="sclose">Close</button></div>
       <div class="slist" role="listbox"></div></div>`;
     document.body.appendChild(back); document.body.classList.add('searching');
     const q = back.querySelector('input'), list = back.querySelector('.slist'); let items = [], pos = 0;
     const subs = () => STEM.state.subjects.filter(x => x.published !== false);
     const start = () => `<p class="shint">Jump to</p><div class="squick">${(STEM.PRODUCTS || []).filter(x => STEM.products.state(x.id) !== 'off').map(x => `<a href="#${STEM.state.user ? 'my/' : ''}${x.id}" style="--pc:${x.color}">${ico(x.id)}<span>${E(x.short)}</span></a>`).join('')}</div>
       <p class="shint">Subjects</p><div class="ssubs">${subs().map(x => `<a href="#${E(x.id)}" style="--c:${E(x.color)}"><i></i>${E(x.name)}</a>`).join('')}</div>`;
-    const draw = () => {
-      const v = q.value.trim(); items = findIn(v); pos = 0;
-      list.innerHTML = !v ? start() : items.length ? items.map((x, i) => `<a href="${E(x.h)}" role="option" class="${i === 0 ? 'on' : ''}">${ico(x.i)}<span><b>${E(x.t)}</b><small>${E(x.s)}</small></span></a>`).join('') : '<p class="empty">Nothing found. Try another word.</p>';
-    };
+    const show = v => { list.innerHTML = !v ? start() : items.length ? rows(items, pos) : '<p class="empty">Nothing found. Try another word.</p>'; };
+    const draw = () => { const v = q.value.trim(); items = findIn(v); pos = 0; show(v); more(v, items, () => back.isConnected && q.value.trim() === v, l => { items = l; show(v); }); };
     const close = () => { back.remove(); document.body.classList.remove('searching'); };
     STEM.search.close = close;
     q.oninput = draw; draw();
@@ -298,7 +308,7 @@ STEM.search = {
       if (e.key === 'Escape') return close();
       if (!items.length) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pos = (pos + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; list.querySelectorAll('a').forEach((a, i) => a.classList.toggle('on', i === pos)); }
-      if (e.key === 'Enter') { e.preventDefault(); location.hash = items[pos].h; close(); }
+      if (e.key === 'Enter') { e.preventDefault(); const a = list.querySelectorAll('a')[pos]; if (a) a.click(); }
     };
     back.onclick = e => { if (e.target === back || e.target.closest('.sclose') || e.target.closest('a[href]')) close(); };
     requestAnimationFrame(() => q.focus());

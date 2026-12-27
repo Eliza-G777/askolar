@@ -53,7 +53,7 @@ STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: (
     <label>Grade<select name="g"><option value="">All grades</option>${grades.map(g => `<option value="${g}">Grade ${g}</option>`).join('')}</select></label>
     <label class="bkq">Search<input name="q" type="search" placeholder="Title or word" autocomplete="off"></label></form><p class="bkcount" aria-live="polite"></p><div class="bklay"><nav class="bkrail" aria-label="Shelves"></nav><div class="bkall"></div></div>
     <p class="note">${ico('shield')} Links go to the Ministry of Education and other publishers. If a link does not open, search the title on the publisher's site.</p>`;
-  const f = box.querySelector('form'); f.elements.c.value = countries.includes('ET') ? 'ET' : countries[0] || ''; st.c = f.elements.c.value;
+  const f = box.querySelector('form'); f.elements.c.value = countries.includes('ET') ? 'ET' : countries[0] || ''; st.c = f.elements.c.value; try { const want = sessionStorage.getItem('askolarFindBook'); if (want) { sessionStorage.removeItem('askolarFindBook'); f.elements.q.value = want; st.q = want.toLowerCase(); f.elements.c.value = st.c = ''; } } catch (e) {}
   box.querySelectorAll('.bkon').forEach(b => { b.onclick = () => { location.hash = 'read/' + b.dataset.on; }; });
   box.querySelector('.bkown').onclick = async e => { const t = e.currentTarget; t.disabled = true; try { (await readerCode()).pick(); } catch (x) { ui.toast(ui.err(x), 'bad'); } t.disabled = false; };
   const wire = root => {

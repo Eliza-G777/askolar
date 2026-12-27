@@ -96,7 +96,7 @@ Object.assign(STEM.i18n.dicts.om, {
   'The right tutor, checked and close by.': 'Barsiisaa sirrii, mirkanaa’ee fi dhiyoo jiru.', 'Your whole school, in one calm place.': 'Mana barumsaa kee guutuu, bakka tasgabbaa’aa tokkotti.',
   'Learn together, safely.': 'Nagaan waliin baradhu.', 'Bring your school to Askolar.': 'Mana barumsaa kee gara Askolar fidi.', 'Ready for the next one?': 'Isa itti aanuuf qophiidhaa?',
   // app shell and dashboards
-  'My Askolar': 'Askolar koo', 'Administration': 'Bulchiinsa', 'Askolar website': 'Weebsaayitii Askolar', 'Switch product': 'Oomisha jijjiiri', 'Search labs, pages and subjects': 'Laaboraatorii, fuulota fi gosa barnootaa barbaadi',
+  'My Askolar': 'Askolar koo', 'Administration': 'Bulchiinsa', 'Askolar website': 'Weebsaayitii Askolar', 'Switch product': 'Oomisha jijjiiri', 'Search labs, books, tutors and schools': 'Laaboraatorii, kitaaba, barsiisaa fi mana barumsaa barbaadi',
   'Nothing found.': 'Homaa hin argamne.', 'Overview': 'Waliigala', 'Notifications': 'Beeksisa', 'Profile and portfolio': 'Piroofaayilii fi poortifooliyoo', 'Account settings': 'Qindaa’ina herregaa',
   'Labs': 'Laaboraatorii', 'Subjects': 'Gosa barnootaa', 'My labs': 'Laaboraatorii koo', 'Lab reports': 'Gabaasa laaboraatorii', 'Achievements': 'Milkaa’ina', 'Achievements and tools': 'Milkaa’ina fi meeshaalee',
   'Coding lab': 'Laaboraatorii koodii', 'Simulation library': 'Mana kitaabaa simuleeshinii', 'AI Studio': 'Istuudiyoo AI',
