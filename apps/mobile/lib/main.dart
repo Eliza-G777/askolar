@@ -43,7 +43,7 @@ Future<void> main() async {
   state.offlineNow = reading?.offline;
   // Kept courses live with the app's own files, which the phone does not empty by itself (the cache folder it may).
   if (!kIsWeb) state.shelfStore = FolderStore(folder: getApplicationSupportDirectory);
-  if (!kIsWeb) await (state.labPack = LabPack()).open();
+  await (state.labPack = LabPack()).open();
   reading?.onRead = () { state.outbox.flush(); state.labTime.flush(); };   // the server is answering again: send what waits
   // The server can end a login by itself. The screens must not carry on as if signed in, nor keep what was read.
   if (AppConfig.live) {

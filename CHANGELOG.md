@@ -4,6 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**The labs on the phone (no database change).**
+- **The list of labs in the app** has a picture of every lab for day and for night, search, subjects, your progress, "Carry on" and a lab of the day.
+- **Inside a lab:** the picture stays on top and the controls below it. Drag the bar between them to give either one more room, or turn the phone sideways. Sliders and buttons are thumb-sized, and the phone gives a small tap when something is reached.
+- All 34 labs also run in the browser preview of the app, as on a phone. Before, 23 of them could not open there.
+- Fixed: a lab always opened light, also in the app's night mode.
+- Fixed on the website too: labels that overlapped in the genetics lab, the cell's inner labels at night, the pH meter's background, and a "Drag this" hint that ran off the edge. The dice and equation-balancing labs now have a picture area that fills the full-screen view.
+- The card pictures are made by `tools/build_lab_pictures.py`; run it again after a lab's look changes.
+
 **Block a person, and the last missing pages of the phone app (migration `20270127120000_askolar_person_blocks.sql`, for you to apply).**
 - **Block a person:** from Report, under a club post, a club reply or a class comment, in the app and on the website. What they write there is not shown to you any more and sends you no notification, and they are not told. Notices and events by the school's staff still show, and people who look after a club or a class still see everything in it. Undo it in Account settings (website) or under Me (app). Before the migration is applied the button answers with an error and nothing else changes.
 - **Lectures in the app:** the written slides one at a time, the videos and PDFs kept with the lecture, what was said, and your own notes, saved while you type.

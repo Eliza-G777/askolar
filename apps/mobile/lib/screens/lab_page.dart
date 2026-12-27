@@ -4,14 +4,15 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../config.dart';
+import '../lab_frame.dart';
 import '../lab_pack.dart';
 import '../page_tools.dart';
 import '../rules.dart';
 import '../services.dart';
 import '../state.dart';
+import 'labs.dart' show LabPicture;
 import 'site_tab.dart' show handOverFile;
 
 /// One lab from the pack: the website's own lab, running inside the app with no internet. Time spent goes to the student's account
@@ -27,7 +28,7 @@ class LabPage extends StatefulWidget {
 }
 
 class _LabPageState extends State<LabPage> {
-  late final WebViewController _c;
+  late final LabFrame _c;
   bool _ready = false, _failed = false, _onlyPicture = false, _dark = false, _started = false;
   Timer? _patience;
   AppState get _s => widget.state;
@@ -35,11 +36,7 @@ class _LabPageState extends State<LabPage> {
   @override
   void initState() {
     super.initState();
-    _c = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel('AskolarLab', onMessageReceived: (m) => _told(m.message))
-      // The page is inside the app. Anything else it could open is a link, and links are opened by the app.
-      ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) => r.url.startsWith(labHome) || r.url.startsWith('about:') || r.url.startsWith('data:') ? NavigationDecision.navigate : NavigationDecision.prevent));
+    _c = LabFrame(_told);
   }
 
   @override
@@ -48,7 +45,7 @@ class _LabPageState extends State<LabPage> {
     if (_started) return;
     _started = true;
     _dark = Theme.of(context).brightness == Brightness.dark;
-    _c.setBackgroundColor(Theme.of(context).colorScheme.surface).ignore();
+    _c.background(Theme.of(context).colorScheme.surface);
     _load();
   }
 
@@ -57,7 +54,7 @@ class _LabPageState extends State<LabPage> {
     _patience = Timer(const Duration(seconds: 20), () { if (mounted && !_ready) setState(() => _failed = true); });
     try {
       final html = await widget.pack.page(widget.id, lang: _s.lang.name, dark: _dark, siteUrl: AppConfig.siteUrl, user: _s.user, sofar: _s.labTime.all[widget.id]);
-      if (mounted) await _c.loadHtmlString(html, baseUrl: labHome);
+      if (mounted) await _c.load(html);
     } catch (e) {
       debugPrint('The lab ${widget.id} did not open: $e');
       if (mounted) setState(() => _failed = true);
@@ -85,6 +82,11 @@ class _LabPageState extends State<LabPage> {
           if (!_ready) setState(() => _failed = true);
         case 'ask':
           await _answer((m['id'] as num).toInt(), '${m['call']}', m['args']);
+        case 'feel':
+          // a page cannot make an iPhone tap back: the app does it, as lightly as the phone's own switches
+          await (m['k'] == 'grab' ? HapticFeedback.lightImpact() : HapticFeedback.selectionClick());
+        case 'mission':
+          await HapticFeedback.mediumImpact();
         case 'copy':
           await Clipboard.setData(ClipboardData(text: '${m['text']}'));
           _say(_s.t('copied'));
@@ -115,13 +117,13 @@ class _LabPageState extends State<LabPage> {
       ok = false;
       value = e is NoNetwork ? _s.t('noConnection') : e is ActionFailure ? e.message : _s.t('loadError');
     }
-    if (mounted) await _c.runJavaScript('STEM.appReply($id,$ok,${jsonEncode(value)})');
+    if (mounted) await _c.run('STEM.appReply($id,$ok,${jsonEncode(value)})');
   }
 
   Future<void> _leave() async {
     // the seconds since the lab last reported are handed over before its page goes
     try {
-      await _c.runJavaScript('window.STEM&&STEM.appStop&&STEM.appStop()').timeout(const Duration(milliseconds: 400));
+      await _c.run('window.STEM&&STEM.appStop&&STEM.appStop()').timeout(const Duration(milliseconds: 400));
       await Future<void>.delayed(const Duration(milliseconds: 60));
     } catch (_) {}
     if (mounted) Navigator.of(context).pop();
@@ -130,23 +132,25 @@ class _LabPageState extends State<LabPage> {
   @override
   void dispose() {
     _patience?.cancel();
+    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final site = widget.openSite;
+    final site = widget.openSite, sideways = MediaQuery.sizeOf(context).height < 480;
     return PopScope(
       canPop: _failed || !_ready,
       onPopInvokedWithResult: (gone, _) { if (!gone) _leave(); },
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: sideways ? 44 : null,
           title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             if (_ready) IconButton(
               key: const Key('lab-picture'), isSelected: _onlyPicture, tooltip: _s.t('labPicture'),
               icon: const Icon(Icons.fullscreen), selectedIcon: const Icon(Icons.fullscreen_exit),
-              onPressed: () { setState(() => _onlyPicture = !_onlyPicture); _c.runJavaScript("document.body.classList.toggle('labpic',$_onlyPicture);dispatchEvent(new Event('resize'))"); },
+              onPressed: () { setState(() => _onlyPicture = !_onlyPicture); _c.run("document.body.classList.toggle('labpic',$_onlyPicture);dispatchEvent(new Event('resize'))"); },
             ),
             if (site != null) IconButton(key: const Key('lab-site'), tooltip: _s.t('labOnSite'), icon: const Icon(Icons.public), onPressed: () => site('#${widget.id}', widget.title)),
           ],
@@ -154,8 +158,18 @@ class _LabPageState extends State<LabPage> {
         body: SafeArea(
           top: false,
           child: Stack(children: [
-            if (!_failed) WebViewWidget(controller: _c),
-            if (!_ready && !_failed) const Center(child: CircularProgressIndicator()),
+            if (!_failed) _c.view,
+            // the lab's picture stands where the lab will be, so opening one is not a blank wait
+            if (!_failed) IgnorePointer(child: AnimatedOpacity(
+              opacity: _ready ? 0 : 1, duration: const Duration(milliseconds: 260),
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surface,
+                child: _ready ? const SizedBox.expand() : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Flexible(child: ConstrainedBox(constraints: const BoxConstraints(maxHeight: 420), child: Opacity(opacity: .55, child: LabPicture(widget.id)))),
+                  const LinearProgressIndicator(minHeight: 3),
+                ]),
+              ),
+            )),
             if (_failed) Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(_s.t('labNoStart'), textAlign: TextAlign.center),
               const SizedBox(height: 12),

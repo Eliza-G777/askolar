@@ -1,14 +1,59 @@
 /* A lab inside the app: the app has its own bar at the top, so the website's bar, the page around the lab and links to other pages go. */
 html, body.inapp { height: 100%; margin: 0; overscroll-behavior: none; }
-body.inapp { padding: 0; -webkit-tap-highlight-color: transparent; }
+body.inapp { padding: 0; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.inapp :is(input, textarea, .mathbox, table) { -webkit-user-select: text; user-select: text; }
 body.inapp .focusbar, body.inapp .subhead, body.inapp .askBtn, body.inapp .rsum, body.inapp .focusBtn, body.inapp .lreport { display: none !important; }
 body.inapp.labfocus .sims { padding-top: 8px; }
-body.inapp article.sim.staged.focused { inset: 0 0 0 auto; }
+body.inapp article.sim.staged.focused { inset: 0 0 0 auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 body.inapp .staged .fstage, body.inapp .staged .labpen { top: 0; }
-body.inapp .staged .labpen { height: calc(100dvh - 56px); }
-@media (max-width: 700px) {
-  body.inapp article.sim.staged.focused { inset: calc(56px + var(--fh)) 0 0 0; }
+body.inapp .staged .fstage { padding-top: 8px; }
+body.inapp .staged .labpen { height: calc(100dvh - 64px); }
+body.inapp .staged .fstage, body.inapp .staged .labpen { bottom: 64px; }
+
+/* the tools: a picture over a word, as phone apps have them */
+body.inapp .staged .labtools { height: 64px; gap: 0; padding: 4px 4px 2px; justify-content: space-around; overflow: hidden; }
+body.inapp .staged .labtools button { flex: 1 1 0; min-width: 48px; max-width: 104px; min-height: 52px; flex-direction: column; justify-content: center; gap: 4px; padding: 4px 3px; font-size: 12px; font-weight: 600; line-height: 1.1; white-space: normal; text-align: center; color: var(--mut); }
+body.inapp .staged .labtools button::before { display: block; width: 22px; height: 22px; }
+body.inapp .staged .labtools button[aria-pressed=true] { color: var(--ink); }
+body.inapp .staged .labtools button:active { background: color-mix(in srgb, var(--brand) 16%, transparent); }
+
+/* one part of the lab at a time */
+body.inapp .ftabs { gap: 2px; margin: 0 -18px 16px; padding: 8px 10px; border: 0; overflow-x: auto; scrollbar-width: none; }
+body.inapp .ftabs::-webkit-scrollbar { display: none; }
+body.inapp .ftabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 0; border-radius: 22px; }
+body.inapp .ftabs button[aria-selected=true] { background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--ink); }
+
+/* sliders made for a thumb: --p is how far along it is (host.js) */
+body.inapp input[type=range] { -webkit-appearance: none; appearance: none; height: 44px; margin: 0; background: none; touch-action: pan-y; }
+body.inapp input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--brand) var(--p, 50%), color-mix(in srgb, var(--mut) 28%, transparent) var(--p, 50%)); }
+body.inapp input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 3px solid var(--brand); border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(16, 24, 42, .3); }
+body.inapp input[type=range]:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px color-mix(in srgb, var(--brand) 20%, transparent); }
+body.inapp :is(.panel, .coach, .kbottom, .labproj) :is(.btn, .chips button, select, input:not([type=range], [type=checkbox], [type=radio], [type=color])) { min-height: 44px; }
+body.inapp :is(select, input:not([type=range], [type=checkbox], [type=radio]), textarea) { font-size: 16px; }   /* smaller letters make an iPhone zoom in */
+body.inapp input:is([type=checkbox], [type=radio]) { width: 24px; height: 24px; }
+
+.dragbar { display: none; }
+@media (max-width: 820px) and (orientation: portrait) {
+  body.inapp.labfocus { --fh: var(--fhu, 52vh); --fh: var(--fhu, 52dvh); }
+  body.inapp.labpic { --fh: calc(100vh - 80px); --fh: calc(100dvh - 80px); }
+  body.inapp .staged .fstage, body.inapp .staged .labpen { height: var(--fh); bottom: auto; }
+  /* the edge between the picture and the rest: pull it to give either one more room */
+  .dragbar { display: grid; place-items: center; position: fixed; z-index: 5; left: 0; right: 0; top: var(--fh); height: 20px; margin: 0; padding: 0; border: 0; background: var(--panel); border-top: 1px solid var(--line2); border-radius: 0; touch-action: none; cursor: row-resize; }
+  .dragbar::before { content: ""; position: absolute; inset: -10px 0 -8px; }
+  .dragbar i { width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--mut) 55%, transparent); }
+  .dragbar:active i, .dragbar:focus-visible i { width: 56px; background: var(--brand); }
+  body.inapp .staged .labtools { top: calc(var(--fh) + 20px); height: 60px; border-top: 0; }
+  body.inapp article.sim.staged.focused { inset: calc(80px + var(--fh)) 0 0 0; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   body.inapp.labpic article.sim.staged.focused { inset: 60vh 0 0 0; }
-  body.inapp .staged .labpen { height: var(--fh); }
-  body.inapp .staged .labtools { top: var(--fh); }
+  body.inapp.labpic .dragbar { visibility: hidden; }
+}
+/* a phone on its side: the picture beside the controls, both the whole height */
+@media (max-height: 480px) and (orientation: landscape) {
+  body.inapp.labfocus { --fw: clamp(280px, 40vw, 380px); }
+  body.inapp.labpic { --fw: 0px; }
+  body.inapp .staged .labtools { height: 52px; }
+  body.inapp .staged .labtools button { min-height: 44px; gap: 2px; font-size: 11px; }
+  body.inapp .staged .labtools button::before { width: 18px; height: 18px; }
+  body.inapp .staged .fstage, body.inapp .staged .labpen { bottom: 52px; }
+  body.inapp .staged .labpen { height: calc(100dvh - 52px); }
 }
