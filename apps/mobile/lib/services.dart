@@ -377,7 +377,7 @@ class LiveSchoolWork implements SchoolWorkSource {
   @override
   Future<ExamResult> submitExam(String examId, Map<String, int> answers, DateTime started) async {
     try {
-      final r = await Supabase.instance.client.rpc('submit_exam', params: {'p_exam': examId, 'p_answers': answers, 'p_started': started.toUtc().toIso8601String()});
+      final r = await Supabase.instance.client.rpc('submit_exam', params: {'p_exam': examId, 'p_answers': answers, 'p_started': started.toUtc().toIso8601String()}).timeout(_patience);
       return ExamResult.fromJson(Map<String, dynamic>.from(r as Map));
     } on PostgrestException catch (e) {
       throw ActionFailure(e.message);

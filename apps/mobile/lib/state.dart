@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config.dart';
 import 'i18n.dart';
+import 'kept_exam.dart';
 import 'lab_pack.dart';
 import 'lesson_shelf.dart';
 import 'models.dart';
@@ -29,6 +30,8 @@ class AppState extends ChangeNotifier {
   final SharedPreferences _prefs;
   /// What was written without a network and waits to be sent, for the person using the app only.
   late final Outbox outbox = Outbox(_prefs, owner: () => user ?? (AppConfig.live ? null : demoVisitor));
+  /// Exam answers not handed in yet, for the person using the app only.
+  late final ExamKeeper exams = ExamKeeper(_prefs, owner: () => user ?? (AppConfig.live ? null : demoVisitor));
   /// Notification settings, the saved language and "open on my computer". Connected: the person's own account. Not connected: labelled samples.
   late AccountTools tools = AppConfig.live ? LiveAccountTools() : DemoAccountTools();
   /// The "Next up" list on Home: the person's own when connected, labelled samples when not.

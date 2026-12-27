@@ -60,11 +60,12 @@ STEM.pages.push({
     const { exam: e, questions: qs, attempts_used } = paper, S = subj(e.subject_id);
     const left = e.max_attempts === 0 ? Infinity : e.max_attempts - attempts_used;
     const total = qs.reduce((t, q) => t + (q.points || 0), 0);
-    if (left <= 0) { wrap.innerHTML = `<h2>${E(e.title)}</h2><p>You have used all your attempts for this exam.</p><a class="btn" href="#exams">Back to exams</a>`; return; }
     // answers not sent yet are kept on this device, for this person only: closing the page or losing the connection costs nothing, and the clock goes on
     const kept = STEM.kept('exam:' + id); let saved = kept.get() || {};
     const over = saved.started && e.time_limit && Date.now() > new Date(saved.started).getTime() + e.time_limit * 60000;
-    if (over && !Object.keys(saved.answers || {}).length) { kept.clear(); saved = {}; }
+    // it did arrive, only the reply was lost; or nothing was answered in time
+    if (saved.started && (attempts_used > (saved.used || 0) || (over && !Object.keys(saved.answers || {}).length))) { kept.clear(); saved = {}; }
+    if (left <= 0) { wrap.innerHTML = `<h2>${E(e.title)}</h2><p>You have used all your attempts for this exam.</p><a class="btn" href="#exams">Back to exams</a>`; return; }
     wrap.innerHTML = `<div class="card examintro" style="--c:${S.color}"><small>${E(S.name)}</small><h2>${E(e.title)}</h2><p>${E(e.description || '')}</p>
       <div class="stats four"><div class="stat"><small>Questions</small><b>${qs.length}</b></div><div class="stat"><small>Marks</small><b>${total}</b></div><div class="stat"><small>Time</small><b>${e.time_limit ? e.time_limit + ' min' : 'No limit'}</b></div><div class="stat"><small>Pass mark</small><b>${e.pass_mark}%</b></div></div>
       <p class="note">${e.max_attempts === 0 ? 'Practice exam: unlimited attempts.' : `Attempts left: ${left}.`} ${e.time_limit ? 'The exam submits itself when time runs out.' : ''}</p>
@@ -75,7 +76,7 @@ STEM.pages.push({
 
     function start() {
       const started = saved.started || new Date().toISOString(), answers = saved.answers || {};
-      const save = () => kept.set({ started, answers }), end = e.time_limit ? new Date(started).getTime() + e.time_limit * 60000 : Infinity;
+      const save = () => kept.set({ started, answers, used: attempts_used }), end = e.time_limit ? new Date(started).getTime() + e.time_limit * 60000 : Infinity;
       save();
       wrap.innerHTML = `<div class="examtop"><b>${E(e.title)}</b><span class="answered"></span><span class="clock"></span></div>
         <ol class="paper">${qs.map((q, i) => `<li data-q="${E(q.id)}"><p class="qtext">${E(q.question)} <small class="muted">(${q.points} mark${q.points === 1 ? '' : 's'})</small></p>
@@ -84,12 +85,15 @@ STEM.pages.push({
       const upd = () => { const n = Object.keys(answers).length; wrap.querySelector('.answered').textContent = `${n} of ${qs.length} answered`; };
       wrap.querySelectorAll('.paper li').forEach(li => li.querySelectorAll('input').forEach(inp => inp.onchange = () => { answers[li.dataset.q] = +inp.value; save(); upd(); }));
       upd();
-      let done = false;
+      let done = false, unsure = false;
       const submit = async () => {
         if (done) return; done = true; clearInterval(timerId);
         wrap.querySelector('.submit').disabled = true; wrap.querySelector('.submit').textContent = 'Marking…';
-        try { const res = await store().submitExam(id, answers, started); kept.clear(); showResult(res); }
-        catch (x) { done = false; wrap.querySelector('.submit').disabled = false; wrap.querySelector('.submit').textContent = 'Submit exam'; const gone = offlineErr(x);
+        try {
+          // the last send had no reply: ask first whether it arrived, so that no second attempt is used
+          if (unsure && (await store().getPaper(id)).attempts_used > attempts_used) { kept.clear(); ui.toast('Your answers were received.'); location.hash = 'exams'; return; }
+          const res = await store().submitExam(id, answers, started); kept.clear(); showResult(res); }
+        catch (x) { done = false; wrap.querySelector('.submit').disabled = false; wrap.querySelector('.submit').textContent = 'Submit exam'; const gone = offlineErr(x); unsure = unsure || gone; if (!wrap.isConnected) return;
           if (Date.now() >= end) { wrap.querySelectorAll('.paper input').forEach(i => { i.disabled = true; }); if (gone) timerId = setInterval(() => { if (navigator.onLine) submit(); }, 15000); } else if (e.time_limit) timerId = setInterval(tick, 1000);
           ui.toast(gone ? 'No connection. Your answers are kept on this device and will not be lost.' : ui.err(x), 'bad'); }
       };

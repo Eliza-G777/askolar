@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
+import '../kept_exam.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
@@ -83,9 +84,19 @@ class _ExamPageState extends State<ExamPage> {
   int _left = 0;
   String? _error;
   bool _timeUp = false;
+  /// The last hand-in got no reply: it may have arrived all the same.
+  bool _unsure = false;
+  KeptExam? _kept;
 
   AppState get s => widget.state;
   ExamInfo get _info => _paper?.exam ?? widget.exam;
+
+  @override
+  void initState() {
+    super.initState();
+    final k = s.exams.read(widget.exam.id);
+    if (k != null && !(k.answers.isEmpty && k.over(widget.exam.minutes))) _kept = k;   // nothing answered in time: a fresh start
+  }
 
   @override
   void dispose() {
@@ -98,16 +109,18 @@ class _ExamPageState extends State<ExamPage> {
     try {
       final p = await widget.source.examPaper(widget.exam.id);
       if (!mounted) return;
-      _started = DateTime.now();
-      _left = p.exam.minutes * 60;
-      setState(() { _paper = p; _answers.clear(); _i = 0; _phase = _Phase.taking; });
-      if (p.exam.minutes > 0) {
-        _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-          if (!mounted) return;
-          setState(() => _left = (p.exam.minutes * 60 - DateTime.now().difference(_started).inSeconds).clamp(0, 1 << 30));
-          if (_left <= 0) { _timer?.cancel(); _timeUp = true; _submit(); }
-        });
-      }
+      final kept = _kept;
+      if (kept != null && p.attemptsUsed > kept.used) { await _received(); return; }   // it did arrive; only the reply was lost
+      _started = kept?.started ?? DateTime.now();
+      _unsure = false;
+      final ids = {for (final q in p.questions) q.id};
+      setState(() {
+        _paper = p; _i = 0; _phase = _Phase.taking;
+        _answers..clear()..addAll({for (final a in (kept?.answers ?? const <String, int>{}).entries) if (ids.contains(a.key)) a.key: a.value});
+        _left = _secondsLeft();
+      });
+      await _keep();
+      if (mounted) _runClock();
     } on ActionFailure catch (e) {
       if (mounted) setState(() { _phase = _Phase.intro; _error = e.message; });
     } catch (_) {
@@ -115,21 +128,57 @@ class _ExamPageState extends State<ExamPage> {
     }
   }
 
+  int _secondsLeft() => (_info.minutes * 60 - DateTime.now().difference(_started).inSeconds).clamp(0, 1 << 30);
+
+  Future<void> _keep() => s.exams.keep(widget.exam.id, KeptExam(started: _started, answers: Map.of(_answers), used: _paper!.attemptsUsed));
+
+  void _runClock() {
+    _timer?.cancel();
+    if (_info.minutes == 0) return;
+    void tick() {
+      if (!mounted) return;
+      setState(() => _left = _secondsLeft());
+      if (_left <= 0) { _timer?.cancel(); _timeUp = true; _submit(); }
+    }
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+    if (_secondsLeft() <= 0) tick();
+  }
+
+  /// The answers were already in: say so and go back to the list.
+  Future<void> _received() async {
+    await s.exams.drop(widget.exam.id);
+    if (!mounted) return;
+    widget.onFinished();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('examReceived'))));
+    Navigator.of(context).pop();
+  }
+
   Future<void> _submit() async {
     if (_phase != _Phase.taking) return;
     _timer?.cancel();
-    setState(() => _phase = _Phase.submitting);
+    setState(() { _phase = _Phase.submitting; _error = null; });
     try {
+      // the last one got no reply: ask first whether it arrived, so that no second attempt is used
+      if (_unsure && (await widget.source.examPaper(widget.exam.id)).attemptsUsed > _paper!.attemptsUsed) { await _received(); return; }
       final r = await widget.source.submitExam(widget.exam.id, Map.of(_answers), _started);
+      await s.exams.drop(widget.exam.id);
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       setState(() { _result = r; _phase = _Phase.result; });
       widget.onFinished();
     } on ActionFailure catch (e) {
-      if (mounted) setState(() { _phase = _Phase.taking; _error = e.message; });
+      _notSent(e.message);
     } catch (_) {
-      if (mounted) setState(() { _phase = _Phase.taking; _error = s.t('loadError'); });
+      _unsure = true;
+      _notSent(s.t('examNotSent'));
     }
+  }
+
+  /// Not handed in: the answers stay, and so does the clock.
+  void _notSent(String why) {
+    if (!mounted) return;
+    setState(() { _phase = _Phase.taking; _error = why; });
+    if (!_timeUp) _runClock();
   }
 
   Future<void> _confirmSubmit() async {
@@ -203,6 +252,7 @@ class _ExamPageState extends State<ExamPage> {
 
   Widget _intro(BuildContext context) {
     final cs = Theme.of(context).colorScheme, e = widget.exam;
+    final over = _kept != null && _kept!.over(e.minutes);
     final tries = e.unlimited ? s.t('examUnlimited') : e.canStart ? '${e.attemptsLeft}' : s.t('examNoTries');
     Widget fact(IconData i, String k, String v) => Expanded(child: Column(children: [
           Icon(i, color: cs.primary), const SizedBox(height: 4),
@@ -220,8 +270,9 @@ class _ExamPageState extends State<ExamPage> {
       ]))),
       if (e.bestPercent != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text('${s.t('examBest')}: ${e.bestPercent!.round()}%', style: TextStyle(fontWeight: FontWeight.w700, color: percentColor(cs, e.bestPercent!)))),
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: cs.error))),
+      if (_kept != null) Padding(padding: const EdgeInsets.only(top: 14), child: InfoBox(title: s.t(over ? 'examOverKept' : 'examStillHere'), icon: Icons.save_outlined, child: const SizedBox.shrink())),
       const SizedBox(height: 18),
-      FilledButton.icon(onPressed: e.canStart ? _start : null, icon: const Icon(Icons.play_arrow), label: Text(s.t('examStart'))),
+      FilledButton.icon(onPressed: e.canStart ? _start : null, icon: const Icon(Icons.play_arrow), label: Text(s.t(_kept == null ? 'examStart' : over ? 'examHandKept' : 'examContinue'))),
     ]);
   }
 
@@ -242,7 +293,7 @@ class _ExamPageState extends State<ExamPage> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: picked == o ? cs.primary : Colors.transparent, width: 1.6)),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
-              onTap: () { HapticFeedback.selectionClick(); setState(() => _answers[q.id] = o); },
+              onTap: _timeUp ? null : () { HapticFeedback.selectionClick(); setState(() => _answers[q.id] = o); _keep(); },
               child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
                 Container(width: 28, height: 28, alignment: Alignment.center, decoration: BoxDecoration(shape: BoxShape.circle, color: picked == o ? cs.primary : cs.surface, border: Border.all(color: picked == o ? cs.primary : cs.outline)),
                     child: Text(String.fromCharCode(65 + o), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: picked == o ? cs.onPrimary : cs.onSurface))),
@@ -257,7 +308,7 @@ class _ExamPageState extends State<ExamPage> {
       Padding(padding: const EdgeInsets.fromLTRB(18, 6, 18, 14), child: Row(children: [
         Expanded(child: OutlinedButton(onPressed: _i == 0 ? null : () => setState(() => _i--), child: Text(s.t('examPrev')))),
         const SizedBox(width: 12),
-        Expanded(flex: 2, child: last ? FilledButton(onPressed: _confirmSubmit, child: Text(s.t('examSubmit'))) : FilledButton(onPressed: () => setState(() => _i++), child: Text(s.t('examNext')))),
+        Expanded(flex: 2, child: last || _timeUp ? FilledButton(onPressed: _timeUp ? _submit : _confirmSubmit, child: Text(s.t('examSubmit'))) : FilledButton(onPressed: () => setState(() => _i++), child: Text(s.t('examNext')))),
       ])),
     ]);
   }

@@ -40,6 +40,15 @@ async def main():
         await pg.wait_for_function("() => !document.querySelector('.paper input:enabled') && !document.querySelector('.submit')")
         check(await pg.evaluate("() => !Object.keys(localStorage).some(k => k.includes('exam:'))"), 'once marked, nothing is left on the device')
         n = await pg.evaluate("async id => (await STEM.store.myAttempts()).filter(a => a.exam_id === id).length", ids[0]); check(n == 1, f'it counts as one attempt ({n})')
+        # the hand-in arrives but its reply is lost: sending again must not use a second attempt
+        await login(pg, 'demo.yared'); await intro(); await pg.click('.go'); await pg.locator('.paper li').nth(0).locator('.opt').nth(1).click()
+        await pg.evaluate("() => { const s = STEM.store, real = s.submitExam; s.submitExam = async (...a) => { await real(...a); throw new TypeError('Failed to fetch'); }; }")
+        for _ in range(2):
+            await pg.click('.submit'); await pg.wait_for_timeout(400)
+            if await ask.count(): await ask.last.click()
+            await pg.wait_for_timeout(700)
+        n = await pg.evaluate("async id => (await STEM.store.myAttempts()).filter(a => a.exam_id === id).length", ids[0]); check(n == 1, f'a lost reply never costs a second attempt ({n})')
+        check(await pg.evaluate('location.hash') == '#exams' and await pg.evaluate("() => !Object.keys(localStorage).some(k => k.includes('exam:'))"), 'and the student is back at the list, with nothing left behind')
         check(not errs, f'no errors {errs}'); await b.close()
     print('FAIL' if fails else 'all passed'); raise SystemExit(bool(fails))
 asyncio.run(main())

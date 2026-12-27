@@ -541,7 +541,9 @@ const W = [
 ['Your time is up. Your answers were kept: hand them in now.', 'ጊዜዎ አልቋል። መልሶችዎ ተቀምጠዋል፤ አሁን ያስረክቡ።', 'Yeroon keessan dhumeera. Deebiin keessan olkaaʼameera: amma galchaa.'],
 ['Hand in my answers', 'መልሶቼን አስረክብ', 'Deebii koo galchi'],
 ['No connection. Your answers are kept on this device and will not be lost.', 'ግንኙነት የለም። መልሶችዎ በዚህ መሣሪያ ላይ ተቀምጠዋል፤ አይጠፉም።', 'Walqunnamtiin hin jiru. Deebiin keessan meeshaa kana irratti olkaaʼameera, hin badu.'],
-['Your answers are kept on this device. Try again.', 'መልሶችዎ በዚህ መሣሪያ ላይ ተቀምጠዋል። እንደገና ይሞክሩ።', 'Deebiin keessan meeshaa kana irratti olkaaʼameera. Irra deebiʼaa yaalaa.']
+['Your answers are kept on this device. Try again.', 'መልሶችዎ በዚህ መሣሪያ ላይ ተቀምጠዋል። እንደገና ይሞክሩ።', 'Deebiin keessan meeshaa kana irratti olkaaʼameera. Irra deebiʼaa yaalaa.'],
+// tutors, school, library and challenges, public pages
+['Your answers were received.', 'መልሶችዎ ደርሰዋል።', 'Deebiin keessan nu gaʼeera.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [
