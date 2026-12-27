@@ -1,4 +1,5 @@
 import 'dart:async' show TimeoutException;
+import 'dart:convert' show JsonEncoder;
 import 'dart:io' show IOException;
 import 'dart:typed_data';
 
@@ -58,13 +59,18 @@ class DemoAuth implements AuthService {
     return null;
   }
 
+  /// Accounts made on the sample sign-up page, until the preview is closed.
+  final _made = <String, (Profile, String)>{};
+  bool knows(String username) => find(username) != null || _made.containsKey(username);
+  void add(Profile p, String password) => _made[p.username] = (p, password);
+
   final SharedPreferences _prefs;
   @override
-  Profile? get current => find(_prefs.getString('demoUser') ?? '');   // a reload of the page keeps you in
+  Profile? get current => _made[_prefs.getString('demoUser')]?.$1 ?? find(_prefs.getString('demoUser') ?? '');   // a reload of the page keeps you in
   @override
   Future<Profile> signIn(String username, String password) async {
-    final p = find(username);
-    if (p == null || password != DemoAuth.password) throw const AuthFailure(AuthProblem.wrongLogin);
+    final made = _made[username.trim().toLowerCase()], p = made?.$1 ?? find(username);
+    if (p == null || password != (made?.$2 ?? DemoAuth.password)) throw const AuthFailure(AuthProblem.wrongLogin);
     await _prefs.setString('demoUser', p.username);
     return p;
   }
@@ -785,9 +791,21 @@ abstract class AccountTools {
   /// Asks the Askolar team to delete the account. Nothing is deleted at once; the team does it by hand.
   Future<void> askDeletion(Profile who, String note);
   Future<void> cancelDeletion(Profile who);
+  /// Everything the database holds about this person, as readable text for a file.
+  Future<String> myData(Profile who);
 }
 
 class LiveAccountTools implements AccountTools {
+  @override
+  Future<String> myData(Profile who) async {
+    try {
+      return const JsonEncoder.withIndent('  ').convert(await Supabase.instance.client.rpc('my_data'));
+    } on PostgrestException catch (e) {
+      if (_busy(e)) rethrow;
+      throw ActionFailure(e.message);
+    }
+  }
+
   @override
   bool get isDemo => false;
 
@@ -880,6 +898,8 @@ class DemoAccountTools implements AccountTools {
   Future<void> askDeletion(Profile who, String note) async { _asked.putIfAbsent(who.id, DateTime.now); }
   @override
   Future<void> cancelDeletion(Profile who) async { _asked.remove(who.id); }
+  @override
+  Future<String> myData(Profile who) async => const JsonEncoder.withIndent('  ').convert({'about_this_file': 'Sample account: nothing is kept about it.', 'profile': {'username': who.username, 'full_name': who.fullName, 'role': who.role}});
 }
 
 abstract class NoticeSource {
@@ -2065,6 +2085,10 @@ abstract class TutorSource {
   Future<void> answerPayment(Profile who, String paymentId, bool received);
   /// A tutor: the fee of a cancelled session was given back.
   Future<void> givenBack(Profile who, String paymentId);
+  /// The finished requests this person has already reviewed.
+  Future<Set<String>> reviewed(Profile who);
+  /// One review for a finished request: 1 to 5 stars and a few words for other families.
+  Future<void> review(Profile who, TutorRequest r, int stars, String comment);
 }
 
 class LiveTutors implements TutorSource {
@@ -2192,6 +2216,11 @@ class LiveTutors implements TutorSource {
       _say(() async => _c.rpc('answer_manual_payment', params: {'p_payment': paymentId, 'p_received': received}));
   @override
   Future<void> givenBack(Profile who, String paymentId) => _say(() async => _c.rpc('refund_payment', params: {'p_payment': paymentId, 'p_reason': 'Given back by the tutor'}));
+  @override
+  Future<Set<String>> reviewed(Profile who) => _say(() async => {for (final r in await _c.from('tutor_reviews').select('request_id').eq('author_id', who.id).limit(500)) '${r['request_id']}'});
+  @override
+  Future<void> review(Profile who, TutorRequest r, int stars, String comment) =>
+      _say(() async => await _c.from('tutor_reviews').insert({'request_id': r.id, 'tutor_id': r.tutorId, 'stars': stars, 'comment': comment.trim()}));
 }
 
 /// Labelled sample tutors and requests, kept in memory only, for the app when it is not connected. It follows the same rules as the database.
@@ -2262,6 +2291,15 @@ class DemoTutors implements TutorSource {
       ..._requests,
     ];
     return status;
+  }
+
+  final _reviews = <String, int>{};
+  @override
+  Future<Set<String>> reviewed(Profile who) async => _reviews.keys.toSet();
+  @override
+  Future<void> review(Profile who, TutorRequest r, int stars, String comment) async {
+    if (r.status != 'completed' || _reviews.containsKey(r.id)) throw const ActionFailure('You already reviewed these sessions');
+    _reviews[r.id] = stars;
   }
 
   void _set(String id, String status) => _requests = [for (final r in _requests) r.id == id ? r.copyWith(status: status) : r];

@@ -58,6 +58,27 @@ class ClubPost {
       pinned: pinned, locked: locked, hidden: hidden, createdAt: createdAt, author: author, byStaff: byStaff, mine: mine, likes: likes + (on ? 1 : -1), liked: on, replies: replies, access: access);
 }
 
+/// What someone writes in a club. Announcements and events are for its leaders, and only those two can be shown to visitors.
+class PostDraft {
+  const PostDraft({required this.kind, this.title = '', this.body = '', this.startsAt, this.endsAt, this.place = '', this.public = false});
+  final String kind, title, body, place;
+  final DateTime? startsAt, endsAt;
+  final bool public;
+
+  static const kinds = ['question', 'post', 'announcement', 'event'];
+  static bool forLeaders(String kind) => kind == 'announcement' || kind == 'event';
+
+  /// The key of what is still missing, or null.
+  String? get problem => title.trim().isEmpty && body.trim().isEmpty
+      ? 'exNeedText'
+      : kind != 'event' ? null : title.trim().isEmpty ? 'exNeedTitle' : startsAt == null ? 'exNeedWhen' : endsAt != null && endsAt!.isBefore(startsAt!) ? 'exEndsFirst' : null;
+
+  Map<String, Object?> get row => {
+        'kind': kind, 'title': title.trim(), 'body': body.trim(), 'place': kind == 'event' ? place.trim() : '',
+        'starts_at': kind == 'event' ? startsAt?.toUtc().toIso8601String() : null, 'ends_at': kind == 'event' ? endsAt?.toUtc().toIso8601String() : null, 'is_public': public && forLeaders(kind),
+      };
+}
+
 /// An answer to a post or a story.
 class Reply {
   const Reply({required this.id, required this.body, required this.author, this.at, this.byStaff = false, this.mine = false, this.hidden = false});
@@ -121,6 +142,9 @@ abstract class ExploreSource {
   Future<void> like(String postId, bool on);
   Future<void> reply(String postId, String body);
   Future<void> removeReply(String id);
+  Future<void> write(String clubId, PostDraft post);
+  /// My own post, or any post of a club I lead.
+  Future<void> removePost(String id);
 
   Future<List<Story>> stories();
   Future<Story?> story(String id);
@@ -204,6 +228,13 @@ class LiveExplore implements ExploreSource {
   @override
   Future<void> like(String postId, bool on) => _like('community_likes', postId, on);
   @override
+  Future<void> write(String clubId, PostDraft post) => _try(() async => await _c.from('community_posts').insert({...post.row, 'community_id': clubId}));
+  @override
+  Future<void> removePost(String id) => _try(() async {
+        // the database removes nothing, without complaint, for someone who may not
+        if ((await _c.from('community_posts').delete().eq('id', id).select('id')).isEmpty) throw const ActionFailure('Not allowed');
+      });
+  @override
   Future<void> reply(String postId, String body) => _try(() async => await _c.from('community_comments').insert({'post_id': postId, 'body': body.trim()}));
   @override
   Future<void> removeReply(String id) => _try(() async => await _c.from('community_comments').delete().eq('id', id));
@@ -277,7 +308,29 @@ class DemoExplore implements ExploreSource {
   ClubPost _seen(ClubPost p) {
     final c = [_robotics, _science].firstWhere((x) => x.id == p.clubId), on = _liked.contains('${who()?.id} ${p.id}');
     return ClubPost(id: p.id, kind: p.kind, clubId: p.clubId, club: p.club, slug: p.slug, title: p.title, body: p.body, startsAt: p.startsAt, endsAt: p.endsAt, place: p.place, pinned: p.pinned, createdAt: p.createdAt,
-        author: p.author, byStaff: p.byStaff, likes: p.likes + (on ? 1 : 0), liked: on, replies: _access(c) >= 2 ? (_said[p.id]?.length ?? 0) : 0, access: _access(c));
+        author: p.author, byStaff: p.byStaff, mine: _wrote[p.id] == who()?.id && who() != null, likes: p.likes + (on ? 1 : 0), liked: on, replies: _access(c) >= 2 ? (_said[p.id]?.length ?? 0) : 0, access: _access(c));
+  }
+
+  final _wrote = <String, String>{};   // post id -> who wrote it here
+  static final _contact = RegExp(r'[\w.+-]+@[\w-]+\.\w+|(?:\+?\d[\s-]?){9,}');
+
+  @override
+  Future<void> write(String clubId, PostDraft post) async {
+    final p = _need(), c = [_robotics, _science].firstWhere((x) => x.id == clubId), a = _access(c);
+    if (a < 2) throw const ActionFailure('Join the club to post in it');
+    if (a < 3 && PostDraft.forLeaders(post.kind)) throw const ActionFailure('Only the club\'s leaders can post announcements and events');
+    if (_contact.hasMatch('${post.title} ${post.body} ${post.place}')) throw const ActionFailure('Please do not share phone numbers or email addresses here');
+    final id = 'wrote-${_wrote.length}';
+    _wrote[id] = p.id;
+    _posts.add(ClubPost(id: id, kind: post.kind, clubId: c.id, club: c.name, slug: c.slug, title: post.title.trim(), body: post.body.trim(), startsAt: post.startsAt, endsAt: post.endsAt, place: post.place.trim(), createdAt: DateTime.now(),
+        author: p.fullName, byStaff: p.role == 'teacher'));
+  }
+
+  @override
+  Future<void> removePost(String id) async {
+    final p = (await post(id)) ?? (throw const ActionFailure('Not allowed'));
+    if (!p.mine && p.access < 3) throw const ActionFailure('Not allowed');
+    _posts.removeWhere((x) => x.id == id);
   }
 
   bool _reads(ClubPost p) => p.access >= 2 || (p.access == 1 && const {'announcement', 'event'}.contains(p.kind));

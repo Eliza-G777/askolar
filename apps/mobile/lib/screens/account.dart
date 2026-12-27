@@ -9,6 +9,7 @@ import '../i18n.dart';
 import '../models.dart';
 import '../services.dart';
 import '../state.dart';
+import 'parts.dart' show failText, toast;
 import 'notify_settings.dart';
 import 'preferences.dart';
 import 'waiting.dart';
@@ -125,6 +126,22 @@ class _PrivacyCardState extends State<_PrivacyCard> {
 
   Future<void> _load() => _run(() async {});
 
+  bool _making = false;
+  /// Everything Askolar holds about this person, handed to the phone's own "save or send" sheet. The app keeps no copy.
+  Future<void> _download(BuildContext row) async {
+    final s = widget.state, who = widget.user!, box = row.findRenderObject();
+    setState(() => _making = true);
+    try {
+      final text = await s.tools.myData(who);
+      await s.sharer.shareText(text, name: 'askolar-${who.username}.json', type: 'application/json',
+          origin: box is RenderBox && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : null);
+    } catch (e) {
+      if (mounted) toast(context, failText(s, e));
+    } finally {
+      if (mounted) setState(() => _making = false);
+    }
+  }
+
   /// Does [action], then reads again whether the request is open. A failure is shown in the card.
   Future<void> _run(Future<void> Function() action) async {
     final who = widget.user!;
@@ -172,15 +189,16 @@ class _PrivacyCardState extends State<_PrivacyCard> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => widget.openSite!('#privacy', t('privacyPage')),
           ),
-        // the file itself is made by the website, where account settings has the button
-        if (widget.openSite != null && widget.user != null)
-          ListTile(
-            key: const Key('download-data'),
-            leading: const Icon(Icons.download_outlined),
-            title: Text(t('downloadData')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => widget.openSite!('#my/home/settings', t('downloadData')),
-          ),
+        if (widget.user != null)
+          Builder(builder: (row) => ListTile(
+                key: const Key('download-data'),
+                leading: const Icon(Icons.download_outlined),
+                title: Text(t('downloadData')),
+                subtitle: _making ? Text(t('dataMaking')) : null,
+                trailing: _making ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+                enabled: !_making,
+                onTap: () => _download(row),
+              )),
         if (widget.user != null && asked == null)
           ListTile(key: const Key('ask-delete'), leading: const Icon(Icons.delete_outline), title: Text(t('askDelete')), enabled: !_busy, onTap: _ask),
         if (widget.user != null && asked != null)

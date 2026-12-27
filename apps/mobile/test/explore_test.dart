@@ -136,14 +136,73 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('club-robotics-club')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('club-write')));
-    expect(web, ['#community/robotics-club']);
+    await t.ensureVisible(find.byKey(const Key('club-leave')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('club-leave')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('sure')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('club-join')), findsOneWidget);
     expect(find.text('My line follower stops on corners'), findsNothing, reason: 'questions are for members');
+  });
+
+  test('what a post still needs, and what is sent', () {
+    final at = DateTime(2027, 3, 1, 15);
+    expect(const PostDraft(kind: 'question').problem, 'exNeedText');
+    expect(const PostDraft(kind: 'question', body: 'Why?').problem, isNull);
+    expect(const PostDraft(kind: 'event', body: 'Come').problem, 'exNeedTitle');
+    expect(const PostDraft(kind: 'event', title: 'Fair').problem, 'exNeedWhen');
+    expect(PostDraft(kind: 'event', title: 'Fair', startsAt: at, endsAt: at.subtract(const Duration(hours: 1))).problem, 'exEndsFirst');
+    expect(PostDraft(kind: 'event', title: 'Fair', startsAt: at).problem, isNull);
+    // only an announcement or an event can be shown to everybody, and only an event has a time and a place
+    final q = PostDraft(kind: 'question', body: ' Why? ', startsAt: at, place: 'Hall', public: true).row;
+    expect((q['is_public'], q['starts_at'], q['place'], q['body']), (false, null, '', 'Why?'));
+    expect(PostDraft(kind: 'event', title: 'Fair', startsAt: at, public: true).row, containsPair('is_public', true));
+  });
+
+  testWidgets('a member writes a question in their club and deletes it again; announcements are the leaders\'', (t) async {
+    await open(t);
+    await t.tap(find.byKey(const Key('explore-clubs')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('club-robotics-club')));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('club-write')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('club-write')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('write-question')), findsOneWidget);
+    for (final k in ['write-announcement', 'write-event']) { expect(find.byKey(Key(k)), findsNothing, reason: k); }
+    Future<void> send() async {
+      await t.ensureVisible(find.byKey(const Key('write-send')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('write-send')));
+      await t.pumpAndSettle();
+    }
+    await send();
+    expect(find.text('Write something first.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('write-title')), 'Which motor?');
+    await t.enterText(find.byKey(const Key('write-body')), 'Call me on 0911 223 344');
+    await send();
+    expect(find.textContaining('phone numbers'), findsWidgets);
+    expect(find.byKey(const Key('write-error')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('write-body')), 'The small one or the big one?');
+    await send();
+    expect(web, isEmpty);
+    await t.scrollUntilVisible(find.text('Which motor?'), 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Which motor?'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('post-remove')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('post-remove')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await t.pumpAndSettle();
+    expect(find.text('Which motor?'), findsNothing);
+    // somebody else's post has no such button
+    await t.scrollUntilVisible(find.text('My line follower stops on corners'), 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('My line follower stops on corners'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('post-remove')), findsNothing);
   });
 
   testWidgets('something wrong is reported to the teachers', (t) async {

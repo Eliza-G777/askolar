@@ -42,6 +42,8 @@ import 'search.dart';
 import 'teacher.dart';
 import 'waiting.dart';
 import 'tutor_courses.dart';
+import '../sign_up.dart';
+import 'sign_up.dart';
 import 'tutors.dart';
 import 'site_tab.dart';
 
@@ -304,7 +306,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest('courses', course: c); });
     },
     openTutor: (u) => _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: u, onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses)),
-    openSite: _openPage, onSignIn: () => _goKey('account'), rules: () => _tutorSource.familyRules(),
+    // a tutor's own course is run from the app's list of the courses they teach
+    openSite: (r, t) => r.startsWith('#course-') && widget.state.user?.role == 'tutor' ? _openTeaching() : _openPage(r, t), onSignIn: () => _goKey('account'), rules: () => _tutorSource.familyRules(),
   );
   void _openTeaching() => _pushTutors(TeachingCoursesPage(state: widget.state, market: _market, openSite: _openPage));
 
@@ -340,6 +343,16 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   void _openCourses(String? tutor) => _pushTutors(TutorCoursesPage(state: widget.state, market: _market, doors: _courseDoors, tutor: tutor));
   void _openPlaces() => _pushTutors(CoursePlacesPage(state: widget.state, market: _market, doors: _courseDoors));
 
+  /// A new account. Somebody who has one already goes to it instead.
+  void _openSignUp({String kind = '', String school = ''}) {
+    final s = widget.state, auth = s.auth;
+    if (s.user != null) { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); return; }
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignUpPage(
+        state: s, service: auth is DemoAuth ? DemoSignUp(auth) : LiveSignUp(), schools: schoolDirectory(), kind: kind, school: school, openSite: _openPage,
+        onDone: () { Navigator.of(context).popUntil((r) => r.isFirst); _go(0); })));
+  }
+
   /// Search: what a result opens goes through the same door as every other link.
   void _openSearch() {
     HapticFeedback.selectionClick();
@@ -355,6 +368,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
 
   /// A product page of the website, full screen with its own Back button (Tutors, Compete, Schools, Explore).
   void _openPage(String route, String title) {
+    // these two are the app's own, whoever asks for them
+    if (route.startsWith('#signup') || route == '#my/home/family') return _openLink(route, title);
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
   }
@@ -371,6 +386,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     switch (l.app) {
       case 'home': toRoot(); _go(0);
       case 'labs': toRoot(); _goKey('labs');
+      case 'learn' when widget.state.user?.role == 'student' && RegExp(r'^my/(home/)?family').hasMatch(l.route):
+        // on a student's own account this page is the code that links a parent
+        showCodeFor(context, _school, widget.state.user!.id, widget.state.user!.fullName);
       case 'learn':
         toRoot();
         // A parent's or a teacher's own place stands where Learn would be.
@@ -392,6 +410,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         }
       case 'books': toRoot(); _goKey('books');
       case 'account': toRoot(); _goKey('account');
+      case 'sign-up': _openSignUp(kind: l.args['kind'] ?? '');
       case 'tutors' || 'tutor-requests':
         // A tutor's, a teacher's or a school's tutor pages are their own pages of the website.
         if (_indexOf('tutors') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);

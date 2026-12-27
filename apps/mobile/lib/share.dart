@@ -1,3 +1,4 @@
+import 'dart:convert' show utf8;
 import 'dart:ui' show Rect;
 
 import 'package:share_plus/share_plus.dart';
@@ -49,6 +50,8 @@ abstract class ShareTool {
   Future<void> share(String text, {String? subject, Rect? origin});
   /// A file a page made: the person saves it, sends it or prints it from the same sheet.
   Future<void> shareFile(String path, {required String type, Rect? origin});
+  /// Words the app put together, as a file with this name.
+  Future<void> shareText(String text, {required String name, required String type, Rect? origin});
 }
 
 class PlatformShare implements ShareTool {
@@ -60,5 +63,10 @@ class PlatformShare implements ShareTool {
   @override
   Future<void> shareFile(String path, {required String type, Rect? origin}) async {
     await SharePlus.instance.share(ShareParams(files: [XFile(path, mimeType: type)], sharePositionOrigin: origin));
+  }
+
+  @override
+  Future<void> shareText(String text, {required String name, required String type, Rect? origin}) async {
+    await SharePlus.instance.share(ShareParams(files: [XFile.fromData(utf8.encode(text), mimeType: type, name: name)], fileNameOverrides: [name], sharePositionOrigin: origin));
   }
 }

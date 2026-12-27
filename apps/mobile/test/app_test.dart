@@ -8,6 +8,7 @@ import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/routes.dart';
 import 'package:askolar_mobile/screens/explore.dart' show ExplorePage;
 import 'package:askolar_mobile/screens/schools.dart' show SchoolsPage;
+import 'package:askolar_mobile/screens/sign_up.dart' show SignUpPage;
 import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/screens/account.dart';
 import 'package:askolar_mobile/screens/school_office.dart';
@@ -51,6 +52,8 @@ class FakeTools implements AccountTools {
   final sent = <String>[], langs = <String>[];
   @override
   bool get isDemo => false;
+  @override
+  Future<String> myData(Profile who) async => failSend ? throw const NoNetwork() : '{"profile": "${who.username}"}';
   @override
   Future<NotifyPrefs> loadPrefs(Profile who) async => NotifyPrefs(Map.of(prefs), missing);
   @override
@@ -129,6 +132,13 @@ class FakeSharer implements ShareTool {
   Future<void> share(String text, {String? subject, Rect? origin}) async {
     if (fail) throw StateError('no share sheet');
     shared.add(text);
+  }
+
+  final texts = <(String, String, Rect?)>[];
+  @override
+  Future<void> shareText(String text, {required String name, required String type, Rect? origin}) async {
+    if (fail) throw StateError('no share sheet');
+    texts.add((name, text, origin));
   }
 
   final files = <String>[];
@@ -220,6 +230,18 @@ Future<void> openNotifySettings(WidgetTester t) async {
   await t.tap(find.text('Me').last);
   await t.pumpAndSettle();
   await tapVisible(t, find.byKey(const Key('open-notify-settings')));
+}
+
+/// The sample tutors, with the parent's sessions already over.
+class _FinishedTutors extends DemoTutors {
+  final sent = <(String, int, String)>[];
+  @override
+  Future<List<TutorRequest>> mine(Profile who) async => [for (final r in await super.mine(who)) r.copyWith(status: 'completed')];
+  @override
+  Future<void> review(Profile who, TutorRequest r, int stars, String comment) async {
+    await super.review(who, r, stars, comment);
+    sent.add((r.id, stars, comment));
+  }
 }
 
 void main() {
@@ -1915,11 +1937,18 @@ void main() {
       expect(find.textContaining('#privacy'), findsOneWidget);
     });
 
-    testWidgets('a signed-in person can go and download their data: the row opens account settings on the website', (t) async {
-      final s = await makeState(user: liya)..tools = FakeTools();
+    testWidgets('a signed-in person gets their data as a file from the phone\'s own sheet, and is told when there is no connection', (t) async {
+      final out = FakeSharer(), s = await makeState(user: liya)..tools = FakeTools()..sharer = out;
       await me(t, s);
       await onMe(t, 'download-data');
-      expect(find.textContaining('#my/home/settings'), findsOneWidget);
+      expect(out.texts.single.$1, 'askolar-demo.liya.json');
+      expect(out.texts.single.$2, contains('demo.liya'));
+      expect(out.texts.single.$3, isNotNull);   // where the sheet opens on an iPad
+      expect(find.textContaining('site:'), findsNothing);
+      s.tools = FakeTools(failSend: true);
+      await onMe(t, 'download-data');
+      expect(out.texts, hasLength(1));
+      expect(find.textContaining('No connection'), findsOneWidget);
     });
 
     testWidgets('asking says what will happen first; Cancel sends nothing; a sent request can be taken back', (t) async {
@@ -2479,6 +2508,74 @@ void main() {
       await t.tap(find.byKey(const Key('message-send')));
       await t.pumpAndSettle();
       expect(find.text('Chapter 4, please.'), findsOneWidget);
+    });
+
+    testWidgets('sessions that are over can be reviewed once, with stars and a few words', (t) async {
+      final src = _FinishedTutors();
+      await boot(t, await makeState(user: tigist), tutors: src);
+      await openTutors(t);
+      await tapVisible(t, find.byKey(const Key('my-requests')));
+      final door = find.byKey(const Key('review-demo-ask-0'));
+      await scrollTo(t, RequestsPage, door);
+      await tapVisible(t, door);
+      expect(find.text('How were the sessions with Dawit Tesfaye?'), findsOneWidget);
+      expect(find.textContaining('site:'), findsNothing);
+      await tapVisible(t, find.byKey(const Key('review-send')));
+      expect(find.byKey(const Key('review-error')), findsOneWidget);   // no stars yet
+      expect(src.sent, isEmpty);
+      await t.tap(find.byKey(const Key('star-4')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('review-error')), findsNothing);
+      await t.enterText(find.byKey(const Key('review-words')), 'Explained every step.');
+      await tapVisible(t, find.byKey(const Key('review-send')));
+      expect(src.sent, [('demo-ask-0', 4, 'Explained every step.')]);
+      expect(door, findsNothing);   // one review for one request
+      expect(find.text('Reviewed'), findsOneWidget);
+      await t.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a student waiting for a parent gets the code that links one, in the app', (t) async {
+      final src = DemoTutors();
+      await src.ask(liya, const RequestDraft(tutorId: 't1', subject: 'Physics', mode: 'online', agree: true));
+      await boot(t, await makeState(user: liya), tutors: src);
+      await openTutors(t);
+      await tapVisible(t, find.byKey(const Key('my-requests')));
+      final door = find.text('Link a parent');
+      await scrollTo(t, RequestsPage, door);
+      await tapVisible(t, door);
+      await t.tap(find.text('Make a code'));   // asked first, because a new code ends the old one
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('family-share')), findsOneWidget);
+      expect(find.textContaining('site:'), findsNothing);
+    });
+
+    testWidgets('making an account is a screen of the app, from the sign-in card, a school and a link', (t) async {
+      final c = StreamController<Uri>.broadcast();
+      addTearDown(c.close);
+      await boot(t, await makeState(), links: c.stream);
+      await t.tap(find.text('Sign in').last);
+      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('sign-up')));
+      expect(find.byType(SignUpPage), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      c.add(Uri.parse('https://askolar.netlify.app/#signup-tutor'));
+      await t.pumpAndSettle();
+      expect(t.widget<SignUpPage>(find.byType(SignUpPage)).kind, 'tutor');
+      await t.pageBack();
+      await t.pumpAndSettle();
+      c.add(Uri.parse('https://askolar.netlify.app/#schools'));
+      await t.pumpAndSettle();
+      await scrollTo(t, SchoolsPage, find.text('Bring your school'));
+      await tapVisible(t, find.text('Bring your school'));
+      expect(t.widget<SignUpPage>(find.byType(SignUpPage)).kind, 'school');
+      expect(find.textContaining('site:'), findsNothing);
+      // somebody who is signed in has an account: the same link goes to it
+      await boot(t, await makeState(user: liya), links: c.stream);
+      c.add(Uri.parse('https://askolar.netlify.app/#signup'));
+      await t.pumpAndSettle();
+      expect(find.byType(SignUpPage), findsNothing);
+      expect(find.byKey(const Key('open-notify-settings'), skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('links open the right screen: a parent\'s requests, one tutor, and a teacher gets the website page', (t) async {
