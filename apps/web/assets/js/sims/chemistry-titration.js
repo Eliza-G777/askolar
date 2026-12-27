@@ -83,7 +83,8 @@ SIMS.push({ id: 'titration-lab', subject: 'chemistry', position: 0, title: 'Acid
       $('.o-ph', el).textContent = ph.toFixed(2); $('.o-vb', el).textContent = vb.toFixed(2) + ' mL';
       const nA = ca() * VA / 1000, nB = CB * vb / 1000; $('.o-na', el).textContent = Math.max(0, (nA - nB) * 1000).toFixed(2) + ' mmol'; $('.o-nb', el).textContent = (nB * 1000).toFixed(2) + ' mmol';
       const col = colorAt(ph);
-      const cv = $('.fig canvas', el), { c, w, h: H } = fit(cv); c.clearRect(0, 0, w, H); c.fillStyle = T.card; c.fillRect(0, 0, w, H);
+      const cv = $('.fig canvas', el), { c, w, h: full } = fit(cv); c.clearRect(0, 0, w, full); c.fillStyle = T.card; c.fillRect(0, 0, w, full);
+      const H = view === 0 ? Math.min(full, (full - 42) / .89) : full;   // the bench leaves room for the caption under the flask on a low screen
       if (view === 0) {
         const bx = w * .42, top = H * .05, bh = H * .5, bw = 18;
         // stand

@@ -40,6 +40,9 @@
   "body3d.js",
   "biology-dissection.js"
  ],
+ "electricity-maker": [
+  "physics-electricity-maker.js"
+ ],
  "enzyme-lab": [
   "biology-enzyme.js"
  ],
@@ -49,11 +52,17 @@
  "genetics-lab": [
   "biology-genetics.js"
  ],
+ "geometry-hands": [
+  "math-geometry.js"
+ ],
  "graph-transformer": [
   "math-graph-transformer.js"
  ],
  "heart-detail": [
   "biology-heart.js"
+ ],
+ "machines-lab": [
+  "physics-machines.js"
  ],
  "math-studio": [
   "math-studio.js"

@@ -50,6 +50,7 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/two_labs_test.sql | grep -v
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/human_body_lab_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/nerve_lab_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/lab_projects_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutor_videos_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/school_work_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/hand_in_files_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/api_queue_test.sql | grep -v "^$" | tail -1

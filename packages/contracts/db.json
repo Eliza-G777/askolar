@@ -2272,7 +2272,9 @@
     "created_at": "timestamp with time zone",
     "updated_at": "timestamp with time zone",
     "hour_rate": "integer",
-    "intro_file": "uuid"
+    "intro_file": "uuid",
+    "channel_url": "text",
+    "videos": "jsonb"
    },
    "notNull": [
     "user_id",
@@ -2294,7 +2296,9 @@
     "reference_checked",
     "review_note",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "channel_url",
+    "videos"
    ]
   },
   "tutor_requests": {
@@ -6586,6 +6590,19 @@
     "required": 1,
     "returns": "jsonb",
     "definer": true
+   }
+  ],
+  "video_list_ok": [
+   {
+    "args": [
+     "v"
+    ],
+    "types": [
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": false
    }
   ],
   "waive_course_fee": [

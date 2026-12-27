@@ -41,7 +41,7 @@ async def main():
         # Public website
         check(not await appmode(), 'visitors see the website layout, not the app shell')
         check(await pg.locator('.day li a').count() == 6, 'the home page walks through a school day, one moment for each part')
-        check(await pg.locator('.chart a').count() == 6 and await pg.locator('.psr').count() == 6, 'the six parts have a tile each and a screen each on the phone')
+        check(await pg.locator('.chart a').count() == 6 and await pg.locator('.psr').count() == 7 and await pg.locator('.phdock label').count() == 5, 'the six parts have a tile each and a screen each on the phone, which has the app\'s five places')
         heads = set()
         for prod in ['studio', 'tutors', 'academy', 'challenges', 'community']:
             await go(prod, 1300)
@@ -53,8 +53,10 @@ async def main():
         await go('projects', 900)
         check(pg.url.endswith('#labs'), 'the old #projects address opens Studio')
         await go('labs', 2500)
-        check(await pg.locator('#dyn .lhero .demo canvas, #dyn .lhero .demo svg').count() >= 1, 'a real lab runs in the Labs hero')
-        await pg.locator('.dtabs button').nth(1).click(); await pg.wait_for_timeout(1500)
+        check(await pg.locator('.lhero .labpicture img').evaluate('i => i.complete && i.naturalWidth > 0') and await pg.locator('.lhero a.labpicture').get_attribute('href') == '#dissection-lab', 'the Labs hero opens with the body from the dissection lab')
+        await pg.locator('.dtabs button').nth(1).click(); await pg.wait_for_selector('#dyn .lhero .demo canvas, #dyn .lhero .demo svg')
+        check(await pg.locator('.lhero .simfail').count() == 0, 'and its next tab runs a real lab')
+        await pg.locator('.dtabs button').nth(2).click(); await pg.wait_for_timeout(1500)
         check(await pg.locator('.dtabs button[aria-selected=true]').nth(0).inner_text() == 'Reactions' and await pg.locator('.lhero .simfail').count() == 0, 'switching the hero lab loads another one')
         await go('tutors', 1200)
         check(await pg.locator('#dyn .tgrid a.tcard').count() >= 2, 'the Tutors page lists real checked tutors')

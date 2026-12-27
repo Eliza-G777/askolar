@@ -25,7 +25,7 @@ const card = b => `<li class="bkrow" data-id="${E(b.id)}" style="--sp:${SPINE[b.
 const reading = () => { try { const m = JSON.parse(localStorage.getItem('askRead:' + ((me() || {}).id || 'guest')) || '{}'); return Object.entries(m.books || {}).filter(([, b]) => b.n && b.at).map(([id, b]) => ({ id, ...b })).sort((a, b) => b.at - a.at); } catch (e) { return []; } };
 const readerCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/reader-words.js').catch(() => {}); for (const f of ['reader-core', 'reader-look', 'reader']) await STEM.loadScript(`assets/js/space/${f}.js`); return STEM.reader; };
 // the forms and the library desk load only for the people who use them
-const deskCode = async () => { STEM.booksKit = { SUBJECT, ORDER, KIND, SPINE, gradeName, inReader, shared }; await STEM.loadScript('assets/js/space/library-desk.js'); return STEM.libraryDesk; };
+const deskCode = async () => { STEM.booksKit = { SUBJECT, ORDER, KIND, SPINE, gradeName, inReader, shared }; if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/maker-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/library-desk.js'); return STEM.libraryDesk; };
 STEM.pages.push({ name: 'library-desk', match: r => r === 'books/desk' ? {} : null, title: () => 'Library desk', async render(el) { if (STEM.authReady && !STEM.authReady.done) await STEM.authReady; (await deskCode()).open(el); } });
 STEM.pages.push({ name: 'read', match: r => { const m = /^read\/([a-z0-9-]{1,80})$/.exec(r); return m ? { id: m[1] } : null; }, title: () => 'Book reader', async render(el, { id }) {
   el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;

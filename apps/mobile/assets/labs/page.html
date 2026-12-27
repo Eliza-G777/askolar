@@ -146,6 +146,7 @@ pre{background:#0f1526;color:#e6ebf7;border-radius:12px;padding:16px;font-size:1
 fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margin-bottom:6px}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px}.checks label{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400;min-height:36px}
 .checks input{width:20px;height:20px;accent-color:var(--blue)}
+.kgrp:not([hidden]){display:grid;gap:10px}
 .card .btn{justify-self:start}.btn:disabled{opacity:.6;cursor:wait}
 .qz{padding-inline-start:1.2em;display:grid;gap:14px;margin:0}
 .qz li p{margin:0 0 6px}.qz .fb{margin-top:6px;font-size:15px;color:var(--mut)}
@@ -643,6 +644,7 @@ html.navtight .menubtn{display:inline-flex!important}
 .btn.ghost{box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}
 .btn.ghost:hover{background:var(--surface)}
 .btn.sm{min-height:34px;padding:5px 12px;font-size:14px}
+@media (pointer:coarse){.btn.sm{min-height:44px}}
 .btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}
 .installbtn{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
 
@@ -1331,7 +1333,7 @@ html:not([lang=am]) [lang=am]{font-family:"Nyala","Ebrima",sans-serif}
 .exlabel{margin-inline-start:auto;font-size:11.5px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:1px 8px;background:var(--panel)}
 .lfbody{padding:16px}
 .lframe.live .lfbody{padding:12px;max-height:520px;overflow:auto}
-.lframe.live .simbody .fig{min-height:260px}
+.lframe.live .simbody .fig{min-height:260px}.lhero[data-p=studio] .lfloat.b{top:-46px}.lhero[data-p=studio] .lfloat.a{bottom:-34px}@media(max-width:900px){.lhero[data-p=studio] .lfloat{display:none}}.labpicture{position:relative;display:grid;justify-items:center;margin:-12px;padding:14px 14px 0;color:var(--ink);text-decoration:none;background:linear-gradient(light-dark(#eaf1fa,#1a2436),light-dark(#cfdcec,#101827))}.labpicture img{display:block;width:auto;height:min(400px,60vh)}.labpicture span{position:absolute;inset-inline:14px;bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel);box-shadow:var(--sh2)}.labpicture small{display:block;color:var(--mut)}.labpicture i{flex:none;font-style:normal}
 /* the place of a lab that has not started yet */
 article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--panel)}
 .dtabs{display:flex;gap:4px;margin-inline-start:10px;overflow-x:auto}
@@ -1354,25 +1356,29 @@ article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--
 .dprog{display:block;height:6px;border-radius:9px;background:var(--line2)}.dprog em{display:block;height:100%;border-radius:inherit;background:var(--ac)}
 .dcard.s{grid-template-columns:1fr auto;align-items:center}.dcard.s small{grid-column:1/-1}.dpts{font-weight:700;color:light-dark(#c0341d,#ff8f86);font-size:13.5px}
 .drow{display:flex;gap:6px}.drow span{flex:1;text-align:center;font-size:11.5px;font-weight:600;padding:8px 4px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,var(--panel));color:var(--c)}
-/* The phone on the home page plays through the six parts of Askolar. Its bottom bar picks one; no script. */
+/* The phone on the home page is the Askolar app: its top bar, the tabs inside Learn and the five places along the bottom. It plays through the six parts; a tap picks one; no script. */
 .device{position:relative;z-index:1}
 .psr{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .phscreens{flex:1;min-height:0;display:grid}
-.phscr{grid-area:1/1;display:flex;flex-direction:column;min-height:0;opacity:0;animation:scr 24s infinite;animation-delay:calc(var(--i) * 4s)}
-@keyframes scr{0%{opacity:0;transform:translateX(16px)}2%,16%{opacity:1;transform:none}18%,100%{opacity:0;transform:translateX(-16px)}}
-.phhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 14px 12px;background:var(--tc);color:#fff}
-.phhead b{font-family:var(--font-head);font-size:18px}.phhead svg,.phdock svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.phhead svg{width:24px;height:24px}
-.phbody{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;padding:12px;min-height:0;overflow:hidden}
-.phdock{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:8px 6px 10px;border-top:1px solid var(--line2)}
-.phdock label{display:grid;place-items:center;height:34px;border-radius:9px;color:var(--mut);cursor:pointer;animation:pick 24s infinite;animation-delay:calc(var(--i) * 4s)}
-.phdock svg{width:20px;height:20px}
-.phdock .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@keyframes pick{0%,17.9%{background:var(--tc);color:#fff}18%,100%{background:transparent;color:var(--mut)}}
-.device:hover .phscr,.device:hover .phdock label{animation-play-state:paused}
-.psr:checked~.dscreen .phscr,.psr:checked~.dscreen .phdock label{animation:none}
-#ps1:checked~.dscreen .s1,#ps2:checked~.dscreen .s2,#ps3:checked~.dscreen .s3,#ps4:checked~.dscreen .s4,#ps5:checked~.dscreen .s5,#ps6:checked~.dscreen .s6{opacity:1}
-#ps1:checked~.dscreen label[for=ps1],#ps2:checked~.dscreen label[for=ps2],#ps3:checked~.dscreen label[for=ps3],#ps4:checked~.dscreen label[for=ps4],#ps5:checked~.dscreen label[for=ps5],#ps6:checked~.dscreen label[for=ps6]{background:var(--tc);color:#fff}
-#ps1:focus-visible~.dscreen label[for=ps1],#ps2:focus-visible~.dscreen label[for=ps2],#ps3:focus-visible~.dscreen label[for=ps3],#ps4:focus-visible~.dscreen label[for=ps4],#ps5:focus-visible~.dscreen label[for=ps5],#ps6:focus-visible~.dscreen label[for=ps6]{outline:2px solid var(--ink);outline-offset:1px}
+.phscr{grid-area:1/1;display:flex;flex-direction:column;min-height:0;min-width:0;opacity:0;visibility:hidden;animation:scr 24s infinite;animation-delay:calc(var(--i) * 4s)}.phscr.s7{animation:none}
+@keyframes scr{0%{opacity:0;visibility:visible;transform:translateX(16px)}2%,16%{opacity:1;visibility:visible;transform:none}18%,100%{opacity:0;visibility:hidden;transform:translateX(-16px)}}
+.dscreen svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phhead{display:flex;align-items:center;gap:10px;padding:13px 14px 10px;border-bottom:3px solid;border-image:linear-gradient(90deg,#2f7d4f 33.3%,#e3b341 0 66.6%,#c0473a 0) 1}.phhead b{flex:1;font-family:var(--font-head);font-size:18px;color:var(--brand)}.phhead svg{width:19px;height:19px}
+.phbell{position:relative;display:grid}.phbell i{position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;border-radius:9px;background:#b3261e;color:#fff;font:700 10px/15px var(--font-body,sans-serif);text-align:center}
+.phtabs{display:flex;justify-content:space-around;border-bottom:1px solid var(--line2);font-size:12px;color:var(--mut)}.phtabs>*{padding:9px 4px 7px;border-bottom:3px solid transparent}.phtabs label{cursor:pointer}.phtabs .on{color:var(--brand);font-weight:700;border-color:var(--brand)}
+.phbody{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:9px;padding:12px;min-height:0;overflow:hidden}
+.phrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);--k:var(--brand)}.phrow.late{--k:light-dark(#b3261e,#ffb4ab)}.phrow.soon{--k:light-dark(#8a5a06,#e9c46a)}.phrow.ok{--k:light-dark(#2f7d4f,#8ce6b0)}.phrow i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:var(--k);background:color-mix(in srgb,var(--k) 13%,var(--panel))}.phrow span{flex:1;display:grid;min-width:0}.phrow b{font-size:13px;line-height:1.25}.phrow small{font-size:11.5px;color:var(--mut)}.phrow svg{width:18px;height:18px}.phrow>svg{width:14px;height:14px;color:var(--mut)}
+.phlab{position:relative;padding:0;gap:0;overflow:hidden}.phlab img{display:block;width:100%;height:clamp(150px,15vw,204px);object-fit:cover;object-position:50% 52%;background:linear-gradient(light-dark(#eaf1fa,#223049),light-dark(#cfdcec,#141d2e))}.phlab p{margin:0;padding:9px 12px;display:grid}.phpulse{position:absolute;left:50.5%;top:41%;width:30px;height:30px;margin:-15px;border-radius:50%;border:2px solid #c0473a;animation:phbeat 1s ease-out infinite}@keyframes phbeat{from{transform:scale(.5);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.phreg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2);border-top:3px solid var(--brand);border-radius:0 0 10px 10px;background:var(--panel)}.phreg span{display:grid;padding:7px 10px}.phreg span+span{border-inline-start:1px solid var(--line2)}.phreg b{font-size:19px;line-height:1.2}.phreg small{font-size:11px;color:var(--mut)}
+.phhi{display:grid;gap:2px;padding:13px;border-radius:10px;border:1px solid var(--line2);background:linear-gradient(120deg,color-mix(in srgb,var(--brand) 14%,var(--panel)),color-mix(in srgb,var(--brand) 5%,var(--panel)))}.phhi b{font-family:var(--font-head);font-size:18px}.phhi small{font-size:11.5px;color:var(--mut)}
+.phdock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px 9px;border-top:1px solid var(--line2)}.phdock label{display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}.phdock span{display:grid;place-items:center;width:42px;height:26px;border-radius:7px}.phdock svg{width:19px;height:19px}
+.pkl span{animation:pkl 24s infinite}.pkt span{animation:pkt 24s infinite}.pkc span{animation:pkc 24s infinite}.pkh span{animation:pkh 24s infinite}
+@keyframes pkl{0%,33.2%,83.4%,100%{background:var(--yel);color:var(--onyel)}33.3%,83.3%{background:none;color:inherit}}@keyframes pkt{0%,33.2%,50.1%,100%{background:none;color:inherit}33.3%,50%{background:var(--yel);color:var(--onyel)}}@keyframes pkc{0%,49.9%,66.8%,100%{background:none;color:inherit}50%,66.7%{background:var(--yel);color:var(--onyel)}}@keyframes pkh{0%,66.6%,83.4%,100%{background:none;color:inherit}66.7%,83.3%{background:var(--yel);color:var(--onyel)}}
+.device:hover :is(.phscr,.phdock span){animation-play-state:paused}
+.psr:checked~.dscreen :is(.phscr,.phdock span){animation:none}
+#ps1:checked~.dscreen .s1,#ps2:checked~.dscreen .s2,#ps3:checked~.dscreen .s3,#ps4:checked~.dscreen .s4,#ps5:checked~.dscreen .s5,#ps6:checked~.dscreen .s6,#ps7:checked~.dscreen .s7{opacity:1;visibility:visible}
+#ps5:checked~.dscreen .pkh span,:is(#ps1,#ps2,#ps6):checked~.dscreen .pkl span,#ps3:checked~.dscreen .pkt span,#ps4:checked~.dscreen .pkc span,#ps7:checked~.dscreen .pkm span{background:var(--yel);color:var(--onyel)}
+.device:has(.psr:focus-visible){outline:3px solid var(--brand);outline-offset:4px}
 .swing{transform-origin:100px 6px;animation:swing 1s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes swing{from{transform:rotate(34deg)}to{transform:rotate(-34deg)}}
 .dperson{display:flex;gap:10px;align-items:center}.dperson i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff;font-style:normal;font-weight:800}.dperson span{display:grid}
@@ -1384,9 +1390,9 @@ article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--
 .dline{grid-template-columns:1fr auto;align-items:center;padding-block:8px}
 /* a fidel chart, the first thing many of us learned to read, behind the phone */
 .lhero.home .lhvis::before{content:"ሀ ሁ ሂ ሃ ሄ ህ ሆ\A ለ ሉ ሊ ላ ሌ ል ሎ\A መ ሙ ሚ ማ ሜ ም ሞ\A ረ ሩ ሪ ራ ሬ ር ሮ\A ሰ ሱ ሲ ሳ ሴ ስ ሶ\A ቀ ቁ ቂ ቃ ቄ ቅ ቆ\A በ ቡ ቢ ባ ቤ ብ ቦ\A ተ ቱ ቲ ታ ቴ ት ቶ\A ነ ኑ ኒ ና ኔ ን ኖ\A ከ ኩ ኪ ካ ኬ ክ ኮ";white-space:pre;position:absolute;inset:0;font-family:"Nyala","Ebrima",sans-serif;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,2.4vw,30px);line-height:2.1;letter-spacing:.9em;color:var(--brand,#1d4ed8);opacity:.22;-webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent);mask-image:radial-gradient(closest-side,#000 76%,transparent);overflow:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.phscr,.phdock label,.swing{animation:none}.s1{opacity:1}.psr:checked~.dscreen .s1{opacity:0}#ps1:checked~.dscreen .s1{opacity:1}.phdock label[for=ps1]{background:var(--tc);color:#fff}.psr:checked~.dscreen label[for=ps1]{background:transparent;color:var(--mut)}#ps1:checked~.dscreen label[for=ps1]{background:var(--tc);color:#fff}}
-.lhero.home .lfloat{pointer-events:none}.lhero.home .lfloat.a{bottom:92px}.lhero.home .lfloat.b{top:-30px}.lhero.home .lfloat.c{bottom:132px;right:-8px}
-@media(max-width:560px){.lhero.home .lfloat.a{bottom:66px}.lhero.home .lfloat.b{top:-18px}}
+@media(prefers-reduced-motion:reduce){.phscr,.phdock span,.swing,.phpulse{animation:none!important}.device:not(:has(.psr:checked)) .s1{opacity:1;visibility:visible}.device:not(:has(.psr:checked)) .pkl span{background:var(--yel);color:var(--onyel)}}
+.lhero.home .lfloat{pointer-events:none}.lhero.home .lfloat.a{bottom:92px}.lhero.home .lfloat.b{top:-54px}.lhero.home .lfloat.c{bottom:132px;right:-8px}
+@media(max-width:560px){.lhero.home .lfloat.a{bottom:66px}.lhero.home .lfloat.b{display:none}}
 /* sections */
 .lsec{padding:clamp(40px,5vw,72px) max(5vw,16px)}.lsec+.lsec{padding-top:0}
 .lsec.tint{background:var(--soft);padding-top:clamp(40px,5vw,72px)!important;margin-bottom:clamp(40px,5vw,72px)}
@@ -1971,35 +1977,6 @@ article.sim:fullscreen{background:var(--bg);overflow:auto;padding:24px}
 @media(max-width:1100px){.schipn{display:none}.schip{padding:3px}}
 
 /* ---------- Labs menu: ask, search, grade filter, progress ---------- */
-.ddmenu.lm{display:block;position:fixed;top:calc(var(--hh,64px) - 4px);left:50%;transform:translateX(-50%);width:min(780px,94vw);max-width:none;max-height:calc(100vh - var(--hh,64px) - 12px);overflow:auto;padding:14px}
-.ddmenu.lm::before{top:-12px;height:12px}
-.lmbody .ddsubs{grid-column:auto}
-nav.main .ddmenu.lm .ddtile,.ddmenu.lm .ddtile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 10px}
-.ddmenu.lm .ddtile .ddtn{display:flex;flex-direction:row;justify-content:space-between;align-items:center}
-.ddmenu.lm .ddtile .lmbar{display:block}
-.lmask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:color-mix(in srgb,var(--brand,#2563eb) 8%,var(--bg))}
-.lmask.done{background:none;padding:0 4px 4px}
-.lmq{margin:0;font-weight:650;font-size:15px}.lmask.done .lmq{font-weight:500;font-size:13px;color:var(--mut)}
-.lmchips{display:flex;flex-wrap:wrap;gap:6px}
-.ddmenu .lmchip,nav.main .ddmenu .lmchip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:550;padding:7px 12px;min-height:36px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
-.lmchip .ico{width:16px;height:16px;color:var(--mut)}
-nav.main .ddmenu .lmchip[aria-pressed=true],.ddmenu .lmchip[aria-pressed=true]{background:var(--brand,#2563eb);border-color:var(--brand,#2563eb);color:#fff}.ddmenu .lmchip[aria-pressed=true] .ico{color:#fff}
-.lmchip:hover{border-color:var(--brand,#2563eb)}
-.lmfind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.lmsearch{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);min-height:40px}
-.lmsearch .ico{width:17px;height:17px;color:var(--mut)}.lmsearch input{flex:1;border:0;background:none;font:inherit;font-size:14.5px;color:var(--ink);outline:none;min-width:0;padding:8px 0}
-.lmsearch:focus-within{outline:2px solid var(--brand,#2563eb);outline-offset:1px}
-.lmgrades{display:flex;gap:4px;flex-wrap:wrap}
-.lmgrades button{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;min-height:34px}
-.lmgrades button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lmbody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px 16px;min-height:120px}
-.lmbody .ddtiles{width:auto}
-.lmbar{display:block;height:5px;border-radius:9px;background:var(--line2);overflow:hidden;margin:4px 0 2px}.lmbar i{display:block;height:100%;background:var(--c)}
-.ddmenu a .lmok{margin-inline-start:auto;color:#16a34a;display:grid}.lmok .ico{width:16px;height:16px}
-.lmres{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.lmres .ddlabel{grid-column:1/-1}.lmres .lmnone,.lmres .ddall{grid-column:1/-1}
-.lmnone{margin:4px 8px 8px;color:var(--mut);font-size:13.5px}
-.lmfoot{display:flex;flex-wrap:wrap;gap:4px 16px;border-top:1px solid var(--line2);margin-top:8px;padding-top:6px}.lmfoot .ddall{margin-top:0}
-@media(max-width:760px){.lmbody,.lmres{grid-template-columns:1fr}}
 
 /* ---------- Side menu: categories open and close; a narrow menu on large screens ---------- */
 button.sgroup{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 4px);margin:10px 2px 2px;padding:7px 8px;border:0;border-radius:8px;background:none;font:inherit;font-size:11.5px;font-weight:650;color:var(--mut);cursor:pointer;min-height:34px}
@@ -2033,17 +2010,17 @@ body.labfocus #dyn .wrap{max-width:none!important}
 body.labfocus article.sim.focused:not(.staged){margin:0 auto;max-width:1100px;min-height:calc(100vh - 70px)}
 body.labfocus main{margin-inline-start:0!important}
 body.labfocus article.sim.focused>header h3,body.labfocus .focusBtn,body:not(:has(.staged)) .fpic{display:none}
-.focusbar{position:fixed;z-index:45;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line2)}
-.focusbar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.focusbar small{color:var(--mut);white-space:nowrap}.focusbar .fsp{flex:1}
-.focusbar button{font:inherit;font-size:14px;min-height:44px;min-width:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
-.focusbar button i{font-style:normal;margin-inline-end:6px}.focusbar button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
-.focusbar button:disabled{opacity:.4;cursor:default}.focusbar .fexit{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.focusbar{position:fixed;z-index:45;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:2px;padding:4px 10px;background:var(--navy);color:#fff}
+.focusbar b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-inline:10px}.focusbar small{color:#c9d3e6;white-space:nowrap;font-variant-numeric:tabular-nums}.focusbar .fsp{flex:1}
+.focusbar button{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:4px 12px;border-radius:8px;border:0;background:none;color:#fff;cursor:pointer;white-space:nowrap}.focusbar button:hover:not(:disabled){background:rgba(255,255,255,.12)}.focusbar button:focus-visible{outline:2px solid #fff;outline-offset:-3px}.focusbar svg{width:20px;height:20px;flex:none}
+.focusbar button[aria-pressed=true]{background:rgba(255,255,255,.18)}
+.focusbar button:disabled{opacity:.4;cursor:default}.focusbar .fexit{margin-inline-start:6px;background:#fff;color:#1c2740}.focusbar .fexit:hover:not(:disabled){background:#e6ebf5}
 /* theatre view: the picture is fixed, its tools sit in a strip under it, and the card itself becomes the side panel that scrolls */
 body.labfocus{--fw:clamp(300px,28vw,400px)}body.labfocus:has(.staged){overflow:hidden}
 article.sim.staged.focused{position:fixed;z-index:20;inset:56px 0 0 auto;width:var(--fw);max-width:none;min-height:0;margin:0;padding:0 14px 20px;overflow:auto;border:0;border-inline-start:1px solid var(--line2);border-radius:0;box-shadow:none;content-visibility:visible}
 .staged>header,.staged .legend:empty,.staged .labtools .lc-go{display:none!important}
 .staged .fstage,.staged .labpen{position:fixed;z-index:1;top:56px;left:0;right:var(--fw);bottom:56px;width:auto;height:auto}
-.staged .fstage{display:flex;flex-direction:column;gap:8px;padding:10px;margin:0;border-radius:0;background:var(--bg)}
+.staged .fstage{display:flex;flex-direction:column;gap:0;padding:0;margin:0;border-radius:0;background:var(--bg)}.staged .fstage .fig{border:0;border-radius:0}.staged .fstage .fig+.fig{border-top:1px solid var(--line2)}.staged .fstage:not(.fig)>:not(.fig,.ksound,.kwarn){margin:8px 10px}
 .staged .labpen{width:calc(100vw - var(--fw));height:calc(100vh - 112px);height:calc(100dvh - 112px);z-index:3}
 .staged .fstage .fig{flex:1 1 0;min-height:0!important;height:auto!important;aspect-ratio:auto;width:100%}.staged .fstage .fig.small{flex:0 0 30%}.staged .fstage>.kviews{align-self:flex-start}
 .staged .fstage.fig{display:block;padding:0;border:0}.staged .bodyfig svg{height:100%;max-height:none}.staged .ph-big{font-size:30px}
@@ -2057,14 +2034,23 @@ article.sim.staged.focused{position:fixed;z-index:20;inset:56px 0 0 auto;width:v
 .staged[data-fp=data] .klab>:not(.kmain,.kbottom),.staged:is([data-fp=data],[data-fp=projects]) .panel,.staged[data-fp=projects] .klab>:not(.kmain){display:none}
 .labproj{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.labproj summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-weight:600}.labproj summary small{font-weight:400;color:var(--mut)}
 .lpbody,.lplists{display:grid;gap:12px;min-width:0}.lpbody{margin-top:8px}.lplists .chip2{white-space:nowrap;flex:none}.lplists li{flex-wrap:wrap}.lpbody h4{margin:0 0 4px;font-size:15px}.lpideas{margin:0;padding-inline-start:20px;display:grid;gap:6px;max-width:72ch}.staged .labproj{margin:0;border:0;padding:0}.projpic{display:block;max-width:100%;border-radius:12px;border:1px solid var(--line);margin:10px 0}
+/* one accent, one kind of button, readings that line up: the panel reads like an instrument, whatever the subject's colour */
+article.sim.staged.focused{--c:var(--brand);--on:light-dark(#fff,#10182a);background:var(--panel);padding:0 18px 24px;font-variant-numeric:tabular-nums}.ftabs{margin:0 -18px 16px;padding:0 10px;background:var(--panel)}
+.staged .btn.y,.staged .labtools .lc-wipe{background:var(--brand);color:var(--on);box-shadow:none!important;border-color:transparent;border-radius:8px}.staged .btn{border-radius:8px}.staged .btn:active{transform:none}
+.staged .panel{gap:16px}.staged .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 16px;border-top:1px solid var(--line)}.staged .stat{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 0;box-shadow:none}
+.staged .coach{border:0;border-radius:0;background:none;overflow:visible}.staged .coach::before{display:none}.staged .lc-tabs{margin-top:-16px}.staged .lc-body{padding:16px 0}.staged[data-fp=investigate] .labwork{gap:20px}.staged[data-fp=investigate] .labstagebox{border-top:1px solid var(--line);padding-top:16px}
+.staged:not([data-fp=projects]) .kproj{display:none}.staged .kproj{border-width:0 0 1px;border-radius:0;background:none;padding:0 0 14px}
+.staged .labtools{background:var(--panel);gap:2px}.staged .labtools button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:8px;background:none;font-weight:600}.staged .labtools button:hover{background:color-mix(in srgb,var(--brand) 8%,transparent)}.staged .labtools button[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 14%,transparent);box-shadow:none}
+.staged .labtools button::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.lc-pause{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E")}.lc-pause[aria-pressed=true]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4l13 8-13 8z'/%3E%3C/svg%3E")}.lc-slow{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'/%3E%3C/svg%3E")}.lc-hide{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/%3E%3C/svg%3E")}.lc-pen{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-5L16 4l4 4L9 19z'/%3E%3C/svg%3E")}.lc-wipe{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/%3E%3C/svg%3E")}
 body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibility:hidden}body.labpic .staged :is(.fstage,.labtools,.labpen){visibility:visible}
-@media(max-width:900px){.focusbar button span,.focusbar small{display:none}.focusbar button i{margin:0}.focusbar b{flex:0 1 auto;min-width:0}}
-@media(max-width:700px){.focusbar{gap:6px;padding:6px 8px}.focusbar button{padding:4px 8px}body.labfocus .sims{padding-top:64px}.staged .labtools{gap:6px;padding:6px 8px}.staged .labtools button{font-size:13px;padding:4px 9px}}
+@media(max-width:900px){.focusbar button span,.focusbar small{display:none}.focusbar b{flex:0 1 auto;min-width:0;margin-inline:4px}}
+@media(max-width:700px){.focusbar{gap:0;padding:4px 6px}.focusbar button{padding:4px 8px}body.labfocus .sims{padding-top:64px}.staged .labtools{gap:0;padding:6px 8px;justify-content:space-between}.staged .labtools button{font-size:13px;padding:4px 7px}.staged .labtools button::before{display:none}}
 @media(max-width:820px) and (orientation:portrait){body.labfocus{--fw:0px;--fh:46vh}body.labpic{--fh:calc(100vh - 112px)}@supports(height:1dvh){body.labfocus{--fh:46dvh}body.labpic{--fh:calc(100dvh - 112px)}}
   article.sim.staged.focused{inset:calc(112px + var(--fh)) 0 0 0;width:auto;border:0}body.labpic article.sim.staged.focused{width:auto;top:60vh}
-  .staged .fstage,.staged .labpen{bottom:auto;height:var(--fh)}.staged .fstage{padding:6px;gap:6px}
+  .staged .fstage,.staged .labpen{bottom:auto;height:var(--fh)}.staged .fstage:not(.fig)>:not(.fig,.ksound,.kwarn){margin:5px 6px}
   .staged .labtools{top:calc(56px + var(--fh));bottom:auto;border-bottom:1px solid var(--line2)}}
-@media(max-height:480px){.staged .fstage{padding:4px}}
+@media(max-height:480px){.staged .fstage:not(.fig)>:not(.fig,.ksound,.kwarn){margin:3px 6px}}
 
 /* ---------- Schools on Askolar ---------- */
 .schfind{margin-bottom:6px}.scount{margin:6px 0 14px}
@@ -2662,7 +2648,6 @@ header.top{z-index:50}
 .ddmenu.pm .pmgt{margin:0 12px 2px;font-size:.72rem;font-weight:700;color:var(--mut)}
 .ddmenu.pm a.pmsign{display:flex;align-items:center;gap:6px;margin:6px 4px 2px;padding:10px 12px;border-radius:12px;font-weight:700;color:var(--pc,var(--brand-ink));text-decoration:none}
 .ddmenu.pm a.pmsign:hover,.ddmenu.pm a.pmsign:focus-visible{background:color-mix(in srgb,var(--pc,var(--brand)) 10%,var(--panel))}
-.lmnav{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 .acctmenu{position:relative}
 .acctb{display:inline-flex;align-items:center;gap:8px;max-width:none!important;padding:4px 10px 4px 4px!important}
 .acctav{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:.8rem;font-weight:700}
@@ -2911,11 +2896,9 @@ body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ �
 :root .ddmenu.pm .pmfeat :is(small,p,.note,a.pmgo,a.pmcomp){color:var(--ink);opacity:1}
 :root nav.main .ddmenu.pm a.pmgo{color:var(--brand-ink)}
 :root nav.main .ddmenu.pm a.pmcomp{background:var(--panel);border-left-color:var(--brand)}
-@media(min-width:900px){
-.ddmenu.lm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-areas:"ask ask" "find find" "body nav";align-content:start;column-gap:14px;width:min(980px,96vw)}
-.ddmenu.lm .lmask{grid-area:ask}.ddmenu.lm .lmfind{grid-area:find}.ddmenu.lm .lmbody{grid-area:body;align-content:start}
-.ddmenu.lm .lmnav{grid-area:nav;align-self:stretch;padding-inline-start:10px;border-inline-start:1px solid var(--line2)}.ddmenu.lm .lmnav small{display:none}
-}
+/* a tutor's course from videos (course-maker.js), and YouTube on a tutor's page */
+.ytshelf{margin:22px 0}.ytshelf h3{display:flex;align-items:center;gap:8px}.tubes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.tubev{display:grid;gap:8px;align-content:start;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}.tubev b{font-weight:600;font-size:15px;line-height:1.35}
+.tubev.on{grid-column:1/-1;cursor:auto}.tubep{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--brand) 12%,var(--panel))}.tubep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tubep i{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(11,27,77,.82);color:#fff;font-style:normal;font-size:18px;padding-inline-start:4px}.tubev:hover .tubep i,.tubev:focus-visible .tubep i{background:#0b1b4d}
 
 /* Made by tools/build_skins.py: do not edit by hand. The looks of the site (skins), loaded last. The default is "askolar".
    Only colours, type, corners and shadows change; layout and behaviour are the same in every skin. Amharic keeps its own sans-serif font.
@@ -3191,7 +3174,7 @@ STEM.DEFAULT_AI_MODELS = [
 ];
 
 // Which part of a subject each built-in lab belongs to (an admin can change it in Admin → Labs)
-STEM.LAB_BRANCH = {"circuit-builder": "Electricity", "ohms-law": "Electricity", "phet-circuit-kit": "Electricity", "circuit-studio": "Electricity", "projectile-motion": "Mechanics", "pendulum-energy": "Mechanics", "forces-motion": "Mechanics", "cad-studio": "Mechanics", "reaction-mixer": "Reactions", "collision-theory": "Reactions", "balance-equations": "Reactions", "hands-on-fizz": "Reactions", "ph-scale": "Acids and bases", "titration-lab": "Acids and bases", "molecule-studio": "Organic chemistry", "heart-detail": "Human body", "dissection-lab": "Human body", "cell-explorer": "Cells and molecules", "membrane-diffusion": "Cells and molecules", "enzyme-lab": "Cells and molecules", "predator-prey": "Ecology", "graph-transformer": "Functions", "unit-circle": "Trigonometry", "dice-probability": "Probability", "calculus-motion": "Calculus", "calculus-steps": "Calculus", "breathing-lab": "Human body", "nerve-muscle": "Human body", "math-studio": "Calculus", "advanced-calculus": "Calculus", "applied-math": "Modelling", "optics-bench": "Waves and optics", "genetics-lab": "Genetics"};
+STEM.LAB_BRANCH = {"circuit-builder": "Electricity", "ohms-law": "Electricity", "phet-circuit-kit": "Electricity", "circuit-studio": "Electricity", "projectile-motion": "Mechanics", "pendulum-energy": "Mechanics", "forces-motion": "Mechanics", "cad-studio": "Mechanics", "machines-lab": "Mechanics", "electricity-maker": "Electricity", "geometry-hands": "Geometry", "reaction-mixer": "Reactions", "collision-theory": "Reactions", "balance-equations": "Reactions", "hands-on-fizz": "Reactions", "ph-scale": "Acids and bases", "titration-lab": "Acids and bases", "molecule-studio": "Organic chemistry", "heart-detail": "Human body", "dissection-lab": "Human body", "cell-explorer": "Cells and molecules", "membrane-diffusion": "Cells and molecules", "enzyme-lab": "Cells and molecules", "predator-prey": "Ecology", "graph-transformer": "Functions", "unit-circle": "Trigonometry", "dice-probability": "Probability", "calculus-motion": "Calculus", "calculus-steps": "Calculus", "breathing-lab": "Human body", "nerve-muscle": "Human body", "math-studio": "Calculus", "advanced-calculus": "Calculus", "applied-math": "Modelling", "optics-bench": "Waves and optics", "genetics-lab": "Genetics"};
 // Built-in labs that were merged into another one: old links, assignments, lessons and reports open the lab that replaced them
 STEM.LAB_MOVED = { 'body-explorer': 'dissection-lab' };
 STEM.labNow = id => STEM.LAB_MOVED[id] || id;
@@ -3658,6 +3641,16 @@ STEM.SIMS.push(...[
   "lazy": true
  },
  {
+  "id": "geometry-hands",
+  "subject": "math",
+  "position": 4,
+  "title": "Geometry by hand: triangles, circles and heights",
+  "level": "Grade 9–10",
+  "blurb": "Tear the corners off a triangle and see why they make 180°. Watch c² turn into a² + b², slide points round a circle to find its rules, then measure the stele at Aksum without climbing it.",
+  "file": "math-geometry.js",
+  "lazy": true
+ },
+ {
   "id": "graph-transformer",
   "subject": "math",
   "title": "Graph transformer",
@@ -3715,12 +3708,32 @@ STEM.SIMS.push(...[
   "lazy": true
  },
  {
+  "id": "electricity-maker",
+  "subject": "physics",
+  "position": 9,
+  "title": "Make electricity: magnet, dam and power line",
+  "level": "Grade 10–12",
+  "blurb": "Push a magnet through a coil with your own hand and light a bulb. Then open the gate of a dam to give a village 220 volts, and send the power to a town without losing it on the way.",
+  "file": "physics-electricity-maker.js",
+  "lazy": true
+ },
+ {
   "id": "forces-motion",
   "subject": "physics",
   "title": "Forces and motion: F = m × a",
   "level": "Grade 9–10",
   "blurb": "Push a box with different forces, masses and surfaces. See how friction and net force decide the acceleration.",
   "file": "physics-forces.js",
+  "lazy": true
+ },
+ {
+  "id": "machines-lab",
+  "subject": "physics",
+  "position": 13,
+  "title": "Machine workshop: lever, pulleys, gears and engine",
+  "level": "Grade 9–12",
+  "blurb": "Lift a rock with a plank, haul a sack of teff up to the loft, crank gears with your hand, then turn an engine through its four strokes and watch the pressure.",
+  "file": "physics-machines.js",
   "lazy": true
  },
  {
@@ -4124,8 +4137,8 @@ STEM.labFocus = {
     const all = [...(art.closest('.sims, .view') || document).querySelectorAll('article.sim[id]')];   // its own page's labs, also while that page is being swapped in
     document.body.classList.add('labfocus'); document.body.classList.toggle('labpic', pic); art.classList.add('focused');
     const i = all.indexOf(art), bar = document.createElement('div'), full = !!document.documentElement.requestFullscreen; bar.className = 'focusbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Theatre view');
-    bar.innerHTML = `<button type="button" class="fprev" ${i <= 0 ? 'disabled' : ''} aria-label="Previous lab">‹</button><b>${E(art.querySelector('h3') ? art.querySelector('h3').textContent : '')}</b><small>${i + 1} of ${all.length}</small><button type="button" class="fnext" ${i >= all.length - 1 ? 'disabled' : ''} aria-label="Next lab">›</button>
-      <span class="fsp"></span><button type="button" class="fpic" aria-pressed="${pic}" title="Picture only"><i aria-hidden="true">▣</i><span>Picture only</span></button>${full ? '<button type="button" class="ffull" title="Full screen"><i aria-hidden="true">⛶</i><span>Full screen</span></button>' : ''}<button type="button" class="fexit" title="Close"><i aria-hidden="true">✕</i><span>Close</span></button>`;
+    bar.innerHTML = `<button type="button" class="fprev" ${i <= 0 ? 'disabled' : ''} aria-label="Previous lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>${E(art.querySelector('h3') ? art.querySelector('h3').textContent.split(':')[0] : '')}</b><small>${i + 1} of ${all.length}</small><button type="button" class="fnext" ${i >= all.length - 1 ? 'disabled' : ''} aria-label="Next lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <span class="fsp"></span><button type="button" class="fpic" aria-pressed="${pic}" title="Picture only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM15 5v14"/></svg><span>Picture only</span></button>${full ? '<button type="button" class="ffull" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full screen</span></button>' : ''}<button type="button" class="fexit" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Close</span></button>`;
     document.body.appendChild(bar);
     bar.querySelector('.fprev').onclick = () => this.open(all[i - 1]); bar.querySelector('.fnext').onclick = () => this.open(all[i + 1]);
     bar.querySelector('.fexit').onclick = () => this.close();
@@ -4297,7 +4310,9 @@ K.missions = (el, list, labId) => {
   if (labId) (STEM.MISSIONS = STEM.MISSIONS || {})[labId] = list.map(m => ({ id: m.id, title: m.title }));
   const draw = () => { box.innerHTML = `<div class="kmhead"><b>Missions</b><span class="note">${done.size} of ${list.length} done</span></div><ol>${list.map(m => `<li class="${done.has(m.id) ? 'done' : ''}"><span class="mk" aria-hidden="true">${done.has(m.id) ? '✓' : ''}</span><div><b>${E(m.title)}</b>${m.hint ? `<small>${E(m.hint)}</small>` : ''}</div></li>`).join('')}</ol>`; };
   draw();
-  return { check(state) { let changed = false; list.forEach(m => { if (!done.has(m.id)) { let ok = false; try { ok = m.check(state); } catch (e) {} if (ok) { done.add(m.id); changed = true; STEM.ui && STEM.ui.toast && STEM.ui.toast(`Mission complete: ${m.title}`); if (STEM.sound) STEM.sound.play('ding'); if (labId && STEM.challenges) STEM.challenges.onMission(labId, m.id); } } }); if (changed) { draw(); if (labId) STEM.markTried(labId); } }, done };
+  // the example a lab opens with earns nothing: missions count from the student's first touch
+  let used = false; const first = () => { used = true; }; ['pointerdown', 'click', 'input', 'change', 'keydown'].forEach(k => el.addEventListener(k, first, { capture: true, once: true }));
+  return { check(state) { if (!used) return; let changed = false; list.forEach(m => { if (!done.has(m.id)) { let ok = false; try { ok = m.check(state); } catch (e) {} if (ok) { done.add(m.id); changed = true; STEM.ui && STEM.ui.toast && STEM.ui.toast(`Mission complete: ${m.title}`); if (STEM.sound) STEM.sound.play('ding'); if (labId && STEM.challenges) STEM.challenges.onMission(labId, m.id); } } }); if (changed) { draw(); if (labId) STEM.markTried(labId); } }, done };
 };
 
 K.warn = (el, text) => { const w = $('.kwarn', el); if (!w) return; if (text) { w.hidden = false; if (w.__t !== text) { w.innerHTML = text; w.__t = text; } } else { w.hidden = true; w.__t = ''; } };
@@ -4491,6 +4506,21 @@ STEM.LESSONS = {
     'From 1/f = 1/u + 1/v, when u = 2f the image forms at v = 2f. Magnification v ÷ u is 1, and the rays cross, so it is real and inverted.',
     ['Set f = 10 and u = 20, then record.', 'Move to u = 30, then u = 15, recording each.', 'Move inside the focal length (u = 5) and look for the upright image.', 'Put image distance up and object distance across, both shown as 1/x, and press Best straight line. It crosses the up axis at 1 ÷ f.'],
     'How do the image distance and size change as the object comes closer?', 'Cameras, the eye and projectors all use these three cases.'),
+  'electricity-maker': L('A strong magnet lies still inside a coil with a thousand turns. What does the voltmeter show?',
+    ['A steady high voltage', 'Nothing', 'A voltage that slowly fades'], 1,
+    'A voltage appears only while the field through the coil changes. A magnet that lies still gives a strong field but no change, so there is no voltage. This is Faraday’s law, and it is why every power station has something that turns.',
+    ['Push the magnet through the coil slowly, then fast, and record the highest voltage each time.', 'Double the turns and send it through at the same speed. Record again.', 'Open the dam: find the water and the turns that give the village 220 V at 50 Hz.', 'Open the power line: record the loss at 33, 66, 132 and 400 kV.'],
+    'Why does doubling the voltage of a power line cut the loss to a quarter?', 'Most of Ethiopia’s electricity comes from falling water, and it travels to the towns at up to 500,000 volts.', { motion: true }),
+  'machines-lab': L('A lever lets you lift a rock with a tenth of its weight. What do you pay for that?',
+    ['Nothing, a lever gives free work', 'Your end moves ten times as far', 'You need ten times as long a rock'], 1,
+    'Work is force times distance. A machine can make the force smaller only by making the distance longer, so the work stays the same, and with rubbing you put in a little more than you get out.',
+    ['Lift 300 kg with the pivot at 1 m, 0.5 m and 0.3 m from the rock, and record the push each time.', 'Haul the sack up with 1, 2, 4 and 6 ropes. Record the pull and the rope you used.', 'Crank the gears: make the last wheel fast, then make it strong. Can you have both?', 'Turn the engine by hand through two full turns and name each stroke before the lab does.'],
+    'Which quantity stays the same in every simple machine, and which two do you trade?', 'A water-well pulley, a bicycle, a jack and the engine of a bajaj are all made from these four parts.', { motion: true }),
+  'geometry-hands': L('Points A and B stay on a circle, and P slides along the long arc between them. What happens to the angle at P?',
+    ['It grows as P comes closer to A', 'It stays the same', 'It is largest at the top'], 1,
+    'The angle at the circle is always half of the angle at the centre over the same arc AB. That one does not change while P moves, so the angle at P cannot change either.',
+    ['Triangle: tear the corners off three different triangles.', 'Pythagoras: slide the four triangles and say what stayed the same.', 'Circle: slide P round, record the angle at P and at the centre in three places.', 'Height: measure the stele from two distances. Do the two answers agree?'],
+    'Use the angle at the centre to explain why the angle in a semicircle is always 90°.', 'Surveyors, builders and pilots measure what they cannot reach with exactly these angles.'),
   'cad-studio': L('You double the width, depth and height of a box. What happens to its mass?',
     ['It doubles', 'It becomes 4 times', 'It becomes 8 times'], 2,
     'Volume is width × depth × height, so doubling all three multiplies it by 2 × 2 × 2 = 8. The material is the same, so mass follows volume.',
@@ -5011,6 +5041,9 @@ const IDEAS = {
   'ohms-law': ['Identify a mystery resistor from its graph and write how sure you are.', 'Choose the resistor that keeps an LED safe on a 9 V battery.'],
   'circuit-builder': ['Wire a room with two lamps so that one stays on when the other fails.', 'Compare series and parallel wiring for a string of holiday lights.'],
   'optics-bench': ['Design a simple magnifier for reading small print.', 'Find a lens that puts a sharp picture on a wall 2 m away.'],
+  'electricity-maker': ['Plan a small power station for a village with a stream: how much water, how many turns, how many lamps?', 'Explain to a neighbour why power lines carry such a dangerous voltage.'],
+  'machines-lab': ['Find five levers at home or at school, measure their arms and work out what each one gains.', 'Design a way to lift a 100 kg sack into a loft that one person can use, and give its numbers.'],
+  'geometry-hands': ['Measure the height of a tree or a building with an angle and a rope, then check it a second way.', 'Lay out a perfect right-angled corner on the ground with a knotted rope, and show why it works.'],
   'ph-scale': ['Make a pH chart of ten things from your kitchen, with a guess first and a reason after.', 'Which soil is right for coffee? Find its pH and plan how to correct a field that is too acid.'],
   'titration-lab': ['Find how much acid is in vinegar and compare it with the label.', 'Write a method another class could follow to get your answer within 0.1 mL.'],
   'collision-theory': ['Explain with your own readings why food keeps longer in a fridge.', 'Find two ways to double the speed of a reaction and say which is cheaper.'],

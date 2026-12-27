@@ -51,6 +51,8 @@ async def main():
         ok('Two rows' in await row('Physics grade 10').locator('p').inner_text() and await pg.inner_text('.ldsave .y') == 'Save 3 books', 'two rows for one book both wait')
         ok(await pg.evaluate("window.most") <= 4, f'links are tested a few at a time ({await pg.evaluate("window.most")})')
         await row('Physics grade 10 again').locator('.ldx').click(); await row('file77').locator('select').select_option('et-biology-g12-student')
+        try: await pg.wait_for_function("document.querySelector('.ldsave .y').textContent.trim() === 'Save 5 books'")   # the last links may still be under test
+        except Exception: print('     ', await pg.inner_text('.ldsave .y'))
         ok(await pg.inner_text('.ldsave .y') == 'Save 5 books', 'removing one row and choosing a book makes five ready')
         await pg.click('.ldsave .y'); ok('Confirm' in await pg.inner_text('.ldsave .formmsg') and await pg.evaluate("STEM.store.listBooks().then(l => l.filter(b => b.read_url || b.file_path).length)") == 0, 'nothing is saved before the permission is confirmed')
         await pg.check('.ldsave input'); await pg.click('.ldsave .y'); await pg.wait_for_function("document.querySelector('.ldsave .formmsg').textContent.includes('5 saved')")

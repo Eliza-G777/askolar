@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "f538f87098";
+const VERSION = "698044e2d7";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -22,6 +22,7 @@ const FILES = [
  "/assets/icons/logo.svg",
  "/assets/icons/maskable-192.png",
  "/assets/img/arena-cup.svg",
+ "/assets/img/human-body.webp",
  "/assets/js/app.js",
  "/assets/js/body3d.js",
  "/assets/js/brand.js",
@@ -36,6 +37,8 @@ const FILES = [
  "/assets/js/lang/am-more.js",
  "/assets/js/lang/am-space.js",
  "/assets/js/lang/am.js",
+ "/assets/js/lang/maker-words.js",
+ "/assets/js/lang/menu-words.js",
  "/assets/js/lang/om-more.js",
  "/assets/js/lang/om.js",
  "/assets/js/lang/reader-words.js",
@@ -86,13 +89,16 @@ const FILES = [
  "/assets/js/sims/math-calculus-steps.js",
  "/assets/js/sims/math-calculus.js",
  "/assets/js/sims/math-dice-probability.js",
+ "/assets/js/sims/math-geometry.js",
  "/assets/js/sims/math-graph-transformer.js",
  "/assets/js/sims/math-studio.js",
  "/assets/js/sims/math-unit-circle.js",
  "/assets/js/sims/physics-cad-studio.js",
  "/assets/js/sims/physics-circuit-builder.js",
  "/assets/js/sims/physics-circuit-studio.js",
+ "/assets/js/sims/physics-electricity-maker.js",
  "/assets/js/sims/physics-forces.js",
+ "/assets/js/sims/physics-machines.js",
  "/assets/js/sims/physics-ohms-law.js",
  "/assets/js/sims/physics-optics.js",
  "/assets/js/sims/physics-pendulum.js",
@@ -109,6 +115,7 @@ const FILES = [
  "/assets/js/space/classroom-ui.js",
  "/assets/js/space/community.js",
  "/assets/js/space/compete.js",
+ "/assets/js/space/course-maker.js",
  "/assets/js/space/dash-learn.js",
  "/assets/js/space/dash-more.js",
  "/assets/js/space/doors.js",

@@ -43,7 +43,7 @@ const page = (id, render) => {
 
 /* ---------- Labs: a real lab runs in the hero ---------- */
 const pj = (t, k, c, st) => `<div class="pjcard" style="--c:${c}"><span class="pjthumb">${ico(k)}</span><b>${t}</b><small>${st}</small></div>`;
-const DEMOS = [['pendulum-energy', 'Pendulum'], ['reaction-mixer', 'Reactions'], ['unit-circle', 'Unit circle'], ['heart-detail', 'Heart']];
+const DEMOS = [['dissection-lab', 'Human body'], ['pendulum-energy', 'Pendulum'], ['reaction-mixer', 'Reactions'], ['unit-circle', 'Unit circle']];
 page('studio', async (el, p) => {
   const c = counts(), u = me();
   const demos = DEMOS.filter(([id]) => STEM.SIMS.some(s => s.id === id) && STEM.state.labs.some(l => l.id === id && l.published !== false));
@@ -71,6 +71,8 @@ page('studio', async (el, p) => {
   const box = el.querySelector('.demo');
   const show = async id => {
     el.querySelectorAll('.dtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
+    // the picture of Labs is the 3D body itself; the lab, with its 3D file, opens on its own page
+    if (id === 'dissection-lab') { STEM.activeSims = []; box.innerHTML = `<a class="labpicture" href="#dissection-lab"><img src="assets/img/human-body.webp" alt="A human body in 3D with its organs" width="330" height="560"><span><b>The human body<small>Explore and dissect in 3D</small></b><i class="btn y sm">Open the lab</i></span></a>`; return; }
     box.innerHTML = '<p class="empty">Loading a lab…</p>';
     const sim = await STEM.loadSim(id).catch(() => null); if (!el.isConnected) return;
     if (!sim || sim.lazy) { box.innerHTML = '<p class="empty simfail">The lab could not be loaded. Check the internet connection.</p>'; return; }

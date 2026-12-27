@@ -89,6 +89,8 @@ jobs:
         run: node tests/tools/book_reader_test.mjs && node tests/tools/tutor_read_test.mjs
       - name: The library desk (which book a link or a file is for, and how it is saved)
         run: node tests/tools/library_desk_test.mjs
+      - name: Titles of YouTube videos for a tutor's course (with a pretend YouTube)
+        run: node tests/tools/video_info_test.mjs
       - name: API server and worker (with a pretend Supabase)
         run: node tests/tools/api_test.mjs
       - name: Backup, restore and staging tools refuse the live project

@@ -47,7 +47,9 @@ K.missions = (el, list, labId) => {
   if (labId) (STEM.MISSIONS = STEM.MISSIONS || {})[labId] = list.map(m => ({ id: m.id, title: m.title }));
   const draw = () => { box.innerHTML = `<div class="kmhead"><b>Missions</b><span class="note">${done.size} of ${list.length} done</span></div><ol>${list.map(m => `<li class="${done.has(m.id) ? 'done' : ''}"><span class="mk" aria-hidden="true">${done.has(m.id) ? '✓' : ''}</span><div><b>${E(m.title)}</b>${m.hint ? `<small>${E(m.hint)}</small>` : ''}</div></li>`).join('')}</ol>`; };
   draw();
-  return { check(state) { let changed = false; list.forEach(m => { if (!done.has(m.id)) { let ok = false; try { ok = m.check(state); } catch (e) {} if (ok) { done.add(m.id); changed = true; STEM.ui && STEM.ui.toast && STEM.ui.toast(`Mission complete: ${m.title}`); if (STEM.sound) STEM.sound.play('ding'); if (labId && STEM.challenges) STEM.challenges.onMission(labId, m.id); } } }); if (changed) { draw(); if (labId) STEM.markTried(labId); } }, done };
+  // the example a lab opens with earns nothing: missions count from the student's first touch
+  let used = false; const first = () => { used = true; }; ['pointerdown', 'click', 'input', 'change', 'keydown'].forEach(k => el.addEventListener(k, first, { capture: true, once: true }));
+  return { check(state) { if (!used) return; let changed = false; list.forEach(m => { if (!done.has(m.id)) { let ok = false; try { ok = m.check(state); } catch (e) {} if (ok) { done.add(m.id); changed = true; STEM.ui && STEM.ui.toast && STEM.ui.toast(`Mission complete: ${m.title}`); if (STEM.sound) STEM.sound.play('ding'); if (labId && STEM.challenges) STEM.challenges.onMission(labId, m.id); } } }); if (changed) { draw(); if (labId) STEM.markTried(labId); } }, done };
 };
 
 K.warn = (el, text) => { const w = $('.kwarn', el); if (!w) return; if (text) { w.hidden = false; if (w.__t !== text) { w.innerHTML = text; w.__t = text; } } else { w.hidden = true; w.__t = ''; } };

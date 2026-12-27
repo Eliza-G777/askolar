@@ -140,6 +140,13 @@
   "blurb": "Roll two dice many times. Why is 7 the most common total? Compare results with the theory."
  },
  {
+  "id": "geometry-hands",
+  "subject": "math",
+  "title": "Geometry by hand: triangles, circles and heights",
+  "level": "Grade 9–10",
+  "blurb": "Tear the corners off a triangle and see why they make 180°. Watch c² turn into a² + b², slide points round a circle to find its rules, then measure the stele at Aksum without climbing it."
+ },
+ {
   "id": "graph-transformer",
   "subject": "math",
   "title": "Graph transformer",
@@ -182,11 +189,25 @@
   "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project."
  },
  {
+  "id": "electricity-maker",
+  "subject": "physics",
+  "title": "Make electricity: magnet, dam and power line",
+  "level": "Grade 10–12",
+  "blurb": "Push a magnet through a coil with your own hand and light a bulb. Then open the gate of a dam to give a village 220 volts, and send the power to a town without losing it on the way."
+ },
+ {
   "id": "forces-motion",
   "subject": "physics",
   "title": "Forces and motion: F = m × a",
   "level": "Grade 9–10",
   "blurb": "Push a box with different forces, masses and surfaces. See how friction and net force decide the acceleration."
+ },
+ {
+  "id": "machines-lab",
+  "subject": "physics",
+  "title": "Machine workshop: lever, pulleys, gears and engine",
+  "level": "Grade 9–12",
+  "blurb": "Lift a rock with a plank, haul a sack of teff up to the loft, crank gears with your hand, then turn an engine through its four strokes and watch the pressure."
  },
  {
   "id": "ohms-law",

@@ -1,7 +1,13 @@
 /* Tutors in the data layer, for both versions of STEM.store: LIVE (Supabase, where the database checks
    every rule) and DEMO (this browser, which copies the same rules). See backend/supabase/migrations/*_askolar_tutors.sql. */
 (() => {
-const FIELDS = ['headline', 'bio', 'photo', 'subjects', 'grades', 'languages', 'online', 'in_person', 'areas', 'rate_note', 'hour_rate', 'availability', 'color', 'listed'];
+const FIELDS = ['headline', 'bio', 'photo', 'subjects', 'grades', 'languages', 'online', 'in_person', 'areas', 'rate_note', 'hour_rate', 'availability', 'color', 'listed', 'channel_url', 'videos'];
+// YouTube links as people copy them: the id of a video, of a playlist, and the address of a channel
+STEM.youtube = {
+  video: u => (/^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i.exec(String(u || '').trim()) || [])[1] || '',
+  list: u => (/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\/\S*[?&]list=((?:PL|UU|FL|OL)[\w-]{10,60})/i.exec(String(u || '').trim()) || [])[1] || '',
+  channel: u => { const m = /^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(@[\w.-]{3,60}|(?:channel|c|user)\/[\w.-]{2,80})(?:[/?#]\S*)?$/i.exec(String(u || '').trim()); return m ? 'https://www.youtube.com/' + m[1] : ''; }
+};
 const HIDDEN = ['id_checked', 'reference_checked', 'review_note', 'reviewed_by', 'reviewed_at', 'agreed_at', 'agreement_version', 'submitted_at'];
 const pick = o => Object.fromEntries(FIELDS.filter(k => o[k] !== undefined).map(k => [k, typeof o[k] === 'string' ? o[k].trim() : o[k]]));
 const profileOk = f => {
@@ -11,6 +17,8 @@ const profileOk = f => {
   if (f.photo && !/^https:\/\//.test(f.photo) && !/^data:image\/(png|jpeg|webp);base64,/.test(f.photo)) throw new Error('Choose a photo from your device.');
   if ((f.photo || '').length > 300000) throw new Error('That photo is too big.');
   if (f.subjects && f.subjects.length > 12) throw new Error('Choose at most 12 subjects.');
+  if (f.channel_url) { const c = STEM.youtube.channel(f.channel_url); if (!c) throw new Error('That is not the address of a YouTube channel. It looks like youtube.com/@yourname'); f.channel_url = c; }
+  if (f.videos) f.videos = f.videos.filter(v => /^[\w-]{11}$/.test(v.id)).slice(0, 6).map(v => ({ id: v.id, title: String(v.title || '').trim().slice(0, 160) }));
   if (f.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(f.color)) throw new Error('Choose a colour.');
   if (f.areas && /\b(house|home) ?(no|number)\b/i.test(f.areas)) throw new Error('Write only towns or sub-cities, never a house address.');
   return f;
@@ -20,16 +28,24 @@ const DEFAULT_RULES = STEM.TUTOR_RULES_DEFAULT = { version: 1, starter: true,
   family_rules: '1. Students can ask for online sessions. In-person sessions are asked for by a parent.\n2. Write only your area (town or sub-city) here, never your home address. Agree on in-person details with the tutor by phone.\n3. For a session with a child, a parent or another adult is at home, or you meet in a public place.\n4. Tell the Askolar team at once about anything that worries you (use Report).\n5. The Askolar team can read messages to keep children safe.' };
 
 /* ---------- LIVE ---------- */
+const noTube = e => /channel_url|'videos'|tutor_profiles\.videos|"videos"/.test(String(e && e.message));
 const live = s => {
   const { sb, q, rpc } = s._space, me = () => s._space.me();
   const names = async ids => { ids = [...new Set(ids.filter(Boolean))]; if (!ids.length) return {}; try { const rows = await rpc('tutor_request_people', { p_ids: ids }); return Object.fromEntries((rows || []).map(r => [r.id, r])); } catch (e) { return {}; } };
   const withNames = async rows => { const n = await names(rows.flatMap(r => [r.tutor_id, r.requester_id])); return rows.map(r => ({ ...r, tutor: n[r.tutor_id] || null, requester: n[r.requester_id] || null })); };
   return {
     async tutorDirectory() { return (await rpc('tutor_directory')) || []; },
-    async tutorPage(username) { return rpc('tutor_page', { p_username: username }); },
+    // the YouTube part is read from the profile itself; before migration 20270125120000 a page has none
+    async tutorPage(username) { const t = await rpc('tutor_page', { p_username: username }); if (!t) return t;
+      let y = []; try { y = await q(sb().from('tutor_profiles').select('channel_url,videos').eq('user_id', t.user_id)); } catch (e) { if (!noTube(e)) throw e; } return { ...t, ...(y[0] || {}) }; },
+    // titles for pasted links, from the site's own server (netlify/functions/video-info.mjs)
+    async videoInfo(videos, list = null) { if (!videos.length && !list) return { videos: [], list: null };
+      const { data } = await sb().auth.getSession(), r = await fetch('/api/video-info', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-brana-auth': 'Bearer ' + ((data.session || {}).access_token || '') }, body: JSON.stringify({ videos, list }) }).catch(() => null), j = r && await r.json().catch(() => null);
+      if (!j || !r.ok) throw new Error((j && j.error) || 'The titles could not be read. Type them yourself, or try again in a minute.'); return j; },
     async myTutorProfile() { const u = me(); if (!u) return null; const rows = await q(sb().from('tutor_profiles').select('*').eq('user_id', u.id)); return rows[0] || null; },
     async saveTutorProfile(f) { const u = me(); f = profileOk(pick(f)); const has = await this.myTutorProfile();
-      if (has) await q(sb().from('tutor_profiles').update(f).eq('user_id', u.id)); else await q(sb().from('tutor_profiles').insert({ ...f, user_id: u.id })); },
+      const put = f => has ? q(sb().from('tutor_profiles').update(f).eq('user_id', u.id)) : q(sb().from('tutor_profiles').insert({ ...f, user_id: u.id }));
+      try { await put(f); } catch (e) { if (!noTube(e)) throw e; const { channel_url, videos, ...rest } = f; await put(rest); if (channel_url || (videos || []).length) throw new Error('Saved, but YouTube on your page opens after the next Askolar update'); } },
     async acceptTutorAgreement() { return rpc('accept_tutor_agreement'); },
     async submitTutorProfile() { await rpc('submit_tutor_profile'); },
     async withdrawTutorProfile() { await q(sb().from('tutor_profiles').update({ status: 'draft' }).eq('user_id', me().id)); },
@@ -118,8 +134,9 @@ const demo = s => {
     tutorDirectory: () => run(() => T().tutor_profiles.filter(listed).map(card)),
     tutorPage: username => run(() => { const u = T().users.find(x => x.username === String(username).toLowerCase() && x.role === 'tutor'); if (!u) return null; const t = T().tutor_profiles.find(x => x.user_id === u.id);
       if (!t || !(listed(t) || (me() && me().id === u.id) || isPA())) return null;
-      return { ...card(t), review_list: T().tutor_reviews.filter(r => r.tutor_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(r => ({ stars: r.stars, comment: r.comment, created_at: r.created_at, author: shortName(U(r.author_id)) })) }; }),
+      return { ...card(t), channel_url: t.channel_url || '', videos: t.videos || [], review_list: T().tutor_reviews.filter(r => r.tutor_id === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(r => ({ stars: r.stars, comment: r.comment, created_at: r.created_at, author: shortName(U(r.author_id)) })) }; }),
     myTutorProfile: () => run(() => { need(); return mine(); }),
+    videoInfo: async (videos, list = null) => { if (list) throw new Error('A playlist can be read on the live site only. Here, paste the links of its videos.'); return { videos: videos.map(id => ({ id, title: '', ok: true })), list: null }; },
     saveTutorProfile: f => run(() => { const u = need(); if (u.role !== 'tutor') throw new Error('Only tutors have a tutor profile'); f = profileOk(pick(f)); let t = mine();
       if (!t) { t = { user_id: u.id, headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', availability: {}, color: '#059669', listed: true, status: 'draft', id_checked: false, reference_checked: false, review_note: '', agreed_at: null, created_at: nowISO() }; T().tutor_profiles.push(t); }
       Object.assign(t, f, { updated_at: nowISO() }); }),
