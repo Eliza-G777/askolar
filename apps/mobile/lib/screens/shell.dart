@@ -519,7 +519,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         return ReportsTab(state: s, live: _liveTeacher, demo: _demoTeacher, openLink: _openLink);
       case BarKind.schedule:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
-        return ScheduleTab(state: s, live: _liveDiary, demo: _demoDiary, tutors: _tutorSource, openSite: _openPage, changed: _tutorsChanged, onSessions: () => _tutorsChanged.value++);
+        return ScheduleTab(state: s, live: _liveDiary, demo: _demoDiary, tutors: _tutorSource, openSite: _openPage, openCourse: (id) => _pushTutors(TutorCoursePage(state: widget.state, market: _market, doors: _courseDoors, id: id)), changed: _tutorsChanged, onSessions: () => _tutorsChanged.value++);
       case BarKind.roster:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return PeopleTab(state: s, live: _liveRoster, demo: _demoRoster, school: _school);

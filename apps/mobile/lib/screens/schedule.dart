@@ -7,16 +7,19 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote;
+import 'parts.dart' show failText;
 import 'sessions.dart';
 
-/// A tutor's Schedule place: their tutoring sessions, then the lectures they are due to give. Lectures are planned and edited on the website.
+/// A tutor's Schedule place: their tutoring sessions, then the lectures they are due to give. A lecture gets its new time here; its slides and notes are written on the website.
 class ScheduleTab extends StatefulWidget {
-  const ScheduleTab({super.key, required this.state, required this.live, required this.demo, required this.tutors, required this.openSite, this.changed, this.onSessions});
+  const ScheduleTab({super.key, required this.state, required this.live, required this.demo, required this.tutors, required this.openSite, required this.openCourse, this.changed, this.onSessions});
   final AppState state;
   final Diary live;
   final Diary demo;
   final TutorSource tutors;
   final void Function(String route, String title) openSite;
+  /// The course's own page in the app.
+  final void Function(String id) openCourse;
 
   /// Counts up when requests or sessions may have changed somewhere else.
   final ValueListenable<int>? changed;
@@ -109,6 +112,15 @@ class _ScheduleTabState extends State<ScheduleTab> {
     if (tried && mounted) await _changed();
   }
 
+  Future<void> _lecture(Lecture l) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final did = await showModalBottomSheet<String>(context: context, isScrollControlled: true, showDragHandle: true, useSafeArea: true, builder: (_) => _LectureForm(state: s, source: _src, lecture: l));
+    if (!mounted || did == null) return;
+    if (did == 'course') return widget.openCourse(l.courseId);
+    sayNow(messenger, s.t('leMoved'));
+    _reload();
+  }
+
   String _two(int v) => v.toString().padLeft(2, '0');
 
   List<Widget> _sessionPart(BuildContext context) {
@@ -169,7 +181,8 @@ class _ScheduleTabState extends State<ScheduleTab> {
                 Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    onTap: () => widget.openSite(_src.isDemo ? '#lectures' : '#tutor-course/${l.courseId}', l.course),
+                    key: Key('lecture-${l.id}'),
+                    onTap: () => _lecture(l),
                     leading: DateBadge(date: l.at, color: cs.primary),
                     title: Text(l.title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
                     subtitle: Text([
@@ -185,6 +198,74 @@ class _ScheduleTabState extends State<ScheduleTab> {
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(key: const Key('schedule-web'), onPressed: () => widget.openSite('#lectures', s.t('barSchedule')), icon: const Icon(Icons.open_in_browser), label: Text(s.t('scheduleOnWeb'))),
+      ]),
+    );
+  }
+}
+
+/// One coming lecture: give it another day, time or length, or open its course.
+class _LectureForm extends StatefulWidget {
+  const _LectureForm({required this.state, required this.source, required this.lecture});
+  final AppState state;
+  final Diary source;
+  final Lecture lecture;
+  @override
+  State<_LectureForm> createState() => _LectureFormState();
+}
+
+class _LectureFormState extends State<_LectureForm> {
+  late DateTime _at = widget.lecture.at ?? DateTime.now();
+  late int _minutes = widget.lecture.minutes > 0 ? widget.lecture.minutes : 45;
+  bool _busy = false;
+  String _error = '';
+  AppState get s => widget.state;
+  bool get _same => _at == widget.lecture.at && _minutes == widget.lecture.minutes;
+
+  Future<void> _day() async {
+    final now = DateTime.now(), today = DateTime(now.year, now.month, now.day);
+    final d = await showDatePicker(context: context, initialDate: _at.isBefore(today) ? today : _at, firstDate: today, lastDate: DateTime(now.year + 1, now.month, now.day));
+    if (d != null && mounted) setState(() => _at = DateTime(d.year, d.month, d.day, _at.hour, _at.minute));
+  }
+
+  Future<void> _time() async {
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at));
+    if (t != null && mounted) setState(() => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute));
+  }
+
+  Future<void> _save() async {
+    if (_at.isBefore(DateTime.now())) return setState(() => _error = s.t('lePast'));
+    setState(() { _busy = true; _error = ''; });
+    try {
+      await widget.source.move(widget.lecture, _at, _minutes);
+      if (mounted) Navigator.pop(context, 'moved');
+    } catch (e) {
+      if (mounted) setState(() { _busy = false; _error = failText(s, e); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, l = widget.lecture;
+    final lengths = {30, 45, 60, 90, _minutes}.toList()..sort();
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SheetHeader(icon: Icons.co_present_outlined, title: l.title, subtitle: l.course, color: cs.primary),
+        const SizedBox(height: 8),
+        ListTile(key: const Key('lecture-day'), contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event), title: Text(s.t('seDay')), trailing: Text(shortDate(_at), style: tt.titleMedium), onTap: _busy ? null : _day),
+        ListTile(key: const Key('lecture-time'), contentPadding: EdgeInsets.zero, leading: const Icon(Icons.schedule), title: Text(s.t('seTime')), trailing: Text(clockTime(_at), style: tt.titleMedium), onTap: _busy ? null : _time),
+        Text(s.t('seLength'), style: tt.labelLarge),
+        const SizedBox(height: 4),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          for (final m in lengths) ChoiceChip(key: Key('lecture-min-$m'), label: Text(s.t('compMinutes').replaceFirst('{n}', '$m')), selected: _minutes == m, onSelected: _busy ? null : (_) => setState(() => _minutes = m)),
+        ]),
+        const SizedBox(height: 10),
+        Text(s.t('leSeen'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Semantics(liveRegion: true, child: Text(_error, key: const Key('lecture-error'), style: TextStyle(color: cs.error)))),
+        const SizedBox(height: 14),
+        FilledButton(key: const Key('lecture-save'), onPressed: _busy || _same ? null : _save, child: Text(s.t('leMove'))),
+        const SizedBox(height: 8),
+        OutlinedButton(key: const Key('lecture-course'), onPressed: _busy ? null : () => Navigator.pop(context, 'course'), child: Text(s.t('leCourse'))),
       ]),
     );
   }

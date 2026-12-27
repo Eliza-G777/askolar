@@ -1,3 +1,5 @@
+import 'dart:convert' show base64Encode;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +9,7 @@ import '../schools.dart' show plainWriting;
 import '../state.dart';
 import 'parts.dart';
 import 'notices.dart' show ago;
+import 'photos.dart' show pickCover;
 import 'sessions.dart' show clockTime, shortDate;
 
 String _day(DateTime d) => '${d.day}/${d.month}/${d.year}';
@@ -23,7 +26,7 @@ class ExploreDoors {
   const ExploreDoors({required this.state, required this.source, required this.openSite, required this.onSignIn});
   final AppState state;
   final ExploreSource source;
-  /// Running a club and writing a story stay on the website; this opens its page inside the app.
+  /// Running a club stays on the website; this opens its page inside the app.
   final void Function(String route, String title) openSite;
   final VoidCallback onSignIn;
 
@@ -31,7 +34,10 @@ class ExploreDoors {
   void club(BuildContext c, String slug) => _push(c, ClubPage(doors: this, slug: slug));
   /// True when the post was deleted while it was open.
   Future<bool> post(BuildContext c, String id) async => await Navigator.of(c).push(MaterialPageRoute<bool>(builder: (_) => PostPage(doors: this, id: id))) == true;
-  void story(BuildContext c, String id) => _push(c, StoryPage(doors: this, id: id));
+  /// Ends when the story is closed; true when it was changed or deleted.
+  Future<bool> story(BuildContext c, String id) async => await Navigator.of(c).push(MaterialPageRoute<bool>(builder: (_) => StoryPage(doors: this, id: id))) == true;
+  /// A new story, or one of mine again. True when it was saved.
+  Future<bool> write(BuildContext c, [Story? old]) async => await Navigator.of(c).push(MaterialPageRoute<bool>(fullscreenDialog: true, builder: (_) => StoryForm(doors: this, old: old))) == true;
 }
 
 /// Clubs, their posts and events, and stories.
@@ -705,7 +711,7 @@ class _StoriesState extends State<_Stories> with AutomaticKeepAliveClientMixin {
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 if (all.isNotEmpty) TextField(key: const Key('story-search'), onChanged: (v) => setState(() => _q = v), textInputAction: TextInputAction.search, decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: s.t('exFindStory'), isDense: true)),
                 if (tags.length > 1) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, children: [for (final t in tags) FilterChip(label: Text(t), selected: _tag == t, onSelected: (on) => setState(() => _tag = on ? t : ''))])),
-                if (writes) Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton.icon(onPressed: () => widget.doors.openSite('#write', s.t('exWriteStory')), icon: const Icon(Icons.edit_outlined), label: Text(s.t('exWriteStory')))),
+                if (writes) Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton.icon(key: const Key('story-write'), onPressed: () async { if (await widget.doors.write(context)) again(); }, icon: const Icon(Icons.edit_outlined), label: Text(s.t('exWriteStory')))),
                 const SizedBox(height: 12),
                 if (shown.isEmpty) _Empty(s.t(all.isEmpty ? 'exNoStories' : 'exNoMatch')),
               ]);
@@ -716,7 +722,7 @@ class _StoriesState extends State<_Stories> with AutomaticKeepAliveClientMixin {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 key: Key('story-${x.id}'),
-                onTap: () => widget.doors.story(context, x.id),
+                onTap: () async { if (await widget.doors.story(context, x.id)) again(); },
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -735,19 +741,41 @@ class _StoriesState extends State<_Stories> with AutomaticKeepAliveClientMixin {
 }
 
 /// One story, with its likes and answers.
-class StoryPage extends StatelessWidget {
+class StoryPage extends StatefulWidget {
   const StoryPage({super.key, required this.doors, required this.id});
   final ExploreDoors doors;
   final String id;
+  @override
+  State<StoryPage> createState() => _StoryPageState();
+}
+
+class _StoryPageState extends State<StoryPage> {
+  /// The list this came from reads again when it is closed.
+  bool _changed = false;
+  ExploreDoors get doors => widget.doors;
+
+  Future<void> _remove(Story x) async {
+    final s = doors.state;
+    if (!await askFirst(context, s, title: s.t('exRemoveStory'), text: s.t('exRemovePostAsk'), yes: s.t('exRemove'))) return;
+    try {
+      await doors.source.removeStory(x.id);
+      if (mounted) { toast(context, s.t('exRemoved')); Navigator.pop(context, true); }
+    } catch (e) {
+      if (mounted) toast(context, failText(s, e));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = doors.state, tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
-    return Scaffold(
+    return PopScope<bool>(
+      canPop: !_changed,
+      onPopInvokedWithResult: (gone, _) { if (!gone) Navigator.pop(context, true); },
+      child: Scaffold(
       appBar: AppBar(title: Text(s.t('exStory'))),
       body: Loaded<Story?>(
         state: s,
-        load: () => doors.source.story(id),
+        load: () => doors.source.story(widget.id),
         builder: (context, x, again) {
           if (x == null) return ListView(padding: const EdgeInsets.all(32), children: [Text(s.t('exStoryGone'), textAlign: TextAlign.center)]);
           final cover = x.coverBytes;
@@ -759,7 +787,12 @@ class StoryPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text([x.author, if (x.at != null) _day(x.at!), if (!x.published) s.t('exDraft')].join(', '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               ])),
-              if (s.user != null) _ReportButton(doors: doors, what: ReportAbout(type: 'blog_post', id: x.id, label: x.title, link: '#post-${x.id}')),
+              if (x.mine) ...[
+                IconButton(key: const Key('story-edit'), tooltip: s.t('exEditStory'), icon: const Icon(Icons.edit_outlined), onPressed: () async {
+                  if (await doors.write(context, x) && mounted) { setState(() => _changed = true); again(); }
+                }),
+                IconButton(key: const Key('story-remove'), tooltip: s.t('exRemoveStory'), icon: const Icon(Icons.delete_outline), onPressed: () => _remove(x)),
+              ] else if (s.user != null) _ReportButton(doors: doors, what: ReportAbout(type: 'blog_post', id: x.id, label: x.title, link: '#post-${x.id}')),
             ]),
             const SizedBox(height: 14),
             SelectableText(plainWriting(x.body), style: tt.bodyLarge?.copyWith(height: 1.55)),
@@ -770,6 +803,109 @@ class StoryPage extends StatelessWidget {
             if (s.user == null) Padding(padding: const EdgeInsets.only(top: 8), child: FilledButton.tonal(onPressed: doors.onSignIn, child: Text(s.t('exSignInAnswer')))),
           ]);
         },
+      ),
+      ),
+    );
+  }
+}
+
+/// Writing a story: a title, a picture if there is one, the words, and whether everybody can read it.
+class StoryForm extends StatefulWidget {
+  const StoryForm({super.key, required this.doors, this.old});
+  final ExploreDoors doors;
+  final Story? old;
+  @override
+  State<StoryForm> createState() => _StoryFormState();
+}
+
+class _StoryFormState extends State<StoryForm> {
+  late final _title = TextEditingController(text: widget.old?.title), _body = TextEditingController(text: widget.old?.body), _tags = TextEditingController(text: widget.old?.tags.join(', '));
+  late String _cover = widget.old?.cover ?? '';
+  late bool _public = widget.old?.published ?? true;
+  bool _busy = false, _saved = false;
+  String? _error;
+  AppState get s => widget.doors.state;
+  StoryDraft get _draft => StoryDraft(id: widget.old?.id ?? '', title: _title.text, body: _body.text, cover: _cover, tags: _tags.text, published: _public);
+  bool get _dirty {
+    final o = widget.old;
+    return !_saved && (_title.text != (o?.title ?? '') || _body.text != (o?.body ?? '') || _tags.text != (o?.tags.join(', ') ?? '') || _cover != (o?.cover ?? '') || _public != (o?.published ?? true) && o != null);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_title, _body, _tags]) { c.addListener(_typed); }
+  }
+
+  /// Back asks first once something was written.
+  void _typed() { if (mounted) setState(() {}); }
+
+  @override
+  void dispose() {
+    for (final c in [_title, _body, _tags]) { c.dispose(); }
+    super.dispose();
+  }
+
+  Future<void> _pick() async {
+    try {
+      final p = await pickCover();
+      if (p == null || !mounted) return;
+      final url = 'data:image/${p.type == 'jpg' ? 'jpeg' : p.type};base64,${base64Encode(p.bytes)}';
+      setState(() { url.length > StoryDraft.maxCover ? _error = s.t('exCoverBig') : (_cover = url, _error = null); });
+    } catch (_) {
+      if (mounted) setState(() => _error = s.t('exCoverFail'));
+    }
+  }
+
+  Future<void> _save() async {
+    final d = _draft, wrong = d.problem;
+    if (wrong != null) return setState(() => _error = s.t(wrong));
+    setState(() { _busy = true; _error = null; });
+    try {
+      await widget.doors.source.saveStory(d);
+      if (!mounted) return;
+      toast(context, s.t(d.published ? 'exPosted' : 'exDraftSaved'));
+      setState(() => _saved = true);
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) setState(() { _busy = false; _error = failText(s, e); });
+    }
+  }
+
+  Future<void> _leave() async {
+    if (await askFirst(context, s, title: s.t('exLeaveStory'), text: s.t('exLeaveStoryText'), yes: s.t('exLeaveNow')) && mounted) {
+      setState(() => _saved = true);
+      Navigator.pop(context, false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, picture = Story.pictureBytes(_cover);
+    return PopScope<bool>(
+      canPop: !_dirty && !_busy,
+      onPopInvokedWithResult: (gone, _) { if (!gone && !_busy) _leave(); },
+      child: Scaffold(
+        appBar: AppBar(title: Text(s.t(widget.old == null ? 'exWriteStory' : 'exEditStory'))),
+        body: SafeArea(
+          child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextField(key: const Key('story-title'), controller: _title, enabled: !_busy, maxLength: 150, textCapitalization: TextCapitalization.sentences, textInputAction: TextInputAction.next, decoration: InputDecoration(labelText: s.t('soTitle'), counterText: '')),
+            const SizedBox(height: 12),
+            if (picture != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(picture, height: 160, cacheWidth: 900, fit: BoxFit.cover, gaplessPlayback: true, semanticLabel: s.t('exCover'), errorBuilder: (_, _, _) => const SizedBox.shrink()))),
+            Wrap(spacing: 8, children: [
+              OutlinedButton.icon(key: const Key('story-cover'), onPressed: _busy ? null : _pick, icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(s.t(_cover.isEmpty ? 'exCover' : 'exCoverChange'))),
+              if (_cover.isNotEmpty) TextButton(key: const Key('story-nocover'), onPressed: _busy ? null : () => setState(() => _cover = ''), child: Text(s.t('exCoverOff'))),
+            ]),
+            const SizedBox(height: 12),
+            TextField(key: const Key('story-body'), controller: _body, enabled: !_busy, maxLength: 20000, minLines: 9, maxLines: null, textCapitalization: TextCapitalization.sentences, decoration: InputDecoration(labelText: s.t('exYourStory'), alignLabelWithHint: true, helperText: s.t('exStoryHelp'), helperMaxLines: 3, counterText: '')),
+            const SizedBox(height: 12),
+            TextField(key: const Key('story-tags'), controller: _tags, enabled: !_busy, maxLength: 120, decoration: InputDecoration(labelText: s.t('exTags'), counterText: '')),
+            SwitchListTile(key: const Key('story-public'), contentPadding: EdgeInsets.zero, value: _public, onChanged: _busy ? null : (v) => setState(() => _public = v), title: Text(s.t('exPublish')), subtitle: Text(s.t('exPublishOff'))),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Semantics(liveRegion: true, child: Text(_error!, key: const Key('story-error'), style: TextStyle(color: cs.error)))),
+            const SizedBox(height: 14),
+            FilledButton.icon(key: const Key('story-save'), onPressed: _busy ? null : _save, icon: Icon(_public ? Icons.send : Icons.save_outlined), label: Text(s.t(_public ? 'exPostIt' : 'exSaveDraft'))),
+          ])),
+        ),
       ),
     );
   }

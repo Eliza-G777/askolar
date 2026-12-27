@@ -1,9 +1,13 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:askolar_mobile/explore_data.dart';
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/offline.dart';
 import 'package:askolar_mobile/screens/account.dart';
 import 'package:askolar_mobile/screens/explore.dart';
+import 'package:askolar_mobile/screens/photos.dart' show pickCover;
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -203,6 +207,76 @@ void main() {
     await t.tap(find.text('My line follower stops on corners'));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('post-remove')), findsNothing);
+  });
+
+  testWidgets('a student writes a story with a picture, keeps it as a draft, posts it, and deletes it', (t) async {
+    final real = pickCover;
+    addTearDown(() => pickCover = real);
+    // the smallest picture there is
+    final dot = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    pickCover = () async => HandInPhoto(Uint8List(240000), 'png');
+    Future<void> tap(String key) async {
+      final f = find.byKey(Key(key));
+      FocusManager.instance.primaryFocus?.unfocus();   // a field being typed in keeps itself on the screen
+      await t.pumpAndSettle();
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+    Finder error(String text) => find.descendant(of: find.byType(StoryForm), matching: find.text(text));
+    await open(t);
+    await tap('explore-stories');
+    await tap('story-write');
+    expect(find.byType(StoryForm), findsOneWidget);
+    await tap('story-cover');
+    expect(error('This picture is too large. Choose a smaller one.'), findsOneWidget);
+    pickCover = () async => HandInPhoto(dot, 'png');
+    await tap('story-cover');
+    expect(find.byKey(const Key('story-error')), findsNothing);
+    expect(find.byKey(const Key('story-nocover')), findsOneWidget);
+    await tap('story-save');
+    expect(error('Give your story a title.'), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('story-title')));
+    await t.enterText(find.byKey(const Key('story-title')), 'A rain gauge from a bottle');
+    await tap('story-save');
+    expect(error('Write your story first.'), findsOneWidget);
+    // going back asks first, and staying keeps the words
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Leave without saving?'), findsOneWidget);
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(find.byType(StoryForm), findsOneWidget);
+    await t.enterText(find.byKey(const Key('story-tags')), 'Weather, #Project , weather');
+    await tap('story-public');
+    await tap('story-save');   // a draft may still be empty
+    expect(find.byType(StoryForm), findsNothing);
+    final card = find.text('A rain gauge from a bottle');
+    expect(card, findsOneWidget);
+    expect(find.textContaining('Draft'), findsOneWidget);
+    await t.tap(card);
+    await t.pumpAndSettle();
+    await tap('story-edit');
+    await t.enterText(find.byKey(const Key('story-body')), 'I cut a bottle and marked it with a ruler.');
+    await tap('story-public');
+    await tap('story-save');
+    expect(find.text('I cut a bottle and marked it with a ruler.'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.textContaining('Draft'), findsNothing);   // the list read again
+    final mine = (await source.stories()).firstWhere((x) => x.title == 'A rain gauge from a bottle');
+    expect([mine.mine, mine.published, mine.tags], [true, true, ['weather', 'project']]);
+    await t.tap(card);
+    await t.pumpAndSettle();
+    await tap('story-remove');
+    await t.tap(find.byKey(const Key('ask-yes')));
+    await t.pumpAndSettle();
+    expect(card, findsNothing);
+    // nobody changes somebody else's story
+    final other = (await source.stories()).firstWhere((x) => !x.mine);
+    await expectLater(source.saveStory(StoryDraft(id: other.id, title: 'Mine now', body: 'x')), throwsA(isA<ActionFailure>()));
+    expect(web, isEmpty);
   });
 
   testWidgets('something wrong is reported to the teachers', (t) async {

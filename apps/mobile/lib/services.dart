@@ -2016,6 +2016,8 @@ abstract class Diary {
   bool get isDemo;
   /// From the start of today, soonest first.
   Future<List<Lecture>> mine(Profile me);
+  /// A new time and length for a lecture I give.
+  Future<void> move(Lecture l, DateTime at, int minutes);
 }
 
 class LiveDiary implements Diary {
@@ -2031,9 +2033,27 @@ class LiveDiary implements Diary {
         .order('scheduled_at', ascending: true).limit(50);
     return [for (final r in rows as List) Lecture.fromRow((r as Map).cast<String, dynamic>())];
   }
+
+  @override
+  Future<void> move(Lecture l, DateTime at, int minutes) async {
+    try {
+      final now = await _c.from('lessons').select('scheduled_at,release_at').eq('id', l.id).maybeSingle();
+      final to = at.toUtc().toIso8601String();
+      // a lecture that opens when it is given keeps doing so at the new time
+      final opens = now != null && now['release_at'] != null && now['release_at'] == now['scheduled_at'];
+      final got = await _c.from('lessons').update({'scheduled_at': to, 'minutes': minutes, if (opens) 'release_at': to}).eq('id', l.id).select('id');
+      if (got.isEmpty) throw const ActionFailure('Not allowed');
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
 }
 
 class DemoDiary implements Diary {
+  final _moved = <String, (DateTime, int)>{};
+  @override
+  Future<void> move(Lecture l, DateTime at, int minutes) async => _moved[l.id] = (at, minutes);
+
   @override
   bool get isDemo => true;
 
@@ -2042,12 +2062,12 @@ class DemoDiary implements Diary {
     final now = DateTime.now();
     DateTime at(int days, int hour, [int minute = 0]) => DateTime(now.year, now.month, now.day + days, hour, minute);
     Lecture l(String id, String title, DateTime when) =>
-        Lecture(id: id, courseId: 'tc1', title: title, course: 'Demo: Exam-ready algebra', at: when, room: 'Online', minutes: 60);
+        Lecture(id: id, courseId: 'tc1', title: title, course: 'Demo: Exam-ready algebra', at: _moved[id]?.$1 ?? when, room: 'Online', minutes: _moved[id]?.$2 ?? 60);
     return [
       l('d1', 'Linear equations and their graphs', at(0, 17)),
       l('d2', 'Quadratics: factorising and the formula', at(2, 17)),
       l('d3', 'Past paper practice: algebra', at(6, 9, 30)),
-    ];
+    ]..sort((a, b) => a.at!.compareTo(b.at!));
   }
 }
 

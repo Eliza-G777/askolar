@@ -14,6 +14,14 @@ Future<HandInPhoto?> Function(bool camera) pickPhoto = (camera) async {
   return HandInPhoto(await file.readAsBytes(), ext == 'png' || ext == 'webp' ? ext : 'jpg');
 };
 
+/// A picture for the top of a story, small enough to be kept with its words.
+Future<HandInPhoto?> Function() pickCover = () async {
+  final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 900, maxHeight: 900, imageQuality: 60);
+  if (file == null) return null;
+  final ext = file.name.toLowerCase().split('.').last;
+  return HandInPhoto(await file.readAsBytes(), ext == 'png' || ext == 'webp' ? ext : 'jpg');
+};
+
 /// The bucket refuses anything larger.
 const maxPhotoBytes = 5 * 1024 * 1024;
 

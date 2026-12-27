@@ -19,6 +19,7 @@ import 'package:askolar_mobile/screens/teacher.dart';
 import 'package:askolar_mobile/screens/schedule.dart';
 import 'package:askolar_mobile/screens/school_notices.dart';
 import 'package:askolar_mobile/screens/school_people.dart';
+import 'package:askolar_mobile/screens/tutor_courses.dart' show TutorCoursePage;
 import 'package:askolar_mobile/screens/tutors.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/state.dart';
@@ -1779,9 +1780,31 @@ void main() {
     links.add(Uri.parse('askolar://lectures'));
     await t.pumpAndSettle();
     await scrollTo(t, ScheduleTab, find.text('Linear equations and their graphs'));
+    // a lecture is moved here, not on the website
     await t.tap(find.text('Linear equations and their graphs'));
     await t.pumpAndSettle();
-    expect(find.text('site:https://askolar.netlify.app/#lectures'), findsOneWidget);   // the demo course is not on the live site
+    expect(t.widget<FilledButton>(find.byKey(const Key('lecture-save'))).onPressed, isNull);   // nothing changed yet
+    await t.tap(find.byKey(const Key('lecture-day')));
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.chevron_right));   // next month: always still to come
+    await t.pumpAndSettle();
+    await t.tap(find.text('15'));
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('lecture-min-90')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('lecture-save')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('lecture-save')), findsNothing);
+    await scrollTo(t, ScheduleTab, find.textContaining('17:00 · 90'));
+    expect(t.getTopLeft(find.text('Quadratics: factorising and the formula', skipOffstage: false)).dy, lessThan(t.getTopLeft(find.text('Linear equations and their graphs')).dy));   // it is the later one now
+    await t.tap(find.text('Linear equations and their graphs'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('lecture-course')));
+    await t.pumpAndSettle();
+    expect(find.byType(TutorCoursePage), findsOneWidget);
+    expect(find.textContaining('site:'), findsNothing);
+    await t.pump(const Duration(seconds: 6));
   });
 
   testWidgets('signing in swaps the visitor bar for the person\'s own, starting at Home', (t) async {
