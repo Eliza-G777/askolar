@@ -920,7 +920,7 @@ footer.site .btagline{margin:6px 0 0;font-size:13px;opacity:.75}
 .brandprev{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:12px;border-left:5px solid var(--bc);margin:6px 0}
 .brandprev b{display:block;font-size:20px;color:var(--bc)}.brandprev small{color:var(--mut)}.brandprev .btn{margin-inline-start:auto}
 .ksound{position:absolute;z-index:3;top:8px;right:8px;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:16px;line-height:1;opacity:.85}
-@media (max-width:700px){.klab button,.klab .btn.sm{min-height:44px}.klab .ksound{width:44px;height:44px}}
+@media (max-width:700px){.klab button,.klab .btn.sm{min-height:44px}.klab .ksound{width:44px;height:44px}.klab .kviews{flex-wrap:wrap;margin-inline-end:52px}.klab .kviews button{padding-inline:11px}}
 .ksound:hover{opacity:1}.ksound[aria-pressed=true]{border-color:var(--brand)}
 
 /* ===== Phase 7: lab reports, challenges, badges, blog, library, Google sign-in ===== */

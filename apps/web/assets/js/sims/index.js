@@ -69,6 +69,16 @@ STEM.SIMS.push(...[
   "lazy": true
  },
  {
+  "id": "nerve-muscle",
+  "subject": "biology",
+  "position": 2,
+  "title": "Nerve signals and muscles",
+  "level": "Grade 10–12",
+  "blurb": "Touch a hot coffee pot and time the reflex. Then follow the signal down the nerve ion by ion, across the gap, and into the muscle, and find out what insulation, cold, a numbing injection and insect killer do to it.",
+  "file": "biology-nerve.js",
+  "lazy": true
+ },
+ {
   "id": "predator-prey",
   "subject": "biology",
   "title": "Predators and prey",

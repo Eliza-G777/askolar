@@ -4,6 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Nerve signals and muscles, a new lab (website, one new migration: `20270122120000_askolar_nerve_lab.sql`).**
+- **Reflex:** carry the hand to a hot coffee pot. The hand pulls away before the brain knows, and both times are shown.
+- **Nerve:** follow one signal along the fibre with the sodium and potassium that carry it. Move a marker, record when the signal arrives at two places, and work out its speed.
+- **Gap** and **Muscle:** the messenger crosses to the muscle, and single twitches join into a steady pull that lifts a weight.
+- Try lost insulation, cold, a dentist's injection, arrow poison and insect killer. Six missions and a guided lesson.
+- Fixed in every lab on a phone: the sound button no longer covers the last tab above the picture.
+- Usual values for a healthy adult, slowed down to be seen. Until the migration is applied, the live site does not list the lab.
+
 **The human body: explore and dissect (website, one new migration: `20270120120000_askolar_human_body_lab.sql`).**
 - **Human body explorer** and **Virtual dissection** are one lab now. The old address `#body-explorer` opens the merged lab. The migration moves what people already have under the old name (progress, lectures, class work, activities, challenges, reports, saved results, ratings) and hides the old lab; an admin's own title is kept.
 - The body is a 3D model you can turn: front, side and behind. The heart beats, the lungs fill, and food moves through. Switch on one system at a time, or zoom from an organ to its tissue, cells and molecules.
