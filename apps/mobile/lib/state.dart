@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config.dart';
 import 'i18n.dart';
-import 'kept_exam.dart';
+import 'kept_work.dart';
 import 'lab_pack.dart';
 import 'lesson_shelf.dart';
 import 'models.dart';
@@ -60,8 +60,8 @@ class AppState extends ChangeNotifier {
   static const maxLinked = 5;
   final List<LinkedAccount> linked;
 
-  /// Words typed into a hand-in and not yet sent, by person and piece of work. Only while the app is open.
-  final drafts = <String, String>{};
+  /// Words typed into a hand-in and not yet sent, by person and piece of work. Written to the phone as they are typed; signing out clears them.
+  late final Drafts drafts = Drafts(_prefs);
 
   /// A username to put in the sign-in form after "Switch": read once by the form.
   String? prefillUser;

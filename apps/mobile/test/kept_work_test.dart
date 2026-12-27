@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:askolar_mobile/kept_exam.dart';
+import 'package:askolar_mobile/kept_work.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/screens/exams.dart';
 import 'package:askolar_mobile/services.dart';
@@ -135,5 +135,13 @@ void main() {
     await s.exams.keep('x1', KeptExam(started: DateTime.now().subtract(const Duration(days: 1)), answers: const {}, used: 1));
     await open(t);
     expect(find.text('Start exam'), findsOneWidget);
+  });
+
+  test('an answer being typed is still there when the app opens again, and goes at sign-out', () async {
+    final prefs = await SharedPreferences.getInstance();
+    s.drafts['s1/w1'] = 'half a sentence';
+    expect(Drafts(prefs)['s1/w1'], 'half a sentence');
+    s.drafts.clear();
+    expect(Drafts(prefs), isEmpty);
   });
 }

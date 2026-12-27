@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,5 +44,43 @@ class ExamKeeper {
   Future<void> drop(String examId) async {
     final k = _key(examId);
     if (k != null) await _prefs.remove(k);
+  }
+}
+
+/// Answers typed and not handed in, by "person/work". Written to the phone as they are typed, so a closed app loses nothing.
+class Drafts extends MapBase<String, String> {
+  Drafts(this._prefs) {
+    try {
+      _all.addAll({for (final e in (jsonDecode(_prefs.getString(_key) ?? '{}') as Map).entries) '${e.key}': '${e.value}'});
+    } catch (_) {/* not readable: begin again */}
+  }
+  static const _key = 'drafts';
+  final SharedPreferences _prefs;
+  final _all = <String, String>{};
+
+  void _save() => _all.isEmpty ? _prefs.remove(_key) : _prefs.setString(_key, jsonEncode(_all));
+
+  @override
+  Iterable<String> get keys => _all.keys;
+  @override
+  String? operator [](Object? key) => _all[key];
+  @override
+  void operator []=(String key, String value) {
+    _all[key] = value;
+    _save();
+  }
+
+  @override
+  String? remove(Object? key) {
+    if (!_all.containsKey(key)) return null;
+    final old = _all.remove(key);
+    _save();
+    return old;
+  }
+
+  @override
+  void clear() {
+    _all.clear();
+    _save();
   }
 }
