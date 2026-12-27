@@ -1,15 +1,14 @@
-import 'dart:convert' show base64Encode;
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import '../explore_data.dart';
+import '../models.dart' show pictureBytes;
 import '../schools.dart' show plainWriting;
 import '../state.dart';
 import 'parts.dart';
 import 'notices.dart' show ago;
-import 'photos.dart' show pickCover;
+import 'photos.dart' show pickCover, pictureUrl;
 import 'sessions.dart' show clockTime, shortDate;
 
 String _day(DateTime d) => '${d.day}/${d.month}/${d.year}';
@@ -850,7 +849,7 @@ class _StoryFormState extends State<StoryForm> {
     try {
       final p = await pickCover();
       if (p == null || !mounted) return;
-      final url = 'data:image/${p.type == 'jpg' ? 'jpeg' : p.type};base64,${base64Encode(p.bytes)}';
+      final url = pictureUrl(p);
       setState(() { url.length > StoryDraft.maxCover ? _error = s.t('exCoverBig') : (_cover = url, _error = null); });
     } catch (_) {
       if (mounted) setState(() => _error = s.t('exCoverFail'));
@@ -881,7 +880,7 @@ class _StoryFormState extends State<StoryForm> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme, picture = Story.pictureBytes(_cover);
+    final cs = Theme.of(context).colorScheme, picture = pictureBytes(_cover);
     return PopScope<bool>(
       canPop: !_dirty && !_busy,
       onPopInvokedWithResult: (gone, _) { if (!gone && !_busy) _leave(); },

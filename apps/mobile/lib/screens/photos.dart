@@ -1,3 +1,4 @@
+import 'dart:convert' show base64Encode;
 import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
@@ -14,13 +15,16 @@ Future<HandInPhoto?> Function(bool camera) pickPhoto = (camera) async {
   return HandInPhoto(await file.readAsBytes(), ext == 'png' || ext == 'webp' ? ext : 'jpg');
 };
 
-/// A picture for the top of a story, small enough to be kept with its words.
-Future<HandInPhoto?> Function() pickCover = () async {
-  final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 900, maxHeight: 900, imageQuality: 60);
+/// A picture from the gallery, small enough to be kept inside a row: a story's cover, a school's logo or cover.
+Future<HandInPhoto?> Function({double width, double height}) pickCover = ({double width = 900, double height = 900}) async {
+  final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: width, maxHeight: height, imageQuality: 60);
   if (file == null) return null;
   final ext = file.name.toLowerCase().split('.').last;
   return HandInPhoto(await file.readAsBytes(), ext == 'png' || ext == 'webp' ? ext : 'jpg');
 };
+
+/// The form in which such a picture is kept.
+String pictureUrl(HandInPhoto p) => 'data:image/${p.type == 'jpg' ? 'jpeg' : p.type};base64,${base64Encode(p.bytes)}';
 
 /// The bucket refuses anything larger.
 const maxPhotoBytes = 5 * 1024 * 1024;

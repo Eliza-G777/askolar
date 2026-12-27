@@ -167,6 +167,13 @@ class HandInPhoto {
   final String type;
 }
 
+/// A picture that came inside the answer, which is how the website keeps covers and logos. Null for anything else: the app fetches nothing from another address.
+Uint8List? pictureBytes(String url) {
+  final m = RegExp(r'^data:image/(?:png|jpe?g|webp|gif);base64,').firstMatch(url);
+  if (m == null) return null;
+  try { return base64Decode(url.substring(m.end)); } catch (_) { return null; }
+}
+
 /// Whole days from today to the due date: negative when it has passed (calendar days, not 24-hour blocks).
 int daysUntil(DateTime due, DateTime now) =>
     DateTime.utc(due.year, due.month, due.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;

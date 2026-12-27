@@ -2,7 +2,6 @@
 /// rules on each table) and how a person's name is shown; the app only asks and shows.
 library;
 
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -109,11 +108,6 @@ class Story {
 
   /// The cover when it came inside the answer (that is how the website stores one); nothing is fetched from another address.
   Uint8List? get coverBytes => pictureBytes(cover);
-  static Uint8List? pictureBytes(String cover) {
-    final m = RegExp(r'^data:image/(?:png|jpe?g|webp|gif);base64,').firstMatch(cover);
-    if (m == null) return null;
-    try { return base64Decode(cover.substring(m.end)); } catch (_) { return null; }
-  }
 
   bool matches(String q, String tag) => (tag.isEmpty || tags.contains(tag)) && (q.trim().isEmpty || '$title $excerpt $author'.toLowerCase().contains(q.trim().toLowerCase()));
 }

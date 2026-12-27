@@ -1291,6 +1291,16 @@ const Map<String, Map<Lang, String>> _t = {
   'leSeen': {Lang.en: 'Students see the new time on their pages.', Lang.am: 'ተማሪዎች አዲሱን ሰዓት በገጾቻቸው ያያሉ።', Lang.om: 'Barattoonni yeroo haaraa fuula isaanii irratti argu.'},
   'lePast': {Lang.en: 'Choose a time that is still to come.', Lang.am: 'ገና የሚመጣ ሰዓት ይምረጡ።', Lang.om: 'Yeroo gara fuulduraa filadhu.'},
   'leCourse': {Lang.en: 'Open the course', Lang.am: 'ኮርሱን ይክፈቱ', Lang.om: 'Koorsii bani'},
+  'soColour': {Lang.en: 'Colour', Lang.am: 'ቀለም', Lang.om: 'Halluu'},
+  'soLogo': {Lang.en: 'Logo (a square picture works best)', Lang.am: 'አርማ (ካሬ ሥዕል ይመረጣል)', Lang.om: 'Asxaa (suuraa roga-arfee filatamaadha)'},
+  'soCover': {Lang.en: 'Picture behind the name', Lang.am: 'ከስሙ ጀርባ ያለ ሥዕል', Lang.om: 'Suuraa maqaa duuba jiru'},
+  'soShows': {Lang.en: 'What visitors see', Lang.am: 'ጎብኚዎች የሚያዩት', Lang.om: 'Waan daawwattoonni argan'},
+  'soShow_stats': {Lang.en: 'How many students and teachers', Lang.am: 'የተማሪዎችና የመምህራን ብዛት', Lang.om: 'Baay’ina barattootaa fi barsiisotaa'},
+  'soShow_news': {Lang.en: 'Notices', Lang.am: 'ማስታወቂያዎች', Lang.om: 'Beeksisoota'},
+  'soShow_clubs': {Lang.en: 'Clubs', Lang.am: 'ክበቦች', Lang.om: 'Kilaboota'},
+  'soShow_join': {Lang.en: 'How to join', Lang.am: 'እንዴት መቀላቀል እንደሚቻል', Lang.om: 'Akkaataa itti makaman'},
+  'soListed': {Lang.en: 'In the list of schools', Lang.am: 'በትምህርት ቤቶች ዝርዝር ውስጥ', Lang.om: 'Tarree manneen barnootaa keessatti'},
+  'soListedOff': {Lang.en: 'When off, only people with the link find the page.', Lang.am: 'ሲጠፋ ገጹን የሚያገኙት ማገናኛው ያላቸው ብቻ ናቸው።', Lang.om: 'Yoo dhaamse, warra geessituu qaban qofatu fuula argata.'},
 };
 
 /// Looks up a phrase; falls back to English, then to the key, so a missing translation never crashes.

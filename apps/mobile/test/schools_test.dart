@@ -1,11 +1,25 @@
+import 'package:askolar_mobile/explore_data.dart' show Club;
 import 'package:askolar_mobile/i18n.dart';
+import 'package:askolar_mobile/models.dart' show pictureBytes;
 import 'package:askolar_mobile/schools.dart';
 import 'package:askolar_mobile/screens/schools.dart';
 import 'package:askolar_mobile/services.dart';
+import 'package:askolar_mobile/share.dart';
 import 'package:askolar_mobile/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _Sharer implements ShareTool {
+  _Sharer(this.said);
+  final List<String> said;
+  @override
+  Future<void> share(String text, {String? subject, Rect? origin}) async => said.add(text);
+  @override
+  Future<void> shareFile(String path, {required String type, Rect? origin}) async {}
+  @override
+  Future<void> shareText(String text, {required String name, required String type, Rect? origin}) async {}
+}
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -18,6 +32,13 @@ void main() {
     expect(School.fromRow({'color': '#0f766e'}).color, 0xFF0F766E);
   });
 
+  test('what a school hides, and its pictures: only one kept in the row is shown', () {
+    final s = School.fromRow({'home': {'stats': false, 'news': true}, 'listed': false, 'logo': 'https://example.com/a.png'});
+    expect([s.hides, s.listed], [{'stats'}, false]);
+    expect(pictureBytes(s.logo), isNull);
+    expect(School.fromRow({'name': 'X'}).hides, isEmpty);
+  });
+
   test('the site\'s simple writing reads as plain text', () {
     expect(plainWriting('## Fees\r\nPay **early**\n- bus\n* food'), 'Fees\nPay early\n• bus\n• food');
   });
@@ -25,30 +46,37 @@ void main() {
   Future<List<String>> open(WidgetTester t, [Lang lang = Lang.en, String? slug]) async {
     final s = AppState(OfflineAuth(), await SharedPreferences.getInstance()), web = <String>[];
     await s.setLang(lang);
+    s.sharer = _Sharer(web);
+    Widget page(String slug) => SchoolPage(state: s, source: DemoSchools(), slug: slug, onSignIn: () {}, openClub: (_, c) => web.add('club:$c'),
+        clubs: (id) async => id == 'demo-school' ? const [Club(id: 'c', slug: 'robotics-club', name: 'Robotics club')] : const []);
     await t.pumpWidget(MaterialApp(home: slug == null
-        ? SchoolsPage(state: s, source: DemoSchools(), openSite: (r, _) => web.add(r), onSignIn: () {})
-        : SchoolPage(state: s, source: DemoSchools(), slug: slug, openSite: (r, _) => web.add(r), onSignIn: () {})));
+        ? SchoolsPage(state: s, source: DemoSchools(), page: page, onBring: () => web.add('bring'))
+        : page(slug)));
     await t.pumpAndSettle();
     return web;
   }
 
-  testWidgets('find a school, open it, read its page, and go to its website', (t) async {
+  testWidgets('find a school, open it, read its whole page, open a club, and share it', (t) async {
     final web = await open(t);
     await t.enterText(find.byKey(const Key('school-search')), 'bahir');
     await t.pumpAndSettle();
     expect(find.text('Entoto Demo Academy'), findsNothing);
     await t.tap(find.byKey(const Key('school-tana-demo')));
     await t.pumpAndSettle();
+    expect(find.text('412'), findsOneWidget);   // how many students, as the school shows it
     expect(find.text('About the school'), findsOneWidget);
     await t.ensureVisible(find.text('Admissions'));
     await t.tap(find.text('Admissions'));
     await t.pumpAndSettle();
     expect(find.textContaining('last report card'), findsOneWidget);
-    await t.scrollUntilVisible(find.byKey(const Key('school-web')), 300, scrollable: find.byType(Scrollable).first);
-    await t.ensureVisible(find.byKey(const Key('school-web')));
+    final club = find.byKey(const Key('school-club-robotics-club'));
+    await t.scrollUntilVisible(club, 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(club);
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('school-web')));
-    expect(web, ['#s/tana-demo']);
+    await t.tap(club);
+    await t.tap(find.byKey(const Key('school-share')));
+    await t.pumpAndSettle();
+    expect(web, ['club:robotics-club', contains('tana-demo')]);
   });
 
   testWidgets('a school that is gone says so, and a search with no match too', (t) async {

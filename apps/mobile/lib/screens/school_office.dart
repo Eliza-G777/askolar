@@ -8,19 +8,19 @@ import '../schools.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote, ReportSheet, SchoolEventCard;
+import 'photos.dart' show pickCover, pictureUrl;
+import 'schools.dart' show SchoolBand;
 import 'parts.dart';
 import 'schools.dart' show SchoolCrest;
 import 'sessions.dart' show shortDate;
 
 /// What the school's pages need.
 class SchoolDoors {
-  const SchoolDoors({required this.state, required this.office, required this.schoolId, required this.board, required this.openSite, required this.openLink, required this.openPublic, required this.openRoll});
+  const SchoolDoors({required this.state, required this.office, required this.schoolId, required this.board, required this.openLink, required this.openPublic, required this.openRoll});
   final AppState state;
   final SchoolOffice office;
   final String schoolId;
   final NoticeBoard board;
-  /// The few things that stay on the website: how the school's site looks, and its pictures.
-  final void Function(String route, String title) openSite;
   final void Function(String link) openLink;
   /// The school's page as everybody sees it.
   final void Function(String slug) openPublic;
@@ -43,6 +43,7 @@ class SchoolDoors {
         'join' when admin => JoinPage(doors: this),
         'settings' when admin => SchoolDetailsPage(doors: this),
         'pages' when admin => SitePagesPage(doors: this),
+        'site' when admin => SchoolLookPage(doors: this),
         _ => MySchoolPage(doors: this),
       };
 }
@@ -219,7 +220,7 @@ class MySchoolPage extends StatelessWidget {
               portalTile('soJoin', Icons.vpn_key_outlined, () => place('join')),
               portalTile('soDetails', Icons.edit_note, () => visit('settings')),
               portalTile('soPages', Icons.article_outlined, () => place('pages')),
-              portalTile('soLook', Icons.palette_outlined, () => doors.openSite('#my/school/site', s.t('soLook'))),
+              portalTile('soLook', Icons.palette_outlined, () => place('site')),
             ]),
           ],
           portalHeading(context, s.t('schoolComingUp')),
@@ -944,7 +945,7 @@ class _DetailsFormState extends State<_DetailsForm> {
     final x = widget.school;
     try {
       await widget.doors.office.saveDetails(School(id: x.id, slug: x.slug, name: _v('soSchoolName'), nameAm: _v('soNameAm'), tagline: _v('soTagline'), about: _v('soAbout'), city: _v('soCity'), region: _v('soRegion'),
-          phone: _v('soPhone'), email: _v('soEmail'), address: _v('soAddress'), website: site, color: x.color, teacherRequests: x.teacherRequests, demo: x.demo));
+          phone: _v('soPhone'), email: _v('soEmail'), address: _v('soAddress'), website: site, color: x.color, teacherRequests: x.teacherRequests, demo: x.demo, logo: x.logo, cover: x.cover, hides: x.hides, listed: x.listed));
       if (mounted) toast(context, s.t('soSaved'));
     } catch (e) {
       if (mounted) setState(() => _error = failText(s, e));
@@ -963,6 +964,112 @@ class _DetailsFormState extends State<_DetailsForm> {
       if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Semantics(liveRegion: true, child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)))),
       FilledButton(key: const Key('details-save'), onPressed: _busy ? null : _save, child: Text(s.t('soSave'))),
     ]);
+  }
+}
+
+/// How the school's page looks: its colour, its two pictures, and what visitors find on it.
+class SchoolLookPage extends StatelessWidget {
+  const SchoolLookPage({super.key, required this.doors});
+  final SchoolDoors doors;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(doors.state.t('soLook'))),
+        body: Loaded<School?>(
+          state: doors.state,
+          load: () => doors.office.school(doors.schoolId),
+          builder: (context, school, _) => school == null ? ListView(padding: _pad, children: [EmptyNote(doors.state.t('scGone'))]) : _LookForm(doors: doors, school: school),
+        ),
+      );
+}
+
+/// Calm colours that keep white letters readable; a school's own other colour stays as one more choice.
+const schoolColours = [0xFF1D3FA6, 0xFF14532D, 0xFF0F766E, 0xFF7A3B10, 0xFF8A1C2B, 0xFF4A3A8C, 0xFF334155, 0xFF0B5C8A];
+
+class _LookForm extends StatefulWidget {
+  const _LookForm({required this.doors, required this.school});
+  final SchoolDoors doors;
+  final School school;
+  @override
+  State<_LookForm> createState() => _LookFormState();
+}
+
+class _LookFormState extends State<_LookForm> {
+  late int _color = widget.school.color;
+  late String _logo = widget.school.logo, _cover = widget.school.cover;
+  late final Set<String> _hides = {...widget.school.hides};
+  late bool _listed = widget.school.listed;
+  bool _busy = false;
+  String? _error;
+  AppState get s => widget.doors.state;
+  School get _now {
+    final x = widget.school;
+    return School(id: x.id, slug: x.slug, name: x.name, nameAm: x.nameAm, city: x.city, region: x.region, about: x.about, tagline: x.tagline, phone: x.phone, email: x.email, address: x.address, website: x.website,
+        teacherRequests: x.teacherRequests, demo: x.demo, color: _color, logo: _logo, cover: _cover, hides: _hides, listed: _listed);
+  }
+
+  Future<void> _pick(bool logo) async {
+    try {
+      final p = await (logo ? pickCover(width: 320, height: 320) : pickCover(width: 1400, height: 900));
+      if (p == null || !mounted) return;
+      final url = pictureUrl(p);
+      setState(() {
+        if (url.length > (logo ? School.maxLogo : School.maxCover)) { _error = s.t('exCoverBig'); return; }
+        _error = null;
+        logo ? _logo = url : _cover = url;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _error = s.t('exCoverFail'));
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      await widget.doors.office.saveLook(_now);
+      if (mounted) toast(context, s.t('soSaved'));
+    } catch (e) {
+      if (mounted) setState(() => _error = failText(s, e));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    Widget label(String k) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 8), child: Text(s.t(k), style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)));
+    Widget picture(String key, bool logo, String now, VoidCallback off) => Wrap(spacing: 8, children: [
+          OutlinedButton.icon(key: Key('look-$key'), onPressed: _busy ? null : () => _pick(logo), icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(s.t(now.isEmpty ? 'exCover' : 'exCoverChange'))),
+          if (now.isNotEmpty) TextButton(key: Key('look-no$key'), onPressed: _busy ? null : () => setState(off), child: Text(s.t('exCoverOff'))),
+        ]);
+    return SingleChildScrollView(
+      padding: _pad,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SchoolBand(state: s, school: _now),
+        label('soColour'),
+        Wrap(spacing: 10, runSpacing: 10, children: [
+          for (final (i, c) in {...schoolColours, widget.school.color}.indexed)
+            Semantics(
+              button: true, selected: _color == c, label: '${s.t('soColour')} ${i + 1}', excludeSemantics: true, onTap: _busy ? null : () => setState(() => _color = c),
+              child: InkWell(
+                key: Key('look-colour-$i'), customBorder: const CircleBorder(), onTap: _busy ? null : () => setState(() => _color = c),
+                child: Container(width: 48, height: 48, decoration: BoxDecoration(color: Color(c), shape: BoxShape.circle, border: Border.all(color: _color == c ? cs.onSurface : cs.outlineVariant, width: _color == c ? 3 : 1)),
+                    child: _color == c ? const Icon(Icons.check, color: Colors.white) : null),
+              ),
+            ),
+        ]),
+        label('soLogo'),
+        picture('logo', true, _logo, () => _logo = ''),
+        label('soCover'),
+        picture('cover', false, _cover, () => _cover = ''),
+        label('soShows'),
+        for (final p in School.parts)
+          SwitchListTile(key: Key('look-$p'), contentPadding: EdgeInsets.zero, value: !_hides.contains(p), onChanged: _busy ? null : (on) => setState(() => on ? _hides.remove(p) : _hides.add(p)), title: Text(s.t('soShow_$p'))),
+        SwitchListTile(key: const Key('look-listed'), contentPadding: EdgeInsets.zero, value: _listed, onChanged: _busy ? null : (on) => setState(() => _listed = on), title: Text(s.t('soListed')), subtitle: Text(s.t('soListedOff'))),
+        if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Semantics(liveRegion: true, child: Text(_error!, key: const Key('look-error'), style: TextStyle(color: cs.error)))),
+        const SizedBox(height: 14),
+        FilledButton(key: const Key('look-save'), onPressed: _busy ? null : _save, child: Text(s.t('soSave'))),
+      ]),
+    );
   }
 }
 

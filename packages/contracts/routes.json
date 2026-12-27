@@ -17,7 +17,7 @@
     {"page": "my", "pattern": "^my/school/reportcards$", "sample": "my/school/reportcards", "app": "school-reports"},
     {"page": "my", "pattern": "^my/school/people$", "sample": "my/school/people", "app": "school-people"},
     {"page": "my", "pattern": "^my/school/notices$", "sample": "my/school/notices", "app": "school-notices"},
-    {"page": "my", "pattern": "^my/school/(year|sections|calendar|families|join|classes|settings|pages)$", "sample": "my/school/year", "params": ["place"], "app": "my-school"},
+    {"page": "my", "pattern": "^my/school/(year|sections|calendar|families|join|classes|settings|pages|site)$", "sample": "my/school/year", "params": ["place"], "app": "my-school"},
     {"page": "my", "pattern": "^my/school(?:/overview)?$", "sample": "my/school", "app": "my-school"},
     {"page": "my", "pattern": "^my/academy/marking$", "sample": "my/academy/marking", "app": "marking"},
     {"page": "my", "pattern": "^my/academy/calendar$", "sample": "my/academy/calendar", "app": "learn", "view": "calendar"},

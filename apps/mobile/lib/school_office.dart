@@ -131,6 +131,8 @@ abstract class SchoolOffice {
   Future<void> changeMember(String userId, String action);
 
   Future<void> saveDetails(School s);
+  /// How the school's page looks: its colour, logo, cover, the parts it shows and whether it is in the list of schools.
+  Future<void> saveLook(School s);
   Future<List<SitePageText>> pages(String schoolId);
   Future<void> savePage(String schoolId, SitePageText p);
   Future<void> deletePage(String id);
@@ -157,7 +159,7 @@ class LiveOffice implements SchoolOffice {
 
   @override
   Future<School?> school(String schoolId) => _try(() async {
-        final r = await _c.from('schools').select('id,slug,name,name_am,city,region,about,tagline,color,is_demo,phone,email,address,website,teacher_requests').eq('id', schoolId).maybeSingle();
+        final r = await _c.from('schools').select('id,slug,name,name_am,city,region,about,tagline,color,is_demo,phone,email,address,website,teacher_requests,logo,cover,home,listed').eq('id', schoolId).maybeSingle();
         return r == null ? null : School.fromRow(r);
       });
   @override
@@ -265,6 +267,11 @@ class LiveOffice implements SchoolOffice {
   @override
   Future<void> changeMember(String userId, String action) => _try(() async => await _c.rpc('set_school_member', params: {'p_user': userId, 'p_action': action}));
 
+  @override
+  Future<void> saveLook(School s) => _changed(() => _c.from('schools').update({
+        'color': '#${(s.color & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}', 'logo': s.logo, 'cover': s.cover, 'listed': s.listed,
+        'home': {for (final p in School.parts) p: !s.hides.contains(p)},
+      }).eq('id', s.id).select('id'));
   @override
   Future<void> saveDetails(School s) => _changed(() => _c.from('schools').update({
         'name': s.name.trim(), 'name_am': s.nameAm.trim(), 'tagline': s.tagline.trim(), 'about': s.about.trim(), 'city': s.city.trim(), 'region': s.region.trim(),
@@ -413,9 +420,11 @@ class DemoOffice implements SchoolOffice {
   }
 
   static School _copy(School s, {bool? ask}) => School(id: s.id, slug: s.slug, name: s.name, nameAm: s.nameAm, city: s.city, region: s.region, about: s.about, tagline: s.tagline, color: s.color,
-      phone: s.phone, email: s.email, address: s.address, website: s.website, teacherRequests: ask ?? s.teacherRequests, demo: s.demo);
+      phone: s.phone, email: s.email, address: s.address, website: s.website, teacherRequests: ask ?? s.teacherRequests, demo: s.demo, logo: s.logo, cover: s.cover, hides: s.hides, listed: s.listed);
   @override
   Future<void> saveDetails(School s) async => _school = _copy(s);
+  @override
+  Future<void> saveLook(School s) async => _school = _copy(s);
   @override
   Future<List<SitePageText>> pages(String schoolId) async => List.of(_pages);
   @override

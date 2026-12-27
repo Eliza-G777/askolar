@@ -1,7 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:askolar_mobile/brand.dart' show Register;
 import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/school_office.dart';
+import 'package:askolar_mobile/schools.dart';
+import 'package:askolar_mobile/screens/photos.dart' show pickCover;
 import 'package:askolar_mobile/screens/school_office.dart';
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/share.dart';
@@ -47,7 +52,7 @@ void main() {
     await s.setLang(lang);
     opened = [];
     office = from ?? DemoOffice(now: _now);
-    final d = SchoolDoors(state: s, office: office, schoolId: 'demo-school', board: DemoNoticeBoard(), openSite: (r, _) => opened.add('site:$r'), openLink: opened.add, openPublic: (x) => opened.add('public:$x'), openRoll: () => opened.add('roll'));
+    final d = SchoolDoors(state: s, office: office, schoolId: 'demo-school', board: DemoNoticeBoard(), openLink: opened.add, openPublic: (x) => opened.add('public:$x'), openRoll: () => opened.add('roll'));
     await t.pumpWidget(MaterialApp(
       theme: askolarTheme(dark ? Brightness.dark : Brightness.light),
       home: MediaQuery(data: MediaQueryData(size: size, textScaler: TextScaler.linear(text)), child: page(d)),
@@ -120,7 +125,7 @@ void main() {
     expect(d.page('sections'), isA<SectionsPage>());
   });
 
-  testWidgets('a school admin opens every part; only the look of the site is on the website', (t) async {
+  testWidgets('a school admin opens every part, and all of it is in the app', (t) async {
     final d = await show(t, _admin, (d) => MySchoolPage(doors: d, now: _now));
     expect(find.text('School admin portal'), findsOneWidget);
     final n = await office.counts('demo-school');
@@ -128,9 +133,8 @@ void main() {
     final numbers = t.widget<Register>(find.byType(Register));
     expect([for (final f in numbers.figures) f.value], [n.students, n.teachers, n.sections, n.here, n.absent, n.waiting]);
     await tapOn(t, find.byKey(const Key('so-barPeople')));
-    await tapOn(t, find.byKey(const Key('so-soLook')));
-    expect(opened, ['#my/school/people', 'site:#my/school/site']);
-    for (final p in ['calendar', 'year', 'sections', 'reportcards', 'families', 'classes', 'join', 'settings', 'pages']) { expect(d.page(p), isNot(isA<MySchoolPage>()), reason: p); }
+    expect(opened, ['#my/school/people']);
+    for (final p in ['calendar', 'year', 'sections', 'reportcards', 'families', 'classes', 'join', 'settings', 'pages', 'site']) { expect(d.page(p), isNot(isA<MySchoolPage>()), reason: p); }
   });
 
   testWidgets('the squares of a portal never leave one alone on its row when they can stand two by two', (t) async {
@@ -146,6 +150,35 @@ void main() {
     expect(await rows(7, 348), [3, 3, 1]);
     expect(await rows(4, 390), [2, 2]);
     expect(await rows(5, 348), [3, 2]);
+  });
+
+  testWidgets('the look of the school: colour, logo, cover, what visitors see, and whether it is listed', (t) async {
+    final real = pickCover;
+    addTearDown(() => pickCover = real);
+    final asked = <(double, double)>[];
+    final dot = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    var bytes = Uint8List(230000);
+    pickCover = ({double width = 900, double height = 900}) async { asked.add((width, height)); return HandInPhoto(bytes, 'png'); };
+    await show(t, _admin, (d) => SchoolLookPage(doors: d));
+    await tapOn(t, find.byKey(const Key('look-logo')));
+    expect(find.text('This picture is too large. Choose a smaller one.'), findsOneWidget);   // a logo has the smaller limit
+    bytes = dot;
+    await tapOn(t, find.byKey(const Key('look-logo')));
+    expect(find.byKey(const Key('look-error')), findsNothing);
+    await tapOn(t, find.byKey(const Key('look-cover')));
+    await tapOn(t, find.byKey(const Key('look-nocover')));
+    await tapOn(t, find.byKey(const Key('look-cover')));
+    expect(asked.toSet(), {(320.0, 320.0), (1400.0, 900.0)});
+    await tapOn(t, find.byKey(const Key('look-colour-2')));
+    await tapOn(t, find.byKey(const Key('look-news')));
+    await tapOn(t, find.byKey(const Key('look-listed')));
+    await tapOn(t, find.byKey(const Key('look-save')));
+    final x = (await office.school(''))!;
+    expect([x.color, x.hides, x.listed, x.logo.startsWith('data:image/png;base64,'), x.cover.isNotEmpty], [schoolColours[2], {'news'}, false, true, true]);
+    // the details form keeps the look, and the other way round
+    await office.saveDetails(School(id: x.id, slug: x.slug, name: 'New name', color: x.color, logo: x.logo, cover: x.cover, hides: x.hides, listed: x.listed));
+    expect((await office.school(''))!.logo, x.logo);
+    await t.pump(const Duration(seconds: 6));
   });
 
   testWidgets('a term needs a name and both days; the new current one takes over', (t) async {

@@ -312,7 +312,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   void _openTeaching() => _pushTutors(TeachingCoursesPage(state: widget.state, market: _market, openSite: _openPage));
 
   SchoolDoors get _school => SchoolDoors(state: widget.state, office: _office, schoolId: schoolOf(widget.state.user), board: AppConfig.live ? _liveBoard : _demoBoard,
-      openSite: _openPage, openLink: _openLink, openPublic: _openSchools,
+      openLink: _openLink, openPublic: _openSchools,
       openRoll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RollPage(state: widget.state, source: AppConfig.live ? _liveTeacher : _demoTeacher))));
 
   /// My school, or one of its pages. A parent's school place is their own; whoever is in no school gets the list of schools.
@@ -326,12 +326,19 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 
   void _openSchools([String? slug]) {
-    final from = schoolDirectory();
-    void signIn() { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => slug == null
-        ? SchoolsPage(state: widget.state, source: from, openSite: _openPage, onSignIn: signIn)
-        : SchoolPage(state: widget.state, source: from, slug: slug, openSite: _openPage, onSignIn: signIn)));
+        ? SchoolsPage(state: widget.state, source: schoolDirectory(), page: _schoolPage, onBring: () => _openSignUp(kind: 'school'))
+        : _schoolPage(slug)));
   }
+
+  /// A school's whole public page, with its clubs and, for its own people, the door to their portal.
+  Widget _schoolPage(String slug) => SchoolPage(
+        state: widget.state, source: schoolDirectory(), slug: slug,
+        onSignIn: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); },
+        clubs: (id) async => [for (final c in await _exploreDoors.source.clubs()) if (c.schoolId == id) c],
+        openClub: (context, club) => _exploreDoors.club(context, club),
+        openPortal: () => _openMySchool(),
+      );
 
   ExploreDoors get _exploreDoors => ExploreDoors(state: widget.state, source: exploreSource(() => widget.state.user), openSite: _openPage,
       onSignIn: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); });
@@ -545,7 +552,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.portal:
         return MySchoolPage(key: ValueKey('portal-${s.user?.id}'), doors: _school, embedded: true);
       case BarKind.schools:
-        return SchoolsPage(state: s, source: schoolDirectory(), openSite: _openPage, onSignIn: () => _goKey('account'), embedded: true);
+        return SchoolsPage(state: s, source: schoolDirectory(), page: _schoolPage, onBring: () => _openSignUp(kind: 'school'), embedded: true);
       case BarKind.site:
         if (!_visited.contains(i)) return const SizedBox.shrink();
         final back = _back.putIfAbsent(b.key, SiteBack.new);

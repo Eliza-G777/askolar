@@ -214,7 +214,7 @@ void main() {
     addTearDown(() => pickCover = real);
     // the smallest picture there is
     final dot = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
-    pickCover = () async => HandInPhoto(Uint8List(240000), 'png');
+    pickCover = ({double width = 900, double height = 900}) async => HandInPhoto(Uint8List(240000), 'png');
     Future<void> tap(String key) async {
       final f = find.byKey(Key(key));
       FocusManager.instance.primaryFocus?.unfocus();   // a field being typed in keeps itself on the screen
@@ -231,7 +231,7 @@ void main() {
     expect(find.byType(StoryForm), findsOneWidget);
     await tap('story-cover');
     expect(error('This picture is too large. Choose a smaller one.'), findsOneWidget);
-    pickCover = () async => HandInPhoto(dot, 'png');
+    pickCover = ({double width = 900, double height = 900}) async => HandInPhoto(dot, 'png');
     await tap('story-cover');
     expect(find.byKey(const Key('story-error')), findsNothing);
     expect(find.byKey(const Key('story-nocover')), findsOneWidget);
