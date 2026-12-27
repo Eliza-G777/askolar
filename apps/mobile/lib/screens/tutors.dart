@@ -28,7 +28,10 @@ bool canAsk(Profile? u) => u != null && (u.role == 'student' || u.role == 'paren
 
 /// Find a tutor: the checked tutors, a family's requests, and (for a parent) what waits for a yes.
 class TutorsTab extends StatefulWidget {
-  const TutorsTab({super.key, required this.state, required this.source, required this.onSignIn, required this.openSite, this.changed, this.onWaiting});
+  const TutorsTab({super.key, required this.state, required this.source, required this.onSignIn, required this.openSite, this.changed, this.onWaiting, this.onCourses, this.onPlaces});
+  /// The app's own list of tutor courses (of one tutor, when named), and the person's places in them.
+  final void Function(String? tutor)? onCourses;
+  final VoidCallback? onPlaces;
   final AppState state;
   final TutorSource source;
   final VoidCallback onSignIn;
@@ -120,7 +123,7 @@ class _TutorsTabState extends State<TutorsTab> {
   }
 
   Future<void> _openTutor(String username) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TutorPage(state: _s, source: widget.source, username: username, onSignIn: widget.onSignIn, openSite: widget.openSite)));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TutorPage(state: _s, source: widget.source, username: username, onSignIn: widget.onSignIn, openSite: widget.openSite, onCourses: widget.onCourses)));
     final who = _s.user;
     if (mounted && canAsk(who)) await _loadRequests(who!);
   }
@@ -177,6 +180,26 @@ class _TutorsTabState extends State<TutorsTab> {
                 onTap: _openRequests,
               ),
             ),
+          Card(
+            child: ListTile(
+              key: const Key('tutor-courses'),
+              leading: const Icon(Icons.school_outlined),
+              title: Text(s.t('tuCourses')),
+              subtitle: Text(s.t('tcSub')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => widget.onCourses == null ? widget.openSite('#tutors/courses', s.t('tuCourses')) : widget.onCourses!(null),
+            ),
+          ),
+          if (canAsk(s.user) && widget.onPlaces != null)
+            Card(
+              child: ListTile(
+                key: const Key('my-course-places'),
+                leading: const Icon(Icons.event_seat_outlined),
+                title: Text(s.t(s.user!.role == 'parent' ? 'tcMyChildren' : 'tcMine')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: widget.onPlaces,
+              ),
+            ),
           const SizedBox(height: 8),
           TextField(
             key: const Key('tutor-search'),
@@ -210,7 +233,6 @@ class _TutorsTabState extends State<TutorsTab> {
             Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuNone'), textAlign: TextAlign.center)))
           else
             for (final t in shown) _TutorCard(state: s, tutor: t, onTap: () => _openTutor(t.username)),
-          Center(child: TextButton.icon(icon: const Icon(Icons.open_in_new), label: Text(s.t('tuCourses')), onPressed: () => widget.openSite('tutors/courses', s.t('tuCourses')))),
         ],
       ),
     );
@@ -283,7 +305,8 @@ class _TutorCard extends StatelessWidget {
 
 /// One tutor: who they are, how they teach, what families say, and the button to ask.
 class TutorPage extends StatefulWidget {
-  const TutorPage({super.key, required this.state, required this.source, required this.username, required this.onSignIn, required this.openSite});
+  const TutorPage({super.key, required this.state, required this.source, required this.username, required this.onSignIn, required this.openSite, this.onCourses});
+  final void Function(String? tutor)? onCourses;
   final AppState state;
   final TutorSource source;
   final String username;
@@ -404,6 +427,7 @@ class _TutorPageState extends State<TutorPage> {
       if (t.languages.isNotEmpty) section('tuLanguages', [chips(t.languages)]),
       section('tuHow', [Text([if (t.online) s.t('tuOnline'), if (t.inPerson) '${s.t('tuInPerson')}${t.areas.isEmpty ? '' : ': ${t.areas}'}'].join('\n'))]),
       if (t.rateNote.isNotEmpty) section('tuPrice', [Text(t.rateNote, style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w700)), Text(s.t('tuPriceHint'), style: tt.bodySmall)]),
+      if (widget.onCourses != null) Padding(padding: const EdgeInsets.only(top: 14), child: OutlinedButton.icon(key: const Key('tutor-own-courses'), icon: const Icon(Icons.school_outlined), label: Text(s.t('tuCourses')), onPressed: () => widget.onCourses!(t.username))),
       if (t.reviewList.isNotEmpty)
         section('tuReviewList', [
           for (final r in t.reviewList.take(20))

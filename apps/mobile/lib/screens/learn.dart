@@ -38,8 +38,10 @@ List<String> get learnViewNames => [for (final v in _View.values) v.name];
 
 /// A link asks the Learn tab to show one of its views (`exams`, `calendar`, ...). Each request is a new object, so asking twice for the same view still counts.
 class ViewRequest {
-  ViewRequest(this.view);
+  ViewRequest(this.view, {this.course});
   final String view;
+  /// Opens this course on top of the view.
+  final CourseInfo? course;
 }
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
@@ -114,6 +116,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   void _onRequest() {
     final r = widget.requests?.value;
     if (r == null) return;
+    if (r.course case final c?) { _openCourse(c); return; }
     if (r.view == 'labs') { _tc.index = LearnTop.labs.index; return; }
     if (r.view == 'books') { _tc.index = LearnTop.books.index; return; }
     for (final v in _View.values) {

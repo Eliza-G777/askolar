@@ -287,7 +287,9 @@ void routeTests() {
       expect(l('#my/school/reportcards').app, 'school-reports');
       expect(l('#my/academy/calendar').view, 'calendar');
       expect(l('#my/academy/reportcards').view, 'reports');
-      expect(l('#my/tutors/places').app, isNull);
+      expect(l('#my/tutors/places').app, 'course-places');
+      expect(l('#tutor-course/0b9f6a52-1111-4222-8333-444455556666').args['id'], '0b9f6a52-1111-4222-8333-444455556666');
+      expect(l('#my/tutors/courses').app, isNull);
       expect(l('#my/tutors/places').entry?.page, 'my');
       expect(l('#exams').view, 'exams');
       expect(l('#exam-abc').args['id'], 'abc');

@@ -12,6 +12,7 @@ import '../routes.dart';
 import '../share.dart';
 import '../services.dart';
 import '../state.dart';
+import '../tutor_courses.dart';
 import 'account.dart';
 import 'books.dart';
 import 'compete.dart';
@@ -30,6 +31,7 @@ import 'schedule.dart';
 import 'search.dart';
 import 'teacher.dart';
 import 'waiting.dart';
+import 'tutor_courses.dart';
 import 'tutors.dart';
 import 'site_tab.dart';
 
@@ -281,6 +283,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     _loadBadges();
   }
 
+  late final CourseMarket _liveMarket = LiveMarket(), _demoMarket = DemoMarket();
+  CourseMarket get _market => marketFor(_liveMarket, _demoMarket);
+  late final _courseDoors = CourseDoors(
+    openCourse: (c) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      _goKey('learn');
+      // Learn may be opening for the first time: it starts listening when it is built
+      WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest('courses', course: c); });
+    },
+    openTutor: (u) => _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: u, onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses)),
+    openSite: _openPage, onSignIn: () => _goKey('account'), rules: () => _tutorSource.familyRules(),
+  );
+  void _openCourses(String? tutor) => _pushTutors(TutorCoursesPage(state: widget.state, market: _market, doors: _courseDoors, tutor: tutor));
+  void _openPlaces() => _pushTutors(CoursePlacesPage(state: widget.state, market: _market, doors: _courseDoors));
+
   /// Search: what a result opens goes through the same door as every other link.
   void _openSearch() {
     HapticFeedback.selectionClick();
@@ -373,7 +390,13 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         _goKey('requests');
         _tutorsChanged.value++;
       case 'tutor':
-        _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: l.args['username'] ?? '', onSignIn: () => _goKey('account'), openSite: _openPage));
+        _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: l.args['username'] ?? '', onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses));
+      case 'tutor-courses': _openCourses(null);
+      case 'tutor-course': _pushTutors(TutorCoursePage(state: widget.state, market: _market, doors: _courseDoors, id: l.args['id'] ?? ''));
+      case 'course-places':
+        // Families only; a tutor or a teacher has no places of their own.
+        if (!canAsk(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
+        _openPlaces();
       case 'compete': _openCompete(tab: l.args['tab']);
       case 'competition': _openCompete(id: l.args['id']);
       case 'notifications': _openNotices();
@@ -424,7 +447,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.tutors:
         // Read only when first opened: the list is a call to the server, and many visits never look for a tutor.
         if (!_visited.contains(i)) return const SizedBox.shrink();
-        return TutorsTab(state: s, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, changed: _tutorsChanged, onWaiting: (n) => _badge('tutors', n));
+        return TutorsTab(state: s, source: _tutorSource, onSignIn: () => _goKey('account'), openSite: _openPage, changed: _tutorsChanged, onWaiting: (n) => _badge('tutors', n), onCourses: _openCourses, onPlaces: _openPlaces);
       case BarKind.inbox:
         if (!_visited.contains(i)) return const SizedBox.shrink();
         return TutorInboxTab(state: s, source: _tutorSource, changed: _tutorsChanged, onWaiting: (n) => _badge('requests', n), onSessions: () => _tutorsChanged.value++);
