@@ -9,13 +9,13 @@ import 'learn.dart' show EmptyNote;
 import 'roll.dart';
 
 /// A school admin's Reports place: today's register, section by section, at a glance. Tapping a section opens it to take or
-/// change the register. Report cards and the longer reports are on the website.
+/// change the register. The report cards, sections and terms are one tap away.
 class ReportsTab extends StatefulWidget {
-  const ReportsTab({super.key, required this.state, required this.live, required this.demo, required this.openSite, this.now});
+  const ReportsTab({super.key, required this.state, required this.live, required this.demo, required this.openLink, this.now});
   final AppState state;
   final TeacherSource live;
   final TeacherSource demo;
-  final void Function(String route, String title) openSite;
+  final void Function(String link) openLink;
 
   /// The clock, for tests.
   final DateTime? now;
@@ -114,10 +114,17 @@ class _ReportsTabState extends State<ReportsTab> {
           ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
-          key: const Key('reports-web'),
-          onPressed: () => widget.openSite('#my/school/reportcards', s.t('barReports')),
-          icon: const Icon(Icons.open_in_browser),
-          label: Text(s.t('reportsOnWeb')),
+          key: const Key('reports-cards'),
+          onPressed: () => widget.openLink('#my/school/reportcards'),
+          icon: const Icon(Icons.description_outlined),
+          label: Text(s.t('reportCards')),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('reports-sections'),
+          onPressed: () => widget.openLink('#my/school/sections'),
+          icon: const Icon(Icons.groups_outlined),
+          label: Text(s.t('soSections')),
         ),
       ]),
     );

@@ -7,6 +7,7 @@ import '../rules.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote, SchoolEventCard;
+import 'school_office.dart' show PortalGrid, portalTile;
 import 'sessions.dart' show shortDate;
 
 String _short(DateTime d) => shortDate(d);
@@ -62,7 +63,31 @@ class _SchoolTabState extends State<SchoolTab> {
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        if (_src.isDemo) InfoBox(title: s.t('sample'), icon: Icons.info_outline, child: Text(s.t('familySample'))),
+        FutureBuilder<FamilySchool?>(
+          future: _data,
+          builder: (context, snap) {
+            final data = snap.hasError || snap.connectionState != ConnectionState.done ? null : snap.data, schools = data?.schools ?? const [];
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              HeroCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.t('soFor_parent'), style: TextStyle(color: cs.primary, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                if (schools.isEmpty) Text(s.t('soPortal'), style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
+                for (final (i, x) in schools.indexed) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  Text(x.name, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
+                  if (x.children.isNotEmpty) Text(x.children, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                ],
+              ])),
+              const SizedBox(height: 14),
+              PortalGrid(state: s, tiles: [
+                portalTile('soMyChildren', Icons.family_restroom, () => widget.openLink('#my/family')),
+                portalTile('soTutorsShort', Icons.person_search_outlined, () => widget.openLink('#my/tutors')),
+                portalTile('soClubs', Icons.groups_2_outlined, () => widget.openLink('#my/community/clubs')),
+              ]),
+            ]);
+          },
+        ),
+        if (_src.isDemo) ...[const SizedBox(height: 14), InfoBox(title: s.t('sample'), icon: Icons.info_outline, child: Text(s.t('familySample')))],
         FutureBuilder<FamilySchool?>(
           future: _data,
           builder: (context, snap) {
@@ -78,15 +103,6 @@ class _SchoolTabState extends State<SchoolTab> {
             if (data.schools.isEmpty) return EmptyNote(s.t('schoolNoChild'));
             final many = data.schools.length > 1;
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (final school in data.schools)
-                Card(
-                  margin: const EdgeInsets.only(top: 12),
-                  child: ListTile(
-                    leading: CircleAvatar(backgroundColor: cs.primary.withValues(alpha: .12), foregroundColor: cs.primary, child: const Icon(Icons.account_balance)),
-                    title: Text(school.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: school.children.isEmpty ? null : Text(school.children),
-                  ),
-                ),
               head('schoolNotices'),
               if (data.notices.isEmpty) EmptyNote(s.t('schoolNoNotices')),
               for (final n in data.notices)

@@ -9,7 +9,9 @@ String _day(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
 /// The schools on Askolar: find one by name, town or region.
 class SchoolsPage extends StatefulWidget {
-  const SchoolsPage({super.key, required this.state, required this.source, required this.openSite, required this.onSignIn});
+  const SchoolsPage({super.key, required this.state, required this.source, required this.openSite, required this.onSignIn, this.embedded = false});
+  /// A place of the bottom bar already has the top bar.
+  final bool embedded;
   final AppState state;
   final SchoolDirectory source;
   final void Function(String route, String title) openSite;
@@ -36,7 +38,7 @@ class _SchoolsPageState extends State<SchoolsPage> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(_s.t('schools'))),
+      appBar: widget.embedded ? null : AppBar(title: Text(_s.t('schools'))),
       body: RefreshIndicator(
         onRefresh: _reload,
         child: FutureBuilder<List<School>>(
@@ -62,7 +64,7 @@ class _SchoolsPageState extends State<SchoolsPage> {
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     key: Key('school-${x.slug}'),
-                    leading: _Badge(x),
+                    leading: SchoolCrest(x),
                     title: Text(x.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text([if (x.demo) _s.t('scDemo'), if (x.place.isNotEmpty) x.place].join(' · ')),
                     trailing: const Icon(Icons.chevron_right),
@@ -79,8 +81,9 @@ class _SchoolsPageState extends State<SchoolsPage> {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge(this.school, {this.size = 44});
+/// The school's letter on its own colour.
+class SchoolCrest extends StatelessWidget {
+  const SchoolCrest(this.school, {super.key, this.size = 44});
   final School school;
   final double size;
   @override
@@ -138,7 +141,7 @@ class _SchoolPageState extends State<SchoolPage> {
             final x = site.school;
             return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _Badge(x, size: 60),
+                SchoolCrest(x, size: 60),
                 const SizedBox(width: 14),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(_s.lang.name == 'am' && x.nameAm.isNotEmpty ? x.nameAm : x.name, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),

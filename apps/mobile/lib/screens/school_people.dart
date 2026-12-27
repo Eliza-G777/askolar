@@ -7,15 +7,17 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import 'learn.dart' show EmptyNote;
+import 'parts.dart';
+import 'school_office.dart';
 
 /// A school admin's People place: who belongs to the school, found by name or username, and the code teachers join with.
-/// Changing someone's role or removing them stays on the website, where it can be checked twice.
+/// The menu beside a person makes a family code for a student, or changes what a teacher may do; each asks once more first.
 class PeopleTab extends StatefulWidget {
-  const PeopleTab({super.key, required this.state, required this.live, required this.demo, required this.openSite});
+  const PeopleTab({super.key, required this.state, required this.live, required this.demo, required this.school});
   final AppState state;
   final SchoolRoster live;
   final SchoolRoster demo;
-  final void Function(String route, String title) openSite;
+  final SchoolDoors school;
   @override
   State<PeopleTab> createState() => _PeopleTabState();
 }
@@ -35,7 +37,7 @@ class _PeopleTabState extends State<PeopleTab> {
     super.dispose();
   }
 
-  Future<(List<SchoolPerson>, String?)> _load() async => (await _src.people(_school), await _src.teacherCode(_school));
+  Future<(List<SchoolPerson>, String?)> _load() async => (await widget.school.office.people(_school), await widget.school.office.teacherCode(_school));
 
   void _plan() {
     final key = '${s.user?.id}|$_school';
@@ -73,6 +75,26 @@ class _PeopleTabState extends State<PeopleTab> {
     _reload();
   }
 
+  Future<void> _change(SchoolPerson p, String what) async {
+    if (what == 'code') return showCodeFor(context, widget.school, p.id, p.name);
+    final ask = {'admin': ('soMakeAdminAsk', 'soMakeAdmin'), 'unadmin': ('soUnadminAsk', 'soUnadmin'), 'remove': (p.role == 'student' ? 'soRemoveAsk' : 'soRemoveTeacherAsk', 'soRemove')}[what]!;
+    if (!await askFirst(context, s, title: p.name, text: s.t(ask.$1), yes: s.t(ask.$2)) || !mounted) return;
+    try {
+      await widget.school.office.changeMember(p.id, what);
+      if (mounted) { toast(context, s.t('soSaved')); _reload(); }
+    } catch (e) {
+      if (mounted) toast(context, failText(s, e));
+    }
+  }
+
+  /// What can be done with a person; nothing for myself or for an account the Askolar team runs.
+  Widget? _menu(SchoolPerson p) {
+    final mine = p.id == s.user?.id, teacher = const {'teacher', 'educator'}.contains(p.role);
+    final can = [if (p.role == 'student') ('code', 'soMakeCode'), if (teacher && !p.admin && !mine) ('admin', 'soMakeAdmin'), if (teacher && p.admin && !mine) ('unadmin', 'soUnadmin'), if ((teacher || p.role == 'student') && !mine) ('remove', 'soRemove')];
+    return can.isEmpty ? null : PopupMenuButton<String>(key: Key('person-${p.id}'), tooltip: '${s.t('soEdit')}: ${p.name}', onSelected: (v) => _change(p, v),
+        itemBuilder: (_) => [for (final (v, word) in can) PopupMenuItem(key: Key('do-$v'), value: v, child: Text(s.t(word)))]);
+  }
+
   Widget _waitingCard(SchoolPerson p) {
     final tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
     return Card(
@@ -97,9 +119,12 @@ class _PeopleTabState extends State<PeopleTab> {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     final noSchool = !_src.isDemo && _school.isEmpty;
     if (!noSchool) _plan();
-    final web = OutlinedButton.icon(key: const Key('people-web'), onPressed: () => widget.openSite('#my/school/people', s.t('barPeople')), icon: const Icon(Icons.open_in_browser), label: Text(s.t('peopleOnWeb')));
+    final more = Wrap(spacing: 8, runSpacing: 8, children: [
+      for (final (place, icon, word) in [('join', Icons.vpn_key_outlined, 'soJoin'), ('families', Icons.family_restroom, 'soFamilies')])
+        OutlinedButton.icon(key: Key('people-$place'), onPressed: () => widget.school.go(context, place), icon: Icon(icon), label: Text(s.t(word))),
+    ]);
 
-    if (noSchool) return ListView(padding: const EdgeInsets.all(16), children: [EmptyNote(s.t('noticeNoSchool')), const SizedBox(height: 12), web]);
+    if (noSchool) return ListView(padding: const EdgeInsets.all(16), children: [EmptyNote(s.t('noticeNoSchool'))]);
 
     return FutureBuilder<(List<SchoolPerson>, String?)>(
       future: _data,
@@ -159,7 +184,7 @@ class _PeopleTabState extends State<PeopleTab> {
             itemBuilder: (context, i) {
               if (i < head.length) return head[i];
               final j = i - head.length;
-              if (j == shown.length) return Padding(padding: const EdgeInsets.only(top: 8), child: web);
+              if (j == shown.length) return Padding(padding: const EdgeInsets.only(top: 8), child: more);
               final p = shown[j];
               final initials = p.name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w.substring(0, 1)).join().toUpperCase();
               final role = p.admin ? s.t('peopleAdmin') : (p.group == 'teacher' ? s.t('peopleTeacher') : (p.group == 'student' ? s.t('peopleStudent') : p.role));
@@ -168,6 +193,7 @@ class _PeopleTabState extends State<PeopleTab> {
                 leading: CircleAvatar(backgroundColor: cs.primary.withValues(alpha: .14), child: Text(initials, style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, fontSize: 13))),
                 title: Text(p.name, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                 subtitle: Text([if (p.username.isNotEmpty) '@${p.username}', role, if (p.grade.isNotEmpty) '${s.t('grade')} ${p.grade}'].join(' · ')),
+                trailing: _menu(p),
               );
             },
           ),

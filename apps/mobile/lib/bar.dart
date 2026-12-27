@@ -18,6 +18,12 @@ enum BarKind {
   marking,
   /// The school board for its staff: notices and coming events.
   board,
+
+  /// The schools on Askolar, for a teacher who is in none.
+  schools,
+
+  /// The school portal of a teacher.
+  portal,
   /// A school admin's list of the school's people.
   roster,
   /// A school admin's reports: today's register by section.
@@ -111,10 +117,10 @@ List<BarItem> barFor(Profile? u) {
         _home,
         const BarItem('classes', BarKind.classes, Icons.groups_outlined, Icons.groups),
         const BarItem('marking', BarKind.marking, Icons.fact_check_outlined, Icons.fact_check, route: '#my/academy/marking'),
-        // a teacher at a school gets its board; one without a school, the public list of schools
+        // a teacher at a school gets its portal; one without a school, the public list of schools
         u!.schoolId.isEmpty
-            ? _site('school', Icons.account_balance_outlined, Icons.account_balance, '#schools')
-            : const BarItem('school', BarKind.board, Icons.account_balance_outlined, Icons.account_balance, route: '#my/school'),
+            ? const BarItem('school', BarKind.schools, Icons.account_balance_outlined, Icons.account_balance, route: '#schools')
+            : const BarItem('school', BarKind.portal, Icons.account_balance_outlined, Icons.account_balance, route: '#my/school'),
         _me,
       ];
     case BarRole.tutor:

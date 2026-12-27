@@ -51,7 +51,7 @@ class AccountTab extends StatelessWidget {
                       ]),
                     ]),
                   ),
-                  Padding(padding: const EdgeInsets.all(18), child: SignInForm(state: state, onDone: onSignedIn)),
+                  Padding(padding: const EdgeInsets.all(18), child: SignInForm(state: state, onDone: onSignedIn, openSite: openSite)),
                 ]),
               )
             else
@@ -362,8 +362,10 @@ class _ProfileHeader extends StatelessWidget {
 }
 
 class SignInForm extends StatefulWidget {
-  const SignInForm({super.key, required this.state, this.onDone});
+  const SignInForm({super.key, required this.state, this.onDone, this.openSite});
   final AppState state;
+  /// Opens the website's sign-up page inside the app; null hides that door.
+  final void Function(String route, String title)? openSite;
   final VoidCallback? onDone;
   @override
   State<SignInForm> createState() => _SignInFormState();
@@ -453,6 +455,18 @@ class _SignInFormState extends State<SignInForm> {
       const SizedBox(height: 12),
       FilledButton(onPressed: _busy ? null : _submit, child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(s.t('signIn'))),
       if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error, key: const Key('signInError'), style: TextStyle(color: Theme.of(context).colorScheme.error), semanticsLabel: _error)),
+      const SizedBox(height: 4),
+      TextButton(
+        key: const Key('forgot'),
+        onPressed: () => showDialog<void>(context: context, builder: (d) => AlertDialog(title: Text(s.t('forgotPassword')), content: SingleChildScrollView(child: Text(s.t('forgotText'))), actions: [TextButton(onPressed: () => Navigator.pop(d), child: Text(MaterialLocalizations.of(d).okButtonLabel))])),
+        child: Text(s.t('forgotPassword')),
+      ),
+      if (widget.openSite != null) ...[
+        const Divider(height: 20),
+        Text(s.t('newHere'), textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        OutlinedButton(key: const Key('sign-up'), onPressed: () => widget.openSite!('#signup', s.t('createAccount')), child: Text(s.t('createAccount'))),
+      ],
     ]);
   }
 }
