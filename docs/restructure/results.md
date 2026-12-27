@@ -10,7 +10,7 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **Next, in this order:**
 1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
-2. The rest of Phase 8: push (needs your Firebase and Apple accounts). Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
+2. The stores: the app is ready for your Firebase, Apple and Google Play accounts, step by step in `docs/mobile-release.md`. Offline lessons and a low-data mode are the only parts of Phase 8 still to build. Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
 3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
 4. Done on 25 December: the demo's sample data is out of the first download (297 KB of scripts, limit and target 300), public pages opened from a link wait for the database instead of showing an empty list, and there is a privacy page with a way to ask for an account to be deleted, on the website and in the app.
 
@@ -57,7 +57,7 @@ Same method as [the baseline](1-baseline.md): a slow 4G phone four times slower 
 | 4. Database for scale | Two parts done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools (migrations wait for you); and the website asks for each thing once per screen. Whole-screen database functions and summary tables are not built |
 | 5. API and queue | Built and tested here, **not deployed**: the Edge Functions `api` and `worker` (`backend/supabase/functions/`), the queue, limits and repeat protection (migration `20270111120000`), the under-18 tutor rule. Not moved: the AI tutor, `/api/config`. The apps still call Netlify |
 | 6 and 7 | Started: preview cards for shared competition and certificate links, a runbook (`docs/runbook.md`), and a rule that skips deploys which change nothing. Not done: school web addresses, staging, monitoring, backups |
-| 8. The phone app on the new base | Well under way, Tutors finished (sessions and fees included): every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Store release, push, sending later and low-data mode are not done |
+| 8. The phone app on the new base | Well under way, Tutors finished (sessions and fees included): every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Hand-ins and registers written with no network are sent later. Alerts and the store builds are written and wait for your keys. Offline lessons and a low-data mode are not done |
 | 9 to 11 | Not started |
 
 ## The phone app (Phase 8)
@@ -72,7 +72,7 @@ Same method as [the baseline](1-baseline.md): a slow 4G phone four times slower 
 | School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |
 | Askolar team | Home | Everything else |
 
-**With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. Nothing is sent later: a hand-in or a register still needs a connection.
+**With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. A hand-in or a register written with no network is kept and sent later; photos still need a connection.
 
 **How it is checked.** 231 app tests (six of them open the newest screens on a 360 px phone in Amharic and Afaan Oromoo, where nothing overflows), plus 16 checks that run the app's live data code against a real database: a local Postgres with every migration and the demo schools, served by PostgREST (the API server Supabase uses), with the row rules on. That found one real fault: the app's database client sorts newest or Z-to-A first unless told otherwise, so tutor chats showed upside down and the school's people list ran Z to A. Fixed, with a test that stops it coming back. Real Supabase sign-in, file storage and live updates still need a staging project.
 

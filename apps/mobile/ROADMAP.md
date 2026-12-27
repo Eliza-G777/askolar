@@ -132,7 +132,8 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 
 ### Phase 8: The phone's strengths and the release
 
-- **Push live** (Firebase for Android, Apple for iPhone, needs your keys), offline lessons, a low-data mode, app links and universal links for QR posters, a real app icon, store listings, signing, and the Android and iPhone release builds.
+- **Built on 26 December, waiting for your accounts and keys** (`docs/mobile-release.md`): alerts on both phones, web links that open the app, icons and start screens, store text and privacy answers, signing, and a GitHub workflow that makes the Android bundle and sends the iPhone build to TestFlight. Website pages inside the app work as in a browser (questions, files, camera, microphone), and GitHub runs the app on a simulated iPhone and Android phone.
+- **Still open:** offline lessons and a low-data mode.
 - **Release steps:** R1 internal builds (APK and a TestFlight-style build); R2 a closed beta with real teachers and students on a staging project; R3 the store submission; R4 a staged roll-out.
 - **Things the stores ask for:** done: a privacy page (`#privacy`, linked in the app's Me tab) and "Ask to delete my account" in the app and on the website (the team deletes by hand; migration `20270116120000`). Still yours: a contact address on that page, how long a deletion takes (Apple asks for it), a legal check of the text, and a terms page if you want one.
 - **Store-review risks to check against the stores' current rules before submitting:** the website offers Google sign-in, and Apple may require an equivalent sign-in option if the app offers any third-party sign-in (the app is username and password only, so this matters only if Google sign-in is added to it); and selling digital courses through a payment page opened from an iPhone app may be treated differently from paying a person for a tutoring session. I have not verified either, so they are risks, not conclusions.

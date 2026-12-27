@@ -16,17 +16,23 @@ passed to the website, which decides.
   address written as `https://askolar.netlify.app/#competition/<id>` is also understood once it reaches the app.
 - **Refused on purpose:** any other site, any other scheme, an address with a space, a query or more than 200 characters. Such a link opens nothing.
 
-## What does not work yet: web links opening the app
+## Web links opening the app: ready, waiting for two values from you
 
-A poster or a message with an `https://askolar.netlify.app/#...` address still opens in the phone's browser. Android App Links and iPhone
-Universal Links need two things only the owner can provide:
+Until they are set, a shared `https://askolar.netlify.app/...` link opens in the phone's browser, as it does now.
 
-| | You provide | I then add |
+| | Put in Netlify | Where to find it |
 |---|---|---|
-| Android | the SHA-256 fingerprint of the release signing key | `/.well-known/assetlinks.json` on the site and an `autoVerify` https intent filter in `AndroidManifest.xml` |
-| iPhone | the Apple Team ID | `/.well-known/apple-app-site-association` (served as `application/json`) and the Associated Domains entitlement `applinks:askolar.netlify.app` |
+| Android | `ANDROID_CERT_SHA256` | Play Console, your app, App integrity: the SHA-256 of the **app signing key**. Add the upload key's too, with a comma (the release run prints it). |
+| iPhone | `APPLE_TEAM_ID` | your Apple Developer membership page |
 
-I did not write placeholder files: a made-up fingerprint would be a file that looks real and is not.
+The website then answers `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association` (`netlify/functions/app-links.mjs`). Before that
+both answer 404: a made-up value would be a file that looks real and is not.
+
+| Address | Android | iPhone |
+|---|---|---|
+| Shared links: `/c/` competition, `/t/` tutor, `/k/` course, `/s/` school, `/v/` certificate | app | app |
+| A page: `/#my/learn` | browser (Android cannot tell it from the home address) | app |
+| The home address, and coming back from Google sign-in or an email link | browser | browser |
 
 ## Changing a route
 

@@ -12,7 +12,7 @@ Three separate switches must all be on before anything is sent. Until then nothi
 
 ## What I need from you (only you can do these)
 
-- A Firebase project, with the service account key (Project settings, Service accounts, Generate new private key).
+- A Firebase project (first do part 1 of `docs/mobile-release.md`, so that the app can register phones), with the service account key (Project settings, Service accounts, Generate new private key).
 - For iPhone: an Apple Developer account, and the APNs key uploaded to Firebase.
 - Then, in your terminal, with the Supabase CLI logged in to the project you choose (staging first):
 

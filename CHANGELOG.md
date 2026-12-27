@@ -4,6 +4,14 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**The phone app, ready for the stores (Android and iPhone, no database change).** It waits for your accounts and keys: `docs/mobile-release.md`.
+- Website pages inside the app now work as they do in a browser: their questions, file buttons, camera and microphone, and saving a file. Videos, live classes and labs of other sites stay in the page on an iPhone.
+- A book with a PDF says **Read here** and opens in the reader inside the app.
+- **Alerts on this phone:** a card in the notification settings turns them on or off. Signing out takes the phone off the account. They need a Firebase project.
+- Android: Askolar's own icon and start screen, signing for Google Play, and nothing of the app in cloud backups. iPhone: Apple's privacy file, alerts, links and a start screen.
+- Shared links can open the app once two values are set in Netlify.
+- GitHub now runs the app on an iPhone simulator and an Android emulator, and can make the store builds when you start it by hand.
+
 **Projects in every lab (website, one new migration: `20270124120000_askolar_lab_projects.sql`).**
 - Every built-in lab has a **Projects** part, also a tab in the theatre view: ideas to start from, **Save project**, and the projects made in that lab. A project keeps the lab's settings, its readings, a picture and the student's notes; **Open in the lab** puts the settings back.
 - Each project remembers its lab. **My projects** shows the lab and can be narrowed to one. The studios (circuits, CAD, molecules, dissection, calculus) join the same lists.

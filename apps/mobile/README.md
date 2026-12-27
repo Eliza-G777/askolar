@@ -1,6 +1,6 @@
 # Askolar mobile
 
-The Askolar phone app (Flutter, Android first; the iPhone project files are generated but not tried).
+The Askolar phone app (Flutter), one project for Android and iPhone. GitHub runs it on a simulated phone of each kind; it has not been tried on a real one.
 
 **The bottom bar** has five places and depends on who you are. Home is always first and Me always last; notifications are a bell in the top bar. Visitor: Home, Tutors, Compete, Labs, Sign in. Student: Home, Learn, Tutors, Compete, Me. Parent: Home, Family, Tutors, School, Me. Teacher: Home, Classes, Marking, School, Me. Tutor: Home, Requests, Schedule, Messages, Me. School admin: Home, People, Notices, Reports, Me. A place that is not built natively yet (Tutors, Requests, Schedule, Messages, People, Reports, and for now Marking and School) opens its website page inside the app. A number on a place means work is waiting (work to do, work to mark, tutor requests). Learn has top tabs: Today, Classes, Exams, Labs and Books. The website's phone bar uses the same places in the same order (`STEM.tabSet` in `assets/js/pwa.js`), and the one-word labels in three languages are kept in step by a test.
 
@@ -65,7 +65,7 @@ An iPhone app can only be built on a Mac with Xcode, and it must be signed with 
 
 - **Today, with no Mac:** open the Askolar website in Safari on the iPhone, tap Share, then "Add to Home Screen". The website is an installable web app and has the labs, classes and books.
 - **To get this app on your own iPhone:** you need a Mac, Xcode, and an Apple ID. On the Mac: `cd apps/mobile && flutter pub get && open ios/Runner.xcworkspace`, choose your team under Signing, plug in the iPhone and press Run (a free Apple ID works, but the app stops opening after 7 days).
-- **To share it with other people (TestFlight, App Store):** the Apple Developer Program (paid yearly) is needed, and the app must be signed and uploaded from a Mac or from a cloud build service. Set a real bundle id in Xcode first (it is `et.askolar.askolarMobile` now).
+- **To share it with other people (TestFlight, App Store):** no Mac needed. GitHub signs and sends it once your Apple keys are in the repository's secrets: `docs/mobile-release.md`.
 
 ## Check it
 
@@ -77,6 +77,25 @@ flutter test
 
 `test/logic_test.dart` covers the login name rule, book filtering and shelves, and that every phrase exists in all three languages. `test/app_test.dart` drives the app: the tabs, Books search, a wrong and a right login, the not-connected message and the language switch.
 
+## Website pages inside the app
+
+A web view is not a browser: most of what is missing fails without a word. `lib/screens/site_tab.dart` answers it, with the rules in `lib/page_tools.dart`:
+
+- the page's questions (`alert`, `confirm`, `prompt`), for our own pages only;
+- file buttons, the camera and the microphone (Android; an iPhone has its own);
+- a file the page makes goes to the phone's share sheet; `print()` says it works on a computer;
+- frames (videos, live classes, other sites' labs) load in place; a link to another website opens outside.
+
+Test it on a phone screen, with a simulator, an emulator or a phone attached:
+
+```
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/phone_test.dart
+```
+
+## Alerts
+
+`lib/push.dart`. Off until the website publishes the Firebase values (`docs/mobile-release.md`, part 1). Nobody is asked before they press "Turn on", and signing out takes the phone's address off the server.
+
 ## Keeping the book list in step
 
 `apps/mobile/assets/books.json` is made from the website's list. After you edit `tools/library/books.json`, run `python3 tools/build_mobile_assets.py` (and `tools/build_library.py` for the website).
@@ -84,5 +103,4 @@ flutter test
 ## Before a release
 
 - Amharic and Afaan Oromoo text in `lib/i18n.dart` needs a native-reader review.
-- Replace the default Flutter launcher icons and splash screen with Askolar artwork.
-- Set the Android application id, signing key and version, and add a privacy notice.
+- Everything else, step by step: `docs/mobile-release.md`. Listing text and privacy answers: `docs/store-listing.md`.
