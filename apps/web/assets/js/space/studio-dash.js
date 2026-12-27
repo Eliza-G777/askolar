@@ -153,12 +153,20 @@ add('subjects', async el => {
 /* ---------- Projects: create and templates ---------- */
 // [label, studio lab, colour, icon] by project kind
 const KIND = { circuit: ['Circuit design', 'circuit-studio', '#d97706', 'spark'], cad: ['3D part (CAD)', 'cad-studio', '#2563eb', 'cube'], molecule: ['Chemistry builder', 'molecule-studio', '#dc2626', 'flask'],
-  dissection: ['Dissection notes', 'dissection-lab', '#16a34a', 'users'], math: ['Calculus work', 'math-studio', '#4f46e5', 'chart'], other: ['Project', '', '#64748b', 'folder'] };
+  dissection: ['Dissection notes', 'dissection-lab', '#16a34a', 'users'], math: ['Calculus work', 'math-studio', '#4f46e5', 'chart'],
+  investigation: ['Biology investigation', 'bio-studio', '#0d9488', 'flask'], other: ['Project', '', '#64748b', 'folder'] };
 STEM.PROJECT_KINDS = KIND;
 // Real starting projects: a brief (goal, steps, what "done" looks like) and, where the studio allows, a starting setup
 const box = (name, x, y, z, w, d, h, color = '#7c93b8', op = 'add') => ({ type: 'box', op, x, y, z, w, d, h, rot: 0, color, name });
 const cyl = (name, x, y, z, r, h, color = '#7c93b8', op = 'add') => ({ type: 'cyl', op, x, y, z, r, h, rot: 0, color, name });
 const TEMPLATES = STEM.PROJECT_TEMPLATES = [
+  { id: 'power-supply', kind: 'circuit', title: 'A smooth power supply', level: 'Grade 11–12', goal: 'Turn a swinging voltage into a steady one for a small load, and make the ripple as small as you can.', steps: ['Start from the rectifier below and look at the voltmeter on the oscilloscope.', 'Read the highest and the lowest voltage: the difference is the ripple.', 'Try four sizes of capacitor and record the ripple of each.', 'Halve the load resistor and explain what happens.', 'Download the netlist and the parts list.'], done: 'A table of capacitor size against ripple, and a reasoned choice of capacitor.',
+    data: { parts: [['gen', [2, 2], [2, 8], 9], ['diode', [2, 2], [7, 2]], ['cap', [7, 2], [7, 8], 47], ['wire', [7, 2], [11, 2]], ['resistor', [11, 2], [11, 8], 1000], ['wire', [11, 8], [7, 8]], ['wire', [7, 8], [2, 8]], ['voltmeter', [11, 2], [15, 2]], ['wire', [15, 2], [15, 8]], ['wire', [15, 8], [11, 8]]] } },
+  { id: 'bracket', kind: 'cad', title: 'A bracket for 500 N', level: 'Grade 11–12', goal: 'Design a bracket at least 80 mm long that holds 500 N twice over, with the least mass.', steps: ['Set the load to 500 N in the strength check.', 'Change depth and width one at a time and note the safety factor.', 'Compare two materials for the same safety factor: mass and rough price.', 'Add two bolt holes with one repeated feature.', 'Finish with the engineering drawing and the parts list.'], done: 'A drawing, a safety factor of 2 or more, and the reasons for your shape and material.',
+    data: { material: 'aluminium', load: 500, feats: [box('Arm', 0, 0, 0, 90, 20, 8)] } },
+  { id: 'route', kind: 'molecule', title: 'From octane to an alcohol', level: 'Grade 11–12', goal: 'Plan a route of several steps to an alcohol, with the amounts for each step.', steps: ['Build the starting molecule and follow one reaction at a time.', 'For each step write down the conditions and what you would see.', 'Work out the most product 10 g could give, then at 70% yield.', 'Multiply the yields to find what is left at the end.', 'Suggest one change that would waste less, using atom economy.'], done: 'A lab plan of two steps or more with amounts, and one improvement.', data: { m: { n: 8, bond: { t: 1, pos: 1 }, subs: [] }, pins: [], route: [] } },
+  { id: 'enzyme-optimum', kind: 'investigation', title: 'The best temperature for catalase', level: 'Grade 11–12', goal: 'Find the temperature where catalase works fastest, and show that the difference is real.', steps: ['Write your prediction and the reason for it.', 'Run 9 levels from 0 to 80 °C with 3 repeats.', 'Narrow the range around the top and run again with more repeats.', 'Compare the best level with one on each side, using the t-test.', 'Keep the run, change the pH and run again: does the best temperature move?'], done: 'A graph with error bars, a best temperature with evidence, and a conclusion that says what limits it.', data: { sys: 'enzyme', iv: 'temp', lo: 0, hi: 80, lv: 9, reps: 3, fixed: { sub: 3, temp: 25, ph: 7, enz: 1 }, ran: false } },
+  { id: 'potato', kind: 'investigation', title: 'The water potential of a potato', level: 'Grade 10–12', goal: 'Find the sucrose concentration at which a potato chip neither gains nor loses mass.', steps: ['Predict what happens in pure water and in strong sugar solution.', 'Run 6 levels from 0 to 1 mol/dm³ with 4 repeats.', 'Use the line of best fit to find where it crosses zero.', 'Do it for real with a potato and sugar, and compare.'], done: 'The concentration where the line crosses zero, and what it says about the cells.', data: { sys: 'osmosis', iv: 'conc', lo: 0, hi: 1, lv: 6, reps: 4, fixed: { conc: 0.3, time: 60, temp: 20 }, ran: false } },
   { id: 'traffic', kind: 'circuit', title: 'Traffic light', level: 'Grade 9–10', goal: 'Build a circuit with a red, an amber and a green light, each with its own switch.', steps: ['Place a battery and three bulbs (or LEDs).', 'Wire each bulb in parallel with its own switch.', 'Measure the current in each branch with an ammeter.', 'Write what happens to the battery current when all three are on.'], done: 'Each light turns on by itself, and you explained the currents.' },
   { id: 'series-parallel', kind: 'circuit', title: 'Series or parallel: which is brighter?', level: 'Grade 9', goal: 'Compare two bulbs in series with two bulbs in parallel.', steps: ['Build two bulbs in series with one battery.', 'Build the same bulbs in parallel next to it.', 'Read the voltage across each bulb.', 'Explain the brightness with V = I × R.'], done: 'Both circuits work and your notes compare the readings.' },
   { id: 'phone-stand', kind: 'cad', title: 'Phone stand', level: 'Grade 9–12', goal: 'Design a stand that holds a phone at a comfortable angle.', steps: ['Start from the base plate and upright below.', 'Add a lip at the front so the phone cannot slide.', 'Choose a material and read the mass.', 'Keep the mass under 60 g.'], done: 'A stable stand under 60 g, with notes on your design choices.', data: { material: 'pla', feats: [box('Base plate', 0, 0, 0, 80, 60, 6), box('Back support', -30, 0, 6, 8, 60, 55)] } },
@@ -175,10 +183,10 @@ const brief = t => `Goal: ${t.goal}\n\nSteps:\n${t.steps.map((s, i) => `${i + 1}
 STEM.startTemplate = async id => {
   const t = TEMPLATES.find(x => x.id === id); if (!t) return;
   if (!STEM.state.user) { location.hash = 'login'; return; }
-  const k = KIND[t.kind];
+  const k = KIND[t.kind], as = t.kind === 'investigation' ? { kind: 'lab', lab_id: k[1] } : { kind: t.kind };   // the database keeps it as a lab's project
   try {
-    const row = await store().saveProject({ kind: t.kind, title: t.title, notes: brief(t), data: t.data || null, is_public: false });
-    sessionStorage.setItem('branaOpenProject', JSON.stringify({ kind: t.kind, data: t.data || null, id: row.id, title: row.title, notes: row.notes, is_public: false, mine: true }));
+    const row = await store().saveProject({ ...as, title: t.title, notes: brief(t), data: t.data || null, is_public: false });
+    sessionStorage.setItem('branaOpenProject', JSON.stringify({ ...as, data: t.data || null, id: row.id, title: row.title, notes: row.notes, is_public: false, mine: true }));
     ui.toast('Project created from the template. It is saved as a draft.'); location.hash = k[1];
   } catch (e) { ui.toast(ui.err(e), 'bad'); }
 };
@@ -191,11 +199,11 @@ add('create', async el => {
 });
 add('templates', async el => {
   const want = sessionStorage.getItem('branaTplKind') || ''; sessionStorage.removeItem('branaTplKind');
-  const kinds = [...new Set(TEMPLATES.map(t => t.kind))];
+  const here = TEMPLATES.filter(t => STEM.state.labs.some(l => l.id === KIND[t.kind][1])), kinds = [...new Set(here.map(t => t.kind))];
   el.innerHTML = D.head('Project templates', 'Each template has a brief (a goal, the steps, and what done looks like). Some also give you a starting design. It becomes your own draft project.') +
     `<div class="chips2 tkinds" role="group" aria-label="Studio"><button data-k="" class="${want ? '' : 'on'}">All</button>${kinds.map(k => `<button data-k="${k}" class="${want === k ? 'on' : ''}">${E(KIND[k][0])}</button>`).join('')}</div><div class="tplgrid"></div>`;
   const grid = el.querySelector('.tplgrid');
-  const draw = k => { grid.innerHTML = TEMPLATES.filter(t => !k || t.kind === k).map(t => { const K = KIND[t.kind]; return `<article class="tpl" style="--c:${E(K[2])}">
+  const draw = k => { grid.innerHTML = here.filter(t => !k || t.kind === k).map(t => { const K = KIND[t.kind]; return `<article class="tpl" style="--c:${E(K[2])}">
       <header><span class="pjthumb">${ico(K[3])}</span><div><small>${E(K[0])} · ${E(t.level)}</small><h3>${E(t.title)}</h3></div></header>
       <p>${E(t.goal)}</p><ol>${t.steps.map(s => `<li>${E(s)}</li>`).join('')}</ol><p class="tdone">${ico('check')} ${E(t.done)}</p>
       <footer>${t.data ? D.chip('Starting design included', 'green') : D.chip('Brief only')}<button class="btn y sm use" data-id="${E(t.id)}">Use this template</button></footer></article>`; }).join('');

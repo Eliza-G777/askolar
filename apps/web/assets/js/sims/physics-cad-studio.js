@@ -126,6 +126,12 @@ function solidOf(feats) {
   return acc.map(p => p.vs);
 }
 STEM.cadSolid = solidOf; // used by the tests
+// Volume and centre of a closed surface (the divergence theorem): a pyramid from the origin to every triangle
+function bulk(faces) {
+  let V = 0; const m = [0, 0, 0];
+  faces.forEach(f => { for (let i = 1; i < f.length - 1; i++) { const a = f[0], b = f[i], c = f[i + 1], v = dot(a, cross(b, c)) / 6; V += v; [0, 1, 2].forEach(k => m[k] += v * (a[k] + b[k] + c[k]) / 4); } });
+  return { V, com: Math.abs(V) > 1e-9 ? m.map(x => x / V) : [0, 0, 0] };
+}
 SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineering design studio: design a part in 3D', level: 'Grade 9–12',
   blurb: 'Design a real part: boxes, cylinders, sketches you extrude and profiles you turn on a wheel; cut holes; repeat a feature in a line or round a circle; mirror it. Get its mass, centre of mass, a bill of materials and a strength check, then an engineering drawing and an STL file to print.',
   mount(el) {
@@ -151,19 +157,27 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
     const mat = (f) => MATERIALS[(f && f.mat) || $('.mat', el).value] || MATERIALS[$('.mat', el).value];
     const matKey = f => (f && f.mat) || $('.mat', el).value;
     // Volume, mass and centre of mass per material. A cut takes away where it really is, so a hole in a steel boss removes steel.
+    // Where features overlap, or a hole sticks out of the part, adding and taking away whole volumes is wrong.
+    // The real solid is worked out once after each change, and the difference is what "over" puts right.
+    let over = { sig: '[]', fix: 0, com: null }, overT = 0, overSig = '[]';
+    const real = () => { const sig = JSON.stringify(feats.map(({ id, color, name, mat, ...f }) => f)); if (sig === overSig) return over.sig === sig ? over : null; overSig = sig; clearTimeout(overT);
+      overT = setTimeout(() => { const n = feats.reduce((k, f) => k + place(f).length, 0); over = { sig, fix: 0, com: null }; if (n < 2 || n > 60) return;
+        const solid = bulk(solidOf(feats)), sum = feats.reduce((s, f) => s + (f.op === 'cut' ? -1 : 1) * place(f).reduce((q, g) => q + bulk(mesh(g)).V, 0), 0); over = { sig, fix: solid.V - sum, com: solid.com }; }, 180);
+      return null; };
     const totals = () => {
       const by = {}, add = (k, v, c) => { const b = by[k] = by[k] || { V: 0, mx: [0, 0, 0] }; b.V += v; [0, 1, 2].forEach(i => b.mx[i] += v * c[i]); };
       const mid = f => { const p = mesh(f).flat(); return p.length ? [0, 1, 2].map(i => (Math.max(...p.map(q => q[i])) + Math.min(...p.map(q => q[i]))) / 2) : [0, 0, 0]; };
       feats.forEach(f => place(f).forEach(g => { const v = one(g) * (f.op === 'cut' ? -1 : 1);
         if (f.op === 'cut') { const host = feats.filter(x => x.op !== 'cut').reverse().find(x => place(x).some(y => overlaps(y, g))); add(matKey(host || null), v, mid(g)); }
         else add(matKey(f), v, mid(g)); }));
+      const o = real(), main = Object.values(by).sort((a, b) => b.V - a.V)[0]; if (o && main) main.V += o.fix;
       const pts = feats.filter(f => f.op !== 'cut').flatMap(f => meshes(f).flat());
       const bb = pts.length ? [0, 1, 2].map(k => Math.max(...pts.map(p => p[k])) - Math.min(...pts.map(p => p[k]))) : [0, 0, 0];
       let V = 0, m = 0, mom = [0, 0, 0];
       const rows = Object.entries(by).filter(([, b]) => Math.abs(b.V) > 1e-6).map(([k, b]) => { const kg = Math.max(0, b.V) / 1e6 * MATERIALS[k][1];   // mm³ → cm³ → g, then kg
         V += b.V; m += Math.max(0, b.V) / 1000 * MATERIALS[k][1]; [0, 1, 2].forEach(i => mom[i] += b.mx[i]);
         return { k, name: MATERIALS[k][0], V: b.V, g: Math.max(0, b.V) / 1000 * MATERIALS[k][1], birr: kg * MATERIALS[k][4] }; }).sort((a, b) => b.g - a.g);
-      return { V, m, bb, rows, com: V > 1e-6 ? mom.map(x => x / V) : [0, 0, 0] };
+      return { V, m, bb, rows, com: V <= 1e-6 ? [0, 0, 0] : o && o.com && rows.length === 1 ? o.com : mom.map(x => x / V) };
     };
     const log = kit.logger(el, ['Features', 'Material', 'Volume (cm³)', 'Mass (g)', 'Size (mm)'], { name: 'cad-parts' });
     $('.rec', el).onclick = () => { const t = totals(); log.add([feats.length, t.rows.map(r => r.name).join(' + ') || mat()[0], (t.V / 1000).toFixed(2), t.m.toFixed(1), t.bb.map(v => v.toFixed(0)).join(' × ')]); };
@@ -186,7 +200,7 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
       const ok = r.sf >= 2, close = r.sf >= 1;
       box.innerHTML = `<div class="stats"><div class="stat"><small>Bending stress</small><b>${r.sig < 0.01 ? r.sig.toExponential(1) : r.sig.toFixed(2)} MPa</b></div>
         <div class="stat"><small>${r.name} gives way at</small><b>${r.yield} MPa</b></div>
-        <div class="stat"><small>How many times over it holds</small><b style="color:${ok ? '#15803d' : close ? '#b45309' : '#b91c1c'}">${r.sf === Infinity ? '–' : r.sf.toFixed(1)}×</b></div>
+        <div class="stat"><small>How many times over it holds</small><b style="color:light-dark(${ok ? '#15803d,#4ade80' : close ? '#b45309,#fbbf24' : '#b91c1c,#fca5a5'})">${r.sf === Infinity ? '–' : r.sf.toFixed(1)}×</b></div>
         <div class="stat"><small>The end moves</small><b>${r.def < 0.01 ? '< 0.01' : r.def.toFixed(2)} mm</b></div></div>
         <p class="note">${ok ? 'Strong enough: engineers usually want it to hold at least twice the load before giving way.'
           : close ? 'It holds, but with little to spare. Make it deeper in the direction of the load (depth counts three times over), or choose a stronger material.'
@@ -199,7 +213,7 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
       { id: 'hole', title: 'Cut a hole through your part', hint: 'Use “Hole (cut)” and place it inside a solid. Holes make parts lighter and let bolts through.', check: () => feats.some(f => f.op === 'cut') },
       { id: 'mass', title: 'Design an aluminium part of 100 g (±5 g)', hint: 'Mass = volume × density. 100 g of aluminium is about 37 cm³.', check: () => $('.mat', el).value === 'aluminium' && Math.abs(totals().m - 100) <= 5 },
       { id: 'rep', title: 'Repeat one feature four times or more', hint: 'Select a feature, then Repeat: in a line (bolt holes along an edge) or round a circle (holes round a wheel). One change then changes them all.', check: () => feats.some(f => place(f).length >= 4) },
-      { id: 'beam', title: 'Make a part that holds its load twice over', hint: 'Open the strength check, give it a load, then make the part deeper in the direction of the load until it holds at least 2×.', check: () => { const r = beam(); return !!r && r.F >= 10 && r.sf >= 2 && r.sf < 1e6; } }
+      { id: 'beam', title: 'Hold 500 N twice over with a part of 100 g or less, at least 80 mm long', hint: 'Open the strength check and set the load to 500 N. Depth in the direction of the load helps far more than width, so take material from the sides, not from the depth.', check: () => { const r = beam(); return !!r && r.F >= 500 && r.L >= 80 && r.sf >= 2 && totals().m <= 100; } }
     ], 'cad-studio');
     // ---- feature tree and editor
     const label = f => f.name || ({ box: 'Box', cyl: 'Cylinder', sphere: 'Sphere', extrude: 'Extrusion', revolve: 'Turned profile' })[f.type];
@@ -290,7 +304,7 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
     const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`; };
     return { frame() {
       const t = totals(); $('.o-v', el).textContent = (t.V / 1000).toFixed(2) + ' cm³'; $('.o-m', el).textContent = t.m >= 1000 ? (t.m / 1000).toFixed(2) + ' kg' : t.m.toFixed(1) + ' g'; $('.o-s', el).textContent = t.bb.map(v => v.toFixed(0)).join(' × ') + ' mm';
-      $('.o-c', el).textContent = t.V > 1e-6 ? t.com.map(v => v.toFixed(0)).join(', ') + ' mm' : '–';
+      $('.o-c', el).textContent = t.V > 1e-6 ? t.com.map(v => Math.round(v) || 0).join(', ') + ' mm' : '–';
       if (bomSig !== (bomSig = JSON.stringify(t.rows))) {   // only when it has really changed, so the panel is not rewritten 60 times a second
         $('.bom', el).innerHTML = t.rows.length ? `<table class="ktable"><thead><tr><th>Material</th><th>Volume</th><th>Mass</th><th>Rough price</th></tr></thead><tbody>${bomRows().map(r => `<tr>${r.map(v => `<td>${E(v)}</td>`).join('')}</tr>`).join('')}
           <tr><td><b>Total</b></td><td><b>${(t.V / 1000).toFixed(2)}</b></td><td><b>${t.m >= 1000 ? (t.m / 1000).toFixed(2) + ' kg' : t.m.toFixed(1) + ' g'}</b></td><td><b>${Math.round(t.rows.reduce((x, r) => x + r.birr, 0))} birr</b></td></tr></tbody></table>
@@ -337,7 +351,7 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
         const bm = beam();
         [['Part', (($('.kproj .kpinfo b', el) || {}).textContent || '').replace(/^New project$/, '') || 'Askolar studio part'], ['Material', t.rows.map(r => r.name).join(' + ') || mat()[0]],
          ['Volume', (t.V / 1000).toFixed(2) + ' cm³'], ['Mass', t.m >= 1000 ? (t.m / 1000).toFixed(2) + ' kg' : t.m.toFixed(1) + ' g'],
-         ['Centre of mass', t.V > 1e-6 ? t.com.map(v => v.toFixed(0)).join(', ') + ' mm' : '–'],
+         ['Centre of mass', t.V > 1e-6 ? t.com.map(v => Math.round(v) || 0).join(', ') + ' mm' : '–'],
          ['Features', `${feats.length} (${feats.reduce((n, f) => n + place(f).length, 0)} in all)`],
          ['Holds', bm && bm.F ? `${bm.sf === Infinity ? '–' : bm.sf.toFixed(1)}× a ${bm.F} N load` : 'not checked'],
          ['Units', 'mm · red dashes are cuts']].forEach(([k, v], i) => { c.fillStyle = T.mut; c.fillText(k, ox + 10, oy + 20 + i * 19); c.fillStyle = T.ink; c.fillText(v, ox + 108, oy + 20 + i * 19); });

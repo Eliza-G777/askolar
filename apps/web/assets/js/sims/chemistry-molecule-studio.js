@@ -47,7 +47,7 @@ const MOLVOL = 24;   // dm³ for one mole of any gas at room temperature and pre
 const atomEconomy = q => { const inAll = q.L.reduce((s, t) => s + t.k * t.M, 0); return inAll > 0 ? 100 * q.R[0].k * q.R[0].M / inAll : null; };
 const sf = (v, n = 3) => !isFinite(v) ? '–' : Math.abs(v) >= 1000 || (Math.abs(v) < 0.001 && v !== 0) ? v.toPrecision(n) : (+v.toPrecision(n)).toString();
 // The whole lab calculation, written out the way a chemistry teacher wants to see it
-function calcHTML(q, gram, other, pct) {
+function calcHTML(q, burn, gram, other, pct) {
   if (!(gram > 0)) return '<p class="note">Put in a mass to start with.</p>';
   const a = q.L[0], b = q.L[1] || null, want = q.R[0];
   const nA = gram / a.M;
@@ -66,7 +66,7 @@ function calcHTML(q, gram, other, pct) {
   rows.push(['Limiting reagent', `<b>${limiting.formula}</b> — ${why}`]);
   rows.push([`Most ${want.formula} you could get`, `${sf(nWant)} mol × ${sf(want.M)} g/mol = <b>${sf(gWant)} g</b>${isGas(want) ? ` (${sf(nWant * MOLVOL)} dm³ of gas)` : ''}`]);
   rows.push([`At ${sf(pct)}% yield`, `<b>${sf(real)} g</b> of ${want.formula} in the flask`]);
-  if (ae != null) rows.push(['Atom economy', `<b>${ae.toFixed(1)}%</b> of the mass of the reactants is the ${want.formula} you want; the rest leaves as ${q.R.slice(1).map(t => t.formula).join(' and ') || 'other products'}`]);
+  if (ae != null && !burn) rows.push(['Atom economy', `<b>${ae.toFixed(1)}%</b> of the mass of the reactants is the ${want.formula} you want; ${q.R.length > 1 ? 'the rest leaves as ' + q.R.slice(1).map(t => t.formula).join(' and ') : 'nothing is left over'}`]);
   return `<table class="ktable"><tbody>${rows.map(([k, v]) => `<tr><td style="white-space:normal">${k}</td><td style="white-space:normal">${v}</td></tr>`).join('')}</tbody></table>
     ${q.balanced ? '' : '<p class="note"><b>Careful:</b> this equation is not balanced atom for atom, so the amounts are only a guide.</p>'}`;
 }
@@ -213,7 +213,7 @@ function reactions(m, a) {
   }
   return R;
 }
-STEM.chem = { analyse, reactions };
+STEM.chem = { analyse, reactions, readEq };
 SIMS.push({ id: 'molecule-studio', subject: 'chemistry', position: 10, title: 'Synthesis studio: plan a route and work out the amounts', level: 'Grade 10–12',
   blurb: 'Build chains and rings, alkenes, alkynes, alcohols and acids; get the IUPAC name, formula and mass. Then work like a chemist: follow a reaction to its product, build a synthesis route step by step, and work out the amounts — moles, the limiting reagent, the yield you could get and the atom economy. Save the route as a project and download the lab plan.',
   mount(el) {
@@ -266,7 +266,7 @@ SIMS.push({ id: 'molecule-studio', subject: 'chemistry', position: 10, title: 'S
       kit.warn(el, an.errs.length ? '<b>Not a real molecule yet:</b> ' + E(an.errs[0]) : null);
       // reaction cards
       const R = an.errs.length ? [] : reactions(m, an);
-      $('.rcards', el).innerHTML = R.map((r, i) => { const q = readEq(r.eq), ae = q ? atomEconomy(q) : null;
+      $('.rcards', el).innerHTML = R.map((r, i) => { const q = readEq(r.eq), ae = q && !/comb/.test(r.id) ? atomEconomy(q) : null;   // nobody burns a fuel for its carbon dioxide
         return `<details class="rcard" data-i="${i}"><summary><b>${E(r.title)}</b><span class="badge soft">${E(r.type)}</span>${ae != null ? `<span class="badge soft" title="How much of the mass you put in ends up in the product you want">${ae.toFixed(0)}% atom economy</span>` : ''}</summary>
         <p class="mathbox">${E(r.eq)}${q && !q.balanced ? ' <span class="badge bad">not balanced</span>' : ''}</p><p><b>In words:</b> ${E(r.names)}</p><p><b>Conditions:</b> ${E(r.cond)}</p><p><b>You would see:</b> ${E(r.see)}</p>
         ${q ? `<details class="out calcbox" data-i="${i}"><summary><b>Work out the amounts</b><small>moles, limiting reagent, yield</small></summary>
@@ -276,11 +276,12 @@ SIMS.push({ id: 'molecule-studio', subject: 'chemistry', position: 10, title: 'S
           <div class="cout"></div></details>` : ''}
         <div class="row tight">${r.p ? `<button type="button" class="btn ghost sm use" data-i="${i}">Follow this step</button>` : ''}<button type="button" class="btn ghost sm pin" data-i="${i}">📌 Pin to my board</button></div></details>`; }).join('') || '<p class="empty">Fix the molecule to see its reactions.</p>';
       el.querySelectorAll('.calcbox').forEach(d => { const r = R[+d.dataset.i], q = readEq(r.eq);
-        const run = () => { didCalc = true; const ae = atomEconomy(q); if (ae != null) bestAE = Math.max(bestAE, ae); $('.cout', d).innerHTML = calcHTML(q, +$('.cm', d).value || 0, $('.co', d) && $('.co', d).value !== '' ? +$('.co', d).value : null, clamp(+$('.cy', d).value || 100, 1, 100)); };
-        d.querySelectorAll('input').forEach(i => i.oninput = run); d.addEventListener('toggle', () => { if (d.open) run(); }); });
+        const burn = /comb/.test(r.id), run = e => { if (e) didCalc = true; if (!burn) bestAE = Math.max(bestAE, atomEconomy(q) || 0); $('.cout', d).innerHTML = calcHTML(q, burn, +$('.cm', d).value || 0, $('.co', d) && $('.co', d).value !== '' ? +$('.co', d).value : null, clamp(+$('.cy', d).value || 100, 1, 100)); };
+        d.querySelectorAll('input').forEach(i => i.oninput = run); d.addEventListener('toggle', e => { e.stopPropagation(); if (d.open) run(); }); });
       el.querySelectorAll('.rcard').forEach(d => d.addEventListener('toggle', () => { if (!d.open) return; const r = R[+d.dataset.i]; if (r.id === 'comb' && an.family === 'alkane' && m.n >= 5) seen.comb5 = true; if (r.id === 'br2' && m.bond.t === 2) seen.br2 = true; }));
       el.querySelectorAll('.use').forEach(b => b.onclick = () => { const r = R[+b.dataset.i]; if (r.id === 'br2' && m.bond.t === 2) seen.br2 = true;
-        route.push({ from: an.name, fromF: an.formula, title: r.title, cond: r.cond, eq: r.eq, to: r.p.name, toF: r.p.formula });
+        if (route.length && route[route.length - 1].to !== an.name) { route = []; STEM.ui.toast('This molecule did not come from the last step, so a new route starts here'); }
+        route.push({ m: clone(m), from: an.name, fromF: an.formula, title: r.title, cond: r.cond, eq: r.eq, to: r.p.name, toF: r.p.formula });
         m = clone(r.p.m); sync(); STEM.ui.toast('Step added: ' + r.p.name); });
       el.querySelectorAll('.pin').forEach(b => b.onclick = () => { const r = R[+b.dataset.i]; pins.push({ title: `${an.name}: ${r.title}`, eq: r.eq, note: '' }); drawPins(); STEM.ui.toast('Pinned'); });
       drawPins(); drawRoute();
@@ -290,7 +291,7 @@ SIMS.push({ id: 'molecule-studio', subject: 'chemistry', position: 10, title: 'S
       box.innerHTML = `<div class="row between"><h4 style="margin:0">Synthesis route: ${E(route[0].from)} → ${E(route[route.length - 1].to)}</h4>
         <span class="row tight"><button type="button" class="btn ghost sm rback">Undo the last step</button><button type="button" class="btn ghost sm rclr">Start again</button><button type="button" class="btn ghost sm rdl">Lab plan (CSV)</button></span></div>
         <ol class="pinlist">${route.map((r, i) => `<li><b>Step ${i + 1}: ${E(r.title)}</b><div class="mathbox">${E(r.eq)}</div><small class="muted">${E(r.from)} → ${E(r.to)} · ${E(r.cond)}</small></li>`).join('')}</ol>`;
-      $('.rback', box).onclick = () => { const last = route.pop(); if (last) STEM.ui.toast('Step removed'); drawRoute(); };
+      $('.rback', box).onclick = () => { const last = route.pop(); if (last && last.m) m = clone(last.m); sync(); };
       $('.rclr', box).onclick = async () => { if (await STEM.ui.confirm('Clear the whole route? The molecule on the screen stays.', 'Clear')) { route = []; drawRoute(); } };
       $('.rdl', box).onclick = () => STEM.ui.download('lab-plan.csv', [['Step', 'Reaction', 'Starting material', 'Product', 'Equation', 'Conditions'],
         ...route.map((r, i) => [i + 1, r.title, r.from, r.to, r.eq, r.cond].map(v => `"${String(v).replace(/"/g, '""')}"`))].map(r => r.join(',')).join('\n'), 'text/csv');

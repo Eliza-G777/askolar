@@ -13,9 +13,10 @@ document.addEventListener('click', e => { const a = e.target.closest('a[data-cla
 const KIND = { circuit: ['Circuit design', 'circuit-studio', 'Physics'], cad: ['3D part (CAD)', 'cad-studio', 'Physics'], molecule: ['Chemistry brainstorm', 'molecule-studio', 'Chemistry'], dissection: ['Dissection notes', 'dissection-lab', 'Biology'], math: ['Calculus work', 'math-studio', 'Mathematics'], other: ['Project', '', ''] };
 const projRow = p => { const k = STEM.projectKind(p); return D.row({ href: '#project-' + p.id, icon: 'folder', title: p.title || 'Untitled project', sub: `${k[0]} · updated ${D.ago(p.updated_at)}`, side: p.is_public ? D.chip('Published', 'green') : D.chip('Draft') }); };
 const projects = () => safe(() => store().listProjects(), []);
-const IDEAS = STEM.projectIdeas = { 'circuit-studio': ['A traffic light with three bulbs and a switch', 'Batteries in series and in parallel: which is brighter?', 'A night light that turns on with a sensor'],
-  'cad-studio': ['A phone stand for the classroom', 'A gear for a model car', 'A name tag with your initials cut out'],
-  'molecule-studio': ['Build every alkane up to octane and name them', 'Compare an alcohol and its carboxylic acid', 'Balance the combustion of methane'],
+const IDEAS = STEM.projectIdeas = { 'circuit-studio': ['A traffic light with three bulbs and a switch', 'Batteries in series and in parallel: which is brighter?', 'A night light that turns on with a sensor', 'A power supply that turns a swinging voltage into a steady one: how small can you make the ripple?', 'A timer that lights an LED five seconds after a switch is closed'],
+  'cad-studio': ['A phone stand for the classroom', 'A gear for a model car', 'A name tag with your initials cut out', 'A wall bracket that holds 500 N with the least material', 'A pulley turned from one profile, with a ring of holes to make it lighter'],
+  'molecule-studio': ['Build every alkane up to octane and name them', 'Compare an alcohol and its carboxylic acid', 'Balance the combustion of methane', 'Plan a route from a long alkane to an alcohol, with the amounts for every step', 'Compare two ways to make the same product by atom economy'],
+  'bio-studio': ['Find the best temperature for an enzyme, and prove that it is the best', 'At what sugar concentration does a potato neither gain nor lose water?', 'Which limits a pondweed on a dull day: light, carbon dioxide or warmth?'],
   'dissection-lab': ['Label the parts of the heart and their jobs', 'Follow the path of food through the digestive system', 'Compare a frog and a human'],
   'math-studio': ['The volume of a vase by rotating a curve', 'Approximate sin x with a Taylor series', 'Model a falling object with a slope field'] };
 add('studio', 'projects', async el => {

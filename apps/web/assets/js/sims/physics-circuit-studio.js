@@ -11,13 +11,13 @@ const PARTS = {
   battery: { name: 'Battery', key: 'B', unit: 'V', def: 6, min: 0.5, max: 24, label: 'Voltage', ref: 'V' },
   resistor: { name: 'Resistor', key: 'R', unit: 'Ω', def: 100, min: 1, max: 1000000, label: 'Resistance', ref: 'R' },
   pot: { name: 'Potentiometer', key: 'P', unit: 'Ω', def: 10000, min: 100, max: 1000000, label: 'Full resistance', ref: 'RV', wiper: true },
-  bulb: { name: 'Bulb', key: 'L', unit: 'Ω', def: 20, min: 2, max: 500, label: 'Resistance', ref: 'LA' },
+  bulb: { name: 'Bulb', key: 'L', unit: 'Ω', def: 20, min: 2, max: 500, label: 'Resistance', ref: 'RL' },
   led: { name: 'LED', key: 'D', unit: '', def: 0, ref: 'D' },
   diode: { name: 'Diode', key: 'J', unit: '', def: 0, ref: 'D' },
   cap: { name: 'Capacitor', key: 'C', unit: 'µF', def: 100, min: 0.001, max: 100000, label: 'Capacitance', ref: 'C', dyn: true },
   coil: { name: 'Coil', key: 'I', unit: 'mH', def: 100, min: 0.01, max: 10000, label: 'Inductance', ref: 'L', dyn: true },
   npn: { name: 'Transistor (NPN)', key: 'T', unit: '', def: 0, ref: 'Q', pins: 3 },
-  gen: { name: 'Signal generator', key: 'G', unit: 'V', def: 5, min: 0.1, max: 24, label: 'Peak voltage', ref: 'AC', dyn: true },
+  gen: { name: 'Signal generator', key: 'G', unit: 'V', def: 5, min: 0.1, max: 24, label: 'Peak voltage', ref: 'V', dyn: true },
   switch: { name: 'Switch', key: 'S', unit: '', ref: 'SW' },
   ammeter: { name: 'Ammeter', key: 'A', unit: '', ref: 'A' },
   voltmeter: { name: 'Voltmeter', key: 'V', unit: '', ref: 'VM' }
@@ -59,8 +59,8 @@ function solve(parts, h, t) {
     const M = N + srcs.length, A = Array.from({ length: M }, () => new Array(M + 1).fill(0));
     const G = (a, b, g) => { A[a][a] += g; A[b][b] += g; A[a][b] -= g; A[b][a] -= g; };
     const src = (a, b, i) => { A[a][M] += i; A[b][M] -= i; };   // a current source feeding node a from node b
-      // A part made of a resistance R with a voltage step Vf behind it (a diode, a saturated transistor)
-      // carries (Va - Vb - Vf)/R, so the step shows up on the right-hand side as a current Vf/R: src(a, b, Vf / R).
+    // A part made of a resistance R with a voltage step Vf behind it (a diode, a saturated transistor)
+    // carries (Va - Vb - Vf)/R, so the step shows up on the right-hand side as a current Vf/R: src(a, b, Vf / R).
     for (let i = 0; i < N; i++) A[i][i] += 1e-9; // keep loose parts from breaking the maths
     parts.forEach(c => {
       if (c.t === 'wire' || c.t === 'ammeter' || (c.t === 'switch' && c.on)) G(c.na, c.nb, 1e3);
@@ -124,29 +124,30 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       <div><b class="flabel">Parts</b><div class="ktool tools">${Object.entries(PARTS).map(([k, p]) => `<button type="button" class="btn ghost" data-t="${k}" title="Shortcut: ${p.key}">${p.name}</button>`).join('')}<span class="sep"></span><button type="button" class="btn ghost" data-t="select">Select / switch</button></div></div>
       <div><b class="flabel">Start from a circuit</b><div class="ktool tpl"><button type="button" class="btn ghost" data-k="series">Series bulbs</button><button type="button" class="btn ghost" data-k="parallel">Parallel bulbs</button><button type="button" class="btn ghost" data-k="led">LED + resistor</button><button type="button" class="btn ghost" data-k="divider">Voltage divider</button><span class="sep"></span><button type="button" class="btn ghost" data-k="rc">RC charging</button><button type="button" class="btn ghost" data-k="filter">RC low-pass filter</button><button type="button" class="btn ghost" data-k="rectify">Rectifier + smoothing</button><button type="button" class="btn ghost" data-k="amp">Transistor switch</button></div></div>
       <div class="out props"><p class="note">Choose a part, then drag on the board from one dot to another to place it. Click a part (Select tool) to change it. Click a switch to open or close it.</p></div>
-      <div class="stats"><div class="stat"><small>Total current from batteries</small><b class="o-i">0 A</b></div><div class="stat"><small>Total power</small><b class="o-p">0 W</b></div><div class="stat"><small>Bench clock</small><b class="o-t">steady</b></div></div>
+      <div class="stats"><div class="stat"><small class="o-il">Total current from batteries</small><b class="o-i">0 A</b></div><div class="stat"><small>Total power</small><b class="o-p">0 W</b></div><div class="stat"><small>Bench clock</small><b class="o-t">steady</b></div></div>
       <div class="row timebar" style="align-items:end"><b class="flabel">Time</b><div class="ktool tbtn"><button type="button" class="btn ghost run">Pause</button><button type="button" class="btn ghost zero">Restart</button></div>
-        <label style="display:grid;gap:3px;font-size:13px"><b>Speed</b><select class="speed"><option value="1">Real time</option><option value="0.1">10× slower</option><option value="0.01" selected>100× slower</option><option value="0.001">1000× slower</option></select></label></div>
+        <label style="display:grid;gap:3px;font-size:13px"><b>Speed</b><select class="speed"><option value="1">Real time</option><option value="0.1">10× slower</option><option value="0.01">100× slower</option><option value="0.001">1000× slower</option></select></label></div>
       <div class="row"><button type="button" class="btn ghost rec">Record meter readings</button><button type="button" class="btn ghost net">Netlist (SPICE)</button><button type="button" class="btn ghost bomcsv">Parts list (CSV)</button><button type="button" class="btn ghost clr">Clear board</button></div>` });
     let tool = 'wire', parts = [], sel = null, dragFrom = null, hover = null, flow = 0, nid = 1;
-    let view = 0, running = true, simT = 0, speed = 0.01, trace = [], traceGap = 0, iPk = 0;   // the oscilloscope's memory
+    let view = 0, running = true, simT = 0, speed = 0.01, trace = [], traceGap = 0, traceKey = '', iPk = 0;   // the oscilloscope's memory
     const dynamic = () => parts.some(DYN);
     kit.views(el, ['Bench', 'Oscilloscope'], v => { view = v; });
     const cv = $('.fig canvas', el), GRID = 40;
     // Z: the board is drawn smaller when the opened circuit is wider or taller than the drawing (a phone). Set when a circuit opens or the drawing changes size, never while building.
     let Z = 0, size = '', start = '';
     const sig = () => JSON.stringify(parts.map(p => [p.t, p.a, p.b, p.v, p.on, p.frac, p.f, p.wave]));   // a ready-made circuit earns no mission until the student changes it
-    const zoom = (w, h) => { const far = i => Math.max(1, ...parts.flatMap(p => [p.a[i], p.b[i]])); return clamp(Math.min(w / ((far(0) + 1.4) * GRID), (h - 24) / ((far(1) + .7) * GRID)), .4, 1); };
+    const zoom = (w, h) => { const far = i => Math.max(1, ...parts.flatMap(p => [p.a[i], p.b[i], p.g ? p.g[i] : 0])); return clamp(Math.min(w / ((far(0) + 1.4) * GRID), (h - 24) / ((far(1) + .7) * GRID)), .4, 1); };
     const setTool = t => { tool = t; el.querySelectorAll('.tools button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); };
     el.querySelectorAll('.tools button').forEach(b => b.onclick = () => setTool(b.dataset.t)); setTool('wire');
     const mk = (t, a, b, v, on) => { const o = { id: nid++, t, a, b, v: v ?? PARTS[t].def ?? 0, on: on ?? true, burnt: false };
-      if (PARTS[t].pins === 3) o.g = [Math.round((a[0] + b[0]) / 2) - 2, Math.round((a[1] + b[1]) / 2)];   // the base lead, two squares to the left
+      if (PARTS[t].pins === 3) { const mx = Math.round((a[0] + b[0]) / 2), my = Math.round((a[1] + b[1]) / 2);   // the base lead: two squares out, at a right angle
+        o.g = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? [mx, my + 2] : [mx > 2 ? mx - 2 : mx + 2, my]; }
       if (PARTS[t].wiper) o.frac = 0.5;
       if (t === 'gen') { o.f = 100; o.wave = 'sine'; }
       return o; };
-    const restart = () => { simT = 0; trace = []; iPk = 0; parts.forEach(p => { p.vc = 0; p.il = 0; p.on2 = false; p.state = 'off'; p.ib = 0; }); };
+    const restart = () => { simT = 0; trace = []; iPk = 0; traceGap = 0; parts.forEach(p => { p.pk = null; p.mx = 0; p.vc = 0; p.il = 0; p.on2 = false; p.state = 'off'; p.ib = 0; }); };
     const load = list => { parts = (list || []).map(p => Array.isArray(p) ? mk(p[0], p[1], p[2], p[3], p[4]) : { ...mk(p.t, p.a, p.b, p.v, p.on), ...p, id: nid++, burnt: false, on2: false, state: 'off' });
-      sel = null; Z = 0; start = sig(); restart(); running = true; props(); runBtn(); };
+      sel = null; Z = 0; start = sig(); restart(); running = true; speed = parts.some(p => p.t === 'gen') ? 0.01 : 1; $('.speed', el).value = String(speed); props(); runBtn(); };
     el.querySelectorAll('.tpl button').forEach(b => b.onclick = () => { load(TEMPLATES[b.dataset.k]); if (dynamic()) { view = 1; const t = el.querySelectorAll('.kviews button'); if (t[1]) t[1].click(); } });
     const runBtn = () => { const b = $('.run', el); if (b) b.textContent = running ? 'Pause' : 'Run'; $('.timebar', el).hidden = !dynamic(); };
     $('.run', el).onclick = () => { running = !running; runBtn(); };
@@ -155,8 +156,8 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
     $('.clr', el).onclick = async () => { if (!parts.length || await STEM.ui.confirm('Remove every part from the board?', 'Clear')) load([]); };
     const log = kit.logger(el, ['Part', 'Value', 'Voltage (V)', 'Current (A)', 'Power (W)'], { name: 'circuit-readings' });
     $('.rec', el).onclick = () => { const ms = parts.filter(p => ['ammeter', 'voltmeter', 'bulb', 'resistor', 'led', 'battery'].includes(p.t)); if (!ms.length) { STEM.ui.toast('Add some parts first'); return; } ms.forEach(p => log.add([PARTS[p.t].name + ' #' + p.id, p.t === 'battery' ? p.v + ' V' : p.t === 'resistor' || p.t === 'bulb' ? p.v + ' Ω' : '', Math.abs(p.V).toFixed(3), Math.abs(p.I).toFixed(4), p.P.toFixed(3)])); };
-    const valOf = p => p.t === 'battery' ? p.v + 'V' : p.t === 'gen' ? `SIN(0 ${p.v} ${p.f || 100})` : p.t === 'cap' ? p.v + 'u' : p.t === 'coil' ? p.v + 'm'
-      : p.t === 'pot' ? Math.round(resOf(p)) : p.t === 'resistor' || p.t === 'bulb' ? p.v : p.t === 'led' ? 'LED' : p.t === 'diode' ? 'D1N4148' : p.t === 'npn' ? 'BC547' : '';
+    const valOf = p => p.t === 'battery' ? p.v + 'V' : p.t === 'gen' ? (p.wave === 'square' ? `PULSE(${-p.v} ${p.v} 0 1n 1n ${0.5 / p.f} ${1 / p.f})` : p.wave === 'tri' ? `PULSE(${-p.v} ${p.v} 0 ${0.5 / p.f} ${0.5 / p.f} 1n ${1 / p.f})` : `SIN(0 ${p.v} ${p.f})`) : p.t === 'cap' ? p.v + 'u' : p.t === 'coil' ? p.v + 'm'
+      : p.t === 'pot' ? Math.round(resOf(p)) : p.t === 'resistor' || p.t === 'bulb' ? p.v : p.t === 'led' ? 'LEDRED' : p.t === 'diode' ? 'DSI' : p.t === 'npn' ? 'BC547' : '';
     const netlist = () => { const names = new Map(); let n = 0;
       const nd = pt => { const k = pt[0] + ',' + pt[1]; if (!names.has(k)) names.set(k, 'N' + (++n)); return names.get(k); };
       // wires, closed switches and ammeters join two dots into one node, so walk them first
@@ -172,7 +173,11 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
         else if (p.t === 'switch') lines.push(`* ${ref(p)} switch ${name(p.a)} ${name(p.b)} — ${p.on ? 'closed' : 'open'}`);
         else lines.push(`${ref(p)} ${name(p.a)} ${name(p.b)} ${valOf(p)}`); });
       parts.filter(p => p.t === 'voltmeter').forEach(p => lines.push(`* ${ref(p)} measures the voltage between ${name(p.a)} and ${name(p.b)}`));
-      lines.push(dynamic() ? '.tran 10u 20m' : '.op', '.end');
+      if (parts.some(p => p.t === 'led')) lines.push('.model LEDRED D(IS=1e-20 N=1.9 RS=5)');
+      if (parts.some(p => p.t === 'diode')) lines.push('.model DSI D(IS=2.5n N=1.75 RS=0.6)');
+      if (parts.some(p => p.t === 'npn')) lines.push('.model BC547 NPN(IS=1.8e-14 BF=120)');
+      const gen = parts.find(p => p.t === 'gen');
+      lines.push(!dynamic() ? '.op' : gen ? `.tran ${(1 / gen.f / 200).toExponential(2)} ${(4 / gen.f).toExponential(2)}` : '.tran 1m 5', '.end');
       return lines.join('\n'); };
     $('.net', el).onclick = () => { if (!parts.length) { STEM.ui.toast('Add some parts first'); return; } STEM.ui.download('circuit.cir', netlist(), 'text/plain'); };
     $('.bomcsv', el).onclick = () => { if (!parts.length) { STEM.ui.toast('Add some parts first'); return; }
@@ -184,7 +189,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       { id: 'par', title: 'Two bulbs in parallel, equally bright', hint: 'Each bulb gets its own path between the same two points.', check: () => { const b = parts.filter(p => p.t === 'bulb' && p.P > 0.2); return b.length >= 2 && b.some((x, i) => b.some((y, j) => j > i && Math.abs(x.P - y.P) / Math.max(x.P, y.P) < 0.05 && Math.abs(Math.abs(x.V) - Math.abs(y.V)) < 0.05 && Math.abs(x.V) > 0.5 * Math.max(...parts.filter(q => q.t === 'battery').map(q => q.v)))); } },
       { id: 'led', title: 'Light an LED safely (5–25 mA)', hint: 'An LED needs a resistor in series, or it burns out. Current only flows one way through it.', check: () => parts.some(p => p.t === 'led' && !p.burnt && p.I > 0.005 && p.I < 0.025) },
       { id: 'rc', title: 'Charge a capacitor through a resistor and watch it on the scope', hint: 'Battery → switch → resistor → capacitor → back. Put the capacitor on the scope, press Restart and close the switch. After one RC it reaches 63% of the way.', check: () => parts.some(p => p.t === 'cap' && p.probe && Math.abs(p.vc || 0) > 0.5) && parts.some(p => p.t === 'resistor') },
-      { id: 'filt', title: 'Make a filter that cuts a fast signal down to less than a third', hint: 'Signal generator → resistor → capacitor → back. Raise the frequency, or the resistance, until the voltage across the capacitor is small compared with the generator.', check: () => { const g = parts.find(p => p.t === 'gen'), c = parts.filter(p => p.t === 'cap'); return !!g && c.some(p => p.pk != null && g.pk > 0.5 && p.pk < g.pk / 3); } },
+      { id: 'filt', title: 'Make a filter that cuts a fast signal down to less than a third', hint: 'Signal generator → resistor → capacitor → back. Raise the frequency, or the resistance, and compare the peaks: select each part, or put it on the scope.', check: () => { const g = parts.find(p => p.t === 'gen'), c = parts.filter(p => p.t === 'cap'); return !!g && c.some(p => p.pk != null && g.pk > 0.5 && p.pk < g.pk / 3); } },
       { id: 'npn', title: 'Switch a load on with a transistor', hint: 'The transistor lets a small base current control a big collector current. Feed the base through a resistor from a potentiometer or a switch; put the LED or bulb in the collector.', check: () => parts.some(p => p.t === 'npn' && p.state === 'sat' && Math.abs(p.I) > 0.002 && Math.abs(p.Ib || 0) * 5 < Math.abs(p.I)) }
     ], 'circuit-studio');
     load(TEMPLATES.series);
@@ -193,8 +198,9 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       setData: d => { load(d && d.parts ? d.parts : []); if (d && d.speed) { speed = d.speed; $('.speed', el).value = String(d.speed); } },
       describe: () => { const n = t => parts.filter(p => p.t === t).length, bits = [[n('battery'), 'battery'], [n('gen'), 'signal generator'], [n('resistor') + n('pot'), 'resistors'], [n('cap'), 'capacitors'], [n('coil'), 'coils'], [n('led') + n('diode'), 'diodes'], [n('npn'), 'transistors'], [n('bulb'), 'bulbs']].filter(([k]) => k > 0);
         return bits.map(([k, w]) => `${k} ${w}`).join(', ') + '.'; } });
+    const short = p => { const v = p.t === 'pot' ? resOf(p) : p.v, u = PARTS[p.t].unit; return u === 'Ω' && v >= 1e6 ? +(v / 1e6).toFixed(2) + ' MΩ' : u === 'Ω' && v >= 1000 ? +(v / 1000).toFixed(2) + ' kΩ' : +(+v).toFixed(3) + ' ' + u; };
     // R1, C2, Q1 … the names an engineer would write on the schematic
-    const ref = p => { const k = (PARTS[p.t].ref || 'X'); return k + (parts.filter(q => q.t === p.t).indexOf(p) + 1); };
+    const ref = p => { const k = PARTS[p.t].ref || 'W'; return k + (parts.filter(q => (PARTS[q.t].ref || 'W') === k).indexOf(p) + 1); };
     // properties of the selected part
     function props() {
       const box = $('.props', el); if (!sel) { box.innerHTML = '<p class="note">Choose a part, then drag on the board from one dot to another to place it. Click a part (Select tool) to change it. Click a switch to open or close it.</p>'; return; }
@@ -215,7 +221,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       const pf2 = $('.pf2', box); if (pf2) pf2.onchange = () => { sel.f = clamp(+pf2.value || 100, 0.1, 100000); pf2.value = sel.f; restart(); };
       const pw = $('.pw', box); if (pw) pw.onchange = () => { sel.wave = pw.value; restart(); };
       $('.scope', box).onclick = () => { sel.probe = !sel.probe; trace = []; props(); };
-      $('.flip', box).onclick = () => { [sel.a, sel.b] = [sel.b, sel.a]; sel.on2 = false; if (sel.g) sel.g = [sel.g[0], sel.g[1]]; };
+      $('.flip', box).onclick = () => { [sel.a, sel.b] = [sel.b, sel.a]; sel.on2 = false; restart(); };
       $('.del', box).onclick = () => { parts = parts.filter(p => p !== sel); sel = null; props(); runBtn(); };
       const tg = $('.tog', box); if (tg) tg.onclick = () => { sel.on = !sel.on; props(); };
       const fx = $('.fix', box); if (fx) fx.onclick = () => { sel.burnt = false; sel.on2 = false; props(); };
@@ -227,7 +233,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
     cv.addEventListener('pointerdown', e => { e.preventDefault(); if (tool === 'select') { const c = pick(e); if (c && c.t === 'switch' && c === sel) c.on = !c.on; sel = c; props(); return; } dragFrom = snap(e); hover = dragFrom; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', e => { hover = snap(e); });
     cv.addEventListener('pointerup', e => { if (!dragFrom) return; const to = snap(e);
-      if (to[0] !== dragFrom[0] || to[1] !== dragFrom[1]) { const c = mk(tool, dragFrom, to); parts.push(c); if (DYN(c)) restart(); if (tool !== 'wire') { sel = c; props(); } runBtn(); STEM.markTried('circuit-studio'); }
+      if (to[0] !== dragFrom[0] || to[1] !== dragFrom[1]) { const c = mk(tool, dragFrom, to); parts.push(c); if (DYN(c)) { restart(); if (c.t === 'gen') { speed = 0.01; $('.speed', el).value = '0.01'; } } if (tool !== 'wire') { sel = c; props(); } runBtn(); STEM.markTried('circuit-studio'); }
       else { const c = pick(e); if (c) { sel = c; if (c.t === 'switch') c.on = !c.on; props(); } }
       dragFrom = null; });
     cv.addEventListener('pointerleave', () => { hover = null; });
@@ -273,18 +279,18 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       if (!ch.length || trace.length < 2) { c.fillStyle = '#9fb3c8'; c.textAlign = 'center';
         c.fillText(dynamic() ? 'Select a part and press “On the scope”, or add a voltmeter.' : 'The scope shows a circuit that changes: add a capacitor, a coil, a signal generator or a transistor.', W / 2, H / 2); c.textAlign = 'left'; return; }
       const t0 = trace[0][0], t1 = trace[trace.length - 1][0], span = Math.max(1e-6, t1 - t0);
-      let top = 1; trace.forEach(r => r.slice(1).forEach(v => { top = Math.max(top, Math.abs(v)); }));
-      top = Math.ceil(top * 1.15 * 2) / 2;
+      let top = 0.1; trace.forEach(r => r.slice(1).forEach(v => { top = Math.max(top, Math.abs(v)); }));
+      top *= 1.15;
       const X = t => pad + gw * (t - t0) / span, Y = v => 18 + gh / 2 - v / top * (gh / 2);
       c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(pad, Y(0)); c.lineTo(pad + gw, Y(0)); c.stroke();
       c.fillStyle = '#9fb3c8'; c.textAlign = 'right';
-      [top, top / 2, 0, -top / 2, -top].forEach(v => c.fillText(v.toFixed(v === 0 ? 0 : 1) + ' V', pad - 6, Y(v) + 4));
+      [top, top / 2, 0, -top / 2, -top].forEach(v => c.fillText(v.toFixed(v === 0 ? 0 : 1) + (ch.every(p => p.t === 'ammeter') ? ' mA' : ch.some(p => p.t === 'ammeter') ? '' : ' V'), pad - 6, Y(v) + 4));
       [0, .25, .5, .75, 1].forEach(f => { const t = t0 + span * f; c.textAlign = f === 0 ? 'left' : f === 1 ? 'right' : 'center';
         c.fillText(t < 1 ? (t * 1000).toFixed(t * 1000 < 10 ? 2 : 1) + ' ms' : t.toFixed(2) + ' s', X(t), H - 16); });
-      ch.forEach((p, i) => { c.strokeStyle = CHC[i % 4]; c.lineWidth = 2; c.beginPath();
+      if (trace[0].length === ch.length + 1) ch.forEach((p, i) => { c.strokeStyle = CHC[i % 4]; c.lineWidth = 2; c.beginPath();
         trace.forEach((r, k) => { const v = r[i + 1] || 0; k ? c.lineTo(X(r[0]), Y(v)) : c.moveTo(X(r[0]), Y(v)); }); c.stroke(); });
       c.textAlign = 'left'; c.font = 'bold 12px system-ui';     // one line per channel, down the top-left corner
-      ch.forEach((p, i) => { const y = 34 + i * 17, lab = `${ref(p)} ${PARTS[p.t].name.toLowerCase()} · ${Math.abs(p.V || 0).toFixed(2)} V${p.pk ? ` (peak ${p.pk.toFixed(2)})` : ''}`;
+      ch.forEach((p, i) => { const y = 34 + i * 17, lab = `${ref(p)} ${PARTS[p.t].name.toLowerCase()} · ${chVal(p).toFixed(2)} ${chUnit(p)}${p.pk && p.t !== 'ammeter' ? ` (peak ${p.pk.toFixed(2)})` : ''}`;
         c.fillStyle = 'rgba(11,18,32,.82)'; c.fillRect(pad + 6, y - 11, c.measureText(lab).width + 18, 15);
         c.fillStyle = CHC[i % 4]; c.fillRect(pad + 10, y - 7, 8, 8); c.fillText(lab, pad + 22, y); });
       c.fillStyle = '#9fb3c8'; c.font = '12px system-ui'; c.textAlign = 'right';
@@ -294,7 +300,17 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
     let fx = [], shortOn = false; // sparks and smoke
     const burst = (x, y, n, smoke) => { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 120; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (smoke ? 30 : 0), life: smoke ? 1.6 : .45, t: 0, smoke: !!smoke && k % 2 === 0 }); } };
     const CH = () => { const probes = parts.filter(p => p.probe); return (probes.length ? probes : parts.filter(p => p.t === 'voltmeter' || p.t === 'gen')).slice(0, 4); };
-    const sample = () => { const ch = CH(); if (!ch.length) return; trace.push([simT, ...ch.map(p => p.t === 'ammeter' ? p.I * 1000 : p.V)]); if (trace.length > 1600) trace.splice(0, trace.length - 1600); };
+    const slowest = () => { const g = parts.filter(p => p.t === 'gen').map(p => p.f || 100); return g.length ? Math.min(...g) : 0; };
+    const chVal = p => p.t === 'ammeter' ? p.I * 1000 : p.V, chUnit = p => p.t === 'ammeter' ? 'mA' : 'V';
+    const sample = () => { const ch = CH(), key = ch.map(p => p.id).join(); if (key !== traceKey) { traceKey = key; trace = []; traceGap = 0; } if (!ch.length) return;
+      const f = slowest(), last = trace.length ? trace[trace.length - 1][0] : -1; if (f) traceGap = 1 / (f * 100);
+      if (simT - last < traceGap * 0.999) return; trace.push([simT, ...ch.map(chVal)]);
+      if (f) { while (trace.length && trace[0][0] < simT - 4 / f) trace.shift(); }
+      else if (trace.length > 1500) { trace = trace.filter((r, i) => i % 2 === 0); traceGap = Math.max(traceGap * 2, 2 * (trace[1][0] - trace[0][0]) / 2); } };
+    // the biggest voltage in each full cycle, once the first cycle (the start-up) is over
+    let cyc = 0;
+    const peaks = () => { const f = slowest(); if (!f) return; const k = Math.floor(simT * f);
+      if (k !== cyc) { cyc = k; parts.forEach(p => { p.pk = k >= 2 ? p.mx || 0 : null; p.mx = 0; }); } parts.forEach(p => { p.mx = Math.max(p.mx || 0, Math.abs(p.V || 0)); }); };
     return { frame(dt) {
       // ---- solve: steady state for a plain resistive circuit, or step through time for the rest
       if (!dynamic()) { solve(parts, 0, 0); if (simT) { simT = 0; trace = []; } }
@@ -302,12 +318,8 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
         const fast = Math.max(...parts.filter(p => p.t === 'gen').map(p => p.f || 100), 0);
         const h = clamp(fast ? 1 / (fast * 200) : 2e-4, 2e-7, 2e-3);       // at least 200 steps in a cycle
         if (running) { const want = Math.min(dt, 0.05) * speed, steps = clamp(Math.round(want / h), 1, 600);
-          for (let k = 0; k < steps; k++) { simT += h; solve(parts, h, simT); if ((traceGap = (traceGap + 1) % Math.max(1, Math.round(steps / 8))) === 0) sample(); } }
-        else solve(parts, 0, simT);
-        // the biggest swing each part has shown lately, for the filter mission
-        const win = trace.slice(-400); const ch = CH();
-        ch.forEach((p, i) => { p.pk = win.length ? Math.max(...win.map(r => Math.abs(r[i + 1] || 0))) : 0; });
-        parts.filter(p => p.t === 'gen').forEach(p => { if (p.pk == null) p.pk = p.v; });
+          for (let k = 0; k < steps; k++) { simT += h; solve(parts, h, simT); sample(); peaks(); } }
+        else if (parts.some(p => p.V == null)) solve(parts, 0, simT);   // paused: everything stays exactly as it was
       }
       // safety: short circuits and burnt LEDs
       let warn = null;
@@ -319,15 +331,16 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       kit.warn(el, warn); if (mis.done.size < 6 && sig() !== start) mis.check({});
       const bats = parts.filter(isSource);
       const inow = bats.reduce((s, p) => s + Math.abs(p.I), 0); iPk = Math.max(inow, iPk * 0.994);
-      $('.o-i', el).textContent = inow.toFixed(3) + ' A' + (dynamic() && iPk > 0.0005 ? ` (peak ${iPk.toFixed(3)})` : '');
+      $('.o-i', el).textContent = inow.toFixed(3) + ' A';
+      { const l = parts.some(p => p.t === 'gen') ? `Current now (peak ${iPk.toFixed(3)} A)` : 'Total current from batteries', b = $('.o-il', el); if (b.textContent !== l) b.textContent = l; }
       $('.o-p', el).textContent = bats.reduce((s, p) => s + Math.abs(p.P), 0).toFixed(2) + ' W';
       $('.o-t', el).textContent = !dynamic() ? 'steady' : simT < 1 ? (simT * 1000).toFixed(1) + ' ms' : simT.toFixed(2) + ' s';
-      if (sel) { const l = $('.props .live', el); if (l) l.textContent =
+      if (sel && sel.V != null) { const l = $('.props .live', el); if (l) l.textContent =
         sel.t === 'battery' ? `Gives ${Math.abs(sel.I).toFixed(3)} A, ${Math.abs(sel.P).toFixed(2)} W`
-        : sel.t === 'gen' ? `Now ${sel.emf.toFixed(2)} V, giving ${(Math.abs(sel.I) * 1000).toFixed(1)} mA`
+        : sel.t === 'gen' ? `${sel.pk ? `Peak ${sel.pk.toFixed(2)} V · now` : 'Now'} ${sel.emf.toFixed(2)} V, giving ${(Math.abs(sel.I) * 1000).toFixed(1)} mA`
         : sel.t === 'switch' ? (sel.on ? 'Closed: current can flow' : 'Open: no current')
         : sel.t === 'npn' ? `${sel.state === 'off' ? 'Off' : sel.state === 'sat' ? 'Fully on (saturated)' : 'On (active)'} · base ${(Math.abs(sel.Ib || 0) * 1000).toFixed(3)} mA, collector ${(Math.abs(sel.I) * 1000).toFixed(2)} mA, ${Math.abs(sel.V).toFixed(2)} V across it`
-        : sel.t === 'cap' ? `Charged to ${Math.abs(sel.V).toFixed(2)} V · ${(Math.abs(sel.I) * 1000).toFixed(2)} mA flowing in · holding ${(0.5 * sel.v * 1e-6 * sel.V * sel.V * 1000).toFixed(3)} mJ`
+        : sel.t === 'cap' ? `${sel.pk ? `Peak ${sel.pk.toFixed(2)} V · now ` : 'Charged to '}${Math.abs(sel.V).toFixed(2)} V · ${(Math.abs(sel.I) * 1000).toFixed(2)} mA flowing in · holding ${(0.5 * sel.v * 1e-6 * sel.V * sel.V * 1000).toFixed(3)} mJ`
         : sel.t === 'coil' ? `${(Math.abs(sel.I) * 1000).toFixed(2)} mA through it · ${Math.abs(sel.V).toFixed(2)} V across it`
         : `Voltage across it ${Math.abs(sel.V).toFixed(2)} V · current ${(Math.abs(sel.I) * 1000).toFixed(1)} mA · power ${sel.P.toFixed(3)} W`; }
       // ---- the oscilloscope
@@ -347,9 +360,9 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
         const I = p.t === 'battery' ? -p.I : p.I; if (Math.abs(I) > 1e-4 && p.t !== 'voltmeter') { const len = Math.hypot(x2 - x1, y2 - y1), sp = clamp(Math.abs(I) * 120, 10, 160), n = Math.max(1, Math.floor(len / 16)); c.fillStyle = '#f2b705';
           for (let k = 0; k < n; k++) { let f = ((k / n) + (flow * sp / len) % 1 + 1) % 1; if (I < 0) f = 1 - f; c.beginPath(); c.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 2.6, 0, 7); c.fill(); } }
         // meter readings
-        if (p.t === 'ammeter' || p.t === 'voltmeter' || p === sel) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = p.t === 'voltmeter' ? Math.abs(p.V).toFixed(2) + ' V' : p.t === 'ammeter' ? (Math.abs(p.I) * 1000).toFixed(1) + ' mA' : p.t === 'battery' ? p.v + ' V' : p.t === 'resistor' || p.t === 'bulb' ? p.v + ' Ω' : '';
+        if (p.t === 'ammeter' || p.t === 'voltmeter' || p === sel) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = p.t === 'voltmeter' ? Math.abs(p.V).toFixed(2) + ' V' : p.t === 'ammeter' ? (Math.abs(p.I) * 1000).toFixed(1) + ' mA' : PARTS[p.t].unit ? short(p) : '';
           if (txt) { c.font = 'bold 12px system-ui'; const tw = c.measureText(txt).width + 10; c.fillStyle = p.t === 'voltmeter' || p.t === 'ammeter' ? '#0f172a' : T.bg; c.fillRect(mx - tw / 2, my + 18, tw, 18); c.fillStyle = p.t === 'voltmeter' || p.t === 'ammeter' ? '#7CFC9a' : T.ink; c.textAlign = 'center'; c.fillText(txt, mx, my + 31); } }
-        else if (p.t === 'battery' || p.t === 'resistor' || p.t === 'bulb') { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; c.font = `${11 / Z}px system-ui`; c.fillStyle = T.mut; c.textAlign = 'center'; c.fillText(p.t === 'battery' ? p.v + ' V' : p.v + ' Ω', mx + (y1 === y2 ? 0 : 26), my + (y1 === y2 ? 26 : 4)); }
+        else if (PARTS[p.t].unit) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; c.font = `${11 / Z}px system-ui`; c.fillStyle = T.mut; c.textAlign = y1 === y2 ? 'center' : 'left'; c.fillText(short(p), mx + (y1 === y2 ? 0 : 20), my + (y1 === y2 ? 28 : 4)); }
       });
       // sparks (yellow) and smoke (grey) from a burnt LED or a short circuit
       fx = fx.filter(q => { q.t += dt; if (q.t > q.life) return false; q.x += q.vx * dt; q.y += q.vy * dt; const k = q.t / q.life;

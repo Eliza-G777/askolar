@@ -60,6 +60,16 @@ STEM.SIMS.push(...[
   "lazy": true
  },
  {
+  "id": "bio-studio",
+  "subject": "biology",
+  "position": 1,
+  "title": "Investigation studio: design an experiment and analyse it",
+  "level": "Grade 10–12",
+  "blurb": "Work the way a biologist does. Choose a living system, pick the one thing you will change and what you will hold still, decide how many levels and how many repeats, then run it. The studio gives you raw data with the variation life really has, means with error bars, a line of best fit and a t-test that says whether a difference is real. Save the design and download the data for your project.",
+  "file": "biology-investigation-studio.js",
+  "lazy": true
+ },
+ {
   "id": "membrane-diffusion",
   "subject": "biology",
   "title": "Diffusion through a cell membrane",
@@ -109,9 +119,9 @@ STEM.SIMS.push(...[
   "id": "molecule-studio",
   "subject": "chemistry",
   "position": 10,
-  "title": "Hydrocarbon and reaction builder",
+  "title": "Synthesis studio: plan a route and work out the amounts",
   "level": "Grade 10–12",
-  "blurb": "Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you.",
+  "blurb": "Build chains and rings, alkenes, alkynes, alcohols and acids; get the IUPAC name, formula and mass. Then work like a chemist: follow a reaction to its product, build a synthesis route step by step, and work out the amounts — moles, the limiting reagent, the yield you could get and the atom economy. Save the route as a project and download the lab plan.",
   "file": "chemistry-molecule-studio.js",
   "lazy": true
  },
@@ -234,9 +244,9 @@ STEM.SIMS.push(...[
   "id": "cad-studio",
   "subject": "physics",
   "position": 11,
-  "title": "Mini CAD: design a 3D part",
+  "title": "Engineering design studio: design a part in 3D",
   "level": "Grade 9–12",
-  "blurb": "Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project.",
+  "blurb": "Design a real part: boxes, cylinders, sketches you extrude and profiles you turn on a wheel; cut holes; repeat a feature in a line or round a circle; mirror it. Get its mass, centre of mass, a bill of materials and a strength check, then an engineering drawing and an STL file to print.",
   "file": "physics-cad-studio.js",
   "lazy": true
  },
@@ -253,9 +263,9 @@ STEM.SIMS.push(...[
   "id": "circuit-studio",
   "subject": "physics",
   "position": 10,
-  "title": "Circuit designer studio",
+  "title": "Electronics bench: design and test a circuit",
   "level": "Grade 9–12",
-  "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project.",
+  "blurb": "Design and test a real circuit: batteries and a signal generator, resistors and a potentiometer, capacitors, coils, diodes, LEDs, transistors, switches and meters. Wire them on the grid, watch every current and voltage, put a probe on the oscilloscope and export the netlist. Save it as a project.",
   "file": "physics-circuit-studio.js",
   "lazy": true
  },

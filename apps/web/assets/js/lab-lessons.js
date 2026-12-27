@@ -96,6 +96,11 @@ STEM.LESSONS = {
     'Write the pattern you see for alkanes, alkenes and alkynes.', 'Cooking gas is mostly the alkanes propane and butane.'),
 
   /* ---------- Biology ---------- */
+  'bio-studio': L('You test an enzyme once at 30 °C and once at 40 °C, and 40 °C gives a little more oxygen. What can you say?',
+    ['40 °C is the better temperature', 'Not much yet: living things vary, so it needs repeats', 'The enzyme is denatured at 30 °C'], 1,
+    'Two readings of the very same thing are never quite equal. Repeats show how big that scatter is, and only a difference that is large beside the scatter can be trusted.',
+    ['Run temperature from 0 to 80 °C with 1 repeat and look at the shape.', 'Run it again with 5 repeats and compare the intervals.', 'Use the t-test to compare the best level with the one next to it.'],
+    'Is the difference between your two best levels real? Use the p value in your answer.', 'New medicines are tested on many people for the same reason: one person who gets better proves very little.'),
   'enzyme-lab': L('Catalase is heated to 70 °C and then cooled back to 37 °C. What happens to its activity?',
     ['It returns to normal', 'It stays very low', 'It becomes higher than before'], 1,
     'Heat breaks the bonds that hold the enzyme’s shape. The active site no longer fits the substrate, and cooling does not put it back: the enzyme is denatured.',

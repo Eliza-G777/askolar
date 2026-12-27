@@ -581,7 +581,7 @@ body.searching{overflow:hidden}
 .lsubs button small{opacity:.7}
 .tkinds{margin-bottom:14px}
 .tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.tpl{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;background:var(--bg)}
+.tpl:not(.ktool){display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;background:var(--bg)}
 .tpl header{display:flex;gap:12px;align-items:flex-start}
 .tpl header small{color:var(--mut);font-size:12px}.tpl h3{margin:2px 0 0;font-size:16px}
 .tpl p{margin:0;font-size:14px;line-height:1.5}
