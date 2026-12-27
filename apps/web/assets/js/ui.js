@@ -37,7 +37,7 @@ const ui = STEM.ui = {
 
   toast(msg, kind = '') {
     const t = $('#toast'); t.textContent = msg; t.className = 'toast on ' + kind;
-    clearTimeout(ui._tt); ui._tt = setTimeout(() => t.className = 'toast', 3600);
+    clearTimeout(ui._tt); ui._tt = setTimeout(() => { t.className = 'toast'; ui._tt = setTimeout(() => t.textContent = '', 300); }, 3600);   // empty = hidden: a tall message would peep out above the phone's bottom bar
   },
   // in-page dialog (browser alert/confirm are not used)
   modal(html, { wide = false } = {}) {

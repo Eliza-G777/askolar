@@ -51,7 +51,7 @@ STEM.pages.push({
     el.innerHTML = ui.band('Classes', staff ? 'Create a class, share its code with students, and post work and announcements.' : 'Your classes. Join a new one with the code from your teacher.', '#0e6b5c') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const wrap = el.querySelector('.band:last-child .wrap');
     const classes = await store().listClasses();
-    wrap.innerHTML = `<div class="row between">${staff ? '<button class="btn y newc">+ New class</button>' : '<span></span>'}<form class="row joinf"><input class="jc" placeholder="Class code" maxlength="8" autocapitalize="characters" aria-label="Class code" spellcheck="false"><button class="btn">Join class</button></form></div>
+    wrap.innerHTML = `<div class="row between">${staff ? '<button class="btn y newc">+ New class</button>' : '<span></span>'}<form class="row joinf"><input type="search" class="jc" placeholder="Class code" maxlength="8" autocapitalize="characters" aria-label="Class code" spellcheck="false"><button class="btn">Join class</button></form></div>
       ${classes.length ? `<div class="classgrid">${classes.map(c => `<a class="classcard" href="#class-${E(c.id)}" style="--c:${E(c.color)}"><div class="cbanner">${STEM.logos.html(c.logo, c.color, c.subject_id, 'logo')}<div><b>${E(c.name)}</b><small>${c.subject_id ? `<i style="background:${E(subj(c.subject_id).color)}"></i>${E(subj(c.subject_id).name)}` : 'General'}${c.grade ? ' · ' + E(c.grade) : ''}</small></div></div><div class="cbody"><span>${c.member_count} student${c.member_count === 1 ? '' : 's'}</span><span class="rsum" data-rsum="class:${E(c.id)}" data-title="${E(c.name)}"></span>${staff ? `<span class="code">Code <b>${E(c.code)}</b></span>` : ''}${c.archived ? '<span class="badge soft">Archived</span>' : ''}</div></a>`).join('')}</div>`
         : `<p class="empty">${staff ? 'No classes yet. Create your first class.' : 'You are not in a class yet. Ask your teacher for the class code and type it above.'}</p>`}`;
     wrap.querySelector('.joinf').onsubmit = async e => { e.preventDefault(); const v = wrap.querySelector('.jc').value.trim(); if (!v) return;
@@ -265,7 +265,7 @@ STEM.pages.push({
     if (STEM.state.user) { location.hash = 'dashboard'; return; }
     const ico = STEM.ico || (() => '');
     if (!kind) {
-      el.innerHTML = `<div class="band loginband"><div class="wrap signwrap"><div class="signhead"><h2>Create your Askolar account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
+      el.innerHTML = `<div class="band loginband lb2"><div class="wrap signwrap"><div class="signhead"><h2>Create your Askolar account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
         ${[['To learn', ['student', 'parent']], ['To teach', ['teacher', 'educator', 'tutor']], ['For a whole school', ['school']]].map(([h, ks]) => `<p class="kindh">${h}</p>
         <div class="kindgrid">${ks.map(k => [k, ACCOUNT_KINDS[k]]).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span><em>Continue ${ico('arrow')}</em></a>`).join('')}</div>`).join('')}
         <div class="gsign" hidden><div class="ordiv"><span>or</span></div><button type="button" class="btn ghost gbtn2">${STEM.GOOGLE_G || ''} Sign up with Google</button><p class="note center">Then you choose student, teacher, parent, tutor or school.</p></div>
@@ -312,7 +312,7 @@ STEM.pages.push({
         ${userField('director.bda')}${pwField(n)}
         <p class="note">Your account waits while the Askolar team contacts you. Your school then gets its own space, address and admin dashboard.</p>`
     }[kind];
-    el.innerHTML = `<div class="band loginband"><div class="wrap narrow">${back}<form class="card login stackform signform" style="--c:${K.tone}">
+    el.innerHTML = `<div class="band loginband lb2"><div class="wrap narrow">${back}<form class="card login stackform signform" style="--c:${K.tone}">
       <div class="signtop"><span class="kico">${ico(K.icon)}</span><div><h2>${K.title}</h2><p class="note">${K.line}</p></div></div>
       ${fields}
       <button class="btn y">${kind === 'school' ? 'Send our request' : 'Create my account'}</button><p class="formmsg" aria-live="polite"></p>

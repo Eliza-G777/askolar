@@ -139,7 +139,7 @@ Object.assign(AM, {
 // text with numbers or names inside: [pattern, Amharic with $1, $2…] (captured words are translated too when they are in the list)
 const PATTERNS = [
   [/^Hello, (.+)$/, 'ሰላም፣ $1'], [/^(\d+) of (\d+) labs completed$/, 'ከ$2 ቤተ ሙከራዎች $1 ተጠናቀዋል'], [/^(\d+) labs$/, '$1 ቤተ ሙከራዎች'],
-  [/^(.+) lab$/, 'የ$1 ቤተ ሙከራ'], [/^Go to (.+) labs →$/, 'ወደ $1 ቤተ ሙከራዎች →'], [/^Start with (.+)$/, 'በ$1 ይጀምሩ'],
+  [/^([^·]+) lab$/, 'የ$1 ቤተ ሙከራ'], [/^Go to (.+) labs →$/, 'ወደ $1 ቤተ ሙከራዎች →'], [/^Start with (.+)$/, 'በ$1 ይጀምሩ'],
   [/^(\d+) of (\d+) answered$/, 'ከ$2 ጥያቄዎች $1 ተመልሰዋል'], [/^Score: (\d+) of (\d+)$/, 'ውጤት፡ ከ$2 $1'], [/^In progress · (.+)$/, 'በሂደት ላይ · $1'],
   [/^(\d+) questions$/, '$1 ጥያቄዎች'], [/^(\d+) lessons$/, '$1 ትምህርቶች'], [/^(\d+) of (\d+) lessons done$/, 'ከ$2 ትምህርቶች $1 ተጠናቀዋል'],
   [/^(\d+) min$/, '$1 ደቂቃ'], [/^(\d+):(\d\d) left$/, '$1:$2 ቀርቷል'], [/^Next: (.+)\. (.+)\.$/, 'ቀጣይ፡ $1። $2።']

@@ -92,7 +92,7 @@
 textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
 .lhsave{position:sticky;bottom:12px;background:var(--glass,#fff);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 10px 30px -12px rgba(15,23,42,.3);margin-top:18px}
 /* catalog */
-.ccode{color:var(--c,inherit);letter-spacing:.03em}
+.ccode{color:color-mix(in srgb,var(--c,var(--ink)) 65%,var(--ink));letter-spacing:.03em}
 /* timetable */
 .ttbar{margin-bottom:14px;flex-wrap:wrap;gap:10px}
 .ttgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}

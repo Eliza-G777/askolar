@@ -60,7 +60,7 @@ STEM.pages.push({
         <select class="m2" ${st.compare ? '' : 'hidden'} aria-label="Second model">${st.models.filter(m => m.key !== st.model).map(m => `<option value="${E(m.key)}" ${m.key === st.model2 ? 'selected' : ''}>${E(m.label)}</option>`).join('')}</select></div>
         <label class="inline">Subject <select class="subj"><option value="">Any</option>${STEM.state.subjects.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select></label></div>
       <div class="studio card"><div class="sturns" aria-live="polite"></div>
-        <form class="sform"><textarea rows="3" class="sin"></textarea><div class="row between"><span class="note suse"></span><div class="row"><button type="button" class="btn ghost sm clr">Clear</button><button class="btn y go">Send</button></div></div></form></div>
+        <form class="sform"><textarea rows="3" class="sin" aria-label="Message"></textarea><div class="row between"><span class="note suse"></span><div class="row"><button type="button" class="btn ghost sm clr">Clear</button><button class="btn y go">Send</button></div></div></form></div>
       <p class="note">AI can make mistakes. Check important facts with your teacher. Each request counts towards your daily AI limit${st.compare ? ' (comparing uses two)' : ''}.</p>
     </div></div>`;
     const tool = () => TOOLS.find(t => t.id === st.tool);

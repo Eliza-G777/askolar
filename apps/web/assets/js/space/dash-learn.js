@@ -181,7 +181,9 @@ const teacherOverview = async (el, u) => {
       ${D.panel('Recent exam attempts', recent.length ? D.rows(recent.map(a => { const x = exams.find(e => e.id === a.exam_id) || {}; return D.row({ href: '#results-' + a.exam_id, icon: 'edit', title: x.title || 'Exam', sub: D.ago(a.submitted_at), side: D.chip(Math.round(+a.percent) + '%', a.passed ? 'green' : 'red') }); })) : D.empty('No attempts yet.'), '<a href="#my/academy/reports">Reports →</a>')}</div>
     ${D.panel('My classes', classes.length ? `<div class="minis">${classes.map(c => `<a class="mini" href="#class-${E(c.id)}">${ico('users')}<span><b>${E(c.name)}</b><small>${+c.member_count || 0} students · code ${E(c.code || '')}</small></span></a>`).join('')}</div>` : D.empty('Create your first class and share its code with students.', '<a class="btn sm" href="#classes">Create a class</a>'))}`;
 };
+STEM.workRow = workRow;
 add('academy', 'assignments', async el => {
+  if (staff()) { location.replace('#my/academy/marking'); return; }   // the "to mark" reminders lead here: staff have the marking list, not a student's to-do list
   el.innerHTML = D.head('Assignments', 'Everything your teachers have set, from classes and courses.') + ui.loading;
   const { out } = await studentWork();
   const todo = out.filter(w => !w.done).sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999'))), done = out.filter(w => w.done);

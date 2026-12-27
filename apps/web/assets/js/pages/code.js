@@ -8,7 +8,7 @@ const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const panelHTML = (withChecks) => `
   <div class="codebox"></div>
   <div class="row coderow"><button class="btn y run">▶ Run</button>${withChecks ? '<button class="btn chk">Check my answer</button>' : ''}<button class="btn ghost stop" hidden>Stop</button><button class="btn ghost rst">Reset code</button><button class="btn ghost ask">Ask the tutor</button><span class="note kbd">Ctrl + Enter runs your code</span></div>
-  <details class="inbox"><summary>Program input <small class="muted">(for input(), one answer per line)</small></summary><textarea class="pin" rows="3" spellcheck="false"></textarea></details>
+  <details class="inbox"><summary>Program input <small class="muted">(for input(), one answer per line)</small></summary><textarea class="pin" aria-label="Program input" rows="3" spellcheck="false"></textarea></details>
   <pre class="console" aria-live="polite" data-status=""></pre><div class="plots"></div>${withChecks ? '<ul class="checks"></ul>' : ''}`;
 
 /* Wire a code panel. opts: { id, starter, tests, lab, subjectId, onPass } */
@@ -72,7 +72,7 @@ STEM.pages.push({
       <div class="codepanel big lang-${id}">
         ${L.page ? `<div class="websplit"><div class="codebox"></div><div class="webpane"><div class="webbar"><b>Preview</b><label class="inline"><input type="checkbox" class="livep" checked> Update as I type</label></div><iframe class="webframe" title="Preview of your web page"></iframe></div></div>` : '<div class="codebox"></div>'}
         <div class="row coderow"><button class="btn y run">▶ Run</button><button class="btn ghost stop" hidden>Stop</button><button class="btn ghost rst">Reset code</button><button class="btn ghost ask">Ask the tutor</button><span class="note kbd">Ctrl + Enter runs your code</span></div>
-        ${L.input ? `<details class="inbox"><summary>Program input <small class="muted">(for ${id === 'python' ? 'input()' : 'prompt()'}, one answer per line)</small></summary><textarea class="pin" rows="3" spellcheck="false"></textarea></details>` : ''}
+        ${L.input ? `<details class="inbox"><summary>Program input <small class="muted">(for ${id === 'python' ? 'input()' : 'prompt()'}, one answer per line)</small></summary><textarea class="pin" aria-label="Program input" rows="3" spellcheck="false"></textarea></details>` : ''}
         <pre class="console" aria-live="polite" data-status=""></pre><div class="plots"></div>
       </div>
       <p class="note">${E(L.first)} Your code runs on your own device, so nothing is sent away.</p>

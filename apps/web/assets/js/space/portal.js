@@ -48,7 +48,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
   el.innerHTML = `<div class="sthome" style="--sc:${color};--son:${ui.onColor(color)}">${ui.loading}</div>`;
   const [progress, status, attempts, certs, exams, work, news, events, terms, secs, scores, cards, att] = await Promise.all([
     safe(() => store().myProgress(), []), safe(() => store().certStatus(), []), safe(() => store().myAttempts(), []), safe(() => store().myCertificates(), []), safe(() => store().listExams(), []),
-    safe(() => STEM.classWork ? STEM.classWork() : [], []), sc ? safe(() => store().getNews(sc.id), []) : [], sc && store().listEvents ? safe(() => store().listEvents(sc.id, today()), []) : [],
+    safe(() => STEM.studentWork ? STEM.studentWork().then(w => w.out) : [], []), sc ? safe(() => store().getNews(sc.id), []) : [], sc && store().listEvents ? safe(() => store().listEvents(sc.id, today()), []) : [],
     sc ? safe(() => store().listTerms(sc.id), []) : [], sc ? safe(() => store().listSections(sc.id), []) : [], safe(() => store().myScores ? store().myScores() : [], []),
     safe(() => store().myReportCards ? store().myReportCards() : [], []), sc ? safe(() => store().myAttendance(), []) : []]);
   if (!el.isConnected) return;
@@ -59,7 +59,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
   const usedBy = id => attempts.filter(a => a.exam_id === id).length;
   const openExams = exams.filter(e => e.published && (e.max_attempts === 0 || usedBy(e.id) < e.max_attempts) && !attempts.some(a => a.exam_id === e.id && a.passed)).slice(0, 2);
   const earnable = status.some(s => s.level > 0 && !certs.some(c => c.subject_id === s.subject_id && c.level === s.level));
-  const due = work.filter(x => !x.s.done).sort((a, b) => String(a.p.due_date || '9999').localeCompare(String(b.p.due_date || '9999'))).slice(0, 5);
+  const due = work.filter(x => !x.done).sort((a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999'))).slice(0, 5);
   const term = terms.find(t => t.is_current) || terms.find(t => t.starts_on <= today() && t.ends_on >= today());
   const sec = secs.find(s => (s.members || []).includes(u.id));
   const newCard = cards.find(c => c.published_at && Date.now() - Date.parse(c.published_at) < 14 * 864e5);
@@ -84,11 +84,11 @@ const studentHome = STEM.studentHome = async (el, sc) => {
   el.querySelector(".sthome").innerHTML = hero +
     (todo.length ? `<div class="todo shnext">${todo.join('')}</div>` : '') +
     `<div class="shgrid"><div>
-      ${D.panel('Due soon', due.length ? D.rows(due.map(({ p, c, link }) => D.row({ href: link || '#class-' + c.id, icon: p.kind === 'exam' ? 'edit' : p.kind === 'lab' ? 'flask' : 'file', tone: p.due_date && p.due_date < today() ? '#dc2626' : '#2563eb', title: p.title, sub: `${KIND[p.kind] || 'Classwork'} · ${c.name}`, side: p.due_date ? D.chip((p.due_date < today() ? 'Late · ' : 'Due ') + ui.fmtDate(p.due_date), p.due_date < today() ? 'red' : '') : '' }))) : D.empty('Nothing due. Nice work!'), '<a href="#my/academy/assignments">All →</a>')}
+      ${D.panel('Due soon', due.length ? D.rows(due.map(STEM.workRow)) : D.empty('Nothing due. Nice work!'), '<a href="#my/academy/assignments">All →</a>')}
       ${sc ? D.panel('Notices', news.length ? news.slice(0, 3).map(STEM.noticeHTML).join('') : D.empty('No notices from your school yet.'), `<a href="#s/${E(sc.slug)}/news">All →</a>`) : ''}
       ${scores.length ? D.panel('Latest marks', D.rows(scores.filter(x => x.assessment).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || ''))).slice(0, 4).map(x => D.row({ href: '#my/academy/grades', icon: 'chart', tone: '#16a34a', title: x.assessment.title, side: `<b>${+x.score}</b>/${+x.assessment.max_points}` }))), '<a href="#my/academy/grades">Grades →</a>') : ''}
     </div><div>
-      ${D.panel('My labs', subjects.length ? `<div class="rings">${subjects.map(x => `<a href="#${E(x.s.id)}" class="ringcard">${ring(x.n ? 100 * x.d / x.n : 0, x.s.color, `${x.s.name}: ${x.d} of ${x.n} labs done`)}<span><b>${E(x.s.name)}</b><small>${x.d} of ${x.n}</small></span></a>`).join('')}</div>` : D.empty('No labs yet.'), '<a href="#my/labs/mylabs">My labs →</a>')}
+      ${D.panel('My labs', subjects.length ? `<div class="rings">${subjects.map(x => `<a href="#${E(x.s.id)}" class="ringcard">${ring(x.n ? 100 * x.d / x.n : 0, x.s.color, `${x.s.name}: ${x.d} of ${x.n} labs done`)}<span style="min-width:0;font-size:.86rem"><b>${E(x.s.name)}</b><small>${x.d} of ${x.n}</small></span></a>`).join('')}</div>` : D.empty('No labs yet.'), '<a href="#my/labs/mylabs">My labs →</a>')}
       ${sc ? D.panel('Coming up', events.length ? `<ul class="drows evlist">${events.slice(0, 4).map(e => STEM.eventRow ? STEM.eventRow(e, false) : '').join('')}</ul>` : D.empty('Nothing on the school calendar.'), '<a href="#my/school/calendar">Calendar →</a>') : ''}
       ${sc && att.length ? D.panel('Attendance', `<div class="attbig"><b>${attRate == null ? '—' : attRate + '%'}</b><span>attended in the last 30 days${att30.some(a => a.status === 'absent') ? ` · ${att30.filter(a => a.status === 'absent').length} absent` : ''}</span></div>`, '<a href="#my/academy/attendance">Details →</a>') : ''}
     </div></div>

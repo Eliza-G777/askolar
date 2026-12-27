@@ -15,7 +15,7 @@ STEM.pages.push({
     const exams = await store().listExams();
     if (staff) {
       const atts = await store().allAttempts();
-      wrap.innerHTML = `<div class="row between"><div class="row"><select class="fs"><option value="">All subjects</option>${STEM.state.subjects.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select></div><a class="btn y" href="#edit-new">+ New exam</a></div><div class="list2"></div>`;
+      wrap.innerHTML = `<div class="row between"><div class="row"><select class="fs" aria-label="Subject"><option value="">All subjects</option>${STEM.state.subjects.map(s => `<option value="${E(s.id)}">${E(s.name)}</option>`).join('')}</select></div><a class="btn y" href="#edit-new">+ New exam</a></div><div class="list2"></div>`;
       const draw = () => {
         const f = wrap.querySelector('.fs').value;
         wrap.querySelector('.list2').innerHTML = ui.table([
@@ -37,7 +37,7 @@ STEM.pages.push({
     }
     const atts = await store().myAttempts();
     const pub = exams.filter(e => e.published);
-    if (!pub.length) { wrap.innerHTML = '<p class="empty">No exams are open right now. Check back soon.</p>'; return; }
+    if (!pub.length) { wrap.innerHTML = '<div class="dempty"><p>No exams are open right now. You can prepare with a lesson or a lab.</p><div class="row"><a class="btn y" href="#learn">Courses</a><a class="btn ghost" href="#labs">Explore labs</a></div></div>'; return; }
     wrap.innerHTML = `<div class="examgrid">${pub.map(e => {
       const mine = atts.filter(a => a.exam_id === e.id), best = mine.reduce((m, a) => Math.max(m, +a.percent), -1), passed = mine.some(a => a.passed);
       const left = e.max_attempts === 0 ? Infinity : e.max_attempts - mine.length, S = subj(e.subject_id);
@@ -149,7 +149,7 @@ STEM.pages.push({
       list.innerHTML = qs.map((q, i) => `<li class="card qitem" data-i="${i}">
         <div class="row between"><b>Question ${i + 1}</b><div class="row tight"><button class="btn ghost sm up" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="btn ghost sm down" ${i < qs.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="btn ghost sm rm">Remove</button></div></div>
         <label>Question<textarea class="qq" rows="2">${E(q.question)}</textarea></label>
-        <div class="optedit">${q.options.map((o, j) => `<div class="orow"><label class="radio" title="Correct answer"><input type="radio" name="ans${i}" value="${j}" ${q.answer === j ? 'checked' : ''}><span class="sr">Correct</span></label><input class="oo" data-j="${j}" value="${E(o)}" placeholder="Option ${j + 1}"><button class="btn ghost sm ro" data-j="${j}" ${q.options.length > 2 ? '' : 'disabled'} aria-label="Remove option">×</button></div>`).join('')}</div>
+        <div class="optedit">${q.options.map((o, j) => `<div class="orow"><label class="radio" title="Correct answer"><input type="radio" name="ans${i}" value="${j}" ${q.answer === j ? 'checked' : ''}><span class="sr">Correct</span></label><input class="oo" aria-label="Option ${j + 1}" data-j="${j}" value="${E(o)}" placeholder="Option ${j + 1}"><button class="btn ghost sm ro" data-j="${j}" ${q.options.length > 2 ? '' : 'disabled'} aria-label="Remove option">×</button></div>`).join('')}</div>
         <div class="row between"><button class="btn ghost sm ao" ${q.options.length < 6 ? '' : 'disabled'}>+ Option</button><label class="inline">Marks <input class="qp" type="number" min="0" max="20" value="${q.points}"></label></div>
         <p class="note">Tick the circle next to the correct answer.</p></li>`).join('');
       list.querySelectorAll('.qitem').forEach(li => {

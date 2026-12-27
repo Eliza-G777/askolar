@@ -67,12 +67,15 @@ const paintButtons = () => {
 const PACKS = window.STEM_PACKS || {}, fetching = {}, loaded = {};
 // The database's refusals in the same language, fetched only for Amharic and Afaan Oromoo (STEM.ui.err reads them)
 const words = l => { if (l !== 'en' && STEM.loadScript) STEM.loadScript('assets/js/lang/refusals.js').catch(() => {}); };
-const load = l => words(l) || !PACKS[l] || loaded[l] ? null : fetching[l] || (fetching[l] = new Promise(done => {
+const pack = l => !PACKS[l] ? Promise.resolve(true) : new Promise(done => {
   const s = document.createElement('script'); s.src = PACKS[l];
-  s.onload = () => { loaded[l] = true; done(true); };
-  s.onerror = () => { delete fetching[l]; s.remove(); done(false); };
+  s.onload = () => done(true);
+  s.onerror = () => { s.remove(); done(false); };
   document.head.appendChild(s);
-}));
+});
+// then the everyday words of the pages (site-words.js), which only fill what the list does not have
+const load = l => { words(l); return l === 'en' || loaded[l] ? null : fetching[l] || (fetching[l] = pack(l).then(ok => ok && STEM.loadScript('assets/js/lang/site-words.js')
+  .then(() => { STEM.siteWords(l); loaded[l] = true; return true; }, () => true)).then(ok => { delete fetching[l]; return ok; })); };
 const show = () => {
   if (lang !== 'en') { obs.disconnect(); walk(document.body); obs.observe(document.body, { childList: true, subtree: true }); }
   paintButtons();

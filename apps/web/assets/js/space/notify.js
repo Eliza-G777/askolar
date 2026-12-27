@@ -71,7 +71,7 @@ STEM.notifySettings = async grid => {
   if (!grid || !usable() || typeof store().getNotifyPrefs !== 'function') return;
   let prefs; try { prefs = await store().getNotifyPrefs(); } catch (e) { return; }
   if (!grid.isConnected) return;
-  const off = !!prefs._missing, sw = (g, k, on, t) => `<label class="nswl"><span>${t}</span><button type="button" class="nsw" role="switch" data-g="${g}" data-k="${k}" aria-checked="${on}"${off ? ' disabled' : ''}><i></i></button></label>`;
+  const off = !!prefs._missing, sw = (g, k, on, t) => `<label class="nswl"><span>${t}</span><button type="button" class="nsw" role="switch" aria-label="${t}" data-g="${g}" data-k="${k}" aria-checked="${on}"${off ? ' disabled' : ''}><i></i></button></label>`;
   const body = `<div class="nset">${GROUP_TEXT.map(([g, t, s]) => `<div class="setrow" role="group" aria-labelledby="ng-${g}"><span><b id="ng-${g}">${t}</b><small>${s}</small></span>
       <span class="nsws">${sw(g, 'in_app', prefs[g].in_app, 'In the app')}${sw(g, 'push', prefs[g].push, 'On my phone')}</span></div>`).join('')}</div>
     <p class="note">Messages about your account, payments and safety always arrive.</p>
