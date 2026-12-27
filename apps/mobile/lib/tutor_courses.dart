@@ -2,6 +2,11 @@
 /// (backend/supabase/migrations/*_askolar_tutor_courses.sql); the app asks and shows.
 library;
 
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
@@ -93,7 +98,102 @@ class CoursePerson {
       note: '${j['note'] ?? ''}', done: _int(j['done']), feeMet: j['fee_met'] != false);
 }
 
+/// An id for a new row, made on the phone: a save that is sent twice then changes the same course instead of making a second one.
+String newRowId([Random? random]) {
+  final r = random ?? Random.secure(), b = [for (var i = 0; i < 16; i++) r.nextInt(256)];
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  final h = [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+}
+
+// The same shapes of link as the website reads (apps/web/assets/js/space/store-tutors.js).
+final _video = RegExp(r'^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])', caseSensitive: false);
+final _playlist = RegExp(r'^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\/\S*[?&]list=((?:PL|UU|FL|OL)[\w-]{10,60})', caseSensitive: false);
+String youtubeVideo(String url) => _video.firstMatch(url.trim())?.group(1) ?? '';
+String youtubeList(String url) => _playlist.firstMatch(url.trim())?.group(1) ?? '';
+
+/// What a tutor pasted: videos, each with the title typed beside its link; playlists; and the lines that are neither.
+class PastedLinks {
+  const PastedLinks(this.videos, this.lists, this.other);
+  final List<({String id, String title})> videos;
+  final List<String> lists, other;
+
+  factory PastedLinks.read(String text) {
+    final videos = <({String id, String title})>[], lists = <String>[], other = <String>[];
+    for (final line in text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty)) {
+      final found = RegExp(r'https?:\/\/\S+', caseSensitive: false).allMatches(line).toList();
+      if (found.isEmpty) { other.add(line); continue; }
+      for (final m in found) {
+        final url = m.group(0)!.replaceFirst(RegExp(r'[),.;]+$'), ''), id = youtubeVideo(url), list = youtubeList(url);
+        // a title belongs to a link that has the line to itself
+        final beside = found.length > 1 ? '' : '${line.substring(0, m.start)} ${line.substring(m.end)}'.replaceFirst(RegExp(r'^\s*\d+[.)]\s*'), '').replaceAll(RegExp(r'^[\s|:–-]+|[\s|:–-]+$'), '');
+        if (id.isNotEmpty) { videos.add((id: id, title: beside.length > 160 ? beside.substring(0, 160) : beside)); }
+        else if (list.isNotEmpty) { lists.add(list); }
+        else { other.add(url); }
+      }
+    }
+    return PastedLinks(videos, lists, other);
+  }
+}
+
+/// One video as YouTube names it; [ok] is false when it cannot be shown outside YouTube.
+typedef VideoTitle = ({String id, String title, bool ok});
+/// The videos asked about, and for a playlist its name and whether it holds more than YouTube tells (the first 15).
+typedef VideoTitles = ({List<VideoTitle> videos, String listTitle, bool more});
+
+/// One lesson of a course being made.
+class DraftLesson {
+  DraftLesson({required this.video, this.title = '', this.minutes = 15, this.ok = true}) : id = newRowId();
+  final String id, video;
+  String title;
+  int minutes;
+  final bool ok;
+}
+
+/// A course being made from videos. Its id stays the same however often it is sent.
+class DraftCourse {
+  DraftCourse() : id = newRowId();
+  final String id;
+  String title = '', subject = '', grade = '', description = '';
+  bool publish = false;
+  /// Lessons in one week.
+  int perWeek = 3;
+  final lessons = <DraftLesson>[];
+  static const most = 60;
+
+  final _weekIds = <String>[];
+  /// What the database's save_course_v2 is asked to save: the same fields as the website's course maker sends.
+  Map<String, dynamic> toParams({required String tutorId, required String Function(int n) weekName}) {
+    final weeks = (lessons.length / perWeek).ceil();
+    while (_weekIds.length < weeks) { _weekIds.add(newRowId()); }
+    return {
+      'p_course': {'id': id, 'title': title.trim(), 'code': '', 'subject_id': subject, 'grade': grade.trim(), 'description': description.trim(), 'color': '#1f3f99', 'published': publish, 'position': 0, 'meets': '', 'syllabus': <String, dynamic>{}, 'instructor_id': tutorId, 'term_id': null},
+      'p_units': [for (var i = 0; i < weeks; i++) {'id': _weekIds[i], 'title': weekName(i + 1), 'summary': '', 'starts_on': null}],
+      'p_lessons': [
+        for (final (i, l) in lessons.indexed)
+          {'id': l.id, 'unit_id': _weekIds[i ~/ perWeek], 'title': l.title.trim(), 'kind': 'lesson', 'minutes': l.minutes, 'body': '', 'video_url': 'https://www.youtube.com/watch?v=${l.video}', 'slides_url': '', 'slides': '', 'transcript': '',
+            'takeaways': '', 'resources': '', 'lab_id': '', 'exam_id': null, 'room': '', 'lecturer_id': null, 'scheduled_at': null, 'release_at': null},
+      ],
+      'p_assignments': <Object>[],
+      'p_sections': null,
+    };
+  }
+}
+
+/// The titles could not be read; [list] when it is the playlist YouTube does not show.
+class NoTitles implements Exception {
+  const NoTitles({this.list = false});
+  final bool list;
+}
+
 abstract class CourseMarket {
+  /// Whether this tutor may publish: only once the Askolar team lists their profile.
+  Future<bool> canPublish();
+  /// The names of pasted videos, or of a playlist's. Throws [NoTitles].
+  Future<VideoTitles> titles(List<String> videos, {String? list});
+  /// Saves a course made from videos.
+  Future<void> create(DraftCourse c, {required String Function(int n) weekName});
   /// A tutor's own courses.
   Future<List<OwnCourse>> own();
   /// The people of one of the tutor's own courses.
@@ -113,6 +213,46 @@ abstract class CourseMarket {
 }
 
 class LiveMarket implements CourseMarket {
+  LiveMarket({http.Client? client}) : _http = client;
+  final http.Client? _http;
+
+  @override
+  Future<bool> canPublish() async {
+    final me = _c.auth.currentUser?.id;
+    if (me == null) return false;
+    final rows = await _c.from('tutor_profiles').select('status').eq('user_id', me);
+    return rows.isNotEmpty && rows.first['status'] == 'approved';
+  }
+
+  @override
+  Future<VideoTitles> titles(List<String> videos, {String? list}) => askTitles(videos, list: list, token: _c.auth.currentSession?.accessToken ?? '', client: _http);
+
+  /// Asks the website's own server, which reads YouTube's public titles (netlify/functions/video-info.mjs).
+  static Future<VideoTitles> askTitles(List<String> videos, {String? list, required String token, http.Client? client}) async {
+    final c = client ?? http.Client();
+    try {
+      final r = await c.post(Uri.parse('${AppConfig.siteUrl}/api/video-info'), headers: {'Content-Type': 'application/json', 'x-brana-auth': 'Bearer $token'}, body: jsonEncode({'videos': videos, 'list': list})).timeout(const Duration(seconds: 40));
+      Object? out;
+      try { out = jsonDecode(utf8.decode(r.bodyBytes)); } catch (_) {}
+      if (r.statusCode != 200 || out is! Map) throw NoTitles(list: list != null && (r.statusCode == 404 || r.statusCode == 400));
+      final about = out['list'];
+      return (
+        videos: [for (final v in _rows(out['videos'])) (id: '${v['id']}', title: '${v['title'] ?? ''}', ok: v['ok'] != false)],
+        listTitle: about is Map ? '${about['title'] ?? ''}' : '', more: about is Map && about['more'] == true,
+      );
+    } on TimeoutException {
+      throw const NoTitles();
+    } on http.ClientException {
+      throw const NoTitles();
+    } finally {
+      if (client == null) c.close();
+    }
+  }
+
+  @override
+  Future<void> create(DraftCourse c, {required String Function(int n) weekName}) =>
+      _say(() => _c.rpc('save_course_v2', params: c.toParams(tutorId: _c.auth.currentUser?.id ?? '', weekName: weekName)));
+
   SupabaseClient get _c => Supabase.instance.client;
   @override
   bool get isDemo => false;
@@ -203,8 +343,22 @@ class DemoMarket implements CourseMarket {
     const CoursePerson(userId: 'p2', name: 'Samuel T.', grade: 'Grade 10', status: 'active', done: 3),
     const CoursePerson(userId: 'p3', name: 'Ruth A.', grade: 'Grade 9', status: 'active', done: 1, feeMet: false),
   ];
+  final _made = <OwnCourse>[];
+  @override
+  Future<bool> canPublish() async => true;
+  @override
+  Future<VideoTitles> titles(List<String> videos, {String? list}) async {
+    if (list != null) throw const NoTitles(list: true);
+    return (videos: [for (final v in videos) (id: v, title: '', ok: true)], listTitle: '', more: false);
+  }
+  @override
+  Future<void> create(DraftCourse c, {required String Function(int n) weekName}) async {
+    _made.removeWhere((m) => m.course.id == c.id);
+    _made.insert(0, OwnCourse(published: c.publish, course: TutorCourse(info: CourseInfo(id: c.id, title: c.title, subject: c.subject, grade: c.grade, description: c.description), lectures: c.lessons.length, weeks: (c.lessons.length / c.perWeek).ceil())));
+  }
   @override
   Future<List<OwnCourse>> own() async => [
+        ..._made,
         OwnCourse(course: _chem, waiting: _people.where((p) => p.status == 'requested').length),
         const OwnCourse(course: _py, published: false),
       ];

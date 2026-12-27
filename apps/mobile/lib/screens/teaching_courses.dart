@@ -4,8 +4,10 @@ import '../brand.dart';
 import '../services.dart';
 import '../state.dart';
 import '../tutor_courses.dart';
+import 'course_maker.dart';
 
-/// A tutor's own courses: who asked for a place, and who studies there. Building a course stays on the website, where there is room for it.
+/// A tutor's own courses: who asked for a place, and who studies there. A course can be made here from
+/// YouTube links; notes, labs, files and fees are added on the website, where there is room for them.
 class TeachingCoursesPage extends StatefulWidget {
   const TeachingCoursesPage({super.key, required this.state, required this.market, required this.openSite});
   final AppState state;
@@ -28,6 +30,13 @@ class _TeachingCoursesPageState extends State<TeachingCoursesPage> {
   Future<void> _open(OwnCourse c) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CoursePeoplePage(state: _s, market: widget.market, course: c, openSite: widget.openSite)));
     if (mounted) await _reload();
+  }
+
+  Future<void> _make() async {
+    final said = await Navigator.of(context).push(MaterialPageRoute<String>(builder: (_) => CourseMakerPage(state: _s, market: widget.market)));
+    if (said == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(said)));
+    await _reload();
   }
 
   @override
@@ -62,6 +71,8 @@ class _TeachingCoursesPageState extends State<TeachingCoursesPage> {
                     onTap: () => _open(c),
                   ),
                 ),
+              const SizedBox(height: 8),
+              FilledButton.icon(key: const Key('make-course'), onPressed: _make, icon: const Icon(Icons.video_library_outlined), label: Text(_s.t('cmMake'), textAlign: TextAlign.center)),
               const SizedBox(height: 8),
               OutlinedButton.icon(onPressed: () => widget.openSite('#my/tutors/courses', _s.t('tcOwn')), icon: const Icon(Icons.open_in_browser), label: Text(_s.t('tcBuild'), textAlign: TextAlign.center)),
             ]);
