@@ -9,7 +9,7 @@ RANGES = "[...document.querySelectorAll('#pendulum-energy .simbody input[type=ra
 # in every lab: what is saved now, put back after the settings moved, must read the same again
 ROUND = """async () => { const out = [], wait = ms => new Promise(r => setTimeout(r, ms));
   for (const art of [...document.querySelectorAll('article.sim[id]')].filter(a => STEM.SIMS.some(s => s.id === a.id))) {
-    art.scrollIntoView(); for (let i = 0; i < 120 && !art.querySelector('.labproj'); i++) await wait(50);
+    if (art.classList.contains('shut')) STEM.labFocus.open(art); else art.scrollIntoView(); for (let i = 0; i < 120 && !art.querySelector('.labproj'); i++) await wait(50);
     const d = art.querySelector('.labproj'), say = m => out.push(art.id + ': ' + m); if (!d) { say('no projects part'); continue; }
     const studio = !!art.querySelector('.simbody .kproj'); d.open = true; await wait(10);
     if (!d.querySelector('.lpideas li')) say('no ideas'); if (document.documentElement.scrollWidth > innerWidth + 1) say('wider than the screen');
@@ -143,7 +143,7 @@ async def main():
             await local_only(page, B)
             page.on('pageerror', lambda e: errs.append(str(e)))
             await page.goto(B + '#' + route)
-            await page.wait_for_selector('.labproj', timeout=40000, state='attached')
+            await page.wait_for_selector('.labproj' if w > 700 else '.labopen', timeout=40000, state='attached')   # on a phone each lab opens as its own screen
             bad = await page.evaluate(ROUND)
             check(not bad, f'{route} at {w}: every lab keeps its settings' + (': ' + '; '.join(bad) if bad else ''))
             await page.context.close()

@@ -563,7 +563,7 @@ body.searching{overflow:hidden}
 .lgroup summary::-webkit-details-marker{display:none}
 .lgt{display:flex;flex-direction:column;flex:1;min-width:0}.lgt small{color:var(--mut);font-size:12.5px}
 .lgo{font-size:13px;font-weight:600;color:var(--brand-ink);text-decoration:none;white-space:nowrap}
-.lgroup .pbar{width:90px}
+.lgroup .pbar{width:90px}@media(max-width:600px){.lgroup .pbar{display:none}}
 .ltopic{padding:0 14px 12px}
 .ltname{margin:8px 0 6px;font-size:12px;color:var(--mut);font-weight:650}
 .lrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
@@ -1325,7 +1325,11 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .osart{position:relative;width:120px;height:120px;flex:none}.osart i{position:absolute;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
 .osart i:nth-child(1){inset:0}.osart i:nth-child(2){inset:22px;border-style:dashed;animation:osspin 12s linear infinite}.osart i:nth-child(3){inset:46px;background:rgba(255,255,255,.75);border:0}
 @keyframes osspin{to{transform:rotate(360deg)}}
-@media(max-width:600px){.osart{display:none}}
+@media(max-width:600px){.osart,.oscover b,.oscover p,.ostag,.sim:has(.oslab):not(.focused) .labacts{display:none}.oscover{min-height:0;padding:0;background:none;border-radius:0}
+.chost{flex-wrap:wrap}.chost>div{flex:1 1 200px}}
+/* a subject on a phone: a list of labs, each opened as its own screen */
+.sim.shut:not(.focused)>:not(header),.sim.shut:not(.focused) .labacts,.sim.focused .labopen{display:none}.labopen{justify-self:start;margin-top:4px}
+@media(max-width:700px){.labfocus .fab{font-size:0;padding:11px 14px}.labfocus .fab span{font-size:18px;margin:0}}
 .oscredit{margin:0}.ostagsm{background:color-mix(in srgb,#16a34a 14%,transparent)!important;color:#15803d!important}
 
 /* ===================== Askolar 2.0: product menus in the top bar ===================== */

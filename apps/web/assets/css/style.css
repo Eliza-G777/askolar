@@ -501,7 +501,7 @@ svg.cell .part:hover,svg.cell .part.sel{filter:drop-shadow(0 0 3px #ffc533) drop
 .rs.none{color:var(--mut);font-size:13px}
 .rsum:empty{display:none}
 .rsclick{cursor:pointer;border-radius:8px;padding:2px 4px;margin:-2px -4px}.rsclick:hover,.rsclick:focus-visible{background:color-mix(in srgb,#f2a900 14%,transparent)}
-.sim header .rsum{display:block;margin-top:4px}
+.sim header .rsum{display:block;margin-top:4px}.rsum:has(>.none){display:none!important}
 .labacts{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
 .ratebtn{color:light-dark(#8a5d00,#ffd36b)!important;font-weight:600}
 .starpick{display:flex;align-items:center;gap:4px}

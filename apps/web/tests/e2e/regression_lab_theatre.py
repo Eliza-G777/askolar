@@ -40,7 +40,7 @@ async def main():
             await local_only(pg, B)
             pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(B + '#' + route)
-            await pg.wait_for_selector('.labtools', timeout=40000, state='attached')
+            await pg.wait_for_selector('.labtools, .shut .labopen' if route in ('physics', 'chemistry', 'biology', 'math') else '.labtools', timeout=40000, state='attached')
             return pg
 
         for w, h in ((1366, 768), (390, 844)):
@@ -71,6 +71,22 @@ async def main():
         await pg.keyboard.press('Escape')
         check(await pg.evaluate("!document.querySelector('.focusbar, .ftabs, .fstage, .staged, .focused') && !document.body.matches('.labfocus, .labpic')"), 'Escape gives the whole page back')
         check(await art.locator('.klog').count() == 1 and await art.locator('header h3').is_visible(), 'and the lab is as it was')
+
+        # ---------- a subject on a phone: a list, where nothing starts before it is asked for ----------
+        pg = await start(390, 844, 'physics')
+        await pg.wait_for_timeout(1200)
+        n = await pg.evaluate("[document.querySelectorAll('.shut .labopen').length, STEM.state.labs.filter(l => l.subject_id === 'physics' && l.kind === 'builtin' && l.published).length, STEM.activeSims.length, document.querySelectorAll('.simbody canvas, .simbody svg').length]")
+        check(n[0] == n[1] > 5 and n[2:] == [0, 0], f'a phone lists the labs of a subject and starts none of them {n}')
+        last = pg.locator('.shut .labopen').last
+        await last.scroll_into_view_if_needed(); await pg.wait_for_timeout(200); was, lab = await pg.evaluate('scrollY'), (await last.get_attribute('href'))[1:]
+        await last.click(); await pg.wait_for_selector('article.focused .labtools', timeout=40000)
+        check(await pg.evaluate("document.querySelector('article.focused').id") == lab and await pg.evaluate("location.hash") == '#' + lab, 'a tap opens that lab as its own screen')
+        await pg.click('.focusbar .fexit'); await pg.wait_for_timeout(300)
+        check(await pg.locator('#' + lab + ' .labopen').is_visible() and not await pg.locator('#' + lab + ' .simbody').is_visible(), 'closing it shows the list')
+        await pg.locator('#' + lab + ' .labopen').click(); check(await pg.locator('article.focused .labtools').is_visible(), 'and the same lab opens again')
+        await pg.go_back(); await pg.wait_for_timeout(1500); now = await pg.evaluate('scrollY')
+        check(await pg.evaluate("location.hash") == '#physics' and not await pg.evaluate("document.body.classList.contains('labfocus')") and abs(now - was) < 900, f'Back returns to the place in the list ({was} and {now})')
+        await pg.context.close()
 
         # ---------- a phone held sideways ----------
         pg = await start(844, 390, 'nerve-muscle')

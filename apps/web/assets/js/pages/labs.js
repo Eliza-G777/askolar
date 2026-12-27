@@ -194,6 +194,9 @@ STEM.labFocus = {
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('labfocus') && !document.querySelector('.modal')) STEM.labFocus.close(); });
 addEventListener('hashchange', () => { if (document.body.classList.contains('labfocus')) STEM.labFocus.close(true); });
 
+// Back from a lab opened from a phone's list goes to that lab in the list
+let cameFrom = '';
+addEventListener('hashchange', e => { if (cameFrom && ![e.oldURL, e.newURL].some(u => String(u).endsWith('#' + cameFrom))) cameFrom = ''; });
 STEM.pages.push({
   name: 'subject',
   match: r => { const s = STEM.state.subjects.find(x => x.id === r); if (s) return { s }; const l = STEM.state.labs.find(x => x.id === r && x.published); return l ? { s: subj(l.subject_id), target: l.id } : null; },
@@ -235,7 +238,10 @@ STEM.pages.push({
       coach = coach || Promise.all([STEM.loadScript('assets/js/lab-lessons.js'), STEM.loadScript('assets/js/lab-coach.js'), STEM.loadScript('assets/js/space/lab-projects.js')]);
       coach.then(() => { if (box.isConnected) STEM.labCoach.attach(art, l, api), STEM.labProjects.attach(art, l), STEM.labFocus.dress(art); }).catch(() => {});
     };
-    builtins.forEach(l => { const a = artOf(l); if (a) a.__begin = () => begin(l); });
+    builtins.forEach(l => { const a = artOf(l); if (!a) return; a.__begin = () => begin(l);
+      if (!phone) return;   // on a phone this page is a list: a lab opens as its own screen, and downloads only then
+      a.classList.add('shut'); a.querySelector('header').insertAdjacentHTML('beforeend', `<a class="btn y labopen" href="#${E(l.id)}">Open the lab</a>`);
+      a.querySelector('.labopen').onclick = e => { if (location.hash === '#' + l.id) { e.preventDefault(); STEM.labFocus.open(a); } else cameFrom = l.id; }; });
     const linked = builtins.find(l => l.id === target);
     // on a phone a linked lab opens by itself, as its own screen, before the very long subject page is ever laid out
     const alone = !!linked && phone;
@@ -267,6 +273,7 @@ STEM.pages.push({
     Tracker.onUpdate = row => { const a = el.querySelector('#' + CSS.escape(row.lab_id) + ' .pbadge'); if (a) a.innerHTML = row.completed ? '<span class="badge ok">✓ Completed</span>' : `<span class="badge">In progress · ${ui.fmtDur(row.seconds)}</span>`; };
     Tracker.start([...el.querySelectorAll('article.sim[id]')]);
     const near = () => {
+      if (phone) { const a = !target && cameFrom && document.getElementById(cameFrom); if (a) requestAnimationFrame(() => a.scrollIntoView({ block: 'center' })); return; }
       if (!('IntersectionObserver' in window)) return builtins.forEach(begin);
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target.__begin(); } }), { rootMargin: '600px 0px' });
       builtins.forEach(l => { const a = artOf(l); if (a) io.observe(a); });

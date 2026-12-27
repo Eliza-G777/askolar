@@ -137,7 +137,7 @@ add('labs', async el => {
     box.innerHTML = subs.filter(s => m.some(l => l.subject_id === s.id)).map(s => {
       const sl = m.filter(l => l.subject_id === s.id), all = labs.filter(l => l.subject_id === s.id), done = all.filter(l => byLab[l.id] && byLab[l.id].completed).length;
       const topics = [...new Set(sl.map(branchOf))];
-      return `<details class="lgroup" open style="--c:${E(s.color)}"><summary><span class="stico">${ico(SUBICON[s.id] || 'layers')}</span><span class="lgt"><b>${E(s.name)}</b><small>${sl.length} lab${sl.length === 1 ? '' : 's'}${teach ? '' : ` · ${done} of ${all.length} completed`}</small></span>${teach ? '' : D.bar(pct(done, all.length), s.name)}<a class="lgo" href="#${E(s.id)}" onclick="event.stopPropagation()">Open ${E(s.name)} ${ico('arrow')}</a></summary>
+      return `<details class="lgroup"${innerWidth > 700 || f.q || f.s || f.st ? ' open' : ''} style="--c:${E(s.color)}"><summary><span class="stico">${ico(SUBICON[s.id] || 'layers')}</span><span class="lgt"><b>${E(s.name)}</b><small>${sl.length} lab${sl.length === 1 ? '' : 's'}${teach ? '' : ` · ${done} of ${all.length} completed`}</small></span>${teach ? '' : D.bar(pct(done, all.length), s.name)}<a class="lgo" href="#${E(s.id)}" onclick="event.stopPropagation()">Open ${E(s.name)} ${ico('arrow')}</a></summary>
         ${topics.map(t => `<div class="ltopic"><p class="ltname">${E(t)}</p><div class="lrows">${sl.filter(l => branchOf(l) === t).map(l => labRow(l, byLab[l.id], teach)).join('')}</div></div>`).join('')}</details>`; }).join('');
   };
   el.querySelector('.lq').oninput = e => { f.q = e.target.value.toLowerCase().trim(); draw(); };

@@ -4,6 +4,18 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**The first day, and the school in the phone app (no database change).**
+- A teacher with no class is shown what to do first. The class form follows the class name, the code can be read on every class colour, and **Share** hands out a link (`#join-CODE`): a new student signs up with the code filled in, someone with an account joins at once.
+- **Change my password** in Account settings. It asks for the current password, and other devices have to log in again.
+- Tutors have a Messages page on the website, as in the app. Their home stops suggesting a first course once there is one.
+- Work handed in after its due date is marked Late, for the student and the teacher.
+- Fixed: after a new teacher code was made, Copy still copied the old one. The switches in Account settings ran over their words on a phone and a tablet.
+- The home page and the Labs page show a lab from physics, chemistry, biology and maths in turn, not only the human body. Product pages are shorter on a phone.
+- On a phone a subject is a list of its labs. Each opens as its own screen, nothing is downloaded before that, and Back returns to the same lab. The Physics page was 50 screens long.
+- The search sheet closes with Escape and on a page change. One menu is open at a time.
+- About 180 more phrases are in Amharic and Afaan Oromoo. A native speaker should check them.
+- The phone app has its own screens for creating an account, the school portal (year, sections, calendar, report cards, family codes, how people join), Explore (feed, clubs, stories), writing a post or a story, reviewing a tutor, moving a lecture and downloading your data.
+
 **Nothing typed is lost (website and phone app, no database change).**
 - Exam, quiz, activity and assignment answers are kept on the device until they are handed in, for the person who wrote them only. Before, closing the page lost them, and the next person in the same browser tab could see exam and quiz answers.
 - An exam keeps its clock when sending fails. After the time is up the kept answers can still be sent, unchanged. If only the reply was lost, sending again does not use a second attempt.
