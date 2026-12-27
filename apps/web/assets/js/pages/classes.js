@@ -143,7 +143,7 @@ STEM.pages.push({
         ${p.body ? `<div class="pbody">${ui.richText(p.body)}</div>` : ''}
         ${link ? `<a class="btn sm ${p.kind === 'material' ? 'ghost' : 'y'}" href="${E(link)}" ${link.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${p.kind === 'course' ? 'Open course' : p.kind === 'exam' ? 'Open exam' : p.kind === 'assignment' ? 'Open assignment' : p.kind === 'lab' ? 'Open lab' : 'Open link ↗'}</a>` : ''}
         ${likeHTML(p)}
-        ${withComments ? `<div class="comments">${cs.map(x => `<div class="cmt"><b>${E(author(x.author_id))}</b> <small class="muted">${fmtDate(x.created_at)}</small>${staff || x.author_id === me.id ? `<button class="linkbtn delc" data-c="${E(x.id)}" aria-label="Delete comment">×</button>` : ''}${x.author_id !== me.id && STEM.report ? ' ' + STEM.report.button({ type: 'post_comment', id: x.id, label: x.body, link: '#class-' + c.id }) : ''}<p>${E(x.body)}</p></div>`).join('')}
+        ${withComments ? `<div class="comments">${cs.map(x => `<div class="cmt"><b>${E(author(x.author_id))}</b> <small class="muted">${fmtDate(x.created_at)}</small>${staff || x.author_id === me.id ? `<button class="linkbtn delc" data-c="${E(x.id)}" aria-label="Delete comment">×</button>` : ''}${x.author_id !== me.id && STEM.report ? ' ' + STEM.report.button({ type: 'post_comment', id: x.id, label: x.body, link: '#class-' + c.id, block: !staff }) : ''}<p>${E(x.body)}</p></div>`).join('')}
           <form class="cform2"><input placeholder="Add a class comment…" maxlength="2000" aria-label="Comment"><button class="btn sm">Post</button></form></div>` : ''}</article>`;
     };
     const wirePosts = () => {

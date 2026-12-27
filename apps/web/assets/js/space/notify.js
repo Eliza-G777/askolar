@@ -114,9 +114,10 @@ STEM.syncLanguage.forget = () => { langSent = ''; langFor = ''; };    // what a 
 
 /* ---------- Report ---------- */
 STEM.report = {
-  button: ({ type, id, label = '', link = '' }) => `<button type="button" class="reportlink" data-rt="${E(type)}" data-rid="${E(id)}" data-rl="${E(String(label).slice(0, 200))}" data-rk="${E(link)}">Report</button>`,
-  wire(root) { root.querySelectorAll('.reportlink:not([data-wired])').forEach(b => { b.dataset.wired = '1'; b.onclick = () => STEM.report.open({ target_type: b.dataset.rt, target_id: b.dataset.rid, target_label: b.dataset.rl, target_link: b.dataset.rk }); }); },
-  open(target) {
+  button: ({ type, id, label = '', link = '', block = false }) => `<button type="button" class="reportlink" data-rt="${E(type)}" data-rid="${E(id)}" data-rl="${E(String(label).slice(0, 200))}" data-rk="${E(link)}"${block ? ' data-rb="1"' : ''}>Report</button>`,
+  wire(root) { root.querySelectorAll('.reportlink:not([data-wired])').forEach(b => { b.dataset.wired = '1'; b.onclick = () => STEM.report.open({ target_type: b.dataset.rt, target_id: b.dataset.rid, target_label: b.dataset.rl, target_link: b.dataset.rk }, b.dataset.rb === '1'); }); },
+  // block: this was written by one person in a club or a class I do not look after, so I may also stop seeing them
+  open(target, block = false) {
     if (!STEM.state.user) {
       const m = ui.modal(`<h3>Report something</h3><p>Please <a href="#login">log in</a> to send a report, so a teacher can follow up with you.</p><p class="note">If someone is in danger, tell a teacher or another adult you trust straight away.</p><div class="row end"><button class="btn ghost c">Close</button></div>`);
       m.el.querySelector('.c').onclick = () => m.close(); m.el.querySelector('a').onclick = () => m.close(); return;
@@ -126,8 +127,12 @@ STEM.report = {
       <form class="stackform rform"><fieldset><legend>What is wrong?</legend><div class="checks rreasons">${STEM.REPORT_REASONS.map(([k, t], i) => `<label><input type="radio" name="reason" value="${k}" ${i === 0 ? 'required' : ''}> ${t}</label>`).join('')}</div></fieldset>
       <label>Anything else a teacher should know (optional)<textarea name="details" rows="3" maxlength="2000"></textarea></label>
       <p class="note">If someone is in danger, tell a teacher or another adult you trust straight away.</p>
-      <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Send report</button></div><p class="formmsg" aria-live="polite"></p></form>`);
-    const f = m.el.querySelector('.rform'); m.el.querySelector('.c').onclick = () => m.close();
+      <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Send report</button></div><p class="formmsg" aria-live="polite"></p></form>${block && store().blockAuthor ? `<hr><p>You can also stop seeing what this person writes in clubs and under class posts. They are not told.</p><button type="button" class="btn ghost sm rblock">Block this person</button>` : ''}`);
+    const f = m.el.querySelector('.rform');
+    const bl = m.el.querySelector('.rblock');
+    if (bl) bl.onclick = async () => { bl.disabled = true;
+      try { await store().blockAuthor(target.target_type, target.target_id); m.close(); ui.toast('Blocked. You can undo this in Account settings.'); STEM.route({ keepScroll: true }); }
+      catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); bl.disabled = false; } }; m.el.querySelector('.c').onclick = () => m.close();
     f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'), go = f.querySelector('.btn.y'); go.disabled = true; msg.textContent = 'Sending…';
       try { await store().sendReport({ ...target, reason: f.reason.value, details: f.details.value }); m.close(); ui.toast('Thank you. A teacher will look at it.'); }
       catch (er) { msg.textContent = ui.err(er); go.disabled = false; } };

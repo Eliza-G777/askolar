@@ -35,6 +35,10 @@ const live = s => {
     clubStatus: ids => rpc('community_status', { p_ids: ids || null }),
     clubFeed: (o = {}) => rpc('community_feed', { p_community: o.community || null, p_kinds: o.kinds || null, p_post: o.post || null, p_before: o.before || null, p_limit: o.limit || 30 }),
     clubThread: id => rpc('community_thread', { p_post: id }),
+    // blocking a person (backend/supabase/migrations/*_askolar_person_blocks.sql): by what they wrote, never by their id
+    blockAuthor: (type, id) => rpc('block_author', { p_type: type, p_id: id }),
+    myBlocks: () => rpc('my_blocks'),
+    unblockPerson: id => rpc('unblock_person', { p_id: id }),
     publicClubPosts: id => rpc('community_public', { p_community: id }),
     clubPeople: id => rpc('community_people', { p_community: id }),
     joinClub: id => rpc('join_community', { p_community: id }),
@@ -84,6 +88,10 @@ const demo = s => {
     const p = String(u.full_name || u.username || '').trim().split(/\s+/); return p[0] + (p[1] ? ' ' + p[1][0] + '.' : ''); };
   const isStaffUser = id => ['teacher', 'admin', 'educator'].includes((user(id) || {}).role);
   const post = id => D().community_posts.find(p => p.id === id);
+  const blocks = () => { const d = D(); return d.person_blocks = d.person_blocks || []; };
+  const blocked = id => !!me() && blocks().some(b => b.user_id === me().id && b.blocked_id === id);
+  // a student is first name and initial here, also inside one school
+  const blockName = id => { const u = user(id) || {}, n = String(u.full_name || u.username || '').trim().split(/\s+/); return ['student', 'pending'].includes(u.role) && n[1] ? `${n[0]} ${n[1][0]}.` : n.join(' '); };
   const pAccess = id => { const p = post(id); if (!p) return 0; const a = access(p.community_id); if (a === 3) return 3; if (p.hidden) return p.author_id === (me() || {}).id && a > 0 ? 1 : 0; return a === 2 ? 2 : a === 1 && ['announcement', 'event'].includes(p.kind) ? 1 : 0; };
   const leaders = id => D().community_members.filter(m => m.community_id === id && m.role === 'leader');
   const tooMany = (list, n, text) => { if (list.filter(x => x.author_id === me().id && Date.now() - Date.parse(x.created_at) < 36e5).length >= n) throw new Error(text); };
@@ -113,13 +121,29 @@ const demo = s => {
     clubFeed: (o = {}) => run(() => {
       need();
       const ok = id => { const c = club(id); return !!c && c.status === 'active' && (o.community ? id === o.community : o.post || (c.school_id && c.school_id === schoolOf(me())) || !!member(id, me().id)); };
-      return D().community_posts.filter(p => { const a = access(p.community_id); return ok(p.community_id) && a > 0 && (!o.kinds || o.kinds.includes(p.kind)) && (!o.post || p.id === o.post) && (!o.before || p.created_at < o.before) && (a >= 2 || ['announcement', 'event'].includes(p.kind)) && (!p.hidden || a === 3 || p.author_id === me().id); })
+      return D().community_posts.filter(p => { const a = access(p.community_id); return ok(p.community_id) && a > 0 && (!o.kinds || o.kinds.includes(p.kind)) && (!o.post || p.id === o.post) && (!o.before || p.created_at < o.before) && (a >= 2 || ['announcement', 'event'].includes(p.kind)) && (!p.hidden || a === 3 || p.author_id === me().id)
+        && (a === 3 || (['announcement', 'event'].includes(p.kind) && isStaffUser(p.author_id)) || !blocked(p.author_id)); })
         .sort((x, y) => (o.community ? !!y.pinned - !!x.pinned : 0) || y.created_at.localeCompare(x.created_at)).slice(0, o.limit || 30)
         .map(({ author_id, ...p }) => { const c = club(p.community_id), a = access(c.id), L = D().community_likes.filter(l => l.post_id === p.id);
-          return { ...p, club: c.name, slug: c.slug, author: shown(author_id), author_staff: isStaffUser(author_id), mine: author_id === me().id, likes: L.length, liked: L.some(l => l.user_id === me().id), comments: a >= 2 ? D().community_comments.filter(x => x.post_id === p.id && !x.hidden).length : 0, access: a }; });
+          return { ...p, club: c.name, slug: c.slug, author: shown(author_id), author_staff: isStaffUser(author_id), mine: author_id === me().id, likes: L.length, liked: L.some(l => l.user_id === me().id), comments: a >= 2 ? D().community_comments.filter(x => x.post_id === p.id && !x.hidden && (a === 3 || !blocked(x.author_id))).length : 0, access: a }; });
     }),
-    clubThread: id => run(() => { const a = pAccess(id); return a < 2 ? [] : D().community_comments.filter(x => x.post_id === id && (!x.hidden || a === 3 || x.author_id === me().id)).sort((x, y) => x.created_at.localeCompare(y.created_at))
+    clubThread: id => run(() => { const a = pAccess(id); return a < 2 ? [] : D().community_comments.filter(x => x.post_id === id && (!x.hidden || a === 3 || x.author_id === me().id) && (a === 3 || !blocked(x.author_id))).sort((x, y) => x.created_at.localeCompare(y.created_at))
       .map(x => ({ id: x.id, body: x.body, created_at: x.created_at, hidden: x.hidden, author: shown(x.author_id), author_staff: isStaffUser(x.author_id), mine: x.author_id === me().id })); }),
+    blockAuthor: (type, id) => run(() => {
+      need(); let who, may = 0;
+      if (type === 'community_post') { const p = post(id); who = p && p.author_id; may = pAccess(id); }
+      else if (type === 'community_comment') { const x = D().community_comments.find(c => c.id === id); who = x && x.author_id; may = x ? pAccess(x.post_id) : 0; if (may < 2 || (x.hidden && may < 3)) may = 0; }
+      else if (type === 'post_comment') {
+        const x = (D().post_comments || []).find(c => c.id === id), p = x && D().class_posts.find(c => c.id === x.post_id), k = p && D().classes.find(c => c.id === p.class_id);
+        who = x && x.author_id; may = !k ? 0 : k.owner_id === me().id || staffIn(k.school_id || schoolOf(user(k.owner_id))) ? 3 : D().class_members.some(m => m.class_id === k.id && m.user_id === me().id) ? 2 : 0;
+      } else throw new Error('Nobody can be blocked from here');
+      if (!who || !may) throw new Error('That post no longer exists');
+      if (who === me().id) throw new Error('You cannot block yourself');
+      if (may === 3) throw new Error('You look after this group. Hide what was written or remove the person instead');
+      if (!blocked(who)) blocks().push({ id: uid(), user_id: me().id, blocked_id: who, created_at: nowISO() });
+      return blockName(who); }),
+    myBlocks: () => run(() => { need(); return blocks().filter(b => b.user_id === me().id).sort((x, y) => y.created_at.localeCompare(x.created_at)).map(b => ({ id: b.id, name: blockName(b.blocked_id), since: b.created_at })); }),
+    unblockPerson: id => run(() => { need(); D().person_blocks = blocks().filter(b => !(b.id === id && b.user_id === me().id)); }),
     publicClubPosts: id => run(() => { const c = club(id); return !c || c.status !== 'active' || c.visibility !== 'public' ? [] : D().community_posts.filter(p => p.community_id === id && p.is_public && !p.hidden).sort((x, y) => y.created_at.localeCompare(x.created_at)).slice(0, 20)
       .map(({ id: i, kind, title, body, starts_at, ends_at, place, created_at }) => ({ id: i, kind, title, body, starts_at, ends_at, place, created_at })); }),
     clubPeople: id => run(() => access(id) < 3 ? [] : [...D().community_requests.filter(r => r.community_id === id).map(r => ({ ...r, role: '', asked: true, since: r.created_at })), ...D().community_members.filter(m => m.community_id === id).map(m => ({ ...m, asked: false, since: m.joined_at }))]
@@ -152,7 +176,7 @@ const demo = s => {
       if (a < 3 && ['announcement', 'event'].includes(f.kind)) throw new Error('Only the club\'s leaders can post announcements and events');
       tooMany(D().community_posts, 20, 'You have posted many times in the last hour. Please wait a little.');
       const x = { id: uid(), community_id: c.id, author_id: me().id, ...f, is_public: a === 3 && f.is_public, pinned: a === 3 && !!p.pinned, locked: false, hidden: false, created_at: nowISO(), edited_at: null }; D().community_posts.push(x);
-      if (['announcement', 'event'].includes(f.kind)) D().community_members.filter(m => m.community_id === c.id && m.user_id !== me().id).forEach(m => notify(m.user_id, 'community.' + f.kind, `${c.name}: ${f.title || f.kind}`, f.body.replace(/\s+/g, ' ').slice(0, 1000), `#community/${c.slug}/${x.id}`));
+      if (['announcement', 'event'].includes(f.kind)) D().community_members.filter(m => m.community_id === c.id && m.user_id !== me().id && (isStaffUser(me().id) || !blocks().some(b => b.user_id === m.user_id && b.blocked_id === me().id))).forEach(m => notify(m.user_id, 'community.' + f.kind, `${c.name}: ${f.title || f.kind}`, f.body.replace(/\s+/g, ' ').slice(0, 1000), `#community/${c.slug}/${x.id}`));
       return x.id; }),
     setClubPost: (id, f) => run(() => { const x = post(id); if (!x || access(x.community_id) < 3) throw new Error('You cannot change this'); ['pinned', 'locked', 'is_public'].forEach(k => { if (k in f && !(k === 'is_public' && !['announcement', 'event'].includes(x.kind))) x[k] = !!f[k]; }); }),
     deleteClubPost: id => run(() => { const x = post(id); if (!x || !me() || (x.author_id !== me().id && access(x.community_id) < 3)) throw new Error('You cannot change this'); const d = D(); d.community_posts = d.community_posts.filter(p => p.id !== id); d.community_comments = d.community_comments.filter(p => p.post_id !== id); d.community_likes = d.community_likes.filter(p => p.post_id !== id); }),
@@ -161,7 +185,7 @@ const demo = s => {
       if (a < 2 || p.hidden) throw new Error('Join the club to reply'); if (p.locked && a < 3) throw new Error('Replies are closed on this post');
       tooMany(D().community_comments, 60, 'You have commented many times in the last hour. Please wait a little.');
       D().community_comments.push({ id: uid(), post_id: id, author_id: u.id, body: b.slice(0, 2000), hidden: false, created_at: nowISO() });
-      if (p.author_id !== u.id) { const c = club(p.community_id); notify(p.author_id, 'community.comment', 'New reply in ' + c.name, b.slice(0, 140), `#community/${c.slug}/${id}`); } }),
+      if (p.author_id !== u.id && !blocks().some(b => b.user_id === p.author_id && b.blocked_id === u.id)) { const c = club(p.community_id); notify(p.author_id, 'community.comment', 'New reply in ' + c.name, b.slice(0, 140), `#community/${c.slug}/${id}`); } }),
     deleteClubComment: id => run(() => { const x = D().community_comments.find(y => y.id === id); if (!x || !me() || (x.author_id !== me().id && pAccess(x.post_id) < 3)) throw new Error('You cannot change this'); D().community_comments = D().community_comments.filter(y => y.id !== id); }),
     moderateClub: (type, id, hidden, reason = '') => run(() => { const x = type === 'community_comment' ? D().community_comments.find(y => y.id === id) : post(id), p = x && (type === 'community_comment' ? post(x.post_id) : x);
       if (!p || access(p.community_id) < 3) throw new Error('Only the club\'s leaders and the school\'s teachers can do this'); x.hidden = !!hidden; const c = club(p.community_id);

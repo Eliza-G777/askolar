@@ -144,6 +144,20 @@ async function panel(grid) {
     if (k) k.onclick = async () => { k.disabled = true; try { await store().cancelAccountDeletion(); ui.toast('Request taken back'); await draw(); } catch (x) { ui.toast(ui.err(x), 'bad'); k.disabled = false; } };
   };
   await draw();
+  await blockedPeople(card);
+}
+
+/* The people I blocked, with a way back. Nothing is shown when there is nobody. */
+async function blockedPeople(card) {
+  if (typeof store().myBlocks !== 'function') return;
+  let rows; try { rows = await store().myBlocks(); } catch (x) { return; }   // a database without blocking yet
+  if (!rows.length || !card.isConnected) return;
+  const box = document.createElement('div'); box.className = 'pdblocks'; card.querySelector('.pdbody').after(box);
+  const draw = () => {
+    box.innerHTML = rows.length ? `<h4>People you blocked</h4><p class="note">You do not see what they write in clubs and under class posts.</p><ul class="plainlist">${rows.map(r => `<li class="row" style="justify-content:space-between;align-items:center;min-height:44px"><b data-noi18n>${E(r.name)}</b><button type="button" class="btn ghost sm" data-unblock="${E(r.id)}" aria-label="Unblock ${E(r.name)}">Unblock</button></li>`).join('')}</ul>` : '';
+    box.querySelectorAll('[data-unblock]').forEach(b => b.onclick = async () => { b.disabled = true; try { await store().unblockPerson(b.dataset.unblock); rows = rows.filter(r => r.id !== b.dataset.unblock); ui.toast('Unblocked'); draw(); } catch (x) { ui.toast(ui.err(x), 'bad'); b.disabled = false; } });
+  };
+  draw();
 }
 
 /* ---------- the Askolar team's list ---------- */

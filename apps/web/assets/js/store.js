@@ -300,7 +300,7 @@ function demoStore() {
       need(); const cls = db.classes.find(c => c.id === id); if (!cls || !(teaches(id) || db.class_members.some(m => m.class_id === id && m.user_id === me.id))) throw new Error('Class not found');
       const people = db.class_members.filter(m => m.class_id === id).map(m => { const u = db.users.find(x => x.id === m.user_id) || {}; return { user_id: m.user_id, full_name: u.full_name, username: teaches(id) ? u.username : '', grade: u.grade, role: m.role, joined_at: m.joined_at }; });
       const posts = db.class_posts.filter(p => p.class_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at));
-      const ids = new Set(posts.map(p => p.id)), comments = db.post_comments.filter(c => ids.has(c.post_id)).sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const ids = new Set(posts.map(p => p.id)), mine = (db.person_blocks || []).filter(b => b.user_id === me.id).map(b => b.blocked_id), comments = db.post_comments.filter(c => ids.has(c.post_id) && (teaches(id) || !mine.includes(c.author_id))).sort((a, b) => a.created_at.localeCompare(b.created_at));
       return { cls, people, posts, comments, likes: (db.post_likes || []).filter(l => ids.has(l.post_id)), authors: Object.fromEntries(db.users.map(u => [u.id, u.full_name])) };
     }),
     likePost: (postId, on) => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval'); db.post_likes = (db.post_likes || []).filter(l => !(l.post_id === postId && l.user_id === me.id)); if (on) db.post_likes.push({ post_id: postId, user_id: me.id, created_at: nowISO() }); save(); }),

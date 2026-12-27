@@ -418,3 +418,4 @@ STEM.AM_PATTERNS.push([/^(\d+) of (\d+) students$/, 'ከ$2 ተማሪዎች $1'],
   [/^(\d+) assignments past their date and not handed in$/, 'ቀናቸው ያለፈ $1 የቤት ሥራዎች አልገቡም'], [/^Marks falling: the last 3 average (\d+)%, earlier ones (\d+)%$/, 'ውጤት እየወረደ ነው፦ የመጨረሻዎቹ 3 አማካይ $1%፣ የቀደሙት $2%']);
 })();
 STEM.AM_PATTERNS.push([/^Read by (\d+) of (\d+) students$/, 'ከ$2 ተማሪዎች $1 አንብበዋል'], [/^Read by (\d+) of (\d+) families$/, 'ከ$2 ቤተሰቦች $1 አንብበዋል']);
+Object.assign(STEM.i18n.dict, {"Block this person": "ይህን ሰው አግድ", "You can also stop seeing what this person writes in clubs and under class posts. They are not told.": "ይህ ሰው በክበቦችና በክፍል ጽሑፎች ሥር የሚጽፈውን አለማየትም ይችላሉ። ለሰውየው አይነገረውም።", "Blocked. You can undo this in Account settings.": "ታግዷል። በመለያ ቅንብሮች ውስጥ መመለስ ይችላሉ።", "People you blocked": "ያገዷቸው ሰዎች", "You do not see what they write in clubs and under class posts.": "በክበቦችና በክፍል ጽሑፎች ሥር የሚጽፉትን አያዩም።", "Unblock": "እገዳ አንሳ", "Unblocked": "እገዳው ተነስቷል"});
