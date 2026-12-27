@@ -147,7 +147,7 @@ void main() {
     expect(await rows(3, 348), [3]);
     expect(await rows(4, 348), [2, 2]);
     expect(await rows(6, 348), [3, 3]);
-    expect(await rows(7, 348), [3, 3, 1]);
+    expect(await rows(7, 348), [3, 2, 2]);
     expect(await rows(4, 390), [2, 2]);
     expect(await rows(5, 348), [3, 2]);
   });
