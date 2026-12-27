@@ -667,6 +667,7 @@ class SitePage extends StatefulWidget {
 
 class _SitePageState extends State<SitePage> {
   final _back = SiteBack();
+  bool _bigNote = true;
 
   /// "Open on my computer": a note in the person's own notifications that opens this page on a computer (no email, nothing leaves Askolar).
   Future<void> _sendToComputer() async {
@@ -707,7 +708,20 @@ class _SitePageState extends State<SitePage> {
                 IconButton(key: const Key('send-to-computer'), tooltip: widget.state.t('sendToComputer'), icon: const Icon(Icons.computer_outlined), onPressed: _sendToComputer),
             ],
           ),
-          body: SafeArea(child: widget.builder(widget.url, widget.state, _back)),
+          body: SafeArea(child: Column(children: [
+            if (_bigNote && wantsBigScreen(widget.url) && MediaQuery.sizeOf(context).shortestSide < 600) Material(
+              key: const Key('big-note'),
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
+                child: Row(children: [
+                  Expanded(child: Text(widget.state.t('bigNote'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSecondaryContainer))),
+                  IconButton(key: const Key('big-note-close'), tooltip: widget.state.t('close'), icon: const Icon(Icons.close, size: 20), onPressed: () => setState(() => _bigNote = false)),
+                ]),
+              ),
+            ),
+            Expanded(child: widget.builder(widget.url, widget.state, _back)),
+          ])),
         ),
       );
 }

@@ -128,3 +128,7 @@ class RouteTable {
     return AppLink(route: route);
   }
 }
+
+/// Pages made for a keyboard and a wide screen (docs/device-split.md): building exams, courses and videos, school setup, admin tables.
+final _big = RegExp(r'^(?:edit-|course-edit-|course-report-|results-|admin$|setup$|ai$|books/desk$|my/admin|my/tutors/studio|my/school/(?:site|setup|terms|sections|timetable|branding))');
+bool wantsBigScreen(String url) => _big.hasMatch(Uri.tryParse(url)?.fragment ?? '');

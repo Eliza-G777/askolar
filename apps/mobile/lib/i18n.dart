@@ -495,6 +495,8 @@ const Map<String, Map<Lang, String>> _t = {
   'scheduleNone': {Lang.en: 'No lectures planned. Plan them on the website.', Lang.am: 'የታቀደ ትምህርት የለም። በድር ጣቢያው ያቅዱ።', Lang.om: 'Barnoonni karoorfame hin jiru. Marsariitii irratti karoorsi.'},
   'scheduleLoadError': {Lang.en: 'Your schedule could not be read. Check your connection.', Lang.am: 'ሰሌዳዎን ማንበብ አልተቻለም። ግንኙነትዎን ያረጋግጡ።', Lang.om: 'Sagantaan kee dubbifamuu hin dandeenye. Walqunnamtii kee mirkaneessi.'},
   'scheduleOnWeb': {Lang.en: 'Plan and edit lectures on the website', Lang.am: 'ትምህርቶችን በድር ጣቢያው ያቅዱና ያርሙ', Lang.om: 'Barnoota marsariitii irratti karoorsii gulaali'},
+  'bigNote': {Lang.en: 'This page is easier on a tablet or a computer. The computer button above sends it there.', Lang.am: 'ይህ ገጽ በታብሌት ወይም በኮምፒውተር ይቀላል። ከላይ ያለው የኮምፒውተር ቁልፍ ወደዚያ ይልከዋል።', Lang.om: 'Fuulli kun taableetii yookaan kompiitara irratti salphaa dha. Qabduun kompiitaraa gubbaa jiru achitti erga.'},
+  'close': {Lang.en: 'Close', Lang.am: 'ዝጋ', Lang.om: 'Cufi'},
   'courses': {Lang.en: 'Courses', Lang.am: 'ኮርሶች', Lang.om: 'Koorsiiwwan'},
   'noCourses': {Lang.en: 'No courses yet.', Lang.am: 'እስካሁን ኮርስ የለም።', Lang.om: 'Amma koorsiin hin jiru.'},
   'noLessons': {Lang.en: 'This course has no lessons you can open yet.', Lang.am: 'በዚህ ኮርስ ሊከፍቱት የሚችሉት ትምህርት እስካሁን የለም።', Lang.om: 'Koorsii kana keessatti barnoonni banuu dandeessu amma hin jiru.'},
