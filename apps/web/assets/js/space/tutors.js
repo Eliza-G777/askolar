@@ -272,7 +272,7 @@ add('profile', async el => {
   // the links on the page, with YouTube's own titles for those without one
   const videos = async () => { const rows = f.tube.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = /https?:\/\/\S+/.exec(s), id = m && STEM.youtube.video(m[0]); if (!id) throw new Error('This is not a YouTube video link: ' + s.slice(0, 80)); return { id, title: s.slice(0, m.index).replace(/[\s|:–-]+$/, '') }; }).filter((v, i, a) => a.findIndex(x => x.id === v.id) === i);
     if (rows.length > 6) throw new Error('Choose at most 6 videos for your page'); const no = rows.filter(v => !v.title); if (no.length) { const got = await safe(() => store().videoInfo(no.map(v => v.id)), { videos: [] }); no.forEach(v => { v.title = (got.videos.find(x => x.id === v.id) || {}).title || ''; }); } return rows; };
-  const preview = () => { el.querySelector('.tpp').innerHTML = photo({ photo: pic, color: f.color.value, full_name: me().full_name }); f.querySelector('.areasf').hidden = !f.in_person.checked;
+  const preview = () => { el.querySelector('.tpp').innerHTML = photo({ photo: pic, color: f.color.value, full_name: me().full_name }); f.querySelector('.areasf').hidden = !f.in_person.checked; f.querySelector('.rmp').hidden = !pic;
     el.querySelector('.tprev').innerHTML = card({ ...fields(), full_name: me().full_name, verified: s === 'approved' }, false); };
   f.oninput = preview; preview();
   f.querySelector('.fphoto').onchange = async e => { try { pic = await readImage(e.target.files[0]); preview(); } catch (er) { ui.toast(ui.err(er), 'bad'); } e.target.value = ''; };

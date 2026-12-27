@@ -47,13 +47,13 @@ async def main():
         side = await pg.evaluate("()=>[...document.querySelectorAll('fieldset.choice .opt')].every(o=>{const r=o.querySelector('input').getBoundingClientRect(),t=o.querySelector('b').getBoundingClientRect(),s=o.querySelector('small').getBoundingClientRect();return r.width<=24&&r.right<=t.left&&s.top>=t.bottom-2})")
         check(side, 'sign-up: each choice has its radio beside the title, and the line under it'); await pg.close()
         # links that depend on who is logged in: none may end at "Not available"
-        for who, h, want in [('demo.bekele', 'my/academy/assignments', 'my/academy/marking'), ('demo.hiwot', 'profile', 'my/home/settings')]:
+        for who, h, want in [('demo.bekele', 'my/academy/assignments', 'my/academy/marking'), ('demo.hiwot', 'profile', 'my/home/settings'), ('demo.almaz', 'my/school/attendance', 'my/academy/attendance'), ('demo.liya', 'my/school/people', 'my/school/people')]:
             pg = await b.new_page(); await pg.goto(B + '#login'); await pg.wait_for_selector('form.login [name=u]')
             await pg.fill('form.login [name=u]', who); await pg.fill('form.login [name=p]', 'demo1234'); await pg.press('form.login [name=p]', 'Enter'); await pg.wait_for_function('()=>STEM.state.user')
             await pg.evaluate('h=>{location.hash=h}', h); await pg.wait_for_timeout(900)
             check(await pg.evaluate('location.hash') == '#' + want, f'{who}: #{h} opens #{want}')
             await pg.evaluate("location.hash='my/community'"); await pg.wait_for_timeout(900)
-            check((await pg.locator('#dyn a[href="#write"]').count() > 0) == (who == 'demo.bekele'), f'{who}: "Write a story" only for those who can')
+            check((await pg.locator('#dyn a[href="#write"]').count() > 0) == (who != 'demo.hiwot'), f'{who}: "Write a story" only for those who can')
             await pg.close()
         # a half-remembered dashboard address, as a parent
         pg = await b.new_page(); await pg.goto(B + '#login'); await pg.wait_for_selector('form.login [name=u]')

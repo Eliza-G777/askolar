@@ -33,7 +33,9 @@ STEM.pages.push({
     if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Askolar is switched off at the moment.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     const item = STEM.shell.groupsFor(A).flatMap(g => g.items).find(i => i.key === sec) || ((A.extra || []).includes(sec) ? { key: sec } : null);
     const f = P[app][sec];
-    if (!f || (app !== 'admin' && !item && sec !== 'overview')) { el.innerHTML = D.head('Not available', 'This page is not in ' + E(A.name) + ', or your account cannot open it.') + D.empty('', `<a class="btn" href="#my/${app}">Back to ${E(A.name)}</a>`); return; }
+    if (!f || (app !== 'admin' && !item && sec !== 'overview')) {
+      if (item && item.href && item.href !== '#my/' + parts.join('/')) { location.replace(item.href); return; }   // in this menu, kept at another address: #my/school/attendance
+      el.innerHTML = D.head('Not available', 'This page is not in ' + E(A.name) + ', or your account cannot open it.') + D.empty('', `<a class="btn" href="#my/${app}">Back to ${E(A.name)}</a>`); return; }
     await f(el, u, parts.slice(2));
   }
 });
