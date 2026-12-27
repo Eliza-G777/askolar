@@ -1,0 +1,141 @@
+# Makes the phone app for the stores. Started by hand only: GitHub, Actions, "Mobile release", Run workflow. See docs/mobile-release.md.
+# It signs with keys kept in this repository's secrets, never in the code. With a key missing, that half stops and says which one.
+#   Android: a signed bundle to download from the run and upload to Google Play yourself.
+#   iPhone:  a signed build sent to App Store Connect, where it appears under TestFlight. Nothing goes to the public store by itself.
+name: Mobile release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version people see, for example 1.0.0'
+        required: true
+      android:
+        description: 'Android (Google Play bundle)'
+        type: boolean
+        default: true
+      iphone:
+        description: 'iPhone (send to TestFlight)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  CI: 'true'
+  VERSION: ${{ inputs.version }}
+  BUILD: ${{ github.run_number }}
+
+# Named, so that a failure before a "|" also fails the step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tests:
+    name: Analysis and tests first
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: The version is three numbers
+        run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Write the version as three numbers, for example 1.0.0"; exit 1; }'
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - working-directory: apps/mobile
+        run: flutter pub get && flutter analyze && flutter test
+
+  android:
+    name: Android bundle for Google Play
+    if: ${{ inputs.android }}
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: The signing key is here
+        run: |
+          for k in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do [ -n "${!k}" ] || missing="$missing $k"; done
+          [ -z "$missing" ] || { echo "::error title=Signing key missing::Not set in the repository secrets:$missing. See docs/mobile-release.md, part 2."; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - name: Build and sign
+        working-directory: apps/mobile
+        run: |
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/play.keystore"
+          python3 - <<'PY'
+          import os
+          esc = lambda v: v.replace('\\', '\\\\')
+          e = os.environ
+          with open('android/key.properties', 'w') as f:
+              f.write(f"storeFile={e['RUNNER_TEMP']}/play.keystore\nstorePassword={esc(e['STORE_PASSWORD'])}\nkeyAlias={esc(e['KEY_ALIAS'])}\nkeyPassword={esc(e['KEY_PASSWORD'])}\n")
+          PY
+          flutter pub get
+          flutter build appbundle --release --build-name="$VERSION" --build-number="$BUILD"
+          jarsigner -verify build/app/outputs/bundle/release/app-release.aab | grep 'jar verified' > /dev/null || { echo "::error::the bundle is not signed"; exit 1; }
+          echo "::notice title=Key fingerprint (for ANDROID_CERT_SHA256)::$(keytool -list -v -keystore "$RUNNER_TEMP/play.keystore" -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD | grep 'SHA256:' | head -1 | sed 's/.*SHA256: //')"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.keystore" apps/mobile/android/key.properties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: askolar-android-${{ github.run_number }}
+          path: apps/mobile/build/app/outputs/bundle/release/app-release.aab
+
+  iphone:
+    name: iPhone build to TestFlight
+    if: ${{ inputs.iphone }}
+    needs: tests
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+      KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+    steps:
+      - name: The Apple keys are here
+        run: |
+          missing=""
+          [ -n "$TEAM" ] || missing="$missing APPLE_TEAM_ID"; [ -n "$KEY_ID" ] || missing="$missing APPSTORE_KEY_ID"
+          [ -n "$ISSUER" ] || missing="$missing APPSTORE_ISSUER_ID"; [ -n "$KEY_P8" ] || missing="$missing APPSTORE_KEY_P8"
+          [ -z "$missing" ] || { echo "::error title=Apple keys missing::Not set in the repository secrets:$missing. See docs/mobile-release.md, part 3."; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build, sign and send
+        working-directory: apps/mobile
+        run: |
+          echo "::notice title=Built with::$(xcodebuild -version | tr '\n' ' ')"
+          key="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"; printf '%s\n' "$KEY_P8" > "$key"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          flutter pub get
+          flutter build ios --release --no-codesign --config-only --build-name="$VERSION" --build-number="$BUILD"
+          xcodebuild archive -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Askolar.xcarchive" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic "${auth[@]}" | tail -40
+          python3 - "$RUNNER_TEMP/export.plist" <<'PY'
+          import os, plistlib, sys
+          plistlib.dump({'method': 'app-store-connect', 'destination': 'upload', 'signingStyle': 'automatic', 'teamID': os.environ['TEAM'], 'uploadSymbols': True}, open(sys.argv[1], 'wb'))
+          PY
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Askolar.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${auth[@]}" | tail -40
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
