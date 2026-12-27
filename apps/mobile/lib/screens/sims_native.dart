@@ -249,7 +249,7 @@ class _ProjectilePageState extends State<ProjectilePage> with SingleTickerProvid
         Row(children: [
           Expanded(child: FilledButton.icon(onPressed: _flying ? null : _fire, icon: const Icon(Icons.rocket_launch_outlined), label: Text(_s.t('simFire')))),
           const SizedBox(width: 10),
-          OutlinedButton.icon(onPressed: _shots.isEmpty ? null : () => setState(() { _shots.clear(); _t = 0; _flying = false; }), icon: const Icon(Icons.delete_outline), label: Text(_s.t('simClear'))),
+          Expanded(child: OutlinedButton.icon(onPressed: _shots.isEmpty ? null : () => setState(() { _shots.clear(); _t = 0; _flying = false; }), icon: const Icon(Icons.delete_outline), label: Text(_s.t('simClear')))),
         ]),
         if (_shots.isNotEmpty) ...[
           const SizedBox(height: 14),

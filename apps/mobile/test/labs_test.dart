@@ -2,10 +2,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:askolar_mobile/i18n.dart';
 import 'package:askolar_mobile/lab_pack.dart';
 import 'package:askolar_mobile/models.dart';
 import 'package:askolar_mobile/screens/lab_page.dart';
 import 'package:askolar_mobile/screens/labs.dart';
+import 'package:askolar_mobile/screens/sims_native.dart' show LabGuide;
 import 'package:askolar_mobile/services.dart';
 import 'package:askolar_mobile/sims.dart';
 import 'package:askolar_mobile/state.dart';
@@ -130,6 +132,34 @@ void main() {
         expect(t.takeException(), isNull, reason: '$size x$letters');
       }
     });
+  });
+
+  // The lab of the day changes with the date, so the layout test meets these one at a time: here is every one of them.
+  testWidgets('each lab written for the app fits a small phone with large text', (t) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final s = await makeState();
+    const ids = ['pendulum-energy', 'projectile-motion', 'ohms-law', 'forces-motion', 'unit-circle', 'dice-probability', 'ph-scale', 'graph-transformer', 'predator-prey', 'titration-lab', 'balance-equations'];
+    final bad = <String>[];
+    for (final lang in Lang.values) {
+      s.lang = lang;
+      for (final id in ids) {
+        await t.pumpWidget(MaterialApp(
+          key: UniqueKey(),
+          builder: (c, child) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3)), child: child!),
+          home: Builder(builder: (c) => GestureDetector(onTap: () => openLab(c, s, id, id, null), child: const Text('open'))),
+        ));
+        await t.tap(find.text('open'));
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 600));
+        expect(find.byType(LabGuide), findsOneWidget, reason: id);
+        final e = t.takeException();
+        if (e != null) bad.add('$id in ${lang.name}: ${'$e'.split('\n').first}');
+      }
+    }
+    await t.pumpWidget(const SizedBox());
+    expect(bad, isEmpty);
   });
 
   test('every lab has a title, a description and a grade in the three languages', () {
