@@ -42,6 +42,8 @@ class KeepShared implements ShareTool {
   Future<void> share(String text, {String? subject, Rect? origin}) async {}
   @override
   Future<void> shareFile(String path, {required String type, Rect? origin}) async => files.add('${path.split('/').last} $type ${await File(path).readAsString()}');
+  @override
+  Future<void> shareText(String text, {required String name, required String type, Rect? origin}) async => files.add('$name $type $text');
 }
 
 /// What did not happen. The test goes on to the next step all the same, so one run on GitHub shows everything that is wrong.
