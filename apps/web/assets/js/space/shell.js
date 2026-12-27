@@ -371,6 +371,8 @@ STEM.shell.title = title => { if (/^(Good (morning|afternoon|evening)|Welcome|He
 STEM.shell.lastApp = () => lastApp;
 document.addEventListener('click', e => {
   if (!e.target.closest('.pswrap')) { const p = document.querySelector('.ppanel'); if (p) { p.remove(); const b = document.querySelector('.pswitch'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+}, true);   // before the other menus' own clicks
+document.addEventListener('click', e => {
   if (document.body.classList.contains('sideopen') && !e.target.closest('#appSide,.sidebtn')) closeSide();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSide(); const p = document.querySelector('.ppanel'); if (p) p.remove(); } });

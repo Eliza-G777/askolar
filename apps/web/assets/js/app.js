@@ -87,8 +87,9 @@ function wireAccount() {
   panel.querySelector('.acctout').onclick = async () => { set(false); await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
   panel.onkeydown = e => { if (e.key === 'Escape') { set(false); b.focus(); } };
 }
-document.addEventListener('click', e => { if (!e.target.closest('.acctmenu') && STEM.closeAccount) STEM.closeAccount(); });
+document.addEventListener('click', e => { if (!e.target.closest('.acctmenu') && STEM.closeAccount) STEM.closeAccount(); }, true);   // first, so a menu that keeps its click to itself closes this one too
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && STEM.closeAccount) STEM.closeAccount(); });
+addEventListener('hashchange', () => { if (STEM.closeAccount) STEM.closeAccount(); });
 
 /* ---------- Simulations drop-down ---------- */
 function wireDropdown() {

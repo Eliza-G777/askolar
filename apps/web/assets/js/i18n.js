@@ -113,7 +113,11 @@ const langMenu = btn => {
   if (innerWidth > 760) { const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6 + window.scrollY) + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px'; }
   m.querySelector('[aria-pressed=true]').focus();
 };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.querySelector('.langmenu'); if (m) m.remove(); } });
+const langShut = () => { const m = document.querySelector('.langmenu'); if (m) m.remove(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') langShut(); });
+addEventListener('hashchange', langShut);
+// before the other menus' own clicks, which keep the click to themselves
+document.addEventListener('click', e => { if (!e.target.closest('.langmenu,.langbtn')) langShut(); }, true);
 
 /* ---------- Day / night mode ---------- */
 let theme = 'auto';
