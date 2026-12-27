@@ -17,7 +17,7 @@ const summarise = (people, progress, attempts, certs) => {
 /* ---------- Teacher home ---------- */
 STEM.renderStaffHome = async el => {
   const me = STEM.state.user;
-  el.innerHTML = ui.band(`Hello, ${E(me.full_name || me.username)}`, me.role === 'admin' ? 'Admin overview of the whole school.' : me.role === 'educator' ? 'Your own classes and the students who joined them.' : 'Your class overview.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+  el.innerHTML = ui.band(`Hello, ${E(me.full_name || me.username)}`, me.role === 'admin' ? (me.school_id ? 'Overview of the whole school.' : 'Overview of all schools on Askolar.') : me.role === 'educator' ? 'Your own classes and the students who joined them.' : 'Your class overview.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
   const [people, progress, attempts, certs, exams] = await loadAll();
   const S = summarise(people, progress, attempts, certs), week = Date.now() - 7 * 864e5;
   const active = S.filter(s => s.last && new Date(s.last).getTime() > week).length;
@@ -26,7 +26,7 @@ STEM.renderStaffHome = async el => {
   const labTotal = STEM.state.labs.filter(l => l.published).length;
   const perLab = STEM.state.labs.filter(l => l.published).map(l => ({ l, n: progress.filter(p => p.lab_id === l.id).length, c: progress.filter(p => p.lab_id === l.id && p.completed).length })).sort((a, b) => b.n - a.n);
   const waiting = ui.isAdmin() ? people.filter(p => p.role === 'pending').length : 0;
-  el.querySelector('.band:last-child .wrap').innerHTML = `${waiting ? `<a class="out approvenote" href="#admin" onclick="sessionStorage.setItem('dscAdminTab','users')">⏳ <b>${waiting} teacher${waiting > 1 ? 's are' : ' is'} waiting for your approval.</b> Open Admin → Users to approve.</a>` : ''}
+  el.querySelector('.band:last-child .wrap').innerHTML = `${waiting ? `<a class="out approvenote" href="#my/admin/users">⏳ <b>${waiting} teacher${waiting > 1 ? 's are' : ' is'} waiting for your approval.</b> Open the accounts to approve.</a>` : ''}
     <div class="stats four"><div class="stat"><small>Students</small><b>${S.length}</b></div><div class="stat"><small>Active this week</small><b>${active}</b></div><div class="stat"><small>Exams published</small><b>${exams.filter(e => e.published).length}</b></div><div class="stat"><small>Certificates earned</small><b>${certs.length}</b></div></div>
     <div class="row"><a class="btn y" href="#students">Students and progress</a><a class="btn" href="#exams">Exam builder</a><a class="btn ghost" href="#edit-new">+ New exam</a>${ui.isAdmin() ? '<a class="btn ghost" href="#admin">Admin settings</a>' : '<a class="btn ghost" href="#admin">Notices</a>'}</div>
     <div class="grid2 top">

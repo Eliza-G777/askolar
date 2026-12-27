@@ -355,7 +355,8 @@ STEM.shell.apply = r => {
   setHH();
   return ctx;
 };
-STEM.shell.title = title => { if (current) document.getElementById('crumbs').innerHTML = crumbsHTML(current, title); };
+STEM.shell.title = title => { if (/^(Good (morning|afternoon|evening)|Welcome|Hello),/.test(title)) title = '';   // a greeting is not the name of a page
+  if (current) document.getElementById('crumbs').innerHTML = crumbsHTML(current, title); };
 STEM.shell.lastApp = () => lastApp;
 document.addEventListener('click', e => {
   if (!e.target.closest('.pswrap')) { const p = document.querySelector('.ppanel'); if (p) { p.remove(); const b = document.querySelector('.pswitch'); if (b) b.setAttribute('aria-expanded', 'false'); } }

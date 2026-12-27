@@ -309,7 +309,7 @@ const P = [
   [new RegExp('^' + e + ', Grade (\\d+): student textbook$'), a + '፣ $1ኛ ክፍል፦ የተማሪ መጽሐፍ', o + ', kutaa $1: kitaaba barataa'],
   [new RegExp('^' + e + ', Grade (\\d+): student textbook \\(new curriculum, PDF page\\)$'), a + '፣ $1ኛ ክፍል፦ የተማሪ መጽሐፍ (አዲስ ሥርዓተ ትምህርት፣ PDF)', o + ', kutaa $1: kitaaba barataa (sirna barnootaa haaraa, PDF)'],
   [new RegExp('^' + e + ': teacher guides, Grades (\\d+) to (\\d+)$'), a + '፦ የመምህር መምሪያዎች፣ ከ$1ኛ እስከ $2ኛ ክፍል', o + ': qajeelcha barsiisaa, kutaa $1 hanga $2']));
-P.push([/^Every Grade (\d+) textbook, all subjects$/, 'ሁሉም የ$1ኛ ክፍል መማሪያ መጻሕፍት፣ በሁሉም ትምህርቶች', 'Kitaabilee kutaa $1 hunda, gosa barnootaa hunda'], [/^(\d+) templates?$/, '$1 አብነቶች', 'Qajojii $1']);
+P.push([/^(\d+) steps?$/, '$1 እርምጃ', 'Tarkaanfii $1'], [/^(\d+) steps? on your journey$/, 'በጉዞዎ ላይ $1 እርምጃ', 'Imala kee irratti tarkaanfii $1'], [/^Every Grade (\d+) textbook, all subjects$/, 'ሁሉም የ$1ኛ ክፍል መማሪያ መጻሕፍት፣ በሁሉም ትምህርቶች', 'Kitaabilee kutaa $1 hunda, gosa barnootaa hunda'], [/^(\d+) templates?$/, '$1 አብነቶች', 'Qajojii $1']);
 const has = {};
 STEM.siteWords = l => {   // once for each language, after its own list
   const i = ['am', 'om'].indexOf(l); if (i < 0 || has[l]) return; has[l] = true;

@@ -88,7 +88,7 @@ const studentHome = async (el, u) => {
         : D.empty('Nothing is due. Well done!', '')}</section></div>
     <aside class="hrail">
       <section class="hcard hme">${ring(pct(done, labs.length), pct(done, labs.length) + '%', 104)}<b>Your progress</b><small>${done} of ${labs.length} labs finished${J.certs.length ? ` · ${J.certs.length} certificate${J.certs.length === 1 ? '' : 's'}` : ''}</small><a class="linkbtn" href="#my/home/journey">See your Journey →</a></section>
-      <section class="hcard"><div class="hsh"><h3>This week</h3><small>${per.reduce((a, b) => a + b, 0)} steps</small></div>
+      <section class="hcard"><div class="hsh"><h3>This week</h3><small>${(n => `${n} step${n === 1 ? '' : 's'}`)(per.reduce((a, b) => a + b, 0))}</small></div>
         <div class="hbars" role="img" aria-label="Steps per day this week: ${per.join(', ')}">${per.map((n, i) => `<span><i style="height:${Math.max(6, 100 * n / top)}%" class="${i === 6 ? 'today' : ''}" title="${n} on ${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'long' })}"></i><small>${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'narrow' })}</small></span>`).join('')}</div></section>
       <section class="hcard"><div class="hsh"><h3>Compete</h3><a href="#my/challenges/competitions">All →</a></div>
         ${open.length ? `<ul class="hmini">${open.slice(0, 4).map(c => `<li><span class="hmi" style="--pc:${E(c.color)}">${ico('trophy')}</span><span><b>${E(c.title)}</b><small>${E(c.subject || 'Any subject')}</small></span><a class="btn ghost sm" href="#competition/${E(c.id)}">${c.mine ? 'Open' : 'Join'}</a></li>`).join('')}</ul>` : '<p class="note">No competition is open right now.</p>'}</section>
@@ -135,8 +135,12 @@ const nextAction = async (el, u) => {
       : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Askolar team can check it.', '#my/tutors/profile', 'Open my profile'] : ['Build a course', 'Weekly online lectures that families can ask to join.', '#my/tutors/courses', 'My courses']; }
   else if (u.role === 'parent') { const f = await safe(() => store().myFamily(), { children: [] }), kids = (f && f.children) || [];
     a = kids.length ? ['See how your children are doing', `${kids.length} linked child${kids.length === 1 ? '' : 'ren'}`, '#my/family', 'My children'] : ['Link your child', 'Use the family code your child makes in My family.', '#my/family/link', 'Link a child']; }
-  else { const list = await safe(() => store().listTutorProfiles(), []), w = list.filter(t => t.status === 'submitted').length;
-    a = w ? [`${w} tutor profile${w === 1 ? '' : 's'} to check`, 'Check the ID and a reference, then list them.', '#my/admin/tutors', 'Check them'] : ['Everything is checked', 'Nothing is waiting for the Askolar team.', '#my/admin', 'Open administration']; }
+  else { const st = await safe(() => store().platformStats(), {}), w = +st.tutors_waiting || 0, rep = +st.reports_open || 0, sc = +st.school_requests || 0, acc = +st.pending || 0;   // the same numbers as "Needs attention" in Administration
+    a = rep ? [`${rep} open report${rep === 1 ? '' : 's'}`, 'Someone reported a post or a person. Look at it first.', '#my/admin/reports', 'Open the reports']
+      : w ? [`${w} tutor profile${w === 1 ? '' : 's'} to check`, 'Check the ID and a reference, then list them.', '#my/admin/tutors', 'Check them']
+      : sc ? [`${sc} school${sc === 1 ? '' : 's'} asked to join`, 'Contact the school, then create it.', '#my/admin/schools', 'See the schools']
+      : acc ? [`${acc} account${acc === 1 ? '' : 's'} waiting for approval`, 'Check who they are, then approve them.', '#my/admin/users', 'Open the accounts']
+      : ['Everything is checked', 'Nothing is waiting for the Askolar team.', '#my/admin', 'Open administration']; }
   const box = document.createElement('section'); box.className = 'nexta'; box.innerHTML = `<div><small>Next</small><b>${E(a[0])}</b><span>${E(a[1])}</span></div><a class="btn y" href="${E(a[2])}">${E(a[3])} ${ico('arrow')}</a>`;
   el.prepend(box);
 };
@@ -211,7 +215,7 @@ P.home.journey = async (el, u) => {
   const counts = [['flask', J.prog.length, 'labs opened'], ['check', J.prog.filter(p => p.completed).length, 'finished'], ['cube', J.projects.length, 'projects'], ['award', J.certs.length, 'certificates'], ['trophy', J.comps.filter(c => c.mine).length, 'competitions']];
   const days = next ? Math.max(0, Math.round((Date.parse(next.due) - Date.now()) / 864e5)) : null;
   el.innerHTML = D.head('My Journey', 'Everything you opened, finished, made and won, on one line.') + `
-    <section class="jcard"><div class="jtop"><div><p class="hkick">Your learning, step by step</p><h3>${J.ev.length ? `${J.ev.length} steps on your journey` : 'Your journey starts with your first lab'}</h3></div>
+    <section class="jcard"><div class="jtop"><div><p class="hkick">Your learning, step by step</p><h3>${J.ev.length ? `${J.ev.length} step${J.ev.length === 1 ? '' : 's'} on your journey` : 'Your journey starts with your first lab'}</h3></div>
       <div class="jcounts">${counts.map(([i, n, t]) => `<span>${ico(i)}<b>${n}</b><small>${t}</small></span>`).join('')}</div></div>${timeline(J.ev)}
       <div class="jlegend">${[['#1b6f8f', 'Opened a lab'], ['#16a34a', 'Finished'], ['#c2701b', 'Project'], ['#3f51a0', 'Work'], ['#3f4e66', 'Exam'], ['#3f51a0', 'Certificate'], ['#b5452f', 'Competition']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div></section>
     <div class="jgrid">
