@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
-import '../models.dart';
 import '../school_office.dart';
 import '../state.dart';
 import 'next_up.dart';
@@ -11,14 +10,6 @@ String _dayPart(AppState s) {
   final h = DateTime.now().hour;
   return s.t(h < 12 ? 'goodMorning' : h < 18 ? 'goodAfternoon' : 'goodEvening');
 }
-
-String _roleLabel(AppState s, Profile u) => switch (u.role) {
-      'parent' => s.t('roleParent'),
-      'teacher' || 'educator' => u.schoolAdmin ? s.t('roleSchoolAdmin') : s.t('roleTeacher'),
-      'student' => s.t('roleStudent'),
-      'tutor' => s.t('roleTutor'),
-      _ => u.role.isEmpty ? '' : u.role[0].toUpperCase() + u.role.substring(1),
-    };
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key, required this.state, required this.go, required this.open, required this.openCompete});
@@ -47,7 +38,7 @@ class HomeTab extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)),
-                    child: Text(_roleLabel(state, u), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: Text(roleLabel(state, u), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
               ]),
               const SizedBox(height: 6),

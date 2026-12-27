@@ -170,3 +170,12 @@ class AppState extends ChangeNotifier {
     if (user != null) await signOut();
   }
 }
+
+/// The word for what a person is, in the language in use.
+String roleLabel(AppState s, Profile u) => switch (u.role) {
+      'parent' => s.t('roleParent'),
+      'teacher' || 'educator' => u.schoolAdmin ? s.t('roleSchoolAdmin') : s.t('roleTeacher'),
+      'student' => s.t('roleStudent'),
+      'tutor' => s.t('roleTutor'),
+      _ => u.role.isEmpty ? '' : u.role[0].toUpperCase() + u.role.substring(1),
+    };

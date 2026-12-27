@@ -255,6 +255,16 @@ class _FinishedTutors extends DemoTutors {
 }
 
 void main() {
+  test('what a person is, is said in the language in use', () async {
+    final s = await makeState();
+    String say(String role, {bool admin = false}) => roleLabel(s, Profile(id: 'x', username: 'x', fullName: 'X', role: role, schoolAdmin: admin));
+    await s.setLang(Lang.am);
+    expect([say('tutor'), say('student'), say('educator'), say('teacher', admin: true)], ['አስጠኚ', 'ተማሪ', 'መምህር', 'የት/ቤት አስተዳዳሪ']);
+    await s.setLang(Lang.om);
+    expect(say('parent'), 'Maatii');
+    expect(say(''), '');
+  });
+
   test('signing out with no network still signs out and clears what the phone kept', () async {
     SharedPreferences.setMockInitialValues({});
     var cleared = 0;

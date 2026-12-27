@@ -398,7 +398,7 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = user.fullName.isEmpty ? user.username : user.fullName;
-    final role = user.role.isEmpty ? '' : user.role[0].toUpperCase() + user.role.substring(1);
+    final role = roleLabel(state, user);
     return HeroCard(
       padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
       child: Row(children: [
