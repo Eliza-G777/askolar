@@ -129,7 +129,7 @@ jobs:
           set +e
           flutter drive --driver=test_driver/integration_test.dart --target=integration_test/phone_test.dart -d "$PHONE" 2>&1 | tee phone.log
           code=${PIPESTATUS[0]}
-          [ "$code" -eq 0 ] || echo "::error title=iPhone::$(grep -vE '^\s*$' phone.log | grep -E 'never happened|Expected|Actual|Exception|rror:|\[E\]|failed|Failure' | head -14 | cut -c1-260 | tr '\n' '|')"
+          [ "$code" -eq 0 ] || echo "::error title=iPhone::$(grep -vE '^\s*$' phone.log | grep -E 'never happened|not shown|Expected|Actual|Exception|rror:|\[E\]|failed|Failure' | head -14 | cut -c1-260 | tr '\n' '|')"
           exit $code
 
       - uses: actions/upload-artifact@v4
@@ -178,7 +178,7 @@ jobs:
           set +e
           flutter drive --driver=test_driver/integration_test.dart --target=integration_test/phone_test.dart -d emulator-5554 2>&1 | tee phone.log
           code=${PIPESTATUS[0]}
-          [ "$code" -eq 0 ] || echo "::error title=Android::$(grep -E 'never happened|Expected|Actual|Exception|rror:|\[E\]|failed|Failure' phone.log | head -14 | cut -c1-260 | tr '\n' '|')"
+          [ "$code" -eq 0 ] || echo "::error title=Android::$(grep -E 'never happened|not shown|Expected|Actual|Exception|rror:|\[E\]|failed|Failure' phone.log | head -14 | cut -c1-260 | tr '\n' '|')"
           exit $code
 
       - uses: actions/upload-artifact@v4

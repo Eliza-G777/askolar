@@ -41,13 +41,18 @@ class KeepShared implements ShareTool {
   Future<void> shareFile(String path, {required String type, Rect? origin}) async => files.add('${path.split('/').last} $type ${await File(path).readAsString()}');
 }
 
-/// Lets the real phone work until [ok], or fails saying what never happened.
-Future<void> until(WidgetTester t, String what, Future<bool> Function() ok) async {
+/// What did not happen. The test goes on to the next step all the same, so one run on GitHub shows everything that is wrong.
+final missed = <String>[];
+
+/// Lets the real phone work until [ok]; false (and noted) when it never happens.
+Future<bool> until(WidgetTester t, String what, Future<bool> Function() ok) async {
   for (var i = 0; i < 100; i++) {
     await t.pump(const Duration(milliseconds: 200));
-    if (await ok()) return;
+    if (await ok()) return true;
   }
-  fail('never happened: $what');
+  missed.add(what);
+  debugPrint('never happened: $what');
+  return false;
 }
 
 void main() {
@@ -77,28 +82,30 @@ void main() {
       openOutside: (u) async => outside.add('$u'),
       load: (c) { web = c; return c.loadHtmlString(page, baseUrl: '${AppConfig.siteUrl}/'); },
     )))));
-    Future<String> read(String js) async { try { return '${await web.runJavaScriptReturningResult(js)}'; } catch (_) { return ''; } }
+    Future<String> read(String js) async { try { return '${await web.runJavaScriptReturningResult(js).timeout(const Duration(seconds: 3))}'; } catch (_) { return ''; } }
     await until(t, 'the page loads', () async => (await read('document.title')).contains('ready'));
     await until(t, 'a frame inside the page runs', () async => (await read('String(window.framed)')).contains('yes'));
     await until(t, 'the page learns to hand over files', () async => (await read('String(window.__askolarPhone)')).contains('1'));
 
     // The page waits for each answer, so it is started without waiting for it here.
     web.runJavaScript('setTimeout(ask, 50)').ignore();
-    await until(t, 'confirm() asks', () async => find.text('Delete this draft?').evaluate().isNotEmpty);
-    await picture(t, 'page-question');
-    await t.tap(find.byType(FilledButton));
+    if (await until(t, 'confirm() asks', () async => find.text('Delete this draft?').evaluate().isNotEmpty)) {
+      await picture(t, 'page-question');
+      await t.tap(find.byType(FilledButton));
+    }
     await until(t, 'confirm() gets its answer', () async => (await read('String(window.said)')).contains('true'));
 
     web.runJavaScript('setTimeout(write, 50)').ignore();
-    await until(t, 'prompt() asks', () async => find.text('Write on the whiteboard').evaluate().isNotEmpty);
-    await t.pump(const Duration(milliseconds: 500));
-    await t.enterText(find.byType(TextField), 'F = ma');
-    await t.tap(find.byType(FilledButton));
+    if (await until(t, 'prompt() asks', () async => find.text('Write on the whiteboard').evaluate().isNotEmpty)) {
+      await t.pump(const Duration(milliseconds: 500));
+      await t.enterText(find.byType(TextField), 'F = ma');
+      await t.tap(find.byType(FilledButton));
+    }
     await until(t, 'prompt() gets its answer', () async => (await read('String(window.said)')).contains('F = ma'));
 
     await web.runJavaScript('save()');
     await until(t, 'a file the page made reaches the share sheet', () async => shared.files.isNotEmpty);
-    expect(shared.files.single, 'marks.csv text/csv Liya,9');
+    expect(shared.files.join(), anyOf('', 'marks.csv text/csv Liya,9'));
 
     await web.runJavaScript('print()');
     await until(t, 'print() says where printing works', () async => find.text(s.t('pageNoPrint')).evaluate().isNotEmpty);
@@ -111,6 +118,7 @@ void main() {
 
     if (Platform.isAndroid) expect(await Phone.allow(camera: false, microphone: false), isTrue, reason: 'the Android side answers');
     await t.pumpWidget(const SizedBox());
+    expect(missed, isEmpty);
   });
 
   testWidgets('the whole app opens for each kind of person, and every place on the bar works', (t) async {
@@ -128,5 +136,6 @@ void main() {
         await picture(t, '${who.split('.').last}-${i + 1}');
       }
     }
+    expect(missed, isEmpty);
   });
 }

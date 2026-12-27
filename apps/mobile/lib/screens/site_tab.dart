@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,8 +112,18 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
   }
 
   // The page's own questions. The page waits for the answer, so there always is one, even when the screen is gone.
+  // The page itself may always ask, because only our own pages are ever shown; a frame inside it only when mayAsk says so.
+  Future<bool> _mayAsk(String url) async {
+    if (!mounted) return false;
+    if (mayAsk(url, home: AppConfig.siteHost)) return true;
+    final now = await _c.currentUrl();
+    if (now == url && mounted) return true;
+    debugPrint('A question was not shown: asked by ${url.split('?').first}, page ${now?.split('?').first}');
+    return false;
+  }
+
   Future<void> _alert(JavaScriptAlertDialogRequest r) async {
-    if (!mounted || !mayAsk(r.url, home: AppConfig.siteHost)) return;
+    if (!await _mayAsk(r.url) || !mounted) return;
     await showDialog<void>(context: context, builder: (c) => AlertDialog(
       content: SingleChildScrollView(child: Text(r.message)),
       actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(widget.state.t('okay')))],
@@ -121,7 +131,7 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
   }
 
   Future<bool> _confirm(JavaScriptConfirmDialogRequest r) async {
-    if (!mounted || !mayAsk(r.url, home: AppConfig.siteHost)) return false;
+    if (!await _mayAsk(r.url) || !mounted) return false;
     return await showDialog<bool>(context: context, builder: (c) => AlertDialog(
       content: SingleChildScrollView(child: Text(r.message)),
       actions: [
@@ -132,7 +142,7 @@ class _SiteTabState extends State<SiteTab> with WidgetsBindingObserver {
   }
 
   Future<String> _prompt(JavaScriptTextInputDialogRequest r) async {
-    if (!mounted || !mayAsk(r.url, home: AppConfig.siteHost)) return '';
+    if (!await _mayAsk(r.url) || !mounted) return '';
     return await showDialog<String>(context: context, builder: (_) => _PageQuestion(text: r.message, start: r.defaultText ?? '', state: widget.state)) ?? '';
   }
 
