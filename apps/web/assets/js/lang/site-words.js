@@ -554,7 +554,11 @@ const W = [
 ['No exams yet. Write the questions yourself, paste them from a text, or let the AI draft them for you to check.', 'እስካሁን ፈተና የለም። ጥያቄዎቹን ራስዎ ይጻፉ፣ ከጽሑፍ ይለጥፉ፣ ወይም AI ረቂቁን አዘጋጅቶ እርስዎ ያረጋግጡ።', 'Ammaaf qormaanni hin jiru. Gaaffilee ofii keessanii barreessaa, barreeffama irraa maxxansaa, yookaan AIn akka wixineessu godhaatii mirkaneessaa.'],
 // tutors, school, library and challenges, public pages
 ['No challenges yet', 'እስካሁን ቻሌንጅ የለም', 'Ammaaf dorgommiin hin jiru'],
-['When a teacher sets one in your class, it shows here. The labs are open to practise in.', 'መምህር በክፍልዎ ውስጥ ሲያዘጋጅ እዚህ ይታያል። ለመለማመድ ላቦራቶሪዎቹ ክፍት ናቸው።', 'Yeroo barsiisaan daree keessan keessatti kaaʼu asitti mulʼata. Shaakaluuf laabileen banaa dha.']
+['When a teacher sets one in your class, it shows here. The labs are open to practise in.', 'መምህር በክፍልዎ ውስጥ ሲያዘጋጅ እዚህ ይታያል። ለመለማመድ ላቦራቶሪዎቹ ክፍት ናቸው።', 'Yeroo barsiisaan daree keessan keessatti kaaʼu asitti mulʼata. Shaakaluuf laabileen banaa dha.'],
+// tutors, school, library and challenges, public pages
+['Unit circle and the sine wave', 'የአሃድ ክብና የሳይን ሞገድ', 'Geengoo tokkee fi dambalii saayinii'],
+['pH and indicators', 'pH እና አመልካቾች', 'pH fi mallattoowwan'],
+['after the first visit', 'ከመጀመሪያው ጉብኝት በኋላ', 'daawwannaa jalqabaa booda']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [
