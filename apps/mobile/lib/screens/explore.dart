@@ -12,13 +12,12 @@ import 'notices.dart' show ago;
 import 'photos.dart' show pickCover, pictureUrl;
 import 'sessions.dart' show clockTime, shortDate;
 
-String _day(DateTime d) => '${d.day}/${d.month}/${d.year}';
 String _clock(DateTime d) => '${d.hour}:${d.minute.toString().padLeft(2, '0')}';
 String _when(ClubPost p) {
   final a = p.startsAt, b = p.endsAt;
   if (a == null) return '';
-  if (b == null) return '${_day(a)}, ${_clock(a)}';
-  return _day(a) == _day(b) ? '${_day(a)}, ${_clock(a)}–${_clock(b)}' : '${_day(a)} – ${_day(b)}';
+  if (b == null) return '${shortDate(a)}, ${_clock(a)}';
+  return shortDate(a) == shortDate(b) ? '${shortDate(a)}, ${_clock(a)}–${_clock(b)}' : '${shortDate(a)} – ${shortDate(b)}';
 }
 
 /// What every Explore page needs.
@@ -788,7 +787,7 @@ class _StoriesState extends State<_Stories> with AutomaticKeepAliveClientMixin {
                   padding: const EdgeInsets.all(16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Text(x.title, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                    Text([x.author, if (x.at != null) _day(x.at!), if (!x.published) s.t('exDraft')].join(', '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    Text([x.author, if (x.at != null) shortDate(x.at!), if (!x.published) s.t('exDraft')].join(', '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                     if (x.excerpt.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(plainWriting(x.excerpt), maxLines: 3, overflow: TextOverflow.ellipsis)),
                   ]),
                 ),
@@ -846,7 +845,7 @@ class _StoryPageState extends State<StoryPage> {
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(x.title, style: tt.headlineSmall),
                 const SizedBox(height: 4),
-                Text([x.author, if (x.at != null) _day(x.at!), if (!x.published) s.t('exDraft')].join(', '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                Text([x.author, if (x.at != null) shortDate(x.at!), if (!x.published) s.t('exDraft')].join(', '), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               ])),
               if (x.mine) ...[
                 IconButton(key: const Key('story-edit'), tooltip: s.t('exEditStory'), icon: const Icon(Icons.edit_outlined), onPressed: () async {

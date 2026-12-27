@@ -239,8 +239,7 @@ class Register extends StatelessWidget {
     final rule = BorderSide(color: edgeOf(theme.brightness));
     Widget cell(int i) {
       final f = figures[i];
-      return Container(
-        decoration: BoxDecoration(border: Border(left: i % columns == 0 ? BorderSide.none : rule, top: i < columns ? BorderSide.none : rule)),
+      return Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 10, 12),
         child: MergeSemantics(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -255,13 +254,10 @@ class Register extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         decoration: BoxDecoration(color: theme.cardTheme.color ?? cs.surface, border: Border(top: BorderSide(color: cs.primary, width: 3))),
-        child: Column(children: [
+        // a table gives each row the height its longest label really takes
+        child: Table(border: TableBorder(horizontalInside: rule, verticalInside: rule), children: [
           for (var r = 0; r < figures.length; r += columns)
-            IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (var i = r; i < r + columns; i++) Expanded(child: i < figures.length ? cell(i) : const SizedBox.shrink()),
-              ]),
-            ),
+            TableRow(children: [for (var i = r; i < r + columns; i++) i < figures.length ? cell(i) : const SizedBox.shrink()]),
         ]),
       ),
     );

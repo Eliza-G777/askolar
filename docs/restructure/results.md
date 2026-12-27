@@ -2,17 +2,19 @@
 
 Written for the owner of Askolar and anyone building it. It is updated as phases finish. Numbers are measured unless marked **estimated**.
 
-## Pick up here (stopped 2026-12-25)
+## Pick up here (phase stop, 27 December 2026)
 
-**Tutors is finished end to end, in demo mode, in the app and on the website:** search, profile, request (a child's waits for a parent), chat, sessions, the session fee (paid to the tutor directly, or online once you switch it on), payment history and the tutor's earnings. Nothing has been tried on a real phone or a live project.
+**Finished in this phase: the phone app has the school system, Explore and sign-up.** A student, a parent, a teacher and a school admin each have a school portal of their own. Class pages, the gradebook, clubs, stories, a school's page and its look, competition entries and checking a certificate are app screens. 70 of the 99 website addresses open an app screen; the other 29 are listed, with the reason, in `apps/mobile/ROADMAP.md`. All of it works with sample data. **None of it has been used on a real phone or against the live project.**
 
-**The website and the app have the new look:** one warm palette by day and night, serif headings, a woven band in place of gradients, and calmer cards and rows. It was checked with screenshots, not on a real phone.
+**The next phase: real phones and real data.** In this order:
+1. **You:** apply the waiting migrations, oldest first. Until then the live site and a connected app cannot use what depends on them.
+2. **You:** a staging Supabase project, and Apple Developer, Google Play and Firebase accounts (`docs/mobile-release.md`, step by step).
+3. **Then:** the app on one iPhone and one Android phone against staging, one journey for each kind of person, and the faults that shows.
+4. **Then:** blocking a person (Apple asks for it in apps where people post; it needs a new migration).
+5. **Then:** what is left of the student's day: lecture notes, progress and portfolio in the app; and a tutor's total earnings and recording a short lesson.
+6. **Then:** Phases 6 and 7: school web addresses, staging releases, monitoring and backups.
 
-**Next, in this order:**
-1. Try the Android app on a phone, and make a staging Supabase project so real sign-in, photos and live updates can be tested.
-2. The stores: the app is ready for your Firebase, Apple and Google Play accounts, step by step in `docs/mobile-release.md`. Offline lessons and a data-saving switch are built. Lab results saved to a lecture and paying a course fee from the app are done (migrations `20270114120000` and `20270115120000`, for you to apply).
-3. Phases 6 and 7: school web addresses, staging, monitoring, backups.
-4. Done on 25 December: the demo's sample data is out of the first download (297 KB of scripts, limit and target 300), public pages opened from a link wait for the database instead of showing an empty list, and there is a privacy page with a way to ask for an account to be deleted, on the website and in the app.
+**Also yours:** a contact address and a deletion time for the privacy page, whether digital courses may be paid for from the iPhone app, and a native speaker for the Amharic and Afaan Oromoo.
 
 ## Added on 26 December
 
@@ -60,19 +62,19 @@ Same method as [the baseline](1-baseline.md): a slow 4G phone four times slower 
 | 4. Database for scale | Two parts done: faster access rules, one-call reads, kept competition boards, live updates, list limits, load-test tools (migrations wait for you); and the website asks for each thing once per screen. Whole-screen database functions and summary tables are not built |
 | 5. API and queue | Built and tested here, **not deployed**: the Edge Functions `api` and `worker` (`backend/supabase/functions/`), the queue, limits and repeat protection (migration `20270111120000`), the under-18 tutor rule. Not moved: the AI tutor, `/api/config`. The apps still call Netlify |
 | 6 and 7 | Started: preview cards for shared competition and certificate links, a runbook (`docs/runbook.md`), and a rule that skips deploys which change nothing. Not done: school web addresses, staging, monitoring, backups |
-| 8. The phone app on the new base | Well under way, Tutors finished (sessions and fees included): every bottom-bar place is the app's own screen except the Askolar team's and a teacher without a school (below). With no network the app shows what it last read. Hand-ins and registers written with no network are sent later. Alerts and the store builds are written and wait for your keys. Offline lessons and a low-data mode are not done |
+| 8. The phone app on the new base | Built with sample data: every bottom-bar place is the app's own screen except the Askolar team's, and so is the school system. With no network the app shows what it last read; hand-ins and registers are sent later. Alerts and the store builds are written and wait for your keys. Not tried on a real phone |
 | 9 to 11 | Not started |
 
 ## The phone app (Phase 8)
 
 | Who | The app's own screens | Still the website, inside the app |
 |---|---|---|
-| Visitor | Home, Tutors, Compete, Labs, sign-in | Explore and schools pages |
-| Student | Home, Learn (today, classes and courses with their lessons, photo hand-ins, exams, labs, books), Tutors with sessions and fees, Compete (team, certificates, quizzes, leaving) | Course files and quizzes, 18 of the 29 labs |
+| Visitor | Home, Tutors, Compete, Labs, Explore, schools, sign-in and sign-up | Help and about pages |
+| Student | Home, Learn (today, classes, courses with their lessons, photo hand-ins, exams, test marks, all 34 labs, books), Tutors with sessions and fees, Compete (team, certificates, quizzes, lab and project entries), the school portal, clubs | Lecture notes, course quizzes, portfolio |
 | Parent | Home, Family (children, marks, report cards, linking), Tutors (approving a child's request, sessions and paying their fees), School, payment history, course fees | Paying online (the website's course page) |
-| Teacher | Home, Classes with attendance, Marking (with confirming school teams and judging entries), School board | Making courses, the gradebook |
+| Teacher | Home, Classes with their pages and attendance, gradebook, Marking (with confirming school teams and judging entries), School | Building courses, lectures and exams |
 | Tutor | Home, Requests, Schedule (tutoring sessions, their fees, and lectures), Messages | Courses and lessons, the studio, live teaching, earnings totals |
-| School admin | Home, People, Notices, Reports | Setting up terms and classes, adding people, report cards |
+| School admin | Home, People, Notices, Reports, school year, sections, calendar, families, classes, the school's page and its look | Printing report cards, the first setup |
 | Askolar team | Home | Everything else |
 
 **With no network.** The app keeps the last answer to each read, per signed-in person, and throws it away on sign-out, including a sign-out with no network and a login the server ends by itself (that last one is not yet tried against a real Supabase project). Sign-in, writes, exam and quiz papers and answer keys are never kept. A hand-in or a register written with no network is kept and sent later; photos still need a connection.

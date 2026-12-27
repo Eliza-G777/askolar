@@ -71,9 +71,9 @@ A phase is **done** only when: its journeys work end to end in demo mode (and in
 | # | Phase | Size | Status |
 |---|---|---|---|
 | 0 | Foundation: shell, look, bar, student day, Compete, parents, teachers, Labs 11/29, Books, exams | | **done** |
-| 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **mostly done**: links, bar, one sign-in, notifications, Next up and the app's switcher, search and sharing; the website's switcher and search page, push, and your review of `docs/multi-role-design.md` open |
+| 1 | Connection layer: links, one sign-in, notifications, Next up, switcher, search, sharing | L | **mostly done**: links, bar, one sign-in, notifications, Next up and the app's switcher, search and sharing; the website's switcher, push, and your review of `docs/multi-role-design.md` open |
 | 2 | Tutors, native, with the parent step, sessions and fees | L | **done**: search, profile, request, parent step, chat, sessions, timetable and session fees, in the app and on the website (not tried on a phone or a live project) |
-| 3 | Parents, finished: marks, approvals, fees, school notices | M | **mostly done**: told about marks, approvals, session fees, course fees (migration `20270115120000`), school notices, payment history; notice read receipts open |
+| 3 | Parents, finished: marks, approvals, fees, school notices | M | **done** in the app: told about marks, approvals, session fees, course fees (migration `20270115120000`), school notices, payment history, how many have read a notice (migration `20270118120000`) |
 | 4 | Compete, finished: native quiz rounds, team management, certificates | M | **done** in the app, with lab and project entries |
 | 5 | Student day, finished: hand in a photo, lecture notes and progress, courses and lessons, portfolio, lab results | L | **mostly done**: photo hand-in (migration `20270110120000`, not tried on a phone), courses with lessons, lab results saved to a lecture (migration `20270114120000`), test marks; lecture notes, progress and portfolio open |
 | 6 | Quick jobs: teachers, tutors, school admins, judges | L | **mostly done**: attendance, marking, notices, today's report, people, judging, requests, timetable, approving people, lecture questions; recording a short lesson is left to the website |
@@ -92,7 +92,7 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 | c | Notifications and settings: `profiles.lang`, templates rendered in the reader's language, per-kind settings, device tokens, the push outbox and Edge Function behind an off switch, `send_to_my_computer` | **built** (migration `20270101120000` for you to apply; the push function is written and its rules tested, but not deployed or tried against Firebase) |
 | d | "Next up": `next_up()`, on the app's Home and the website's home | **done** (database function, the app's card and the website's card; the badge counts are still open) |
 | e | The parent's child switcher and the linked-account switcher, and `docs/multi-role-design.md`. **Stop for your review before any rule changes** | **app done** (child switcher, accounts remembered by username only); the website's switcher is next; the design note awaits your review |
-| f | Shared search: `search_all` over tutors, tutor courses, competitions, books, schools and clubs; public rows only | **database and app done** (a migration for you to apply); the website's search page is next |
+| f | Shared search: `search_all` over tutors, tutor courses, competitions, books, schools and clubs; public rows only | **done** in the app and on the website (a migration for you to apply) |
 | g | Sharing: a tutor, a competition, a course or a certificate as a link through the phone's share sheet | **app done** (public pages and a competition); the website's buttons and link previews are next |
 
 **Exit:** screenshots, test counts, the list of migrations for you to apply, and the taps before and after for journeys 4 and 6.
@@ -182,7 +182,7 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | Compete (quiz rounds, team management, certificates) | N | N | done |
 | Running competitions, judging | B (score an entry: Q) | B, scoring Q | done |
 | Parents (children, attendance, report cards, exams) | N | N | done |
-| Parents (marks, approvals, fees, notices) | N | N; read receipts for notices open | 3 |
+| Parents (marks, approvals, fees, notices) | N | N | done |
 | Teachers: classes, marking, gradebook, exam results | N / Q | N | done |
 | Teachers: attendance, notices, lecture questions | Q | Q | done |
 | Lecture Hall writing, exam and quiz building | B | B; a lecture's time Q | done |

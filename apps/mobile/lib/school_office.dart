@@ -315,7 +315,7 @@ class DemoOffice implements SchoolOffice {
   late final List<CalendarDay> _days = [
     CalendarDay(SchoolEvent(id: 'd0', title: 'First day of school', kind: 'term', startsOn: _in(-80))),
     CalendarDay(SchoolEvent(id: 'd1', title: 'Science fair', kind: 'event', startsOn: _in(9), details: 'Each section shows two projects in the main hall.')),
-    CalendarDay(SchoolEvent(id: 'd2', title: 'Staff meeting', kind: 'meeting', startsOn: _in(12)), public: false),
+    CalendarDay(SchoolEvent(id: 'd2', title: 'Class representatives meet', kind: 'meeting', startsOn: _in(12)), public: false),
     CalendarDay(SchoolEvent(id: 'd3', title: 'Mid-term exams', kind: 'exam', startsOn: _in(18), endsOn: _in(22))),
   ];
   final _comments = <String, (String, String)>{'t1 p3': ('Liya works carefully and helps others.', '')};

@@ -74,7 +74,9 @@ Future<void> main() async {
   } catch (_) {}
   // Links from outside the app (askolar://..., and later https links the phone hands over). Not on the web preview.
   final links = kIsWeb ? null : AppLinks();
-  runApp(AskolarApp(state: state, books: LiveBooks(BundledBooks()), routes: routes, linkStream: links?.uriLinkStream, initialLink: links?.getInitialLink));
+  // The preview with sample data can open on a screen: ?as=teacher&go=class-c1. Never in an app that is connected.
+  final go = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['go'] : null;
+  runApp(AskolarApp(state: state, books: LiveBooks(BundledBooks()), routes: routes, linkStream: links?.uriLinkStream, initialLink: go == null ? links?.getInitialLink : () async => Uri.tryParse('${AppConfig.siteUrl}/#$go')));
 }
 
 class AskolarApp extends StatelessWidget {

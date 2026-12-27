@@ -9,8 +9,8 @@ import '../school_office.dart' show schoolOf;
 import '../schools.dart';
 import '../share.dart' show shareUrlFor;
 import '../state.dart';
+import 'sessions.dart' show shortDate;
 
-String _day(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
 /// The schools on Askolar: find one by name, town or region.
 class SchoolsPage extends StatefulWidget {
@@ -223,7 +223,7 @@ class _SchoolPageState extends State<SchoolPage> {
                 ),
               if (site.events.isNotEmpty) part(_s.t('scDates'), [
                 for (final e in site.events)
-                  ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: Text(e.title), subtitle: Text([e.endsOn == null || e.endsOn == e.startsOn ? _day(e.startsOn) : '${_day(e.startsOn)} – ${_day(e.endsOn!)}', if (e.details.isNotEmpty) e.details].join('\n'))),
+                  ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: Text(e.title), subtitle: Text([e.endsOn == null || e.endsOn == e.startsOn ? shortDate(e.startsOn) : '${shortDate(e.startsOn)} – ${shortDate(e.endsOn!)}', if (e.details.isNotEmpty) e.details].join('\n'))),
               ]),
               if (_clubs.isNotEmpty) part(_s.t('ex_clubs'), [
                 for (final c in _clubs)
@@ -233,7 +233,7 @@ class _SchoolPageState extends State<SchoolPage> {
               if (site.notices.isNotEmpty && !x.hides.contains('news')) part(_s.t('scNotices'), [
                 for (final n in site.notices)
                   Card(margin: const EdgeInsets.only(bottom: 8), child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (n.date != null) Text(_day(n.date!), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    if (n.date != null) Text(shortDate(n.date!), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                     Text(n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                     if (n.body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(plainWriting(n.body))),
                   ]))),

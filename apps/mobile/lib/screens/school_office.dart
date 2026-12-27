@@ -89,11 +89,14 @@ class PortalGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final cs = Theme.of(context).colorScheme, scale = MediaQuery.textScalerOf(context).scale(14) / 14;
         final most = (box.maxWidth / (104 * scale)).floor().clamp(2, 6);
-        // four squares stand two by two rather than three and a lonely one
-        final n = tiles.length < most ? most : [for (var k = most; k > 2; k--) if (tiles.length % k != 1) k].firstOrNull ?? (tiles.length.isEven ? 2 : most);
-        final w = (box.maxWidth - 10 * (n - 1)) / n;
-        Widget square(PortalTile t) => SizedBox(
-              width: w,
+        // no lonely square at the end: the last ones share two rows instead (4 is 2 and 2, 7 is 3, 2 and 2)
+        final lonely = most > 2 && tiles.length > most && tiles.length % most == 1, full = tiles.length ~/ most - (lonely ? 1 : 0);
+        final rows = [
+          for (var r = 0; r < full; r++) most,
+          if (lonely) ...[(most + 2) ~/ 2, (most + 1) ~/ 2] else if (tiles.length % most > 0) tiles.length % most,
+        ];
+        Widget square(PortalTile t, int n) => SizedBox(
+              width: (box.maxWidth - 10 * (n - 1)) / n,
               child: Card(
                 margin: EdgeInsets.zero,
                 clipBehavior: Clip.antiAlias,
@@ -112,11 +115,11 @@ class PortalGrid extends StatelessWidget {
               ),
             );
         return Column(children: [
-          for (var r = 0; r < tiles.length; r += n)
+          for (final (r, n) in rows.indexed)
             Padding(
               padding: EdgeInsets.only(top: r == 0 ? 0 : 10),
               child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final (i, t) in tiles.skip(r).take(n).indexed) ...[if (i > 0) const SizedBox(width: 10), square(t)],
+                for (final (i, t) in tiles.skip(rows.take(r).fold(0, (a, b) => a + b)).take(n).indexed) ...[if (i > 0) const SizedBox(width: 10), square(t, lonely && r >= full ? n : most)],
               ])),
             ),
         ]);

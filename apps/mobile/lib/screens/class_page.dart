@@ -136,7 +136,7 @@ class _ClassPageState extends State<ClassPage> {
                     PopupMenuItem(value: 'edit', child: Text(s.t('clEdit'))), PopupMenuItem(value: 'code', child: Text(s.t('clNewCode'))),
                   ]),
                 ],
-                bottom: TabBar(isScrollable: MediaQuery.textScalerOf(context).scale(14) > 18, tabs: [Tab(text: s.t('clPosts')), Tab(text: s.t('clWork')), Tab(text: s.t('clPeople'))]),
+                bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: s.t('clPosts')), Tab(text: s.t('clWork')), Tab(text: s.t('clPeople'))]),
               ),
               body: TabBarView(children: [
                 _list(again, 'posts', [
