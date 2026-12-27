@@ -38,10 +38,13 @@ List<String> get learnViewNames => [for (final v in _View.values) v.name];
 
 /// A link asks the Learn tab to show one of its views (`exams`, `calendar`, ...). Each request is a new object, so asking twice for the same view still counts.
 class ViewRequest {
-  ViewRequest(this.view, {this.course});
+  ViewRequest(this.view, {this.course, this.courseId, this.lessonId, this.otherwise});
   final String view;
   /// Opens this course on top of the view.
   final CourseInfo? course;
+  /// A link names only the course (and perhaps one lesson of it). It opens here when it is one of the person's own courses, else [otherwise] runs.
+  final String? courseId, lessonId;
+  final VoidCallback? otherwise;
 }
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
@@ -117,6 +120,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     final r = widget.requests?.value;
     if (r == null) return;
     if (r.course case final c?) { _openCourse(c); return; }
+    if (r.courseId != null) { _openLinked(r); return; }
     if (r.view == 'labs') { _tc.index = LearnTop.labs.index; return; }
     if (r.view == 'books') { _tc.index = LearnTop.books.index; return; }
     for (final v in _View.values) {
@@ -379,12 +383,22 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     );
   }
 
-  void _openCourse(CourseInfo c) {
+  Future<void> _openLinked(ViewRequest r) async {
+    var mine = s.shelf.courses;   // a course kept on the phone opens without a network too
+    try { mine = [...?(await _load)?.courses, ...mine]; } catch (_) {}
+    if (!mounted) return;
+    for (final c in mine) {
+      if (c.id == r.courseId) return _openCourse(c, r.lessonId);
+    }
+    r.otherwise?.call();
+  }
+
+  void _openCourse(CourseInfo c, [String? lesson]) {
     HapticFeedback.selectionClick();
     final src = _source;
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => CoursePage(
-              state: s, course: c, load: () => s.shelf.load(c, () => src.outline(c.id)), loadDone: () => s.shelf.done(c.id, () => src.doneLessons(_who, c.id)),
+              state: s, course: c, first: lesson, load: () => s.shelf.load(c, () => src.outline(c.id)), loadDone: () => s.shelf.done(c.id, () => src.doneLessons(_who, c.id)),
               saveDone: (l, v) async {
                 final who = _who;
                 if (!await s.shelf.mark(l, v, (l, v) => src.setLessonDone(who, l, v)) && mounted) _toast(_st.t('unsentKept'));

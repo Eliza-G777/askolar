@@ -1,0 +1,46 @@
+import 'package:askolar_mobile/models.dart';
+import 'package:askolar_mobile/screens/course.dart';
+import 'package:askolar_mobile/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'app_test.dart' show boot, liya, makeState, person;
+
+const _mine = '0b9f6a52-1111-4222-8333-444455556666', _other = '1c9f6a52-1111-4222-8333-444455556666', _lesson = '2d9f6a52-1111-4222-8333-444455556666';
+
+/// A student with one course, whose address looks as it does on the website.
+class _Work extends DemoSchoolWork {
+  @override
+  Future<SchoolWork> load(Profile who) async => const SchoolWork(courses: [CourseInfo(id: _mine, title: 'Optics')], classes: [], work: [], lectures: [], events: [], attendance: [], reports: [], exams: []);
+  @override
+  Future<List<CourseWeek>> outline(String courseId) async => const [CourseWeek('Week 1', [Lecture(id: _lesson, courseId: _mine, title: 'Mirrors', course: 'Optics', body: 'Light bounces off a mirror.')])];
+}
+
+void main() {
+  Future<void> open(WidgetTester t, String link, {Profile who = liya}) async {
+    await boot(t, await makeState(user: who), work: _Work(), first: () async => Uri.parse('askolar://$link'));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets("a link to one of the student's own courses opens the app's course screen", (t) async {
+    await open(t, 'course-$_mine');
+    expect(find.byType(CoursePage), findsOneWidget);
+    expect(find.text('Mirrors'), findsOneWidget);
+    expect(find.textContaining('site:'), findsNothing);
+  });
+
+  testWidgets('a link to a lesson opens its course with the lesson on top', (t) async {
+    await open(t, 'lesson-$_mine-$_lesson');
+    expect(find.byType(CoursePage), findsOneWidget);
+    expect(find.textContaining('Light bounces off a mirror.', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets("another course, another tab and other people get the website's page", (t) async {
+    await open(t, 'course-$_other');
+    expect(find.textContaining('course-$_other'), findsOneWidget);
+    await open(t, 'course-$_mine/assignments');
+    expect(find.textContaining('course-$_mine/assignments'), findsOneWidget);
+    await open(t, 'course-$_mine', who: person('teacher'));
+    expect(find.textContaining('site:'), findsOneWidget);
+    expect(find.byType(CoursePage), findsNothing);
+  });
+}

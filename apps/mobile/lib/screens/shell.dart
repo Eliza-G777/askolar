@@ -415,6 +415,13 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // Families only; a tutor or a teacher has no places of their own.
         if (!canAsk(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
         _openPlaces();
+      case 'course':
+        // The app shows a student's own courses with their lessons. Another tab of the course, and other people, get the website's page.
+        final id = l.args['id'] ?? l.args['course'], tab = l.args['tab'];
+        void web() => _openPage(l.hash, title.isEmpty ? widget.state.t('courses') : title);
+        if (widget.state.user?.role != 'student' || !const {null, '', 'lectures'}.contains(tab)) return web();
+        toRoot(); _goKey('learn');
+        WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _learnRequests.value = ViewRequest('courses', courseId: id, lessonId: l.args['lesson'], otherwise: web); });
       case 'teaching-courses':
         if (widget.state.user?.role != 'tutor') return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
         _openTeaching();

@@ -8,7 +8,7 @@ import 'learn.dart' show EmptyNote;
 /// One course on the phone: its weeks and lessons. A lesson opens the same reader as a lecture. Files, quizzes and the rest
 /// of a course stay on the website, one tap away.
 class CoursePage extends StatefulWidget {
-  const CoursePage({super.key, required this.state, required this.course, required this.load, required this.loadDone, required this.saveDone, required this.onLesson, this.onWeb});
+  const CoursePage({super.key, required this.state, required this.course, required this.load, required this.loadDone, required this.saveDone, required this.onLesson, this.onWeb, this.first});
   final AppState state;
   final CourseInfo course;
   final Future<List<CourseWeek>> Function() load;
@@ -17,6 +17,8 @@ class CoursePage extends StatefulWidget {
   /// Opens the lesson's reader. [done] is null while the marks could not be read.
   final void Function(Lecture lesson, BuildContext at, bool? done, Future<void> Function(bool) setDone) onLesson;
   final VoidCallback? onWeb;
+  /// The lesson a link asked for: its reader opens by itself, once.
+  final String? first;
   @override
   State<CoursePage> createState() => _CoursePageState();
 }
@@ -29,7 +31,18 @@ class _CoursePageState extends State<CoursePage> {
   @override
   void initState() {
     super.initState();
-    _readDone();
+    final done = _readDone();
+    if (widget.first != null) _openFirst(done);
+  }
+
+  Future<void> _openFirst(Future<void> done) async {
+    final List<CourseWeek> weeks;
+    try { weeks = await _data; } catch (_) { return; }   // the page itself says that it could not load
+    await done;
+    if (!mounted) return;
+    for (final l in [for (final w in weeks) ...w.lessons]) {
+      if (l.id == widget.first) return widget.onLesson(l, context, _done?.contains(l.id), (v) => _mark(l, v));
+    }
   }
 
   Future<void> _readDone() async {
