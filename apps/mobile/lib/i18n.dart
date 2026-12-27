@@ -1301,6 +1301,18 @@ const Map<String, Map<Lang, String>> _t = {
   'soShow_join': {Lang.en: 'How to join', Lang.am: 'እንዴት መቀላቀል እንደሚቻል', Lang.om: 'Akkaataa itti makaman'},
   'soListed': {Lang.en: 'In the list of schools', Lang.am: 'በትምህርት ቤቶች ዝርዝር ውስጥ', Lang.om: 'Tarree manneen barnootaa keessatti'},
   'soListedOff': {Lang.en: 'When off, only people with the link find the page.', Lang.am: 'ሲጠፋ ገጹን የሚያገኙት ማገናኛው ያላቸው ብቻ ናቸው።', Lang.om: 'Yoo dhaamse, warra geessituu qaban qofatu fuula argata.'},
+  'pwChange': {Lang.en: 'Change my password', Lang.am: 'የይለፍ ቃሌን ቀይር', Lang.om: 'Jecha iccitii koo jijjiiri'},
+  'pwNow': {Lang.en: 'Password you have now', Lang.am: 'አሁን ያለው የይለፍ ቃል', Lang.om: 'Jecha iccitii amma qabdu'},
+  'pwNext': {Lang.en: 'New password', Lang.am: 'አዲስ የይለፍ ቃል', Lang.om: 'Jecha iccitii haaraa'},
+  'pwShow': {Lang.en: 'Show the passwords', Lang.am: 'የይለፍ ቃሎቹን አሳይ', Lang.om: 'Jechoota iccitii agarsiisi'},
+  'pwOthers': {Lang.en: 'Your other phones and computers will have to log in again.', Lang.am: 'በሌሎች ስልኮችዎና ኮምፒውተሮችዎ እንደገና መግባት ያስፈልጋል።', Lang.om: 'Bilbiloota fi kompiitaroota kee biroo irratti irra deebitee seenuu qabda.'},
+  'pwNeedNow': {Lang.en: 'Type the password you have now.', Lang.am: 'አሁን ያለውን የይለፍ ቃል ይጻፉ።', Lang.om: 'Jecha iccitii amma qabdu barreessi.'},
+  'pwWrongNow': {Lang.en: 'The password you have now is not right.', Lang.am: 'አሁን ያለው የይለፍ ቃል ትክክል አይደለም።', Lang.om: 'Jechi iccitii amma qabdu sirrii miti.'},
+  'pwSame': {Lang.en: 'Choose a password that is not the old one.', Lang.am: 'ከድሮው የተለየ የይለፍ ቃል ይምረጡ።', Lang.om: 'Jecha iccitii kan durii irraa adda ta’e filadhu.'},
+  'pwDone': {Lang.en: 'Password changed.', Lang.am: 'የይለፍ ቃሉ ተቀይሯል።', Lang.om: 'Jechi iccitii jijjiirameera.'},
+  'joinFromLink': {Lang.en: 'A teacher shared this class with you.', Lang.am: 'መምህር ይህን ክፍል አጋርተውዎታል።', Lang.om: 'Barsiisaan kutaa kana siif qoodeera.'},
+  'joinHaveAccount': {Lang.en: 'I have an account', Lang.am: 'መለያ አለኝ', Lang.om: 'Akaawuntii qaba'},
+  'joinNewStudent': {Lang.en: 'Create a student account', Lang.am: 'የተማሪ መለያ ይክፈቱ', Lang.om: 'Akaawuntii barataa banadhu'},
 };
 
 /// Looks up a phrase; falls back to English, then to the key, so a missing translation never crashes.

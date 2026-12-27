@@ -22,7 +22,7 @@ String emailFor(String username, String domain) {
   return '$raw@$domain';
 }
 
-enum AuthProblem { wrongLogin, noProfile, notConnected, other }
+enum AuthProblem { wrongLogin, noProfile, notConnected, samePassword, other }
 
 class AuthFailure implements Exception {
   const AuthFailure(this.problem, [this.detail = '']);
@@ -38,6 +38,11 @@ abstract class AuthService {
   Future<void> signOut();
   /// The login a website page inside the app may hold (see handoff.dart), or null when nobody is signed in or it cannot be renewed.
   Future<Map<String, Object?>?> handoffSession();
+  /// False for someone who only signs in through another service (Google): there is no password here to change.
+  bool get hasPassword;
+  /// Changes the signed-in person's own password. The one they have now is checked first, so a phone left open is not enough to take an
+  /// account over; afterwards every other device has to log in again.
+  Future<void> changePassword(String now, String next);
 }
 
 /// The web preview, which has no server: the website's demo people with the website's demo password. Nothing here is real data.
@@ -61,6 +66,9 @@ class DemoAuth implements AuthService {
 
   /// Accounts made on the sample sign-up page, until the preview is closed.
   final _made = <String, (Profile, String)>{};
+  /// Passwords changed in the preview, until it is closed.
+  final _changed = <String, String>{};
+  String _passwordOf(Profile p) => _changed[p.username] ?? _made[p.username]?.$2 ?? DemoAuth.password;
   bool knows(String username) => find(username) != null || _made.containsKey(username);
   void add(Profile p, String password) => _made[p.username] = (p, password);
 
@@ -70,7 +78,7 @@ class DemoAuth implements AuthService {
   @override
   Future<Profile> signIn(String username, String password) async {
     final made = _made[username.trim().toLowerCase()], p = made?.$1 ?? find(username);
-    if (p == null || password != (made?.$2 ?? DemoAuth.password)) throw const AuthFailure(AuthProblem.wrongLogin);
+    if (p == null || password != _passwordOf(p)) throw const AuthFailure(AuthProblem.wrongLogin);
     await _prefs.setString('demoUser', p.username);
     return p;
   }
@@ -78,6 +86,16 @@ class DemoAuth implements AuthService {
   Future<Map<String, Object?>?> handoffSession() async => null;
   @override
   Future<void> signOut() async => _prefs.remove('demoUser');
+  @override
+  bool get hasPassword => true;
+  @override
+  Future<void> changePassword(String now, String next) async {
+    final p = current;
+    if (p == null) throw const AuthFailure(AuthProblem.notConnected);
+    if (now != _passwordOf(p)) throw const AuthFailure(AuthProblem.wrongLogin);
+    if (next == now) throw const AuthFailure(AuthProblem.samePassword);
+    _changed[p.username] = next;
+  }
 }
 
 /// Used when the app was built without Supabase settings: there is nothing to log in to.
@@ -90,6 +108,10 @@ class OfflineAuth implements AuthService {
   Future<Map<String, Object?>?> handoffSession() async => null;
   @override
   Future<void> signOut() async {}
+  @override
+  bool get hasPassword => false;
+  @override
+  Future<void> changePassword(String now, String next) async => throw const AuthFailure(AuthProblem.notConnected);
 }
 
 class SupabaseAuth implements AuthService {
@@ -143,6 +165,30 @@ class SupabaseAuth implements AuthService {
     } finally {
       _me = null;   // the library drops the login before it tells the server, so a failure there still means signed out
     }
+  }
+
+  @override
+  bool get hasPassword {
+    final ways = _c.auth.currentUser?.appMetadata['providers'];
+    return ways is! List || ways.contains('email');
+  }
+
+  @override
+  Future<void> changePassword(String now, String next) async {
+    final email = _c.auth.currentUser?.email ?? '';
+    if (email.isEmpty) throw const AuthFailure(AuthProblem.notConnected);
+    try {
+      await _c.auth.signInWithPassword(email: email, password: now);
+    } on AuthException catch (e) {
+      throw RegExp('invalid', caseSensitive: false).hasMatch(e.message) ? AuthFailure(AuthProblem.wrongLogin, e.message) : e;
+    }
+    try {
+      await _c.auth.updateUser(UserAttributes(password: next));
+    } on AuthException catch (e) {
+      throw RegExp('different from', caseSensitive: false).hasMatch(e.message) ? AuthFailure(AuthProblem.samePassword, e.message) : e;
+    }
+    // This phone keeps the login it has just made; the others end. Failing to reach them does not undo the new password.
+    try { await _c.auth.signOut(scope: SignOutScope.others); } catch (_) {}
   }
 
   @override

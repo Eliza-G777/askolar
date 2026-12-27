@@ -38,8 +38,10 @@ List<String> get learnViewNames => [for (final v in _View.values) v.name];
 
 /// A link asks the Learn tab to show one of its views (`exams`, `calendar`, ...). Each request is a new object, so asking twice for the same view still counts.
 class ViewRequest {
-  ViewRequest(this.view, {this.course, this.courseId, this.lessonId, this.otherwise});
+  ViewRequest(this.view, {this.course, this.courseId, this.lessonId, this.otherwise, this.joinCode});
   final String view;
+  /// A class link: asks to join the class with this code.
+  final String? joinCode;
   /// Opens this course on top of the view.
   final CourseInfo? course;
   /// A link names only the course (and perhaps one lesson of it). It opens here when it is one of the person's own courses, else [otherwise] runs.
@@ -119,6 +121,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   void _onRequest() {
     final r = widget.requests?.value;
     if (r == null) return;
+    if (r.joinCode case final code?) { _joinDialog(code); return; }
     if (r.course case final c?) { _openCourse(c); return; }
     if (r.courseId != null) { _openLinked(r); return; }
     if (r.view == 'labs') { _tc.index = LearnTop.labs.index; return; }
@@ -178,8 +181,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
-  Future<void> _joinDialog() async {
-    final c = _code..clear();
+  Future<void> _joinDialog([String code = '']) async {
+    final c = _code..text = code;
     String? error;
     bool busy = false;
     await showDialog<void>(
@@ -188,7 +191,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
         builder: (dctx, setD) => AlertDialog(
           title: Text(_st.t('joinClass')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: c, autofocus: true, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _st.t('classCode'), errorText: error)),
+            if (code.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(_st.t('joinFromLink'))),
+            TextField(key: const Key('join-code'), controller: c, autofocus: code.isEmpty, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _st.t('classCode'), errorText: error)),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dctx), child: Text(_st.t('cancel'))),
@@ -336,7 +340,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
       _View.classes => [
           ?widget.fees,
           if (w.classes.isEmpty) EmptyNote(s.t('noClasses')),
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: () => _joinDialog(), icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
           for (final c in w.classes) _ClassCard(info: c, state: s),
         ],
     };

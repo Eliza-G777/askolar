@@ -11,6 +11,7 @@ import '../services.dart';
 import '../state.dart';
 import 'parts.dart' show failText, toast;
 import 'notify_settings.dart';
+import 'password.dart';
 import 'preferences.dart';
 import 'waiting.dart';
 
@@ -188,6 +189,14 @@ class _PrivacyCardState extends State<_PrivacyCard> {
             title: Text(t('privacyPage')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => widget.openSite!('#privacy', t('privacyPage')),
+          ),
+        if (widget.user != null && widget.state.auth.hasPassword)
+          ListTile(
+            key: const Key('change-password'),
+            leading: const Icon(Icons.password),
+            title: Text(t('pwChange')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PasswordPage(state: widget.state, user: widget.user!))),
           ),
         if (widget.user != null)
           Builder(builder: (row) => ListTile(
@@ -429,6 +438,7 @@ class _SignInFormState extends State<SignInForm> {
             AuthProblem.wrongLogin => s.t('wrongLogin'),
             AuthProblem.noProfile => s.t('noProfile'),
             AuthProblem.notConnected => s.t('notConnected'),
+            AuthProblem.samePassword => s.t('pwSame'),
             AuthProblem.other => e.detail.isEmpty ? s.t('wrongLogin') : e.detail,
           });
     } finally {

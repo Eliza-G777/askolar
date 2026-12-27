@@ -351,13 +351,60 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   void _openPlaces() => _pushTutors(CoursePlacesPage(state: widget.state, market: _market, doors: _courseDoors));
 
   /// A new account. Somebody who has one already goes to it instead.
-  void _openSignUp({String kind = '', String school = ''}) {
+  void _openSignUp({String kind = '', String school = '', String code = ''}) {
     final s = widget.state, auth = s.auth;
     if (s.user != null) { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); return; }
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignUpPage(
-        state: s, service: auth is DemoAuth ? DemoSignUp(auth) : LiveSignUp(), schools: schoolDirectory(), kind: kind, school: school, openSite: _openPage,
-        onDone: () { Navigator.of(context).popUntil((r) => r.isFirst); _go(0); })));
+        state: s, service: auth is DemoAuth ? DemoSignUp(auth) : LiveSignUp(), schools: schoolDirectory(), kind: kind, school: school, code: code, openSite: _openPage,
+        onDone: () { _joinCode = ''; Navigator.of(context).popUntil((r) => r.isFirst); _go(0); })));
+  }
+
+  /// The class of a link that a visitor followed, kept until they have logged in.
+  String _joinCode = '';
+
+  /// A class link (`join-CODE`). A student is asked to join it here; a visitor first chooses between a new account and their own; a teacher,
+  /// a tutor or a parent gets the website's page, which says who can join.
+  Future<void> _joinClass(String code, String title) async {
+    final s = widget.state, u = s.user;
+    if (u != null && u.role != 'student') return _openPage('#join-$code', title.isEmpty ? s.t('joinClass') : title);
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    if (u != null) {
+      _goKey('learn');
+      _learnRequests.value = ViewRequest('classes', joinCode: code);
+      return;
+    }
+    HapticFeedback.selectionClick();
+    final made = await showModalBottomSheet<bool>(
+      context: context, isScrollControlled: true, showDragHandle: true, useSafeArea: true,
+      builder: (d) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Semantics(header: true, child: Text(s.t('joinClass'), style: Theme.of(d).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+          const SizedBox(height: 6),
+          Text(s.t('joinFromLink')),
+          const SizedBox(height: 14),
+          Text(s.t('classCode'), style: TextStyle(color: Theme.of(d).colorScheme.onSurfaceVariant)),
+          SelectableText(code, key: const Key('join-shown'), style: Theme.of(d).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 2)),
+          const SizedBox(height: 18),
+          FilledButton(key: const Key('join-new'), onPressed: () => Navigator.pop(d, true), child: Text(s.t('joinNewStudent'))),
+          const SizedBox(height: 8),
+          OutlinedButton(key: const Key('join-login'), onPressed: () => Navigator.pop(d, false), child: Text(s.t('joinHaveAccount'))),
+        ]),
+      ),
+    );
+    if (made == null || !mounted) return;
+    _joinCode = code;
+    if (made) return _openSignUp(kind: 'student', code: code);
+    _goKey('account');
+  }
+
+  /// Logged in: home, or the class whose link brought them here.
+  void _signedIn() {
+    _go(0);
+    final code = _joinCode;
+    _joinCode = '';
+    if (code.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted && widget.state.user != null) _joinClass(code, ''); });
   }
 
   /// Search: what a result opens goes through the same door as every other link.
@@ -418,6 +465,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'books': toRoot(); _goKey('books');
       case 'account': toRoot(); _goKey('account');
       case 'sign-up': _openSignUp(kind: l.args['kind'] ?? '');
+      case 'join-class': _joinClass((l.args['code'] ?? '').toUpperCase(), title);
       case 'tutors' || 'tutor-requests':
         // A tutor's, a teacher's or a school's tutor pages are their own pages of the website.
         if (_indexOf('tutors') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
@@ -458,6 +506,13 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         toRoot();
         _goKey('requests');
         _tutorsChanged.value++;
+      case 'tutor-chats':
+        // A tutor has a place for messages; a family's are inside its requests.
+        if (_indexOf('messages') >= 0) { toRoot(); _goKey('messages'); break; }
+        if (!canAsk(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('barMessages') : title);
+        toRoot();
+        _goKey('tutors');
+        _pushTutors(RequestsPage(state: widget.state, source: _tutorSource, openSite: _openPage));
       case 'tutor':
         _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: l.args['username'] ?? '', onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses));
       case 'tutor-courses': _openCourses(null);
@@ -548,7 +603,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:
-        return AccountTab(state: s, onSignedIn: () => _go(0), openSite: _openPage, openLink: _openLink);
+        return AccountTab(state: s, onSignedIn: _signedIn, openSite: _openPage, openLink: _openLink);
       case BarKind.portal:
         return MySchoolPage(key: ValueKey('portal-${s.user?.id}'), doors: _school, embedded: true);
       case BarKind.schools:

@@ -32,6 +32,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FakeAuth implements AuthService {
   Profile? _me;
   @override
+  bool hasPassword = true;
+  /// What "Change my password" was asked to do.
+  final changed = <(String, String)>[];
+  @override
+  Future<void> changePassword(String now, String next) async {
+    if (now != 'demo1234') throw const AuthFailure(AuthProblem.wrongLogin);
+    changed.add((now, next));
+  }
+  @override
   Profile? get current => _me;
   @override
   Future<Profile> signIn(String username, String password) async {
@@ -709,6 +718,80 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
     expect(find.byTooltip('This photo could not be loaded.'), findsOneWidget);
     expect(find.byTooltip('Remove photo'), findsNothing);
+  });
+
+  testWidgets('changing the password: the present one is checked, the new one is long enough and typed twice', (t) async {
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.text(s.t('barMe')).last);
+    await t.pumpAndSettle();
+    final row = find.byKey(const Key('change-password'));
+    await t.scrollUntilVisible(row, 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
+    await t.tap(row);
+    await t.pumpAndSettle();
+    Future<void> save(String now, String next, String again) async {
+      await t.enterText(find.byKey(const Key('pw-now')), now);
+      await t.enterText(find.byKey(const Key('pw-next')), next);
+      await t.enterText(find.byKey(const Key('pw-again')), again);
+      await t.tap(find.byKey(const Key('pw-save')));
+      await t.pumpAndSettle();
+    }
+    String said() => t.widget<Text>(find.byKey(const Key('pw-error'))).data!;
+    await save('', 'longer1', 'longer1');
+    expect(said(), s.t('pwNeedNow'));
+    await save('demo1234', 'abc', 'abc');
+    expect(said(), s.t('suNeedPass6'));
+    await save('demo1234', 'longer1', 'longer2');
+    expect(said(), s.t('suNotSame'));
+    await save('demo1234', 'demo1234', 'demo1234');
+    expect(said(), s.t('pwSame'));
+    expect((s.auth as FakeAuth).changed, isEmpty);
+    await save('wrong-one', 'longer1', 'longer1');
+    expect(said(), s.t('pwWrongNow'));
+    await save('demo1234', 'longer1', 'longer1');
+    expect((s.auth as FakeAuth).changed, [('demo1234', 'longer1')]);
+    expect(find.byKey(const Key('pw-save')), findsNothing);
+    expect(find.text(s.t('pwDone')), findsOneWidget);
+  });
+
+  testWidgets('no password row for someone who only logs in through Google', (t) async {
+    final s = await makeState(user: liya);
+    (s.auth as FakeAuth).hasPassword = false;
+    await boot(t, s);
+    await t.tap(find.text(s.t('barMe')).last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('download-data')), 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first);
+    expect(find.byKey(const Key('change-password')), findsNothing);
+  });
+
+  testWidgets('a class link: a visitor gets the code filled in or logs in first, a student is asked to join', (t) async {
+    final c = StreamController<Uri>();
+    addTearDown(c.close);
+    final s = await makeState();
+    await boot(t, s, links: c.stream);
+    c.add(Uri.parse('askolar://join-demo11'));
+    await t.pumpAndSettle();
+    expect(find.text('DEMO11'), findsOneWidget);
+    await t.tap(find.byKey(const Key('join-new')));
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byKey(const Key('su-code'))).controller!.text, 'DEMO11');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    c.add(Uri.parse('askolar://join-DEMO11'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('join-login')));
+    await t.pumpAndSettle();
+    final fields = find.descendant(of: find.byType(SignInForm), matching: find.byType(TextField));
+    await t.enterText(fields.first, 'demo.liya');
+    await t.enterText(fields.last, 'demo1234');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byKey(const Key('join-code'))).controller!.text, 'DEMO11');
+    await t.tap(find.text('Join').last);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('join-code')), findsNothing);
   });
 
   testWidgets('joining a class: a wrong code says so, the sample code adds the class', (t) async {
