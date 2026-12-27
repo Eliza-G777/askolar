@@ -114,11 +114,10 @@ class _ExamDeskPageState extends State<ExamDeskPage> {
                           itemBuilder: (_) => [PopupMenuItem(value: 'copy', child: Text(s.t('dkCopy'))), PopupMenuItem(value: 'delete', child: Text(s.t('dkDelete')))],
                         ),
                       ]),
-                      Row(children: [
+                      SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
                         SmallChip(s.t(e.published ? 'dkPublished' : 'dkDraft'), icon: e.published ? Icons.check_circle_outline : Icons.edit_outlined),
-                        const Spacer(),
                         TextButton(key: Key('exam-results-${e.id}'), onPressed: () => widget.doors.results(context, e.id), child: Text(s.t('dkResults'))),
-                      ]),
+                      ])),
                     ]),
                   ),
                 ),
@@ -171,7 +170,8 @@ class _ExamEditorState extends State<_ExamEditor> {
   int _round = 0;
   Timer? _later;
 
-  String get _key => '${s.user?.id ?? 'demo'}/exam-edit:${widget.exam.id}';
+  /// Fixed when the page opens: saving gives a new exam its id, and the draft kept before that must still be found.
+  late final String _key = '${s.user?.id ?? 'demo'}/exam-edit:${widget.exam.id}';
 
   @override
   void initState() {
@@ -461,10 +461,10 @@ class ExamResultsPage extends StatelessWidget {
               onTap: doors.openStudent == null || x.name.isEmpty ? null : () => doors.openStudent!(context, x.id),
               title: Text(x.name.isEmpty ? s.t('dkGone') : x.name, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text([if (x.grade.isNotEmpty) x.grade, s.t(x.best.passed ? 'dkPassed' : 'dkNotPassed'), _n(s, 'dkAttemptsN', x.tries), if (x.best.at != null) shortDate(x.best.at!)].join(' · ')),
-              trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+              trailing: FittedBox(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text('${x.best.percent.round()}%', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: percentColor(cs, x.best.percent))),
                 Text('${x.best.score} / ${x.best.outOf}', style: tt.bodySmall),
-              ]),
+              ])),
             )),
             Builder(builder: (c) => OutlinedButton.icon(key: const Key('results-csv'), onPressed: () => shareTable(c, s, r.csv, '${r.exam.title}-results'), icon: const Icon(Icons.table_view_outlined), label: Text(s.t('dkSheet')))),
             head('dkByQuestion'),

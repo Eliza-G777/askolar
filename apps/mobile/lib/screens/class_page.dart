@@ -6,6 +6,8 @@ class ClassDoors {
   const ClassDoors({required this.state, required this.source, required this.openLink, required this.report, this.changed});
   final AppState state;
   final Classroom source;
+  /// The challenges and the leaderboard.
+  ClassPlay get play => classPlay();
   final void Function(String link) openLink;
   /// Tells the school's teachers about a comment.
   final void Function(BuildContext context, ClassComment c, {String author, VoidCallback? onBlocked}) report;
@@ -120,7 +122,7 @@ class _ClassPageState extends State<ClassPage> {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 3,
+        length: 5,
         child: Loaded<ClassRoom?>(
           state: s,
           load: () => _src.room(widget.id),
@@ -136,7 +138,7 @@ class _ClassPageState extends State<ClassPage> {
                     PopupMenuItem(value: 'edit', child: Text(s.t('clEdit'))), PopupMenuItem(value: 'code', child: Text(s.t('clNewCode'))),
                   ]),
                 ],
-                bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: s.t('clPosts')), Tab(text: s.t('clWork')), Tab(text: s.t('clPeople'))]),
+                bottom: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: s.t('clPosts')), Tab(text: s.t('clWork')), Tab(key: const Key('tab-challenges'), text: s.t('cpTitle')), Tab(text: s.t('clPeople')), Tab(key: const Key('tab-leaders'), text: s.t('cpLeaders'))]),
               ),
               body: TabBarView(children: [
                 _list(again, 'posts', [
@@ -150,7 +152,9 @@ class _ClassPageState extends State<ClassPage> {
                   if (work.isEmpty) EmptyNote(s.t('clNoWork')),
                   for (final p in work) _PostTile(page: this, room: c, post: p, staff: staff, again: again),
                 ]),
+                _Challenges(page: this, room: c, staff: staff),
                 _list(again, 'people', _people(c, staff, again)),
+                _Leaders(page: this, room: c, staff: staff),
               ]),
             );
           },

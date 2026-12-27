@@ -77,6 +77,11 @@ void main() {
   ExploreDoors doors() => ExploreDoors(state: state, source: source, openSite: (r, _) => web.add(r), onSignIn: () => web.add('sign-in'));
 
   Future<void> open(WidgetTester t, {bool signedIn = true, Lang lang = Lang.en, Widget Function()? page, Profile? who}) async {
+    if (t.view.devicePixelRatio == 3) {   // the page opens with a heading; on a long screen the list below it is all there
+      t.view.physicalSize = const Size(800, 1600);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+    }
     SharedPreferences.setMockInitialValues(signedIn ? {'demoUser': 'demo.liya'} : {});
     final prefs = await SharedPreferences.getInstance();
     state = AppState(DemoAuth(prefs), prefs);
@@ -494,6 +499,9 @@ void main() {
       }
       await t.pumpWidget(const SizedBox());
       await open(t, lang: lang);
+      await t.scrollUntilVisible(find.byKey(const Key('report-post-event')), 200, scrollable: find.byType(Scrollable).last);
+      await t.ensureVisible(find.byKey(const Key('report-post-event')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('report-post-event')));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);

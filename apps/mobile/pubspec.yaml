@@ -83,6 +83,7 @@ flutter:
     - assets/routes.json
     - assets/labs/
     - assets/fonts/OFL-bricolage.txt
+    - assets/fonts/OFL-inter.txt
 
   # headings, as on the website: Bricolage Grotesque ExtraBold (SIL Open Font License, text above)
   fonts:
@@ -90,6 +91,16 @@ flutter:
       fonts:
         - asset: assets/fonts/Bricolage-ExtraBold.ttf
           weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

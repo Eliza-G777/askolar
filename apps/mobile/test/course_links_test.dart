@@ -50,7 +50,7 @@ void main() {
     t.view.physicalSize = const Size(390, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await open(t, 'edit-new', who: person('teacher'));
+    await open(t, 'course-report-abc', who: person('teacher'));
     expect(find.byKey(const Key('big-note')), findsOneWidget);
     await t.tap(find.byKey(const Key('big-note-close')));
     await t.pumpAndSettle();

@@ -11,7 +11,9 @@ import '../earnings.dart';
 import '../exam_desk.dart';
 import '../explore_data.dart';
 import '../handoff.dart';
+import '../ai_studio.dart';
 import '../portfolio.dart';
+import '../public_pages.dart';
 import '../push.dart';
 import '../routes.dart';
 import '../share.dart';
@@ -38,7 +40,10 @@ import 'earnings.dart';
 import 'exam_desk.dart';
 import 'explore.dart';
 import 'notices.dart';
+import 'ai_studio.dart';
+import 'help.dart';
 import 'portfolio.dart';
+import 'public_pages.dart';
 import 'preferences.dart';
 import 'school_notices.dart';
 import 'school_people.dart';
@@ -454,7 +459,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   /// A product page of the website, full screen with its own Back button (Tutors, Compete, Schools, Explore).
   void _openPage(String route, String title) {
     // these are the app's own, whoever asks for them
-    if (route.startsWith('#signup') || route == '#my/home/family' || route == '#verify') return _openLink(route, title);
+    if (route.startsWith('#signup') || route == '#my/home/family' || route == '#verify' || route == '#help') return _openLink(route, title);
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
   }
@@ -612,10 +617,28 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
               'student' => _studentPage(id),
               _ => StudentsPage(state: widget.state, desk: studentDesk(), openResults: _examDoors.results),
             }));
+      case 'public-profile' || 'project' || 'lab-report' || 'person-stories' || 'story-form':
+        final id = Uri.decodeComponent(l.args['id'] ?? l.args['user'] ?? '');
+        if (l.app == 'story-form' && !const {'student', 'teacher', 'admin', 'educator'}.contains(widget.state.user?.role)) return _openExplore('stories');
+        if (l.app == 'story-form' && id.isEmpty) { _exploreDoors.write(context); return; }
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => switch (l.app) {
+              'public-profile' => ProfilePage(doors: _publicDoors, username: id),
+              'project' => ProjectPage(doors: _publicDoors, id: id),
+              'lab-report' => ReportPage(doors: _publicDoors, id: id),
+              'person-stories' => PersonStoriesPage(doors: _publicDoors, username: id),
+              _ => StoryByLink(doors: _publicDoors, id: id),
+            }));
+      case 'ai-studio':
+        if (widget.state.user == null) { toRoot(); _goKey('account'); return; }
+        if (!aiRoles.contains(widget.state.user!.role)) return _openPage(l.hash, title.isEmpty ? widget.state.t('aiTitle') : title);
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AiStudioPage(state: widget.state, desk: aiDesk(() => widget.state.t('aiDemo')))));
+      case 'help': Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HelpPage(state: widget.state, openLink: _openLink)));
+      case 'tutoring-steps': Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TutoringStepsPage(state: widget.state, onFind: () => _openLink('#tutors'))));
       default: _openPage(l.hash, title.isEmpty ? l.route : title);
     }
   }
 
+  PublicDoors get _publicDoors => PublicDoors(state: widget.state, source: publicPages(), explore: _exploreDoors, openLink: _openLink, openSite: _openPage);
   late final ExamDoors _examDoors = ExamDoors(state: widget.state, desk: examDesk(), classroom: classroom(() => widget.state.user),
       openStudent: (c, id) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => _studentPage(id))));
   Widget _studentPage(String id) => StudentPage(state: widget.state, desk: studentDesk(), id: id, openResults: _examDoors.results);
@@ -725,11 +748,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
           // words grow only as far as they still fit; everything above the bar grows in full.
           builder: (context, badges, _) => MediaQuery.withClampedTextScaling(
             maxScaleFactor: MediaQuery.sizeOf(context).width < 360 ? 1.0 : 1.15,
-            child: NavigationBar(
+            child: BottomBar(selected: _tab, count: _items.length, child: NavigationBar(
               selectedIndex: _tab,
               onDestinationSelected: _go,
               destinations: [for (final b in _items) _destination(s, b, badges[b.key] ?? 0)],
-            ),
+            )),
           ),
         ),
       ),

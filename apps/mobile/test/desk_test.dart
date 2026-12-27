@@ -159,6 +159,7 @@ void main() {
     await t.tap(find.byKey(const Key('ask-yes')));
     await t.pumpAndSettle();
     expect(find.textContaining('demo-4821'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
     await show(t, StudentsPage(key: UniqueKey(), state: s, desk: students));
     await t.tap(find.byKey(const Key('students-add')));
     await t.pumpAndSettle();

@@ -254,6 +254,13 @@ class _FinishedTutors extends DemoTutors {
   }
 }
 
+/// A long screen: the pages open with a heading, and a list below it is only built when it is in view.
+void tall(WidgetTester t) {
+  t.view.physicalSize = const Size(800, 1600);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+}
+
 void main() {
   test('what a person is, is said in the language in use', () async {
     final s = await makeState();
@@ -822,11 +829,12 @@ void main() {
   });
 
   testWidgets('every product has a door on Home: a screen of the app or its website page, each with a way back', (t) async {
+    tall(t);
     await boot(t, await makeState());
     await t.scrollUntilVisible(find.text('Tutors').first, 200, scrollable: find.byType(Scrollable).first);
     await t.tap(find.text('Tutors').first);
     await t.pumpAndSettle();
-    expect(find.text('Find a tutor'), findsOneWidget);   // the app's own screen
+    expect(find.byType(TutorsTab), findsOneWidget);   // the app's own screen
     expect(find.textContaining('site:'), findsNothing);
     await t.tap(find.text('Home').last);
     await t.pumpAndSettle();
@@ -844,6 +852,7 @@ void main() {
   });
 
   testWidgets('Compete opens natively: open now, coming soon, results and mine; entering a competition works', (t) async {
+    tall(t);
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
@@ -875,6 +884,7 @@ void main() {
   });
 
   testWidgets('a competition can be left again, after asking, until it has started', (t) async {
+    tall(t);
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
@@ -986,6 +996,7 @@ void main() {
   });
 
   testWidgets('a joined quiz competition is played in the app: the clock, the questions, the hand-in and my score', (t) async {
+    tall(t);
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
@@ -1028,6 +1039,7 @@ void main() {
   });
 
   testWidgets('a competition shows its leaderboard with people, teams and schools', (t) async {
+    tall(t);
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
@@ -1078,6 +1090,7 @@ void main() {
   });
 
   testWidgets('a project is handed in once, with a link, and then waits for the judges', (t) async {
+    tall(t);
     final s = await makeState(user: liya);
     await boot(t, s);
     await t.tap(find.text(s.t('barCompete')).last);
@@ -1101,6 +1114,7 @@ void main() {
   });
 
   testWidgets('a team competition asks for a team name, and the team code joins a team', (t) async {
+    tall(t);
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
     await t.pumpAndSettle();
@@ -2454,13 +2468,14 @@ void main() {
     });
 
     testWidgets('a public website page has a Share button that hands the phone\'s share sheet the page\'s address; a private page has none', (t) async {
+      tall(t);
       final st = await makeState();
       final sharer = FakeSharer();
       st.sharer = sharer;
       await boot(t, st);                                   // a visitor: Tutors is the public list
       await t.tap(find.text('Tutors').last);
       await t.pumpAndSettle();
-      expect(find.text('Find a tutor'), findsOneWidget);
+      expect(find.byType(TutorsTab), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('share-page')));
       expect(sharer.shared, ['Tutors\nhttps://askolar.netlify.app/#tutors']);
       final teacher = await makeState(user: person('teacher'))..sharer = sharer;
@@ -2489,6 +2504,7 @@ void main() {
     });
 
     testWidgets('a competition shares its page on the website', (t) async {
+      tall(t);
       final st = await makeState();
       final sharer = FakeSharer();
       st.sharer = sharer;
@@ -2502,6 +2518,7 @@ void main() {
     });
 
     testWidgets('a new team shows its members and the code to send; a certificate shares its checking page', (t) async {
+      tall(t);
       final st = await makeState();
       final sharer = FakeSharer();
       st.sharer = sharer;
@@ -2613,6 +2630,7 @@ void main() {
     }
 
     testWidgets('a visitor reads the list, narrows it, and opens one tutor, who asks them to sign in', (t) async {
+      tall(t);
       await boot(t, await makeState());
       await openTutors(t);
       expect(find.textContaining('site:'), findsNothing);   // the app's own screen
@@ -3051,6 +3069,12 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    /// Down the page's own list, past its heading: a row of chips scrolls sideways and is not it.
+    Future<void> down(WidgetTester t, Finder f) async {
+      await t.scrollUntilVisible(f, 150, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last);
+      await tapVisible(t, f);
+    }
+
     Future<void> reach(WidgetTester t, String key) async {
       await t.scrollUntilVisible(find.byKey(Key(key)), 200, scrollable: find.byType(Scrollable).last);
       await tapVisible(t, find.byKey(Key(key)));
@@ -3059,10 +3083,10 @@ void main() {
     testWidgets('small phone, ${lang.name}: a competition, entering it and leaving again', (t) async {
       final s = await small(t);
       await open(t, s, 'barCompete');
-      await tapVisible(t, find.text('Demo Askolar Schools Cup 2026'));
+      await down(t, find.text('Demo Askolar Schools Cup 2026'));
       // inside the sheet: in Amharic and Oromo the bar's "Sign in" is the same word as "Enter"
       await tapVisible(t, find.descendant(of: find.byType(BottomSheet), matching: find.text(s.t('compEnter'))));
-      await tapVisible(t, find.text('Demo Askolar Schools Cup 2026'));
+      await down(t, find.text('Demo Askolar Schools Cup 2026'));
       await tapVisible(t, find.byKey(const Key('leave-competition')));
       expect(find.byKey(const Key('leave-confirm')), findsOneWidget);
     });
@@ -3092,7 +3116,7 @@ void main() {
     testWidgets('small phone, ${lang.name}: a parent\'s sessions', (t) async {
       final s = await small(t, user: const Profile(id: 'demo-parent', username: 'demo.tigist', fullName: 'Tigist Alemu', role: 'parent'));
       await open(t, s, 'barTutors');
-      await tapVisible(t, find.byKey(const Key('next-session')));
+      await down(t, find.byKey(const Key('next-session')));
       await scrollTo(t, RequestsPage, find.byKey(const Key('drop-demo-se-0')));
       await tapVisible(t, find.byKey(const Key('drop-demo-se-0')));
       expect(find.byKey(const Key('sure-yes')), findsOneWidget);

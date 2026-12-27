@@ -60,7 +60,7 @@ class ExplorePage extends StatelessWidget {
         ),
         body: TabBarView(children: [
           for (final t in tabs)
-            switch (t) { 'feed' => _Feed(doors: doors), 'clubs' => _Clubs(doors: doors), _ => _Stories(doors: doors) },
+            switch (t) { 'feed' => _Feed(doors: doors), 'clubs' => _Clubs(doors: doors, first: !inside), _ => _Stories(doors: doors) },
         ]),
       ),
     );
@@ -84,6 +84,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
       state: widget.doors.state,
       load: () => widget.doors.source.feed(),
       builder: (context, posts, again) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+        _hero(widget.doors.state),
         if (posts.isEmpty) ...[
           _Empty(widget.doors.state.t('exNoPosts')),
           Center(child: FilledButton.tonal(onPressed: () => DefaultTabController.of(context).animateTo(1), child: Text(widget.doors.state.t('exFindClub')))),
@@ -93,6 +94,8 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
     );
   }
 }
+
+Widget _hero(AppState s) => Padding(padding: const EdgeInsets.only(bottom: 14), child: PageHero(icon: Icons.groups_2_outlined, name: s.t('explore'), title: s.t('phCommunity'), text: s.t('phCommunityText')));
 
 class _Empty extends StatelessWidget {
   const _Empty(this.text);
@@ -274,7 +277,9 @@ class _PostCardState extends State<PostCard> {
 /* ---------- Clubs ---------- */
 
 class _Clubs extends StatefulWidget {
-  const _Clubs({required this.doors});
+  const _Clubs({required this.doors, this.first = false});
+  /// The first page of Explore opens with its heading.
+  final bool first;
   final ExploreDoors doors;
   @override
   State<_Clubs> createState() => _ClubsState();
@@ -294,6 +299,7 @@ class _ClubsState extends State<_Clubs> with AutomaticKeepAliveClientMixin {
         final mine = all.where((c) => c.access >= 2 && c.role.isNotEmpty).toList(), rest = all.where((c) => !mine.contains(c)).toList();
         Widget head(String k) => Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Semantics(header: true, child: Text(s.t(k), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700))));
         return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+          if (widget.first) _hero(s),
           if (const {'parent', 'tutor'}.contains(me?.role)) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('exClubsFor'), style: tt.bodyMedium)),
           if (all.isEmpty) _Empty(s.t('exNoClubs')),
           if (mine.isNotEmpty) head('exYourClubs'),

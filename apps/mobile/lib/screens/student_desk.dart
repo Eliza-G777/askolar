@@ -74,7 +74,7 @@ class _StudentsPageState extends State<StudentsPage> {
             _later = Timer(const Duration(milliseconds: 400), _load);
           }),
           const SizedBox(height: 10),
-          DropdownButtonFormField<String>(key: const Key('students-grade'), initialValue: _grade, decoration: InputDecoration(labelText: s.t('grade')), onChanged: (v) { _grade = v ?? ''; _load(); },
+          DropdownButtonFormField<String>(key: const Key('students-grade'), initialValue: _grade, isExpanded: true, decoration: InputDecoration(labelText: s.t('grade')), onChanged: (v) { _grade = v ?? ''; _load(); },
               items: [DropdownMenuItem(value: '', child: Text(s.t('dkAllGrades'))), for (final g in deskGrades) DropdownMenuItem(value: g, child: Text(g))]),
           const SizedBox(height: 12),
           if (_error != null) LoadError(text: failText(s, _error!), again: s.t('retry'), onRetry: _load)
@@ -192,6 +192,7 @@ class _FormState extends State<_Form> {
 }
 
 Widget _gradeBox(AppState s, String value, ValueChanged<String> on) => DropdownButtonFormField<String>(
+      isExpanded: true,
     key: const Key('sheet-grade'), initialValue: value, decoration: InputDecoration(labelText: s.t('grade')), onChanged: (v) => on(v ?? ''),
     items: [const DropdownMenuItem(value: '', child: Text('–')), for (final g in [...deskGrades, if (value.isNotEmpty && !deskGrades.contains(value)) value]) DropdownMenuItem(value: g, child: Text(g))]);
 
