@@ -380,7 +380,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSide(
 /* ---------- Building blocks for dashboard pages ---------- */
 const D = STEM.ds = {
   head: (title, sub = '', actions = '') => `<div class="phead"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="pacts">${actions}</div>` : ''}</div>`,
-  stats: list => `<div class="stats">${list.map(s => `<${s.href ? `a href="${E(s.href)}"` : 'div'} class="stat" style="--tone:${s.tone || 'var(--pc,#1d4ed8)'}"><span class="sicon">${ico(s.icon || 'grid')}</span><span class="sval">${E(String(s.value))}</span><span class="slabel">${E(s.label)}</span>${s.sub ? `<span class="ssub">${E(s.sub)}</span>` : ''}</${s.href ? 'a' : 'div'}>`).join('')}</div>`,
+  stats: list => `<div class="stats">${list.map(s => `<${s.href ? `a href="${E(s.href)}"` : 'div'} class="stat" style="--tone:${s.tone || 'var(--pc,#1d4ed8)'}"><span class="sicon">${ico(s.icon || 'grid')}</span><span class="sval"${/^[A-Za-z]{4,}/.test(s.value) ? ' style="font-size:20px"' : ''}>${E(String(s.value))}</span><span class="slabel">${E(s.label)}</span>${s.sub ? `<span class="ssub">${E(s.sub)}</span>` : ''}</${s.href ? 'a' : 'div'}>`).join('')}</div>`,
   panel: (title, body, action = '', cls = '') => `<section class="panel ${cls}"><header><h3>${title}</h3>${action}</header><div class="pbody">${body}</div></section>`,
   empty: (text, action = '') => `<div class="dempty"><p>${text}</p>${action}</div>`,
   bar: (pct, label = '') => `<span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" ${label ? `aria-label="${E(label)}"` : ''}><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>`,

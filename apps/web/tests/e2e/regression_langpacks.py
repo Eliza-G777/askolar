@@ -47,6 +47,18 @@ async def main():
         ok(not any('fonts.googleapis' in x or 'fonts.gstatic' in x for x in asked), 'nothing is asked of Google Fonts')
         await ctx.close()
 
+        # behind the login too: the pages of a teacher, a school's admin and a student hold no English headings, buttons or notes
+        for lang, other in (('am', 'om'), ('om', 'am')):
+            ctx, pg, asked = await visit(lang)
+            for who, pages in (('demo.almaz', ('my/labs', 'my/labs/teach', 'my/school/settings', 'my/challenges/organize/start')), ('demo.liya', ('my/labs/labs', 'my/challenges', 'my/tutors/safety', 'my/labs/templates'))):
+                if not await pg.evaluate("w=>STEM.store.signIn(w,'demo1234').then(()=>!!STEM.state.user)", who): break
+                for r in pages:
+                    await pg.evaluate('r=>{location.hash=r}', r); await pg.wait_for_timeout(800)
+                    left = await pg.evaluate("()=>[...document.querySelectorAll('.view.on h1,.view.on h2,.view.on h3,.view.on .btn,.view.on .note')].filter(e=>e.getClientRects().length&&!e.closest('.lab,.sim,.rowlist,.tplcard,[data-noi18n]')&&/^[\\x20-\\x7E’–—…]{4,}$/.test(e.textContent.trim())).map(e=>[e.tagName,e.textContent.trim()]).filter(([t,x])=>STEM.i18n.t(x)===x&&/ /.test(x)&&!/Demo|PhET/.test(x)).map(x=>x[1]).slice(0,6)") if lang == 'am' else await pg.evaluate("()=>['Labs for teachers','Use this template','School settings','What kind of competition?','For families','Acid–base titration'].filter(x=>STEM.i18n.t(x)===x)")
+                    ok(not left, f'{lang}: #{r} is translated for {who} {left}')
+            if built: ok(any(x.startswith(f'site-words.{lang}.') for x in asked) and not any(x.startswith((f'site-words.{other}.', 'site-words.js')) for x in asked), f'{lang}: only its own everyday words were fetched')
+            await ctx.close()
+
         ok(not errs, 'no page errors: ' + '; '.join(errs[:3]))
         await b.close()
     print('ALL LANGUAGE CHECKS PASSED' if not fails else f'{len(fails)} LANGUAGE CHECK(S) FAILED')

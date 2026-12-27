@@ -172,7 +172,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:500;font-size:15px;margi
 .modal input:not([type=checkbox]):not([type=radio]):not([type=color]),.modal select,.modal textarea,.editor input:not([type=checkbox]),.editor select,.editor textarea,.qedit input,.qedit textarea,.card.login input,.tabbody input[type=search],.tabbody select,.row input[type=search],.row select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--glass);color:var(--ink);width:100%}
 .row input[type=search]{width:auto;min-width:200px}.row select{width:auto}
 input[type=color]{width:64px;height:44px;border:2px solid var(--line);border-radius:10px;padding:2px;background:var(--glass)}
-.stackform{display:grid;gap:12px}
+.stackform,.stackform>.pbody{display:grid;gap:12px}
 label.check{display:flex!important;flex-direction:row;align-items:center;gap:10px;font-weight:500}label.check input{width:20px;height:20px;flex:none}
 .lead{font-size:18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -856,7 +856,7 @@ footer.site a{color:#e7edf8;text-decoration:none}footer.site a:hover{text-decora
 .pnote{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--glass);color:var(--ink)}
 .subl{margin-top:6px}.subl button{font-size:13px;min-height:32px}
 .rcards{align-items:start}
-.panel input[type=number],.panel input[type=text],.panel input:not([type]),.panel select,.panel textarea{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--glass);color:var(--ink);width:100%}
+.panel input[type=number],.panel input[type=text],.panel input[type^=date],.panel input:not([type]),.panel select,.panel textarea{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--glass);color:var(--ink);width:100%}
 .panel label{display:grid;gap:4px}
 .crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}.crumbs button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}.crumbs button.on{background:var(--c,var(--brand));border-color:var(--c,var(--brand));color:#fff}.crumbs span{color:var(--mut)}
 .ex .btn{flex:none;white-space:nowrap}
@@ -1075,7 +1075,7 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .rreasons{display:grid;gap:6px}.rreasons label{display:flex;gap:8px;align-items:center;font-weight:400}
 .phero + .band[style*="padding-top:0"]{padding-top:clamp(28px,4vw,64px)!important}
 ol.steps{list-style:decimal}ol.steps li::marker{color:var(--mut);font-weight:600}
-html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am],html[lang=am] .lkicker .lam{display:none}
+html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am],html[lang=am] .lkicker .lam,html[lang=am] .lab small[lang=am],html[lang=am] .subhero .am{display:none}
 /* photos of paper work */
 .photorow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.photorow:empty{display:none}
 .shot{position:relative;display:block;width:96px;height:96px}.shot img{width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--card);cursor:zoom-in;font-size:11px}

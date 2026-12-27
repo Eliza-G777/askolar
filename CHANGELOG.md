@@ -13,7 +13,8 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - The home page and the Labs page show a lab from physics, chemistry, biology and maths in turn, not only the human body. Product pages are shorter on a phone.
 - On a phone a subject is a list of its labs. Each opens as its own screen, nothing is downloaded before that, and Back returns to the same lab. The Physics page was 50 screens long.
 - The search sheet closes with Escape and on a page change. One menu is open at a time.
-- About 180 more phrases are in Amharic and Afaan Oromoo. A native speaker should check them.
+- About 180 more phrases on the public pages are in Amharic and Afaan Oromoo.
+- The pages behind the login are in Amharic and Afaan Oromoo too: 375 more phrases (labs for teachers, project briefs, competitions, challenges, school settings, tutor safety) and the titles and descriptions of all 34 Askolar labs. A native speaker should check them. A visitor downloads only their own language's words.
 - The phone app has its own screens for creating an account, the school portal (year, sections, calendar, report cards, family codes, how people join), Explore (feed, clubs, stories), writing a post or a story, reviewing a tutor, moving a lecture and downloading your data.
 
 **Nothing typed is lost (website and phone app, no database change).**

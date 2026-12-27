@@ -26,7 +26,7 @@ const GROUPS = [
 // Amharic and Afaan Oromoo: each is one file, fetched only while that language is in use (assets/js/i18n.js)
 const PACK = /^assets\/js\/lang\/(am|om)(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
-const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/site-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
+const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
 const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];
@@ -57,6 +57,17 @@ mkdirSync(OUT, { recursive: true });
 for (const e of COPIED) if (existsSync(join(WEB, e))) cpSync(join(WEB, e), join(OUT, e), { recursive: true,
   filter: from => { const r = relative(WEB, from).split(sep).join('/'); return r !== 'assets/js' && r !== 'assets/css' && !r.endsWith('.woff2'); } });
 for (const p of BY_NAME) { if (!existsSync(join(WEB, p))) fail(p + ' is missing'); put(p, minifyJs(read(p), p)); }
+// The everyday words of the pages hold both languages side by side, which is easy to correct; a visitor downloads one file with only their own
+// (assets/js/i18n.js asks for site-words.<language>.js in the built site). A list the page already has always comes first.
+const WORDS = 'assets/js/lang/site-words.js';
+for (const l of ['am', 'om']) {
+  const STEM = { i18n: { dicts: { am: {}, om: {} } } }, K = l.toUpperCase() + '_PATTERNS';
+  new Function('STEM', read(WORDS))(STEM); STEM.siteWords(l);
+  const list = STEM.i18n.dicts[l], patterns = STEM[K];
+  if (Object.keys(list).length < 500 || !patterns.length) fail(WORDS + ' gave too few words for ' + l);
+  put(WORDS.replace('.js', `.${l}.js`), minifyJs(`(() => { const W = ${JSON.stringify(list)}, P = [${patterns.map(([re, out]) => `[${re}, ${JSON.stringify(out)}]`).join(',')}], d = STEM.i18n.dicts.${l};
+    for (const k in W) if (!Object.prototype.hasOwnProperty.call(d, k)) d[k] = W[k]; STEM.${K} = (STEM.${K} || []).concat(P); })();`, WORDS));
+}
 
 let html = read('index.html');
 const nl = html.includes('\r\n') ? '\r\n' : '\n';
