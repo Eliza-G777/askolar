@@ -25,7 +25,7 @@ async def main():
         send = pg.locator('#dyn form:has(textarea[name=ans]) button.y'); await send.click(); await pg.wait_for_timeout(500)
         check(await pg.input_value(area) == text and await send.is_enabled(), 'a failed send keeps the answer and can be tried again')
         await pg.evaluate("() => { STEM.store.submitAssignment = STEM.store._keep; }"); await send.click(); await pg.wait_for_function("() => /Update answer/.test(document.querySelector('#dyn').textContent)")
-        check(await pg.evaluate("() => !Object.keys(localStorage).some(k => k.startsWith('askolarAnswer:'))"), 'once handed in, nothing is left behind on the device'); check(await pg.locator('.keptnote').count() == 0, 'and the note is gone')
+        check(await pg.evaluate("() => !Object.keys(localStorage).some(k => k.startsWith('askolarKept:'))"), 'once handed in, nothing is left behind on the device'); check(await pg.locator('.keptnote').count() == 0, 'and the note is gone')
         await login(pg, 'demo.bekele'); await pg.goto(B + href); await pg.wait_for_selector('.subcard'); badge = "() => Number((document.querySelector('#tabbar .tbadge') || {}).textContent || 0)"
         await pg.wait_for_function("() => document.querySelector('#tabbar .tbadge')"); n = await pg.evaluate(badge)
         card = pg.locator('.subcard', has_text='Speed 5 m/s'); check(await card.locator('.answerbox b').count() == 0, 'what a student types is shown as text, never as page code')

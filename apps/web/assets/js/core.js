@@ -79,3 +79,8 @@ window.STEM = (() => {
 })();
 // The only links a notification may carry and the app may open: a page of Askolar (packages/contracts/rules.json).
 STEM.APP_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
+// work not handed in yet, kept on this device for the signed-in person only: STEM.kept('exam:12').get() / .set(x) / .clear()
+STEM.kept = name => {
+  const key = `askolarKept:${(STEM.state.user || {}).id || 'guest'}:${name}`;
+  return { get: () => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }, set: v => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }, clear: () => { try { localStorage.removeItem(key); } catch (e) {} } };
+};

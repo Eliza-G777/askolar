@@ -535,7 +535,13 @@ const W = [
 ['School-against-school leaderboards', 'ትምህርት ቤት ከትምህርት ቤት የደረጃ ሰንጠረዦች', 'Gabatee sadarkaa mana barumsaa fi mana barumsaa gidduu'],
 ['How Askolar works', 'Askolar እንዴት እንደሚሠራ', 'Akkaataa Askolar itti hojjetu'],
 // tutors, school, library and challenges, public pages
-['This is your unsent answer, kept on this device.', 'ያልተላከው መልስዎ በዚህ መሣሪያ ላይ ተቀምጧል።', 'Kun deebii keessan isa hin ergamne, meeshaa kana irratti kan olkaaʼame.']
+['This is your unsent answer, kept on this device.', 'ያልተላከው መልስዎ በዚህ መሣሪያ ላይ ተቀምጧል።', 'Kun deebii keessan isa hin ergamne, meeshaa kana irratti kan olkaaʼame.'],
+// tutors, school, library and challenges, public pages
+['You have started this exam. Your answers are still here.', 'ይህን ፈተና ጀምረዋል። መልሶችዎ አሁንም እዚህ አሉ።', 'Qormaata kana jalqabdaniittu. Deebiin keessan ammas as jira.'],
+['Your time is up. Your answers were kept: hand them in now.', 'ጊዜዎ አልቋል። መልሶችዎ ተቀምጠዋል፤ አሁን ያስረክቡ።', 'Yeroon keessan dhumeera. Deebiin keessan olkaaʼameera: amma galchaa.'],
+['Hand in my answers', 'መልሶቼን አስረክብ', 'Deebii koo galchi'],
+['No connection. Your answers are kept on this device and will not be lost.', 'ግንኙነት የለም። መልሶችዎ በዚህ መሣሪያ ላይ ተቀምጠዋል፤ አይጠፉም።', 'Walqunnamtiin hin jiru. Deebiin keessan meeshaa kana irratti olkaaʼameera, hin badu.'],
+['Your answers are kept on this device. Try again.', 'መልሶችዎ በዚህ መሣሪያ ላይ ተቀምጠዋል። እንደገና ይሞክሩ።', 'Deebiin keessan meeshaa kana irratti olkaaʼameera. Irra deebiʼaa yaalaa.']
 ];
 // phrases with a number or a name in them: [pattern, Amharic, Afaan Oromoo]
 const P = [

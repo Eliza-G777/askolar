@@ -109,8 +109,8 @@ STEM.pages.push({
     }
     const mine = (await store().mySubmissions()).find(s => s.assignment_id === id), graded = mine && mine.grade != null;
     // an answer not sent yet is kept on this device, for this person only, until it is handed in
-    const DK = `askolarAnswer:${STEM.state.user.id}:${id}`, sent = mine ? mine.answer || '' : '';
-    let kept = ''; try { kept = graded ? '' : localStorage.getItem(DK) || ''; if (graded || kept === sent) { localStorage.removeItem(DK); kept = ''; } } catch (e) {}
+    const K = STEM.kept('answer:' + id), sent = mine ? mine.answer || '' : '';
+    let kept = (!graded && K.get()) || ''; if (kept === sent) kept = ''; if (!kept) K.clear();
     el.innerHTML = head + `<div class="band"><div class="wrap narrow2">${back}
       <div class="out task"><b>Instructions</b>${ui.richText(a.instructions)}</div>
       ${graded ? `<div class="out okbox"><p class="eq">Grade: ${mine.grade} / ${a.points}</p>${mine.feedback ? `<p><b>Feedback from your teacher:</b> ${E(mine.feedback)}</p>` : ''}</div>` : ''}
@@ -120,7 +120,7 @@ STEM.pages.push({
         ${graded ? '<p class="note">This work has been marked, so it can no longer be changed.</p>' : `<div class="row between"><span class="note">${mine ? 'Submitted ' + fmtDate(mine.submitted_at) + '. You can update your answer until it is marked.' : 'Not submitted'}</span><button class="btn y">${mine ? 'Update answer' : 'Submit'}</button></div>`}
       </form><p class="note">Write in your own words. You may ask the AI tutor for hints, but your teacher wants to see your thinking.</p></div></div>`;
     const f = el.querySelector('form');
-    f.ans.oninput = () => { try { if (f.ans.value.trim() && f.ans.value !== sent) localStorage.setItem(DK, f.ans.value); else localStorage.removeItem(DK); } catch (e) {} };
+    f.ans.oninput = () => { if (f.ans.value.trim() && f.ans.value !== sent) K.set(f.ans.value); else K.clear(); };
     showPhotos(el);
     const had = (mine && mine.files) || [], add = [];
     let keep = [...had];
@@ -140,7 +140,7 @@ STEM.pages.push({
     };
     f.onsubmit = async e => { e.preventDefault(); const ans = f.ans.value.trim(); if (!ans && !keep.length && !add.length) { ui.toast('Write your answer or add a photo first', 'bad'); return; }
       const btn = f.querySelector('button.y'); btn.disabled = true;
-      try { await store().submitAssignment(id, ans, { add, keep, had }); try { localStorage.removeItem(DK); } catch (er) {} ui.toast('Submitted. Your teacher will mark it.'); recount(); STEM.route({ keepScroll: true }); } catch (er) { btn.disabled = false; ui.toast(ui.err(er), 'bad'); } };
+      try { await store().submitAssignment(id, ans, { add, keep, had }); K.clear(); ui.toast('Submitted. Your teacher will mark it.'); recount(); STEM.route({ keepScroll: true }); } catch (er) { btn.disabled = false; ui.toast(ui.err(er), 'bad'); } };
   }
 });
 

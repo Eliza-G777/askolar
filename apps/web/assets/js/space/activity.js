@@ -44,9 +44,9 @@ const builder = async (box, a) => {
 
 /* ---------- Students: one flow ---------- */
 const flow = async (el, a, c, mine) => {
-  const KEY = 'askolarAct:' + a.id; let st = {}; try { st = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const kept = STEM.kept('act:' + a.id); let st = kept.get() || {};
   st = { i: 0, quiz: {}, done: {}, code: {}, answer: mine ? mine.answer : '', ...st };
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const save = () => kept.set(st);
   const prog = await STEM.ds.safe(() => store().myProgress(), []);
   const steps = a.steps, N = steps.length, graded = mine && mine.grade != null;
   const isDone = (s, i) => s.kind === 'lab' ? prog.some(p => p.lab_id === s.lab_id) : s.kind === 'quiz' ? !!st.quiz[i] && s.questions.every((_, j) => st.quiz[i][j] != null) : !!st.done[i];
@@ -89,7 +89,7 @@ const flow = async (el, a, c, mine) => {
     if (last && !graded) { const b = el.querySelector('.asend'), ta = el.querySelector('.actans'); ta.oninput = () => { st.answer = ta.value; save(); };
       b.onclick = async () => { const m = el.querySelector('.formmsg'); m.textContent = 'Handing in…';
         const code = steps.map((x, k) => x.kind === 'code' && st.code[k] ? `\n\nPython (step ${k + 1}):\n${st.code[k]}` : '').join('');
-        try { const r = await store().submitActivity(a.id, (st.answer || '') + code, st.quiz, st.done); try { sessionStorage.removeItem(KEY); } catch (e) {}
+        try { const r = await store().submitActivity(a.id, (st.answer || '') + code, st.quiz, st.done); kept.clear();
           ui.toast(r && r.max ? `Handed in. Quiz: ${r.score} of ${r.max}` : 'Handed in. Your teacher will mark it.'); STEM.route(); } catch (er) { m.textContent = ui.err(er); } }; }
     if (!s) return;
     if (s.kind === 'quiz') el.querySelectorAll('.actq input').forEach(r => r.onchange = () => { const [, a2, b2] = /^q(\d+)_(\d+)$/.exec(r.name); (st.quiz[a2] = st.quiz[a2] || [])[+b2] = +r.value; save();

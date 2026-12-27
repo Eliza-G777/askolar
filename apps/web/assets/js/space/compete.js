@@ -119,21 +119,21 @@ STEM.pages.push({ name: 'competition-play', match: r => { const m = /^competitio
   let started; try { started = await store().startCompetition(id); } catch (e) { el.innerHTML = ui.band(E(c.title), E(ui.err(e))) + `<div class="band"><div class="wrap">${back}</div></div>`; return; }
   const qs = await safe(() => store().myQuestions ? store().myQuestions(id) : store().competitionQuestions(id), []);   // each entrant gets their own order
   if (!qs.length) { el.innerHTML = ui.band(E(c.title), 'The questions are not ready yet.') + `<div class="band"><div class="wrap">${back}</div></div>`; return; }
-  const KEY = 'askolarQuiz:' + id; let ans = {}; try { ans = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const kept = STEM.kept('quiz:' + id), ans = kept.get() || {};
   const end = c.minutes ? t(started) + c.minutes * 60e3 : null; let i = 0, timer = null, done = false;
   el.innerHTML = `<div class="band qband" style="--cc:${hex(c.color)}"><div class="wrap narrow"><div class="qtop"><b>${E(c.title)}</b><span class="qtime" aria-live="off"></span></div><div class="qprog"><i></i></div><div class="card qcard"></div><div class="qdots"></div></div></div>`;
   const card = el.querySelector('.qcard'), dots = el.querySelector('.qdots');
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {} };
+  const save = () => kept.set(ans);
   const finish = async (auto = false) => {
     if (done) return;
     if (!captain) { done = true; clearInterval(timer); card.innerHTML = `<p class="lead">Time is up. Your captain hands in for the team.</p>${back}`; return; }
     done = true; clearInterval(timer); card.innerHTML = `<p>${ui.loading}</p>`;
-    try { const r = await store().submitCompetition(id, ans); try { sessionStorage.removeItem(KEY); } catch (e) {}
+    try { const r = await store().submitCompetition(id, ans); kept.clear();
       const pct = r.max_score ? Math.round(100 * r.score / r.max_score) : 0;
       card.innerHTML = `<div class="qresult"><span class="qring" style="--p:${pct}"><b>${pct}%</b></span><h2>${pct >= 80 ? 'Brilliant!' : pct >= 50 ? 'Well done!' : 'Good try!'}</h2>
         <p class="lead">You scored <b>${+r.score} of ${+r.max_score}</b>${r.rank ? ` and you are <b>number ${r.rank}</b> on the board right now` : ''}.</p><div class="row">${back.replace('class="btn"', 'class="btn y"').replace('Back to the competition', 'See the leaderboard')}<a class="btn ghost" href="#competitions">More competitions</a></div></div>`;
       el.querySelector('.qdots').innerHTML = ''; el.querySelector('.qtime').textContent = '';
-    } catch (e) { done = false; card.insertAdjacentHTML('beforeend', `<p class="formmsg">${E(ui.err(e))}</p>`); draw(); }
+    } catch (e) { done = false; draw(); card.insertAdjacentHTML('beforeend', `<p class="formmsg" role="alert">${E(ui.err(e))}</p><p class="note">Your answers are kept on this device. Try again.</p>`); if (end && now() < end) timer = setInterval(tick, 500); }
   };
   const draw = () => {
     const q = qs[i];

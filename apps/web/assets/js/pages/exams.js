@@ -50,6 +50,7 @@ STEM.pages.push({
 });
 
 /* ---------- Take an exam ---------- */
+const offlineErr = x => !navigator.onLine || /fetch|network|connection|timed? ?out/i.test(String(x && x.message || x));
 STEM.pages.push({
   name: 'exam', match: r => r.startsWith('exam-') && r !== 'exam-builder' ? { id: r.slice(5) } : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el, { id }) {
@@ -60,18 +61,21 @@ STEM.pages.push({
     const left = e.max_attempts === 0 ? Infinity : e.max_attempts - attempts_used;
     const total = qs.reduce((t, q) => t + (q.points || 0), 0);
     if (left <= 0) { wrap.innerHTML = `<h2>${E(e.title)}</h2><p>You have used all your attempts for this exam.</p><a class="btn" href="#exams">Back to exams</a>`; return; }
+    // answers not sent yet are kept on this device, for this person only: closing the page or losing the connection costs nothing, and the clock goes on
+    const kept = STEM.kept('exam:' + id); let saved = kept.get() || {};
+    const over = saved.started && e.time_limit && Date.now() > new Date(saved.started).getTime() + e.time_limit * 60000;
+    if (over && !Object.keys(saved.answers || {}).length) { kept.clear(); saved = {}; }
     wrap.innerHTML = `<div class="card examintro" style="--c:${S.color}"><small>${E(S.name)}</small><h2>${E(e.title)}</h2><p>${E(e.description || '')}</p>
       <div class="stats four"><div class="stat"><small>Questions</small><b>${qs.length}</b></div><div class="stat"><small>Marks</small><b>${total}</b></div><div class="stat"><small>Time</small><b>${e.time_limit ? e.time_limit + ' min' : 'No limit'}</b></div><div class="stat"><small>Pass mark</small><b>${e.pass_mark}%</b></div></div>
       <p class="note">${e.max_attempts === 0 ? 'Practice exam: unlimited attempts.' : `Attempts left: ${left}.`} ${e.time_limit ? 'The exam submits itself when time runs out.' : ''}</p>
       ${ui.isStaff() && !e.published ? '<p class="note">Draft preview: students cannot see this exam yet.</p>' : ''}
-      <button class="btn y go" ${qs.length ? '' : 'disabled'}>Start now</button> <a class="btn ghost" href="#exams">Not now</a></div>`;
+      ${saved.started ? `<p class="out" role="status">${over ? 'Your time is up. Your answers were kept: hand them in now.' : 'You have started this exam. Your answers are still here.'}</p>` : ''}
+      <button class="btn y go" ${qs.length ? '' : 'disabled'}>${!saved.started ? 'Start now' : over ? 'Hand in my answers' : 'Continue'}</button> <a class="btn ghost" href="#exams">Not now</a></div>`;
     wrap.querySelector('.go').onclick = () => start();
 
-    const KEY = 'dscExam_' + id;
     function start() {
-      let saved = {}; try { saved = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (x) {}
       const started = saved.started || new Date().toISOString(), answers = saved.answers || {};
-      const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ started, answers })); } catch (x) {} };
+      const save = () => kept.set({ started, answers }), end = e.time_limit ? new Date(started).getTime() + e.time_limit * 60000 : Infinity;
       save();
       wrap.innerHTML = `<div class="examtop"><b>${E(e.title)}</b><span class="answered"></span><span class="clock"></span></div>
         <ol class="paper">${qs.map((q, i) => `<li data-q="${E(q.id)}"><p class="qtext">${E(q.question)} <small class="muted">(${q.points} mark${q.points === 1 ? '' : 's'})</small></p>
@@ -84,19 +88,19 @@ STEM.pages.push({
       const submit = async () => {
         if (done) return; done = true; clearInterval(timerId);
         wrap.querySelector('.submit').disabled = true; wrap.querySelector('.submit').textContent = 'Marking…';
-        try { const res = await store().submitExam(id, answers, started); sessionStorage.removeItem(KEY); showResult(res); }
-        catch (x) { done = false; wrap.querySelector('.submit').disabled = false; wrap.querySelector('.submit').textContent = 'Submit exam'; ui.toast(ui.err(x), 'bad'); }
+        try { const res = await store().submitExam(id, answers, started); kept.clear(); showResult(res); }
+        catch (x) { done = false; wrap.querySelector('.submit').disabled = false; wrap.querySelector('.submit').textContent = 'Submit exam'; const gone = offlineErr(x);
+          if (Date.now() >= end) { wrap.querySelectorAll('.paper input').forEach(i => { i.disabled = true; }); if (gone) timerId = setInterval(() => { if (navigator.onLine) submit(); }, 15000); } else if (e.time_limit) timerId = setInterval(tick, 1000);
+          ui.toast(gone ? 'No connection. Your answers are kept on this device and will not be lost.' : ui.err(x), 'bad'); }
       };
       wrap.querySelector('.submit').onclick = async () => {
         const missing = qs.length - Object.keys(answers).length;
         if (missing && !await ui.confirm(`You have ${missing} unanswered question${missing > 1 ? 's' : ''}. Submit anyway?`, 'Submit')) return;
         submit();
       };
-      if (e.time_limit) {
-        const end = new Date(started).getTime() + e.time_limit * 60000, clock = wrap.querySelector('.clock');
-        const tick = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`; clock.classList.toggle('low', s < 60); if (s <= 0) { ui.toast('Time is up. Submitting…'); submit(); } };
-        tick(); timerId = setInterval(tick, 1000);
-      }
+      const clock = wrap.querySelector('.clock');
+      function tick() { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`; clock.classList.toggle('low', s < 60); if (s <= 0) { ui.toast('Time is up. Submitting…'); submit(); } }
+      if (e.time_limit) { timerId = setInterval(tick, 1000); tick(); }
     }
     function showResult(r) {
       const key = r.answers_key || {}, hasKey = Object.keys(key).length > 0;
