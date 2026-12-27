@@ -46,5 +46,5 @@ head = f"""-- ============================================================
 body = '\n'.join(f'-- >>> {f.name}\n' + f.read_text(encoding='utf-8').strip() + '\n' for f in files)
 check = "\n-- Check: this should say {n}.\nselect count(*) as tables_found from information_schema.tables\n where table_schema = 'public' and table_name in ({names});\n".format(
     n=len(TABLES), names=', '.join(f"'{t}'" for t in TABLES))
-(ROOT / 'backend' / 'supabase' / 'ALL_IN_ONE.sql').write_text(head + body + check, encoding='utf-8')
+(ROOT / 'backend' / 'supabase' / 'ALL_IN_ONE.sql').write_text(head + body + check, encoding='utf-8', newline='\n')
 print(f'backend/supabase/ALL_IN_ONE.sql: {len(files)} migrations, expects {len(TABLES)} tables')

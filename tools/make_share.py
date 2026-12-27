@@ -45,7 +45,7 @@ body:after{content:"";position:absolute;right:-120px;top:-120px;width:520px;heig
 def main():
     (WEB / 'share').mkdir(exist_ok=True)
     for d in DOORS:
-        (WEB / 'share' / f'{d[0]}.html').write_text(page(d), encoding='utf-8')
+        (WEB / 'share' / f'{d[0]}.html').write_text(page(d), encoding='utf-8', newline='\n')
     print('wrote', len(DOORS), 'share pages in apps/web/share/')
     if '--png' in sys.argv:
         from playwright.sync_api import sync_playwright
