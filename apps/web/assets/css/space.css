@@ -228,6 +228,7 @@ html:not([lang=am]) [lang=am]{font-family:"Nyala","Ebrima",sans-serif}
 @media(max-width:700px){.band[data-p=books]::after{display:none}}
 .appmode #dyn .band.subhead[data-p=books]{padding:20px 24px;border-radius:16px;background:var(--grad) var(--panel)}
 .nfound h3{margin:26px 0 10px}
+fieldset.choice{flex-wrap:wrap}form fieldset.choice>.opt{flex:1 1 210px;display:flex;flex-direction:row;align-items:center;gap:12px}form fieldset.choice>.opt input{width:20px;height:20px;min-height:0;padding:0}.kico{flex:none}fieldset.choice>.opt :is(b,small){display:block}
 .lhero h1{color:#fff;font-size:clamp(36px,5.6vw,62px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 18px;max-width:15ch}
 
 .llead{font-size:clamp(16.5px,1.6vw,19px);color:#d4ddf5;max-width:54ch;margin:0 0 26px}
@@ -497,7 +498,7 @@ body.searching{overflow:hidden}
 .signhead h2{margin:0 0 6px;font-size:clamp(22px,3vw,30px)}
 .signhead p{margin:0 auto;color:var(--mut)}
 .signtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.backlink{color:var(--brand-ink);text-decoration:none;font-weight:600;font-size:14px}
+.backlink{display:inline-flex;align-items:center;gap:6px;color:var(--brand-ink);text-decoration:none;font-weight:600;font-size:14px}
 .kindgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .kindcard{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}
 .kindcard:hover,.kindcard:focus-visible{border-color:var(--brand);box-shadow:0 8px 24px rgba(15,23,42,.08)}

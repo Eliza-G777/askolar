@@ -42,6 +42,10 @@ async def main():
             else: check(await pg.locator('.bidea').count() == 0, 'a guest is not offered a draft')
             check(not errs, f'{who}: no errors {errs}')
             await pg.close()
+        # the first choice a new student makes: a small radio beside its words, on a phone too
+        pg = await b.new_page(viewport={'width': 390, 'height': 760}); await pg.goto(B + '#signup-student'); await pg.wait_for_selector('fieldset.choice .opt')
+        side = await pg.evaluate("()=>[...document.querySelectorAll('fieldset.choice .opt')].every(o=>{const r=o.querySelector('input').getBoundingClientRect(),t=o.querySelector('b').getBoundingClientRect(),s=o.querySelector('small').getBoundingClientRect();return r.width<=24&&r.right<=t.left&&s.top>=t.bottom-2})")
+        check(side, 'sign-up: each choice has its radio beside the title, and the line under it'); await pg.close()
         # links that depend on who is logged in: none may end at "Not available"
         for who, h, want in [('demo.bekele', 'my/academy/assignments', 'my/academy/marking'), ('demo.hiwot', 'profile', 'my/home/settings')]:
             pg = await b.new_page(); await pg.goto(B + '#login'); await pg.wait_for_selector('form.login [name=u]')

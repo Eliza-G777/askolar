@@ -1085,7 +1085,7 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .rreasons{display:grid;gap:6px}.rreasons label{display:flex;gap:8px;align-items:center;font-weight:400}
 .phero + .band[style*="padding-top:0"]{padding-top:clamp(28px,4vw,64px)!important}
 ol.steps{list-style:decimal}ol.steps li::marker{color:var(--mut);font-weight:600}
-html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am]{display:none}
+html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am],html[lang=am] .lkicker .lam{display:none}
 /* photos of paper work */
 .photorow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.photorow:empty{display:none}
 .shot{position:relative;display:block;width:96px;height:96px}.shot img{width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--card);cursor:zoom-in;font-size:11px}
@@ -1322,6 +1322,7 @@ html:not([lang=am]) [lang=am]{font-family:"Nyala","Ebrima",sans-serif}
 @media(max-width:700px){.band[data-p=books]::after{display:none}}
 .appmode #dyn .band.subhead[data-p=books]{padding:20px 24px;border-radius:16px;background:var(--grad) var(--panel)}
 .nfound h3{margin:26px 0 10px}
+fieldset.choice{flex-wrap:wrap}form fieldset.choice>.opt{flex:1 1 210px;display:flex;flex-direction:row;align-items:center;gap:12px}form fieldset.choice>.opt input{width:20px;height:20px;min-height:0;padding:0}.kico{flex:none}fieldset.choice>.opt :is(b,small){display:block}
 .lhero h1{color:#fff;font-size:clamp(36px,5.6vw,62px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 18px;max-width:15ch}
 
 .llead{font-size:clamp(16.5px,1.6vw,19px);color:#d4ddf5;max-width:54ch;margin:0 0 26px}
@@ -1591,7 +1592,7 @@ body.searching{overflow:hidden}
 .signhead h2{margin:0 0 6px;font-size:clamp(22px,3vw,30px)}
 .signhead p{margin:0 auto;color:var(--mut)}
 .signtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.backlink{color:var(--brand-ink);text-decoration:none;font-weight:600;font-size:14px}
+.backlink{display:inline-flex;align-items:center;gap:6px;color:var(--brand-ink);text-decoration:none;font-weight:600;font-size:14px}
 .kindgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .kindcard{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}
 .kindcard:hover,.kindcard:focus-visible{border-color:var(--brand);box-shadow:0 8px 24px rgba(15,23,42,.08)}
@@ -4119,7 +4120,7 @@ const loadQuiz = async () => {
 };
 const quizHTML = (id) => {
   const qs = QUIZ && QUIZ[id]; if (!qs || !qs.length) return '';
-  return `<article class="sim quiz"><header><h3>Check yourself</h3><span class="lvl">${qs.length} questions</span><p>Quick practice after trying the labs above. ${STEM.state.user ? 'For marked exams, open <a href="#exams">Exams</a>.' : ''}</p></header>
+  return `<article class="sim quiz"><header><h3>Check yourself</h3><span class="lvl">${qs.length} questions</span><p>Quick practice after trying the labs above. ${STEM.state.user && !['parent', 'tutor', 'pending'].includes(STEM.state.user.role) ? 'For marked exams, open <a href="#exams">Exams</a>.' : ''}</p></header>
     <ol class="qz">${qs.map((q, i) => `<li><p>${E(q.q)}</p><div class="chips">${q.options.map((o, j) => `<button data-i="${i}" data-j="${j}">${E(o)}</button>`).join('')}</div><p class="fb" aria-live="polite"></p></li>`).join('')}</ol><p class="score"></p></article>`;
 };
 const wireQuiz = (el, id) => {
