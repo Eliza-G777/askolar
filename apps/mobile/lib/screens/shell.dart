@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bar.dart';
 import '../brand.dart';
+import '../classroom.dart' show classroom;
 import '../config.dart';
 import '../explore_data.dart';
 import '../handoff.dart';
@@ -277,7 +278,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
-        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees());
+        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees(),
+        openClass: (id) => _openLink('#class-$id'));
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 
@@ -311,8 +313,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   );
   void _openTeaching() => _pushTutors(TeachingCoursesPage(state: widget.state, market: _market, openSite: _openPage));
 
+  ClassDoors get _classes => ClassDoors(state: widget.state, source: classroom(() => widget.state.user), openLink: _openLink, changed: () => _teachingChanged.value++,
+      report: (c, x) => showReport(c, _exploreDoors, ReportAbout(type: 'post_comment', id: x.id, label: x.body, link: '#classes')));
   SchoolDoors get _school => SchoolDoors(state: widget.state, office: _office, schoolId: schoolOf(widget.state.user), board: AppConfig.live ? _liveBoard : _demoBoard,
-      openSite: _openPage, openLink: _openLink, openPublic: _openSchools,
+      openLink: _openLink, openPublic: _openSchools,
       openRoll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RollPage(state: widget.state, source: AppConfig.live ? _liveTeacher : _demoTeacher))));
 
   /// My school, or one of its pages. A parent's school place is their own; whoever is in no school gets the list of schools.
@@ -326,12 +330,19 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 
   void _openSchools([String? slug]) {
-    final from = schoolDirectory();
-    void signIn() { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => slug == null
-        ? SchoolsPage(state: widget.state, source: from, openSite: _openPage, onSignIn: signIn)
-        : SchoolPage(state: widget.state, source: from, slug: slug, openSite: _openPage, onSignIn: signIn)));
+        ? SchoolsPage(state: widget.state, source: schoolDirectory(), page: _schoolPage, onBring: () => _openSignUp(kind: 'school'))
+        : _schoolPage(slug)));
   }
+
+  /// A school's whole public page, with its clubs and, for its own people, the door to their portal.
+  Widget _schoolPage(String slug) => SchoolPage(
+        state: widget.state, source: schoolDirectory(), slug: slug,
+        onSignIn: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); },
+        clubs: (id) async => [for (final c in await _exploreDoors.source.clubs()) if (c.schoolId == id) c],
+        openClub: (context, club) => _exploreDoors.club(context, club),
+        openPortal: () => _openMySchool(),
+      );
 
   ExploreDoors get _exploreDoors => ExploreDoors(state: widget.state, source: exploreSource(() => widget.state.user), openSite: _openPage,
       onSignIn: () { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); });
@@ -344,13 +355,67 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   void _openPlaces() => _pushTutors(CoursePlacesPage(state: widget.state, market: _market, doors: _courseDoors));
 
   /// A new account. Somebody who has one already goes to it instead.
-  void _openSignUp({String kind = '', String school = ''}) {
+  void _openSignUp({String kind = '', String school = '', String code = ''}) {
     final s = widget.state, auth = s.auth;
     if (s.user != null) { Navigator.of(context).popUntil((r) => r.isFirst); _goKey('account'); return; }
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignUpPage(
-        state: s, service: auth is DemoAuth ? DemoSignUp(auth) : LiveSignUp(), schools: schoolDirectory(), kind: kind, school: school, openSite: _openPage,
-        onDone: () { Navigator.of(context).popUntil((r) => r.isFirst); _go(0); })));
+        state: s, service: auth is DemoAuth ? DemoSignUp(auth) : LiveSignUp(), schools: schoolDirectory(), kind: kind, school: school, code: code, openSite: _openPage,
+        onDone: () { _joinCode = ''; Navigator.of(context).popUntil((r) => r.isFirst); _go(0); })));
+  }
+
+  /// Teachers and school admins give marks.
+  bool get _marks { final u = widget.state.user; return u != null && (u.schoolAdmin || const {'teacher', 'educator'}.contains(u.role)); }
+
+  /// The class of a link that a visitor followed, kept until they have logged in.
+  String _joinCode = '';
+
+  /// A class link (`join-CODE`). A student is asked to join it here; a visitor first chooses between a new account and their own; a teacher,
+  /// a tutor or a parent is told who can join.
+  Future<void> _joinClass(String code, String title) async {
+    final s = widget.state, u = s.user;
+    if (u != null && u.role != 'student') {
+      // only a student is in a class; whoever else followed the link is told what it is for
+      return showDialog<void>(context: context, builder: (d) => AlertDialog(
+          title: Text(s.t('joinClass')), content: Text(s.t('joinOnlyStudents').replaceFirst('{code}', code)), actions: [TextButton(onPressed: () => Navigator.pop(d), child: Text(s.t('close')))]));
+    }
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    if (u != null) {
+      _goKey('learn');
+      _learnRequests.value = ViewRequest('classes', joinCode: code);
+      return;
+    }
+    HapticFeedback.selectionClick();
+    final made = await showModalBottomSheet<bool>(
+      context: context, isScrollControlled: true, showDragHandle: true, useSafeArea: true,
+      builder: (d) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Semantics(header: true, child: Text(s.t('joinClass'), style: Theme.of(d).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+          const SizedBox(height: 6),
+          Text(s.t('joinFromLink')),
+          const SizedBox(height: 14),
+          Text(s.t('classCode'), style: TextStyle(color: Theme.of(d).colorScheme.onSurfaceVariant)),
+          SelectableText(code, key: const Key('join-shown'), style: Theme.of(d).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 2)),
+          const SizedBox(height: 18),
+          FilledButton(key: const Key('join-new'), onPressed: () => Navigator.pop(d, true), child: Text(s.t('joinNewStudent'))),
+          const SizedBox(height: 8),
+          OutlinedButton(key: const Key('join-login'), onPressed: () => Navigator.pop(d, false), child: Text(s.t('joinHaveAccount'))),
+        ]),
+      ),
+    );
+    if (made == null || !mounted) return;
+    _joinCode = code;
+    if (made) return _openSignUp(kind: 'student', code: code);
+    _goKey('account');
+  }
+
+  /// Logged in: home, or the class whose link brought them here.
+  void _signedIn() {
+    _go(0);
+    final code = _joinCode;
+    _joinCode = '';
+    if (code.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted && widget.state.user != null) _joinClass(code, ''); });
   }
 
   /// Search: what a result opens goes through the same door as every other link.
@@ -368,8 +433,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
 
   /// A product page of the website, full screen with its own Back button (Tutors, Compete, Schools, Explore).
   void _openPage(String route, String title) {
-    // these two are the app's own, whoever asks for them
-    if (route.startsWith('#signup') || route == '#my/home/family') return _openLink(route, title);
+    // these are the app's own, whoever asks for them
+    if (route.startsWith('#signup') || route == '#my/home/family' || route == '#verify') return _openLink(route, title);
     HapticFeedback.selectionClick();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(state: widget.state, url: '${AppConfig.siteUrl}/$route', title: title, builder: widget.siteBuilder)));
   }
@@ -411,6 +476,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'books': toRoot(); _goKey('books');
       case 'account': toRoot(); _goKey('account');
       case 'sign-up': _openSignUp(kind: l.args['kind'] ?? '');
+      case 'join-class': _joinClass((l.args['code'] ?? '').toUpperCase(), title);
       case 'tutors' || 'tutor-requests':
         // A tutor's, a teacher's or a school's tutor pages are their own pages of the website.
         if (_indexOf('tutors') < 0) return _openPage(l.hash, title.isEmpty ? widget.state.t('barTutors') : title);
@@ -421,9 +487,24 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         // a parent's own place; anyone else's My school
         _openMySchool();
       case 'my-school': _openMySchool(l.args['place'] ?? '');
+      case 'class-room':
+        // members and the school's staff; a visitor logs in first
+        if (widget.state.user == null && AppConfig.live) { toRoot(); _goKey('account'); return; }
+        _classes.open(context, l.args['id'] ?? '');
+      case 'gradebook':
+        if (!_marks) return _openPage(l.hash, title.isEmpty ? widget.state.t('gbTitlePage') : title);
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GradebookPage(state: widget.state, book: markBook())));
+      case 'certificate-check':
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CertificateCheckPage(state: widget.state, source: levelSource(), code: l.args['code'] ?? '')));
       case 'marking':
-        // Only a teacher has the app's own Marking place; anyone else gets the website's page.
-        if (_indexOf('marking') < 0 || _items[_indexOf('marking')].kind != BarKind.marking) return _openPage(l.hash, title.isEmpty ? widget.state.t('barMarking') : title);
+        // A teacher has a Marking place in the bar; a school's admin, who may mark too, gets it as a page; anyone else the website's.
+        if (_indexOf('marking') < 0 || _items[_indexOf('marking')].kind != BarKind.marking) {
+          if (!_marks) return _openPage(l.hash, title.isEmpty ? widget.state.t('barMarking') : title);
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(
+              appBar: AppBar(title: Text(widget.state.t('barMarking'))),
+              body: SafeArea(child: TeacherTab(state: widget.state, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openLink, changed: _teachingChanged)))));
+          return;
+        }
         toRoot();
         _goKey('marking');
         _teachingChanged.value++;
@@ -451,6 +532,13 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         toRoot();
         _goKey('requests');
         _tutorsChanged.value++;
+      case 'tutor-chats':
+        // A tutor has a place for messages; a family's are inside its requests.
+        if (_indexOf('messages') >= 0) { toRoot(); _goKey('messages'); break; }
+        if (!canAsk(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('barMessages') : title);
+        toRoot();
+        _goKey('tutors');
+        _pushTutors(RequestsPage(state: widget.state, source: _tutorSource, openSite: _openPage));
       case 'tutor':
         _pushTutors(TutorPage(state: widget.state, source: _tutorSource, username: l.args['username'] ?? '', onSignIn: () => _goKey('account'), openSite: _openPage, onCourses: _openCourses));
       case 'tutor-courses': _openCourses(null);
@@ -510,10 +598,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return SchoolTab(state: s, live: _liveFamily, demo: _demoFamily, openSite: _openPage, openLink: _openLink);
       case BarKind.classes:
-        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, classes: _classes, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.marking:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
-        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openPage, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
+        return TeacherTab(state: s, live: _liveTeacher, demo: _demoTeacher, markingOnly: true, openSite: _openLink, changed: _teachingChanged, onToMark: (n) { _badge('classes', n); _badge('marking', n); });
       case BarKind.reports:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return ReportsTab(state: s, live: _liveTeacher, demo: _demoTeacher, openLink: _openLink);
@@ -541,11 +629,11 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.labs:
         return _labsTab;
       case BarKind.account:
-        return AccountTab(state: s, onSignedIn: () => _go(0), openSite: _openPage, openLink: _openLink);
+        return AccountTab(state: s, onSignedIn: _signedIn, openSite: _openPage, openLink: _openLink);
       case BarKind.portal:
         return MySchoolPage(key: ValueKey('portal-${s.user?.id}'), doors: _school, embedded: true);
       case BarKind.schools:
-        return SchoolsPage(state: s, source: schoolDirectory(), openSite: _openPage, onSignIn: () => _goKey('account'), embedded: true);
+        return SchoolsPage(state: s, source: schoolDirectory(), page: _schoolPage, onBring: () => _openSignUp(kind: 'school'), embedded: true);
       case BarKind.site:
         if (!_visited.contains(i)) return const SizedBox.shrink();
         final back = _back.putIfAbsent(b.key, SiteBack.new);

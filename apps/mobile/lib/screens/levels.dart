@@ -6,6 +6,8 @@ import '../models.dart';
 import '../services.dart';
 import '../share.dart';
 import '../state.dart';
+import 'parts.dart';
+import 'sessions.dart' show shortDate;
 import 'tutors.dart' show subjectLabel;
 
 String certificateName(AppState s, Certificate c) {
@@ -140,6 +142,89 @@ class _LevelsPageState extends State<LevelsPage> {
           },
         ),
       ),
+    );
+  }
+}
+
+/// Is this certificate real? Anybody with its code can ask.
+class CertificateCheckPage extends StatefulWidget {
+  const CertificateCheckPage({super.key, required this.state, required this.source, this.code = ''});
+  final AppState state;
+  final LevelSource source;
+  /// From a certificate's link: it is checked straight away.
+  final String code;
+  @override
+  State<CertificateCheckPage> createState() => _CertificateCheckPageState();
+}
+
+class _CertificateCheckPageState extends State<CertificateCheckPage> {
+  late final _code = TextEditingController(text: widget.code);
+  bool _busy = false, _asked = false;
+  String _error = '';
+  CheckedCertificate? _found;
+  AppState get _s => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.code.isNotEmpty) _check();
+  }
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    if (_code.text.trim().isEmpty) return;
+    setState(() { _busy = true; _asked = false; _error = ''; });
+    CheckedCertificate? found;
+    var error = '';
+    try {
+      found = await widget.source.check(_code.text);
+    } catch (e) {
+      error = failText(_s, e);
+    }
+    if (!mounted) return;
+    setState(() { _busy = false; _asked = error.isEmpty; _error = error; _found = found; });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme, x = _found, c = x?.certificate;
+    return Scaffold(
+      appBar: AppBar(title: Text(_s.t('ccTitle'))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+        Text(_s.t('ccIntro'), style: TextStyle(color: cs.onSurfaceVariant)),
+        const SizedBox(height: 14),
+        TextField(
+          key: const Key('cc-code'), controller: _code, textCapitalization: TextCapitalization.characters, autocorrect: false, enableSuggestions: false, maxLength: 40,
+          onSubmitted: (_) => _check(), decoration: InputDecoration(labelText: _s.t('ccCode'), hintText: 'BRS-CHEM-2-AB12CD', counterText: '')),
+        const SizedBox(height: 12),
+        FilledButton(key: const Key('cc-check'), onPressed: _busy ? null : _check, child: Text(_s.t('ccCheck'))),
+        const SizedBox(height: 16),
+        if (_error.isNotEmpty) Semantics(liveRegion: true, child: Text(_error, style: TextStyle(color: cs.error))),
+        if (_asked && c == null) Semantics(liveRegion: true, child: InfoBox(key: const Key('cc-none'), title: _s.t('ccNone'), icon: Icons.help_outline, child: Text(_s.t('ccNoneText')))),
+        if (_asked && c != null) Semantics(
+          liveRegion: true,
+          child: InfoBox(
+            key: const Key('cc-found'), title: _s.t('ccReal'), icon: Icons.verified_outlined,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(x!.name, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(certificateName(_s, c), style: tt.titleSmall),
+              const SizedBox(height: 6),
+              Text([
+                if (c.place > 0) _s.t('ccPlace').replaceFirst('{n}', '${c.place}'),
+                if (c.team.isNotEmpty) c.team,
+                if (c.issuedAt != null) shortDate(c.issuedAt!.toLocal()),
+                c.code,
+              ].join(' · '), style: TextStyle(color: cs.onSurfaceVariant)),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }

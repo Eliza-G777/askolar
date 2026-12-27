@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'classroom.dart' show sampleClassesMade;
 import 'config.dart';
 import 'handoff.dart';
 import 'models.dart';
@@ -22,7 +23,7 @@ String emailFor(String username, String domain) {
   return '$raw@$domain';
 }
 
-enum AuthProblem { wrongLogin, noProfile, notConnected, other }
+enum AuthProblem { wrongLogin, noProfile, notConnected, samePassword, other }
 
 class AuthFailure implements Exception {
   const AuthFailure(this.problem, [this.detail = '']);
@@ -38,6 +39,11 @@ abstract class AuthService {
   Future<void> signOut();
   /// The login a website page inside the app may hold (see handoff.dart), or null when nobody is signed in or it cannot be renewed.
   Future<Map<String, Object?>?> handoffSession();
+  /// False for someone who only signs in through another service (Google): there is no password here to change.
+  bool get hasPassword;
+  /// Changes the signed-in person's own password. The one they have now is checked first, so a phone left open is not enough to take an
+  /// account over; afterwards every other device has to log in again.
+  Future<void> changePassword(String now, String next);
 }
 
 /// The web preview, which has no server: the website's demo people with the website's demo password. Nothing here is real data.
@@ -61,6 +67,9 @@ class DemoAuth implements AuthService {
 
   /// Accounts made on the sample sign-up page, until the preview is closed.
   final _made = <String, (Profile, String)>{};
+  /// Passwords changed in the preview, until it is closed.
+  final _changed = <String, String>{};
+  String _passwordOf(Profile p) => _changed[p.username] ?? _made[p.username]?.$2 ?? DemoAuth.password;
   bool knows(String username) => find(username) != null || _made.containsKey(username);
   void add(Profile p, String password) => _made[p.username] = (p, password);
 
@@ -70,7 +79,7 @@ class DemoAuth implements AuthService {
   @override
   Future<Profile> signIn(String username, String password) async {
     final made = _made[username.trim().toLowerCase()], p = made?.$1 ?? find(username);
-    if (p == null || password != (made?.$2 ?? DemoAuth.password)) throw const AuthFailure(AuthProblem.wrongLogin);
+    if (p == null || password != _passwordOf(p)) throw const AuthFailure(AuthProblem.wrongLogin);
     await _prefs.setString('demoUser', p.username);
     return p;
   }
@@ -78,6 +87,16 @@ class DemoAuth implements AuthService {
   Future<Map<String, Object?>?> handoffSession() async => null;
   @override
   Future<void> signOut() async => _prefs.remove('demoUser');
+  @override
+  bool get hasPassword => true;
+  @override
+  Future<void> changePassword(String now, String next) async {
+    final p = current;
+    if (p == null) throw const AuthFailure(AuthProblem.notConnected);
+    if (now != _passwordOf(p)) throw const AuthFailure(AuthProblem.wrongLogin);
+    if (next == now) throw const AuthFailure(AuthProblem.samePassword);
+    _changed[p.username] = next;
+  }
 }
 
 /// Used when the app was built without Supabase settings: there is nothing to log in to.
@@ -90,6 +109,10 @@ class OfflineAuth implements AuthService {
   Future<Map<String, Object?>?> handoffSession() async => null;
   @override
   Future<void> signOut() async {}
+  @override
+  bool get hasPassword => false;
+  @override
+  Future<void> changePassword(String now, String next) async => throw const AuthFailure(AuthProblem.notConnected);
 }
 
 class SupabaseAuth implements AuthService {
@@ -143,6 +166,30 @@ class SupabaseAuth implements AuthService {
     } finally {
       _me = null;   // the library drops the login before it tells the server, so a failure there still means signed out
     }
+  }
+
+  @override
+  bool get hasPassword {
+    final ways = _c.auth.currentUser?.appMetadata['providers'];
+    return ways is! List || ways.contains('email');
+  }
+
+  @override
+  Future<void> changePassword(String now, String next) async {
+    final email = _c.auth.currentUser?.email ?? '';
+    if (email.isEmpty) throw const AuthFailure(AuthProblem.notConnected);
+    try {
+      await _c.auth.signInWithPassword(email: email, password: now);
+    } on AuthException catch (e) {
+      throw RegExp('invalid', caseSensitive: false).hasMatch(e.message) ? AuthFailure(AuthProblem.wrongLogin, e.message) : e;
+    }
+    try {
+      await _c.auth.updateUser(UserAttributes(password: next));
+    } on AuthException catch (e) {
+      throw RegExp('different from', caseSensitive: false).hasMatch(e.message) ? AuthFailure(AuthProblem.samePassword, e.message) : e;
+    }
+    // This phone keeps the login it has just made; the others end. Failing to reach them does not undo the new password.
+    try { await _c.auth.signOut(scope: SignOutScope.others); } catch (_) {}
   }
 
   @override
@@ -978,10 +1025,20 @@ abstract class CompeteSource {
   /// Hands in {question id: chosen option}; the database marks it.
   Future<QuizResult> submitQuiz(String id, Map<String, int> answers);
   Future<List<Certificate>> certificates();
-  Future<void> enter(String id);
+  /// The rest of a competition's page: rules, prizes, how it is judged, its lab.
+  Future<CompInfo> info(String id);
+  /// What I have sent in, or null when I am not in it.
+  Future<CompEntry?> entry(String id);
+  /// The number I got in the lab. The database keeps the target secret, marks the try, and counts the best one.
+  Future<LabTry> submitLab(String id, num value, String note);
+  /// Hands in a project once: a link to it, and a word to the judges.
+  Future<void> submitProject(String id, String link, String note);
+  /// The clubs I may compete for; [allowed] is false while the club's school has not switched competitions on.
+  Future<List<({String id, String name, bool allowed})>> clubs();
+  Future<void> enter(String id, [CompSide side = const CompSide.self()]);
   /// Leaves a competition I have not started; the database refuses once I have.
   Future<void> leave(String id);
-  Future<void> makeTeam(String id, String name);
+  Future<void> makeTeam(String id, String name, [CompSide side = const CompSide.self()]);
   Future<void> joinTeam(String code);
 }
 
@@ -1078,11 +1135,48 @@ class LiveCompete implements CompeteSource {
   }
 
   @override
-  Future<void> enter(String id) => _call('enter_competition', {'p_comp': id, 'p_for': 'self', 'p_club': null});
+  Future<CompInfo> info(String id) async {
+    final r = await _c.rpc('competition_public', params: {'p_comp': id});
+    if (r is Map) return CompInfo.fromJson(r.cast<String, dynamic>());
+    // a school's own competition has no public page: its people read its row
+    final row = await _c.from('competitions').select('details,eligibility,kind,lab_id,lab_goal,lab_unit,lab_tries').eq('id', id).maybeSingle();
+    return CompInfo.fromJson(row ?? const {});
+  }
+
+  @override
+  Future<CompEntry?> entry(String id) async {
+    final me = _c.auth.currentUser?.id;
+    if (me == null) return null;
+    final row = await _c.from('competition_entries').select('status,score,max_score,feedback,link,note,answers').eq('competition_id', id).eq('user_id', me).maybeSingle();
+    return row == null ? null : CompEntry.fromJson(row);
+  }
+
+  @override
+  Future<LabTry> submitLab(String id, num value, String note) async {
+    try {
+      final r = await _c.rpc('submit_lab_result', params: {'p_comp': id, 'p_value': value, 'p_note': note});
+      final m = (r as Map).cast<String, dynamic>();
+      return LabTry(score: (m['score'] as num?) ?? 0, best: (m['best'] as num?) ?? 0, hit: m['hit'] == true, left: (m['tries_left'] as num?)?.toInt() ?? 0);
+    } on PostgrestException catch (e) {
+      throw ActionFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> submitProject(String id, String link, String note) => _call('submit_competition', {'p_comp': id, 'p_answers': <String, String>{}, 'p_link': link, 'p_note': note});
+
+  @override
+  Future<List<({String id, String name, bool allowed})>> clubs() async {
+    final r = await _c.rpc('my_competition_clubs');
+    return [for (final x in (r as List? ?? const [])) (id: '${(x as Map)['id']}', name: '${x['name'] ?? ''}', allowed: x['allowed'] != false)];
+  }
+
+  @override
+  Future<void> enter(String id, [CompSide side = const CompSide.self()]) => _call('enter_competition', {'p_comp': id, 'p_for': side.who, 'p_club': side.club});
   @override
   Future<void> leave(String id) => _call('leave_competition', {'p_comp': id});
   @override
-  Future<void> makeTeam(String id, String name) => _call('make_competition_team', {'p_comp': id, 'p_name': name, 'p_for': 'self', 'p_club': null});
+  Future<void> makeTeam(String id, String name, [CompSide side = const CompSide.self()]) => _call('make_competition_team', {'p_comp': id, 'p_name': name, 'p_for': side.who, 'p_club': side.club});
   @override
   Future<void> joinTeam(String code) => _call('join_competition_team', {'p_code': code});
 }
@@ -1092,7 +1186,8 @@ class DemoCompete implements CompeteSource {
     DateTime d(int days) => _now.add(Duration(days: days));
     _all = [
       Competition(id: 'demo-cup-2026', title: 'Demo Askolar Schools Cup 2026', subject: 'Mixed STEM', kind: 'quiz', prize: 'Certificates', summary: 'A sample cup for trying the app. It is labelled as a demo.', startsAt: d(-3), endsAt: d(12), entrants: 41, minutes: 30),
-      Competition(id: 'demo-lab-round', title: 'Demo Physics Lab Round', subject: 'Physics', kind: 'project', prize: 'Certificates', summary: 'Swing a pendulum for 2.0 seconds and send in your result.', startsAt: d(-1), endsAt: d(6), entrants: 12, teamMax: 3),
+      Competition(id: 'demo-lab-round', title: 'Demo Physics Lab Round', subject: 'Physics', kind: 'lab', prize: 'Certificates', summary: 'Swing a pendulum for 2.0 seconds and send in your result.', startsAt: d(-1), endsAt: d(6), entrants: 12, teamMax: 3, forSchools: true),
+      Competition(id: 'demo-build-day', title: 'Demo Build Day', subject: 'Engineering', kind: 'project', prize: 'Certificates', summary: 'Build something useful from what you have at home, and show it.', startsAt: d(-2), endsAt: d(9), entrants: 7),
       Competition(id: 'demo-chem-sprint', title: 'Demo Chemistry Sprint', subject: 'Chemistry', prize: 'Certificates', summary: 'A short quiz that opens next week.', startsAt: d(5), endsAt: d(9), entrants: 0, minutes: 20),
       Competition(id: 'demo-maths-open', title: 'Demo Maths Open 2025', subject: 'Mathematics', prize: 'Certificates', summary: 'Last year\'s open round.', startsAt: d(-90), endsAt: d(-80), entrants: 120, mine: 'submitted'),
     ];
@@ -1167,7 +1262,46 @@ class DemoCompete implements CompeteSource {
         Certificate(code: 'BRS-PHYS-1-7C1D2E', subjectId: 'physics', level: 1, issuedAt: _now.subtract(const Duration(days: 20))),
       ];
   @override
-  Future<void> enter(String id) async {
+  Future<CompInfo> info(String id) async => switch (id) {
+        'demo-lab-round' => const CompInfo(
+            rules: 'Set the lab up yourself. Your best try counts.', eligibility: 'Grades 9 to 12',
+            prizes: [(place: 1, title: 'Gold certificate', more: ''), (place: 2, title: 'Silver certificate', more: '')],
+            lab: CompLab(labId: 'pendulum-energy', goal: 'Set up the pendulum so that one full swing takes 2.0 seconds. Type the period you measure.', unit: 's')),
+        'demo-build-day' => const CompInfo(
+            rules: 'Your own work, from things you already have. Show it in a short video or photos.', eligibility: 'Every student',
+            prizes: [(place: 1, title: 'Gold certificate', more: 'and a place on the wall of builds')],
+            judged: [(name: 'It works', more: 'It does what you say it does.', points: 10), (name: 'Your idea', more: '', points: 10), (name: 'How you explain it', more: '', points: 5)]),
+        _ => const CompInfo(rules: 'Answer by yourself. The clock starts when you open the questions.', eligibility: 'Every student', prizes: [(place: 1, title: 'Gold certificate', more: '')]),
+      };
+  final _entries = <String, CompEntry>{};
+  @override
+  Future<CompEntry?> entry(String id) async => _all.firstWhere((x) => x.id == id).joined ? _entries[id] ?? const CompEntry() : null;
+  @override
+  Future<LabTry> submitLab(String id, num value, String note) async {
+    final was = _entries[id] ?? const CompEntry();
+    if (!_all.firstWhere((x) => x.id == id).joined) throw const ActionFailure('Join the competition first');
+    if (was.used >= 3) throw const ActionFailure('You have used all 3 tries');
+    // the same marks as the database gives: full inside the tolerance, none at five times it
+    const target = 2.0, slack = .05;
+    final miss = ((value - target).abs() - slack).clamp(0, double.infinity), score = (1000 * (1 - miss / (4 * slack))).round().clamp(0, 1000) / 10;
+    final best = [was.score ?? 0, score].reduce((a, b) => a > b ? a : b);
+    _entries[id] = CompEntry(status: 'submitted', score: best, max: 100, note: note, used: was.used + 1);
+    _set(id, 'submitted');
+    return LabTry(score: score, best: best, hit: (value - target).abs() <= slack, left: 2 - was.used);
+  }
+
+  @override
+  Future<void> submitProject(String id, String link, String note) async {
+    if (_all.firstWhere((x) => x.id == id).mine != 'joined') throw const ActionFailure('You have already handed in');
+    if (!RegExp(r'^https://\S{4,}$', caseSensitive: false).hasMatch(link.trim())) throw const ActionFailure('Add a link to your project (it starts with https://)');
+    _entries[id] = CompEntry(status: 'submitted', link: link.trim(), note: note);
+    _set(id, 'submitted');
+  }
+
+  @override
+  Future<List<({String id, String name, bool allowed})>> clubs() async => const [(id: 'demo-club-robotics', name: 'Robotics club', allowed: true)];
+  @override
+  Future<void> enter(String id, [CompSide side = const CompSide.self()]) async {
     final c = _all.firstWhere((x) => x.id == id);
     if (c.isTeam) throw const ActionFailure('This competition is for teams: make a team, or join one with its code');
     if (!c.joined) _set(id, 'joined');
@@ -1183,7 +1317,7 @@ class DemoCompete implements CompeteSource {
   }
 
   @override
-  Future<void> makeTeam(String id, String name) async {
+  Future<void> makeTeam(String id, String name, [CompSide side = const CompSide.self()]) async {
     final nm = name.trim();
     if (nm.length < 2 || nm.length > 40) throw const ActionFailure('Give the team a name of 2 to 40 letters');
     _teams[id] = (name: nm, mine: true);
@@ -1708,9 +1842,10 @@ class DemoTeacher implements TeacherSource {
         teams: _teams,
         questions: List.of(_questions),
         judging: const [JudgingComp(id: 'demo-judging', title: 'Demo Physics Lab Round')],
-        classes: const [
-          TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
-          TeachClass(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11', code: 'MATH11', students: 31),
+        classes: [
+          for (final c in sampleClassesMade()) TeachClass(id: c.id, name: c.name, subject: c.subject, grade: c.grade.replaceAll('Grade ', ''), code: c.code),
+          const TeachClass(id: 'c1', name: 'Grade 11 physics lab group', subject: 'physics', grade: '11', code: 'PHYS11', students: 28),
+          const TeachClass(id: 'c2', name: 'Grade 11 mathematics', subject: 'mathematics', grade: '11', code: 'MATH11', students: 31),
         ],
         toMark: List.of(_todo),
         publishedExams: 3,

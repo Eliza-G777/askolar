@@ -12,7 +12,7 @@ const _icons = {'student': Icons.school_outlined, 'parent': Icons.family_restroo
 
 /// "Who are you?", then one short form for that kind of person. It ends signed in, on Home.
 class SignUpPage extends StatefulWidget {
-  const SignUpPage({super.key, required this.state, required this.service, required this.schools, required this.openSite, required this.onDone, this.kind = '', this.school = ''});
+  const SignUpPage({super.key, required this.state, required this.service, required this.schools, required this.openSite, required this.onDone, this.kind = '', this.school = '', this.code = ''});
   final AppState state;
   final SignUpService service;
   final SchoolDirectory schools;
@@ -23,6 +23,8 @@ class SignUpPage extends StatefulWidget {
   final String kind;
   /// A teacher who came from a school's own page.
   final String school;
+  /// A student who came from a class link: its code is filled in.
+  final String code;
   @override
   State<SignUpPage> createState() => _SignUpPageState();
 }
@@ -41,6 +43,7 @@ class _SignUpPageState extends State<SignUpPage> {
   void initState() {
     super.initState();
     _f['country']!.text = 'Ethiopia';
+    _f['code']!.text = widget.code;
     if (_kind == 'teacher') _list = widget.schools.all();
     _f['name']!.addListener(_suggest);
   }

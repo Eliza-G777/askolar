@@ -32,6 +32,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FakeAuth implements AuthService {
   Profile? _me;
   @override
+  bool hasPassword = true;
+  /// What "Change my password" was asked to do.
+  final changed = <(String, String)>[];
+  @override
+  Future<void> changePassword(String now, String next) async {
+    if (now != 'demo1234') throw const AuthFailure(AuthProblem.wrongLogin);
+    changed.add((now, next));
+  }
+  @override
   Profile? get current => _me;
   @override
   Future<Profile> signIn(String username, String password) async {
@@ -711,6 +720,80 @@ void main() {
     expect(find.byTooltip('Remove photo'), findsNothing);
   });
 
+  testWidgets('changing the password: the present one is checked, the new one is long enough and typed twice', (t) async {
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.text(s.t('barMe')).last);
+    await t.pumpAndSettle();
+    final row = find.byKey(const Key('change-password'));
+    await t.scrollUntilVisible(row, 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first);
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
+    await t.tap(row);
+    await t.pumpAndSettle();
+    Future<void> save(String now, String next, String again) async {
+      await t.enterText(find.byKey(const Key('pw-now')), now);
+      await t.enterText(find.byKey(const Key('pw-next')), next);
+      await t.enterText(find.byKey(const Key('pw-again')), again);
+      await t.tap(find.byKey(const Key('pw-save')));
+      await t.pumpAndSettle();
+    }
+    String said() => t.widget<Text>(find.byKey(const Key('pw-error'))).data!;
+    await save('', 'longer1', 'longer1');
+    expect(said(), s.t('pwNeedNow'));
+    await save('demo1234', 'abc', 'abc');
+    expect(said(), s.t('suNeedPass6'));
+    await save('demo1234', 'longer1', 'longer2');
+    expect(said(), s.t('suNotSame'));
+    await save('demo1234', 'demo1234', 'demo1234');
+    expect(said(), s.t('pwSame'));
+    expect((s.auth as FakeAuth).changed, isEmpty);
+    await save('wrong-one', 'longer1', 'longer1');
+    expect(said(), s.t('pwWrongNow'));
+    await save('demo1234', 'longer1', 'longer1');
+    expect((s.auth as FakeAuth).changed, [('demo1234', 'longer1')]);
+    expect(find.byKey(const Key('pw-save')), findsNothing);
+    expect(find.text(s.t('pwDone')), findsOneWidget);
+  });
+
+  testWidgets('no password row for someone who only logs in through Google', (t) async {
+    final s = await makeState(user: liya);
+    (s.auth as FakeAuth).hasPassword = false;
+    await boot(t, s);
+    await t.tap(find.text(s.t('barMe')).last);
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byKey(const Key('download-data')), 200, scrollable: find.descendant(of: find.byType(AccountTab), matching: find.byType(Scrollable)).first);
+    expect(find.byKey(const Key('change-password')), findsNothing);
+  });
+
+  testWidgets('a class link: a visitor gets the code filled in or logs in first, a student is asked to join', (t) async {
+    final c = StreamController<Uri>();
+    addTearDown(c.close);
+    final s = await makeState();
+    await boot(t, s, links: c.stream);
+    c.add(Uri.parse('askolar://join-demo11'));
+    await t.pumpAndSettle();
+    expect(find.text('DEMO11'), findsOneWidget);
+    await t.tap(find.byKey(const Key('join-new')));
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byKey(const Key('su-code'))).controller!.text, 'DEMO11');
+    await t.pageBack();
+    await t.pumpAndSettle();
+    c.add(Uri.parse('askolar://join-DEMO11'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('join-login')));
+    await t.pumpAndSettle();
+    final fields = find.descendant(of: find.byType(SignInForm), matching: find.byType(TextField));
+    await t.enterText(fields.first, 'demo.liya');
+    await t.enterText(fields.last, 'demo1234');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byKey(const Key('join-code'))).controller!.text, 'DEMO11');
+    await t.tap(find.text('Join').last);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('join-code')), findsNothing);
+  });
+
   testWidgets('joining a class: a wrong code says so, the sample code adds the class', (t) async {
     await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
@@ -953,6 +1036,60 @@ void main() {
     expect(find.text('Tana Demo Secondary School'), findsOneWidget);
   });
 
+  testWidgets('a lab challenge: the goal, three tries, the best one counts; and it says who one competes for', (t) async {
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.text(s.t('barCompete')).last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Demo Physics Lab Round'));
+    expect(find.byKey(const Key('comp-more')), findsOneWidget);
+    expect(find.text('Grades 9 to 12'), findsOneWidget);
+    expect(find.byKey(const Key('open-entry')), findsNothing);   // not before joining
+    await tapVisible(t, find.text(s.t('compMakeTeam')));
+    await tapVisible(t, find.byKey(const Key('side-school')));
+    await t.enterText(find.byType(TextField).last, 'Swing Set');
+    await t.tap(find.text(s.t('compMakeTeam')).last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('open-entry')));
+    expect(find.textContaining('one full swing takes 2.0 seconds'), findsOneWidget);
+    Future<void> tryOne(String v) async {
+      await t.enterText(find.byKey(const Key('entry-value')), v);
+      await tapVisible(t, find.byKey(const Key('entry-send')));
+    }
+    await tryOne('two');
+    expect(t.widget<Text>(find.byKey(const Key('entry-error'))).data, s.t('entNeedNumber'));
+    await tryOne('2,15');   // a comma is a decimal point too
+    expect(find.text('Not quite. This try: 50 of 100.'), findsOneWidget);
+    await tryOne('2.0');
+    expect(find.text('You hit the target! This try: 100 of 100.'), findsOneWidget);
+    await tryOne('5');
+    expect(find.byKey(const Key('entry-send')), findsNothing);
+    expect(t.widget<Text>(find.byKey(const Key('entry-tries'))).data, 'Tries left: 0 of 3. Your best one counts. Best so far: 100 of 100.');
+  });
+
+  testWidgets('a project is handed in once, with a link, and then waits for the judges', (t) async {
+    final s = await makeState(user: liya);
+    await boot(t, s);
+    await t.tap(find.text(s.t('barCompete')).last);
+    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Demo Build Day'));
+    expect(find.text(s.t('compJudged')), findsOneWidget);
+    await tapVisible(t, find.text(s.t('compEnter')));   // not open to schools: nothing to ask
+    await tapVisible(t, find.text('Demo Build Day').first);
+    await tapVisible(t, find.byKey(const Key('open-entry')));
+    await t.enterText(find.byKey(const Key('entry-link')), 'my video');
+    await tapVisible(t, find.byKey(const Key('entry-send')));
+    expect(t.widget<Text>(find.byKey(const Key('entry-error'))).data, s.t('entNeedLink'));
+    await t.enterText(find.byKey(const Key('entry-link')), 'https://example.org/lamp');
+    await t.enterText(find.byKey(const Key('entry-note')), 'A lamp from a jar.');
+    await tapVisible(t, find.byKey(const Key('entry-send')));
+    expect(find.text(s.t('entOnce')), findsOneWidget);
+    await tapVisible(t, find.byKey(const Key('ask-yes')));
+    expect(find.text(s.t('entWaits')), findsOneWidget);
+    expect(find.text('https://example.org/lamp'), findsOneWidget);
+    expect(find.byKey(const Key('entry-send')), findsNothing);
+  });
+
   testWidgets('a team competition asks for a team name, and the team code joins a team', (t) async {
     await boot(t, await makeState());
     await t.tap(find.text('Compete').last);
@@ -962,6 +1099,7 @@ void main() {
     expect(find.text('Enter'), findsNothing);
     await t.tap(find.text('Make a team').last);
     await t.pumpAndSettle();
+    await tapVisible(t, find.byKey(const Key('side-self')));   // first: for myself, my school or a club
     await t.enterText(find.byType(TextField), 'A');
     await t.tap(find.text('Make a team').last);
     await t.pumpAndSettle();
@@ -1571,7 +1709,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Problem set 1: describing motion'), findsOneWidget);
     expect(find.text('My teaching'), findsNothing);
-    expect(find.byKey(const Key('gradebook-web')), findsOneWidget);
+    expect(find.byKey(const Key('gradebook')), findsOneWidget);
     await t.tap(find.text('Problem set 1: describing motion'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, '18');
@@ -2364,6 +2502,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Make a team').last);
       await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('side-self')));   // first: for myself, my school or a club
       await t.enterText(find.byType(TextField), 'Swing Set');
       await t.tap(find.text('Make a team').last);
       await t.pumpAndSettle();

@@ -39,8 +39,19 @@ class SubjectLevel {
 abstract class LevelSource {
   Future<List<SubjectLevel>> levels();
   Future<List<Certificate>> mine();
+  /// What the database says about a certificate's code; null when there is none. Anyone may ask, signed in or not.
+  Future<CheckedCertificate?> check(String code);
   /// Asks for every certificate that is earned. The database decides, and gives each only once.
   Future<void> collect();
+}
+
+/// A certificate somebody checked by its code, and whose it is.
+class CheckedCertificate {
+  const CheckedCertificate({required this.name, required this.certificate});
+  final String name;
+  final Certificate certificate;
+  static CheckedCertificate? fromJson(Object? j) =>
+      j is Map && j['valid'] == true ? CheckedCertificate(name: '${j['full_name'] ?? ''}', certificate: Certificate.fromJson(j.cast<String, dynamic>())) : null;
 }
 
 class LiveLevels implements LevelSource {
@@ -62,6 +73,9 @@ class LiveLevels implements LevelSource {
 
   @override
   Future<void> collect() async => _c.rpc('claim_certificates');
+
+  @override
+  Future<CheckedCertificate?> check(String code) async => CheckedCertificate.fromJson(await _c.rpc('verify_certificate', params: {'p_code': code.trim()}));
 }
 
 class DemoLevels implements LevelSource {
@@ -76,6 +90,12 @@ class DemoLevels implements LevelSource {
 
   @override
   Future<List<Certificate>> mine() async => [..._mine];
+
+  @override
+  Future<CheckedCertificate?> check(String code) async {
+    final c = _mine.where((c) => c.code == code.trim().toUpperCase()).firstOrNull;
+    return c == null ? null : CheckedCertificate(name: 'Liya Tesfaye', certificate: c);
+  }
 
   @override
   Future<void> collect() async {

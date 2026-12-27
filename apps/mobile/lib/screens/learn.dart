@@ -18,6 +18,7 @@ import 'photos.dart';
 import 'course.dart';
 import 'waiting.dart';
 import 'sessions.dart' show clockTime;
+import 'school_office.dart' show TestMarks;
 
 /// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
 Future<bool> openWebsite(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}/$path'), mode: LaunchMode.externalApplication);
@@ -38,8 +39,10 @@ List<String> get learnViewNames => [for (final v in _View.values) v.name];
 
 /// A link asks the Learn tab to show one of its views (`exams`, `calendar`, ...). Each request is a new object, so asking twice for the same view still counts.
 class ViewRequest {
-  ViewRequest(this.view, {this.course, this.courseId, this.lessonId, this.otherwise});
+  ViewRequest(this.view, {this.course, this.courseId, this.lessonId, this.otherwise, this.joinCode});
   final String view;
+  /// A class link: asks to join the class with this code.
+  final String? joinCode;
   /// Opens this course on top of the view.
   final CourseInfo? course;
   /// A link names only the course (and perhaps one lesson of it). It opens here when it is one of the person's own courses, else [otherwise] runs.
@@ -49,7 +52,9 @@ class ViewRequest {
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.fees, this.loadSims});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.fees, this.loadSims, this.openClass});
+  /// Opens one of my classes.
+  final void Function(String id)? openClass;
   final AppState state;
   /// Used when the app is connected and a student is signed in.
   final SchoolWorkSource live;
@@ -119,6 +124,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
   void _onRequest() {
     final r = widget.requests?.value;
     if (r == null) return;
+    if (r.joinCode case final code?) { _joinDialog(code); return; }
     if (r.course case final c?) { _openCourse(c); return; }
     if (r.courseId != null) { _openLinked(r); return; }
     if (r.view == 'labs') { _tc.index = LearnTop.labs.index; return; }
@@ -178,8 +184,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
-  Future<void> _joinDialog() async {
-    final c = _code..clear();
+  Future<void> _joinDialog([String code = '']) async {
+    final c = _code..text = code;
     String? error;
     bool busy = false;
     await showDialog<void>(
@@ -188,7 +194,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
         builder: (dctx, setD) => AlertDialog(
           title: Text(_st.t('joinClass')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: c, autofocus: true, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _st.t('classCode'), errorText: error)),
+            if (code.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(_st.t('joinFromLink'))),
+            TextField(key: const Key('join-code'), controller: c, autofocus: code.isEmpty, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(labelText: _st.t('classCode'), errorText: error)),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dctx), child: Text(_st.t('cancel'))),
@@ -299,6 +306,7 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
           ],
         ],
       _View.marked => [
+          TestMarks(state: s),
           if (marked.isEmpty) EmptyNote(s.t('nothingMarked')),
           for (final x in marked) _WorkCard(state: s, work: x, now: now, onTap: () => _detail(x)),
         ],
@@ -336,8 +344,8 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
       _View.classes => [
           ?widget.fees,
           if (w.classes.isEmpty) EmptyNote(s.t('noClasses')),
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: _joinDialog, icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
-          for (final c in w.classes) _ClassCard(info: c, state: s),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: OutlinedButton.icon(onPressed: () => _joinDialog(), icon: const Icon(Icons.group_add_outlined), label: Text(s.t('joinClass')))),
+          for (final c in w.classes) _ClassCard(info: c, state: s, onTap: widget.openClass == null ? null : () => widget.openClass!(c.id)),
         ],
     };
     return RefreshIndicator(
@@ -538,8 +546,9 @@ class _WorkCard extends StatelessWidget {
 }
 
 class _ClassCard extends StatelessWidget {
-  const _ClassCard({required this.info, required this.state});
+  const _ClassCard({required this.info, required this.state, this.onTap});
   final ClassInfo info;
+  final VoidCallback? onTap;
   final AppState state;
   @override
   Widget build(BuildContext context) {
@@ -547,7 +556,11 @@ class _ClassCard extends StatelessWidget {
     final sub = [if (info.subject.isNotEmpty) subjectNames[info.subject] ?? info.subject, if (info.grade.isNotEmpty) '${state.t('grade')} ${info.grade}'].join(' · ');
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        key: Key('my-class-${info.id}'),
+        onTap: onTap,
+        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
         leading: Container(
           width: 44, height: 44,
           decoration: BoxDecoration(color: cs.primary.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)),
