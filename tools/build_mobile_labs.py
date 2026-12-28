@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from site_words import words
 
 # before the lab's own file, in index.html's order, then what a lab page fetches by itself
-CORE = ['core.js', 'config.js', 'i18n.js', 'skins.js', 'sound.js', 'sims/index.js', 'ui.js', 'pages/labs.js', 'labkit.js', 'lab-lessons.js', 'lab-coach.js', 'space/lab-projects.js']
+CORE = ['core.js', 'config.js', 'i18n.js', 'skins.js', 'sound.js', 'sims/index.js', 'ui.js', 'pages/labs.js', 'labkit.js', 'lab-bench.js', 'lab-lessons.js', 'lab-coach.js', 'space/lab-projects.js']
 WORDS = {'am': ['lang/am.js', 'lang/am-space.js', 'lang/am-more.js'], 'om': ['lang/om.js', 'lang/om-more.js']}
 STYLES = ['style.css', 'space.css', 'askolar.css']
 LETTERS = [('Inter', '400 700', 'inter-latin'), ('Bricolage', '800', 'bricolage-latin')]

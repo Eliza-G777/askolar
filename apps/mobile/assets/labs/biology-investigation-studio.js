@@ -311,6 +311,8 @@ SIMS.push({ id: 'bio-studio', subject: 'biology', position: 1, title: 'Investiga
       data.levels.forEach(L => L.ys.forEach((y, i) => rows.push([i + 1, data.groups ? L.label : L.x, y, ...held])));
       STEM.ui.download('raw-data.csv', [head, ...rows].map(r => r.map(data.own ? cell : v => v).join(',')).join('\n'), 'text/csv'); };
 
+    // the workbench: the design on the right, and Run always in reach
+    { const q = c => $(c, el), row = q('.run').parentNode; kit.bench(el, { run: [q('.run')], more: [q('.keep'), q('.rawcsv')] }); row.remove(); }
     return { frame() {
       mis.check({});
       const cv = $('.fig canvas', el), { c, w, h } = fit(cv);

@@ -226,13 +226,13 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
     el.innerHTML = `<div class="kproj"></div>` + kit.shell({ views: ['Bench', 'Oscilloscope'], aria: 'Circuit board: drag between dots to place the chosen part', tall: true, panel: `
       <div class="out props"><p class="note">Choose a part, then drag on the board from one dot to another to place it. Choose the Hand to press a button, flip a switch, move a part or change it.</p></div>
       <div class="world" hidden style="display:grid;gap:4px"><b class="flabel">The room around your gadget</b><label><b>Light: <span class="lxv">50</span>%</b><input type="range" class="lx" min="0" max="100" value="50"></label><label><b>Temperature: <span class="tcv">20</span> °C</b><input type="range" class="tc" min="-10" max="80" value="20"></label></div>
-      <div><b class="flabel">Start from a gadget or a circuit</b><div class="ktool tpl"><button type="button" class="btn ghost" data-k="night">Night light</button><button type="button" class="btn ghost" data-k="fan">Automatic fan</button><button type="button" class="btn ghost" data-k="blink">Flasher (555)</button><button type="button" class="btn ghost" data-k="traffic">Traffic light</button><button type="button" class="btn ghost" data-k="alarm">Heat alarm</button><button type="button" class="btn ghost" data-k="gatebar">Parking barrier</button><span class="sep"></span><button type="button" class="btn ghost" data-k="series">Series bulbs</button><button type="button" class="btn ghost" data-k="parallel">Parallel bulbs</button><button type="button" class="btn ghost" data-k="led">LED + resistor</button><button type="button" class="btn ghost" data-k="divider">Voltage divider</button><span class="sep"></span><button type="button" class="btn ghost" data-k="rc">RC charging</button><button type="button" class="btn ghost" data-k="filter">RC low-pass filter</button><button type="button" class="btn ghost" data-k="rectify">Rectifier + smoothing</button><button type="button" class="btn ghost" data-k="amp">Transistor switch</button></div></div>
-      <div><div class="tools" style="display:grid;gap:8px"><div class="ktool"><button type="button" class="btn ghost" data-t="select">Hand: use, move, change</button><button type="button" class="btn ghost undo">Undo</button><button type="button" class="btn ghost look">Show symbols</button></div>${SHELF.map(([h, l]) => `<div><b class="flabel">${h}</b><div class="ktool">${l.map(k => `<button type="button" class="btn ghost" data-t="${k}" title="Shortcut: ${PARTS[k].key}">${PARTS[k].name}</button>`).join('')}</div></div>`).join('')}</div></div>
+      <div><b class="flabel">Start from a gadget or a circuit</b><div class="tpl"><div class="ktool"><button type="button" class="btn ghost" data-k="night">Night light</button><button type="button" class="btn ghost" data-k="fan">Automatic fan</button><button type="button" class="btn ghost" data-k="blink">Flasher (555)</button><button type="button" class="btn ghost" data-k="traffic">Traffic light</button><button type="button" class="btn ghost" data-k="alarm">Heat alarm</button><button type="button" class="btn ghost" data-k="gatebar">Parking barrier</button></div><div class="ktool"><button type="button" class="btn ghost" data-k="series">Series bulbs</button><button type="button" class="btn ghost" data-k="parallel">Parallel bulbs</button><button type="button" class="btn ghost" data-k="led">LED + resistor</button><button type="button" class="btn ghost" data-k="divider">Voltage divider</button></div><div class="ktool"><button type="button" class="btn ghost" data-k="rc">RC charging</button><button type="button" class="btn ghost" data-k="filter">RC low-pass filter</button><button type="button" class="btn ghost" data-k="rectify">Rectifier + smoothing</button><button type="button" class="btn ghost" data-k="amp">Transistor switch</button></div></div></div>
+      <div><div class="tools" style="display:grid;gap:8px"><button type="button" class="btn ghost" data-t="select">Hand: use, move, change</button>${SHELF.map(([h, l]) => `<div><b class="flabel">${h}</b><div class="ktool">${l.map(k => `<button type="button" class="btn ghost" data-t="${k}" title="Shortcut: ${PARTS[k].key}">${PARTS[k].name}</button>`).join('')}</div></div>`).join('')}</div></div>
       <div class="stats"><div class="stat"><small class="o-il">Total current from batteries</small><b class="o-i">0 A</b></div><div class="stat"><small>Total power</small><b class="o-p">0 W</b></div><div class="stat"><small>Bench clock</small><b class="o-t">steady</b></div></div>
       <div class="row timebar" style="align-items:end"><b class="flabel">Time</b><div class="ktool tbtn"><button type="button" class="btn ghost run">Pause</button><button type="button" class="btn ghost zero">Restart</button></div>
         <label style="display:grid;gap:3px;font-size:13px"><b>Speed</b><select class="speed"><option value="1">Real time</option><option value="0.1">10× slower</option><option value="0.01">100× slower</option><option value="0.001">1000× slower</option></select></label></div>
-      <div class="row"><button type="button" class="btn ghost rec">Record meter readings</button><button type="button" class="btn ghost net">Netlist (SPICE)</button><button type="button" class="btn ghost bomcsv">Parts list (CSV)</button><button type="button" class="btn ghost clr">Clear board</button></div>` });
-    let tool = 'wire', parts = [], sel = null, dragFrom = null, hover = null, flow = 0, nid = 1;
+      <div class="row"><button type="button" class="btn ghost rec">Record meter readings</button><button type="button" class="btn ghost look">Show symbols</button><button type="button" class="btn ghost net">Netlist (SPICE)</button><button type="button" class="btn ghost bomcsv">Parts list (CSV)</button><button type="button" class="btn ghost clr">Clear board</button></div>` });
+    let bench = null, tool = 'wire', parts = [], sel = null, dragFrom = null, hover = null, flow = 0, nid = 1;
     let view = 0, running = true, simT = 0, speed = 0.01, trace = [], traceGap = 0, traceKey = '', iPk = 0;   // the oscilloscope's memory
     const dynamic = () => parts.some(DYN);
     kit.views(el, ['Bench', 'Oscilloscope'], v => { view = v; });
@@ -242,17 +242,14 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
     const sig = () => JSON.stringify(parts.map(p => [p.t, p.a, p.b, p.v, p.on, p.frac, p.f, p.wave, p.prog, p.kind]));   // a ready-made circuit earns no mission until the student changes it
     const zoom = (w, h) => { const far = i => Math.max(1, ...parts.flatMap(p => [p.a[i], p.b[i], p.g ? p.g[i] : 0])); const at = (x, y) => Math.min(w / ((far(0) + x) * GRID), (h - 24) / ((far(1) + y) * GRID)), all = at(1.4, .7);   // a small circuit is drawn larger, with room left to build on
       return all < 1 ? Math.max(.4, all) : clamp(at(4, 1.6), 1, 1.5); };
-    const setTool = t => { tool = t; el.querySelectorAll('.tools [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t)); };
+    const setTool = t => { tool = t; el.querySelectorAll('.tools [data-t]').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on && bench) bench.show(b); }); };
     el.querySelectorAll('.tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
-    let look = 'real'; const world = { light: 50, temp: 20 }, past = [];
+    let look = 'real'; const world = { light: 50, temp: 20 };
     const setWorld = () => { $('.lx', el).value = world.light; $('.tc', el).value = world.temp; $('.lxv', el).textContent = world.light; $('.tcv', el).textContent = world.temp; };
     $('.lx', el).oninput = e => { world.light = +e.target.value; setWorld(); }; $('.tc', el).oninput = e => { world.temp = +e.target.value; setWorld(); };
     $('.look', el).onclick = e => { look = look === 'real' ? 'symbol' : 'real'; e.target.textContent = look === 'real' ? 'Show symbols' : 'Show real parts'; };
     const out1 = ({ t, a, b, g, v, on, frac, f, wave, probe, col, kind, prog }) => ({ t, a: [...a], b: [...b], ...(g ? { g: [...g] } : {}), v, on, ...(frac != null ? { frac } : {}), ...(f ? { f, wave } : {}), ...(probe ? { probe } : {}), ...(col ? { col } : {}), ...(kind ? { kind } : {}), ...(prog ? { prog: prog.map(s => ({ ...s })) } : {}) });
-    // every change can be taken back, up to forty of them
-    const keep = () => { const s = JSON.stringify(parts.map(out1)); if (past[past.length - 1] !== s) past.push(s); if (past.length > 40) past.shift(); };
-    const undo = () => { const s = past.pop(); if (!s) { STEM.ui.toast('Nothing to undo'); return; } const st0 = start, z = Z, sp = speed; load(JSON.parse(s)); start = st0; Z = z; speed = sp; $('.speed', el).value = String(sp); };
-    $('.undo', el).onclick = undo; setTool('wire');
+    setTool('wire');
     const mk = (t, a, b, v, on) => { const o = { id: nid++, t, a, b: b || a, v: v ?? PARTS[t].def ?? 0, on: on ?? true, burnt: false };
       if (PARTS[t].pins === 3) { const mx = Math.round((a[0] + b[0]) / 2), my = Math.round((a[1] + b[1]) / 2);   // the base lead: two squares out, at a right angle
         o.g = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? [mx, my + 2] : [mx > 2 ? mx - 2 : mx + 2, my]; }
@@ -268,7 +265,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       return place(p); };
     const load = list => { parts = (list || []).filter(p => { const q = Array.isArray(p) ? { t: p[0], a: p[1] } : p; return q && Object.prototype.hasOwnProperty.call(PARTS, q.t) && Array.isArray(q.a); }).map(p => Array.isArray(p) ? mk(p[0], p[1], p[2], p[3], p[4]) : { ...mk(p.t, p.a, p.b, p.v, p.on), ...p, id: nid++, burnt: false, on2: false, state: 'off' }).map(tidy);
       sel = null; Z = 0; start = sig(); restart(); running = true; speed = parts.some(p => p.t === 'gen') ? 0.01 : 1; $('.world', el).hidden = !parts.some(p => p.t === 'ldr' || p.t === 'therm'); $('.world', el).style.display = $('.world', el).hidden ? 'none' : 'grid'; $('.speed', el).value = String(speed); props(); runBtn(); };
-    el.querySelectorAll('.tpl button').forEach(b => b.onclick = () => { keep(); load(TEMPLATES[b.dataset.k]); if (['rc', 'filter', 'rectify', 'amp'].includes(b.dataset.k)) { view = 1; const t = el.querySelectorAll('.kviews button'); if (t[1]) t[1].click(); } });
+    el.querySelectorAll('.tpl button').forEach(b => b.onclick = () => { load(TEMPLATES[b.dataset.k]); if (['rc', 'filter', 'rectify', 'amp'].includes(b.dataset.k)) { view = 1; const t = el.querySelectorAll('.kviews button'); if (t[1]) t[1].click(); } });
     const runBtn = () => { const b = $('.run', el); if (b) b.textContent = running ? 'Pause' : 'Run'; $('.timebar', el).hidden = !dynamic(); const w = $('.world', el); w.hidden = !parts.some(p => p.t === 'ldr' || p.t === 'therm'); w.style.display = w.hidden ? 'none' : 'grid'; };
     $('.run', el).onclick = () => { running = !running; runBtn(); };
     $('.zero', el).onclick = () => { restart(); running = true; runBtn(); };
@@ -323,7 +320,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
     load(TEMPLATES.series);
     kit.projects(el, { kind: 'circuit', defaultTitle: 'My circuit',
       getData: () => ({ parts: parts.map(out1), speed, world: { ...world } }),
-      setData: d => { if (d && typeof d.start === 'string' && Object.hasOwn(TEMPLATES, d.start)) d = { parts: TEMPLATES[d.start] }; past.length = 0; const w = (d && d.world) || {}; world.light = clamp(+w.light || (w.light === 0 ? 0 : 50), 0, 100); world.temp = clamp(w.temp == null ? 20 : +w.temp || 0, -10, 80); setWorld(); load(d && Array.isArray(d.parts) ? d.parts : []); if (parts.length) setTool('select'); if (d && d.speed) { speed = d.speed; $('.speed', el).value = String(d.speed); } },
+      setData: d => { if (d && typeof d.start === 'string' && Object.hasOwn(TEMPLATES, d.start)) d = { parts: TEMPLATES[d.start] }; const w = (d && d.world) || {}; world.light = clamp(+w.light || (w.light === 0 ? 0 : 50), 0, 100); world.temp = clamp(w.temp == null ? 20 : +w.temp || 0, -10, 80); setWorld(); load(d && Array.isArray(d.parts) ? d.parts : []); if (parts.length) setTool('select'); if (d && d.speed) { speed = d.speed; $('.speed', el).value = String(d.speed); } },
       describe: () => { const n = t => parts.filter(p => p.t === t).length, bits = [[n('battery'), 'battery'], [n('gen'), 'signal generator'], [n('resistor') + n('pot'), 'resistors'], [n('cap'), 'capacitors'], [n('coil'), 'coils'], [n('led') + n('diode'), 'diodes'], [n('npn'), 'transistors'], [n('bulb'), 'bulbs'], [n('ldr') + n('therm'), 'sensors'], [n('motor') + n('servo'), 'motors'], [n('buzzer'), 'buzzer'], [n('timer') + n('gate'), 'chips'], [n('board'), 'programmed board']].filter(([k]) => k > 0);
         return !bits.length ? '' : bits.map(([k, w]) => `${k} ${w}`).join(', ') + '.'; } });
     const short = p => { const v = p.t === 'pot' ? resOf(p) : p.v, u = PARTS[p.t].unit; return u === 'Ω' && v >= 1e6 ? +(v / 1e6).toFixed(2) + ' MΩ' : u === 'Ω' && v >= 1000 ? +(v / 1000).toFixed(2) + ' kΩ' : +(+v).toFixed(3) + ' ' + u; };
@@ -353,14 +350,14 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
         ${sel.t === 'coil' ? '<p class="note">A coil resists a change of current: it is a plain wire to a steady voltage and a brake to a fast one.</p>' : ''}
         <p class="note live"></p>`;
       if (sel.t === 'board') program($('.progbox', box));
-      const pc = $('.pcol', box); if (pc) pc.onchange = () => { keep(); sel.col = pc.value; }; const pk = $('.pkind', box); if (pk) pk.onchange = () => { keep(); sel.kind = pk.value; props(); };
-      const pv = $('.pv', box); if (pv) pv.onchange = () => { keep(); sel.v = clamp(+pv.value || P.def, P.min, P.max); pv.value = sel.v; if (DYN(sel)) restart(); };
+      const pc = $('.pcol', box); if (pc) pc.onchange = () => { sel.col = pc.value; }; const pk = $('.pkind', box); if (pk) pk.onchange = () => { sel.kind = pk.value; props(); };
+      const pv = $('.pv', box); if (pv) pv.onchange = () => { sel.v = clamp(+pv.value || P.def, P.min, P.max); pv.value = sel.v; if (DYN(sel)) restart(); };
       const pf = $('.pf', box); if (pf) pf.oninput = () => { sel.frac = clamp(+pf.value / 100, 0.01, 1); $('b', pf.parentNode).textContent = `Wiper: ${pf.value}% — ${Math.round(resOf(sel))} Ω`; };
       const pf2 = $('.pf2', box); if (pf2) pf2.onchange = () => { sel.f = clamp(+pf2.value || 100, 0.1, 100000); pf2.value = sel.f; restart(); };
       const pw = $('.pw', box); if (pw) pw.onchange = () => { sel.wave = pw.value; restart(); };
       if ($('.scope', box)) $('.scope', box).onclick = () => { sel.probe = !sel.probe; trace = []; props(); };
-      if ($('.flip', box)) $('.flip', box).onclick = () => { keep(); [sel.a, sel.b] = [sel.b, sel.a]; sel.on2 = false; restart(); };
-      $('.del', box).onclick = () => { keep(); parts = parts.filter(p => p !== sel); sel = null; props(); runBtn(); };
+      if ($('.flip', box)) $('.flip', box).onclick = () => { [sel.a, sel.b] = [sel.b, sel.a]; sel.on2 = false; restart(); };
+      $('.del', box).onclick = () => { parts = parts.filter(p => p !== sel); sel = null; props(); runBtn(); };
       const tg = $('.tog', box); if (tg) tg.onclick = () => { sel.on = !sel.on; props(); };
       const fx = $('.fix', box); if (fx) fx.onclick = () => { sel.burnt = false; sel.on2 = false; props(); };
     }
@@ -378,10 +375,10 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
         <div class="row"><select class="padd" style="width:auto" aria-label="Add a step"><option value="">+ Add a step…</option>${Object.entries(OPS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><button type="button" class="btn ghost sm pino">Arduino code</button><button type="button" class="btn ghost sm pagain">Start again</button></div>
         <p class="note">A sensor reads from 0 to 1023. Connect a button from its pin to GND. “If” and “Repeat” need an “End”. A pin gives 40 mA at most: drive a motor with a transistor or a relay.</p>`;
       const redo = () => { fresh(B); program(box); };
-      box.querySelectorAll('[data-k]').forEach(f => f.onchange = () => { keep(); const s = P[+f.dataset.i], k = f.dataset.k; s[k] = k === 'n' ? (isFinite(+f.value) ? +f.value : 0) : k === 'p' ? +f.value : f.value; redo(); });
-      box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); P.splice(+b.dataset.rm, 1); redo(); });
-      box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i) { keep(); [P[i - 1], P[i]] = [P[i], P[i - 1]]; redo(); } });
-      $('.padd', box).onchange = e => { if (!e.target.value || P.length >= 80) return; keep(); const o = e.target.value; P.push({ o, ...(['on', 'off', 'quiet', 'tone'].includes(o) ? { p: 2 } : {}), ...(NEW[o] || {}) }); if (o === 'if' || o === 'repeat') P.push({ o: 'end' }); redo(); };
+      box.querySelectorAll('[data-k]').forEach(f => f.onchange = () => { const s = P[+f.dataset.i], k = f.dataset.k; s[k] = k === 'n' ? (isFinite(+f.value) ? +f.value : 0) : k === 'p' ? +f.value : f.value; redo(); });
+      box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { P.splice(+b.dataset.rm, 1); redo(); });
+      box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i) { [P[i - 1], P[i]] = [P[i], P[i - 1]]; redo(); } });
+      $('.padd', box).onchange = e => { if (!e.target.value || P.length >= 80) return; const o = e.target.value; P.push({ o, ...(['on', 'off', 'quiet', 'tone'].includes(o) ? { p: 2 } : {}), ...(NEW[o] || {}) }); if (o === 'if' || o === 'repeat') P.push({ o: 'end' }); redo(); };
       $('.pino', box).onclick = () => STEM.ui.download('gadget.ino', sketch(B), 'text/plain'); $('.pagain', box).onclick = () => { fresh(B); restart(); }; };
     // mouse: snap to grid dots
     const snap = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / GRID / (Z || 1)), Math.round((e.clientY - r.top) / GRID / (Z || 1))]; };
@@ -390,15 +387,15 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
     cv.addEventListener('pointerdown', e => { e.preventDefault(); if (tool === 'select') { const c = pick(e); cv.setPointerCapture(e.pointerId); held = c ? { c, at: snap(e), moved: false } : null; if (c && c.t === 'button') { c.down = true; if (STEM.sound) STEM.sound.play('click'); } if (c !== sel) { sel = c; props(); } return; } dragFrom = snap(e); hover = dragFrom; cv.setPointerCapture(e.pointerId); });
     let held = null; const slide = (p, dx, dy) => { p.a = [p.a[0] + dx, p.a[1] + dy]; p.b = [p.b[0] + dx, p.b[1] + dy]; if (p.g) p.g = [p.g[0] + dx, p.g[1] + dy]; place(p); };
     cv.addEventListener('pointermove', e => { hover = snap(e); if (!held) return; const dx = hover[0] - held.at[0], dy = hover[1] - held.at[1], c = held.c; if (!dx && !dy) return;
-      if ([c.a, c.b, ...(c.g ? [c.g] : [])].some(k => k[0] + dx < 1 || k[1] + dy < 1)) return; if (!held.moved) { keep(); held.moved = true; c.down = false; } slide(c, dx, dy); held.at = hover; });
+      if ([c.a, c.b, ...(c.g ? [c.g] : [])].some(k => k[0] + dx < 1 || k[1] + dy < 1)) return; if (!held.moved) { held.moved = true; c.down = false; } slide(c, dx, dy); held.at = hover; });
     const letGo = () => { if (held) { if (held.c.t === 'button') held.c.down = false; if (!held.moved && held.c.t === 'switch') { held.c.on = !held.c.on; if (STEM.sound) STEM.sound.play('click'); props(); } } held = null; };
     cv.addEventListener('pointercancel', () => { letGo(); dragFrom = null; });
     cv.addEventListener('pointerup', e => { letGo(); if (!dragFrom) return; let to = snap(e); if (BOX[tool]) { dragFrom = [Math.max(1, to[0]), Math.max(1, to[1])]; to = [dragFrom[0] + BOX[tool].w, dragFrom[1] + BOX[tool].h]; }
-      if (to[0] !== dragFrom[0] || to[1] !== dragFrom[1]) { keep(); const c = mk(tool, dragFrom, to); parts.push(c); if (DYN(c)) { restart(); if (c.t === 'gen') { speed = 0.01; $('.speed', el).value = '0.01'; } } if (tool !== 'wire') { sel = c; props(); } runBtn(); STEM.markTried('circuit-studio'); }
+      if (to[0] !== dragFrom[0] || to[1] !== dragFrom[1]) { const c = mk(tool, dragFrom, to); parts.push(c); if (DYN(c)) { restart(); if (c.t === 'gen') { speed = 0.01; $('.speed', el).value = '0.01'; } } if (tool !== 'wire') { sel = c; props(); } runBtn(); STEM.markTried('circuit-studio'); }
       else { const c = pick(e); if (c) { sel = c; if (c.t === 'switch') c.on = !c.on; props(); } }
       dragFrom = null; });
     cv.addEventListener('pointerleave', () => { hover = null; });
-    el.addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; const k = Object.entries(PARTS).find(([, p]) => p.key === e.key.toUpperCase()); if (k) setTool(k[0]); if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { keep(); parts = parts.filter(p => p !== sel); sel = null; props(); runBtn(); } });
+    el.addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const k = Object.entries(PARTS).find(([, p]) => p.key === e.key.toUpperCase()); if (k) setTool(k[0]); if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { parts = parts.filter(p => p !== sel); sel = null; props(); runBtn(); } });
     cv.tabIndex = 0;
     const symbol = (c, x1, y1, x2, y2, p) => {
       const len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1), mid = len / 2, s = 14;
@@ -530,6 +527,20 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       parts.forEach(p => { if (closed(p) || (p.t === 'resistor' && p.v <= 2200)) join(k(p.a), k(p.b)); });
       const from = new Map(); parts.filter(p => p.t === 'board' && p.st).forEach(p => p.st.out.forEach((o, i) => { if (o && (p.st.tone[i] || p.st.ang[i] != null)) from.set(root(k(p.qp[i])), [p.st.tone[i], p.st.ang[i]]); }));
       return q => from.get(root(k(q))) || null; };
+    // the workbench: parts in drawers, each tile the part itself as the bench draws it
+    { const q = c => $(c, el), tools = [...el.querySelectorAll('.tools [data-t]')], byT = k => tools.find(b => b.dataset.t === k), tiles = {}, groups = [...el.querySelectorAll('.tpl .ktool')], old = [q('.tpl').parentNode, q('.tools').parentNode];
+      const tile = k => tiles[k] = Object.assign(document.createElement('canvas'), { width: 128, height: 76 });
+      const paint = () => Object.entries(tiles).forEach(([k, t]) => { const c = t.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 128, 76);
+        const big = BOX[k], p = mk(k, [2, 2], big ? [2 + big.w, 2 + big.h] : [5, 2]), was = sel, n0 = nid - 1; sel = null; Object.assign(p, { V: 0, I: 0, P: 0, lx: 50, tc: 20 });
+        const w = big ? big.w * GRID : 78, h = big ? big.h * GRID : 44, z = Math.min(116 / w, 66 / h); c.scale(z, z);
+        try { if (big) { c.translate(64 / z - (2 * GRID + w / 2), 38 / z - (2 * GRID + h / 2)); boxPart(c, p); } else { c.translate(64 / z - 39, 38 / z); real(c, 0, 0, 78, 0, p); } } catch (e) { console.error(e); } sel = was; nid = n0; });
+      const row = q('.rec').parentNode;
+      bench = kit.bench(el, { hand: byT('select'), shelf: SHELF.map(([h, l]) => [h, l.map(k => [byT(k), tile(k)])]), paint,
+        start: { label: 'Start from…', groups: [['Gadgets', groups[0]], ['First circuits', groups[1]], ['Circuits that change with time', groups[2]]] },
+        run: [q('.timebar')], more: [q('.look'), q('.rec'), q('.net'), q('.bomcsv'), q('.clr')],
+        set: (d, put) => { const st0 = start, z = Z, t = tool, i = parts.indexOf(sel); put(d); start = st0; Z = z; setTool(t); sel = parts[i] || null; props(); } });
+      // the tools' new home answers to the same names
+      groups.forEach(g => g.classList.add('tpl')); old.forEach(x => x.remove()); row.remove(); }
     return { frame(dt) {
       parts.forEach(p => { p.lx = world.light; p.tc = world.temp; });
       const simWas = simT;

@@ -1308,7 +1308,7 @@ window.STEM = (() => {
   const loadSim = async id => {
     const s = SIMS.find(x => x.id === id);
     if (!s || !s.lazy) return s;
-    const kit = loadScript('assets/js/labkit.js');
+    const kit = loadScript('assets/js/labkit.js'); if (/studio/.test(s.file)) loadScript('assets/js/lab-bench.js').catch(() => {});
     // fetched side by side; scripts added this way still run in order, so the kit is there first
     const src = 'assets/js/sims/' + s.file, code = loadScript(src); code.catch(() => {});
     await kit.catch(e => { delete scripts[src]; throw e; });
