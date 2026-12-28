@@ -1,19 +1,41 @@
 # Askolar
 
-**One Space. Many Ways to Learn.** Askolar is a learning platform that started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School in Ethiopia. It brings six products together under one account:
+**One Space. Many Ways to Learn.** Askolar is a learning platform for Ethiopia, on the web and as a phone app, in English, Amharic and Afaan Oromoo. It started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School. Everything is under one account:
 
-| Product | What it is | Status |
-|---|---|---|
-| **Askolar Studio** (`#studio`) | 31 interactive labs in physics, chemistry, biology and maths, 5 project studios, a Python coding lab, AI tutor and AI Studio, lab reports, certificates. Works offline once installed. | Working |
-| **Askolar Tutors** (`#tutors`) | Home and online tutoring for K–12: checked tutors, guardian approval, tutor courses with an optional fee in birr (paid to the tutor directly, or online through Chapa when the Askolar team switches it on), and live classes in a Jitsi video room. | Tutor courses: 3.0; fees and live classes: 3.1 (see CHANGELOG) |
-| **Askolar Projects** (`#projects`) | Projects from the studios, shareable profiles and CVs. | Working (team projects in Phase 5) |
-| **Askolar Academy** (`#academy`) | A school's classes, courses, assignments, exams and notices. Dangila General Secondary School is school 1. | Working for one school (several schools in Phase 4) |
-| **Askolar Challenges** (`#challenges`) | Class challenges in the labs, badges, leaderboards, timed exams. | Working (competitions in Phase 6) |
-| **Askolar Community** (`#community`) | The Brana STEM Club (community 1), the blog, notices. | Working (discussions and events in Phase 6) |
+| Part | What it is |
+|---|---|
+| **Labs** (`#labs`) | 35 interactive labs in physics, chemistry, biology and maths. Five of them are project studios: electronics, engineering design, molecules, maths and investigations. Also a coding lab, lab reports and certificates. Works offline once installed. |
+| **Learn** (`#learn`) | Courses, lectures, assignments, exams and marks, and a library of textbooks and guides with a story-style reader. |
+| **Tutors** (`#tutors`) | Checked tutors, online or at home. Ask one tutor or all of them at once, buy a tutor's course, and pay with Telebirr, a bank or cash. |
+| **Compete** (`#competitions`) | Quizzes and hackathons, alone, in a team or for a school. |
+| **Schools** (`#schools`) | A school's own page and portal: classes, attendance, marks, report cards and parents. |
+| **Explore** (`#explore`) | Clubs, stories and learning together. |
 
-The architecture and the phased roadmap are in the Askolar architecture document. Phase 1 (this version) is the foundation: brand and navigation, product pages, the shared data foundation, and products that load on first visit. See [CHANGELOG.md](CHANGELOG.md).
+What changed and when is in [CHANGELOG.md](CHANGELOG.md). The phone app has its own [README](apps/mobile/README.md) and [roadmap](apps/mobile/ROADMAP.md).
+
+## Tutoring and payments
+
+**For a family**
+1. Choose a tutor, or write one request that every checked tutor of the subject sees. The first tutor to accept gets it. Tutors see no name before that, and a child's request waits for a parent's yes.
+2. When there is a fee, tap **Pay the tutor**, copy the number and send the money.
+3. Tap **I have paid** and write the payment number from the message. The tutor confirms it, and a course opens.
+
+**For a tutor**
+1. Sign up and get checked by the Askolar team: ID in person, one reference and the safety rules.
+2. Save once how families pay you: Telebirr, CBE Birr, M-Pesa, a bank account or cash.
+3. Switch on **Available now**, accept requests, or make a course from videos and set its price.
+4. **Earnings** shows this month, the total, what is waiting and what is unpaid.
+
+**Good to know**
+- Families pay the tutor directly. Askolar holds none of that money and takes no share.
+- Only someone with a fee to pay a tutor sees that tutor's numbers. For a child's session, that is the parent.
+- Online checkout through Chapa is built in and switched off. The Askolar team switches it on in Admin → Payments, after the Chapa keys are set in Netlify.
 
 **To go live, follow [SETUP.md](SETUP.md).** Demo mode (everything saved in one browser) runs only on your own computer (localhost), never on the live site. Demo accounts: `elizabeth / admin123`, `teacher / teacher123` and `abebe / student123`.
+
+## New features and the database
+
+Some features need a database update from `backend/supabase/migrations/`. The changelog names the file for each one. Until it is applied, the website and the app leave the new part out or keep the older way, so the code can go live first. Apply updates oldest first ([SETUP.md](SETUP.md), step 2). A push to `main` updates only the staging database, never production.
 
 ## How it is built
 
@@ -22,12 +44,12 @@ The architecture and the phased roadmap are in the Askolar architecture document
 - **Netlify Functions** for anything that needs a secret: creating accounts, the setup check, the AI tutor. Every function checks the caller's login and role itself.
 - **One data layer, two back ends**: `STEM.store` talks to Supabase on the live site, or to the browser in demo mode, with the same functions.
 
-### Shared foundation (Phase 1)
+### Shared foundation
 
 Every product uses the same accounts and services, so none of them has its own login or database:
 
 - **Schools and memberships**: a person can hold several roles (platform admin, school admin, teacher, student, parent, tutor). `profiles.role` still works and keeps memberships in step.
-- **Guardians**: parents linked to a student's account (the linking steps arrive with Askolar Tutors).
+- **Guardians**: parents linked to a student's account. They approve a child's tutor requests and see the child's progress.
 - **Communities**: clubs and groups, starting with the Brana STEM Club.
 - **Notifications**: the bell; made only by the database.
 - **Reports and moderation**: the Report link and the queue in Admin → Reports.
@@ -44,7 +66,7 @@ apps/web/                      the website: this is the folder Netlify publishes
   assets/css/space.css           Askolar design system: app shell, dashboards, product pages
   assets/js/core.js              shared helpers, and loading of simulations on first use
   assets/js/config.js            settings that are not secret
-  assets/js/i18n.js              English ↔ Amharic, day and night mode
+  assets/js/i18n.js              English, Amharic and Afaan Oromoo; day and night mode
   assets/js/brand.js             platform name and colours (Admin → Site & Branding)
   assets/js/store.js             data layer: Supabase (live) or this browser (demo)
   assets/js/ui.js                tables, dialogs, toasts, site data
@@ -52,17 +74,19 @@ apps/web/                      the website: this is the folder Netlify publishes
   assets/js/sims/*.js            one file per simulation; sims/index.js is the generated list
   assets/js/pages/*.js           pages: labs, account, classes, courses, exams, admin, blog, profile …
   assets/js/space/               Askolar shared services
-      products.js                the six products and their on/preview/off switches
+      products.js                the products and their on/preview/off switches
       store-space.js             data functions for schools, clubs, notifications, reports, audit log
       pages.js                   school page, club pages, product cards
-      landing.js                 the six product landing pages
+      landing.js                 the product landing pages
       shell.js                   app shell: sidebar, product switcher, search, breadcrumbs, building blocks (STEM.ds)
-      dash-learn.js              dashboards: My Askolar, Studio, Academy (#my/<product>/<section>)
+      dash-learn.js              dashboards: My Askolar, Labs, Learn (#my/<product>/<section>)
+      tutors.js, tutor-match.js  finding tutors, and asking all of them at once
+      payments-ui.js, pay-ways.js   fees, paying a tutor, and a tutor's earnings
+      store-*.js                 the data functions of each part, live and demo
       dash-more.js               dashboards: Tutors, Studio projects, Challenges, Community, Administration
       notify.js                  notification bell and the Report dialog
       admin-space.js             Admin tabs: Products, Schools, Reports, Audit log
-      i18n-space.js              Amharic for the Askolar pages
-      i18n-om.js                 Afaan Oromoo (first version, to be checked by a native speaker)
+  assets/js/lang/                Amharic and Afaan Oromoo words (first version, to be checked by native speakers)
   assets/js/pwa.js               the app: install, phone menu, offline and update notices
   assets/js/app.js               menus, router, start-up
   tests/e2e/                   browser tests (Playwright) in demo mode; run_all.py runs them all; outside websites are blocked (localonly.py)
@@ -74,8 +98,8 @@ backend/supabase/functions/    Supabase Edge Functions (the push sender)
 backend/supabase/demo/         demo and pilot data scripts: run by hand, never automatically
 backend/tests/run_sql_tests.sh      runs the migrations twice on an empty Postgres, then the security tests
 backend/tests/sql/             security tests: each role tries what it should and should not do
-packages/contracts/routes.json      the route table the website, the app and the tests share
-netlify/functions/*.mjs        server functions (config, setup, signup, users, tutor, pay, classroom)
+packages/contracts/            what the website, the app, the database and the tests share: routes, rules, refusals, the database's shape
+netlify/functions/*.mjs        server functions (settings, setup, sign-up, accounts, AI tutor, online checkout, live classes, books, share cards)
 tools/build.py                 makes sims/index.js and sw.js (run after changing files)
 tools/build_sql.py             makes backend/supabase/ALL_IN_ONE.sql from the migrations
 tools/                         the other build tools and the pilot account script
@@ -92,6 +116,8 @@ python3 tools/build.py               # after adding or changing any site file or
 python3 tools/build_sql.py           # after adding or changing a migration
 bash backend/tests/run_sql_tests.sh          # needs a local Postgres (PGHOST, PGUSER …)
 python3 apps/web/tests/e2e/run_all.py         # needs: pip install playwright && python -m playwright install chromium
+node tools/build-web.mjs && node tools/check-budgets.mjs   # what Netlify builds, and its size limits (needs esbuild)
+cd apps/mobile && flutter analyze && flutter test         # the phone app
 ```
 
 **Database changes** are new files in `backend/supabase/migrations/` named `YYYYMMDDHHMMSS_what_it_does.sql`. Write them so they can run again (`create … if not exists`, `drop policy if exists` before `create policy`, guarded constraints), switch on row-level security in the same file as the table, and add tests to `backend/tests/sql/`. Never weaken an existing rule to make a new feature work.
