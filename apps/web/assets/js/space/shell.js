@@ -216,7 +216,7 @@ const sideHTML = ctx => {
       // each category opens and closes; the one with the page you are on is always open
       const here = !!ctx.section && g.items.some(i => i.key === ctx.section.key && i.href === ctx.section.href), open = here || sideOpen(app.id, g.title, g.title !== 'More' && shown.filter(x => x.title).length <= 2);
       return `<div class="sgrp${open ? ' open' : ''}" data-g="${E(g.title)}"><button type="button" class="sgroup" aria-expanded="${open}">${E(g.title)}${ico('chev', 'schev')}</button><div class="sgitems"${open ? '' : ' hidden'}>${g.items.map(link).join('')}</div></div>`; }).join('')}</nav>
-    <div class="sidego"><p class="ptitle">Go to</p>${go.map(a => `<a class="sitem" href="#my/${STEM.productPath(a.id)}">${ico(a.icon)}<span>${E(a.name)}</span></a>`).join('')}</div>
+    <div class="sidego"><p class="ptitle">My products</p>${go.map(a => `<a class="sitem" href="#my/${STEM.productPath(a.id)}">${ico(a.icon)}<span>${E(a.name)}</span></a>`).join('')}</div>
     <div class="sidefoot">${app.id === 'home' ? '' : `<a class="sitem" href="#dashboard">${ico('home')}<span>Home</span></a>`}<a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
 };
 // which categories of the side menu are open (remembered in this browser)

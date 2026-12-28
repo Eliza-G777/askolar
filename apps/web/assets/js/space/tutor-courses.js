@@ -51,7 +51,7 @@ STEM.pages.push({
   name: 'tutor-course', match: r => { const m = /^tutor-course\/([0-9a-f-]{36})$/i.exec(r); return m ? { id: m[1] } : null; },
   title: () => (STEM.state.tutorCourse || {}).title || 'Tutor course',
   async render(el, { id }) {
-    const u = me(), [c, kids] = await Promise.all([safe(() => store().tutorCoursePage(id), null), u && u.role === 'parent' ? children() : []]);
+    const u = me(), [c, kids] = await Promise.all([safe(() => store().tutorCoursePage(id), null), u && u.role === 'parent' ? children() : [], STEM.match && STEM.match.words()]);
     const fees = c && STEM.pay ? await STEM.pay.status(c, u, kids) : [], owes = STEM.pay && STEM.pay.owed(fees);
     if (!c) { el.innerHTML = ui.band('Course not found', 'This course is not open on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
     STEM.state.tutorCourse = c;

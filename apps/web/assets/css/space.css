@@ -505,7 +505,8 @@ body.searching{overflow:hidden}
 .kindgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .kindcard{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}
 .kindcard:hover,.kindcard:focus-visible{border-color:var(--brand);box-shadow:0 8px 24px rgba(15,23,42,.08)}
-.kindcard b{font-size:16px}.kindcard small{color:var(--mut);line-height:1.4}
+.kindcard b{font-size:16px}
+@media(max-width:700px){.signhead{margin-bottom:8px}.kindcard{display:grid;grid-template-columns:40px 1fr;gap:2px 12px;padding:12px 14px}.kindcard .kico{grid-row:1/3}.kindcard .kico+b+span{font-size:14px;color:var(--mut)}.kindcard em{display:none}}
 .kico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);color:var(--brand-ink)}
 .kico svg{width:20px;height:20px}
 .signform{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
