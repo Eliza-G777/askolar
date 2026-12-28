@@ -20,9 +20,9 @@ Profile whoFor(AppState s) => s.user ?? const Profile(id: 'demo', username: 'dem
 String ago(AppState s, DateTime? at, DateTime now) {
   if (at == null) return '';
   final d = now.difference(at);
-  if (d.inMinutes < 60) return '${d.inMinutes < 1 ? 1 : d.inMinutes} min';
-  if (d.inHours < 24) return '${d.inHours} h';
-  return '${d.inDays} d';
+  if (d.inMinutes < 60) return '${d.inMinutes < 1 ? 1 : d.inMinutes}\u00A0min';
+  if (d.inHours < 24) return '${d.inHours}\u00A0h';
+  return '${d.inDays}\u00A0d';
 }
 
 /// The bell on Home, with the number of unread notifications. It reloads each time the notifications page closes.

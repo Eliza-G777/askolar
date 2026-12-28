@@ -146,6 +146,7 @@ const Map<String, Map<Lang, String>> _t = {
   'labsDesc': {Lang.en: 'Simulations and experiments you can try right now.', Lang.am: 'አሁኑኑ መሞከር የሚችሏቸው ማስመሰያዎችና ሙከራዎች።', Lang.om: 'Fakkeenyaa fi qorannoo amma yaaltu.'},
   'learnDesc': {Lang.en: 'Classes, courses, assignments and marks from your school.', Lang.am: 'ከትምህርት ቤትዎ ክፍሎች፣ ኮርሶች፣ ስራዎችና ውጤቶች።', Lang.om: 'Kutaalee, koorsota, hojii fi qabxii mana barumsaa keetii.'},
   'booksDesc': {Lang.en: 'Textbooks, national exam information and free guides. Works offline.', Lang.am: 'የመማሪያ መጻሕፍት፣ የሀገር አቀፍ ፈተና መረጃና ነጻ መመሪያዎች። ያለ በይነመረብ ይሰራል።', Lang.om: 'Kitaabota barnootaa, odeeffannoo qormaata biyyaalessaa fi qajeelfama bilisaa. Intarneetii malee ni hojjata.'},
+  'booksCountOne': {Lang.en: '1 book', Lang.am: '1 መጽሐፍ', Lang.om: 'Kitaaba 1'},
   'booksCount': {Lang.en: 'books and guides', Lang.am: 'መጻሕፍትና መመሪያዎች', Lang.om: 'kitaabotaa fi qajeelfamoota'},
   'signInHint': {Lang.en: 'Use the same username and password as on the website.', Lang.am: 'በድር ጣቢያው የሚጠቀሙትን የተጠቃሚ ስምና የይለፍ ቃል ይጠቀሙ።', Lang.om: 'Maqaa fayyadamaa fi jecha iccitii marsariitii wajjin tokko fayyadami.'},
   'saved': {Lang.en: 'Saved', Lang.am: 'የተቀመጡ', Lang.om: 'Kuufaman'},

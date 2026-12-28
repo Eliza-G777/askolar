@@ -115,27 +115,30 @@ class _BooksTabState extends State<BooksTab> {
                       onChanged: (v) => setState(() => _q = v),
                     ),
                     const SizedBox(height: 10),
-                    Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    // one line that slides, so that the first book is near; what clears the filters stands below it, always in sight
+                    SingleChildScrollView(key: const Key('book-filters'), scrollDirection: Axis.horizontal, child: Row(spacing: 8, children: [
                       _Pick(label: s.t('allKinds'), value: _kind, items: {for (final k in kindOrder) k: s.t('shelf_$k')}, onChanged: (v) => setState(() => _kind = v)),
                       _Pick(label: s.t('allSubjects'), value: _subject, items: {for (final k in subjectOrder.where((x) => x != 'all')) k: subjectNames[k]!}, onChanged: (v) => setState(() => _subject = v)),
                       _Pick(label: s.t('allGrades'), value: _grade, items: {for (final g in grades) g: '${s.t('grade')} $g'}, onChanged: (v) => setState(() => _grade = v)),
                       FilterChip(
-                        avatar: Icon(_savedOnly ? Icons.bookmark : Icons.bookmark_border, size: 18),
+                        avatar: Icon(_savedOnly ? Icons.bookmark : Icons.bookmark_border, size: 18, color: _savedOnly ? onChosenChip(context) : null),
                         label: Text('${s.t('saved')} (${s.saved.length})'),
                         selected: _savedOnly,
                         onSelected: (v) { HapticFeedback.selectionClick(); setState(() => _savedOnly = v); },
                       ),
                       if (kept > 0 || _phoneOnly) FilterChip(
                         key: const Key('on-phone'),
-                        avatar: Icon(_phoneOnly ? Icons.offline_pin : Icons.offline_pin_outlined, size: 18),
+                        avatar: Icon(_phoneOnly ? Icons.offline_pin : Icons.offline_pin_outlined, size: 18, color: _phoneOnly ? onChosenChip(context) : null),
                         label: Text('${s.t('rdSaved')} ($kept)'),
                         selected: _phoneOnly,
                         onSelected: (v) { HapticFeedback.selectionClick(); setState(() => _phoneOnly = v); },
                       ),
+                    ])),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      Expanded(child: Text(list.length == 1 ? s.t('booksCountOne') : '${list.length} ${s.t('booksCount')}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant))),
                       if (_filtered) TextButton.icon(onPressed: _clear, icon: const Icon(Icons.filter_alt_off, size: 18), label: Text(s.t('clearFilters'))),
                     ]),
-                    const SizedBox(height: 6),
-                    Text('${list.length} ${s.t('booksCount')}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
                     if (shelf.length > 1) ...[
                       const SizedBox(height: 8),
                       SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [

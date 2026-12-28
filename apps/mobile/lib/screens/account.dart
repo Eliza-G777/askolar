@@ -66,28 +66,16 @@ class AccountTab extends StatelessWidget {
             else
               _ProfileHeader(state: state, user: u),
             if (u != null) ...[const SizedBox(height: 12), _LinkedAccounts(state: state, me: u)],
-            if (const {'student', 'pending'}.contains(u?.role) && openLink != null) ...[
-              const SizedBox(height: 14),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(key: const Key('me-certificates'), leading: const Icon(Icons.workspace_premium_outlined), title: Text(state.t('compCerts')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#certificates')),
-              ),
-            ],
-            if (openLink != null && (hasPortfolio(u) || canRecordLessons(u))) ...[
-              const SizedBox(height: 14),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(children: [
-                  if (u!.role == 'tutor') ListTile(key: const Key('me-earnings'), leading: const Icon(Icons.payments_outlined), title: Text(state.t('eaTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#my/tutors/payments'))
-                  else ListTile(key: const Key('me-portfolio'), leading: const Icon(Icons.badge_outlined), title: Text(state.t('poTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#profile')),
-                  if (onRecord != null && canRecordLessons(u)) ListTile(key: const Key('me-record'), leading: const Icon(Icons.videocam_outlined), title: Text(state.t('reTitle')), trailing: const Icon(Icons.chevron_right), onTap: onRecord),
-                ]),
-              ),
-            ],
-            const SizedBox(height: 14),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
+            const SizedBox(height: 12),
+            _Rows([
+              if (const {'student', 'pending'}.contains(u?.role) && openLink != null)
+                ListTile(key: const Key('me-certificates'), leading: const Icon(Icons.workspace_premium_outlined), title: Text(state.t('compCerts')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#certificates')),
+              if (openLink != null && (hasPortfolio(u) || canRecordLessons(u)))
+                if (u!.role == 'tutor') ListTile(key: const Key('me-earnings'), leading: const Icon(Icons.payments_outlined), title: Text(state.t('eaTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#my/tutors/payments'))
+                else ListTile(key: const Key('me-portfolio'), leading: const Icon(Icons.badge_outlined), title: Text(state.t('poTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#profile')),
+              if (openLink != null && onRecord != null && canRecordLessons(u))
+                ListTile(key: const Key('me-record'), leading: const Icon(Icons.videocam_outlined), title: Text(state.t('reTitle')), trailing: const Icon(Icons.chevron_right), onTap: onRecord),
+              ListTile(
                 key: const Key('me-preferences'),
                 leading: const Icon(Icons.language),
                 title: Text(state.t('langTheme')),
@@ -95,20 +83,15 @@ class AccountTab extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showPreferences(context, state),
               ),
-            ),
-            if (u != null || !AppConfig.live) ...[
-              const SizedBox(height: 12),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
+              if (u != null || !AppConfig.live)
+                ListTile(
                   key: const Key('open-notify-settings'),
                   leading: const Icon(Icons.notifications_active_outlined),
                   title: Text(state.t('notifSettings')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NotifySettingsPage(state: state))),
                 ),
-              ),
-            ],
+            ]),
             const SizedBox(height: 12),
             _PrivacyCard(key: ValueKey('privacy-${u?.id ?? ''}'), state: state, user: u, openSite: openSite, people: people),
             const SizedBox(height: 14),
@@ -119,6 +102,19 @@ class AccountTab extends StatelessWidget {
             ]),
           ]);
         },
+      );
+}
+
+/// Rows that belong together: one card, a thin line between them.
+class _Rows extends StatelessWidget {
+  const _Rows(this.rows);
+  final List<Widget> rows;
+  @override
+  Widget build(BuildContext context) => Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, r) in rows.indexed) ...[if (i > 0) const Divider(height: 1, indent: 56), r],
+        ]),
       );
 }
 
@@ -198,76 +194,73 @@ class _PrivacyCardState extends State<_PrivacyCard> {
     final t = widget.state.t;
     final asked = _askedAt;
     final cs = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (widget.openSite != null)
-          ListTile(
-            key: const Key('check-certificate'),
-            leading: const Icon(Icons.verified_outlined),
-            title: Text(t('ccTitle')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => widget.openSite!('#verify', t('ccTitle')),
-          ),
-        if (widget.openSite != null)
-          ListTile(
-            key: const Key('open-help'),
-            leading: const Icon(Icons.help_outline),
-            title: Text(t('heTitle')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => widget.openSite!('#help', t('heTitle')),
-          ),
-        if (widget.openSite != null)
-          ListTile(
-            key: const Key('open-privacy'),
-            leading: const Icon(Icons.privacy_tip_outlined),
-            title: Text(t('privacyPage')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => widget.openSite!('#privacy', t('privacyPage')),
-          ),
-        if (widget.user != null && widget.state.auth.hasPassword)
-          ListTile(
-            key: const Key('change-password'),
-            leading: const Icon(Icons.password),
-            title: Text(t('pwChange')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PasswordPage(state: widget.state, user: widget.user!))),
-          ),
-        if (widget.user != null && widget.people != null)
-          ListTile(
-            key: const Key('me-blocked'),
-            leading: const Icon(Icons.block),
-            title: Text(t('blTitle')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BlockedPage(state: widget.state, source: widget.people!))),
-          ),
-        if (widget.user != null)
-          Builder(builder: (row) => ListTile(
-                key: const Key('download-data'),
-                leading: const Icon(Icons.download_outlined),
-                title: Text(t('downloadData')),
-                subtitle: _making ? Text(t('dataMaking')) : null,
-                trailing: _making ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
-                enabled: !_making,
-                onTap: () => _download(row),
-              )),
-        if (widget.user != null && asked == null)
-          ListTile(key: const Key('ask-delete'), leading: const Icon(Icons.delete_outline), title: Text(t('askDelete')), enabled: !_busy, onTap: _ask),
-        if (widget.user != null && asked != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('deleteAsked'), key: const Key('delete-asked')),
-              const SizedBox(height: 4),
-              Text('${t('askedOn')} ${MaterialLocalizations.of(context).formatMediumDate(asked.toLocal())}', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-              const SizedBox(height: 10),
-              OutlinedButton(key: const Key('keep-account'), onPressed: _busy ? null : _keep, child: Text(t('keepAccount'))),
-            ]),
-          ),
-        if (_problem != null)
-          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text(_problem!, style: TextStyle(color: cs.error))),
-      ]),
-    );
+    return _Rows([
+      if (widget.openSite != null)
+        ListTile(
+          key: const Key('check-certificate'),
+          leading: const Icon(Icons.verified_outlined),
+          title: Text(t('ccTitle')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => widget.openSite!('#verify', t('ccTitle')),
+        ),
+      if (widget.openSite != null)
+        ListTile(
+          key: const Key('open-help'),
+          leading: const Icon(Icons.help_outline),
+          title: Text(t('heTitle')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => widget.openSite!('#help', t('heTitle')),
+        ),
+      if (widget.openSite != null)
+        ListTile(
+          key: const Key('open-privacy'),
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: Text(t('privacyPage')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => widget.openSite!('#privacy', t('privacyPage')),
+        ),
+      if (widget.user != null && widget.state.auth.hasPassword)
+        ListTile(
+          key: const Key('change-password'),
+          leading: const Icon(Icons.password),
+          title: Text(t('pwChange')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PasswordPage(state: widget.state, user: widget.user!))),
+        ),
+      if (widget.user != null && widget.people != null)
+        ListTile(
+          key: const Key('me-blocked'),
+          leading: const Icon(Icons.block),
+          title: Text(t('blTitle')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BlockedPage(state: widget.state, source: widget.people!))),
+        ),
+      if (widget.user != null)
+        Builder(builder: (row) => ListTile(
+              key: const Key('download-data'),
+              leading: const Icon(Icons.download_outlined),
+              title: Text(t('downloadData')),
+              subtitle: _making ? Text(t('dataMaking')) : null,
+              trailing: _making ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+              enabled: !_making,
+              onTap: () => _download(row),
+            )),
+      if (widget.user != null && asked == null)
+        ListTile(key: const Key('ask-delete'), leading: const Icon(Icons.delete_outline), title: Text(t('askDelete')), enabled: !_busy, onTap: _ask),
+      if (widget.user != null && asked != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('deleteAsked'), key: const Key('delete-asked')),
+            const SizedBox(height: 4),
+            Text('${t('askedOn')} ${MaterialLocalizations.of(context).formatMediumDate(asked.toLocal())}', style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+            const SizedBox(height: 10),
+            OutlinedButton(key: const Key('keep-account'), onPressed: _busy ? null : _keep, child: Text(t('keepAccount'))),
+          ]),
+        ),
+      if (_problem != null)
+        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text(_problem!, style: TextStyle(color: cs.error))),
+    ]);
   }
 }
 

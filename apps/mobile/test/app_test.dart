@@ -1444,10 +1444,10 @@ void main() {
     expect(s.saved.length, 1);
     expect((await SharedPreferences.getInstance()).getStringList('saved'), s.saved.toList());
     await tapVisible(t, find.textContaining('Saved ('));
-    expect(find.text('1 books and guides'), findsOneWidget);
+    expect(find.text('1 book'), findsOneWidget);
     expect(find.text('Clear'), findsOneWidget);
     await tapVisible(t, find.text('Clear'));
-    expect(find.text('1 books and guides'), findsNothing);
+    expect(find.text('1 book'), findsNothing);
     expect(find.text('Clear'), findsNothing);
   });
 

@@ -15,7 +15,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
+import 'package:askolar_mobile/theme.dart';
+import 'package:material_ui/material_ui.dart' show Colors, Icons, MaterialApp, Scaffold;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart' show JavaScriptMessage;
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart' show WebViewPlatform;
@@ -256,7 +257,7 @@ void main() {
     final links = <String>[];
     Future<void> library(WidgetTester t, {Future<Book?> Function(BookShelf)? pick}) async {
       links.clear();
-      await t.pumpWidget(MaterialApp(home: Scaffold(body: BooksTab(state: s, source: ListBooks([linked, book('two', url: 'https://x.et/')]), open: (_) async => true, read: (r, _) => links.add(r), openLink: (l, [_ = '']) => links.add(l), pick: pick ?? (_) async => null))));
+      await t.pumpWidget(MaterialApp(theme: askolarTheme(Brightness.light), home: Scaffold(body: BooksTab(state: s, source: ListBooks([linked, book('two', url: 'https://x.et/')]), open: (_) async => true, read: (r, _) => links.add(r), openLink: (l, [_ = '']) => links.add(l), pick: pick ?? (_) async => null))));
       await t.pumpAndSettle();
     }
 
@@ -329,6 +330,8 @@ void main() {
       await t.tap(find.byKey(const Key('on-phone')));
       await t.pumpAndSettle();
       expect((find.text('Book phy').evaluate().length, find.text('Book two').evaluate().length), (1, 0));
+      expect(find.text(s.t('booksCountOne')), findsOneWidget);
+      expect(t.widget<Icon>(find.descendant(of: find.byKey(const Key('on-phone')), matching: find.byIcon(Icons.offline_pin))).color, Colors.white);   // on the dark chip
       await t.ensureVisible(button);
       await t.tap(button);
       await t.pumpAndSettle();
