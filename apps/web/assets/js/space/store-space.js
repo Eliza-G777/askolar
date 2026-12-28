@@ -262,6 +262,7 @@ const demo = s => {
           reports_you_made: each(mine('reports', 'reporter_id'), { about: 'target_type', reason: 'reason', details: 'details', status: 'status', answer: 'resolution', at: 'created_at', closed: 'handled_at' }) },
         tutoring: {
           your_requests: each(mine('tutor_requests', 'requester_id'), { learner_name: 'learner_name', learner_grade: 'learner_grade', subject: 'subject', mode: 'mode', area: 'area', times: 'times', your_message: 'message', status: 'status', tutor_reply: 'tutor_note', parent_said_yes: 'parent_ok', asked: 'created_at', answered: 'responded_at' }, r => ({ tutor: person(r.tutor_id) })),
+          requests_to_every_tutor: each(mine('tutor_calls', 'requester_id'), { subject: 'subject', mode: 'mode', area: 'area', learner_name: 'learner_name', learner_grade: 'learner_grade', times: 'times', your_message: 'message', budget_birr: 'budget', status: 'status', parent_said_yes: 'parent_ok', asked: 'created_at' }),
           requests_to_you: each(all('tutor_requests').filter(tutorSees), { subject: 'subject', mode: 'mode', status: 'status', your_reply: 'tutor_note', asked: 'created_at', answered: 'responded_at' }),
           your_answers_as_a_parent: each(mine('tutor_requests', 'parent_id').filter(r => r.parent_answered_at), { you_said_yes: 'parent_ok', at: 'parent_answered_at' }),
           your_messages: each(mine('tutor_messages', 'sender_id'), { text: 'body', at: 'created_at' }),

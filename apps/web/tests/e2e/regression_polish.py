@@ -72,6 +72,7 @@ async def main():
             await as_('abebe', 'student123'); await pg.goto(B + '#my/academy'); await pg.wait_for_timeout(1000)
             if lang != 'en':
                 await pg.evaluate(f"STEM.i18n.set('{lang}')"); await pg.wait_for_timeout(300)
+            await pg.evaluate("document.querySelector('.appside .sidego').style.display = 'block'")   # shown on phones only; its icons are checked too
             rail = await pg.evaluate(PROBE, await pg.evaluate_handle("document.querySelector('.appside')"))
             check(len(rail) >= 8 and not bad_icons(rail), f'{name}: every left-rail item draws an icon ({len(rail)} items, bad: {bad_icons(rail)})')
             await pg.click('.pswitch'); await pg.wait_for_timeout(300)

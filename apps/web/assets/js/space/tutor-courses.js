@@ -17,7 +17,7 @@ const children = () => safe(async () => ((await store().myFamily()) || {}).child
 
 /* ---------- A course card, used on the tutors page, a tutor's page and in the app ---------- */
 const card = (c, href = '#tutor-course/' + c.id, foot = '') => `<article class="tucard" style="--c:${E(hue(c))}"><a class="tumain" href="${E(href)}">${STEM.logos ? STEM.logos.html(c.logo, hue(c), c.subject_id, 'logo') : ''}<span><small>${E([c.subject_id && (subj(c.subject_id) || {}).name, c.grade].filter(Boolean).join(' · ') || 'Course')}${c.published ? '' : ' · <b>Draft</b>'}</small><b>${E(c.title)}</b></span></a>
-  ${c.description ? `<p>${E(c.description)}</p>` : ''}<p class="tumeta">${ico('megaphone')} ${n(c.lectures, 'lecture')}${c.meets ? ` · ${ico('clock')} ${E(c.meets)}` : ''}${c.price && STEM.pay ? ` · ${ico('wallet')} ${STEM.pay.money(c.price)}` : ''}</p>${foot}</article>`;
+  ${c.description ? `<p>${E(c.description)}</p>` : ''}<p class="tumeta">${ico('megaphone')} ${n(c.lectures, 'lecture')}${c.meets ? ` · ${ico('clock')} ${E(c.meets)}` : ''}${c.price && STEM.pay ? ` · ${ico('wallet')} ${STEM.pay.money(c.price)}` : ''}${c.instant ? ' · <span>Join at any time</span>' : ''}</p>${foot}</article>`;
 // fills box with the open courses (of one tutor, when named); leaves it empty when there are none
 const list = async (box, { username = null, title = '', wrap = h => h, limit = 12 } = {}) => {
   if (!box || !store().tutorCourses) return; const all = await safe(() => store().tutorCourses(username), []);
@@ -28,18 +28,20 @@ STEM.tutorCourses = { card, list };
 /* ---------- Asking for a place (or saying yes to an invitation) ---------- */
 const askDialog = async (c, { invited = false, kids = null } = {}) => {
   const R = (await safe(() => store().tutorRules(), STEM.TUTOR_RULES_DEFAULT)) || STEM.TUTOR_RULES_DEFAULT;
-  const m = ui.modal(`<h3>${invited ? 'Join' : 'Ask for a place in'} “${E(c.title)}”</h3><form class="stackform tuask">
+  const now = invited || c.instant, buy = now && c.price && STEM.pay;
+  const m = ui.modal(`<h3>${now ? 'Join' : 'Ask for a place in'} “${E(c.title)}”</h3><form class="stackform tuask">
     ${kids ? `<label>Which child?<select name="student">${kids.map(k => `<option value="${E(k.id)}">${E(k.full_name)}</option>`).join('')}</select></label>` : ''}
-    ${invited ? '' : `<label>What would you like to learn? <small class="muted">(optional; the tutor reads this)</small><textarea name="note" rows="3" maxlength="500"></textarea></label>`}
+    ${buy ? `<p>${ico('wallet')} <span>Fee</span> ${STEM.pay.money(c.price)}. <span>Next, you see how to pay the tutor. The course opens when the tutor confirms it.</span></p>` : ''}
+    ${now ? '' : `<label>What would you like to learn? <small class="muted">(optional; the tutor reads this)</small><textarea name="note" rows="3" maxlength="500"></textarea></label>`}
     <p class="note">${ico('shield')} The course is online. The tutor sees ${kids ? 'your child\'s' : 'your'} first name, grade and progress in this course, nothing else. ${kids ? 'You can end the place at any time.' : 'A parent linked to your account is told, and can end the place.'}</p>
     <details class="trules"><summary>${ico('shield')} Safety rules</summary><div>${ui.richText(R.family_rules)}</div></details>
     <label class="check"><input type="checkbox" name="agree" required> I have read the safety rules</label>
-    <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">${invited ? 'Join the course' : 'Ask for a place'}</button></div><p class="formmsg" aria-live="polite"></p></form>`);
+    <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">${buy ? 'Continue' : now ? 'Join the course' : 'Ask for a place'}</button></div><p class="formmsg" aria-live="polite"></p></form>`);
   const f = m.el.querySelector('.tuask'); m.el.querySelector('.c').onclick = () => m.close();
   f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'); msg.textContent = 'Sending…';
     try { const st = await store().askTutorCourse(c.id, { agree: f.agree.checked, note: f.note ? f.note.value : '', student: f.student ? f.student.value : null }); m.close();
-      ui.toast(st === 'active' ? 'Welcome to the course!' : 'Asked. You will get a notification when the tutor answers.');
-      if (st === 'active' && !kids) location.hash = 'course-' + c.id; else STEM.route({ keepScroll: true }); }
+      ui.toast(st === 'active' && buy ? 'You have a place. Now pay the tutor.' : st === 'active' ? 'Welcome to the course!' : 'Asked. You will get a notification when the tutor answers.');
+      if (st === 'active' && !kids && !buy) location.hash = 'course-' + c.id; else STEM.route({ keepScroll: true }); }
     catch (er) { msg.textContent = ui.err(er); } };
 };
 const stopDialog = async (c, userId, status, text, yes, msg) => { if (await ui.confirm(text, yes, true)) act(() => store().setCoursePlace(c.id, userId, status), msg); };
@@ -54,16 +56,16 @@ STEM.pages.push({
     if (!c) { el.innerHTML = ui.band('Course not found', 'This course is not open on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
     STEM.state.tutorCourse = c;
     const mine = u && u.role === 'student' ? (c.places.find(p => p.user_id === u.id) || {}).status : null;
-    const free = kids.filter(k => !c.places.some(p => p.user_id === k.id && ['active', 'requested', 'removed'].includes(p.status)));
-    const button = !u ? `<a class="btn y" href="#login" data-next="tutor-course/${E(id)}">Log in to ask for a place</a><a class="btn ghost" href="#signup">Create a free account</a>`
+    const free = kids.filter(k => !c.places.some(p => p.user_id === k.id && ['active', 'removed'].concat(c.instant ? [] : 'requested').includes(p.status)));
+    const button = !u ? `<a class="btn y" href="#login" data-next="tutor-course/${E(id)}">${c.instant ? 'Log in to join' : 'Log in to ask for a place'}</a><a class="btn ghost" href="#signup">Create a free account</a>`
       : c.mine ? `<a class="btn y" href="#course-${E(id)}">Open the course</a>${u.id === c.tutor_id ? `<a class="btn ghost" href="#my/tutors/courses/${E(id)}">Students</a>` : ''}`
       : mine === 'active' ? (owes ? `<a class="btn y" href="#tutor-course/${E(id)}" data-pay="1">Pay to open the course</a>` : `<a class="btn y" href="#course-${E(id)}">Open the course ${ico('arrow')}</a>`)
-      : mine === 'requested' ? `<span class="chip2 amber">${E(PLACE.requested[0])}</span><button class="btn ghost tuleave">Take back my request</button>`
+      : mine === 'requested' && !c.instant ? `<span class="chip2 amber">${E(PLACE.requested[0])}</span><button class="btn ghost tuleave">Take back my request</button>`
       : mine === 'invited' ? '<button class="btn y tujoin" data-inv="1">Accept the invitation</button><button class="btn ghost tuno">No, thank you</button>'
       : mine === 'removed' ? '<p class="note">The tutor ended your place. Write to the tutor if you would like to come back.</p>'
       : mine === 'stopped' ? '<p class="note">A parent ended your place, so a parent has to ask again.</p>'
-      : u.role === 'student' ? '<button class="btn y tujoin">Ask for a place</button>'
-      : u.role === 'parent' ? (free.length ? '<button class="btn y tukid">Ask for a place for my child</button>' : kids.length ? '' : '<a class="btn y" href="#my/family/link">Link your child first</a>')
+      : u.role === 'student' ? `<button class="btn y tujoin">${!c.instant ? 'Ask for a place' : c.price ? 'Buy this course' : 'Join now'}</button>`
+      : u.role === 'parent' ? (free.length ? `<button class="btn y tukid">${!c.instant ? 'Ask for a place for my child' : c.price ? 'Buy it for my child' : 'Join for my child'}</button>` : kids.length ? '' : '<a class="btn y" href="#my/family/link">Link your child first</a>')
       : '<p class="note">Students and parents can ask for a place.</p>';
     const kidRows = kids.map(k => [k, (c.places.find(p => p.user_id === k.id) || {}).status]).filter(x => x[1]);
     const syl = c.syllabus || {}, rest = c.lessons.filter(l => !c.units.some(x => x.id === l.unit_id)), weeks = c.units.map(x => [x, c.lessons.filter(l => l.unit_id === x.id)]).concat(rest.length ? [[{ title: c.units.length ? 'More' : 'Lectures' }, rest]] : []);

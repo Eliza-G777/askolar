@@ -53,12 +53,12 @@ const tutorHtml = (c, pays, online) => {
   return `<p class="muted feeline">${fee ? `<span>Fee for a place:</span> ${money(fee)}` : 'This course is free.'}</p><form class="stackform feeform"><label>Fee for a place, in birr <small class="muted">(empty or 0 means free)</small><input name="fee" type="number" min="0" max="1000000" step="1" inputmode="decimal" value="${fee ? E(fee.amount_minor / 100) : ''}"></label>
       <label>How families pay you <small class="muted">(shown only to a student with a place and their linked parent)</small><textarea name="how" rows="3" maxlength="500" placeholder="For example: Telebirr, then write your child's name">${E(fee ? fee.how_to_pay : '')}</textarea></label>
       <p class="note">${ico('shield')} Do not write anything private beyond how to pay you. Askolar does not hold this money: the family pays you directly, you confirm here when it arrives, and the course opens for that student.</p>${online ? '<p class="note">Online checkout is also on: the Askolar team arranges how that money reaches you.</p>' : ''}
-      <div class="row"><button class="btn y">Save the fee</button></div></form>
+      ${'instant' in c ? `<label class="check"><input type="checkbox" name="instant"${c.instant ? ' checked' : ''}> Students join at any time, without waiting for your yes</label>` : ''}<div class="row"><button class="btn y">Save the fee</button></div></form>
     ${pays ? `<h4>Payments</h4>${pays.rows.length ? `<p class="muted">${money({ amount_minor: pays.received_minor })} <span>received</span></p><ul class="tupeople payrows">${rows.map(row).join('')}</ul>` : D.empty('No payments yet.')}` : ''}`;
 };
 const tutorWire = (el, c) => {
   const f = el.querySelector('.feeform'); if (f) f.onsubmit = e => { e.preventDefault(); const v = f.fee.value.trim() === '' ? 0 : Math.round(parseFloat(f.fee.value) * 100);
-    if (Number.isNaN(v)) { ui.toast('Write the fee as a number', 'bad'); return; } act(() => store().setCoursePrice(c.id, v, f.how.value), v ? 'The fee was saved' : 'The course is free'); };
+    if (Number.isNaN(v)) { ui.toast('Write the fee as a number', 'bad'); return; } act(async () => { await store().setCoursePrice(c.id, v, f.how.value); if (f.instant && f.instant.checked !== !!c.instant) await store().setCourseInstant(c.id, f.instant.checked); }, v ? 'The fee was saved' : 'The course is free'); };
   el.querySelectorAll('.payrows li').forEach(li => { const id = li.dataset.id, b = s => li.querySelector(s);
     if (b('.payok')) b('.payok').onclick = () => act(() => store().answerManualPayment(id, true), 'The student can now open the course');
     if (b('.payno')) b('.payno').onclick = () => act(() => store().answerManualPayment(id, false), 'The family was told');

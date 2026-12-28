@@ -16,6 +16,8 @@ const EXTRA = [['english', 'English'], ['amharic', 'Amharic'], ['oromo', 'Afaan 
 const SUBJECTS = () => [...STEM.state.subjects.filter(s => s.published !== false).map(s => [s.id, s.name]), ...EXTRA];
 const subjName = id => (SUBJECTS().find(([k]) => k === id) || [id, id])[1];
 const GRADES = ['KG', 'Grade 1-4', 'Grade 5-8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'University'];
+STEM.tutorLists = { subjects: SUBJECTS, name: subjName, grades: GRADES };
+const now = t => !!STEM.match && STEM.match.now(t);
 const LANGS = ['Amharic', 'English', 'Afaan Oromoo', 'Tigrinya', 'Somali'];
 const DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
 const SLOTS = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
@@ -42,7 +44,7 @@ const readImage = (file, max = 400) => new Promise((res, rej) => {
 const price = t => +t.hour_rate === 0 && t.hour_rate != null ? '<span class="tprice note2">Free</span>' : t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
 const top = t => (+t.stars || 0) >= 4.5 && (+t.reviews || 0) >= 3;
 const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
-  <div class="tbadges">${t.verified ? `<span class="tb ok" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
+  <div class="tbadges">${now(t) ? '<span class="tb top">Available now</span>' : ''}${t.verified ? `<span class="tb ok" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
   <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
   <p class="thead">${E(t.headline || 'Your headline')}</p>
   <div class="tstats">${+t.sessions ? `<span>${ico('users')} ${+t.sessions} session${+t.sessions === 1 ? '' : 's'}</span>` : ''}${+t.reviews ? `<span>${ico('star')} ${+t.reviews} review${+t.reviews === 1 ? '' : 's'}</span>` : ''}<span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
@@ -65,7 +67,7 @@ const finder = async (box, { inApp = false } = {}) => {
     const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')])
       && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
     const o = v('.to'), r = x => x.hour_rate == null ? 1e9 : +x.hour_rate;
-    m.sort((a, b) => o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (top(b) - top(a)) || (!!b.verified - !!a.verified));
+    m.sort((a, b) => o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified));
     grid.innerHTML = m.length ? m.map(t => card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Askolar team checks them.'); };
   box.querySelectorAll('input,select').forEach(x => x.oninput = draw); draw();
   return list;
@@ -83,13 +85,15 @@ const overrideLanding = () => {
         visual: visual + `<div class="lfloat a">${ico('shield')}<span><b>ID and reference checked</b><small>by the Askolar team</small></span></div>` }) +
       L.sec('Find a tutor', `${list.length} checked tutor${list.length === 1 ? '' : 's'}`, '<div class="tfind"></div>') +
       '<div class="tcland"></div>' +
-      L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
+      (u && role() !== 'tutor' ? '' : L.sec('Teach and earn', 'Anyone who passes the checks can teach here.', L.steps([['Sign up', 'Write a short profile and accept the safety rules.'], ['Get checked', 'The Askolar team sees your ID in person and calls one reference.'],
+        ['Take requests', 'Go available when you are free. The first tutor to accept a request gets it.'], ['Sell your lessons', 'Make a course from your videos, set your price, and let students join at any time.']]) + (u ? '' : `<p><a class="btn y" href="#signup-tutor">Start teaching ${ico('arrow')}</a></p>`))) +
+      L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn, or ask all tutors at once.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
         ['Agree', 'When the tutor accepts, you write to each other in Askolar and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
       L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Askolar team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
         ['users', 'Parents decide in person', 'Only a parent account can ask for an in-person session. Students ask for online ones.'], ['key', 'No home addresses', 'A request names only an area. Parents arrange in-person details by phone.'],
         ['message', 'Messages on Askolar', 'You write only after the tutor accepts. The Askolar team can read messages to keep children safe.'], ['file', 'A tutor agreement', 'Every tutor accepts the safety rules before they can be listed.'],
         ['flag', 'Report and pause', 'Report a profile at any time; the Askolar team can pause a tutor at once.']])) +
-      L.sec('Questions', '', L.faq([['Does Askolar take payments?', 'No. A tutor may show a price for information; you agree on it with the tutor.'], ['How do I become a tutor?', 'Create a tutor account, write your profile and accept the tutor agreement. The Askolar team then meets you to check your ID and calls a reference.'],
+      L.sec('Questions', '', L.faq([['Does Askolar take payments?', 'You pay the tutor directly, for sessions and for courses. The tutor confirms it on Askolar, and a paid course then opens for you.'], ['How do I become a tutor?', 'Create a tutor account, write your profile and accept the tutor agreement. The Askolar team then meets you to check your ID and calls a reference.'],
         ['Can my child ask for a tutor?', 'Yes, for online sessions. For in-person sessions, a parent makes an Askolar account and asks.']])) + L.others('tutors');
     finder(el.querySelector('.tfind'));
     if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcland'), { wrap: h => L.sec('Online courses by tutors', 'Weekly lectures you follow in your own time. Read what a course covers, then ask for a place.', h) });
@@ -217,16 +221,18 @@ const steps = (t, R) => { const s = t ? t.status : 'draft';
     [s === 'approved' && t.listed, 'Families can find you', 'You get a notification for every request.', '#my/tutors/page']]; };
 const tutorOverview = async el => {
   el.innerHTML = D.head('My tutoring') + ui.loading;
-  const [t, reqs, R, sessions] = await Promise.all([safe(() => store().myTutorProfile(), null), safe(() => store().incomingTutorRequests(), []), rules(), sessionList()]);
+  const [t, reqs, R, sessions, calls] = await Promise.all([safe(() => store().myTutorProfile(), null), safe(() => store().incomingTutorRequests(), []), rules(), sessionList(), STEM.match.open(), STEM.match.words()]);
   const S = steps(t, R), s = t ? t.status : 'draft', next = S.find(x => !x[0]);
   const waiting = reqs.filter(r => r.status === 'requested'), active = reqs.filter(r => r.status === 'accepted');
   el.innerHTML = D.head(`Hello, ${E((me().full_name || '').split(' ')[0])}`, 'Your tutoring on Askolar.', `${t && s === 'approved' ? `<a class="btn ghost sm" href="#tutor/${E(me().username)}">${ico('globe')} My public page</a>` : ''}<a class="btn y sm" href="#my/tutors/profile">${ico('pen')} Edit my profile</a>`) +
     (t && t.review_note && ['rejected', 'suspended'].includes(s) ? `<div class="badbox">${ico('message')} <b>From the Askolar team:</b> ${E(t.review_note)}</div>` : '') +
-    D.stats([{ label: 'Profile', value: (PSTATUS[s] || [s])[0], icon: 'user', tone: s === 'approved' ? '#16a34a' : '#d97706', href: '#my/tutors/profile' }, { label: 'New requests', value: waiting.length, icon: 'inbox', tone: waiting.length ? '#d97706' : '#64748b', href: '#my/tutors/requests' },
+    (calls && s === 'approved' && t.listed ? STEM.match.switch(t) + '<div class="tlist2 tcalls"></div>' : '') +
+    D.stats([{ label: 'Profile', value: (PSTATUS[s] || [s])[0], icon: 'user', tone: s === 'approved' ? '#16a34a' : '#d97706', href: '#my/tutors/profile' }, { label: 'New requests', value: waiting.length + (calls || []).length, icon: 'inbox', tone: waiting.length + (calls || []).length ? '#d97706' : '#64748b', href: '#my/tutors/requests' },
       { label: 'Active', value: active.length, icon: 'users', tone: '#059669', href: '#my/tutors/requests' }, { label: 'Finished', value: reqs.filter(r => r.status === 'completed').length, icon: 'check', tone: '#4f46e5', href: '#my/tutors/requests' }]) +
     (sessions ? STEM.sessions.nextRow(sessions, true) : '') +
     `<div class="dgrid">${!next ? '' : D.panel('Getting listed', `<ol class="tstepper">${S.map(([done, title, sub, href], i) => `<li class="${done ? 'done' : next && next[1] === title ? 'now' : ''}"><span>${done ? ico('check') : i + 1}</span><div>${href && !done ? `<a href="${href}"><b>${E(title)}</b></a>` : `<b>${E(title)}</b>`}<small>${E(sub)}</small></div></li>`).join('')}</ol>`)}
-      ${D.panel('New requests', waiting.length ? D.rows(waiting.slice(0, 5).map(r => D.row({ href: '#my/tutors/requests', icon: 'inbox', tone: '#d97706', title: `${r.subject} · ${r.mode === 'online' ? 'online' : 'in person'}`, sub: `${(r.requester || {}).name || ''} · ${D.ago(r.created_at)}` }))) : D.empty(s === 'approved' ? 'No new requests. Families see your profile in Find a tutor.' : 'Requests arrive here once you are listed.'), '<a href="#my/tutors/requests">All →</a>')}</div>`;
+      ${calls && calls.length && !waiting.length ? '' : D.panel('New requests', waiting.length ? D.rows(waiting.slice(0, 5).map(r => D.row({ href: '#my/tutors/requests', icon: 'inbox', tone: '#d97706', title: `${r.subject} · ${r.mode === 'online' ? 'online' : 'in person'}`, sub: `${(r.requester || {}).name || ''} · ${D.ago(r.created_at)}` }))) : D.empty(s === 'approved' ? 'No new requests. Families see your profile in Find a tutor.' : 'Requests arrive here once you are listed.'), '<a href="#my/tutors/requests">All →</a>')}</div>`;
+  const cb = el.querySelector('.tcalls'); if (cb) { STEM.match.calls(cb, calls.slice(0, 3)); STEM.match.wire(el, t); }
   if (STEM.nextAction) await STEM.nextAction(el, me());
   if (STEM.classroom) await STEM.classroom.strip(el);
 };
@@ -302,14 +308,14 @@ let rtab = 'new';
 add('requests', async el => {
   if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
   el.innerHTML = D.head('Requests', 'Families who asked you for sessions.') + ui.loading;
-  const [reqs, sessions] = await Promise.all([safe(() => store().incomingTutorRequests(), []), sessionList()]);
+  const [reqs, sessions, calls] = await Promise.all([safe(() => store().incomingTutorRequests(), []), sessionList(), STEM.match.open(), STEM.match.words()]), open = calls || [];
   const G = { new: reqs.filter(r => r.status === 'requested'), active: reqs.filter(r => r.status === 'accepted'), past: reqs.filter(r => ['declined', 'cancelled', 'completed'].includes(r.status)) };
-  if (!G[rtab].length) rtab = Object.keys(G).find(k => G[k].length) || 'new';
+  const many = k => G[k].length + (k === 'new' ? open.length : 0); if (!many(rtab)) rtab = Object.keys(G).find(many) || 'new';
   el.innerHTML = D.head('Requests', 'Families who asked you for sessions. Accept to start writing to each other.') +
-    `<div class="tabs" role="tablist">${[['new', 'New'], ['active', 'Active'], ['past', 'Past']].map(([k, l]) => `<button role="tab" data-t="${k}" class="${k === rtab ? 'on' : ''}" aria-selected="${k === rtab}">${l} <span class="badge">${G[k].length}</span></button>`).join('')}</div><div class="tlist2"></div>`;
-  const box = el.querySelector('.tlist2');
-  const draw = () => { const list = G[rtab];
-    box.innerHTML = list.length ? list.map(r => reqCard(r, 'tutor')).join('') : D.empty({ new: 'No new requests.', active: 'No active families yet.', past: 'Nothing here yet.' }[rtab]);
+    `<div class="tabs" role="tablist">${[['new', 'New'], ['active', 'Active'], ['past', 'Past']].map(([k, l]) => `<button role="tab" data-t="${k}" class="${k === rtab ? 'on' : ''}" aria-selected="${k === rtab}">${l} <span class="badge">${many(k)}</span></button>`).join('')}</div><div class="tlist2 tcalls"></div><div class="tlist2 treqs"></div>`;
+  const box = el.querySelector('.treqs');
+  const draw = () => { const list = G[rtab]; STEM.match.calls(el.querySelector('.tcalls'), rtab === 'new' ? open : []);
+    box.innerHTML = !list.length && rtab === 'new' && open.length ? '' : list.length ? list.map(r => reqCard(r, 'tutor')).join('') : D.empty({ new: 'No new requests.', active: 'No active families yet.', past: 'Nothing here yet.' }[rtab]);
     box.querySelectorAll('.treq').forEach(a => { const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
       const act = async (st, note) => { try { await store().setTutorRequest(r.id, st, note); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); ui.toast({ accepted: 'Accepted. You can now write to each other.', declined: 'Declined', completed: 'Marked as finished', cancelled: 'Cancelled' }[st]); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
       if (r.status === 'requested') { acts.innerHTML = '<input class="tnote" maxlength="500" placeholder="A short note (optional)" aria-label="Note"><button class="btn y sm ac">Accept</button><button class="btn ghost sm dc">Decline</button>';
@@ -332,16 +338,16 @@ add('page', async () => { location.replace('#tutor/' + me().username); });
 
 // Families: find a tutor, my requests, safety
 const familyOverview = async el => {
-  el.innerHTML = D.head('Find a tutor', role() === 'student' ? 'Ask a checked tutor for online sessions. For in-person sessions, a parent asks.' : role() === 'parent' ? 'Ask a checked tutor for sessions online or at home.' : 'Tutors checked by the Askolar team.', ['student', 'parent'].includes(role()) ? `<a class="btn ghost sm" href="#my/tutors/mine">${ico('inbox')} My requests</a>` : '') + '<div class="tnext"></div><div class="tfind"></div>';
-  finder(el.querySelector('.tfind'), { inApp: true });
+  el.innerHTML = D.head('Find a tutor', role() === 'student' ? 'Ask a checked tutor for online sessions. For in-person sessions, a parent asks.' : role() === 'parent' ? 'Ask a checked tutor for sessions online or at home.' : 'Tutors checked by the Askolar team.', ['student', 'parent'].includes(role()) ? `<a class="btn ghost sm" href="#my/tutors/mine">${ico('inbox')} My requests</a>` : '') + '<div class="tnext"></div><div class="tall"></div><div class="tfind"></div>';
+  finder(el.querySelector('.tfind'), { inApp: true }); if (['student', 'parent'].includes(role())) STEM.match.ask(el.querySelector('.tall'));
   const list = ['student', 'parent'].includes(role()) ? await sessionList() : null, box = el.querySelector('.tnext');
   if (list && box) box.innerHTML = STEM.sessions.nextRow(list, false);
 };
 add('overview', async el => role() === 'tutor' ? tutorOverview(el) : familyOverview(el));
 add('mine', async el => {
   el.innerHTML = D.head('My requests') + ui.loading;
-  const [reqs, revs, dir, kids, sessions] = await Promise.all([safe(() => store().myTutorRequests(), []), safe(() => store().myTutorReviews(), []), safe(() => store().tutorDirectory(), []),
-    role() === 'parent' ? safe(() => store().childTutorRequests(), []) : [], sessionList()]);
+  const [reqs, revs, dir, kids, sessions, calls] = await Promise.all([safe(() => store().myTutorRequests(), []), safe(() => store().myTutorReviews(), []), safe(() => store().tutorDirectory(), []),
+    role() === 'parent' ? safe(() => store().childTutorRequests(), []) : [], sessionList(), safe(() => store().myTutorCalls(), null), STEM.match.words()]);
   const uname = Object.fromEntries(dir.map(t => [t.user_id, t.username])); reqs.concat(kids).forEach(r => { r.tutor_username = uname[r.tutor_id] || ''; });
   const done = new Set(revs.map(r => r.request_id));
   // a child waiting for a yes, with no parent linked yet, is shown how to link one
@@ -349,11 +355,12 @@ add('mine', async el => {
   const asked = kids.slice().sort((a, b) => (b.status === 'waiting_parent') - (a.status === 'waiting_parent'));
   // sessions come first, unless a child is waiting for a yes: that is asked above everything
   const sessbox = sessions ? '<div class="sessbox"></div>' : '', waitingKid = kids.some(r => r.status === 'waiting_parent');
-  el.innerHTML = D.head('My requests', 'Your requests to tutors. When a tutor accepts, you can write to each other here.', `<a class="btn y sm" href="#my/tutors">${ico('search')} Find a tutor</a>`) +
+  el.innerHTML = D.head('My requests', 'Your requests to tutors. When a tutor accepts, you can write to each other here.', `<a class="btn y sm" href="#my/tutors">${ico('search')} Find a tutor</a>`) + '<div class="tlist2 callbox"></div>' +
     (waitingKid ? '' : sessbox) +
     (asked.length ? `<section class="kidreqs"><h3>Your children’s requests</h3><div class="tlist2">${asked.map(r => reqCard(r, 'parent')).join('')}</div></section>` : '') +
     (waitingKid ? sessbox : '') +
-    (reqs.length ? `<div class="tlist2">${reqs.map(r => reqCard(r, 'family')).join('')}</div>` : asked.length ? '' : D.empty('You have not asked a tutor yet.', '<a class="btn sm" href="#my/tutors">Find a tutor</a>'));
+    (reqs.length ? `<div class="tlist2">${reqs.map(r => reqCard(r, 'family')).join('')}</div>` : asked.length || (calls || []).length ? '' : D.empty('You have not asked a tutor yet.', '<a class="btn sm" href="#my/tutors">Find a tutor</a>'));
+  STEM.match.family(el.querySelector('.callbox'), calls);
   el.querySelectorAll('.kidreqs .treq').forEach(a => { const r = asked.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
     if (r.status !== 'waiting_parent') return;
     acts.insertAdjacentHTML('beforebegin', '<p class="note">The tutor sees nothing until you say yes.</p>');
@@ -362,7 +369,7 @@ add('mine', async el => {
       try { await store().answerChildRequest(r.id, ok); ui.toast(ok ? 'Sent to the tutor' : 'The request was not sent'); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); STEM.route({ keepScroll: true }); }
       catch (e) { ui.toast(ui.err(e), 'bad'); acts.querySelectorAll('button').forEach(b => { b.disabled = false; }); } };
     acts.querySelector('.ok').onclick = () => answer(true); acts.querySelector('.no').onclick = () => answer(false); });
-  el.querySelectorAll('.treq').forEach(a => { if (a.closest('.kidreqs')) return; const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
+  el.querySelectorAll('.treq').forEach(a => { if (a.closest('.kidreqs,.callbox')) return; const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
     if (r.status === 'waiting_parent') { acts.insertAdjacentHTML('beforebegin', '<p class="note">Your parent needs to say yes first. The tutor sees nothing until then.</p>');
       if (noParent) acts.insertAdjacentHTML('beforeend', '<a class="btn y sm" href="#my/home/family">Link a parent</a>'); }
     if (['accepted', 'completed'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cv">Messages</button>'); acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); }

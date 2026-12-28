@@ -9,7 +9,7 @@ def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
     if not ok: FAILS.append(what)
 
-OPEN = "() => [...document.querySelectorAll('.langmenu,.bellpanel,.ppanel,.acctpanel')].filter(e => !e.hidden && e.getClientRects().length).map(e => e.className)"
+OPEN = "() => [...document.querySelectorAll('.langmenu,.bellpanel,.ppanel,.acctpanel')].filter(e => !e.hidden && e.getClientRects().length).map(e => e.className).concat(document.body.classList.contains('sideopen') && innerWidth < 1024 ? ['drawer'] : [])"   # a phone's menu is the side drawer
 MENUS = ['.langbtn', '.bellbtn', '.acctb', '.pswitch']
 
 async def main():

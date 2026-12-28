@@ -116,6 +116,18 @@ A.challenges.extra = [...new Set([...(A.challenges.extra || []), 'play', 'create
 A.home.extra = [...(A.home.extra || []), 'products'];
 A.family.extra = [...new Set([...(A.family.extra || []), 'child', 'reportcards'])];
 
+/* ---------- the side menu shows a few links, the rest wait under "More" ----------
+   For each product and role: the pages used every day, in the order they are used. A page not named here is one tap further. */
+const MAIN = {
+  studio: { student: ['overview', 'labs', 'studios', 'projects', 'mylabs', 'code'], staff: ['overview', 'labs', 'teach', 'results', 'studios', 'code'], other: ['overview', 'labs', 'studios', 'projects', 'mylabs', 'code'] },
+  academy: { student: ['overview', 'classes', 'courses', 'assignments', 'exams', 'grades', 'books'], staff: ['overview', 'classes', 'courses', 'marking', 'gradebook', 'exams', 'students'] },
+  tutors: { student: ['overview', 'courses2', 'mine', 'places', 'payments'], parent: ['overview', 'courses2', 'mine', 'places', 'payments'], tutor: ['overview', 'requests', 'lectures', 'messages', 'courses', 'payments', 'profile'] },
+  challenges: { student: ['competitions', 'entries', 'overview', 'team', 'leaderboards', 'achievements'], staff: ['competitions', 'overview', 'organize-new', 'organize', 'create', 'review'], other: ['competitions', 'entries', 'team', 'winners'] },
+  school: { student: ['overview', 'notices', 'calendar', 'attendance', 'reportcards'], staff: ['overview', 'notices', 'calendar', 'attendance', 'reportcards', 'people'], lead: ['overview', 'people', 'sections', 'notices', 'attendance', 'reportcards', 'calendar'] }
+};
+STEM.navMain = (app, r = role()) => { const m = MAIN[app]; if (!m) return null;
+  return app === 'school' && isSA() && r !== 'student' ? m.lead : m[r] || (STAFF.includes(r) ? m.staff : r === 'pending' ? m.student : m.other) || null; };
+
 /* ---------- the dropdown of the top bar ---------- */
 const okFor = (x, r) => (!x.roles || x.roles.includes(r)) && (!x.when || x.when());
 // groups for one product: for a visitor only what has a public address; for a person only what their role may open

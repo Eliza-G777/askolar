@@ -204,7 +204,7 @@ async def main():
         await open_all('student', m)
         # the side menu and the dropdown agree
         await go('my/academy', 1300)
-        side = (await pg.inner_text('#appSide'))
+        side = await pg.evaluate("document.querySelector('#appSide').textContent")   # some are under More
         lab = [l['label'] for d in await menus() if d['p'] == 'academy' for g in d['groups'][:2] for l in g['links']]
         miss = [x for x in lab if x not in side]
         check(not miss, 'the Learn side menu has every link of the Learn dropdown' + (f' (missing {miss})' if miss else ''))

@@ -207,11 +207,16 @@ const sideHTML = ctx => {
   const link = i => i.soon
     ? `<span class="sitem soon" aria-disabled="true" title="Arrives in Phase ${i.soon}">${ico(i.icon)}<span>${E(i.label)}</span><small>Soon</small></span>`
     : `<a class="sitem${ctx.section && ctx.section.key === i.key ? ' on' : ''}" href="${E(i.href)}" ${ctx.section && ctx.section.key === i.key ? 'aria-current="page"' : ''}>${ico(i.icon)}<span>${E(i.label)}</span></a>`;
+  // the everyday pages first; every other page of the product is under "More" (nav.js, STEM.navMain)
+  const keys = STEM.navMain ? STEM.navMain(app.id) : null, flat = groups.flatMap(g => g.items), pick = keys ? keys.map(k => flat.find(i => i.key === k)).filter(Boolean) : [], rest = flat.filter(i => !pick.includes(i));
+  const shown = pick.length ? [{ items: rest.length > 2 ? pick : [...pick, ...rest] }, ...(rest.length > 2 ? [{ title: 'More', items: rest }] : [])] : groups;
+  const go = appsFor().filter(a => a.id !== app.id).concat(role() === 'admin' && app.id !== 'admin' ? [APPS.admin] : []);
   return `<div class="sidehead" style="--pc:${app.color}"><span class="sidelogo">${ico(app.icon)}</span><div><b>${E(app.name)}</b><small>${E(STEM.products.state(app.id) === 'preview' ? 'Coming soon' : roleName())}</small></div></div>
-    <nav class="sidenav" aria-label="${E(app.name)}">${groups.map(g => { if (!g.title) return g.items.map(link).join('');
+    <nav class="sidenav" aria-label="${E(app.name)}">${shown.map(g => { if (!g.title) return g.items.map(link).join('');
       // each category opens and closes; the one with the page you are on is always open
-      const here = !!ctx.section && g.items.some(i => i.key === ctx.section.key && i.href === ctx.section.href), open = here || sideOpen(app.id, g.title, groups.filter(x => x.title).length <= 2);
+      const here = !!ctx.section && g.items.some(i => i.key === ctx.section.key && i.href === ctx.section.href), open = here || sideOpen(app.id, g.title, g.title !== 'More' && shown.filter(x => x.title).length <= 2);
       return `<div class="sgrp${open ? ' open' : ''}" data-g="${E(g.title)}"><button type="button" class="sgroup" aria-expanded="${open}">${E(g.title)}${ico('chev', 'schev')}</button><div class="sgitems"${open ? '' : ' hidden'}>${g.items.map(link).join('')}</div></div>`; }).join('')}</nav>
+    <div class="sidego"><p class="ptitle">Go to</p>${go.map(a => `<a class="sitem" href="#my/${STEM.productPath(a.id)}">${ico(a.icon)}<span>${E(a.name)}</span></a>`).join('')}</div>
     <div class="sidefoot">${app.id === 'home' ? '' : `<a class="sitem" href="#dashboard">${ico('home')}<span>Home</span></a>`}<a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
 };
 // which categories of the side menu are open (remembered in this browser)
@@ -330,7 +335,7 @@ document.addEventListener('keydown', e => {
 const setHH = () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); };
 addEventListener('resize', () => requestAnimationFrame(setHH));
 try { if (localStorage.getItem('askolarSideMini')) document.body.classList.add('sidemini'); } catch (e) {}
-const closeSide = () => { document.body.classList.remove('sideopen'); const b = document.querySelector('.sidebtn'); if (b) b.setAttribute('aria-expanded', 'false'); };
+const closeSide = () => { document.body.classList.remove('sideopen'); document.querySelectorAll('.sidebtn,.pswitch').forEach(b => b.setAttribute('aria-expanded', 'false')); };
 STEM.shell.apply = r => {
   const ctx = STEM.shell.context(r);
   current = ctx;
@@ -353,7 +358,8 @@ STEM.shell.apply = r => {
       const o = document.body.classList.toggle('sideopen'); tools.querySelector('.sidebtn').setAttribute('aria-expanded', String(o)); }; }
     const pw = tools.querySelector('.pswrap'); pw.innerHTML = switcherHTML(ctx);
     const b = pw.querySelector('.pswitch');
-    b.onclick = e => { e.stopPropagation(); const open = pw.querySelector('.ppanel'); if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; } pw.insertAdjacentHTML('beforeend', switcherPanel()); b.setAttribute('aria-expanded', 'true'); pw.querySelectorAll('.ppanel a').forEach(a => a.onclick = () => { pw.querySelector('.ppanel').remove(); }); };
+    // a phone or tablet has one menu: this product's pages, then the other products. A large screen opens the products here, beside the side menu.
+    b.onclick = e => { e.stopPropagation(); if (innerWidth < 1024) { tools.querySelector('.sidebtn').click(); b.setAttribute('aria-expanded', String(document.body.classList.contains('sideopen'))); return; } const open = pw.querySelector('.ppanel'); if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; } pw.insertAdjacentHTML('beforeend', switcherPanel()); b.setAttribute('aria-expanded', 'true'); pw.querySelectorAll('.ppanel a').forEach(a => a.onclick = () => { pw.querySelector('.ppanel').remove(); }); };
   }
   document.getElementById('crumbs').innerHTML = crumbsHTML(ctx, '');
   // the Askolar team managing a school sees whose dashboard this is
@@ -373,7 +379,7 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.pswrap')) { const p = document.querySelector('.ppanel'); if (p) { p.remove(); const b = document.querySelector('.pswitch'); if (b) b.setAttribute('aria-expanded', 'false'); } }
 }, true);   // before the other menus' own clicks
 document.addEventListener('click', e => {
-  if (document.body.classList.contains('sideopen') && !e.target.closest('#appSide,.sidebtn')) closeSide();
+  if (document.body.classList.contains('sideopen') && !e.target.closest('#appSide,.sidebtn,.pswitch')) closeSide();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSide(); const p = document.querySelector('.ppanel'); if (p) p.remove(); } });
 

@@ -62,7 +62,7 @@ async def main():
         await login('teacher', 'teacher123')
         check(pg.url.endswith('#my/school'), 'a school admin lands in My school')
         groups = await pg.evaluate("[...document.querySelectorAll('#appSide .sgroup')].map(x => x.textContent)")
-        check(groups == ['My school', 'Run the school'], 'the school admin menu is My school, then Run the school')
+        check(groups == ['More'] and await pg.locator('#appSide .sidenav>.sitem').count() == 7, 'the school admin menu is seven pages, then More')
         check('School year' in await text() and 'Add the terms' in await text('.setup'), 'the overview shows the school year, and its first steps join the set-up checklist')
         await go('my/school/year')
         await pg.click('.addt >> nth=0'); await pg.wait_for_timeout(300)

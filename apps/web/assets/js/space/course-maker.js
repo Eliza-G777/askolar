@@ -47,10 +47,11 @@ STEM.courseMaker = async (el, id) => {
         <p class="formmsg cmsg" aria-live="polite"></p><div class="cmlist"></div></section>
       <section class="panel"><h3>${old ? '2' : '3'}. Open it to students</h3>
         ${old ? '' : `<label class="check"><input type="checkbox" name="free"> Let anyone watch the first lesson, as a taste <small class="muted">(on your public page)</small></label>`}
-        ${old ? '<p class="muted">The new lessons open to your students as soon as you save.</p>' : st === 'approved' ? '<label class="check"><input type="checkbox" name="published"> Publish now: families can find it and ask for a place</label>' : `<p class="note">${ico('clock')} It is saved as a draft. You can publish it once the Askolar team lists your profile. <a href="#my/tutors">See the steps</a></p>`}
+        ${old ? '<p class="muted">The new lessons open to your students as soon as you save.</p>' : st === 'approved' ? '<label class="check"><input type="checkbox" name="published"> Publish now: families can find it</label><div class="grid2"><label>Price in birr <small class="muted">(empty means free)</small><input name="price" type="number" min="0" max="1000000" inputmode="decimal"></label><label class="cmhow">How families pay you<input name="how" maxlength="500" placeholder="For example: Telebirr, and your number"></label></div><label class="check cminst" hidden><input type="checkbox" name="instant" checked> Students join at any time, without waiting for your yes</label>' : `<p class="note">${ico('clock')} It is saved as a draft. You can publish it once the Askolar team lists your profile. <a href="#my/tutors">See the steps</a></p>`}
         <div class="row end"><a class="btn ghost" href="#my/tutors/courses">Cancel</a><button class="btn y cmsave">${old ? 'Add the lessons' : 'Save the course'}</button></div><p class="formmsg cmsaved" aria-live="polite"></p></section></form>`;
   const f = el.querySelector('.cmaker'), box = el.querySelector('.cmlist'), say = (m, bad) => { const p = el.querySelector('.cmsg'); p.replaceChildren(...[].concat(m).filter(Boolean).flatMap(x => { const s = document.createElement('span'); s.textContent = x; return [s, ' ']; })); p.classList.toggle('bad', !!bad); };
 
+  const inst = el.querySelector('.cminst'); if (inst && STEM.match) STEM.match.open().then(x => { inst.hidden = !x; });
   // what is typed stays if the page is closed by accident; files have to be chosen again
   const keep = () => { if (old) return; try { const d = { u: u.id, title: f.title.value, subject_id: f.subject_id.value, grade: f.grade.value, description: f.description.value, units, lessons: lessons.filter(l => !l._file) }; if (d.title || d.lessons.length) localStorage.setItem(KEY, JSON.stringify(d)); else localStorage.removeItem(KEY); } catch (e) {} };
   const forget = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
@@ -90,6 +91,8 @@ STEM.courseMaker = async (el, id) => {
   f.onsubmit = async e => { e.preventDefault(); if (busy) return; const m = el.querySelector('.cmsaved'), tell = x => { m.textContent = x; };
     if (!lessons.length) { say('Add at least one lesson', true); el.querySelector('.cmlinks').focus(); return; }
     const no = lessons.findIndex(l => !l.title.trim()); if (no >= 0) { tell('Give every lesson a title'); box.querySelector(`li[data-i="${no}"] .cmt`).focus(); return; }
+    const birr = f.price ? Math.round((parseFloat(f.price.value) || 0) * 100) : 0; if (birr && !f.how.value.trim()) { tell('Write how families pay you'); f.how.focus(); return; }
+    if (birr && !f.published.checked) { tell('Publish the course to set a price'); f.published.focus(); return; }
     busy = true; el.querySelector('.cmsave').disabled = true; tell('Saving…');
     try {
       const own = lessons.map(({ _file, _sec, _why, ...l }) => l), c = old ? old.course : null, sid = old ? c.subject_id : f.subject_id.value;
@@ -101,6 +104,8 @@ STEM.courseMaker = async (el, id) => {
       for (let i = 0; i < up.length; i++) { const l = up[i]; tell(`Sending file ${i + 1} of ${up.length}: ${l.title}`);
         try { const fid = await store().uploadFile({ kind: l._file.type === 'application/pdf' ? 'pdf' : 'video', blob: l._file, title: l.title.slice(0, 120), seconds: l._sec, lessonId: l.id }); await store().setFilePublished(fid && fid.id ? fid.id : fid, true); } catch (er) { failed.push([l, ui.err(er)]); } }
       let free = ''; if (f.free && f.free.checked) { try { await store().setFreePreview(lessons[0].id, true); } catch (er) { free = ui.err(er); } }
+      // the price comes first, so nobody joins at once before it is set
+      try { if (birr) await store().setCoursePrice(cid, birr, f.how.value.trim()); if (data.published && inst && !inst.hidden && f.instant.checked) await store().setCourseInstant(cid, true); } catch (er) { free = [free, ui.err(er)].filter(Boolean).join(' '); }
       if (!el.isConnected) return;
       const open = data.published;
       el.innerHTML = D.head(old ? 'Lessons added' : open ? 'Your course is open' : 'Your course is saved', E(data.title)) + `<section class="panel cmdone">
