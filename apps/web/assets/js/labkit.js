@@ -162,6 +162,7 @@ K.picture = el => {
 const inSchool = u => ['student', 'teacher'].includes(u.role) && (!!u.school_id || (STEM.store.mode === 'demo' && u.school_id === undefined && !u.independent));
 K.projects = (el, { kind, lab = (el.closest('article.sim') || {}).id || null, getData, setData, defaultTitle = 'My project', describe }) => {
   const bar = $('.kproj', el); if (!bar) return {};
+  el.__work = { getData, setData };   // undo and redo (lab-bench.js) read and put back the same data
   let current = null, story = {}, from = null; // {id,title,notes,is_public}; the project's own words; the project it was made from
   const took = d => { const r = (d && d.report) || {}; story = {}; STEM.STORY.forEach(([k]) => { if (r[k]) story[k] = String(r[k]).slice(0, 1500); }); from = d && d.from && d.from.id ? { id: String(d.from.id), title: String(d.from.title || '').slice(0, 100) } : null; };
   const user = () => STEM.state.user, told = () => document.dispatchEvent(new CustomEvent('askolar:project', { detail: lab }));   // the lab's own list (space/lab-projects.js) reads again

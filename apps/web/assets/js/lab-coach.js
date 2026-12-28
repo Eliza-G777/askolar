@@ -35,9 +35,17 @@ const TEXT = {
 const t = k => (TEXT[STEM.i18n.lang] || TEXT.en)[k];
 
 const CSS_TEXT = `
-.labtools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.labtools button{font:inherit;font-size:14px;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.labtools button[aria-pressed=true],.labtools button[aria-expanded=true]{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue);font-weight:600}
+.labbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:0 0 12px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--bg))}
+.sim:not(.staged) .simbody :is(.split>.panel,.klab .kpanel){padding:14px 16px}
+.sim>header>p{flex:1 0 100%;max-width:100%;box-sizing:border-box;padding-inline-end:max(0px,calc(100% - 78ch))}
+.simbody .checks label{display:flex!important;flex-direction:row;align-items:center;gap:8px}
+.staged .labbar{display:contents}.staged .labmore{display:none}
+.labmore{display:flex;flex-wrap:wrap;gap:2px;margin-inline-start:auto}
+.labtools{display:flex;flex-wrap:wrap;gap:2px}
+:is(.labtools,.labmore) button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 12px;border-radius:9px;border:0;background:none;color:var(--ink);text-decoration:none;cursor:pointer}
+:is(.labtools,.labmore) button:hover{background:color-mix(in srgb,var(--brand) 9%,transparent)}
+.labtools button:not(.lc-go)::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.labtools button[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 15%,transparent)}
 .labtools .lc-go{background:#35558a;border-color:#35558a;color:#fff;font-weight:600}
 .labtools .lc-go[aria-expanded=true]{box-shadow:inset 0 -3px 0 #e3b341}
 .labstagebox{position:relative;min-width:0}
@@ -180,7 +188,10 @@ function attach(art, lab, api) {
   const stage = document.createElement('div'); stage.className = 'labstagebox';
   const coach = document.createElement('section'); coach.className = 'coach'; coach.hidden = true; coach.setAttribute('data-noi18n', '');
   const pen = document.createElement('canvas'); pen.className = 'labpen'; pen.setAttribute('aria-hidden', 'true');
-  body.before(tools, work); stage.append(body, pen); work.append(stage, coach);
+  // the lab's own buttons, all of them in one row: how to look at it on the left, the whole-screen view and its projects on the right
+  const row = document.createElement('div'), acts = document.createElement('span'); row.className = 'labbar'; acts.className = 'labmore';
+  acts.append(...['.projBtn', '.focusBtn'].map(q => art.querySelector('header ' + q)).filter(Boolean)); row.append(tools, acts);
+  body.before(row, work); stage.append(body, pen); work.append(stage, coach);
   const uidTab = 'lc-' + lab.id;
 
   const drawTools = () => {
@@ -192,8 +203,8 @@ function attach(art, lab, api) {
       <button type="button" class="lc-pen" aria-pressed="${penOn}">${E(t('pen'))}</button>${penOn ? `<button type="button" class="lc-wipe">${E(t('wipe'))}</button>` : ''}`;
     tools.querySelector('.lc-go').onclick = () => show(!open);
     const pause = tools.querySelector('.lc-pause'), slow = tools.querySelector('.lc-slow');
-    if (pause) pause.onclick = () => { api.speed = speed === 0 ? 1 : 0; tools.parentNode.classList.toggle('labpaused', !api.speed); drawTools(); tools.querySelector('.lc-pause').focus(); };
-    if (slow) slow.onclick = () => { api.speed = speed === .25 ? 1 : .25; tools.parentNode.classList.remove('labpaused'); drawTools(); tools.querySelector('.lc-slow').focus(); };
+    if (pause) pause.onclick = () => { api.speed = speed === 0 ? 1 : 0; work.parentNode.classList.toggle('labpaused', !api.speed); drawTools(); tools.querySelector('.lc-pause').focus(); };
+    if (slow) slow.onclick = () => { api.speed = speed === .25 ? 1 : .25; work.parentNode.classList.remove('labpaused'); drawTools(); tools.querySelector('.lc-slow').focus(); };
     tools.querySelector('.lc-hide').onclick = () => { hidden = !hidden; art.classList.toggle('hush', hidden); drawTools(); tools.querySelector('.lc-hide').focus(); };
     tools.querySelector('.lc-pen').onclick = () => { penOn = !penOn; setPen(); drawTools(); tools.querySelector('.lc-pen').focus(); };
     const wipe = tools.querySelector('.lc-wipe'); if (wipe) wipe.onclick = () => pen.getContext('2d').clearRect(0, 0, pen.width, pen.height);

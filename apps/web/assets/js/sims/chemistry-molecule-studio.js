@@ -296,7 +296,7 @@ SIMS.push({ id: 'molecule-studio', subject: 'chemistry', position: 10, title: 'S
       <div class="row tight presets"><span class="note">Try:</span><button type="button" class="btn ghost sm" data-m="methane">Methane</button><button type="button" class="btn ghost sm" data-m="ethene">Ethene</button><button type="button" class="btn ghost sm" data-m="iso">2-methylpropane</button><button type="button" class="btn ghost sm" data-m="ethanol">Ethanol</button><button type="button" class="btn ghost sm" data-m="cyclohexane">Cyclohexane</button><button type="button" class="btn ghost sm" data-m="cyclohexene">Cyclohexene</button><button type="button" class="btn ghost sm" data-m="acetic">Ethanoic acid</button><button type="button" class="btn ghost sm" data-m="octane">Octane</button></div>
       <div class="stats"><div class="stat"><small>Formula</small><b class="o-f">–</b></div><div class="stat"><small>Molar mass</small><b class="o-m">–</b></div><div class="stat"><small>Family</small><b class="o-fam">–</b></div><div class="stat"><small>Condensed</small><b class="o-c" style="font-size:14px;white-space:normal">–</b></div></div>
       <div class="row"><button type="button" class="btn ghost rec">Record molecule</button></div></div>`, extra: `<div class="rboard"><div class="out routebox"></div><div class="row between"><h4>Reaction board: what can this molecule do?</h4><span class="note">Pin ideas to your brainstorm board, then save it as a project.</span></div><div class="rcards"></div><div class="pinned"></div></div>` });
-    let m = { n: 4, bond: { t: 1, pos: 1 }, subs: [] }, view = 0, pins = [], an = null, route = [], bestAE = 0, didCalc = false, prod = null, worked = null, sheet = false;
+    let lightUp = () => {}, m = { n: 4, bond: { t: 1, pos: 1 }, subs: [] }, view = 0, pins = [], an = null, route = [], bestAE = 0, didCalc = false, prod = null, worked = null, sheet = false;
     kit.views(el, ['Formula', 'Ball and stick', 'Make a product'], v => { view = v; const on = v === 2; $('.ppart', el).style.display = on ? 'grid' : 'none'; $('.mpart', el).style.display = on ? 'none' : 'grid'; $('.rboard', el).style.display = on ? 'none' : ''; if (on) { if (!prod) prod = goodProd({ kind: 'soap' }); making(); STEM.markTried('molecule-studio'); } });
     const showView = i => el.querySelectorAll('.kviews button')[i].click();
     const making = () => { const P = PRODUCTS[prod.kind], box = $('.ppart', el);
@@ -387,7 +387,18 @@ SIMS.push({ id: 'molecule-studio', subject: 'chemistry', position: 10, title: 'S
     sync();
     const COL = { C: '#2b2b2b', H: '#f4f4f4', O: '#e5483a', F: '#9acd32', Cl: '#2c9a59', Br: '#8b2e16', I: '#7a4fd6' };
     let t = 0;
+    // the workbench: the shapes, bonds and groups as tiles; the lists they stand for stay behind them
+    { const q = c => $(c, el), btn = (t, go) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = go; return b; }, put = (c, v) => { const i = q(c); i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); };
+      const ring = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l10.4 6v12L16 28 5.6 22V10z"/></svg>', chain = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 20l8.5-8 8.5 8 8.5-8"/></svg>', tx = s => `<b>${s}</b>`;
+      const shape = [['chain', 'Chain', chain], ['ring', 'Ring', ring], ['acid', 'Acid', tx('COOH')]].map(([v, n, p]) => [Object.assign(btn(n, () => put('.shape', v)), { __on: () => q('.shape').value === v }), p]);
+      const bond = [['1', 'Single', tx('C–C')], ['2', 'Double', tx('C=C')], ['3', 'Triple', tx('C≡C')]].map(([v, n, p]) => [Object.assign(btn(n, () => put('.bt', v)), { __on: () => String(m.bond.t) === v }), p]);
+      const grp = Object.entries(GROUPS).map(([k, g]) => { const b = btn(g.name === 'hydroxy' ? 'alcohol' : g.name, () => { q('.sg').value = k; q('.addg').click(); }); b.dataset.g = k; return [b, tx(g.label)]; });
+      const start = q('.presets'), sgBox = q('.sg').closest('.grid2'), row = q('.rec').parentNode; start.classList.add('ktool'); start.querySelector('.note').remove();
+      const B = kit.bench(el, { shelf: [['Skeleton', shape], ['Bonds', bond], ['Groups to add', grp]], start: { label: 'Start from…', groups: [['Molecules', start]] }, more: [q('.rec')] });
+      row.remove(); q('.shape').closest('label').hidden = true; q('.bt').closest('label').hidden = true; q('.sg').closest('label').hidden = true; q('.addg').hidden = true; q('.cn').closest('.grid2').classList.remove('grid2'); sgBox.classList.remove('grid2');
+      const lit = () => { [...shape, ...bond].forEach(([b]) => { const on = b.__on(); if (b.__lit !== on) { b.__lit = on; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }); B.hide(view === 2); }; lightUp = lit; }
     return { frame(dt) {
+      lightUp();
       mis.check({}); t += dt;
       const cv = $('.fig canvas', el), { c, w, h } = fit(cv); c.fillStyle = T.card; c.fillRect(0, 0, w, h);
       if (view === 2 && prod && worked) { drawProduct(c, w, h, prod, worked, t); return; }

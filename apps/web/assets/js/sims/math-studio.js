@@ -137,7 +137,7 @@ SIMS.push({ id: 'math-studio', subject: 'math', position: 10, title: 'Calculus s
       </div>
       <div class="stats"><div class="stat"><small class="l1">f′(x)</small><b class="o1" style="font-size:15px;white-space:normal">–</b></div><div class="stat"><small class="l2">f″(x)</small><b class="o2" style="font-size:15px;white-space:normal">–</b></div><div class="stat"><small class="l3">Area (integral)</small><b class="o3">–</b></div><div class="stat"><small class="l4">Critical points</small><b class="o4" style="font-size:14px;white-space:normal">–</b></div></div>
       <div class="row"><button type="button" class="btn ghost rec">Record</button></div>`, extra: `<div class="out stepsbox"><h4>Steps</h4><ol class="steps2"></ol></div>` });
-    let view = 0, fn = null, d1 = null, d2 = null, steps = [], usedChain = false, err = '';
+    let keypad = null, view = 0, fn = null, d1 = null, d2 = null, steps = [], usedChain = false, err = '';
     kit.views(el, ['Calculus solver', 'Gradient descent'], v => { view = v; $('.solv', el).hidden = !!v; $('.gd', el).hidden = !v; $('.stepsbox', el).hidden = !!v; labels(); });
     const labels = () => { const L = view ? ['Position (x, y)', 'f(x, y)', 'Steps', 'Status'] : ['f′(x)', 'f″(x)', 'Area (integral)', 'Critical points']; ['.l1', '.l2', '.l3', '.l4'].forEach((s, i) => $(s, el).textContent = L[i]); };
     const log = kit.logger(el, ['Mode', 'Function', 'Result 1', 'Result 2', 'Result 3'], { name: 'math-studio' });
@@ -177,7 +177,19 @@ SIMS.push({ id: 'math-studio', subject: 'math', position: 10, title: 'Calculus s
       setData: d => { if (!d) return; $('.fx', el).value = d.fx || 'x^2'; $('.ia', el).value = d.a ?? 0; $('.ib', el).value = d.b ?? 2; if (d.fxy) $('.fxy', el).value = d.fxy; $('.sf', el).value = d.surf || 'bowl'; setSurf($('.sf', el).value); if (d.lr) { $('.lr', el).value = d.lr; lrv(); } if (d.mo) $('.mo', el).value = d.mo; solve(); }, describe: () => `f(x) = ${$('.fx', el).value}` });
     const cv = $('.fig canvas', el);
     let mapB = null; cv.addEventListener('click', e => { if (!view || !mapB) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, S = SURF[surf]; if (px < mapB.x || px > mapB.x + mapB.w || py < mapB.y || py > mapB.y + mapB.h) return; reset([S.xr[0] + (px - mapB.x) / mapB.w * (S.xr[1] - S.xr[0]), S.yr[1] - (py - mapB.y) / mapB.h * (S.yr[1] - S.yr[0])]); });
+    // the workbench: a keypad that writes where the cursor is
+    { const q = c => $(c, el), ex = q('.ex'), recRow = q('.rec').parentNode; ex.classList.add('ktool'); ex.querySelector('.note').remove();
+      let at = null; ['select', 'keyup', 'click', 'blur'].forEach(k => q('.fx').addEventListener(k, () => { at = [q('.fx').selectionStart, q('.fx').selectionEnd]; }));
+      const key = (name, s, back = 0) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = () => { const i = q('.fx'), [a, z] = at || [i.value.length, i.value.length]; i.value = i.value.slice(0, a) + s + i.value.slice(z); const p = a + s.length - back; at = [p, p]; if (matchMedia('(hover:hover)').matches) i.focus(); i.setSelectionRange(p, p); try { parse(i.value); solve(); } catch (e) {} }; return b; };
+      const pic = s => `<b>${s}</b>`;
+      const B = kit.bench(el, { shelf: [
+          ['Powers', [[key('variable', 'x'), pic('x')], [key('squared', '^2'), pic('x²')], [key('cubed', '^3'), pic('x³')], [key('power', '^'), pic('xⁿ')], [key('root', 'sqrt()', 1), pic('√')], [key('one over', '1/()', 1), pic('1/x')]]],
+          ['Functions', [[key('sine', 'sin()', 1), pic('sin')], [key('cosine', 'cos()', 1), pic('cos')], [key('tangent', 'tan()', 1), pic('tan')], [key('exponential', 'exp()', 1), pic('eˣ')], [key('logarithm', 'ln()', 1), pic('ln')]]],
+          ['Signs', [[key('plus', ' + '), pic('+')], [key('minus', ' - '), pic('−')], [key('times', '·'), pic('×')], [key('divided by', '/'), pic('÷')], [key('brackets', '()', 1), pic('( )')], [key('pi', 'pi'), pic('π')]]]
+        ], start: { label: 'Start from…', groups: [['Functions to try', ex]] }, more: [q('.rec')] });
+      recRow.remove(); keypad = B; }
     return { frame(dt) {
+      keypad.hide(!!view);
       const { c, w, h } = fit(cv); c.fillStyle = T.card; c.fillRect(0, 0, w, h);
       if (!view) {
         const a = +$('.ia', el).value, b = +$('.ib', el).value, A = simpson(Math.min(a, b), Math.max(a, b)) * (a <= b ? 1 : -1), cps = fn ? critical() : [];
@@ -189,8 +201,8 @@ SIMS.push({ id: 'math-studio', subject: 'math', position: 10, title: 'Calculus s
           const P = kit.plot(c, 50, 20, w - 70, h - 60, { xr: [-6, 6], yr: [lo - pad, hi + pad], xl: 'x', yl: '', xticks: 12, yticks: 6, series: [] });
           // shaded area
           c.save(); c.beginPath(); c.rect(50, 20, w - 70, h - 60); c.clip(); c.fillStyle = 'rgba(61,111,230,.18)'; c.beginPath(); c.moveTo(P.X(Math.min(a, b)), P.Y(0)); for (let x = Math.min(a, b); x <= Math.max(a, b); x += .02) c.lineTo(P.X(x), P.Y(clamp(F(x), lo - pad * 3, hi + pad * 3))); c.lineTo(P.X(Math.max(a, b)), P.Y(0)); c.closePath(); c.fill(); c.restore();
-          kit.plot(c, 50, 20, w - 70, h - 60, { xr: [-6, 6], yr: [lo - pad, hi + pad], xl: '', yl: '', xticks: 12, yticks: 6, grid: false, series: [{ pts, color: '#1b3a8c', width: 2.6 }, { pts: dp, color: '#2c9a59', width: 2, dash: [6, 4] }], marks: cps.filter(([x]) => Math.abs(x) <= 6).map(([x, k]) => ({ x, y: F(x), color: k === 'max' ? '#e5483a' : '#e9a400', r: 5, label: k })) });
-          c.fillStyle = T.bg; c.fillRect(60, 26, 270, 44); c.font = '12px system-ui'; c.textAlign = 'left'; c.fillStyle = '#1b3a8c'; c.fillText('— f(x) = ' + str(fn).slice(0, 34), 68, 42); c.fillStyle = '#2c9a59'; c.fillText('- - f′(x)   ▮ area from ' + a + ' to ' + b, 68, 60); }
+          kit.plot(c, 50, 20, w - 70, h - 60, { xr: [-6, 6], yr: [lo - pad, hi + pad], xl: '', yl: '', xticks: 12, yticks: 6, grid: false, series: [{ pts, color: parseInt(T.ink.slice(4)) > 128 ? '#8fb0f5' : '#1b3a8c', width: 2.6 }, { pts: dp, color: '#2c9a59', width: 2, dash: [6, 4] }], marks: cps.filter(([x]) => Math.abs(x) <= 6).map(([x, k]) => ({ x, y: F(x), color: k === 'max' ? '#e5483a' : '#e9a400', r: 5, label: k })) });
+          c.fillStyle = T.bg; c.fillRect(60, 26, 270, 44); c.font = '12px system-ui'; c.textAlign = 'left'; c.fillStyle = parseInt(T.ink.slice(4)) > 128 ? '#8fb0f5' : '#1b3a8c'; c.fillText('— f(x) = ' + str(fn).slice(0, 34), 68, 42); c.fillStyle = '#2c9a59'; c.fillText('- - f′(x)   ▮ area from ' + a + ' to ' + b, 68, 60); }
         mapB = null;
       } else {
         const S = SURF[surf];
