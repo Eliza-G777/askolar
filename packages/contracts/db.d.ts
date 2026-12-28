@@ -48,7 +48,7 @@ export interface Tables {
   course_prices: { course_id: string; amount_minor: number; currency: string; how_to_pay: string; updated_at: string };
   course_sections: { course_id: string; section_id: string };
   course_units: { id: string; course_id: string; position: number; title: string; summary: string; starts_on: string | null };
-  courses: { id: string; title: string; subject_id: string; grade: string; description: string; color: string; published: boolean; position: number; created_by: string | null; created_at: string; logo: string; school_id: string | null; code: string; instructor_id: string | null; term_id: string | null; meets: string; syllabus: Json; tutor_id: string | null; shared_for_reuse: boolean };
+  courses: { id: string; title: string; subject_id: string; grade: string; description: string; color: string; published: boolean; position: number; created_by: string | null; created_at: string; logo: string; school_id: string | null; code: string; instructor_id: string | null; term_id: string | null; meets: string; syllabus: Json; tutor_id: string | null; shared_for_reuse: boolean; instant: boolean };
   cv_profiles: { user_id: string; headline: string; bio: string; photo: string; skills: string[]; interests: string; links: Json; is_public: boolean; updated_at: string; profession: string; linkedin: string };
   deletion_requests: { id: string; user_id: string | null; note: string; status: string; created_at: string; closed_at: string | null; closed_by: string | null };
   device_tokens: { id: string; user_id: string; platform: string; token: string; seen_at: string };
@@ -103,8 +103,9 @@ export interface Tables {
   telegram_codes: { code: string; user_id: string; expires_at: string };
   telegram_links: { user_id: string; chat_id: number; linked_at: string };
   telegram_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
+  tutor_calls: { id: string; requester_id: string; subject_id: string; subject: string; mode: string; area: string; learner_name: string; learner_grade: string; times: string; message: string; budget: number | null; status: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; tutor_id: string | null; request_id: string | null; agreed_at: string; expires_at: string; created_at: string; updated_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
-  tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json };
+  tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json; available_until: string | null };
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
   tutor_sessions: { id: string; request_id: string; starts_at: string; minutes: number; fee_minor: number; currency: string; status: string; note: string; cancelled_by: string | null; created_at: string; updated_at: string };
@@ -119,6 +120,8 @@ export interface FunctionArgs {
   advance_competition_pick: { p_comp: string; p_units: string[] };
   advance_one: { p_from: string; p_to: string; p_unit: string };
   ai_take: { p_user: string };
+  announce_tutor_call: { p_id: string };
+  answer_child_tutor_call: { p_id: string; p_ok: boolean };
   answer_child_tutor_request: { p_id: string; p_ok: boolean };
   answer_manual_payment: { p_payment: string; p_received: boolean };
   api_cleanup: Record<string, never>;
@@ -133,11 +136,13 @@ export interface FunctionArgs {
   block_name: { p_user: string };
   blog_get: { p_id: string };
   blog_list: { p_username?: string };
+  call_tutors: { p_subject_id: string; p_subject: string; p_mode: string; p_area?: string; p_times?: string; p_message?: string; p_learner_name?: string; p_learner_grade?: string; p_budget?: number; p_agree?: boolean };
   can_confirm_team: { t: string };
   can_hand_in: { p_assignment: string };
   can_view_file: { p_path: string };
   cancel_account_deletion: Record<string, never>;
   cancel_course_payment: { p_payment: string };
+  cancel_tutor_call: { p_id: string };
   certificate_status: { p_user?: string };
   check_can_compete: { c: string };
   child_overview: { p_student: string };
@@ -312,6 +317,7 @@ export interface FunctionArgs {
   my_staff_school: Record<string, never>;
   my_staff_section_ids: Record<string, never>;
   my_taught_student_ids: Record<string, never>;
+  my_tutor_calls: Record<string, never>;
   my_tutor_courses: Record<string, never>;
   my_ungraded: { p_limit?: number };
   my_ungraded_count: Record<string, never>;
@@ -324,6 +330,7 @@ export interface FunctionArgs {
   notify: { p_user: string; p_kind: string; p_title: string; p_body?: string; p_link?: string };
   notify_t: { p_user: string; p_kind: string; p_template: string; p_params?: Json; p_link?: string };
   open_competition_round: { p_comp: string };
+  open_tutor_calls: Record<string, never>;
   organizes_competition: { p: string };
   owns_class: { p_class: string };
   owns_course: { p_course: string };
@@ -374,6 +381,7 @@ export interface FunctionArgs {
   session_notice: { p_session: string };
   set_age_band: { p_user: string; p_band: string };
   set_community_member: { p_community: string; p_user: string; p_action: string };
+  set_course_instant: { p_course: string; p_on: boolean };
   set_course_place: { p_course: string; p_user: string; p_status: string };
   set_course_price: { p_course: string; p_amount_minor: number; p_how_to_pay?: string };
   set_file_published: { p_id: string; p_published: boolean };
@@ -384,6 +392,7 @@ export interface FunctionArgs {
   set_school_competing: { p_school: string; p_allow: boolean };
   set_school_member: { p_user: string; p_action: string };
   set_session: { p_id: string; p_status: string };
+  set_tutor_available: { p_hours: number };
   set_tutor_intro: { p_id: string };
   set_tutor_request: { p_id: string; p_status: string; p_note?: string };
   staff_in: { p_school: string };
@@ -403,6 +412,7 @@ export interface FunctionArgs {
   submit_lab_result: { p_comp: string; p_value: number; p_note?: string };
   submit_tutor_profile: Record<string, never>;
   sync_role_memberships: { p_user: string };
+  take_tutor_call: { p_id: string };
   teaches_student: { p_user: string };
   team_problem: { p_team: string; p_comp: string };
   telegram_link_chat: { p_code: string; p_chat: number };
@@ -418,6 +428,7 @@ export interface FunctionArgs {
   tutor_course_people: { p_course: string };
   tutor_courses: { p_username?: string };
   tutor_directory: Record<string, never>;
+  tutor_fits_call: { p_tutor: string; c: string };
   tutor_front: { p_username: string };
   tutor_is_open: { p_tutor: string };
   tutor_not_paused: Record<string, never>;

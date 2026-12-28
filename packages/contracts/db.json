@@ -958,7 +958,8 @@
     "meets": "text",
     "syllabus": "jsonb",
     "tutor_id": "uuid",
-    "shared_for_reuse": "boolean"
+    "shared_for_reuse": "boolean",
+    "instant": "boolean"
    },
    "notNull": [
     "id",
@@ -974,7 +975,8 @@
     "code",
     "meets",
     "syllabus",
-    "shared_for_reuse"
+    "shared_for_reuse",
+    "instant"
    ]
   },
   "cv_profiles": {
@@ -2242,6 +2244,51 @@
     "created_at"
    ]
   },
+  "tutor_calls": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "requester_id": "uuid",
+    "subject_id": "text",
+    "subject": "text",
+    "mode": "text",
+    "area": "text",
+    "learner_name": "text",
+    "learner_grade": "text",
+    "times": "text",
+    "message": "text",
+    "budget": "integer",
+    "status": "text",
+    "needs_parent": "boolean",
+    "parent_ok": "boolean",
+    "parent_id": "uuid",
+    "parent_answered_at": "timestamp with time zone",
+    "tutor_id": "uuid",
+    "request_id": "uuid",
+    "agreed_at": "timestamp with time zone",
+    "expires_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "requester_id",
+    "subject_id",
+    "subject",
+    "mode",
+    "area",
+    "learner_name",
+    "learner_grade",
+    "times",
+    "message",
+    "status",
+    "needs_parent",
+    "agreed_at",
+    "expires_at",
+    "created_at",
+    "updated_at"
+   ]
+  },
   "tutor_messages": {
    "kind": "table",
    "columns": {
@@ -2289,7 +2336,8 @@
     "hour_rate": "integer",
     "intro_file": "uuid",
     "channel_url": "text",
-    "videos": "jsonb"
+    "videos": "jsonb",
+    "available_until": "timestamp with time zone"
    },
    "notNull": [
     "user_id",
@@ -2509,6 +2557,34 @@
     "definer": true
    }
   ],
+  "announce_tutor_call": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "answer_child_tutor_call": [
+   {
+    "args": [
+     "p_id",
+     "p_ok"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "answer_child_tutor_request": [
    {
     "args": [
@@ -2715,6 +2791,37 @@
     "definer": true
    }
   ],
+  "call_tutors": [
+   {
+    "args": [
+     "p_subject_id",
+     "p_subject",
+     "p_mode",
+     "p_area",
+     "p_times",
+     "p_message",
+     "p_learner_name",
+     "p_learner_grade",
+     "p_budget",
+     "p_agree"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "text",
+     "integer",
+     "boolean"
+    ],
+    "required": 3,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "can_confirm_team": [
    {
     "args": [
@@ -2767,6 +2874,19 @@
    {
     "args": [
      "p_payment"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "cancel_tutor_call": [
+   {
+    "args": [
+     "p_id"
     ],
     "types": [
      "uuid"
@@ -4984,6 +5104,15 @@
     "definer": true
    }
   ],
+  "my_tutor_calls": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_tutor_courses": [
    {
     "args": [],
@@ -5133,6 +5262,15 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "open_tutor_calls": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -5892,6 +6030,21 @@
     "definer": true
    }
   ],
+  "set_course_instant": [
+   {
+    "args": [
+     "p_course",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "set_course_place": [
    {
     "args": [
@@ -6037,6 +6190,19 @@
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_tutor_available": [
+   {
+    "args": [
+     "p_hours"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 1,
+    "returns": "timestamp with time zone",
     "definer": true
    }
   ],
@@ -6313,6 +6479,19 @@
     "definer": true
    }
   ],
+  "take_tutor_call": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "teaches_student": [
    {
     "args": [
@@ -6517,6 +6696,21 @@
     "types": [],
     "required": 0,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "tutor_fits_call": [
+   {
+    "args": [
+     "p_tutor",
+     "c"
+    ],
+    "types": [
+     "uuid",
+     "tutor_calls"
+    ],
+    "required": 2,
+    "returns": "boolean",
     "definer": true
    }
   ],
