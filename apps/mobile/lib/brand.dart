@@ -388,3 +388,6 @@ class LoadError extends StatelessWidget {
         ),
       );
 }
+
+/// The colour of an icon on a chip that is chosen: the same as its words (a chip does not colour its icon by itself).
+Color? onChosenChip(BuildContext context) => ChipTheme.of(context).secondaryLabelStyle?.color;

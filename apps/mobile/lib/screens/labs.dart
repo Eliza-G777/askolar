@@ -123,7 +123,7 @@ class _LabsTabState extends State<LabsTab> {
               child: Row(children: [
                 Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(_s.t('labsAll')), selected: _subject.isEmpty, onSelected: (_) => setState(() => _subject = ''))),
                 for (final k in subjectKeys)
-                  Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(avatar: Icon(_subjectIcon[k], size: 18), label: Text(_s.t('subj_$k')), selected: _subject == k, onSelected: (_) => setState(() => _subject = _subject == k ? '' : k))),
+                  Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(avatar: Icon(_subjectIcon[k], size: 18, color: _subject == k ? onChosenChip(context) : null), label: Text(_s.t('subj_$k')), selected: _subject == k, onSelected: (_) => setState(() => _subject = _subject == k ? '' : k))),
               ]),
             ),
             const SizedBox(height: 10),
