@@ -185,7 +185,7 @@ async def products(br, errs):
     # 150 g of coconut and 350 g of sunflower oil less 6%: (27.45 + 47.25) x 0.94 = 70.2 g. K = 4 with equal moles gives two thirds. 1 A for an hour leaves 1.186 g.
     check(r[0] == '70.2 g' and r[1] == '7 bars', 'the soap sums', r[:2]); check(r[2] == '67%', 'an ester stops at two thirds', r[2]); check(r[3].startswith('1,186') and r[4].startswith('13.2'), "copper by Faraday's law", r[3:])
     await a.locator('.kviews button').nth(2).click(); await a.locator('.pn').fill('Selam soap'); await a.locator('[data-k=oOlive]').fill('200'); await a.locator('.psheet').click(); f = (await pg.evaluate('__file'))['text']
-    check('SELAM SOAP' in f and 'Olive oil: 200 g' in f and 'STAY SAFE' in f, 'the lab sheet'); await a.locator('.kviews button').first.click(); check(await a.locator('.wbshelf').is_visible(), 'and back to the molecule')
+    check('SELAM SOAP' in f and 'Olive oil: 200 g' in f and 'STAY SAFE' in f, 'the lab sheet'); await a.locator('.kviews button').first.click(); await a.locator('.wbshelf').wait_for(timeout=5000); check(True, 'and back to the molecule')   # the cabinet returns with the next picture
     bad_x = '<img src=x onerror=window.__hit=1>'
     await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
     a = await studio(pg, 'molecule-studio', 'molecule', {'m': {'n': 3, 'bond': {'t': 1, 'pos': bad_x}, 'subs': [{'pos': bad_x, 'g': 'OH'}, {'pos': 1, 'g': 'constructor'}, {'pos': 2, 'g': 'OH'}]}, 'pins': [{'title': bad_x, 'eq': {'a': 1}, 'note': bad_x}, None], 'route': [{'title': bad_x, 'from': bad_x, 'to': bad_x}], 'product': {'kind': 'soap', 'name': bad_x, 'v': {'oOlive': bad_x}}, 'view': 2})
