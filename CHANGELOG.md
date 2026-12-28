@@ -9,6 +9,13 @@ Where it stands and what to do next: `docs/restructure/results.md`.
 - **The app:** Me is two tidy lists, the filters of Books are one sliding row, and the letters behind the blue headings are fainter.
 - **A school admin's Home** shows who waits to join the school.
 
+**The studios work like a real workshop, and every lab has one bar (website and app, no database change).**
+- **Undo and redo** in all five studios, by button or Ctrl+Z and Ctrl+Y (Ctrl+Shift+Z works too). Up to 60 steps.
+- **A tool cabinet** with drawers and a picture on every tool: electronic parts, solids and machine parts, bonds and groups, maths keys. The investigation studio has no cabinet, because it is a form.
+- **Start from…** holds the ready-made circuits, machines, molecules and functions. The **⋯ menu** holds what is used now and then: records, parts lists, files and the sound switch. The side panel only shows what belongs to the chosen thing.
+- **Every lab:** Investigate, Pause, Pen and the rest, with Projects and Theatre view, in one row at the top.
+- The tools have names in Amharic and Afaan Oromoo. **Please have a native speaker check them.**
+
 **The phone app looks like the website, and has its missing pages (no database change).**
 - **The look:** the website's letters, cards, gold buttons and page headings on every screen, and a new bottom bar.
 - **Teachers write exams on the phone:** questions typed, pasted or suggested by the AI, copies, results by student and by question, and a sheet to share. Also their students, each with a record, and new logins and passwords.
