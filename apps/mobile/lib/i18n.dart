@@ -1,3 +1,4 @@
+import 'words_calls.dart';
 import 'words_desk.dart';
 import 'words_pages.dart';
 
@@ -1757,6 +1758,7 @@ const Map<String, Map<Lang, String>> _t = {
   'reDeleteAsk': {Lang.en: 'The video is deleted for good.', Lang.am: 'ቪዲዮው ለዘለቄታው ይሰረዛል።', Lang.om: 'Viidiyoon kun yeroo hundaaf haqama.'},
   'reDeleted': {Lang.en: 'Deleted', Lang.am: 'ተሰርዟል', Lang.om: 'Haqameera'},
   'reDemo': {Lang.en: 'In the sample version there is no real video.', Lang.am: 'በናሙና ስሪቱ እውነተኛ ቪዲዮ የለም።', Lang.om: 'Fakkeenya kana keessatti viidiyoon dhugaa hin jiru.'},
+  ...callWords,
   ...deskWords,
   ...pageWords,
 };

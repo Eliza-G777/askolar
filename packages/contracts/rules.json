@@ -76,7 +76,7 @@
   "dataLayer": {
     "about": "The only files that may ask the database for rows or call its functions. A * stands for part of a file name.",
     "website": ["apps/web/assets/js/store.js", "apps/web/assets/js/space/store-*.js", "apps/web/assets/js/space/activity.js"],
-    "app": ["apps/mobile/lib/course_desk.dart", "apps/mobile/lib/services.dart", "apps/mobile/lib/class_play.dart", "apps/mobile/lib/classroom.dart", "apps/mobile/lib/earnings.dart", "apps/mobile/lib/exam_desk.dart", "apps/mobile/lib/explore_data.dart", "apps/mobile/lib/lab_pack.dart", "apps/mobile/lib/lesson_record.dart", "apps/mobile/lib/levels.dart", "apps/mobile/lib/portfolio.dart", "apps/mobile/lib/public_pages.dart", "apps/mobile/lib/school_office.dart", "apps/mobile/lib/schools.dart", "apps/mobile/lib/student_desk.dart", "apps/mobile/lib/tutor_courses.dart"]
+    "app": ["apps/mobile/lib/course_desk.dart", "apps/mobile/lib/services.dart", "apps/mobile/lib/class_play.dart", "apps/mobile/lib/classroom.dart", "apps/mobile/lib/earnings.dart", "apps/mobile/lib/exam_desk.dart", "apps/mobile/lib/explore_data.dart", "apps/mobile/lib/lab_pack.dart", "apps/mobile/lib/lesson_record.dart", "apps/mobile/lib/levels.dart", "apps/mobile/lib/portfolio.dart", "apps/mobile/lib/public_pages.dart", "apps/mobile/lib/school_office.dart", "apps/mobile/lib/schools.dart", "apps/mobile/lib/student_desk.dart", "apps/mobile/lib/tutor_calls.dart", "apps/mobile/lib/tutor_courses.dart"]
   },
   "profileRoles": ["student", "teacher", "educator", "admin", "pending", "parent", "tutor"]
 }

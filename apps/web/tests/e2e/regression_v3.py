@@ -25,7 +25,7 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
 
         await as_('mekdes', 'tutor123'); await go('my/tutors', 1400)
-        check(await pg.locator('.nexta').count() == 1 and await pg.locator('.nexta a.btn').count() == 1, 'a tutor sees one next action')
+        check(await pg.locator('.nexta:not(.tavail)').count() == 1 and await pg.locator('.nexta:not(.tavail) a.btn').count() == 1, 'a tutor sees one next action')
         await as_('elizabeth', 'admin123'); await go('dashboard', 1200)
         check(await pg.locator('.nexta').count() == 1, 'the Askolar team sees one next action')
         await as_('abebe', 'student123'); await go('dashboard', 1200)

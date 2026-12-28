@@ -18,10 +18,12 @@ List<Map<String, dynamic>> _rows(Object? v) => [for (final r in v as List? ?? co
 
 /// The card of one course: what the lists show.
 class TutorCourse {
-  const TutorCourse({required this.info, this.tutorUsername = '', this.tutorName = '', this.meets = '', this.open = true, this.weeks = 0, this.lectures = 0, this.students = 0, this.priceMinor = 0, this.currency = 'ETB'});
+  const TutorCourse({required this.info, this.tutorUsername = '', this.tutorName = '', this.meets = '', this.open = true, this.weeks = 0, this.lectures = 0, this.students = 0, this.priceMinor = 0, this.currency = 'ETB', this.instant = false});
   final CourseInfo info;
   final String tutorUsername, tutorName, meets, currency;
   final bool open;
+  /// A place is given at once, without waiting for the tutor.
+  final bool instant;
   final int weeks, lectures, students, priceMinor;
   String get id => info.id;
 
@@ -31,7 +33,7 @@ class TutorCourse {
   factory TutorCourse.fromJson(Map<String, dynamic> j) {
     final p = j['price'];
     return TutorCourse(info: CourseInfo.fromRow(j), tutorUsername: '${j['tutor_username'] ?? ''}', tutorName: '${j['tutor_name'] ?? ''}', meets: '${j['meets'] ?? ''}', open: j['open'] != false,
-        weeks: _int(j['weeks']), lectures: _int(j['lectures']), students: _int(j['students']), priceMinor: p is Map ? _int(p['amount_minor']) : 0, currency: p is Map ? '${p['currency'] ?? 'ETB'}' : 'ETB');
+        weeks: _int(j['weeks']), lectures: _int(j['lectures']), students: _int(j['students']), priceMinor: p is Map ? _int(p['amount_minor']) : 0, currency: p is Map ? '${p['currency'] ?? 'ETB'}' : 'ETB', instant: j['instant'] == true);
   }
 
   bool matches(String q, String subject) =>
@@ -157,6 +159,10 @@ class DraftCourse {
   final String id;
   String title = '', subject = '', grade = '', description = '';
   bool publish = false;
+  /// What a place costs, in birr (0 is free), how families pay the tutor, and whether they join without waiting for a yes.
+  int price = 0;
+  String howToPay = '';
+  bool instant = true;
   /// Lessons in one week.
   int perWeek = 3;
   final lessons = <DraftLesson>[];
@@ -251,7 +257,17 @@ class LiveMarket implements CourseMarket {
 
   @override
   Future<void> create(DraftCourse c, {required String Function(int n) weekName}) =>
-      _say(() => _c.rpc('save_course_v2', params: c.toParams(tutorId: _c.auth.currentUser?.id ?? '', weekName: weekName)));
+      _say(() async {
+        await _c.rpc('save_course_v2', params: c.toParams(tutorId: _c.auth.currentUser?.id ?? '', weekName: weekName));
+        if (!c.publish) return;
+        // the price comes first, so nobody joins at once before it is set; saving again repeats the same steps safely
+        if (c.price > 0) await _c.rpc('set_course_price', params: {'p_course': c.id, 'p_amount_minor': c.price * 100, 'p_how_to_pay': c.howToPay.trim()});
+        try {
+          if (c.instant) await _c.rpc('set_course_instant', params: {'p_course': c.id, 'p_on': true});
+        } catch (e) {
+          if (!_missing(e)) rethrow;   // before the update, families ask for a place as before
+        }
+      });
 
   SupabaseClient get _c => Supabase.instance.client;
   @override
@@ -316,6 +332,8 @@ class DemoMarket implements CourseMarket {
       tutorUsername: 'dawit.t', tutorName: 'Dawit Tesfaye', meets: 'Saturdays, 10:00', weeks: 2, lectures: 4, students: 12, priceMinor: 45000);
   static const _py = TutorCourse(info: CourseInfo(id: 'demo-c-py', title: 'Demo: Python from zero', subject: 'coding', grade: 'Grade 9', description: 'Write your first programs, with no computer experience needed.', color: 0xFF3D7DCA),
       tutorUsername: 'mekdes', tutorName: 'Mekdes Alemu', meets: 'Wednesdays, 17:00', weeks: 1, lectures: 3, students: 5);
+  static const _fast = TutorCourse(info: CourseInfo(id: 'demo-c-fast', title: 'Demo: Exam maths in a week', subject: 'math', grade: 'Grade 12', description: 'Seven short videos on the questions that come every year.', color: 0xFF1F3F99),
+      tutorUsername: 'mekdes', tutorName: 'Mekdes Alemu', weeks: 1, lectures: 7, students: 9, priceMinor: 30000, instant: true);
   final _places = <CoursePlace>[
     const CoursePlace(course: _chem, userId: 'k1', student: 'Liya Tesfaye', status: 'active', done: 1),
     const CoursePlace(course: _py, userId: 'demo', student: 'Liya', status: 'invited'),
@@ -325,10 +343,10 @@ class DemoMarket implements CourseMarket {
   @override
   bool get isDemo => true;
   @override
-  Future<List<TutorCourse>> courses({String? tutor}) async => [for (final c in const [_chem, _py]) if (tutor == null || c.tutorUsername == tutor) c];
+  Future<List<TutorCourse>> courses({String? tutor}) async => [for (final c in const [_chem, _py, _fast]) if (tutor == null || c.tutorUsername == tutor) c];
   @override
   Future<TutorCourseDetail?> course(String id) async {
-    final c = const [_chem, _py].where((c) => c.id == id).firstOrNull;
+    final c = const [_chem, _py, _fast].where((c) => c.id == id).firstOrNull;
     if (c == null) return null;
     return TutorCourseDetail(course: c, places: {for (final p in _places) if (p.course.id == id) p.userId: p.status},
         syllabus: const {'objectives': 'Balance equations, run a titration, and explain what you see.', 'textbook': 'A notebook. Everything else is in the app.'},
@@ -354,7 +372,7 @@ class DemoMarket implements CourseMarket {
   @override
   Future<void> create(DraftCourse c, {required String Function(int n) weekName}) async {
     _made.removeWhere((m) => m.course.id == c.id);
-    _made.insert(0, OwnCourse(published: c.publish, course: TutorCourse(info: CourseInfo(id: c.id, title: c.title, subject: c.subject, grade: c.grade, description: c.description), lectures: c.lessons.length, weeks: (c.lessons.length / c.perWeek).ceil())));
+    _made.insert(0, OwnCourse(published: c.publish, course: TutorCourse(info: CourseInfo(id: c.id, title: c.title, subject: c.subject, grade: c.grade, description: c.description), lectures: c.lessons.length, weeks: (c.lessons.length / c.perWeek).ceil(), priceMinor: c.publish ? c.price * 100 : 0, instant: c.publish && c.instant)));
   }
   @override
   Future<List<OwnCourse>> own() async => [
@@ -376,7 +394,7 @@ class DemoMarket implements CourseMarket {
     final user = childId ?? _id(who), at = _places.indexWhere((p) => p.course.id == courseId && p.userId == user), was = at < 0 ? '' : _places[at].status;
     if (was == 'active') throw const ActionFailure('This student already has a place');
     if (was == 'requested') throw const ActionFailure('You already asked. Wait for the tutor to answer.');
-    final now = was == 'invited' ? 'active' : 'requested';
+    final now = was == 'invited' || (await course(courseId))!.course.instant ? 'active' : 'requested';
     final place = CoursePlace(course: (await course(courseId))!.course, userId: user, status: now, student: (await children()).where((k) => k.id == user).firstOrNull?.name ?? who.fullName);
     at < 0 ? _places.insert(0, place) : _places[at] = place;
     return now;

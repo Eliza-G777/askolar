@@ -163,9 +163,14 @@ class _TutorCoursePageState extends State<TutorCoursePage> {
     final status = await showModalBottomSheet<String>(context: context, isScrollControlled: true, showDragHandle: true,
         builder: (_) => _PlaceSheet(state: _s, market: widget.market, course: d.course, who: _who!, rules: rules, kids: kids, invited: invited));
     if (status == null || !mounted) return;
-    _say(_s.t(status == 'active' ? 'tcWelcome' : 'tcSent'));
+    final pay = status == 'active' && d.course.priceMinor > 0;
+    _say(_s.t(pay ? 'caGotPlace' : status == 'active' ? 'tcWelcome' : 'tcSent'));
     _again();
+    if (pay) _pay(d.course);
   }
+
+  /// The website's page of the course says how to pay, and takes "I have paid".
+  void _pay(TutorCourse c) => widget.doors.openSite('#tutor-course/${c.id}', _s.t('caPay'));
 
   Future<void> _end(String userId, String status, String question, String said) async {
     final sure = await showDialog<bool>(context: context, builder: (c) => AlertDialog(content: Text(question), actions: [
@@ -212,7 +217,9 @@ class _TutorCoursePageState extends State<TutorCoursePage> {
     final s = _s, who = _who, own = who == null ? null : d.places[who.role == 'student' && widget.market.isDemo ? 'demo' : who.id];
     Widget big(String key, String text, IconData icon, VoidCallback on) => FilledButton.icon(key: Key(key), onPressed: _busy ? null : on, icon: Icon(icon), label: Text(text));
     Widget note(String key) => Text(s.t(key), textAlign: TextAlign.center);
-    final free = [for (final k in kids) if (!const {'active', 'requested', 'removed'}.contains(d.places[k.id])) k];
+    final now = d.course.instant, paid = d.course.priceMinor > 0;
+    final free = [for (final k in kids) if (!{'active', if (!now) 'requested', 'removed'}.contains(d.places[k.id])) k];
+    final payButton = TextButton.icon(key: const Key('tc-pay'), onPressed: () => _pay(d.course), icon: const Icon(Icons.payments_outlined), label: Text(s.t('caPay')));
     final me = who == null ? '' : widget.market.isDemo && who.role == 'student' ? 'demo' : who.id;
     final List<Widget> w;
     if (who == null) {
@@ -220,17 +227,17 @@ class _TutorCoursePageState extends State<TutorCoursePage> {
     } else if (d.mine) {
       w = [big('tc-open', s.t('tcOpen'), Icons.menu_book, () => widget.doors.openSite('#course-${d.course.id}', d.course.info.title))];
     } else if (who.role == 'parent') {
-      w = [if (kids.isEmpty) note('tcLinkFirst') else if (free.isNotEmpty) big('tc-ask', s.t('tcAskChild'), Icons.send, () => _ask(d, kids: free))];
+      w = [if (kids.isEmpty) note('tcLinkFirst') else if (free.isNotEmpty) big('tc-ask', s.t(!now ? 'tcAskChild' : paid ? 'caBuyChild' : 'caJoinChild'), now ? Icons.add : Icons.send, () => _ask(d, kids: free)), if (paid && kids.any((k) => d.places[k.id] == 'active')) payButton];
     } else if (who.role != 'student') {
       w = [note('tcOnlyFamilies')];
     } else {
       w = switch (own) {
-        'active' => [big('tc-open', s.t('tcOpen'), Icons.menu_book, () => widget.doors.openCourse(d.course.info)), TextButton(key: const Key('tc-leave'), onPressed: _busy ? null : () => _end(me, 'left', s.t('tcLeaveAsk'), s.t('tcLeft')), child: Text(s.t('tcLeave')))],
-        'requested' => [note('tcAsked'), TextButton(key: const Key('tc-back'), onPressed: _busy ? null : () => _end(me, 'left', s.t('tcTakeBackAsk'), s.t('tcTakenBack')), child: Text(s.t('tcTakeBack')))],
+        'active' => [big('tc-open', s.t('tcOpen'), Icons.menu_book, () => widget.doors.openCourse(d.course.info)), if (paid) payButton, TextButton(key: const Key('tc-leave'), onPressed: _busy ? null : () => _end(me, 'left', s.t('tcLeaveAsk'), s.t('tcLeft')), child: Text(s.t('tcLeave')))],
+        'requested' when !now => [note('tcAsked'), TextButton(key: const Key('tc-back'), onPressed: _busy ? null : () => _end(me, 'left', s.t('tcTakeBackAsk'), s.t('tcTakenBack')), child: Text(s.t('tcTakeBack')))],
         'invited' => [big('tc-ask', s.t('tcAccept'), Icons.check, () => _ask(d, invited: true)), TextButton(key: const Key('tc-no'), onPressed: _busy ? null : () => _end(me, 'declined', s.t('tcNoAsk'), s.t('tcNoSaid')), child: Text(s.t('tcNo')))],
         'removed' => [note('tcEndedNote')],
         'stopped' => [note('tcStoppedNote')],
-        _ => [if (d.course.open) big('tc-ask', s.t('tcAsk'), Icons.send, () => _ask(d))],
+        _ => [if (d.course.open) big('tc-ask', s.t(!now ? 'tcAsk' : paid ? 'caBuy' : 'caJoinNow'), now ? Icons.add : Icons.send, () => _ask(d))],
       };
     }
     if (w.isEmpty) return null;
@@ -314,22 +321,23 @@ class _PlaceSheetState extends State<_PlaceSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.state, tt = Theme.of(context).textTheme;
+    final s = widget.state, tt = Theme.of(context).textTheme, now = widget.invited || widget.course.instant, title = widget.invited ? 'tcAccept' : !now ? 'tcAsk' : widget.course.priceMinor > 0 ? 'caBuy' : 'caJoinNow';
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SheetHeader(icon: Icons.event_seat_outlined, title: s.t(widget.invited ? 'tcAccept' : 'tcAsk'), subtitle: widget.course.info.title),
+        SheetHeader(icon: Icons.event_seat_outlined, title: s.t(title), subtitle: widget.course.info.title),
+        if (now && widget.course.priceMinor > 0) Padding(padding: const EdgeInsets.only(top: 10), child: Text('${widget.course.price}. ${s.t('caPayNext')}', style: const TextStyle(fontWeight: FontWeight.w600))),
         const SizedBox(height: 12),
         if (widget.kids.isNotEmpty) DropdownButtonFormField<String>(key: const Key('place-child'), initialValue: _child, isExpanded: true, decoration: InputDecoration(labelText: s.t('tcWhich')),
             items: [for (final k in widget.kids) DropdownMenuItem(value: k.id, child: Text(k.name))], onChanged: (v) => setState(() => _child = v)),
-        if (!widget.invited) Padding(padding: const EdgeInsets.only(top: 10), child: TextField(key: const Key('place-note'), controller: _note, maxLength: 500, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: s.t('tcNote'), counterText: ''))),
+        if (!now) Padding(padding: const EdgeInsets.only(top: 10), child: TextField(key: const Key('place-note'), controller: _note, maxLength: 500, minLines: 2, maxLines: 4, decoration: InputDecoration(labelText: s.t('tcNote'), counterText: ''))),
         const SizedBox(height: 10),
         Text(s.t(widget.kids.isEmpty ? 'tcSeesMe' : 'tcSeesChild'), style: tt.bodySmall),
         const SizedBox(height: 8),
         InfoBox(title: s.t('tuRules'), icon: Icons.shield_outlined, child: Text(widget.rules, style: tt.bodySmall)),
         CheckboxListTile(key: const Key('place-agree'), value: _agree, contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, title: Text(s.t('tuAgree')), onChanged: (v) => setState(() => _agree = v ?? false)),
         if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Semantics(liveRegion: true, child: Text(_error, style: TextStyle(color: Theme.of(context).colorScheme.error)))),
-        FilledButton(key: const Key('place-send'), onPressed: _busy ? null : _send, child: Text(s.t(widget.invited ? 'tcJoin' : 'tcAsk'))),
+        FilledButton(key: const Key('place-send'), onPressed: _busy ? null : _send, child: Text(s.t(widget.invited ? 'tcJoin' : title))),
       ]),
     );
   }

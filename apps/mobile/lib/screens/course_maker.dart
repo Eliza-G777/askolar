@@ -18,7 +18,7 @@ class CourseMakerPage extends StatefulWidget {
 }
 
 class _CourseMakerPageState extends State<CourseMakerPage> {
-  final _c = DraftCourse(), _title = TextEditingController(), _grade = TextEditingController(), _about = TextEditingController(), _links = TextEditingController();
+  final _c = DraftCourse(), _title = TextEditingController(), _grade = TextEditingController(), _about = TextEditingController(), _links = TextEditingController(), _price = TextEditingController(), _how = TextEditingController();
   /// One title field for each lesson, kept with it when the order changes.
   final _names = <String, TextEditingController>{};
   bool _reading = false, _saving = false, _mayPublish = false, _left = false;
@@ -33,7 +33,7 @@ class _CourseMakerPageState extends State<CourseMakerPage> {
 
   @override
   void dispose() {
-    for (final c in [_title, _grade, _about, _links, ..._names.values]) { c.dispose(); }
+    for (final c in [_title, _grade, _about, _links, _price, _how, ..._names.values]) { c.dispose(); }
     super.dispose();
   }
 
@@ -97,9 +97,10 @@ class _CourseMakerPageState extends State<CourseMakerPage> {
   Future<void> _save() async {
     for (final l in _c.lessons) { l.title = _names[l.id]!.text; }
     final bare = _c.lessons.indexWhere((l) => l.title.trim().isEmpty);
-    final wrong = _title.text.trim().isEmpty ? _s.t('cmNeedName') : _c.lessons.isEmpty ? _s.t('cmNeedLesson') : bare >= 0 ? _s.t('cmNeedTitle').replaceFirst('{n}', '${bare + 1}') : '';
+    final price = int.tryParse(_price.text.trim()) ?? 0, open = _c.publish && _mayPublish;
+    final wrong = open && price > 0 && _how.text.trim().isEmpty ? _s.t('caNeedHow') : _title.text.trim().isEmpty ? _s.t('cmNeedName') : _c.lessons.isEmpty ? _s.t('cmNeedLesson') : bare >= 0 ? _s.t('cmNeedTitle').replaceFirst('{n}', '${bare + 1}') : '';
     if (wrong.isNotEmpty) { setState(() => _error = wrong); return; }
-    _c..title = _title.text..grade = _grade.text..description = _about.text..publish = _c.publish && _mayPublish;
+    _c..title = _title.text..grade = _grade.text..description = _about.text..publish = open..price = open ? price : 0..howToPay = _how.text;
     setState(() { _saving = true; _error = ''; });
     try {
       await widget.market.create(_c, weekName: (n) => _s.t('cmWeekN').replaceFirst('{n}', '$n'));
@@ -177,6 +178,13 @@ class _CourseMakerPageState extends State<CourseMakerPage> {
           const SizedBox(height: 12),
           if (_mayPublish) SwitchListTile(key: const Key('cm-publish'), contentPadding: EdgeInsets.zero, title: Text(_s.t('cmPublish')), value: _c.publish, onChanged: busy ? null : (v) => setState(() => _c.publish = v))
           else Text(_s.t('cmDraftNote'), style: soft),
+          if (_mayPublish && _c.publish) ...[
+            gap,
+            TextField(key: const Key('cm-price'), controller: _price, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)], decoration: InputDecoration(labelText: _s.t('caCourseprice'))),
+            gap,
+            TextField(key: const Key('cm-how'), controller: _how, maxLength: 500, minLines: 1, maxLines: 3, decoration: InputDecoration(labelText: _s.t('caHow'), hintText: _s.t('caHowHint'), counterText: '')),
+            SwitchListTile(key: const Key('cm-instant'), contentPadding: EdgeInsets.zero, title: Text(_s.t('caInstant')), value: _c.instant, onChanged: busy ? null : (v) => setState(() => _c.instant = v)),
+          ],
           if (_error.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Semantics(liveRegion: true, child: Text(_error, key: const Key('cm-error'), style: TextStyle(color: cs.error)))),
           const SizedBox(height: 8),
           FilledButton(key: const Key('cm-save'), onPressed: busy ? null : _save, child: Text(_s.t(_saving ? 'cmSaving' : 'cmSave'))),

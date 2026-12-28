@@ -25,6 +25,10 @@ void main() {
 
   testWidgets('tapping the place you are in goes back to its top', (t) async {
     await boot(t, await makeState(user: liya));
+    // Home fits a phone without scrolling, so the screen is made short
+    await t.binding.setSurfaceSize(const Size(400, 480));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpAndSettle();
     final scroller = find.byType(Scrollable).hitTestable().first;
     double offset() => t.state<ScrollableState>(scroller).position.pixels;
     await t.drag(scroller, const Offset(0, -400));

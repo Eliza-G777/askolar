@@ -4,6 +4,19 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Ask all tutors at once, and sell a course (needs a database update: `20270201120000_askolar_tutor_match.sql`, after the three from January 2027).**
+- **One request, every tutor.** A family writes what they need once. Every checked tutor of that subject sees it, without a name, and the first to accept gets it. For a child, a parent says yes first. A request ends by itself after 3 days; two may be open at a time.
+- **Available now.** A tutor switches it on for 3 hours. Families see it on their card, and they come first in the list.
+- **Sell a course.** A tutor sets the price while making the course and says how to be paid. Students can join at any time, without waiting for a yes. A course with a price still opens only when the tutor confirms the payment. Askolar holds no money and takes no share.
+- **Teach and earn** on the Tutors page explains the four steps. The checks stay as they were: ID in person, one reference and the safety rules.
+- Until the database update is applied, the website and the app leave these parts out.
+- The new words are in Amharic and Afaan Oromoo. **Please have a native speaker check them.**
+
+**Simpler to find your way (website and app, no database change).**
+- **A short menu:** each part of the website shows at most seven everyday pages; the rest are under More. On a phone there is one menu, with your other products below.
+- **The app's Home** shows every place as a picture and a name, without scrolling.
+- **Creating an account on a phone** is a short list.
+
 **Last touches on a phone (no database change).**
 - **Studios and labs:** two fingers zoom the part in the engineering design studio, the view buttons fit on one line, and messages come at the top instead of over the controls.
 - **The app:** Me is two tidy lists, the filters of Books are one sliding row, and the letters behind the blue headings are fainter.

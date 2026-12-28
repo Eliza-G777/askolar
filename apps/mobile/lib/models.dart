@@ -1042,13 +1042,16 @@ class TutorReview {
 
 class Tutor {
   const Tutor({required this.id, required this.username, required this.name, this.headline = '', this.bio = '', this.subjects = const [], this.grades = const [], this.languages = const [],
-      this.online = true, this.inPerson = false, this.areas = '', this.rateNote = '', this.verified = false, this.stars, this.reviews = 0, this.color = 0xFF059669, this.reviewList = const []});
+      this.online = true, this.inPerson = false, this.areas = '', this.rateNote = '', this.verified = false, this.stars, this.reviews = 0, this.color = 0xFF059669, this.reviewList = const [], this.availableUntil});
   final String id, username, name, headline, bio, areas, rateNote;
   final List<String> subjects, grades, languages;
   final bool online, inPerson, verified;
   final double? stars;
   final int reviews, color;
   final List<TutorReview> reviewList;
+  final DateTime? availableUntil;
+  /// The tutor said they are free to teach at this moment.
+  bool get availableNow => availableUntil != null && availableUntil!.isAfter(DateTime.now());
 
   String get initial => name.trim().isEmpty ? '?' : name.trim().substring(0, 1).toUpperCase();
 
@@ -1056,7 +1059,7 @@ class Tutor {
         id: '${j['user_id'] ?? ''}', username: '${j['username'] ?? ''}', name: '${j['full_name'] ?? ''}', headline: '${j['headline'] ?? ''}', bio: '${j['bio'] ?? ''}',
         subjects: _strings(j['subjects']), grades: _strings(j['grades']), languages: _strings(j['languages']), online: j['online'] != false, inPerson: j['in_person'] == true,
         areas: '${j['areas'] ?? ''}', rateNote: '${j['rate_note'] ?? ''}', verified: j['verified'] == true, stars: (j['stars'] as num?)?.toDouble(), reviews: (j['reviews'] as num?)?.toInt() ?? 0,
-        color: _hexColor(j['color']),
+        color: _hexColor(j['color']), availableUntil: DateTime.tryParse('${j['available_until'] ?? ''}')?.toLocal(),
         reviewList: [for (final r in (j['review_list'] as List? ?? const [])) TutorReview(stars: ((r as Map)['stars'] as num?)?.toInt() ?? 0, comment: '${r['comment'] ?? ''}', author: '${r['author'] ?? ''}', at: DateTime.tryParse('${r['created_at'] ?? ''}')?.toLocal())],
       );
 

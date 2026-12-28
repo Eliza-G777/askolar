@@ -8,8 +8,10 @@ import '../models.dart';
 import '../services.dart';
 import '../share.dart';
 import '../state.dart';
+import '../tutor_calls.dart';
 import 'parts.dart' show failText, toast;
 import 'sessions.dart';
+import 'tutor_calls.dart';
 
 /// Which source applies: the person's own when connected, labelled samples when not.
 TutorSource tutorSourceFor(TutorSource live, TutorSource demo) => AppConfig.live ? live : demo;
@@ -52,6 +54,8 @@ class _TutorsTabState extends State<TutorsTab> {
   List<Tutor> _all = const [];
   List<TutorRequest> _mine = const [], _kids = const [];
   TutorSession? _next;
+  /// Requests to all tutors; null until read, or when the database does not have them yet.
+  List<TutorCall>? _calls;
   bool _loading = true, _failed = false;
   String _subject = '', _mode = '', _asked = '';
   final _search = TextEditingController();
@@ -87,7 +91,7 @@ class _TutorsTabState extends State<TutorsTab> {
   Future<void> _load() async {
     final who = _s.user;
     _asked = who?.id ?? '';
-    setState(() { _loading = _all.isEmpty; _failed = false; _mine = const []; _kids = const []; _next = null; });
+    setState(() { _loading = _all.isEmpty; _failed = false; _mine = const []; _kids = const []; _next = null; _calls = null; });
     try {
       final all = await widget.source.directory();
       if (!mounted) return;
@@ -102,9 +106,10 @@ class _TutorsTabState extends State<TutorsTab> {
   Future<void> _loadRequests(Profile who) async {
     try {
       final mine = await widget.source.mine(who), kids = await widget.source.children(who);
+      final calls = await callsOf(() => widget.source.calls.mine(who));
       if (mounted && _s.user?.id == who.id) {
-        setState(() { _mine = mine; _kids = kids; });
-        if (who.role == 'parent') widget.onWaiting?.call(kids.where((r) => r.waitingParent).length);
+        setState(() { _mine = mine; _kids = kids; _calls = calls; });
+        if (who.role == 'parent') widget.onWaiting?.call(_waiting);
       }
     } catch (_) {
       // the list of tutors still shows; the requests page says what went wrong when opened
@@ -116,6 +121,13 @@ class _TutorsTabState extends State<TutorsTab> {
     } catch (_) {
       // no card for it
     }
+  }
+
+  /// A parent: everything that waits for their yes.
+  int get _waiting => _kids.where((r) => r.waitingParent).length + (_calls ?? const []).where((c) => !c.mine && c.waitingParent).length;
+
+  Future<void> _askAll() async {
+    if (await askAllTutors(context, _s, widget.source) && mounted) await _openRequests();
   }
 
   Future<void> _openRequests() async {
@@ -133,9 +145,10 @@ class _TutorsTabState extends State<TutorsTab> {
   @override
   Widget build(BuildContext context) {
     final s = _s, cs = Theme.of(context).colorScheme;
-    final waiting = _kids.where((r) => r.waitingParent).length;
+    final waiting = _waiting;
     final subjects = [for (final id in tutorSubjectIds) if (_all.any((t) => t.subjects.contains(id))) id];
-    final shown = _all.where((t) => t.matches(_search.text.trim(), _subject, _mode)).toList();
+    final shown = _all.where((t) => t.matches(_search.text.trim(), _subject, _mode)).toList()
+      ..sort((a, b) => (b.availableNow ? 1 : 0) - (a.availableNow ? 1 : 0));
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
@@ -173,7 +186,8 @@ class _TutorsTabState extends State<TutorsTab> {
                 onTap: _openRequests,
               ),
             ),
-          if (waiting > 0 || canAsk(s.user) && _next != null) const SizedBox(height: 8),
+          if (canAsk(s.user) && _calls != null) AskAllCard(state: s, open: _calls!.where((c) => c.mine && c.isOpen).length, onAsk: _askAll),
+          if (waiting > 0 || canAsk(s.user) && (_next != null || _calls != null)) const SizedBox(height: 8),
           TextField(
             key: const Key('tutor-search'),
             controller: _search,
@@ -261,7 +275,7 @@ class _TutorCard extends StatelessWidget {
               ]),
               if (t.headline.isNotEmpty) Text(t.headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
               const SizedBox(height: 6),
-              Wrap(spacing: 6, runSpacing: 4, children: [for (final id in t.subjects.take(3)) SmallChip(subjectLabel(state, id), color: cs.primary)]),
+              Wrap(spacing: 6, runSpacing: 4, children: [if (t.availableNow) SmallChip(state.t('caAvailable'), color: _green), for (final id in t.subjects.take(3)) SmallChip(subjectLabel(state, id), color: cs.primary)]),
               const SizedBox(height: 6),
               Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 _Stars(state, t),
@@ -561,6 +575,7 @@ class RequestsPage extends StatefulWidget {
 class _RequestsPageState extends State<RequestsPage> {
   List<TutorRequest> _mine = const [], _kids = const [];
   List<TutorSession> _sessions = const [];
+  List<TutorCall> _calls = const [];
   bool _loading = true, _failed = false;
   String _busy = '';
   AppState get _s => widget.state;
@@ -592,7 +607,9 @@ class _RequestsPageState extends State<RequestsPage> {
         try { reviewed = await widget.source.reviewed(who); } catch (_) {} // the button stays; the database refuses a second one
         if (!mounted) return;
       }
-      setState(() { _mine = mine; _kids = kids; _sessions = sessions; _reviewed = reviewed; _loading = false; });
+      final calls = await callsOf(() => widget.source.calls.mine(who)) ?? const <TutorCall>[];
+      if (!mounted) return;
+      setState(() { _mine = mine; _kids = kids; _calls = [for (final c in calls) if (c.shows) c]; _sessions = sessions; _reviewed = reviewed; _loading = false; });
     } catch (_) {
       if (mounted) setState(() { _failed = true; _loading = false; });
     }
@@ -630,6 +647,10 @@ class _RequestsPageState extends State<RequestsPage> {
       ),
     );
     if (sure == true) await _do(r.id, () => widget.source.cancel(r.id));
+  }
+
+  Future<void> _endCall(TutorCall c) async {
+    if (await sureToEnd(context, _s) && mounted) await _do(c.id, () => widget.source.calls.cancel(_s.user!, c.id));
   }
 
   Future<void> _cancelSession(TutorSession x) async {
@@ -685,6 +706,8 @@ class _RequestsPageState extends State<RequestsPage> {
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+                      for (final c in _calls) FamilyCallCard(state: s, call: c, busy: _busy == c.id, onAnswer: (yes) => _do(c.id, () => widget.source.calls.answerChild(s.user!, c.id, yes), done: s.t(yes ? 'caSentAll' : 'tuNotSent')),
+                          onEnd: () => _endCall(c), onAgain: () async { if (await askAllTutors(context, s, widget.source) && mounted) await _load(); }),
                       // what waits for a yes comes first; otherwise the sessions do
                       if (!_kids.any((r) => r.waitingParent)) ..._sessionPart(context),
                       if (_kids.isNotEmpty) ...[
@@ -694,7 +717,7 @@ class _RequestsPageState extends State<RequestsPage> {
                       ],
                       if (_kids.any((r) => r.waitingParent)) ..._sessionPart(context),
                       for (final r in _mine) _card(context, r),
-                      if (_mine.isEmpty && _kids.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuNothing'), textAlign: TextAlign.center))),
+                      if (_mine.isEmpty && _kids.isEmpty && _calls.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t('tuNothing'), textAlign: TextAlign.center))),
                     ]),
                   ),
       ),
@@ -970,6 +993,9 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
   final _notes = <String, TextEditingController>{};
   /// Null until read, or when the database has not had sessions added yet: nothing about them is then shown.
   List<TutorSession>? _sessions;
+  /// Requests any matching tutor may take, and whether this one is available now; the same goes for them.
+  List<TutorCall> _open = const [];
+  TutorNow? _now;
 
   @override
   AppState get app => widget.state;
@@ -977,8 +1003,38 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
   TutorSource get tutors => widget.source;
   @override
   void loaded() {
-    widget.onWaiting?.call(inbox.where((r) => r.status == 'requested').length);
+    _count();
     _loadSessions();
+    _loadCalls();
+  }
+
+  void _count() => widget.onWaiting?.call(inbox.where((r) => r.status == 'requested').length + _open.length);
+
+  Future<void> _loadCalls() async {
+    final who = app.user;
+    if (who == null) return;
+    final open = await callsOf(() => widget.source.calls.open(who));
+    final now = open == null ? null : await callsOf(() => widget.source.calls.available(who));
+    if (!mounted || app.user?.id != who.id) return;
+    setState(() { _open = open ?? const []; _now = now; });
+    _count();
+  }
+
+  Future<void> _call(String id, Future<void> Function(Profile who) run, {String? done, bool taken = false}) async {
+    final who = app.user, messenger = ScaffoldMessenger.of(context);
+    if (who == null) return;
+    setState(() => _busy = id);
+    try {
+      await run(who);
+      if (done != null) sayNow(messenger, done);
+      if (taken && mounted) setState(() => _show = 'accepted');
+    } catch (e) {
+      sayNow(messenger, e is ActionFailure ? e.message : app.t('tuLoadError'));
+    }
+    if (!mounted) return;
+    setState(() => _busy = '');
+    await loadInbox();
+    if (taken) widget.onSessions?.call();   // the conversations read again
   }
 
   Future<void> _loadSessions() async {
@@ -1056,22 +1112,29 @@ class _TutorInboxTabState extends State<TutorInboxTab> with _TutorInbox<TutorInb
       onRefresh: loadInbox,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
         if (widget.source.isDemo) Align(alignment: Alignment.centerLeft, child: SmallChip(s.t('sample'), color: _goldInk)),
+        if (_now case final now? when now.listed) AvailableSwitch(state: s, now: now, busy: _busy == 'now', onChanged: (on) => _call('now', (who) => widget.source.calls.setAvailable(who, on ? 3 : 0))),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 4, children: [
           for (final (id, label) in [('requested', s.t('tuNew')), ('accepted', s.t('tuActive')), ('closed', s.t('tuClosed'))])
             ChoiceChip(
               key: Key('inbox-$id'),
-              label: Text('$label · ${inbox.where((r) => inGroup(r, id)).length}'),
+              label: Text('$label · ${inbox.where((r) => inGroup(r, id)).length + (id == 'requested' ? _open.length : 0)}'),
               selected: _show == id,
               onSelected: (_) => setState(() => _show = id),
             ),
           if (widget.onCourses != null) ActionChip(key: const Key('own-courses'), avatar: const Icon(Icons.school_outlined, size: 18), label: Text(s.t('tcOwn')), onPressed: widget.onCourses),
         ]),
         const SizedBox(height: 10),
+        if (_show == 'requested' && !loading && !failed && _open.isNotEmpty) ...[
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s.t('caFirst'), style: tt.bodySmall)),
+          for (final c in _open) OpenCallCard(state: s, call: c, busy: _busy == c.id, onTake: () => _call(c.id, (who) => widget.source.calls.take(who, c.id), done: s.t('caTaken'), taken: true)),
+        ],
         if (loading)
           const Loading()
         else if (failed)
           LoadError(text: s.t('tuLoadError'), again: s.t('retry'), onRetry: loadInbox)
+        else if (shown.isEmpty && _show == 'requested' && _open.isNotEmpty)
+          const SizedBox.shrink()
         else if (shown.isEmpty)
           Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(s.t(_show == 'requested' ? 'tuNoNew' : _show == 'accepted' ? 'tuNoActive' : 'tuNoClosed'), textAlign: TextAlign.center, style: tt.bodyLarge)))
         else

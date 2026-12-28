@@ -15,6 +15,7 @@ import 'models.dart';
 import 'offline.dart' show fromServer;
 import 'refusals.dart';
 import 'rules.dart';
+import 'tutor_calls.dart';
 
 /// "name" becomes name@LOGIN_DOMAIN, the same rule as the website. A full address is kept as typed.
 String emailFor(String username, String domain) {
@@ -2266,6 +2267,8 @@ class DemoDiary implements Diary {
 /// a child's request waits for a parent there, not only on these screens.
 abstract class TutorSource {
   bool get isDemo;
+  /// Requests to every matching tutor at once, and being available now.
+  CallDesk get calls;
   Future<List<Tutor>> directory();
   Future<Tutor?> page(String username);
   Future<String> familyRules();
@@ -2303,6 +2306,8 @@ abstract class TutorSource {
 }
 
 class LiveTutors implements TutorSource {
+  @override
+  final CallDesk calls = LiveCalls();
   SupabaseClient get _c => Supabase.instance.client;
   @override
   bool get isDemo => false;
@@ -2459,6 +2464,15 @@ class DemoTutors implements TutorSource {
   }
   final DateTime _now;
   final DateTime Function() _clock;
+  @override
+  late final CallDesk calls = DemoCalls(onTaken: (who, c) async {
+    final all = await incoming(who);
+    _inbox = [
+      TutorRequest(id: 'demo-in-${c.id}', tutorId: who.id, requesterId: 'k3', requesterName: 'Yonas G.', requesterRole: 'student', subject: c.subject, mode: c.mode, status: 'accepted', learnerName: 'Yonas', learnerGrade: c.grade,
+          times: c.times, message: c.message, createdAt: _clock()),
+      ...all,
+    ];
+  });
   /// Only the time, length, fee and state: what each side sees is filled in when it is read.
   late List<TutorSession> _sessions;
   late List<TutorRequest> _requests;

@@ -54,102 +54,72 @@ class HomeTab extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           NextUpCard(state: state, open: open),
-          // a parent's portal is their children's school place
-          if (u?.role == 'parent' || schoolOf(u).isNotEmpty) _Door(key: const Key('home-portal'), icon: Icons.account_balance, title: state.t('soPortal'), body: state.t('soPortalDesc'), onTap: () => open('#my/school', state.t('soPortal'))),
-          _Door(icon: Icons.science, title: state.t('openLabs'), body: state.t('labsDesc'), onTap: () => go('labs')),
-          switch (u?.role) {
-            'parent' => _Door(icon: Icons.family_restroom, title: state.t('openFamily'), body: state.t('familyDesc'), onTap: () => go('family')),
-            'tutor' => _Door(icon: Icons.inbox, title: state.t('openTutoring'), body: state.t('tutoringDesc'), onTap: () => go('requests')),
-            // a school admin's work is the portal, just above
-            'teacher' || 'educator' when u!.schoolAdmin && schoolOf(u).isNotEmpty => const SizedBox.shrink(),
-            'teacher' || 'educator' when u!.schoolAdmin => _Door(icon: Icons.account_balance, title: state.t('openSchoolWork'), body: state.t('schoolWorkDesc'), onTap: () => go('people')),
-            'teacher' || 'educator' => _Door(icon: Icons.fact_check, title: state.t('openTeach'), body: state.t('teachDesc'), onTap: () => go('classes')),
-            _ => _Door(icon: Icons.school, title: state.t('openLearn'), body: state.t('learnDesc'), onTap: () => go('learn')),
-          },
-          _Pair(
-            left: _Tile(icon: Icons.person_search, title: state.t('tutors'), body: state.t('tutorsDesc'), onTap: () => open('#my/tutors', state.t('tutors'))),
-            right: _Tile(icon: Icons.emoji_events, title: state.t('compete'), body: state.t('competeDesc'), onTap: openCompete),
-          ),
-          _Pair(
-            left: _Tile(icon: Icons.account_balance, title: state.t('schools'), body: state.t('schoolsDesc'), onTap: () => open('#schools', state.t('schools'))),
-            right: _Tile(icon: Icons.explore, title: state.t('explore'), body: state.t('exploreDesc'), onTap: () => open('#my/community', state.t('explore'))),
-          ),
-          if (aiRoles.contains(u?.role)) _Door(key: const Key('home-ai'), icon: Icons.auto_awesome, title: state.t('aiTitle'), body: state.t('aiText'), onTap: () => open('#ai', state.t('aiTitle'))),
-          _Door(icon: Icons.menu_book, title: state.t('openBooks'), body: state.t('booksDesc'), onTap: () => go('books')),
+          // every place at once, without scrolling: a picture and a name
+          _Places([
+            switch (u?.role) {
+              'parent' => _Place(icon: Icons.family_restroom, title: state.t('openFamily'), onTap: () => go('family')),
+              'tutor' => _Place(icon: Icons.inbox, title: state.t('openTutoring'), onTap: () => go('requests')),
+              // a school admin's work is the portal, next to this
+              'teacher' || 'educator' when u!.schoolAdmin && schoolOf(u).isNotEmpty => null,
+              'teacher' || 'educator' when u!.schoolAdmin => _Place(icon: Icons.account_balance, title: state.t('openSchoolWork'), onTap: () => go('people')),
+              'teacher' || 'educator' => _Place(icon: Icons.fact_check, title: state.t('openTeach'), onTap: () => go('classes')),
+              _ => _Place(icon: Icons.school, title: state.t('openLearn'), onTap: () => go('learn')),
+            },
+            // a parent's portal is their children's school place
+            if (u?.role == 'parent' || schoolOf(u).isNotEmpty) _Place(key: const Key('home-portal'), icon: Icons.account_balance, title: state.t('soPortal'), onTap: () => open('#my/school', state.t('soPortal'))),
+            _Place(icon: Icons.science, title: state.t('openLabs'), onTap: () => go('labs')),
+            _Place(icon: Icons.menu_book, title: state.t('openBooks'), onTap: () => go('books')),
+            _Place(icon: Icons.person_search, title: state.t('tutors'), onTap: () => open('#my/tutors', state.t('tutors'))),
+            _Place(icon: Icons.emoji_events, title: state.t('compete'), onTap: openCompete),
+            _Place(icon: Icons.holiday_village_outlined, title: state.t('schools'), onTap: () => open('#schools', state.t('schools'))),
+            _Place(icon: Icons.explore, title: state.t('explore'), onTap: () => open('#my/community', state.t('explore'))),
+            if (aiRoles.contains(u?.role)) _Place(key: const Key('home-ai'), icon: Icons.auto_awesome, title: state.t('aiTitle'), onTap: () => open('#ai', state.t('aiTitle'))),
+          ].nonNulls.toList()),
         ]);
       },
     );
   }
 }
 
-/// A main place as one row: its icon tile, its name and a short line about it (the "Next up" rows above keep the chevron).
-class _Door extends StatelessWidget {
-  const _Door({super.key, required this.icon, required this.title, required this.body, required this.onTap});
-  final IconData icon;
-  final String title, body;
-  final VoidCallback onTap;
+/// The places, three in a row; two when the phone's letters are large, more on a tablet.
+class _Places extends StatelessWidget {
+  const _Places(this.places);
+  final List<_Place> places;
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-          child: Row(children: [
-            IconTile(icon, size: 56),
-            const SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-              const SizedBox(height: 3),
-              Text(body, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.35, color: cs.onSurfaceVariant)),
-            ])),
-            const SizedBox(width: 4),
-            Icon(Icons.arrow_forward, size: 20, color: cs.onSurfaceVariant),
-          ]),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final big = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.35;
+        final n = big ? 2 : box.maxWidth > 640 ? 5 : 3;
+        return Column(children: [
+          for (var i = 0; i < places.length; i += n)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (var k = i; k < i + n; k++) ...[if (k > i) const SizedBox(width: 10), Expanded(child: k < places.length ? places[k] : const SizedBox.shrink())],
+              ])),
+            ),
+        ]);
+      });
 }
 
-/// Two small tiles side by side, of equal height.
-class _Pair extends StatelessWidget {
-  const _Pair({required this.left, required this.right});
-  final Widget left, right;
+class _Place extends StatelessWidget {
+  const _Place({super.key, required this.icon, required this.title, required this.onTap});
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: left), const SizedBox(width: 12), Expanded(child: right)])),
+  Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 14, 6, 10),
+            child: Column(children: [
+              IconTile(icon, size: 48),
+              const SizedBox(height: 8),
+              Text(title, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5, height: 1.25)),
+            ]),
+          ),
+        ),
       );
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.title, required this.body, required this.onTap});
-  final IconData icon;
-  final String title, body;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            IconTile(icon, size: 56),
-            const SizedBox(height: 12),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-            const SizedBox(height: 3),
-            Text(body, maxLines: 3, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.35, color: cs.onSurfaceVariant)),
-          ]),
-        ),
-      ),
-    );
-  }
 }

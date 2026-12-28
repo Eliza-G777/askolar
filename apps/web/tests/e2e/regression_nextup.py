@@ -72,7 +72,7 @@ async def main():
         await ctx.close()
         ctx, pg = await login('demo.tutor'); await home(pg, '#my/tutors')
         t = await pg.evaluate("(document.querySelector('.nextup')||{}).innerText || ''")
-        ok('new request' in t and await pg.locator('.nexta').count() == 0, 'the tutor sees new requests, and the older Next box gives way: ' + t.replace('\n', ' | ')[:60])
+        ok('new request' in t and await pg.locator('.nexta:not(.tavail)').count() == 0, 'the tutor sees new requests, and the older Next box gives way: ' + t.replace('\n', ' | ')[:60])
         await ctx.close()
         ctx, pg = await login('demo.tigist'); await home(pg, '#my/family')
         ok(await pg.locator('.nextup').count() == 0, 'a parent with no absence today has no card')
