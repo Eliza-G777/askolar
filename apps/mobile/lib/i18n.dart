@@ -1,4 +1,5 @@
 import 'words_calls.dart';
+import 'words_pay.dart';
 import 'words_desk.dart';
 import 'words_pages.dart';
 
@@ -1759,6 +1760,7 @@ const Map<String, Map<Lang, String>> _t = {
   'reDeleted': {Lang.en: 'Deleted', Lang.am: 'ተሰርዟል', Lang.om: 'Haqameera'},
   'reDemo': {Lang.en: 'In the sample version there is no real video.', Lang.am: 'በናሙና ስሪቱ እውነተኛ ቪዲዮ የለም።', Lang.om: 'Fakkeenya kana keessatti viidiyoon dhugaa hin jiru.'},
   ...callWords,
+  ...payWords,
   ...deskWords,
   ...pageWords,
 };

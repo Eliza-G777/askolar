@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import '../models.dart';
+import '../pay_ways.dart';
 import '../services.dart';
 import '../state.dart';
+import 'parts.dart' show failText, toast;
+import 'pay_ways.dart';
 
 // Tutoring sessions: the card both sides see, the question before cancelling, and the tutor's form for setting one.
 
@@ -95,7 +98,8 @@ class SessionCard extends StatelessWidget {
       note = SmallChip(s.t('seReturned'), color: _gold);
     } else if (x.waitingForTutor) {
       if (x.asTutor) {
-        note = line('seSaysPaid', _gold);
+        final how = [if (x.payWay.isNotEmpty) payWayName(s, x.payWay), x.payRef].where((v) => v.isNotEmpty).join(' · ');
+        note = how.isEmpty ? line('seSaysPaid', _gold) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [line('seSaysPaid', _gold), Text(how, style: tt.bodySmall)]);
         if (onMoney != null) buttons = [button('received', 'seReceived', main: true), button('missing', 'seNotReceived')];
       } else {
         note = SmallChip(s.t('sePayWaiting'), color: _gold);
@@ -107,7 +111,7 @@ class SessionCard extends StatelessWidget {
       } else {
         if (x.payStatus == 'failed') note = line('sePayMissing', _clay);
         if (x.payStatus == 'pending') note = line('sePayUnfinished', _gold);
-        if (onMoney != null) buttons = [button('paid', 'seIPaid', main: true)];
+        if (onMoney != null) buttons = [button('paid', 'pwPayTutor', main: true)];
         if (x.online && onPayOnline != null) buttons.add(TextButton(key: Key('online-${x.id}'), onPressed: busy ? null : onPayOnline, child: Text(s.t('sePayOnline'))));
       }
     }
@@ -150,7 +154,24 @@ Future<bool> _askMoney(BuildContext context, String question, String yes, String
     true;
 
 /// "I paid", "received", "not received" or "I gave it back" on a session's fee. False when nothing was changed.
-Future<bool> settleSession(BuildContext context, AppState s, TutorSource source, Profile who, TutorSession x, String action, {void Function(bool)? busy}) async {
+Future<bool> settleSession(BuildContext context, AppState s, TutorSource source, Profile who, TutorSession x, String action, {void Function(bool)? busy, PayDesk? desk}) async {
+  if (action == 'paid') {
+    final d = desk ?? payDesk();
+    List<PayWay> ways;
+    busy?.call(true);
+    try { ways = await d.toPay(who, session: x.id); } catch (e) { busy?.call(false); if (context.mounted) toast(context, failText(s, e)); return false; }
+    busy?.call(false);
+    if (!context.mounted) return false;
+    if (ways.isNotEmpty) {
+      final told = await showPaySheet(context, s, amount: x.fee, to: x.withName, ways: ways, send: (way, ref) async {
+        await d.sayPaid(session: x.id, way: way, ref: ref);
+        if (d.isDemo) await source.paySession(who, x.id);   // the sample sessions keep their own list
+      });
+      if (told && context.mounted) sayNow(ScaffoldMessenger.of(context), s.t('sePayTold'));
+      return told;
+    }
+  }
+  if (!context.mounted) return false;
   if (action == 'paid' && !await _askMoney(context, s.t('seIPaidAsk').replaceFirst('{fee}', x.fee).replaceFirst('{name}', x.withName), s.t('seYesPaid'), s.t('seNotYet'))) return false;
   if (!context.mounted) return false;
   if (action == 'gaveback' && !await _askMoney(context, s.t('seGaveBackAsk').replaceFirst('{fee}', x.fee), s.t('seGaveBack'), s.t('seNotYet'))) return false;

@@ -952,20 +952,23 @@ void main() {
     expect(find.text('Yared A. · Not paid yet'), findsOneWidget);
     await t.tap(find.text('Demo: Python from zero'));
     await t.pumpAndSettle();
-    expect(find.text('Pay the tutor this way'), findsOneWidget);
-    expect(find.textContaining('Telebirr'), findsOneWidget);
+    expect(find.text('1. Send the money'), findsOneWidget);
+    expect(find.text('Telebirr'), findsOneWidget);
+    expect(find.textContaining('0900000000'), findsOneWidget);
     expect(find.byKey(const Key('fee-cancel')), findsNothing);
-    await tapVisible(t, find.byKey(const Key('fee-paid')));
-    expect(find.text('Did you pay ETB 500 for Demo: Python from zero? The tutor will be asked to confirm.'), findsOneWidget);
-    await t.tap(find.byKey(const Key('fee-yes')));
-    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('pw-ref')));
+    await t.enterText(find.byKey(const Key('pw-ref')), '<b>');
+    await tapVisible(t, find.byKey(const Key('pw-paid')));
+    expect(find.text('Check the payment number. It has only letters and digits.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('pw-ref')), 'ckr8 a1b2c3');
+    await tapVisible(t, find.byKey(const Key('pw-paid')));
     expect(find.text('The tutor has been told.'), findsOneWidget);
     expect(find.text('Yared A. · Waiting for the tutor to confirm'), findsOneWidget);
 
     // open it again: no second "I paid", and the payment can be cancelled
     await t.tap(find.text('Demo: Python from zero'));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('fee-paid')), findsNothing);
+    expect(find.byKey(const Key('pw-paid')), findsNothing);
     await tapVisible(t, find.byKey(const Key('fee-cancel')));
     expect(find.text('Yared A. · Not paid yet'), findsOneWidget);
   });
@@ -2917,13 +2920,15 @@ void main() {
       await scrollTo(t, RequestsPage, find.byKey(const Key('paid-demo-se-0')));
       expect(find.byKey(const Key('online-demo-se-0'), skipOffstage: false), findsNothing);   // online checkout is off
       await tapVisible(t, find.byKey(const Key('paid-demo-se-0')));
-      expect(find.text('Did you pay ETB 200 to Dawit Tesfaye? The tutor will be asked to confirm.'), findsOneWidget);
-      await t.tap(find.text('Not yet'));
+      expect(find.text('1. Send the money'), findsOneWidget);
+      expect(find.text('ETB 200').hitTestable(), findsOneWidget);
+      await t.tapAt(const Offset(10, 10));   // put the sheet away: nothing is said
       await t.pumpAndSettle();
       expect(find.byKey(const Key('paid-demo-se-0'), skipOffstage: false), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('paid-demo-se-0')));
-      await t.tap(find.byKey(const Key('sure-yes')));
-      await t.pumpAndSettle();
+      await tapVisible(t, find.byKey(const Key('pw-cash')));
+      expect(find.byKey(const Key('pw-ref')), findsNothing);   // cash has no payment number
+      await tapVisible(t, find.byKey(const Key('pw-paid')));
       expect(find.text('The tutor has been told.'), findsOneWidget);
       expect(find.text('Waiting for the tutor to confirm', skipOffstage: false), findsOneWidget);
       expect(find.byKey(const Key('paid-demo-se-0'), skipOffstage: false), findsNothing);

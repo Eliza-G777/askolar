@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart' show tutorSubjectIds;
+import '../pay_ways.dart';
 import '../services.dart';
 import '../state.dart';
 import '../tutor_courses.dart';
@@ -10,7 +11,8 @@ import 'tutors.dart' show subjectLabel;
 /// A tutor's course from YouTube videos: name it, paste the links, put the lessons in order, save.
 /// Closes with the sentence to show, or with nothing when it was left.
 class CourseMakerPage extends StatefulWidget {
-  const CourseMakerPage({super.key, required this.state, required this.market});
+  const CourseMakerPage({super.key, required this.state, required this.market, this.desk});
+  final PayDesk? desk;
   final AppState state;
   final CourseMarket market;
   @override
@@ -23,12 +25,15 @@ class _CourseMakerPageState extends State<CourseMakerPage> {
   final _names = <String, TextEditingController>{};
   bool _reading = false, _saving = false, _mayPublish = false, _left = false;
   String _note = '', _error = '';
+  /// Ways to be paid saved once count for every course; then nothing has to be written here.
+  bool _hasWays = false;
   AppState get _s => widget.state;
 
   @override
   void initState() {
     super.initState();
     widget.market.canPublish().then((v) { if (mounted) setState(() => _mayPublish = v); }).catchError((_) {});
+    (widget.desk ?? payDesk()).mine().then((l) { if (mounted) setState(() => _hasWays = (l ?? const []).isNotEmpty); }).catchError((_) {});
   }
 
   @override
@@ -98,7 +103,7 @@ class _CourseMakerPageState extends State<CourseMakerPage> {
     for (final l in _c.lessons) { l.title = _names[l.id]!.text; }
     final bare = _c.lessons.indexWhere((l) => l.title.trim().isEmpty);
     final price = int.tryParse(_price.text.trim()) ?? 0, open = _c.publish && _mayPublish;
-    final wrong = open && price > 0 && _how.text.trim().isEmpty ? _s.t('caNeedHow') : _title.text.trim().isEmpty ? _s.t('cmNeedName') : _c.lessons.isEmpty ? _s.t('cmNeedLesson') : bare >= 0 ? _s.t('cmNeedTitle').replaceFirst('{n}', '${bare + 1}') : '';
+    final wrong = open && price > 0 && !_hasWays && _how.text.trim().isEmpty ? _s.t('caNeedHow') : _title.text.trim().isEmpty ? _s.t('cmNeedName') : _c.lessons.isEmpty ? _s.t('cmNeedLesson') : bare >= 0 ? _s.t('cmNeedTitle').replaceFirst('{n}', '${bare + 1}') : '';
     if (wrong.isNotEmpty) { setState(() => _error = wrong); return; }
     _c..title = _title.text..grade = _grade.text..description = _about.text..publish = open..price = open ? price : 0..howToPay = _how.text;
     setState(() { _saving = true; _error = ''; });
@@ -181,8 +186,8 @@ class _CourseMakerPageState extends State<CourseMakerPage> {
           if (_mayPublish && _c.publish) ...[
             gap,
             TextField(key: const Key('cm-price'), controller: _price, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)], decoration: InputDecoration(labelText: _s.t('caCourseprice'))),
-            gap,
-            TextField(key: const Key('cm-how'), controller: _how, maxLength: 500, minLines: 1, maxLines: 3, decoration: InputDecoration(labelText: _s.t('caHow'), hintText: _s.t('caHowHint'), counterText: '')),
+            if (!_hasWays) gap,
+            if (!_hasWays) TextField(key: const Key('cm-how'), controller: _how, maxLength: 500, minLines: 1, maxLines: 3, decoration: InputDecoration(labelText: _s.t('caHow'), hintText: _s.t('caHowHint'), counterText: '')),
             SwitchListTile(key: const Key('cm-instant'), contentPadding: EdgeInsets.zero, title: Text(_s.t('caInstant')), value: _c.instant, onChanged: busy ? null : (v) => setState(() => _c.instant = v)),
           ],
           if (_error.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Semantics(liveRegion: true, child: Text(_error, key: const Key('cm-error'), style: TextStyle(color: cs.error)))),

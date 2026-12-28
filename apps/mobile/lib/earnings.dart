@@ -38,7 +38,9 @@ class Earnings {
   List<ReceivedFee> get openFees => [for (final f in _course) if (f.waiting) f];
   int get waiting => openSessions.length + openFees.length;
 
-  List<TutorSession> get doneSessions => [for (final x in _fees.reversed) if (!x.waitingForTutor && !x.toReturn && (x.paid || x.payStatus == 'refunded' || x.status == 'done')) x].take(20).toList();
+  List<TutorSession> get paidSessions => [for (final x in _fees) if (!x.toReturn && (x.paid || x.payStatus == 'refunded')) x];
+  /// Sessions that happened, with no payment said or received yet.
+  int get unpaidMinor => _fees.where((x) => x.status == 'done' && !x.paid && !x.waitingForTutor && x.payStatus != 'refunded').fold(0, (n, x) => n + x.feeMinor);
   List<ReceivedFee> get doneFees => [for (final f in _course) if (f.status == 'paid' || f.status == 'refunded') f];
 
   int get receivedMinor =>

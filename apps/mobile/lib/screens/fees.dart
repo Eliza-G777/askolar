@@ -3,14 +3,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand.dart';
 import '../models.dart';
+import '../pay_ways.dart';
 import '../services.dart';
 import '../state.dart';
+import 'pay_ways.dart';
 
 /// "Fees to pay": the tutor course fees the person still owes. Nothing is shown when there are none, or when they cannot be read.
 class FeesPanel extends StatefulWidget {
-  const FeesPanel({super.key, required this.state, required this.source, this.openSite});
+  const FeesPanel({super.key, required this.state, required this.source, this.openSite, this.desk});
   final AppState state;
   final FeeSource source;
+  /// Where the fee is sent; the app's own unless a test gives another.
+  final PayDesk? desk;
   /// Opens a website page inside the app (online checkout stays there).
   final void Function(String route, String title)? openSite;
   @override
@@ -42,7 +46,7 @@ class _FeesPanelState extends State<FeesPanel> {
       isScrollControlled: true,
       showDragHandle: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .9),
-      builder: (_) => _FeeSheet(state: s, source: widget.source, fee: f, openSite: widget.openSite),
+      builder: (_) => _FeeSheet(state: s, source: widget.source, fee: f, who: _who, desk: widget.desk ?? payDesk(), openSite: widget.openSite),
     );
     if (changed == true) _reload();
   }
@@ -84,7 +88,9 @@ class _FeesPanelState extends State<FeesPanel> {
 
 /// One fee: how to pay the tutor, saying it was paid, and taking that back.
 class _FeeSheet extends StatefulWidget {
-  const _FeeSheet({required this.state, required this.source, required this.fee, this.openSite});
+  const _FeeSheet({required this.state, required this.source, required this.fee, required this.who, required this.desk, this.openSite});
+  final Profile who;
+  final PayDesk desk;
   final AppState state;
   final FeeSource source;
   final CourseFee fee;
@@ -96,8 +102,27 @@ class _FeeSheet extends StatefulWidget {
 class _FeeSheetState extends State<_FeeSheet> {
   bool _busy = false;
   String _error = '';
+  /// Where to send it (Telebirr, a bank); null while it is being asked.
+  List<PayWay>? _ways;
   AppState get s => widget.state;
   CourseFee get f => widget.fee;
+
+  @override
+  void initState() {
+    super.initState();
+    if (f.manualWaiting && f.claimed) { _ways = const []; return; }
+    // without an answer the tutor's own words are still shown
+    widget.desk.toPay(widget.who, course: f.courseId, student: f.mine ? null : f.studentId).then((l) => l, onError: (_) => const <PayWay>[]).then((l) { if (mounted) setState(() => _ways = l); });
+  }
+
+  Future<void> _say(String way, String ref) async {
+    final messenger = ScaffoldMessenger.of(context), nav = Navigator.of(context);
+    await widget.desk.sayPaid(course: f.courseId, student: f.mine ? null : f.studentId, way: way, ref: ref);
+    if (widget.desk.isDemo) await widget.source.paidTutor(f);   // the sample fees keep their own list
+    if (!mounted) return;
+    nav.pop(true);
+    messenger..removeCurrentSnackBar()..showSnackBar(SnackBar(content: Text(s.t('sePayTold'))));
+  }
 
   Future<void> _run(Future<void> Function() action, String said) async {
     setState(() { _busy = true; _error = ''; });
@@ -129,7 +154,7 @@ class _FeeSheetState extends State<_FeeSheet> {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme, cs = Theme.of(context).colorScheme;
-    final waiting = f.manualWaiting && f.claimed;
+    final waiting = f.manualWaiting && f.claimed, ways = _ways ?? const <PayWay>[], asked = _ways != null;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -141,15 +166,19 @@ class _FeeSheetState extends State<_FeeSheet> {
         if (f.payStatus == 'failed') Text(s.t('sePayMissing'), style: tt.bodyMedium?.copyWith(color: cs.error)),
         if (f.payStatus == 'pending' && f.payProvider != 'manual') Text(s.t('sePayUnfinished'), style: tt.bodyMedium),
         const SizedBox(height: 8),
-        if (f.howToPay.isNotEmpty)
+        if (!asked)
+          const Loading(rows: 2)
+        else if (ways.isNotEmpty)
+          PayForm(state: s, ways: ways, how: f.howToPay, send: _say)
+        else if (f.howToPay.isNotEmpty)
           InfoBox(title: s.t('feeHowTo'), icon: Icons.payments_outlined, child: SelectableText(f.howToPay))
         else
           Text(s.t('feeNoHow'), style: tt.bodyMedium),
         const SizedBox(height: 8),
-        Text(s.t('sePayNote'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        if (ways.isEmpty) Text(s.t('sePayNote'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
         if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: tt.bodyMedium?.copyWith(color: cs.error))),
         const SizedBox(height: 14),
-        if (!waiting && f.howToPay.isNotEmpty)
+        if (!waiting && asked && ways.isEmpty && f.howToPay.isNotEmpty)
           FilledButton(key: const Key('fee-paid'), onPressed: _busy ? null : _paid, child: Text(s.t('seIPaid'))),
         if (!waiting && f.online && widget.openSite != null)
           Padding(

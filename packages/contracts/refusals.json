@@ -81,6 +81,17 @@
     "You can take requests once the Askolar team lists your tutor profile": { "am": "የአስኮላር ቡድን የአስጠኚ መግለጫዎን ሲያወጣ ጥያቄዎችን መቀበል ይችላሉ", "om": "Gareen Askolar yeroo ibsa barsiisummaa kee baasu gaaffii fudhachuu dandeessa" },
     "Check the price": { "am": "ዋጋውን ያረጋግጡ", "om": "Gatii mirkaneessi" },
     "Request not found": { "am": "ጥያቄው አልተገኘም", "om": "Gaaffiin hin argamne" },
-    "That request was already answered": { "am": "ለዚህ ጥያቄ ቀድሞ መልስ ተሰጥቷል", "om": "Gaaffiin kun duraan deebi’eera" }
+    "That request was already answered": { "am": "ለዚህ ጥያቄ ቀድሞ መልስ ተሰጥቷል", "om": "Gaaffiin kun duraan deebi’eera" },
+    "Only a tutor can set how families pay them": { "am": "ቤተሰቦች የሚከፍሉበትን መንገድ ማስገባት የሚችለው አስጠኚ ብቻ ነው", "om": "Akkaataa kaffaltii kan galchuu danda’u barsiisaa qofa" },
+    "Choose how families pay you": { "am": "ቤተሰቦች የሚከፍሉበትን መንገድ ይምረጡ", "om": "Akkaataa maatiin siif kaffalan filadhu" },
+    "Write the name of the bank": { "am": "የባንኩን ስም ይጻፉ", "om": "Maqaa baankii barreessi" },
+    "Write the name on the account": { "am": "በሒሳቡ ላይ ያለውን ስም ይጻፉ", "om": "Maqaa herrega irra jiru barreessi" },
+    "Check the phone number. It looks like 09 or 07 and eight more digits.": { "am": "የስልክ ቁጥሩን ያረጋግጡ። በ09 ወይም 07 ጀምሮ ስምንት ተጨማሪ አሃዞች አሉት።", "om": "Lakkoofsa bilbilaa mirkaneessi. 09 yookaan 07 jalqabee dijiitii saddeet dabalata qaba." },
+    "Check the account number. Write its digits only.": { "am": "የሒሳብ ቁጥሩን ያረጋግጡ። አሃዞቹን ብቻ ይጻፉ።", "om": "Lakkoofsa herregaa mirkaneessi. Dijiitii isaa qofa barreessi." },
+    "You already added this one": { "am": "ይህን ቀድመው አስገብተዋል", "om": "Kana duraan galchiteetta" },
+    "You can keep up to 6 ways. Remove one first.": { "am": "እስከ 6 መንገዶች መያዝ ይችላሉ። መጀመሪያ አንዱን ያስወግዱ።", "om": "Hanga karaa 6 qabachuu dandeessa. Dura tokko haqi." },
+    "This way to pay was not found": { "am": "ይህ የመክፈያ መንገድ አልተገኘም", "om": "Karaan kaffaltii kun hin argamne" },
+    "Check the payment number. It has only letters and digits.": { "am": "የክፍያ ቁጥሩን ያረጋግጡ። ፊደላትና አሃዞች ብቻ አሉት።", "om": "Lakkoofsa kaffaltii mirkaneessi. Qubee fi dijiitii qofa qaba." },
+    "The tutor changed how to pay. Open this page again.": { "am": "አስጠኚው የመክፈያ መንገዱን ቀይረዋል። ይህን ገጽ እንደገና ይክፈቱ።", "om": "Barsiisaan akkaataa kaffaltii jijjiireera. Fuula kana irra deebi’ii bani." }
   }
 }
