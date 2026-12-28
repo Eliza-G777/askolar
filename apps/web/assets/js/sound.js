@@ -24,6 +24,8 @@ const SOUNDS = {
 STEM.sound = {
   get on() { return on; },
   set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.textContent = on ? '🔊' : '🔈'; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
+  // one short piece of a note that goes on: a buzzer calls it again and again
+  beep(f) { const now = performance.now(); if (!on || now - (last.beep || 0) < 85) return; last.beep = now; try { tone(f, f, .11, 'square', .035); } catch (e) {} },
   // play a named sound; the same sound is not repeated more often than every `gap` ms
   play(name, gap = 60) { if (!on || !SOUNDS[name]) return; const now = performance.now(); if (now - (last[name] || 0) < gap) return; last[name] = now; try { SOUNDS[name](); } catch (e) {} }
 };
