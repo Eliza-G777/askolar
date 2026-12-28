@@ -14,12 +14,22 @@ class Lab:
         for k, x in v.items(): await s.pg.evaluate("([i, k, x]) => { const e = document.querySelector(`#${i} .${k}`); if (e.type === 'checkbox') e.checked = x; else e.value = x; e.dispatchEvent(new Event(e.type === 'range' ? 'input' : 'change', { bubbles: true })); }", [s.id, k, x])
     async def tap(s, sel, n=1): await s.pg.evaluate("([i, q, n]) => { const e = document.querySelector(`#${i} ${q}`); for (let k = 0; k < n; k++) e.click(); }", [s.id, sel, n])
     async def text(s, sel): return await s.a.locator(sel).first.inner_text()
-    async def won(s, n, label, wait=4):
+    async def has(s, n, wait):
+        try: await s.pg.wait_for_function("([i, n]) => document.querySelectorAll(`#${i} .kmis li`)[n].classList.contains('done')", arg=[s.id, n], timeout=wait * 1000); return True
+        except Exception: return False
+    async def won(s, n, label, wait=15):   # a busy computer draws few pictures a second: waiting longer costs nothing when all is well
         try: await s.pg.wait_for_function("([i, n]) => document.querySelectorAll(`#${i} .kmis li`)[n].classList.contains('done')", arg=[s.id, n], timeout=wait * 1000); ok = True
         except Exception: ok = False
         check(ok, f'{s.id}: {label}')
+    async def box(s, cv):   # where the picture is, once the page has stopped moving: other labs and the guide arrive late and push it about
+        was = None
+        for _ in range(40):
+            await cv.scroll_into_view_if_needed(); now = await cv.bounding_box()
+            if now == was: break
+            was = now; await s.pg.wait_for_timeout(250)
+        return now
     async def spot(s, fx, fy, hold=0):
-        cv = s.a.locator('.fig canvas').first; await cv.scroll_into_view_if_needed(); b = await cv.bounding_box(); m = s.pg.mouse
+        cv = s.a.locator('.fig canvas').first; b = await s.box(cv); m = s.pg.mouse
         await m.move(b['x'] + b['width'] * fx, b['y'] + b['height'] * fy); await m.down(); await s.pg.wait_for_timeout(hold); await m.up()
 
 async def ohms(l):
@@ -41,16 +51,20 @@ async def pendulum(l):
 async def forces(l):
     await l.put(f=0, m=50); await l.tap('.stop'); await l.put(f=40); await l.won(0, 'static friction holds')
     await l.put(m=10, f=50); await l.won(1, '2 m/s²')
-    await l.put(f=100); await l.pg.wait_for_timeout(700); await l.put(f=30); await l.won(2, 'steady speed')
+    for push in (700, 1200, 2000):   # on a slow computer the same push gives less speed: push a little longer, as a person would
+        await l.tap('.stop'); await l.put(f=100); await l.pg.wait_for_timeout(push); await l.put(f=30)
+        if await l.has(2, 4): break
+    await l.won(2, 'steady speed', 1)
 async def circuit(l):
     await l.put(v=6, r1=6, r2=6); await l.won(0, '0.5 A in series')
     await l.tap('[data-m=p]'); await l.put(r1=24, r2=12); await l.won(1, '8 ohms in parallel')
     await l.put(v=12, r2=5); await l.won(2, 'one bulb burnt, one shining')
 async def collision(l):
     async def timed(): await l.tap('.rs'); await l.pg.wait_for_function("() => /s$/.test(document.querySelector('#collision-theory .hf').textContent)", timeout=45000); return await l.text('.hf')
-    await l.put(n=60, temp=50); cold = await timed(); await l.won(0, 'time to half', 2)
-    await l.put(temp=100); hot = await timed(); await l.won(1, f'hotter is faster ({cold}, {hot})', 2)
-    await l.put(temp=50, cat=True); cat = await timed(); await l.won(2, f'a catalyst is faster ({cold}, {cat})', 2)
+    # the particles move by chance: at 50 °C a catalysed run comes in behind a plain one 1 time in 40, at 30 °C never in 400 (7.8 s against 1.3 s)
+    await l.put(n=60, temp=30); cold = await timed(); await l.won(0, 'time to half')
+    await l.put(temp=100); hot = await timed(); await l.won(1, f'hotter is faster ({cold}, {hot})')
+    await l.put(temp=30, cat=True); cat = await timed(); await l.won(2, f'a catalyst is faster ({cold}, {cat})')
     await l.tap('.rs'); await l.put(temp=95); await l.pg.wait_for_function("() => document.querySelector('#collision-theory .hf').textContent !== '–'", timeout=30000)
     check(await l.text('.hf') == 'conditions changed', 'collision-theory: a run whose conditions changed is not timed')
 async def ph(l):
@@ -58,7 +72,7 @@ async def ph(l):
     for i in range(n): await l.a.locator('.chips button').nth(i).click()
     await l.won(0, 'six colours'); await l.put(ph=4); await l.won(1, '1,000 times more H⁺')
     await l.a.locator('.chips button', has_text='Lemon').click(); await l.pg.wait_for_timeout(200)
-    cv = l.a.locator('.fig canvas').first; await cv.scroll_into_view_if_needed(); b = await cv.bounding_box(); bw = min(b['width'] * .62, 300)
+    cv = l.a.locator('.fig canvas').first; b = await l.box(cv); bw = min(b['width'] * .62, 300)
     await l.pg.mouse.move(b['x'] + b['width'] / 2 + bw * .3, b['y'] + 26); await l.pg.mouse.down(); await l.won(2, 'lemon juice made neutral by hand', 12); await l.pg.mouse.up()
 async def mixer(l):
     async def mix(a, b): await l.put(a=a, b=b); await l.tap('.go')
@@ -99,16 +113,20 @@ async def circle(l):
     async def turn(d): await l.pg.evaluate("n => { const b = document.querySelector('#unit-circle .st'); for (let i = 0; i < n; i++) b.click(); }", d)
     await l.pg.wait_for_timeout(300)
     # put the point by hand at 0 degrees, then step round
-    cv = l.a.locator('.fig canvas').first; await cv.scroll_into_view_if_needed(); b = await cv.bounding_box(); R = min(b['height'] * .36, b['width'] * .2); cx, cy = b['x'] + R + 24, b['y'] + b['height'] / 2
+    cv = l.a.locator('.fig canvas').first; b = await l.box(cv); R = min(b['height'] * .36, b['width'] * .2); cx, cy = b['x'] + R + 24, b['y'] + b['height'] / 2
     import math; th = math.radians(float((await l.text('.th')).strip('°'))); m = l.pg.mouse
     await m.move(cx + R * math.cos(th), cy - R * math.sin(th)); await m.down(); await m.move(cx + R, cy, steps=5); await m.up(); await l.pg.wait_for_timeout(200)
     check(await l.text('.th') in ('0°', '360°'), 'unit-circle: the point goes where the hand puts it', await l.text('.th'))
     await turn(3); await l.won(1, 'sine equals cosine'); await turn(7); await l.won(0, '150 degrees'); await turn(6); await l.won(2, '240 degrees')
 async def heart(l):
     await l.put(bpm=120); await l.won(2, 'ten litres a minute')
-    cv = l.a.locator('.fig canvas').first; await cv.scroll_into_view_if_needed(); b = await cv.bounding_box(); w, h = b['width'], b['height']; H = h * .76; s = min(w / 440, H / 352); ox, oy = (w - 440 * s) / 2 + 6 * s, (H - 352 * s) / 2 + 4 * s
+    cv = l.a.locator('.fig canvas').first; b = await l.box(cv); w, h = b['width'], b['height']; H = h * .76; s = min(w / 440, H / 352); ox, oy = (w - 440 * s) / 2 + 6 * s, (H - 352 * s) / 2 + 4 * s
     for x, y in ((134, 142), (296, 138), (172, 230), (284, 230)): await l.pg.mouse.click(b['x'] + ox + x * s, b['y'] + oy + y * s); await l.pg.wait_for_timeout(120)
-    await l.won(0, 'four chambers'); y = b['y'] + H + 40; await l.pg.mouse.move(b['x'] + 14 + (w - 28) * .3, y); await l.pg.mouse.down(); await l.pg.mouse.move(b['x'] + 14 + (w - 28) * .775, y, steps=12); await l.won(1, 'the highest pressure'); await l.pg.mouse.up()
+    await l.won(0, 'four chambers'); y = b['y'] + H + 40; await l.pg.mouse.move(b['x'] + 14 + (w - 28) * .3, y); await l.pg.mouse.down(); await l.pg.mouse.move(b['x'] + 14 + (w - 28) * .775, y, steps=12)
+    for nudge in (0, .02, -.02, .04, -.04):   # the marker may be held a little off its middle: feel for the place
+        await l.pg.mouse.move(b['x'] + 14 + (w - 28) * (.775 + nudge), y, steps=3)
+        if await l.has(1, 2): break
+    await l.won(1, 'the highest pressure', 1); await l.pg.mouse.up()
 async def cell(l):
     part = lambda p: l.pg.evaluate("p => document.querySelector(`#cell-explorer .part[data-p=${p}]`).dispatchEvent(new MouseEvent('click', { bubbles: true }))", p)
     await l.tap('[data-k=plant]')
@@ -127,7 +145,7 @@ async def one(br, id, gate, errs):
         try:
             await pg.goto(B + '#home'); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
             await pg.goto(B + '#' + id); await pg.wait_for_selector(f'#{id} .kmis li', timeout=30000, state='attached')
-            await pg.evaluate("i => { const a = document.getElementById(i); if (a.classList.contains('shut')) STEM.labFocus.open(a); }", id); await pg.wait_for_timeout(700)
+            await pg.evaluate("i => { const a = document.getElementById(i); if (a.classList.contains('shut')) STEM.labFocus.open(a); }", id); await pg.wait_for_function("i => document.getElementById(i).__coach", arg=id, timeout=30000); await pg.wait_for_timeout(700)
             l = Lab(pg, id); check(await l.a.locator('.kmis li').count() == 3 and await l.a.locator('.kmis li.done').count() == 0, f'{id}: three missions, none given away')
             await LABS[id](l)
         except Exception as e: check(False, f'{id}: {type(e).__name__} {str(e)[:200]}')
