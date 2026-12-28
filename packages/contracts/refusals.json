@@ -72,6 +72,15 @@
     "You look after this group. Hide what was written or remove the person instead": { "am": "ይህን ቡድን የሚመሩት እርስዎ ነዎት። በምትኩ የተጻፈውን ይደብቁ ወይም ሰውየውን ያስወግዱ", "om": "Garee kana isintu hoggana. Bakka isaa wanta barreeffame dhoksaa yookaan namicha baasaa" },
     "You have blocked too many people. Unblock somebody first": { "am": "በጣም ብዙ ሰዎችን አግደዋል። መጀመሪያ የአንዱን እገዳ ያንሱ", "om": "Nama baay’ee cuftaniittu. Dura nama tokko banaa" },
     "Only tutors and teachers can use the studio": { "am": "ስቱዲዮውን መጠቀም የሚችሉት አስጠኚዎችና መምህራን ብቻ ናቸው", "om": "Istuudiyoo fayyadamuu kan danda’an qorsiistotaa fi barsiisota qofa" },
-    "You can only add files to your own lectures": { "am": "ፋይል ማከል የሚችሉት ወደ ራስዎ ትምህርቶች ብቻ ነው", "om": "Faayila barnoota keessan qofatti dabaluu dandeessu" }
+    "You can only add files to your own lectures": { "am": "ፋይል ማከል የሚችሉት ወደ ራስዎ ትምህርቶች ብቻ ነው", "om": "Faayila barnoota keessan qofatti dabaluu dandeessu" },
+    "Another tutor was faster": { "am": "ሌላ አስጠኚ ቀድሞ ተቀብሏል", "om": "Barsiisaan biraa dursee fudhateera" },
+    "This request is no longer open": { "am": "ይህ ጥያቄ ከእንግዲህ ክፍት አይደለም", "om": "Gaaffiin kun kana booda banaa miti" },
+    "You already have an open request from this family": { "am": "ከዚህ ቤተሰብ ያልተዘጋ ጥያቄ አለዎት", "om": "Gaaffii banaa maatii kana irraa qabda" },
+    "You already have 2 open requests. Cancel one, or wait for a tutor.": { "am": "2 ክፍት ጥያቄዎች አሉዎት። አንዱን ይሰርዙ ወይም አስጠኚ ይጠብቁ።", "om": "Gaaffiiwwan banaa 2 qabda. Tokko haqi yookaan barsiisaa eegi." },
+    "You asked many times today. Try again tomorrow.": { "am": "ዛሬ ብዙ ጊዜ ጠይቀዋል። ነገ እንደገና ይሞክሩ።", "om": "Har’a yeroo baay’ee gaafatte. Boru irra deebi’ii yaali." },
+    "You can take requests once the Askolar team lists your tutor profile": { "am": "የአስኮላር ቡድን የአስጠኚ መግለጫዎን ሲያወጣ ጥያቄዎችን መቀበል ይችላሉ", "om": "Gareen Askolar yeroo ibsa barsiisummaa kee baasu gaaffii fudhachuu dandeessa" },
+    "Check the price": { "am": "ዋጋውን ያረጋግጡ", "om": "Gatii mirkaneessi" },
+    "Request not found": { "am": "ጥያቄው አልተገኘም", "om": "Gaaffiin hin argamne" },
+    "That request was already answered": { "am": "ለዚህ ጥያቄ ቀድሞ መልስ ተሰጥቷል", "om": "Gaaffiin kun duraan deebi’eera" }
   }
 }
