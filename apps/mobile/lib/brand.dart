@@ -103,8 +103,12 @@ class HeroCard extends StatelessWidget {
               right: -4,
               top: -2,
               child: ExcludeSemantics(
-                child: Text('\u1200 \u1201 \u1202\n\u1208 \u1209 \u120A\n\u1218 \u1219 \u121A', textAlign: TextAlign.right, textScaler: TextScaler.noScaling,
-                    style: TextStyle(fontFamily: kEthiopic, color: cs.primary.withValues(alpha: .09), fontSize: 32, height: 1.2, fontWeight: FontWeight.w700)),
+                // fainter with each line, so that they never compete with the words on the card
+                child: Text.rich(TextSpan(children: [
+                  for (final (line, a) in const [('\u1200 \u1201 \u1202', .09), ('\n\u1208 \u1209 \u120A', .05), ('\n\u1218 \u1219 \u121A', .025)])
+                    TextSpan(text: line, style: TextStyle(color: cs.primary.withValues(alpha: a))),
+                ]), textAlign: TextAlign.right, textScaler: TextScaler.noScaling,
+                    style: const TextStyle(fontFamily: kEthiopic, fontSize: 28, height: 1.2, fontWeight: FontWeight.w700)),
               ),
             ),
             Padding(padding: padding, child: child),

@@ -4,6 +4,11 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Last touches on a phone (no database change).**
+- **Studios and labs:** two fingers zoom the part in the engineering design studio, the view buttons fit on one line, and messages come at the top instead of over the controls.
+- **The app:** Me is two tidy lists, the filters of Books are one sliding row, and the letters behind the blue headings are fainter.
+- **A school admin's Home** shows who waits to join the school.
+
 **The phone app looks like the website, and has its missing pages (no database change).**
 - **The look:** the website's letters, cards, gold buttons and page headings on every screen, and a new bottom bar.
 - **Teachers write exams on the phone:** questions typed, pasted or suggested by the AI, copies, results by student and by question, and a sheet to share. Also their students, each with a record, and new logins and passwords.
