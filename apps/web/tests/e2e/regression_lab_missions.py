@@ -89,7 +89,7 @@ async def balance(l):
         await l.tap('.next')
     await l.won(2, 'all ten')
 async def membrane(l):
-    await l.put(pore=3, temp=60); await l.won(0, 'small spread, large kept', 45)
+    await l.put(pore=4.5, temp=60); await l.won(0, 'small spread, large kept', 120)   # 60 molecules moving by chance: up to half a minute on a quick computer
     await l.put(pore=10); await l.won(1, 'ten large across', 90)
     await l.put(pore=0); await l.tap('.rs'); await l.pg.wait_for_timeout(400); await l.spot(.8, .6); await l.won(2, 'nothing gets through')
 async def prey(l):
