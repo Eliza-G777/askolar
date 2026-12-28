@@ -1642,7 +1642,9 @@
     "note": "text",
     "created_at": "timestamp with time zone",
     "updated_at": "timestamp with time zone",
-    "session_id": "uuid"
+    "session_id": "uuid",
+    "pay_way": "text",
+    "pay_ref": "text"
    },
    "notNull": [
     "id",
@@ -1655,7 +1657,9 @@
     "provider_ref",
     "note",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "pay_way",
+    "pay_ref"
    ]
   },
   "person_blocks": {
@@ -2303,6 +2307,29 @@
     "request_id",
     "body",
     "created_at"
+   ]
+  },
+  "tutor_pay_ways": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "tutor_id": "uuid",
+    "way": "text",
+    "bank": "text",
+    "account_name": "text",
+    "account_no": "text",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "tutor_id",
+    "way",
+    "bank",
+    "account_name",
+    "account_no",
+    "created_at",
+    "updated_at"
    ]
   },
   "tutor_profiles": {
@@ -3760,6 +3787,19 @@
     "definer": true
    }
   ],
+  "delete_pay_way": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "deletion_request_list": [
    {
     "args": [],
@@ -4871,6 +4911,15 @@
     "definer": true
    }
   ],
+  "my_earnings": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_entry_rows": [
    {
     "args": [
@@ -4966,6 +5015,15 @@
     "types": [],
     "required": 0,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_pay_ways": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -5335,6 +5393,36 @@
     "types": [
      "uuid",
      "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "pay_ways": [
+   {
+    "args": [
+     "p_course",
+     "p_student",
+     "p_session"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "pay_ways_of": [
+   {
+    "args": [
+     "p_tutor"
+    ],
+    "types": [
+     "uuid"
     ],
     "required": 1,
     "returns": "jsonb",
@@ -5892,6 +5980,48 @@
     ],
     "required": 1,
     "returns": "lab_results",
+    "definer": true
+   }
+  ],
+  "save_pay_way": [
+   {
+    "args": [
+     "p_id",
+     "p_way",
+     "p_account_name",
+     "p_account_no",
+     "p_bank"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "say_paid": [
+   {
+    "args": [
+     "p_course",
+     "p_student",
+     "p_session",
+     "p_way",
+     "p_ref"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "uuid",
+     "uuid",
+     "text"
+    ],
+    "required": 0,
+    "returns": "uuid",
     "definer": true
    }
   ],
@@ -6772,6 +6902,23 @@
     ],
     "required": 1,
     "returns": "record",
+    "definer": true
+   }
+  ],
+  "tutor_to_pay": [
+   {
+    "args": [
+     "p_course",
+     "p_student",
+     "p_session"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "uuid"
+    ],
+    "required": 3,
+    "returns": "uuid",
     "definer": true
    }
   ],

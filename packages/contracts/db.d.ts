@@ -77,7 +77,7 @@ export interface Tables {
   notification_prefs: { user_id: string; grp: string; in_app: boolean; push: boolean };
   notification_templates: { template: string; lang: string; title: string; body: string };
   notifications: { id: string; user_id: string; kind: string; title: string; body: string; link: string; read_at: string | null; created_at: string; template: string | null; params: Json };
-  payments: { id: string; course_id: string | null; course_title: string; tutor_id: string | null; user_id: string | null; payer_id: string | null; amount_minor: number; currency: string; provider: string; status: string; tx_ref: string; provider_ref: string; claimed_at: string | null; paid_at: string | null; confirmed_by: string | null; note: string; created_at: string; updated_at: string; session_id: string | null };
+  payments: { id: string; course_id: string | null; course_title: string; tutor_id: string | null; user_id: string | null; payer_id: string | null; amount_minor: number; currency: string; provider: string; status: string; tx_ref: string; provider_ref: string; claimed_at: string | null; paid_at: string | null; confirmed_by: string | null; note: string; created_at: string; updated_at: string; session_id: string | null; pay_way: string; pay_ref: string };
   person_blocks: { id: string; user_id: string; blocked_id: string; created_at: string };
   post_comments: { id: string; post_id: string; author_id: string; body: string; created_at: string };
   post_likes: { post_id: string; user_id: string; created_at: string };
@@ -105,6 +105,7 @@ export interface Tables {
   telegram_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
   tutor_calls: { id: string; requester_id: string; subject_id: string; subject: string; mode: string; area: string; learner_name: string; learner_grade: string; times: string; message: string; budget: number | null; status: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; tutor_id: string | null; request_id: string | null; agreed_at: string; expires_at: string; created_at: string; updated_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
+  tutor_pay_ways: { id: string; tutor_id: string; way: string; bank: string; account_name: string; account_no: string; created_at: string; updated_at: string };
   tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json; available_until: string | null };
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
@@ -207,6 +208,7 @@ export interface FunctionArgs {
   default_community: Record<string, never>;
   default_school: Record<string, never>;
   delete_file: { p_id: string };
+  delete_pay_way: { p_id: string };
   deletion_request_list: Record<string, never>;
   display_name: { p_user: string };
   display_name_for: { p_user: string; p_viewer: string };
@@ -292,6 +294,7 @@ export interface FunctionArgs {
   my_course_places: Record<string, never>;
   my_data: Record<string, never>;
   my_deletion_request: Record<string, never>;
+  my_earnings: Record<string, never>;
   my_entry_rows: { p_comp: string };
   my_family: Record<string, never>;
   my_files: Record<string, never>;
@@ -302,6 +305,7 @@ export interface FunctionArgs {
   my_owned_class_ids: Record<string, never>;
   my_owned_course_ids: Record<string, never>;
   my_owned_exam_ids: Record<string, never>;
+  my_pay_ways: Record<string, never>;
   my_payments: Record<string, never>;
   my_role: Record<string, never>;
   my_school: Record<string, never>;
@@ -336,6 +340,8 @@ export interface FunctionArgs {
   owns_course: { p_course: string };
   owns_exam: { p_exam: string };
   pay_session: { p_session: string; p_provider?: string };
+  pay_ways: { p_course?: string; p_student?: string; p_session?: string };
+  pay_ways_of: { p_tutor: string };
   payment_link: { p: string; p_for_tutor: boolean };
   payment_providers: Record<string, never>;
   platform_stats: Record<string, never>;
@@ -372,6 +378,8 @@ export interface FunctionArgs {
   save_course_v2: { p_course: Json; p_units: Json; p_lessons: Json; p_assignments: Json; p_sections?: Json };
   save_exam: { p_exam: Json; p_questions: Json };
   save_lab_result: { p_lesson: string; p_note?: string; p_readings?: Json };
+  save_pay_way: { p_id: string; p_way: string; p_account_name?: string; p_account_no?: string; p_bank?: string };
+  say_paid: { p_course?: string; p_student?: string; p_session?: string; p_way?: string; p_ref?: string };
   schedule_session: { p_request: string; p_starts: string; p_minutes: number; p_fee_minor?: number; p_note?: string };
   school_admin_of: { p_school: string };
   school_stats: { p_school: string };
@@ -434,6 +442,7 @@ export interface FunctionArgs {
   tutor_not_paused: Record<string, never>;
   tutor_page: { p_username: string };
   tutor_request_people: { p_ids: string[] };
+  tutor_to_pay: { p_course: string; p_student: string; p_session: string };
   unblock_person: { p_id: string };
   unlink_family: { p_guardian: string; p_student: string };
   unlink_telegram: Record<string, never>;
