@@ -372,7 +372,7 @@ Object.assign(STEM.i18n.dicts.om, {
   'Car on a track': 'Konkolaataa karaa irra',
   '3D model': 'Moodela 3D',
   'Engineering drawing': 'Kaasaa injinariingii',
-  'Structural formula': 'Foormulaa caasaa',
+  'Structural formula': 'Foormulaa caasaa', 'Formula': 'Foormulaa',
   'Ball and stick': 'Kubbaa fi ulee',
   'Calculus solver': 'Furtuu kaalkulasii',
   'Gradient descent': 'Gadi bu’iinsa giraadiyentii',

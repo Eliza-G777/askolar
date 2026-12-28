@@ -317,7 +317,9 @@ SIMS.push({ id: 'bio-studio', subject: 'biology', position: 1, title: 'Investiga
       c.fillStyle = T.card; c.fillRect(0, 0, w, h);
       const st = stats();
       if (!st) { c.fillStyle = T.mut; c.font = '15px system-ui'; c.textAlign = 'center';
-        c.fillText(sys === 'own' ? 'Type your readings, and the graph appears here.' : 'Design your investigation, then press “Run the investigation”.', w / 2, h / 2); return; }
+        const lines = ['']; (sys === 'own' ? 'Type your readings, and the graph appears here.' : 'Design your investigation, then press “Run the investigation”.').split(' ').forEach(x => {
+          const k = lines.length - 1, t = (lines[k] + ' ' + x).trim(); if (lines[k] && c.measureText(t).width > w - 32) lines.push(x); else lines[k] = t; });
+        lines.forEach((t, i) => c.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * 21)); return; }
       if (view === 1) {   // the raw readings, every one of them
         c.fillStyle = T.ink; c.font = 'bold 14px system-ui'; c.textAlign = 'left';
         c.fillText(`Every reading: ${data.dv.name} (${data.dv.unit})`, 14, 24);
