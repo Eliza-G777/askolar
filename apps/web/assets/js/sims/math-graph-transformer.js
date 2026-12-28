@@ -9,7 +9,11 @@ SIMS.push({id:'graph-transformer',subject:'math',title:'Graph transformer',level
  ${slider('a','a: vertical stretch (negative flips)',-3,3,.1,1)}${slider('b','b: horizontal squash',.2,3,.1,1)}${slider('h','h: shift right',-6,6,.5,0)}${slider('k','k: shift up',-6,6,.5,0)}
  <button class="btn ghost rs">Reset sliders</button></div></div>`;
  let fk='x²',hover=null;const g=k=>+$('.'+k,el).value;const G=x=>g('a')*FN[fk](g('b')*(x-g('h')))+g('k');
- const label=()=>{['a','b','h','k'].forEach(k=>$('.'+k+'v',el).textContent=g(k));const a=g('a'),b=g('b'),hh=g('h'),k=g('k');const inner=`${b===1?'':b}(x ${hh<0?'+':'−'} ${Math.abs(hh)})`;const f=fk==='2ˣ'?`2^[${inner}]`:fk==='x'?inner:fk.replace('x',inner);$('.fx',el).textContent=`y = ${a===1?'':a===-1?'−':a+' · '}${f} ${k<0?'−':'+'} ${Math.abs(k)}`};
+ const set=(f,a,b,h,k)=>fk===f&&Math.abs(Math.abs(g('a'))-Math.abs(a))<.05&&(f==='sin x'||g('a')*a>0)&&Math.abs(g('b')-b)<.05&&(h==null||g('h')===h)&&g('k')===k;
+ const mis=kit.missions(el,[{id:'vertex',title:'Move y = x² so that its lowest point is at (3, −2)',hint:'h moves the graph sideways and k moves it up. Leave a and b at 1.',check:()=>set('x²',1,1,3,-2)},
+  {id:'arch',title:'Make an arch that is 4 high and meets the x-axis at −2 and 2',hint:'Turn y = x² upside down with a negative a, then lift it.',check:()=>set('x²',-1,1,0,4)},
+  {id:'wave',title:'Make a sine wave of height 2 that repeats every π',hint:'a sets the height. sin x repeats every 2π: what must b be to halve that?',check:()=>set('sin x',2,2,null,0)}],'graph-transformer');
+ const label=()=>{['a','b','h','k'].forEach(k=>$('.'+k+'v',el).textContent=g(k));const a=g('a'),b=g('b'),hh=g('h'),k=g('k');const inner=`${b===1?'':b}(x ${hh<0?'+':'−'} ${Math.abs(hh)})`;const f=fk==='2ˣ'?`2^[${inner}]`:fk==='x'?inner:fk.replace('x',inner);$('.fx',el).textContent=`y = ${a===1?'':a===-1?'−':a+' · '}${f} ${k<0?'−':'+'} ${Math.abs(k)}`;mis.check()};
  el.querySelectorAll('input').forEach(i=>i.oninput=()=>{label();markTried('graph-transformer')});
  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{fk=b.dataset.f;el.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));label()});
  $('.rs',el).onclick=()=>{[['a',1],['b',1],['h',0],['k',0]].forEach(([k,v])=>$('.'+k,el).value=v);label()};label();

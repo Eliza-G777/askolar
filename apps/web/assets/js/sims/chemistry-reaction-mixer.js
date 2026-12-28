@@ -33,7 +33,10 @@ SIMS.push({id:'reaction-mixer',subject:'chemistry',title:'Reaction mixer',level:
  <div class="out" aria-live="polite"></div>
  <p class="note">Try: vinegar + baking soda, copper sulfate + iron nail, silver nitrate + salt water.</p></div></div>`;
  const cv=$('canvas',el),out=$('.out',el),A=$('.a',el),B=$('.b',el);A.value='vin';B.value='soda';
- let S=null;
+ let S=null;const did=new Set(),kinds=f=>[...did].filter(k=>RX[k]&&f(RX[k])).length;
+ const mis=kit.missions(el,[{id:'gas',title:'Find three reactions that give off a gas',hint:'Watch for bubbles. Acids with carbonates and with some metals are a good start.',check:()=>kinds(r=>r.gas)>=3},
+  {id:'ppt',title:'Make two different precipitates',hint:'Two clear solutions can make a solid that does not dissolve. Silver nitrate and copper sulfate are useful.',check:()=>new Set([...did].filter(k=>RX[k]&&RX[k].ppt).map(k=>RX[k].ppt.join())).size>=2},
+  {id:'none',title:'Find two different liquids that do not react',hint:'Not every pair reacts. Predict one before you mix it.',check:()=>did.has('none')}],'reaction-mixer');
  const reset=()=>{S={liq:null,solid:null,rx:null,p:0,col:[230,236,245,0],tcol:[230,236,245,0],bub:[],ppt:[],settled:0,foam:0,temp:22,ttemp:22,eaten:0,coat:0,in:[0,0],mixed:0};out.innerHTML='Pick two chemicals, then drag each one into the beaker (or press <b>Mix</b>).'};
  // pour it yourself: carry each bottle over the beaker and let go
  let geo=null,carry=[null,null],hint=[];const over=k=>carry[k]&&geo&&carry[k][0]>geo.bx-14&&carry[k][0]<geo.bx+geo.bw+14;
@@ -44,7 +47,7 @@ SIMS.push({id:'reaction-mixer',subject:'chemistry',title:'Reaction mixer',level:
   if(liqs.length){const c=liqs.reduce((s,r)=>s.map((v,i)=>v+r.col[i]/liqs.length),[0,0,0,0]);S.col=c.slice();S.tcol=c.slice();S.liq=1}
   if(a.id===b.id){out.innerHTML='<p class="eq">Same chemical twice</p><p>Nothing new happens: you need two different substances for a reaction.</p>';return}
   if(!liqs.length){out.innerHTML='<p class="eq">Two dry solids</p><p>Solids barely react on their own. Add a liquid so the particles can move and meet.</p>';return}
-  const r=RX[[a.id,b.id].sort().join('|')];S.rx=r||null;
+  const id=[a.id,b.id].sort().join('|'),r=RX[id];S.rx=r||null;did.add(r?id:liqs.length===2?'none':'');mis.check();
   if(!r){out.innerHTML=`<p class="eq">${a.f} + ${b.f} → no visible reaction</p><p>These two just mix. Not every pair of chemicals reacts: look for gas, colour change, a precipitate or a temperature change as signs of a reaction.</p>`;return}
   if(r.end)S.tcol=r.end.slice();S.ttemp=22+(r.heat||0);
   out.innerHTML=`<span class="tag">${r.t}</span><p class="eq">${r.eq}</p><p><b>You see:</b> ${r.see}</p><p><b>Why:</b> ${r.why}</p>`;markTried('reaction-mixer')};

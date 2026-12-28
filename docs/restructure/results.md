@@ -14,6 +14,19 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
 
 **Also yours:** a contact address and a deletion time for the privacy page, whether digital courses may be paid for from the iPhone app, and a native speaker for the Amharic and Afaan Oromoo.
 
+## Added on 27 December: project studios and missions
+
+- **Four project studios for advanced students**, on the website and packed in the phone app:
+  - **Electronics bench:** 13 kinds of part and wire, an oscilloscope, time you can pause, a netlist and a parts list to download.
+  - **Engineering design studio:** turned shapes, repeats and mirror, mass and centre of mass, a bill of materials, a strength check, a drawing and an STL file.
+  - **Synthesis studio:** a route built step by step, with the limiting reagent, the yield and the atom economy, and a lab plan to download.
+  - **Investigation studio (new, biology):** design an experiment, choose levels and repeats, and get raw data, error bars, a best line and a t-test.
+- **Five starting projects** for the studios, such as a smooth power supply and a bracket for 500 N.
+- **Missions in 15 older labs,** three each, so each of the 35 labs now has goals to reach. A teacher can set any of them as a class challenge. The Ohm's law lab can hide a true mystery resistor, and the reactions lab times each run.
+- **An exam keeps its answers,** and a parent's Learn page and faint text are fixed.
+- **For you to apply:** `20270128120000` (exam questions) and `20270129120000` (the studios). Until the second one is applied the site does not list the Investigation studio, and the other three keep their old names.
+- The studios' words in Amharic and Afaan Oromoo still need a native speaker. Text inside a lab is in English.
+
 ## Added on 26 December
 
 - **Labs on the website teach:** a predict, test, explain guide beside every lab, a data notebook with a graph, a best straight line with its gradient and units, squared, rooted and 1 ÷ x axes, a class vote, a printable worksheet, and redrawn pictures. A linked lab opens as its own screen on a phone.
@@ -191,7 +204,7 @@ Also yours to do: apply those three migrations and `20270117140000`; read `docs/
 ## What you need to do
 
 0. **The live website is paused by Netlify.** Found on 25 December at about 07:41: every address, static files included, answers 503 `usage_exceeded`, and it still did at 09:03. Open Netlify → Usage & billing, then upgrade or wait for the next cycle. Netlify's pricing page lists 15 credits per production deploy and 300 a month on the Free plan, and `main` was pushed 24 times between midnight and then, so those deploys are a likely cause. The later fixes, the website sign-out fix among them, were pushed to GitHub at about 08:50 (`e595ea9`) and are not live yet. Once the account is sorted, if the site comes back with an old version, use Netlify → Deploys → Trigger deploy.
-1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). The newest are `20270127120000` (blocking a person), `20270125120000` (a tutor's YouTube channel and videos), `20270124120000` (projects in every lab, with a privacy fix), `20270123120000` (the library desk), `20270122120000` (the nerve lab), `20270121120000` (the book reader) and `20270120120000` (the human body lab). `20270112120000` and `20270113120000` are tutoring sessions and their fees. `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
+1. Apply the migrations to the `askolar` project (see `CHANGELOG.md`; `backend/supabase/ALL_IN_ONE.sql` holds all of them and can be run again safely). The newest are `20270129120000` (the project studios), `20270128120000` (exam questions), `20270127120000` (blocking a person), `20270125120000` (a tutor's YouTube channel and videos), `20270124120000` (projects in every lab, with a privacy fix), `20270123120000` (the library desk), `20270122120000` (the nerve lab), `20270121120000` (the book reader) and `20270120120000` (the human body lab). `20270112120000` and `20270113120000` are tutoring sessions and their fees. `20270106120000_askolar_tutor_parent_ok` also sends minors' unanswered tutor requests back to their parents.
    Decide how a parent link is proven: today a family code made by the child is enough, so a child with a second "parent" account could approve themselves.
 2. To switch to the new API server (not needed for anything to keep working): follow `backend/supabase/functions/api/README.md`. Then tell me, and I will point the website and app at it.
 3. Run `tools/pilot/accounts.mjs` if the demo school people are wanted on the live site.

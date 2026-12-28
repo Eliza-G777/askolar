@@ -17,7 +17,11 @@ SIMS.push({id:'pendulum-energy',subject:'physics',title:'Pendulum and energy',le
  <div class="row"><button class="btn y rel">Release</button></div>
  <div class="stats"><div class="stat"><small>Measured period</small><b class="pm">–</b></div><div class="stat"><small>Formula T = 2π√(L/g)</small><b class="pf">–</b></div></div>
  <p class="note">Try: does a heavier bob swing faster? Does a longer string? Change one thing at a time.</p></div></div>`;
- const g=k=>+$('.'+k,el).value,G=()=>+$('.pl',el).value;let th=0,om=0,lastCross=null,period=null,t=0,prevSign=0,side=1,hold=false,geo={px:0,py:0},tail=[];
+ const g=k=>+$('.'+k,el).value,G=()=>+$('.pl',el).value;let th=0,om=0,lastCross=null,period=null,t=0,prevSign=0,side=1,hold=false,runs=[],geo={px:0,py:0},tail=[];
+ const pair=f=>runs.some((a,i)=>runs.some((b,j)=>j>i&&f(a,b))),same=(a,b,...k)=>k.every(q=>a[q]===b[q]);
+ const mis=kit.missions(el,[{id:'mass',title:'Test whether a heavier bob swings faster',hint:'Measure the period with two masses at least 1 kg apart. Keep the string, the angle and the planet the same.',check:()=>pair((a,b)=>same(a,b,'len','amp','G','damp')&&Math.abs(a.mass-b.mass)>=1)},
+  {id:'three',title:'Build a pendulum that takes 3 seconds for one swing on Earth',hint:'Use T = 2π√(L/g) to find the length, then measure it.',check:()=>runs.some(r=>r.G===9.8&&!r.damp&&Math.abs(r.T-3)<=.06)},
+  {id:'worlds',title:'Measure the same pendulum on three worlds',hint:'Keep the length and the angle the same and change only the planet.',check:()=>runs.some(a=>new Set(runs.filter(b=>same(a,b,'len','amp')).map(b=>b.G)).size>=3)}],'pendulum-energy');
  const release=()=>{th=side*g('amp')*Math.PI/180;om=0;t=0;lastCross=null;period=null;prevSign=0;$('.pm',el).textContent='measuring…';markTried('pendulum-energy')};
  const upd=()=>{$('.lenv',el).textContent=g('len')+' m';$('.ampv',el).textContent=g('amp')+'°';$('.massv',el).textContent=g('mass')+' kg';$('.pf',el).textContent=(2*Math.PI*Math.sqrt(g('len')/G())).toFixed(2)+' s'};
  el.querySelectorAll('input[type=range]').forEach(i=>i.oninput=()=>{upd();release()});$('.pl',el).onchange=()=>{upd();release()};$('.rel',el).onclick=release;upd();release();
@@ -25,7 +29,7 @@ SIMS.push({id:'pendulum-energy',subject:'physics',title:'Pendulum and energy',le
  const hand=kit.grab($('canvas',el),{bob:{down(){hold=true;tail=[]},move(x,y){const a=Math.atan2(x-geo.px,Math.max(3,y-geo.py))*180/Math.PI;side=a<0?-1:1;kit.put(el,'amp',Math.max(5,Math.min(80,Math.abs(a))));th=side*g('amp')*Math.PI/180;om=0},up(){hold=false;release();if(STEM.sound)STEM.sound.play('whoosh')}}});
  const acc=(a,w)=>-(G()/g('len'))*Math.sin(a)-($('.damp',el).checked?0.25:0)*w;
  return{frame(dt){const steps=8,hh=dt/steps;if(!hold)for(let i=0;i<steps;i++){const k1a=om,k1w=acc(th,om),k2a=om+hh/2*k1w,k2w=acc(th+hh/2*k1a,om+hh/2*k1w),k3a=om+hh/2*k2w,k3w=acc(th+hh/2*k2a,om+hh/2*k2w),k4a=om+hh*k3w,k4w=acc(th+hh*k3a,om+hh*k3w);
-   th+=hh/6*(k1a+2*k2a+2*k3a+k4a);om+=hh/6*(k1w+2*k2w+2*k3w+k4w);t+=hh;const s=Math.sign(th);if(prevSign<0&&s>0){if(lastCross!=null){period=t-lastCross;$('.pm',el).textContent=period.toFixed(2)+' s'}lastCross=t}if(s)prevSign=s}
+   th+=hh/6*(k1a+2*k2a+2*k3a+k4a);om+=hh/6*(k1w+2*k2w+2*k3w+k4w);t+=hh;const s=Math.sign(th);if(prevSign<0&&s>0){if(lastCross!=null){period=t-lastCross;$('.pm',el).textContent=period.toFixed(2)+' s';runs.push({len:g('len'),amp:g('amp'),mass:g('mass'),G:G(),damp:$('.damp',el).checked,T:period});if(runs.length>40)runs.shift();mis.check()}lastCross=t}if(s)prevSign=s}
   const cv=$('canvas',el),{c,w,h}=fit(cv),L=g('len'),m=g('mass'),Gv=G(),P=PLANETS.find(p=>p[1]===Gv)||PLANETS[0],ink=P[4];scene(c,w,h,P);
   const bw=Math.min(150,w*.3),px=(w-bw)/2,py=24,len=(h-70)*(.45+.55*Math.sqrt((L-.2)/2.8)),bx=px+Math.sin(th)*len,by=py+Math.cos(th)*len;geo={px,py};
   c.strokeStyle=ink;c.lineWidth=4;c.beginPath();c.moveTo(px-50,py);c.lineTo(px+50,py);c.stroke();

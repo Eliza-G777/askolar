@@ -4396,6 +4396,8 @@ K.logger = (el, cols, { name = 'lab-data', max = 200 } = {}) => {
 };
 
 K.missions = (el, list, labId) => {
+  // a lab without a place for its missions gets one under its picture and controls
+  if (!$('.kmis', el)) { const at = document.createElement('div'); at.className = 'kbottom'; at.style.gridTemplateColumns = 'minmax(0,1fr)'; at.innerHTML = '<div class="kmis"></div>'; el.append(at); }
   const box = $('.kmis', el), done = new Set();
   if (labId) (STEM.MISSIONS = STEM.MISSIONS || {})[labId] = list.map(m => ({ id: m.id, title: m.title }));
   const draw = () => { box.innerHTML = `<div class="kmhead"><b>Missions</b><span class="note">${done.size} of ${list.length} done</span></div><ol>${list.map(m => `<li class="${done.has(m.id) ? 'done' : ''}"><span class="mk" aria-hidden="true">${done.has(m.id) ? '✓' : ''}</span><div><b>${E(m.title)}</b>${m.hint ? `<small>${E(m.hint)}</small>` : ''}</div></li>`).join('')}</ol>`; };

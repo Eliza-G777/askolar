@@ -11,12 +11,16 @@ SIMS.push({id:'predator-prey',subject:'biology',title:'Predators and prey',level
  <div class="row"><button type="button" class="btn y ax">+ 5 antelope</button><button type="button" class="btn y ay">+ 2 lions</button></div>
  <div class="row"><button class="btn pz">Pause</button><button class="btn ghost rs">Restart</button></div>
  <p class="note">Tap the grass to let five more antelope in. Notice that the lion peak always comes after the antelope peak. Why?</p></div></div>`;
- let x=40,y=9,t=0,hist=[],run=true,acc=0;const g=k=>+$('.'+k,el).value;
- el.querySelectorAll('input').forEach(i=>i.oninput=()=>{$('.'+i.className+'v',el).textContent=i.value;markTried('predator-prey')});
- const restart=()=>{x=40;y=9;t=0;hist=[]};$('.rs',el).onclick=restart;$('.pz',el).onclick=e=>{run=!run;e.target.textContent=run?'Pause':'Play'};
+ let x=40,y=9,t=0,hist=[],run=true,acc=0,peaks=0,since=0,prev=9,rising=false;const g=k=>+$('.'+k,el).value;
+ const flat=j=>{const q=hist.slice(-250).map(p=>p[j]);return Math.max(...q)<Math.min(...q)*1.3};
+ const mis=kit.missions(el,[{id:'peaks',title:'Watch three lion peaks and see what the antelope did just before each one',hint:'More antelope means more food, so more lions a little later. Then the lions eat the antelope down.',check:()=>peaks>=3},
+  {id:'hundred',title:'Get more than 100 antelope at once',hint:'Change one rate at a time, or let more antelope in. What happens to the lions next?',check:()=>x>100},
+  {id:'steady',title:'Find rates that keep both populations almost steady',hint:'They hold still when antelope = lion death ÷ food for new lions, and lions = antelope birth ÷ catching. Press Restart (40 antelope, 9 lions) after you set the rates.',check:()=>since>=250&&x>5&&y>2&&flat(0)&&flat(1)}],'predator-prey');
+ el.querySelectorAll('input').forEach(i=>i.oninput=()=>{since=0;$('.'+i.className+'v',el).textContent=i.value;markTried('predator-prey')});
+ const restart=()=>{peaks=0;since=0;prev=9;rising=false;x=40;y=9;t=0;hist=[]};$('.rs',el).onclick=restart;$('.pz',el).onclick=e=>{run=!run;e.target.textContent=run?'Pause':'Play'};
  // the savanna: the animals you see are the numbers, up to 60 antelope and 20 lions
  const herd=[[],[]],born=(j,at)=>({x:at?at[0]+(Math.random()-.5)*.08:Math.random(),y:at?at[1]+(Math.random()-.5)*.16:Math.random(),d:Math.random()<.5?-1:1,a:Math.random()*7,s:0});
- const add=(j,n,at)=>{if(j)y+=n;else x+=n;for(let i=0;i<n;i++)herd[j].push(born(j,at));markTried('predator-prey')};
+ const add=(j,n,at)=>{if(j){y+=n;prev=y;rising=false}else x+=n;for(let i=0;i<n;i++)herd[j].push(born(j,at));markTried('predator-prey')};
  $('.ax',el).onclick=()=>add(0,5);$('.ay',el).onclick=()=>add(1,2);
  const hand=kit.grab($('canvas',el),{'*'(px,py){const cv=$('canvas',el),H=cv.clientHeight*.46;if(py<H)add(0,5,[px/cv.clientWidth,clamp((py/H-.36)/.58,0,1)])}},'Tap the grass');
  const roam=(dt,w,H)=>{[[x,60],[y,20]].forEach(([n,cap],j)=>{const want=Math.min(cap,Math.round(n)),q=herd[j];while(q.length<want)q.push(born(j));while(q.length>want){let out=0;if(!j&&herd[1].length)q.forEach((p,i)=>{const near=a=>Math.min(...herd[1].map(l=>Math.hypot(l.x-a.x,l.y-a.y)));if(near(p)<near(q[out]))out=i});q.splice(out,1)}});
@@ -24,8 +28,8 @@ SIMS.push({id:'predator-prey',subject:'biology',title:'Predators and prey',level
    if(foe){const to=Math.atan2(foe.y-p.y,foe.x-p.x)+(j?0:Math.PI);p.a+=Math.atan2(Math.sin(to-p.a),Math.cos(to-p.a))*Math.min(1,dt*3);v=j?.085:.11}else p.a+=(Math.random()-.5)*dt*5;
    p.x+=Math.cos(p.a)*v*dt;p.y+=Math.sin(p.a)*v*dt*1.5;if(p.x<.02||p.x>.98){p.a=Math.PI-p.a;p.x=clamp(p.x,.02,.98)}if(p.y<0||p.y>1){p.a=-p.a;p.y=clamp(p.y,0,1)}if(Math.abs(Math.cos(p.a))>.2)p.d=Math.cos(p.a)<0?-1:1;p.s+=dt*v*160}))};
  const f=(x,y)=>[g('a')*x-g('b')*x*y,g('d')*x*y-g('cc')*y];
- return{frame(dt){if(run){const H=.005;for(let k=0;k<Math.round(dt*1.2/H);k++){const k1=f(x,y),k2=f(x+H/2*k1[0],y+H/2*k1[1]),k3=f(x+H/2*k2[0],y+H/2*k2[1]),k4=f(x+H*k3[0],y+H*k3[1]);x=Math.max(.01,x+H/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]));y=Math.max(.01,y+H/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]));t+=H;acc+=H;if(acc>.04){acc=0;hist.push([x,y]);if(hist.length>700)hist.shift()}}}
-  $('.x',el).textContent=Math.round(x);$('.y',el).textContent=Math.round(y);
+ return{frame(dt){if(run){const H=.005;for(let k=0;k<Math.round(dt*1.2/H);k++){const k1=f(x,y),k2=f(x+H/2*k1[0],y+H/2*k1[1]),k3=f(x+H/2*k2[0],y+H/2*k2[1]),k4=f(x+H*k3[0],y+H*k3[1]);x=Math.max(.01,x+H/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]));y=Math.max(.01,y+H/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]));t+=H;acc+=H;if(acc>.04){acc=0;hist.push([x,y]);since++;if(y<prev&&rising)peaks++;rising=y>prev;prev=y;if(hist.length>700)hist.shift()}}}
+  $('.x',el).textContent=Math.round(x);$('.y',el).textContent=Math.round(y);mis.check();
   const cv=$('canvas',el),{c,w,h}=fit(cv);c.clearRect(0,0,w,h);const H=h*.46;roam(Math.min(dt,.05),w,H);
   const sky=c.createLinearGradient(0,0,0,H*.3);sky.addColorStop(0,'#f7d9a0');sky.addColorStop(1,'#fdf1d6');c.fillStyle=sky;c.fillRect(0,0,w,H*.32);c.fillStyle='#f3b63f';c.beginPath();c.arc(w*.84,H*.2,15,0,7);c.fill();
   const land=c.createLinearGradient(0,H*.3,0,H);land.addColorStop(0,'#d9c77a');land.addColorStop(1,'#a9b35a');c.fillStyle=land;c.fillRect(0,H*.3,w,H*.7);

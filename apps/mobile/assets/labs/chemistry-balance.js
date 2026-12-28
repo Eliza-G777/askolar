@@ -1,6 +1,6 @@
 /* Chemistry: balancing equations — count the atoms on each side until they match. */
 (()=>{
-const {$,markTried,SIMS}=STEM;
+const {$,markTried,SIMS,kit}=STEM;
 const COL={H:'#f2f2f2',O:'#e5483a',C:'#333a46',N:'#3d6fe6',Cl:'#2c9a59',Na:'#8e6fd8',Fe:'#c06a2b',Al:'#9aa3ba',Mg:'#5fb3a1',S:'#e9c300',Ca:'#7fa650',K:'#b07bd8'};
 const RX=[
  [['H2','O2'],['H2O'],[2,1,2],'Hydrogen burns in oxygen to make water.'],
@@ -19,7 +19,10 @@ const sub=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
 SIMS.push({id:'balance-equations',subject:'chemistry',title:'Balancing chemical equations',level:'Grade 9–10',blurb:'Atoms are never created or destroyed in a reaction. Change the numbers in front of each formula until every atom is balanced.',mount(el){
  el.innerHTML=`<div class="split"><div><div class="fig" style="height:auto;padding:14px;overflow:auto;display:grid;align-content:safe center;gap:12px"><p class="note rxn-d" style="margin:0"></p><div class="eqn" style="justify-content:center" aria-live="polite"></div><div class="mols" style="justify-content:center"></div></div></div>
   <div class="panel"><b class="rxn-n"></b><div class="row"><button class="btn ghost sm prev">← Previous</button><button class="btn ghost sm hint">Hint</button><button class="btn sm next">Next reaction →</button></div><div class="out res" aria-live="polite"></div><div class="atomtable"></div><p class="note">Score: <b class="score">0</b> balanced</p></div></div>`;
- let i=0,co=[],score=0,solved={};
+ let i=0,co=[],score=0,solved={},helped={};
+ const mis=kit.missions(el,[{id:'three',title:'Balance three equations',hint:'Start with an atom that is in only one formula on each side.',check:()=>score>=3},
+  {id:'burn',title:'Balance a burning fuel without a hint',hint:'Methane or propane: carbon first, then hydrogen, and oxygen last.',check:()=>[2,6].some(k=>solved[k]&&!helped[k])},
+  {id:'all',title:'Balance all ten equations',hint:'Use Next reaction to go through them. Glucose needs three sixes.',check:()=>score>=RX.length}],'balance-equations');
  const load=()=>{const r=RX[i];co=r[2].map(()=>1);$('.rxn-n',el).textContent=`Reaction ${i+1} of ${RX.length}`;$('.rxn-d',el).textContent=r[3];draw()};
  const draw=()=>{const [L,R]=RX[i],all=[...L,...R];
   const side=(arr,off)=>arr.map((f,k)=>`<span class="sp"><span class="stepper"><button class="dn" data-k="${k+off}" aria-label="Fewer ${f}">−</button><b>${co[k+off]}</b><button class="up" data-k="${k+off}" aria-label="More ${f}">+</button></span><span class="fm">${sub(f)}</span></span>`).join('<span class="op">+</span>');
@@ -34,10 +37,10 @@ SIMS.push({id:'balance-equations',subject:'chemistry',title:'Balancing chemical 
   $('.mols',el).innerHTML=pics(L,0)+'<span class="op arrow">→</span>'+pics(R,L.length);
   const simplest=co.reduce((a,b)=>{let x=a,y=b;while(y){[x,y]=[y,x%y]}return x})===1;
   $('.res',el).innerHTML=ok?`<p class="eq">✓ Balanced!</p><p>${simplest?'Every atom on the left is also on the right. Mass is conserved.':'Balanced, but you can divide all the numbers by the same amount to get the simplest whole numbers.'}</p>`:'<p>Not balanced yet. Find an atom whose numbers do not match, then change the number in front of a formula that contains it.</p>';
-  if(ok&&simplest&&!solved[i]){solved[i]=1;score++;$('.score',el).textContent=score;markTried('balance-equations')}
+  if(ok&&simplest&&!solved[i]){solved[i]=1;score++;$('.score',el).textContent=score;mis.check();markTried('balance-equations')}
   el.querySelectorAll('.up,.dn').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;co[k]=Math.max(1,Math.min(12,co[k]+(b.classList.contains('up')?1:-1)));draw()});
  };
  $('.next',el).onclick=()=>{i=(i+1)%RX.length;load()};$('.prev',el).onclick=()=>{i=(i-1+RX.length)%RX.length;load()};
- $('.hint',el).onclick=()=>{const ans=RX[i][2],k=co.findIndex((c,j)=>c!==ans[j]);if(k<0)return;const all=[...RX[i][0],...RX[i][1]];$('.res',el).innerHTML=`<p><b>Hint:</b> try ${ans[k]} in front of ${sub(all[k])}.</p>`};
+ $('.hint',el).onclick=()=>{const ans=RX[i][2],k=co.findIndex((c,j)=>c!==ans[j]);if(k<0)return;helped[i]=1;const all=[...RX[i][0],...RX[i][1]];$('.res',el).innerHTML=`<p><b>Hint:</b> try ${ans[k]} in front of ${sub(all[k])}.</p>`};
  load();return{}}});
 })();

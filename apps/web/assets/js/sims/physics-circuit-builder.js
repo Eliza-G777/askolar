@@ -9,6 +9,9 @@ SIMS.push({id:'circuit-builder',subject:'physics',title:'Circuit builder: series
  <div class="out ex" aria-live="polite"></div><button class="btn ghost fix" hidden>Replace burnt bulbs</button></div></div>`;
  let mode='s',closed=true,blown=[false,false],E={I:0,I1:0,I2:0,P1:0,P2:0,R:0};const off=[0,0];
  const g=k=>+$('.'+k,el).value;
+ const mis=kit.missions(el,[{id:'half',title:'In series, make the battery current 0.5 A',hint:'Resistances add in series. I = V ÷ (R₁ + R₂).',check:()=>mode==='s'&&closed&&Math.abs(E.I-.5)<.01},
+  {id:'eight',title:'In parallel, make a total resistance of 8 Ω from two different bulbs',hint:'1/R = 1/R₁ + 1/R₂. The total is always smaller than the smaller bulb.',check:()=>mode==='p'&&g('r1')!==g('r2')&&Math.abs(E.R-8)<=.1},
+  {id:'path',title:'Burn out one bulb and keep the other one shining',hint:'A bulb burns out above 20 W. Which circuit gives each bulb its own path?',check:()=>mode==='p'&&blown[0]!==blown[1]&&E.I>0}],'circuit-builder');
  const calc=()=>{const V=g('v'),R1=g('r1'),R2=g('r2');['v','r1','r2'].forEach(k=>$('.'+k+'v',el).textContent=$('.'+k,el).value+(k==='v'?' V':' Ω'));
   for(let pass=0;pass<2;pass++){if(mode==='s'){const R=R1+R2;const I=closed&&!blown[0]&&!blown[1]?V/R:0;E={R,I,I1:I,I2:I,P1:I*I*R1,P2:I*I*R2}}
    else{const I1=closed&&!blown[0]?V/R1:0,I2=closed&&!blown[1]?V/R2:0;E={R:1/(1/R1+1/R2),I:I1+I2,I1,I2,P1:I1*I1*R1,P2:I2*I2*R2}}
@@ -16,7 +19,7 @@ SIMS.push({id:'circuit-builder',subject:'physics',title:'Circuit builder: series
   $('.rt',el).textContent=E.R.toFixed(1)+' Ω';$('.it',el).textContent=E.I.toFixed(2)+' A';
   $('.p1',el).textContent=blown[0]?'burnt out':E.P1.toFixed(1)+' W';$('.p2',el).textContent=blown[1]?'burnt out':E.P2.toFixed(1)+' W';
   $('.fix',el).hidden=!(blown[0]||blown[1]);
-  $('.ex',el).innerHTML=!closed?'<p>The switch is open, so there is a gap in the circuit. No current flows anywhere.</p>':(blown[0]||blown[1])?`<p><b>A bulb burnt out</b> (over 20 W). ${mode==='s'?'In series there is only one path, so <b>both</b> bulbs go dark.':'In parallel each bulb has its own path, so the other bulb stays on.'}</p>`:mode==='s'?`<p>One path: the same current (${E.I.toFixed(2)} A) goes through both bulbs. Resistances add: ${g('r1')} + ${g('r2')} = ${E.R} Ω. The bigger resistance gets more voltage and glows brighter.</p>`:`<p>Two paths: each bulb gets the full ${g('v')} V. Currents add: ${E.I1.toFixed(2)} + ${E.I2.toFixed(2)} = ${E.I.toFixed(2)} A. The smaller resistance draws more current and glows brighter.</p>`};
+  $('.ex',el).innerHTML=!closed?'<p>The switch is open, so there is a gap in the circuit. No current flows anywhere.</p>':(blown[0]||blown[1])?`<p><b>A bulb burnt out</b> (over 20 W). ${mode==='s'?'In series there is only one path, so <b>both</b> bulbs go dark.':'In parallel each bulb has its own path, so the other bulb stays on.'}</p>`:mode==='s'?`<p>One path: the same current (${E.I.toFixed(2)} A) goes through both bulbs. Resistances add: ${g('r1')} + ${g('r2')} = ${E.R} Ω. The bigger resistance gets more voltage and glows brighter.</p>`:`<p>Two paths: each bulb gets the full ${g('v')} V. Currents add: ${E.I1.toFixed(2)} + ${E.I2.toFixed(2)} = ${E.I.toFixed(2)} A. The smaller resistance draws more current and glows brighter.</p>`;mis.check()};
  el.querySelectorAll('input').forEach(i=>i.oninput=()=>{calc();markTried('circuit-builder')});
  el.querySelectorAll('.md').forEach(b=>b.onclick=()=>{mode=b.dataset.m;el.querySelectorAll('.md').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('ghost',x!==b)});calc()});
  $('.sw',el).onclick=e=>{closed=!closed;e.target.textContent=closed?'Open switch':'Close switch';calc()};
