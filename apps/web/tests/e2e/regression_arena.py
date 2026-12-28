@@ -53,7 +53,9 @@ async def main():
         check('"correct"' not in pub and '"target"' not in pubr and '"tolerance"' not in pubr and '"key"' not in pub, 'the public data holds no answer key and no lab target')
         check(await pg.evaluate("STEM.store.competitionPublic('no-such-comp-id').then(x => x === null)"), 'an unknown competition is not found')
         for lang, word in (('am', 'ሽልማቶች'), ('om', 'Badhaasota')):
-            await pg.evaluate(f"STEM.i18n.set('{lang}')"); await pg.wait_for_timeout(500)
+            await pg.evaluate(f"STEM.i18n.set('{lang}')")
+            try: await pg.wait_for_function("w => [...document.querySelectorAll('.aprizes, .cmain')].some(x => x.innerText.includes(w))", arg=word, timeout=15000)   # the words are fetched
+            except Exception: pass
             check(word in await text('.aprizes') + await text('.cmain') and (await text('.cact')).count('Continue with Google') == 0, f'the public page speaks {lang} ({word})')
         await pg.evaluate("STEM.i18n.set('en')"); await pg.wait_for_timeout(300)
         # past winners on the list
