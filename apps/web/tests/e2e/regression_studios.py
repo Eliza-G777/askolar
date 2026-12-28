@@ -242,7 +242,19 @@ async def templates(br, errs):
 async def phone(br, errs):
     for lab in ('circuit-studio', 'cad-studio', 'molecule-studio', 'bio-studio'):
         pg = await page(br, errs, 360); a = await studio(pg, lab)
-        w = await pg.evaluate("document.documentElement.scrollWidth"); check(w <= 361, lab + ' fits a small phone', w); await pg.close()
+        w = await pg.evaluate("document.documentElement.scrollWidth"); check(w <= 361, lab + ' fits a small phone', w)
+        v, s = await a.locator('.kviews').bounding_box(), await a.locator('.ksound').bounding_box()
+        check(v['x'] + v['width'] <= s['x'] and v['height'] < 60, lab + ': the views are one line, clear of the sound button', v, s); await pg.close()
+    # two fingers on the part bring it nearer; they neither turn it nor select a face
+    cx = await br.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); pg = await cx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); await pg.goto(B); await pg.wait_for_function("window.STEM && STEM.labFocus")
+    a = await studio(pg, 'cad-studio', 'cad', {'material': 'pla', 'feats': [BOX('Red', 0, 30, 30, 20, color='#ff0000')]}); cv = a.locator('.fig canvas'); b = await cv.bounding_box()
+    red = lambda: cv.evaluate("c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 90 && d[i + 1] < 60 && d[i + 2] < 60) n++; return n; }")
+    x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2; cdp = await cx.new_cdp_session(pg)
+    touch = lambda kind, *ds: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x + d, 'y': y, 'id': i} for i, d in enumerate(ds)]})
+    await pg.wait_for_timeout(500); was = await red(); await touch('touchStart', -30); await touch('touchStart', -30, 30)
+    for d in (40, 50, 60): await touch('touchMove', -d, d)
+    await touch('touchEnd'); await pg.wait_for_timeout(500); now = await red(); check(was > 0 and 2.5 < now / was < 5.5, 'two fingers twice as far apart make the part twice as big', was, now)
+    check(await a.locator('[aria-label*="pinch to zoom"]').count() == 1, 'a phone is told to pinch'); await cx.close()
 
 async def main():
     errs, run = [], [f for f in (circuit, cad, chemistry, biology, gadgets, machines, products, share, typing, templates, phone) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]   # name a part to run it alone

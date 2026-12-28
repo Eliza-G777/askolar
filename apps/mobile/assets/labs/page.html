@@ -4450,6 +4450,8 @@ K.plot = (c, x0, y0, w, h, { xr, yr, xl = '', yl = '', series = [], marks = [], 
 K.put = (el, cls, v) => { const i = $('.' + cls, el), was = i.value; i.value = v; if (i.value !== was) i.dispatchEvent(new Event('input', { bubbles: true })); return +i.value; };
 K.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.head.insertAdjacentHTML('beforeend', '<style>.grabtip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;padding:7px 11px;border-radius:9px;background:#14233a;color:#fff;font-weight:600;font-size:14px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px rgba(10,20,40,.25)}</style>');
+// a lab filling a phone's screen: the view buttons keep clear of the sound button, and a message comes at the top, not over the controls in use
+document.head.insertAdjacentHTML('beforeend', '<style>@media(max-width:760px){.staged .fstage:not(.fig)>.kviews{margin-inline-end:56px}.staged .kviews button{font-size:13px;padding:7px 8px}body.labfocus .toast{top:calc(64px + env(safe-area-inset-top));bottom:auto!important}body.labfocus .toast:not(.on){transform:translate(-50%,-260px)}}</style>');
 K.grab = (cv, can, tip = 'Drag this') => {
   const at = {}; let held = null, over = null, used = false, off = [0, 0], t = 0, put = '', half = 62;
   const note = document.createElement('span'); note.className = 'grabtip'; note.setAttribute('aria-hidden', 'true'); note.textContent = tip; note.hidden = true; cv.after(note);

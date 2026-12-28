@@ -186,7 +186,7 @@ Object.assign(AM, {
   'Missions': 'ተልዕኮዎች', 'Data log': 'የመረጃ መዝገብ', 'Download CSV': 'CSV አውርድ', 'Clear': 'አጽዳ', 'Nothing recorded yet.': 'እስካሁን ምንም አልተመዘገበም።', 'Record trial': 'ሙከራውን መዝግብ', 'Record': 'መዝግብ',
   'New project': 'አዲስ ፕሮጀክት', 'Not saved yet': 'ገና አልተቀመጠም', 'Log in to save your work': 'ሥራዎን ለማስቀመጥ ይግቡ', 'Log in to save': 'ለማስቀመጥ ይግቡ', 'New': 'አዲስ', 'Open': 'ክፈት', 'Save project': 'ፕሮጀክቱን አስቀምጥ', 'Share': 'አጋራ',
   'Lab view': 'የቤተ ሙከራ እይታ', 'Molecule view': 'የሞለኪውል እይታ', 'Lab bench': 'የቤተ ሙከራ ጠረጴዛ', 'Particle view': 'የቅንጣት እይታ', 'Range view': 'የተኩስ ሜዳ', 'Vectors and energy': 'ቬክተሮችና ኃይል', 'Function view': 'የፋንክሽን እይታ', 'Car on a track': 'መኪና በመንገድ ላይ',
-  '3D model': '3D ሞዴል', 'Engineering drawing': 'የምህንድስና ስዕል', 'Structural formula': 'የመዋቅር ቀመር', 'Ball and stick': 'ኳስና ዘንግ', 'Calculus solver': 'የካልኩለስ መፍቻ', 'Gradient descent': 'ግራዲየንት ዲሰንት',
+  '3D model': '3D ሞዴል', 'Engineering drawing': 'የምህንድስና ስዕል', 'Structural formula': 'የመዋቅር ቀመር', 'Formula': 'ቀመር', 'Ball and stick': 'ኳስና ዘንግ', 'Calculus solver': 'የካልኩለስ መፍቻ', 'Gradient descent': 'ግራዲየንት ዲሰንት',
   'My profile': 'የኔ መገለጫ', 'Profile': 'መገለጫ', 'Save profile': 'መገለጫውን አስቀምጥ', 'View my CV': 'የኔን CV ይመልከቱ', 'Copy share link': 'የማጋሪያ አገናኙን ቅዳ', 'Copy link': 'አገናኙን ቅዳ', 'Print or save as PDF': 'አትም ወይም PDF አድርገህ አስቀምጥ', 'Edit': 'አስተካክል',
   'Choose a photo': 'ፎቶ ይምረጡ', 'Remove': 'አስወግድ', 'My projects': 'የኔ ፕሮጀክቶች', 'On my CV': 'በCVዬ ላይ', 'Skills': 'ክህሎቶች', 'Interests': 'ፍላጎቶች', 'Projects': 'ፕሮጀክቶች', 'Certificates': 'ሰርተፊኬቶች', 'Links': 'አገናኞች',
   'labs completed': 'የተጠናቀቁ ቤተ ሙከራዎች', 'exams passed': 'ያለፉ ፈተናዎች', 'certificates': 'ሰርተፊኬቶች', 'projects': 'ፕሮጀክቶች',

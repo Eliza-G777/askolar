@@ -6,6 +6,7 @@
 (() => {
 const { $, clamp, fit, SIMS, T, kit } = STEM;
 const E = STEM.escapeHTML;
+const [ZOOM, PICK] = matchMedia('(pointer:coarse)').matches ? ['pinch to zoom', 'tap'] : ['scroll to zoom', 'click'];   // a phone has no wheel and no mouse
 // name, density g/cm3, Young's modulus GPa, yield strength MPa, rough price in birr per kg. Textbook numbers for a common grade of each.
 const MATERIALS = { aluminium: ['Aluminium', 2.70, 69, 95, 450], steel: ['Steel', 7.85, 200, 250, 140], copper: ['Copper', 8.96, 117, 70, 1100],
   pla: ['PLA plastic (3D printing)', 1.24, 3.5, 50, 1800], wood: ['Pine wood', 0.50, 9, 40, 90], concrete: ['Concrete', 2.40, 30, 3, 20] };
@@ -233,7 +234,7 @@ const MACHINES = {
 SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineering design studio: design a part in 3D', level: 'Grade 9–12',
   blurb: 'Design a real part: boxes, cylinders, sketches you extrude and profiles you turn on a wheel; cut holes; repeat a feature in a line or round a circle; mirror it. Get its mass, centre of mass, a bill of materials and a strength check, then an engineering drawing and an STL file to print.',
   mount(el) {
-    el.innerHTML = `<div class="kproj"></div>` + kit.shell({ views: ['3D model', 'Engineering drawing'], aria: '3D part: drag to turn it, scroll to zoom, click to select a feature', tall: true, panel: `
+    el.innerHTML = `<div class="kproj"></div>` + kit.shell({ views: ['3D model', 'Engineering drawing'], aria: '3D part: drag to turn it, ' + ZOOM + ', ' + PICK + ' to select a feature', tall: true, panel: `
       <div><b class="flabel">Add a feature</b><div class="ktool adds"><button type="button" class="btn ghost" data-a="box">Box</button><button type="button" class="btn ghost" data-a="cyl">Cylinder</button><button type="button" class="btn ghost" data-a="sphere">Sphere</button><button type="button" class="btn ghost" data-a="extrude">Sketch + extrude</button><button type="button" class="btn ghost" data-a="revolve">Turn a profile</button><button type="button" class="btn ghost" data-a="gear">Gear</button><button type="button" class="btn ghost" data-a="hole">Hole (cut)</button></div></div>
       <div><b class="flabel">Start from a machine</b><div class="ktool machines"><button type="button" class="btn ghost" data-m="car">Little car</button><button type="button" class="btn ghost" data-m="turbine">Wind turbine</button><button type="button" class="btn ghost" data-m="gears">Gear train</button><button type="button" class="btn ghost" data-m="engine">Piston engine</button><button type="button" class="btn ghost" data-m="arm">Robot arm</button></div></div>
       <div class="row"><button type="button" class="btn runm" hidden>▶ Run the machine</button><button type="button" class="btn ghost undo">Undo</button></div>
@@ -348,7 +349,7 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
     const tree = () => { $('.ftree', el).innerHTML = feats.map(f => `<li class="${f === sel ? 'on' : ''}" data-id="${f.id}"><span class="sw" style="background:${f.op === 'cut' ? 'transparent' : f.color};border:2px ${f.op === 'cut' ? 'dashed' : 'solid'} ${f.color}"></span><span><b>${E(label(f))}</b>${copies(f) > 1 ? ` <span class="badge soft">×${copies(f)}</span>` : ''} <small class="muted">${f.op === 'cut' ? 'cut' : 'add'} · ${(volume(f) / 1000).toFixed(1)} cm³${f.mat ? ' · ' + E(MATERIALS[f.mat][0].split(' ')[0].toLowerCase()) : ''}${f.part && movers.some(m => m.id === f.part) ? ' · in ' + E(movers.find(m => m.id === f.part).name) : ''}</small></span></li>`).join('') || '<li class="empty">Empty: add a feature.</li>';
       el.querySelectorAll('.ftree li[data-id]').forEach(li => li.onclick = () => { sel = feats.find(f => f.id === +li.dataset.id); tree(); editor(); }); };
     const num = (k, lab, min, max, step = 1) => `<label><b>${lab}</b><input type="number" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${+(+sel[k] || 0).toFixed(2)}"></label>`;
-    const editor = () => { const box = $('.fedit', el); if (!sel) { box.innerHTML = '<p class="note">Select a feature in the tree or click it in the 3D view. Drag the model to turn it; scroll to zoom.</p>'; return; }
+    const editor = () => { const box = $('.fedit', el); if (!sel) { box.innerHTML = '<p class="note">Select a feature in the tree or ' + PICK + ' it in the 3D view. Drag the model to turn it; ' + ZOOM + '.</p>'; return; }
       const dims = sel.type === 'box' ? num('w', 'Width (mm)', 1, 500) + num('d', 'Depth (mm)', 1, 500) + num('h', 'Height (mm)', 1, 500) + num('round', 'Round corners (mm)', 0, 250) : sel.type === 'gear' ? num('n', 'Teeth', 6, 80) + num('m', 'Tooth size (module, mm)', .5, 10, .5) + num('h', 'Thickness (mm)', 1, 500) : sel.type === 'cyl' ? num('r', 'Radius (mm)', 1, 250) + num('h', 'Height (mm)', 1, 500) : sel.type === 'sphere' ? num('r', 'Radius (mm)', 1, 250) : sel.type === 'revolve' ? '' : num('h', 'Extrude height (mm)', 1, 500);
       const rp = sel.rep || { type: 'none', n: 3, dx: 20, dy: 0, dz: 0, cx: 0, cy: 0, ang: 360 };
       box.innerHTML = `<div class="row between"><input class="fname" maxlength="40" value="${E(label(sel))}" aria-label="Feature name"><span class="row tight">${sel.type === 'extrude' || sel.type === 'revolve' ? `<button type="button" class="btn ghost sm sk">Edit ${sel.type === 'revolve' ? 'profile' : 'sketch'}</button>` : ''}<button type="button" class="btn ghost sm dup">Copy</button><button type="button" class="btn ghost sm del">Delete</button></span></div>
@@ -426,9 +427,15 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
     };
     // ---- 3D view: orbit, zoom, pick
     const cv = $('.fig canvas', el);
-    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: false }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; cam.yaw = drag.yaw + dx * 0.01; cam.pitch = clamp(drag.pitch + dy * 0.01, -1.55, 1.55); });
-    cv.addEventListener('pointerup', e => { if (drag && !drag.moved && view === 0) { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    // one finger (or the mouse) turns the part; two fingers bring it nearer or further, and never turn it or select a face
+    const fingers = new Map(), apart = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+    let pinch = null;
+    const grab = (x, y, moved) => { drag = { x, y, yaw: cam.yaw, pitch: cam.pitch, moved }; };
+    const lift = e => { fingers.delete(e.pointerId); if (!pinch) return false; if (fingers.size < 2) { pinch = null; const [f] = fingers.values(); if (f) grab(f.x, f.y, true); else drag = null; } return true; };
+    cv.addEventListener('pointerdown', e => { fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId); if (fingers.size === 2) { pinch = { d: apart(), zoom: cam.zoom }; drag = null; } else if (!pinch) grab(e.clientX, e.clientY, false); });
+    cv.addEventListener('pointercancel', e => { if (!lift(e)) drag = null; });
+    cv.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch) { cam.zoom = clamp(pinch.zoom * apart() / pinch.d, 0.2, 6); return; } if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; cam.yaw = drag.yaw + dx * 0.01; cam.pitch = clamp(drag.pitch + dy * 0.01, -1.55, 1.55); });
+    cv.addEventListener('pointerup', e => { if (lift(e)) return; if (drag && !drag.moved && view === 0) { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
       const f = pic.at(px, py, picK) && faces3[pic.at(px, py, picK) - 1].f; if (f) { sel = f; tree(); editor(); } } drag = null; });
     cv.addEventListener('wheel', e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), 0.2, 6); }, { passive: false });
     const pic = painter(); let faces3 = [], picKey = '', picK = 1; let geo = { key: '' }, looseKey = '', loose = false;
@@ -466,7 +473,7 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
         if (sel && sel.op === 'cut' && !run) { c.setLineDash([4, 3]); c.strokeStyle = '#3d6fe6'; c.lineWidth = 1.4; meshes(sel).filter(q => q.length !== 4 || sel.type === 'box').forEach(q => { c.beginPath(); q.map(view3).map(proj).forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.stroke(); }); c.setLineDash([]); }
         // axis triad
         const o = [60, h - 50]; [[[30, 0, 0], '#d64535', 'x'], [[0, 30, 0], '#2c9a59', 'y'], [[0, 0, 30], '#3d6fe6', 'z']].forEach(([v, col, n]) => { const x = v[0] * cy - v[1] * sy, y1 = v[0] * sy + v[1] * cy, up = y1 * sp + v[2] * cp; c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.moveTo(...o); c.lineTo(o[0] + x, o[1] - up); c.stroke(); c.fillStyle = col; c.font = 'bold 12px system-ui'; c.fillText(n, o[0] + x * 1.2, o[1] - up * 1.2); });
-        c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText('Drag to turn · scroll to zoom · click a face to select it' + (run ? ' · running' : ''), 12, 20);
+        c.fillStyle = T.mut; c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText('Drag to turn · ' + ZOOM + ' · ' + PICK + ' a face to select it' + (run ? ' · running' : ''), 12, 20);
       } else {
         // three-view engineering drawing (first-angle style labels), wireframe outlines
         const pad = 30, cw = (w - pad * 3) / 2, ch = (h - pad * 3) / 2, s = Math.min(cw, ch) * 0.8 / (size || 1);
