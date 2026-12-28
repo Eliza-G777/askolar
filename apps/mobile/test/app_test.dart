@@ -1904,7 +1904,7 @@ void main() {
     expect(barTip('Classes, 3 waiting'), findsOneWidget);
     await boot(t, await makeState(user: person('tutor')));
     await t.pump(const Duration(seconds: 1));
-    expect(barTip('Requests, 1 waiting'), findsOneWidget);
+    expect(barTip('Requests, 2 waiting'), findsOneWidget);
     await boot(t, await makeState(user: person('parent')));
     await t.pump(const Duration(seconds: 1));
     expect(find.descendant(of: find.byType(NavigationBar), matching: find.byType(Badge)), findsOneWidget);
@@ -2797,16 +2797,17 @@ void main() {
 
     testWidgets('a tutor answers a new request with a note, and the number on the bar goes', (t) async {
       await boot(t, await makeState(user: person('tutor')));
-      expect(barTip('Requests, 1 waiting'), findsOneWidget);
+      expect(barTip('Requests, 2 waiting'), findsOneWidget);   // one to this tutor, one to every tutor
       await t.tap(find.text('Requests').last);
       await t.pumpAndSettle();
-      expect(find.byKey(const Key('incoming-demo-in-1')), findsOneWidget);
+      await scrollTo(t, TutorInboxTab, find.byKey(const Key('accept-demo-in-1')));
       expect(find.byKey(const Key('incoming-demo-in-2')), findsNothing);   // under Active
       await t.enterText(find.byKey(const Key('note-demo-in-1')), 'Saturday at 10.');
       await tapVisible(t, find.byKey(const Key('accept-demo-in-1')));
       expect(find.text('Accepted. The family is told.'), findsOneWidget);
-      expect(find.text('No new requests.'), findsOneWidget);
-      expect(barTip('Requests, 1 waiting'), findsNothing);
+      expect(find.byKey(const Key('incoming-demo-in-1')), findsNothing);
+      expect(find.byKey(const Key('take-demo-call-1')), findsOneWidget);
+      expect(barTip('Requests, 1 waiting'), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('inbox-accepted')));
       expect(find.byKey(const Key('incoming-demo-in-1')), findsOneWidget);
       expect(find.text('Your note: Saturday at 10.', findRichText: true), findsOneWidget);

@@ -60,17 +60,17 @@ abstract class CallDesk {
 class LiveCalls implements CallDesk {
   SupabaseClient get _c => Supabase.instance.client;
 
-  Future<Object?> _say(String name, [Map<String, dynamic>? params]) async {
+  Future<Object?> _say(Future<Object?> Function() run) async {
     try {
-      return await _c.rpc(name, params: params);
+      return await run();
     } on PostgrestException catch (e) {
       throw ActionFailure(e.message);
     }
   }
 
-  Future<List<TutorCall>?> _list(String name) async {
+  Future<List<TutorCall>?> _list(Future<Object?> Function() run) async {
     try {
-      final rows = await _c.rpc(name) as List? ?? const [];
+      final rows = await run() as List? ?? const [];
       return [for (final r in rows) TutorCall.fromJson((r as Map).cast<String, dynamic>())];
     } on PostgrestException catch (e) {
       if (e.code == 'PGRST202') return null;   // the database does not have it yet
@@ -79,14 +79,14 @@ class LiveCalls implements CallDesk {
   }
 
   @override
-  Future<List<TutorCall>?> mine(Profile who) => _list('my_tutor_calls');
+  Future<List<TutorCall>?> mine(Profile who) => _list(() => _c.rpc('my_tutor_calls'));
   @override
-  Future<List<TutorCall>?> open(Profile who) => _list('open_tutor_calls');
+  Future<List<TutorCall>?> open(Profile who) => _list(() => _c.rpc('open_tutor_calls'));
 
   @override
   Future<String> ask(Profile who, CallDraft d) async {
-    final id = '${await _say('call_tutors', {'p_subject_id': d.subjectId, 'p_subject': d.subject, 'p_mode': d.mode, 'p_area': d.area, 'p_times': d.times, 'p_message': d.message, 'p_learner_name': d.learnerName,
-      'p_learner_grade': d.learnerGrade, 'p_budget': d.budget, 'p_agree': d.agree})}';
+    final id = '${await _say(() => _c.rpc('call_tutors', params: {'p_subject_id': d.subjectId, 'p_subject': d.subject, 'p_mode': d.mode, 'p_area': d.area, 'p_times': d.times, 'p_message': d.message, 'p_learner_name': d.learnerName,
+      'p_learner_grade': d.learnerGrade, 'p_budget': d.budget, 'p_agree': d.agree}))}';
     try {
       return (await mine(who))?.where((c) => c.id == id).firstOrNull?.status ?? 'open';
     } catch (_) {
@@ -95,11 +95,11 @@ class LiveCalls implements CallDesk {
   }
 
   @override
-  Future<void> answerChild(Profile who, String id, bool yes) => _say('answer_child_tutor_call', {'p_id': id, 'p_ok': yes});
+  Future<void> answerChild(Profile who, String id, bool yes) => _say(() => _c.rpc('answer_child_tutor_call', params: {'p_id': id, 'p_ok': yes}));
   @override
-  Future<void> take(Profile who, String id) => _say('take_tutor_call', {'p_id': id});
+  Future<void> take(Profile who, String id) => _say(() => _c.rpc('take_tutor_call', params: {'p_id': id}));
   @override
-  Future<void> cancel(Profile who, String id) => _say('cancel_tutor_call', {'p_id': id});
+  Future<void> cancel(Profile who, String id) => _say(() => _c.rpc('cancel_tutor_call', params: {'p_id': id}));
 
   @override
   Future<TutorNow?> available(Profile who) async {
@@ -112,7 +112,7 @@ class LiveCalls implements CallDesk {
   }
 
   @override
-  Future<void> setAvailable(Profile who, int hours) => _say('set_tutor_available', {'p_hours': hours});
+  Future<void> setAvailable(Profile who, int hours) => _say(() => _c.rpc('set_tutor_available', params: {'p_hours': hours}));
 }
 
 /// Labelled samples, in memory only, with the database's main rules. A request a sample tutor takes joins their accepted ones.

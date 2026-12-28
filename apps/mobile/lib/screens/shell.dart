@@ -63,6 +63,7 @@ import 'teacher.dart';
 import 'waiting.dart';
 import 'tutor_courses.dart';
 import '../sign_up.dart';
+import '../tutor_calls.dart';
 import 'sign_up.dart';
 import 'tutors.dart';
 import 'site_tab.dart';
@@ -231,13 +232,17 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     if (u == null) return;
     // an answer that arrives after someone else signed in is dropped
     void put(String key, int n) { if (widget.state.user?.id == u.id) _badge(key, n); }
+    // requests to all tutors count too
+    Future<int> calls(Future<List<TutorCall>?> Function() read, [bool Function(TutorCall)? which]) async {
+      try { return (await read() ?? const <TutorCall>[]).where(which ?? (_) => true).length; } catch (_) { return 0; }
+    }
     if (u.role == 'parent') {
-      _tutorSource.children(u).then((k) => put('tutors', k.where((r) => r.waitingParent).length)).catchError((_) {});
+      _tutorSource.children(u).then((k) async => put('tutors', k.where((r) => r.waitingParent).length + await calls(() => _tutorSource.calls.mine(u), (c) => !c.mine && c.waitingParent))).catchError((_) {});
       return;
     }
     if (u.role != 'tutor') return;
     final src = widget.requestBadge ?? (AppConfig.live ? LiveRequestBadge() : DemoRequestBadge());
-    src.waiting(u).then((n) => put('requests', n)).catchError((_) {});
+    src.waiting(u).then((n) async => put('requests', n + await calls(() => _tutorSource.calls.open(u)))).catchError((_) {});
   }
 
   void _badge(String key, int n) {
