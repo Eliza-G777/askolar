@@ -152,6 +152,13 @@ const wireQuiz = (el, id) => {
 /* ---------- Theatre view: one lab as big as the screen. The picture stays in sight; beside it (under it on a phone) one tab at a time ---------- */
 const stageOf = art => art.querySelector('.kfigwrap') || [...art.querySelectorAll('.simbody .split > :first-child')].find(x => x.matches('.fig') || x.querySelector('.fig'));
 const bigger = () => dispatchEvent(new Event('resize'));
+// The guide arrives after the lab and is put round it. Moving a box in the page takes the cursor out of it and scrolls it back
+// to the top, so what somebody was typing would go nowhere: both are put back in the same moment.
+STEM.keepCursor = (art, move) => {
+  const on = document.activeElement, y = art.scrollTop; let sel = null; try { sel = [on.selectionStart, on.selectionEnd, on.selectionDirection]; } catch (e) {}
+  const mine = on && on !== art && art.contains(on); move(); art.scrollTop = y;
+  if (mine && on.isConnected && document.activeElement !== on) { on.focus({ preventScroll: true }); if (sel && sel[0] != null) try { on.setSelectionRange(...sel); } catch (e) {} }
+};
 STEM.labFocus = {
   open(art) {
     if (!art) return; const pic = document.body.classList.contains('labpic'); this.close(true);
@@ -236,7 +243,7 @@ STEM.pages.push({
       if (above && !(window.CSS && CSS.supports('overflow-anchor', 'auto'))) scrollBy(0, art.offsetHeight - tall);
       // the guided investigation beside each lab, fetched after the first lab is running
       coach = coach || Promise.all([STEM.loadScript('assets/js/lab-lessons.js'), STEM.loadScript('assets/js/lab-coach.js'), STEM.loadScript('assets/js/space/lab-projects.js')]);
-      coach.then(() => { if (box.isConnected) STEM.labCoach.attach(art, l, api), STEM.labProjects.attach(art, l), STEM.labFocus.dress(art); }).catch(() => {});
+      coach.then(() => { if (box.isConnected) STEM.keepCursor(art, () => { STEM.labCoach.attach(art, l, api); STEM.labProjects.attach(art, l); STEM.labFocus.dress(art); }); }).catch(() => {});
     };
     builtins.forEach(l => { const a = artOf(l); if (!a) return; a.__begin = () => begin(l);
       if (!phone) return;   // on a phone this page is a list: a lab opens as its own screen, and downloads only then

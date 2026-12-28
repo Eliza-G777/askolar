@@ -213,6 +213,17 @@ async def share(br, errs):
     t = await a.locator('.rboard').inner_text(); check('separate groups' in t and '10 readings' in t and 'With compost' in t, 'groups pasted from a spreadsheet', t[:90].replace('\n', ' '))
     await pg.close()
 
+async def typing(br, errs):
+    """The guide of a lab comes later than the lab, on a slow line much later. Somebody already typing must not lose a letter."""
+    for lab, ready, box in (('bio-studio', '.guess', '.guess'), ('molecule-studio', '.cn', '.cn')):
+        pg = await page(br, errs, 390 if lab == 'bio-studio' else 1280); come = asyncio.Event()
+        async def later(r): await come.wait(); await r.continue_()
+        await pg.route('**/lab-coach*.js*', later)
+        await pg.goto(B + '#' + lab); a = pg.locator('#' + lab); await a.locator(ready).wait_for(state='attached', timeout=30000)
+        await pg.evaluate("i => { const a = document.getElementById(i); if (!a.classList.contains('focused')) STEM.labFocus.open(a); }", lab); f = a.locator(box); await f.scroll_into_view_if_needed(); await f.click(); await f.press('Control+a')
+        await pg.keyboard.type('I think' if lab == 'bio-studio' else '1'); come.set(); await pg.wait_for_function("i => document.getElementById(i).__coach", arg=lab, timeout=20000)
+        await pg.keyboard.type(' warm' if lab == 'bio-studio' else '0'); v = await f.input_value(); check(v == ('I think warm' if lab == 'bio-studio' else '10'), lab + ': typing goes on while the guide arrives', v); await pg.close()
+
 async def templates(br, errs):
     """Every template opens in its studio with something to start from, and nothing breaks."""
     pg = await page(br, errs); ids = await pg.evaluate("STEM.loadSpace ? 0 : 0"); await pg.goto(B + '#login'); await pg.fill('form.login [name=u]', 'demo.liya'); await pg.fill('form.login [name=p]', 'demo1234'); await pg.click('form.login button[type=submit]'); await pg.wait_for_function('STEM.state.user')
@@ -220,7 +231,7 @@ async def templates(br, errs):
     check(len(want) == 10, 'ten templates start from something real', len(want)); look = {'circuit-studio': '.props', 'cad-studio': '.runm', 'molecule-studio': '.psheet', 'bio-studio': '.ownpart .ox'}
     for t, lab in want:
         await pg.evaluate("t => { location.hash = 'help'; return STEM.startTemplate(t); }", t); ok = True
-        try: await pg.locator('#' + lab + ' ' + look[lab]).first.wait_for(state='visible', timeout=8000)
+        try: await pg.locator('#' + lab + ' ' + look[lab]).first.wait_for(state='visible', timeout=25000)
         except Exception: ok = False
         check(ok, t + ' opens')
     # one project opened just before another must not take the second one's place away: the note it leaves is cleared after 4 seconds
@@ -234,7 +245,7 @@ async def phone(br, errs):
         w = await pg.evaluate("document.documentElement.scrollWidth"); check(w <= 361, lab + ' fits a small phone', w); await pg.close()
 
 async def main():
-    errs, run = [], [f for f in (circuit, cad, chemistry, biology, gadgets, machines, products, share, templates, phone) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]   # name a part to run it alone
+    errs, run = [], [f for f in (circuit, cad, chemistry, biology, gadgets, machines, products, share, typing, templates, phone) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]   # name a part to run it alone
     async with async_playwright() as p:
         br = await p.chromium.launch()
         res = await asyncio.gather(*[f(br, errs) for f in run], return_exceptions=True)

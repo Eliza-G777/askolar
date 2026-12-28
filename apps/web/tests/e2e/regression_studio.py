@@ -28,7 +28,7 @@ async def main():
             q = page or pg; await q.goto(B + '#home'); await q.goto(B + '#' + r); await q.wait_for_timeout(t)
         text = lambda sel='#dyn', page=None: (page or pg).evaluate(f"(document.querySelector('{sel}')||{{}}).innerText||''")
         async def as_(u, pw, page=None):
-            q = page or pg; await q.evaluate(f"STEM.store.signOut().then(() => STEM.store.signIn('{u}', '{pw}')).then(() => 1)"); await q.wait_for_timeout(600)
+            q = page or pg; await q.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length'); await q.evaluate(f"STEM.store.signOut().then(() => STEM.store.signIn('{u}', '{pw}')).then(() => 1)"); await q.wait_for_timeout(600)
         call = lambda js, page=None: (page or pg).evaluate(f"Promise.resolve().then(() => {js}).then(r => r === undefined || r === null ? 'done' : r, e => 'ERR ' + e.message)")
         raw = lambda js: pg.evaluate("(() => { const d = JSON.parse(localStorage.dscDemoDB_v8); " + js + " localStorage.dscDemoDB_v8 = JSON.stringify(d); })()")
         over = lambda page=None: (page or pg).evaluate("document.documentElement.scrollWidth - innerWidth")
