@@ -96,3 +96,5 @@ STEM.STUDIOS = [
   { id: 'dissection-lab', tag: 'Biology · Human body', icon: 'M12 4c-3 0-5 2-5 5 0 4 5 11 5 11s5-7 5-11c0-3-2-5-5-5zM12 9.5a1 1 0 1 0 0-.01' },
   { id: 'math-studio', tag: 'Mathematics', icon: 'M4 19c4 0 4-14 8-14s4 14 8 14M4 12h16' }
 ];
+// What a project page tells: the maker fills it in when saving (labkit.js), and the page shows it (pages/profile.js)
+STEM.STORY = [['why', 'What is it for?', 'The problem it solves, and for whom'], ['how', 'How does it work?', 'The parts, and what each one does'], ['test', 'How did I test it?', 'What I changed, what I measured, what happened'], ['next', 'What would I improve?', 'What did not work yet, and the next version']];
