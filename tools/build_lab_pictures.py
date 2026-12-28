@@ -11,10 +11,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PACK, OUT = ROOT / 'apps/mobile/assets/labs', ROOT / 'apps/mobile/assets/lab_pics'
 HOME = 'https://lab.askolar.invalid/'
 # what somebody would do first, where a lab starts empty
-START = {'dice-probability': "[...document.querySelectorAll('[data-n=\"1000\"]')].forEach(b => b.click())",
+START = {'bio-studio': "(() => { const v = document.querySelector('.iv'); v.value = 'temp'; v.dispatchEvent(new Event('change')); const l = document.querySelector('.lv'); l.value = 9; l.dispatchEvent(new Event('change')); document.querySelector('.run').click(); })()",
+         'circuit-studio': "(() => { document.querySelector('.tpl [data-k=amp]').click(); document.querySelector('.kviews button').click(); })()",
+         'dice-probability': "[...document.querySelectorAll('[data-n=\"1000\"]')].forEach(b => b.click())",
          'reaction-mixer': "[...document.querySelectorAll('.panel button')].filter(b => b.textContent.trim() === 'Mix').forEach(b => b.click())",
          'balance-equations': "document.querySelector('.up').click()"}
-PLAIN = '.labtools,.dragbar,.ksound,.kviews,.grabtip,.kwarn,.legend,.ph-big,article.focused{visibility:hidden!important}.fstage{visibility:visible!important;inset:0!important;padding:0!important}.fstage .fig{visibility:visible!important}.kviews,.legend,.ph-big{display:none!important}'
+PLAIN = '.labtools,.dragbar,.ksound,.kviews,.grabtip,.kwarn,.legend,.ph-big,article.focused{visibility:hidden!important}.fstage{visibility:visible!important;inset:0!important;padding:0!important}.fstage .fig{visibility:visible!important}.kviews,.legend,.ph-big,.toast,.toasts,#toast{display:none!important}'
 HOLD = "window.AskolarLab={postMessage(){}};const _r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.__stop?0:_r(f)"
 
 

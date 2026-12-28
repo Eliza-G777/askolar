@@ -8,6 +8,9 @@
  "balance-equations": [
   "chemistry-balance.js"
  ],
+ "bio-studio": [
+  "biology-investigation-studio.js"
+ ],
  "breathing-lab": [
   "biology-breathing.js"
  ],

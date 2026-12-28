@@ -10,11 +10,14 @@ SIMS.push({id:'ph-scale',subject:'chemistry',title:'pH and indicators',level:'Gr
  <div class="ph-big"><span class="pv">7</span></div><div class="out pr" aria-live="polite"></div></div>
  <div class="panel">${slider('ph','pH value',0,14,.1,7)}<div class="chips">${PHS.map(s=>`<button data-v="${s[1]}">${s[0]}</button>`).join('')}</div>
  <p class="note">Red dots are hydrogen ions (H⁺), blue dots are hydroxide ions (OH⁻). Each step down the scale means 10 times more H⁺: far more than the picture can show.</p></div></div>`;
- const sl=$('.ph',el);
+ const sl=$('.ph',el),seen=new Set();let from=null,saved=false;
+ const mis=kit.missions(el,[{id:'colours',title:'Find a substance for each of the six indicator colours',hint:'Red, orange, yellow, green, blue and purple. Tap the substances below the slider.',check:()=>seen.size>=6},
+  {id:'thousand',title:'Make a solution with 1,000 times more H⁺ than pure water',hint:'Every step of 1 down the pH scale is 10 times more H⁺.',check:()=>Math.abs(+sl.value-4)<.05},
+  {id:'neutral',title:'Neutralise lemon juice with drops of alkali',hint:'Tap Lemon juice, then hold the blue dropper until the indicator turns green.',check:()=>saved}],'ph-scale');
  const show=v=>{v=+v;$('.pv',el).textContent='pH '+v.toFixed(1);$('.phv',el).textContent=v.toFixed(1);
   const k=v<6.5?'Acidic':v>7.5?'Alkaline (basic)':'Neutral',f=Math.pow(10,Math.abs(7-v));
   $('.pr',el).innerHTML=`<p class="eq">${k}</p><p>${v<6.5?`About ${f>=100?Math.round(f).toLocaleString():f.toFixed(1)} times more H⁺ ions than pure water.`:v>7.5?`About ${f>=100?Math.round(f).toLocaleString():f.toFixed(1)} times fewer H⁺ ions than pure water.`:'Hydrogen and hydroxide ions are balanced.'}</p><p>Universal indicator turns <b>${v<3?'red':v<5?'orange':v<6.5?'yellow':v<7.5?'green':v<10?'blue':'purple'}</b>.</p>`;
-  el.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))};
+  el.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));mis.check()};
  // the picture: ions drifting in the beaker, and drops falling in when a substance is added
  const ions=Array.from({length:56},(_,i)=>({x:Math.random(),y:Math.random(),a:Math.random()*7,s:.05+Math.random()*.07,rank:(i*37%56)/56}));
  let drops=[],colour=hex(PHC[7]);
@@ -23,7 +26,7 @@ SIMS.push({id:'ph-scale',subject:'chemistry',title:'pH and indicators',level:'Gr
  let drip=0,wait=0;const start=d=>({down(){drip=d;wait=0},up(){drip=0}});
  const hand=kit.grab($('canvas',el),{acid:start(-1),alkali:start(1)},'Hold to drip');
  sl.oninput=()=>{show(sl.value);markTried('ph-scale')};
- el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{sl.value=b.dataset.v;show(b.dataset.v);pour();markTried('ph-scale')});show(7);
+ el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;sl.value=v;from=v;seen.add(v<3?'red':v<5?'orange':v<6.5?'yellow':v<7.5?'green':v<10?'blue':'purple');show(v);pour();markTried('ph-scale')});show(7);
  return{frame(dt){const cv=$('canvas',el),{c,w,h}=fit(cv);c.clearRect(0,0,w,h);
   const v=+sl.value,want=hex(PHC[clamp(Math.round(v),0,14)]),k=Math.min(1,dt*3);colour=colour.map((x,i)=>x+(want[i]-x)*k);
   const bw=Math.min(w*.62,300),x0=(w-bw)/2,top=h*.2,bot=h-16,surf=top+(bot-top)*.16;
@@ -40,7 +43,7 @@ SIMS.push({id:'ph-scale',subject:'chemistry',title:'pH and indicators',level:'Gr
   c.lineWidth=1.5;for(let i=1;i<=4;i++){const Y=bot-(bot-surf)*i/5;c.beginPath();c.moveTo(x0+bw-18,Y);c.lineTo(x0+bw,Y);c.stroke()}
   // the dropper and its drops
   c.fillStyle=T.mut;c.fillRect(w/2-6,0,12,top*.45);c.beginPath();c.moveTo(w/2-6,top*.45);c.lineTo(w/2+6,top*.45);c.lineTo(w/2,top*.66);c.fill();
-  if(drip&&(wait-=dt)<=0){wait=.09;kit.put(el,'ph',+sl.value+drip*.1);drops.push({y:0,x:drip*.3,col:drip<0?[217,55,43]:[36,87,197]});if(STEM.sound)STEM.sound.play('drip',90)}
+  if(drip&&(wait-=dt)<=0){wait=.09;kit.put(el,'ph',+sl.value+drip*.1);if(from===2.2&&drip>0&&Math.abs(+sl.value-7)<.45){saved=true;mis.check()}drops.push({y:0,x:drip*.3,col:drip<0?[217,55,43]:[36,87,197]});if(STEM.sound)STEM.sound.play('drip',90)}
   [[-1,'acid','#d9372b'],[1,'alkali','#2457c5']].forEach(([d,name,col])=>{const X=w/2+d*bw*.3,on=drip===d,Y=26;c.fillStyle=col;c.beginPath();c.ellipse(X,Y,on?8:11,on?15:13,0,0,7);c.fill();c.fillStyle=T.mut;c.fillRect(X-4,Y+12,8,top*.22);c.beginPath();c.moveTo(X-4,Y+12+top*.22);c.lineTo(X+4,Y+12+top*.22);c.lineTo(X,Y+20+top*.22);c.fill();
    c.fillStyle=T.ink;c.font='600 13px system-ui,sans-serif';c.textBaseline='middle';c.textAlign=d<0?'right':'left';c.fillText('+ '+name,X+d*30,Y);hand.at(name,X,Y,13)});
   drops.forEach(d=>{d.y+=dt*1.6;if(d.y>0){const Y=top*.66+d.y*(surf-top*.66);if(Y<surf){c.fillStyle=`rgb(${(d.col||want).map(Math.round)})`;c.beginPath();c.arc(w/2+d.x*bw,Y,5,0,7);c.fill()}}});drops=drops.filter(d=>d.y<1);

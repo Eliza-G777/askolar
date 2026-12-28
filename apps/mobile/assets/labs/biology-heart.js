@@ -23,10 +23,13 @@ SIMS.push({id:'heart-detail',subject:'biology',title:'Inside the heart',level:'G
  ${slider('bpm','Heart rate',30,150,1,60,' beats/min')}<label class="check"><input type="checkbox" class="slow"> Slow motion (one beat every 6 seconds)</label><label class="check"><input type="checkbox" class="lab" checked> Show labels</label><div class="row"><button type="button" class="btn ghost sm soundbtn" aria-label="Heart sounds" aria-pressed="${STEM.sound&&STEM.sound.on}">${STEM.sound&&STEM.sound.on?'🔊':'🔈'}</button><span class="note">Hear the valves close: lub, dub</span></div>
  <div class="out phase" aria-live="polite"></div><div class="out part"><p class="eq">Click a chamber</p><p>Remember: the diagram is drawn as if you are facing the person, so their left side is on your right.</p></div></div></div>`;
  const g=k=>+$('.'+k,el).value,cv=$('canvas',el);let ph=.1,phaseShown=-1,sel=null,geo=null,strip={x:0,w:1};
+ const met=new Set();const mis=kit.missions(el,[{id:'four',title:'Open all four chambers and read what each one does',hint:'Click each chamber in the picture. Which wall is the thickest, and why?',check:()=>met.size===4},
+  {id:'peak',title:'Hold the beat at the moment of highest pressure',hint:'Drag the marker on the strip along the red line. Look at which valves are open there.',check:()=>hand.held==='beat'&&pres(ph)>=117},
+  {id:'ten',title:'Make the heart pump 10 litres in a minute',hint:'Blood in a minute = blood in one beat × beats per minute. This is what exercise does.',check:()=>sv()*g('bpm')>=10000}],'heart-detail');
  const sv=()=>70+Math.max(0,g('bpm')-60)*.25;
  $('.bpm',el).oninput=()=>{$('.bpmv',el).textContent=g('bpm')+' beats/min';markTried('heart-detail')};
  const cell=()=>{const f=Math.random();return{f,z:Math.floor(f*3),a:Math.random()*7,r:Math.sqrt(Math.random())}},cells=[Array.from({length:44},cell),Array.from({length:44},cell)];
- const hand=kit.grab(cv,{beat:{down(){markTried('heart-detail')},move(x){const p=clamp((x-strip.x)/strip.w,0,.999);flow(p-ph);step(p)}},'*'(x,y){if(!geo)return;for(const k of Object.keys(geo)){const q=geo[k];if(Math.hypot((x-q[0])/q[2],(y-q[1])/q[3])<1){sel=k;$('.part',el).innerHTML=`<p class="eq">${PARTS[k][0]}</p><p>${PARTS[k][1]}</p>`;markTried('heart-detail')}}}},'Drag through the beat');
+ const hand=kit.grab(cv,{beat:{down(){markTried('heart-detail')},move(x){const p=clamp((x-strip.x)/strip.w,0,.999);flow(p-ph);step(p)}},'*'(x,y){if(!geo)return;for(const k of Object.keys(geo)){const q=geo[k];if(Math.hypot((x-q[0])/q[2],(y-q[1])/q[3])<1){sel=k;met.add(k);$('.part',el).innerHTML=`<p class="eq">${PARTS[k][0]}</p><p>${PARTS[k][1]}</p>`;markTried('heart-detail')}}}},'Drag through the beat');
  // blood waits in the atrium until its valve opens, then in the ventricle until the artery's valve opens (z: which of the three stages)
  const flow=d=>{if(d<=0||d>.6)return;const av=avOpen(ph)>.4?d/.7:0,sl=slOpen(ph)>.3?d/.2:0;cells.forEach(q=>q.forEach(b=>{const end=b.z===0?1/3-b.r*.07:b.z===1?2/3-b.r*.18:1;b.f=Math.min(end,b.f+(b.z===0?d*.45:b.z===1?av*.45:sl*.5+d*.08));
   if(b.f>=end){if(b.z===0&&av)b.z=1;else if(b.z===1&&sl)b.z=2;else if(b.z===2){b.z=0;b.f=0;b.a=Math.random()*7}}}))};
@@ -75,6 +78,6 @@ SIMS.push({id:'heart-detail',subject:'biology',title:'Inside the heart',level:'G
   const curve=(fn,map,col,wd)=>{c.strokeStyle=col;c.lineWidth=wd;c.beginPath();for(let i=0;i<=400;i++){const p=i/400;i?c.lineTo(XX(p),map(fn(p))):c.moveTo(XX(p),map(fn(p)))}c.stroke()};curve(pres,Pp,'#d1402f',2);curve(ecg,E,T.ink,2.2);
   c.font='600 12px system-ui,sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillStyle=T.ink;c.fillText('ECG',x0+2,H+13);c.fillStyle='#d1402f';c.fillText('Pressure in the left ventricle',x0+38,H+13);
   c.strokeStyle='#1f5fd0';c.lineWidth=2;c.beginPath();c.moveTo(XX(ph),y0);c.lineTo(XX(ph),y1);c.stroke();c.fillStyle='#1f5fd0';c.beginPath();c.arc(XX(ph),(y0+y1)/2,8,0,7);c.fill();hand.at('beat',XX(ph),(y0+y1)/2,9,false,[strip.x,y0,strip.x+strip.w,y1]);hand.draw(c);
-  $('.o-sv',el).textContent=Math.round(sv())+' mL';$('.o-co',el).textContent=(sv()*g('bpm')/1000).toFixed(1)+' L';$('.o-p',el).textContent=Math.round(pres(ph))+' mmHg';
+  $('.o-sv',el).textContent=Math.round(sv())+' mL';$('.o-co',el).textContent=(sv()*g('bpm')/1000).toFixed(1)+' L';$('.o-p',el).textContent=Math.round(pres(ph))+' mmHg';mis.check();
  }}}});
 })();

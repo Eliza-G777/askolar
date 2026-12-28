@@ -79,8 +79,9 @@ STEM.signupFrom = async r => {
 const add = p => STEM.pages.unshift(p);
 const pageHead = (title, lead, color) => `<section class="lsec"><div class="lwrap"><div class="lsh"><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</div></div></section>`;
 
-// #learn for visitors: the Learn landing page (signed-in people keep their courses list, which is in learn.js)
-add({ name: 'learn-door', match: r => r === 'learn' && !me() && STEM.authReady && STEM.authReady.done ? {} : null, title: () => 'Learn', async render(el) {
+// #learn for visitors, and for parents and tutors, who have no courses list of their own (students and staff keep theirs, in learn.js)
+const LEARNERS = ['student', 'teacher', 'admin', 'educator'];
+add({ name: 'learn-door', match: r => r === 'learn' && (me() ? !LEARNERS.includes(me().role) : STEM.authReady && STEM.authReady.done) ? {} : null, title: () => 'Learn', async render(el) {
   const pg = STEM.pages.find(x => x.name === 'product-academy'); if (pg) return pg.render(el, {});
   el.innerHTML = ui.band('Learn', STEM.DOORS.academy.head) + `<div class="band"><div class="wrap">${STEM.doorCtas('academy')}</div></div>`; } });
 

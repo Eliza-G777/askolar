@@ -13,10 +13,13 @@ SIMS.push({id:'forces-motion',subject:'physics',title:'Forces and motion: F = m 
  const hand=kit.grab($('canvas',el),{push:{move(px){const d=px-geo.mid;kit.put(el,'f',Math.sign(d)*Math.max(0,Math.abs(d)-geo.half-8)/geo.k)}}});
  el.querySelectorAll('input').forEach(i=>i.oninput=()=>{$('.fv',el).textContent=g('f')+' N';$('.mv',el).textContent=g('m')+' kg';markTried('forces-motion')});
  $('.stop',el).onclick=()=>{v=0;$('.f',el).value=0;$('.fv',el).textContent='0 N'};
+ let now={};const mis=kit.missions(el,[{id:'still',title:'Push the box without moving it',hint:'Friction can match your push up to μ × m × g. Try a heavier box or a rougher surface.',check:()=>now.F&&Math.abs(now.F)>=20&&now.v===0},
+  {id:'two',title:'Give the box an acceleration of 2 m/s²',hint:'a = net force ÷ mass, and the net force is your push minus friction.',check:()=>now.v&&now.F&&Math.abs(Math.abs(now.a)-2)<=.1&&now.v*now.a>0},
+  {id:'steady',title:'Keep the box moving at a steady speed',hint:'Get it moving, then make your push just balance the friction. A net force of zero means no acceleration, not no movement.',check:()=>now.F&&Math.abs(now.v)>1&&Math.abs(now.v)<39&&Math.abs(now.a)<.1}],'forces-motion');
  return{frame(dt){const F=g('f'),m=g('m'),s=SURF[+$('.sf',el).value],mu=s[1],N=m*9.8,fmax=mu*N;let fr=0;
   if(Math.abs(v)<0.02&&Math.abs(F)<=fmax){fr=-F;v=0}else{fr=-Math.sign(v||F)*fmax}
-  const net=F+fr;acc=net/m;const nv=v+acc*dt;if(v!==0&&Math.sign(nv)!==Math.sign(v)&&Math.abs(F)<=fmax)v=0;else v=nv;v=Math.max(-40,Math.min(40,v));x+=v*dt;
-  if((tick+=dt)>0.05){tick=0;hist.push(v);if(hist.length>240)hist.shift();
+  const net=F+fr;acc=net/m;const nv=v+acc*dt;if(v!==0&&Math.sign(nv)!==Math.sign(v)&&Math.abs(F)<=fmax)v=0;else v=nv;v=Math.max(-40,Math.min(40,v));x+=v*dt;now={F,v,a:acc};
+  if((tick+=dt)>0.05){tick=0;hist.push(v);if(hist.length>240)hist.shift();mis.check();
    $('.fr',el).textContent=Math.abs(fr).toFixed(0)+' N';$('.fn',el).textContent=net.toFixed(0)+' N';$('.ac',el).textContent=acc.toFixed(2)+' m/s²';$('.ve',el).textContent=v.toFixed(1)+' m/s';
    $('.ex',el).innerHTML=Math.abs(v)<0.02&&Math.abs(F)<=fmax&&F!==0?`<p>The box does not move: friction can push back up to μ × m × g = ${fmax.toFixed(0)} N, which is more than your ${Math.abs(F)} N push.</p>`:F===0&&Math.abs(v)>0.02?'<p>No push, but the box is still moving: friction is the only force, so it slows down.</p>':`<p>Net force = push − friction = ${F} − ${Math.abs(fr).toFixed(0)} = ${net.toFixed(0)} N. a = F ÷ m = ${net.toFixed(0)} ÷ ${m} = <b>${acc.toFixed(2)} m/s²</b>.</p>`}
   const cv=$('canvas',el),{c,w,h}=fit(cv);c.clearRect(0,0,w,h);const gy=h*.7;

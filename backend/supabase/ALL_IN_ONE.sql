@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (57 migrations, made by tools/build_sql.py).
+-- Askolar: the whole database in one file (59 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 97.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -11814,6 +11814,89 @@ begin
 end $$;
 
 notify pgrst, 'reload schema';
+
+-- >>> 20270128120000_askolar_exam_question_ids.sql
+-- =====================================================================
+-- Askolar 3.5: a question keeps its id when its exam is edited. Run after 20270127120000_askolar_person_blocks.sql. Safe to run again.
+-- Before this, saving an exam deleted all of its questions and wrote them again with new ids. An attempt remembers its answers by question id,
+-- so after any edit "Question analysis" on the results page forgot everyone who had already taken the exam.
+--  • A question sent with its id is changed in place. One sent without an id (an older copy of the website or app) is matched by its words.
+--  • An id that is not a question of this exam is treated as a new question, so a copied exam never touches the original.
+--  • Questions that are no longer in the list are removed, as before. Who may save an exam does not change (staff_of_exam, as since the schools migration), and no attempt is changed.
+-- Answers forgotten before this ran are not brought back.
+-- =====================================================================
+create or replace function public.save_exam(p_exam jsonb, p_questions jsonb) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid; v_q uuid; keep uuid[] := '{}'; named uuid[]; r record;
+  is_id constant text := '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+begin
+  if not (is_staff() or is_educator()) then raise exception 'Only teachers can save exams'; end if;
+  v_id := nullif(p_exam->>'id', '')::uuid;
+  if v_id is not null and not staff_of_exam(v_id) then raise exception 'You can only change your own exams'; end if;
+  if v_id is null then
+    insert into exams (title, subject_id, grade, description, time_limit, pass_mark, max_attempts, published, created_by)
+    values (p_exam->>'title', coalesce(p_exam->>'subject_id', ''), coalesce(p_exam->>'grade', ''),
+            coalesce(p_exam->>'description', ''), coalesce((p_exam->>'time_limit')::int, 20),
+            coalesce((p_exam->>'pass_mark')::int, 60), coalesce((p_exam->>'max_attempts')::int, 1),
+            coalesce((p_exam->>'published')::boolean, false), auth.uid())
+    returning id into v_id;
+  else
+    update exams set
+      title = p_exam->>'title', subject_id = coalesce(p_exam->>'subject_id', ''), grade = coalesce(p_exam->>'grade', ''),
+      description = coalesce(p_exam->>'description', ''), time_limit = coalesce((p_exam->>'time_limit')::int, 20),
+      pass_mark = coalesce((p_exam->>'pass_mark')::int, 60), max_attempts = coalesce((p_exam->>'max_attempts')::int, 1),
+      published = coalesce((p_exam->>'published')::boolean, false), updated_at = now()
+    where id = v_id;
+  end if;
+
+  -- the questions of this exam that the list names by id: no other question may be matched to them by its words
+  select coalesce(array_agg(x.id), '{}') into named from exam_questions x
+   where x.exam_id = v_id and x.id::text in (select lower(v->>'id') from jsonb_array_elements(coalesce(p_questions, '[]'::jsonb)) v);
+
+  for r in
+    select (q.ord - 1)::int as pos, lower(coalesce(q.val->>'id', '')) as given, q.val->>'question' as question, coalesce(q.val->'options', '[]'::jsonb) as options,
+           coalesce((q.val->>'answer')::int, 0) as answer, greatest(coalesce((q.val->>'points')::int, 1), 0) as points
+    from jsonb_array_elements(coalesce(p_questions, '[]'::jsonb)) with ordinality as q(val, ord) order by q.ord
+  loop
+    v_q := null;
+    if r.given ~ is_id then
+      select x.id into v_q from exam_questions x where x.exam_id = v_id and x.id = r.given::uuid and x.id <> all (keep);
+    else
+      select x.id into v_q from exam_questions x where x.exam_id = v_id and x.question = r.question and x.id <> all (keep) and x.id <> all (named)
+       order by (x.options = r.options) desc, x.position limit 1;
+    end if;
+    if v_q is null then
+      insert into exam_questions (exam_id, position, question, options, answer, points)
+      values (v_id, r.pos, r.question, r.options, r.answer, r.points) returning id into v_q;
+    else
+      update exam_questions set position = r.pos, question = r.question, options = r.options, answer = r.answer, points = r.points where id = v_q;
+    end if;
+    keep := keep || v_q;
+  end loop;
+  delete from exam_questions where exam_id = v_id and id <> all (keep);
+  return v_id;
+end $$;
+
+-- >>> 20270129120000_askolar_project_studios.sql
+-- Askolar: the four project studios for advanced students.
+--   * a new biology lab, the investigation studio
+--   * the circuit, design and chemistry studios have new names and descriptions, because they now do more
+-- An admin's own title, description, place or "hidden" is never changed. No tables, functions or policies change. Safe to run again.
+insert into public.labs (id, subject_id, kind, title, level, blurb, position, branch)
+select 'bio-studio', 'biology', 'builtin', 'Investigation studio: design an experiment and analyse it', 'Grade 10–12',
+  'Work the way a biologist does. Choose a living system, pick the one thing you will change and what you will hold still, decide how many levels and how many repeats, then run it. The studio gives you raw data with the variation life really has, means with error bars, a line of best fit and a t-test that says whether a difference is real. Save the design and download the data for your project.', 1, 'Investigations'
+where exists (select 1 from public.subjects where id = 'biology')
+on conflict (id) do nothing;
+update public.labs set title = 'Electronics bench: design and test a circuit' where id = 'circuit-studio' and title in ('Circuit designer studio');
+update public.labs set blurb = 'Design and test a real circuit: batteries and a signal generator, resistors and a potentiometer, capacitors, coils, diodes, LEDs, transistors, switches and meters. Wire them on the grid, watch every current and voltage, put a probe on the oscilloscope and export the netlist. Save it as a project.'
+  where id = 'circuit-studio' and blurb in ('Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project.');
+update public.labs set title = 'Engineering design studio: design a part in 3D' where id = 'cad-studio' and title in ('Mini CAD: design a 3D part');
+update public.labs set blurb = 'Design a real part: boxes, cylinders, sketches you extrude and profiles you turn on a wheel; cut holes; repeat a feature in a line or round a circle; mirror it. Get its mass, centre of mass, a bill of materials and a strength check, then an engineering drawing and an STL file to print.'
+  where id = 'cad-studio' and blurb in ('Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project.');
+update public.labs set title = 'Synthesis studio: plan a route and work out the amounts' where id = 'molecule-studio' and title in ('Hydrocarbon and reaction builder');
+update public.labs set blurb = 'Build chains and rings, alkenes, alkynes, alcohols and acids; get the IUPAC name, formula and mass. Then work like a chemist: follow a reaction to its product, build a synthesis route step by step, and work out the amounts — moles, the limiting reagent, the yield you could get and the atom economy. Save the route as a project and download the lab plan.'
+  where id = 'molecule-studio' and blurb in ('Build alkanes, alkenes and alkynes with branches and halogens. Get the name, formula and mass, then brainstorm reactions: combustion, addition and substitution, balanced for you.', 'Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you.');
 
 -- Check: this should say 97.
 select count(*) as tables_found from information_schema.tables

@@ -1,6 +1,6 @@
 /* Biology: animal and plant cell explorer — click organelles to learn what they do. */
 (()=>{
-const {$,markTried,SIMS}=STEM;
+const {$,markTried,SIMS,kit}=STEM;
 const INFO={
  membrane:['Cell membrane','A thin, flexible layer that controls what goes in and out of the cell.','both'],
  wall:['Cell wall','A strong outer layer made of cellulose. It supports the plant cell and keeps its shape.','plant'],
@@ -19,7 +19,10 @@ SIMS.push({id:'cell-explorer',subject:'biology',title:'Cell explorer: animal and
  <label class="check"><input type="checkbox" class="labels" checked> Labels</label>
  <div class="out info" aria-live="polite"><p class="eq">Click a part of the cell</p><p>Both cells have a nucleus, cytoplasm, membrane, mitochondria and ribosomes. Only plant cells have a cell wall, chloroplasts and a large vacuole.</p></div>
  <div class="out quizq"></div></div></div>`;
- let kind='animal',t=0,dots=[];const svg=$('svg',el);
+ let kind='animal',t=0,dots=[],shown=false;const met=new Set(),right=new Set();
+ const mis=kit.missions(el,[{id:'plant',title:'Find the three parts that only plant cells have',hint:'Switch to the plant cell and click them. What does each one do for the plant?',check:()=>['wall','chloro','vacuole'].every(k=>met.has(k))},
+  {id:'protein',title:'Follow a protein: click where it is made, moved and packed',hint:'Ribosomes make it, then two folded structures carry it and send it out.',check:()=>['ribo','er','golgi'].every(k=>met.has(k))},
+  {id:'quiz',title:'Answer all four quiz questions by clicking the right part',hint:'Click the part in the picture instead of pressing Show answer.',check:()=>right.size>=4}],'cell-explorer');const svg=$('svg',el);
  for(let i=0;i<40;i++)dots.push({a:Math.random()*7,r:40+Math.random()*90,s:.2+Math.random()*.3});
  const draw=()=>{const P=kind==='plant',lab=$('.labels',el).checked;
   const outer=P?'<rect class="part" data-p="wall" x="20" y="20" width="360" height="260" rx="16" fill="#9bd18f" stroke="#3f7a35" stroke-width="10"/><rect class="part" data-p="membrane" x="32" y="32" width="336" height="236" rx="10" fill="#e9f6dc" stroke="#6aa85d" stroke-width="3"/>':'<path class="part" data-p="membrane" d="M60 150 Q50 50 190 40 Q350 30 350 140 Q360 260 210 262 Q60 270 60 150Z" fill="#fbe3d6" stroke="#d98b6b" stroke-width="4"/>';
@@ -33,7 +36,7 @@ SIMS.push({id:'cell-explorer',subject:'biology',title:'Cell explorer: animal and
    <g class="part" data-p="ribo">${Array.from({length:14},(_,i)=>`<circle cx="${(P?60:100)+((i*53)%(P?260:200))}" cy="${(P?60:80)+((i*37)%(P?180:140))}" r="3" fill="#3d4a7a"/>`).join('')}</g>
    <rect class="part" data-p="cyto" x="0" y="0" width="0" height="0"/>
    ${lab?`<g font-family="system-ui,sans-serif" font-size="11" fill="currentColor">${(P?[['Cell wall',22,14],['Nucleus',70,52],['Vacuole',205,64],['Chloroplast',300,108],['Mitochondrion',40,262],['Golgi',265,228],['ER',72,142],['Cell membrane',260,292]]:[['Nucleus',165,100],['Mitochondrion',70,82],['Golgi',230,76],['ER',125,196],['Ribosomes',255,165],['Cell membrane',290,40]]).map(([n,x,y])=>`<text ${/^Cell/.test(n)?'':'style="fill:#1f2937" stroke="#fff8f0" stroke-width="2.5" stroke-opacity=".7" paint-order="stroke"'} x="${x}" y="${y}">${n}</text>`).join('')}</g>`:''}`;
-  svg.querySelectorAll('.part').forEach(p=>{p.style.cursor='pointer';p.addEventListener('click',e=>{e.stopPropagation();const k=p.dataset.p,d=INFO[k];
+  svg.querySelectorAll('.part').forEach(p=>{p.style.cursor='pointer';p.addEventListener('click',e=>{e.stopPropagation();const k=p.dataset.p,d=INFO[k];met.add(k);if(!shown&&QS[qi%QS.length][1]===k){right.add(k);shown=true;$('.quizq',el).innerHTML=`<p><b>Right!</b> ${QS[qi%QS.length][0]} ${d[0]}. <button class="linkbtn nx">Next question</button></p>`;$('.nx',el).onclick=()=>{qi++;ask()}}mis.check();
    svg.querySelectorAll('.part').forEach(x=>x.classList.toggle('sel',x.dataset.p===k));
    $('.info',el).innerHTML=`<p class="eq">${d[0]}</p><p><span class="tag">${d[2]==='plant'?'Plant cells only':'Animal and plant cells'}</span></p><p>${d[1]}</p>`;markTried('cell-explorer')})});
   svg.onclick=()=>{$('.info',el).innerHTML=`<p class="eq">${INFO.cyto[0]}</p><p>${INFO.cyto[1]}</p>`};
@@ -41,7 +44,7 @@ SIMS.push({id:'cell-explorer',subject:'biology',title:'Cell explorer: animal and
  el.querySelectorAll('.kind button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;el.querySelectorAll('.kind button').forEach(x=>x.classList.toggle('on',x===b));draw();markTried('cell-explorer');ask()});
  $('.labels',el).onchange=draw;
  const QS=[['Which part carries out photosynthesis?','chloro'],['Which part controls the cell and holds the DNA?','nucleus'],['Where is energy released by respiration?','mito'],['Which part do only plant cells have to keep their shape?','wall']];
- let qi=0;const ask=()=>{const q=QS[qi%QS.length];$('.quizq',el).innerHTML=`<p><b>Quick quiz:</b> ${q[0]} <button class="linkbtn rev">Show answer</button></p>`;$('.rev',el).onclick=()=>{$('.quizq',el).innerHTML=`<p><b>Answer:</b> ${INFO[q[1]][0]}. <button class="linkbtn nx">Next question</button></p>`;$('.nx',el).onclick=()=>{qi++;ask()}}};
+ let qi=0;const ask=()=>{shown=false;const q=QS[qi%QS.length];$('.quizq',el).innerHTML=`<p><b>Quick quiz:</b> ${q[0]} <button class="linkbtn rev">Show answer</button><br><span class="note">Click the part in the picture to answer.</span></p>`;$('.rev',el).onclick=()=>{shown=true;$('.quizq',el).innerHTML=`<p><b>Answer:</b> ${INFO[q[1]][0]}. <button class="linkbtn nx">Next question</button></p>`;$('.nx',el).onclick=()=>{qi++;ask()}}};
  draw();ask();
  return{frame(dt){t+=dt;const P=kind==='plant',cx=P?200:205,cy=150,g=svg.querySelector('.cytodots');if(!g)return;
   g.innerHTML=dots.map(d=>{const a=d.a+t*d.s,x=cx+Math.cos(a)*d.r*(P?1.3:1),y=cy+Math.sin(a)*d.r*.75;return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${P?'#7fbf6e':'#e3a98c'}" opacity=".6"/>`}).join('');

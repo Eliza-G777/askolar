@@ -90,6 +90,21 @@
   }
  },
  {
+  "id": "bio-studio",
+  "subject": "biology",
+  "title": "Investigation studio: design an experiment and analyse it",
+  "level": "Grade 10–12",
+  "blurb": "Work the way a biologist does. Choose a living system, pick the one thing you will change and what you will hold still, decide how many levels and how many repeats, then run it. The studio gives you raw data with the variation life really has, means with error bars, a line of best fit and a t-test that says whether a difference is real. Save the design and download the data for your project.",
+  "am": {
+   "title": "የምርምር ስቱዲዮ፦ ሙከራ ንደፍና ውጤቱን ተንትን",
+   "blurb": "እንደ ባዮሎጂስት ሥራ። ሕያው ሥርዓት ምረጥ፣ የምትለውጠውን አንድ ነገርና ሳይለወጥ የምታቆየውን ለይ፣ ስንት ደረጃና ስንት ድግግሞሽ እንደሚኖር ወስን፣ ከዚያ ሙከራውን አስኪድ። ስቱዲዮው እውነተኛ ሕይወት ያለውን ልዩነት የያዘ ጥሬ መረጃ፣ አማካዮችን ከስህተት መስመሮች ጋር፣ የተስማሚ መስመርና ልዩነቱ እውነተኛ መሆኑን የሚናገር t-test ይሰጥሃል። ንድፉን አስቀምጥ፣ መረጃውንም ለፕሮጀክትህ አውርድ።"
+  },
+  "om": {
+   "title": "Istuudiyoo qorannoo: yaalii saxaxiitii bu’aa isaa xiinxali",
+   "blurb": "Akka baayoloojistiitti hojjedhu. Sirna lubbuu qabu filadhu, waan tokkicha jijjiirtuu fi waan akkuma jirutti eegdu addaan baasi, sadarkaa meeqaa fi irra-deebii meeqa akka ta’u murteessi, sana booda yaalicha oofi. Istuudiyichi ragaa dheedhii garaagarummaa lubbuun dhugumaan qabdu of keessaa qabu, giddugaleessa sarara dogoggoraa waliin, sarara walsimu fi t-test garaagarummaan dhugaa ta’uu himu siif kenna. Saxaxa kee olkaa’i, ragaa isaas pirojektii keetiif buufadhu."
+  }
+ },
+ {
   "id": "membrane-diffusion",
   "subject": "biology",
   "title": "Diffusion through a cell membrane",
@@ -167,16 +182,16 @@
  {
   "id": "molecule-studio",
   "subject": "chemistry",
-  "title": "Hydrocarbon and reaction builder",
+  "title": "Synthesis studio: plan a route and work out the amounts",
   "level": "Grade 10–12",
-  "blurb": "Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you.",
+  "blurb": "Build chains and rings, alkenes, alkynes, alcohols and acids; get the IUPAC name, formula and mass. Then work like a chemist: follow a reaction to its product, build a synthesis route step by step, and work out the amounts — moles, the limiting reagent, the yield you could get and the atom economy. Save the route as a project and download the lab plan.",
   "am": {
-   "title": "የሃይድሮካርቦንና የአጸግብሮት መሥሪያ",
-   "blurb": "ሰንሰለቶችንና ቀለበቶችን (ሳይክሎሄክሴን)፣ አልኪኖችን፣ አልካይኖችን፣ አልኮሎችንና ካርቦክሲሊክ አሲዶችን ከቅርንጫፎችና ከሃሎጅኖች ጋር ሥራ። የIUPAC ስሙን፣ ቀመሩንና ክብደቱን አግኝ፤ ከዚያ የተመጣጠኑ አጸግብሮቶችን ሞክር።"
+   "title": "የውህደት ስቱዲዮ፦ የአሠራር መንገድ አቅድና መጠኑን አስላ",
+   "blurb": "ሰንሰለቶችንና ቀለበቶችን፣ አልኪኖችን፣ አልካይኖችን፣ አልኮሎችንና አሲዶችን ሥራ፤ የIUPAC ስሙን፣ ቀመሩንና ክብደቱን አግኝ። ከዚያ እንደ ኬሚስት ሥራ፦ አጸግብሮቱን እስከ ውጤቱ ተከተል፣ የአሠራር መንገዱን ደረጃ በደረጃ ገንባ፣ መጠኖቹንም አስላ፦ ሞል፣ ገዳቢው አጸግባሪ፣ ሊገኝ የሚችለው ምርትና የአቶም ቁጠባ። መንገዱን እንደ ፕሮጀክት አስቀምጥና የላብ ዕቅዱን አውርድ።"
   },
   "om": {
-   "title": "Ijaarsa haayidirookaarboonii fi walnyaatinsaa",
-   "blurb": "Hidhata fi qubeelaa (cyclohexane), alkiinota, alkaayinota, alkoolota fi asiidota kaarboksiilikii damee fi haloojiniin ijaari. Maqaa IUPAC, foormulaa fi hanga isaa argadhu; sana booda walnyaatinsa madaalame yaali."
+   "title": "Istuudiyoo sintesisii: karaa karoorsiitii hamma isaa shallagi",
+   "blurb": "Hidhata fi geengoo, alkiinota, alkaayinota, alkoolota fi asiidota ijaari; maqaa IUPAC, foormulaa fi hanga isaa argadhu. Sana booda akka keemistiitti hojjedhu: walnyaatinsa hanga bu’aa isaatti hordofi, karaa sintesisii tarkaanfii tarkaanfiin ijaari, hammas shallagi: moolii, walnyaataa daangessu, oomisha argamuu danda’uu fi qusannaa atoomii. Karicha akka pirojektiitti olkaa’iitii karoora laabii buufadhu."
   }
  },
  {
@@ -362,16 +377,16 @@
  {
   "id": "cad-studio",
   "subject": "physics",
-  "title": "Mini CAD: design a 3D part",
+  "title": "Engineering design studio: design a part in 3D",
   "level": "Grade 9–12",
-  "blurb": "Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project.",
+  "blurb": "Design a real part: boxes, cylinders, sketches you extrude and profiles you turn on a wheel; cut holes; repeat a feature in a line or round a circle; mirror it. Get its mass, centre of mass, a bill of materials and a strength check, then an engineering drawing and an STL file to print.",
   "am": {
-   "title": "ሚኒ CAD፦ ባለ 3D ክፍል ንደፍ",
-   "blurb": "ከሳጥኖች፣ ከሲሊንደሮችና ከንድፎች አንድ ክፍል ሥራ፣ በ3D አዙረው፣ ቁሳቁስ ምረጥና መጠኑንና ክብደቱን አግኝ። እንደ ፕሮጀክት አስቀምጠው።"
+   "title": "የምህንድስና ንድፍ ስቱዲዮ፦ ክፍልን በ3D ንደፍ",
+   "blurb": "እውነተኛ ክፍል ንደፍ፦ ሳጥን፣ ሲሊንደር፣ ወደ ላይ የሚሳብ ንድፍና በዘንግ ዙሪያ የሚዞር ቅርጽ፤ ቀዳዳ ቁረጥ፤ አንዱን ቅርጽ በመስመር ወይም በክብ ድገም፤ በመስታወት ገልብጥ። ክብደቱን፣ የክብደት ማዕከሉን፣ የቁሳቁስ ዝርዝሩንና የጥንካሬ ምርመራውን አግኝ፤ ከዚያ የምህንድስና ንድፍና ለማተም የSTL ፋይል አውጣ።"
   },
   "om": {
-   "title": "CAD xiqqaa: kutaa 3D saxaxi",
-   "blurb": "Saanduqa, silindarii fi saxaxa irraa kutaa ijaari, 3D’n naannessi, meeshaa filadhuutii qabee fi hanga isaa argadhu. Akka pirojektiitti olkaa’i."
+   "title": "Istuudiyoo saxaxa injinariingii: kutaa 3D’n saxaxi",
+   "blurb": "Kutaa dhugaa saxaxi: saanduqa, silindarii, saxaxa ol harkifamuu fi boca siiqqee irra naanna’u; qaawwa muri; boca tokko sararaan yookaan geengoodhaan irra deebi’i; akka daawwitiitti garagalchi. Hanga isaa, handhuura hangaa, tarree meeshaalee fi qorannoo cimina isaa argadhu; sana booda saxaxa injinariingii fi faayilii STL maxxansuuf baasi."
   }
  },
  {
@@ -392,16 +407,16 @@
  {
   "id": "circuit-studio",
   "subject": "physics",
-  "title": "Circuit designer studio",
+  "title": "Electronics bench: design and test a circuit",
   "level": "Grade 9–12",
-  "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project.",
+  "blurb": "Design and test a real circuit: batteries and a signal generator, resistors and a potentiometer, capacitors, coils, diodes, LEDs, transistors, switches and meters. Wire them on the grid, watch every current and voltage, put a probe on the oscilloscope and export the netlist. Save it as a project.",
   "am": {
-   "title": "የሰርኪውት ንድፍ ስቱዲዮ",
-   "blurb": "እንደ መሐንዲስ የራስህን ሰርኪውት ንደፍ፦ ባትሪ፣ ሬዚስተር፣ አምፖል፣ LED፣ ማብሪያና መለኪያ በሰሌዳው ላይ አስቀምጥ፣ በሽቦ አገናኝ፣ እያንዳንዱን ኩረንትና ቮልቴጅ ተመልከት። እንደ ፕሮጀክት አስቀምጠው።"
+   "title": "የኤሌክትሮኒክስ ጠረጴዛ፦ ሰርኪውት ንደፍና ሞክር",
+   "blurb": "እውነተኛ ሰርኪውት ንደፍና ሞክር፦ ባትሪና የሲግናል ማመንጫ፣ ሬዚስተርና ፖቴንሽዮሜትር፣ ካፓሲተር፣ ጥቅል ሽቦ፣ ዳዮድ፣ LED፣ ትራንዚስተር፣ ማብሪያና መለኪያ። በሰሌዳው ላይ በሽቦ አገናኛቸው፣ እያንዳንዱን ኩረንትና ቮልቴጅ ተመልከት፣ ኦሲሎስኮፑን አገናኝ፣ የሰርኪውቱን ዝርዝር (netlist) አውርድ። እንደ ፕሮጀክት አስቀምጠው።"
   },
   "om": {
-   "title": "Istuudiyoo saxaxa sarkiyuutii",
-   "blurb": "Akka injinaraatti sarkiyuutii mataa keetii saxaxi: baatirii, reezistarii, ampoolii, LED, banaa-cufaa fi safartuu gabatee irra kaa’i, shiboon walqabsiisi, karentii fi vooltejii hunda ilaali. Akka pirojektiitti olkaa’i."
+   "title": "Minjaala elektirooniksii: sarkiyuutii saxaxiitii yaali",
+   "blurb": "Sarkiyuutii dhugaa saxaxiitii yaali: baatirii fi maddisiisaa siginaalaa, reezistarii fi pooteenshiyoomeetirii, kaappaasiterii, marfata shiboo, daayoodii, LED, tiraanzistarii, banaa-cufaa fi safartuu. Gabatee irratti shiboon walqabsiisi, karentii fi vooltejii hunda ilaali, osiiloskooppii itti qabsiisi, tarree sarkiyuutichaa (netlist) buufadhu. Akka pirojektiitti olkaa’i."
   }
  },
  {

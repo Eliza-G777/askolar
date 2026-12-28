@@ -581,7 +581,7 @@ body.searching{overflow:hidden}
 .lsubs button small{opacity:.7}
 .tkinds{margin-bottom:14px}
 .tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.tpl{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;background:var(--bg)}
+.tpl:not(.ktool){display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;background:var(--bg)}
 .tpl header{display:flex;gap:12px;align-items:flex-start}
 .tpl header small{color:var(--mut);font-size:12px}.tpl h3{margin:2px 0 0;font-size:16px}
 .tpl p{margin:0;font-size:14px;line-height:1.5}
@@ -1524,6 +1524,7 @@ header.top{z-index:50}
 .subhead.subhero h2,.subhead.subhero p,.subhead.subhero .am,.subhead.subhero .subtag,.subhead.subhero .note,.subhead.subhero .note.on,.subhead.subhero .subprog span,.subhead.subhero .stat small{color:#fff}
 .subhead.subhero .am{opacity:.92}
 .subhead.subhero a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.subhead.subhero a.btn.y{color:var(--onyel);text-decoration:none}
 .subhead.subhero .substats span{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.34)}
 .subhead.subhero .branchbar button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
 .subhead.subhero .branchbar button.on{background:#fff;color:#14213d}
@@ -1607,8 +1608,8 @@ header.top{z-index:50}
 .doorbar{border-block:1px solid var(--line);background:color-mix(in srgb,var(--pc,var(--ac)) 6%,var(--bg))}
 .doorbar>.lwrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;padding-block:20px}
 .doorbar b{font-size:1.15rem}
-.poster{max-width:720px;margin:24px auto;padding:48px;border:6px solid var(--pc,var(--ac));border-radius:24px;background:#fff;color:#0f172a;display:grid;gap:20px}
-.poster .pkick{margin:0;font-weight:700;color:var(--pc,var(--ac))}
+.poster{color-scheme:light;max-width:720px;margin:24px auto;padding:48px;border:6px solid var(--pc,var(--ac));border-radius:24px;background:#fff;color:#0f172a;display:grid;gap:20px}
+.poster .pkick{margin:0;font-weight:700;color:var(--pc,#35558a)}
 .poster h1{margin:0;font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;color:#0f172a}
 .poster ul{margin:0;padding-inline-start:22px;display:grid;gap:8px;font-size:1.25rem}
 .pscan{display:flex;gap:24px;align-items:center;margin-top:8px}.pqr{width:220px;flex:none}.pqr svg{display:block;width:100%;height:auto}
@@ -1654,7 +1655,7 @@ header.top{z-index:50}
 .acount.over{font-weight:600}
 .ah{font-size:1.15rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}.ah .ico{width:20px;height:20px}
 .ah2{font-size:.95rem;margin:14px 0 6px;color:var(--mut)}
-.alive{margin-left:auto;font-size:.72rem;font-weight:600;color:#16a34a;display:inline-flex;gap:4px;align-items:center}.alive .ico{width:13px;height:13px}
+.alive{margin-left:auto;font-size:.72rem;font-weight:600;color:light-dark(#15803d,#4ade80);display:inline-flex;gap:4px;align-items:center}.alive .ico{width:13px;height:13px}
 .aprizes,.awin,.awins,.aaward{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .aprizes li,.awin li,.awins li,.aaward li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .aprizes li div,.awin li div,.awins li div,.aaward li div{display:grid;flex:1;min-width:0}.aprizes small,.awin small,.awins small,.aaward small{color:var(--mut)}

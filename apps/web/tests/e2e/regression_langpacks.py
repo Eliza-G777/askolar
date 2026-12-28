@@ -28,7 +28,9 @@ async def main():
         built = await pg.evaluate("!!window.STEM_PACKS")
         print('     the site under test is', 'built' if built else 'the source')
         ok(packs(asked) == [], f'an English visit fetches no language pack ({packs(asked)})')
-        await pg.evaluate("STEM.i18n.set('om')"); await pg.wait_for_timeout(700)
+        await pg.evaluate("STEM.i18n.set('om')")
+        try: await pg.wait_for_function("document.querySelector('#nav .ddbtn').textContent.trim() !== 'Labs'", timeout=10000)
+        except Exception: pass   # the check below says so
         menu = lambda: pg.text_content('#nav .ddbtn')   # the first product in the menu, even while a phone keeps the menu folded away
         first = (await menu()).strip()
         ok(first != 'Labs' and first == await pg.evaluate("STEM.i18n.t('Labs')"), f'switching to Afaan Oromoo translates the menu ({first})')

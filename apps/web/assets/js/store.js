@@ -431,7 +431,8 @@ function demoStore() {
       const clean = Object.fromEntries(fields.map(f => [f, exam[f]]));
       if (id) { const i = db.exams.findIndex(e => e.id === id); db.exams[i] = { ...db.exams[i], ...clean, updated_at: nowISO() }; }
       else { id = uid(); db.exams.push({ ...clean, id, created_by: me.id, school_id: isEdu() ? null : mySchool(), created_at: nowISO(), updated_at: nowISO() }); }
-      db.questions = db.questions.filter(q => q.exam_id !== id).concat(qs.map((q, i) => ({ id: uid(), exam_id: id, position: i, question: q.question, options: q.options, answer: q.answer | 0, points: Math.max(0, q.points | 0) }))); save(); return id;
+      const old = new Set(db.questions.filter(q => q.exam_id === id).map(q => q.id));   // a question keeps its id, so answers already given still count (as save_exam does)
+      db.questions = db.questions.filter(q => q.exam_id !== id).concat(qs.map((q, i) => ({ id: old.delete(q.id) ? q.id : uid(), exam_id: id, position: i, question: q.question, options: q.options, answer: q.answer | 0, points: Math.max(0, q.points | 0) }))); save(); return id;
     }),
     deleteExam: id => run(() => { need('staff'); db.exams = db.exams.filter(e => e.id !== id); db.questions = db.questions.filter(q => q.exam_id !== id); db.attempts = db.attempts.filter(a => a.exam_id !== id); save(); }),
     getPaper: id => run(() => {
@@ -766,7 +767,7 @@ function liveStore() {
       const questions = await q(sb.from('exam_questions').select('*').eq('exam_id', id).order('position'));
       return { exam, questions };
     },
-    saveExam: (exam, qs) => rpc('save_exam', { p_exam: exam, p_questions: qs.map(x => ({ question: x.question, options: x.options, answer: x.answer, points: x.points })) }),
+    saveExam: (exam, qs) => rpc('save_exam', { p_exam: exam, p_questions: qs.map(x => ({ id: x.id, question: x.question, options: x.options, answer: x.answer, points: x.points })) }),
     deleteExam: id => q(sb.from('exams').delete().eq('id', id)),
     getPaper: id => rpc('get_exam_paper', { p_exam: id }),
     submitExam: (id, answers, started) => rpc('submit_exam', { p_exam: id, p_answers: answers, p_started: started }),

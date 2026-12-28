@@ -304,7 +304,7 @@ label.inline{display:flex;align-items:center;gap:8px;font-weight:500}label.inlin
   .subhead{background:none!important;color:#000!important}
   @page{margin:12mm}
 }
-@media(max-width:600px){.tablewrap{border:0;overflow:visible}.stack tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:8px 12px}.stack td.num{text-align:start}.stack td .meter{width:100%}.stack tbody{display:grid}}
+@media(max-width:600px){.tablewrap:has(.stack){border:0;overflow:visible}.stack tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:8px 12px}.stack td.num{text-align:start}.stack td .meter{width:100%}.stack tbody{display:grid}}
 .certificate{margin-inline:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px;white-space:normal}.stack td:empty{display:none}}
 
@@ -328,7 +328,7 @@ textarea.mono{font-size:14px!important;line-height:1.5}
 .checks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .checks li{padding:8px 12px;border-radius:10px;font-size:15px}.checks li.ok{background:light-dark(#e8f6ee,#13301f);color:light-dark(#1d6b3e,#8fe0b0)}.checks li.bad{background:light-dark(#fdecea,#3a1714);color:light-dark(#a3271c,#ff9a8f)}
 .codepanel.big .ed textarea{min-height:380px}
-.askBtn{padding:6px 0;min-height:36px;font-size:15px;color:var(--c,var(--blue));font-weight:500}
+.askBtn{padding:6px 0;min-height:36px;font-size:15px;color:light-dark(color-mix(in srgb,var(--c,var(--blue)) 60%,#000),var(--c,var(--blue)));font-weight:500}
 .sim>header .askBtn{flex-basis:100%;text-align:start}
 .fab{position:fixed;right:max(16px,3vw);bottom:20px;z-index:40;font:inherit;font-weight:600;font-size:15px;border:0;border-radius:99px;padding:14px 20px;background:var(--c,var(--blue));color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;min-height:48px}
 .fab span{margin-inline-end:6px}
@@ -443,7 +443,7 @@ svg.body .lbl,svg.cell text{fill:var(--ink)}svg.body text{font-size:9px}
 .org{transition:filter .2s}.org:hover,.org.sel{filter:drop-shadow(0 0 4px #ffc533) drop-shadow(0 0 2px #ffc533)}
 svg.cell .part:hover,svg.cell .part.sel{filter:drop-shadow(0 0 3px #ffc533) drop-shadow(0 0 2px #ffc533)}
 .out .tag{display:inline-block;font-size:13px;background:var(--c,var(--blue));color:var(--on,#fff);border-radius:99px;padding:2px 10px}
-.chips.sys button.on,.chips.kind button.on{background:var(--c,var(--blue));border-color:var(--c,var(--blue));color:var(--on,#fff)}
+.chips.sys button.on,.chips.kind button.on{background:color-mix(in srgb,var(--c,var(--blue)) 78%,#000);border-color:var(--c,var(--blue));color:#fff}
 .balance{display:grid;gap:12px}
 .eqn{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:22px;padding:14px;background:var(--card);border-radius:14px}
 .eqn .sp{display:flex;align-items:center;gap:6px}.eqn .op{font-size:22px;color:var(--mut)}.eqn .arrow{font-size:26px;color:var(--ink)}
@@ -718,7 +718,7 @@ html.navtight .menubtn{display:inline-flex!important}
 .list a{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .list a:hover{border-color:var(--c);box-shadow:var(--shadow)}
 .chips button{border:1px solid var(--line);border-radius:8px}
-.chips button.on{background:color-mix(in srgb,var(--c,var(--brand)) 92%,#000);border-color:var(--c,var(--brand))}
+.chips button.on{background:color-mix(in srgb,var(--c,var(--brand)) 78%,#000);border-color:var(--c,var(--brand))}
 input[type=search],select,.card input:not([type=checkbox]),.card select,.card textarea{border:1px solid var(--line);border-radius:8px}
 input[type=search]:focus,select:focus,.card input:focus,.card textarea:focus{border-color:var(--brand-ink)}
 .badge{border-radius:6px}
@@ -1421,7 +1421,7 @@ STEM.DEFAULT_AI_MODELS = [
 ];
 
 // Which part of a subject each built-in lab belongs to (an admin can change it in Admin → Labs)
-STEM.LAB_BRANCH = {"circuit-builder": "Electricity", "ohms-law": "Electricity", "phet-circuit-kit": "Electricity", "circuit-studio": "Electricity", "projectile-motion": "Mechanics", "pendulum-energy": "Mechanics", "forces-motion": "Mechanics", "cad-studio": "Mechanics", "machines-lab": "Mechanics", "electricity-maker": "Electricity", "geometry-hands": "Geometry", "reaction-mixer": "Reactions", "collision-theory": "Reactions", "balance-equations": "Reactions", "hands-on-fizz": "Reactions", "ph-scale": "Acids and bases", "titration-lab": "Acids and bases", "molecule-studio": "Organic chemistry", "heart-detail": "Human body", "dissection-lab": "Human body", "cell-explorer": "Cells and molecules", "membrane-diffusion": "Cells and molecules", "enzyme-lab": "Cells and molecules", "predator-prey": "Ecology", "graph-transformer": "Functions", "unit-circle": "Trigonometry", "dice-probability": "Probability", "calculus-motion": "Calculus", "calculus-steps": "Calculus", "breathing-lab": "Human body", "nerve-muscle": "Human body", "math-studio": "Calculus", "advanced-calculus": "Calculus", "applied-math": "Modelling", "optics-bench": "Waves and optics", "genetics-lab": "Genetics"};
+STEM.LAB_BRANCH = {"circuit-builder": "Electricity", "ohms-law": "Electricity", "phet-circuit-kit": "Electricity", "circuit-studio": "Electricity", "projectile-motion": "Mechanics", "pendulum-energy": "Mechanics", "forces-motion": "Mechanics", "cad-studio": "Mechanics", "machines-lab": "Mechanics", "electricity-maker": "Electricity", "geometry-hands": "Geometry", "reaction-mixer": "Reactions", "collision-theory": "Reactions", "balance-equations": "Reactions", "hands-on-fizz": "Reactions", "ph-scale": "Acids and bases", "titration-lab": "Acids and bases", "molecule-studio": "Organic chemistry", "heart-detail": "Human body", "dissection-lab": "Human body", "cell-explorer": "Cells and molecules", "membrane-diffusion": "Cells and molecules", "enzyme-lab": "Cells and molecules", "bio-studio": "Investigations", "predator-prey": "Ecology", "graph-transformer": "Functions", "unit-circle": "Trigonometry", "dice-probability": "Probability", "calculus-motion": "Calculus", "calculus-steps": "Calculus", "breathing-lab": "Human body", "nerve-muscle": "Human body", "math-studio": "Calculus", "advanced-calculus": "Calculus", "applied-math": "Modelling", "optics-bench": "Waves and optics", "genetics-lab": "Genetics"};
 // Built-in labs that were merged into another one: old links, assignments, lessons and reports open the lab that replaced them
 STEM.LAB_MOVED = { 'body-explorer': 'dissection-lab' };
 STEM.labNow = id => STEM.LAB_MOVED[id] || id;
@@ -1440,7 +1440,8 @@ STEM.STUDIOS = [
   { id: 'circuit-studio', tag: 'Physics · Electricity', icon: 'M3 12h4l2-5 3 10 2-5h7M7 12v0M17 12v0' },
   { id: 'cad-studio', tag: 'Physics · Mechanics', icon: 'M12 3 4 7.5v9L12 21l8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9' },
   { id: 'molecule-studio', tag: 'Chemistry', icon: 'M6 8a2 2 0 1 0 0-.01M18 8a2 2 0 1 0 0-.01M12 18a2 2 0 1 0 0-.01M8 8h8M7 10l4 6M17 10l-4 6' },
-  { id: 'dissection-lab', tag: 'Biology', icon: 'M12 4c-3 0-5 2-5 5 0 4 5 11 5 11s5-7 5-11c0-3-2-5-5-5zM12 9.5a1 1 0 1 0 0-.01' },
+  { id: 'bio-studio', tag: 'Biology · Investigations', icon: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8' },
+  { id: 'dissection-lab', tag: 'Biology · Human body', icon: 'M12 4c-3 0-5 2-5 5 0 4 5 11 5 11s5-7 5-11c0-3-2-5-5-5zM12 9.5a1 1 0 1 0 0-.01' },
   { id: 'math-studio', tag: 'Mathematics', icon: 'M4 19c4 0 4-14 8-14s4 14 8 14M4 12h16' }
 ];
 
@@ -1759,6 +1760,16 @@ STEM.SIMS.push(...[
   "lazy": true
  },
  {
+  "id": "bio-studio",
+  "subject": "biology",
+  "position": 1,
+  "title": "Investigation studio: design an experiment and analyse it",
+  "level": "Grade 10–12",
+  "blurb": "Work the way a biologist does. Choose a living system, pick the one thing you will change and what you will hold still, decide how many levels and how many repeats, then run it. The studio gives you raw data with the variation life really has, means with error bars, a line of best fit and a t-test that says whether a difference is real. Save the design and download the data for your project.",
+  "file": "biology-investigation-studio.js",
+  "lazy": true
+ },
+ {
   "id": "membrane-diffusion",
   "subject": "biology",
   "title": "Diffusion through a cell membrane",
@@ -1808,9 +1819,9 @@ STEM.SIMS.push(...[
   "id": "molecule-studio",
   "subject": "chemistry",
   "position": 10,
-  "title": "Hydrocarbon and reaction builder",
+  "title": "Synthesis studio: plan a route and work out the amounts",
   "level": "Grade 10–12",
-  "blurb": "Build chains and rings (cyclohexane), alkenes, alkynes, alcohols and carboxylic acids, with branches and halogens. Get the IUPAC name, formula and mass, then brainstorm reactions, balanced for you.",
+  "blurb": "Build chains and rings, alkenes, alkynes, alcohols and acids; get the IUPAC name, formula and mass. Then work like a chemist: follow a reaction to its product, build a synthesis route step by step, and work out the amounts — moles, the limiting reagent, the yield you could get and the atom economy. Save the route as a project and download the lab plan.",
   "file": "chemistry-molecule-studio.js",
   "lazy": true
  },
@@ -1933,9 +1944,9 @@ STEM.SIMS.push(...[
   "id": "cad-studio",
   "subject": "physics",
   "position": 11,
-  "title": "Mini CAD: design a 3D part",
+  "title": "Engineering design studio: design a part in 3D",
   "level": "Grade 9–12",
-  "blurb": "Build a part from boxes, cylinders and extruded sketches, turn it in 3D, choose a material and get its volume and mass. Save it as a project.",
+  "blurb": "Design a real part: boxes, cylinders, sketches you extrude and profiles you turn on a wheel; cut holes; repeat a feature in a line or round a circle; mirror it. Get its mass, centre of mass, a bill of materials and a strength check, then an engineering drawing and an STL file to print.",
   "file": "physics-cad-studio.js",
   "lazy": true
  },
@@ -1952,9 +1963,9 @@ STEM.SIMS.push(...[
   "id": "circuit-studio",
   "subject": "physics",
   "position": 10,
-  "title": "Circuit designer studio",
+  "title": "Electronics bench: design and test a circuit",
   "level": "Grade 9–12",
-  "blurb": "Design your own circuit like an engineer: place batteries, resistors, bulbs, LEDs, switches and meters on a breadboard grid, wire them, and see every current and voltage. Save it as a project.",
+  "blurb": "Design and test a real circuit: batteries and a signal generator, resistors and a potentiometer, capacitors, coils, diodes, LEDs, transistors, switches and meters. Wire them on the grid, watch every current and voltage, put a probe on the oscilloscope and export the netlist. Save it as a project.",
   "file": "physics-circuit-studio.js",
   "lazy": true
  },
