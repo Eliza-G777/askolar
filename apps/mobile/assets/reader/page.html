@@ -1444,6 +1444,8 @@ STEM.STUDIOS = [
   { id: 'dissection-lab', tag: 'Biology · Human body', icon: 'M12 4c-3 0-5 2-5 5 0 4 5 11 5 11s5-7 5-11c0-3-2-5-5-5zM12 9.5a1 1 0 1 0 0-.01' },
   { id: 'math-studio', tag: 'Mathematics', icon: 'M4 19c4 0 4-14 8-14s4 14 8 14M4 12h16' }
 ];
+// What a project page tells: the maker fills it in when saving (labkit.js), and the page shows it (pages/profile.js)
+STEM.STORY = [['why', 'What is it for?', 'The problem it solves, and for whom'], ['how', 'How does it work?', 'The parts, and what each one does'], ['test', 'How did I test it?', 'What I changed, what I measured, what happened'], ['next', 'What would I improve?', 'What did not work yet, and the next version']];
 
 </script>
 <script>
@@ -1690,6 +1692,8 @@ const SOUNDS = {
 STEM.sound = {
   get on() { return on; },
   set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.textContent = on ? '🔊' : '🔈'; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
+  // one short piece of a note that goes on: a buzzer calls it again and again
+  beep(f) { const now = performance.now(); if (!on || now - (last.beep || 0) < 85) return; last.beep = now; try { tone(f, f, .11, 'square', .035); } catch (e) {} },
   // play a named sound; the same sound is not repeated more often than every `gap` ms
   play(name, gap = 60) { if (!on || !SOUNDS[name]) return; const now = performance.now(); if (now - (last[name] || 0) < gap) return; last[name] = now; try { SOUNDS[name](); } catch (e) {} }
 };

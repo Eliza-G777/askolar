@@ -130,13 +130,108 @@ async def biology(br, errs):
         await a.locator('.sys').select_option(s); await a.locator('.run').click(); check(await a.locator('.analysis tbody tr').count() == 9 and 'NaN' not in await a.inner_text(), s + ' runs')
     await pg.close()
 
+async def gadgets(br, errs):
+    """Parts that act: sensors, a chip and a programmed board, and what an opened project may not do."""
+    pg = await page(br, errs); a = await studio(pg, 'circuit-studio'); cv = a.locator('.fig canvas')
+    async def start(k): await a.locator(f'.tpl [data-k={k}]').click(); await a.locator('.tools [data-t=select]').click(); await pg.wait_for_timeout(200)
+    async def pick(x, y):
+        z = float(await cv.get_attribute('data-zoom')); await cv.scroll_into_view_if_needed(); await cv.click(position={'x': x * 40 * z, 'y': y * 40 * z}); await pg.wait_for_timeout(150)
+        return await a.locator('.props .live').inner_text()
+    async def world(k, v): await a.locator('.' + k).evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }", v); await pg.wait_for_timeout(600)
+    mA = lambda t: float(re.search(r'(-?[\d.]+) mA', t).group(1))
+    await start('night'); await world('lx', 90); day = mA(await pick(12, 5)); await world('lx', 5); night = mA(await a.locator('.props .live').inner_text())
+    check(day < 1 and night > 8, 'the night light is off by day and on in the dark', day, night)
+    await start('alarm'); await world('tc', 20); await pick(6.5, 6); cold = await a.locator('.props .live').inner_text(); await world('tc', 60); hot = await a.locator('.props .live').inner_text()
+    a0 = lambda t: float(re.search(r'A0 ([\d.]+)', t).group(1)); check(a0(hot) > a0(cold) + .5, 'the board reads the temperature sensor', cold[-24:], hot[-24:])
+    check(await pg.evaluate("(() => { const b = [...document.querySelectorAll('#circuit-studio button')].find(b => /arduino/i.test(b.textContent)); b.click(); return /void setup\\(\\)/.test(__file.text) && /void loop\\(\\)/.test(__file.text) && /analogRead\\(A0\\)/.test(__file.text); })()"), 'the program comes out as Arduino code')
+    n = await a.locator('.o-t').inner_text(); await a.locator('.undo').click(); check('-0.0' not in cold + hot, 'no minus nought on the pins', n)
+    bad_x = '<img src=x onerror=window.__hit=1>'
+    await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
+    a = await studio(pg, 'circuit-studio', 'circuit', {'parts': [{'t': 'board', 'a': [3, 3], 'b': [3, 3], 'prog': [{'k': bad_x, 'p': bad_x, 'n': bad_x}], 'name': bad_x}, {'t': bad_x}, None, 5, ['resistor', [bad_x, 1], [2, 2], bad_x], ['board', [4, 4], [4, 4], 0, {'prog': [{'do': 'show', 'text': bad_x}]}]], 'world': {'light': bad_x, 'temp': bad_x}, 'speed': bad_x})
+    await pg.wait_for_timeout(500); check(not await pg.evaluate('window.__hit') and await a.locator('img[src=x]').count() == 0, 'a circuit made to do harm does none')
+    await pg.close()
+
+async def machines(br, errs):
+    pg = await page(br, errs); a = await studio(pg, 'cad-studio')
+    # the crank pin is always in the foot of the rod, the rod's top is always in the piston, and 12 teeth turn 36 three times slower
+    r = await pg.evaluate("""() => { const { carry, rpmOf } = STEM.cadMove, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), p = [{ id: 1, how: 'spin', axis: 'y', p: [0, 0, 40], rpm: 45 }, { id: 2, how: 'rod', axis: 'z', p: [0, 0, 0], from: 1, r: 14, L: 50 }, { id: 3, how: 'piston', axis: 'z', p: [0, 0, 0], from: 1, r: 14, L: 50 }], by = Object.fromEntries(p.map(m => [m.id, m]));
+      let foot = 0, top = 0, lo = 1e9, hi = -1e9; for (let t = 0; t < 2; t += .01) { const at = (k, q) => carry(k, q, by, [], t); foot = Math.max(foot, d(at(1, [0, 0, 54]), at(2, [0, 0, 54]))); top = Math.max(top, d(at(2, [0, 0, 104]), at(3, [0, 0, 104]))); const z = at(3, [0, 0, 104])[2]; lo = Math.min(lo, z); hi = Math.max(hi, z); }
+      const g = [{ id: 1, how: 'spin', axis: 'z', p: [0, 0, 0], rpm: 30 }, { id: 2, how: 'gear', axis: 'z', p: [72, 0, 0], from: 1 }], gb = { 1: g[0], 2: g[1] }, f = [{ type: 'gear', part: 1, n: 12 }, { type: 'gear', part: 2, n: 36 }]; return [foot, top, hi - lo, rpmOf(g[1], gb, f)]; }""")
+    check(r[0] < 1e-6 and r[1] < 1e-6 and near(r[2], 28, .05), 'the crank, the rod and the piston stay joined, and the stroke is twice the crank', r[:3]); check(near(abs(r[3]), 10, 1e-6), '12 teeth turn 36 teeth three times slower', r[3])
+    for m, g in (('gears', 230.2), ('car', 158.2), ('turbine', 104.4), ('engine', 333.2), ('arm', 116.6)):
+        await a.locator(f'.machines [data-m={m}]').click(); await pg.wait_for_timeout(700); check(near(num(await a.locator('.o-m').inner_text()), g, .5), m + ' weighs what it should', await a.locator('.o-m').inner_text())
+        one = await a.locator('.fig canvas').evaluate('c => c.toDataURL()'); await pg.wait_for_timeout(250); two = await a.locator('.fig canvas').evaluate('c => c.toDataURL()'); check(one != two, m + ' moves')
+    await a.locator('.runm').click(); await pg.wait_for_timeout(100); one = await a.locator('.fig canvas').evaluate('c => c.toDataURL()'); await pg.wait_for_timeout(200); check(one == await a.locator('.fig canvas').evaluate('c => c.toDataURL()'), 'and stops')
+    await a.locator('.stl').click(); f = (await pg.evaluate('__file'))['text']; check(f.count('facet normal') > 50 and 'NaN' not in f, 'the STL file is whole', f.count('facet normal'))
+    # a hole is really seen through: the middle of a drilled plate, from the top, shows no plate
+    await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
+    a = await studio(pg, 'cad-studio', 'cad', {'material': 'pla', 'feats': [BOX('Plate', 0, 60, 60, 10, color='#ff0000'), {**BOX('Hole', 0, op='cut'), 'type': 'cyl', 'r': 10, 'h': 12, 'z': -1}]})
+    await a.locator('[data-v=top]').click(); await pg.wait_for_timeout(500)
+    px = await a.locator('.fig canvas').evaluate("c => { const g = c.getContext('2d'), p = (x, y) => [...g.getImageData(c.width / 2 + x, c.height / 2 + y, 1, 1).data]; return [p(9, 9), p(c.height * .2, 9)]; }")
+    red = lambda p: p[0] > 90 and p[1] < 60; check(not red(px[0]) and red(px[1]), 'you can see through a drilled hole', px)
+    bad_x = '<img src=x onerror=window.__hit=1>'
+    await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
+    a = await studio(pg, 'cad-studio', 'cad', {'material': bad_x, 'feats': [BOX(bad_x, bad_x, bad_x, color=bad_x), {'type': bad_x}, None], 'parts': [{'id': 1, 'name': bad_x, 'how': bad_x, 'axis': bad_x, 'p': bad_x, 'from': 1, 'on': 1}, None], 'load': bad_x, 'hold': bad_x})
+    await pg.wait_for_timeout(500); check(not await pg.evaluate('window.__hit') and await a.locator('img[src=x]').count() == 0, 'a design made to do harm does none')
+    await pg.close()
+
+async def products(br, errs):
+    pg = await page(br, errs); a = await studio(pg, 'molecule-studio')
+    r = await pg.evaluate("""() => { const P = STEM.labProducts, v = k => Object.fromEntries(P[k].f.map(f => [f[0], Array.isArray(f[3]) ? f[4] : f[6]])), g = (r, k) => r.use.concat(r.out, [['main', r.main]]).find(x => x[0].startsWith(k))[1];
+      const soap = P.soap.work(v('soap')), sc = P.scent.work(v('scent')), pl = P.plate.work({ i: 1, min: 60, ar: 100 }); return [g(soap, 'Sodium'), g(soap, 'main'), g(sc, 'Share'), g(pl, 'main'), g(pl, 'The copper layer')]; }""")
+    # 150 g of coconut and 350 g of sunflower oil less 6%: (27.45 + 47.25) x 0.94 = 70.2 g. K = 4 with equal moles gives two thirds. 1 A for an hour leaves 1.186 g.
+    check(r[0] == '70.2 g' and r[1] == '7 bars', 'the soap sums', r[:2]); check(r[2] == '67%', 'an ester stops at two thirds', r[2]); check(r[3].startswith('1,186') and r[4].startswith('13.2'), "copper by Faraday's law", r[3:])
+    await a.locator('.kviews button').nth(2).click(); await a.locator('.pn').fill('Selam soap'); await a.locator('[data-k=oOlive]').fill('200'); await a.locator('.psheet').click(); f = (await pg.evaluate('__file'))['text']
+    check('SELAM SOAP' in f and 'Olive oil: 200 g' in f and 'STAY SAFE' in f, 'the lab sheet'); await a.locator('.kviews button').first.click(); check(await a.locator('.presets').is_visible(), 'and back to the molecule')
+    bad_x = '<img src=x onerror=window.__hit=1>'
+    await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
+    a = await studio(pg, 'molecule-studio', 'molecule', {'m': {'n': 3, 'bond': {'t': 1, 'pos': bad_x}, 'subs': [{'pos': bad_x, 'g': 'OH'}, {'pos': 1, 'g': 'constructor'}, {'pos': 2, 'g': 'OH'}]}, 'pins': [{'title': bad_x, 'eq': {'a': 1}, 'note': bad_x}, None], 'route': [{'title': bad_x, 'from': bad_x, 'to': bad_x}], 'product': {'kind': 'soap', 'name': bad_x, 'v': {'oOlive': bad_x}}, 'view': 2})
+    await pg.wait_for_timeout(400); check(not await pg.evaluate('window.__hit') and await a.locator('img[src=x]').count() == 0 and await a.locator('.ppart').is_visible(), 'a product made to do harm does none, and still opens'); check('Kept' in await a.locator('.kpinfo').inner_text(), 'an opened project keeps its name, so saving does not make a copy')
+    await pg.close()
+
+async def share(br, errs):
+    """A student does a real experiment from a template, tells its story and shares it; another makes their own version."""
+    pg = await page(br, errs)
+    async def login(who):
+        await pg.goto(B + '#login'); await pg.fill('form.login [name=u]', who); await pg.fill('form.login [name=p]', 'demo1234'); await pg.click('form.login button[type=submit]'); await pg.wait_for_function('STEM.state.user'); await pg.wait_for_timeout(300)
+    await login('demo.liya'); await pg.evaluate("STEM.startTemplate('salt-seeds')"); await pg.wait_for_selector('#bio-studio .ownpart [data-i="4"]'); a = pg.locator('#bio-studio'); await pg.wait_for_timeout(400)
+    check(await a.locator('.ox').input_value() == 'Salt in the water' and await a.locator('.simpart').is_hidden(), 'a real experiment opens ready to fill in')
+    for i, t in enumerate(('9 10 8', '9, 8, 9', '6 7 7', '3 4 2', '0 1 0')): await a.locator(f'[data-i="{i}"][data-c="1"]').fill(t)
+    await pg.wait_for_timeout(200); t = await a.locator('.rboard').inner_text(); check('15 readings' in t and '-1.15x + 10.1' in t, 'the readings are worked out as they are typed')
+    pid = await pg.evaluate("(async () => (await STEM.store.listProjects()).find(p => p.title.startsWith('Does salt')).id)()")
+    await a.locator('.ksave').click(); d = pg.locator('.modal, dialog').last; await d.locator('details summary').click(); await d.locator('[name=st_why]').fill('Farmers near me have salty soil'); await d.locator('[name=pub]').check(); await d.locator('form .btn.y').click(); await pg.wait_for_timeout(500)
+    await pg.goto(B + '#project-' + pid); await pg.wait_for_selector('.projview .open'); t = await pg.locator('.projview').inner_text()
+    check('What is it for?' in t and 'Farmers near me' in t and 'Open in the lab' in t and await pg.locator('.projpic').count() == 1, 'the project page tells its story, with a picture')
+    await pg.evaluate("STEM.store.logout ? STEM.store.logout() : STEM.store.signOut()"); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length'); await login('demo.almaz')
+    await pg.goto(B + '#project-' + pid); await pg.wait_for_selector('.projview .open'); check('make your own version' in await pg.locator('.projview .open').inner_text(), 'someone else can try it'); await pg.click('.projview .open')
+    await pg.wait_for_selector('#bio-studio .analysis table'); await a.locator('.ksave').click(); d = pg.locator('.modal, dialog').last; await d.locator('[name=title]').fill('My turn with salt'); await d.locator('form .btn.y').click(); await pg.wait_for_timeout(500)
+    r = await pg.evaluate("(async () => { const p = (await STEM.store.listProjects()).find(p => p.title === 'My turn with salt'); return [p.id, (await STEM.store.getProject(p.id)).data.from]; })()")
+    check(r[0] != pid and r[1] and r[1]['id'] == pid, 'their version is their own and says where it came from', r); await pg.goto(B + '#project-' + r[0]); await pg.wait_for_selector('.projview .open'); check('Made from another project' in await pg.locator('.projview').inner_text(), 'and its page links back')
+    # groups, not numbers, and pasting from a spreadsheet
+    await pg.evaluate("sessionStorage.clear()"); a = await studio(pg, 'bio-studio'); await a.locator('.sys').select_option('own'); await a.locator('.oclr').click(); await a.locator('.idea').select_option('compost')
+    await a.locator('[data-i="0"][data-c="0"]').evaluate("e => { const d = new DataTransfer(); d.setData('text', 'Soil only\\t11\\t12.5\\t10\\t13\\t12\\nWith compost\\t15\\t17\\t14.5\\t16\\t18'); e.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }"); await pg.wait_for_timeout(300)
+    t = await a.locator('.rboard').inner_text(); check('separate groups' in t and '10 readings' in t and 'With compost' in t, 'groups pasted from a spreadsheet', t[:90].replace('\n', ' '))
+    await pg.close()
+
+async def templates(br, errs):
+    """Every template opens in its studio with something to start from, and nothing breaks."""
+    pg = await page(br, errs); ids = await pg.evaluate("STEM.loadSpace ? 0 : 0"); await pg.goto(B + '#login'); await pg.fill('form.login [name=u]', 'demo.liya'); await pg.fill('form.login [name=p]', 'demo1234'); await pg.click('form.login button[type=submit]'); await pg.wait_for_function('STEM.state.user')
+    await pg.goto(B + '#my/labs/templates'); await pg.wait_for_selector('.tplgrid .tpl'); want = await pg.evaluate("STEM.PROJECT_TEMPLATES.filter(t => t.data && (t.data.start || t.data.product)).map(t => [t.id, { circuit: 'circuit-studio', cad: 'cad-studio', molecule: 'molecule-studio', investigation: 'bio-studio' }[t.kind]])")
+    check(len(want) == 10, 'ten templates start from something real', len(want)); look = {'circuit-studio': '.props', 'cad-studio': '.runm', 'molecule-studio': '.psheet', 'bio-studio': '.ownpart .ox'}
+    for t, lab in want:
+        await pg.evaluate("t => { location.hash = 'help'; return STEM.startTemplate(t); }", t); ok = True
+        try: await pg.locator('#' + lab + ' ' + look[lab]).first.wait_for(state='visible', timeout=8000)
+        except Exception: ok = False
+        check(ok, t + ' opens')
+    await pg.close()
+
 async def phone(br, errs):
     for lab in ('circuit-studio', 'cad-studio', 'molecule-studio', 'bio-studio'):
         pg = await page(br, errs, 360); a = await studio(pg, lab)
         w = await pg.evaluate("document.documentElement.scrollWidth"); check(w <= 361, lab + ' fits a small phone', w); await pg.close()
 
 async def main():
-    errs, run = [], [f for f in (circuit, cad, chemistry, biology, phone) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]   # name a part to run it alone
+    errs, run = [], [f for f in (circuit, cad, chemistry, biology, gadgets, machines, products, share, templates, phone) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]   # name a part to run it alone
     async with async_playwright() as p:
         br = await p.chromium.launch()
         res = await asyncio.gather(*[f(br, errs) for f in run], return_exceptions=True)

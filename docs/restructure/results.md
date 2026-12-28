@@ -22,6 +22,14 @@ Written for the owner of Askolar and anyone building it. It is updated as phases
   - **Synthesis studio:** a route built step by step, with the limiting reagent, the yield and the atom economy, and a lab plan to download.
   - **Investigation studio (new, biology):** design an experiment, choose levels and repeats, and get raw data, error bars, a best line and a t-test.
 - **Five starting projects** for the studios, such as a smooth power supply and a bracket for 500 N.
+- **Small real projects you can make and share** (added the same night, website and phone app):
+  - **Electronics:** parts drawn as they look, light and temperature sensors, push button, buzzer, motor, servo, relay, logic gates, a 555 timer, and a board programmed with blocks whose program downloads as Arduino code. Six gadgets to start from.
+  - **Engineering:** machines with moving parts (axles, gears, hinges, slides, a crank and piston), a gear feature, round corners, holes you can see through, undo, and an STL file for each part. Five machines to start from.
+  - **Chemistry:** "Make a product" works out the amounts, cost, safety and steps for soap, a fruit scent, starch plastic and copper plating, with a lab sheet to download.
+  - **Biology:** "My own experiment" takes real readings, typed or pasted, and gives the graph, averages, best line and t-test. Five experiments that need only simple things.
+  - **Project page:** what it is for, how it works, how it was tested, what to improve; others can try it and make their own version, which links back. It prints or saves as PDF.
+  - **Ten more starting projects,** in three languages.
+- **Limits:** the board is not a full Arduino and there is no circuit-board layout; parts of a machine move but do not push one another; the strength check is a simple bending sum. A teacher should check the chemistry recipes before anyone makes them.
 - **Missions in 15 older labs,** three each, so each of the 35 labs now has goals to reach. A teacher can set any of them as a class challenge. The Ohm's law lab can hide a true mystery resistor, and the reactions lab times each run.
 - **An exam keeps its answers,** and a parent's Learn page and faint text are fixed.
 - **For you to apply:** `20270128120000` (exam questions) and `20270129120000` (the studios). Until the second one is applied the site does not list the Investigation studio, and the other three keep their old names.

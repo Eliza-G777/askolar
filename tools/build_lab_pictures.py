@@ -12,7 +12,8 @@ PACK, OUT = ROOT / 'apps/mobile/assets/labs', ROOT / 'apps/mobile/assets/lab_pic
 HOME = 'https://lab.askolar.invalid/'
 # what somebody would do first, where a lab starts empty
 START = {'bio-studio': "(() => { const v = document.querySelector('.iv'); v.value = 'temp'; v.dispatchEvent(new Event('change')); const l = document.querySelector('.lv'); l.value = 9; l.dispatchEvent(new Event('change')); document.querySelector('.run').click(); })()",
-         'circuit-studio': "(() => { document.querySelector('.tpl [data-k=amp]').click(); document.querySelector('.kviews button').click(); })()",
+         'circuit-studio': "(() => { document.querySelector('.tpl [data-k=traffic]').click(); document.querySelector('.tools [data-t=select]').click(); })()",
+         'cad-studio': "document.querySelector('.machines [data-m=car]').click()",
          'dice-probability': "[...document.querySelectorAll('[data-n=\"1000\"]')].forEach(b => b.click())",
          'reaction-mixer': "[...document.querySelectorAll('.panel button')].filter(b => b.textContent.trim() === 'Mix').forEach(b => b.click())",
          'balance-equations': "document.querySelector('.up').click()"}
