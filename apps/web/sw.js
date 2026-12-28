@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "3237a32794";
+const VERSION = "c2f8c454de";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -76,6 +76,7 @@ const FILES = [
  "/assets/js/sims/biology-enzyme.js",
  "/assets/js/sims/biology-genetics.js",
  "/assets/js/sims/biology-heart.js",
+ "/assets/js/sims/biology-investigation-studio.js",
  "/assets/js/sims/biology-membrane-diffusion.js",
  "/assets/js/sims/biology-nerve.js",
  "/assets/js/sims/biology-predator-prey.js",
