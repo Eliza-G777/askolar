@@ -223,6 +223,9 @@ async def templates(br, errs):
         try: await pg.locator('#' + lab + ' ' + look[lab]).first.wait_for(state='visible', timeout=8000)
         except Exception: ok = False
         check(ok, t + ' opens')
+    # one project opened just before another must not take the second one's place away: the note it leaves is cleared after 4 seconds
+    await pg.evaluate("""async () => { const put = t => sessionStorage.setItem('branaOpenProject', t); put(JSON.stringify({ kind: 'cad', data: { start: 'car' }, id: 'a', title: 'A' })); location.hash = 'help'; await new Promise(r => setTimeout(r, 200)); location.hash = 'cad-studio'; await new Promise(r => setTimeout(r, 1500)); put('{"kind":"later"}'); await new Promise(r => setTimeout(r, 4500)); }""")
+    check(await pg.evaluate("sessionStorage.getItem('branaOpenProject')") == '{"kind":"later"}', 'opening one project does not forget the next')
     await pg.close()
 
 async def phone(br, errs):

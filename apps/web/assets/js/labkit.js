@@ -196,7 +196,7 @@ K.projects = (el, { kind, lab = (el.closest('article.sim') || {}).id || null, ge
   STEM.userListeners.push(() => draw());
   // Open a project passed in the address (#cad-studio?p=<id>) — used by "Open in studio" on shared projects
   const want = sessionStorage.getItem('branaOpenProject');
-  if (want) { try { const w = JSON.parse(want); if (w.kind === kind && (kind !== 'lab' || w.lab_id === lab)) { setTimeout(() => sessionStorage.removeItem('branaOpenProject'), 4000); took(w.data); if (!w.mine && w.id) from = { id: String(w.id), title: String(w.title || '').slice(0, 100) }; setData(w.data); current = w.mine ? { id: w.id, title: w.title, notes: w.notes, is_public: w.is_public, listed: w.listed } : null; draw(); } } catch (e) {} }
+  if (want) { try { const w = JSON.parse(want); if (w.kind === kind && (kind !== 'lab' || w.lab_id === lab)) { setTimeout(() => { if (sessionStorage.getItem('branaOpenProject') === want) sessionStorage.removeItem('branaOpenProject'); }, 4000);   /* unless another one was asked for meanwhile */ took(w.data); if (!w.mine && w.id) from = { id: String(w.id), title: String(w.title || '').slice(0, 100) }; setData(w.data); current = w.mine ? { id: w.id, title: w.title, notes: w.notes, is_public: w.is_public, listed: w.listed } : null; draw(); } } catch (e) {} }
   return { draw };
 };
 })();
