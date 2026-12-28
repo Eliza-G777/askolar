@@ -20,6 +20,9 @@ async def main():
           for (const c of (await STEM.store.listCourses()).filter(c => c.published)) { const d = await STEM.store.getCourse(c.id);
             const a = d.assignments.find(a => a.published !== false && !mine.some(s => s.assignment_id === a.id)); if (a) return a.id; } }""")
         ok(bool(aid), 'there is an assignment still to hand in')
+        # the sample school's dates follow the week, so on a Monday nothing is late yet: the test sets the last day itself
+        due = """n => { const st = STEM.store, was = st.was = st.was || st.getAssignment.bind(st); st.getAssignment = async id => { const d = await was(id); return { ...d, assignment: { ...d.assignment, due_date: new Date(Date.now() + n * 864e5).toISOString().slice(0, 10) } }; }; }"""
+        await pg.evaluate(due, -4)
         await pg.goto(B + '#assignment-' + aid); await pg.wait_for_selector('input.shots')
         past = await pg.evaluate("async a => { const d = await STEM.store.getAssignment(a); return !!d.assignment.due_date && String(d.assignment.due_date).slice(0, 10) < new Date().toLocaleDateString('en-CA'); }", aid)
         ok(past and await pg.locator('.latenote').count() == 1, 'after the due date the page says the work can still be handed in, late')
@@ -46,7 +49,6 @@ async def main():
         await card.locator('img[data-path]').click()
         ok(await pg.locator('.modal img.shotfull').count() == 1, 'and can open it large')
         # work handed in after its last day says so, to the student before and to the teacher after
-        due = """n => { const st = STEM.store, was = st.was = st.was || st.getAssignment.bind(st); st.getAssignment = async id => { const d = await was(id); return { ...d, assignment: { ...d.assignment, due_date: new Date(Date.now() + n * 864e5).toISOString().slice(0, 10) } }; }; }"""
         badge = lambda: pg.locator('.subcard').filter(has=pg.locator('img[data-path]')).get_by_text('Late', exact=True).count()
         async def look():
             await pg.goto(B + '#books'); await pg.wait_for_timeout(400); await pg.goto(B + '#assignment-' + aid)

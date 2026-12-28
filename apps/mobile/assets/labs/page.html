@@ -3914,7 +3914,7 @@ const ui = STEM.ui = {
     const esc = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
     wrap.addEventListener('click', e => { if (e.target === wrap || e.target.classList.contains('x')) close(); });
-    const f = wrap.querySelector('input,select,textarea,button:not(.x)'); if (f) setTimeout(() => f.focus(), 30);
+    const f = wrap.querySelector('input,select,textarea,button:not(.x)'); if (f) setTimeout(() => { if (!wrap.contains(document.activeElement)) f.focus(); }, 30);   // never pulls away someone who is already typing in another box
     return { el: wrap.querySelector('.box'), close };
   },
   confirm(msg, yes = 'Yes', danger = false) {
