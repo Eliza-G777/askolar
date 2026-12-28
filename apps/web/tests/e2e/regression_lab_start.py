@@ -25,7 +25,7 @@ async def main():
         a = pg.locator('#circuit-studio'); cv = a.locator('.fig canvas')
         async def open_circuit(k):
             before = await a.locator('.o-i').inner_text()
-            await a.locator(f'.tpl [data-k={k}]').click()
+            b = a.locator(f'.tpl [data-k={k}]'); await b.evaluate('n => STEM.kit.reveal(n)'); await b.click()
             if k != 'series': await pg.wait_for_function("b => document.querySelector('#circuit-studio .o-i').textContent !== b", arg=before)
             await pg.wait_for_function("() => +document.querySelector('#circuit-studio .fig canvas').dataset.zoom > 0")
             await pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")

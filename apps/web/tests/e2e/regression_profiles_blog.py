@@ -20,7 +20,7 @@ async def main():
         await pg.fill('input[name=headline]','Future electrical engineer'); await pg.fill('input[name=skills]','Python, Circuits, CAD'); await pg.fill('.linkrows .ll >> nth=0','GitHub'); await pg.fill('.linkrows .lu >> nth=0','https://github.com/abebe')
         await pg.click('.cvform button.y'); await pg.wait_for_timeout(800)
         # --- save a circuit project
-        await go('circuit-studio',2500); a=pg.locator('#circuit-studio'); await a.scroll_into_view_if_needed(); await a.locator('.tpl [data-k=parallel]').click(); await a.locator('.ksave').click(); await pg.wait_for_timeout(400)
+        await go('circuit-studio',2500); a=pg.locator('#circuit-studio'); await a.scroll_into_view_if_needed(); b = a.locator('.tpl [data-k=parallel]'); await b.evaluate('n => STEM.kit.reveal(n)'); await b.click(); await a.locator('.ksave').click(); await pg.wait_for_timeout(400)
         await pg.fill('.modal input[name=title]','Parallel bulbs test'); await pg.click('.modal form button.y'); await pg.wait_for_timeout(800)
         print('project bar:', (await a.locator('.kpinfo').inner_text()).replace('\n',' | '))
         await go('u-abebe',1500); await pg.screenshot(path='/tmp/p7_cv.png', full_page=True)

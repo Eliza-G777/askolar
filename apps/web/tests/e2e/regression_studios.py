@@ -20,12 +20,15 @@ async def studio(pg, lab, kind=None, data=None):
     await pg.goto(B + '#' + lab); await pg.wait_for_selector(f'#{lab} .kproj button', timeout=30000, state='attached')
     await pg.evaluate("i => { const a = document.getElementById(i); if (a.classList.contains('shut')) STEM.labFocus.open(a); }", lab)
     await pg.wait_for_timeout(300); return pg.locator('#' + lab)
+# Tools wait in the bench's drawers and menus: open the right one, then press the button as a person does
+async def tap(a, sel):
+    b = a.locator(sel); await b.evaluate('n => STEM.kit.reveal(n)'); await b.click()
 done = lambda a: a.locator('.kmis li.done').count()
 
 async def circuit(br, errs):
     pg = await page(br, errs); a = await studio(pg, 'circuit-studio'); cv = a.locator('.fig canvas')
     async def bench(k):
-        await a.locator(f'.tpl [data-k={k}]').click(); await a.locator('.kviews button').first.click()
+        await tap(a, f'.tpl [data-k={k}]'); await a.locator('.kviews button').first.click()
         await a.locator('.tools [data-t=select]').click(); await pg.wait_for_timeout(150)
     async def pick(x, y):
         z = float(await cv.get_attribute('data-zoom')); await cv.scroll_into_view_if_needed(); await cv.click(position={'x': x * 40 * z, 'y': y * 40 * z}); await pg.wait_for_timeout(120)
@@ -46,14 +49,14 @@ async def circuit(br, errs):
     # transistor switch: base (9 - .65) / 60 kilo-ohm, collector as much as 470 ohm and the LED allow
     await bench('amp'); live = await pick(12, 8.5); m = [float(x) for x in re.findall(r'(\d+\.\d+) mA', live)]
     check('saturated' in live and near(m[0], .139, .004) and near(m[1], 13.8, .2), 'the transistor switches the LED on', live[:80])
-    await a.locator('.net').click(); f = (await pg.evaluate('__file'))['text']; names = [l.split()[0] for l in f.split('\n') if l and l[0] not in '*.']
+    await tap(a, '.net'); f = (await pg.evaluate('__file'))['text']; names = [l.split()[0] for l in f.split('\n') if l and l[0] not in '*.']
     check(len(names) == len(set(names)) and 'Q1' in names and '.model BC547' in f, 'every part in the netlist has its own name', names)
     q = next(l for l in f.split('\n') if l.startswith('Q1')).split(); check(q[3] == '0' and q[1] != q[2], 'collector, base and emitter are the right way round', q)
-    await bench('series'); await a.locator('.net').click(); f = (await pg.evaluate('__file'))['text']
+    await bench('series'); await tap(a, '.net'); f = (await pg.evaluate('__file'))['text']
     check(len(re.findall(r'^RL\d', f, re.M)) == 2 and not re.search(r'^L', f, re.M), 'a bulb is a resistor in the netlist')
-    await a.locator('.bomcsv').click(); check('RL1,Bulb,20' in (await pg.evaluate('__file'))['text'], 'the parts list names each part')
+    await tap(a, '.bomcsv'); check('RL1,Bulb,20' in (await pg.evaluate('__file'))['text'], 'the parts list names each part')
     for k in ('rectify', 'filter'):
-        await a.locator(f'.tpl [data-k={k}]').click(); await pg.wait_for_timeout(700)
+        await tap(a, f'.tpl [data-k={k}]'); await pg.wait_for_timeout(700)
         ink = await cv.evaluate("c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 140 && d[i + 2] < 60) n++; return n; }")
         check(ink > 60, f'{k}: the oscilloscope draws a trace', ink)
     await pg.close()
@@ -77,9 +80,9 @@ async def cad(br, errs):
     # a bar 100 x 10 x 20 held at one end with 500 N: 500*100*10 / (10*20^3/12) = 75 MPa, and mild steel gives way at 250
     a = await part([BOX('Bar', 0, 100, 10, 20)], load=500, hold='cant', axis='0'); await a.locator('.strength').evaluate('d => d.open = true'); await pg.wait_for_timeout(200)
     out = await a.locator('.sout').inner_text(); check('75.00 MPa' in out and '3.3×' in out, 'bending stress and safety factor', ' '.join(out.split())[:110])
-    await a.locator('.bomcsv').click(); f = (await pg.evaluate('__file'))['text']; check('Steel,20.00' in f and 'Total' in f, 'the parts list', f.split('\n')[1])
+    await tap(a, '.bomcsv'); f = (await pg.evaluate('__file'))['text']; check('Steel,20.00' in f and 'Total' in f, 'the parts list', f.split('\n')[1])
     await a.locator('.kviews button').nth(1).click(); await pg.wait_for_timeout(300)
-    await a.locator('.adds [data-a=revolve]').click(); await pg.wait_for_timeout(300); check(await pg.locator('.modal, dialog').count() > 0, 'turning a profile opens the sketch')
+    await tap(a, '[data-a=revolve]'); await pg.wait_for_timeout(300); check(await pg.locator('.modal, dialog').count() > 0, 'turning a profile opens the sketch')
     await pg.close()
 
 async def chemistry(br, errs):
@@ -92,13 +95,13 @@ async def chemistry(br, errs):
     async def follow(name):
         c = a.locator('.rcard', has=pg.locator('summary b', has_text=name)).first; await c.evaluate('d => d.open = true'); await c.locator('.use').click(); await pg.wait_for_timeout(200)
     # 28.05 g of ethene is one mole; 9.0075 g of water is half a mole, so water runs out and half a mole of ethanol is the most
-    await a.locator('.presets [data-m=ethene]').click(); c = a.locator('.rcard', has=pg.locator('summary b', has_text='Hydration')).first; await c.evaluate('d => d.open = true')
+    await tap(a, '.presets [data-m=ethene]'); c = a.locator('.rcard', has=pg.locator('summary b', has_text='Hydration')).first; await c.evaluate('d => d.open = true')
     d = c.locator('.calcbox'); await d.evaluate('x => x.open = true'); await pg.wait_for_function("() => document.querySelectorAll('#molecule-studio .kmis li.done').length === 1", timeout=10000); check('100% atom economy' in await c.locator('summary').first.inner_text(), 'an addition reaction shows an atom economy of 100%')
     await d.locator('.cm').fill('28.054'); await d.locator('.co').fill('9.0075'); await d.locator('.cy').fill('50'); out = ' '.join((await d.locator('.cout').inner_text()).split())
     check('Limiting reagent H₂O' in out and '= 23 g' in out and '11.5 g' in out, 'limiting reagent, most product and real yield', out[-230:])
     await follow('Hydration'); await follow('Dehydration'); check(await a.locator('.routebox li').count() == 2, 'a route of two steps')
     await a.locator('.rback').click(); check(await a.locator('.o-name').inner_text() == 'ethanol' and await a.locator('.routebox li').count() == 1, 'undoing a step brings its molecule back')
-    await a.locator('.presets [data-m=octane]').click(); await follow('Cracking'); check(await a.locator('.routebox li').count() == 1 and 'octane' in await a.locator('.routebox h4').inner_text(), 'a molecule from elsewhere starts a new route')
+    await tap(a, '.presets [data-m=octane]'); await follow('Cracking'); check(await a.locator('.routebox li').count() == 1 and 'octane' in await a.locator('.routebox h4').inner_text(), 'a molecule from elsewhere starts a new route')
     await pg.close()
 
 async def biology(br, errs):
@@ -133,7 +136,7 @@ async def biology(br, errs):
 async def gadgets(br, errs):
     """Parts that act: sensors, a chip and a programmed board, and what an opened project may not do."""
     pg = await page(br, errs); a = await studio(pg, 'circuit-studio'); cv = a.locator('.fig canvas')
-    async def start(k): await a.locator(f'.tpl [data-k={k}]').click(); await a.locator('.tools [data-t=select]').click(); await pg.wait_for_timeout(200)
+    async def start(k): await tap(a, f'.tpl [data-k={k}]'); await a.locator('.tools [data-t=select]').click(); await pg.wait_for_timeout(200)
     async def pick(x, y):
         z = float(await cv.get_attribute('data-zoom')); await cv.scroll_into_view_if_needed(); await cv.click(position={'x': x * 40 * z, 'y': y * 40 * z}); await pg.wait_for_timeout(150)
         return await a.locator('.props .live').inner_text()
@@ -159,10 +162,10 @@ async def machines(br, errs):
       const g = [{ id: 1, how: 'spin', axis: 'z', p: [0, 0, 0], rpm: 30 }, { id: 2, how: 'gear', axis: 'z', p: [72, 0, 0], from: 1 }], gb = { 1: g[0], 2: g[1] }, f = [{ type: 'gear', part: 1, n: 12 }, { type: 'gear', part: 2, n: 36 }]; return [foot, top, hi - lo, rpmOf(g[1], gb, f)]; }""")
     check(r[0] < 1e-6 and r[1] < 1e-6 and near(r[2], 28, .05), 'the crank, the rod and the piston stay joined, and the stroke is twice the crank', r[:3]); check(near(abs(r[3]), 10, 1e-6), '12 teeth turn 36 teeth three times slower', r[3])
     for m, g in (('gears', 230.2), ('car', 158.2), ('turbine', 104.4), ('engine', 333.2), ('arm', 116.6)):
-        await a.locator(f'.machines [data-m={m}]').click(); await pg.wait_for_timeout(700); check(near(num(await a.locator('.o-m').inner_text()), g, .5), m + ' weighs what it should', await a.locator('.o-m').inner_text())
+        await tap(a, f'.machines [data-m={m}]'); await pg.wait_for_timeout(700); check(near(num(await a.locator('.o-m').inner_text()), g, .5), m + ' weighs what it should', await a.locator('.o-m').inner_text())
         one = await a.locator('.fig canvas').evaluate('c => c.toDataURL()'); await pg.wait_for_timeout(250); two = await a.locator('.fig canvas').evaluate('c => c.toDataURL()'); check(one != two, m + ' moves')
     await a.locator('.runm').click(); await pg.wait_for_timeout(100); one = await a.locator('.fig canvas').evaluate('c => c.toDataURL()'); await pg.wait_for_timeout(200); check(one == await a.locator('.fig canvas').evaluate('c => c.toDataURL()'), 'and stops')
-    await a.locator('.stl').click(); f = (await pg.evaluate('__file'))['text']; check(f.count('facet normal') > 50 and 'NaN' not in f, 'the STL file is whole', f.count('facet normal'))
+    await tap(a, '.stl'); f = (await pg.evaluate('__file'))['text']; check(f.count('facet normal') > 50 and 'NaN' not in f, 'the STL file is whole', f.count('facet normal'))
     # a hole is really seen through: the middle of a drilled plate, from the top, shows no plate
     await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
     a = await studio(pg, 'cad-studio', 'cad', {'material': 'pla', 'feats': [BOX('Plate', 0, 60, 60, 10, color='#ff0000'), {**BOX('Hole', 0, op='cut'), 'type': 'cyl', 'r': 10, 'h': 12, 'z': -1}]})
@@ -182,7 +185,7 @@ async def products(br, errs):
     # 150 g of coconut and 350 g of sunflower oil less 6%: (27.45 + 47.25) x 0.94 = 70.2 g. K = 4 with equal moles gives two thirds. 1 A for an hour leaves 1.186 g.
     check(r[0] == '70.2 g' and r[1] == '7 bars', 'the soap sums', r[:2]); check(r[2] == '67%', 'an ester stops at two thirds', r[2]); check(r[3].startswith('1,186') and r[4].startswith('13.2'), "copper by Faraday's law", r[3:])
     await a.locator('.kviews button').nth(2).click(); await a.locator('.pn').fill('Selam soap'); await a.locator('[data-k=oOlive]').fill('200'); await a.locator('.psheet').click(); f = (await pg.evaluate('__file'))['text']
-    check('SELAM SOAP' in f and 'Olive oil: 200 g' in f and 'STAY SAFE' in f, 'the lab sheet'); await a.locator('.kviews button').first.click(); check(await a.locator('.presets').is_visible(), 'and back to the molecule')
+    check('SELAM SOAP' in f and 'Olive oil: 200 g' in f and 'STAY SAFE' in f, 'the lab sheet'); await a.locator('.kviews button').first.click(); check(await a.locator('.wbshelf').is_visible(), 'and back to the molecule')
     bad_x = '<img src=x onerror=window.__hit=1>'
     await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
     a = await studio(pg, 'molecule-studio', 'molecule', {'m': {'n': 3, 'bond': {'t': 1, 'pos': bad_x}, 'subs': [{'pos': bad_x, 'g': 'OH'}, {'pos': 1, 'g': 'constructor'}, {'pos': 2, 'g': 'OH'}]}, 'pins': [{'title': bad_x, 'eq': {'a': 1}, 'note': bad_x}, None], 'route': [{'title': bad_x, 'from': bad_x, 'to': bad_x}], 'product': {'kind': 'soap', 'name': bad_x, 'v': {'oOlive': bad_x}}, 'view': 2})
@@ -243,8 +246,8 @@ async def phone(br, errs):
     for lab in ('circuit-studio', 'cad-studio', 'molecule-studio', 'bio-studio'):
         pg = await page(br, errs, 360); a = await studio(pg, lab)
         w = await pg.evaluate("document.documentElement.scrollWidth"); check(w <= 361, lab + ' fits a small phone', w)
-        v, s = await a.locator('.kviews').bounding_box(), await a.locator('.ksound').bounding_box()
-        check(v['x'] + v['width'] <= s['x'] and v['height'] < 60, lab + ': the views are one line, clear of the sound button', v, s); await pg.close()
+        v, s = await a.locator('.kviews').bounding_box(), await a.locator('.wbmore').bounding_box()
+        check(v['x'] + v['width'] <= s['x'] and v['height'] < 60, lab + ': the views are one line, clear of the menu the sound switch is in', v, s); await pg.close()
     # two fingers on the part bring it nearer; they neither turn it nor select a face
     cx = await br.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); pg = await cx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); await pg.goto(B); await pg.wait_for_function("window.STEM && STEM.labFocus")
     a = await studio(pg, 'cad-studio', 'cad', {'material': 'pla', 'feats': [BOX('Red', 0, 30, 30, 20, color='#ff0000')]}); cv = a.locator('.fig canvas'); b = await cv.bounding_box()
