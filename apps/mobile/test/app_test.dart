@@ -573,7 +573,7 @@ void main() {
     await t.tap(find.text('Motion and forces: quick check'));
     await t.pumpAndSettle();
     expect(find.text('Start exam'), findsOneWidget);
-    expect(find.text('10\u00A0min'), findsWidgets);
+    expect(find.text('10 min'), findsWidgets);
     expect(find.text('60%'), findsOneWidget);
     await t.tap(find.text('Start exam'));
     await t.pumpAndSettle();
