@@ -49,6 +49,12 @@ async def main():
                   return { small: out, side: document.documentElement.scrollWidth - innerWidth }; }""", lab)
                 check(not r['small'] and r['side'] <= 0, f"{lab}: on a phone{' at night' if dark else ''} the tools are big enough and nothing sticks out", r)
                 await pg.context.close()
+        # the calculus lab borrows the maths studio's engine, so its file is there before anyone opens the studio
+        pg = await (await br.new_context(viewport={'width': 1280, 'height': 900})).new_page(); await pg.goto(B + '#calculus-steps'); await pg.wait_for_function('window.STEM && STEM.mathEngine', timeout=40000)
+        await pg.locator('#math-studio').scroll_into_view_if_needed()
+        try: await pg.wait_for_selector('#math-studio .wbbar', timeout=20000); up = True
+        except Exception: up = False
+        check(up, 'math-studio: opens after another lab borrowed its engine'); await pg.context.close()
         check(not errs, 'no page errors', errs[:4]); await br.close()
     print('ERRORS', errs); print('FAILED' if bad else 'ALL OK', bad); sys.exit(1 if bad else 0)
 asyncio.run(main())

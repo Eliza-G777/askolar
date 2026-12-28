@@ -1307,8 +1307,9 @@ window.STEM = (() => {
   }));
   const loadSim = async id => {
     const s = SIMS.find(x => x.id === id);
-    if (!s || !s.lazy) return s;
-    const kit = Promise.all([loadScript('assets/js/labkit.js'), /studio/.test(s.file) && loadScript('assets/js/lab-bench.js')]);   // the studios also need their workbench
+    const bench = () => /-studio$/.test(id) && loadScript('assets/js/lab-bench.js');   // the studios also need their workbench
+    if (!s || !s.lazy) { await bench(); return s; }   // another lab may have fetched a studio's file already, to use its engine
+    const kit = Promise.all([loadScript('assets/js/labkit.js'), bench()]);
     // fetched side by side; scripts added this way still run in order, so the kit is there first
     const src = 'assets/js/sims/' + s.file, code = loadScript(src); code.catch(() => {});
     await kit.catch(e => { delete scripts[src]; throw e; });
