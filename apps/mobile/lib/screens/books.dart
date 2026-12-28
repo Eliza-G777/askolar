@@ -115,9 +115,8 @@ class _BooksTabState extends State<BooksTab> {
                       onChanged: (v) => setState(() => _q = v),
                     ),
                     const SizedBox(height: 10),
-                    // one line that slides, so that the first book is near; what clears the filters stands first
+                    // one line that slides, so that the first book is near; what clears the filters stands below it, always in sight
                     SingleChildScrollView(key: const Key('book-filters'), scrollDirection: Axis.horizontal, child: Row(spacing: 8, children: [
-                      if (_filtered) TextButton.icon(onPressed: _clear, icon: const Icon(Icons.filter_alt_off, size: 18), label: Text(s.t('clearFilters'))),
                       _Pick(label: s.t('allKinds'), value: _kind, items: {for (final k in kindOrder) k: s.t('shelf_$k')}, onChanged: (v) => setState(() => _kind = v)),
                       _Pick(label: s.t('allSubjects'), value: _subject, items: {for (final k in subjectOrder.where((x) => x != 'all')) k: subjectNames[k]!}, onChanged: (v) => setState(() => _subject = v)),
                       _Pick(label: s.t('allGrades'), value: _grade, items: {for (final g in grades) g: '${s.t('grade')} $g'}, onChanged: (v) => setState(() => _grade = v)),
@@ -136,7 +135,10 @@ class _BooksTabState extends State<BooksTab> {
                       ),
                     ])),
                     const SizedBox(height: 6),
-                    Text('${list.length} ${s.t('booksCount')}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
+                    Row(children: [
+                      Expanded(child: Text('${list.length} ${s.t('booksCount')}', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant))),
+                      if (_filtered) TextButton.icon(onPressed: _clear, icon: const Icon(Icons.filter_alt_off, size: 18), label: Text(s.t('clearFilters'))),
+                    ]),
                     if (shelf.length > 1) ...[
                       const SizedBox(height: 8),
                       SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
