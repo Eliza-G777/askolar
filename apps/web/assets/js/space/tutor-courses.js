@@ -83,7 +83,7 @@ STEM.pages.push({
           <p class="muted small"><button class="linkbtn turep">Report this course</button></p></aside></div></div></div>`;
     const on = (s, f) => { const b = el.querySelector(s); if (b) b.onclick = f; };
     on('.tuacts .sharepage', () => ui.share('tutor-course/' + c.id, c.title, c.tutor_name));
-    if (fees.length) STEM.pay.wire(el, c, u);
+    if (fees.length) STEM.pay.wire(el, c, u, fees);
     const pb = el.querySelector('[data-pay]'); if (pb) pb.onclick = e => { e.preventDefault(); const t = el.querySelector('.paycard'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });
     on('.tujoin', e => askDialog(c, { invited: !!e.currentTarget.dataset.inv })); on('.tukid', () => askDialog(c, { kids: free }));

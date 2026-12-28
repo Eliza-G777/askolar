@@ -86,12 +86,12 @@ async def main():
 
         # ---------- The tutor's Earnings: session fees and course fees in one place ----------
         ctx, pg = await login('demo.tutor'); await go(pg, '#my/tutors/payments', 2200)
-        got = lambda: pg.evaluate("(document.querySelector('#dyn .stats .sval')||{}).textContent")
+        got = lambda: pg.evaluate("(document.querySelectorAll('#dyn .stats .sval')[1]||{}).textContent")
         ok(await pg.evaluate('location.hash') == '#my/tutors/payments' and 'Birr received' in await text(pg), 'Earnings opens for a tutor (the menu item used to send them home)')
-        ok(await got() == '200' and await pg.locator('.earndone .sesscard').count() == 1, f'the one paid session is counted: {await got()}')
-        ok(await pg.locator('.earnopen [data-a=received]').count() == 1, 'the fee a family says it paid is answered from here')
-        await pg.click('.earnopen [data-a=received]'); await pg.wait_for_timeout(1600)
-        ok(await got() == '400' and await pg.locator('.earnopen').count() == 0 and await pg.locator('.earndone .sesscard').count() == 2, 'once received it moves down and is counted')
+        ok(await got() == '200' and await pg.locator('.earndone li').count() == 1, f'the one paid session is counted: {await got()}')
+        ok(await pg.locator('.earnopen .payok').count() == 1, 'the fee a family says it paid is answered from here')
+        await pg.click('.earnopen .payok'); await pg.wait_for_timeout(1600)
+        ok(await got() == '400' and await pg.locator('.earnopen').count() == 0 and await pg.locator('.earndone li').count() == 2, 'once received it moves down and is counted')
 
         # a course fee a family says it paid is answered here too
         await pg.evaluate("""(() => { const s = STEM.store._space, d = s.db(), me = s.me().id, u = d.users.find(u => u.username === 'demo.liya'), now = new Date().toISOString();
@@ -99,7 +99,7 @@ async def main():
           const c = { ...d.courses.find(c => c.tutor_id), id: 'my-test-course', tutor_id: me, title: 'Algebra for Grade 10', created_at: now }; d.courses.push(c);
           d.payments.push({ id: 'course-claim', course_id: c.id, course_title: c.title, tutor_id: me, user_id: u.id, payer_id: u.id, amount_minor: 60000, currency: 'ETB', provider: 'manual', status: 'pending', claimed_at: now, created_at: now, updated_at: now, tx_ref: 'x-1' }); STEM.route(); })()""")
         await pg.wait_for_timeout(1600)
-        ok(await pg.locator('.payrows .payok').count() == 1 and 'Says they paid' in await text(pg), 'a course fee waits with the same two answers')
+        ok(await pg.locator('.payrows .payok').count() == 1 and 'Algebra for Grade 10' in await text(pg), 'a course fee waits with the same two answers')
         await pg.click('.payrows .payok'); await pg.wait_for_timeout(1600)
         ok(await got() == '1,000' and await pg.locator('.payrows .payok').count() == 0, f'received, and added to the total: {await got()}')
         await ctx.close()

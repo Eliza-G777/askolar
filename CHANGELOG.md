@@ -4,6 +4,16 @@
 
 Where it stands and what to do next: `docs/restructure/results.md`.
 
+**Paying a tutor with Telebirr and other ways, and a proper earnings page (needs a database update: `20270202120000_askolar_pay_ways.sql`, after `20270201120000`).**
+- **A tutor says once how they are paid:** Telebirr, CBE Birr, M-Pesa, Commercial Bank of Ethiopia, Awash, Dashen, Abyssinia, Cooperative Bank of Oromia, another bank, or cash. It counts for every course and every session.
+- **A family pays in two steps:** send the money to the number shown (with a Copy button), then "I have paid" with the payment number from the message. The tutor confirms, and a course opens.
+- **Who sees the number:** only someone with a fee to pay that tutor right now. For a child's session that is the parent, not the child. The tutor gets a notification whenever these details change.
+- **A payment number sent with two payments** is marked for the tutor.
+- **Earnings:** birr this month, received in all, waiting for an answer and not paid yet, six months side by side, and every payment with its way and number. The website can download the list as a spreadsheet.
+- Askolar still holds no money, moves none and takes no share. Online checkout (Chapa) stays off, as before.
+- Until the database update is applied, the older way of paying stays.
+- The new words are in Amharic and Afaan Oromoo. **Please have a native speaker check them.**
+
 **Ask all tutors at once, and sell a course (needs a database update: `20270201120000_askolar_tutor_match.sql`, after the three from January 2027).**
 - **One request, every tutor.** A family writes what they need once. Every checked tutor of that subject sees it, without a name, and the first to accept gets it. For a child, a parent says yes first. A request ends by itself after 3 days; two may be open at a time.
 - **Available now.** A tutor switches it on for 3 hours. Families see it on their card, and they come first in the list.

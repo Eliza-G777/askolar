@@ -51,6 +51,8 @@ STEM.courseMaker = async (el, id) => {
         <div class="row end"><a class="btn ghost" href="#my/tutors/courses">Cancel</a><button class="btn y cmsave">${old ? 'Add the lessons' : 'Save the course'}</button></div><p class="formmsg cmsaved" aria-live="polite"></p></section></form>`;
   const f = el.querySelector('.cmaker'), box = el.querySelector('.cmlist'), say = (m, bad) => { const p = el.querySelector('.cmsg'); p.replaceChildren(...[].concat(m).filter(Boolean).flatMap(x => { const s = document.createElement('span'); s.textContent = x; return [s, ' ']; })); p.classList.toggle('bad', !!bad); };
 
+  // ways saved once (Telebirr, a bank) count for every course: then nothing has to be written here
+  let ways = []; const how = el.querySelector('.cmhow'); if (how && store().myPayWays) store().myPayWays().then(l => { ways = l || []; how.hidden = !!ways.length; }, () => {});
   const inst = el.querySelector('.cminst'); if (inst && STEM.match) STEM.match.open().then(x => { inst.hidden = !x; });
   // what is typed stays if the page is closed by accident; files have to be chosen again
   const keep = () => { if (old) return; try { const d = { u: u.id, title: f.title.value, subject_id: f.subject_id.value, grade: f.grade.value, description: f.description.value, units, lessons: lessons.filter(l => !l._file) }; if (d.title || d.lessons.length) localStorage.setItem(KEY, JSON.stringify(d)); else localStorage.removeItem(KEY); } catch (e) {} };
@@ -91,7 +93,7 @@ STEM.courseMaker = async (el, id) => {
   f.onsubmit = async e => { e.preventDefault(); if (busy) return; const m = el.querySelector('.cmsaved'), tell = x => { m.textContent = x; };
     if (!lessons.length) { say('Add at least one lesson', true); el.querySelector('.cmlinks').focus(); return; }
     const no = lessons.findIndex(l => !l.title.trim()); if (no >= 0) { tell('Give every lesson a title'); box.querySelector(`li[data-i="${no}"] .cmt`).focus(); return; }
-    const birr = f.price ? Math.round((parseFloat(f.price.value) || 0) * 100) : 0; if (birr && !f.how.value.trim()) { tell('Write how families pay you'); f.how.focus(); return; }
+    const birr = f.price ? Math.round((parseFloat(f.price.value) || 0) * 100) : 0; if (birr && !ways.length && !f.how.value.trim()) { tell('Write how families pay you'); f.how.focus(); return; }
     if (birr && !f.published.checked) { tell('Publish the course to set a price'); f.published.focus(); return; }
     busy = true; el.querySelector('.cmsave').disabled = true; tell('Saving…');
     try {

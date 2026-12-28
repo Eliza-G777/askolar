@@ -41,7 +41,7 @@ const money = x => {
   } else if (x.paid) note = D.chip('Paid', 'green');
   else if (x.pay.status === 'refunded') note = D.chip('Fee given back', 'amber');
   else if (x.waiting) {
-    if (x.as_tutor) { note = line('warn', 'They say they paid you'); acts = [btn('received', 'I received it', 'y'), btn('missing', 'Not received')]; }
+    if (x.as_tutor) { note = line('warn', 'They say they paid you') + (x.pay.way || x.pay.ref ? ` <small><span>${E(STEM.PAY_WAYS[x.pay.way] || '')}</span> <span data-noi18n>${E(x.pay.ref || '')}</span></small>` : ''); acts = [btn('received', 'I received it', 'y'), btn('missing', 'Not received')]; }
     else note = D.chip('Waiting for the tutor to confirm', 'amber');
   } else if (x.status !== 'cancelled') {
     // before the time there is nothing for a tutor to chase
@@ -49,7 +49,7 @@ const money = x => {
     else {
       if (x.pay.status === 'failed') note = line('bad', 'The tutor did not receive it. Check, then tell them again.');
       if (x.pay.status === 'pending') note = line('warn', 'The online payment was not finished');
-      acts = [btn('paid', 'I paid the tutor', 'y')];
+      acts = [btn('paid', 'Pay the tutor', 'y')];
       if (x.online) acts.push(store().mode === 'demo' && x.pay.status === 'pending' && x.pay.provider === 'chapa'
         ? btn('demopaid', 'Demo only: pretend the provider confirmed it') : btn('online', 'Pay online'));
     }
@@ -101,6 +101,7 @@ const wire = (box, list, accepted) => box.querySelectorAll('[data-a]').forEach(b
   const once = (f, said) => { b.disabled = true; return act(f, said); };
   if (a === 'done') return once(() => store().setSession(x.id, 'done'), 'Marked as done.');
   if (a === 'cancel') return (await ui.confirm('Cancel this session? The other side is told.', 'Cancel session', true)) && once(() => store().setSession(x.id, 'cancelled'), 'The session is cancelled.');
+  if (a === 'paid') { b.disabled = true; let l = []; try { l = (await store().payWays({ session: x.id })) || []; if (l.length) (await STEM.payKit()).pay({ amount: x.fee, ways: l, to: x.with, send: y => store().sayPaid({ session: x.id, ...y }) }); } catch (e) { ui.toast(ui.err(e), 'bad'); return; } finally { b.disabled = false; } if (l.length) return; }
   if (a === 'paid') return (await ui.confirm(`Did you pay ${birr(x.fee)} birr to ${x.with}? The tutor will be asked to confirm.`, 'Yes, I paid')) && once(() => store().paySession(x.id, 'manual'), 'The tutor has been told.');
   if (a === 'received' || a === 'missing') return once(() => store().answerManualPayment(x.pay.id, a === 'received'), a === 'received' ? 'Marked as received.' : 'The family was told.');
   if (a === 'gaveback') return (await ui.confirm(`Did you give ${birr(x.fee)} birr back to the family?`, 'I gave it back')) && once(() => store().refundPayment(x.pay.id, 'Given back by the tutor'), 'Fee given back');

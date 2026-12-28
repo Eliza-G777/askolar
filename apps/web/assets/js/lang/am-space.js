@@ -329,7 +329,7 @@ Object.assign(STEM.i18n.dict, {
   'Not paid yet': 'ገና አልተከፈለም',
   'The tutor did not receive it. Check, then tell them again.': 'አስጠኚው አልደረሳቸውም። ያረጋግጡና እንደገና ይንገሯቸው።',
   'The online payment was not finished': 'የመስመር ላይ ክፍያው አልተጠናቀቀም',
-  'I paid the tutor': 'ለአስጠኚው ከፍያለሁ',
+  'Pay the tutor': 'ለአስጠኚው ይክፈሉ',
   'Marked as done.': 'ተካሂዷል ተብሎ ተመዝግቧል።',
   'Cancel this session? The other side is told.': 'ይህን ክፍለ ጊዜ ይሰርዙ? ለሌላው ወገን ይነገራል።',
   'The session is cancelled.': 'ክፍለ ጊዜው ተሰርዟል።',
