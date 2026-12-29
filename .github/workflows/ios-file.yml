@@ -21,15 +21,13 @@ env:
 
 jobs:
   ipa:
-    name: iPhone file (${{ matrix.name }})
-    runs-on: macos-latest
-    timeout-minutes: 40
+    name: iPhone files (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: live, flags: '' }                                 # signs in to the real Askolar
-          - { name: demo, flags: '--dart-define=REMOTE_CONFIG=false' } # sample data only, never visits the live site
+        mac: [macos-latest, macos-15-intel]   # GitHub often has no free Mac of one kind: either one makes the same two files
     steps:
       - uses: actions/checkout@v4
 
@@ -38,31 +36,36 @@ jobs:
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
-      - name: Build without signing
-        working-directory: apps/mobile
-        run: |
-          flutter pub get
-          flutter build ios --release --no-codesign ${{ matrix.flags }}
-
-      - name: Pack it as an .ipa and look inside
+      # demo: sample data only, never visits the live site. live: signs in to the real Askolar.
+      - name: Build both without signing, pack them and look inside
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          mkdir -p out/Payload
-          cp -R build/ios/iphoneos/Runner.app out/Payload/
-          cd out
-          zip -qry "Askolar-${{ matrix.name }}.ipa" Payload
-          app=Payload/Runner.app
-          test -f "$app/Frameworks/App.framework/App" && test -d "$app/Frameworks/Flutter.framework" && test -d "$app/Frameworks/App.framework/flutter_assets"
-          lipo -info "$app/Runner" | grep arm64
-          id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
-          v=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
-          min=$(/usr/libexec/PlistBuddy -c 'Print MinimumOSVersion' "$app/Info.plist")
-          echo "::notice title=Askolar-${{ matrix.name }}.ipa::$id, version $v, iOS $min or newer, $(du -h Askolar-${{ matrix.name }}.ipa | cut -f1)"
+          flutter pub get
+          mkdir -p out
+          for name in demo live; do
+            flag=true; if [ "$name" = demo ]; then flag=false; fi
+            flutter build ios --release --no-codesign --dart-define=REMOTE_CONFIG=$flag
+            rm -rf pack && mkdir -p pack/Payload
+            cp -R build/ios/iphoneos/Runner.app pack/Payload/
+            app=pack/Payload/Runner.app
+            test -f "$app/Frameworks/App.framework/App"
+            test -d "$app/Frameworks/Flutter.framework"
+            test -d "$app/Frameworks/App.framework/flutter_assets"
+            lipo -info "$app/Runner" | grep arm64
+            (cd pack && zip -qry "../out/Askolar-$name.ipa" Payload)
+            get() { /usr/libexec/PlistBuddy -c "Print $1" "$app/Info.plist"; }
+            echo "::notice title=Askolar-$name.ipa::$(get CFBundleIdentifier), version $(get CFBundleShortVersionString), iOS $(get MinimumOSVersion) or newer, $(du -h "out/Askolar-$name.ipa" | cut -f1), code $(shasum "$app/Frameworks/App.framework/App" | cut -c1-8)"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Askolar-iPhone-${{ matrix.name }}
-          path: apps/mobile/out/Askolar-${{ matrix.name }}.ipa
+          name: Askolar-iPhone-demo-${{ matrix.mac }}
+          path: apps/mobile/out/Askolar-demo.ipa
           if-no-files-found: error
-          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Askolar-iPhone-live-${{ matrix.mac }}
+          path: apps/mobile/out/Askolar-live.ipa
+          if-no-files-found: error
