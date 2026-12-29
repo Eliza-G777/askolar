@@ -306,7 +306,7 @@ Object.assign(STEM.i18n.dicts.om, {
   'Not paid yet': 'Ammaaf hin kaffalamne',
   'The tutor did not receive it. Check, then tell them again.': 'Barsiisaan hin arganne. Mirkaneessiitii irra deebiin itti himi.',
   'The online payment was not finished': 'Kaffaltiin toora irraa hin xumuramne',
-  'I paid the tutor': 'Barsiisaaf kaffaleera',
+  'Pay the tutor': 'Barsiisaaf kaffali',
   'Marked as done.': 'Akka gaggeeffameetti galmeeffameera.',
   'Cancel this session? The other side is told.': 'Yeroo barnootaa kana ni haqxaa? Gama biraatti ni himama.',
   'The session is cancelled.': 'Yeroon barnootaa haqameera.',

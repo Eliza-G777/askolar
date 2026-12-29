@@ -838,7 +838,7 @@ class DemoSearch implements SearchSource {
     SearchHit(kind: 'tutor', ref: 'demo.tutor', title: 'Meseret Alemu', detail: 'Exam-ready algebra · mathematics', link: '#tutor/demo.tutor', rank: 1),
     SearchHit(kind: 'tutor', ref: 'demo.tutor.hanna', title: 'Hanna Tesfaye', detail: 'Chemistry you can see · chemistry', link: '#tutor/demo.tutor.hanna', rank: 1),
     SearchHit(kind: 'tutor_course', ref: 'c1', title: 'Demo: Python from zero', detail: 'Yonas Bekele · grade 10', link: '#tutor-course/00000000-0000-4000-8000-000000000001', rank: 1),
-    SearchHit(kind: 'competition', ref: 'k1', title: 'Demo Askolar Schools Cup 2026', detail: 'quiz · physics', link: '#competition/demo-cup', rank: 1),
+    SearchHit(kind: 'competition', ref: 'k1', title: 'Demo Askolar Schools Cup 2026', detail: 'quiz · physics', link: '#competition/demo-cup-2026', rank: 1),
     SearchHit(kind: 'book', ref: 'b1', title: 'Physics Student Textbook Grade 9', detail: 'textbook · physics · grade 9', link: '#library', rank: 1),
     SearchHit(kind: 'book', ref: 'b2', title: 'Chemistry Grade 10 national exam', detail: 'exam · chemistry · grade 10', link: '#library', rank: 1),
     SearchHit(kind: 'school', ref: 's1', title: 'Tana Demo Secondary School', detail: 'Bahir Dar · Amhara', link: '#s/demo-tana-secondary', rank: 1),

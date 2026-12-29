@@ -141,14 +141,14 @@ SIMS.push({ id: 'math-studio', subject: 'math', position: 10, title: 'Calculus s
     kit.views(el, ['Calculus solver', 'Gradient descent'], v => { view = v; $('.solv', el).hidden = !!v; $('.gd', el).hidden = !v; $('.stepsbox', el).hidden = !!v; labels(); });
     const labels = () => { const L = view ? ['Position (x, y)', 'f(x, y)', 'Steps', 'Status'] : ['f′(x)', 'f″(x)', 'Area (integral)', 'Critical points']; ['.l1', '.l2', '.l3', '.l4'].forEach((s, i) => $(s, el).textContent = L[i]); };
     const log = kit.logger(el, ['Mode', 'Function', 'Result 1', 'Result 2', 'Result 3'], { name: 'math-studio' });
-    const solve = () => {
-      try { fn = parse($('.fx', el).value); const r = derive(fn); d1 = r.d; steps = r.steps; d2 = derive(d1).d; err = ''; usedChain = usedChain || steps.some(s => /chain rule/.test(s.rule)); STEM.markTried('math-studio'); }
+    const solve = (own = true) => {   // own: the student asked for it. The example it opens with, and a project being opened, earn nothing
+      try { fn = parse($('.fx', el).value); const r = derive(fn); d1 = r.d; steps = r.steps; d2 = derive(d1).d; err = ''; if (own) { usedChain = usedChain || steps.some(s => /chain rule/.test(s.rule)); STEM.markTried('math-studio'); } }
       catch (e) { err = e.message; fn = d1 = d2 = null; steps = []; }
       $('.steps2', el).innerHTML = err ? `<li class="bad">${E(err)}</li>` : `<li><b>Start:</b> f(x) = ${E(str(fn))}</li>` + steps.map(s => `<li><span>${E(s.rule)}</span>d/dx [ ${E(s.expr)} ] = <b>${E(s.res)}</b></li>`).join('') + `<li><b>Answer:</b> f′(x) = ${E(str(d1))}</li>`;
     };
-    $('.go', el).onclick = solve; $('.fx', el).addEventListener('change', solve);
+    $('.go', el).onclick = () => solve(); $('.fx', el).addEventListener('change', () => solve());
     el.querySelectorAll('.ex button').forEach(b => b.onclick = () => { $('.fx', el).value = b.dataset.f; solve(); });
-    solve();
+    solve(false);
     const F = x => fn ? ev(fn, { x }) : NaN, D1 = x => d1 ? ev(d1, { x }) : NaN, D2 = x => d2 ? ev(d2, { x }) : NaN;
     const simpson = (a, b, n = 400) => { if (a === b) return 0; const h = (b - a) / n; let s = F(a) + F(b); for (let i = 1; i < n; i++) s += F(a + i * h) * (i % 2 ? 4 : 2); return s * h / 3; };
     const critical = () => { const out = []; let px = -10, pv = D1(px); for (let x = -10 + 0.02; x <= 10; x += 0.02) { const v = D1(x); if (isFinite(v) && isFinite(pv) && Math.sign(v) !== Math.sign(pv) && Math.abs(v - pv) < 50) { let a = px, b = x; for (let k = 0; k < 50; k++) { const m = (a + b) / 2; if (Math.sign(D1(m)) === Math.sign(D1(a))) a = m; else b = m; } const r = (a + b) / 2, c2 = D2(r); out.push([r, c2 < 0 ? 'max' : c2 > 0 ? 'min' : 'flat']); } px = x; pv = v; } return out; };
@@ -174,7 +174,7 @@ SIMS.push({ id: 'math-studio', subject: 'math', position: 10, title: 'Calculus s
       { id: 'div', title: 'Make gradient descent blow up, then fix it', hint: 'Make the learning rate too big so it diverges. Then lower it and reach the minimum.', check: () => fixedAfter }
     ], 'math-studio');
     kit.projects(el, { kind: 'math', defaultTitle: 'My calculus work', getData: () => ({ fx: $('.fx', el).value, a: $('.ia', el).value, b: $('.ib', el).value, surf, fxy: $('.fxy', el).value, lr: $('.lr', el).value, mo: $('.mo', el).value }),
-      setData: d => { if (!d) return; $('.fx', el).value = d.fx || 'x^2'; $('.ia', el).value = d.a ?? 0; $('.ib', el).value = d.b ?? 2; if (d.fxy) $('.fxy', el).value = d.fxy; $('.sf', el).value = d.surf || 'bowl'; setSurf($('.sf', el).value); if (d.lr) { $('.lr', el).value = d.lr; lrv(); } if (d.mo) $('.mo', el).value = d.mo; solve(); }, describe: () => `f(x) = ${$('.fx', el).value}` });
+      setData: d => { if (!d) return; $('.fx', el).value = d.fx || 'x^2'; $('.ia', el).value = d.a ?? 0; $('.ib', el).value = d.b ?? 2; if (d.fxy) $('.fxy', el).value = d.fxy; $('.sf', el).value = d.surf || 'bowl'; setSurf($('.sf', el).value); if (d.lr) { $('.lr', el).value = d.lr; lrv(); } if (d.mo) $('.mo', el).value = d.mo; solve(false); }, describe: () => `f(x) = ${$('.fx', el).value}` });
     const cv = $('.fig canvas', el);
     let mapB = null; cv.addEventListener('click', e => { if (!view || !mapB) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, S = SURF[surf]; if (px < mapB.x || px > mapB.x + mapB.w || py < mapB.y || py > mapB.y + mapB.h) return; reset([S.xr[0] + (px - mapB.x) / mapB.w * (S.xr[1] - S.xr[0]), S.yr[1] - (py - mapB.y) / mapB.h * (S.yr[1] - S.yr[0])]); });
     // the workbench: a keypad that writes where the cursor is

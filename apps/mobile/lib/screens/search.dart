@@ -74,6 +74,7 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Future<void> _run() async {
+    _wait?.cancel();   // asked for now, so not a second time when the wait is over
     final q = cleanQuery(_text.text);
     if (!searchable(q)) return;
     final mine = ++_seq;
@@ -92,7 +93,7 @@ class _SearchPageState extends State<SearchPage> {
     HapticFeedback.selectionClick();
     setState(() => _kind = kind);
     final q = cleanQuery(_text.text);
-    if (searchable(q)) { _wait?.cancel(); _run(); }
+    if (searchable(q)) _run();
   }
 
   void _choose(SearchHit h) {
@@ -116,7 +117,7 @@ class _SearchPageState extends State<SearchPage> {
           autocorrect: false,
           textInputAction: TextInputAction.search,
           onChanged: _typed,
-          onSubmitted: (_) { _wait?.cancel(); _typed(_text.text); if (searchable(cleanQuery(_text.text))) _run(); },
+          onSubmitted: (_) { _typed(_text.text); if (searchable(cleanQuery(_text.text))) _run(); },
           decoration: InputDecoration(
             hintText: s.t('searchHint'),
             border: InputBorder.none,

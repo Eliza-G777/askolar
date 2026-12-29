@@ -2330,6 +2330,24 @@ void main() {
       expect(f.asked, ['alge']);
     });
 
+    testWidgets('the keyboard search key asks at once, and not a second time after the usual wait', (t) async {
+      final f = await openSearch(t);
+      await t.enterText(find.byKey(const Key('search-field')), 'algebra');
+      await t.testTextInput.receiveAction(TextInputAction.search);
+      await t.pump();
+      expect(f.asked, ['algebra']);
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pumpAndSettle();
+      expect(f.asked, ['algebra']);
+    });
+
+    test('every competition in the sample search is one the sample list has', () async {
+      final ids = {for (final c in await DemoCompete().list()) c.id};
+      for (final h in (await DemoSearch().search('Askolar')).where((h) => h.kind == 'competition')) {
+        expect(ids, contains(h.link.split('/').last), reason: h.title);
+      }
+    });
+
     testWidgets('a kind chip searches only that kind, and All goes back to every kind', (t) async {
       final f = await openSearch(t);
       await typeQuery(t, 'algebra');
