@@ -41,11 +41,19 @@ jobs:
         working-directory: apps/mobile
         run: |
           set -euo pipefail
+          trap 'echo "::error title=Stopped at line $LINENO::$BASH_COMMAND"' ERR
+          echo "::notice title=Tools::$(xcodebuild -version | tr '\n' ' '), $(flutter --version 2>/dev/null | head -1), $(uname -m)"
           flutter pub get
           mkdir -p out
           for name in demo live; do
             flag=true; if [ "$name" = demo ]; then flag=false; fi
-            flutter build ios --release --no-codesign --dart-define=REMOTE_CONFIG=$flag
+            if ! flutter build ios --release --no-codesign --dart-define=REMOTE_CONFIG=$flag > "build-$name.log" 2>&1; then
+              tail -80 "build-$name.log"
+              # the reason, where it can be read without opening the log
+              echo "::error title=Build $name::$( (grep -iE 'error|unsupported|requires|not found|failed' "build-$name.log" || tail -15 "build-$name.log") | tail -14 | cut -c1-260 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+              exit 1
+            fi
+            tail -3 "build-$name.log"
             rm -rf pack && mkdir -p pack/Payload
             cp -R build/ios/iphoneos/Runner.app pack/Payload/
             app=pack/Payload/Runner.app
@@ -59,13 +67,15 @@ jobs:
           done
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}   # a file that was finished is kept, also when the other one failed
         with:
           name: Askolar-iPhone-demo-${{ matrix.mac }}
           path: apps/mobile/out/Askolar-demo.ipa
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}   # a file that was finished is kept, also when the other one failed
         with:
           name: Askolar-iPhone-live-${{ matrix.mac }}
           path: apps/mobile/out/Askolar-live.ipa
-          if-no-files-found: error
+          if-no-files-found: warn
