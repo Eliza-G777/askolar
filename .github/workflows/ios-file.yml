@@ -1,0 +1,68 @@
+# Makes two iPhone files (.ipa) to try the app without the App Store. They are NOT signed: a tool such as Sideloadly signs one with your own
+# Apple ID while it installs it (docs/mobile-release.md, "Try it on your own iPhone"). For testers and the App Store use "Mobile release".
+# Runs on the branch ios-file, or by hand: Actions, "iPhone file", Run workflow.
+name: iPhone file
+on:
+  push:
+    branches: [ios-file]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-file-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.4'   # the same as in mobile.yml
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  CI: 'true'
+
+jobs:
+  ipa:
+    name: iPhone file (${{ matrix.name }})
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: live, flags: '' }                                 # signs in to the real Askolar
+          - { name: demo, flags: '--dart-define=REMOTE_CONFIG=false' } # sample data only, never visits the live site
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Build without signing
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign ${{ matrix.flags }}
+
+      - name: Pack it as an .ipa and look inside
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          cd out
+          zip -qry "Askolar-${{ matrix.name }}.ipa" Payload
+          app=Payload/Runner.app
+          test -f "$app/Frameworks/App.framework/App" && test -d "$app/Frameworks/Flutter.framework" && test -d "$app/Frameworks/App.framework/flutter_assets"
+          lipo -info "$app/Runner" | grep arm64
+          id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          v=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
+          min=$(/usr/libexec/PlistBuddy -c 'Print MinimumOSVersion' "$app/Info.plist")
+          echo "::notice title=Askolar-${{ matrix.name }}.ipa::$id, version $v, iOS $min or newer, $(du -h Askolar-${{ matrix.name }}.ipa | cut -f1)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Askolar-iPhone-${{ matrix.name }}
+          path: apps/mobile/out/Askolar-${{ matrix.name }}.ipa
+          if-no-files-found: error
+          compression-level: 0

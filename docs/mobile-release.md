@@ -48,6 +48,12 @@ Without step 3 the app does not start Firebase at all and shows no alert setting
 6. Run **Mobile release** as above. The build appears in App Store Connect under TestFlight after Apple has processed it. Add yourself as a tester and
    install it with Apple's TestFlight app.
 
+### Try it on your own iPhone, without the paid account
+
+GitHub also makes an unsigned iPhone file: **Actions, iPhone file**, the newest run, **Artifacts**. `live` signs in to the real Askolar; `demo` has sample data only.
+An iPhone refuses an unsigned file, so a tool on a computer (for example Sideloadly) signs it with an Apple ID while it installs it. With a free Apple ID it works
+for 7 days and must then be installed again, and alerts and web links that open the app do not work. It is for your own phone, not for giving to students.
+
 ## Part 4. Web links that open the app
 
 `docs/app-links.md`: two values in Netlify, once parts 2 and 3 are done.
