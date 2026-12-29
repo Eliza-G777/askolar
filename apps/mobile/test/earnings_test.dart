@@ -41,6 +41,7 @@ void main() {
     await t.pumpAndSettle();
     await t.scrollUntilVisible(find.byKey(const Key('fee-yes-fee-1')), 200, scrollable: find.byType(Scrollable).first);
     await t.ensureVisible(find.byKey(const Key('fee-yes-fee-1')));
+    await t.pumpAndSettle();   // the list is longer or shorter with the time of day: tap only after it has moved
     await t.tap(find.byKey(const Key('fee-yes-fee-1')));
     await t.pumpAndSettle();
     expect((await fees.fees(const [])).where((f) => f.status == 'paid').length, 2);
