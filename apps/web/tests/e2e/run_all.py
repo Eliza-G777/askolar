@@ -28,7 +28,7 @@ failed = []
 try:
     for t in sorted(HERE.glob('test_*.py')) + sorted(HERE.glob('regression_*.py')):
         start = time.time()
-        r = subprocess.run([sys.executable, str(t)], cwd=HERE, capture_output=True, text=True, env={**os.environ, 'BRANA_URL': URL}, timeout=600)
+        r = subprocess.run([sys.executable, str(t)], cwd=HERE, capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'BRANA_URL': URL, 'PYTHONIOENCODING': 'utf-8'}, timeout=600)   # utf-8: Amharic in a test's output stops Windows otherwise
         out = r.stdout + r.stderr
         bad = [l for l in out.splitlines() if re.search(r'PAGEERR|Traceback|^FAIL|SECURITY TEST FAILED', l)]
         for l in out.splitlines():

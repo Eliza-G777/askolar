@@ -55,6 +55,16 @@ async def main():
         try: await pg.wait_for_selector('#math-studio .wbbar', timeout=20000); up = True
         except Exception: up = False
         check(up, 'math-studio: opens after another lab borrowed its engine'); await pg.context.close()
+        # the function the maths studio opens with needs the chain rule: looking at it, or touching something else, earns nothing
+        pg, a = await open_(br, errs, 'math-studio', 1280, 900, False)
+        chain = a.locator('.kmis li', has_text='chain rule'); tried = lambda: pg.evaluate("JSON.parse(localStorage.getItem('stemTried') || '{}')['math-studio'] || 0")
+        await pg.wait_for_timeout(600); check(await tried() == 0, 'math-studio: opening it does not count as having tried it')
+        await a.locator('.steps2').click(); await pg.wait_for_timeout(600)
+        check('done' not in (await chain.get_attribute('class') or ''), 'math-studio: the chain rule mission is not won by the example it opens with')
+        await a.locator('.fx').fill('sin(x^2)'); await a.locator('.fx').press('Enter'); await a.locator('.go').click()
+        try: await pg.wait_for_function("[...document.querySelectorAll('#math-studio .kmis li')].some(l => /chain rule/.test(l.textContent) && l.classList.contains('done'))", timeout=15000); won = True
+        except Exception: won = False
+        check(won and await tried() == 1, 'math-studio: solving one wins it, and counts as tried'); await pg.context.close()
         check(not errs, 'no page errors', errs[:4]); await br.close()
     print('ERRORS', errs); print('FAILED' if bad else 'ALL OK', bad); sys.exit(1 if bad else 0)
 asyncio.run(main())
