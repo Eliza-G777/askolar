@@ -26,7 +26,7 @@ const GROUPS = [
 // Amharic and Afaan Oromoo: each is one file, fetched only while that language is in use (assets/js/i18n.js)
 const PACK = /^assets\/js\/lang\/(am|om)(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
-const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-bench.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
+const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-bench.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', 'assets/js/space/pay-ways.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
 const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];
@@ -128,6 +128,10 @@ const tags = [`<script>window.STEM_PACKS=${JSON.stringify(packPaths)};window.STE
 html = html.slice(0, body[0].index) + tags + html.slice(body.at(-1).index + body.at(-1)[0].length);
 if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built');
 put('index.html', html);
+
+// Every script the site asks for by name must be in the built site: one left out of BY_NAME works from the source and is missing on the live site.
+for (const f of readdirSync(join(WEB, 'assets', 'js'), { recursive: true }).map(f => 'assets/js/' + String(f).split(sep).join('/')).filter(f => f.endsWith('.js')))
+  for (const [, p] of read(f).matchAll(/loadScript\(\s*['"`](assets\/[^'"`$]+\.js)['"`]/g)) if (!existsSync(join(OUT, p))) fail(`${f} loads ${p}, which is not in the built site: add it to BY_NAME`);
 
 // the offline helper: the built files are named by content, so the copy saved by name is kept for good
 // Not saved in advance: the large install icons (the phone fetches them when installing), the link-preview pictures, and the PDF engine (saved when a book is first opened).
