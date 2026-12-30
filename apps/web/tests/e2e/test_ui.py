@@ -41,7 +41,7 @@ async def main():
         # Public website
         check(not await appmode(), 'visitors see the website layout, not the app shell')
         check(await pg.locator('.places a').count() == 6 and await pg.locator('.who a').count() == 5, 'the home page leads to six places and to five kinds of people')
-        check(await pg.locator('.phsl').count() == 3 and await pg.locator('.phdock span').count() == 5, 'the phone shows three labs and the app\'s five places')
+        check(await pg.locator('.phsl').count() == 3 and await pg.locator('.phdock > *').count() == 5, 'the phone shows three labs and the app\'s five places')
         heads = set()
         for prod in ['studio', 'tutors', 'academy', 'challenges', 'community']:
             await go(prod, 1300)

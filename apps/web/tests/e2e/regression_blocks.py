@@ -31,7 +31,7 @@ async def main():
         await as_('teacher', 'teacher123'); await call("STEM.store.clubFeed({community: STEM.DEMO_CLUB.id})")
         await pg.evaluate("""(() => { const d = JSON.parse(localStorage.dscDemoDB_v8); d.users.push({ id: 'u-kid', username: 'kidone', password: 'kid12345', full_name: 'Hana Tesfaye', role: 'student', grade: 'Grade 9', school_id: STEM.DEMO_SCHOOL && STEM.DEMO_SCHOOL.id, created_at: '2026-01-01' });
           (d.memberships = d.memberships || []).push({ user_id: 'u-kid', school_id: d.communities.find(c => c.id === STEM.DEMO_CLUB.id).school_id, role: 'student' });
-          d.community_members.push({ community_id: STEM.DEMO_CLUB.id, user_id: 'u-kid', role: 'member', joined_at: '2026-01-01' }); localStorage.dscDemoDB_v8 = JSON.stringify(d); })()""")
+          d.community_members.push({ community_id: STEM.DEMO_CLUB.id, user_id: 'u-kid', role: 'member', joined_at: '2026-01-01' }); localStorage.dscDemoDB_v8 = JSON.stringify(d); Storage.prototype.setItem = () => {};   /* the page must not save over this before the reload */ })()""")
         await pg.reload(); await pg.wait_for_function("!!(window.STEM && STEM.store && STEM.store.clubFeed)")
 
         await as_('teacher', 'teacher123')

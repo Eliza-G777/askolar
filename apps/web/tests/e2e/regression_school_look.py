@@ -14,6 +14,7 @@ async def main():
         b = await p.chromium.launch(args=['--host-resolver-rules=MAP *.supademy.com 127.0.0.1']); errs = []
         c = await b.new_context(viewport={'width': 1280, 'height': 860}, service_workers='block'); pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(B); await pg.wait_for_function('window.STEM&&STEM.store&&STEM.state.labs')
+        await pg.wait_for_function("window.STEM && STEM.store && STEM.store.listSchools && STEM.store.listSchools().then(l => l.some(s => s.name.includes('Tana')))")   # the sample schools come a moment later
         slug = await pg.evaluate("STEM.store.listSchools().then(l => l.find(s => s.name.includes('Tana')).slug)")
         # the school's admin chooses a look and leaves out what the school does not use
         await pg.evaluate("STEM.store.signIn('demo.almaz', 'demo1234').then(() => { location.hash = 'my/school/site' })"); await pg.wait_for_selector('.sclook .lkskins')

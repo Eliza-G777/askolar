@@ -25,7 +25,7 @@ window.supabase = { createClient: () => ({ from: builder, rpc: fn => builder('rp
   channel: () => { const c = { on: () => c, subscribe: () => c }; return c; }, removeChannel() {}, storage: { from: () => ({}) } }) };
 """
 OVER = """() => [...document.querySelectorAll('.setrow .seg')].flatMap(s => { const r = s.getBoundingClientRect(), t = s.parentElement.querySelector('span').getBoundingClientRect(), bs = [...s.querySelectorAll('button')].map(b => b.getBoundingClientRect());
-  const out = []; if (bs.some(b => b.right > r.right + 1)) out.push('spills'); if (bs.some((b, i) => i && b.left < bs[i - 1].right - 1)) out.push('buttons overlap'); if (t.right > r.left + 1 && t.bottom > r.top + 1 && t.top < r.bottom - 1) out.push('over the words'); if (r.right > innerWidth) out.push('off screen'); return out; })"""
+  const out = []; if (bs.some(b => b.right > r.right + 1)) out.push('spills'); if (bs.some((b, i) => i && b.left < bs[i - 1].right - 1 && b.top < bs[i - 1].bottom - 1)) out.push('buttons overlap'); if (t.right > r.left + 1 && t.bottom > r.top + 1 && t.top < r.bottom - 1) out.push('over the words'); if (r.right > innerWidth) out.push('off screen'); return out; })"""
 
 async def main():
     async with async_playwright() as p:

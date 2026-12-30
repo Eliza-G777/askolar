@@ -125,7 +125,8 @@ async def main():
         await lab.locator('.lc-tabs button').nth(1).click()
         check(await lab.locator('.lc-table tbody tr').count() == 3, 'the notebook is still there after a reload')
         await pg.evaluate("STEM.i18n.set('am')")
-        await pg.wait_for_timeout(1500)
+        try: await pg.wait_for_function("(document.querySelector('#ohms-law .lc-tabs') || { innerText: '' }).innerText.includes('ሞክር')", timeout=15000)
+        except Exception: pass   # the check below says so
         check('መርምር' in await lab.locator('.ftabs').inner_text() and 'ሞክር' in await lab.locator('.lc-tabs').inner_text(), 'the guide is in Amharic')
         await pg.evaluate("STEM.i18n.set('om')")
         await pg.wait_for_timeout(1500)

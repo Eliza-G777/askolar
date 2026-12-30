@@ -160,7 +160,7 @@ button.mini{font:inherit;color:inherit;text-align:start;cursor:pointer}.mini[ari
 .fbacks{display:grid;gap:12px}
 .fback{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
 .fback blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--pc);background:var(--soft);border-radius:0 8px 8px 0}
-.setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.setrow>span{flex:1 1 190px}.setrow>.seg{flex:none}.setrow+.setrow{border-top:1px solid var(--line2)}.setrow b,.setrow small{display:block}.setrow small{color:var(--mut);font-weight:400;margin-top:2px}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.setrow>span{flex:1 1 190px}.setrow>.seg{flex:0 1 auto;flex-wrap:wrap}.setrow+.setrow{border-top:1px solid var(--line2)}.setrow b,.setrow small{display:block}.setrow small{color:var(--mut);font-weight:400;margin-top:2px}
 .sset{display:grid;gap:12px;max-width:560px}.sset label{display:grid;gap:4px;font-size:14px;font-weight:550}
 .sset input,.sset textarea{font:inherit;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
 .soonpanel{border-style:dashed!important}
@@ -425,7 +425,7 @@ header.top .iconbtn .ico{width:18px;height:18px}
 .langmenu [data-setlang]:hover,.langmenu [data-setlang]:focus-visible{background:var(--soft)}
 .langmenu [data-setlang][aria-pressed=true]{font-weight:650;background:var(--soft)}
 .langmenu [data-setlang][aria-pressed=true] i{background:var(--brand);color:#fff}
-.langmenu .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.langmenu .seg{display:grid;grid-template-columns:1fr 1fr}
 .langmenu .seg button{min-height:40px}
 .langmenu [lang=am],.langmenu [lang=am] i{font-family:"Noto Sans Ethiopic",var(--font)}
 @media(max-width:760px){.langmenu{position:fixed;inset:auto 0 0 0;border-width:1px 0 0;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.24)}}
@@ -474,7 +474,7 @@ body.searching{overflow:hidden}
 .drawer .dwho{display:flex;flex:1;min-width:0;gap:10px;align-items:center;text-decoration:none;color:var(--ink)}.dwho>span:last-child{display:grid;min-width:0;line-height:1.3}.drawer .avatar{width:46px;height:46px;flex:none}.drawer .dclose{border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .dprods{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:8px 4px}
 .dprods a{position:relative;display:grid;justify-items:center;gap:6px;padding:9px 4px;border-radius:14px;text-decoration:none;font-size:13px;font-weight:600;color:var(--ink)}.dprods a:active{background:var(--surface)}
-.dprods a .ico{width:50px;height:50px;padding:12px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 82%,#fff),var(--brand));color:var(--bg)}
+.dprods a .ico{width:50px;height:50px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));color:var(--brand)}
 .dprods small.soon{position:absolute;top:6px;right:6px;font-size:9.5px;font-weight:700;color:var(--mut)}
 .drawer .dlinks{gap:0}.drawer .dlinks a{position:relative;min-height:48px;font-size:16px;gap:12px;padding-inline-end:28px}.drawer .dlinks a .ico{width:20px;height:20px;color:var(--brand)}
 .drawer .dlinks a::after{content:"";position:absolute;inset-inline-end:14px;width:7px;height:7px;border:solid var(--mut);border-width:2px 2px 0 0;rotate:45deg;opacity:.6}[dir=rtl] .drawer .dlinks a::after{rotate:-135deg}

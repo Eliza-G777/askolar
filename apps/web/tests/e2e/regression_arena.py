@@ -32,7 +32,7 @@ async def main():
         raw = lambda js: pg.evaluate("(() => { const d = JSON.parse(localStorage.dscDemoDB_v8); " + js + " localStorage.dscDemoDB_v8 = JSON.stringify(d); })()")
         async def shot(n):
             if OUT: await pg.screenshot(path=os.path.join(OUT, n + '.png'), full_page=True)
-        async def reload(t=1200): await pg.reload(); await pg.wait_for_timeout(t)
+        async def reload(t=1200): await pg.reload(); await pg.wait_for_function('!!(window.STEM && STEM.store && STEM.store.signOut)'); await pg.wait_for_timeout(t)
         CUP = 'cup-2026-r1'; LAB = 'cup-2026-r2'; FIN = 'cup-2026-r3'
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await reload(2500)
 
