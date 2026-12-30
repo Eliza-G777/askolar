@@ -681,7 +681,7 @@ const W = [
 ['schools', 'ትምህርት ቤቶች', 'manneen barnootaa'],
 ['regions', 'ክልሎች', 'naannolee'],
 ['Its own site', 'የራሱ ድረ ገጽ', 'Marsariitii mataa isaa'],
-['Colours, logo, pages and news, at supademy.netlify.app/your-school.', 'ቀለሞች፣ አርማ፣ ገጾችና ዜናዎች፣ በsupademy.netlify.app/your-school።', 'Halluu, asxaa, fuulotaa fi oduu, supademy.netlify.app/your-school irratti.'],
+['Colours, logo, pages and news, at supademy.com/your-school.', 'ቀለሞች፣ አርማ፣ ገጾችና ዜናዎች፣ በsupademy.com/your-school።', 'Halluu, asxaa, fuulotaa fi oduu, supademy.com/your-school irratti.'],
 ['Parents in the loop', 'ወላጆች ሁሉንም ያውቃሉ', 'Maatiin hunda beeku'],
 ['Run classes and marking', 'ክፍሎችንና እርማትን ይምሩ', 'Kutaalee fi sirreessuu geggeessi'],
 ['Run the school site', 'የትምህርት ቤቱን ድረ ገጽ ይምሩ', 'Marsariitii mana barnootaa geggeessi'],

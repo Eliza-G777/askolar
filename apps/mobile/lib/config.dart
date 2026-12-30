@@ -14,7 +14,7 @@ class AppConfig {
   static String loginDomain = const String.fromEnvironment('LOGIN_DOMAIN');
   /// Firebase's public values for phone alerts (JSON text), empty for none: see push.dart and docs/mobile-release.md.
   static String push = const String.fromEnvironment('FIREBASE_APP');
-  static const siteUrl = String.fromEnvironment('SITE_URL', defaultValue: 'https://supademy.netlify.app');
+  static const siteUrl = String.fromEnvironment('SITE_URL', defaultValue: 'https://supademy.com');
   static const useRemoteConfig = bool.fromEnvironment('REMOTE_CONFIG', defaultValue: true);
   static bool get live => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
   /// The only address whose pages may be given the person's login (see handoff.dart).

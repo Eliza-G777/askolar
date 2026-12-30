@@ -28,7 +28,7 @@ tabs.push({ key: 'schools', name: 'Schools', async render(el) {
   const [list, reqs] = await Promise.all([store().listSchools(), store().listSchoolRequests ? store().listSchoolRequests().catch(() => []) : []]);
   const chip = st => `<span class="chip2 ${RSTATUS[st] ? RSTATUS[st][1] : ''}">${E(RSTATUS[st] ? RSTATUS[st][0] : st)}</span>`;
   el.innerHTML = `<h3>Schools that asked to join <span class="badge">${reqs.filter(r => r.status === 'new').length} new</span></h3>
-    <p class="note">From the “We are a school” sign-up. Contact each one, then mark what happened. Each school's own space (supademy.netlify.app/school-name) arrives with the next phase.</p>
+    <p class="note">From the “We are a school” sign-up. Contact each one, then mark what happened. Each school's own space (supademy.com/school-name) arrives with the next phase.</p>
     ${reqs.length ? `<div class="scroll">${ui.table([
       { h: 'School', v: r => `<b>${E(r.school_name)}</b><br><small class="muted">${E([r.city, r.region, r.country].filter(Boolean).join(', '))}${r.students ? ' · ' + r.students + ' students' : ''}</small>${r.message ? `<br><small>${E(r.message)}</small>` : ''}` },
       { h: 'Contact', v: r => `${E(r.contact_name)}${r.contact_role ? ` <small class="muted">(${E(r.contact_role)})</small>` : ''}<br>${r.phone ? `<a href="tel:${E(r.phone.replace(/\s/g, ''))}">${E(r.phone)}</a> ` : ''}${r.email ? `<a href="mailto:${E(r.email)}">${E(r.email)}</a>` : ''}${r.account ? `<br><small class="muted">account: ${E(r.account.username)}</small>` : ''}` },

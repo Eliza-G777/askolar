@@ -20,7 +20,7 @@ LIVE_PROJECTS = {
     '210bf789b9e7a223b4791ef2972e63cdc51b061a37ec6372f96997429498e372': 'brana-stem (the old live project)',
 }
 # The sign-in names of real people end in these, so they can never be listed as test addresses.
-LIVE_LOGIN_DOMAINS = ('dangila-stem.netlify.app', 'askolar.netlify.app')
+LIVE_LOGIN_DOMAINS = ('dangila-stem.netlify.app', 'askolar.netlify.app', 'supademy.netlify.app', 'supademy.com')
 
 PLACEHOLDERS = ('', '[YOUR-PASSWORD]', '<password>', '[password]')
 

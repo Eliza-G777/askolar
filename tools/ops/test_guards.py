@@ -66,7 +66,7 @@ refused('project not named', lambda: confirm_project(parse_address(pooled(OTHER)
 refused('wrong project named', lambda: confirm_project(parse_address(pooled(OTHER)), 'z' * 20, 'staging'))
 confirm_project(parse_address(pooled(OTHER)), OTHER, 'staging')
 
-refused('a live sign-in domain listed as test', lambda: real_accounts(None, '@supademy.netlify.app'))
+refused('a live sign-in domain listed as test', lambda: real_accounts(None, '@supademy.com'))
 
 taken = set()
 for bucket, name in [('b', '../../etc/x'), ('..', 'x'), ('b', 'C:\\x'), ('b', 'con.txt'), ('b', 'A.jpg'), ('b', 'a.jpg')]:

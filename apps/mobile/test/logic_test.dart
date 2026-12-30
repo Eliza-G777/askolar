@@ -159,7 +159,7 @@ void familyTests() {
   });
 }
 
-const _site = 'https://supademy.netlify.app';
+const _site = 'https://supademy.com';
 RouteTable _table() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: _site);
 
 Profile who(String role, {bool admin = false, String school = ''}) => Profile(id: role, username: role, fullName: role, role: role, schoolId: school, schoolAdmin: admin);
@@ -277,7 +277,7 @@ void routeTests() {
     });
 
     test('refuses anything that is not a safe address of ours', () {
-      for (final a in ['', '   ', 'https://evil.example/#competition/cup-2026-r1', 'http://supademy.netlify.app.evil.example/#help', 'https://supademy.netlify.app@evil.example/#help', 'javascript:alert(1)', 'file:///etc/passwd', 'intent://x#Intent;end', '#a b', '#a?b=c', '#<script>', '#${'a' * 300}', 'tel:+251911000000']) {
+      for (final a in ['', '   ', 'https://evil.example/#competition/cup-2026-r1', 'http://supademy.com.evil.example/#help', 'https://supademy.com@evil.example/#help', 'javascript:alert(1)', 'file:///etc/passwd', 'intent://x#Intent;end', '#a b', '#a?b=c', '#<script>', '#${'a' * 300}', 'tel:+251911000000']) {
         expect(t.resolve(a), isNull, reason: a);
       }
     });
@@ -323,7 +323,7 @@ void routeTests() {
 
 
 void oneSignInTests() {
-  const site = 'supademy.netlify.app';
+  const site = 'supademy.com';
   const project = 'https://abc123.supabase.co';
   Map<String, Object?> session({int exp = 5000, String token = 'tok.en.value', String refresh = ''}) =>
       sessionForPage(accessToken: token, expiresAt: exp, user: {'id': 'u1'}, nowSeconds: 1000)..['refresh_token'] = refresh;
@@ -333,15 +333,15 @@ void oneSignInTests() {
       expect(pageStorageKey(project), 'sb-abc123-auth-token');
     });
     test('only our own https pages may be given the login', () {
-      expect(isOurPage(Uri.parse('https://supademy.netlify.app/#my/learn'), site), isTrue);
-      expect(isOurPage(Uri.parse('https://supademy.netlify.app:443/x'), site), isTrue);
-      expect(isOurPage(Uri.parse('http://supademy.netlify.app/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://supademy.com/#my/learn'), site), isTrue);
+      expect(isOurPage(Uri.parse('https://supademy.com:443/x'), site), isTrue);
+      expect(isOurPage(Uri.parse('http://supademy.com/'), site), isFalse);
       expect(isOurPage(Uri.parse('https://evil.example/'), site), isFalse);
-      expect(isOurPage(Uri.parse('https://supademy.netlify.app.evil.example/'), site), isFalse);
-      expect(isOurPage(Uri.parse('https://supademy.netlify.app@evil.example/'), site), isFalse);
-      expect(isOurPage(Uri.parse('https://user@supademy.netlify.app/'), site), isFalse);
-      expect(isOurPage(Uri.parse('https://supademy.netlify.app:8443/'), site), isFalse);
-      expect(isOurPage(Uri.parse('file:///supademy.netlify.app/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://supademy.com.evil.example/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://supademy.com@evil.example/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://user@supademy.com/'), site), isFalse);
+      expect(isOurPage(Uri.parse('https://supademy.com:8443/'), site), isFalse);
+      expect(isOurPage(Uri.parse('file:///supademy.com/'), site), isFalse);
     });
     test('the page gets the access token and an empty refresh token, never the refresh token', () {
       final s = session();
@@ -351,7 +351,7 @@ void oneSignInTests() {
       expect(s['expires_at'], 5000);
     });
     test('the script is made only for our pages, a Supabase address and a token with time left', () {
-      final page = Uri.parse('https://supademy.netlify.app/');
+      final page = Uri.parse('https://supademy.com/');
       String? make(Uri p, {String url = project, Map<String, Object?>? s, int now = 1000}) =>
           handoffScript(p, siteHost: site, supabaseUrl: url, session: s ?? session(), nowSeconds: now);
       final js = make(page)!;
@@ -359,7 +359,7 @@ void oneSignInTests() {
       expect(js, contains('tok.en.value'));
       expect(js, contains('localStorage.setItem'));
       expect(make(Uri.parse('https://evil.example/')), isNull);
-      expect(make(Uri.parse('http://supademy.netlify.app/')), isNull);
+      expect(make(Uri.parse('http://supademy.com/')), isNull);
       expect(make(page, url: 'https://evil.example'), isNull);
       expect(make(page, url: ''), isNull);
       expect(make(page, now: 4990), isNull, reason: 'under a minute left');
@@ -369,18 +369,18 @@ void oneSignInTests() {
     });
     test('a token with quotes, backslashes and script tags stays inside its string', () {
       const nasty = 'a"b\\c</script><b>\u2028';
-      final js = handoffScript(Uri.parse('https://supademy.netlify.app/'), siteHost: site, supabaseUrl: project, session: session(token: nasty), nowSeconds: 1000)!;
+      final js = handoffScript(Uri.parse('https://supademy.com/'), siteHost: site, supabaseUrl: project, session: session(token: nasty), nowSeconds: 1000)!;
       expect(js.contains('\u2028'), isFalse, reason: 'the line separator is escaped');
       expect(js, contains(r'a\"b\\c</script><b>\u2028'));
       expect(js.indexOf('"access_token":"a\\"b'), greaterThan(0));
     });
     test('a page of ours gets the language, theme and data saving of the app; no other page does', () {
-      final js = lookScript(Uri.parse('https://supademy.netlify.app/#learn'), siteHost: site, lang: 'am', theme: 'dark', lowData: true)!;
+      final js = lookScript(Uri.parse('https://supademy.com/#learn'), siteHost: site, lang: 'am', theme: 'dark', lowData: true)!;
       expect(js, contains('L="am",T="dark",D=true'));
       expect(lookScript(Uri.parse('https://evil.example/'), siteHost: site, lang: 'am', theme: 'dark', lowData: true), isNull);
     });
     test('the sign-out script removes the key, and only for our pages', () {
-      final js = signOutScript(Uri.parse('https://supademy.netlify.app/x'), siteHost: site, supabaseUrl: project)!;
+      final js = signOutScript(Uri.parse('https://supademy.com/x'), siteHost: site, supabaseUrl: project)!;
       expect(js, contains('removeItem("sb-abc123-auth-token")'));
       expect(signOutScript(Uri.parse('https://evil.example/'), siteHost: site, supabaseUrl: project), isNull);
     });
@@ -414,15 +414,15 @@ void oneSignInTests() {
     test('a fresh answer is used and kept; with no network the kept one is used; with neither the app opens not connected', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      expect(await loadRemoteConfig(prefs, siteUrl: 'https://supademy.netlify.app', fetch: (_) async => throw Exception('offline')), isNull);
-      final fresh = await loadRemoteConfig(prefs, siteUrl: 'https://supademy.netlify.app', fetch: (u) async {
-        expect(u.toString(), 'https://supademy.netlify.app/api/config');
+      expect(await loadRemoteConfig(prefs, siteUrl: 'https://supademy.com', fetch: (_) async => throw Exception('offline')), isNull);
+      final fresh = await loadRemoteConfig(prefs, siteUrl: 'https://supademy.com', fetch: (u) async {
+        expect(u.toString(), 'https://supademy.com/api/config');
         return good;
       });
       expect(fresh!.supabaseUrl, 'https://abc123.supabase.co');
-      final kept = await loadRemoteConfig(prefs, siteUrl: 'https://supademy.netlify.app', fetch: (_) async => throw Exception('offline'));
+      final kept = await loadRemoteConfig(prefs, siteUrl: 'https://supademy.com', fetch: (_) async => throw Exception('offline'));
       expect(kept!.supabaseAnonKey, 'eyJ.public.key');
-      final junk = await loadRemoteConfig(prefs, siteUrl: 'https://supademy.netlify.app', fetch: (_) async => '{"error":"x"}');
+      final junk = await loadRemoteConfig(prefs, siteUrl: 'https://supademy.com', fetch: (_) async => '{"error":"x"}');
       expect(junk!.supabaseUrl, 'https://abc123.supabase.co', reason: 'a bad answer never replaces a good one');
     });
     test('a site address that is not https is never asked', () async {
@@ -438,14 +438,14 @@ void oneSignInTests() {
 void accountToolTests() {
   group('notification settings and open on my computer', () {
     test('the page address to send keeps only a safe "#page" and falls back to the home page', () {
-      expect(handoffLinkFor('https://supademy.netlify.app/#my/learn/work'), '#my/learn/work');
-      expect(handoffLinkFor('https://supademy.netlify.app/#my/x?y=1'), '#my/x');
-      expect(handoffLinkFor('https://supademy.netlify.app/'), '#dashboard');
-      expect(handoffLinkFor('https://supademy.netlify.app/#'), '#dashboard');
+      expect(handoffLinkFor('https://supademy.com/#my/learn/work'), '#my/learn/work');
+      expect(handoffLinkFor('https://supademy.com/#my/x?y=1'), '#my/x');
+      expect(handoffLinkFor('https://supademy.com/'), '#dashboard');
+      expect(handoffLinkFor('https://supademy.com/#'), '#dashboard');
       expect(handoffLinkFor(null), '#dashboard');
       expect(handoffLinkFor('not a url at all %%%'), '#dashboard');
-      expect(handoffLinkFor('https://supademy.netlify.app/#a b'), '#dashboard');
-      expect(handoffLinkFor('https://supademy.netlify.app/#${'a' * 201}'), '#dashboard');
+      expect(handoffLinkFor('https://supademy.com/#a b'), '#dashboard');
+      expect(handoffLinkFor('https://supademy.com/#${'a' * 201}'), '#dashboard');
       expect(handoffLinkFor('javascript:alert(1)'), '#dashboard');
     });
     test('every kind of notification starts on, and a missing table is told apart', () {

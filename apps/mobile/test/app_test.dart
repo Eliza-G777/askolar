@@ -206,7 +206,7 @@ Future<void> topTab(WidgetTester t, String name) async {
 }
 
 /// The real route table, read from the app's own asset file (the website checks the same file).
-RouteTable realRoutes() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: 'https://supademy.netlify.app');
+RouteTable realRoutes() => RouteTable.parse(File('assets/routes.json').readAsStringSync(), siteUrl: 'https://supademy.com');
 
 /// [links] stands in for links that reach the app while it runs; [first] for the link that started it.
 Future<void> boot(WidgetTester t, AppState s, {Stream<Uri>? links, Future<Uri?> Function()? first, FamilySource? family, TutorSource? tutors, SchoolWorkSource? work}) async {
@@ -558,7 +558,7 @@ void main() {
     expect(find.textContaining('1 of '), findsOneWidget);   // and the course shows it
     await t.tap(find.byKey(const Key('course-web')));
     await t.pumpAndSettle();
-    expect(find.text('site:https://supademy.netlify.app/#learn'), findsOneWidget);   // the demo course is not on the live site
+    expect(find.text('site:https://supademy.com/#learn'), findsOneWidget);   // the demo course is not on the live site
   });
 
   testWidgets('exams: list, rules, answer one at a time, hand in, see the result and the review', (t) async {
@@ -1212,7 +1212,7 @@ void main() {
   testWidgets('the link that started the app opens its screen: exams, and a Coming soon tab', (t) async {
     await boot(t, await makeState(user: liya), first: () async => Uri.parse('askolar://exams'));
     expect(find.text('Motion and forces: quick check'), findsOneWidget);
-    await boot(t, await makeState(), first: () async => Uri.parse('https://supademy.netlify.app/#competitions/soon'));
+    await boot(t, await makeState(), first: () async => Uri.parse('https://supademy.com/#competitions/soon'));
     expect(find.text('Demo Chemistry Sprint'), findsOneWidget);
     expect(find.text('Demo Supademy Schools Cup 2026'), findsNothing);
   });
@@ -1916,7 +1916,7 @@ void main() {
     expect(find.textContaining('site:'), findsNothing);
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
-    expect(find.text('site:https://supademy.netlify.app/#my/admin/users'), findsOneWidget);
+    expect(find.text('site:https://supademy.com/#my/admin/users'), findsOneWidget);
     await boot(t, await makeState(user: person('teacher', admin: true, school: 's1')));
     await t.tap(find.text('People').last);
     await t.pumpAndSettle();
@@ -2459,32 +2459,32 @@ void main() {
   group('sharing', () {
     test('only pages anybody can open get a link, always on the website\'s own address', () {
       String? u(String? p) => shareUrlFor(p);
-      const site = 'https://supademy.netlify.app/';
+      const site = 'https://supademy.com/';
       // a tutor, a course, a competition and a school have a preview card, so the chat shows a title and a picture
-      expect(u('$site#tutor/meseret'), 'https://supademy.netlify.app/t/meseret');
-      expect(u('$site#tutor-course/7ec00000-0000-4000-8000-000000000001'), 'https://supademy.netlify.app/k/7ec00000-0000-4000-8000-000000000001');
-      expect(u('$site#competition/demo-cup-2026'), 'https://supademy.netlify.app/c/demo-cup-2026');
-      expect(u('$site#s/tana-demo'), 'https://supademy.netlify.app/s/tana-demo');
-      expect(u('$site#s/tana-demo/about'), 'https://supademy.netlify.app/#s/tana-demo/about');
-      for (final p in ['tutors', 'schools', 'competitions', 'competitions/past', 'library', 'books']) { expect(u('$site#$p'), 'https://supademy.netlify.app/#$p', reason: p); }
-      expect(u('$site#tutor/meseret?utm=1&x=2'), 'https://supademy.netlify.app/t/meseret');   // a query is dropped
+      expect(u('$site#tutor/meseret'), 'https://supademy.com/t/meseret');
+      expect(u('$site#tutor-course/7ec00000-0000-4000-8000-000000000001'), 'https://supademy.com/k/7ec00000-0000-4000-8000-000000000001');
+      expect(u('$site#competition/demo-cup-2026'), 'https://supademy.com/c/demo-cup-2026');
+      expect(u('$site#s/tana-demo'), 'https://supademy.com/s/tana-demo');
+      expect(u('$site#s/tana-demo/about'), 'https://supademy.com/#s/tana-demo/about');
+      for (final p in ['tutors', 'schools', 'competitions', 'competitions/past', 'library', 'books']) { expect(u('$site#$p'), 'https://supademy.com/#$p', reason: p); }
+      expect(u('$site#tutor/meseret?utm=1&x=2'), 'https://supademy.com/t/meseret');   // a query is dropped
       // a person's own pages, a competition they play, and everything else: no link
       for (final p in ['my/tutors/requests', 'my/family', 'dashboard', 'login', 'competition/demo-cup-2026/play', 'competition/demo-cup-2026/enter', 'competition/x', 'tutor/', 'tutor/a', 'assignment-3', 'lectures/2026-01-05', '']) {
         expect(u('$site#$p'), isNull, reason: p);
       }
       // another site, another scheme, a port, a login in the address, rubbish
       expect(u('https://evil.example/#tutor/meseret'), isNull);
-      expect(u('http://supademy.netlify.app/#tutor/meseret'), isNull);
-      expect(u('https://supademy.netlify.app:8443/#tutor/meseret'), isNull);
-      expect(u('https://user@supademy.netlify.app/#tutor/meseret'), isNull);
+      expect(u('http://supademy.com/#tutor/meseret'), isNull);
+      expect(u('https://supademy.com:8443/#tutor/meseret'), isNull);
+      expect(u('https://user@supademy.com/#tutor/meseret'), isNull);
       expect(u('not a url'), isNull);
       expect(u(null), isNull);
       expect(shareUrlFor('https://askolar.example.org/#tutor/x1', siteUrl: 'https://askolar.example.org/'), 'https://askolar.example.org/t/x1');
-      expect(shareUrlForCompetition('demo-cup-2026'), 'https://supademy.netlify.app/c/demo-cup-2026');
+      expect(shareUrlForCompetition('demo-cup-2026'), 'https://supademy.com/c/demo-cup-2026');
       expect(shareUrlForCompetition('../x'), isNull);
       expect(shareUrlForCompetition('a b'), isNull);
       // a certificate has a public checking page; a code that is not a code gets no link
-      expect(shareUrlForCertificate('BRS-PHYS-1-7C1D2E'), 'https://supademy.netlify.app/v/BRS-PHYS-1-7C1D2E');
+      expect(shareUrlForCertificate('BRS-PHYS-1-7C1D2E'), 'https://supademy.com/v/BRS-PHYS-1-7C1D2E');
       for (final bad in ['', 'x', 'a b c d e f', 'BRS/../x', 'BRS-1?x=1']) { expect(shareUrlForCertificate(bad), isNull, reason: bad); }
     });
 
@@ -2498,14 +2498,14 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(TutorsTab), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('share-page')));
-      expect(sharer.shared, ['Tutors\nhttps://supademy.netlify.app/#tutors']);
+      expect(sharer.shared, ['Tutors\nhttps://supademy.com/#tutors']);
       final teacher = await makeState(user: person('teacher'))..sharer = sharer;
       await boot(t, teacher);                             // without a school, a teacher's School place is the public list, a screen of the app
       await t.tap(find.text('School').last);
       await t.pumpAndSettle();
       expect(find.byType(SchoolsPage), findsOneWidget);
       await tapVisible(t, find.byKey(const Key('share-page')));
-      expect(sharer.shared.last, 'School\nhttps://supademy.netlify.app/#schools');
+      expect(sharer.shared.last, 'School\nhttps://supademy.com/#schools');
       await boot(t, await makeState(user: person('tutor')));   // a tutor's Requests place is private
       await t.tap(find.text('Requests').last);
       await t.pumpAndSettle();
@@ -2535,7 +2535,7 @@ void main() {
       await t.tap(find.text('Demo Supademy Schools Cup 2026'));
       await t.pumpAndSettle();
       await tapVisible(t, find.byKey(const Key('share-competition')));
-      expect(sharer.shared, ['Demo Supademy Schools Cup 2026\nhttps://supademy.netlify.app/c/demo-cup-2026']);
+      expect(sharer.shared, ['Demo Supademy Schools Cup 2026\nhttps://supademy.com/c/demo-cup-2026']);
     });
 
     testWidgets('a new team shows its members and the code to send; a certificate shares its checking page', (t) async {
@@ -2568,12 +2568,12 @@ void main() {
       expect(find.text('My certificates'), findsOneWidget);
       await t.scrollUntilVisible(find.byKey(const Key('share-cert-BRS-PHYS-1-7C1D2E')), 200, scrollable: find.byType(Scrollable).last);
       await tapVisible(t, find.byKey(const Key('share-cert-BRS-PHYS-1-7C1D2E')));
-      expect(sharer.shared.last, endsWith('https://supademy.netlify.app/v/BRS-PHYS-1-7C1D2E'));
+      expect(sharer.shared.last, endsWith('https://supademy.com/v/BRS-PHYS-1-7C1D2E'));
     });
 
     test('a shared card link opens the same place in the app', () {
       final r = realRoutes();
-      const site = 'https://supademy.netlify.app';
+      const site = 'https://supademy.com';
       expect(r.normalize('$site/c/demo-cup-2026'), 'competition/demo-cup-2026');
       expect(r.normalize('$site/t/meseret'), 'tutor/meseret');
       expect(r.normalize('$site/s/tana-demo'), 's/tana-demo');
@@ -2770,12 +2770,12 @@ void main() {
       expect(find.byType(SignUpPage), findsOneWidget);
       await t.pageBack();
       await t.pumpAndSettle();
-      c.add(Uri.parse('https://supademy.netlify.app/#signup-tutor'));
+      c.add(Uri.parse('https://supademy.com/#signup-tutor'));
       await t.pumpAndSettle();
       expect(t.widget<SignUpPage>(find.byType(SignUpPage)).kind, 'tutor');
       await t.pageBack();
       await t.pumpAndSettle();
-      c.add(Uri.parse('https://supademy.netlify.app/#schools'));
+      c.add(Uri.parse('https://supademy.com/#schools'));
       await t.pumpAndSettle();
       await scrollTo(t, SchoolsPage, find.text('Bring your school'));
       await tapVisible(t, find.text('Bring your school'));
@@ -2783,7 +2783,7 @@ void main() {
       expect(find.textContaining('site:'), findsNothing);
       // somebody who is signed in has an account: the same link goes to it
       await boot(t, await makeState(user: liya), links: c.stream);
-      c.add(Uri.parse('https://supademy.netlify.app/#signup'));
+      c.add(Uri.parse('https://supademy.com/#signup'));
       await t.pumpAndSettle();
       expect(find.byType(SignUpPage), findsNothing);
       expect(find.byKey(const Key('open-notify-settings'), skipOffstage: false), findsOneWidget);
@@ -2798,17 +2798,17 @@ void main() {
       expect(find.byType(RequestsPage), findsOneWidget);
       await t.pageBack();
       await t.pumpAndSettle();
-      c.add(Uri.parse('https://supademy.netlify.app/#tutor/dawit.t'));
+      c.add(Uri.parse('https://supademy.com/#tutor/dawit.t'));
       await t.pumpAndSettle();
       expect(find.byType(TutorPage), findsOneWidget);
       expect(find.text('Ask for sessions'), findsOneWidget);
       await t.pageBack();
       await t.pumpAndSettle();
-      c.add(Uri.parse('https://supademy.netlify.app/#tutor/someone-gone'));
+      c.add(Uri.parse('https://supademy.com/#tutor/someone-gone'));
       await t.pumpAndSettle();
       expect(find.text('This tutor is not listed now.'), findsOneWidget);
       await boot(t, await makeState(user: person('teacher')), links: c.stream);
-      c.add(Uri.parse('https://supademy.netlify.app/#tutors'));
+      c.add(Uri.parse('https://supademy.com/#tutors'));
       await t.pumpAndSettle();
       expect(find.byType(TutorsTab), findsOneWidget);   // the same list, as a page of its own
     });

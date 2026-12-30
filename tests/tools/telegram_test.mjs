@@ -23,9 +23,9 @@ for (const kind of ['linked', 'badCode', 'stopped', 'hello', 'group']) {
   check(['en', 'am', 'om'].every(l => reply(kind, l).length > 10) && reply(kind, 'am') !== reply(kind, 'en') && reply(kind, 'om') !== reply(kind, 'en'), `the "${kind}" reply is in all three languages`);
 }
 
-const text = messageText({ title: 'Marked', body: 'Your Algebra was marked', link: '#assignment-3' }, 'https://supademy.netlify.app/');
-check(text === 'Marked\n\nYour Algebra was marked\n\nhttps://supademy.netlify.app/#assignment-3', 'title, body and the page\'s address');
-check(!messageText({ title: 'T', body: 'B', link: 'https://evil.example' }, 'https://supademy.netlify.app').includes('evil'), 'only our own pages are linked');
+const text = messageText({ title: 'Marked', body: 'Your Algebra was marked', link: '#assignment-3' }, 'https://supademy.com/');
+check(text === 'Marked\n\nYour Algebra was marked\n\nhttps://supademy.com/#assignment-3', 'title, body and the page\'s address');
+check(!messageText({ title: 'T', body: 'B', link: 'https://evil.example' }, 'https://supademy.com').includes('evil'), 'only our own pages are linked');
 check(messageText({ title: 'T', body: 'B', link: '#x' }, '') === 'T\n\nB', 'no site address, no link');
 check(messageText({ title: 'T', body: 'x'.repeat(2000), link: '' }, '').length < 900, 'a long body is cut');
 

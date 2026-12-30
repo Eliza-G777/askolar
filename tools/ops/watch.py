@@ -94,7 +94,7 @@ def tell(gh, wrong, owner, run_url=''):
 
 def main():
     ap = argparse.ArgumentParser(description='Hourly watch: one message when Supademy breaks, one when it is back.')
-    ap.add_argument('--site', default='https://supademy.netlify.app')
+    ap.add_argument('--site', default='https://supademy.com')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
     site = args.site.rstrip('/')

@@ -143,7 +143,7 @@ void main() {
   }
 
   test('links of the old and the new name, and a school\'s own address', () {
-    final r = RouteTable.parse('{"routes": []}', siteUrl: 'https://supademy.netlify.app');
+    final r = RouteTable.parse('{"routes": []}', siteUrl: 'https://supademy.com');
     for (final a in ['supademy://competition/x1', 'askolar://competition/x1', 'https://supademy.com/#competition/x1', 'https://www.supademy.com/c/x1', 'https://askolar.netlify.app/#competition/x1', 'https://tana.supademy.com/#competition/x1']) {
       expect(r.normalize(a), 'competition/x1', reason: a);
     }

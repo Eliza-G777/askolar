@@ -1336,7 +1336,7 @@ begin
 
     -- competitions: for the demo school only (visibility 'school'), so nobody outside it sees them. Rounds follow each other, in the order of the file.
     -- The competition guards check dates against what is already saved, so they are stepped over here: build_pilot.py has checked the same rules.
-    perform set_config('supademy.compete', '1', true);
+    perform set_config('askolar.compete', '1', true);
     for c in select jsonb_array_elements(sc->'competitions') loop
       insert into competitions (id, title, subject, kind, summary, details, prize, color, starts_at, ends_at, minutes, visibility, school_id, for_schools, status, created_by, team_max, previous_id)
       values ((c->>'id')::uuid, c->>'title', c->>'subject', c->>'kind', c->>'summary', c->>'details', coalesce(c->>'prize', ''), c->>'color',
@@ -1363,7 +1363,7 @@ begin
       on conflict (competition_id, user_id) do update set team_id = excluded.team_id, answers = excluded.answers, link = excluded.link, note = excluded.note, score = excluded.score,
         max_score = excluded.max_score, status = excluded.status, feedback = excluded.feedback, started_at = excluded.started_at, submitted_at = excluded.submitted_at;
     end loop;
-    perform set_config('supademy.compete', '', true);
+    perform set_config('askolar.compete', '', true);
   end loop;
 end $$;
 

@@ -1,14 +1,14 @@
 """Makes the share pages and share pictures for the six front doors (Supademy 3.2).
     python3 tools/make_share.py            writes apps/web/share/<product>.html (small pages that carry the share picture and open the door)
     python3 tools/make_share.py --png      also draws apps/web/assets/share/<product>.png (1200x630) with Playwright (pip install playwright; playwright install chromium)
-Set SUPADEMY_SITE to the site's address if it is not https://supademy.netlify.app (it goes into og:image and og:url).
+Set SUPADEMY_SITE to the site's address if it is not https://supademy.com (it goes into og:image and og:url).
 A chat app or social site reads the og: tags of /share/<product>.html; people who open the page are sent on to the door.
 The single-page app cannot give each address its own tags, so this is the way each product gets its own picture."""
 import html, os, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / 'apps' / 'web'          # the website: the folder Netlify publishes
-SITE = os.environ.get('SUPADEMY_SITE', 'https://supademy.netlify.app').rstrip('/')
+SITE = os.environ.get('SUPADEMY_SITE', 'https://supademy.com').rstrip('/')
 # id, route, name, colour, headline, line
 DOORS = [
     ('studio', 'labs', 'Labs', '#2546d2', 'Do the experiment, not just read about it.', 'Real labs in your browser, free. Works offline once installed.'),

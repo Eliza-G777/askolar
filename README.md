@@ -7,7 +7,7 @@
 | **Labs** (`#labs`) | 35 interactive labs in physics, chemistry, biology and maths. Five of them are project studios: electronics, engineering design, molecules, maths and investigations. Also a coding lab, lab reports and certificates. Works offline once installed. |
 | **Learn** (`#learn`) | Courses, lectures, assignments, exams and marks, and a library of textbooks and guides with a story-style reader. |
 | **Tutors** (`#tutors`) | Checked tutors, online or at home. Ask one tutor or all of them at once, buy a tutor's course, and pay with Telebirr, a bank or cash. |
-| **Compete** (`#competitions`) | Quizzes and hackathons, alone, in a team or for a school. |
+| **Compete** (`#competitions`) | Quizzes, lab and project competitions, alone, in a team or for a school. Schools start one in a few taps, and sponsors can pay for its prizes. |
 | **Schools** (`#schools`) | A school's own page and portal: classes, attendance, marks, report cards and parents. |
 | **Explore** (`#explore`) | Clubs, stories and learning together. |
 

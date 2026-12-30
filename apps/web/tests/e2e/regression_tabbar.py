@@ -88,7 +88,7 @@ async def main():
         table = await pg.evaluate("STEM.tabLabels"); waiting = await pg.evaluate("STEM.tabWaiting")
         dart = (pathlib.Path(__file__).resolve().parents[4] / 'apps' / 'mobile' / 'lib' / 'i18n.dart').read_text(encoding='utf-8')
         rows = re.findall(r"'bar(?!Waiting)([A-Za-z]+)': \{Lang\.en: '([^']*)', Lang\.am: '([^']*)', Lang\.om: [\"']([^\"']*)[\"']\}", dart)
-        ok(len(rows) == len(table) == 17, f'the app and the website both have 17 phone bar labels ({len(rows)}, {len(table)})')
+        ok(len(rows) == len(table) == 16, f'the app and the website both have 16 phone bar labels ({len(rows)}, {len(table)})')
         ok(all(table.get(en) == [en, am, om] for _, en, am, om in rows), 'every label is the same word in the app and on the website: ' + ', '.join(en for _, en, am, om in rows if table.get(en) != [en, am, om]))
         w = re.search(r"'barWaiting': \{Lang\.en: '([^']*)', Lang\.am: '([^']*)', Lang\.om: '([^']*)'\}", dart)
         ok(bool(w) and list(w.groups()) == waiting, 'and so is the word "waiting" read out with a badge')

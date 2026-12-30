@@ -124,7 +124,7 @@ const badgeJobs = () => { const u = STEM.state.user, st = STEM.store; if (!u || 
 // apps/web/tests/e2e/regression_tabbar.py compares the two. They are kept apart from the site's dictionary because the same English word
 // ("Labs", "School") is a longer phrase elsewhere on the page.
 STEM.tabLabels = {
-  Home: ['Home', 'ቤት', 'Mana'], Learn: ['Learn', 'ተማር', 'Baradhu'], Tutors: ['Tutors', 'አስጠኚ', 'Barsiisa'], Compete: ['Compete', 'ተወዳደር', 'Dorgomi'],
+  Home: ['Home', 'ቤት', 'Mana'], Learn: ['Learn', 'ተማር', 'Baradhu'], Tutors: ['Tutors', 'አስጠኚ', 'Barsiisa'],
   Labs: ['Labs', 'ሙከራ', 'Laabii'], 'Sign in': ['Sign in', 'ግባ', 'Seeni'], Me: ['Me', 'እኔ', 'Ana'], Family: ['Family', 'ቤተሰብ', 'Maatii'],
   School: ['School', 'ት/ቤት', 'Skuulii'], Classes: ['Classes', 'ክፍሎች', 'Kutaalee'], Marking: ['Marking', 'ማረም', 'Sirreessa'], Requests: ['Requests', 'ጥያቄ', 'Gaaffii'],
   Schedule: ['Schedule', 'ሰሌዳ', 'Sagantaa'], Messages: ['Messages', 'መልዕክት', 'Ergaa'], People: ['People', 'ሰዎች', 'Namoota'], Notices: ['Notices', 'ማስታወቂያ', 'Beeksisa'],

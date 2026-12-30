@@ -123,7 +123,7 @@ page('academy', async (el, p) => {
       ${staff ? tile('#students', 'Students', 'Progress and reports for each student.') : tile('#certificates', 'Certificates', 'Your certificates and their codes.')}
     </div>`) : '') +
     section('Schools on Supademy', `<div class="pcards schools">${ui.loading}</div>`) +
-    section('Bring your school', `<div class="ptiles">${tile('#signup-school', 'We are a school', 'Your own school space at supademy.netlify.app/your-school, with your own pages, teachers and admin dashboard.')}${tile('#signup-teacher', 'I teach at a school on Supademy', 'Join your school with its teacher code, or ask its admin.')}${tile('#signup-educator', 'I teach on my own', 'Your own classes, courses and exams, without a school.')}</div>`) +
+    section('Bring your school', `<div class="ptiles">${tile('#signup-school', 'We are a school', 'Your own school space at supademy.com/your-school, with your own pages, teachers and admin dashboard.')}${tile('#signup-teacher', 'I teach at a school on Supademy', 'Join your school with its teacher code, or ask its admin.')}${tile('#signup-educator', 'I teach on my own', 'Your own classes, courses and exams, without a school.')}</div>`) +
     section('', coming(['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own web address'])) +
     others('academy');
   const box = el.querySelector('.schools');

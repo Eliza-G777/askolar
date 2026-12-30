@@ -168,7 +168,7 @@ STEM.pages.push({
       const st = { new: 'We have your request and will contact you soon.', contacted: 'We are in touch with you about your school.', approved: 'Your school is approved. We are setting up your school space with you.', declined: 'We could not take your school on at the moment. Please write to us if anything has changed.' }[req.status] || '';
       el.innerHTML = ui.band(`Welcome, ${E(me.full_name || me.username)}`, `Your request for ${E(req.school_name)}`, '#e11d48') + `<div class="band"><div class="wrap narrow"><div class="card pendingcard">
         <p class="lead">${STEM.ico ? STEM.ico('school') : ''} ${E(st)}</p>
-        <p>When your school is ready, it gets its own space at <b>supademy.netlify.app/your-school</b>, with an admin dashboard for its teachers, students, classes and pages. This account becomes the school's first admin.</p>
+        <p>When your school is ready, it gets its own space at <b>supademy.com/your-school</b>, with an admin dashboard for its teachers, students, classes and pages. This account becomes the school's first admin.</p>
         <p>Meanwhile, you can try every lab, project studio and the Python playground.</p>
         <div class="row"><a class="btn y" href="#labs">Explore the labs</a><a class="btn ghost" href="#schools">Schools on Supademy</a></div></div></div></div>`;
       return;

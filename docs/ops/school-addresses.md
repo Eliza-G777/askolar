@@ -6,6 +6,8 @@ and keeps working for posters and QR codes.
 
 ## 1. Connect supademy.com
 
+Done: on 2026-12-29 `supademy.com` and `www.supademy.com` opened the site over HTTPS, with Netlify's name servers. The steps, for the record:
+
 1. Netlify: open the site, then **Domain management**, then **Add a domain**, and type `supademy.com`.
 2. Follow what Netlify shows for the place where you bought the domain. For school addresses, choose **Netlify DNS** (step 3 needs it):
    Netlify gives you four name servers, and you put them in at the shop where you bought the domain. This can take some hours.

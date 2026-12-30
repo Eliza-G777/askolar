@@ -19,7 +19,7 @@ passed to the website, which decides.
 
 ## Web links opening the app: ready, waiting for two values from you
 
-Until they are set, a shared `https://supademy.netlify.app/...` link opens in the phone's browser, as it does now.
+Until they are set, a shared `https://supademy.com/...` link opens in the phone's browser, as it does now.
 
 | | Put in Netlify | Where to find it |
 |---|---|---|

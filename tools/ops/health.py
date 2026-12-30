@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is the site working, and its database? Only reads, with the public key that every visitor's browser gets anyway.
 
-    python tools/ops/health.py                       checks https://supademy.netlify.app
+    python tools/ops/health.py                       checks https://supademy.com
     python tools/ops/health.py --site https://...    another copy, for example the staging site
     --supabase-url URL --key PUBLIC_KEY              check the database even while the site is down
                                                      (the anon or "publishable" key, never a secret key)
@@ -155,7 +155,7 @@ def check_database(url, key):
 
 def main():
     ap = argparse.ArgumentParser(description='Read-only health check of the site and the database.')
-    ap.add_argument('--site', default='https://supademy.netlify.app')
+    ap.add_argument('--site', default='https://supademy.com')
     ap.add_argument('--supabase-url', default='')
     ap.add_argument('--key', default='', help='the PUBLIC key (anon or publishable)')
     args = ap.parse_args()

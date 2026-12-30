@@ -72,7 +72,7 @@ void main() {
       late http.Request seen;
       final s = LiveSignUp(client: MockClient((r) async { seen = r; return http.Response(jsonEncode({'ok': true, 'username': 'hana.b', 'role': 'student', 'class_name': 'Physics'}), 200); }));
       expect(await s.create(good), (username: 'hana.b', role: 'student', className: 'Physics'));
-      expect('${seen.method} ${seen.url}', 'POST https://supademy.netlify.app/api/signup');
+      expect('${seen.method} ${seen.url}', 'POST https://supademy.com/api/signup');
       expect(jsonDecode(seen.body), good.body);
     });
     test('a refusal is known by its reason; one that is not known keeps its words', () async {

@@ -4,7 +4,7 @@
     "about": "The only links a notification may carry and the app may open: a page of Supademy.",
     "pattern": "^#[A-Za-z0-9/_.-]{1,200}$",
     "good": ["#home", "#tutor/meseret", "#s/tana-demo", "#lesson-1.2_3"],
-    "bad": ["", "home", "#", "javascript:alert(1)", "https://supademy.netlify.app/#home", "//evil.example", "#a b", "#a?x=1", "#<script>"]
+    "bad": ["", "home", "#", "javascript:alert(1)", "https://supademy.com/#home", "//evil.example", "#a b", "#a?x=1", "#<script>"]
   },
   "reservedSchoolNames": {
     "about": "Addresses no school may take: supademy.com/<name> and <name>.<domain> are kept for Supademy itself. The database refuses them; the website uses the same list to read a school from the web address.",

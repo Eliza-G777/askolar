@@ -10,7 +10,7 @@ Planned work: [release and rollback](ops/release.md) · [backup and restore](ops
 
 | Part | Where | How a change gets there |
 |---|---|---|
-| Website | Netlify (supademy.netlify.app). Publishes `apps/web/dist`, built by `node tools/build-web.mjs` | A push to `main` |
+| Website | Netlify (supademy.com). Publishes `apps/web/dist`, built by `node tools/build-web.mjs` | A push to `main` |
 | Server functions | Netlify, `netlify/functions` | The same push |
 | Database, sign-in, files | Supabase | Only you: migrations are applied by hand |
 | Phone app | `apps/mobile` (not in the stores yet) | A new build |

@@ -22,7 +22,7 @@ In the web preview, add `?as=student`, `?as=parent`, `?as=teacher`, `?as=tutor` 
 
 ## Connected to Supabase
 
-A build with no settings asks the website for them: at start-up the app reads `https://supademy.netlify.app/api/config` (the same public project address, public key and login domain the website reads), keeps the last good answer on the phone for offline starts, and only accepts a project address like `https://<ref>.supabase.co`. So a plain `flutter build apk` is connected, and a person signs in with the same username and password as on the website. Account shows "Connected to Supademy" or "Not connected: you see sample data".
+A build with no settings asks the website for them: at start-up the app reads `https://supademy.com/api/config` (the same public project address, public key and login domain the website reads), keeps the last good answer on the phone for offline starts, and only accepts a project address like `https://<ref>.supabase.co`. So a plain `flutter build apk` is connected, and a person signs in with the same username and password as on the website. Account shows "Connected to Supademy" or "Not connected: you see sample data".
 
 - To point the app somewhere else, pass `--dart-define=SUPABASE_URL=...`, `SUPABASE_ANON_KEY=...` and `LOGIN_DOMAIN=...`; they win over the website's answer. `--dart-define=SITE_URL=...` changes which website it asks.
 - To build a demo that never connects, pass `--dart-define=REMOTE_CONFIG=false`.
@@ -56,7 +56,7 @@ flutter run \
 
 - `SUPABASE_ANON_KEY` is the **public** key (anon or publishable). **Never** use the service key in an app.
 - `LOGIN_DOMAIN` is the same value as `LOGIN_DOMAIN` in Netlify: a username `liya` signs in as `liya@LOGIN_DOMAIN`.
-- `SITE_URL` (optional) is the website the Labs and Learn tabs show. It defaults to `https://supademy.netlify.app`.
+- `SITE_URL` (optional) is the website the Labs and Learn tabs show. It defaults to `https://supademy.com`.
 - Without these settings the app still opens: Labs and Books work, and logging in says it is not connected.
 - Use your **staging** project while testing.
 
