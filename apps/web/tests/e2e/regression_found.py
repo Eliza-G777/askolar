@@ -1,6 +1,6 @@
 """What search engines and chat apps read: the home page's tags, robots.txt, sitemap.xml, and the pages that must stay out of a search.
 The tags are put in by the build, so those checks look at the built site (apps/web/dist) if it is there; the titles are checked in the browser."""
-import asyncio, json, os, pathlib, re, struct, sys, xml.etree.ElementTree as ET
+import asyncio, html, json, os, pathlib, re, struct, sys, xml.etree.ElementTree as ET
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8080/')
 WEB = pathlib.Path(__file__).resolve().parents[2]; DIST = WEB / 'dist'
@@ -10,7 +10,7 @@ def check(ok, what):
     if not ok: fails.append(what)
 
 def built():
-    html = (DIST / 'index.html').read_text(encoding='utf-8'); head = html.split('</head>')[0]
+    head = (DIST / 'index.html').read_text(encoding='utf-8').split('</head>')[0]
     title = re.findall(r'<title>([^<]*)</title>', head); desc = re.findall(r'<meta name="description" content="([^"]*)"', head)
     check(len(title) == 1 and 20 < len(title[0]) < 60, f'one title, under 60 characters: {title}')
     check(len(desc) == 1 and 50 < len(desc[0]) < 160, 'one description, under 160 characters')
@@ -28,7 +28,41 @@ def built():
     for p in [DIST / '404.html', DIST / 'speedtest.html', *sorted((DIST / 'share').glob('*.html'))]:
         check('content="noindex"' in p.read_text(encoding='utf-8'), f'{p.name} is kept out of a search')
 
+def pages():
+    """Every page with an address of its own: finished in the file, one of a kind, and linked to real places."""
+    seen = {'title': {}, 'desc': {}, 'h1': {}}; bad = []; routes = set(); words = {}
+    files = [f for f in DIST.rglob('index.html') if f.parent != DIST]; root = 'https://supademy.com'
+    for f in files:
+        at = '/' + f.parent.relative_to(DIST).as_posix() + '/'; t = f.read_text(encoding='utf-8'); head, body = t.split('</head>')
+        one = lambda pat, s: (re.findall(pat, s, re.S) or [''])
+        title, desc, h1, canon = one(r'<title>(.*?)</title>', head), one(r'name="description" content="([^"]*)"', head), one(r'<h1[^>]*>(.*?)</h1>', body), one(r'rel="canonical" href="([^"]*)"', head)
+        if len(title) != 1 or not 20 < len(html.unescape(title[0])) < 60: bad.append(at + ' title')
+        if len(desc) != 1 or not 90 < len(html.unescape(desc[0])) < 160: bad.append(f'{at} description {len(html.unescape(desc[0]))}')
+        if len(h1) != 1: bad.append(f'{at} has {len(h1)} h1')
+        if canon != [root + at]: bad.append(at + ' canonical')
+        if len(re.findall(r'<h2', body)) < 1: bad.append(at + ' has no h2')
+        if re.search(r'<script(?! type="application/ld\+json")', t): bad.append(at + ' needs a script')
+        for k, v in (('title', title[0]), ('desc', desc[0]), ('h1', h1[0])):
+            if v in seen[k]: bad.append(f'{at} has the {k} of {seen[k][v]}')
+            seen[k][v] = at
+        main_ = re.sub(r'<[^>]+>', ' ', body.split('<main')[1].split('</main>')[0]); words[at] = len(main_.split())
+        for src in re.findall(r'(?:src|srcset)="(/[^"]+)"', t):
+            if not (DIST / src.lstrip('/')).is_file(): bad.append(f'{at} is missing {src}')
+        if re.search(r'<img(?![^>]*\balt=)', t): bad.append(at + ' has a picture without words')
+        for to in re.findall(r'href="([^"]+)"', body):
+            if to.startswith('/#'): routes.add(to[2:])
+            elif not (DIST / to.lstrip('/') / 'index.html').is_file(): bad.append(f'{at} links to {to}')
+        json.loads(one(r'ld\+json">(.*?)</script>', head)[0])
+    check(len(files) >= 49 and not bad, f'{len(files)} pages: one title, description, h1 and main address each, all different, no script, every link and picture there {bad[:6]}')
+    thin = {k: v for k, v in words.items() if v < 180}; check(not thin, f'none is thin: the shortest has {min(words.values())} words {thin}')
+    urls = {x.text for x in ET.parse(DIST / 'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+    check(urls == {root + '/'} | {root + a for a in words}, 'the sitemap holds exactly these pages and the home page')
+    front = (DIST / 'index.html').read_text(encoding='utf-8'); linked = set(re.findall(r'href="(/[a-z/-]+/)"', front))
+    check('/labs/' in linked and all((DIST / a.lstrip('/') / 'index.html').is_file() for a in linked), f'the home page links to {len(linked)} of them')
+    return routes
+
 async def main():
+    routes = pages() if (DIST / 'index.html').is_file() else set()
     if (DIST / 'index.html').is_file(): built()
     else: print('skip  the site is not built: node tools/build-web.mjs')
     async with async_playwright() as p:
@@ -44,6 +78,9 @@ async def main():
         await pg.route('**/tana-demo', lambda r: r.fulfill(status=404, content_type='text/html', body=(WEB / '404.html').read_text(encoding='utf-8')))
         await pg.goto(B + 'tana-demo'); check(await pg.locator('#sch a').get_attribute('href') == '/#s/tana-demo' and await pg.locator('#sch').is_visible(), 'the 404 page offers to look for the school')
         await pg.goto(B + '404.html'); check(not await pg.locator('#sch').is_visible(), 'and offers it nowhere else')
+        # the buttons of the public pages open pages of the app
+        lost = await pg.evaluate("rs => rs.filter(r => r !== 'home' && !STEM.pages.some(p => { try { return p.match(r) } catch (e) { return false } }))", sorted(routes)) if await pg.goto(B) and await pg.wait_for_function('()=>window.STEM&&STEM.current') else []
+        check(not lost, f'their {len(routes)} links into the app all open a page {lost}')
         await b.close(); print('PAGEERR ' + '; '.join(errs) if errs else 'no page errors')
     print('FAILED: %d' % len(fails) if fails else 'all checks passed'); sys.exit(1 if fails else 0)
 asyncio.run(main())

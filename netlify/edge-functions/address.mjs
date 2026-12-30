@@ -3,8 +3,11 @@
 //   a school's address        the app, as before, but not for search engines
 //   no such school            the app, which says "School not found", with status 404
 //   not a school's name       the 404 page, with status 404
+//   a page of the site's own  (/labs, /tutors: netlify/lib/site.mjs) left alone; without its last / it is sent to the one with it
 // The app is still sent with a 404 because the admin of a school that is not open yet can see it once signed in, and this check,
 // which asks with the public key, cannot. If the check cannot be made, the address answers exactly as it did without this file.
+import { PAGES } from '../lib/site.mjs';
+const OWN = new Set(PAGES.map(p => p.path));
 const SCHOOL = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;      // the database's rule for a school's address (also in functions/card.mjs)
 const KEEP = 10 * 60 * 1000, known = new Map();           // schools found lately, so a busy address does not ask each time
 
@@ -34,6 +37,8 @@ const answer = (body, res, status) => {
 
 export default async (req, context) => {
   const url = new URL(req.url), name = url.pathname.replace(/^\/|\/$/g, '');
+  if (OWN.has(url.pathname)) return;
+  if (OWN.has(`/${name.toLowerCase()}/`)) return Response.redirect(new URL(`/${name.toLowerCase()}/${url.search}`, url), 301);
   if (SCHOOL.test(name)) {
     const [res, found] = await Promise.all([context.next(), isSchool(name)]);
     if (found === null || res.status !== 200 || !/^text\/html/.test(res.headers.get('content-type') || '')) return res;

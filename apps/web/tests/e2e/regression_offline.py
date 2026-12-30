@@ -18,5 +18,9 @@ async def main():
         for h in ['home','physics','chemistry','biology']:
             t=time.time(); await pg.goto(B+'#'+h); await pg.wait_for_timeout(1500)
             print('OFFLINE', h, 'nav:', (await pg.locator('#nav').inner_text()).replace('\n',' '), '| canvases:', await pg.locator('canvas').count(), '| offbar:', await pg.locator('#offbar').count(), f'| {time.time()-t:.1f}s')
+        # a page with its own address (built site only): without internet the same page of the app stands in for it
+        if '"/labs/ohms-law/"' in await pg.evaluate("caches.keys().then(async ks => { for (const k of ks) { const r = await (await caches.open(k)).match('/index.html'); if (r) return fetch('/sw.js').then(x => x.text()).catch(() => ''); } return ''; })") or os.path.isdir(os.path.join(os.path.dirname(__file__), '..', '..', 'dist', 'labs')):
+            for path, hash_ in [('labs/ohms-law/', '#ohms-law'), ('tutors/', '#tutors')]:
+                await pg.goto(B + path); await pg.wait_for_function('h => location.pathname === "/" && location.hash === h', arg=hash_, timeout=15000); print('ok    offline,', path, 'opens', hash_)
         print(errs[:5]); await b.close()
 asyncio.run(main())

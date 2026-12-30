@@ -7,7 +7,11 @@ export const BRAND = 'Supademy';
 export const SITE = 'https://supademy.com';
 
 // What a search engine may list. A page belongs here only if it has its own address, real text, and nobody's personal data.
-// title: under 60 characters. description: under 160. picture: 1200x630, in apps/web.
+// title: under 60 characters. description: under 160. picture: 1200x630, in apps/web. route: the same page inside the app, which
+// takes its place when there is no internet. The words of each page are in apps/web/pages.mjs, which also makes the pages of the
+// labs and their subjects (/labs/ohms-law/, /labs/physics/).
+// A one-word address must also be on the list of names no school may take (packages/contracts/rules.json and the database).
+const share = (picture, about) => ({ picture: `assets/share/${picture}.png`, pictureText: `${BRAND}: ${about}` });
 export const PAGES = [
   {
     path: '/',
@@ -16,4 +20,24 @@ export const PAGES = [
     picture: 'assets/share/home.png',
     pictureText: `${BRAND}: science labs, classes and tutors in one place`,
   },
+  { path: '/labs/', route: 'labs', title: `Free virtual science labs, Grades 9 to 12 · ${BRAND}`,
+    description: 'Free physics, chemistry, biology and maths labs that run in the browser. Take readings, change one thing at a time and see why. No account needed.', ...share('studio', 'Labs') },
+  { path: '/tutors/', route: 'tutors', title: `Find a tutor in Ethiopia, online or home · ${BRAND}`,
+    description: 'Find a tutor by subject, grade, language and price. Every tutor’s ID and a reference are checked first, and a parent agrees before a child is taught.', ...share('tutors', 'Tutors') },
+  { path: '/compete/', route: 'competitions', title: `Student quizzes and hackathons · ${BRAND}`,
+    description: 'Enter quizzes that are marked at once and hackathons judged by people. Compete alone, in a team or for your school, and earn a certificate.', ...share('challenges', 'Compete') },
+  { path: '/books/', route: 'books', title: `Ethiopian textbooks and exam guides · ${BRAND}`,
+    description: 'Find the official student textbooks, teacher guides and national exam information for Ethiopian grades, sorted by subject and grade.', ...share('home', 'books') },
+  { path: '/schools/', route: 'schools', title: `Classes, exams and marks for schools · ${BRAND}`,
+    description: 'Give your school one place for classes, assignments, exams, attendance, report cards, notices and parents, in English, Amharic, Afaan Oromoo and Swahili.', ...share('school', 'Schools') },
+  { path: '/parents/', route: 'home', title: `For parents: marks, attendance, tutors · ${BRAND}`,
+    description: 'Link your child’s account to see marks, attendance and report cards on your phone, and decide about tutors before anybody contacts your child.', ...share('home', 'for parents') },
+  { path: '/how-it-works/', route: 'home', title: `How ${BRAND} works, and what is free`,
+    description: 'How students, teachers, parents and schools use the site: what is free, what needs an account, how it works offline, and the languages it speaks.', ...share('home', 'how it works') },
+  { path: '/about/', route: 'about', title: `About ${BRAND}: learning by doing`,
+    description: 'Why this learning space exists, what is in it, and what it promises: free labs for everyone, and children’s names and details kept private.', ...share('home', 'about') },
+  { path: '/help/', route: 'help', title: `Help: accounts, classes, parents · ${BRAND}`,
+    description: 'Answers about passwords, joining a school or a class, using the labs without internet, seeing a child’s marks, safety and your data.', ...share('home', 'help') },
+  { path: '/privacy/', route: 'privacy', title: `Privacy: what is kept, who sees it · ${BRAND}`,
+    description: 'What is kept about you, who can see it, which services help to run the site, and how to download your data or have your account deleted.', ...share('home', 'privacy') },
 ];

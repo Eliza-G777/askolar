@@ -31,6 +31,10 @@ r = await get('/Tana-Demo?x=1');
 check(r.status === 301 && r.to === 'https://supademy.com/tana-demo?x=1', 'capital letters lead to the school');
 for (const bad of ['/wp-login.php', '/favicon.ico', '/a', '/%E1%88%80', '/a_b', '/x%27--']) { asked = []; r = await get(bad); check(r.status === 404 && r.text === '<p>404 page</p>' && !asked.length, `${bad} is the 404 page, and the database is not asked`); }
 
+const passed = await address(new Request('https://supademy.com/labs/'), context); asked = [];
+check(passed === undefined, 'a page of the site is left alone');
+for (const [from, to] of [['/labs', '/labs/'], ['/Tutors/', '/tutors/'], ['/about?x=1', '/about/?x=1']]) { r = await get(from); check(r.status === 301 && r.to === 'https://supademy.com' + to && !asked.length, `${from} leads to ${to}`); }
+
 const same = async label => { r = await get('/other-school'); check(r.status === 200 && r.text === APP && !r.robots, label + ': the address answers as it did before'); };
 mode = 'down'; await same('the database cannot be reached');
 mode = 'error'; await same('the database answers with an error');

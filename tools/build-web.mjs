@@ -12,6 +12,7 @@ import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { BRAND, SITE, PAGES } from '../netlify/lib/site.mjs';
+import { makePages, page } from '../apps/web/pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'apps', 'web');
@@ -31,7 +32,7 @@ const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
 const TEXT = /\.(html|json|webmanifest|svg|txt)$/;
-const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];
+const NOT_PUBLISHED = ['index.html', 'pages.mjs', 'sw.js', 'sw.template.js', 'tests', 'dist'];
 
 const fail = m => { console.error('build-web: ' + m); process.exit(1); };
 // The source is written with the name Supademy. Another name in netlify/lib/site.mjs takes its place in everything that is built;
@@ -136,13 +137,22 @@ if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built')
 
 // ---------- What search engines and chat apps read (the words are in netlify/lib/site.mjs) ----------
 const attr = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-for (const p of PAGES) {
+// the pages with an address of their own: their words are in apps/web/pages.mjs, the labs' and the help and privacy pages' in the app's own files
+const piece = (file, from, to) => { const t = read(file), a = t.indexOf(from), b = t.indexOf(to, a); if (a < 0 || b < 0) fail(`${file} no longer holds ${from.trim()}`); return new Function('return ' + t.slice(a + from.length, b) + ']')(); };
+const data = { SIMS: [] };
+for (const f of ['assets/js/sims/index.js', 'assets/js/lab-lessons.js']) new Function('STEM', read(f))(data);
+let made;
+try {
+  made = makePages({ BRAND, SITE, PAGES, sims: data.SIMS, lessons: data.LESSONS, esc: attr, help: piece('assets/js/pages/help.js', 'const HELP = ', '\n];'), privacy: piece('assets/js/space/account-privacy.js', '\n  en: ', '\n  ],') });
+} catch (e) { fail(e.message); }
+const ALL = [PAGES.find(p => p.path === '/'), ...made];
+for (const p of ALL) {
   if (!p.path.startsWith('/') || (p.path !== '/' && !p.path.endsWith('/'))) fail(`the address ${p.path} must start and end with /`);
   if (!p.title || p.title.length >= 60) fail(`the title of ${p.path} has ${(p.title || '').length} characters; it must be under 60`);
   if (!p.description || p.description.length >= 160) fail(`the description of ${p.path} has ${(p.description || '').length} characters; it must be under 160`);
   if (!existsSync(join(OUT, p.picture))) fail(`the share picture of ${p.path} is missing: ${p.picture}`);
 }
-for (const k of ['path', 'title', 'description']) if (new Set(PAGES.map(p => p[k])).size !== PAGES.length) fail(`two public pages have the same ${k}`);
+for (const k of ['path', 'title', 'description']) if (new Set(ALL.map(p => p[k])).size !== ALL.length) fail(`two public pages have the same ${k}`);
 const tagsOf = p => {
   const at = SITE + p.path, pic = `${SITE}/${p.picture}`;
   return [`<title>${attr(p.title)}</title>`, `<meta name="description" content="${attr(p.description)}">`, `<link rel="canonical" href="${at}">`,
@@ -151,17 +161,28 @@ const tagsOf = p => {
     ...[['twitter:card', 'summary_large_image'], ['twitter:title', p.title], ['twitter:description', p.description], ['twitter:image', pic]].map(([k, v]) => `<meta name="${k}" content="${attr(v)}">`)].join(nl);
 };
 // Only what is true of the site: no ratings, no street address, no school (EducationalOrganization is for a school or a college).
-const facts = { '@context': 'https://schema.org', '@graph': [
+const FACTS = [
   { '@type': 'Organization', '@id': SITE + '/#organization', name: BRAND, url: SITE + '/', logo: SITE + '/assets/icons/icon-512.png' },
-  { '@type': 'WebSite', '@id': SITE + '/#website', name: BRAND, url: SITE + '/', inLanguage: 'en', publisher: { '@id': SITE + '/#organization' } }] };
+  { '@type': 'WebSite', '@id': SITE + '/#website', name: BRAND, url: SITE + '/', inLanguage: 'en', publisher: { '@id': SITE + '/#organization' } }];
+const factsOf = more => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [...FACTS, ...more] }).replace(/</g, '\\u003c')}</script>`;
 const HEAD = /<title>[^<]*<\/title>\r?\n<meta name="description" content="[^"]*">/;
 if (!HEAD.test(html)) fail('index.html no longer has its title and description next to each other');
-html = html.replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + nl + `<script type="application/ld+json">${JSON.stringify(facts).replace(/</g, '\\u003c')}</script>`);
+html = html.replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + nl + factsOf([]));
 put('index.html', html);
+mkdirSync(join(OUT, 'assets', 'img', 'labs'), { recursive: true });
+for (const s of data.SIMS) for (const look of ['light', 'dark']) {   // the lab running, taken for the phone app by tools/build_lab_pictures.py
+  const from = join(ROOT, 'apps', 'mobile', 'assets', 'lab_pics', `${s.id}-${look}.webp`); if (!existsSync(from)) fail('no picture of the lab ' + s.id + ': python3 tools/build_lab_pictures.py ' + s.id);
+  cpSync(from, join(OUT, 'assets', 'img', 'labs', `${s.id}-${look}.webp`));
+}
+for (const p of made) put(p.path.slice(1) + 'index.html', page({ tags: tagsOf(p), facts: factsOf(p.data), body: rename(p.body), path: p.path, font: font('inter-latin.woff2'), BRAND, nl }));
+{ // a link between these pages must lead to one of them, and a link into the app must name a page
+  const real = new Set(ALL.map(p => p.path));
+  for (const p of made) for (const [, to] of p.body.matchAll(/href="([^"]+)"/g)) if (!(to.startsWith('/#') || real.has(to))) fail(`${p.path} links to ${to}, which is not a page`);
+}
 // /api/config stays open: without it the site a search engine draws would be the demo.
 // Nothing private is listed here. It would only point at it, and a page kept out by its own noindex must stay readable to be kept out.
 put('robots.txt', `User-agent: *\nAllow: /\nAllow: /api/config\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(p => `  <url><loc>${attr(SITE + p.path)}</loc></url>\n`).join('')}</urlset>\n`);
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${ALL.map(p => `  <url><loc>${attr(SITE + p.path)}</loc></url>\n`).join('')}</urlset>\n`);
 
 // Every script the site asks for by name must be in the built site: one left out of BY_NAME works from the source and is missing on the live site.
 for (const f of readdirSync(join(WEB, 'assets', 'js'), { recursive: true }).map(f => 'assets/js/' + String(f).split(sep).join('/')).filter(f => f.endsWith('.js')))
@@ -177,7 +198,7 @@ const files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', ...['in
 const h = createHash('sha1');
 for (const f of files.slice(1)) h.update(readFileSync(join(OUT, f)));
 const version = h.digest('hex').slice(0, 10);
-put('sw.js', readFileSync(join(WEB, 'sw.template.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace("'__FILES__'", JSON.stringify(files)));
+put('sw.js', readFileSync(join(WEB, 'sw.template.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace("'__FILES__'", JSON.stringify(files)).replace("'__PAGES__'", JSON.stringify(Object.fromEntries(made.map(p => [p.path, p.route])))));
 
 // what a first visit downloads, compressed as a server would
 const br = text => brotliCompressSync(Buffer.from(text), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }).length;
@@ -189,4 +210,5 @@ console.log(`${'scripts together'.padEnd(28)} ${''.padStart(11)} ${''.padStart(3
 { const t = readFileSync(join(OUT, demoPath), 'utf8'); console.log(`${demoPath.padEnd(28)} ${kb(t.length)} raw ${kb(br(t))} br  (only for the demo, or with no server)`); }
 console.log(`${cssPath.padEnd(28)} ${kb(css.length)} raw ${kb(br(css))} br`);
 console.log(`${String(fonts.size).padEnd(2)} fonts, each downloaded only when a page uses its characters`);
+console.log(`${made.length} pages with an address of their own, besides the home page`);
 console.log(`built ${relative(ROOT, OUT) || OUT}: ${files.length} files in the offline list, version ${version}`);

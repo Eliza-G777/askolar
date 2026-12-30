@@ -5,6 +5,8 @@
 const VERSION = '__VERSION__';
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = '__FILES__';
+// the pages with an address of their own (/labs/ohms-law/), and the page of the app that stands in for each without internet
+const PAGES = '__PAGES__';
 // In the built site (tools/build-web.mjs) the scripts and the stylesheet live under /b/, named by their content.
 const NAMED = f => f.startsWith('/b/');
 // On the phone's data saver, or a very slow connection, only the app is saved in advance; each lab is saved when first opened.
@@ -70,7 +72,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
-    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') { e.respondWith(fetch(req).catch(() => caches.match('/index.html'))); return; }
+    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') {
+      e.respondWith(fetch(req).catch(() => { const own = PAGES[url.pathname.replace(/\/?$/, '/')]; return typeof own === 'string' ? Response.redirect('/#' + own, 302) : caches.match('/index.html'); })); return;
+    }
     // the PDF engine of the book reader: large, and its folder names its version, so it is saved once, when a book is first opened
     if (url.pathname.startsWith('/assets/vendor/')) { e.respondWith(cacheFirst(req)); return; }
     e.respondWith(NAMED(url.pathname) ? keptForever(req) : staleWhileRevalidate(e));
