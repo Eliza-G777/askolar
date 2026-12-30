@@ -6,13 +6,13 @@ begin;
 do $$
 declare refused int := 0; n text;
 begin
-  foreach n in array array['www', 'api', 'admin', 'askolar'] loop
+  foreach n in array array['www', 'api', 'admin', 'askolar', 'about', 'how-it-works'] loop
     begin
       insert into public.schools (slug, name) values (n, 'A school');
     exception when raise_exception then refused := refused + 1;
     end;
   end loop;
-  if refused <> 4 then raise exception 'a reserved address was accepted (% of 4 refused)', refused; end if;
+  if refused <> 6 then raise exception 'a reserved address was accepted (% of 6 refused)', refused; end if;
   insert into public.schools (slug, name) values ('api-secondary-school', 'Names that only contain a reserved word are fine');
   begin
     update public.schools set slug = 'www' where slug = 'api-secondary-school';

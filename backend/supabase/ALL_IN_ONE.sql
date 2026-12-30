@@ -1,5 +1,5 @@
 -- ============================================================
--- Supademy: the whole database in one file (63 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (64 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 102.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -12798,6 +12798,18 @@ on conflict (template, lang) do update set title = excluded.title, body = exclud
 
 notify pgrst, 'reload schema';
 commit;
+
+-- >>> 20270205120000_supademy_reserved_page_names.sql
+-- No school may take the address of a page of the site: supademy.com/about/, /books/, /parents/, /how-it-works/ and, later, /contact/.
+-- The list is 20270117140000's with six more names; it is also in packages/contracts/rules.json, and tools/gen-db-contract.py --check
+-- fails if they differ. Schools that already exist keep their address. Safe to run again.
+create or replace function public.reserved_school_names() returns text[]
+language sql immutable set search_path = public as $$
+  select array['www', 'app', 'api', 'admin', 'mail', 'email', 'smtp', 'imap', 'pop', 'ftp', 'cdn', 'static', 'assets', 'img', 'images', 'media', 'files', 'content', 'share', 'docs', 'help', 'support', 'blog', 'news', 'status', 'staging', 'test', 'tests', 'dev', 'demo', 'askolar', 'login', 'signin', 'signup', 'join', 'account', 'accounts', 'auth', 'root', 'system', 'secure', 'pay', 'payments', 'billing', 'team', 'school', 'schools', 'mobile', 'web', 'ns1', 'ns2', 'home', 'library', 'tutors', 'compete', 'learn', 'labs', 'explore', 'privacy', 'terms', 'about', 'books', 'contact', 'parents', 'how-it-works', 'supademy']::text[]
+$$;
+revoke execute on function public.reserved_school_names() from public, anon;
+grant execute on function public.reserved_school_names() to authenticated, service_role;
+notify pgrst, 'reload schema';
 
 -- Check: this should say 102.
 select count(*) as tables_found from information_schema.tables

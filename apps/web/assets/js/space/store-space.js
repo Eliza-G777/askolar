@@ -21,7 +21,7 @@ const SCHOOL_FIELDS = ['name', 'name_am', 'city', 'region', 'about', 'logo', 'ta
 // Addresses kept for Supademy itself: the same list as packages/contracts/rules.json (the database refuses them).
 STEM.reservedSchoolNames = ('www app api admin mail email smtp imap pop ftp cdn static assets img images media files content share docs help support blog news ' +
   'status staging test tests dev demo askolar login signin signup join account accounts auth root system secure pay payments billing team school schools mobile ' +
-  'web ns1 ns2 home library tutors compete learn labs explore privacy terms').split(' ');
+  'web ns1 ns2 home library tutors compete learn labs explore privacy terms about books contact parents how-it-works supademy').split(' ');
 // <school>.<domain> is that school's address, once the owner sets a domain for it
 STEM.schoolFromHost = (host, domain) => {
   const h = String(host || '').toLowerCase(), d = String(domain || '').toLowerCase().replace(/^\.+|\.+$/g, '');

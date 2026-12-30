@@ -8,7 +8,7 @@
   },
   "reservedSchoolNames": {
     "about": "Addresses no school may take: supademy.com/<name> and <name>.<domain> are kept for Supademy itself. The database refuses them; the website uses the same list to read a school from the web address.",
-    "names": ["www", "app", "api", "admin", "mail", "email", "smtp", "imap", "pop", "ftp", "cdn", "static", "assets", "img", "images", "media", "files", "content", "share", "docs", "help", "support", "blog", "news", "status", "staging", "test", "tests", "dev", "demo", "askolar", "login", "signin", "signup", "join", "account", "accounts", "auth", "root", "system", "secure", "pay", "payments", "billing", "team", "school", "schools", "mobile", "web", "ns1", "ns2", "home", "library", "tutors", "compete", "learn", "labs", "explore", "privacy", "terms"]
+    "names": ["www", "app", "api", "admin", "mail", "email", "smtp", "imap", "pop", "ftp", "cdn", "static", "assets", "img", "images", "media", "files", "content", "share", "docs", "help", "support", "blog", "news", "status", "staging", "test", "tests", "dev", "demo", "askolar", "login", "signin", "signup", "join", "account", "accounts", "auth", "root", "system", "secure", "pay", "payments", "billing", "team", "school", "schools", "mobile", "web", "ns1", "ns2", "home", "library", "tutors", "compete", "learn", "labs", "explore", "privacy", "terms", "about", "books", "contact", "parents", "how-it-works", "supademy"]
   },
   "notificationGroups": ["school", "tutors", "compete", "family"],
   "notificationKinds": {
