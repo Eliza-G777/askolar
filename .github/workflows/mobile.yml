@@ -57,7 +57,23 @@ jobs:
 
       - name: Tests
         working-directory: apps/mobile
-        run: flutter test
+        run: |
+          flutter test --file-reporter json:/tmp/tests.json && exit 0
+          # the names of the failed tests as notes on the run, which can be read without logging in
+          python3 - <<'P'
+          import json
+          names, why = {}, {}
+          for line in open('/tmp/tests.json', encoding='utf8', errors='replace'):
+              try: e = json.loads(line)
+              except ValueError: continue
+              if not isinstance(e, dict): continue
+              if e.get('type') == 'testStart': names[e['test']['id']] = e['test']['name']
+              if e.get('type') == 'print' and ('EXCEPTION CAUGHT' in e.get('message', '') or 'TestFailure' in e.get('message', '')): why[e['testID']] = e['message']
+              if e.get('type') == 'error': why.setdefault(e['testID'], e['error'])
+              if e.get('type') == 'testDone' and e['result'] != 'success' and not e.get('hidden'):
+                  print('::error title=Failed test::' + (names[e['testID']] + ' -- ' + why.get(e['testID'], ''))[:1500].replace('%', '%25').replace('\r', '').replace('\n', '%0A'))
+          P
+          exit 1
 
       - name: Web preview builds (the phone code must also compile for a browser)
         working-directory: apps/mobile
