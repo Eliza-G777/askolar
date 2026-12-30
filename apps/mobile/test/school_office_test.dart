@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:askolar_mobile/brand.dart' show Register;
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/school_office.dart';
-import 'package:askolar_mobile/schools.dart';
-import 'package:askolar_mobile/screens/photos.dart' show pickCover;
-import 'package:askolar_mobile/screens/school_office.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/share.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/theme.dart';
+import 'package:supademy_mobile/brand.dart' show Register;
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/school_office.dart';
+import 'package:supademy_mobile/schools.dart';
+import 'package:supademy_mobile/screens/photos.dart' show pickCover;
+import 'package:supademy_mobile/screens/school_office.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/share.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,7 +54,7 @@ void main() {
     office = from ?? DemoOffice(now: _now);
     final d = SchoolDoors(state: s, office: office, schoolId: 'demo-school', board: DemoNoticeBoard(), openLink: opened.add, openPublic: (x) => opened.add('public:$x'), openRoll: () => opened.add('roll'));
     await t.pumpWidget(MaterialApp(
-      theme: askolarTheme(dark ? Brightness.dark : Brightness.light),
+      theme: supademyTheme(dark ? Brightness.dark : Brightness.light),
       home: MediaQuery(data: MediaQueryData(size: size, textScaler: TextScaler.linear(text)), child: page(d)),
     ));
     await t.pumpAndSettle();

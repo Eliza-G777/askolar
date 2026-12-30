@@ -95,7 +95,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/play.keystore" apps/mobile/android/key.properties
       - uses: actions/upload-artifact@v4
         with:
-          name: askolar-android-${{ github.run_number }}
+          name: supademy-android-${{ github.run_number }}
           path: apps/mobile/build/app/outputs/bundle/release/app-release.aab
 
   iphone:

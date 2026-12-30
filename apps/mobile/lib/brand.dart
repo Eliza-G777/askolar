@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// The Supademy mark, the same drawing as the website's: a blue square with a white A, a gold crossbar and a spark.
+/// The Supademy mark, the same drawing as the website's: a blue square with a white S, a path that rises to a gold spark.
 class SupademyMark extends StatelessWidget {
   const SupademyMark({super.key, this.size = 40});
   final double size;
@@ -18,29 +18,30 @@ class _MarkPainter extends CustomPainter {
     const box = Rect.fromLTWH(0, 0, 40, 40);
     canvas.drawRRect(
         RRect.fromRectAndRadius(box, const Radius.circular(11)),
-        Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2563EB), Color(0xFF0B1B4D)]).createShader(box));
-    Paint stroke(Color c, double w) => Paint()
-      ..color = c
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    const gold = Color(0xFFFFC533);
+        Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3F66FF), Color(0xFF1A2A9C)]).createShader(box));
     final letter = Path()
-      ..moveTo(10.8, 30.4)
-      ..lineTo(19.1, 10.5)
-      ..arcToPoint(const Offset(20.9, 10.5), radius: const Radius.circular(1))
-      ..lineTo(29.2, 30.4);
-    canvas.drawPath(letter, stroke(Colors.white, 3.6));
-    canvas.drawLine(const Offset(14.6, 23.6), const Offset(25.4, 23.6), stroke(gold, 3.2));
+      ..moveTo(27.4, 13.4)
+      ..relativeCubicTo(-1.5, -2.4, -4.2, -3.7, -7.5, -3.7)
+      ..relativeCubicTo(-4.5, 0, -7.6, 2.1, -7.6, 5.3)
+      ..relativeCubicTo(0, 7.4, 15.7, 2.9, 15.7, 10.2)
+      ..relativeCubicTo(0, 3.2, -3.3, 5.4, -8, 5.4)
+      ..relativeCubicTo(-3.7, 0, -6.8, -1.4, -8.3, -3.9);
+    canvas.drawPath(
+        letter,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
     final spark = Path()
-      ..moveTo(30.5, 5.6)
+      ..moveTo(31.2, 5)
       ..relativeCubicTo(.4, 2.3, 1.3, 3.2, 3.6, 3.6)
       ..relativeCubicTo(-2.3, .4, -3.2, 1.3, -3.6, 3.6)
       ..relativeCubicTo(-.4, -2.3, -1.3, -3.2, -3.6, -3.6)
       ..relativeCubicTo(2.3, -.4, 3.2, -1.3, 3.6, -3.6)
       ..close();
-    canvas.drawPath(spark, Paint()..color = gold);
+    canvas.drawPath(spark, Paint()..color = kYellow);
   }
 
   @override
@@ -59,7 +60,7 @@ class IconTile extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(gradient: washOf(Theme.of(context).brightness), border: Border.all(color: edgeOf(Theme.of(context).brightness)), borderRadius: BorderRadius.circular(size * .2)),
+          decoration: BoxDecoration(gradient: washOf(context), border: Border.all(color: edgeOf(context)), borderRadius: BorderRadius.circular(size * .2)),
           child: Icon(icon, size: size * .54, color: Theme.of(context).colorScheme.primary),
         ),
       );
@@ -90,14 +91,14 @@ class HeroCard extends StatelessWidget {
   final EdgeInsets padding;
   @override
   Widget build(BuildContext context) {
-    final b = Theme.of(context).brightness, cs = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme, round = BorderRadius.circular(LookShape.of(context).card);
     return DecoratedBox(
       position: DecorationPosition.foreground,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(kRound), border: Border.all(color: edgeOf(b))),
+      decoration: BoxDecoration(borderRadius: round, border: Border.all(color: edgeOf(context))),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(kRound),
+        borderRadius: round,
         child: DecoratedBox(
-          decoration: BoxDecoration(gradient: washOf(b)),
+          decoration: BoxDecoration(gradient: washOf(context)),
           child: Stack(children: [
             Positioned(
               right: -4,
@@ -137,7 +138,7 @@ class PageHero extends StatelessWidget {
       padding: small ? const EdgeInsets.fromLTRB(16, 14, 16, 18) : const EdgeInsets.fromLTRB(18, 18, 18, 22),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(color: kYellow, borderRadius: BorderRadius.circular(kRoundSmall)), child: Icon(icon, size: 21, color: kInk)),
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(kRoundSmall)), child: Icon(icon, size: 21, color: cs.onPrimary)),
           const SizedBox(width: 10),
           Flexible(child: Text(name, style: tt.labelLarge)),
         ]),
@@ -154,7 +155,7 @@ class PageHero extends StatelessWidget {
   }
 }
 
-/// The five places at the foot of the app. The chosen one stands on a gold tile that holds its picture and its word.
+/// The five places at the foot of the app. The chosen one stands on a tile of the look's colour that holds its picture and its word.
 class BottomBar extends StatelessWidget {
   const BottomBar({super.key, required this.selected, required this.count, required this.child});
   final int selected, count;
@@ -171,7 +172,7 @@ class BottomBar extends StatelessWidget {
           child: AnimatedAlign(
             duration: Duration(milliseconds: still ? 0 : 200), curve: Curves.easeOut,
             alignment: AlignmentDirectional(count < 2 ? 0 : 2 * selected / (count - 1) - 1, 0),
-            child: FractionallySizedBox(widthFactor: 1 / count, heightFactor: 1, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5), child: DecoratedBox(decoration: BoxDecoration(color: kYellow, borderRadius: BorderRadius.circular(kRoundSmall))))),
+            child: FractionallySizedBox(widthFactor: 1 / count, heightFactor: 1, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5), child: DecoratedBox(decoration: BoxDecoration(color: t.colorScheme.primaryContainer, borderRadius: BorderRadius.circular(LookShape.of(context).control))))),
           ),
         ),
         child,
@@ -300,7 +301,7 @@ class Register extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = theme.colorScheme;
-    final rule = BorderSide(color: edgeOf(theme.brightness));
+    final rule = BorderSide(color: edgeOf(context));
     Widget cell(int i) {
       final f = figures[i];
       return Padding(
@@ -352,7 +353,7 @@ class Loading extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: DecoratedBox(
-                decoration: BoxDecoration(color: theme.cardTheme.color ?? theme.colorScheme.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: edgeOf(theme.brightness))),
+                decoration: BoxDecoration(color: theme.cardTheme.color ?? theme.colorScheme.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: edgeOf(context))),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Row(children: [

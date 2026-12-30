@@ -1,5 +1,29 @@
 # Changelog
 
+## Supademy (December 2026): a new name, a clearer face and more to choose
+
+Askolar is now **Supademy**. The version with the old name is kept on the branch `askolar`. Needs one database update: `20270203120000_supademy_competition_money.sql`, after `20270202120000`; until then the money part of competitions stays hidden.
+
+**The name.** A new mark (a rising S with a spark), one royal blue for everything you can press, and the new name on every page, certificate, message and link. Old links (`askolar://`, the old address inside the app) still open. The phone app has a new id, `com.supademy.app`, so it is installed as a new app.
+
+**Easier to find your way.**
+- **The home page** leads to a place in one tap (labs, lessons, books, tutors, competitions, schools) and shows physics, maths and biology labs in a slider.
+- **The bar on a phone:** Home, Learn, Labs, Tutors, Me. Competitions are on Home.
+- **Dashboards:** shortcuts each person chooses, one panel for a student's work, and the week by day.
+- **Labs in order:** the project studios first, then each subject.
+
+**Reading.** Choose a sentence or a paragraph in a book, lesson, lecture note or activity, and a helper opens beside it: explain it simply, give an example, ask me a question, put it in Amharic or Afaan Oromoo, or ask your own question. The library is easier to look through.
+
+**Your own look, and your school's.** Eight looks, any colour, corners, text size and three settings for easier reading (website); looks, colours and corners (app). A school chooses its look and which products it uses, for its people and at its own address, `<school>.supademy.com`: see `docs/ops/school-addresses.md`.
+
+**Competitions that sponsors can pay for.**
+- The organizers say how much a competition needs, what for, and which part (30% at most) they keep for their work. Everyone sees it before giving.
+- An adult offers an amount; the organizers say yes and where to send it; the sponsor sends it; the organizers confirm and write down what it was used for. Supademy holds no money. Taking part stays free.
+- **A playground** for schools: six ready ideas, a live poster, prizes and a goal, in a few taps.
+- In the phone app a sponsor can do all of this; the organizers' money page is on the website.
+
+The new words are in Amharic and Afaan Oromoo. **Please have a native speaker check them.**
+
 ## Askolar 3.4 (in progress): one connected system on phone and big screen, see `apps/mobile/ROADMAP.md`
 
 Where it stands and what to do next: `docs/restructure/results.md`.

@@ -1,7 +1,7 @@
 // What the website tells phones about the Supademy app. Everything here is public by nature: Firebase's app values are inside every copy of an
 // app, and the two link files are read by Apple and Google. Anything that is not exactly the expected shape is left out, so a private key
 // pasted by mistake can never be published.
-export const ANDROID_ID = 'et.askolar.askolar_mobile', IPHONE_ID = 'et.askolar.askolarMobile';
+export const ANDROID_ID = 'com.supademy.app', IPHONE_ID = 'com.supademy.app';
 
 /** The four public Firebase values for each kind of phone, from the text of the FIREBASE_APP setting (made by tools/firebase-app.mjs). Null when unusable. */
 export function publicFirebase(text) {

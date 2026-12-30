@@ -35,6 +35,9 @@ class LinkedAccount {
   }
 }
 
+/// The database still says the old name in some of its messages; people see the new one.
+String nameNow(String s) => s.replaceAll(RegExp(r'\ban Askolar\b'), 'a Supademy').replaceAll('Askolar', 'Supademy');
+
 class Profile {
   const Profile({required this.id, required this.username, required this.fullName, required this.role, this.grade = '', this.schoolId = '', this.schoolAdmin = false});
   final String id, username, fullName, role, grade, schoolId;

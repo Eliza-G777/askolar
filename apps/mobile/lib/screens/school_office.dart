@@ -13,6 +13,7 @@ import '../services.dart';
 import '../share.dart' show shareUrlFor;
 import '../state.dart';
 import '../theme.dart' show kInk, kYellow;
+import 'looks.dart';
 import 'learn.dart' show EmptyNote, ReportSheet, SchoolEventCard;
 import 'photos.dart' show pickCover, pictureUrl;
 import 'schools.dart' show SchoolBand;
@@ -962,7 +963,7 @@ class _DetailsFormState extends State<_DetailsForm> {
     final x = widget.school;
     try {
       await widget.doors.office.saveDetails(School(id: x.id, slug: x.slug, name: _v('soSchoolName'), nameAm: _v('soNameAm'), tagline: _v('soTagline'), about: _v('soAbout'), city: _v('soCity'), region: _v('soRegion'),
-          phone: _v('soPhone'), email: _v('soEmail'), address: _v('soAddress'), website: site, color: x.color, teacherRequests: x.teacherRequests, demo: x.demo, logo: x.logo, cover: x.cover, hides: x.hides, listed: x.listed));
+          phone: _v('soPhone'), email: _v('soEmail'), address: _v('soAddress'), website: site, color: x.color, teacherRequests: x.teacherRequests, demo: x.demo, logo: x.logo, cover: x.cover, look: x.look, hides: x.hides, listed: x.listed));
       if (mounted) toast(context, s.t('soSaved'));
     } catch (e) {
       if (mounted) setState(() => _error = failText(s, e));
@@ -1015,13 +1016,14 @@ class _LookFormState extends State<_LookForm> {
   late String _logo = widget.school.logo, _cover = widget.school.cover;
   late final Set<String> _hides = {...widget.school.hides};
   late bool _listed = widget.school.listed;
+  late SchoolLook _look = widget.school.look;
   bool _busy = false;
   String? _error;
   AppState get s => widget.doors.state;
   School get _now {
     final x = widget.school;
     return School(id: x.id, slug: x.slug, name: x.name, nameAm: x.nameAm, city: x.city, region: x.region, about: x.about, tagline: x.tagline, phone: x.phone, email: x.email, address: x.address, website: x.website,
-        teacherRequests: x.teacherRequests, demo: x.demo, color: _color, logo: _logo, cover: _cover, hides: _hides, listed: _listed);
+        teacherRequests: x.teacherRequests, demo: x.demo, color: _color, logo: _logo, cover: _cover, hides: _hides, listed: _listed, look: _look);
   }
 
   Future<void> _pick(bool logo) async {
@@ -1043,6 +1045,7 @@ class _LookFormState extends State<_LookForm> {
     setState(() { _busy = true; _error = null; });
     try {
       await widget.doors.office.saveLook(_now);
+      s.useSchool(_now);
       if (mounted) toast(context, s.t('soSaved'));
     } catch (e) {
       if (mounted) setState(() => _error = failText(s, e));
@@ -1082,6 +1085,18 @@ class _LookFormState extends State<_LookForm> {
         for (final p in School.parts)
           SwitchListTile(key: Key('look-$p'), contentPadding: EdgeInsets.zero, value: !_hides.contains(p), onChanged: _busy ? null : (on) => setState(() => on ? _hides.remove(p) : _hides.add(p)), title: Text(s.t('soShow_$p'))),
         SwitchListTile(key: const Key('look-listed'), contentPadding: EdgeInsets.zero, value: _listed, onChanged: _busy ? null : (on) => setState(() => _listed = on), title: Text(s.t('soListed')), subtitle: Text(s.t('soListedOff'))),
+        SwitchListTile(key: const Key('look-on'), contentPadding: EdgeInsets.zero, value: _look.on, onChanged: _busy ? null : (on) => setState(() => _look = _look.copyWith(on: on)), title: Text(s.t('lkUse')), subtitle: Text(s.t('lkUseText'))),
+        if (_look.on) ...[
+          label('lkLook'),
+          LookPicker(state: s, value: _look.skin, first: s.t('lkSite'), onPick: (v) { if (!_busy) setState(() => _look = _look.copyWith(skin: v)); }),
+          label('lkCorners'),
+          CornerChoice(state: s, value: _look.corners, onPick: (v) { if (!_busy) setState(() => _look = _look.copyWith(corners: v)); }),
+          label('lkWhat'),
+          Text(s.t('lkWhatText'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          for (final (id, k) in const [('studio', 'labs'), ('academy', 'learn'), ('tutors', 'tutors'), ('challenges', 'compete'), ('explore', 'explore')])
+            SwitchListTile(key: Key('look-use-$id'), contentPadding: EdgeInsets.zero, value: !_look.hide.contains(id), title: Text(s.t(k)),
+                onChanged: _busy ? null : (on) => setState(() => _look = _look.copyWith(hide: on ? ({..._look.hide}..remove(id)) : {..._look.hide, id}))),
+        ],
         if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Semantics(liveRegion: true, child: Text(_error!, key: const Key('look-error'), style: TextStyle(color: cs.error)))),
         const SizedBox(height: 14),
         FilledButton(key: const Key('look-save'), onPressed: _busy ? null : _save, child: Text(s.t('soSave'))),

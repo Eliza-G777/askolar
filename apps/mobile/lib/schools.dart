@@ -7,16 +7,35 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 import 'models.dart';
 
+/// How a school wants the app and the site to look for its people, and which products it leaves out. Kept in `schools.home.look`;
+/// its colour is the school's main colour.
+class SchoolLook {
+  const SchoolLook({this.on = false, this.skin = '', this.corners = '', this.hide = const {}});
+  final bool on;
+  final String skin, corners;
+  /// Product ids: studio (Labs), academy (Learn), tutors, challenges (Compete), explore.
+  final Set<String> hide;
+  static const products = ['studio', 'academy', 'tutors', 'challenges', 'explore'];
+
+  factory SchoolLook.fromHome(Object? home) {
+    final l = home is Map && home['look'] is Map ? home['look'] as Map : const {};
+    return SchoolLook(on: l['on'] == true, skin: '${l['skin'] ?? ''}', corners: '${l['corners'] ?? ''}', hide: {for (final x in (l['hide'] is List ? l['hide'] as List : const [])) '$x'});
+  }
+  Map<String, dynamic> toJson() => {'on': on, 'skin': skin, 'corners': corners, 'hide': [...hide]};
+  SchoolLook copyWith({bool? on, String? skin, String? corners, Set<String>? hide}) => SchoolLook(on: on ?? this.on, skin: skin ?? this.skin, corners: corners ?? this.corners, hide: hide ?? this.hide);
+}
+
 class School {
   const School({required this.id, required this.slug, required this.name, this.nameAm = '', this.city = '', this.region = '', this.about = '', this.tagline = '',
       this.color = 0xFF3F51A0, this.phone = '', this.email = '', this.address = '', this.website = '', this.teacherRequests = true, this.demo = false,
-      this.logo = '', this.cover = '', this.hides = const {}, this.listed = true});
+      this.logo = '', this.cover = '', this.hides = const {}, this.listed = true, this.look = const SchoolLook()});
   final String id, slug, name, nameAm, city, region, about, tagline, phone, email, address, website;
   /// Pictures as they are kept in the row; read only for one school at a time, never for the list.
   final String logo, cover;
   /// The parts of its page this school has turned off: stats, news, clubs, join.
   final Set<String> hides;
   final bool listed;
+  final SchoolLook look;
   static const parts = ['stats', 'news', 'clubs', 'join'];
   static const maxLogo = 300000, maxCover = 600000;
   final int color;
@@ -28,7 +47,7 @@ class School {
     return School(id: s('id'), slug: s('slug'), name: s('name'), nameAm: s('name_am'), city: s('city'), region: s('region'), about: s('about'), tagline: s('tagline'),
         color: RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(c) ? 0xFF000000 | int.parse(c.substring(1), radix: 16) : 0xFF3F51A0,
         phone: s('phone'), email: s('email'), address: s('address'), website: s('website'), teacherRequests: r['teacher_requests'] != false, demo: r['is_demo'] == true,
-        logo: s('logo'), cover: s('cover'), listed: r['listed'] != false, hides: {for (final p in parts) if (r['home'] is Map && (r['home'] as Map)[p] == false) p});
+        logo: s('logo'), cover: s('cover'), listed: r['listed'] != false, look: SchoolLook.fromHome(r['home']), hides: {for (final p in parts) if (r['home'] is Map && (r['home'] as Map)[p] == false) p});
   }
 
   String get place => [city, region].where((x) => x.isNotEmpty).toSet().join(', ');
@@ -68,8 +87,20 @@ abstract class SchoolDirectory {
   Future<SchoolSite?> site(String slug, {bool pictures = true});
 }
 
+/// `schools.home` as it is saved: what this app shows and hides, with everything else the website keeps there left as it was.
+Map<String, dynamic> homeOf(Object? was, School s) {
+  Map<String, dynamic> map(Object? m) => m is Map ? m.cast<String, dynamic>() : const {};
+  return {...map(was), for (final p in School.parts) p: !s.hides.contains(p), 'look': {...map(map(was)['look']), ...s.look.toJson()}};
+}
+
 class LiveSchools implements SchoolDirectory {
   SupabaseClient get _c => Supabase.instance.client;
+
+  /// Only the colour and the look of one school; null when it cannot be read.
+  Future<School?> look(String id) async {
+    final row = await _c.from('schools').select('id,slug,name,color,home').eq('id', id).maybeSingle();
+    return row == null ? null : School.fromRow(row);
+  }
   static const _card = 'id,slug,name,name_am,city,region,about,tagline,color,is_demo';
 
   @override

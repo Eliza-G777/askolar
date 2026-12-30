@@ -4,7 +4,7 @@
 // widths are close to a phone's.
 import 'dart:io';
 
-import 'package:askolar_mobile/i18n.dart';
+import 'package:supademy_mobile/i18n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';

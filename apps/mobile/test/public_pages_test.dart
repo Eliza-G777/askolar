@@ -1,15 +1,15 @@
-import 'package:askolar_mobile/ai_studio.dart';
-import 'package:askolar_mobile/explore_data.dart';
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/public_pages.dart';
-import 'package:askolar_mobile/screens/ai_studio.dart';
-import 'package:askolar_mobile/screens/explore.dart';
-import 'package:askolar_mobile/screens/help.dart';
-import 'package:askolar_mobile/screens/public_pages.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/theme.dart';
-import 'package:askolar_mobile/words_pages.dart';
+import 'package:supademy_mobile/ai_studio.dart';
+import 'package:supademy_mobile/explore_data.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/public_pages.dart';
+import 'package:supademy_mobile/screens/ai_studio.dart';
+import 'package:supademy_mobile/screens/explore.dart';
+import 'package:supademy_mobile/screens/help.dart';
+import 'package:supademy_mobile/screens/public_pages.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/theme.dart';
+import 'package:supademy_mobile/words_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,7 +30,7 @@ void main() {
   setUp(() async { SharedPreferences.setMockInitialValues({}); final prefs = await SharedPreferences.getInstance(); state = AppState(DemoAuth(prefs), prefs); });
   Future<void> show(WidgetTester t, Widget page, {double scale = 1}) async {
     t.view.physicalSize = const Size(390, 1600); t.view.devicePixelRatio = 1; addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(theme: askolarTheme(Brightness.light), builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: w!), home: page));
+    await t.pumpWidget(MaterialApp(theme: supademyTheme(Brightness.light), builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: w!), home: page));
     await t.pumpAndSettle();
   }
   final opened = <String>[];

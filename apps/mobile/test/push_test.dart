@@ -2,11 +2,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:askolar_mobile/page_tools.dart';
-import 'package:askolar_mobile/push.dart';
-import 'package:askolar_mobile/remote_config.dart';
-import 'package:askolar_mobile/screens/alerts_card.dart';
-import 'package:askolar_mobile/state.dart';
+import 'package:supademy_mobile/page_tools.dart';
+import 'package:supademy_mobile/push.dart';
+import 'package:supademy_mobile/remote_config.dart';
+import 'package:supademy_mobile/screens/alerts_card.dart';
+import 'package:supademy_mobile/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ListView, MaterialApp, Scaffold;

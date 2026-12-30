@@ -35,7 +35,16 @@ class AppLink {
   String get hash => '#$route';
 }
 
-/// Reads any address the app is given (a notification link, a poster, a message, an `askolar://` link) and says where it goes.
+/// The addresses the site has or had: links on posters, in messages and in older notifications keep working.
+const siteHosts = {'supademy.com', 'www.supademy.com', 'supademy.netlify.app', 'askolar.netlify.app'};
+
+/// `dangila.supademy.com` belongs to a school; '' for every other address.
+String schoolOfHost(String host) {
+  final m = RegExp(r'^([a-z0-9][a-z0-9-]{1,40})\.supademy\.com$').firstMatch(host);
+  return m == null || m[1] == 'www' ? '' : m[1]!;
+}
+
+/// Reads any address the app is given (a notification link, a poster, a message, a `supademy://` link) and says where it goes.
 class RouteTable {
   RouteTable(this.entries, {String? siteUrl}) : _siteHost = siteUrl == null ? null : Uri.tryParse(siteUrl)?.host.toLowerCase();
 
@@ -64,7 +73,8 @@ class RouteTable {
 
 
   /// The route in [input] without any `#`, or null when it is not one of ours or is not safe.
-  /// Accepts `#route`, `/#route`, `route`, `https://<our site>/#route`, `askolar://route` and `askolar:///route`.
+  /// Accepts `#route`, `/#route`, `route`, `https://<our site>/#route`, `supademy://route` and `supademy:///route`
+  /// (`askolar:` too, from older messages), and the address of a school, which opens the school's page.
   /// Anything with another scheme or on another site is refused: such a link must never open inside the app.
   String? normalize(String input) {
     var s = input.trim();
@@ -72,9 +82,9 @@ class RouteTable {
     String route;
     if (s.startsWith('#')) {
       route = s.substring(1);
-    } else if (s.toLowerCase().startsWith('askolar:')) {
+    } else if (RegExp(r'^(?:supademy|askolar):', caseSensitive: false).hasMatch(s)) {
       // read as text: a web address lower-cases its first word, but a route such as verify-ABC keeps its capitals
-      route = s.substring('askolar:'.length).replaceFirst(RegExp(r'^/+'), '');
+      route = s.substring(s.indexOf(':') + 1).replaceFirst(RegExp(r'^/+'), '');
       if (route.startsWith('#')) route = route.substring(1);
     } else {
       final u = Uri.tryParse(s);
@@ -82,8 +92,10 @@ class RouteTable {
       if (u.hasScheme) {
         final scheme = u.scheme.toLowerCase();
         if (scheme == 'https' || scheme == 'http') {
-          if (_siteHost == null || u.host.toLowerCase() != _siteHost) return null;
+          final host = u.host.toLowerCase(), school = schoolOfHost(host);
+          if (_siteHost == null || (host != _siteHost && !siteHosts.contains(host) && school.isEmpty)) return null;
           route = u.fragment.isNotEmpty ? u.fragment : _cardRoute(u.pathSegments);
+          if (route.isEmpty && school.isNotEmpty) route = 's/$school';
         } else {
           return null;
         }

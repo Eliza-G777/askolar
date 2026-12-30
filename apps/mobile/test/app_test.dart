@@ -2,30 +2,30 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/main.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/routes.dart';
-import 'package:askolar_mobile/screens/explore.dart' show ExplorePage;
-import 'package:askolar_mobile/screens/schools.dart' show SchoolsPage;
-import 'package:askolar_mobile/screens/sign_up.dart' show SignUpPage;
-import 'package:askolar_mobile/share.dart';
-import 'package:askolar_mobile/screens/account.dart';
-import 'package:askolar_mobile/screens/school_office.dart';
-import 'package:askolar_mobile/screens/family.dart';
-import 'package:askolar_mobile/screens/family_school.dart';
-import 'package:askolar_mobile/screens/photos.dart';
-import 'package:askolar_mobile/screens/teacher.dart';
-import 'package:askolar_mobile/screens/schedule.dart';
-import 'package:askolar_mobile/screens/school_notices.dart';
-import 'package:askolar_mobile/screens/school_people.dart';
-import 'package:askolar_mobile/screens/tutor_courses.dart' show TutorCoursePage;
-import 'package:askolar_mobile/screens/tutors.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/main.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/routes.dart';
+import 'package:supademy_mobile/screens/explore.dart' show ExplorePage;
+import 'package:supademy_mobile/screens/schools.dart' show SchoolsPage;
+import 'package:supademy_mobile/screens/sign_up.dart' show SignUpPage;
+import 'package:supademy_mobile/share.dart';
+import 'package:supademy_mobile/screens/account.dart';
+import 'package:supademy_mobile/screens/school_office.dart';
+import 'package:supademy_mobile/screens/family.dart';
+import 'package:supademy_mobile/screens/family_school.dart';
+import 'package:supademy_mobile/screens/photos.dart';
+import 'package:supademy_mobile/screens/teacher.dart';
+import 'package:supademy_mobile/screens/schedule.dart';
+import 'package:supademy_mobile/screens/school_notices.dart';
+import 'package:supademy_mobile/screens/school_people.dart';
+import 'package:supademy_mobile/screens/tutor_courses.dart' show TutorCoursePage;
+import 'package:supademy_mobile/screens/tutors.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show AlertDialog, AppBar, Badge, BottomSheet, ChoiceChip, FilledButton, Icons, ListView, NavigationBar, Scrollable, Image, MaterialApp, Scaffold, SwitchListTile, TabBar, TextField, ThemeMode, Tooltip;
-import 'package:askolar_mobile/config.dart';
+import 'package:supademy_mobile/config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -351,9 +351,8 @@ void main() {
     final tools = FakeTools();
     final s = await makeState(user: liya)..tools = tools;
     await boot(t, s);
-    await t.tap(find.text('Learn').last);
+    await t.tap(find.text('Labs').last);
     await t.pumpAndSettle();
-    await topTab(t, 'Labs');
     await t.enterText(find.byType(TextField), 'dissection');
     await t.pumpAndSettle();
     await t.tap(find.textContaining('explore and dissect'));
@@ -367,9 +366,8 @@ void main() {
   testWidgets('when sending fails the person is told, and a visitor is not offered the button', (t) async {
     final s = await makeState(user: liya)..tools = FakeTools(failSend: true);
     await boot(t, s);
-    await t.tap(find.text('Learn').last);
+    await t.tap(find.text('Labs').last);
     await t.pumpAndSettle();
-    await topTab(t, 'Labs');
     await t.enterText(find.byType(TextField), 'dissection');
     await t.pumpAndSettle();
     await t.tap(find.textContaining('explore and dissect'));
@@ -418,7 +416,7 @@ void main() {
     await boot(t, await makeState());
     expect(find.text('Welcome to Supademy'), findsOneWidget);
     expect(find.text('Try a lab'), findsOneWidget);
-    expect(barLabels(t), ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in']);
+    expect(barLabels(t), ['Home', 'Learn', 'Labs', 'Tutors', 'Sign in']);
   });
 
   testWidgets('the Labs tab lists the simulations; a lab that is not in the app opens its website page', (t) async {
@@ -1064,7 +1062,7 @@ void main() {
   testWidgets('a lab challenge: the goal, three tries, the best one counts; and it says who one competes for', (t) async {
     final s = await makeState(user: liya);
     await boot(t, s);
-    await t.tap(find.text(s.t('barCompete')).last);
+    await t.tap(find.text(s.t('compete')).last);
     await t.pumpAndSettle();
     await tapVisible(t, find.text('Demo Physics Lab Round'));
     expect(find.byKey(const Key('comp-more')), findsOneWidget);
@@ -1096,7 +1094,7 @@ void main() {
     tall(t);
     final s = await makeState(user: liya);
     await boot(t, s);
-    await t.tap(find.text(s.t('barCompete')).last);
+    await t.tap(find.text(s.t('compete')).last);
     await t.pumpAndSettle();
     await tapVisible(t, find.text('Demo Build Day'));
     expect(find.text(s.t('compJudged')), findsOneWidget);
@@ -1646,8 +1644,8 @@ void main() {
 
   testWidgets('each kind of person sees their own five places, with Home first and Me last', (t) async {
     final cases = <String, (Profile?, List<String>)>{
-      'visitor': (null, ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in']),
-      'student': (liya, ['Home', 'Learn', 'Tutors', 'Compete', 'Me']),
+      'visitor': (null, ['Home', 'Learn', 'Labs', 'Tutors', 'Sign in']),
+      'student': (liya, ['Home', 'Learn', 'Labs', 'Tutors', 'Me']),
       'parent': (person('parent'), ['Home', 'Family', 'Tutors', 'School', 'Me']),
       'teacher': (person('teacher', school: 's1'), ['Home', 'Classes', 'Marking', 'School', 'Me']),
       'tutor': (person('tutor'), ['Home', 'Requests', 'Schedule', 'Messages', 'Me']),
@@ -1666,22 +1664,21 @@ void main() {
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
-    await t.tap(find.text('Compete').last);
+    await t.tap(find.text('Labs').last);
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
     // the top bar says where you are
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Compete')), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Labs')), findsOneWidget);
   });
 
-  testWidgets('Learn has Today, Classes, Exams, Labs and Books as top tabs', (t) async {
+  testWidgets('Learn has Today, Classes, Exams and Books as top tabs; Labs is a place of its own', (t) async {
     await boot(t, await makeState(user: liya));
     await t.tap(find.text('Learn').last);
     await t.pumpAndSettle();
-    for (final name in ['Today', 'Classes', 'Exams', 'Labs', 'Books']) {
+    for (final name in ['Today', 'Classes', 'Exams', 'Books']) {
       expect(find.descendant(of: find.byType(TabBar), matching: find.text(name)), findsOneWidget, reason: name);
     }
-    await topTab(t, 'Labs');
-    expect(find.text('Lab of the day'), findsOneWidget);
+    expect(find.descendant(of: find.byType(TabBar), matching: find.text('Labs')), findsNothing);
     await topTab(t, 'Books');
     expect(find.text('Textbooks'), findsWidgets);
     await topTab(t, 'Exams');
@@ -1975,14 +1972,14 @@ void main() {
 
   testWidgets('signing in swaps the visitor bar for the person\'s own, starting at Home', (t) async {
     await boot(t, await makeState());
-    expect(barLabels(t), ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in']);
+    expect(barLabels(t), ['Home', 'Learn', 'Labs', 'Tutors', 'Sign in']);
     await t.tap(find.text('Sign in').last);
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).at(0), 'demo.liya');
     await t.enterText(find.byType(TextField).at(1), 'demo1234');
     await t.tap(find.text('Log in').last);
     await t.pumpAndSettle();
-    expect(barLabels(t), ['Home', 'Learn', 'Tutors', 'Compete', 'Me']);
+    expect(barLabels(t), ['Home', 'Learn', 'Labs', 'Tutors', 'Me']);
     expect(find.text('Hello, Liya!'), findsOneWidget);
   });
 
@@ -2132,7 +2129,7 @@ void main() {
       final out = FakeSharer(), s = await makeState(user: liya)..tools = FakeTools()..sharer = out;
       await me(t, s);
       await onMe(t, 'download-data');
-      expect(out.texts.single.$1, 'askolar-demo.liya.json');
+      expect(out.texts.single.$1, 'supademy-demo.liya.json');
       expect(out.texts.single.$2, contains('demo.liya'));
       expect(out.texts.single.$3, isNotNull);   // where the sheet opens on an iPad
       expect(find.textContaining('site:'), findsNothing);
@@ -3109,7 +3106,7 @@ void main() {
 
     testWidgets('small phone, ${lang.name}: a competition, entering it and leaving again', (t) async {
       final s = await small(t);
-      await open(t, s, 'barCompete');
+      await open(t, s, 'compete');
       await down(t, find.text('Demo Supademy Schools Cup 2026'));
       // inside the sheet: in Amharic and Oromo the bar's "Sign in" is the same word as "Enter"
       await tapVisible(t, find.descendant(of: find.byType(BottomSheet), matching: find.text(s.t('compEnter'))));

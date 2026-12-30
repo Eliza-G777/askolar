@@ -1,11 +1,11 @@
-import 'package:askolar_mobile/class_play.dart';
-import 'package:askolar_mobile/classroom.dart';
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/screens/school_office.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/theme.dart';
+import 'package:supademy_mobile/class_play.dart';
+import 'package:supademy_mobile/classroom.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/screens/school_office.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,7 +35,7 @@ void main() {
     opened = []; reported = []; changes = 0;
     final d = ClassDoors(state: s, source: src, openLink: opened.add, report: (_, c, {String author = '', VoidCallback? onBlocked}) => reported.add('${c.id} $author'), changed: () => changes++);
     await t.pumpWidget(MaterialApp(
-        theme: askolarTheme(dark ? Brightness.dark : Brightness.light),
+        theme: supademyTheme(dark ? Brightness.dark : Brightness.light),
         builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(text)), child: child!),
         home: page?.call(d) ?? ClassPage(doors: d, id: 'c1')));
     await t.pumpAndSettle();

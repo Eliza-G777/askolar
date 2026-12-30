@@ -1,4 +1,4 @@
-package et.askolar.askolar_mobile
+package com.supademy.app
 
 import android.Manifest
 import android.app.NotificationChannel

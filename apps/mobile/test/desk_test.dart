@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:askolar_mobile/classroom.dart';
-import 'package:askolar_mobile/exam_desk.dart';
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/screens/exam_desk.dart';
-import 'package:askolar_mobile/screens/student_desk.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/site_calls.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/student_desk.dart';
-import 'package:askolar_mobile/theme.dart';
+import 'package:supademy_mobile/classroom.dart';
+import 'package:supademy_mobile/exam_desk.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/screens/exam_desk.dart';
+import 'package:supademy_mobile/screens/student_desk.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/site_calls.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/student_desk.dart';
+import 'package:supademy_mobile/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -37,7 +37,7 @@ void main() {
     t.view.physicalSize = Size(360, height);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(theme: askolarTheme(Brightness.light), builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: w!), home: page));
+    await t.pumpWidget(MaterialApp(theme: supademyTheme(Brightness.light), builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: w!), home: page));
     await t.pumpAndSettle();
   }
 

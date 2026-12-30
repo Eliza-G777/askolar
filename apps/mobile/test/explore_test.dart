@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:askolar_mobile/explore_data.dart';
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/offline.dart';
-import 'package:askolar_mobile/classroom.dart';
-import 'package:askolar_mobile/screens/account.dart';
-import 'package:askolar_mobile/screens/blocked.dart';
-import 'package:askolar_mobile/screens/explore.dart';
-import 'package:askolar_mobile/screens/photos.dart' show pickCover;
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
+import 'package:supademy_mobile/explore_data.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/offline.dart';
+import 'package:supademy_mobile/classroom.dart';
+import 'package:supademy_mobile/screens/account.dart';
+import 'package:supademy_mobile/screens/blocked.dart';
+import 'package:supademy_mobile/screens/explore.dart';
+import 'package:supademy_mobile/screens/photos.dart' show pickCover;
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

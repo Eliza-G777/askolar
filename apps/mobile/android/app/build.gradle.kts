@@ -14,7 +14,7 @@ val signing = Properties().apply {
 }
 
 android {
-    namespace = "et.askolar.askolar_mobile"
+    namespace = "com.supademy.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
 
     defaultConfig {
         // The app's name in Google Play. It can never change after the first upload.
-        applicationId = "et.askolar.askolar_mobile"
+        applicationId = "com.supademy.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

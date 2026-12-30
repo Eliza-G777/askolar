@@ -85,7 +85,8 @@ class _LabsTabState extends State<LabsTab> {
           final all = snap.data ?? const <Sim>[], lang = _s.lang.name;
           final mine = _s.labTime.all, done = all.where((x) => mine[x.id]?.completed ?? false).length;
           final q = _q.trim().toLowerCase();
-          final shown = [for (final x in all) if ((_subject.isEmpty || x.subject == _subject) && x.matches(q, lang)) x];
+          final shown = [for (final x in all) if ((_subject.isEmpty || (_subject == 'studio' ? x.studio > 0 : x.subject == _subject)) && x.matches(q, lang)) x];
+          final studios = [for (final x in shown) if (x.studio > 0) x]..sort((a, b) => a.studio.compareTo(b.studio));
           final browsing = q.isEmpty && _subject.isEmpty;
           final started = [for (final x in all) if (mine[x.id] != null && !mine[x.id]!.completed) x];
           final day = DateTime.now().difference(DateTime(2026)).inDays, star = all.where((x) => x.id == _showpieces[day % _showpieces.length]).firstOrNull;
@@ -122,6 +123,7 @@ class _LabsTabState extends State<LabsTab> {
               scrollDirection: Axis.horizontal,
               child: Row(children: [
                 Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(_s.t('labsAll')), selected: _subject.isEmpty, onSelected: (_) => setState(() => _subject = ''))),
+                Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(key: const Key('labs-studios'), avatar: Icon(Icons.handyman_outlined, size: 18, color: _subject == 'studio' ? onChosenChip(context) : null), label: Text(_s.t('labsStudios')), selected: _subject == 'studio', onSelected: (_) => setState(() => _subject = 'studio'))),
                 for (final k in subjectKeys)
                   Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(avatar: Icon(_subjectIcon[k], size: 18, color: _subject == k ? onChosenChip(context) : null), label: Text(_s.t('subj_$k')), selected: _subject == k, onSelected: (_) => setState(() => _subject = _subject == k ? '' : k))),
               ]),
@@ -137,12 +139,18 @@ class _LabsTabState extends State<LabsTab> {
             if (snap.connectionState == ConnectionState.done && shown.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(_s.t('noMatch'), textAlign: TextAlign.center))),
             if (browsing && started.isNotEmpty) ...[heading(_s.t('labsGoOn')), grid(started.take(across).toList())],
             if (browsing && star != null) ...[heading(_s.t('labsDay')), _StarCard(state: _s, sim: star, onTap: () => _open(star)), const SizedBox(height: 4)],
-            if (q.isNotEmpty) ...[const SizedBox(height: 14), grid(shown)] else
+            if (q.isNotEmpty) ...[const SizedBox(height: 14), grid(shown)] else ...[
+              if (studios.isNotEmpty) ...[
+                heading(_s.t('labsStudios'), count: '${studios.length}'),
+                Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_s.t('labsStudiosHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
+                grid(studios),
+              ],
               for (final k in subjectKeys)
-                if (shown.any((x) => x.subject == k)) ...[
-                  heading(_s.t('subj_$k'), count: '${shown.where((x) => x.subject == k).length}'),
-                  grid([for (final x in shown) if (x.subject == k) x]),
+                if (_subject != 'studio' && shown.any((x) => x.subject == k && x.studio == 0)) ...[
+                  heading(_s.t('subj_$k'), count: '${shown.where((x) => x.subject == k && x.studio == 0).length}'),
+                  grid([for (final x in shown) if (x.subject == k && x.studio == 0) x]),
                 ],
+            ],
             const SizedBox(height: 8),
             OutlinedButton.icon(onPressed: () => widget.openSite('#labs', _s.t('labsTitle')), icon: const Icon(Icons.open_in_new), label: Text(_s.t('labsAllSite'))),
           ]);

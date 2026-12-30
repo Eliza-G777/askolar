@@ -1,9 +1,9 @@
 // Tutors' own courses in the app: finding one, what each kind of person may do, and a student's or a child's place.
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/screens/course.dart' show CoursePage;
-import 'package:askolar_mobile/screens/shell.dart' show SitePage;
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/tutor_courses.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/screens/course.dart' show CoursePage;
+import 'package:supademy_mobile/screens/shell.dart' show SitePage;
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/tutor_courses.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

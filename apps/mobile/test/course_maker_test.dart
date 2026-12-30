@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/screens/teaching_courses.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/tutor_courses.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/screens/teaching_courses.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/tutor_courses.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

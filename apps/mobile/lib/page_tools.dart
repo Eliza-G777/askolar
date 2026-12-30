@@ -69,7 +69,7 @@ const pageHelperScript = '''
   URL.revokeObjectURL = function(u){ made.delete(u); return drop.call(URL, u); };
   var isFile = function(a){ return a && a.hasAttribute('download') && /^(blob|data):/.test(a.href); };
   var send = function(a){
-    var name = a.getAttribute('download') || 'askolar', url = a.href, b = made.get(url);
+    var name = a.getAttribute('download') || 'supademy', url = a.href, b = made.get(url);
     if (url.indexOf('data:') === 0) return tell({ kind: 'file', name: name, data: url });
     var read = function(x){ if (x.size > $maxPageFileBytes) return tell({ kind: 'fileFailed' });
       var f = new FileReader(); f.onload = function(){ tell({ kind: 'file', name: name, data: f.result }); }; f.onerror = function(){ tell({ kind: 'fileFailed' }); }; f.readAsDataURL(x); };
@@ -137,7 +137,7 @@ String safeFileName(String name) {
     final end = dot > 0 && n.length - dot <= 8 ? n.substring(dot) : '';
     n = n.substring(0, 80 - end.length) + end;
   }
-  return n.isEmpty ? 'askolar' : n;
+  return n.isEmpty ? 'supademy' : n;
 }
 
 /// The two things only the phone itself can do for us (android/app/src/main/kotlin/.../MainActivity.kt).

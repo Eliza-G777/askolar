@@ -1,10 +1,10 @@
 // Asking every matching tutor at once, being available now, and a course that is joined or bought at once.
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/screens/course_maker.dart';
-import 'package:askolar_mobile/screens/tutors.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/tutor_calls.dart';
-import 'package:askolar_mobile/tutor_courses.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/screens/course_maker.dart';
+import 'package:supademy_mobile/screens/tutors.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/tutor_calls.dart';
+import 'package:supademy_mobile/tutor_courses.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

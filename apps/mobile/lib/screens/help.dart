@@ -61,7 +61,7 @@ class TutoringStepsPage extends StatelessWidget {
         PageHero(icon: Icons.person_search_outlined, name: s.t('barTutors'), title: s.t('hwTitle'), text: s.t('hwText')),
         const SizedBox(height: 16),
         for (var i = 1; i <= 4; i++) Padding(padding: const EdgeInsets.only(bottom: 16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: kYellow, borderRadius: BorderRadius.circular(kRoundSmall)), child: Text('$i', style: tt.titleMedium?.copyWith(color: kInk))),
+          Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(kRoundSmall)), child: Text('$i', style: tt.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onPrimaryContainer))),
           const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(s.t('hw$i'), style: tt.titleMedium), const SizedBox(height: 2), Text(s.t('hw${i}t'), style: tt.bodyMedium)])),
         ])),

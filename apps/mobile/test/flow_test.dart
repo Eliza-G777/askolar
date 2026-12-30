@@ -1,6 +1,6 @@
 // The small things that make moving around feel right: a place-holder while a list loads, one clear way out when it
 // does not, and a tap on the current place that goes back to its top.
-import 'package:askolar_mobile/brand.dart';
+import 'package:supademy_mobile/brand.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, NavigationBar, Scaffold;

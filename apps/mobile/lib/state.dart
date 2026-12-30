@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,8 +14,10 @@ import 'models.dart';
 import 'offline.dart';
 import 'outbox.dart';
 import 'push.dart';
+import 'schools.dart';
 import 'services.dart';
 import 'share.dart';
+import 'theme.dart' show LookChoice;
 
 /// Language, theme and who is signed in. The first two are remembered on the phone.
 class AppState extends ChangeNotifier {
@@ -21,6 +25,9 @@ class AppState extends ChangeNotifier {
       : lang = Lang.values.firstWhere((l) => l.name == _prefs.getString('lang'), orElse: () => Lang.en),
         themeMode = ThemeMode.values.firstWhere((m) => m.name == _prefs.getString('theme'), orElse: () => ThemeMode.system),
         lowData = _prefs.getBool('lowdata') ?? false,
+        skin = _prefs.getString('look_skin') ?? '',
+        accent = _prefs.getInt('look_accent'),
+        corners = _prefs.getString('look_corners') ?? '',
         user = auth.current,
         saved = {...?_prefs.getStringList('saved')},
         linked = [for (final r in _prefs.getStringList('linked') ?? const <String>[]) ?LinkedAccount.tryParse(r)].take(maxLinked).toList() {
@@ -57,6 +64,11 @@ class AppState extends ChangeNotifier {
   ThemeMode themeMode;
   /// Photos wait for a tap, and website pages opened in the app save data too.
   bool lowData;
+  /// The person's own look, kept on this phone: '' and null mean "as my school, or Supademy, has it".
+  String skin, corners;
+  int? accent;
+  /// Reads the school's colour and look; a test puts its own here.
+  Future<School?> Function(String id) readSchool = AppConfig.live ? LiveSchools().look : (_) async => null;
   Profile? user;
   /// Ids of books the person bookmarked; kept on the phone so they are there offline.
   final Set<String> saved;
@@ -129,6 +141,71 @@ class AppState extends ChangeNotifier {
     themeMode = m;
     notifyListeners();
     await _prefs.setString('theme', m.name);
+  }
+
+  /// Changes only what is named; an [accent] of 0 takes the person's own colour away.
+  Future<void> setLook({String? skin, int? accent, String? corners}) async {
+    this.skin = skin ?? this.skin;
+    this.corners = corners ?? this.corners;
+    if (accent != null) this.accent = accent == 0 ? null : accent;
+    notifyListeners();
+    await _prefs.setString('look_skin', this.skin);
+    await _prefs.setString('look_corners', this.corners);
+    this.accent == null ? await _prefs.remove('look_accent') : await _prefs.setInt('look_accent', this.accent!);
+  }
+
+  Future<void> resetLook() async {
+    themeMode = ThemeMode.system;
+    await _prefs.remove('theme');
+    await setLook(skin: '', accent: 0, corners: '');
+  }
+
+  School? _school;
+  bool _schoolRead = false;
+
+  /// The school whose look counts for this person: their own, when it switched that on.
+  School? get _schoolNow {
+    final u = user;
+    if (u == null || u.schoolId.isEmpty) return null;
+    if (!_schoolRead) {
+      _schoolRead = true;
+      try {
+        final kept = _prefs.getString('look_school');
+        if (kept != null) _school = School.fromRow((jsonDecode(kept) as Map).cast<String, dynamic>());
+      } catch (_) {}   // unreadable: it is read from the server again
+    }
+    return _school?.id == u.schoolId ? _school : null;
+  }
+
+  SchoolLook? get schoolLook => _schoolNow?.look.on ?? false ? _schoolNow!.look : null;
+
+  /// The look in use, as on the website: the person's own choices over their school's, over Supademy's.
+  LookChoice get look {
+    final l = schoolLook, own = accent != null ? Color(accent!) : null;
+    return LookChoice(skin: skin.isNotEmpty ? skin : l?.skin ?? '', corners: corners.isNotEmpty ? corners : l?.corners ?? '', color: own ?? (skin.isEmpty && l != null ? Color(_schoolNow!.color) : null));
+  }
+
+  /// A product this person's school does not use: its tile is left out. Nothing is locked by it.
+  bool leaves(String product) => user?.role != 'admin' && (schoolLook?.hide.contains(product) ?? false);
+
+  /// The school's look has changed, or was read.
+  void useSchool(School s) {
+    if (user == null || s.id != user!.schoolId) return;
+    _school = s;
+    _schoolRead = true;
+    notifyListeners();
+    final colour = '#${(s.color & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    _prefs.setString('look_school', jsonEncode({'id': s.id, 'slug': s.slug, 'name': s.name, 'color': colour, 'home': {'look': s.look.toJson()}}));
+  }
+
+  /// Asks the server for the look of the person's school. Trouble is no trouble: the one kept on the phone stays.
+  Future<void> loadSchoolLook() async {
+    final id = user?.schoolId ?? '';
+    if (id.isEmpty) return;
+    try {
+      final s = await readSchool(id);
+      if (s != null) useSchool(s);
+    } catch (_) {}
   }
 
   Future<void> setLowData(bool on) async {

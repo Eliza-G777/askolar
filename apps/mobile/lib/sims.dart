@@ -3,12 +3,15 @@ import 'dart:math' as math;
 
 /// One simulation from the website's catalogue (a copy ships inside the app).
 class Sim {
-  const Sim({required this.id, required this.subject, required this.title, this.level = '', this.blurb = '', this.words = const {}});
+  const Sim({required this.id, required this.subject, required this.title, this.level = '', this.blurb = '', this.words = const {}, this.studio = 0});
   final String id, subject, title, level, blurb;
+
+  /// Its place among the project studios, from 1; 0 for a lab.
+  final int studio;
 
   /// The title and the description in the other languages: 'am' and 'om', each with 'title' and 'blurb'.
   final Map<String, Map<String, String>> words;
-  factory Sim.fromJson(Map<String, dynamic> j) => Sim(id: '${j['id']}', subject: '${j['subject'] ?? ''}', title: '${j['title'] ?? ''}', level: '${j['level'] ?? ''}', blurb: '${j['blurb'] ?? ''}', words: {
+  factory Sim.fromJson(Map<String, dynamic> j) => Sim(id: '${j['id']}', subject: '${j['subject'] ?? ''}', title: '${j['title'] ?? ''}', level: '${j['level'] ?? ''}', blurb: '${j['blurb'] ?? ''}', studio: (j['studio'] as num?)?.toInt() ?? 0, words: {
         for (final l in const ['am', 'om'])
           if (j[l] is Map) l: {for (final e in (j[l] as Map).entries) '${e.key}': '${e.value}'},
       });

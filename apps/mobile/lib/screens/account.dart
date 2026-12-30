@@ -44,7 +44,7 @@ class AccountTab extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
-                    decoration: BoxDecoration(gradient: washOf(Theme.of(context).brightness)),
+                    decoration: BoxDecoration(gradient: washOf(context)),
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const SupademyMark(size: 46),
@@ -149,7 +149,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
     setState(() => _making = true);
     try {
       final text = await s.tools.myData(who);
-      await s.sharer.shareText(text, name: 'askolar-${who.username}.json', type: 'application/json',
+      await s.sharer.shareText(text, name: 'supademy-${who.username}.json', type: 'application/json',
           origin: box is RenderBox && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : null);
     } catch (e) {
       if (mounted) toast(context, failText(s, e));
@@ -363,10 +363,10 @@ class _WhoPill extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) {
-    final b = Theme.of(context).brightness, cs = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: cs.surface, border: Border.all(color: edgeOf(b)), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: cs.surface, border: Border.all(color: edgeOf(context)), borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: cs.primary), const SizedBox(width: 6), Text(text, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w600))]),
     );
   }
@@ -403,7 +403,7 @@ class _ProfileHeader extends StatelessWidget {
     return HeroCard(
       padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
       child: Row(children: [
-        CircleAvatar(radius: 28, backgroundColor: kYellow, child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: kInk))),
+        CircleAvatar(radius: 28, backgroundColor: Theme.of(context).colorScheme.primary, child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onPrimary))),
         const SizedBox(width: 14),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19)),

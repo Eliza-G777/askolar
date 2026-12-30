@@ -251,7 +251,7 @@ class ActionFailure implements Exception {
   final String raw;
   /// The person's language, set by the app: a refusal the database is known to send is shown in it.
   static String language = 'en';
-  String get message => refusals[language]?[raw] ?? raw;
+  String get message => nameNow(refusals[language]?[raw] ?? raw);
   @override
   String toString() => message;
 }

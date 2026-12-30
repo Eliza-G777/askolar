@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/schools.dart';
-import 'package:askolar_mobile/screens/sign_up.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/sign_up.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/theme.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/schools.dart';
+import 'package:supademy_mobile/screens/sign_up.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/sign_up.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -111,7 +111,7 @@ void main() {
     web = [];
     done = 0;
     await t.pumpWidget(MaterialApp(
-        theme: askolarTheme(Brightness.light),
+        theme: supademyTheme(Brightness.light),
         home: Builder(builder: (c) => Scaffold(body: Center(child: TextButton(
             onPressed: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => SignUpPage(state: state, service: service, schools: DemoSchools(), kind: kind, openSite: (r, _) => web.add(r), onDone: () => done++))),
             child: const Text('start')))))));

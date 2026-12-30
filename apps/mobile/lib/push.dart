@@ -243,7 +243,7 @@ class FirebaseLine implements PushLine {
   @override
   Future<bool> start() async {
     await Firebase.initializeApp(options: FirebaseOptions(
-      apiKey: keys.apiKey, appId: keys.appId, messagingSenderId: keys.senderId, projectId: keys.projectId, iosBundleId: _ios ? 'et.askolar.askolarMobile' : null));
+      apiKey: keys.apiKey, appId: keys.appId, messagingSenderId: keys.senderId, projectId: keys.projectId, iosBundleId: _ios ? 'com.supademy.app' : null));
     if (!await _m.isSupported()) return false;
     // An iPhone shows an alert itself while the app is open; Android gives it to the app.
     if (_ios) await _m.setForegroundNotificationPresentationOptions(alert: true, badge: false, sound: true);

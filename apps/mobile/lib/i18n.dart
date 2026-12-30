@@ -1,4 +1,5 @@
 import 'words_calls.dart';
+import 'words_new.dart';
 import 'words_pay.dart';
 import 'words_desk.dart';
 import 'words_pages.dart';
@@ -113,7 +114,6 @@ const Map<String, Map<Lang, String>> _t = {
   'barHome': {Lang.en: 'Home', Lang.am: 'ቤት', Lang.om: 'Mana'},
   'barLearn': {Lang.en: 'Learn', Lang.am: 'ተማር', Lang.om: 'Baradhu'},
   'barTutors': {Lang.en: 'Tutors', Lang.am: 'አስጠኚ', Lang.om: 'Barsiisa'},
-  'barCompete': {Lang.en: 'Compete', Lang.am: 'ተወዳደር', Lang.om: 'Dorgomi'},
   'barLabs': {Lang.en: 'Labs', Lang.am: 'ሙከራ', Lang.om: 'Laabii'},
   'barSignIn': {Lang.en: 'Sign in', Lang.am: 'ግባ', Lang.om: 'Seeni'},
   'barMe': {Lang.en: 'Me', Lang.am: 'እኔ', Lang.om: 'Ana'},
@@ -1761,6 +1761,7 @@ const Map<String, Map<Lang, String>> _t = {
   'reDemo': {Lang.en: 'In the sample version there is no real video.', Lang.am: 'በናሙና ስሪቱ እውነተኛ ቪዲዮ የለም።', Lang.om: 'Fakkeenya kana keessatti viidiyoon dhugaa hin jiru.'},
   ...callWords,
   ...payWords,
+  ...newWords,
   ...deskWords,
   ...pageWords,
 };

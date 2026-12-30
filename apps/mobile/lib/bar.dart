@@ -6,7 +6,7 @@ import 'models.dart';
 enum BarKind {
   /// Everyone's home.
   home,
-  /// A student's Learn (Today, Classes, Exams, Labs, Books as top tabs).
+  /// A student's Learn (Today, Classes, Exams, Books as top tabs).
   learn,
   /// A parent's children.
   family,
@@ -30,15 +30,13 @@ enum BarKind {
   reports,
   /// A tutor's coming lectures.
   schedule,
-  /// The competitions list.
-  compete,
   /// Find a tutor, and a family's requests.
   tutors,
   /// A tutor's own requests from families.
   inbox,
   /// A tutor's conversations with families.
   chats,
-  /// The labs, for a visitor who has no Learn.
+  /// The labs.
   labs,
   /// Account and sign-in.
   account,
@@ -64,6 +62,8 @@ class BarItem {
 }
 
 const _home = BarItem('home', BarKind.home, Icons.home_outlined, Icons.home);
+const _learn = BarItem('learn', BarKind.learn, Icons.school_outlined, Icons.school);
+const _labs = BarItem('labs', BarKind.labs, Icons.science_outlined, Icons.science);
 const _me = BarItem('me', BarKind.account, Icons.person_outline, Icons.person);
 
 BarItem _site(String key, IconData i, IconData s, String route) => BarItem(key, BarKind.site, i, s, route: route);
@@ -84,24 +84,24 @@ BarRole barRoleOf(Profile? u) {
   };
 }
 
-/// The five places: Home is always first and Me always last. Notifications are a bell in the top bar, and Labs and Books live
-/// inside Learn. A place whose own screen is not built yet opens its page of the website.
+/// The five places: Home is always first and Me always last. Notifications are a bell in the top bar, and Books live inside Learn.
+/// Competitions are a tile on Home. A place whose own screen is not built yet opens its page of the website.
 List<BarItem> barFor(Profile? u) {
   switch (barRoleOf(u)) {
     case BarRole.visitor:
       return [
         _home,
+        _learn,
+        _labs,
         _tutors,
-        const BarItem('compete', BarKind.compete, Icons.emoji_events_outlined, Icons.emoji_events),
-        const BarItem('labs', BarKind.labs, Icons.science_outlined, Icons.science),
         const BarItem('signIn', BarKind.account, Icons.login, Icons.login),
       ];
     case BarRole.student:
       return [
         _home,
-        const BarItem('learn', BarKind.learn, Icons.school_outlined, Icons.school),
+        _learn,
+        _labs,
         _tutors,
-        const BarItem('compete', BarKind.compete, Icons.emoji_events_outlined, Icons.emoji_events),
         _me,
       ];
     case BarRole.parent:

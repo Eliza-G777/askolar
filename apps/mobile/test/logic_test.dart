@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:askolar_mobile/bar.dart';
-import 'package:askolar_mobile/handoff.dart';
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/remote_config.dart';
-import 'package:askolar_mobile/routes.dart';
-import 'package:askolar_mobile/screens/learn.dart' show learnViewNames;
-import 'package:askolar_mobile/sims.dart';
-import 'package:askolar_mobile/services.dart';
+import 'package:supademy_mobile/bar.dart';
+import 'package:supademy_mobile/handoff.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/remote_config.dart';
+import 'package:supademy_mobile/routes.dart';
+import 'package:supademy_mobile/screens/learn.dart' show learnViewNames;
+import 'package:supademy_mobile/sims.dart';
+import 'package:supademy_mobile/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -168,8 +168,8 @@ void barTests() {
   group('the role-based bar', () {
     List<String> keys(Profile? u) => [for (final b in barFor(u)) b.key];
     test('each kind of person gets five places, Home first and Me last', () {
-      expect(keys(null), ['home', 'tutors', 'compete', 'labs', 'signIn']);
-      expect(keys(who('student')), ['home', 'learn', 'tutors', 'compete', 'me']);
+      expect(keys(null), ['home', 'learn', 'labs', 'tutors', 'signIn']);
+      expect(keys(who('student')), ['home', 'learn', 'labs', 'tutors', 'me']);
       expect(keys(who('parent')), ['home', 'family', 'tutors', 'school', 'me']);
       expect(keys(who('teacher', school: 's1')), ['home', 'classes', 'marking', 'school', 'me']);
       expect(keys(who('tutor')), ['home', 'requests', 'schedule', 'messages', 'me']);
@@ -178,7 +178,7 @@ void barTests() {
     });
     test('a teacher with no school, a pending account and an educator still get a bar', () {
       expect(keys(who('educator')), ['home', 'classes', 'marking', 'school', 'me']);
-      expect(keys(who('pending')), ['home', 'learn', 'tutors', 'compete', 'me']);
+      expect(keys(who('pending')), ['home', 'learn', 'labs', 'tutors', 'me']);
       expect(barFor(who('teacher')).last.kind, BarKind.account);
       expect(barFor(who('teacher'))[3].route, '#schools');
       expect(barFor(who('teacher', school: 's1'))[3].route, '#my/school');
@@ -218,7 +218,7 @@ void barTests() {
           }
         }
       }
-      expect(seen.length, 17);
+      expect(seen.length, 16);
     });
     test('the same place is never listed twice in one bar, and the signature tells bars apart', () {
       for (final u in [null, who('student'), who('parent'), who('teacher'), who('tutor'), who('teacher', admin: true)]) {
@@ -248,7 +248,7 @@ void routeTests() {
     });
 
     test('names only screens and views that the app has', () {
-      const apps = {'course-edit', 'read', 'public-profile', 'project', 'lab-report', 'person-stories', 'story-form', 'ai-studio', 'help', 'tutoring-steps', 'exam-edit', 'exam-results', 'students', 'student', 'portfolio', 'earnings', 'class-room', 'gradebook', 'certificate-check', 'join-class', 'tutor-chats', 'sign-up', 'my-school', 'explore', 'club', 'story', 'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'course', 'certificates', 'schools', 'school-site', 'teaching-courses', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
+      const apps = {'look', 'sponsor', 'course-edit', 'read', 'public-profile', 'project', 'lab-report', 'person-stories', 'story-form', 'ai-studio', 'help', 'tutoring-steps', 'exam-edit', 'exam-results', 'students', 'student', 'portfolio', 'earnings', 'class-room', 'gradebook', 'certificate-check', 'join-class', 'tutor-chats', 'sign-up', 'my-school', 'explore', 'club', 'story', 'home', 'labs', 'learn', 'books', 'account', 'compete', 'competition', 'notifications', 'tutors', 'tutor', 'tutor-courses', 'tutor-course', 'course-places', 'course', 'certificates', 'schools', 'school-site', 'teaching-courses', 'tutor-requests', 'tutor-inbox', 'family-school', 'marking', 'school-notices', 'school-people', 'school-reports'};
       expect((raw['native'] as List).toSet(), apps);
       for (final e in t.entries) { if (e.app != null) expect(apps, contains(e.app), reason: e.page); }
       expect((raw['views'] as List).cast<String>(), learnViewNames);
@@ -262,7 +262,7 @@ void routeTests() {
     });
 
     test('reads every way of writing the same address', () {
-      for (final a in ['#competition/cup-2026-r1', '/#competition/cup-2026-r1', 'competition/cup-2026-r1', '$_site/#competition/cup-2026-r1', 'https://AskoLar.netlify.app/#competition/cup-2026-r1', 'askolar://competition/cup-2026-r1', 'askolar:///competition/cup-2026-r1']) {
+      for (final a in ['#competition/cup-2026-r1', '/#competition/cup-2026-r1', 'competition/cup-2026-r1', '$_site/#competition/cup-2026-r1', 'https://SupaDemy.netlify.app/#competition/cup-2026-r1', 'askolar://competition/cup-2026-r1', 'askolar:///competition/cup-2026-r1']) {
         final l = t.resolve(a);
         expect(l?.route, 'competition/cup-2026-r1', reason: a);
         expect(l?.app, 'competition', reason: a);
@@ -270,6 +270,7 @@ void routeTests() {
       }
       expect(t.resolve('$_site/')?.app, 'home');
       expect(t.resolve('#')?.route, 'home');
+      expect(t.resolve('supademy://home')?.app, 'home');
       expect(t.resolve('askolar://home')?.app, 'home');
       expect(t.resolve('askolar://verify-ABC')?.route, 'verify-ABC');   // capitals survive
       expect(t.resolve('ASKOLAR://#help')?.route, 'help');

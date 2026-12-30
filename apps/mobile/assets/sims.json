@@ -35,6 +35,7 @@
   "title": "The human body: explore and dissect",
   "level": "Grade 9–12",
   "blurb": "A living body in 3D. Turn it, switch on its systems, make it run and give it a meal. Then start the dissection: take the scalpel, lift the organs out, and zoom from an organ to its cells and molecules.",
+  "studio": 5,
   "am": {
    "title": "የሰው አካል፦ መርምርና ክፈት",
    "blurb": "ሕያው አካል በ3D። አዙረው፣ ሥርዓቶቹን አብራ፣ እንዲሮጥ አድርገው፣ ምግብ ስጠው። ከዚያ ምርመራውን ጀምር፦ ስካልፔሉን ያዝ፣ አካላቱን አውጣ፣ ከአካል ወደ ህዋሶቹና ሞለኪውሎቹ አጉላ።"
@@ -95,6 +96,7 @@
   "title": "Investigation studio: design an experiment and analyse it",
   "level": "Grade 10–12",
   "blurb": "Work the way a biologist does. Choose a living system, pick the one thing you will change and what you will hold still, decide how many levels and how many repeats, then run it. The studio gives you raw data with the variation life really has, means with error bars, a line of best fit and a t-test that says whether a difference is real. Save the design and download the data for your project.",
+  "studio": 4,
   "am": {
    "title": "የምርምር ስቱዲዮ፦ ሙከራ ንደፍና ውጤቱን ተንትን",
    "blurb": "እንደ ባዮሎጂስት ሥራ። ሕያው ሥርዓት ምረጥ፣ የምትለውጠውን አንድ ነገርና ሳይለወጥ የምታቆየውን ለይ፣ ስንት ደረጃና ስንት ድግግሞሽ እንደሚኖር ወስን፣ ከዚያ ሙከራውን አስኪድ። ስቱዲዮው እውነተኛ ሕይወት ያለውን ልዩነት የያዘ ጥሬ መረጃ፣ አማካዮችን ከስህተት መስመሮች ጋር፣ የተስማሚ መስመርና ልዩነቱ እውነተኛ መሆኑን የሚናገር t-test ይሰጥሃል። ንድፉን አስቀምጥ፣ መረጃውንም ለፕሮጀክትህ አውርድ።"
@@ -185,6 +187,7 @@
   "title": "Synthesis studio: plan a route and work out the amounts",
   "level": "Grade 10–12",
   "blurb": "Build chains and rings, alkenes, alkynes, alcohols and acids; get the IUPAC name, formula and mass. Then work like a chemist: follow a reaction to its product, build a synthesis route step by step, and work out the amounts — moles, the limiting reagent, the yield you could get and the atom economy. Save the route as a project and download the lab plan.",
+  "studio": 3,
   "am": {
    "title": "የውህደት ስቱዲዮ፦ የአሠራር መንገድ አቅድና መጠኑን አስላ",
    "blurb": "ሰንሰለቶችንና ቀለበቶችን፣ አልኪኖችን፣ አልካይኖችን፣ አልኮሎችንና አሲዶችን ሥራ፤ የIUPAC ስሙን፣ ቀመሩንና ክብደቱን አግኝ። ከዚያ እንደ ኬሚስት ሥራ፦ አጸግብሮቱን እስከ ውጤቱ ተከተል፣ የአሠራር መንገዱን ደረጃ በደረጃ ገንባ፣ መጠኖቹንም አስላ፦ ሞል፣ ገዳቢው አጸግባሪ፣ ሊገኝ የሚችለው ምርትና የአቶም ቁጠባ። መንገዱን እንደ ፕሮጀክት አስቀምጥና የላብ ዕቅዱን አውርድ።"
@@ -350,6 +353,7 @@
   "title": "Calculus solver and gradient descent",
   "level": "Grade 11–12",
   "blurb": "Type any function and get its derivative step by step, the integral area, and a gradient-descent run on a 3D-style contour map.",
+  "studio": 6,
   "am": {
    "title": "የካልኩለስ ፈቺና ግራዲየንት ዲሰንት",
    "blurb": "ማንኛውንም ፈንክሽን ጻፍ፤ ደሪቫቲቩን ደረጃ በደረጃ፣ የኢንተግራሉን ስፋትና የግራዲየንት ዲሰንት ጉዞን በካርታ ላይ አግኝ።"
@@ -380,6 +384,7 @@
   "title": "Engineering design studio: design a part in 3D",
   "level": "Grade 9–12",
   "blurb": "Design a real part: boxes, cylinders, sketches you extrude and profiles you turn on a wheel; cut holes; repeat a feature in a line or round a circle; mirror it. Get its mass, centre of mass, a bill of materials and a strength check, then an engineering drawing and an STL file to print.",
+  "studio": 2,
   "am": {
    "title": "የምህንድስና ንድፍ ስቱዲዮ፦ ክፍልን በ3D ንደፍ",
    "blurb": "እውነተኛ ክፍል ንደፍ፦ ሳጥን፣ ሲሊንደር፣ ወደ ላይ የሚሳብ ንድፍና በዘንግ ዙሪያ የሚዞር ቅርጽ፤ ቀዳዳ ቁረጥ፤ አንዱን ቅርጽ በመስመር ወይም በክብ ድገም፤ በመስታወት ገልብጥ። ክብደቱን፣ የክብደት ማዕከሉን፣ የቁሳቁስ ዝርዝሩንና የጥንካሬ ምርመራውን አግኝ፤ ከዚያ የምህንድስና ንድፍና ለማተም የSTL ፋይል አውጣ።"
@@ -410,6 +415,7 @@
   "title": "Electronics bench: design and test a circuit",
   "level": "Grade 9–12",
   "blurb": "Design and test a real circuit: batteries and a signal generator, resistors and a potentiometer, capacitors, coils, diodes, LEDs, transistors, switches and meters. Wire them on the grid, watch every current and voltage, put a probe on the oscilloscope and export the netlist. Save it as a project.",
+  "studio": 1,
   "am": {
    "title": "የኤሌክትሮኒክስ ጠረጴዛ፦ ሰርኪውት ንደፍና ሞክር",
    "blurb": "እውነተኛ ሰርኪውት ንደፍና ሞክር፦ ባትሪና የሲግናል ማመንጫ፣ ሬዚስተርና ፖቴንሽዮሜትር፣ ካፓሲተር፣ ጥቅል ሽቦ፣ ዳዮድ፣ LED፣ ትራንዚስተር፣ ማብሪያና መለኪያ። በሰሌዳው ላይ በሽቦ አገናኛቸው፣ እያንዳንዱን ኩረንትና ቮልቴጅ ተመልከት፣ ኦሲሎስኮፑን አገናኝ፣ የሰርኪውቱን ዝርዝር (netlist) አውርድ። እንደ ፕሮጀክት አስቀምጠው።"

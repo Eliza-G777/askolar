@@ -6,11 +6,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:askolar_mobile/config.dart';
-import 'package:askolar_mobile/course_desk.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/offline.dart';
-import 'package:askolar_mobile/services.dart';
+import 'package:supademy_mobile/config.dart';
+import 'package:supademy_mobile/course_desk.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/offline.dart';
+import 'package:supademy_mobile/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';

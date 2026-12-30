@@ -156,4 +156,32 @@ out.append(HOUSE.replace('&', pre))
 import json
 (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'skins.js').write_text('/* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */\nSTEM.SKINS = ' + json.dumps(
   {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k != 'askolar' else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n', encoding='utf-8', newline='\n')
+# the same looks for the phone app
+def dart(c): return '0xFF' + c[1:].upper()
+def q(s): return "'" + s.replace("'", "\\'") + "'"
+rows = []
+for k, s in SKINS.items():
+    tone = lambda i: 'Tone(' + ', '.join(f'{n}: Color({dart(s[key][i])})' for n, key in [('page', 'bg'), ('ink', 'ink'), ('quiet', 'mut'), ('soft', 'surface'), ('card', 'panel'), ('line', 'line'), ('brand', 'brand'), ('brandInk', 'brandink')]) + ')'
+    rows.append(f"  Look({q(k)}, {q(s['name'])}, {q(s['blurb'])},\n      day: {tone(0)},\n      night: {tone(1)},\n      spark: Color({dart(s['yel'])}), onSpark: Color({dart(s['onyel'])}), warn: Color({dart(s['red'])})),")
+(ROOT / 'apps' / 'mobile' / 'lib' / 'looks.dart').write_text("""/// Made by tools/build_skins.py: do not edit by hand. The looks a person or a school can choose, the same as on the website.
+library;
+
+import 'package:material_ui/material_ui.dart' show Color;
+
+/// The colours of a look by day or by night.
+class Tone {
+  const Tone({required this.page, required this.ink, required this.quiet, required this.soft, required this.card, required this.line, required this.brand, required this.brandInk});
+  final Color page, ink, quiet, soft, card, line, brand, brandInk;
+}
+
+class Look {
+  const Look(this.id, this.name, this.line, {required this.day, required this.night, required this.spark, required this.onSpark, required this.warn});
+  final String id, name, line;
+  final Tone day, night;
+  final Color spark, onSpark, warn;
+}
+
+/// The first one is the look of Supademy itself.
+const looks = <Look>[
+""" + '\n'.join(rows) + '\n];\n', encoding='utf-8', newline='\n')
 print('skins:', ', '.join(ORDER))

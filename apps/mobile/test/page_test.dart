@@ -3,12 +3,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/page_tools.dart';
-import 'package:askolar_mobile/screens/books.dart';
-import 'package:askolar_mobile/screens/shell.dart' show SiteBack;
-import 'package:askolar_mobile/screens/site_tab.dart';
-import 'package:askolar_mobile/services.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/page_tools.dart';
+import 'package:supademy_mobile/screens/books.dart';
+import 'package:supademy_mobile/screens/shell.dart' show SiteBack;
+import 'package:supademy_mobile/screens/site_tab.dart';
+import 'package:supademy_mobile/services.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -160,7 +160,7 @@ void main() {
   test('a file name never leaves its folder', () {
     expect(safeFileName('../../etc/passwd'), 'passwd');
     expect(safeFileName(r'C:\Windows\x.csv'), 'x.csv');
-    expect(safeFileName('..'), 'askolar');
+    expect(safeFileName('..'), 'supademy');
     expect(safeFileName('.hidden'), 'hidden');
     expect(safeFileName('ውጤት 9A.csv'), 'ውጤት 9A.csv');
     expect(safeFileName('a:b|c?.png'), 'abc.png');

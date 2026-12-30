@@ -268,10 +268,14 @@ class LiveOffice implements SchoolOffice {
   Future<void> changeMember(String userId, String action) => _try(() async => await _c.rpc('set_school_member', params: {'p_user': userId, 'p_action': action}));
 
   @override
-  Future<void> saveLook(School s) => _changed(() => _c.from('schools').update({
+  Future<void> saveLook(School s) async {
+    // the page has settings that only the website knows: they are read first and kept
+    final now = await _try(() => _c.from('schools').select('home').eq('id', s.id).maybeSingle());
+    return _changed(() => _c.from('schools').update({
         'color': '#${(s.color & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}', 'logo': s.logo, 'cover': s.cover, 'listed': s.listed,
-        'home': {for (final p in School.parts) p: !s.hides.contains(p)},
+        'home': homeOf(now?['home'], s),
       }).eq('id', s.id).select('id'));
+  }
   @override
   Future<void> saveDetails(School s) => _changed(() => _c.from('schools').update({
         'name': s.name.trim(), 'name_am': s.nameAm.trim(), 'tagline': s.tagline.trim(), 'about': s.about.trim(), 'city': s.city.trim(), 'region': s.region.trim(),
@@ -420,7 +424,7 @@ class DemoOffice implements SchoolOffice {
   }
 
   static School _copy(School s, {bool? ask}) => School(id: s.id, slug: s.slug, name: s.name, nameAm: s.nameAm, city: s.city, region: s.region, about: s.about, tagline: s.tagline, color: s.color,
-      phone: s.phone, email: s.email, address: s.address, website: s.website, teacherRequests: ask ?? s.teacherRequests, demo: s.demo, logo: s.logo, cover: s.cover, hides: s.hides, listed: s.listed);
+      phone: s.phone, email: s.email, address: s.address, website: s.website, teacherRequests: ask ?? s.teacherRequests, demo: s.demo, logo: s.logo, cover: s.cover, hides: s.hides, listed: s.listed, look: s.look);
   @override
   Future<void> saveDetails(School s) async => _school = _copy(s);
   @override

@@ -1,7 +1,7 @@
 """Copies the book list, the simulation catalogue and the route table the website uses into the mobile app, so all three work with no internet.
     python3 tools/build_mobile_assets.py
 Source of truth: tools/library/books.json (edit that, then run this and tools/build_library.py)."""
-import json, pathlib, sys
+import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from site_words import words
@@ -18,6 +18,11 @@ body = text[text.index('push(...') + len('push(...'): text.rindex(']);') + 1]
 sims = json.loads(body)
 keep = ('id', 'subject', 'title', 'level', 'blurb')
 out = [{k: x.get(k, '') for k in keep} for x in sims]
+# the project studios, in the website's order (STEM.STUDIOS)
+conf = (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'config.js').read_text(encoding='utf-8')
+studios = re.findall(r"\{ id: '([a-z-]+)'", conf[conf.index('STEM.STUDIOS = ['):conf.index('];', conf.index('STEM.STUDIOS = ['))])
+for x in out:
+    if x['id'] in studios: x['studio'] = studios.index(x['id']) + 1
 # their titles and descriptions in the other two languages, from the website's own lists
 for lang in ('am', 'om'):
     said = words(lang)

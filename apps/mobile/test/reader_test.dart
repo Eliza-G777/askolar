@@ -4,18 +4,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:askolar_mobile/book_pack.dart';
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/screens/books.dart';
-import 'package:askolar_mobile/screens/reader_page.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
+import 'package:supademy_mobile/book_pack.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/screens/books.dart';
+import 'package:supademy_mobile/screens/reader_page.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:askolar_mobile/theme.dart';
+import 'package:supademy_mobile/theme.dart';
 import 'package:material_ui/material_ui.dart' show Colors, Icons, MaterialApp, Scaffold;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart' show JavaScriptMessage;
@@ -257,7 +257,7 @@ void main() {
     final links = <String>[];
     Future<void> library(WidgetTester t, {Future<Book?> Function(BookShelf)? pick}) async {
       links.clear();
-      await t.pumpWidget(MaterialApp(theme: askolarTheme(Brightness.light), home: Scaffold(body: BooksTab(state: s, source: ListBooks([linked, book('two', url: 'https://x.et/')]), open: (_) async => true, read: (r, _) => links.add(r), openLink: (l, [_ = '']) => links.add(l), pick: pick ?? (_) async => null))));
+      await t.pumpWidget(MaterialApp(theme: supademyTheme(Brightness.light), home: Scaffold(body: BooksTab(state: s, source: ListBooks([linked, book('two', url: 'https://x.et/')]), open: (_) async => true, read: (r, _) => links.add(r), openLink: (l, [_ = '']) => links.add(l), pick: pick ?? (_) async => null))));
       await t.pumpAndSettle();
     }
 

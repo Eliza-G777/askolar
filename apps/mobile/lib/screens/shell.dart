@@ -7,6 +7,7 @@ import '../bar.dart';
 import '../brand.dart';
 import '../classroom.dart' show classroom;
 import '../config.dart';
+import '../fund.dart';
 import '../earnings.dart';
 import '../exam_desk.dart';
 import '../explore_data.dart';
@@ -36,7 +37,9 @@ import '../models.dart' show Book;
 import '../levels.dart';
 import '../schools.dart';
 import 'levels.dart';
+import 'looks.dart';
 import 'schools.dart';
+import 'sponsor.dart';
 import 'teaching_courses.dart';
 import 'earnings.dart';
 import 'exam_desk.dart';
@@ -96,7 +99,7 @@ class Shell extends StatefulWidget {
   /// The shared route table: it says where a link opens. Without it every link shows the website page.
   final RouteTable? routes;
 
-  /// Links that reach the app from outside (an `askolar://` link, a tap on a notification): ones that arrive while it runs, and the one that started it.
+  /// Links that reach the app from outside (a `supademy://` link, a tap on a notification): ones that arrive while it runs, and the one that started it.
   final Stream<Uri>? linkStream;
   final Future<Uri?> Function()? initialLink;
   @override
@@ -150,6 +153,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) widget.state.outbox.flush(); });
     _loadBadges();
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _readLook(); });
     _links = widget.linkStream?.listen((u) => _openLink(u.toString()), onError: (_) {});
     // A tapped alert opens its page; one that comes while the app is open is shown here when the phone does not show it itself.
     _alerts = widget.state.alerts;
@@ -162,6 +166,16 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         if (u != null && mounted) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _openLink(u.toString()); });
       }).catchError((_) {});
     }
+  }
+
+  String? _lookFor;
+
+  /// The look of the person's school is read once for each person.
+  void _readLook() {
+    final id = widget.state.user?.id;
+    if (id == _lookFor) return;
+    _lookFor = id;
+    widget.state.loadSchoolLook();
   }
 
   PhoneAlerts? _alerts;
@@ -207,6 +221,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   void _onState() {
     if (!mounted) return;
     widget.state.outbox.flush();   // signing in sends what that account left unsent
+    _readLook();
     final next = barFor(widget.state.user);
     if (barSignature(next) != barSignature(_items)) {
       setState(() {
@@ -281,11 +296,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     final s = widget.state;
     switch (key) {
       case 'labs':
+        _pushPage(s.t('labs'), _labsTab);
       case 'books':
         // Inside Learn, for a student.
         final l = _indexOf('learn');
         if (l >= 0) { _go(l); _learnRequests.value = ViewRequest(key); return; }
-        _pushPage(s.t(key), key == 'labs' ? _labsTab : _booksTab);
+        _pushPage(s.t('books'), _booksTab);
       case 'learn':
         _pushPage(s.t('learn'), _learnTab());
       default:
@@ -302,7 +318,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   Widget get _booksTab => BooksTab(state: widget.state, source: widget.books, read: _openPage, openLink: _openLink);
   Widget _learnTab() => LearnTab(
         state: widget.state, live: _liveWork, demo: _demoWork, onLogin: () => _goKey('account'), requests: _learnRequests,
-        labsTab: _labsTab, booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees(),
+        booksTab: _booksTab, onWaiting: (n) => _badge('learn', n), openSite: _openPage, loadSims: widget.loadSims, fees: _fees(),
         openClass: (id) => _openLink('#class-$id'), ownPlace: _ownPlace);
 
   /// A tutor's courses, a school admin's or a teacher's school, a parent's family.
@@ -315,10 +331,13 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
 
   late final NoticeSource _live = widget.liveNotices ?? LiveNotices(), _demo = widget.demoNotices ?? DemoNotices();
 
+  void _push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  void _openSponsor() => _push(SponsorPage(state: widget.state, desk: fundDesk(), openCompetition: (id) => _openCompete(id: id)));
+
   void _openCompete({String? id, String? tab}) {
     HapticFeedback.selectionClick();
     final src = competeSourceFor(_liveCompete, _demoCompete);
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage, initialId: id, initialTab: tab)));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CompetePage(state: widget.state, source: src, openSite: _openPage, onSponsor: _openSponsor, initialId: id, initialTab: tab)));
   }
 
   /// A page opened over the Tutors place (from a link or a notification), then the place reads the requests again.
@@ -665,6 +684,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
         if (widget.state.user == null) { toRoot(); _goKey('account'); return; }
         if (!aiRoles.contains(widget.state.user!.role)) return _openPage(l.hash, title.isEmpty ? widget.state.t('aiTitle') : title);
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AiStudioPage(state: widget.state, desk: aiDesk(() => widget.state.t('aiDemo')))));
+      case 'look': _push(LookPage(state: widget.state));
+      case 'sponsor': _openSponsor();
       case 'help': Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HelpPage(state: widget.state, openLink: _openLink)));
       case 'tutoring-steps': Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TutoringStepsPage(state: widget.state, onFind: () => _openLink('#tutors'))));
       default: _openPage(l.hash, title.isEmpty ? l.route : title);
@@ -714,8 +735,6 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case BarKind.board:
         if (!_visited.contains(i)) return const SizedBox.shrink();   // read when first opened
         return NoticesTab(state: s, live: _liveBoard, demo: _demoBoard, openLink: _openLink);
-      case BarKind.compete:
-        return CompetePage(state: s, source: competeSourceFor(_liveCompete, _demoCompete), openSite: _openPage, embedded: true);
       case BarKind.tutors:
         // Read only when first opened: the list is a call to the server, and many visits never look for a tutor.
         if (!_visited.contains(i)) return const SizedBox.shrink();

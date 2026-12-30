@@ -1,4 +1,4 @@
-import 'package:askolar_mobile/services.dart';
+import 'package:supademy_mobile/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../i18n.dart';
 import '../state.dart';
+import 'looks.dart';
 
 /// Language and theme in one place. The top bar opens them as a sheet from the bottom, and Me shows the same two controls.
-Future<void> showPreferences(BuildContext context, AppState state) => showModalBottomSheet<void>(
-      context: context,
+Future<void> showPreferences(BuildContext page, AppState state) => showModalBottomSheet<void>(
+      context: page,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (sheet) => ListenableBuilder(
@@ -24,6 +25,14 @@ Future<void> showPreferences(BuildContext context, AppState state) => showModalB
                 const SizedBox(height: 8),
                 ThemeChoice(state: state),
                 const SizedBox(height: 8),
+                ListTile(
+                  key: const Key('open-look'),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  leading: const Icon(Icons.palette_outlined),
+                  title: Text(state.t('lkTitle')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () { Navigator.of(sheet).pop(); Navigator.of(page).push(MaterialPageRoute<void>(builder: (_) => LookPage(state: state))); },
+                ),
                 DataSaver(state: state),
               ]),
             ),

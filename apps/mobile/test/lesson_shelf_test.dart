@@ -1,9 +1,9 @@
-import 'package:askolar_mobile/lesson_shelf.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/offline.dart';
-import 'package:askolar_mobile/screens/course.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
+import 'package:supademy_mobile/lesson_shelf.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/offline.dart';
+import 'package:supademy_mobile/screens/course.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';

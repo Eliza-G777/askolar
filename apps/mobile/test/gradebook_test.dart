@@ -1,12 +1,12 @@
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/levels.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/school_office.dart';
-import 'package:askolar_mobile/screens/levels.dart';
-import 'package:askolar_mobile/screens/school_office.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/theme.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/levels.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/school_office.dart';
+import 'package:supademy_mobile/screens/levels.dart';
+import 'package:supademy_mobile/screens/school_office.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,7 +32,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance(), s = AppState(DemoAuth(prefs), prefs)..user = _teacher;
     await s.setLang(lang);
     await t.pumpWidget(MaterialApp(
-        theme: askolarTheme(dark ? Brightness.dark : Brightness.light),
+        theme: supademyTheme(dark ? Brightness.dark : Brightness.light),
         home: Builder(builder: (context) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(text)), child: page(s)))));
     await t.pumpAndSettle();
     return s;

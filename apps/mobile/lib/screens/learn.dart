@@ -54,7 +54,7 @@ class ViewRequest {
 
 /// The native Learn tab: a student's classes, what is waiting to be done, and marks. Everything is read with the person's own login.
 class LearnTab extends StatefulWidget {
-  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.labsTab, this.booksTab, this.onWaiting, this.openSite, this.fees, this.loadSims, this.openClass, this.ownPlace});
+  const LearnTab({super.key, required this.state, required this.live, required this.demo, this.now, this.onLogin, this.requests, this.booksTab, this.onWaiting, this.openSite, this.fees, this.loadSims, this.openClass, this.ownPlace});
   /// Opens one of my classes.
   final void Function(String id)? openClass;
   /// Where a person who is not a student does their own work.
@@ -68,8 +68,8 @@ class LearnTab extends StatefulWidget {
   final VoidCallback? onLogin;
   final ValueListenable<ViewRequest?>? requests;
 
-  /// The Labs and Books screens that sit inside Learn as its last two top tabs.
-  final Widget? labsTab, booksTab;
+  /// The Books screen, Learn's last top tab.
+  final Widget? booksTab;
 
   /// Told how many pieces of work are waiting, so the bottom bar can show a badge on Learn.
   final ValueChanged<int>? onWaiting;
@@ -83,8 +83,8 @@ class LearnTab extends StatefulWidget {
   State<LearnTab> createState() => _LearnTabState();
 }
 
-/// The five top tabs of Learn.
-enum LearnTop { today, classes, exams, labs, books }
+/// The top tabs of Learn.
+enum LearnTop { today, classes, exams, books }
 
 const _todayViews = [_View.todo, _View.marked, _View.lectures, _View.calendar];
 const _classViews = [_View.classes, _View.courses, _View.attendance, _View.reports];
@@ -131,7 +131,6 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
     if (r.joinCode case final code?) { _joinDialog(code); return; }
     if (r.course case final c?) { _openCourse(c); return; }
     if (r.courseId != null) { _openLinked(r); return; }
-    if (r.view == 'labs') { _tc.index = LearnTop.labs.index; return; }
     if (r.view == 'books') { _tc.index = LearnTop.books.index; return; }
     for (final v in _View.values) {
       if (v.name == r.view) { setState(() => _setView(v)); _tc.index = _topOf(v).index; return; }
@@ -261,13 +260,13 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
                 return _content(context, snap.data!, cs, tt, g, cur);
               },
             );
-        // Five short names that always fit side by side; joining a class is a button on the Classes tab, and every list pulls down to reload.
+        // Four short names that always fit side by side; joining a class is a button on the Classes tab, and every list pulls down to reload.
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TabBar(
             controller: _tc,
             onTap: (_) => HapticFeedback.selectionClick(),
             labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-            tabs: [for (final t in LearnTop.values) Tab(text: s.t(switch (t) { LearnTop.today => 'learnToday', LearnTop.classes => 'classes', LearnTop.exams => 'exams', LearnTop.labs => 'barLabs', LearnTop.books => 'books' }))],
+            tabs: [for (final t in LearnTop.values) Tab(text: s.t(switch (t) { LearnTop.today => 'learnToday', LearnTop.classes => 'classes', LearnTop.exams => 'exams', LearnTop.books => 'books' }))],
           ),
           if (_isDemo && !AppConfig.live)
             AnimatedBuilder(
@@ -288,7 +287,6 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
                 group(_todayViews, _vToday),
                 group(_classViews, _vClasses),
                 group(_examViews, _View.exams),
-                widget.labsTab ?? const SizedBox.shrink(),
                 widget.booksTab ?? const SizedBox.shrink(),
               ]),
             ),

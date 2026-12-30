@@ -1,10 +1,10 @@
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/screens/course.dart';
-import 'package:askolar_mobile/screens/course_edit.dart';
-import 'package:askolar_mobile/screens/school_courses.dart';
-import 'package:askolar_mobile/screens/teaching_courses.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/routes.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/screens/course.dart';
+import 'package:supademy_mobile/screens/course_edit.dart';
+import 'package:supademy_mobile/screens/school_courses.dart';
+import 'package:supademy_mobile/screens/teaching_courses.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/routes.dart';
 import 'package:flutter/widgets.dart' show Key, Size;
 import 'package:flutter_test/flutter_test.dart';
 

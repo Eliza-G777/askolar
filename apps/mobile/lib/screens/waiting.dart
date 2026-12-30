@@ -7,7 +7,7 @@ import '../services.dart';
 import '../state.dart';
 
 /// A refusal in words: ours are keys, the database's rules already speak plainly.
-String refusalText(AppState s, String why) => switch (why) { 'locked' => s.t('answerLocked'), 'notOpen' => s.t('notOpen'), _ => refusals[s.lang.name]?[why] ?? why };
+String refusalText(AppState s, String why) => switch (why) { 'locked' => s.t('answerLocked'), 'notOpen' => s.t('notOpen'), _ => nameNow(refusals[s.lang.name]?[why] ?? why) };
 
 /// "25/12/2026 14:05", the same in every language.
 String savedAtText(DateTime t) {

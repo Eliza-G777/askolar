@@ -35,7 +35,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- askolar://... links (a notification, a message). The app reads them itself with the app_links plugin, so Flutter's own link handling is off.
+            <!-- supademy://... links, and askolar://... from older messages (a notification, a message). The app reads them itself with the app_links plugin, so Flutter's own link handling is off.
                  The second filter is for shared links (a competition, a tutor, a course, a school, a certificate). Android opens them in the app only when the
                  website names this app's signing key (docs/app-links.md); until then they open in the browser. The home address "/" is left to the
                  browser on purpose: signing in with Google comes back to it. -->
@@ -44,6 +44,7 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="supademy"/>
                 <data android:scheme="askolar"/>
             </intent-filter>
             <intent-filter android:autoVerify="true">

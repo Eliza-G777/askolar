@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../brand.dart';
-import '../theme.dart';
 import '../models.dart';
 import '../state.dart';
 
@@ -31,9 +29,6 @@ IconData kindIcon(String kind) => switch (kind) {
       'club' => Icons.groups_outlined,
       _ => Icons.search,
     };
-
-/// One calm blue for every kind: the icon says what it is.
-Color kindColor(String kind) => kBlue;
 
 enum _Phase { idle, short, loading, error, done }
 
@@ -200,7 +195,7 @@ class _SearchPageState extends State<SearchPage> {
       itemCount: _hits.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (_, i) {
-        final h = _hits[i], c = atNight(Theme.of(context).brightness, kindColor(h.kind));
+        final h = _hits[i], c = Theme.of(context).colorScheme.primary;
         return Card(
           margin: EdgeInsets.zero,
           child: InkWell(

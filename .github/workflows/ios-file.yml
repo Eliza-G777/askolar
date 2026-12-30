@@ -1,10 +1,10 @@
 # Makes two iPhone files (.ipa) to try the app without the App Store. They are NOT signed: a tool such as Sideloadly signs one with your own
 # Apple ID while it installs it (docs/mobile-release.md, "Try it on your own iPhone"). For testers and the App Store use "Mobile release".
-# Runs on the branch ios-file, or by hand: Actions, "iPhone file", Run workflow.
+# Runs on the branch mobile-apps, or by hand: Actions, "iPhone file", Run workflow.
 name: iPhone file
 on:
   push:
-    branches: [ios-file]
+    branches: [mobile-apps]
   workflow_dispatch:
 
 permissions:

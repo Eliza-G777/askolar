@@ -3,7 +3,7 @@
 The app is one project for Android and iPhone (`apps/mobile/`). GitHub builds it, signs it and, for the iPhone, sends it to Apple. You do not need a
 Mac. What it needs from you is accounts and keys, because only their owner can make them. Do the parts in any order; each works without the others.
 
-Names you will be asked for: Android package `et.askolar.askolar_mobile`, iPhone bundle ID `et.askolar.askolarMobile`. **They can never change after the
+Names you will be asked for: Android package `com.supademy.app`, iPhone bundle ID `com.supademy.app`. **They can never change after the
 first upload**, so tell me before that if you want others.
 
 GitHub secrets go in: the repository on GitHub, **Settings, Secrets and variables, Actions, New repository secret**. Never put a key in a file of the

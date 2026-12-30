@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../brand.dart';
 import '../theme.dart';
 import '../config.dart';
+import '../fund.dart';
 import '../models.dart';
 import '../services.dart';
 import '../share.dart';
@@ -11,6 +12,7 @@ import '../state.dart';
 import 'comp_entry.dart';
 import 'comp_quiz.dart';
 import 'parts.dart' show askFirst;
+import 'sponsor.dart' show FundBox;
 
 /// Which source applies: the person's own when connected, labelled samples when not.
 CompeteSource competeSourceFor(CompeteSource live, CompeteSource demo) => AppConfig.live ? live : demo;
@@ -25,7 +27,7 @@ String _day(DateTime? d) {
 
 /// Competitions in the app: browse, join alone or with a team, for oneself, a school or a club; take the quiz, send in the lab result or the project; and see my prizes.
 class CompetePage extends StatefulWidget {
-  const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now, this.initialId, this.initialTab, this.embedded = false});
+  const CompetePage({super.key, required this.state, required this.source, required this.openSite, this.now, this.initialId, this.initialTab, this.onSponsor});
   final AppState state;
   final CompeteSource source;
   final void Function(String route, String title) openSite;
@@ -34,8 +36,8 @@ class CompetePage extends StatefulWidget {
   /// A link can open the page straight on one competition, or on the Coming soon or Results tab.
   final String? initialId, initialTab;
 
-  /// As a place in the bottom bar the page has no bar of its own (the app's top bar is above it) and the team-code button sits beside the chips.
-  final bool embedded;
+  /// Opens the page for sponsors; null hides its doors.
+  final VoidCallback? onSponsor;
   @override
   State<CompetePage> createState() => _CompetePageState();
 }
@@ -235,6 +237,8 @@ class _CompetePageState extends State<CompetePage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      // a strip of the list stays in sight, to tap beside a long sheet
+      constraints: BoxConstraints(maxWidth: 640, maxHeight: MediaQuery.sizeOf(context).height * .92),
       builder: (sctx) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -261,7 +265,6 @@ class _CompetePageState extends State<CompetePage> {
                 label: Text(_s.t('shareLabel')),
               ),
             )),
-            CompMore(state: _s, source: widget.source, comp: c),
             const SizedBox(height: 16),
             if (c.joined) Chip(avatar: const Icon(Icons.check_circle, size: 18), label: Text(_s.t(c.mine == 'joined' ? 'compJoined' : 'quizHandedIn'))),
             if (c.kind == 'quiz' && c.mine == 'joined' && ph == CompPhase.open) Padding(
@@ -298,6 +301,10 @@ class _CompetePageState extends State<CompetePage> {
                 label: Text(_s.t('compBoard')),
               )),
             ),
+            // the details and the sponsors come after what a student came for
+            CompMore(state: _s, source: widget.source, comp: c),
+            FundBox(state: _s, desk: fundDesk(), competition: c.id, title: c.title, organizer: c.organizer, onSponsor: widget.onSponsor == null ? null : () { if (sctx.mounted) Navigator.pop(sctx); widget.onSponsor!(); }),
+            const SizedBox(height: 8),
             // running a competition (its questions, judges, rounds and results) is big-screen work
             if (c.organizer) SizedBox(width: double.infinity, child: OutlinedButton.icon(
               key: const Key('comp-run'),
@@ -368,17 +375,15 @@ class _CompetePageState extends State<CompetePage> {
       body = [for (final c in shown) _CompCard(state: _s, comp: c, phase: c.phase(_now), now: _now, onTap: () => _detail(c))];
     }
     void ask() => _ask(title: _s.t('compJoinTeam'), label: _s.t('compTeamCode'), button: _s.t('join'), go: widget.source.joinTeam, done: _s.t('compEntered'));
-    final joinTeam = widget.embedded
-        ? OutlinedButton.icon(key: const Key('join-team'), onPressed: ask, icon: const Icon(Icons.group_add_outlined, size: 20), label: Text(_s.t('compJoinTeam')))
-        : IconButton(tooltip: _s.t('compJoinTeam'), icon: const Icon(Icons.group_add_outlined), onPressed: ask);
+    final joinTeam = IconButton(key: const Key('join-team'), tooltip: _s.t('compJoinTeam'), icon: const Icon(Icons.group_add_outlined), onPressed: ask);
     return Scaffold(
-      appBar: widget.embedded ? null : AppBar(title: Text(_s.t('compete')), actions: [joinTeam]),
+      appBar: AppBar(title: Text(_s.t('compete')), actions: [joinTeam]),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
           PageHero(
             icon: Icons.emoji_events_outlined, name: widget.source.isDemo ? '${_s.t('compete')} · ${_s.t('sample')}' : _s.t('compete'), title: _s.t('phCompete'), text: _s.t('phCompeteText'),
-            actions: [if (widget.embedded) joinTeam],
+            actions: [if (widget.onSponsor != null) OutlinedButton.icon(key: const Key('open-sponsor'), onPressed: widget.onSponsor, icon: const Icon(Icons.volunteer_activism_outlined, size: 20), label: Text(_s.t('spTitle')))],
             figures: _loading || _failed ? const [] : [(count(CompPhase.open), _s.t('phOpenNow')), (_all.fold(0, (t, c) => t + c.entrants), _s.t('phEntries')), (subjects.length, _s.t('phSubjects'))],
           ),
           const SizedBox(height: 14),

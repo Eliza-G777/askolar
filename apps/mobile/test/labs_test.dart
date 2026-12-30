@@ -2,15 +2,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/lab_pack.dart';
-import 'package:askolar_mobile/models.dart';
-import 'package:askolar_mobile/screens/lab_page.dart';
-import 'package:askolar_mobile/screens/labs.dart';
-import 'package:askolar_mobile/screens/sims_native.dart' show LabGuide;
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/sims.dart';
-import 'package:askolar_mobile/state.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/lab_pack.dart';
+import 'package:supademy_mobile/models.dart';
+import 'package:supademy_mobile/screens/lab_page.dart';
+import 'package:supademy_mobile/screens/labs.dart';
+import 'package:supademy_mobile/screens/sims_native.dart' show LabGuide;
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/sims.dart';
+import 'package:supademy_mobile/state.dart';
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

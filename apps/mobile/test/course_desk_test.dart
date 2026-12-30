@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:askolar_mobile/course_desk.dart';
-import 'package:askolar_mobile/i18n.dart';
-import 'package:askolar_mobile/screens/course_edit.dart';
-import 'package:askolar_mobile/screens/school_courses.dart';
-import 'package:askolar_mobile/screens/teaching_courses.dart';
-import 'package:askolar_mobile/services.dart';
-import 'package:askolar_mobile/state.dart';
-import 'package:askolar_mobile/tutor_courses.dart';
+import 'package:supademy_mobile/course_desk.dart';
+import 'package:supademy_mobile/i18n.dart';
+import 'package:supademy_mobile/screens/course_edit.dart';
+import 'package:supademy_mobile/screens/school_courses.dart';
+import 'package:supademy_mobile/screens/teaching_courses.dart';
+import 'package:supademy_mobile/services.dart';
+import 'package:supademy_mobile/state.dart';
+import 'package:supademy_mobile/tutor_courses.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
