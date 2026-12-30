@@ -26,6 +26,10 @@ let html = readFileSync(file, 'utf8');
 const config = /<script[^>]*src="assets\/js\/config\.js[^"]*"[^>]*><\/script>/;
 if (!config.test(html)) throw new Error('config.js script tag not found in index.html');
 html = html.replace(config, m => m + '\n<script src="assets/js/supabase-sdk.js"></script>\n<script src="assets/js/native.js"></script>');
+// The footer's links to the pages with an address of their own (/labs/, /help/ ...) are for the web: the app packages none of them and has its own screens.
+const pages = /<nav class="fpages"[\s\S]*?<\/nav>/;
+if (!pages.test(html)) throw new Error('the footer links (nav.fpages) were not found in index.html');
+html = html.replace(pages, '');
 if (!/<\/head>/.test(html)) throw new Error('</head> not found in index.html');
 html = html.replace('</head>', '<link rel="stylesheet" href="assets/css/native.css">\n</head>');   // last, so it wins over the site's styles
 writeFileSync(file, html);
