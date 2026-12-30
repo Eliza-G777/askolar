@@ -147,6 +147,7 @@ STEM.refreshTabBadges = async (force = false) => {
   paintBadges();
 };
 STEM.renderTabbar = () => {
+  document.querySelectorAll('.phdock b').forEach(b => { b.textContent = STEM.tabText(b.dataset.en = b.dataset.en || b.textContent); });   // the same short words in the phone on the home page
   const u = STEM.state.user, items = STEM.tabSet(u);
   let bar = $('#tabbar');
   if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Quick menu'); document.body.appendChild(bar); }
