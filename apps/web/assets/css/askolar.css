@@ -36,11 +36,11 @@ p,li{text-wrap:pretty}
 .muted,.mut,small{letter-spacing:.005em}
 :lang(am) h1,:lang(am) h2,:lang(am) h3,html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{font-family:var(--font);letter-spacing:0}
 .dash h3,.panel h3,.card h3,.ppcard b{font-family:var(--font);font-weight:650}
-/* the name beside the mark: the plain letters of the site, set close. The mark's two colours follow the look. */
+/* the name beside the mark: the plain letters of the site, set close. The mark has the colour of the name. */
 .brand b,.bname b{font-family:var(--font);letter-spacing:-.035em;font-weight:700}
-:root{--lm1:var(--brand);--lm2:var(--brand-ink);--tint:var(--brand)}:root:is([data-skin=askolar],:not([data-skin])){--tint:var(--ac);--lm1:#2f5bff;--lm2:#101a3a}:root:is([data-skin=askolar],:not([data-skin]))[data-theme=dark]{--lm1:#fff;--lm2:#a3b5ff}
-@supports(color:light-dark(#000,#fff)){:root:is([data-skin=askolar],:not([data-skin])):root{--lm1:light-dark(#2f5bff,#fff);--lm2:light-dark(#101a3a,#a3b5ff)}}
-.fbrand{--lmf:#fff}
+:root{--tint:var(--brand)}:root:is([data-skin=askolar],:not([data-skin])){--tint:var(--ac)}
+header.top .brand,.blogo{--lm:var(--ink)}
+.fbrand{--lm:#fff}
 header.top .brand .bname b{color:var(--ink)}.fbrand .brand .bname b{color:#fff}
 /* the top bar's woven edge (looks without one keep a plain line) */
 header.top{border-bottom:1px solid var(--line)}

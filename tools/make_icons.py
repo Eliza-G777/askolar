@@ -12,12 +12,9 @@ APP = ROOT / 'apps' / 'mobile'
 CAP = ROOT / 'apps' / 'capacitor'
 RES = APP / 'android' / 'app' / 'src' / 'main' / 'res'
 SVG = (ROOT / 'apps' / 'web' / 'assets' / 'icons' / 'logo.svg').read_text(encoding='utf-8')
-START, END = re.findall(r'stop-color="(#\w+)"', SVG)
-STOP = re.findall(r'offset="([\d.]+)"', SVG)[1]      # how far down the corner-to-corner line the second colour is reached
+COLOR, = re.findall(r'<rect[^>]*fill="(#\w+)"', SVG)
 MARK, = re.findall(r'<path d="([^"]+)"', SVG)
 INNER = SVG[SVG.index('<path'):SVG.index('</svg>')]
-MIDDLE = '#%02X%02X%02X' % tuple(round(int(START[i:i + 2], 16) + (int(END[i:i + 2], 16) - int(START[i:i + 2], 16)) * min(1, .5 / float(STOP))) for i in (1, 3, 5))
-GRAD = SVG[SVG.index('<defs>'):SVG.index('</defs>') + 7]
 
 
 def draw(kind):
@@ -28,8 +25,8 @@ def draw(kind):
     inner = '' if kind == 'back' else f'<g transform="translate({move} {move}) scale({fit})">{INNER}</g>'
     if kind == 'rounded':
         return SVG
-    square = '' if kind == 'mark' else '<rect width="40" height="40" fill="url(#ag)"/>'
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">{GRAD}{square}{inner}</svg>'
+    square = '' if kind == 'mark' else f'<rect width="40" height="40" fill="{COLOR}"/>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">{square}{inner}</svg>'
 
 
 def vectors():
@@ -46,12 +43,9 @@ def vectors():
         'ic_mark': icon('The Supademy mark (apps/web/assets/icons/logo.svg) inside the part of an adaptive icon every phone shows.', 108, 1.95, 15, 15),
         'ic_mark_plain': icon('The mark in one colour, for phones that tint icons to match the wallpaper.', 108, 1.95, 15, 15),
         'ic_notify': icon('The small picture beside an alert. Android shows only its shape, in white.', 24, .8, -4, -4),
-        'ic_mark_back': f'{head}<shape {ns} android:shape="rectangle">\n    <gradient android:angle="315" android:startColor="{START.upper()}" android:centerColor="{MIDDLE}" android:endColor="{END.upper()}"/>\n</shape>\n',
-        'launch_logo': (f'{head}<vector {ns} xmlns:aapt="http://schemas.android.com/aapt" android:width="96dp" android:height="96dp" android:viewportWidth="40" android:viewportHeight="40">\n'
-                        '    <path android:pathData="M10,0h20a10,10 0 0 1 10,10v20a10,10 0 0 1 -10,10h-20a10,10 0 0 1 -10,-10v-20a10,10 0 0 1 10,-10z">\n        <aapt:attr name="android:fillColor">\n'
-                        f'            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="40" android:endY="40">\n'
-                        f'                <item android:offset="0" android:color="{START.upper()}"/>\n                <item android:offset="{STOP}" android:color="{END.upper()}"/>\n            </gradient>\n'
-                        '        </aapt:attr>\n    </path>\n' + path(' ' * 4) + '</vector>\n'),
+        'ic_mark_back': f'{head}<shape {ns} android:shape="rectangle">\n    <solid android:color="{COLOR.upper()}"/>\n</shape>\n',
+        'launch_logo': (f'{head}<vector {ns} android:width="96dp" android:height="96dp" android:viewportWidth="40" android:viewportHeight="40">\n'
+                        f'    <path android:pathData="M10,0h20a10,10 0 0 1 10,10v20a10,10 0 0 1 -10,10h-20a10,10 0 0 1 -10,-10v-20a10,10 0 0 1 10,-10z" android:fillColor="{COLOR.upper()}"/>\n' + path(' ' * 4) + '</vector>\n'),
     }
     for name, text in out.items():
         (RES / 'drawable' / f'{name}.xml').write_text(text, encoding='utf-8', newline='\n')

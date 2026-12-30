@@ -62,11 +62,11 @@ class LookShape extends ThemeExtension<LookShape> {
 
 /// The one pale wash behind headings, main cards and icon tiles, and the line around them.
 LinearGradient washOf(BuildContext context) {
-  final cs = Theme.of(context).colorScheme;
-  return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [for (final a in const [.13, .04]) Color.lerp(cs.surfaceContainerLow, cs.primary, a)!]);
+  final cs = Theme.of(context).colorScheme, tint = LookShape.of(context).accent ?? cs.primary;
+  return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [for (final a in const [.13, .04]) Color.lerp(cs.surfaceContainerLow, tint, a)!]);
 }
 
-Color edgeOf(BuildContext context) => Color.lerp(Theme.of(context).colorScheme.surfaceContainerLow, Theme.of(context).colorScheme.primary, .22)!;
+Color edgeOf(BuildContext context) => Color.lerp(Theme.of(context).colorScheme.surfaceContainerLow, LookShape.of(context).accent ?? Theme.of(context).colorScheme.primary, .22)!;
 
 /// The product colours of the icon tiles (the website uses the same).
 const kLabs = Color(0xFF0B7A75), kLearn = Color(0xFF35558A), kTutors = Color(0xFF0F7A3E), kCompete = Color(0xFFD0342C),

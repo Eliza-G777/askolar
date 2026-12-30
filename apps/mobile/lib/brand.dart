@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// The Supademy mark, the same drawing as the website's: a hexagon whose two folded ribbons make an S, from blue to midnight.
+/// The Supademy mark, the same drawing as the website's: a hexagon whose two folded ribbons make an S. It has the colour of the name beside it.
 class SupademyMark extends StatelessWidget {
   const SupademyMark({super.key, this.size = 40});
   final double size;
   @override
-  Widget build(BuildContext context) => Semantics(label: 'Supademy', child: CustomPaint(size: Size.square(size), painter: _MarkPainter(Theme.of(context))));
+  Widget build(BuildContext context) => Semantics(label: 'Supademy', child: CustomPaint(size: Size.square(size), painter: _MarkPainter(Theme.of(context).colorScheme.onSurface)));
 }
 
 /// The name beside the mark, in the app's plain bold letters, set close.
@@ -21,13 +21,8 @@ class SupademyName extends StatelessWidget {
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter(ThemeData theme)
-      : colors = theme.colorScheme.primary == const Color(0xFF101A3A)
-            ? const [Color(0xFF2F5BFF), Color(0xFF101A3A)]
-            : theme.colorScheme.primary == const Color(0xFFA3B5FF)
-                ? const [Colors.white, Color(0xFFA3B5FF)]
-                : [theme.colorScheme.primary, theme.colorScheme.primary];
-  final List<Color> colors;
+  const _MarkPainter(this.color);
+  final Color color;
 
   /// One ribbon around the middle of the mark; the other is the same one turned half a circle.
   static final _ribbon = Path()
@@ -60,11 +55,11 @@ class _MarkPainter extends CustomPainter {
     canvas
       ..translate(size.width / 2, size.height / 2)
       ..scale(size.width / 139);
-    canvas.drawPath(_mark, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors, stops: const [0, .9]).createShader(const Rect.fromLTWH(-69, -69, 138, 138)));
+    canvas.drawPath(_mark, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_MarkPainter oldDelegate) => oldDelegate.colors != colors;
+  bool shouldRepaint(_MarkPainter oldDelegate) => oldDelegate.color != color;
 }
 
 /// An icon on a rounded square, like the apps on a phone's home screen: the look's colour, a little lighter at the top.

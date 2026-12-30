@@ -258,16 +258,16 @@ article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--
 @media(prefers-reduced-motion:reduce){.lfloat{animation:none}}
 /* ---------- The home page ---------- */
 /* a phone with one lab for each of physics, maths and biology: it turns by itself, a tap on a name keeps that lab, a tap on the picture opens it; no script */
-/* drawn as an iPhone: 19.5 to 9, a metal edge, side buttons, the camera island, a status line and the line at the foot */
+/* drawn as an iPhone: 19.5 to 9, a metal edge, side buttons, the camera island and the line at the foot; its notices float beside it */
 .device{position:relative;z-index:1;width:min(284px,78%);aspect-ratio:9/19.3;margin:0 auto;border-radius:52px;padding:10px;background:#05070f;box-shadow:0 0 0 2px #2c3350,0 0 0 4px #8d95ad,0 0 0 5px #3a415c,var(--sh3)}
 .device::before,.device::after{content:"";position:absolute;z-index:-1;width:4px;border-radius:2px;background:#6f7791}
 .device::before{left:-8px;top:17%;height:26px;box-shadow:0 48px #6f7791,0 66px #6f7791,0 108px #6f7791,0 126px #6f7791}.device::after{right:-8px;top:25%;height:78px}
 .dscreen{position:relative;height:100%;box-sizing:border-box;border-radius:42px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
-.phbar{display:flex;justify-content:space-between;align-items:center;padding:13px 22px 0 30px;font-size:13.5px;font-weight:700}.phbar svg{width:52px;height:14px}
+.phbar{height:36px;flex:none}
 .phbar::before{content:"";position:absolute;left:50%;top:10px;width:84px;height:24px;margin-left:-42px;border-radius:14px;background:#05070f}
 .dscreen svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .psr{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.phhead{padding:16px 18px 8px}.phhead b{font-size:26px;letter-spacing:-.03em;line-height:1.15}
+.phhead{padding:10px 18px 8px}.phhead b{font-size:26px;letter-spacing:-.03em;line-height:1.15}
 .phlab{flex:1;min-height:0;display:grid;margin:10px 12px;border-radius:20px;background:var(--panel);overflow:hidden}
 .phsl{grid-area:1/1;position:relative;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);min-height:0;color:inherit;text-decoration:none}
 .phsl,.phsub i{opacity:0;visibility:hidden;animation:lab 15s infinite;animation-delay:calc(var(--i) * 5s)}
@@ -305,8 +305,8 @@ article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--
 .who a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:4px 20px;align-items:center;min-height:60px;padding:12px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.who a:hover{background:var(--surface)}
 .who b{font-size:18px}.who span{color:var(--mut)}
 @media(max-width:700px){.who a{grid-template-columns:minmax(0,1fr) auto}.who span{grid-row:2;grid-column:1/-1;font-size:14.5px}.who em{font-size:14px}}
-@media(max-width:900px){.s1 .phrow{display:none}}.lhero.home .lfloat{pointer-events:none}.lhero.home .lfloat.a{bottom:92px}.lhero.home .lfloat.b{top:-54px}.lhero.home .lfloat.c{bottom:132px;right:-8px}
-@media(max-width:560px){.lhero.home .lfloat.a{bottom:66px}.lhero.home .lfloat.b{display:none}}
+.lhero.home .lfloat{pointer-events:none;border-radius:18px}.lhero.home .lfloat .ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lhero.home .lfloat.a{left:-14px;top:auto;bottom:330px}.lhero.home .lfloat.b{right:-10px;top:30px}.lhero.home .lfloat.c{right:-22px;bottom:222px}
+@media(max-width:560px){.lhero.home .lfloat.a{left:-10px;bottom:222px}.lhero.home .lfloat.b{right:-8px;top:34px}}
 /* sections */
 .lsec{padding:clamp(40px,5vw,72px) max(5vw,16px)}.lsec+.lsec{padding-top:0}
 .lsec.tint{background:var(--soft);padding-top:clamp(40px,5vw,72px)!important;margin-bottom:clamp(40px,5vw,72px)}
