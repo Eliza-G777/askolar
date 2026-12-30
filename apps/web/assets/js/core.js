@@ -61,7 +61,7 @@ window.STEM = (() => {
   };
 
 
-  /* One id maker and one date, time, number and money formatter for the whole site (Askolar 3.3).
+  /* One id maker and one date, time, number and money formatter for the whole site (Supademy 3.3).
      Dates follow the chosen language where the browser knows it (Amharic, Afaan Oromoo), else English. */
   const id = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
   const LOC = { am: 'am-ET', om: 'om-ET' }, okLoc = {};
@@ -78,7 +78,7 @@ window.STEM = (() => {
 
   return { $, clamp, lerp, T, readTheme, fit, slider, tried, markTried, escapeHTML, SIMS, loadSim, loadScript, id, fmt };
 })();
-// The only links a notification may carry and the app may open: a page of Askolar (packages/contracts/rules.json).
+// The only links a notification may carry and the app may open: a page of Supademy (packages/contracts/rules.json).
 STEM.APP_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
 // work not handed in yet, kept on this device for the signed-in person only: STEM.kept('exam:12').get() / .set(x) / .clear()
 STEM.kept = name => {

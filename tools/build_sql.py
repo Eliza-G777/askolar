@@ -10,7 +10,7 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           'app_settings', 'ai_usage', 'courses', 'lessons', 'assignments', 'submissions', 'classes', 'class_members',
           'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports',
           'challenges', 'challenge_keys', 'library_books', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes',
-          # Askolar foundation
+          # Supademy foundation
           'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports',
           # accounts and schools
           'school_requests', 'school_pages', 'school_secrets', 'tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews',
@@ -41,7 +41,7 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================
--- Askolar: the whole database in one file ({len(files)} migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file ({len(files)} migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = {len(TABLES)}.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)

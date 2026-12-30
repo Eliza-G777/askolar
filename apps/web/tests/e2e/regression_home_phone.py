@@ -1,5 +1,5 @@
-"""The phone on the home page: its Labs screen shows one lab for each of physics, chemistry, biology and maths,
-every screen gets its turn, a tap on Labs keeps the slides going, and it stands still for people who ask for less motion."""
+"""The phone on the home page shows one lab for each of physics, maths and biology, one after the other; a tap on a subject
+holds its lab, every slide opens that lab, and it stands still for people who ask for less motion."""
 import asyncio, os
 from playwright.async_api import async_playwright
 from localonly import local_only
@@ -12,10 +12,9 @@ def check(ok, what):
 
 # holds the film at one moment and says what can be seen
 AT = """t => { const d = document.querySelector('.device');
-  d.getAnimations({ subtree: true }).forEach(a => { if (/^(scr|scrl|lab|pk.)$/.test(a.animationName)) { a.pause(); a.currentTime = t; } });
-  const see = s => [...d.querySelectorAll(s)].filter(e => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .95);
-  return { screens: see('.phscr').map(e => e.className.replace('phscr ', '')), slides: see('.phsl').map(e => e.querySelector('b').textContent),
-    named: see('.phsub i').map(e => e.parentNode.textContent) }; }"""
+  d.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = t; });
+  return [...d.querySelectorAll('.phsl')].filter(e => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .95).map(e => e.getAttribute('href')); }"""
+SHOWN = "() => [...document.querySelectorAll('.phsl')].filter(e => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .95).map(e => e.getAttribute('href'))"
 
 async def main():
     async with async_playwright() as p:
@@ -24,26 +23,26 @@ async def main():
             c = await b.new_context(viewport={'width': w, 'height': h}); pg = await c.new_page(); await local_only(pg, B)
             errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(B); await pg.wait_for_selector('.phsub')
-            seen = [await pg.evaluate(AT, t) for t in (1500, 4500, 7500, 10500)]
-            check([s['named'] for s in seen] == [['Physics'], ['Chemistry'], ['Biology'], ['Maths']] and all(len(s['slides']) == 1 and s['screens'] == ['s1'] for s in seen)
-                  and len({s['slides'][0] for s in seen}) == 4, f'at {w} px Labs shows physics, chemistry, biology and maths, one after the other')
-            rest = [(await pg.evaluate(AT, t))['screens'] for t in (14400, 19200, 24000, 28800, 33600, 37500)]
-            check(rest == [['s2'], ['s3'], ['s4'], ['s5'], ['s6'], ['s1']], f'at {w} px each other screen has its turn and Labs opens the next round')
+            seen = [await pg.evaluate(AT, t) for t in (2500, 7500, 12500, 17500)]
+            check(seen == [['#pendulum-energy'], ['#unit-circle'], ['#dissection-lab'], ['#pendulum-energy']], f'at {w} px the phone shows physics, maths and biology in turn, and starts again {seen}')
             fits = await pg.evaluate("[...document.querySelectorAll('.phlab, .phsub, .phsl')].every(e => e.scrollWidth <= e.clientWidth + 1)")
             check(fits and not errs, f'at {w} px nothing sticks out of the slides')
-            await c.close()
+            ids = await pg.evaluate("[...document.querySelectorAll('.phsl')].map(a => a.getAttribute('href').slice(1)).filter(id => STEM.state.labs.some(l => l.id === id))")
+            check(len(ids) == 3, 'every slide opens a lab that is really there'); await c.close()
         c = await b.new_context(viewport={'width': 1280, 'height': 800}); pg = await c.new_page(); await local_only(pg, B)
         await pg.goto(B); await pg.wait_for_selector('.phsub')
-        state = "() => document.querySelector('.phsl').getAnimations()[0].playState"
-        await pg.locator('.device').hover(); check(await pg.evaluate(state) == 'paused', 'pointing at the phone holds the slide')
-        await pg.locator('.phscr.s1 .phtabs label.on, .phscr.s2 label[for=ps1]').first.evaluate('e => e.click()')
-        check(await pg.locator('#ps1').is_checked() and await pg.evaluate(state) == 'running', 'choosing Labs keeps its slides going')
+        for n, lab in ((2, '#unit-circle'), (3, '#dissection-lab'), (1, '#pendulum-energy')):
+            await pg.click(f'.phsub label[for=ps{n}]'); await pg.wait_for_timeout(500); got = await pg.evaluate(SHOWN)
+            check(got == [lab], f'a tap on subject {n} shows its lab {got}')
+        # the page sends people on: every place and every kind of person has a way in, and each way in opens something
+        ways = await pg.evaluate("[...document.querySelectorAll('.places a, .who a')].map(a => a.getAttribute('href'))")
+        check(await pg.locator('.places a').count() == 6 and len(ways) >= 11 and all(x and x.startswith('#') and len(x) > 1 for x in ways), f'the home page leads to six places and five kinds of people {ways}')
         await c.close()
         c = await b.new_context(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce'); pg = await c.new_page(); await local_only(pg, B)
         await pg.goto(B); await pg.wait_for_selector('.phsub')
         still = await pg.evaluate("""() => ({ moving: document.querySelector('.device').getAnimations({ subtree: true }).length, subjects: document.querySelector('.phsub').innerText.split(/\\s+/).join(' '),
-          slides: [...document.querySelectorAll('.phsl')].filter(e => +getComputedStyle(e).opacity > .95).length, labs: getComputedStyle(document.querySelector('.s1')).visibility })""")
-        check(still == {'moving': 0, 'subjects': 'Physics Chemistry Biology Maths', 'slides': 1, 'labs': 'visible'}, f'with less motion it stands still and still names the four subjects {still}')
+          slides: [...document.querySelectorAll('.phsl')].filter(e => +getComputedStyle(e).opacity > .95).length })""")
+        check(still == {'moving': 0, 'subjects': 'Physics Maths Biology', 'slides': 1}, f'with less motion it stands still and still names the three subjects {still}')
         await b.close()
     print('\n' + ('FAILED: ' + str(len(FAILS)) if FAILS else 'All checks passed.'))
     raise SystemExit(1 if FAILS else 0)

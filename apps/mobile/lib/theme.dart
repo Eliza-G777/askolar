@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart' show BottomBar;
 
-/// The Askolar look on the phone, matching the website, chosen to be easy on the eyes: chalk blue for headings and the words
+/// The Supademy look on the phone, matching the website, chosen to be easy on the eyes: chalk blue for headings and the words
 /// you can tap, a soft gold for the main action and the chosen tab, red only for what needs attention, and the flag's green,
 /// yellow and red as one gentle thread (see FlagThread). Big blocks are a pale wash, never a dark slab.
 const kBlue = Color(0xFF35558A), kNavy = Color(0xFF2A3652), kInk = Color(0xFF23304A), kYellow = Color(0xFFE9BE62), kRed = Color(0xFFB8514A);

@@ -54,7 +54,7 @@ const make = (rpcImpl, tableRows = {}, tableError = null) => {
   ok(t.calls.some(c => c[0] === 'rpc' && c[1] === 'send_to_my_computer' && c[2].p_link === '#my/learn/work'), 'live: a page is sent with the database function');
   for (const badLink of ['javascript:alert(1)', 'https://evil.example', '#a b', '', null]) {
     t = make(async () => null); let m = ''; try { await t.s.sendToMyComputer(badLink); } catch (e) { m = e.message; }
-    ok(/not a page of Askolar/.test(m) && !t.calls.some(c => c[0] === 'rpc'), 'live: a bad link is refused before anything is sent: ' + JSON.stringify(badLink));
+    ok(/not a page of Supademy/.test(m) && !t.calls.some(c => c[0] === 'rpc'), 'live: a bad link is refused before anything is sent: ' + JSON.stringify(badLink));
   }
   // 6. language
   t = make(async () => null);

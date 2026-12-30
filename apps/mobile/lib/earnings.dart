@@ -1,4 +1,4 @@
-/// What a tutor was paid: session fees and course fees. Askolar holds no money; families pay the tutor, and the tutor confirms it.
+/// What a tutor was paid: session fees and course fees. Supademy holds no money; families pay the tutor, and the tutor confirms it.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

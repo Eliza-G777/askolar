@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Askolar speed test</title>
+<title>Supademy speed test</title>
 <!-- A one-page test for real phones. It sends nothing about the person anywhere: it only asks a few servers for a tiny answer and shows
      how long each took. Plain HTML, no libraries, nothing to install. See docs/restructure/1-baseline.md (section 9) for how it is used.
-     Published on the Askolar website as /speedtest.html: it reads the database address from /api/config. Opened from anywhere else, add ?sb=https://<project>.supabase.co -->
+     Published on the Supademy website as /speedtest.html: it reads the database address from /api/config. Opened from anywhere else, add ?sb=https://<project>.supabase.co -->
 <style>
   :root { color-scheme: light dark; --g: #0b1b4d; --y: #f2b705; --r: #d0342c; }
   * { box-sizing: border-box; }
@@ -33,11 +33,11 @@
 <body>
 <main>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <h1 id="t-title">Askolar speed test</h1>
+    <h1 id="t-title">Supademy speed test</h1>
     <select id="lang" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option><option value="om">Afaan Oromoo</option></select>
   </div>
   <div class="bar"></div>
-  <p id="t-what">This page does not collect or save anything about you. To measure, it asks Askolar, its database and a few servers in other countries for a tiny answer. Like any website you open, they can see your phone's internet address.</p>
+  <p id="t-what">This page does not collect or save anything about you. To measure, it asks Supademy, its database and a few servers in other countries for a tiny answer. Like any website you open, they can see your phone's internet address.</p>
   <button id="go" aria-describedby="status"><span id="t-go">Start the test</span></button>
   <p id="status" class="muted" role="status" aria-live="polite"></p>
   <p class="muted" id="t-time"><small>It takes about two minutes and uses less than 1 MB of data.</small></p>
@@ -55,11 +55,11 @@
 (() => {
 'use strict';
 const T = {
-  en: { title: 'Askolar speed test', what: 'This page does not collect or save anything about you. To measure, it asks Askolar, its database and a few servers in other countries for a tiny answer. Like any website you open, they can see your phone\u2019s internet address.', go: 'Start the test', time: 'It takes about two minutes and uses less than 1 MB of data.', show: 'Show the text that is copied',
+  en: { title: 'Supademy speed test', what: 'This page does not collect or save anything about you. To measure, it asks Supademy, its database and a few servers in other countries for a tiny answer. Like any website you open, they can see your phone\u2019s internet address.', go: 'Start the test', time: 'It takes about two minutes and uses less than 1 MB of data.', show: 'Show the text that is copied',
         res: 'Result', where: 'Where', first: 'first', copy: 'Copy the result', copied: 'Copied', send: 'Paste the copied result into Telegram or WhatsApp and send it to the person who asked you.', run: 'Measuring', done: 'Done', fail: 'no answer' },
-  am: { title: 'የአስኮላር የፍጥነት ሙከራ', what: 'ይህ ገጽ ስለ እርስዎ ምንም አይሰበስብም አያስቀምጥም። ለመለካት አስኮላርን፣ የመረጃ ቋቱንና በሌሎች አገሮች ያሉ ጥቂት አገልጋዮችን ትንሽ መልስ ይጠይቃል። እንደማንኛውም ድር ጣቢያ የስልክዎን የበይነመረብ አድራሻ ማየት ይችላሉ።', go: 'ሙከራውን ጀምር', time: 'ወደ ሁለት ደቂቃ ይወስዳል፤ ከ1 ሜባ ያነሰ ዳታ ይጠቀማል።', show: 'የሚቀዳውን ጽሑፍ አሳይ',
+  am: { title: 'የሱፓዴሚ የፍጥነት ሙከራ', what: 'ይህ ገጽ ስለ እርስዎ ምንም አይሰበስብም አያስቀምጥም። ለመለካት ሱፓዴሚን፣ የመረጃ ቋቱንና በሌሎች አገሮች ያሉ ጥቂት አገልጋዮችን ትንሽ መልስ ይጠይቃል። እንደማንኛውም ድር ጣቢያ የስልክዎን የበይነመረብ አድራሻ ማየት ይችላሉ።', go: 'ሙከራውን ጀምር', time: 'ወደ ሁለት ደቂቃ ይወስዳል፤ ከ1 ሜባ ያነሰ ዳታ ይጠቀማል።', show: 'የሚቀዳውን ጽሑፍ አሳይ',
         res: 'ውጤት', where: 'የት', first: 'የመጀመሪያ', copy: 'ውጤቱን ቅዳ', copied: 'ተቀድቷል', send: 'የተቀዳውን ውጤት በቴሌግራም ወይም በዋትስአፕ ለጠየቀዎት ሰው ይላኩ።', run: 'በመለካት ላይ', done: 'ተጠናቋል', fail: 'መልስ የለም' },
-  om: { title: 'Qormaata saffisaa Askolar', what: 'Fuulli kun waa\u2019ee kee homaa hin walitti qabu, hin kaa\u2019u. Safaruuf Askolar, kuusaa daataa isaa fi sarvaroota biyyoota biroo muraasa deebii xiqqoo gaafata. Akka weebsaayitii kamiyyuu, teessoo intarneetii bilbila kee arguu danda\u2019u.', go: 'Qormaata jalqabi', time: 'Daqiiqaa lama ni fudhata; daataan 1 MB gadi fayyadama.', show: 'Barruu waraabamu agarsiisi',
+  om: { title: 'Qormaata saffisaa Supademy', what: 'Fuulli kun waa\u2019ee kee homaa hin walitti qabu, hin kaa\u2019u. Safaruuf Supademy, kuusaa daataa isaa fi sarvaroota biyyoota biroo muraasa deebii xiqqoo gaafata. Akka weebsaayitii kamiyyuu, teessoo intarneetii bilbila kee arguu danda\u2019u.', go: 'Qormaata jalqabi', time: 'Daqiiqaa lama ni fudhata; daataan 1 MB gadi fayyadama.', show: 'Barruu waraabamu agarsiisi',
         res: 'Bu\u2019aa', where: 'Eessa', first: 'jalqaba', copy: 'Bu\u2019aa waraabi', copied: 'Waraabameera', send: 'Bu\u2019aa waraabame Telegram yookaan WhatsApp irratti nama si gaafateef ergi.', run: 'Safaruu irra jira', done: 'Xumurameera', fail: 'deebiin hin jiru' }
 };
 const $ = id => document.getElementById(id);
@@ -75,9 +75,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // One timed request. no-cors means the answer is opaque, but the time until it arrives is exactly what we want. A random query stops caches answering.
 async function ping(url, ms, fresh) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms), s = performance.now();
-  // The header tells the site's offline helper to leave this request alone, so a phone that already has Askolar installed is timed on the network, not on its saved copy.
+  // The header tells the site's offline helper to leave this request alone, so a phone that already has Supademy installed is timed on the network, not on its saved copy.
   const same = new URL(url, location.href).origin === location.origin;
-  try { await fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'q=' + Math.random().toString(36).slice(2) : url, { mode: same ? 'same-origin' : 'no-cors', cache: 'no-store', headers: same ? { 'X-Askolar-Speedtest': '1' } : undefined, signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); return Math.round(performance.now() - s); }
+  try { await fetch(fresh ? url + (url.includes('?') ? '&' : '?') + 'q=' + Math.random().toString(36).slice(2) : url, { mode: same ? 'same-origin' : 'no-cors', cache: 'no-store', headers: same ? { 'X-Supademy-Speedtest': '1' } : undefined, signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); return Math.round(performance.now() - s); }
   catch (e) { return null; } finally { clearTimeout(t); }
 }
 // fresh = add a random query so no cache answers (right for the database and the other regions; the site itself is asked as a normal visitor would, so its CDN answers).
@@ -93,9 +93,9 @@ async function supabaseUrl() {
   return '';
 }
 
-async function download() {   // a few of the site's own files, uncached: how fast does the phone really receive Askolar?
+async function download() {   // a few of the site's own files, uncached: how fast does the phone really receive Supademy?
   if (location.protocol === 'file:') return null;
-  const get = url => fetch(url, { cache: 'no-store', headers: { 'X-Askolar-Speedtest': '1' } });
+  const get = url => fetch(url, { cache: 'no-store', headers: { 'X-Supademy-Speedtest': '1' } });
   let files = [], n = 0, s = 0, wire = 0, raw = 0;
   try {
     // the files the site itself loads first, as index.html names them (the built site has different names from the source)
@@ -119,13 +119,13 @@ $('go').onclick = async () => {
   const total = 2 + REGIONS.length; const rows = []; const add = (name, r) => { rows.push([name, r]); $('status').textContent = say('run') + ': ' + rows.length + ' / ' + total; const tr = document.createElement('tr');
     tr.innerHTML = '<td></td><td class="n"></td><td class="n"></td>'; tr.children[0].textContent = name.split(' (')[0]; tr.children[1].textContent = r.ms == null ? say('fail') : r.ms; tr.children[1].className = 'n ' + (r.ms == null ? 'bad' : ''); tr.children[2].textContent = r.first == null ? '' : r.first; tb.appendChild(tr); };
   const nav = performance.getEntriesByType('navigation')[0] || {};
-  add('Askolar (this site)', await series(new URL('manifest.webmanifest', location.href).href, 7, false));
+  add('Supademy (this site)', await series(new URL('manifest.webmanifest', location.href).href, 7, false));
   const sb = await supabaseUrl(); if (sb) add('Database (Supabase)', await series(sb + '/auth/v1/health', 7));
   for (const [city, code] of REGIONS) add(city + ' (' + code + ')', await series('https://dynamodb.' + code + '.amazonaws.com/ping', 5));
   const d = await download(); const c = cpu(); const cn = navigator.connection || {};
   const best = rows.filter(r => /\(eu-|\(ap-|\(me-|\(il-|\(af-|\(us-/.test(r[0]) && r[1].ms != null).sort((a, b) => a[1].ms - b[1].ms)[0];
   const lines = [
-    'Askolar speed test, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+    'Supademy speed test, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
     'Phone: ' + (navigator.userAgent.match(/\(([^)]*)\)/) || [, ''])[1].slice(0, 70) + ' | cores ' + (navigator.hardwareConcurrency || '?') + ' | memory ' + (navigator.deviceMemory || '?') + ' GB',
     'Network: ' + (cn.type || '?') + ' ' + (cn.effectiveType || '?') + ' | reported downlink ' + (cn.downlink != null ? cn.downlink + ' Mbps' : '?') + ' | reported rtt ' + (cn.rtt != null ? cn.rtt + ' ms' : '?') + ' | data saver ' + (cn.saveData ? 'on' : 'off'),
     'Protocol: ' + (nav.nextHopProtocol || '?') + ' | language ' + (navigator.language || '?'),

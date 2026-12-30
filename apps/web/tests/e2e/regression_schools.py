@@ -1,4 +1,4 @@
-"""Askolar schools (demo store): a school asks to join, the Askolar team creates it, its admin sets up the site,
+"""Supademy schools (demo store): a school asks to join, the Supademy team creates it, its admin sets up the site,
 pages and notices, teachers join with the teacher code or by approval, students join with a class code,
 and two schools never see each other's people.
     python3 apps/web/tests/e2e/regression_schools.py
@@ -32,7 +32,7 @@ async def main():
         h2 = lambda: pg.evaluate("(document.querySelector('#dyn h2')||{}).textContent||''")
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
 
-        # ---------- A school asks to join; the Askolar team creates it ----------
+        # ---------- A school asks to join; the Supademy team creates it ----------
         await go('signup-school', 700)
         await fill({'sname': 'Bahir Dar Academy', 'city': 'Bahir Dar', 'region': 'Amhara', 'students': '600', 'full_name': 'Ato Getachew Mulu', 'role': 'Director',
                     'email': 'office@example.org', 'username': 'bdprincipal', 'password': 'school-2026', 'password2': 'school-2026'})
@@ -41,7 +41,7 @@ async def main():
         await login('elizabeth', 'admin123')
         await go('my/admin/schools', 1200)
         mk = pg.locator('button.mk').first
-        check(await mk.count() == 1, 'the Askolar team sees "Create the school" for the request')
+        check(await mk.count() == 1, 'the Supademy team sees "Create the school" for the request')
         await mk.click(); await pg.wait_for_timeout(400)
         check(await pg.input_value('.mkf [name=slug]') == 'bahir-dar-academy', 'the address is suggested from the name')
         await pg.click('.mkf button.y'); await pg.wait_for_timeout(1200)
@@ -73,7 +73,7 @@ async def main():
         check(await pg.locator('.prows li').count() == 1, 'the page is listed')
         await go('my/school/news', 900)
         await pg.click('.addn'); await pg.wait_for_timeout(200)
-        await pg.fill('.nform [name=title]', 'School opens on Askolar'); await pg.fill('.nform [name=body]', 'Welcome, everyone.')
+        await pg.fill('.nform [name=title]', 'School opens on Supademy'); await pg.fill('.nform [name=body]', 'Welcome, everyone.')
         await pg.click('.nform button.y'); await pg.wait_for_timeout(700)
         check(await pg.locator('.nlist .drows li').count() == 1, 'a notice is posted')
         await go('my/school/join', 900)
@@ -95,7 +95,7 @@ async def main():
         await go('s/bahir-dar-academy', 1200)
         check('Bahir Dar Academy' in await text('.shero2') and 'Learning by doing' in await text('.shero2'), 'the site shows the name and short line')
         check(await pg.locator('.snav a[href="#s/bahir-dar-academy/admissions"]').count() == 1, 'the published page is in the site\'s menu')
-        check('School opens on Askolar' in await text('.snews'), 'the site shows the notice')
+        check('School opens on Supademy' in await text('.snews'), 'the site shows the notice')
         check(await pg.locator('.sabout li').count() == 2, 'the About text keeps its list')
         await go('s/bahir-dar-academy/admissions', 900)
         check('Who can join' in await text('.spage'), 'a page opens on the site')
@@ -150,7 +150,7 @@ async def main():
         check(await pg.locator('.smanage').count() == 0, 'another school\'s teacher gets no Manage button')
         await logout()
 
-        # ---------- The Askolar team can suspend a school ----------
+        # ---------- The Supademy team can suspend a school ----------
         await login('elizabeth', 'admin123')
         await go('my/admin/schools', 1200)
         await pg.select_option(f'select.sst[data-id="{sid}"]', 'suspended'); await pg.wait_for_timeout(300)

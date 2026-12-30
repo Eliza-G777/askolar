@@ -130,7 +130,7 @@ STEM.offline = {
   importFile() {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
     inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
-      try { const d = JSON.parse(await f.text()); if (d.app !== 'brana-stem') throw new Error('This is not a Askolar progress file');
+      try { const d = JSON.parse(await f.text()); if (d.app !== 'brana-stem') throw new Error('This is not a Supademy progress file');
         const u = STEM.state.user; if (u && d.user && d.user !== u.username && !(await ui.confirm(`This file belongs to “${d.user}”, but you are logged in as “${u.username}”. Load it anyway?`, 'Load'))) return;
         let tried = {}; try { tried = JSON.parse(localStorage.getItem('stemTried') || '{}'); } catch (e) {}
         try { localStorage.setItem('stemTried', JSON.stringify({ ...tried, ...(d.tried || {}) })); } catch (e) {}

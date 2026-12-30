@@ -75,7 +75,7 @@ STEM.notifySettings = async grid => {
   const body = `<div class="nset">${GROUP_TEXT.map(([g, t, s]) => `<div class="setrow" role="group" aria-labelledby="ng-${g}"><span><b id="ng-${g}">${t}</b><small>${s}</small></span>
       <span class="nsws">${sw(g, 'in_app', prefs[g].in_app, 'In the app')}${sw(g, 'push', prefs[g].push, 'On my phone')}</span></div>`).join('')}</div>
     <p class="note">Messages about your account, payments and safety always arrive.</p>
-    <p class="note">Phone alerts start working when the Askolar phone app turns them on. Your choice is saved now.</p>
+    <p class="note">Phone alerts start working when the Supademy phone app turns them on. Your choice is saved now.</p>
     ${off ? '<p class="note nmiss">This needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase.</p>' : ''}`;
   const html = STEM.ds.panel('Notifications', body), kids = grid.children;
   if (kids.length > 2) kids[1].insertAdjacentHTML('afterend', html); else grid.insertAdjacentHTML('beforeend', html);

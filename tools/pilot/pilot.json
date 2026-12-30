@@ -1,10 +1,10 @@
 {
-  "note": "The demo schools of the Askolar pilot. Every school, person and event here is invented. Days are counted from the Monday of the week it is loaded (0 = that Monday, -7 = the Monday before). Run python3 tools/build_pilot.py after changing this file.",
+  "note": "The demo schools of the Supademy pilot. Every school, person and event here is invented. Days are counted from the Monday of the week it is loaded (0 = that Monday, -7 = the Monday before). Run python3 tools/build_pilot.py after changing this file.",
   "schools": [
     {
       "key": "tana", "slug": "demo-tana-secondary", "name": "Tana Demo Secondary School", "name_am": "ጣና ማሳያ ሁለተኛ ደረጃ ትምህርት ቤት",
       "city": "Bahir Dar", "region": "Amhara", "color": "#1d4ed8", "accent": "#f59e0b",
-      "tagline": "A demo school: see how Askolar works for a secondary school",
+      "tagline": "A demo school: see how Supademy works for a secondary school",
       "about": "This is a demo school. Its people and results are invented, so you can look around freely.\n\nTana Demo Secondary School shows a school with grades 9 to 12 that teaches science and mathematics with lectures, labs and weekly problem sets.",
       "terms": [{ "key": "t1", "name": "Semester 1", "from": -42, "to": 84, "current": true }, { "key": "t2", "name": "Semester 2", "from": 98, "to": 224 }],
       "people": [
@@ -37,7 +37,7 @@
         {
           "key": "phys", "code": "PHYS 111", "title": "Physics: motion, forces and energy", "subject": "physics", "grade": "Grade 11", "color": "#e9a400", "teacher": "almaz", "term": "t1", "sections": ["11A"],
           "meets": "Mon and Wed, 10:00–10:45 · Physics lab",
-          "description": "How things move and why. You describe motion with numbers and graphs, explain it with Newton's laws, then solve the same problems again with energy. Each week has two lectures, and most weeks use an Askolar lab.",
+          "description": "How things move and why. You describe motion with numbers and graphs, explain it with Newton's laws, then solve the same problems again with energy. Each week has two lectures, and most weeks use a Supademy lab.",
           "syllabus": {
             "objectives": "- Describe motion with displacement, velocity and acceleration\n- Read and draw velocity–time graphs\n- Use Newton's three laws to predict what an object will do\n- Solve problems with work, kinetic energy and potential energy\n- Plan a fair experiment, record results and explain the uncertainty",
             "grading": "- Weekly problem sets: 20%\n- Two lab reports: 20%\n- Mid-term exam: 25%\n- Final exam: 35%",
@@ -206,12 +206,12 @@
     }
   ],
   "demo_only": {
-    "note": "Browser demo mode only. These are never sent to a live database: a tutor would be listed to real families, and an Askolar-team account must never be a demo.",
+    "note": "Browser demo mode only. These are never sent to a live database: a tutor would be listed to real families, and a Supademy-team account must never be a demo.",
     "people": [
       {
         "key": "team",
         "username": "demo.platform",
-        "name": "Askolar Demo-Team",
+        "name": "Supademy Demo-Team",
         "role": "admin"
       },
       {

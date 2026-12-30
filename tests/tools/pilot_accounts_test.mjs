@@ -21,7 +21,7 @@ const run = (...a) => new Promise(f => { const p = spawn(process.execPath, ['too
 
 let r = await run();
 assert.equal(r.code, 0); assert.equal((r.out.match(/would make/g) || []).length, 13); assert.equal(writes, 0, 'looking changes nothing');
-assert(r.out.includes('demo.tigist') && r.out.includes('demo.hiwot'), 'the two demo parents are made'); assert(!r.out.includes('demo.platform') && !r.out.includes('demo.tutor'), 'the browser-only tutor and Askolar-team account are never made on a live project');
+assert(r.out.includes('demo.tigist') && r.out.includes('demo.hiwot'), 'the two demo parents are made'); assert(!r.out.includes('demo.platform') && !r.out.includes('demo.tutor'), 'the browser-only tutor and Supademy-team account are never made on a live project');
 r = await run('--apply'); assert.equal(r.code, 1); assert.match(r.out, /Nothing was changed/); assert.equal(writes, 0, '--apply needs the project');
 r = await run('--apply', '--project', 'other'); assert.equal(r.code, 1); assert.equal(writes, 0, 'the wrong project is refused');
 admins = []; r = await run('--apply', '--project', '127'); assert.equal(r.code, 1); assert.match(r.out, /no admin yet/); assert.equal(writes, 0); admins = [{ id: 'a' }];

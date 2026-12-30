@@ -66,7 +66,7 @@ STEM.pages.push({
     el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     let d = null; try { d = await store().publicCV(u); } catch (e) {}
     const wrap = el.querySelector('.wrap'), me = STEM.state.user, mine = me && me.username === u;
-    if (!d) { wrap.innerHTML = `<div class="card"><h2>Profile not available</h2><p>${mine ? 'You have not made your profile yet.' : 'This CV is private, or the link is wrong.'}</p>${mine ? '<a class="btn y" href="#profile">Make my profile</a>' : '<a class="btn ghost" href="#home">Go to Askolar</a>'}</div>`; return; }
+    if (!d) { wrap.innerHTML = `<div class="card"><h2>Profile not available</h2><p>${mine ? 'You have not made your profile yet.' : 'This CV is private, or the link is wrong.'}</p>${mine ? '<a class="btn y" href="#profile">Make my profile</a>' : '<a class="btn ghost" href="#home">Go to Supademy</a>'}</div>`; return; }
     const S = id => id === 'all' ? 'all subjects (STEM Scholar)' : (ui.subj(id) || {}).name || id;
     const certs = d.certificates || [], projects = d.projects || [];
     wrap.innerHTML = `<div class="cvbar noprint">${mine ? `<span class="badge ${d.is_public ? 'ok' : 'soft'}">${d.is_public ? 'Public: anyone with the link can see it' : 'Private: only you and your teachers can see it'}</span><a class="btn ghost sm" href="#profile">Edit</a>` : ''}<button class="btn ghost sm cp">Copy link</button><button class="btn y sm pr">Print or save as PDF</button></div>
@@ -86,7 +86,7 @@ STEM.pages.push({
           ${certs.length ? `<section><h2>Certificates</h2><ul class="cvcerts">${certs.map(c => `<li><span class="lvlchip" style="--lc:${ui.levelColor(c.subject_id, c.level)}">${E(ui.levelName(c.subject_id, c.level))}</span> ${E(S(c.subject_id))}<small>${ui.fmtDate(c.issued_at)} · <a href="#verify-${E(c.code)}">${E(c.code)}</a></small></li>`).join('')}</ul></section>` : ''}
           ${(d.links || []).length || d.linkedin || d.blog ? `<section><h2>Links</h2><ul class="cvlinks">${d.linkedin ? `<li><a href="${E(d.linkedin)}" target="_blank" rel="noopener nofollow">LinkedIn</a></li>` : ''}${d.blog ? `<li><a href="#blog-${E(d.username)}">Blog (${d.blog} post${d.blog === 1 ? '' : 's'})</a></li>` : ''}${(d.links || []).map(l => `<li><a href="${E(l.url)}" target="_blank" rel="noopener nofollow">${E(l.label || l.url)}</a></li>`).join('')}</ul></section>` : ''}
         </div></div>
-        <div class="cvfoot">Askolar · ${E(link(d.username))}</div>
+        <div class="cvfoot">Supademy · ${E(link(d.username))}</div>
       </article>${!mine && STEM.report ? `<p class="noprint" style="margin-top:10px">${STEM.report.button({ type: 'profile', id: d.username, label: d.full_name, link: '#u-' + d.username })}</p>` : ''}`;
     if (STEM.report) STEM.report.wire(wrap);
     wrap.querySelector('.cp').onclick = () => ui.copy(link(d.username));
@@ -101,7 +101,7 @@ STEM.pages.push({
     el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     let p = null; try { p = await store().getProject(id); } catch (e) {}
     const wrap = el.querySelector('.wrap');
-    if (!p) { wrap.innerHTML = '<div class="card"><h2>Project not available</h2><p>This project is private, or the link is wrong.</p><a class="btn ghost" href="#home">Go to Askolar</a></div>'; return; }
+    if (!p) { wrap.innerHTML = '<div class="card"><h2>Project not available</h2><p>This project is private, or the link is wrong.</p><a class="btn ghost" href="#home">Go to Supademy</a></div>'; return; }
     const K = kindOf(p), d = p.data || {};
     const summary = p.kind === 'circuit' && d.parts ? `${d.parts.length} parts: ${Object.entries(d.parts.reduce((m, x) => (m[x.t] = (m[x.t] || 0) + 1, m), {})).map(([k, n]) => `${n} ${k}${n > 1 ? 's' : ''}`).join(', ')}`
       : p.kind === 'cad' && d.feats ? `${d.feats.length} features in ${d.material || 'a material'}: ${d.feats.map(f => f.name || f.type).join(', ')}`

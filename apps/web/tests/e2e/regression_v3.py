@@ -1,4 +1,4 @@
-"""v3 interface: a next action on the home of parents, tutors and the Askolar team, trust badges, and Focus mode in the lecture theatre.
+"""v3 interface: a next action on the home of parents, tutors and the Supademy team, trust badges, and Focus mode in the lecture theatre.
     python3 apps/web/tests/e2e/regression_v3.py
 """
 import asyncio, os, sys
@@ -27,7 +27,7 @@ async def main():
         await as_('mekdes', 'tutor123'); await go('my/tutors', 1400)
         check(await pg.locator('.nexta:not(.tavail)').count() == 1 and await pg.locator('.nexta:not(.tavail) a.btn').count() == 1, 'a tutor sees one next action')
         await as_('elizabeth', 'admin123'); await go('dashboard', 1200)
-        check(await pg.locator('.nexta').count() == 1, 'the Askolar team sees one next action')
+        check(await pg.locator('.nexta').count() == 1, 'the Supademy team sees one next action')
         await as_('abebe', 'student123'); await go('dashboard', 1200)
         check(await pg.locator('.nexta').count() == 0, 'a student home is unchanged')
 

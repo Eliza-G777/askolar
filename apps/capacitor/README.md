@@ -1,13 +1,13 @@
-# Askolar as a phone app with Capacitor (trial)
+# Supademy as a phone app with Capacitor (trial)
 
-This folder packages the **Askolar website itself** as an Android and an iPhone app. Nothing in the website changes: `npm run bundle`
+This folder packages the **Supademy website itself** as an Android and an iPhone app. Nothing in the website changes: `npm run bundle`
 copies it into `www/`, adds two script tags (the app shim and a bundled copy of the sign-in library) and Capacitor wraps `www/`.
 Because it is the same site, every page and every kind of person works, with one set of translations, tests and database rules.
 The Flutter app in `../mobile/` is untouched; this folder is not part of the published website (Netlify publishes only `apps/web`).
 
 ## What the app shim does (`native/native.js` and `native/native.css`)
 Runs only inside the app. The website's own files are not edited.
-1. `/api/...` calls go to `https://askolar.netlify.app` (the bundle has no server of its own).
+1. `/api/...` calls go to `https://supademy.netlify.app` (the bundle has no server of its own).
 2. **Demo mode is switched off.** With no internet on a first launch the site says it cannot reach the server, as on the real website; it never pretends to be a demo.
 3. The service worker is off (the bundle is the offline copy).
 4. **It feels like an app** (each phone feature is used only if its plugin is there):
@@ -18,7 +18,7 @@ Runs only inside the app. The website's own files are not edited.
    - Share opens the phone's share sheet (`@capacitor/share`; links and text, not files);
    - the status bar takes the colour of the top bar and switches icon colour with the light and dark theme;
    - with the keyboard up the field scrolls into view and the bottom bar is hidden instead of floating above the keyboard;
-   - the Askolar splash screen (green, with the mark) stays until the first page is drawn, and the launcher icon is the Askolar mark (made from `assets/*.png` by `npx capacitor-assets generate`);
+   - the Supademy splash screen (green, with the mark) stays until the first page is drawn, and the launcher icon is the Supademy mark (made from `assets/*.png` by `npx capacitor-assets generate`);
    - Android Back closes an open dialog first, then goes back one page, then leaves the app.
 
 The site also loads its sign-in library (supabase-js) from a CDN on every start. The app carries the same version (2.45.4) so a

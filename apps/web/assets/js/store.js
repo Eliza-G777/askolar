@@ -180,7 +180,7 @@ function demoStore() {
 
   return {
     mode: 'demo',
-    _space: { db: () => db, me: () => me, save, uid, nowISO, schoolOf: u => uSchool(u), staffIn: sid => staffIn(sid), teaches: id => teaches(id), seesUser: id => seesUser(id), classSchool: id => classSchool(id), ownsCourse: c => owns(c), courseVisible: c => visibleTo(c) },   // for assets/js/space/store-space.js (Askolar shared services)
+    _space: { db: () => db, me: () => me, save, uid, nowISO, schoolOf: u => uSchool(u), staffIn: sid => staffIn(sid), teaches: id => teaches(id), seesUser: id => seesUser(id), classSchool: id => classSchool(id), ownsCourse: c => owns(c), courseVisible: c => visibleTo(c) },   // for assets/js/space/store-space.js (Supademy shared services)
     async init() { return pub(me); },
     async refreshMe() { if (me) me = db.users.find(u => u.id === me.id) || null; return pub(me); },
     user: () => pub(me),
@@ -201,7 +201,7 @@ function demoStore() {
     getLabs: () => ok(db.labs.filter(l => l.published || isStaff()).sort((a, b) => a.position - b.position)),
     saveLab: l => run(() => { need('admin'); const i = db.labs.findIndex(x => x.id === l.id); if (i >= 0) db.labs[i] = { ...db.labs[i], ...l }; else db.labs.push({ kind: 'builtin', level: '', blurb: '', instructions: '', embed_url: '', published: true, position: 99, ...l }); save(); return l; }),
     deleteLab: id => run(() => { need('admin'); db.labs = db.labs.filter(l => l.id !== id); save(); }),
-    // getNews(): notices from Askolar and every school, newest first; getNews(schoolId): one school's notices
+    // getNews(): notices from Supademy and every school, newest first; getNews(schoolId): one school's notices
     getNews: schoolId => ok(db.news.filter(n => schoolId ? schOf(n) === schoolId : true).sort((a, b) => String(b.date).localeCompare(String(a.date)))),
     saveNews: n => run(() => { need('staff'); if (n.id) { const i = db.news.findIndex(x => x.id === n.id); if (i < 0 || !staffIn(schOf(db.news[i]))) throw new Error('Not allowed'); db.news[i] = { ...db.news[i], ...n, school_id: db.news[i].school_id }; }
       else { const sid = n.school_id !== undefined ? n.school_id : mySchool(); if (!staffIn(sid)) throw new Error('Not allowed'); db.news.push({ date: nowISO().slice(0, 10), tag: '', body: '', link: '', link_text: '', ...n, school_id: sid, created_by: me.id, id: uid() }); } save(); }),
@@ -332,7 +332,7 @@ function demoStore() {
     deleteClass: id => run(() => { need('staff'); const pids = new Set(db.class_posts.filter(p => p.class_id === id).map(p => p.id)); db.classes = db.classes.filter(c => c.id !== id); db.class_members = db.class_members.filter(m => m.class_id !== id); db.class_posts = db.class_posts.filter(p => p.class_id !== id); db.post_comments = db.post_comments.filter(c => !pids.has(c.post_id)); db.post_likes = (db.post_likes || []).filter(l => !pids.has(l.post_id)); db.ratings = (db.ratings || []).filter(r => !(r.target_type === 'class' && r.target_id === id)); save(); }),
     resetClassCode: id => run(() => { need('staff'); const c = db.classes.find(x => x.id === id); c.code = Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join(''); save(); return c.code; }),
     joinClass: code => run(() => { need(); if (me.role === 'pending') throw new Error('Your account is waiting for approval.'); const c = db.classes.find(x => x.code === String(code).trim().toUpperCase() && !x.archived); if (!c) throw new Error('No class has that code. Check it with your teacher.');
-      const cs = schOf(c); if (cs && cs !== mySchool() && !isAdmin()) throw new Error('This class belongs to another school on Askolar. Ask your teacher.');
+      const cs = schOf(c); if (cs && cs !== mySchool() && !isAdmin()) throw new Error('This class belongs to another school on Supademy. Ask your teacher.');
       if (!db.class_members.some(m => m.class_id === c.id && m.user_id === me.id)) db.class_members.push({ class_id: c.id, user_id: me.id, role: cs && staffIn(cs) ? 'teacher' : 'student', joined_at: nowISO() }); save(); return c; }),
     leaveClass: id => run(() => { need(); db.class_members = db.class_members.filter(m => !(m.class_id === id && m.user_id === me.id)); save(); }),
     addClassMembers: (id, userIds) => run(() => { need('staff'); userIds.forEach(u => { if (!db.class_members.some(m => m.class_id === id && m.user_id === u)) db.class_members.push({ class_id: id, user_id: u, role: 'student', joined_at: nowISO() }); }); save(); }),
@@ -360,7 +360,7 @@ function demoStore() {
       } else if (kind === 'teacher') {
         const t = db.settings.teacher_code || {}; if (t.enabled === false) throw new Error('Teacher sign-up is closed. Ask your school admin to create your account.');
         const sc = (db.schools || []).find(x => x.slug === String(d.school || '').trim() && x.status === 'active') || null;
-        if (!sc) throw new Error(d.school ? 'That school is not on Askolar.' : 'Choose your school.');
+        if (!sc) throw new Error(d.school ? 'That school is not on Supademy.' : 'Choose your school.');
         const code = clean(d.code), sec = (db.school_secrets || {})[sc.id];
         const ok = !!code && !!sec && code === sec;
         if (code && !ok) throw new Error('That teacher code is not right. Check it with your school admin, or leave it empty to ask to join.');
@@ -479,7 +479,7 @@ function demoStore() {
       need('staff'); const admin = me.role === 'admin', sadmin = schoolAdmin();
       if (!admin && (isEdu() || !mySchool())) throw new Error('Only teachers of a school can manage accounts here.');
       const target = id => { const u = db.users.find(x => x.id === id); if (!u) throw new Error('User not found'); if (admin) return u;
-        if (uSchool(u) !== mySchool()) throw new Error('You can only manage accounts of your own school'); if (u.role === 'admin') throw new Error('This account is managed by the Askolar team');
+        if (uSchool(u) !== mySchool()) throw new Error('You can only manage accounts of your own school'); if (u.role === 'admin') throw new Error('This account is managed by the Supademy team');
         if (u.role !== 'student' && !sadmin) throw new Error('Teachers can only manage student accounts'); return u; };
       const pw = () => ['lion', 'river', 'tana', 'atom', 'cell', 'volt', 'orbit', 'eagle'][Math.floor(Math.random() * 8)] + (1000 + Math.floor(Math.random() * 9000));
       const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 24) || 'student';
@@ -595,7 +595,7 @@ function liveStore() {
     getLabs: () => q(sb.from('labs').select('*').order('position')),
     saveLab: l => q(sb.from('labs').upsert(l)),
     deleteLab: id => q(sb.from('labs').delete().eq('id', id)),
-    getNews: schoolId => { let x = sb.from('news').select('*').order('date', { ascending: false }).limit(100); if (schoolId) x = x.eq('school_id', schoolId); return q(x); },   // no school: notices from Askolar and every school
+    getNews: schoolId => { let x = sb.from('news').select('*').order('date', { ascending: false }).limit(100); if (schoolId) x = x.eq('school_id', schoolId); return q(x); },   // no school: notices from Supademy and every school
     saveNews: n => { const { id, ...rest } = n; return id ? q(sb.from('news').update(rest).eq('id', id)) : q(sb.from('news').insert(rest)); },
     deleteNews: id => q(sb.from('news').delete().eq('id', id)),
 
@@ -616,7 +616,7 @@ function liveStore() {
     getProject: id => rpc('public_project', { p_id: id }),
     saveProject: async p => { const { id, owner, username, mine, created_at, user_id, can_unlist, ...f } = p; f.updated_at = new Date().toISOString();
       const put = row => id ? q(sb.from('projects').update(row).eq('id', id).select().single()) : q(sb.from('projects').insert(row).select().single());
-      try { return await put(f); } catch (e) { if (!oldProjects(e)) throw e; if (f.kind === 'lab') throw new Error('Projects in this lab open after the next Askolar update'); const { lab_id, listed, ...old } = f; return put(old); } },
+      try { return await put(f); } catch (e) { if (!oldProjects(e)) throw e; if (f.kind === 'lab') throw new Error('Projects in this lab open after the next Supademy update'); const { lab_id, listed, ...old } = f; return put(old); } },
     deleteProject: id => q(sb.from('projects').delete().eq('id', id)),
     // ---- Lab reports
     listReports: () => q(sb.from('lab_reports').select('id,lab_id,title,shared,created_at,updated_at').eq('user_id', me.id).order('updated_at', { ascending: false })),
@@ -778,7 +778,7 @@ function liveStore() {
     myCertificates: () => q(sb.from('certificates').select('*').eq('user_id', me.id)),
     verifyCertificate: c => rpc('verify_certificate', { p_code: c }),
 
-    // age_band arrives with the Askolar foundation migration; older databases are read without it
+    // age_band arrives with the Supademy foundation migration; older databases are read without it
     listProfiles: async () => { try { return await all(() => sb.from('profiles').select('id,username,full_name,role,grade,created_at,age_band,independent,school_id').order('full_name')); } catch (e) { if (!/age_band|independent|school_id/.test(e.message)) throw e; return all(() => sb.from('profiles').select('id,username,full_name,role,grade,created_at').order('full_name')); } },
     allProgress: () => all(() => sb.from('lab_progress').select('*')),
     allAttempts: () => all(() => sb.from('attempts').select('*')),
@@ -840,7 +840,7 @@ STEM.demoAllowed = () => location.protocol === 'file:' || (CFG.demoHosts || []).
 // On the real site with no server settings (Netlify function down, or no internet on the first visit):
 // the labs work, but no account, demo or real, can be used. Nothing pretends to work.
 const unavailableStore = () => {
-  const base = demoStore(), msg = 'The Askolar server cannot be reached right now, so logging in and saving are paused. The labs still work. Please try again later.';
+  const base = demoStore(), msg = 'The Supademy server cannot be reached right now, so logging in and saving are paused. The labs still work. Please try again later.';
   const ok = new Set(['getSubjects', 'getLabs', 'getBrand', 'getAbout', 'authProviders', 'accessToken', 'onChange', 'listTeam', 'refreshMe']);
   const keep = { mode: 'unavailable', init: async () => null, signOut: async () => {}, listTeam: async () => [], refreshMe: async () => null, getAbout: async () => ({ ...STEM.DEFAULT_ABOUT }), getBrand: async () => (STEM.brand ? STEM.brand.get() : {}), authProviders: async () => ({}), accessToken: async () => '' };
   return new Proxy(base, { get(t, k) { if (k in keep) return keep[k]; if (ok.has(k) || typeof t[k] !== 'function') return t[k]; return () => Promise.reject(new Error(msg)); } });

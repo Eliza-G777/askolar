@@ -41,8 +41,8 @@ class BrowserCard extends StatelessWidget {
       );
 }
 
-/// An Askolar page (labs, classes) inside the app. Links to other websites open in the phone's browser,
-/// so the in-app page can only show Askolar. The website asks for the login itself, as it does in a browser.
+/// A Supademy page (labs, classes) inside the app. Links to other websites open in the phone's browser,
+/// so the in-app page can only show Supademy. The website asks for the login itself, as it does in a browser.
 ///
 /// A phone gives a page inside an app much less than a browser does, and most of what is missing fails without a word: questions
 /// (`confirm`, `prompt`), file buttons and the microphone on Android, saving a file and printing. All of them are answered here.

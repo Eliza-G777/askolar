@@ -57,7 +57,7 @@ async def main():
         check('click 1' in await con(), 'console.log inside the page shows in the output')
         check(await fr.locator('#out').inner_text() == 'Clicked 1 times', 'the page script works')
         leaked = await fr.locator('body').evaluate("() => { try { return String(localStorage.length) } catch (e) { return 'blocked' } }")
-        check(leaked == 'blocked', 'the page cannot read Askolar storage')
+        check(leaked == 'blocked', 'the page cannot read Supademy storage')
         await code('<h1>Changed</h1>'); await pg.wait_for_timeout(900)
         check(await fr.locator('h1').inner_text() == 'Changed', 'the preview updates as you type')
 

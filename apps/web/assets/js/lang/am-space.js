@@ -1,15 +1,15 @@
-/* Amharic for the Askolar parts of the site (products, product pages, bell, reports, admin tabs).
+/* Amharic for the Supademy parts of the site (products, product pages, bell, reports, admin tabs).
    Same rule as assets/js/lang/am.js: "English exactly as on screen": "Amharic". Text that is not listed stays in English. */
 (() => {
 Object.assign(STEM.i18n.dict, {
   // privacy, and asking for an account to be deleted
   "Privacy": "ግላዊነት",
-  "What Askolar keeps about you, and who can see it.": "አስኮላር ስለ እርስዎ የሚያስቀምጠውና ማን እንደሚያየው።",
+  "What Supademy keeps about you, and who can see it.": "ሱፓዴሚ ስለ እርስዎ የሚያስቀምጠውና ማን እንደሚያየው።",
   "What we keep about you": "ስለ እርስዎ የምናስቀምጠው",
   "Privacy and your account": "ግላዊነትና መለያዎ",
   "You can ask for your account and what is in it to be deleted.": "መለያዎና በውስጡ ያለው እንዲሰረዝ መጠየቅ ይችላሉ።",
   "Ask to delete my account": "መለያዬ እንዲሰረዝ ጠይቅ",
-  "You have asked for your account to be deleted. The Askolar team does this by hand.": "መለያዎ እንዲሰረዝ ጠይቀዋል። የአስኮላር ቡድን በእጅ ያደርገዋል።",
+  "You have asked for your account to be deleted. The Supademy team does this by hand.": "መለያዎ እንዲሰረዝ ጠይቀዋል። የሱፓዴሚ ቡድን በእጅ ያደርገዋል።",
   "Asked on": "የተጠየቀበት ቀን",
   "Keep my account": "መለያዬን አስቀር",
   "Delete my account": "መለያዬን ሰርዝ",
@@ -77,7 +77,7 @@ Object.assign(STEM.i18n.dict, {
   // home
   'Experiment in virtual labs, learn with your school, build projects, take on challenges and learn with others. One account for all of it.':
     'በምናባዊ ቤተ ሙከራዎች ይሞክሩ፣ ከትምህርት ቤትዎ ጋር ይማሩ፣ ፕሮጀክቶችን ይገንቡ፣ በውድድሮች ይሳተፉ እና ከሌሎች ጋር ይማሩ። ለሁሉም አንድ መለያ።',
-  'Everything in Askolar': 'በአስኮላር ያለው ሁሉ',
+  'Everything in Supademy': 'በሱፓዴሚ ያለው ሁሉ',
   'Six parts that share one account. Each works on its own, and they get better together.': 'አንድ መለያ የሚጋሩ ስድስት ክፍሎች። እያንዳንዳቸው ለብቻቸው ይሠራሉ፤ አብረው ደግሞ የተሻሉ ይሆናሉ።',
   'Start in Labs': 'በቤተ ሙከራዎች ይጀምሩ', 'All labs →': 'ሁሉም የቤተ ሙከራዎች →',
   'From Dangila General Secondary School and the Brana STEM Club.': 'ከዳንግላ አጠቃላይ ሁለተኛ ደረጃ ትምህርት ቤትና ከብራና STEM ክበብ።',
@@ -87,12 +87,12 @@ Object.assign(STEM.i18n.dict, {
   // product pages
   'Being built next': 'ቀጥሎ እየተገነባ ያለ',
   'These are not switched on yet. Each one arrives with its own safety checks, and the menu shows it once it works.': 'እነዚህ ገና አልበሩም። እያንዳንዳቸው በራሳቸው የደህንነት ፍተሻ ይመጣሉ፤ ሲሠሩም ምናሌው ያሳያቸዋል።',
-  'This part of Askolar is switched off at the moment.': 'ይህ የአስኮላር ክፍል ለጊዜው ጠፍቷል።',
+  'This part of Supademy is switched off at the moment.': 'ይህ የሱፓዴሚ ክፍል ለጊዜው ጠፍቷል።',
   'Open the physics lab': 'የፊዚክስ ቤተ ሙከራውን ክፈት', 'Subjects': 'የትምህርት ዓይነቶች', 'Tools': 'መሣሪያዎች', 'Coding lab': 'የኮድ ቤተ ሙከራ',
   'All labs': 'ሁሉም ቤተ ሙከራዎች', 'Your work': 'የእርስዎ ሥራ', 'Start a project in a studio': 'በስቱዲዮ ፕሮጀክት ይጀምሩ', 'Write about it': 'ስለ እሱ ይጻፉ',
   'How it will work': 'እንዴት እንደሚሠራ', 'Safety comes first': 'ደህንነት ይቀድማል',
   'Tutors is not open yet. When it opens, this page becomes the tutor search.': 'አስጠኚዎች ገና አልተከፈተም። ሲከፈት ይህ ገጽ የአስጠኚ መፈለጊያ ይሆናል።',
-  'Schools on Askolar': 'በአስኮላር ያሉ ትምህርት ቤቶች', 'My school work': 'የትምህርት ቤት ሥራዬ', 'About the school': 'ስለ ትምህርት ቤቱ', 'Clubs': 'ክበባት',
+  'Schools on Supademy': 'በሱፓዴሚ ያሉ ትምህርት ቤቶች', 'My school work': 'የትምህርት ቤት ሥራዬ', 'About the school': 'ስለ ትምህርት ቤቱ', 'Clubs': 'ክበባት',
   'For students and teachers': 'ለተማሪዎችና ለመምህራን', 'Edit this page': 'ይህን ገጽ አስተካክል', 'Edit the school page': 'የትምህርት ቤቱን ገጽ አስተካክል',
   'Today': 'ዛሬ', 'Read and share': 'ያንብቡና ያጋሩ', 'Set a challenge': 'ውድድር ያዘጋጁ', 'My class challenges': 'የክፍሌ ውድድሮች', 'Timed exams': 'ጊዜ የተወሰነላቸው ፈተናዎች',
   'My badges': 'የኔ ባጆች', 'Notices and joining': 'ማስታወቂያዎችና መቀላቀል', 'No clubs yet.': 'እስካሁን ክበብ የለም።', 'No schools yet.': 'እስካሁን ትምህርት ቤት የለም።',
@@ -119,7 +119,7 @@ Object.assign(STEM.i18n.dict, {
   'No action needed': 'እርምጃ አያስፈልግም', 'All': 'ሁሉም', 'No open reports.': 'ክፍት ሪፖርት የለም።', 'I am looking at it': 'እየተመለከትኩት ነው',
   'Open the item': 'ነገሩን ክፈት', 'When': 'መቼ', 'Who': 'ማን', 'What': 'ምን', 'Details': 'ዝርዝር', 'Older entries': 'የቆዩ መዝገቦች', 'Nothing logged yet.': 'እስካሁን ምንም አልተመዘገበም።',
   // app shell and dashboards
-  'My Askolar': 'የእኔ አስኮላር', 'Administration': 'አስተዳደር', 'Askolar website': 'የአስኮላር ድረ ገጽ', 'Switch product': 'ምርት ይቀይሩ',
+  'My Supademy': 'የእኔ ሱፓዴሚ', 'Administration': 'አስተዳደር', 'Supademy website': 'የሱፓዴሚ ድረ ገጽ', 'Switch product': 'ምርት ይቀይሩ',
   'Overview': 'አጠቃላይ እይታ', 'Notifications': 'ማሳወቂያዎች', 'Profile and portfolio': 'መገለጫና ፖርትፎሊዮ', 'Account settings': 'የመለያ ቅንብሮች',
   'Explore labs': 'ቤተ ሙከራዎችን ያስሱ', 'Subjects': 'ትምህርቶች', 'My labs': 'የእኔ ቤተ ሙከራዎች', 'Lab reports': 'የቤተ ሙከራ ሪፖርቶች', 'Project studios': 'የፕሮጀክት ስቱዲዮዎች',
   'Achievements': 'ስኬቶች', 'Learning resources': 'የመማሪያ ግብዓቶች', 'Coding lab': 'የፕሮግራሚንግ ቤተ ሙከራ', 'Simulation library': 'የሲሙሌሽን ቤተ መጻሕፍት', 'AI Studio': 'AI ስቱዲዮ',
@@ -130,29 +130,29 @@ Object.assign(STEM.i18n.dict, {
   'Feed': 'ዜና መጋቢ', 'Clubs': 'ክበቦች', 'Discussions': 'ውይይቶች', 'Stories (blog)': 'ታሪኮች (ብሎግ)', 'Events': 'ዝግጅቶች', 'My posts': 'የእኔ ጽሑፎች', 'Saved': 'የተቀመጡ', 'Moderation': 'ቁጥጥር', 'Reports to review': 'የሚገመገሙ ሪፖርቶች', 'Notices': 'ማስታወቂያዎች',
   'Soon': 'በቅርቡ', 'Student': 'ተማሪ', 'Teacher': 'መምህር', 'Admin': 'አስተዳዳሪ', 'Search labs, books, tutors and schools': 'ቤተ ሙከራ፣ መጽሐፍ፣ አስጠኚና ትምህርት ቤት ይፈልጉ', 'Nothing found.': 'ምንም አልተገኘም።',
   // website
-  'Everything in Askolar': 'በአስኮላር ያለው ሁሉ', 'A learner’s journey': 'የተማሪ ጉዞ', 'Built for everyone at school': 'በትምህርት ቤት ላለ ሁሉ የተሠራ',
+  'Everything in Supademy': 'በሱፓዴሚ ያለው ሁሉ', 'A learner’s journey': 'የተማሪ ጉዞ', 'Built for everyone at school': 'በትምህርት ቤት ላለ ሁሉ የተሠራ',
   'Explore': 'ያስሱ', 'Learn': 'ይማሩ', 'Compete': 'ይወዳደሩ', 'Build': 'ይገንቡ', 'Share': 'ያጋሩ', 'Parents': 'ወላጆች', 'Schools': 'ትምህርት ቤቶች',
-  'Create a free account': 'ነፃ መለያ ይፍጠሩ', 'Try a lab now': 'አሁን ቤተ ሙከራ ይሞክሩ', 'Open my Askolar': 'የእኔን አስኮላር ክፈት', 'Open the labs': 'ቤተ ሙከራዎቹን ክፈት',
+  'Create a free account': 'ነፃ መለያ ይፍጠሩ', 'Try a lab now': 'አሁን ቤተ ሙከራ ይሞክሩ', 'Open my Supademy': 'የእኔን ሱፓዴሚ ክፈት', 'Open the labs': 'ቤተ ሙከራዎቹን ክፈት',
   'Your space is ready.': 'ቦታዎ ዝግጁ ነው።', 'Example screen': 'የምሳሌ ገጽ', 'Questions': 'ጥያቄዎች', 'Coming next': 'ቀጥሎ የሚመጡ', 'Who it is for': 'ለማን ነው',
   'How it will work': 'እንዴት እንደሚሠራ', 'Safety comes first': 'ደኅንነት ይቀድማል', 'Safe by design': 'ከመሠረቱ ደኅንነቱ የተጠበቀ', 'Latest notices': 'የቅርብ ማስታወቂያዎች',
   'interactive labs': 'በይነተገናኝ ቤተ ሙከራዎች', 'subjects': 'ትምህርቶች', 'project studios': 'የፕሮጀክት ስቱዲዮዎች', 'labs work without internet': 'ቤተ ሙከራዎቹ ያለ ኢንተርኔት ይሠራሉ',
-  // Askolar, phone menu, search, settings
+  // Supademy, phone menu, search, settings
   'Theme': 'ገጽታ', 'Light': 'ብርሃን', 'Dark': 'ጨለማ', 'Auto': 'ራስ-ሰር', 'Language': 'ቋንቋ', 'Menu': 'ምናሌ', 'Teaching': 'ማስተማር',
   'Search labs, books, tutors and schools': 'ቤተ ሙከራ፣ መጽሐፍ፣ አስጠኚና ትምህርት ቤት ይፈልጉ', 'Jump to': 'ወደ', 'Nothing found. Try another word.': 'ምንም አልተገኘም። ሌላ ቃል ይሞክሩ።',
-  'News from schools and clubs on Askolar.': 'በአስኮላር ካሉ ትምህርት ቤቶችና ክበቦች የመጡ ዜናዎች።', 'Free for students': 'ለተማሪዎች ነፃ', 'For schools of any size': 'ለማንኛውም መጠን ትምህርት ቤት',
+  'News from schools and clubs on Supademy.': 'በሱፓዴሚ ካሉ ትምህርት ቤቶችና ክበቦች የመጡ ዜናዎች።', 'Free for students': 'ለተማሪዎች ነፃ', 'For schools of any size': 'ለማንኛውም መጠን ትምህርት ቤት',
   'Works offline, on phones and old computers': 'ያለ ኢንተርኔት፣ በስልክና በአሮጌ ኮምፒውተሮች ይሠራል', 'Five products that share one account. Each works on its own, and they get better together.': 'አንድ መለያ የሚጋሩ አምስት ምርቶች። እያንዳንዱ ለብቻው ይሠራል፤ አብረው ደግሞ የተሻሉ ይሆናሉ።',
-  'Labs': 'ቤተ ሙከራዎች', 'Projects': 'ፕሮጀክቶች', 'Templates': 'አብነቶች', 'Achievements and tools': 'ስኬቶችና መሣሪያዎች', 'Askolar website': 'የአስኮላር ድረ ገጽ',
+  'Labs': 'ቤተ ሙከራዎች', 'Projects': 'ፕሮጀክቶች', 'Templates': 'አብነቶች', 'Achievements and tools': 'ስኬቶችና መሣሪያዎች', 'Supademy website': 'የሱፓዴሚ ድረ ገጽ',
   'Clubs and stories': 'ክበቦችና ታሪኮች', 'For schools': 'ለትምህርት ቤቶች', 'For parents and tutors': 'ለወላጆችና ለአስጠኚዎች', 'Get the app': 'መተግበሪያውን ያግኙ',
   'Continue': 'ቀጥል', 'Next lab': 'ቀጣይ ቤተ ሙከራ', 'Review': 'ከልስ', 'From idea to portfolio': 'ከሐሳብ እስከ ፖርትፎሊዮ', 'Lab sounds': 'የቤተ ሙከራ ድምፆች', 'App': 'መተግበሪያ', 'Virtual labs and project studios: experiment, build and keep your work.': 'ምናባዊ ቤተ ሙከራዎችና የፕሮጀክት ስቱዲዮዎች፦ ይሞክሩ፣ ይገንቡ፣ ሥራዎን ያስቀምጡ።', 'Lab completed': 'ቤተ ሙከራው ተጠናቀቀ', 'Certificate earned': 'ሰርተፊኬት ተገኘ', 'New assignment': 'አዲስ የቤት ሥራ'
 });
 // v3: next action, trust badges, Focus mode, tutor courses, clubs, competitions (first translations, to be reviewed by a native speaker)
 Object.assign(STEM.i18n.dict, {
   'Families are waiting for your reply.': 'ቤተሰቦች መልስዎን እየጠበቁ ነው።', 'Answer them': 'ይመልሱላቸው', 'Get listed': 'ዝርዝር ውስጥ ይግቡ',
-  'Finish your profile so the Askolar team can check it.': 'የአስኮላር ቡድን እንዲያረጋግጠው መገለጫዎን ያጠናቅቁ።', 'Open my profile': 'መገለጫዬን ክፈት', 'Build a course': 'ኮርስ ይገንቡ',
+  'Finish your profile so the Supademy team can check it.': 'የሱፓዴሚ ቡድን እንዲያረጋግጠው መገለጫዎን ያጠናቅቁ።', 'Open my profile': 'መገለጫዬን ክፈት', 'Build a course': 'ኮርስ ይገንቡ',
   'Weekly online lectures that families can ask to join.': 'ቤተሰቦች ለመቀላቀል ሊጠይቁባቸው የሚችሉ ሳምንታዊ የኦንላይን ትምህርቶች።', 'See how your children are doing': 'ልጆችዎ እንዴት እየሄዱ እንደሆነ ይመልከቱ', 'My children': 'ልጆቼ',
   'Link your child': 'ልጅዎን ያገናኙ', 'Use the family code your child makes in My family.': 'ልጅዎ በ“ቤተሰቤ” ውስጥ የሚያወጣውን የቤተሰብ ኮድ ይጠቀሙ።', 'Link a child': 'ልጅ ያገናኙ',
   'Check the ID and a reference, then list them.': 'መታወቂያውንና አንድ ማጣቀሻ ይፈትሹ፣ ከዚያ ያስመዝግቡ።', 'Check them': 'ይፈትሿቸው', 'Everything is checked': 'ሁሉም ተፈትሿል',
-  'Nothing is waiting for the Askolar team.': 'የአስኮላር ቡድንን የሚጠብቅ ምንም ነገር የለም።', 'Open administration': 'አስተዳደሩን ክፈት', 'Demo': 'ማሳያ',
+  'Nothing is waiting for the Supademy team.': 'የሱፓዴሚ ቡድንን የሚጠብቅ ምንም ነገር የለም።', 'Open administration': 'አስተዳደሩን ክፈት', 'Demo': 'ማሳያ',
   'School only': 'ለትምህርት ቤቱ ብቻ', 'Public': 'ለሁሉም ክፍት', 'Checked tutor': 'የተረጋገጠ አስጠኚ',
   'Make something with this lab, keep it and share it': 'በዚህ ቤተ ሙከራ አንድ ነገር ሥራ፣ አስቀምጠው፣ አጋራው', 'Ideas to start from': 'ለመጀመር የሚረዱ ሐሳቦች', 'A project keeps the settings of the lab, its readings, a picture and your notes.': 'ፕሮጀክት የቤተ ሙከራውን ቅንብር፣ ንባቦቹን፣ ምስሉን እና ማስታወሻህን ይይዛል።', 'My projects in this lab': 'በዚህ ቤተ ሙከራ የሠራኋቸው ፕሮጀክቶች', 'None yet.': 'እስካሁን የለም።', 'From my school': 'ከትምህርት ቤቴ', 'Projects of my students': 'የተማሪዎቼ ፕሮጀክቶች', 'Shared by link': 'በሊንክ የተጋራ', 'Save your project': 'ፕሮጀክትህን አስቀምጥ', 'Show it to my school on this lab’s page': 'በዚህ ቤተ ሙከራ ገጽ ላይ ለትምህርት ቤቴ አሳይ', 'Open in the lab': 'በቤተ ሙከራው ክፈት', 'Take it off the school’s list': 'ከትምህርት ቤቱ ዝርዝር አውጣው', 'It is no longer on the school’s list': 'ከትምህርት ቤቱ ዝርዝር ወጥቷል',
   'Theatre view': 'ሰፊ እይታ', 'Controls': 'መቆጣጠሪያ', 'Investigate': 'መርምር', 'Data': 'መረጃ', 'Picture only': 'ምስሉ ብቻ', 'Full screen': 'ሙሉ ስክሪን', 'Previous lab': 'ያለፈው ቤተ ሙከራ', 'Parts of this lab': 'የዚህ ቤተ ሙከራ ክፍሎች', 'Show only this lab, as big as the screen': 'ይህን ቤተ ሙከራ ብቻ በሙሉ ስክሪን አሳይ',
@@ -161,7 +161,7 @@ Object.assign(STEM.i18n.dict, {
   'About this course': 'ስለዚህ ኮርስ', 'Course information': 'የኮርሱ መረጃ', 'Accept the invitation': 'ግብዣውን ተቀበል',
   'Are you sure?': 'እርግጠኛ ነዎት?', 'Ask for a place': 'ቦታ ይጠይቁ', 'Ask for a place for my child': 'ለልጄ ቦታ ይጠይቁ',
   'Ask for a place in': 'ቦታ ይጠይቁ በ', 'Asked. You will get a notification when the tutor answers.': 'ተጠይቋል። አስጠኚው ሲመልስ ማሳወቂያ ይደርስዎታል።', 'Build my first course': 'የመጀመሪያ ኮርሴን ልገንባ',
-  'Closed for now': 'ለጊዜው ተዘግቷል', 'Closed until the Askolar team lists your profile.': 'የአስኮላር ቡድን መገለጫዎን እስኪያስመዘግብ ድረስ ተዘግቷል።', 'Course not found': 'ኮርሱ አልተገኘም',
+  'Closed for now': 'ለጊዜው ተዘግቷል', 'Closed until the Supademy team lists your profile.': 'የሱፓዴሚ ቡድን መገለጫዎን እስኪያስመዘግብ ድረስ ተዘግቷል።', 'Course not found': 'ኮርሱ አልተገኘም',
   'Courses your linked children follow with a tutor. You can end a place at any time.': 'የተገናኙ ልጆችዎ ከአስጠኚ ጋር የሚከታተሏቸው ኮርሶች። ቦታውን በማንኛውም ጊዜ ማቆም ይችላሉ።', 'Draft: only you can see it.': 'ረቂቅ፦ እርስዎ ብቻ ያዩታል።', 'End the place': 'ቦታውን አቋርጥ',
   'End this place? Your child can no longer open the course, and only a parent can ask again.': 'ይህን ቦታ ማቆም ይፈልጋሉ? ልጅዎ ኮርሱን መክፈት አይችልም፤ እንደገና መጠየቅ የሚችል ወላጅ ብቻ ነው።', 'Ended by a parent': 'በወላጅ ተቋርጧል', 'Ended by the tutor': 'በአስጠኚው ተቋርጧል',
   'Ended by you': 'በእርስዎ ተቋርጧል', 'Find a tutor': 'አስጠኚ ያግኙ', 'Give a place': 'ቦታ ስጥ',
@@ -174,7 +174,7 @@ Object.assign(STEM.i18n.dict, {
   'Report this course': 'ይህን ኮርስ ሪፖርት አድርግ', 'See the steps': 'ደረጃዎቹን ይመልከቱ', 'Students and parents can ask for a place.': 'ተማሪዎችና ወላጆች ቦታ መጠየቅ ይችላሉ።',
   'Take back': 'መልስ', 'Take back my request': 'ጥያቄዬን መልስ', 'Tell them': 'ንገራቸው',
   'The place was ended': 'ቦታው ተቋርጧል', 'The student can now open the course': 'ተማሪው አሁን ኮርሱን መክፈት ይችላል', 'The tutor has been told': 'አስጠኚው ተነግሮታል',
-  'The tutor has not added lectures yet.': 'አስጠኚው ገና ትምህርት አልጨመረም።', 'This course is not open on Askolar.': 'ይህ ኮርስ በአስኮላር ላይ ክፍት አይደለም።', 'Waiting for the tutor': 'አስጠኚውን በመጠበቅ ላይ',
+  'The tutor has not added lectures yet.': 'አስጠኚው ገና ትምህርት አልጨመረም።', 'This course is not open on Supademy.': 'ይህ ኮርስ በሱፓዴሚ ላይ ክፍት አይደለም።', 'Waiting for the tutor': 'አስጠኚውን በመጠበቅ ላይ',
   'Waiting for your answer': 'መልስዎን በመጠበቅ ላይ', 'Welcome to the course!': 'ወደ ኮርሱ እንኳን ደህና መጡ!', 'What would you like to learn?': 'ምን መማር ይፈልጋሉ?',
   'Which child?': 'የትኛው ልጅ?', 'You are invited': 'ተጋብዘዋል', 'You have a place': 'ቦታ አለዎት',
   'Log in to ask for a place': 'ቦታ ለመጠየቅ ይግቡ', 'You can end the place at any time.': 'ቦታውን በማንኛውም ጊዜ ማቆም ይችላሉ።', 'A parent linked to your account is told, and can end the place.': 'ከመለያዎ ጋር የተገናኘ ወላጅ ይነገረዋል፤ ቦታውንም ሊያቆም ይችላል።',
@@ -199,13 +199,13 @@ Object.assign(STEM.i18n.dict, {
   'People ask, and a leader says yes': 'ሰዎች ይጠይቃሉ፣ መሪ ይፈቅዳል', 'People of the school': 'የትምህርት ቤቱ ሰዎች', 'Posts and events from your clubs, with stories and notices.': 'ከክበቦችዎ የመጡ ጽሑፎችና ዝግጅቶች፣ ከታሪኮችና ማስታወቂያዎች ጋር።',
   'Posts and questions': 'ጽሑፎችና ጥያቄዎች', 'Reason (optional)': 'ምክንያት (ካስፈለገ)', 'Remove this person from the club?': 'ይህ ሰው ከክበቡ ይወገድ?',
   'Replies are closed on this post.': 'በዚህ ጽሑፍ ላይ ምላሾች ተዘግተዋል።', 'Replies are for members of the club.': 'ምላሾች ለክበቡ አባላት ናቸው።', 'Replies closed': 'ምላሾች ተዘግተዋል',
-  'Show again': 'እንደገና አሳይ', 'Stop leading': 'መምራት አቁም', 'That club or group is not on Askolar.': 'ያ ክበብ ወይም ቡድን በአስኮላር ላይ የለም።',
+  'Show again': 'እንደገና አሳይ', 'Stop leading': 'መምራት አቁም', 'That club or group is not on Supademy.': 'ያ ክበብ ወይም ቡድን በሱፓዴሚ ላይ የለም።',
   'This club has not shared anything here yet.': 'ይህ ክበብ እዚህ ገና ምንም አላጋራም።', 'This post is not here any more, or it is only for members.': 'ይህ ጽሑፍ ከዚህ በኋላ የለም፤ ወይም ለአባላት ብቻ ነው።', 'Use the Report link if something is not right.': 'የሆነ ነገር ትክክል ካልሆነ የ“ሪፖርት” ማገናኛውን ይጠቀሙ።',
   'Visitors can see this': 'ጎብኚዎች ይህን ማየት ይችላሉ', 'Visitors never see who is in the club': 'ጎብኚዎች በክበቡ ያሉትን በፍጹም አያዩም', 'Welcome to the club!': 'ወደ ክበቡ እንኳን ደህና መጡ!',
   'What is it?': 'ምንድን ነው?', 'What the club does': 'ክበቡ የሚያደርገው', 'What your clubs have planned. Say if you are going.': 'ክበቦችዎ ያቀዱት። ከሄዱ ይንገሩ።',
   'Who can find it': 'ማን ሊያገኘው ይችላል', 'You are a member': 'አባል ነዎት', 'You are not in a club yet.': 'ገና በክበብ ውስጥ አይደሉም።',
   'You asked to join': 'ለመቀላቀል ጠይቀዋል', 'You lead this club': 'ይህን ክበብ ይመራሉ', 'Your clubs': 'ክበቦችዎ',
-  'Your reply': 'ምላሽዎ', 'Your school has no clubs on Askolar yet.': 'ትምህርት ቤትዎ በአስኮላር ላይ ገና ክበብ የለውም።', 'All competitions': 'ሁሉም ውድድሮች',
+  'Your reply': 'ምላሽዎ', 'Your school has no clubs on Supademy yet.': 'ትምህርት ቤትዎ በሱፓዴሚ ላይ ገና ክበብ የለውም።', 'All competitions': 'ሁሉም ውድድሮች',
   'Any subject': 'ማንኛውም ትምህርት', 'Back to the competition': 'ወደ ውድድሩ ተመለስ', 'Certificates are with everyone who took part.': 'የተሳተፉ ሁሉ የምስክር ወረቀት አላቸው።',
   'Climb the board for yourself and for your school.': 'ለራስዎና ለትምህርት ቤትዎ በደረጃ ሰንጠረዡ ይውጡ።', 'Competition not found': 'ውድድሩ አልተገኘም', 'Competitions are open': 'ውድድሮች ክፍት ናቸው',
   'Draft: only organizers see it': 'ረቂቅ፦ አዘጋጆች ብቻ ያዩታል', 'Edit competition': 'ውድድሩን አርትዕ', 'From entries to certificates': 'ከተሳታፊዎች እስከ የምስክር ወረቀት',
@@ -238,7 +238,7 @@ Object.assign(STEM.i18n.dict, {
   'Paid to the tutor directly': 'ለአስጠኚው በቀጥታ የተከፈለ', 'Online checkout': 'በመስመር ላይ ክፍያ', 'No fee': 'ክፍያ የለም',
   'The tutor opened this place without a fee.': 'አስጠኚው ይህን ቦታ ያለ ክፍያ ከፍተውታል።', 'The fee is paid and the course is open.': 'ክፍያው ተከፍሏል፤ ኮርሱም ክፍት ነው።', 'The tutor did not receive the last payment. Check the details and try again.': 'አስጠኚው የመጨረሻውን ክፍያ አላገኙም። ዝርዝሩን ያረጋግጡና እንደገና ይሞክሩ።',
   'The last payment was given back.': 'የመጨረሻው ክፍያ ተመልሷል።', 'Pay the tutor directly': 'ለአስጠኚው በቀጥታ ይክፈሉ', 'Pay online': 'በመስመር ላይ ይክፈሉ',
-  'The tutor has not said how to pay them yet. Write to the tutor, or pay online if it is offered.': 'አስጠኚው እንዴት እንደሚከፈላቸው ገና አልነገሩም። ለአስጠኚው ይጻፉ፤ ወይም የመስመር ላይ ክፍያ ካለ በዚያ ይክፈሉ።', 'Pay the tutor this way:': 'ለአስጠኚው በዚህ መንገድ ይክፈሉ፦', 'Askolar does not take part in this payment. The tutor confirms here when it arrives, and then the course opens.': 'አስኮላር በዚህ ክፍያ ውስጥ አይሳተፍም። ክፍያው ሲደርስ አስጠኚው እዚህ ያረጋግጣል፤ ከዚያም ኮርሱ ይከፈታል።',
+  'The tutor has not said how to pay them yet. Write to the tutor, or pay online if it is offered.': 'አስጠኚው እንዴት እንደሚከፈላቸው ገና አልነገሩም። ለአስጠኚው ይጻፉ፤ ወይም የመስመር ላይ ክፍያ ካለ በዚያ ይክፈሉ።', 'Pay the tutor this way:': 'ለአስጠኚው በዚህ መንገድ ይክፈሉ፦', 'Supademy does not take part in this payment. The tutor confirms here when it arrives, and then the course opens.': 'ሱፓዴሚ በዚህ ክፍያ ውስጥ አይሳተፍም። ክፍያው ሲደርስ አስጠኚው እዚህ ያረጋግጣል፤ ከዚያም ኮርሱ ይከፈታል።',
   'Waiting for the tutor to confirm': 'አስጠኚው እስኪያረጋግጥ በመጠበቅ ላይ', 'I have paid': 'ከፍያለሁ', 'Cancel this payment': 'ይህን ክፍያ ሰርዝ',
   'Waiting for the payment': 'ክፍያውን በመጠበቅ ላይ', 'Demo only: pretend the provider confirmed it': 'ለሙከራ ብቻ፦ አቅራቢው እንዳረጋገጠው አስመስል', 'Continue to the payment page': 'ወደ ክፍያ ገጹ ቀጥል',
   'The fee': 'ክፍያው', 'Now pay the tutor, then tap "I have paid"': 'አሁን ለአስጠኚው ይክፈሉ፤ ከዚያ “ከፍያለሁ” የሚለውን ይንኩ', 'Demo payment confirmed': 'የሙከራ ክፍያ ተረጋግጧል',
@@ -247,34 +247,34 @@ Object.assign(STEM.i18n.dict, {
   'Open this place without a fee?': 'ይህ ቦታ ያለ ክፍያ ይከፈት?', 'Waive the fee': 'ክፍያውን ተው', 'The place is open without a fee': 'ቦታው ያለ ክፍያ ተከፍቷል',
   'Marked as given back': 'እንደተመለሰ ተመዝግቧል', 'Fee for a place, in birr': 'ለአንድ ቦታ ክፍያ፣ በብር', '(empty or 0 means free)': '(ባዶ ወይም 0 ማለት ነጻ ነው)',
   'How families pay you': 'ቤተሰቦች እንዴት እንደሚከፍሉዎት', '(shown only to a student with a place and their linked parent)': '(ቦታ ላለው ተማሪና ለተገናኘው ወላጁ ብቻ ይታያል)', 'For example: Telebirr, then write your child\'s name': 'ለምሳሌ፦ ቴሌብር፣ ከዚያ የልጅዎን ስም ይጻፉ',
-  'Do not write anything private beyond how to pay you. Askolar does not hold this money: the family pays you directly, you confirm here when it arrives, and the course opens for that student.': 'እንዴት እንደሚከፈልዎት ከመናገር ባለፈ የግል ነገር አይጻፉ። አስኮላር ይህን ገንዘብ አይይዝም፤ ቤተሰቡ በቀጥታ ይከፍልዎታል፣ ሲደርስ እዚህ ያረጋግጣሉ፣ ከዚያም ኮርሱ ለዚያ ተማሪ ይከፈታል።', 'Online checkout is also on: the Askolar team arranges how that money reaches you.': 'በመስመር ላይ ክፍያም ክፍት ነው፤ ያ ገንዘብ እንዴት እንደሚደርስዎት የአስኮላር ቡድን ያዘጋጃል።', 'Save the fee': 'ክፍያውን አስቀምጥ',
+  'Do not write anything private beyond how to pay you. Supademy does not hold this money: the family pays you directly, you confirm here when it arrives, and the course opens for that student.': 'እንዴት እንደሚከፈልዎት ከመናገር ባለፈ የግል ነገር አይጻፉ። ሱፓዴሚ ይህን ገንዘብ አይይዝም፤ ቤተሰቡ በቀጥታ ይከፍልዎታል፣ ሲደርስ እዚህ ያረጋግጣሉ፣ ከዚያም ኮርሱ ለዚያ ተማሪ ይከፈታል።', 'Online checkout is also on: the Supademy team arranges how that money reaches you.': 'በመስመር ላይ ክፍያም ክፍት ነው፤ ያ ገንዘብ እንዴት እንደሚደርስዎት የሱፓዴሚ ቡድን ያዘጋጃል።', 'Save the fee': 'ክፍያውን አስቀምጥ',
   'Payments': 'ክፍያዎች', 'No payments yet.': 'ገና ክፍያ የለም።', 'I received it': 'ደርሶኛል',
   'Says they paid': 'ከፍያለሁ ብለዋል', 'received': 'ደርሷል', 'This course is free.': 'ይህ ኮርስ ነጻ ነው።',
   'Fee for a place:': 'ለአንድ ቦታ ክፍያ፦', 'What you paid for your children\'s tutor courses.': 'ለልጆችዎ የአስጠኚ ኮርሶች የከፈሉት።', 'What was paid for your tutor courses.': 'ለአስጠኚ ኮርሶችዎ የተከፈለው።',
-  'No payments yet. When a tutor course has a fee, you pay after the tutor gives you a place.': 'ገና ክፍያ የለም። የአስጠኚ ኮርስ ክፍያ ሲኖረው፣ አስጠኚው ቦታ ከሰጠዎት በኋላ ይከፍላሉ።', 'Askolar keeps no card, bank or phone details. When you pay a tutor directly, the payment is between you and the tutor.': 'አስኮላር የካርድ፣ የባንክ ወይም የስልክ ዝርዝር አይይዝም። ለአስጠኚ በቀጥታ ሲከፍሉ ክፍያው በእርስዎና በአስጠኚው መካከል ነው።', 'Fee': 'ክፍያ',
+  'No payments yet. When a tutor course has a fee, you pay after the tutor gives you a place.': 'ገና ክፍያ የለም። የአስጠኚ ኮርስ ክፍያ ሲኖረው፣ አስጠኚው ቦታ ከሰጠዎት በኋላ ይከፍላሉ።', 'Supademy keeps no card, bank or phone details. When you pay a tutor directly, the payment is between you and the tutor.': 'ሱፓዴሚ የካርድ፣ የባንክ ወይም የስልክ ዝርዝር አይይዝም። ለአስጠኚ በቀጥታ ሲከፍሉ ክፍያው በእርስዎና በአስጠኚው መካከል ነው።', 'Fee': 'ክፍያ',
   'Pay to open the course': 'ኮርሱን ለመክፈት ይክፈሉ', 'Pay to open': 'ለመክፈት ይክፈሉ', 'See the fee': 'ክፍያውን ይመልከቱ',
   'Fee unpaid': 'ክፍያ አልተከፈለም', 'Fee and payments': 'ክፍያና ክፍያዎች', 'Families say they paid you. Confirm when it arrives, and the course opens.': 'ቤተሰቦች እንደከፈሉዎት ይናገራሉ። ሲደርስ ያረጋግጡ፤ ኮርሱም ይከፈታል።',
   'Live class': 'የቀጥታ ክፍል', 'Live now': 'አሁን በቀጥታ', 'The class is live. Students with a place can join.': 'ክፍሉ በቀጥታ ላይ ነው። ቦታ ያላቸው ተማሪዎች መቀላቀል ይችላሉ።',
   'Teach this lecture live. Students with a place are told when you start.': 'ይህን ንግግር በቀጥታ ያስተምሩ። ሲጀምሩ ቦታ ያላቸው ተማሪዎች ይነገራቸዋል።', 'Your child\'s class is live. You can watch.': 'የልጅዎ ክፍል በቀጥታ ላይ ነው። መመልከት ይችላሉ።', 'The class is live. Join now.': 'ክፍሉ በቀጥታ ላይ ነው። አሁን ይቀላቀሉ።',
   'You can watch your child\'s class when it is live.': 'ክፍሉ በቀጥታ ሲሆን የልጅዎን ክፍል መመልከት ይችላሉ።', 'This lecture is not live yet. You will get a message when the teacher starts.': 'ይህ ንግግር ገና በቀጥታ አይደለም። መምህሩ ሲጀምር መልእክት ይደርስዎታል።', 'Open the class': 'ክፍሉን ክፈት',
   'End the class': 'ክፍሉን አብቃ', 'Start the live class': 'የቀጥታ ክፍሉን ጀምር', 'Watch the class': 'ክፍሉን ተመልከት',
-  'Join the class': 'ክፍሉን ተቀላቀል', 'The video is not recorded or kept by Askolar. A linked parent of a student can watch the class.': 'ቪዲዮው በአስኮላር አይቀረጽም አይቀመጥምም። የተማሪ የተገናኘ ወላጅ ክፍሉን መመልከት ይችላል።', 'You see and hear the class. Your name is shown with an initial.': 'ክፍሉን ያያሉ ይሰማሉም። ስምዎ በመነሻ ፊደል ይታያል።',
-  'Your name is shown with an initial. The video is not recorded or kept by Askolar.': 'ስምዎ በመነሻ ፊደል ይታያል። ቪዲዮው በአስኮላር አይቀረጽም አይቀመጥምም።', 'This is the demo: nobody else from the demo is in the room.': 'ይህ ሙከራ ነው፦ ከሙከራው ሌላ ማንም በክፍሉ ውስጥ የለም።', 'Who came': 'ማን መጣ',
+  'Join the class': 'ክፍሉን ተቀላቀል', 'The video is not recorded or kept by Supademy. A linked parent of a student can watch the class.': 'ቪዲዮው በሱፓዴሚ አይቀረጽም አይቀመጥምም። የተማሪ የተገናኘ ወላጅ ክፍሉን መመልከት ይችላል።', 'You see and hear the class. Your name is shown with an initial.': 'ክፍሉን ያያሉ ይሰማሉም። ስምዎ በመነሻ ፊደል ይታያል።',
+  'Your name is shown with an initial. The video is not recorded or kept by Supademy.': 'ስምዎ በመነሻ ፊደል ይታያል። ቪዲዮው በሱፓዴሚ አይቀረጽም አይቀመጥምም።', 'This is the demo: nobody else from the demo is in the room.': 'ይህ ሙከራ ነው፦ ከሙከራው ሌላ ማንም በክፍሉ ውስጥ የለም።', 'Who came': 'ማን መጣ',
   'Nobody yet.': 'ገና ማንም የለም።', 'Parent': 'ወላጅ', 'Opening the class…': 'ክፍሉን በመክፈት ላይ…',
   'Starting…': 'በመጀመር ላይ…', 'Open in a new window': 'በአዲስ መስኮት ክፈት', 'End the class for everyone?': 'ክፍሉ ለሁሉም ይብቃ?',
   'The class has ended': 'ክፍሉ አብቅቷል', 'The class is live': 'ክፍሉ በቀጥታ ላይ ነው', 'Watch': 'ተመልከት',
   'Loading competitions…': 'ውድድሮችን በመጫን ላይ…',
 });
 Object.assign(STEM.i18n.dict, {
-  // notification settings and "open on my computer" (Askolar 3.4)
+  // notification settings and "open on my computer" (Supademy 3.4)
   'School and classes': 'ትምህርት ቤት እና ክፍሎች', 'Marked work, class posts, lectures, notices and clubs': 'የተመረመሩ ሥራዎች፣ የክፍል መልዕክቶች፣ ንግግሮች፣ ማሳወቂያዎች እና ክበቦች',
   'Requests, messages, sessions and tutor courses': 'ጥያቄዎች፣ መልዕክቶች፣ ትምህርቶች እና የአስተማሪ ኮርሶች', 'Teams, judging and prizes': 'ቡድኖች፣ ዳኝነት እና ሽልማቶች',
   'Family': 'ቤተሰብ', 'Linked children and parents': 'የተገናኙ ልጆች እና ወላጆች', 'In the app': 'በመተግበሪያው ውስጥ', 'On my phone': 'በስልኬ',
   'Messages about your account, payments and safety always arrive.': 'ስለ መለያዎ፣ ክፍያዎች እና ደህንነት የሚመጡ መልዕክቶች ሁልጊዜ ይደርሱዎታል።',
-  'Phone alerts start working when the Askolar phone app turns them on. Your choice is saved now.': 'የስልክ ማሳወቂያዎች የአስኮላር የስልክ መተግበሪያ ሲያበራቸው መሥራት ይጀምራሉ። ምርጫዎ አሁን ተቀምጧል።',
+  'Phone alerts start working when the Supademy phone app turns them on. Your choice is saved now.': 'የስልክ ማሳወቂያዎች የሱፓዴሚ የስልክ መተግበሪያ ሲያበራቸው መሥራት ይጀምራሉ። ምርጫዎ አሁን ተቀምጧል።',
   'This needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase.': 'ይህ የቅርብ ጊዜውን የመረጃ ቋት ማዘመኛ ይፈልጋል። የጣቢያውን አስተዳዳሪ ALL_IN_ONE.sql በ Supabase እንዲያሄድ ይጠይቁ።',
   'Open this page on my computer': 'ይህን ገጽ በኮምፒውተሬ ክፈት', 'Sent. Open Notifications on your computer to continue.': 'ተልኳል። ለመቀጠል በኮምፒውተርዎ ላይ ማሳወቂያዎችን ይክፈቱ።',
-  'Unknown kind of notification': 'የማይታወቅ የማሳወቂያ ዓይነት', 'That is not a page of Askolar': 'ይህ የአስኮላር ገጽ አይደለም',
+  'Unknown kind of notification': 'የማይታወቅ የማሳወቂያ ዓይነት', 'That is not a page of Supademy': 'ይህ የሱፓዴሚ ገጽ አይደለም',
   'You have sent many pages in the last hour. Try again later': 'ባለፈው ሰዓት ብዙ ገጾችን ልከዋል። ቆይተው እንደገና ይሞክሩ',
 });
 // a child’s request to a tutor waits for a parent (decision D2)
@@ -315,8 +315,8 @@ Object.assign(STEM.i18n.dict, {
   'Payments to sort out': 'ማስተካከል የሚያስፈልጋቸው ክፍያዎች',
   'Did these happen?': 'እነዚህ ተካሂደዋል?',
   'Earlier': 'ያለፉ',
-  'You pay the tutor yourself and the tutor confirms it here. Askolar holds no money.': 'ለአስጠኚው እርስዎ ይከፍላሉ፤ አስጠኚው እዚህ ያረጋግጣሉ። አስኮላር ገንዘብ አይይዝም።',
-  'The family pays you directly and you confirm it here. Askolar holds no money.': 'ቤተሰቡ በቀጥታ ይከፍሉዎታል፤ እርስዎ እዚህ ያረጋግጣሉ። አስኮላር ገንዘብ አይይዝም።',
+  'You pay the tutor yourself and the tutor confirms it here. Supademy holds no money.': 'ለአስጠኚው እርስዎ ይከፍላሉ፤ አስጠኚው እዚህ ያረጋግጣሉ። ሱፓዴሚ ገንዘብ አይይዝም።',
+  'The family pays you directly and you confirm it here. Supademy holds no money.': 'ቤተሰቡ በቀጥታ ይከፍሉዎታል፤ እርስዎ እዚህ ያረጋግጣሉ። ሱፓዴሚ ገንዘብ አይይዝም።',
   'In person': 'በአካል',
   'Done': 'ተጠናቋል',
   'It happened': 'ተካሂዷል በል',
@@ -350,7 +350,7 @@ Object.assign(STEM.i18n.dict, {
   'What families paid you, and what waits for your answer.': 'ቤተሰቦች የከፈሉዎትና የእርስዎን ምላሽ የሚጠብቁ።',
   'Birr received': 'የደረሰ ብር',
   'No payments yet. When a family pays for a session or a course, it shows here.': 'ገና ክፍያ የለም። አንድ ቤተሰብ ለክፍለ ጊዜ ወይም ለኮርስ ሲከፍል እዚህ ይታያል።',
-  'Session fees from the last 60 days are counted. Askolar holds no money: families pay you directly, and you confirm it here.': 'የመጨረሻዎቹ 60 ቀናት የክፍለ ጊዜ ክፍያዎች ተቆጥረዋል። Askolar ገንዘብ አይዝም፤ ቤተሰቦች በቀጥታ ይከፍሉዎታል፣ እርስዎም እዚህ ያረጋግጣሉ።',
+  'Session fees from the last 60 days are counted. Supademy holds no money: families pay you directly, and you confirm it here.': 'የመጨረሻዎቹ 60 ቀናት የክፍለ ጊዜ ክፍያዎች ተቆጥረዋል። Supademy ገንዘብ አይዝም፤ ቤተሰቦች በቀጥታ ይከፍሉዎታል፣ እርስዎም እዚህ ያረጋግጣሉ።',
   'What you paid for your children\'s tutor courses and sessions.': 'ለልጆችዎ የአስጠኚ ኮርሶችና ክፍለ ጊዜዎች የከፈሉት።',
   'What was paid for your tutor courses and sessions.': 'ለአስጠኚ ኮርሶችዎና ክፍለ ጊዜዎችዎ የተከፈለው።',
 });
@@ -381,7 +381,7 @@ Object.assign(STEM.i18n.dict, {
 Object.assign(STEM.i18n.dict, {
   // the school day on the home page
   'Checked tutors': 'የተረጋገጡ አስጠኚዎች',
-  'A day with Askolar': 'አንድ ቀን ከአስኮላር ጋር',
+  'A day with Supademy': 'አንድ ቀን ከሱፓዴሚ ጋር',
   'One account follows a student from the morning register to the evening’s reading.': 'አንድ መለያ ተማሪውን ከጠዋቱ ስም ጥሪ እስከ ማታው ንባብ ይከተላል።',
   '8:00 in the morning': 'ጠዋት 2:00',
   '9:30 in the morning': 'ጠዋት 3:30',
@@ -400,7 +400,7 @@ STEM.AM_PATTERNS.push([/^(\d+) minutes$/, '$1 ደቂቃ'], [/^Did you pay ([\d.,
 // download my data, early warnings (first translations, to be reviewed by a native speaker)
 Object.assign(STEM.i18n.dict, {
   'Download my data': 'መረጃዬን አውርድ', 'Your data file is ready': 'የመረጃ ፋይልዎ ተዘጋጅቷል', 'Downloading your data needs the latest database update.': 'መረጃዎን ለማውረድ የቅርብ ጊዜው የውሂብ ጎታ ማሻሻያ ያስፈልጋል።',
-  'Your data': 'መረጃዎ', 'Copied': 'ተቀድቷል', 'Files cannot be saved from inside an app. Copy the text, or open Askolar in a web browser and download it there.': 'ከመተግበሪያ ውስጥ ፋይል ማስቀመጥ አይቻልም። ጽሑፉን ይቅዱ፣ ወይም አስኮላርን በድር አሳሽ ከፍተው ከዚያ ያውርዱ።',
+  'Your data': 'መረጃዎ', 'Copied': 'ተቀድቷል', 'Files cannot be saved from inside an app. Copy the text, or open Supademy in a web browser and download it there.': 'ከመተግበሪያ ውስጥ ፋይል ማስቀመጥ አይቻልም። ጽሑፉን ይቅዱ፣ ወይም ሱፓዴሚን በድር አሳሽ ከፍተው ከዚያ ያውርዱ።',
   'Early warnings': 'ቅድመ ማስጠንቀቂያዎች', 'No one needs attention right now.': 'በአሁኑ ጊዜ ትኩረት የሚያስፈልገው ተማሪ የለም።', 'Show all': 'ሁሉንም አሳይ',
   'Listed for attendance under 80% in the last 30 days (an excused day counts as missed), 2 or more assignments past their date and not handed in, or marks clearly falling.': 'የተዘረዘሩት፦ ባለፉት 30 ቀናት ተገኝነታቸው ከ80% በታች የሆኑ (በፈቃድ የቀሩበት ቀን እንደ ቀሪ ይቆጠራል)፣ ቀናቸው ያለፈ 2 ወይም ከዚያ በላይ የቤት ሥራዎች ያላስገቡ፣ ወይም ውጤታቸው በግልጽ እየወረደ ያሉ ተማሪዎች ናቸው።' });
 Object.assign(STEM.i18n.dict, { 'Your phone alerts also arrive as Telegram messages.': 'የስልክ ማሳወቂያዎችዎ እንደ Telegram መልእክትም ይደርሳሉ።', 'Get your phone alerts as Telegram messages too.': 'የስልክ ማሳወቂያዎችዎን በTelegram መልእክትም ይቀበሉ።', 'Connect Telegram': 'Telegram አገናኝ', 'Open Telegram and press Start': 'Telegram ከፍተው Start ይጫኑ', 'The link works for ten minutes.': 'ሊንኩ ለአሥር ደቂቃ ይሠራል።', 'Stop Telegram messages': 'የTelegram መልእክቶችን አቁም', 'Telegram messages stopped': 'የTelegram መልእክቶች ቆመዋል', 'Connected. The demo sends nothing.': 'ተገናኝቷል። ማሳያው ምንም አይልክም።', 'Connected': 'ተገናኝቷል',

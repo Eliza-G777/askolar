@@ -1,4 +1,4 @@
-"""Askolar 3.2, stage 2: the Competition Arena in the browser demo (it copies the database rules, which backend/tests/sql/arena_test.sql checks):
+"""Supademy 3.2, stage 2: the Competition Arena in the browser demo (it copies the database rules, which backend/tests/sql/arena_test.sql checks):
 the public page of the sample cup, joining in one step after sign-up, entering for a person / club / school, teams a teacher confirms,
 shuffled quiz order, a lab challenge, rubric judging that skips your own school, results + certificates + prizes in one step, "Our wins",
 the QR poster, the share picture, the CSV, and phone layouts.
@@ -39,7 +39,7 @@ async def main():
         # ---------- 1. The public page: a guest sees everything that is public, and nothing that is not ----------
         await go('competition/' + CUP, 1200); await shot('arena_public')
         t = await text()
-        check('Askolar Schools Cup 2026' in await text('.ahero h1') and await pg.locator('.acount .abox').count() == 4, 'the public page has a title and a live countdown')
+        check('Supademy Schools Cup 2026' in await text('.ahero h1') and await pg.locator('.acount .abox').count() == 4, 'the public page has a title and a live countdown')
         check(await pg.locator('.abanner').count() == 1, 'it has a banner picture')
         check(await pg.locator('.aprizes li').count() == 3 and await pg.locator('.asponsors li').count() == 2, 'prizes and sponsors are listed before entry')
         check(await pg.locator('.crounds li').count() == 3 and 'Rules' in t and 'Who can enter' in t, 'rounds, rules and who can enter')
@@ -59,10 +59,10 @@ async def main():
             check(word in await text('.aprizes') + await text('.cmain') and (await text('.cact')).count('Continue with Google') == 0, f'the public page speaks {lang} ({word})')
         await pg.evaluate("STEM.i18n.set('en')"); await pg.wait_for_timeout(300)
         # past winners on the list
-        await go('competitions', 1200); check('Past winners' in await text() and 'Askolar Maths Cup 2025' in await text('.apast'), 'past winners are on the list'); await shot('arena_list')
+        await go('competitions', 1200); check('Past winners' in await text() and 'Supademy Maths Cup 2025' in await text('.apast'), 'past winners are on the list'); await shot('arena_list')
         # poster and share picture
         await go('poster/competition/' + CUP, 1200); await shot('arena_poster')
-        check(await pg.locator('.poster svg').count() == 1 and 'Askolar Schools Cup 2026' in await text('.poster'), 'the QR poster')
+        check(await pg.locator('.poster svg').count() == 1 and 'Supademy Schools Cup 2026' in await text('.poster'), 'the QR poster')
         pngb = await pg.evaluate(f"""STEM.store.competitionPublic('{CUP}').then(async c => {{ const cv = document.createElement('canvas'); return 1; }})""")
         async with pg.expect_download() as dl:
             await pg.click('.apic')
@@ -248,7 +248,7 @@ async def main():
         check('Given' in await text('.csteps') and await pg.locator('.aaward li').count() >= 1, 'the final gives certificates and lists the prizes')
         await out(); await go('competition/' + FIN, 1200); await shot('arena_final')
         check('The results are out' in await text() and await pg.locator('.awin li').count() >= 1, 'the public page shows the final results and winners')
-        await go('competitions', 1200); check('Askolar Schools Cup 2026' in await text('.apast'), 'the finished cup joins the past winners')
+        await go('competitions', 1200); check('Supademy Schools Cup 2026' in await text('.apast'), 'the finished cup joins the past winners')
         # ---------- 9. Phones ----------
         await pg.set_viewport_size({'width': 360, 'height': 740})
         for r in [f'competition/{CUP}', f'competition/{hid}', f'poster/competition/{CUP}', 'competitions']:

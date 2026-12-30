@@ -60,7 +60,7 @@ class ReaderPageState extends State<ReaderPage> {
     super.initState();
     _c = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel('AskolarReader', onMessageReceived: (m) => told(m.message))
+      ..addJavaScriptChannel('SupademyReader', onMessageReceived: (m) => told(m.message))
       ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) => r.url.startsWith(readHome) || r.url.startsWith('about:') || r.url.startsWith('data:') || r.url.startsWith('blob:') ? NavigationDecision.navigate : NavigationDecision.prevent));
   }
 

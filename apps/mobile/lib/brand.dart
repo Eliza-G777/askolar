@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// The Askolar mark, the same drawing as the website's: a blue square with a white A, a gold crossbar and a spark.
-class AskolarMark extends StatelessWidget {
-  const AskolarMark({super.key, this.size = 40});
+/// The Supademy mark, the same drawing as the website's: a blue square with a white A, a gold crossbar and a spark.
+class SupademyMark extends StatelessWidget {
+  const SupademyMark({super.key, this.size = 40});
   final double size;
   @override
-  Widget build(BuildContext context) => Semantics(label: 'Askolar', child: CustomPaint(size: Size.square(size), painter: const _MarkPainter()));
+  Widget build(BuildContext context) => Semantics(label: 'Supademy', child: CustomPaint(size: Size.square(size), painter: const _MarkPainter()));
 }
 
 class _MarkPainter extends CustomPainter {

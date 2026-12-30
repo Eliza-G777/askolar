@@ -1,4 +1,4 @@
-"""Askolar UI foundation in demo mode: the app shell (sidebar, product switcher, search, breadcrumbs),
+"""Supademy UI foundation in demo mode: the app shell (sidebar, product switcher, search, breadcrumbs),
 the menus for each role, every dashboard section, the five product landing pages and the home page.
 Run through apps/web/tests/e2e/run_all.py, or set BRANA_URL and run this file."""
 import asyncio, os
@@ -40,29 +40,29 @@ async def main():
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         # Public website
         check(not await appmode(), 'visitors see the website layout, not the app shell')
-        check(await pg.locator('.day li a').count() == 6, 'the home page walks through a school day, one moment for each part')
-        check(await pg.locator('.chart a').count() == 6 and await pg.locator('.psr').count() == 7 and await pg.locator('.phdock label').count() == 5, 'the six parts have a tile each and a screen each on the phone, which has the app\'s five places')
+        check(await pg.locator('.places a').count() == 6 and await pg.locator('.who a').count() == 5, 'the home page leads to six places and to five kinds of people')
+        check(await pg.locator('.phsl').count() == 3 and await pg.locator('.phdock span').count() == 5, 'the phone shows three labs and the app\'s five places')
         heads = set()
         for prod in ['studio', 'tutors', 'academy', 'challenges', 'community']:
             await go(prod, 1300)
             h = await pg.locator('#dyn .lhero h1').first.inner_text()
             heads.add(h)
-            check(await pg.locator('#dyn .lhero').count() == 1 and await pg.locator('#dyn .lsec').count() >= 3, f'#{prod} has a hero and its own sections')
+            check(await pg.locator('#dyn .lhero').count() == 1 and await pg.locator('#dyn .lsec').count() >= (2 if prod == 'studio' else 3), f'#{prod} has a hero and its own sections')
             check(await pg.locator(f'#dyn a[href^="#my/"], #dyn a[href^="#signup"]').count() >= 1 or prod == 'community', f'#{prod} leads into its app')
         check(len(heads) == 5, 'the five landing pages are all different')
         await go('projects', 900)
         check(pg.url.endswith('#labs'), 'the old #projects address opens Studio')
         await go('labs', 0); await pg.mouse.move(5, 5); seen = {}
-        for _ in range(120):   # a picture for each of the four subjects, in turn
+        for _ in range(120):   # a picture for each of the three subjects, in turn
             x = await pg.evaluate("(a => a && [a.getAttribute('href'), !!a.querySelector('svg') || (i => i && i.complete && i.naturalWidth > 0)(a.querySelector('img'))])(document.querySelector('.lhero a.labpicture'))")
             if x: seen[x[0]] = seen.get(x[0]) or x[1]
-            if len(seen) == 4 and all(seen.values()): break
+            if len(seen) == 3 and all(seen.values()): break
             await pg.wait_for_timeout(250)
-        check(seen == {'#dissection-lab': True, '#pendulum-energy': True, '#ph-scale': True, '#unit-circle': True}, f'the Labs hero shows biology, physics, chemistry and maths in turn {seen}')
+        check(seen == {'#dissection-lab': True, '#pendulum-energy': True, '#unit-circle': True}, f'the Labs hero shows biology, physics and maths in turn {seen}')
         await pg.locator('.dtabs button').nth(1).click(); await pg.wait_for_selector('#dyn .lhero .demo .simbody canvas, #dyn .lhero .demo .simbody svg')
         check(await pg.locator('.lhero .simfail').count() == 0, 'and its next tab runs a real lab')
         await pg.locator('.dtabs button').nth(2).click(); await pg.wait_for_timeout(1500)
-        check(await pg.locator('.dtabs button[aria-selected=true]').nth(0).inner_text() == 'Acids and bases' and await pg.locator('.lhero .labpicture').count() == 0 and await pg.locator('.lhero .simfail').count() == 0, 'switching the hero lab loads another one')
+        check(await pg.locator('.dtabs button[aria-selected=true]').nth(0).inner_text() == 'Unit circle' and await pg.locator('.lhero .labpicture').count() == 0 and await pg.locator('.lhero .simfail').count() == 0, 'switching the hero lab loads another one')
         await go('tutors', 1200)
         check(await pg.locator('#dyn .tgrid a.tcard').count() >= 2, 'the Tutors page lists real checked tutors')
         await go('community', 1500)

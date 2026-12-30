@@ -2,7 +2,7 @@
    Tutors:   #lectures (above the lectures they give) and "Set a session" on #my/tutors/requests
    Families: #my/tutors/mine, and the next session on #my/tutors
    The database decides everything (backend/supabase/migrations/*_tutor_sessions.sql and *_session_payments.sql): who may set,
-   finish or cancel a session, and who may say a fee was paid or received. Askolar holds no money. */
+   finish or cancel a session, and who may say a fee was paid or received. Supademy holds no money. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico;
 const LENGTHS = [30, 60, 90, 120];
@@ -36,7 +36,7 @@ const money = x => {
   let note = '', acts = [];
   if (x.toReturn) {
     note = line('bad', x.as_tutor ? 'Give the fee back' : 'Ask the tutor for the fee back');
-    // money paid online is returned by the Askolar team, not by the tutor
+    // money paid online is returned by the Supademy team, not by the tutor
     if (x.as_tutor && x.pay.provider === 'manual') acts = [btn('gaveback', 'I gave it back', 'y')];
   } else if (x.paid) note = D.chip('Paid', 'green');
   else if (x.pay.status === 'refunded') note = D.chip('Fee given back', 'amber');
@@ -87,7 +87,7 @@ const section = (box, all, { tutor = false, accepted = [] } = {}) => {
     ${tutor && !accepted.length ? '<p class="muted small">Accept a request first, then set its sessions.</p>' : ''}
     ${tutor && none && accepted.length ? '<p class="muted">No sessions yet. Set one for a student you accepted.</p>' : ''}
     ${part('Payments to sort out', g.owed)}${part('Did these happen?', g.toMark, { done: true, drop: true })}${part(tutor || g.owed.length ? 'Coming up' : '', g.coming, { drop: true })}
-    ${!tutor && (g.owed.length || g.coming.some(x => x.fee)) ? '<p class="muted small">You pay the tutor yourself and the tutor confirms it here. Askolar holds no money.</p>' : ''}
+    ${!tutor && (g.owed.length || g.coming.some(x => x.fee)) ? '<p class="muted small">You pay the tutor yourself and the tutor confirms it here. Supademy holds no money.</p>' : ''}
     ${g.earlier.length ? `<details class="sessold"><summary><span>Earlier</span> <span data-noi18n>(${g.earlier.length})</span></summary>${part('', g.earlier)}</details>` : ''}</section>`;
   wire(box, list, accepted);
 };
@@ -127,7 +127,7 @@ const form = (accepted, requestId, list) => {
     <div class="grid2"><label>Day<input type="date" name="day" min="${ymd(new Date())}" max="${ymd(last)}" value="${ymd(tomorrow)}"></label><label>Time<input type="time" name="time"></label></div>
     <label>Length<select name="minutes"></select></label>
     <label>Fee in birr (optional)<input name="fee" inputmode="decimal" autocomplete="off"></label>
-    <p class="muted small">The family pays you directly and you confirm it here. Askolar holds no money.</p>
+    <p class="muted small">The family pays you directly and you confirm it here. Supademy holds no money.</p>
     <label>Note for the family (optional)<input name="note" maxlength="300"></label>
     <p class="formmsg" role="alert"></p>
     <div class="row end"><button type="button" class="btn ghost c">Close</button><button class="btn y go">Set a session</button></div></form>`);

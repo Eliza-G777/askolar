@@ -42,7 +42,7 @@ const LIB = [
   phet('plinko-probability', 'Plinko Probability', 'math', 'Probability', 'Drop balls through pegs: the binomial distribution.'),
   phet('least-squares-regression', 'Least-Squares Regression', 'math', 'Modelling', 'Fit a line to data and see the correlation.'),
   phet('area-model-algebra', 'Area Model Algebra', 'math', 'Algebra', 'Multiply and factorise with area models.'),
-  // Askolar 2.0: more open-source labs, every one checked against PhET's list of HTML5 simulations
+  // Supademy 2.0: more open-source labs, every one checked against PhET's list of HTML5 simulations
   phet('capacitor-lab-basics', 'Capacitor Lab: Basics', 'physics', 'Electricity', 'Charge a capacitor and change the plates: capacitance and stored energy.'),
   phet('charges-and-fields', 'Charges and Fields', 'physics', 'Electricity', 'Place charges and map the electric field and the voltage around them.'),
   phet('balloons-and-static-electricity', 'Balloons and Static Electricity', 'physics', 'Electricity', 'Rub a balloon on a sweater and see the charges move.'),
@@ -94,7 +94,7 @@ const LIB = [
   phet('quadrilateral', 'Quadrilateral', 'math', 'Geometry', 'Move the corners and discover the properties of quadrilaterals.')
 ];
 STEM.LIBRARY = LIB;
-// Askolar 2.0: every library simulation also appears in its subject, under its topic, as an open-source lab
+// Supademy 2.0: every library simulation also appears in its subject, under its topic, as an open-source lab
 // (an admin can still hide or change one in Admin → Labs; one already added by hand is not added twice)
 const slug = u => (/\/sims\/html\/([^/]+)\//.exec(u || '') || [])[1] || u;
 // grade levels for the open-source labs (most fit grades 9 to 12)

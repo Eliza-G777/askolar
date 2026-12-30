@@ -66,7 +66,7 @@ async function cacheFirst(req) {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.headers.get('X-Askolar-Speedtest')) return;   // the speed test page (speedtest.html) asks for the network on purpose
+  if (req.headers.get('X-Supademy-Speedtest')) return;   // the speed test page (speedtest.html) asks for the network on purpose
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;

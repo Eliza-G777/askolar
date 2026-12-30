@@ -1,4 +1,4 @@
-/// The schools on Askolar and what each shows to everybody: its text, pages, public dates and notices. The database's own rules decide
+/// The schools on Supademy and what each shows to everybody: its text, pages, public dates and notices. The database's own rules decide
 /// what a person may read (schools, school_pages, school_events, news); the app only asks and shows.
 library;
 

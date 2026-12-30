@@ -1,4 +1,4 @@
-# Askolar 3.3, part 2: calmer homes and shorter menus. Run through apps/web/tests/e2e/run_all.py.
+# Supademy 3.3, part 2: calmer homes and shorter menus. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
@@ -30,7 +30,7 @@ async def main():
         ok(head == 'Home', f'the Home menu is called Home (not My Space): {head}')
         await pg.evaluate("location.hash = '#learn'"); await pg.wait_for_timeout(1600)
         foot = await pg.evaluate("[...document.querySelectorAll('#appSide .sidefoot a')].map(a => a.textContent.trim())")
-        ok(foot == ['Home', 'Askolar website'], 'inside a product the side footer is Home and Askolar website: ' + ', '.join(foot))
+        ok(foot == ['Home', 'Supademy website'], 'inside a product the side footer is Home and Supademy website: ' + ', '.join(foot))
         # dropdown length
         n = await pg.evaluate("['academy','tutors','challenges','school'].map(id => [id, (STEM.productGroupsHTML(id).match(/class=\"pmrow\"/g) || []).length, /pmmore/.test(STEM.productGroupsHTML(id))])")
         ok(all(c <= 6 for _, c, _ in n), 'a student sees at most six links in each product menu: ' + ', '.join(f'{i} {c}' for i, c, _ in n))

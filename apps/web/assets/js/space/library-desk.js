@@ -1,7 +1,7 @@
 /* The library desk (#books/desk) and the two forms of the library page. Loaded by name from books.js, only for the people who use them.
    share(): a teacher or tutor offers a link or a PDF for review.
-   pdf(): an Askolar admin gives one listed book its PDF, a link or a file, so it opens in the reader.
-   open(): the desk. Which textbooks are ready, many links or files added at once, and a test of every link. English only: it is for the Askolar team.
+   pdf(): a Supademy admin gives one listed book its PDF, a link or a file, so it opens in the reader.
+   open(): the desk. Which textbooks are ready, many links or files added at once, and a test of every link. English only: it is for the Supademy team.
    match() and lines() are pure, and tested by tests/tools/library_desk_test.mjs. */
 (() => {
 const ui = STEM.ui, { E } = ui, ico = STEM.ico, store = () => STEM.store, kit = () => STEM.booksKit;
@@ -80,7 +80,7 @@ async function checkLink(url) {
 const pool = async (list, n, f) => { const q = [...list]; await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await f(q.shift()); })); };
 
 /* ---------- The two forms of the library page ---------- */
-const shareForm = K => `<h3>Share a book</h3><p class="note">Share a link to a book, or a PDF you have the right to share. The Askolar team checks it before others can see it.</p>
+const shareForm = K => `<h3>Share a book</h3><p class="note">Share a link to a book, or a PDF you have the right to share. The Supademy team checks it before others can see it.</p>
   <form class="stackform bkshare"><label>Title<input name="title" required minlength="3" maxlength="200"></label>
   <div class="grid2"><label>Kind<select name="kind"><option value="textbook">Textbook</option><option value="teacher_guide">Teacher guide</option><option value="exam">National exam</option><option value="guide" selected>Guide or notes</option></select></label>
   <label>Subject<select name="subject">${K.ORDER.filter(s => s !== 'all').map(s => `<option value="${s}">${E(K.SUBJECT[s])}</option>`).join('')}</select></label>
@@ -94,12 +94,12 @@ const share = done => {
   const K = kit(), m = ui.modal(shareForm(K)), sf = m.el.querySelector('form'), msg = sf.querySelector('.formmsg');
   sf.onsubmit = async e => { e.preventDefault(); msg.textContent = 'One moment…'; const v = n => sf.elements[n].value;
     try { await store().shareBook({ title: v('title'), kind: v('kind'), subject: v('subject'), grade: v('grade'), url: v('url'), file: sf.elements.file.files[0] || null, note: v('note') }, sf.elements.rights.checked);
-      m.close(); ui.toast(STEM.state.user.role === 'admin' ? 'Published' : 'Thank you. The Askolar team will check it first.'); await done(); } catch (er) { msg.textContent = ui.err(er); } };
+      m.close(); ui.toast(STEM.state.user.role === 'admin' ? 'Published' : 'Thank you. The Supademy team will check it first.'); await done(); } catch (er) { msg.textContent = ui.err(er); } };
 };
-const pdfForm = b => `<h3>The PDF of this book</h3><p class="lead" data-noi18n>${E(b.title)}</p><p class="note">Paste the address of the PDF itself, not of a page about it. Google Drive and Dropbox links work if anyone with the link can open the file. Askolar keeps only the address; the PDF stays where it is.</p>
+const pdfForm = b => `<h3>The PDF of this book</h3><p class="lead" data-noi18n>${E(b.title)}</p><p class="note">Paste the address of the PDF itself, not of a page about it. Google Drive and Dropbox links work if anyone with the link can open the file. Supademy keeps only the address; the PDF stays where it is.</p>
   <form class="stackform bkpdf"><label>Link to the PDF <small class="muted">(starts with https://)</small><input name="url" type="url" maxlength="500" placeholder="https://" value="${E(b.read_url || '')}"></label>
   <label>or a PDF file <small class="muted">(up to 50 MB)</small><input name="file" type="file" accept="application/pdf,.pdf"></label>${b.file_path ? '<p class="note">This book has a PDF file now. A new link or file takes its place.</p>' : ''}
-  <label class="check"><input type="checkbox" name="rights"> The publisher allows Askolar to show this book to students.</label>
+  <label class="check"><input type="checkbox" name="rights"> The publisher allows Supademy to show this book to students.</label>
   <div class="row"><button class="btn y">Save and open it</button>${b.read_url || b.file_path ? '<button type="button" class="btn ghost off">Take the PDF away</button>' : ''}</div><p class="formmsg" aria-live="polite"></p></form>`;
 const pdf = (bk, changed, stay) => {
   const m = ui.modal(pdfForm(bk)), f = m.el.querySelector('form'), msg = f.querySelector('.formmsg'), off = f.querySelector('.off'), go = f.querySelector('.y'), had = bk.read_url || ''; if (stay) go.textContent = 'Save';
@@ -108,7 +108,7 @@ const pdf = (bk, changed, stay) => {
   f.onsubmit = async e => {
     e.preventDefault(); const url = f.elements.url.value.trim(), file = f.elements.file.files[0] || null;
     if (!url && !file) { msg.textContent = 'Paste the link or choose a PDF file first.'; return; } if (url && file) { msg.textContent = 'Give either a link or a PDF file, not both'; return; }
-    if (!f.elements.rights.checked) { msg.textContent = 'Confirm that Askolar may show this PDF'; return; }
+    if (!f.elements.rights.checked) { msg.textContent = 'Confirm that Supademy may show this PDF'; return; }
     go.disabled = true; msg.textContent = file ? 'Checking the PDF…' : 'Testing the link…';
     try { await (file ? checkFile(file) : checkLink(url)); msg.textContent = file ? 'Uploading…' : 'Saving…'; await store().setBookPdf(bk.id, { url, file }, true); m.close(); if (stay) { ui.toast('Saved'); await changed(); } else location.hash = 'read/' + bk.id; }
     catch (er) { msg.textContent = ui.err(er); } go.disabled = false;
@@ -139,13 +139,13 @@ const CSS = `
 const HEAD = 'Give a book its PDF here, and it opens in the reader. A link is best: the PDF stays with its publisher.';
 async function open(el) {
   const u = STEM.state.user, K = kit();
-  if (!u || u.role !== 'admin') { el.innerHTML = ui.band('Library desk', 'This page is for the Askolar team.') + `<div class="band"><div class="wrap"><a class="btn" href="${u ? '#books' : '#login'}">${u ? 'Books and exams' : 'Log in'}</a></div></div>`; return; }
+  if (!u || u.role !== 'admin') { el.innerHTML = ui.band('Library desk', 'This page is for the Supademy team.') + `<div class="band"><div class="wrap"><a class="btn" href="${u ? '#books' : '#login'}">${u ? 'Books and exams' : 'Log in'}</a></div></div>`; return; }
   if (!document.getElementById('ldCss')) { const s = document.createElement('style'); s.id = 'ldCss'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = ui.band('Library desk', HEAD, 'var(--ac)', '<a class="btn ghost" href="#books">Books and exams</a>') + `<div class="band"><div class="wrap ld">${ui.loading}</div></div>`;
   const box = el.querySelector('.ld'), $ = s => box.querySelector(s), tests = new Map(); let all = [], rows = [], saving = false;
   const load = async () => { all = (await store().listBooks()).filter(b => !b.added_by); }; await load(); if (!box.isConnected) return;
   const hasPdf = K.inReader, byId = id => all.find(b => b.id === id), first = b => all.find(x => x.kind === b.kind && x.subject === b.subject && x.grade === b.grade) === b;
-  const state = b => b.file_path ? 'PDF file on Askolar' : b.read_url ? 'Link: ' + host(b.read_url) : hasPdf(b) ? 'Link: ' + host(b.url) : 'No PDF yet';
+  const state = b => b.file_path ? 'PDF file on Supademy' : b.read_url ? 'Link: ' + host(b.read_url) : hasPdf(b) ? 'Link: ' + host(b.url) : 'No PDF yet';
   const host = x => { try { return new URL(x).hostname; } catch (e) { return x; } };
   const options = '<option value="">Choose the book…</option>' + Object.entries(K.KIND).map(([k, v]) => { const l = all.filter(b => b.kind === k); return l.length ? `<optgroup label="${E(v)}">${l.map(b => `<option value="${E(b.id)}">${E(b.title.replace(/: student textbook/, ''))}</option>`).join('')}</optgroup>` : ''; }).join('');
   box.innerHTML = `${all.length && all[0].read_url === undefined ? '<p class="ldwarn">The library in the database cannot keep PDFs yet, or it could not be read just now. Apply the newest database migrations, then open this page again.</p>' : ''}
@@ -154,7 +154,7 @@ async function open(el) {
       <div class="ldadd"><div><textarea aria-label="Links, one on each line" spellcheck="false" placeholder="Physics grade 9  https://…/physics-9.pdf&#10;https://…/Chemistry Grade 10.pdf"></textarea></div>
       <label class="lddrop"><input type="file" multiple accept="application/pdf,.pdf">${ico('upload')}<b>Choose PDF files</b><span>or drop them here, up to 50 MB each</span></label></div>
       <div class="row" style="margin-top:12px"><button type="button" class="btn ldfind">Find the books</button></div><ul class="ldrows" hidden></ul>
-      <div class="ldsave" hidden><label class="check"><input type="checkbox"> The publishers allow Askolar to show these books to students.</label><div class="row"><button type="button" class="btn y"></button><button type="button" class="btn ghost ldclear">Clear the list</button></div><p class="formmsg" aria-live="polite"></p></div></section>
+      <div class="ldsave" hidden><label class="check"><input type="checkbox"> The publishers allow Supademy to show these books to students.</label><div class="row"><button type="button" class="btn y"></button><button type="button" class="btn ghost ldclear">Clear the list</button></div><p class="formmsg" aria-live="polite"></p></div></section>
     <section aria-labelledby="ldC"><h3 id="ldC">Every book</h3><p class="ldsay">A publisher can move or remove a file. Test the links from time to time.</p>
       <div class="ldbar"><label>Show<select><option value="on">Books with a PDF</option><option value="off">Books without a PDF</option><option value="">The whole library</option></select></label><label>Search<input type="search" placeholder="Title" autocomplete="off"></label><button type="button" class="btn ldtest">Test every link</button><span class="ldst ldsum" aria-live="polite"></span></div><ul class="ldlist"></ul></section>`;
 
@@ -202,7 +202,7 @@ async function open(el) {
   $('.ldclear').onclick = () => { if (saving) return; rows = []; $('.ldrows').textContent = ''; say.textContent = ''; drawRows(); };
   const stayHere = e => { e.preventDefault(); };
   $('.ldsave .y').onclick = async () => {
-    if (saving) return; if (!$('.ldsave input').checked) { say.textContent = 'Confirm that Askolar may show these books'; $('.ldsave input').focus(); return; }
+    if (saving) return; if (!$('.ldsave input').checked) { say.textContent = 'Confirm that Supademy may show these books'; $('.ldsave input').focus(); return; }
     const list = rows.filter(fit), y = $('.ldsave .y'); let done = 0, lost = 0; saving = true; y.disabled = true; say.textContent = ''; addEventListener('beforeunload', stayHere);
     for (const r of list) {
       y.textContent = `Saving ${done + lost + 1} of ${list.length}…`; r.busy = r.file ? 'Uploading…' : 'Saving…'; const ok = r.ok; r.ok = null; drawRow(r);

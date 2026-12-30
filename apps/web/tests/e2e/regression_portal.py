@@ -36,13 +36,13 @@ async def main():
         # ---------- Visitors: every school, every club, every lab ----------
         await go('schools')
         n = await pg.locator('.schcard').count()
-        check(n >= 1 and 'Schools on Askolar' in await text(), 'visitors see the list of schools')
+        check(n >= 1 and 'Schools on Supademy' in await text(), 'visitors see the list of schools')
         await pg.fill('.sq', 'zzzz'); await pg.wait_for_timeout(100)
         check(await pg.locator('.schcard:not([hidden])').count() == 0 and not await pg.locator('.snone').is_hidden(), 'searching for a school that is not there says so')
         await pg.fill('.sq', ''); await pg.locator('.schcard').first.click(); await pg.wait_for_timeout(1200)
         check('#s/' in pg.url and await pg.locator('.ssite').count() == 1, 'each school has its own page')
         await go('about')
-        check((await text('#dyn h2')).startswith('About Askolar') and 'Brana STEM' not in await text('.abouthero'), 'About is about Askolar, not one club')
+        check((await text('#dyn h2')).startswith('About Supademy') and 'Brana STEM' not in await text('.abouthero'), 'About is about Supademy, not one club')
         await go('community/brana-stem-club')
         check('Brana STEM Club' in await text('#dyn h2') and await pg.locator('#dyn .eyebrow a[href^="#s/"]').count() == 1, 'the club has a normal club page that links to its school')
         footer = await pg.evaluate("[...document.querySelectorAll('footer.site a')].map(a => a.getAttribute('href'))")
@@ -112,7 +112,7 @@ async def main():
         check(not await pg.evaluate("document.body.classList.contains('sidemini')"), 'and wide again')
         await logout()
 
-        # ---------- The Askolar team belongs to no school, and can manage any school ----------
+        # ---------- The Supademy team belongs to no school, and can manage any school ----------
         await login('elizabeth', 'admin123')
         check(await pg.evaluate("STEM.state.mySchool === null") and await pg.locator('#acctBtn .schip').count() == 0, 'the platform admin belongs to no school')
         await go('my/school', 1500)

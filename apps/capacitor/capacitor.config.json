@@ -1,6 +1,6 @@
 {
   "appId": "et.askolar.app",
-  "appName": "Askolar",
+  "appName": "Supademy",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

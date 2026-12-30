@@ -1,11 +1,11 @@
 {
-    "name": "Askolar",
-    "short_name": "Askolar",
+    "name": "Supademy",
+    "short_name": "Supademy",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#0B1B4D",
-    "description": "Askolar: labs, school learning and books on your phone",
+    "description": "Supademy: labs, school learning and books on your phone",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -37,7 +37,7 @@ const demo = s => {
   const fits = (id, c) => { const t = prof(id); return t.status === 'approved' && t.listed && U(id).role === 'tutor' && id !== c.requester_id && (t.subjects || []).includes(c.subject_id) && !!(c.mode === 'online' ? t.online : t.in_person)
     && !(db().person_blocks || []).some(b => b.blocked_id === id && [c.requester_id, c.parent_id].includes(b.user_id)); };
   const announce = c => (db().tutor_profiles || []).filter(t => fits(t.user_id, c)).forEach(t => notify(t.user_id, 'tutor.call', 'A family needs a tutor: ' + c.subject, `${c.learner_grade} The first tutor to accept gets it.`, '#my/tutors/requests'));
-  const listed = () => { const u = need(); if (u.role !== 'tutor' || prof(u.id).status !== 'approved') throw new Error('You can take requests once the Askolar team lists your tutor profile'); return prof(u.id); };
+  const listed = () => { const u = need(); if (u.role !== 'tutor' || prof(u.id).status !== 'approved') throw new Error('You can take requests once the Supademy team lists your tutor profile'); return prof(u.id); };
   const old = { t: s.countNewTutorRequests.bind(s), p: s.countChildRequestsWaiting.bind(s), ask: s.askTutorCourse.bind(s), page: s.tutorCoursePage.bind(s), all: s.tutorCourses.bind(s), mine: s.myTutorCourses.bind(s) };
   const instant = c => c && ({ ...c, instant: !!(db().courses.find(x => x.id === c.id) || {}).instant });
   return {
@@ -45,7 +45,7 @@ const demo = s => {
       if (!['student', 'parent'].includes(u.role)) throw new Error('Only students and parents can ask a tutor for sessions');
       if (!d.agree) throw new Error('Read and accept the safety rules first');
       if (!['online', 'in_person'].includes(d.mode)) throw new Error('Choose online or in person');
-      if (d.mode === 'in_person' && u.role !== 'parent') throw new Error('In-person sessions are asked for by a parent. Ask a parent to make an Askolar account, or choose online.');
+      if (d.mode === 'in_person' && u.role !== 'parent') throw new Error('In-person sessions are asked for by a parent. Ask a parent to make a Supademy account, or choose online.');
       if (!d.subject_id || !d.subject) throw new Error('Choose a subject');
       const budget = d.budget === '' || d.budget == null ? null : Math.round(+d.budget); if (budget !== null && !(budget >= 0 && budget <= 100000)) throw new Error('Check the price');
       if (C().filter(c => c.requester_id === u.id && ['waiting_parent', 'open'].includes(c.status) && alive(c)).length >= 2) throw new Error('You already have 2 open requests. Cancel one, or wait for a tutor.');

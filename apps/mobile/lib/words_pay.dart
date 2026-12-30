@@ -6,7 +6,7 @@ import 'i18n.dart' show Lang;
 const Map<String, Map<Lang, String>> payWords = {
   'pwSend': {Lang.en: '1. Send the money', Lang.am: '1. ገንዘቡን ይላኩ', Lang.om: '1. Maallaqa ergi'},
   'pwTell': {Lang.en: '2. Tell the tutor', Lang.am: '2. ለአስጠኚው ያሳውቁ', Lang.om: '2. Barsiisaatti himi'},
-  'pwSafe': {Lang.en: 'Check the name before you send. Askolar holds no money and never asks for your PIN.', Lang.am: 'ከመላክዎ በፊት ስሙን ያረጋግጡ። አስኮላር ገንዘብ አይይዝም፤ የይለፍ ቁጥርዎንም (PIN) በፍጹም አይጠይቅም።', Lang.om: 'Osoo hin ergin dura maqaa mirkaneessi. Askolar maallaqa hin qabatu; PIN kees gonkumaa hin gaafatu.'},
+  'pwSafe': {Lang.en: 'Check the name before you send. Supademy holds no money and never asks for your PIN.', Lang.am: 'ከመላክዎ በፊት ስሙን ያረጋግጡ። ሱፓዴሚ ገንዘብ አይይዝም፤ የይለፍ ቁጥርዎንም (PIN) በፍጹም አይጠይቅም።', Lang.om: 'Osoo hin ergin dura maqaa mirkaneessi. Supademy maallaqa hin qabatu; PIN kees gonkumaa hin gaafatu.'},
   'pwRef': {Lang.en: 'Payment number', Lang.am: 'የክፍያ ቁጥር', Lang.om: 'Lakkoofsa kaffaltii'},
   'pwRefHelp': {Lang.en: 'It is in the message you get after you pay.', Lang.am: 'ከከፈሉ በኋላ በሚደርስዎ መልእክት ውስጥ አለ።', Lang.om: 'Ergaa erga kaffaltee booda si ga’u keessa jira.'},
   'pwPaid': {Lang.en: 'I have paid', Lang.am: 'ከፍያለሁ', Lang.om: 'Kaffaleera'},
@@ -34,6 +34,6 @@ const Map<String, Map<Lang, String>> payWords = {
   'eaMonths': {Lang.en: 'Month by month', Lang.am: 'በየወሩ', Lang.om: 'Ji’aan ji’aan'},
   'eaReceived': {Lang.en: 'Received', Lang.am: 'የተቀበሉት', Lang.om: 'Kan fudhatame'},
   'eaAll': {Lang.en: 'Show all', Lang.am: 'ሁሉንም አሳይ', Lang.om: 'Hunda agarsiisi'},
-  'eaOnline': {Lang.en: 'Paid by online checkout, to be sent on to you by the Askolar team: {n}', Lang.am: 'በኢንተርኔት የተከፈለ፤ የአስኮላር ቡድን የሚልክልዎ፦ {n}', Lang.om: 'Toora interneetiin kan kaffalame, gareen Askolar kan siif ergu: {n}'},
-  'eaNoteAll': {Lang.en: 'Askolar holds no money and takes no share: families pay you directly, and you confirm it here.', Lang.am: 'አስኮላር ገንዘብ አይይዝም፣ ድርሻም አይወስድም፤ ቤተሰቦች በቀጥታ ለእርስዎ ይከፍላሉ፣ እርስዎም እዚህ ያረጋግጣሉ።', Lang.om: 'Askolar maallaqa hin qabatu, qoodas hin fudhatu: maatiin kallattiin siif kaffalu, atis asitti mirkaneessita.'},
+  'eaOnline': {Lang.en: 'Paid by online checkout, to be sent on to you by the Supademy team: {n}', Lang.am: 'በኢንተርኔት የተከፈለ፤ የሱፓዴሚ ቡድን የሚልክልዎ፦ {n}', Lang.om: 'Toora interneetiin kan kaffalame, gareen Supademy kan siif ergu: {n}'},
+  'eaNoteAll': {Lang.en: 'Supademy holds no money and takes no share: families pay you directly, and you confirm it here.', Lang.am: 'ሱፓዴሚ ገንዘብ አይይዝም፣ ድርሻም አይወስድም፤ ቤተሰቦች በቀጥታ ለእርስዎ ይከፍላሉ፣ እርስዎም እዚህ ያረጋግጣሉ።', Lang.om: 'Supademy maallaqa hin qabatu, qoodas hin fudhatu: maatiin kallattiin siif kaffalu, atis asitti mirkaneessita.'},
 };

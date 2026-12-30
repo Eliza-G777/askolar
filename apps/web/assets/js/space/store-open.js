@@ -4,9 +4,9 @@
    - chooseAccount: finishing an account made with Google (student, teacher, parent, tutor, school…).
    - Competitions: any subject, open to everyone with an account, alone or for their school. */
 (() => {
-// Askolar 3.2: Tutors ("tutors") and Compete ("challenges") are products of their own again; Community stays part of Explore
+// Supademy 3.2: Tutors ("tutors") and Compete ("challenges") are products of their own again; Community stays part of Explore
 const PRODUCT_IDS = ['academy', 'studio', 'explore', 'school', 'tutors', 'challenges'];
-// choices saved before Askolar 3.2 named Explore as the home of tutors and competitions: those people keep both
+// choices saved before Supademy 3.2 named Explore as the home of tutors and competitions: those people keep both
 const OLD = { community: 'explore', create: 'studio' };   // Studio was merged into Labs: a saved "create" now means Labs
 const fold = x => x === 'create' ? 'studio' : x === 'tutors' || x === 'challenges' ? 'explore' : x;
 STEM.normalizeInterests = list => { if (!Array.isArray(list)) return null;
@@ -18,7 +18,7 @@ const mineKey = u => 'askolarProducts:' + (u && u.id);
 STEM.rememberProducts = (u, list) => { try { if (u) localStorage.setItem(mineKey(u), JSON.stringify(list)); } catch (e) {} };
 STEM.recalledProducts = u => { try { const v = JSON.parse(localStorage.getItem(mineKey(u)) || 'null'); return Array.isArray(v) ? v.filter(x => PRODUCT_IDS.includes(x)) : null; } catch (e) { return null; } };
 STEM.sameProducts = (a, b) => { const f = l => [...new Set((l || []).map(fold))].sort().join(','); return f(a) === f(b); };
-// what each kind of account starts with: Askolar sets this up from the role; people change it later in My Space
+// what each kind of account starts with: Supademy sets this up from the role; people change it later in My Space
 STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'challenges', 'tutors', 'school', 'explore'], teacher: ['school', 'academy', 'studio', 'challenges', 'explore'],
   educator: ['academy', 'studio', 'challenges', 'explore'], parent: ['school', 'tutors', 'explore'], tutor: ['tutors', 'studio', 'challenges', 'explore'], admin: ['school', 'challenges', 'tutors', 'explore'], pending: ['studio', 'challenges', 'explore'] }[role] || ['studio', 'explore']).slice();
 const KINDS = ['quiz', 'project', 'lab'];
@@ -111,13 +111,13 @@ const demo = s => {
     const day = 864e5, now = Date.now(), admin = (d.users.find(u => u.role === 'admin') || {}).id || null;
     const add = (c, qs = []) => { const id = uid(); d.competitions.push({ id, created_by: admin, created_at: nowISO(), school_id: null, visibility: 'public', for_schools: true, status: 'published', minutes: null, prize: '', details: '', ...c });
       qs.forEach(([prompt, options, correct, points = 1], i) => { const qid = uid(); d.competition_questions.push({ id: qid, competition_id: id, position: i + 1, prompt, options, points }); d.competition_keys.push({ question_id: qid, correct }); }); };
-    add({ title: 'Askolar Science Cup', subject: 'General knowledge', kind: 'quiz', color: '#e11d48', minutes: 15, prize: 'Certificates for the top 10, and a trophy for the best school',
-      summary: 'Eight quick questions across physics, chemistry, biology and maths. Compete alone or for your school.', details: 'Everyone with an Askolar account can take part, once.\nYou have 15 minutes after you open the questions.\nThe best five scores of each school count for the school.',
+    add({ title: 'Supademy Science Cup', subject: 'General knowledge', kind: 'quiz', color: '#e11d48', minutes: 15, prize: 'Certificates for the top 10, and a trophy for the best school',
+      summary: 'Eight quick questions across physics, chemistry, biology and maths. Compete alone or for your school.', details: 'Everyone with a Supademy account can take part, once.\nYou have 15 minutes after you open the questions.\nThe best five scores of each school count for the school.',
       starts_at: new Date(now - day).toISOString(), ends_at: new Date(now + 10 * day).toISOString() },
       [['What is the unit of force?', ['Joule', 'Newton', 'Watt', 'Pascal'], 1], ['Which gas do plants take in for photosynthesis?', ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], 2], ['What is 15% of 200?', ['15', '30', '20', '35'], 1, 2],
        ['What is the chemical symbol for sodium?', ['So', 'Sd', 'Na', 'S'], 2], ['Which organ pumps blood around the body?', ['Lungs', 'Heart', 'Liver', 'Kidney'], 1], ['Solve: 3x + 5 = 20', ['x = 3', 'x = 5', 'x = 15', 'x = 25'], 1, 2],
        ['Light travels fastest in…', ['Water', 'Glass', 'Air', 'A vacuum'], 3], ['Lake Tana is the source of which river?', ['The Awash', 'The Blue Nile', 'The Omo', 'The Tekeze'], 1]]);
-    add({ title: 'Hackathon: solve a problem in your town', subject: 'Engineering', kind: 'project', color: '#4f46e5', prize: 'The winning team presents to the Askolar team',
+    add({ title: 'Hackathon: solve a problem in your town', subject: 'Engineering', kind: 'project', color: '#4f46e5', prize: 'The winning team presents to the Supademy team',
       summary: 'Build something that helps your town: a water filter, a solar charger, an app, a better school timetable. Share a link to your project.', details: 'Work alone or with friends (one person hands in).\nShare a link (a video, photos, a document or code) starting with https://.\nJudges look at the idea, how well it works, and how clearly you explain it.',
       starts_at: new Date(now - 2 * day).toISOString(), ends_at: new Date(now + 20 * day).toISOString() });
     add({ title: 'History and Amharic bee', subject: 'History', kind: 'quiz', color: '#0f766e', minutes: 10, summary: 'Questions about Ethiopian history and the Amharic language. Opens next week.',
@@ -165,7 +165,7 @@ const demo = s => {
     if (new Date(f.starts_at) < end && (!old || +new Date(f.starts_at) !== +new Date(old.starts_at))) throw new Error('A round starts after the round before it ends');
     Object.assign(f, { team_max: prev.team_max || 1, team_min: prev.team_min || 1, visibility: prev.visibility, school_id: prev.school_id, for_schools: prev.for_schools });
   };
-  s._arena = { S, T, C, E_, myE, units, team, organizes, visible, school, schools, short, begun, addEntry, myRows, tell, log, chain, newCode, orgOnly, canCompete, row, run, isPA, SA, mayHost, copy };   // Askolar 3.2: the arena's demo rules (store-arena.js) build on these
+  s._arena = { S, T, C, E_, myE, units, team, organizes, visible, school, schools, short, begun, addEntry, myRows, tell, log, chain, newCode, orgOnly, canCompete, row, run, isPA, SA, mayHost, copy };   // Supademy 3.2: the arena's demo rules (store-arena.js) build on these
   return {
     setInterests: list => run(() => { const u = me(); if (!u) throw new Error('Log in first'); const v = [...new Set((list || []).filter(x => PRODUCT_IDS.includes(x)))]; const du = db().users.find(x => x.id === u.id); du.interests = v; u.interests = v; if (STEM.state.user) STEM.state.user.interests = v; return v; }),
     chooseAccount: (kind, code = '', slug = '', details = {}) => run(() => {
@@ -189,8 +189,8 @@ const demo = s => {
       if (!organizes(c) && !(mine && begun(mine) && new Date(c.starts_at) <= Date.now() && c.status !== 'draft')) return [];
       return T().competition_questions.filter(x => x.competition_id === id).sort((a, b) => a.position - b.position).map(x => withKeys && organizes(c) ? { ...x, correct: (T().competition_keys.find(k => k.question_id === x.id) || {}).correct || 0 } : { ...x }); }),
     saveCompetition: (c, questions) => run(() => { if (!me()) throw new Error('Log in first'); const f = compOk(c); let id = c.id; if (!id || organizes(C(id))) guardSave(f, id ? C(id) : null);
-      if (id) { const old = C(id); if (!organizes(old)) throw new Error('Only the organizers can change it'); if (!(mayHost(f.school_id, f.visibility) || f.visibility === 'school')) throw new Error('Only school admins and the Askolar team can run a public competition'); Object.assign(old, f); chain(id).forEach((x, i, l) => { if (i) Object.assign(x, { team_max: l[0].team_max || 1, team_min: l[0].team_min || 1, visibility: l[0].visibility, school_id: l[0].school_id, for_schools: l[0].for_schools }); }); }
-      else { if (!mayHost(f.school_id, f.visibility)) throw new Error(f.visibility === 'public' ? 'Only school admins and the Askolar team can run a public competition. Teachers can run one for their own school.' : 'Only the school\'s teachers can run a competition for it'); id = uid(); T().competitions.push({ ...f, id, created_by: me().id, created_at: nowISO() }); }
+      if (id) { const old = C(id); if (!organizes(old)) throw new Error('Only the organizers can change it'); if (!(mayHost(f.school_id, f.visibility) || f.visibility === 'school')) throw new Error('Only school admins and the Supademy team can run a public competition'); Object.assign(old, f); chain(id).forEach((x, i, l) => { if (i) Object.assign(x, { team_max: l[0].team_max || 1, team_min: l[0].team_min || 1, visibility: l[0].visibility, school_id: l[0].school_id, for_schools: l[0].for_schools }); }); }
+      else { if (!mayHost(f.school_id, f.visibility)) throw new Error(f.visibility === 'public' ? 'Only school admins and the Supademy team can run a public competition. Teachers can run one for their own school.' : 'Only the school\'s teachers can run a competition for it'); id = uid(); T().competitions.push({ ...f, id, created_by: me().id, created_at: nowISO() }); }
       if (f.kind === 'quiz' && questions) { if (E_(id).some(begun)) throw new Error('Someone has started, so the questions can no longer change'); const qs = questionsOk(questions), old = T().competition_questions.filter(x => x.competition_id === id).map(x => x.id);
         T().competition_questions = T().competition_questions.filter(x => x.competition_id !== id); T().competition_keys = T().competition_keys.filter(k => !old.includes(k.question_id));
         qs.forEach(({ correct, ...x }) => { const qid = uid(); T().competition_questions.push({ ...x, id: qid, competition_id: id }); T().competition_keys.push({ question_id: qid, correct }); }); }

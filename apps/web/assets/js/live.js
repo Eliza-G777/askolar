@@ -1,4 +1,4 @@
-/* Live updates: Askolar keeps itself up to date, so nobody has to press reload.
+/* Live updates: Supademy keeps itself up to date, so nobody has to press reload.
    - New versions of the site install themselves (see pwa.js) and switch over at a safe moment.
    - What matters to a person arrives as a notification; when the bell (space/notify.js) finds a new one, the page
      they are looking at is drawn again with the new data.

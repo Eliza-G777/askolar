@@ -94,12 +94,12 @@ async def main():
         check('ERR' in str(await call(f"STEM.store.startCoursePayment('{cid}', {{provider: 'chapa'}})")), 'online checkout is refused while it is off')
         await as_('mekdes', 'tutor123'); await call(f"STEM.store.waiveCourseFee('{cid}', '{hana}')")
 
-        # ---------- online checkout is the Askolar team's switch ----------
+        # ---------- online checkout is the Supademy team's switch ----------
         await as_('meron', 'student123'); await call(f"STEM.store.askTutorCourse('{cid}', {{agree: true}})")
         await as_('mekdes', 'tutor123'); meron = await pg.evaluate("STEM.store.tutorCoursePeople('" + cid + "').then(l => l.find(p => p.status === 'requested').user_id)")
         await call(f"STEM.store.setCoursePlace('{cid}', '{meron}', 'active')")
         await as_('elizabeth', 'admin123'); await go('my/admin/payments', 1100); t = await text()
-        check('Online checkout' in t and 'Off' in t and 'CHAPA_SECRET_KEY' in t, 'the Askolar team sees the switch and what it needs')
+        check('Online checkout' in t and 'Off' in t and 'CHAPA_SECRET_KEY' in t, 'the Supademy team sees the switch and what it needs')
         await as_('mekdes', 'tutor123')
         check('ERR' in str(await call("STEM.store.setPaymentsSetting(true)")), 'a tutor cannot switch it on')
         await as_('elizabeth', 'admin123'); await call("STEM.store.setPaymentsSetting(true)")

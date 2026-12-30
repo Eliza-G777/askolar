@@ -34,7 +34,7 @@ async def main():
         ok(await pg.locator('.bkgo .bkown').count() == 1 and 'like a story' in await pg.inner_text('.bkgo'), 'the library offers to read a PDF from this device')
         ok(await pg.locator('.bkrow[data-id="et-english-g9-student"] .bkread').count() == 1 and await pg.locator(row + ' .bkread').count() == 0, 'a book with a PDF says "Read here"; one without does not')
         ok(await pg.locator('.bklink').count() == 0, 'a visitor cannot set the PDF of a book')
-        ok('Only the Askolar team' in await pg.evaluate("STEM.store.setBookPdf('et-physics-g9-student', { url: 'https://example.org/a.pdf' }, true).then(() => 'allowed', e => e.message)"), 'and the data layer refuses it')
+        ok('Only the Supademy team' in await pg.evaluate("STEM.store.setBookPdf('et-physics-g9-student', { url: 'https://example.org/a.pdf' }, true).then(() => 'allowed', e => e.message)"), 'and the data layer refuses it')
 
         # the admin gives the final link
         await sign('elizabeth', 'admin123'); await books(); await pg.click(row + ' .bklink')
@@ -60,9 +60,27 @@ async def main():
         ok(await pg.locator('.rdpage svg .dim').count() == 1 and await pg.locator('.rdpage svg .tie').count() == 1, 'the real page shows the paragraph lit and tied to its picture')
         await pg.keyboard.press('Escape'); ok(await pg.locator('.rdpage').count() == 0 and await pg.locator('.rd').count() == 1, 'Escape goes back to the story, not out of the book')
         await pg.click('[data-t=keep]'); ok(await pg.get_attribute('[data-t=keep]', 'aria-pressed') == 'true', 'a line can be kept')
-        await pg.click('[data-t=explain]'); await pg.wait_for_selector('.rdsheet .in p')
-        ok('live site' in await pg.inner_text('.rdsheet'), 'with no AI service the reader says so and goes on')
+        await pg.click('[data-t=explain]'); await pg.wait_for_function("(document.querySelector('.whside .in') || {}).innerText?.includes('live site')", timeout=5000)
+        ok(True, 'with no AI service the reader says so and goes on')
+        ok(await pg.evaluate("(() => { const p = document.querySelector('.whside').getBoundingClientRect(), t = document.querySelector('.rdscroll').getBoundingClientRect(); return p.left >= t.right - 1 })()"), 'the answer stands beside the text, not over it')
+        await pg.keyboard.press('Escape'); ok(await pg.locator('.whside').count() == 0 and await pg.locator('.rd').count() == 1, 'Escape closes the helper, not the book')
+
+        # help with one sentence, a paragraph, or the words that were chosen
+        s = pg.locator('.rdp.on [data-s]').first; words = ' '.join((await s.inner_text()).split()); await s.click(position={'x': 12, 'y': 10}); await pg.wait_for_selector('.wh')
+        ok(await pg.locator('.whon').count() == 1 and await pg.locator('.wh [data-m]').count() >= 6, 'a tap on a sentence lights it and offers help beside it')
+        await pg.click('.wh [data-m=keep]'); ok(await pg.locator('.whkept').count() >= 1, 'a kept sentence stays underlined')
+        await s.click(position={'x': 12, 'y': 10}); await pg.wait_for_selector('.wh'); ok(await pg.get_attribute('.wh [data-m=keep]', 'aria-pressed') == 'true', 'and the menu knows that it is kept')
+        await pg.evaluate("window.askedAI = []; STEM.store.ai = b => { askedAI.push(b); return Promise.resolve({ reply: 'A **push** or a pull.' }) }; 0")
+        await pg.click('.wh [data-m=explain]'); await pg.wait_for_selector('.whside strong, .whside b + div b')
+        a = await pg.evaluate("askedAI[0]"); ok(a['mode'] == 'read' and words[:40] in a.get('question', '') and len(a['text']) >= len(words), 'the question carries the sentence and the paragraph around it')
+        ok(words[:40] in ' '.join((await pg.inner_text('.whq')).split()), 'the panel shows which words it is about')
+        await pg.fill('.whside input', 'Why does it matter?'); await pg.keyboard.press('Enter'); await pg.wait_for_function("document.querySelectorAll('.whturn').length === 2 && askedAI.length === 2")
+        ok('Why does it matter?' in (await pg.evaluate("askedAI[1].question")), 'another question can follow in the same panel')
         await pg.keyboard.press('Escape')
+        await pg.evaluate("(() => { const n = document.querySelector('.rdp.on [data-s]').firstChild, r = document.createRange(), s = getSelection(); r.setStart(n, 0); r.setEnd(n, Math.min(n.length, 9)); s.removeAllRanges(); s.addRange(r) })()"); await pg.wait_for_selector('.wh')
+        await pg.click('.wh [data-m=am]'); await pg.wait_for_function("askedAI.length === 3")
+        a = await pg.evaluate("askedAI[2]"); ok(a['task'] == 'translate' and a['to'] == 'am' and 0 < len(a['text']) <= 9, f'only the chosen words are translated ({a["text"]!r})')
+        await pg.evaluate("getSelection().removeAllRanges()"); await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape') if await pg.locator('.whside').count() else None
 
         # telling it back, and the next topic
         gap = pg.locator('.rdgap').first

@@ -1,4 +1,4 @@
-# Runbook: something is wrong with Askolar
+# Runbook: something is wrong with Supademy
 
 Short steps for a bad night. Do them in order; stop when the problem is gone.
 
@@ -10,7 +10,7 @@ Planned work: [release and rollback](ops/release.md) · [backup and restore](ops
 
 | Part | Where | How a change gets there |
 |---|---|---|
-| Website | Netlify (askolar.netlify.app). Publishes `apps/web/dist`, built by `node tools/build-web.mjs` | A push to `main` |
+| Website | Netlify (supademy.netlify.app). Publishes `apps/web/dist`, built by `node tools/build-web.mjs` | A push to `main` |
 | Server functions | Netlify, `netlify/functions` | The same push |
 | Database, sign-in, files | Supabase | Only you: migrations are applied by hand |
 | Phone app | `apps/mobile` (not in the stores yet) | A new build |
@@ -29,7 +29,7 @@ Planned work: [release and rollback](ops/release.md) · [backup and restore](ops
 2. Turn off auto publishing (Netlify calls it locking the deploy), or the next push publishes over it.
 3. In the repository: `git revert <the bad commit>`, check that the tests pass, push, then unlock publishing.
 
-Phones and browsers keep a copy of the site for offline use. The older deploy has its own version number, so they fetch it in the background and switch by themselves, or show "A new version of Askolar is ready". No one needs to clear anything.
+Phones and browsers keep a copy of the site for offline use. The older deploy has its own version number, so they fetch it in the background and switch by themselves, or show "A new version of Supademy is ready". No one needs to clear anything.
 
 ## The database
 

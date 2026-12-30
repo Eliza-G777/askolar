@@ -2,7 +2,7 @@
   "name": "askolar-capacitor-trial",
   "private": true,
   "version": "0.1.0",
-  "description": "A trial: the Askolar website packaged as an Android and iPhone app with Capacitor. Not used by the website; Netlify hides this folder.",
+  "description": "A trial: the Supademy website packaged as an Android and iPhone app with Capacitor. Not used by the website; Netlify hides this folder.",
   "type": "module",
   "scripts": {
     "bundle": "node scripts/sync-web.mjs",

@@ -16,8 +16,8 @@ page if the login was not there in time for the page's own start-up.
 
 Three rules, each with a test in `apps/mobile/test/logic_test.dart`:
 
-1. **Only our own address.** The page must be `https`, on the app's site host (`askolar.netlify.app` unless built with `SITE_URL`), with no user name
-   in the address and no other port. `https://askolar.netlify.app@evil.example/`, `https://askolar.netlify.app.evil.example/`, `http://...`
+1. **Only our own address.** The page must be `https`, on the app's site host (`supademy.netlify.app` unless built with `SITE_URL`), with no user name
+   in the address and no other port. `https://supademy.netlify.app@evil.example/`, `https://supademy.netlify.app.evil.example/`, `http://...`
    and `file://...` are all refused before any script is made. The Supabase address must be `*.supabase.co`.
 2. **Nothing goes in an address.** The token is inside a script the app runs in the page, never in a link, a query string or a fragment.
 3. **The page gets the access token only, with an empty refresh token.**
@@ -74,7 +74,7 @@ lookup off. The web preview never asks, so it stays on sample data. Account show
 
 ## How to check it on a phone (needs your Supabase settings; nothing here touches production by itself)
 
-1. Build or run the app. It reads the settings from the website. Account shows "Connected to Askolar".
+1. Build or run the app. It reads the settings from the website. Account shows "Connected to Supademy".
 2. Sign in as a test person. Open Tutors (a website page). It should show the person as signed in, with no second login.
 3. Wait past 20 minutes, or send the app to the background and back, and use a page that reads data. It should still work.
 4. Sign out of the app, then open Tutors again. It should show the signed-out page.
@@ -86,7 +86,7 @@ into that browser's storage. Design, for later:
 
 1. The app asks a database function `make_handoff_code(target)`, which stores a random one-time code, the person, the target page and an expiry
    of 60 seconds (only a hash of the code is stored), and returns the code.
-2. The app opens `https://askolar.netlify.app/#handoff/<code>` in the browser. The code is useless without the database and works once.
+2. The app opens `https://supademy.netlify.app/#handoff/<code>` in the browser. The code is useless without the database and works once.
 3. The page calls `redeem_handoff_code(code)`, which marks it used and returns a session for that person (a service-side job, because a client
    cannot mint a session), then removes the code from the address with `history.replaceState`.
 4. Needs: a table with row-level security (no client can read it), the two functions, a rate limit, SQL tests that a used or expired code fails and

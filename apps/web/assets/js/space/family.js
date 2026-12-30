@@ -1,4 +1,4 @@
-/* Askolar 2.0: one family of products.
+/* Supademy 2.0: one family of products.
    Learn (classes, courses, exams) · Labs (simulations) · Studio (projects, Python, AI studio, portfolio) ·
    Explore (competitions, tutors, clubs, community) · School (the school's own space; the family space for parents) · My Space.
    This file gives Studio and Explore their home pages and public pages; the menus live in shell.js. */
@@ -29,7 +29,7 @@ P.home = P.home || {};
 P.home.space = async (el, u) => { // 3.3: My Space was a page of links that the Home menu already has; old links go to the person's home
   location.replace('#' + (await STEM.homeFor(u))); return;
   const learner = ['student', 'teacher', 'admin', 'educator'].includes(u.role), sc = STEM.state.mySchool;
-  const role = { student: 'Student', teacher: 'Teacher', admin: 'Askolar team', pending: 'Waiting for approval', parent: 'Parent', tutor: 'Tutor', educator: 'Independent teacher' }[u.role] || '';
+  const role = { student: 'Student', teacher: 'Teacher', admin: 'Supademy team', pending: 'Waiting for approval', parent: 'Parent', tutor: 'Tutor', educator: 'Independent teacher' }[u.role] || '';
   el.innerHTML = `<section class="spacehead"><span class="avatar big" style="--pc:#4338ca">${E((u.full_name || u.username || '?').split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase())}</span>
     <div><h2>${E(u.full_name || u.username)}</h2><p>${E(role)}${sc ? ' · ' + E(sc.name) : ''}${u.grade ? ' · ' + E(u.grade) : ''}</p></div></section>` + tiles([
       learner && ['#profile', 'user', 'Portfolio', 'Your projects, certificates and CV', '#4338ca'],
@@ -45,7 +45,7 @@ const L = STEM.lp;
 const landing = (id, render) => {
   STEM.pages.push({ name: 'product-' + id, match: r => r === STEM.productPath(id) ? {} : null, title: () => STEM.products.get(id).name, async render(el) {
     const p = STEM.products.get(id);
-    if (STEM.products.state(id) === 'off') { el.innerHTML = ui.band(E(p.name), 'This part of Askolar is switched off at the moment.'); return; }
+    if (STEM.products.state(id) === 'off') { el.innerHTML = ui.band(E(p.name), 'This part of Supademy is switched off at the moment.'); return; }
     el.classList.add('landing'); el.style.setProperty('--pc', p.color); await render(el, p);
   } });
 };
@@ -54,7 +54,7 @@ landing('explore', async (el, p) => {
   el.innerHTML = L.hero({ p, title: 'Learning is better <span class="hl">together.</span>', lead: 'Explore brings people into your learning: compete for yourself or your school, find a checked tutor, join a club, and share what you made.',
     ctas: go(p, 'Open Explore'), visual: `<div class="kgrid lcompx">${ui.skeleton('Loading…', 2)}</div>` }) +
     L.sec('Four ways in', '', tiles([['#competitions', 'trophy', 'Competitions', 'Quizzes and hackathons in any subject', '#e11d48'], ['#tutors', 'tutors', 'Tutors', 'Checked tutors, online or at home', '#059669'],
-      ['#community', 'users', 'Clubs and community', 'Clubs, stories and learning together, safely', '#0891b2'], ['#schools', 'school', 'Schools', 'Every school on Askolar', '#0f766e']])) +
+      ['#community', 'users', 'Clubs and community', 'Clubs, stories and learning together, safely', '#0891b2'], ['#schools', 'school', 'Schools', 'Every school on Supademy', '#0f766e']])) +
     L.cta(p, 'One account opens everything.') + L.others('explore');
   const box = el.querySelector('.lcompx');
   if (box && store().listCompetitions) { const list = (await safe(() => store().listCompetitions(), [])).filter(c => STEM.competitionPhase(c) === 'open').slice(0, 2);

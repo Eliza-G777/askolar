@@ -1,10 +1,10 @@
-/* Askolar products: their names, colours and short descriptions, and whether each one is switched on.
+/* Supademy products: their names, colours and short descriptions, and whether each one is switched on.
    An admin switches products on, to "preview" (its page only, marked as coming) or off in Admin → Products.
    The switches are saved in the database and kept in this browser, so the menus are right at once, even offline.
    Hiding a menu link is only for convenience: the database and the server check every request on their own. */
 (() => {
 const P = STEM.PRODUCTS = [
-  // Askolar 3.2: five products with a front door each, in the order of the top bar (Labs, Learn, Tutors, Compete, Schools). Studio was merged into Labs.
+  // Supademy 3.2: five products with a front door each, in the order of the top bar (Labs, Learn, Tutors, Compete, Schools). Studio was merged into Labs.
   // id: kept in saved settings; path: the address (#my/<path>); pub: the public front door; bar: shown in the top bar (Explore sits under "More")
   { id: 'studio',     path: 'labs',       pub: '#labs',         bar: 1, name: 'Labs',     short: 'Labs',     am: 'ቤተ ሙከራዎች', color: 'var(--brand)', line: 'Simulations, experiments, code and project studios: try it, then build it.' },
   { id: 'academy',    path: 'academy',    pub: '#learn',        bar: 1, name: 'Learn',    short: 'Learn',    am: 'ትምህርት',    color: 'var(--brand)', line: 'Courses, lectures, assignments and exams.' },
@@ -42,12 +42,12 @@ STEM.productHref = (p, u = STEM.state.user) => { if (typeof p === 'string') p = 
 STEM.products = {
   list: () => P,
   get: id => P.find(p => p.id === id),
-  state: id => SW[id] || 'off',
-  isOn: id => SW[id] === 'on',
-  visible: () => P.filter(p => !p.sub && SW[p.id] !== 'off'),
+  state: id => STEM.look && STEM.look.hides(id) ? 'off' : SW[id] || 'off',   // a school can leave out what it does not use
+  isOn: id => STEM.products.state(id) === 'on',
+  visible: () => P.filter(p => !p.sub && STEM.products.state(p.id) !== 'off'),
   // the products of the top bar, in its order (Explore is not one of them: it sits under "More")
-  bar: () => P.filter(p => p.bar && SW[p.id] !== 'off'),
-  parts: id => P.filter(p => p.sub === id && SW[p.id] !== 'off'),
+  bar: () => P.filter(p => p.bar && STEM.products.state(p.id) !== 'off'),
+  parts: id => P.filter(p => p.sub === id && STEM.products.state(p.id) !== 'off'),
   pub: id => { const p = P.find(x => x.id === id); return p ? p.pub || '#' + p.path : '#home'; },
   switches: () => ({ ...SW }),
   of: r => { for (const [id, f] of OWN) { try { if (f(r)) return id; } catch (e) {} } return ''; },

@@ -92,9 +92,11 @@ STEM.watchSims = list => {
 // Labs are grouped by branch (e.g. Physics → Electricity, Mechanics); buttons at the top show one branch at a time
 const branchPick = {};
 const groupLabs = (labs, prog) => {
-  const order = [...new Set(labs.map(STEM.branchOf))];
+  // the project studios first, then the subject's own labs by topic, and the simulations of other makers last
+  const isSt = l => STEM.STUDIOS.some(x => x.id === l.id), other = l => l.kind === 'embed' && l.open, part = l => isSt(l) ? 'Project studios' : other(l) ? 'Simulations' : STEM.branchOf(l);
+  const own = labs.filter(l => !isSt(l) && !other(l)), order = [...new Set([...labs.filter(isSt), ...own, ...labs.filter(other)].map(part))];
   if (order.length < 2) return labs.map(l => labCard(l, prog)).join('');
-  return order.map(b => `<section class="branchgroup" data-branch="${E(b)}" style="display:contents"><p class="branchtitle">${E(b || 'More labs')}</p>${labs.filter(l => STEM.branchOf(l) === b).map(l => labCard(l, prog)).join('')}</section>`).join('');
+  return order.map(b => `<section class="branchgroup" data-branch="${E(b)}" style="display:contents"><p class="branchtitle">${E(b || 'More labs')}</p>${labs.filter(l => part(l) === b).map(l => labCard(l, prog)).join('')}</section>`).join('');
 };
 const wireBranches = (el, sid) => {
   const groups = [...el.querySelectorAll('.branchgroup')]; if (groups.length < 2) return;
@@ -218,8 +220,8 @@ STEM.pages.push({
     const TAG = { physics: 'Forces, energy, electricity, waves and space', chemistry: 'Atoms, bonds, reactions and solutions', biology: 'Cells, bodies, genes and ecosystems', math: 'Numbers, functions, shapes and chance', coding: 'Write code that runs, draws and solves' };
     el.innerHTML = `<div style="--c:${col};--on:${on}">
       <div class="band subhead subhero s-${E(s.id)}"><span class="subart" aria-hidden="true"></span><div class="wrap"><p class="am" lang="am">${E(s.am || '')}</p><h2>${E(s.name)} lab</h2><p class="subtag">${E(TAG[s.id] || '')}</p><p>${E(s.description)}</p>
-        <div class="substats"><span><b>${own.length}</b> Askolar labs</span>${opened.length ? `<span><b>${opened.length}</b> open-source labs</span>` : ''}<span><b>${new Set(labs.map(STEM.branchOf).filter(Boolean)).size}</b> topics</span>${learner() ? `<span><b>${done}</b> finished</span>` : ''}</div>
-        ${learner() ? `<div class="subprog">${ui.bar(done, own.length, on)}<span>${done} of ${own.length} Askolar labs completed. A lab counts as completed after ${STEM.COMPLETE.seconds / 60} minutes of real use.</span></div>`
+        <div class="substats"><span><b>${own.length}</b> Supademy labs</span>${opened.length ? `<span><b>${opened.length}</b> open-source labs</span>` : ''}<span><b>${new Set(labs.map(STEM.branchOf).filter(Boolean)).size}</b> topics</span>${learner() ? `<span><b>${done}</b> finished</span>` : ''}</div>
+        ${learner() ? `<div class="subprog">${ui.bar(done, own.length, on)}<span>${done} of ${own.length} Supademy labs completed. A lab counts as completed after ${STEM.COMPLETE.seconds / 60} minutes of real use.</span></div>`
           : teacher() ? `<p class="note on">Teaching with these labs: open one full screen for the class, assign it to a class, or set a challenge in it. <a href="#my/labs/teach" data-subject="${E(s.id)}">Assign labs from ${E(s.name)} →</a></p>`
           : STEM.state.user ? `<p class="note on">Every lab is free to use. Progress and certificates are for student accounts.</p>`
           : `<p class="note on">Every lab is free to use, no account needed. <a href="#login">Log in</a> as a student to save your progress, write lab reports and earn certificates.</p>`}</div></div>

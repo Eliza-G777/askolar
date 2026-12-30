@@ -1,4 +1,4 @@
-"""Askolar accounts (demo store): the sign-up chooser, an independent teacher, an independent student
+"""Supademy accounts (demo store): the sign-up chooser, an independent teacher, an independent student
 joining that teacher's class, and a school asking to join.
     python3 apps/web/tests/e2e/regression_accounts.py
 """

@@ -11,7 +11,7 @@ const skeleton = (label = 'Loading…', rows = 3) => `<span class="skel" role="s
 
 const ui = STEM.ui = {
   E,
-  /* Askolar 3.3: every page has one visible level-1 title. If a page was written with only a level-2 heading, the first one becomes the title for screen readers (same look). */
+  /* Supademy 3.3: every page has one visible level-1 title. If a page was written with only a level-2 heading, the first one becomes the title for screen readers (same look). */
   pageTitle(root) { try { if (!root) return; const shown = h => !!(h.offsetWidth || h.offsetHeight) && !h.closest('[role=dialog],.modal,.skel'); if ([...root.querySelectorAll('h1,[role=heading][aria-level="1"]')].some(shown)) return; const h = [...root.querySelectorAll('h2,h3')].find(shown); if (h) { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '1'); } } catch (e) {} },
   skeleton,
   fmtDate: d => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T12:00:00' : d); return isNaN(t) ? E(d) : STEM.fmt.date(t); },
@@ -136,7 +136,7 @@ const ui = STEM.ui = {
     STEM.SIMS.forEach((x, i) => { if (!have.has(x.subject) && st.subjects.some(s => s.id === x.subject)) st.labs.push({ id: x.id, subject_id: x.subject, kind: 'builtin', title: x.title, level: x.level, blurb: x.blurb, position: 100 + i, published: true }); });
     if (okS && okL && STEM.store.mode === 'live') { try { localStorage.setItem(KEY, JSON.stringify({ subjects: st.subjects, labs: st.labs })); } catch (e) {} }
     st.labs = this.movedLabs(st.labs);
-    // Askolar 2.0: the open-source library joins each subject (not saved, so the library list stays the one source)
+    // Supademy 2.0: the open-source library joins each subject (not saved, so the library list stays the one source)
     if (STEM.openLabs) st.labs = st.labs.concat(STEM.openLabs(st.labs, st.subjects));
   },
   labsOf: (subjectId, includeHidden = false) => STEM.state.labs.filter(l => l.subject_id === subjectId && !l.moved && (includeHidden || l.published)).sort((a, b) => (a.position || 0) - (b.position || 0)),
@@ -169,7 +169,7 @@ new MutationObserver(ms => {
 
 /* ---------- "My school" ----------
    Teachers and students: the school their account belongs to (with admin: true for its school admins).
-   The Askolar team (platform admins) belongs to no school; they can "Manage" any school from Administration → Schools,
+   The Supademy team (platform admins) belongs to no school; they can "Manage" any school from Administration → Schools,
    which opens that school's dashboard for them until they stop (kept for this browser tab only). */
 const MANAGE = 'askolarManageSchool';
 STEM.reloadMySchool = async () => {
@@ -182,7 +182,7 @@ STEM.reloadMySchool = async () => {
   return st.mySchool;
 };
 STEM.manageSchool = async (id, stay) => {
-  if (id && !(STEM.state.user && STEM.state.user.role === 'admin')) return null;   // only the Askolar team can work in a school it does not belong to
+  if (id && !(STEM.state.user && STEM.state.user.role === 'admin')) return null;   // only the Supademy team can work in a school it does not belong to
   try { if (id) sessionStorage.setItem(MANAGE, id); else sessionStorage.removeItem(MANAGE); } catch (e) {}
   const sc = await STEM.reloadMySchool(); STEM.renderNav();
   if (stay) return sc;   // the Site Admin hub changes the school context and stays where it is

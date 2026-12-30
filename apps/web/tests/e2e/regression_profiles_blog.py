@@ -1,4 +1,4 @@
-# Earlier phase test, kept as a regression check for Askolar. Run through apps/web/tests/e2e/run_all.py.
+# Earlier phase test, kept as a regression check for Supademy. Run through apps/web/tests/e2e/run_all.py.
 import os
 import asyncio
 from playwright.async_api import async_playwright
@@ -39,7 +39,7 @@ async def main():
         await pg.fill('.modal input[name=name]','Tigist Alemu'); await pg.fill('.modal input[name=title]','Robotics lead'); await pg.select_option('.modal select[name=grp]','leader'); await pg.click('.modal form button.y'); await pg.wait_for_timeout(800)
         await pg.fill('.aboutform input[name=place]','Bahir Dar, Ethiopia'); await pg.fill('.aboutform input[name=email]','hello@example.com'); await pg.click('.aboutform button.y'); await pg.wait_for_timeout(600)
         await go('about',1500); print('leaders:', [ (await x.inner_text()).replace('\n',' ') for x in await pg.locator('.aboutgroup >> nth=0 >> .person').all()])
-        # the footer is Askolar's now (the club's contact and team are on the club page)
+        # the footer is Supademy's now (the club's contact and team are on the club page)
         print('footer columns:', await pg.locator('footer.site .fcol h4').all_inner_texts())
         await pg.screenshot(path='/tmp/p7_about.png', full_page=True)
         # --- classes logo + courses classification

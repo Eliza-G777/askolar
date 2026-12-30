@@ -1,8 +1,8 @@
 /* Fees and payments for tutor courses (phase 14, v3.1).
    Families: the fee and how to pay on #tutor-course/<id>, and #my/tutors/payments (payments made, for a student or a linked parent)
    Tutors:   the fee, who has paid and what to confirm, on #my/tutors/courses/<id>
-   Askolar team: #my/admin/payments (switch online checkout on or off)
-   The database decides who has paid and what a fee closes (backend/supabase/migrations/*_askolar_payments.sql). Askolar keeps no card,
+   Supademy team: #my/admin/payments (switch online checkout on or off)
+   The database decides who has paid and what a fee closes (backend/supabase/migrations/*_askolar_payments.sql). Supademy keeps no card,
    bank or phone details. Paying the tutor directly is between the family and the tutor; the tutor confirms it here. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
@@ -37,7 +37,7 @@ const html = (c, fees) => fees.map(({ id, name, info }) => {
       <div class="row">${on.includes('manual') && ways.length ? btn : on.includes('manual') && info.how_to_pay ? '<button class="btn y payman">Pay the tutor directly</button>' : ''}${on.includes('chapa') ? '<button class="btn payon">Pay online</button>' : ''}</div>
       ${info.how_to_pay || ways.length ? '' : '<p class="note">The tutor has not said how to pay them yet. Write to the tutor, or pay online if it is offered.</p>'}`
     : p.provider === 'manual' ? `${info.how_to_pay && !ways.length ? `<p>Pay the tutor this way:</p><blockquote class="payhow">${E(info.how_to_pay)}</blockquote>` : ''}
-      <p class="note">${ico('shield')} Askolar does not take part in this payment. The tutor confirms here when it arrives, and then the course opens.</p>
+      <p class="note">${ico('shield')} Supademy does not take part in this payment. The tutor confirms here when it arrives, and then the course opens.</p>
       <div class="row">${p.claimed_at ? `${D.chip('Waiting for the tutor to confirm', 'amber')}` : ways.length ? btn : '<button class="btn y payclaim">I have paid</button>'}<button class="btn ghost paycancel">Cancel this payment</button></div>`
     : `<p>${D.chip('Waiting for the payment', 'amber')}</p><div class="row">${demo() ? '<button class="btn ghost paydemo">Demo only: pretend the provider confirmed it</button>' : '<button class="btn y payon">Continue to the payment page</button>'}<button class="btn ghost paycancel">Cancel this payment</button></div>`;
   return `<section class="lhcard paycard" data-s="${E(id)}" data-p="${E(p ? p.id : '')}">${head}<p>${money(info)}</p>${direct}${steps}</section>`;
@@ -58,7 +58,7 @@ const tutorHtml = (c, pays, online) => {
       <span class="row tight">${chip(r.status)}${r.status === 'pending' && r.provider === 'manual' ? `${r.claimed_at ? D.chip('Says they paid', 'amber') : ''}<button class="btn y sm payok">I received it</button><button class="btn ghost sm payno">Not received</button>` : ''}${r.status === 'paid' && r.provider !== 'chapa' ? '<button class="btn ghost sm payback">Mark as given back</button>' : ''}</span></li>`;
   return `<p class="muted feeline">${fee ? `<span>Fee for a place:</span> ${money(fee)}` : 'This course is free.'}</p><form class="stackform feeform"><label>Fee for a place, in birr <small class="muted">(empty or 0 means free)</small><input name="fee" type="number" min="0" max="1000000" step="1" inputmode="decimal" value="${fee ? E(fee.amount_minor / 100) : ''}"></label>
       <p class="payfrom" hidden></p><label>How families pay you <small class="muted">(shown only to a student with a place and their linked parent)</small><textarea name="how" rows="3" maxlength="500" placeholder="For example: Telebirr, then write your child's name">${E(fee ? fee.how_to_pay : '')}</textarea></label>
-      <p class="note">${ico('shield')} Do not write anything private beyond how to pay you. Askolar does not hold this money: the family pays you directly, you confirm here when it arrives, and the course opens for that student.</p>${online ? '<p class="note">Online checkout is also on: the Askolar team arranges how that money reaches you.</p>' : ''}
+      <p class="note">${ico('shield')} Do not write anything private beyond how to pay you. Supademy does not hold this money: the family pays you directly, you confirm here when it arrives, and the course opens for that student.</p>${online ? '<p class="note">Online checkout is also on: the Supademy team arranges how that money reaches you.</p>' : ''}
       ${'instant' in c ? `<label class="check"><input type="checkbox" name="instant"${c.instant ? ' checked' : ''}> Students join at any time, without waiting for your yes</label>` : ''}<div class="row"><button class="btn y">Save the fee</button></div></form>
     ${pays ? `<h4>Payments</h4>${pays.rows.length ? `<p class="muted">${money({ amount_minor: pays.received_minor })} <span>received</span></p><ul class="tupeople payrows">${rows.map(row).join('')}</ul>` : D.empty('No payments yet.')}` : ''}`;
 };
@@ -100,7 +100,7 @@ const earnings = async el => {
     (settled.length ? D.panel('Tutoring sessions', '<div class="earndone"></div>') : '') +
     (others.length ? D.panel('Tutor courses', list(others)) : '') +
     (!todo && !settled.length && !others.length ? D.empty('No payments yet. When a family pays for a session or a course, it shows here.', `<a class="btn sm" href="#lectures">Schedule</a>`) : '') +
-    '<p class="note">Session fees from the last 60 days are counted. Askolar holds no money: families pay you directly, and you confirm it here.</p>';
+    '<p class="note">Session fees from the last 60 days are counted. Supademy holds no money: families pay you directly, and you confirm it here.</p>';
   const box = sel => el.querySelector(sel);
   if (box('.earnopen') && open.length) STEM.sessions.cards(box('.earnopen'), open);
   if (box('.earndone')) STEM.sessions.cards(box('.earndone'), settled);
@@ -118,22 +118,22 @@ add('tutors', 'payments', async (el, u) => {
   el.innerHTML = D.head('Payments', parent ? 'What you paid for your children\'s tutor courses and sessions.' : 'What was paid for your tutor courses and sessions.', `<a class="btn ghost sm" href="#my/tutors/places">${ico('book')} Tutor courses</a>`) +
     (all.length ? `<ul class="tupeople payrows">${all.map(p => `<li data-id="${E(p.id)}"><span><b>${p.course_id ? `<a href="#tutor-course/${E(p.course_id)}">${E(p.course_title)}</a>` : E(p.course_title)}</b> <small class="muted">${parent ? E(p.student) + ' · ' : ''}${E(WAY[p.provider])}${p.provider === 'waived' ? '' : ` · ${money(p)}`}</small>${trail(p)}<br><small class="muted">${E(D.ago(p.created_at))}</small></span><span class="row tight">${chip(p.status)}${p.status === 'pending' && p.mine ? `${p.provider === 'manual' && !p.claimed_at ? '<button class="btn y sm payclaim">I have paid</button>' : ''}<button class="btn ghost sm paycancel">Cancel</button>` : ''}</span></li>`).join('')}</ul>`
       : D.empty('No payments yet. When a tutor course has a fee, you pay after the tutor gives you a place.', `<a class="btn sm" href="#my/tutors/places">Tutor courses</a>`)) +
-    '<p class="note">Askolar keeps no card, bank or phone details of families. When you pay a tutor directly, the payment is between you and the tutor.</p>';
+    '<p class="note">Supademy keeps no card, bank or phone details of families. When you pay a tutor directly, the payment is between you and the tutor.</p>';
   el.querySelectorAll('.payrows li').forEach(li => { const id = li.dataset.id, b = s => li.querySelector(s);
     if (b('.payclaim')) b('.payclaim').onclick = () => act(() => store().claimManualPayment(id), 'The tutor has been told');
     if (b('.paycancel')) b('.paycancel').onclick = () => act(() => store().cancelCoursePayment(id), 'Cancelled'); });
 });
 
-/* ---------- #my/admin/payments: online checkout is the Askolar team's switch ---------- */
+/* ---------- #my/admin/payments: online checkout is the Supademy team's switch ---------- */
 add('admin', 'payments', async (el) => {
   el.innerHTML = D.head('Payments') + ui.loading;
   const on = ((await safe(() => store().paymentProviders(), ['manual'])) || []).includes('chapa');
   el.innerHTML = D.head('Payments', 'Tutors set a fee on a course. Families pay the tutor directly, and the tutor confirms. Online checkout is optional.') +
-    D.panel('Paying the tutor directly', '<p>Always on. The family pays the tutor outside Askolar (mobile money, bank or cash) and the tutor confirms here. Askolar holds no money.</p>') +
+    D.panel('Paying the tutor directly', '<p>Always on. The family pays the tutor outside Supademy (mobile money, bank or cash) and the tutor confirms here. Supademy holds no money.</p>') +
     D.panel('Online checkout', `<p>${D.chip(on ? 'On' : 'Off', on ? 'green' : '')}</p>
-      <p class="muted">Online checkout uses Chapa&rsquo;s hosted payment page. Askolar never sees card or phone details, and a payment counts only after the server has asked Chapa itself.</p>
+      <p class="muted">Online checkout uses Chapa&rsquo;s hosted payment page. Supademy never sees card or phone details, and a payment counts only after the server has asked Chapa itself.</p>
       <ul class="plain"><li>Before switching it on, add <code>CHAPA_SECRET_KEY</code> and <code>CHAPA_WEBHOOK_SECRET</code> in Netlify, and give Chapa the address <code>/api/pay</code> as the webhook.</li>
-      <li>Money paid online goes to Askolar&rsquo;s own Chapa account. Paying it on to tutors is done by the Askolar team and is not tracked in the app yet.</li>
+      <li>Money paid online goes to Supademy&rsquo;s own Chapa account. Paying it on to tutors is done by the Supademy team and is not tracked in the app yet.</li>
       <li>Refunds of online payments are made in the Chapa dashboard first; then mark the payment as given back here.</li></ul>
       <div class="row"><button class="btn ${on ? 'ghost' : 'y'} paytoggle">${on ? 'Switch online checkout off' : 'Switch online checkout on'}</button></div>`);
   el.querySelector('.paytoggle').onclick = async () => { if (await ui.confirm(on ? 'Switch online checkout off? Payments already started can still be completed.' : 'Switch online checkout on? Families will see "Pay online".', on ? 'Switch off' : 'Switch on', on)) act(() => store().setPaymentsSetting(!on), on ? 'Online checkout is off' : 'Online checkout is on'); };

@@ -176,7 +176,7 @@ async function show(p, i, { from = false, near = '' } = {}) {
   if (op) { op.onclick = () => story(op); if (had) hook(had); }
   $$('.rdref').forEach(b => { b.onclick = () => light(+b.closest('.rdp').dataset.i, b.dataset.key); });
   $('.rdpic button').onclick = () => { if (R.fig) closer(R.fig); };
-  prints(); arrive(0); if (near) { const k = t.parts.findIndex(s => s.text.startsWith(near)); if (k > 0) into(k, true); }
+  prints(); keptMarks(); arrive(0); if (near) { const k = t.parts.findIndex(s => s.text.startsWith(near)); if (k > 0) into(k, true); }
   if (n) info(n.p + 1).catch(() => {});   // the next scene is ready before it is asked for
 }
 const go = (p, i, o) => show(p, i, o).catch(e => { console.error(e); if (R) trouble(e); });
@@ -223,7 +223,7 @@ const save = () => { const t = R && R.topic; if (!t) return; const s = t.parts[t
 /* ---------- The panel: AI answers, contents, letters and colours ---------- */
 function sheet(title, html) {
   const old = $('.rdsheet'); if (old) old.remove(); if (!title) return null;
-  const el = document.createElement('section'); el.className = 'rdsheet'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', title);
+  if (R.help) R.help.shut(); const el = document.createElement('section'); el.className = 'rdsheet'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', title);
   el.innerHTML = `<header><h3>${E(title)}</h3><button type="button" class="rdib" aria-label="Close">${X}</button></header><div class="in" aria-live="polite">${html}</div>`;
   el.querySelector('header button').onclick = () => { el.remove(); $('.rdscroll').focus({ preventScroll: true }); }; R.el.append(el); return el.querySelector('.in');
 }
@@ -232,7 +232,7 @@ const failed = e => `<p>${E(ui.err(e))}</p>${e.login ? '<p><a class="rdb" href="
 async function ai(body) {
   const s = R.topic.parts[R.topic.at || 0], id = R.book.subject === 'mathematics' ? 'math' : R.book.subject;
   if (store().mode === 'live' && !me()) throw Object.assign(new Error('Log in to use the AI help. Everything else in the reader works without an account.'), { login: true });
-  const b = { mode: 'read', subject_id: (STEM.state.subjects || []).some(x => x.id === id) ? id : undefined, title: R.book.title, head: R.topic.title, text: s.text, ...body };
+  const b = { mode: 'read', subject_id: (STEM.state.subjects || []).some(x => x.id === id) ? id : undefined, title: R.book.title, head: R.topic.title, ...body, text: body.text === undefined ? s.text : body.text };
   if (!b.image && (s.print || !b.text) && body.task !== 'story') b.image = await photo(s.p, s.box);   // a formula or a scanned page: the AI looks at it
   return store().ai(b);
 }
@@ -249,16 +249,26 @@ async function story(b) {
 }
 const at = () => `${R.topic.p}.${R.topic.i}.${R.topic.at || 0}`;
 const keptHere = () => { const s = R.topic.parts[R.topic.at || 0]; return ((memory().books[R.id] || {}).kept || []).find(k => k.p === s.p && k.near === s.text.slice(0, 40)); };
+const keptWords = text => { const s = R.topic.parts[R.topic.at || 0]; return ((memory().books[R.id] || {}).kept || []).find(k => k.p === s.p && k.text === text); };
+// the sentences this reader kept stay underlined in the text
+const flat = x => x.replace(/\s+/g, ' ').trim();
+const keptMarks = () => { const ks = (memory().books[R.id] || {}).kept || []; $$('.rdp [data-s]').forEach(x => { const s = R.topic.parts[+x.closest('.rdp').dataset.i], t = flat(x.textContent).slice(0, 240); x.classList.toggle('whkept', ks.some(k => k.p === s.p && k.near === s.text.slice(0, 40) && flat(k.text) === t)); }); };
+/* ---------- Help with one sentence, one paragraph or the words chosen (pick-help.js) ---------- */
+const here = () => R.help.para($(`.rdp[data-i="${R.topic.at || 0}"]`));
+const helper = () => STEM.pickHelp({ root: $('.rdscroll'), host: R.el, scroll: $('.rdscroll'), unit: '[data-s]', block: '.rdp', at: b => { R.jump = Date.now(); arrive(+b.dataset.i); }, back: () => $('.rdscroll').focus({ preventScroll: true }),
+  ask: ({ pick, ...b }) => { const on = pick.block && pick.block.isConnected; if (on) arrive(+pick.block.dataset.i); else if (pick.text) b.text = pick.text; if (pick.whole && on) b.text = undefined; return ai(b); },
+  listen: p => { hush(); speakWords(p.text); }, keep: p => { if (p.block) arrive(+p.block.dataset.i); TOOLS.keep(p); }, kept: p => p.whole ? keptHere() : keptWords(p.text.slice(0, 240)) });
 const TOOLS = {
   listen: () => R.voice ? hush() : speak(R.topic.at || 0),
-  explain: () => answer('In simpler words', { task: 'explain' }, 'e' + at()),
-  translate: () => { const box = sheet('Translate this part', '<p>Into which language?</p><p><button type="button" class="rdb" data-to="am" data-noi18n>አማርኛ</button> <button type="button" class="rdb" data-to="om" data-noi18n>Afaan Oromoo</button></p>');
-    box.querySelectorAll('[data-to]').forEach(b => { b.onclick = () => answer('Translate this part', { task: 'translate', to: b.dataset.to }, 't' + b.dataset.to + at()); }); },
-  ask: () => { const box = sheet('Ask about this part', '<form><input name="q" maxlength="400" autocomplete="off" aria-label="Your question" placeholder="What do you want to know?"><button class="rdb">Ask</button></form><br><div class="a"></div>'), f = box.querySelector('form'), a = box.querySelector('.a'); f.elements.q.focus();
-    f.onsubmit = async e => { e.preventDefault(); const question = f.elements.q.value.trim(), r = R; if (!question) return; a.innerHTML = SPIN; try { const g = await ai({ task: 'ask', question }); if (R === r) a.innerHTML = `<div data-noi18n>${STEM.tutor.fmt(g.reply)}</div>${BY}`; } catch (er) { if (R === r) a.innerHTML = failed(er); } }; },
-  keep: () => { const t = R.topic, s = t.parts[t.at || 0], l = t.lines[t.at || 0], had = keptHere(), near = s.text.slice(0, 40);
-    remember(m => { const b = book(m, R.id); b.kept = (b.kept || []).filter(k => !(k.p === s.p && k.near === near)); if (!had) b.kept = [...b.kept, { p: s.p, tp: t.p, ti: t.i, near, text: (l ? l.text : s.text || t.title || R.book.title).slice(0, 240) }].slice(-100); });
-    $('[data-t=keep]').setAttribute('aria-pressed', String(!had)); ui.toast(had ? 'Taken out of your kept lines' : 'Kept. Find it under Contents.'); },
+  explain: () => R.help.run('explain', here()),
+  translate: () => { const l = STEM.i18n.lang; if (l !== 'en') { R.help.run(l, here()); return; }
+    const box = sheet('Translate this part', '<p>Into which language?</p><p><button type="button" class="rdb" data-to="am" data-noi18n>አማርኛ</button> <button type="button" class="rdb" data-to="om" data-noi18n>Afaan Oromoo</button></p>');
+    box.querySelectorAll('[data-to]').forEach(b => { b.onclick = () => { sheet(); R.help.run(b.dataset.to, here()); }; }); },
+  ask: () => { sheet(); R.help.panel(here()); $('.whside input').focus(); },
+  // the whole paragraph's line from the bar, or just the words that were chosen
+  keep: pick => { const t = R.topic, s = t.parts[t.at || 0], l = t.lines[t.at || 0], some = pick && !pick.whole ? pick.text.slice(0, 240) : '', had = some ? keptWords(some) : keptHere(), near = s.text.slice(0, 40);
+    remember(m => { const b = book(m, R.id); b.kept = (b.kept || []).filter(k => !(k.p === s.p && k.near === near && (!some || k.text === some))); if (!had) b.kept = [...b.kept, { p: s.p, tp: t.p, ti: t.i, near, text: some || (l ? l.text : s.text || t.title || R.book.title).slice(0, 240) }].slice(-100); });
+    keptMarks(); $('[data-t=keep]').setAttribute('aria-pressed', String(!!keptHere())); ui.toast(had ? 'Taken out of your kept lines' : 'Kept. Find it under Contents.'); },
   page: () => realPage()
 };
 function cover(label, html) {   // something shown over the story, until "Back to the story"
@@ -318,10 +328,16 @@ function speak(from) {
   S.cancel(); say(from, 0);
 }
 
+function speakWords(text) {   // only the words that were chosen
+  const S = window.speechSynthesis; if (!S || typeof SpeechSynthesisUtterance === 'undefined') { ui.toast('This device cannot read aloud.'); return; }
+  const lang = R.book.lang || 'en', mine = R.voice = {}, u = new SpeechSynthesisUtterance(text); u.lang = lang === 'en' ? 'en-GB' : lang; u.rate = .85; u.onend = u.onerror = () => { if (R && R.voice === mine) hush(); };
+  $('[data-t=listen]').setAttribute('aria-pressed', 'true'); S.cancel(); S.speak(u);
+}
+
 /* ---------- Keys, clock, opening and closing ---------- */
 function keys(e) {
   if (!R || document.querySelector('.modal')) return;
-  if (e.key === 'Escape') { e.preventDefault(); if ($('.rdsheet')) sheet(); else if ($('.rdpage')) $('.rdpage').remove(); else close(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); if (R.help && R.help.open()) R.help.hide(); else if ($('.whside')) R.help.shut(); else if ($('.rdsheet')) sheet(); else if ($('.rdpage')) $('.rdpage').remove(); else close(); return; }
   if (e.key === 'Tab') { const f = $$('button:not(:disabled),a[href],input').filter(x => x.offsetParent), a = f[0], z = f[f.length - 1], now = document.activeElement; if (e.shiftKey ? now === a : now === z) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } return; }
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || !R.topic || $('.rdpage')) return; const i = R.topic.at || 0;
   if (e.key === 'ArrowRight') { e.preventDefault(); if (i < R.topic.parts.length - 1) into(i + 1); else $('.rdend').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }
@@ -342,14 +358,14 @@ const pick = () => { const f = document.createElement('input'); f.type = 'file';
     if (location.hash === '#read/device') { close(true); start('device'); } else location.hash = 'read/device'; }; f.click(); };
 function close(silent) {
   if (!R) return; const r = R; hush(); save(); clearInterval(r.clock); document.removeEventListener('keydown', keys, true); r.el.remove(); document.documentElement.style.overflow = '';
-  r.asleep.forEach(x => { x.inert = false; }); R = null; if (r.doc) r.doc.destroy().catch(() => {}); if (!silent) location.hash = 'books';
+  if (r.help) r.help.stop(); r.asleep.forEach(x => { x.inert = false; }); R = null; if (r.doc) r.doc.destroy().catch(() => {}); if (!silent) location.hash = 'books';
 }
 async function start(id, given) {
   if (R && R.id0 === id) return; close(true); let b = given;
   if (id === 'device') { const file = await files('readonly', st => st.get('device')).catch(() => null); if (!file) { location.hash = 'books'; return; } b = { id, title: String(file.name || 'My PDF').replace(/\.pdf$/i, ''), subject: 'all', file, lang: 'en' }; }
   const el = frame(b), r = R = { el, id0: id, id: b.file ? 'device-' + tag(b.title + b.file.size) : id, book: b, pages: new Map(), titles: new Set(), trail: [], hooks: {}, said: {}, turn: 0, lit: 0, act: Date.now(), secs: memory().days[today()] || 0 };
   r.asleep = [...document.body.children].filter(x => x.id !== 'toast' && !x.inert && !/SCRIPT|STYLE/.test(x.tagName)); r.asleep.forEach(x => { x.inert = true; });
-  document.body.append(el); document.documentElement.style.overflow = 'hidden'; looks(); $('.x').onclick = () => close(); $('.toc').onclick = contents; $('.look').onclick = look;
+  document.body.append(el); document.documentElement.style.overflow = 'hidden'; looks(); $('.x').onclick = () => close(); $('.toc').onclick = contents; $('.look').onclick = look; r.help = helper();
   $$('.rdbar button').forEach(x => { x.onclick = () => TOOLS[x.dataset.t](); }); let q = 0; $('.rdscroll').addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; scrolled(); }); }, { passive: true });
   document.addEventListener('keydown', keys, true); r.clock = setInterval(tick, 1000); tick();
   r.slow = setTimeout(() => { if (R === r && !r.n && $('.rdspin')) trouble(new Error('The book is slow to arrive. Still trying…'), 'This is taking a while'); }, 20000);   // it still opens by itself when it comes

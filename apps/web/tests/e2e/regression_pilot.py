@@ -73,7 +73,7 @@ async def main():
         st = await pg.evaluate("STEM.store.platformStats()")
         check(st['schools'] == 1 and st['demo_schools'] == 2 and st['users'].get('student') == 4, 'the team\'s numbers do not count the demo')
         await go('my/admin/schools', 1000); check(await pg.locator('#dyn .demotag').count() == 2, 'the team sees which schools are demos')
-        check(len((await courses()).split(',')) >= 5, 'the Askolar team can review every course')
+        check(len((await courses()).split(',')) >= 5, 'the Supademy team can review every course')
 
         # ---------- Loaded once, and back after a reset ----------
         await pg.reload(); await pg.wait_for_timeout(1300)

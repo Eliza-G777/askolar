@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tells you once when Askolar stops answering, and once when it answers again.
+"""Tells you once when Supademy stops answering, and once when it answers again.
 
 GitHub runs this every hour (.github/workflows/health-watch.yml), and only after you switch it on: docs/ops/health.md.
 It asks for the home page, the public settings, the sign-in service and one row of the public subjects list, with the
@@ -78,7 +78,7 @@ def tell(gh, wrong, owner, run_url=''):
         text = '\n'.join(['The hourly check found this twice, a short time apart:', '', *(f'- {w}' for w in wrong), '',
                           'What to do is in `docs/ops/health.md` and `docs/runbook.md`. This closes by itself when everything answers again.',
                           *(['', f'Check: {run_url}'] if run_url else [])])
-        issue = {'title': 'Askolar is not answering as it should', 'body': text, 'labels': [LABEL]}
+        issue = {'title': 'Supademy is not answering as it should', 'body': text, 'labels': [LABEL]}
         try:
             gh.ask('POST', '/issues', {**issue, 'assignees': [owner]} if owner else issue)
         except Stop:
@@ -93,8 +93,8 @@ def tell(gh, wrong, owner, run_url=''):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Hourly watch: one message when Askolar breaks, one when it is back.')
-    ap.add_argument('--site', default='https://askolar.netlify.app')
+    ap = argparse.ArgumentParser(description='Hourly watch: one message when Supademy breaks, one when it is back.')
+    ap.add_argument('--site', default='https://supademy.netlify.app')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
     site = args.site.rstrip('/')

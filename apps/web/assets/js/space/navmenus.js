@@ -1,4 +1,4 @@
-/* Askolar 3.2: a dropdown for each product in the top bar.
+/* Supademy 3.2: a dropdown for each product in the top bar.
    What is inside comes from the same table as the product's side menu (nav.js), so both show the same groups in the same order:
    1. what anyone can do here, 2. "My ...", 3. the role's tools. A visitor sees what is public and, last, a sign-up link.
    Each also has one live card. The Labs menu keeps its search and subjects (labsmenu.js) and takes its links from the same table. */
@@ -7,7 +7,7 @@ const { E } = STEM.ui, ico = n => STEM.ico ? STEM.ico(n) : '';
 const me = () => STEM.state.user;
 const row = x => `<a class="pmrow" href="${E(x.href)}"><span class="pmi">${ico(x.icon)}</span><span><b>${E(x.label)}</b>${x.line ? `<small>${E(x.line)}</small>` : ''}</span></a>`;
 // the groups and the sign-up link of one product, as the dropdown shows them
-// Askolar 3.3: a dropdown shows at most six links; the rest are in the product's side menu, one tap away ("More in …").
+// Supademy 3.3: a dropdown shows at most six links; the rest are in the product's side menu, one tap away ("More in …").
 const MAXROWS = 6;
 STEM.productGroupsHTML = (id, u = me()) => {
   let groups = STEM.nav.groups(id, u), su = !u && STEM.nav.signup(id), left = MAXROWS, cut = false;
@@ -19,7 +19,7 @@ STEM.productGroupsHTML = (id, u = me()) => {
 const FEATURE = {
   academy: () => `<b>${ico('spark')} AI tutor in every lesson</b><p>Stuck? Ask for a hint. It guides you; it does not do the work for you.</p>`,
   challenges: () => `<div class="pmlive" data-live="comp">${STEM.ui.skeleton('Loading competitions…', 2)}</div>`,
-  tutors: () => `<b>${ico('shield')} Every tutor is checked</b><p>The Askolar team sees each tutor’s ID and calls a reference before families can find them.</p><a class="pmgo" href="#tutors/how">How it works ${ico('arrow')}</a>`,
+  tutors: () => `<b>${ico('shield')} Every tutor is checked</b><p>The Supademy team sees each tutor’s ID and calls a reference before families can find them.</p><a class="pmgo" href="#tutors/how">How it works ${ico('arrow')}</a>`,
   school: () => `<b>${ico('school')} Run the whole school</b><p>Terms, sections, attendance, marks, report cards and parents, with a website for every school.</p>`
 };
 STEM.productMenu = (id, u = me()) => { const head = STEM.nav.head(id), p = STEM.products.get(id); if (!head || !p || id === 'studio') return '';
@@ -27,8 +27,8 @@ STEM.productMenu = (id, u = me()) => { const head = STEM.nav.head(id), p = STEM.
 
 // "More": the products this person has not chosen, then the places that are not a product
 STEM.moreMenu = (u = me(), rest = []) => {
-  const links = [['#community', 'users', 'Community and clubs', 'Clubs, stories and events'], ['#blog', 'book', 'Blog', 'Stories from learners and teachers'], ['#about', 'globe', 'About Askolar', 'Who we are'], ['#help', 'message', 'Help', 'Answers and how to reach us']];
-  return `<div class="pmwrap" style="--pc:#475569"><div class="pmhead"><b>More</b><small>Everything else in Askolar.</small></div><div class="pmlist pmone">
+  const links = [['#community', 'users', 'Community and clubs', 'Clubs, stories and events'], ['#blog', 'book', 'Blog', 'Stories from learners and teachers'], ['#about', 'globe', 'About Supademy', 'Who we are'], ['#help', 'message', 'Help', 'Answers and how to reach us']];
+  return `<div class="pmwrap" style="--pc:#475569"><div class="pmhead"><b>More</b><small>Everything else in Supademy.</small></div><div class="pmlist pmone">
     ${rest.length ? `<div class="pmgrp" data-g="More products"><p class="pmgt">More products</p>${rest.map(p => row({ href: STEM.productHref(p, u), icon: p.id, label: p.short, line: p.line })).join('')}</div>` : ''}
     <div class="pmgrp">${links.map(([href, icon, label, line]) => row({ href, icon, label, line })).join('')}</div></div></div>`;
 };

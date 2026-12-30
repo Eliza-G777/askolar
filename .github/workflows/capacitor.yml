@@ -1,4 +1,4 @@
-# The Capacitor trial: the Askolar website packaged as an Android and an iPhone app (folder apps/capacitor/).
+# The Capacitor trial: the Supademy website packaged as an Android and an iPhone app (folder apps/capacitor/).
 # It checks that the bundle is complete and the app shim behaves (no phone needed), and that both native projects compile.
 # Nothing is signed, released or deployed from here, and it never touches a database.
 name: Capacitor trial

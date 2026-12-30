@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Askolar on this computer with no editor open.
+"""Run Supademy on this computer with no editor open.
 
 Serves the website (apps/web) on http://localhost:8834/ and the phone app's web preview
 (apps/mobile/build/web) on http://localhost:8833/. A phone on the same Wi-Fi can open both.
@@ -142,7 +142,7 @@ def main():
         try:
             server = Server(('0.0.0.0', port), functools.partial(handler, directory=folder))
         except OSError:
-            print('Port %d is in use, so the %s did not start. Is Askolar already open in another window?'
+            print('Port %d is in use, so the %s did not start. Is Supademy already open in another window?'
                   % (port, name.lower()))
             continue
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -150,7 +150,7 @@ def main():
     if not running:
         return 1
 
-    print('\nAskolar is running. Keep this window open; close it to stop.\n')
+    print('\nSupademy is running. Keep this window open; close it to stop.\n')
     for name, port in running:
         print('  %-19s http://localhost:%d/' % (name, port))
         for ip in lan_addresses():

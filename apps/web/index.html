@@ -5,18 +5,18 @@
 <!-- A school's address with a trailing slash (/tana-demo/) goes to the one without it, before any relative file is asked for. -->
 <script>if(/^\/[^\/]+\/$/.test(location.pathname))location.replace(location.pathname.slice(0,-1)+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Askolar</title>
-<meta name="description" content="Askolar: one place to learn. Virtual STEM labs, school classes and courses, projects, challenges and a learning community, starting in Ethiopia.">
+<title>Supademy</title>
+<meta name="description" content="Supademy: one place to learn. Virtual STEM labs, school classes and courses, projects, challenges and a learning community, starting in Ethiopia.">
 <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1b4d">
+<meta name="theme-color" content="#1a2a9c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Askolar">
+<meta name="apple-mobile-web-app-title" content="Supademy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="application-name" content="Askolar">
+<meta name="application-name" content="Supademy">
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -28,7 +28,7 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#home" aria-label="Askolar home"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logoMark"/></svg><span class="bname"><b>Askolar</b></span></a>
+  <a class="brand" href="#home" aria-label="Supademy home"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logoMark"/></svg><span class="bname"><b>Supademy</b></span></a>
   <div id="appTools" class="apptools"></div>
   <nav class="main" id="nav"></nav>
   <div class="hbtns"><button class="iconbtn searchbtn" type="button" aria-label="Search" title="Search (Ctrl K)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg></button><button class="iconbtn langbtn" type="button" data-noi18n aria-label="Language and theme">EN</button></div>
@@ -41,7 +41,7 @@
 <div class="acct" id="acct" hidden></div>
 <div class="demobar" id="demoBar" hidden><div class="wrap"><span><b>Demo mode.</b> <span class="dmore">Accounts and results are saved only in this browser.</span> <a href="#guide">How to go live</a></span><button class="linkbtn reset">Reset demo data</button></div></div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logoMark" viewBox="0 0 40 40"><defs><linearGradient id="askg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0b1b4d"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#askg)"/><path d="M10.8 30.4 19.1 10.5a1 1 0 0 1 1.8 0l8.3 19.9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.6 23.6h10.8" stroke="#ffc533" stroke-width="3.2" stroke-linecap="round"/><path d="M30.5 5.6c.4 2.3 1.3 3.2 3.6 3.6-2.3.4-3.2 1.3-3.6 3.6-.4-2.3-1.3-3.2-3.6-3.6 2.3-.4 3.2-1.3 3.6-3.6z" fill="#ffc533"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logoMark" viewBox="0 0 40 40"><defs><linearGradient id="askg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f66ff"/><stop offset="1" stop-color="#1a2a9c"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#askg)"/><path d="M27.4 13.4c-1.5-2.4-4.2-3.7-7.5-3.7-4.5 0-7.6 2.1-7.6 5.3 0 7.4 15.7 2.9 15.7 10.2 0 3.2-3.3 5.4-8 5.4-3.7 0-6.8-1.4-8.3-3.9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.2 5c.4 2.3 1.3 3.2 3.6 3.6-2.3.4-3.2 1.3-3.6 3.6-.4-2.3-1.3-3.2-3.6-3.6 2.3-.4 3.2-1.3 3.6-3.6z" fill="#ffc533"/></symbol></svg>
 <span id="probe" style="color:var(--mut);display:none"></span>
 <aside id="appSide" class="appside" aria-label="Product menu"></aside>
 <main>
@@ -50,83 +50,46 @@
   <section class="lhero home"><div class="lwrap">
     <div class="lhtext">
       <h1 class="btagline">One Space. Many Ways to Learn.</h1>
-      <p class="llead">Experiment in virtual labs, learn with your school, build projects, take on challenges and learn with others. One account for all of it, in English, Amharic and Afaan Oromoo, even without internet.</p>
+      <p class="llead">Labs, lessons, books and tutors in one place. In English, Amharic and Afaan Oromoo, even without internet.</p>
       <div class="lctas" id="heroCtas"></div>
-      <p class="ltrust"><span>Free for students</span><span>For schools of any size</span><span>Works offline, on phones and old computers</span></p>
     </div>
     <div class="lhvis">
-      <div class="device" role="group" aria-label="Askolar"><input type="radio" name="ps" id="ps5" class="psr" aria-label="Home"><input type="radio" name="ps" id="ps2" class="psr" aria-label="Learn"><input type="radio" name="ps" id="ps1" class="psr" aria-label="Labs"><input type="radio" name="ps" id="ps6" class="psr" aria-label="Books"><input type="radio" name="ps" id="ps3" class="psr" aria-label="Tutors"><input type="radio" name="ps" id="ps4" class="psr" aria-label="Compete"><input type="radio" name="ps" id="ps7" class="psr" aria-label="Me"><div class="dscreen" aria-hidden="true">
-        <div class="phscreens">
-          <div class="phscr s1" style="--i:0"><div class="phhead"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Learn</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span class="phbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i data-noi18n>2</i></span></div><div class="phtabs"><label for="ps2">Today</label><span>Classes</span><label for="ps1" class="on">Labs</label><label for="ps6">Books</label></div><div class="phbody"><div class="dcard phlab"><div class="phsl" style="--i:0"><svg viewBox="0 0 280 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M78 14h124" stroke-width="6"/><path d="M68 120a128 128 0 0 0 144 0" stroke-dasharray="1 8" opacity=".6"/><g opacity=".25"><path d="M140 14 68 120M140 14l72 106"/><circle cx="68" cy="120" r="17" fill="#e9a400"/><circle cx="212" cy="120" r="17" fill="#e9a400"/></g><g class="swing"><path d="M140 14v112" stroke-width="2.5"/><circle cx="140" cy="142" r="18" fill="#e9a400" stroke="#7a5200" stroke-width="2.5"/><path d="M130 139a11 11 0 0 1 7-8" stroke="#fff" stroke-width="3"/></g></svg><p><b>Pendulum and energy</b><small>Physics · Mechanics</small></p></div><div class="phsl" style="--i:1"><svg viewBox="0 0 280 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M133-6v32l5 6v8h4v-8l5-6V-6" fill="#8fb4ea" fill-opacity=".55" stroke-width="2.5"/><path class="phdye" d="M105.5 122h69L194 160a8 8 0 0 1-7 12H93a8 8 0 0 1-7-12z" fill="#d8383a" stroke="none"/><g fill="#fff" fill-opacity=".55" stroke="none"><circle cx="118" cy="152" r="5"/><circle cx="148" cy="142" r="4"/><circle cx="164" cy="158" r="6"/></g><circle class="phdrop" cx="140" cy="44" r="4" fill="#4c86dd" stroke="none"/><path d="M118 62h44M124 62v24L86 160a8 8 0 0 0 7 12h94a8 8 0 0 0 7-12L156 86V62" stroke-width="3"/><g stroke="none"><path d="M236 42h16v15h-16z" fill="#d8383a"/><path d="M236 57h16v15h-16z" fill="#ee8a2b"/><path d="M236 72h16v15h-16z" fill="#f2c230"/><path d="M236 87h16v15h-16z" fill="#5fae4a"/><path d="M236 102h16v15h-16z" fill="#2f9e8f"/><path d="M236 117h16v15h-16z" fill="#3565c0"/><path d="M236 132h16v15h-16z" fill="#5b3a9c"/><path class="phdrop slow" d="M230 54l-10-6v12z" fill="currentColor"/></g></svg><p><b>Acids and bases</b><small>pH and indicators</small></p></div><div class="phsl" style="--i:2"><img src="assets/img/human-body.webp" alt="" width="330" height="560"><span class="phpulse"></span><p><b>The human body</b><small>Explore and dissect in 3D</small></p></div><div class="phsl" style="--i:3"><svg viewBox="0 0 280 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M14 95h252M78 28v134M150 28v134" opacity=".35"/><circle cx="78" cy="95" r="52" stroke-width="3"/><g class="phturn"><path d="M78 95h52" stroke="#c0341d" stroke-width="3.5"/><circle cx="130" cy="95" r="6" fill="#c0341d" stroke="none"/></g><clipPath id="phwave"><path d="M150 0h116v190H150z"/></clipPath><g clip-path="url(#phwave)"><path class="phrun" d="M20 95c27.6 69.3 37.4 69.3 65 0s37.4-69.3 65 0 37.4 69.3 65 0 37.4-69.3 65 0" stroke="#3f6fd8" stroke-width="4"/></g></svg><p><b>Unit circle and the sine wave</b><small>Trigonometry</small></p></div><div class="phsub"><span><i style="--i:0"></i>Physics</span><span><i style="--i:1"></i>Chemistry</span><span><i style="--i:2"></i>Biology</span><span><i style="--i:3"></i>Maths</span></div></div><div class="phrow ok"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></i><span><b>Works offline</b><small>after the first visit</small></span></div></div></div>
-          <div class="phscr s2" style="--i:1"><div class="phhead"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Learn</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span class="phbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i data-noi18n>2</i></span></div><div class="phtabs"><label for="ps2" class="on">Today</label><span>Classes</span><label for="ps1">Labs</label><label for="ps6">Books</label></div><div class="phbody"><div class="phreg"><span><b data-noi18n>3</b><small>To do</small></span><span><b data-noi18n>1</b><small>Marked</small></span><span><b data-noi18n>2</b><small>Classes</small></span></div><div class="phrow late"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 8h4M10 12h4"/></svg></i><span><b>New assignment</b><small>Grade 10 A · due Friday</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="phrow ok"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM10 9l5 3-5 3z"/></svg></i><span><b>Lecture at 10:00</b><small>Physics · Mechanics</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="phrow soon"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 8h4M10 12h4"/></svg></i><span><b>Exam on Monday</b><small>Maths</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></div></div>
-          <div class="phscr s3" style="--i:2"><div class="phhead"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Tutors</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span class="phbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i data-noi18n>2</i></span></div><div class="phbody"><div class="dcard"><div class="dperson"><i data-noi18n>H</i><span><b data-noi18n>Hanna</b><small>Chemistry · online or at home</small></span></div><span class="dtag">✓ Checked tutor</span><span class="dbtn">Ask for a session</span></div><div class="phrow ok"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM10 9l5 3-5 3z"/></svg></i><span><b>Saturday at 10:00</b><small>Your next session</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></div></div>
-          <div class="phscr s4" style="--i:3"><div class="phhead"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Compete</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span class="phbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i data-noi18n>2</i></span></div><div class="phbody"><div class="dcard"><small>Class leaderboard</small><ol class="drank"><li><i>1</i><span data-noi18n>Liya T.</span><b>120</b></li><li><i>2</i><span data-noi18n>Dawit K.</span><b>105</b></li><li><i>3</i><span data-noi18n>Ruth A.</span><b>95</b></li></ol></div><div class="dcard s"><small>Challenge</small><b>Find g with a pendulum</b><span class="dpts">+30 pts</span></div></div></div>
-          <div class="phscr s5" style="--i:4"><div class="phhead"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Askolar</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span class="phbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i data-noi18n>2</i></span></div><div class="phbody"><div class="phhi"><b>Hello, Liya!</b><small>One Space. Many Ways to Learn.</small></div><div class="phrow "><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 4V6L7 10zM19 9v6"/></svg></i><span><b>Parents’ day on Friday</b><small>Notice from school</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="dcard"><small>Attendance this week</small><div class="ddays"><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i></div></div><div class="phrow ok"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 8h4M10 12h4"/></svg></i><span><b>Report card is ready</b><small>Grade 10 · Physics</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></div></div>
-          <div class="phscr s6" style="--i:5"><div class="phhead"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Learn</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span class="phbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i data-noi18n>2</i></span></div><div class="phtabs"><label for="ps2">Today</label><span>Classes</span><label for="ps1">Labs</label><label for="ps6" class="on">Books</label></div><div class="phbody"><div class="dcard"><b>Books and past exams</b><div class="dshelf"><i style="--c:#3f6f6b;height:62px"></i><i style="--c:#35558a;height:72px"></i><i style="--c:#e3b341;height:58px"></i><i style="--c:#2f7d4f;height:68px"></i><i style="--c:#c0473a;height:54px"></i><i style="--c:#59657a;height:70px"></i><i style="--c:#8a6a3a;height:60px"></i></div></div><div class="dcard dline"><b>Physics</b><span data-noi18n>11</span></div><div class="dcard dline"><b>Maths</b><span data-noi18n>12</span></div><div class="dcard dline"><b>Biology</b><span data-noi18n>10</span></div></div></div>
-          <div class="phscr s7" style="--i:6"><div class="phhead"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Me</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><span class="phbell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i data-noi18n>2</i></span></div><div class="phbody"><div class="dcard"><div class="dperson"><i data-noi18n>L</i><span><b data-noi18n>Liya T.</b><small>Grade 10 · Physics</small></span></div></div><div class="phrow ok"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/></svg></i><span><b>Certificate earned</b><small>Physics · Explorer</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div><div class="phrow ok"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></i><span><b>Lab completed</b><small>Ohm’s law · 12 min</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></div></div>
-        </div>
-        <div class="phdock"><label for="ps5" class="pkh"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span>Home</label><label for="ps2" class="pkl"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5M21 9v6"/></svg></span>Learn</label><label for="ps3" class="pkt"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 21v-1a6 6 0 0 1 12 0v1M15 4h7v8h-4M17 8h3"/></svg></span>Tutors</label><label for="ps4" class="pkc"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/></svg></span>Compete</label><label for="ps7" class="pkm"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a8 8 0 0 1 16 0v1"/></svg></span>Me</label></div>
+      <div class="device" role="group" aria-label="Labs to try"><input type="radio" name="ps" id="ps1" class="psr" aria-label="Physics"><input type="radio" name="ps" id="ps2" class="psr" aria-label="Maths"><input type="radio" name="ps" id="ps3" class="psr" aria-label="Biology"><div class="dscreen">
+        <div class="phhead" aria-hidden="true"><img src="assets/icons/logo.svg" alt="" width="24" height="24"><b>Labs</b></div>
+        <div class="phlab"><a class="phsl" href="#pendulum-energy" style="--i:0"><svg viewBox="0 0 280 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M78 14h124" stroke-width="6"/><path d="M68 120a128 128 0 0 0 144 0" stroke-dasharray="1 8" opacity=".6"/><g opacity=".25"><path d="M140 14 68 120M140 14l72 106"/><circle cx="68" cy="120" r="17" fill="#e9a400"/><circle cx="212" cy="120" r="17" fill="#e9a400"/></g><g class="swing"><path d="M140 14v112" stroke-width="2.5"/><circle cx="140" cy="142" r="18" fill="#e9a400" stroke="#7a5200" stroke-width="2.5"/><path d="M130 139a11 11 0 0 1 7-8" stroke="#fff" stroke-width="3"/></g></svg><p><b>Pendulum and energy</b><small>Physics · Mechanics</small></p><span class="phgo">Open the lab</span></a><a class="phsl" href="#unit-circle" style="--i:1"><svg viewBox="0 0 280 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M14 95h252M78 28v134M150 28v134" opacity=".35"/><circle cx="78" cy="95" r="52" stroke-width="3"/><g class="phturn"><path d="M78 95h52" stroke="#c0341d" stroke-width="3.5"/><circle cx="130" cy="95" r="6" fill="#c0341d" stroke="none"/></g><clipPath id="phwave"><path d="M150 0h116v190H150z"/></clipPath><g clip-path="url(#phwave)"><path class="phrun" d="M20 95c27.6 69.3 37.4 69.3 65 0s37.4-69.3 65 0 37.4 69.3 65 0 37.4-69.3 65 0" stroke="#3f6fd8" stroke-width="4"/></g></svg><p><b>Unit circle and the sine wave</b><small>Trigonometry</small></p><span class="phgo">Open the lab</span></a><a class="phsl" href="#dissection-lab" style="--i:2"><img src="assets/img/human-body.webp" alt="" width="330" height="560"><span class="phpulse"></span><p><b>The human body</b><small>Explore and dissect in 3D</small></p><span class="phgo">Open the lab</span></a></div>
+        <div class="phsub"><label for="ps1"><i style="--i:0"></i>Physics</label><label for="ps2"><i style="--i:1"></i>Maths</label><label for="ps3"><i style="--i:2"></i>Biology</label></div>
+        <div class="phdock" aria-hidden="true"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5M21 9v6"/></svg>Learn</span><span class=on><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg>Labs</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 21v-1a6 6 0 0 1 12 0v1M15 4h7v8h-4M17 8h3"/></svg>Tutors</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-1a8 8 0 0 1 16 0v1"/></svg>Me</span></div>
       </div></div>
-      <div aria-hidden="true" class="lfloat a"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span><b>Lab completed</b><small>Ohm’s law · 12 min</small></span></div>
-      <div aria-hidden="true" class="lfloat b"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14L7 21l5-3 5 3-1.5-7"/></svg><span><b>Certificate earned</b><small>Physics · Explorer</small></span></div>
-      <div aria-hidden="true" class="lfloat c"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg><span><b>New assignment</b><small>Grade 10 A · due Friday</small></span></div>
-    </div>
-  </div></section>
-  <div class="chartrow"><nav class="chart" aria-label="Askolar">
-      <a href="#labs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg><b>Labs</b></a>
-      <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5M21 9v6"/></svg><b>Learn</b></a>
-      <a href="#tutors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 21v-1a6 6 0 0 1 12 0v1M15 4h7v8h-4M17 8h3"/></svg><b>Tutors</b></a>
-      <a href="#competitions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/></svg><b>Compete</b></a>
-      <a href="#schools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-5h6v5M9 11.5h.01M15 11.5h.01M12 8.5h.01"/></svg><b>Schools</b></a>
-      <a href="#books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg><b>Books</b></a>
-    </nav></div>
-  <section class="lsec daysec"><div class="lwrap dayw">
-    <div class="lsh"><h2>A day with Askolar</h2><p>One account follows a student from the morning register to the evening’s reading.</p></div>
-    <ol class="day">
-      <li><a href="#schools"><time>8:00 in the morning</time><b>Schools</b><p>The register is taken, and a parent can see it the same day.</p></a></li>
-      <li><a href="#learn"><time>9:30 in the morning</time><b>Learn</b><p>Today’s lecture, with room under it to ask a question.</p></a></li>
-      <li><a href="#labs"><time>11:00 before noon</time><b>Labs</b><p>Swing a pendulum, change its length and measure g.</p></a></li>
-      <li><a href="#competitions"><time>3:00 in the afternoon</time><b>Compete</b><p>The team opens this week’s challenge together.</p></a></li>
-      <li><a href="#tutors"><time>5:00 in the afternoon</time><b>Tutors</b><p>A checked tutor, online or at home. Under 18, a parent agrees first.</p></a></li>
-      <li><a href="#books"><time>8:00 at night</time><b>Books</b><p>Textbooks and past national exams, sorted by grade and subject.</p></a></li>
-    </ol>
-  </div></section>
-  <section class="lsec"><div class="lwrap">
-    <div class="lsh"><h2>Built for everyone at school</h2></div>
-    <div class="luses">
-      <div class="luse"><p class="lwho">Students</p><ul class="checks"><li>Labs that work offline</li><li>Your classes, exams and grades</li><li>Projects, badges and certificates</li></ul></div>
-      <div class="luse"><p class="lwho">Teachers</p><ul class="checks"><li>Classes with a join code</li><li>Exam builder and question bank</li><li>Challenges, marking and reports</li></ul></div>
-      <div class="luse"><p class="lwho">Schools</p><ul class="checks"><li>A private space for each school</li><li>Teachers, students and classes</li><li>Notices and a school page</li></ul></div>
-      <div class="luse"><p class="lwho">Parents</p><ul class="checks"><li>Checked tutors</li><li>Approve every booking for a child</li><li>See how your child is doing</li></ul></div>
     </div>
   </div></section>
   <section class="lsec"><div class="lwrap">
-    <div class="lsh row2"><div><h2>Start in Labs</h2><p>Each subject has its own lab benches, from quick experiments to full projects.</p></div><a href="#labs">All labs →</a></div>
-    <div class="labs" id="labCards"></div>
+    <div class="lsh"><h2>Where would you like to go?</h2></div>
+    <nav class="places" aria-label="Supademy">
+      <a href="#labs"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg></i><span><b>Labs</b><small>Do the experiment on your screen, even without internet.</small></span><em>Open a lab<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a>
+      <a href="#learn"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5M21 9v6"/></svg></i><span><b>Learn</b><small>Your classes, lessons, homework and exams in one place.</small></span><em>Start learning<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a>
+      <a href="#books"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg></i><span><b>Books</b><small>School books you can read like a story, with help beside every line.</small></span><em>Open the library<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a>
+      <a href="#tutors"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 21v-1a6 6 0 0 1 12 0v1M15 4h7v8h-4M17 8h3"/></svg></i><span><b>Tutors</b><small>Ask once and every checked tutor of your subject sees it.</small></span><em>Find a tutor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a>
+      <a href="#competitions"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/></svg></i><span><b>Compete</b><small>Quizzes and hackathons, alone or for your school.</small></span><em>See what is open<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a>
+      <a href="#schools"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-5h6v5M9 11.5h.01M15 11.5h.01M12 8.5h.01"/></svg></i><span><b>Schools</b><small>Notices, attendance and report cards from your school.</small></span><em>Find your school<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a>
+    </nav>
+  </div></section>
+  <section class="lsec whosec"><div class="lwrap">
+    <div class="lsh"><h2>Who are you?</h2></div>
+    <ul class="who">
+      <li><a href="#signup-student"><b>A student</b><span>Labs, books and your classes</span><em>Create an account<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a></li>
+      <li><a href="#signup-parent"><b>A parent</b><span>See how your child is doing</span><em>Follow your child<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a></li>
+      <li><a href="#signup-teacher"><b>A teacher</b><span>Classes, exams and marking</span><em>Set up a class<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a></li>
+      <li><a href="#tutors/how"><b>A tutor</b><span>Teach, sell your courses and get paid</span><em>See how it works<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a></li>
+      <li><a href="#signup-school"><b>A school</b><span>A space for all your people</span><em>Bring your school<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></a></li>
+    </ul>
   </div></section>
   <section class="lsec"><div class="lwrap">
-    <div class="lsh"><h2>Project studios</h2><p>Make your own work, save it as a project and show it on your profile.</p></div>
-    <div class="studios" id="studioCards"></div>
-  </div></section>
-  <section class="lsec"><div class="lwrap">
-    <div class="brandband">
-      <div><h2>Earn certificates</h2><p>Every subject has three levels. Reach Investigator in every subject to become a STEM Scholar. Each certificate has a code anyone can <a href="#verify">check</a>.</p></div>
-      <div class="levels mini">
-        <div class="levelcard" style="--lc:#b4703a"><div class="seal">1</div><b>Explorer</b><p>Open every lab</p></div>
-        <div class="levelcard" style="--lc:#7d8796"><div class="seal">2</div><b>Investigator</b><p>Complete every lab and pass an exam</p></div>
-        <div class="levelcard" style="--lc:#c99a06"><div class="seal">3</div><b>Scientist</b><p>Pass two exams, 85% average</p></div>
-        <div class="levelcard" style="--lc:#5a3fa8"><div class="seal">★</div><b>STEM Scholar</b><p>Investigator in every subject</p></div>
-      </div>
-    </div>
-  </div></section>
-  <section class="lsec"><div class="lwrap">
-    <div class="lsh row2"><div><h2>Notice board</h2><p>News from schools and clubs on Askolar.</p></div><a href="#club">All notices and forms →</a></div>
+    <div class="lsh row2"><div><h2>Notice board</h2></div><a href="#club">All notices →</a></div>
     <div class="notices" id="homeNews"><span class="skel" role="status" aria-live="polite" aria-busy="true"><span class="sr">Loading notices…</span><span class="skbar sktitle" aria-hidden="true"></span><span class="skbar" style="--w:92%" aria-hidden="true"></span><span class="skbar" style="--w:70%" aria-hidden="true"></span></span></div>
   </div></section>
-  <section class="lsec"><div class="lwrap"><div class="lcta"><div><h2>Your space is ready.</h2><p>Create a free account, or open the labs straight away: no account needed to experiment.</p></div><div class="lctas"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Open the labs</a></div></div></div></section>
 </section>
 <section class="view" data-view="club">
-  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Notices and ideas</h2><p>Notices from Askolar, schools and clubs, and a place to suggest the next experiment.</p></div></div>
+  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Notices and ideas</h2><p>Notices from Supademy, schools and clubs, and a place to suggest the next experiment.</p></div></div>
   <div class="band"><div class="wrap clubgrid">
     <div><h3>Notice board</h3><div class="notices" id="allNews"><span class="skel" role="status" aria-live="polite" aria-busy="true"><span class="sr">Loading notices…</span><span class="skbar sktitle" aria-hidden="true"></span><span class="skbar" style="--w:92%" aria-hidden="true"></span><span class="skbar" style="--w:70%" aria-hidden="true"></span></span></div></div>
     <div class="forms">
@@ -145,7 +108,7 @@
   </div></div>
 </section>
 <section class="view" data-view="guide">
-  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Guide for teachers and admins</h2><p>How Askolar works, how to run a lab session, and how to grow.</p></div></div>
+  <div class="band subhead" style="--c:var(--blue)"><div class="wrap"><h2>Guide for teachers and admins</h2><p>How Supademy works, how to run a lab session, and how to grow.</p></div></div>
   <div class="band"><div class="wrap teach">
     <div>
       <h3>Who can do what</h3>
@@ -201,27 +164,23 @@ SIMS.push({
 <section class="view" id="dyn" data-view="dyn" aria-live="polite"></section>
 </main>
 <footer class="site"><div class="wrap">
-  <div class="fgrid">
+  <div class="ftgrid">
     <div class="fbrand">
-      <a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logoMark"/></svg><span class="bname"><b>Askolar</b></span></a>
+      <a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logoMark"/></svg><span class="bname"><b>Supademy</b></span></a>
       <p class="btagline">One Space. Many Ways to Learn.</p>
-      <p>Virtual labs, projects, school learning, challenges and a learning community, for learners and schools everywhere.</p>
+      
     </div>
-    <div class="fcol"><h4>Products</h4><ul id="fProducts"></ul></div>
-    <div class="fcol"><h4>Labs</h4><ul id="fSubjects"></ul></div>
-    <div class="fcol"><h4>Community</h4><ul>
-      <li><a href="#community">Clubs and stories</a></li><li><a href="#blog">Blog</a></li><li><a href="#club">Notices</a></li><li><a href="#schools">Schools</a></li>
-    </ul></div>
-    <div class="fcol"><h4>Askolar</h4><ul>
-      <li><a href="#about">About Askolar</a></li><li><a href="#academy">For schools</a></li><li><a href="#tutors">For parents and tutors</a></li><li><a href="#verify">Check a certificate</a></li><li><a href="#app">Get the app</a></li><li><a href="#privacy">Privacy</a></li>
+    <div class="fcol"><h4>Places</h4><ul id="fProducts"></ul></div>
+    <div class="fcol"><h4>Supademy</h4><ul>
+      <li><a href="#about">About Supademy</a></li><li><a href="#signup-school">For schools</a></li><li><a href="#tutors/how">For tutors</a></li><li><a href="#verify">Check a certificate</a></li><li><a href="#club">Notices</a></li><li><a href="#app">Get the app</a></li><li><a href="#privacy">Privacy</a></li>
     </ul></div>
   </div>
-  <div class="fbottom"><span>© <span id="fYear">2026</span> Askolar</span><span><a href="#guide">Guide</a> · <a href="#app">Use offline</a><button type="button" class="installbtn installlink" hidden> · Install the app</button><a class="adminonly" href="#setup" hidden> · Site setup</a></span></div>
+  <div class="fbottom"><span>© <span id="fYear">2026</span> Supademy</span><span><a href="#guide">Guide</a> · <a href="#app">Use offline</a><button type="button" class="installbtn installlink" hidden> · Install the app</button><a class="adminonly" href="#setup" hidden> · Site setup</a></span></div>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
-<!-- Load order: helpers, settings, the list of simulations, data, Askolar services, pages, then the app -->
+<!-- Load order: helpers, settings, the list of simulations, data, Supademy services, pages, then the app -->
 <script src="assets/js/core.js"></script>
 <script src="assets/js/lowdata.js"></script>
 <script src="assets/js/errors.js"></script>
@@ -234,6 +193,7 @@ SIMS.push({
 <script src="assets/js/lang/om-more.js"></script>
 <script src="assets/js/skins.js"></script>
 <script src="assets/js/brand.js"></script>
+<script src="assets/js/look.js"></script>
 <script src="assets/js/sound.js"></script>
 <!-- Built-in simulations: the list loads now, each one's code when it is first opened (see tools/build.py) -->
 <script src="assets/js/sims/index.js"></script>

@@ -19,7 +19,7 @@ enum BarKind {
   /// The school board for its staff: notices and coming events.
   board,
 
-  /// The schools on Askolar, for a teacher who is in none.
+  /// The schools on Supademy, for a teacher who is in none.
   schools,
 
   /// The school portal of a teacher.

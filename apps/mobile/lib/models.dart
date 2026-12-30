@@ -68,7 +68,7 @@ class Book {
   /// Only https links are ever opened.
   bool get openable => url.startsWith('https://');
 
-  /// The book opens in Askolar's own reader, by the website's rule (assets/js/space/reader.js, linkOf).
+  /// The book opens in Supademy's own reader, by the website's rule (assets/js/space/reader.js, linkOf).
   bool get readable => RegExp(r'^[a-z0-9-]{1,80}$').hasMatch(id) && (filePath.isNotEmpty || readUrl.startsWith('https://') || (openable && RegExp(r'\.pdf($|[?#])', caseSensitive: false).hasMatch(url)));
   String get readRoute => '#read/$id';
   int get gradeNo => int.tryParse(grade.split('-').first) ?? 99;
@@ -238,7 +238,7 @@ class Lecture {
   static bool openable(String url) => url.startsWith('https://');
 }
 
-/// The long parts of a lecture, read when it is opened: slides typed in Askolar, what was said, and the person's own notes.
+/// The long parts of a lecture, read when it is opened: slides typed in Supademy, what was said, and the person's own notes.
 /// A video (or a PDF) kept with a lecture. The database lists only what this person may open.
 class LectureFile {
   const LectureFile({required this.path, this.title = '', this.seconds = 0, this.from = 0, this.to, this.pdf = false});
@@ -1123,7 +1123,7 @@ class TutorSession {
   final String payWay, payRef;
   /// The family said they paid the tutor directly.
   final bool claimed;
-  /// The Askolar team switched online checkout on.
+  /// The Supademy team switched online checkout on.
   final bool online;
   /// The other side: the learner's family for a tutor, the tutor for a family.
   final String withName;

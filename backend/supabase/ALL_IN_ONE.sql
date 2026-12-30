@@ -1,5 +1,5 @@
 -- ============================================================
--- Askolar: the whole database in one file (61 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (61 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 99.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)

@@ -1,4 +1,4 @@
-/* Askolar product pages: #labs, #tutors, #projects, #academy, #challenges, #community, a school's page
+/* Supademy product pages: #labs, #tutors, #projects, #academy, #challenges, #community, a school's page
    (#academy/<school>) and a community's page (#community/<community>), plus the product cards on the home page.
    Each page says plainly what works today and what is still being built: nothing here pretends to work. */
 (() => {
@@ -26,25 +26,25 @@ const soon = id => STEM.products.state(id) === 'preview' ? '<span class="pill so
 const me = () => STEM.state.user;
 const isMember = () => { const u = me(); return !!u && ['student', 'teacher', 'admin'].includes(u.role); };
 
-// Product cards (home page and the "Everything in Askolar" strip)
+// Product cards (home page and the "Everything in Supademy" strip)
 STEM.productCards = (skip = '') => STEM.products.visible().filter(p => p.id !== skip).map(p => `
   <a class="pcard" href="${STEM.products.pub(p.id)}" style="--pc:${p.color}">${icon(p.id)}<span class="pctext"><b>${E(pname(p))}</b><small lang="am">${E(p.am)}</small><span>${E(p.line)}</span></span>${soon(p.id)}</a>`).join('');
 STEM.renderHomeProducts = () => {
   const box = document.getElementById('productCards'); if (box) box.innerHTML = STEM.productCards();
-  // the home tiles and the day are written in the page: a product switched off leaves them too
+  // the places on the home page are written in the page: a product switched off leaves them too
   const part = { '#schools': 'school', '#learn': 'academy', '#labs': 'studio', '#competitions': 'challenges', '#tutors': 'tutors' };
-  document.querySelectorAll('.chart a, .day a').forEach(a => { const id = part[a.getAttribute('href')]; if (id) (a.closest('li') || a).hidden = STEM.products.state(id) === 'off'; });
+  document.querySelectorAll('.places a').forEach(a => { const id = part[a.getAttribute('href')]; if (id) a.hidden = STEM.products.state(id) === 'off'; });
   const f = document.getElementById('fProducts'); if (f) f.innerHTML = STEM.products.visible().map(p => `<li><a href="${STEM.products.pub(p.id)}">${E(p.name)}</a></li>`).join('');
 };
 
 const hero = (p, lead, extra = '') => `<div class="band phero" style="--pc:${p.color}"><div class="wrap">
-  <p class="eyebrow">${icon(p.id)}<span>Askolar</span></p><h2>${E(pname(p))} ${soon(p.id)}</h2><p class="am" lang="am">${E(p.am)}</p><p class="plead">${lead}</p>${extra}</div></div>`;
+  <p class="eyebrow">${icon(p.id)}<span>Supademy</span></p><h2>${E(pname(p))} ${soon(p.id)}</h2><p class="am" lang="am">${E(p.am)}</p><p class="plead">${lead}</p>${extra}</div></div>`;
 const tile = (href, title, text, opts = {}) => `<a class="ptile${opts.muted ? ' muted' : ''}" href="${href}"><b>${title}</b><span>${text}</span></a>`;
 const coming = items => `<section class="coming"><h3>Being built next</h3><ul>${items.map(t => `<li>${t}</li>`).join('')}</ul>
   <p class="note">These are not switched on yet. Each one arrives with its own safety checks, and the menu shows it once it works.</p></section>`;
-const offPage = (el, p) => { el.innerHTML = ui.band(E(pname(p)), 'This part of Askolar is switched off at the moment.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; };
+const offPage = (el, p) => { el.innerHTML = ui.band(E(pname(p)), 'This part of Supademy is switched off at the moment.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; };
 const section = (title, body, sub = '') => `<div class="band" style="padding-top:0"><div class="wrap">${title ? `<div class="sechead"><div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div></div>` : ''}${body}</div></div>`;
-const others = id => section('Everything in Askolar', `<div class="pcards">${STEM.productCards(id)}</div>`);
+const others = id => section('Everything in Supademy', `<div class="pcards">${STEM.productCards(id)}</div>`);
 
 const page = (id, render) => STEM.pages.push({
   name: 'product-' + id, match: r => r === id ? {} : null,
@@ -86,10 +86,10 @@ page('tutors', async (el, p) => {
         <li>A parent or guardian approves every booking for a child.</li>
         <li>Pay with telebirr, CBE Birr or a card. A booking is confirmed only when the payment is checked.</li></ol></section>
       <section class="card"><h3>Safety comes first</h3><ul class="checks">
-        <li>Every tutor is approved by Askolar after a Fayda ID check, their documents and a reference check.</li>
+        <li>Every tutor is approved by Supademy after a Fayda ID check, their documents and a reference check.</li>
         <li>The guardian and the tutor both accept a safety agreement before a home visit.</li>
         <li>A home address is shared only after a booking is confirmed, and only with that tutor.</li>
-        <li>Messages stay on Askolar, and phone numbers are hidden until a booking is confirmed.</li>
+        <li>Messages stay on Supademy, and phone numbers are hidden until a booking is confirmed.</li>
         <li>Anyone can report a problem, and an admin reviews it.</li></ul></section>
     </div></div>` +
     (STEM.products.state('tutors') === 'preview' ? `<div class="band" style="padding-top:0"><div class="wrap"><p class="note">Tutors is not open yet. When it opens, this page becomes the tutor search.</p></div></div>` : '') +
@@ -122,9 +122,9 @@ page('academy', async (el, p) => {
       ${tile('#exams', staff ? 'Exams and results' : 'Exams', staff ? 'Build, publish and read the question analysis.' : 'Timed exams, marked straight away.')}
       ${staff ? tile('#students', 'Students', 'Progress and reports for each student.') : tile('#certificates', 'Certificates', 'Your certificates and their codes.')}
     </div>`) : '') +
-    section('Schools on Askolar', `<div class="pcards schools">${ui.loading}</div>`) +
-    section('Bring your school', `<div class="ptiles">${tile('#signup-school', 'We are a school', 'Your own school space at askolar.com/your-school, with your own pages, teachers and admin dashboard.')}${tile('#signup-teacher', 'I teach at a school on Askolar', 'Join your school with its teacher code, or ask its admin.')}${tile('#signup-educator', 'I teach on my own', 'Your own classes, courses and exams, without a school.')}</div>`) +
-    section('', coming(['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own web address (school.askolar.com)'])) +
+    section('Schools on Supademy', `<div class="pcards schools">${ui.loading}</div>`) +
+    section('Bring your school', `<div class="ptiles">${tile('#signup-school', 'We are a school', 'Your own school space at supademy.netlify.app/your-school, with your own pages, teachers and admin dashboard.')}${tile('#signup-teacher', 'I teach at a school on Supademy', 'Join your school with its teacher code, or ask its admin.')}${tile('#signup-educator', 'I teach on my own', 'Your own classes, courses and exams, without a school.')}</div>`) +
+    section('', coming(['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own web address'])) +
     others('academy');
   const box = el.querySelector('.schools');
   try { const list = await store().listSchools(); box.innerHTML = list.length ? list.map(schoolCard).join('') : '<p class="empty">No schools yet.</p>'; }
@@ -160,4 +160,9 @@ page('community', async (el, p) => {
 });
 
 /* A club or group's page: see community.js */
+
+/* ---------- #look: colours and text, for everybody (space/look-panel.js) ---------- */
+STEM.pages.push({ name: 'look', match: r => r === 'look' ? {} : null, title: () => 'Colours and text', async render(el) {
+  el.innerHTML = STEM.ui.band('Colours and text', 'Make Supademy easy on your eyes. Every change shows at once.') + `<div class="band"><div class="wrap lkbox">${STEM.ui.loading}</div></div>`;
+  await STEM.loadScript('assets/js/space/look-panel.js'); const b = el.querySelector('.lkbox'); if (b) STEM.lookPanel(b); } });
 })();

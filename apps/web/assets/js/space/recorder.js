@@ -1,4 +1,4 @@
-/* The recorder (Askolar 3.2, stage 3): record the screen and the microphone (and, if you like, your face in a corner) in the browser.
+/* The recorder (Supademy 3.2, stage 3): record the screen and the microphone (and, if you like, your face in a corner) in the browser.
    STEM.recorder.start({ lessonId, kind, onsaved })  opens the set-up, then a small bar that stays on every page while you record.
    A red "Recording" sign is on screen the whole time the camera, microphone or screen is being captured. Pause and resume work.
    After you stop you can set where the lesson starts and ends. Those marks are kept with the file and the player skips the rest;

@@ -1,4 +1,4 @@
-"""Askolar 2.0a: five products (Learn, Labs, Studio, Explore, School), My Space, the automatic setup and the phone bar (demo store).
+"""Supademy 2.0a: five products (Learn, Labs, Studio, Explore, School), My Space, the automatic setup and the phone bar (demo store).
     python3 apps/web/tests/e2e/regression_family.py
 """
 import asyncio, os, sys

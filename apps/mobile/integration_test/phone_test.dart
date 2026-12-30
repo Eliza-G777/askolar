@@ -28,7 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 const page = '''<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>loading</title></head><body>
-<h1>Askolar test page</h1>
+<h1>Supademy test page</h1>
 <a id="out" href="https://other.example/room">another website</a> <a id="blank" target="_blank" href="https://window.example/">a new window</a>
 <script>window.framed = 'no'; addEventListener('message', function(e){ if (e.data === 'frame ran') window.framed = 'yes'; });</script>
 <iframe src="data:text/html,<script>parent.postMessage('frame ran','*')</script>"></iframe>
@@ -194,7 +194,7 @@ void main() {
     final routes = RouteTable.parse(await rootBundle.loadString('assets/routes.json'), siteUrl: AppConfig.siteUrl);
     for (final who in ['demo.liya', 'demo.tigist', 'demo.bekele']) {
       await t.pumpWidget(const SizedBox());
-      await t.pumpWidget(AskolarApp(state: await state(who), books: BundledBooks(), routes: routes, siteBuilder: (url, _, _) => Text('site:$url')));
+      await t.pumpWidget(SupademyApp(state: await state(who), books: BundledBooks(), routes: routes, siteBuilder: (url, _, _) => Text('site:$url')));
       await until(t, 'the bar shows for $who', () async => find.byType(NavigationBar).evaluate().isNotEmpty);
       final places = t.widget<NavigationBar>(find.byType(NavigationBar)).destinations.length;
       for (var i = 0; i < places; i++) {

@@ -1,4 +1,4 @@
-"""Askolar 3.2, stage 3: the Tutor Studio in the browser demo (it copies the database rules, which backend/tests/sql/studio_test.sql checks).
+"""Supademy 3.2, stage 3: the Tutor Studio in the browser demo (it copies the database rules, which backend/tests/sql/studio_test.sql checks).
 A tutor records a lesson (screen + microphone, with the red sign, pause and resume, trim marks), puts it in a course with a free preview,
 adds a lab from the library, sets an introduction video, and starts a live class where "Show to class", the slides, the whiteboard and
 low-bandwidth mode reach a student in a second window of the same browser. Also: the front door, the QR poster, who may open what, phone layouts.
@@ -143,7 +143,7 @@ async def main():
         await as_('mekdes', 'tutor123'); await go(f'lesson-{cid}-{lid}', 1600)
         await pg.click('.clsstart'); await pg.wait_for_timeout(1500)
         check(await pg.locator('.stroomc').count() == 1 and await pg.locator('.stshow').count() == 1, 'the teacher\'s room has Show to class and the whiteboard')
-        check('Askolar does not record the video call on its own' in await text('.clsroom'), 'the class page says what is recorded and what is not')
+        check('Supademy does not record the video call on its own' in await text('.clsroom'), 'the class page says what is recorded and what is not')
         st2 = await ctx.new_page(); await local_only(st2, B); st2err = []; st2.on('pageerror', lambda e: st2err.append(str(e)))
         await st2.goto(B); await st2.wait_for_timeout(1200); await as_('abebe', 'student123', st2)
         await go(f'lesson-{cid}-{lid}', 1500, st2)

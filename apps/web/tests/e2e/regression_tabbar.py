@@ -1,11 +1,11 @@
-# Askolar 3.4, Phase 1: the phone bar is the same five places for each kind of person, in the same order
+# Supademy 3.4, Phase 1: the phone bar is the same five places for each kind of person, in the same order
 # (Home first, Me last), with badges for waiting work. Run through apps/web/tests/e2e/run_all.py.
 import os, re, asyncio, pathlib
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
 BARS = {
-    'visitor': (None, ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in']),
-    'student': ('demo.liya', ['Home', 'Learn', 'Tutors', 'Compete', 'Me']),
+    'visitor': (None, ['Home', 'Learn', 'Labs', 'Tutors', 'Sign in']),
+    'student': ('demo.liya', ['Home', 'Learn', 'Labs', 'Tutors', 'Me']),
     'parent': ('demo.tigist', ['Home', 'Family', 'Tutors', 'School', 'Me']),
     'teacher': ('demo.bekele', ['Home', 'Classes', 'Marking', 'School', 'Me']),
     'tutor': ('demo.tutor', ['Home', 'Requests', 'Schedule', 'Messages', 'Me']),
@@ -76,11 +76,11 @@ async def main():
             await ctx.close()
         # tapping a place goes there
         ctx, pg = await open_as('demo.liya')
-        await pg.click('#tabbar a:nth-child(3)'); await pg.wait_for_timeout(1400)
+        await pg.click('#tabbar a:nth-child(4)'); await pg.wait_for_timeout(1400)
         ok('tutors' in pg.url.lower(), 'student: the Tutors place opens Tutors: ' + pg.url.split('#')[-1])
         cur = await pg.evaluate("(document.querySelector('#tabbar [aria-current=page] span')||{}).textContent||''")
         ok(cur.strip() == 'Tutors', f'student: and marks it ({cur.strip()})')
-        await pg.click('#tabbar a:nth-child(3)'); await pg.wait_for_timeout(700)
+        await pg.click('#tabbar a:nth-child(4)'); await pg.wait_for_timeout(700)
         ok(await pg.evaluate("document.body.classList.contains('sideopen')"), 'student: tapping the place you are already in opens its menu')
         await ctx.close()
         # the app's labels are the same words (apps/mobile/lib/i18n.dart, the `bar...` keys)

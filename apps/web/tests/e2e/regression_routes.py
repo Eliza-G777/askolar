@@ -1,4 +1,4 @@
-# Askolar 3.4, Phase 1 part (a): the shared route table (packages/contracts/routes.json) matches the website's real pages.
+# Supademy 3.4, Phase 1 part (a): the shared route table (packages/contracts/routes.json) matches the website's real pages.
 # The phone app reads a copy of this table, so a link in a notification, a poster or a message opens the same place in both.
 # Run through apps/web/tests/e2e/run_all.py.
 import os, re, json, asyncio, pathlib

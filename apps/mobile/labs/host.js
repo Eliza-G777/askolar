@@ -1,10 +1,10 @@
 /* One lab of the website, running inside the phone app with no internet. The website's own files do the work, unchanged:
    tools/build_mobile_labs.py packs them, and this file stands in for the parts a lab page expects around it (the person, the
-   store, the page frame). It speaks to the app through one channel, AskolarLab, and never reaches the network itself.
+   store, the page frame). It speaks to the app through one channel, SupademyLab, and never reaches the network itself.
    The app writes the settings into window.LAB before this runs: { id, lang, theme, user }. */
 (() => {
 const LAB = window.LAB, ui = STEM.ui;
-const tell = m => { try { window.AskolarLab.postMessage(JSON.stringify(m)); } catch (e) {} };
+const tell = m => { try { window.SupademyLab.postMessage(JSON.stringify(m)); } catch (e) {} };
 
 // What a lab asks of the database, asked of the app instead. Each call waits for STEM.appReply(id, ok, value).
 const waiting = new Map(); let next = 1;

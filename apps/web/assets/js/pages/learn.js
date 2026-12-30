@@ -58,7 +58,7 @@ STEM.pages.push({
 /* The course page, the lecture theatre and the course editor are in pages/lectures.js (Lecture Hall). */
 
 /* ---------- Assignment (students answer, teachers mark) ---------- */
-// who marks: in a tutor's course its tutor (and the Askolar team), in every other course the teachers
+// who marks: in a tutor's course its tutor (and the Supademy team), in every other course the teachers
 const teaches = STEM.teachesCourse = c => { const u = STEM.state.user || {}; return c && c.tutor_id ? u.role === 'admin' || (u.role === 'tutor' && c.tutor_id === u.id) : ui.isStaff(); };
 // the students of a tutor's course come from its places (a child's name is shortened); elsewhere from the school's people
 const peopleOf = async c => c && c.tutor_id ? (await store().tutorCoursePeople(c.id)).filter(m => m.status === 'active' || m.done || m.status === 'left' || m.status === 'removed' || m.status === 'stopped').map(m => ({ id: m.user_id, full_name: m.name, username: '', grade: m.grade, role: 'student', place: m.status === 'active' })) : store().listProfiles();

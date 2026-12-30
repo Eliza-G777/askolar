@@ -80,11 +80,11 @@ Future<void> main() async {
   final links = kIsWeb ? null : AppLinks();
   // The preview with sample data can open on a screen: ?as=teacher&go=class-c1. Never in an app that is connected.
   final go = kIsWeb && !AppConfig.live ? Uri.base.queryParameters['go'] : null;
-  runApp(AskolarApp(state: state, books: LiveBooks(BundledBooks()), routes: routes, linkStream: links?.uriLinkStream, initialLink: go == null ? links?.getInitialLink : () async => Uri.tryParse('${AppConfig.siteUrl}/#$go')));
+  runApp(SupademyApp(state: state, books: LiveBooks(BundledBooks()), routes: routes, linkStream: links?.uriLinkStream, initialLink: go == null ? links?.getInitialLink : () async => Uri.tryParse('${AppConfig.siteUrl}/#$go')));
 }
 
-class AskolarApp extends StatelessWidget {
-  const AskolarApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveFees, this.demoFees, this.liveTeacher, this.demoTeacher, this.liveTutors, this.demoTutors, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
+class SupademyApp extends StatelessWidget {
+  const SupademyApp({super.key, required this.state, required this.books, this.siteBuilder = defaultSiteBuilder, this.liveWork, this.demoWork, this.liveNotices, this.demoNotices, this.liveFamily, this.demoFamily, this.liveFees, this.demoFees, this.liveTeacher, this.demoTeacher, this.liveTutors, this.demoTutors, this.loadSims, this.requestBadge, this.routes, this.linkStream, this.initialLink});
   final AppState state;
   final BookSource books;
   final SiteBuilder siteBuilder;
@@ -111,7 +111,7 @@ class AskolarApp extends StatelessWidget {
             onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
             child: child,
           ),
-          title: 'Askolar',
+          title: 'Supademy',
           debugShowCheckedModeBanner: false,
           theme: askolarTheme(Brightness.light),
           darkTheme: askolarTheme(Brightness.dark),

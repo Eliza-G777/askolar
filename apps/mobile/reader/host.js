@@ -1,6 +1,6 @@
 /* The website's book reader, running inside the phone app. The website's own files do the work, unchanged: tools/build_mobile_reader.py
    packs them, and this file stands in for what they expect around them. The page itself never reaches the network: the parts of a book,
-   the AI help and the voice are asked of the app (lib/screens/reader_page.dart) through one channel, AskolarReader.
+   the AI help and the voice are asked of the app (lib/screens/reader_page.dart) through one channel, SupademyReader.
    The app writes the settings into window.READ first: { book, lang, dark, user, memory, voice }. */
 (() => {
 const SET = window.READ, ui = STEM.ui, tell = window.TELL;

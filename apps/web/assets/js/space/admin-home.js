@@ -1,4 +1,4 @@
-/* Administration → Overview: Askolar at a glance for the Askolar team.
+/* Administration → Overview: Supademy at a glance for the Supademy team.
    Numbers come from platform_stats() (admins only, checked in the database), the queue links to the page that handles each item. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
@@ -7,8 +7,8 @@ const ROLES = [['student', 'Students', '#2563eb'], ['teacher', 'Teachers', '#4f4
 const ACT = { 'user.create': 'Created an account', 'user.role': 'Changed a role', 'user.delete': 'Deleted an account', 'user.reset': 'Reset a password', 'settings.update': 'Changed a setting', 'schools.update': 'Edited a school',
   'report.resolved': 'Resolved a report', 'report.dismissed': 'Closed a report', 'school.create': 'Created a school', 'report_cards.publish': 'Published report cards', 'tutor.approved': 'Listed a tutor', 'tutor.rejected': 'Sent a tutor profile back' };
 (P.admin = P.admin || {}).overview = async (el, u) => {
-  if (!ui.isAdmin()) { el.innerHTML = D.head('Not available', 'This page is for the Askolar team.'); return; }
-  const head = D.head('Askolar at a glance', 'Everything that needs the team, and how Askolar is used.', `<a class="btn ghost sm" href="#my/admin/users">${ico('users')} Users</a><a class="btn ghost sm" href="#setup">${ico('check')} Setup check</a>`);
+  if (!ui.isAdmin()) { el.innerHTML = D.head('Not available', 'This page is for the Supademy team.'); return; }
+  const head = D.head('Supademy at a glance', 'Everything that needs the team, and how Supademy is used.', `<a class="btn ghost sm" href="#my/admin/users">${ico('users')} Users</a><a class="btn ghost sm" href="#setup">${ico('check')} Setup check</a>`);
   el.innerHTML = head + ui.loading;
   let st = null; try { st = await store().platformStats(); } catch (e) { el.innerHTML = head + D.empty(E(ui.err(e))); return; }
   const audit = await safe(() => store().listAudit(8), []);
@@ -29,19 +29,19 @@ const ACT = { 'user.create': 'Created an account', 'user.role': 'Changed a role'
   wireHub(el, schools);
 };
 
-/* ---- The Site Admin hub: the places the Askolar team works in, with a school context bar.
+/* ---- The Site Admin hub: the places the Supademy team works in, with a school context bar.
    "Whole site" is the default. Choosing a school opens that school's own pages (people, classes, notices, site) through the same
    "manage a school" switch as Administration → Schools. This only moves you around: the database still decides what any account may read or change. */
 const here = () => STEM.state.mySchool && STEM.state.mySchool.managing ? STEM.state.mySchool : null;
 // each card: key, title, icon, what it is for, the site-wide page, the page when a school is chosen (null: site-wide only), a number to show
 const HUB = (st, comps) => [
   ['users', 'Users', 'users', 'Accounts, roles and approvals.', '#my/admin/users', '#my/school/people', st && Object.values(st.users || {}).reduce((a, b) => a + +b, 0) + ' accounts'],
-  ['schools', 'Schools', 'school', 'Requests to join, status and the Manage switch.', '#my/admin/schools', '#my/school', st && (+st.schools || 0) + ' on Askolar'],
+  ['schools', 'Schools', 'school', 'Requests to join, status and the Manage switch.', '#my/admin/schools', '#my/school', st && (+st.schools || 0) + ' on Supademy'],
   ['tutors', 'Tutors', 'tutors', 'Check Fayda ID and a reference before families see a tutor.', '#my/admin/tutors', null, st && (+st.tutors_waiting || 0) + ' waiting'],
   ['courses', 'Courses', 'book', 'Courses, lessons and assignments.', '#learn', '#learn', ''],
   ['competitions', 'Competitions', 'trophy', 'Quizzes and hackathons: teams, rounds, entries.', '#my/challenges/competitions', '#my/challenges/organize', comps == null ? '' : comps + ' open now'],
   ['classes', 'Classes', 'layers', 'Classes and sections, with their codes.', '#classes', '#my/school/classes', st && (+st.classes || 0) + (+st.classes === 1 ? ' class' : ' classes')],
-  ['notices', 'Notices', 'megaphone', 'News on the Askolar site and noticeboards.', '#my/admin/news', '#my/school/notices', ''],
+  ['notices', 'Notices', 'megaphone', 'News on the Supademy site and noticeboards.', '#my/admin/news', '#my/school/notices', ''],
   ['products', 'Products', 'switch', 'Switch Learn, Labs, Studio, Explore and School on or off.', '#my/admin/products', null, ''],
   ['brand', 'Site and branding', 'gear', 'Name, colours, logo and the public pages.', '#my/admin/brand', '#my/school/site', ''],
   ['setup', 'Setup check', 'check', 'Is login, storage and email set up? No secrets are shown.', '#setup', null, '']
@@ -51,7 +51,7 @@ const hubHTML = (st, schools, comps) => {
   return D.panel('Site Admin hub', `<div class="ctxbar" role="group" aria-label="School context"><label for="hubSchool"><b>Working on</b></label>
       <select id="hubSchool"><option value="">Whole site (all schools)</option>${schools.map(s => `<option value="${E(s.id)}" ${cur && cur.id === s.id ? 'selected' : ''}>${E(s.name)}${s.is_demo ? ' (demo)' : ''}</option>`).join('')}</select>
       ${cur ? `<span class="chip amber">Managing ${E(cur.name)}</span><a class="btn ghost sm" href="#my/school">Open its dashboard</a>` : '<span class="chip">Site-wide</span>'}</div>
-    <p class="note">${cur ? `Cards open <b>${E(cur.name)}</b>'s own pages. Cards marked <i>site-wide</i> need "Whole site".` : 'Pick a school to work inside it. Only the Askolar team sees this bar, and the database checks every action on its own.'}</p>
+    <p class="note">${cur ? `Cards open <b>${E(cur.name)}</b>'s own pages. Cards marked <i>site-wide</i> need "Whole site".` : 'Pick a school to work inside it. Only the Supademy team sees this bar, and the database checks every action on its own.'}</p>
     <div class="hub">${HUB(st, comps).map(([k, title, icon, line, site, school, num]) => { const off = cur && !school, href = cur && school ? school : site;
       return `<a class="hubcard${off ? ' off' : ''}" data-hub="${k}" href="${off ? '#my/admin' : E(href)}" ${off ? 'aria-disabled="true" tabindex="-1"' : ''}><span class="hubic">${ico(icon)}</span><span class="hubt"><b>${E(title)}</b><small>${E(line)}</small><em>${off ? 'Site-wide: choose "Whole site"' : E(num || '')}</em></span></a>`; }).join('')}</div>`);
 };

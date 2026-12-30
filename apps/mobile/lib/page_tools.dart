@@ -9,7 +9,7 @@ enum PageLink { here, outside, stop }
 
 /// Where an address opens. [mainFrame] is false for a frame inside our page (a lecture video, a live class, a lab of another site) and, on
 /// an iPhone, for a link that wants a new window: the phone asks again about that one with [mainFrame] true, before anything opens.
-/// Only Askolar itself may take over the whole page. Other websites, mail and phone numbers open in the phone's own apps.
+/// Only Supademy itself may take over the whole page. Other websites, mail and phone numbers open in the phone's own apps.
 PageLink pageLink(String url, {required bool mainFrame, required String home}) {
   final u = Uri.tryParse(url);
   if (u == null) return PageLink.stop;
@@ -20,7 +20,7 @@ PageLink pageLink(String url, {required bool mainFrame, required String home}) {
 }
 
 /// May a page open a question box in the app? Ours may, and so may a student's own page in the code lesson, which has no address
-/// (about:srcdoc). A frame of another website may not: its words would look like Askolar's.
+/// (about:srcdoc). A frame of another website may not: its words would look like Supademy's.
 bool mayAsk(String url, {required String home}) {
   if (url.isEmpty) return true;
   final u = Uri.tryParse(url);
@@ -52,7 +52,7 @@ class WantedFiles {
 }
 
 /// The name of the line on which our own pages talk to the app.
-const pageLine = 'AskolarPhone';
+const pageLine = 'SupademyPhone';
 
 /// The largest file a page may hand over. Certificates and mark sheets are far smaller.
 const maxPageFileBytes = 25 * 1024 * 1024;
@@ -167,7 +167,7 @@ class Phone {
     try { await channel.invokeMethod<void>('hush'); } catch (_) {}
   }
 
-  /// Opens Askolar's page in the phone's settings.
+  /// Opens Supademy's page in the phone's settings.
   static Future<bool> openSettings() async {
     try {
       return await channel.invokeMethod<bool>('settings') ?? false;

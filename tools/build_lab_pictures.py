@@ -18,7 +18,7 @@ START = {'bio-studio': "(() => { const v = document.querySelector('.iv'); v.valu
          'reaction-mixer': "[...document.querySelectorAll('.panel button')].filter(b => b.textContent.trim() === 'Mix').forEach(b => b.click())",
          'balance-equations': "document.querySelector('.up').click()"}
 PLAIN = '.wbbar,.wbshelf,.wbfloat{display:none!important}.labtools,.dragbar,.ksound,.kviews,.grabtip,.kwarn,.legend,.ph-big,article.focused{visibility:hidden!important}.fstage{visibility:visible!important;inset:0!important;padding:0!important}.fstage .fig{visibility:visible!important}.kviews,.legend,.ph-big,.toast,.toasts,#toast{display:none!important}'
-HOLD = "window.AskolarLab={postMessage(){}};const _r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.__stop?0:_r(f)"
+HOLD = "window.SupademyLab={postMessage(){}};const _r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.__stop?0:_r(f)"
 
 
 def page(lab, theme, needs):

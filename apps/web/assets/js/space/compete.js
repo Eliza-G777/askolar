@@ -12,7 +12,7 @@ STEM.competitionPhase = c => c.results_at || c.status === 'closed' || t(c.ends_a
 const phase = STEM.competitionPhase;
 const left = ms => { const m = Math.max(0, Math.round(ms / 60e3)); if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 48) return h + ' h'; return Math.round(h / 24) + ' days'; };
 const when = c => ({ open: `Ends in ${left(t(c.ends_at) - now())}`, soon: `Starts in ${left(t(c.starts_at) - now())}`, past: `Finished ${ui.fmtDate(c.ends_at)}` }[phase(c)]);
-const host = c => c.school_name ? `<a href="#s/${E(c.school_slug)}">${E(c.school_name)}</a>` : 'Askolar';
+const host = c => c.school_name ? `<a href="#s/${E(c.school_slug)}">${E(c.school_name)}</a>` : 'Supademy';
 const KIND = { quiz: ['Quiz', 'edit'], lab: ['Lab', 'flask'], project: ['Project', 'cube'] };
 const STATE = { joined: ['Joined', 'amber'], submitted: ['Handed in', 'green'], judged: ['Judged', 'green'] };
 
@@ -43,13 +43,13 @@ const listInto = async (box, { only, tab: first } = {}) => {
 /* ---------- The public page: an invitation ---------- */
 STEM.pages.push({ name: 'competitions', match: r => r === 'competitions' ? {} : r === 'competitions/soon' ? { tab: 'soon' } : r === 'competitions/past' ? { tab: 'past' } : null, title: () => 'Competitions', async render(el, p = {}) {
   const u = me();
-  el.innerHTML = `<section class="chero"><div class="wrap"><p class="ckick">${ico('trophy')} Askolar competitions</p><h2>Compete. Learn. Represent your school.</h2>
+  el.innerHTML = `<section class="chero"><div class="wrap"><p class="ckick">${ico('trophy')} Supademy competitions</p><h2>Compete. Learn. Represent your school.</h2>
     <p>Quizzes and hackathons in every subject, from maths and coding to history and art. Anyone with a free account can join, alone or for their school.</p>
     ${u ? '<div class="row"><a class="btn y" href="#my/challenges/entries">My entries</a></div>' : STEM.doorCtas('challenges') + STEM.doorCan('challenges')}
     <div class="cstats"></div></div></section>
     <div class="band"><div class="wrap"><div class="clist"></div>
     <div class="chow"><div>${ico('user')}<b>1. Join</b><p>Log in and press Join. Students of a school can compete for it.</p></div><div>${ico('edit')}<b>2. Take part</b><p>Answer the quiz before the time runs out, or hand in your project.</p></div><div>${ico('trophy')}<b>3. Rise</b><p>Climb the board for yourself and for your school.</p></div></div>
-    <div class="chost">${ico('school')}<div><b>Run a competition for your school, or for every school</b><p>School admins and the Askolar team can host public competitions; teachers can host one for their own school.</p></div>${u && (u.role === 'admin' || (STEM.state.mySchool && ['teacher'].includes(u.role))) ? '<a class="btn sm" href="#my/challenges/organize">Organize</a>' : '<a class="btn ghost sm" href="#signup-school">Bring your school</a>'}</div></div></div>`;
+    <div class="chost">${ico('school')}<div><b>Run a competition for your school, or for every school</b><p>School admins and the Supademy team can host public competitions; teachers can host one for their own school.</p></div>${u && (u.role === 'admin' || (STEM.state.mySchool && ['teacher'].includes(u.role))) ? '<a class="btn sm" href="#my/challenges/organize">Organize</a>' : '<a class="btn ghost sm" href="#signup-school">Bring your school</a>'}</div></div></div>`;
   const all = await listInto(el.querySelector('.clist'), { tab: p.tab });
   const open = all.filter(c => phase(c) === 'open');
   el.querySelector('.cstats').innerHTML = `<span><b>${open.length}</b> open now</span><span><b>${all.reduce((n, c) => n + (c.entrants || 0), 0)}</b> entries</span><span><b>${new Set(all.map(c => c.subject).filter(Boolean)).size}</b> subjects</span>`;
@@ -219,7 +219,7 @@ const editor = async (el, u, id, canPublic, prevId = null) => {
     <form class="panel stackform cedit"><div class="pbody">
       <div class="grid2"><label>Title<input name="title" required maxlength="120" value="${E(c.title)}" placeholder="e.g. Grade 10 maths cup"></label>
       <label>Subject<input name="subject" list="csubs" maxlength="60" value="${E(c.subject)}" placeholder="Any subject"><datalist id="csubs">${C.SUBJECTS.map(s => `<option value="${E(s)}">`).join('')}</datalist></label></div>
-      <fieldset class="choice inline"><legend>Kind</legend>${[['quiz', 'Quiz', 'Multiple-choice questions, marked at once'], ['lab', 'Lab challenge', 'Entrants reach a target result in an Askolar lab'], ['project', 'Project or hackathon', 'Entrants share a link; judges mark it with a rubric']].map(([k, t2, s]) => `<label class="opt"><input type="radio" name="kind" value="${k}" ${c.kind === k ? 'checked' : ''} ${locked ? 'disabled' : ''}><span><b>${t2}</b><small>${s}</small></span></label>`).join('')}</fieldset>
+      <fieldset class="choice inline"><legend>Kind</legend>${[['quiz', 'Quiz', 'Multiple-choice questions, marked at once'], ['lab', 'Lab challenge', 'Entrants reach a target result in a Supademy lab'], ['project', 'Project or hackathon', 'Entrants share a link; judges mark it with a rubric']].map(([k, t2, s]) => `<label class="opt"><input type="radio" name="kind" value="${k}" ${c.kind === k ? 'checked' : ''} ${locked ? 'disabled' : ''}><span><b>${t2}</b><small>${s}</small></span></label>`).join('')}</fieldset>
       <label>Short description <small class="muted">(on the card)</small><input name="summary" maxlength="300" value="${E(c.summary)}"></label>
       <label>Rules and details<textarea name="details" rows="4" maxlength="5000">${E(c.details || '')}</textarea></label>
       <div class="grid2"><label>Starts<input name="starts_at" type="datetime-local" required value="${localDT(c.starts_at)}"></label><label>Ends<input name="ends_at" type="datetime-local" required value="${localDT(c.ends_at)}"></label>
@@ -235,7 +235,7 @@ const editor = async (el, u, id, canPublic, prevId = null) => {
         <label>Unit <small class="muted">(e.g. s, m, N)</small><input name="lab_unit" maxlength="20" value="${E(c.lab_unit || '')}"></label>
         <label>Target number<input name="lab_target" type="number" step="any" value="${labKey ? +labKey.target : ''}"></label>
         <label>Tolerance, plus or minus<input name="lab_tol" type="number" step="any" min="0" value="${labKey ? +labKey.tolerance : ''}"></label></div>
-        <label>What entrants must do<textarea name="lab_goal" rows="2" maxlength="600">${E(c.lab_goal || '')}</textarea></label><p class="note">Only the organizers see the target. Askolar checks each number; the score is 100 inside the tolerance and falls to 0 four tolerances away.</p></section>
+        <label>What entrants must do<textarea name="lab_goal" rows="2" maxlength="600">${E(c.lab_goal || '')}</textarea></label><p class="note">Only the organizers see the target. Supademy checks each number; the score is 100 inside the tolerance and falls to 0 four tolerances away.</p></section>
       <label class="chk"><input type="checkbox" name="for_schools" ${c.for_schools ? 'checked' : ''}> Students may compete for their school or club (their leaderboards)</label>
       <label>Status<select name="status">${[['draft', 'Draft: only organizers see it'], ['published', 'Published: open to join'], ['closed', 'Closed']].map(([k, t2]) => `<option value="${k}" ${c.status === k ? 'selected' : ''}>${t2}</option>`).join('')}</select></label>
       <section class="qedit qonly"><h3>Questions</h3>${locked ? '<p class="note">People have joined, so the questions can no longer change.</p>' : ''}<div class="qlist"></div>${locked ? '' : '<button type="button" class="btn ghost sm qadd">' + ico('plus') + ' Add a question</button>'}</section>

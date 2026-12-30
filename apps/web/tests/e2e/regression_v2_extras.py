@@ -1,4 +1,4 @@
-"""Askolar 2.0 extras: open-source labs in every subject, subject pages with their own look, product menus,
+"""Supademy 2.0 extras: open-source labs in every subject, subject pages with their own look, product menus,
 the tutor marketplace (price per hour, sort) and one login for everyone (demo store).
     python3 apps/web/tests/e2e/regression_v2_extras.py
 """

@@ -1,9 +1,9 @@
-// Tests the link of a book's PDF before an Askolar admin saves it (the library desk, assets/js/space/library-desk.js). It asks from the same
+// Tests the link of a book's PDF before a Supademy admin saves it (the library desk, assets/js/space/library-desk.js). It asks from the same
 // place as the book reader's relay (book.mjs), so a link that passes here opens there.
 //
 // POST /api/book-check { url }   with the admin's login   → { ok: true, size, whole } or { ok: false, error }
 //
-// Only for Askolar admins: anyone else could use it to knock on other websites' doors.
+// Only for Supademy admins: anyone else could use it to knock on other websites' doors.
 // Needs: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (to read who is asking).
 import { logError } from '../lib/report.mjs';
 import { Refused, look } from '../lib/pdf-source.mjs';
@@ -23,7 +23,7 @@ export default async req => {
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
     const base = normUrl(process.env.SUPABASE_URL), key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
     if (!base || !key) return json({ error: 'The library is not connected yet.' }, 503);
-    if (await role(req, base, key) !== 'admin') return json({ error: 'Only the Askolar team can test links. Log in as an admin.' }, 403);
+    if (await role(req, base, key) !== 'admin') return json({ error: 'Only the Supademy team can test links. Log in as an admin.' }, 403);
     const body = await req.json().catch(() => null), url = String((body && body.url) || '').trim();
     if (!/^https:\/\/\S+$/.test(url) || url.length > 500 || !URL.canParse(url)) return json({ ok: false, error: 'The link must start with https://' });
     try { return json({ ok: true, ...await look(url) }); }

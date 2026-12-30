@@ -641,7 +641,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       case 'competition': _openCompete(id: l.args['id']);
       case 'notifications': _openNotices();
       case 'exam-edit' || 'exam-results' || 'students' || 'student':
-        // Teachers have these in the app. The Askolar team works on every school at once, on the website.
+        // Teachers have these in the app. The Supademy team works on every school at once, on the website.
         if (!writesExams(widget.state.user)) return _openPage(l.hash, title.isEmpty ? widget.state.t('dkExams') : title);
         final id = l.args['id'] ?? '';
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => switch (l.app) {
@@ -751,7 +751,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       onPopInvokedWithResult: (didPop, _) { if (!didPop) _onBack(); },
       child: Scaffold(
         appBar: _TopBar(
-          title: item.kind == BarKind.home ? 'Askolar' : s.t(item.label),
+          title: item.kind == BarKind.home ? 'Supademy' : s.t(item.label),
           state: s,
           notices: noticeSourceFor(s, _live, _demo),
           openNotices: _openNotices,
@@ -806,7 +806,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
   }
 }
 
-/// The bar across the top: the Askolar mark, where you are, the notification bell for a signed-in person, and the language.
+/// The bar across the top: the Supademy mark, where you are, the notification bell for a signed-in person, and the language.
 /// Shown while what is on screen is the saved copy, because the network did not answer.
 class _OfflineBanner extends StatelessWidget {
   const _OfflineBanner({required this.text});
@@ -856,7 +856,7 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 14,
       title: Row(children: [
         // on a narrow phone the mark makes way, so the name of the place is read in full
-        if (MediaQuery.sizeOf(context).width >= 360) ...[const AskolarMark(size: 30), const SizedBox(width: 10)],
+        if (MediaQuery.sizeOf(context).width >= 360) ...[const SupademyMark(size: 30), const SizedBox(width: 10)],
         Expanded(
           child: Semantics(
             header: true,
@@ -908,7 +908,7 @@ class _SitePageState extends State<SitePage> {
   final _back = SiteBack();
   bool _bigNote = true;
 
-  /// "Open on my computer": a note in the person's own notifications that opens this page on a computer (no email, nothing leaves Askolar).
+  /// "Open on my computer": a note in the person's own notifications that opens this page on a computer (no email, nothing leaves Supademy).
   Future<void> _sendToComputer() async {
     final s = widget.state, m = ScaffoldMessenger.of(context);
     HapticFeedback.selectionClick();

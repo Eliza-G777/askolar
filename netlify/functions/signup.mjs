@@ -1,9 +1,9 @@
-// Self sign-up for every kind of Askolar account:
+// Self sign-up for every kind of Supademy account:
 //   student   with a class code (a school class, or an independent teacher's class), or on their own (independent: true)
 //   educator  an independent teacher: their own classes, courses and exams, and only the students who join them
-//   teacher   a teacher at a school on Askolar (school: its address): the school's teacher code, or wait for the school admin's approval
-//   school    a school that wants Askolar: the account waits, and a school request goes to the platform admin
-//   tutor     a private tutor: writes a profile, which the Askolar team checks (Fayda ID and a reference) before listing it
+//   teacher   a teacher at a school on Supademy (school: its address): the school's teacher code, or wait for the school admin's approval
+//   school    a school that wants Supademy: the account waits, and a school request goes to the platform admin
+//   tutor     a private tutor: writes a profile, which the Supademy team checks (Fayda ID and a reference) before listing it
 //   parent    a parent who looks for a tutor (parents ask for in-person sessions; students only online)
 // POST /api/signup { as, code, independent, full_name, grade, subject, username, password, school: {...} | 'school-address' }
 //   → { ok, username, role, class_name?, request? }
@@ -60,7 +60,7 @@ const handler = async (req) => {
     const addr = String(typeof b.school === 'string' ? b.school : '').toLowerCase().trim();
     if (!/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/.test(addr)) return json({ error: 'Choose your school.' }, 400);
     const found = await svc(`/rest/v1/schools?slug=eq.${encodeURIComponent(addr)}&status=eq.active&select=id,name,teacher_requests`).then(r => r.ok ? r.json() : []);
-    if (!found.length) return json({ error: 'That school is not on Askolar.' }, 404);
+    if (!found.length) return json({ error: 'That school is not on Supademy.' }, 404);
     const sc = found[0]; school_id = sc.id;
     const sec = await svc(`/rest/v1/school_secrets?school_id=eq.${sc.id}&select=teacher_code`).then(r => r.ok ? r.json() : []);
     // every school has its own teacher code (My school → How people join); no school is special

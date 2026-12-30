@@ -36,7 +36,7 @@ jobs:
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
-      # demo: sample data only, never visits the live site. live: signs in to the real Askolar.
+      # demo: sample data only, never visits the live site. live: signs in to the real Supademy.
       - name: Build both without signing, pack them and look inside
         working-directory: apps/mobile
         run: |
@@ -61,21 +61,21 @@ jobs:
             test -d "$app/Frameworks/Flutter.framework"
             test -d "$app/Frameworks/App.framework/flutter_assets"
             lipo -info "$app/Runner" | grep arm64
-            (cd pack && zip -qry "../out/Askolar-$name.ipa" Payload)
+            (cd pack && zip -qry "../out/Supademy-$name.ipa" Payload)
             get() { /usr/libexec/PlistBuddy -c "Print $1" "$app/Info.plist"; }
-            echo "::notice title=Askolar-$name.ipa::$(get CFBundleIdentifier), version $(get CFBundleShortVersionString), iOS $(get MinimumOSVersion) or newer, $(du -h "out/Askolar-$name.ipa" | cut -f1), code $(shasum "$app/Frameworks/App.framework/App" | cut -c1-8)"
+            echo "::notice title=Supademy-$name.ipa::$(get CFBundleIdentifier), version $(get CFBundleShortVersionString), iOS $(get MinimumOSVersion) or newer, $(du -h "out/Supademy-$name.ipa" | cut -f1), code $(shasum "$app/Frameworks/App.framework/App" | cut -c1-8)"
           done
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}   # a file that was finished is kept, also when the other one failed
         with:
-          name: Askolar-iPhone-demo-${{ matrix.mac }}
-          path: apps/mobile/out/Askolar-demo.ipa
+          name: Supademy-iPhone-demo-${{ matrix.mac }}
+          path: apps/mobile/out/Supademy-demo.ipa
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}   # a file that was finished is kept, also when the other one failed
         with:
-          name: Askolar-iPhone-live-${{ matrix.mac }}
-          path: apps/mobile/out/Askolar-live.ipa
+          name: Supademy-iPhone-live-${{ matrix.mac }}
+          path: apps/mobile/out/Supademy-live.ipa
           if-no-files-found: warn

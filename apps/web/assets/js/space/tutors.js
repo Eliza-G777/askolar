@@ -2,7 +2,7 @@
    Public:  #tutors (find a tutor), #tutor/<username> (a tutor's page)
    Tutors:  #my/tutors (overview), /profile, /requests, /reviews, /page
    Families (students and parents): #my/tutors (find), /mine (my requests and messages), /safety
-   Askolar team: #my/admin/tutors (check the ID and a reference, then list; the agreement texts)
+   Supademy team: #my/admin/tutors (check the ID and a reference, then list; the agreement texts)
    Safety (also in the database): students ask for online sessions, parents for in-person ones; only an area, never an address. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
@@ -10,7 +10,7 @@ const P = STEM.appPages, add = (k, f) => { (P.tutors = P.tutors || {})[k] = f; }
 const me = () => STEM.state.user, role = () => (me() || {}).role;
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#059669';
 
-// What tutors can teach: the Askolar subjects plus common school subjects
+// What tutors can teach: the Supademy subjects plus common school subjects
 const EXTRA = [['english', 'English'], ['amharic', 'Amharic'], ['oromo', 'Afaan Oromoo'], ['general-science', 'General science'], ['geography', 'Geography'], ['history', 'History'],
   ['civics', 'Civics'], ['economics', 'Economics'], ['ict', 'ICT'], ['exam-prep', 'National exam preparation'], ['reading', 'Reading and writing (early grades)']];
 const SUBJECTS = () => [...STEM.state.subjects.filter(s => s.published !== false).map(s => [s.id, s.name]), ...EXTRA];
@@ -44,7 +44,7 @@ const readImage = (file, max = 400) => new Promise((res, rej) => {
 const price = t => +t.hour_rate === 0 && t.hour_rate != null ? '<span class="tprice note2">Free</span>' : t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
 const top = t => (+t.stars || 0) >= 4.5 && (+t.reviews || 0) >= 3;
 const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
-  <div class="tbadges">${now(t) ? '<span class="tb top">Available now</span>' : ''}${t.verified ? `<span class="tb ok" title="The Askolar team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
+  <div class="tbadges">${now(t) ? '<span class="tb top">Available now</span>' : ''}${t.verified ? `<span class="tb ok" title="The Supademy team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
   <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
   <p class="thead">${E(t.headline || 'Your headline')}</p>
   <div class="tstats">${+t.sessions ? `<span>${ico('users')} ${+t.sessions} session${+t.sessions === 1 ? '' : 's'}</span>` : ''}${+t.reviews ? `<span>${ico('star')} ${+t.reviews} review${+t.reviews === 1 ? '' : 's'}</span>` : ''}<span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
@@ -68,7 +68,7 @@ const finder = async (box, { inApp = false } = {}) => {
       && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
     const o = v('.to'), r = x => x.hour_rate == null ? 1e9 : +x.hour_rate;
     m.sort((a, b) => o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified));
-    grid.innerHTML = m.length ? m.map(t => card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Askolar team checks them.'); };
+    grid.innerHTML = m.length ? m.map(t => card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
   box.querySelectorAll('input,select').forEach(x => x.oninput = draw); draw();
   return list;
 };
@@ -76,25 +76,25 @@ const overrideLanding = () => {
   const i = STEM.pages.findIndex(x => x.name === 'product-tutors'); if (i >= 0) STEM.pages.splice(i, 1);
   STEM.pages.push({ name: 'product-tutors', match: r => r === 'tutors' ? {} : null, title: () => 'Tutors', async render(el) {
     const p = STEM.products.get('tutors'), u = me(), L = STEM.lp;
-    if (STEM.products.state('tutors') === 'off') { el.innerHTML = ui.band('Tutors', 'This part of Askolar is switched off at the moment.'); return; }
+    if (STEM.products.state('tutors') === 'off') { el.innerHTML = ui.band('Tutors', 'This part of Supademy is switched off at the moment.'); return; }
     const [list] = await Promise.all([safe(() => store().tutorDirectory(), []), STEM.match && STEM.match.words()]);
     const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#signup-tutor">I want to tutor</a>'
       : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a>${['student', 'parent'].includes(role()) ? '<a class="btn ghost" href="#my/tutors/mine">My requests</a>' : ''}`;
-    const visual = list.length ? L.frame(`<div class="tgrid one">${list.slice(0, 2).map(t => card(t)).join('')}</div>`, '') : L.frame(`<div class="dempty"><p>Tutors appear here after the Askolar team checks them.</p></div>`, '');
-    el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Askolar team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
-        visual: visual + `<div class="lfloat a">${ico('shield')}<span><b>ID and reference checked</b><small>by the Askolar team</small></span></div>` }) +
+    const visual = list.length ? L.frame(`<div class="tgrid one">${list.slice(0, 2).map(t => card(t)).join('')}</div>`, '') : L.frame(`<div class="dempty"><p>Tutors appear here after the Supademy team checks them.</p></div>`, '');
+    el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Supademy team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
+        visual: visual + `<div class="lfloat a">${ico('shield')}<span><b>ID and reference checked</b><small>by the Supademy team</small></span></div>` }) +
       L.sec('Find a tutor', `${list.length} checked tutor${list.length === 1 ? '' : 's'}`, '<div class="tfind"></div>') +
       '<div class="tcland"></div>' +
-      (u && role() !== 'tutor' ? '' : L.sec('Teach and earn', 'Anyone who passes the checks can teach here.', L.steps([['Sign up', 'Write a short profile and accept the safety rules.'], ['Get checked', 'The Askolar team sees your ID in person and calls one reference.'],
+      (u && role() !== 'tutor' ? '' : L.sec('Teach and earn', 'Anyone who passes the checks can teach here.', L.steps([['Sign up', 'Write a short profile and accept the safety rules.'], ['Get checked', 'The Supademy team sees your ID in person and calls one reference.'],
         ['Take requests', 'Go available when you are free. The first tutor to accept a request gets it.'], ['Sell your lessons', 'Make a course from your videos, set your price, and let students join at any time.']]) + (u ? '' : `<p><a class="btn y" href="#signup-tutor">Start teaching ${ico('arrow')}</a></p>`))) +
       L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn, or ask all tutors at once.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
-        ['Agree', 'When the tutor accepts, you write to each other in Askolar and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
-      L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Askolar team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
+        ['Agree', 'When the tutor accepts, you write to each other in Supademy and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
+      L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Supademy team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
         ['users', 'Parents decide in person', 'Only a parent account can ask for an in-person session. Students ask for online ones.'], ['key', 'No home addresses', 'A request names only an area. Parents arrange in-person details by phone.'],
-        ['message', 'Messages on Askolar', 'You write only after the tutor accepts. The Askolar team can read messages to keep children safe.'], ['file', 'A tutor agreement', 'Every tutor accepts the safety rules before they can be listed.'],
-        ['flag', 'Report and pause', 'Report a profile at any time; the Askolar team can pause a tutor at once.']])) +
-      L.sec('Questions', '', L.faq([['Does Askolar take payments?', 'You pay the tutor directly, for sessions and for courses. The tutor confirms it on Askolar, and a paid course then opens for you.'], ['How do I become a tutor?', 'Create a tutor account, write your profile and accept the tutor agreement. The Askolar team then meets you to check your ID and calls a reference.'],
-        ['Can my child ask for a tutor?', 'Yes, for online sessions. For in-person sessions, a parent makes an Askolar account and asks.']])) + L.others('tutors');
+        ['message', 'Messages on Supademy', 'You write only after the tutor accepts. The Supademy team can read messages to keep children safe.'], ['file', 'A tutor agreement', 'Every tutor accepts the safety rules before they can be listed.'],
+        ['flag', 'Report and pause', 'Report a profile at any time; the Supademy team can pause a tutor at once.']])) +
+      L.sec('Questions', '', L.faq([['Does Supademy take payments?', 'You pay the tutor directly, for sessions and for courses. The tutor confirms it on Supademy, and a paid course then opens for you.'], ['How do I become a tutor?', 'Create a tutor account, write your profile and accept the tutor agreement. The Supademy team then meets you to check your ID and calls a reference.'],
+        ['Can my child ask for a tutor?', 'Yes, for online sessions. For in-person sessions, a parent makes a Supademy account and asks.']])) + L.others('tutors');
     finder(el.querySelector('.tfind'));
     if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcland'), { wrap: h => L.sec('Online courses by tutors', 'Weekly lectures you follow in your own time. Read what a course covers, then ask for a place.', h) });
   } });
@@ -113,15 +113,15 @@ STEM.pages.push({
   async render(el, { username }) {
     el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const t = await safe(() => store().tutorPage(username), null);
-    if (!t) { el.innerHTML = ui.band('Tutor not found', 'This tutor is not listed on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
+    if (!t) { el.innerHTML = ui.band('Tutor not found', 'This tutor is not listed on Supademy.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
     STEM.state.tutorPage = t;
     const u = me(), own = u && u.id === t.user_id, canAsk = u && ['student', 'parent'].includes(u.role);
     const av = t.availability || {}, hasAv = DAYS.some(([d]) => (av[d] || []).length);
     el.innerHTML = `<div class="tpage" style="--tc:${hex(t.color)}"><div class="tbanner"><div class="wrap">
         <div class="tid">${photo(t, 'tphoto big')}<div><h2>${E(t.full_name)}</h2><p class="thead">${E(t.headline)}</p>
-          <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Askolar</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Askolar</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p></div></div>
+          <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Supademy</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Supademy</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p></div></div>
         <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button></div>
-        ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Askolar team lists your profile.</p>` : ''}</div></div>
+        ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Supademy team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
         <section><div class="tabout"><h3>About</h3>${ui.richText(t.bio || '')}</div>
           <div class="tfront"></div>
@@ -133,7 +133,7 @@ STEM.pages.push({
           ${(t.grades || []).length ? `<div><span>Grades</span><p>${E(t.grades.join(', '))}</p></div>` : ''}
           <div><span>How</span><p>${E(modes(t))}</p></div>
           ${(t.languages || []).length ? `<div><span>Languages</span><p>${E(t.languages.join(', '))}</p></div>` : ''}
-          ${t.hour_rate != null || t.rate_note ? `<div><span>Price</span><p>${t.hour_rate == null ? '' : +t.hour_rate === 0 ? '<b>Free</b><br>' : `<b>${Number(t.hour_rate).toLocaleString()} birr per hour</b><br>`}${E(t.rate_note || '')}<br><small class="muted">Agreed with the tutor. Askolar takes no payments.</small></p></div>` : ''}
+          ${t.hour_rate != null || t.rate_note ? `<div><span>Price</span><p>${t.hour_rate == null ? '' : +t.hour_rate === 0 ? '<b>Free</b><br>' : `<b>${Number(t.hour_rate).toLocaleString()} birr per hour</b><br>`}${E(t.rate_note || '')}<br><small class="muted">Agreed with the tutor. Supademy takes no payments.</small></p></div>` : ''}
           ${hasAv ? `<div><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
@@ -143,7 +143,7 @@ STEM.pages.push({
     if (STEM.studio) STEM.studio.front(el.querySelector('.tfront'), t);
     if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcbox'), { username, title: '<h3>Courses</h3>' });
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });
-    el.querySelector('.rep').onclick = () => STEM.reportDialog ? STEM.reportDialog({ target_type: 'tutor_profile', target_id: t.user_id, target_label: t.full_name, target_link: '#tutor/' + t.username }) : ui.toast('Write to the Askolar team about this profile.');
+    el.querySelector('.rep').onclick = () => STEM.reportDialog ? STEM.reportDialog({ target_type: 'tutor_profile', target_id: t.user_id, target_label: t.full_name, target_link: '#tutor/' + t.username }) : ui.toast('Write to the Supademy team about this profile.');
   }
 });
 
@@ -162,7 +162,7 @@ const requestDialog = async t => {
     <label>What do you need help with?<textarea name="message" rows="3" maxlength="1000"></textarea></label>
     <details class="trules" open><summary>${ico('shield')} Safety rules</summary><div>${ui.richText(R.family_rules)}</div></details>
     <label class="check"><input type="checkbox" name="agree" required> I have read the safety rules</label>
-    ${!t.online && !canIn ? `<p class="badbox">This tutor only teaches in person, which a parent asks for. Ask a parent to make an Askolar account.</p>` : ''}
+    ${!t.online && !canIn ? `<p class="badbox">This tutor only teaches in person, which a parent asks for. Ask a parent to make a Supademy account.</p>` : ''}
     ${u.role === 'student' && u.age_band !== 'adult' ? `<p class="note">${ico('shield')} <span>If you are under 18, your parent says yes before the tutor sees your request.</span></p>` : ''}
     <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y" ${!t.online && !canIn ? 'disabled' : ''}>Send the request</button></div><p class="formmsg" aria-live="polite"></p></form>`, { wide: true });
   const f = m.el.querySelector('.reqf'); m.el.querySelector('.c').onclick = () => m.close();
@@ -196,7 +196,7 @@ const thread = async (box, r) => {
   const msgs = open ? await safe(() => store().tutorMessages(r.id), []) : [];
   box.innerHTML = `<div class="tthread">${open ? bubbles(msgs, u.id) : '<p class="muted">You can write to each other once the tutor accepts.</p>'}</div>
     ${open ? `<form class="tsend"><textarea name="body" rows="2" maxlength="2000" placeholder="Write a message" aria-label="Message"></textarea><button class="btn y sm">Send</button></form>
-      <p class="tsafe">${ico('shield')} Never write a home address here. The Askolar team can read messages to keep children safe.</p>` : ''}`;
+      <p class="tsafe">${ico('shield')} Never write a home address here. The Supademy team can read messages to keep children safe.</p>` : ''}`;
   const f = box.querySelector('.tsend');
   if (f) { const t = box.querySelector('.tthread'); t.scrollTop = t.scrollHeight;
     f.onsubmit = async e => { e.preventDefault(); try { await store().sendTutorMessage(r.id, f.body.value); thread(box, r); } catch (er) { ui.toast(ui.err(er), 'bad'); } }; }
@@ -215,17 +215,17 @@ const sessionList = () => STEM.sessions ? safe(() => STEM.sessions.load(), null)
 // Tutors: overview with the steps to be listed
 const steps = (t, R) => { const s = t ? t.status : 'draft';
   return [[!!t && t.headline && (t.subjects || []).length && (t.bio || '').length >= 40, 'Write your profile', 'A headline, your subjects, how you teach and a few sentences about you.', '#my/tutors/profile'],
-    [!!t && !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), 'Accept the tutor agreement', 'The safety rules every tutor on Askolar follows.', '#my/tutors/profile#agree'],
+    [!!t && !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), 'Accept the tutor agreement', 'The safety rules every tutor on Supademy follows.', '#my/tutors/profile#agree'],
     [['submitted', 'approved'].includes(s), 'Send it for checking', 'One button at the end of your profile.', '#my/tutors/profile'],
-    [s === 'approved', 'Meet the Askolar team', 'They check your Fayda ID in person and call one reference. Your ID number is never stored.', ''],
+    [s === 'approved', 'Meet the Supademy team', 'They check your Fayda ID in person and call one reference. Your ID number is never stored.', ''],
     [s === 'approved' && t.listed, 'Families can find you', 'You get a notification for every request.', '#my/tutors/page']]; };
 const tutorOverview = async el => {
   el.innerHTML = D.head('My tutoring') + ui.loading;
   const [t, reqs, R, sessions, calls] = await Promise.all([safe(() => store().myTutorProfile(), null), safe(() => store().incomingTutorRequests(), []), rules(), sessionList(), STEM.match.open(), STEM.match.words()]);
   const S = steps(t, R), s = t ? t.status : 'draft', next = S.find(x => !x[0]);
   const waiting = reqs.filter(r => r.status === 'requested'), active = reqs.filter(r => r.status === 'accepted');
-  el.innerHTML = D.head(`Hello, ${E((me().full_name || '').split(' ')[0])}`, 'Your tutoring on Askolar.', `${t && s === 'approved' ? `<a class="btn ghost sm" href="#tutor/${E(me().username)}">${ico('globe')} My public page</a>` : ''}<a class="btn y sm" href="#my/tutors/profile">${ico('pen')} Edit my profile</a>`) +
-    (t && t.review_note && ['rejected', 'suspended'].includes(s) ? `<div class="badbox">${ico('message')} <b>From the Askolar team:</b> ${E(t.review_note)}</div>` : '') +
+  el.innerHTML = D.head(`Hello, ${E((me().full_name || '').split(' ')[0])}`, 'Your tutoring on Supademy.', `${t && s === 'approved' ? `<a class="btn ghost sm" href="#tutor/${E(me().username)}">${ico('globe')} My public page</a>` : ''}<a class="btn y sm" href="#my/tutors/profile">${ico('pen')} Edit my profile</a>`) +
+    (t && t.review_note && ['rejected', 'suspended'].includes(s) ? `<div class="badbox">${ico('message')} <b>From the Supademy team:</b> ${E(t.review_note)}</div>` : '') +
     (calls && s === 'approved' && t.listed ? STEM.match.switch(t) + '<div class="tlist2 tcalls"></div>' : '') +
     D.stats([{ label: 'Profile', value: (PSTATUS[s] || [s])[0], icon: 'user', tone: s === 'approved' ? '#16a34a' : '#d97706', href: '#my/tutors/profile' }, { label: 'New requests', value: waiting.length + (calls || []).length, icon: 'inbox', tone: waiting.length + (calls || []).length ? '#d97706' : '#64748b', href: '#my/tutors/requests' },
       { label: 'Active', value: active.length, icon: 'users', tone: '#059669', href: '#my/tutors/requests' }, { label: 'Finished', value: reqs.filter(r => r.status === 'completed').length, icon: 'check', tone: '#4f46e5', href: '#my/tutors/requests' }]) +
@@ -262,14 +262,14 @@ add('profile', async el => {
         <label class="check"><input type="checkbox" name="in_person" ${t.in_person ? 'checked' : ''}> In-person sessions <small class="muted">(asked for by parents)</small></label>
         <label class="areasf">Where you go <small class="muted">(towns or sub-cities only)</small><input name="areas" maxlength="200" placeholder="e.g. Bahir Dar, Dangila" value="${E(t.areas)}"></label>
         <div class="grid2"><label>Price per hour, in birr <small class="muted">(optional)</small><input name="hour_rate" type="number" min="0" max="100000" step="10" inputmode="numeric" value="${t.hour_rate == null ? '' : E(t.hour_rate)}"></label>
-        <label>Price note <small class="muted">(optional, e.g. "groups of 3: 150 each")</small><input name="rate_note" maxlength="80" value="${E(t.rate_note)}"></label></div><p class="note">Information only: families and you agree the price. Askolar takes no payments yet.</p>
+        <label>Price note <small class="muted">(optional, e.g. "groups of 3: 150 each")</small><input name="rate_note" maxlength="80" value="${E(t.rate_note)}"></label></div><p class="note">Information only: families and you agree the price. Supademy takes no payments yet.</p>
         <p class="lbl">When you are usually free</p><table class="tav edit"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([sl]) => `<td><input type="checkbox" name="av" value="${d}:${sl}" aria-label="${l} ${sl}" ${((t.availability || {})[d] || []).includes(sl) ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}</table>
         <label class="check"><input type="checkbox" name="listed" ${t.listed !== false ? 'checked' : ''}> Show my profile in Find a tutor (once checked)</label>`)}
     </div><div class="scol">
       ${D.panel('Preview', '<div class="tprev"></div><p class="muted small">This is how families see you in Find a tutor.</p>')}
       ${D.panel('Tutor agreement', `<div id="agree" class="trules"><div>${ui.richText(R.tutor_agreement)}</div></div>${agreed ? `<p class="okline">${ico('check')} You accepted it on ${E(ui.fmtDate(t.agreed_at))}.</p>` : '<button type="button" class="btn y sm agreeb">I accept the tutor agreement</button>'}`)}
-      ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Askolar team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Askolar team will contact you to see your Fayda ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
-        : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>When your profile is ready and you accepted the agreement, send it to the Askolar team. They check your Fayda ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed ? '' : 'disabled'}>Send for checking</button>${agreed ? '' : '<p class="muted small">Accept the agreement first.</p>'}`)}
+      ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Supademy team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Supademy team will contact you to see your Fayda ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
+        : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>When your profile is ready and you accepted the agreement, send it to the Supademy team. They check your Fayda ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed ? '' : 'disabled'}>Send for checking</button>${agreed ? '' : '<p class="muted small">Accept the agreement first.</p>'}`)}
     </div></div><div class="row end sticky-save"><p class="formmsg" aria-live="polite"></p><button class="btn y">Save</button></div></form>`;
   const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
   const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
@@ -286,7 +286,7 @@ add('profile', async el => {
   const save = async (quiet) => { const m = f.querySelector('.formmsg'); m.textContent = 'Saving…'; try { await store().saveTutorProfile({ ...fields(), videos: await videos() }); m.textContent = ''; if (!quiet) ui.toast('Saved'); return true; } catch (er) { m.textContent = ui.err(er); return false; } };
   f.onsubmit = async e => { e.preventDefault(); await save(); };
   const ag = f.querySelector('.agreeb'); if (ag) ag.onclick = async () => { if (!await save(true)) return; try { await store().acceptTutorAgreement(); ui.toast('Thank you. You accepted the tutor agreement.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
-  const sb = f.querySelector('.subm'); if (sb) sb.onclick = async () => { if (!await save(true)) return; try { await store().submitTutorProfile(); ui.toast('Sent. The Askolar team will contact you.'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
+  const sb = f.querySelector('.subm'); if (sb) sb.onclick = async () => { if (!await save(true)) return; try { await store().submitTutorProfile(); ui.toast('Sent. The Supademy team will contact you.'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
   const wd = f.querySelector('.wd'); if (wd) wd.onclick = async () => { try { await store().withdrawTutorProfile(); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
   if (location.hash.endsWith('#agree')) setTimeout(() => { const a = el.querySelector('#agree'); if (a) a.scrollIntoView({ block: 'center' }); }, 50);
 });
@@ -338,7 +338,7 @@ add('page', async () => { location.replace('#tutor/' + me().username); });
 
 // Families: find a tutor, my requests, safety
 const familyOverview = async el => {
-  el.innerHTML = D.head('Find a tutor', role() === 'student' ? 'Ask a checked tutor for online sessions. For in-person sessions, a parent asks.' : role() === 'parent' ? 'Ask a checked tutor for sessions online or at home.' : 'Tutors checked by the Askolar team.', ['student', 'parent'].includes(role()) ? `<a class="btn ghost sm" href="#my/tutors/mine">${ico('inbox')} My requests</a>` : '') + '<div class="tnext"></div><div class="tall"></div><div class="tfind"></div>';
+  el.innerHTML = D.head('Find a tutor', role() === 'student' ? 'Ask a checked tutor for online sessions. For in-person sessions, a parent asks.' : role() === 'parent' ? 'Ask a checked tutor for sessions online or at home.' : 'Tutors checked by the Supademy team.', ['student', 'parent'].includes(role()) ? `<a class="btn ghost sm" href="#my/tutors/mine">${ico('inbox')} My requests</a>` : '') + '<div class="tnext"></div><div class="tall"></div><div class="tfind"></div>';
   finder(el.querySelector('.tfind'), { inApp: true }); if (['student', 'parent'].includes(role())) STEM.match.ask(el.querySelector('.tall'));
   const list = ['student', 'parent'].includes(role()) ? await sessionList() : null, box = el.querySelector('.tnext');
   if (list && box) box.innerHTML = STEM.sessions.nextRow(list, false);
@@ -388,11 +388,11 @@ const reviewDialog = r => {
 };
 add('safety', async el => {
   const R = await rules();
-  el.innerHTML = D.head('Safety', 'The rules every family and tutor on Askolar follows.') + `<div class="dgrid2">${D.panel('For families', `<div class="trules">${ui.richText(R.family_rules)}</div>`)}${D.panel('What every tutor agrees to', `<div class="trules">${ui.richText(R.tutor_agreement)}</div>`)}</div>
-    <p class="note">${ico('shield')} Something worrying? Use <b>Report</b> on the tutor's page, or tell a teacher or the Askolar team at once.</p>`;
+  el.innerHTML = D.head('Safety', 'The rules every family and tutor on Supademy follows.') + `<div class="dgrid2">${D.panel('For families', `<div class="trules">${ui.richText(R.family_rules)}</div>`)}${D.panel('What every tutor agrees to', `<div class="trules">${ui.richText(R.tutor_agreement)}</div>`)}</div>
+    <p class="note">${ico('shield')} Something worrying? Use <b>Report</b> on the tutor's page, or tell a teacher or the Supademy team at once.</p>`;
 });
 
-/* =================================================================== Admin → Tutors (the Askolar team) */
+/* =================================================================== Admin → Tutors (the Supademy team) */
 let afilter = 'submitted';
 const adminTutors = async el => {
   if (!ui.isAdmin()) { el.innerHTML = D.head('Not available'); return; }

@@ -1,15 +1,15 @@
 /* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */
 STEM.SKINS = {
  "askolar": {
-  "name": "Askolar",
-  "line": "Soft chalk blue and gentle gold, easy on the eyes, with a green, yellow and red thread.",
-  "theme": "#f8f9fb",
+  "name": "Supademy",
+  "line": "Clear royal blue for everything you can press, with a touch of gold.",
+  "theme": "#ffffff",
   "swatch": [
-   "#35558a",
-   "#e9be62",
-   "#2a3652",
-   "#4a6aa5",
-   "#f8f9fb"
+   "#2546d2",
+   "#ffc642",
+   "#16205c",
+   "#2546d2",
+   "#f8f9fd"
   ]
  },
  "classroom": {
@@ -46,6 +46,54 @@ STEM.SKINS = {
    "#3b0d2b",
    "#e11d48",
    "#fffaf5"
+  ]
+ },
+ "coffee": {
+  "name": "Buna",
+  "line": "Roasted coffee, cream and a green leaf. Warm and quiet, good for long reading.",
+  "theme": "#2e1c12",
+  "swatch": [
+   "#7a4523",
+   "#d9a441",
+   "#2e1c12",
+   "#b23a2a",
+   "#fbf7f1"
+  ]
+ },
+ "meskel": {
+  "name": "Meskel",
+  "line": "The yellow daisy of September on fresh green. Bright and cheerful.",
+  "theme": "#17401f",
+  "swatch": [
+   "#2f6b1f",
+   "#f6c915",
+   "#17401f",
+   "#c0451d",
+   "#fdfcf3"
+  ]
+ },
+ "violet": {
+  "name": "Night sky",
+  "line": "Deep violet with a little pink. Calm by day, striking in the dark.",
+  "theme": "#241a4d",
+  "swatch": [
+   "#5b3fc4",
+   "#ff9ec4",
+   "#241a4d",
+   "#c5304f",
+   "#faf9fe"
+  ]
+ },
+ "contrast": {
+  "name": "High contrast",
+  "line": "Black on white, with strong lines. The easiest to see in sunlight or with weak eyes.",
+  "theme": "#000000",
+  "swatch": [
+   "#00309c",
+   "#ffd400",
+   "#000000",
+   "#a80000",
+   "#ffffff"
   ]
  }
 };

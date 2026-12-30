@@ -135,7 +135,7 @@ class DemoCalls implements CallDesk {
   @override
   Future<String> ask(Profile who, CallDraft d) async {
     if (!d.agree) throw const ActionFailure('Read and accept the safety rules first');
-    if (d.mode == 'in_person' && who.role != 'parent') throw const ActionFailure('In-person sessions are asked for by a parent. Ask a parent to make an Askolar account, or choose online.');
+    if (d.mode == 'in_person' && who.role != 'parent') throw const ActionFailure('In-person sessions are asked for by a parent. Ask a parent to make a Supademy account, or choose online.');
     final own = _mine[who.id] ??= [];
     if (own.where((c) => c.isOpen).length >= 2) throw const ActionFailure('You already have 2 open requests. Cancel one, or wait for a tutor.');
     final status = who.role == 'student' ? 'waiting_parent' : 'open';

@@ -118,7 +118,7 @@ const handler = async (req) => {
   const p = await svc('/rest/v1/profiles?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({ id: user.id, username, role: 'admin', ...(full_name ? { full_name } : {}) }) });
   if (!p.ok) return json({ error: 'The login works, but the profile could not be saved: ' + (await p.text()).slice(0, 200) }, 500);
-  // record it in the audit log (skipped quietly on a database without the Askolar foundation)
+  // record it in the audit log (skipped quietly on a database without the Supademy foundation)
   await svc('/rest/v1/audit_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ actor_id: null, actor_name: isAdmin ? 'admin (setup page)' : 'setup page (first run)',
     action: 'setup.admin', target_type: 'profile', target_id: user.id, details: { username, action } }) }).catch(() => null);
   return json({ ok: true, action, username });

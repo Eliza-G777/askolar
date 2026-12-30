@@ -1,4 +1,4 @@
-# What Askolar costs per student
+# What Supademy costs per student
 
 **Every number on this page is an estimate.** Prices were read from the vendors' pages on 25 December 2026 (links at the
 end) and change often. The amounts people use (photos, visits, traffic) are guesses until there is real use: each month

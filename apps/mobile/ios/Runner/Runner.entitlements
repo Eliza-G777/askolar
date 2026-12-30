@@ -8,8 +8,8 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:askolar.netlify.app</string>
-		<string>webcredentials:askolar.netlify.app</string>
+		<string>applinks:supademy.netlify.app</string>
+		<string>webcredentials:supademy.netlify.app</string>
 	</array>
 </dict>
 </plist>

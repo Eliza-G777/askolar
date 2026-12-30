@@ -1,7 +1,7 @@
 /* Live classroom (phase 15, v3.1): teach a lecture live in a video room, and join it.
    STEM.classroom.mount(box, { lid }) draws the panel on a lecture page; STEM.classroom.strip(el) puts "Class is live" first on a home page.
    The video room is Jitsi (open source). The database gives the room name only while a class is live and only to people who may
-   be in it (backend/supabase/migrations/*_askolar_classroom.sql). The video call itself is not recorded by Askolar. A teacher can record the class
+   be in it (backend/supabase/migrations/*_askolar_classroom.sql). The video call itself is not recorded by Supademy. A teacher can record the class
    with the recorder (recorder.js): that recording stays with the course for 30 days. "Show to class", the whiteboard and low-bandwidth mode: studio-room.js. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
@@ -28,7 +28,7 @@ const panel = async (box, lid, joined = null, opts = {}) => {
       : live ? `<button class="btn y clsjoin">${obs ? 'Watch the class' : 'Join the class'}</button>` : '<button class="btn ghost clsrefresh">Check again</button>'}</div>
     <div class="clsframe"></div>
     <div class="stroom"></div>
-    <p class="note">${ico('shield')} ${host ? 'Askolar does not record the video call on its own. If you record the class, only this course\'s students and parents can watch it, and it is deleted after 30 days. A linked parent of a student can watch the class.' : obs ? 'You see and hear the class. Your name is shown with an initial.' : 'Your name is shown with an initial. The teacher may record the class: a red sign shows on the teacher\'s screen, and only this course\'s students and parents can watch it.'}</p>${d ? '<p class="note">This is the demo: nobody else from the demo is in the room.</p>' : ''}
+    <p class="note">${ico('shield')} ${host ? 'Supademy does not record the video call on its own. If you record the class, only this course\'s students and parents can watch it, and it is deleted after 30 days. A linked parent of a student can watch the class.' : obs ? 'You see and hear the class. Your name is shown with an initial.' : 'Your name is shown with an initial. The teacher may record the class: a red sign shows on the teacher\'s screen, and only this course\'s students and parents can watch it.'}</p>${d ? '<p class="note">This is the demo: nobody else from the demo is in the room.</p>' : ''}
     ${host ? '<details class="clspeople"><summary>Who came</summary><div></div></details>' : ''}</section>`;
   const msg = box.querySelector('.clsmsg'), b = s => box.querySelector(s), say = t => { msg.textContent = t; };
   let last = null;

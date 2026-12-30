@@ -82,7 +82,7 @@ typedef BookPart = ({Uint8List bytes, int size});
 
 const _slow = 'The book could not be fetched. Try again in a minute.', _notPdf = 'The link opens a web page, not a PDF. Use the address of the PDF file itself.';
 
-/// Fetches the parts of a book: through Askolar's own server when the app is connected, and from the publisher when that server does not
+/// Fetches the parts of a book: through Supademy's own server when the app is connected, and from the publisher when that server does not
 /// answer (or the app runs on sample data), so one of the two is enough.
 class BookDoor {
   BookDoor({http.Client? client, bool Function()? live, String? site}) : _http = client ?? http.Client(), _live = live ?? (() => AppConfig.live), _site = site ?? AppConfig.siteUrl;

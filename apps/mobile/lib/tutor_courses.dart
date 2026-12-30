@@ -194,7 +194,7 @@ class NoTitles implements Exception {
 }
 
 abstract class CourseMarket {
-  /// Whether this tutor may publish: only once the Askolar team lists their profile.
+  /// Whether this tutor may publish: only once the Supademy team lists their profile.
   Future<bool> canPublish();
   /// The names of pasted videos, or of a playlist's. Throws [NoTitles].
   Future<VideoTitles> titles(List<String> videos, {String? list});

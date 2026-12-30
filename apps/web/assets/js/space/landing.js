@@ -1,4 +1,4 @@
-/* Askolar product landing pages: #labs, #tutors, #projects, #academy, #challenges and #community.
+/* Supademy product landing pages: #labs, #tutors, #projects, #academy, #challenges and #community.
    They replace the simpler pages in pages.js (the school and club pages there stay).
    Each page has its own shape: a hero with a real or example preview, what it does, who it is for, how it works,
    and a way into the app (#my/<product>). Anything shown as an example is labelled "Example screen":
@@ -21,8 +21,8 @@ const L = STEM.lp = {
   steps: list => `<ol class="lsteps">${list.map(([t, s], n) => `<li><span class="lsn">${n + 1}</span><b>${t}</b><p>${s}</p></li>`).join('')}</ol>`,
   faq: list => `<div class="lfaq">${list.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`,
   frame: (body, label = 'Example screen') => `<div class="lframe"><div class="lbar"><i></i><i></i><i></i>${label ? `<span class="exlabel">${label}</span>` : ''}</div><div class="lfbody">${body}</div></div>`,
-  cta: (p, line, extra = '') => `<section class="lsec"><div class="lwrap"><div class="lcta" style="--pc:${p.color}"><div><h2>${line}</h2><p>One Askolar account opens every product. Switch between them without logging in again.</p></div><div class="lctas">${open(p)}${extra}</div></div></div></section>`,
-  others: id => L.sec('Everything in Askolar', 'Every product, one account.', `<div class="pcards">${STEM.productCards(id)}</div>`),
+  cta: (p, line, extra = '') => `<section class="lsec"><div class="lwrap"><div class="lcta" style="--pc:${p.color}"><div><h2>${line}</h2><p>One Supademy account opens every product. Switch between them without logging in again.</p></div><div class="lctas">${open(p)}${extra}</div></div></div></section>`,
+  others: id => L.sec('Everything in Supademy', 'Every product, one account.', `<div class="pcards">${STEM.productCards(id)}</div>`),
   stats: list => `<div class="lstats">${list.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`
 };
 const open = (p, label) => me() ? `<a class="btn y" href="#my/${p.id}">${label || 'Open ' + E(p.name)} ${ico('arrow')}</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#my/${p.id}">Log in to ${E(p.short)}</a>`;
@@ -37,40 +37,26 @@ const page = (id, render) => {
   const i = STEM.pages.findIndex(x => x.name === 'product-' + id); if (i >= 0) STEM.pages.splice(i, 1);
   STEM.pages.push({ name: 'product-' + id, match: r => r === STEM.productPath(id) ? {} : null, title: () => STEM.products.get(id).name, async render(el) {
     const p = STEM.products.get(id);
-    if (STEM.products.state(id) === 'off') { el.innerHTML = ui.band(E(p.name), 'This part of Askolar is switched off at the moment.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; return; }
+    if (STEM.products.state(id) === 'off') { el.innerHTML = ui.band(E(p.name), 'This part of Supademy is switched off at the moment.') + '<div class="band"><div class="wrap"><a class="btn" href="#home">Go home</a></div></div>'; return; }
     el.classList.add('landing'); el.style.setProperty('--pc', p.color); await render(el, p);
   } });
 };
 
 /* ---------- Labs: a real lab runs in the hero ---------- */
-const pj = (t, k, c, st) => `<div class="pjcard" style="--c:${c}"><span class="pjthumb">${ico(k)}</span><b>${t}</b><small>${st}</small></div>`;
-const DEMOS = [['dissection-lab', 'Human body'], ['pendulum-energy', 'Pendulum'], ['ph-scale', 'Acids and bases'], ['unit-circle', 'Unit circle']];
+const DEMOS = [['dissection-lab', 'Human body'], ['pendulum-energy', 'Pendulum'], ['unit-circle', 'Unit circle']];
 page('studio', async (el, p) => {
   const c = counts(), u = me();
   const demos = DEMOS.filter(([id]) => STEM.SIMS.some(s => s.id === id) && STEM.state.labs.some(l => l.id === id && l.published !== false));
-  el.innerHTML = L.hero({ p, title: 'Do the experiment, not just read about it.', lead: `${c.labs} interactive labs in ${c.subjects} subjects, project studios that save your work as projects, real code in four languages and an AI study helper. Once the app is installed, the labs work without internet.`,
-      ctas: `${open(p, 'Open my Studio')}<a class="btn ghost" href="#physics">Try the physics lab</a>`,
-      visual: `<div class="lframe live"><div class="lbar"><i></i><i></i><i></i><div class="dtabs" role="tablist" aria-label="Try a lab">${demos.map(([id, n], k) => `<button role="tab" data-id="${id}" aria-selected="${k === 0}">${n}</button>`).join('')}</div></div><div class="lfbody demo"><p class="empty">Loading a lab…</p></div></div>
-        <div class="lfloat a">${ico('check')}<span><b>Works offline</b><small>after the first visit</small></span></div><div class="lfloat b">${ico('award')}<span><b>Certificates</b><small>anyone can check the code</small></span></div>` }) +
-    `<div class="lband"><div class="lwrap">${L.stats([[c.labs, 'interactive labs'], [c.subjects, 'subjects'], [c.studios, 'project studios'], ['3', 'languages: English, Amharic, Afaan Oromoo']])}</div></div>` +
-    L.sec('Choose a subject', 'Each subject has its own benches, grouped by topic, with a quick quiz at the end.', '<div class="labs lscards"></div>') +
-    L.sec('More than simulations', '', L.feats([['flask', 'Real experiments', 'Change one thing at a time and see what happens: titration, circuits, projectiles, enzymes and more.'],
-      ['cube', 'Project studios', 'Design circuits, 3D parts and molecules, take dissection notes and work through calculus. Save it as a project.'],
-      ['code', 'Python in the browser', 'Exercises that check themselves, from a class average to projectile graphs. No install needed.'],
-      ['file', 'Lab reports', 'Write up what you found in any lab and share the link with your teacher for marking.'],
-      ['spark', 'AI Studio', 'Step-by-step explanations, flashcards and practice quizzes, with limits your school sets.'],
-      ['award', 'Progress that counts', 'A lab counts as done after real use. Earn Explorer, Investigator and Scientist in each subject.']])) +
-    L.sec('Project studios', 'Make your own work, save it as a project and keep it on your portfolio.', '<div class="studios lsstudios"></div>') +
-    `<section class="lsec"><div class="lwrap lsplit"><div><h2>From idea to portfolio</h2><p>Every studio saves straight into your projects. Projects stay private until you choose to publish them.</p>
-      ${L.steps([['Build and save', 'Press Save in any studio: it becomes a draft only you and your teachers see.'], ['Publish', 'Choose the projects that go on your profile.'], ['Share', 'Send your portfolio link with a college or scholarship application.']])}</div>
-      ${L.frame(`<div class="pjgrid">${pj('Traffic light circuit', 'flask', '#d97706', 'Physics · Published')}${pj('Phone stand', 'cube', '#1b6f8f', 'CAD · Draft')}${pj('Alkanes to octane', 'spark', '#dc2626', 'Chemistry · Draft')}${pj('Volume of a vase', 'chart', '#3f51a0', 'Calculus · Published')}</div>`)}</div></section>` +
-    L.sec('Who it is for', '', L.uses([['Students', 'user', ['Practise any lab as often as you like', 'See your progress in every subject', 'Earn certificates and badges']],
-      ['Teachers', 'school', ['Use a lab on the projector in class', 'Set challenges and lab reports', 'See which students completed what']],
-      ['Schools without a full lab', 'flask', ['Every student gets the same experiments', 'Works on old computers and phones', 'Offline once installed']]])) +
-    L.cta(p, 'Your lab bench is ready.', `<a class="btn ghost" href="#app">Install the app</a>`) + L.others('studio');
-  STEM.renderHomeLabs(u ? await safe(() => store().myProgress(), []) : [], { root: el, cards: '.lscards', stats: null, studios: '.lsstudios', q: null, filter: null, list: null });
+  el.innerHTML = L.hero({ p, title: 'Do the experiment, not just read about it.', lead: `${c.labs} labs in ${c.subjects} subjects, and ${c.studios} studios where you build something of your own. Free, and most work without internet once the app is installed.`,
+      ctas: `<button type="button" class="btn y" data-find="labs">Find a lab ${ico('arrow')}</button><button type="button" class="btn ghost" data-find="studios">Open a studio</button>`,
+      visual: `<div class="lframe live"><div class="lbar"><i></i><i></i><i></i><div class="dtabs" role="tablist" aria-label="Try a lab">${demos.map(([id, n], k) => `<button role="tab" data-id="${id}" aria-selected="${k === 0}">${n}</button>`).join('')}</div></div><div class="lfbody demo"><p class="empty">Loading a lab…</p></div></div>` }) +
+    '<section class="lsec" id="findlab"><div class="lwrap lfbox"><p class="empty">Loading the labs…</p></div></section>' +
+    (u ? '' : L.sec('', '', `<div class="lcta" style="--pc:${p.color}"><div><h2>Keep what you do.</h2><p>With a free account your progress, projects and lab reports are saved, and you can earn certificates.</p></div><div class="lctas"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#app">Install the app</a></div></div>`));
+  const prog = u && STEM.labLearner && STEM.labLearner() ? await safe(() => store().myProgress(), []) : null;
+  let finder = null; STEM.loadScript('assets/js/space/lab-finder.js').then(() => { const b = el.querySelector('.lfbox'); if (b) finder = STEM.labFinder(b, { progress: prog || [], track: !!prog }); }).catch(() => { const b = el.querySelector('.lfbox'); if (b) b.innerHTML = '<p class="empty">The labs could not be loaded. Check the internet connection.</p>'; });
+  el.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { if (finder) finder.show(b.dataset.find); el.querySelector('#findlab').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
   const box = el.querySelector('.demo');
-  const SLIDES = Object.fromEntries(DEMOS.map(([id], k) => { const p = document.querySelectorAll('.phsl')[[2, 0, 1, 3][k]], svg = p && p.querySelector('svg'), t = q => E((n => n ? n.__en || n.nodeValue : '')(p && p.querySelector(q).firstChild));
+  const SLIDES = Object.fromEntries(DEMOS.map(([id], k) => { const p = document.querySelectorAll('.phsl')[[2, 0, 1][k]], svg = p && p.querySelector('svg'), t = q => E((n => n ? n.__en || n.nodeValue : '')(p && p.querySelector(q).firstChild));
     return [id, { title: t('b'), line: t('small'), art: svg ? svg.outerHTML.replace(/phwave/g, 'lpwave').replace('slice', 'meet') : '<img src="assets/img/human-body.webp" alt="A human body in 3D with its organs" width="330" height="560">' }]; }));
   const show = async (id, still) => {
     el.querySelectorAll('.dtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
@@ -83,7 +69,7 @@ page('studio', async (el, p) => {
     try { const api = sim.mount(b) || {}; api.__el = b; STEM.activeSims = [api]; STEM.watchSims(STEM.activeSims); } catch (e) { console.error(e); box.innerHTML = '<p class="empty">This lab could not start.</p>'; }
     box.insertAdjacentHTML('beforeend', `<p class="demolink"><a href="#${E(id)}">Open the full lab with its tasks ${ico('arrow')}</a></p>`);
   };
-  // one picture for each of the four subjects, in turn, until a tab is chosen: that runs the lab itself
+  // one picture for each of the three subjects, in turn, until a tab is chosen: that runs the lab itself
   let turn = 0;
   const film = demos.length > 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches ? setInterval(() => {
     if (!el.isConnected || !box.isConnected) return clearInterval(film);
@@ -114,9 +100,9 @@ page('academy', async (el, p) => {
       ['School admins', 'shield', ['Teachers, students and classes', 'Reports across the school', 'The school page and settings']]])) +
     L.sec('What is inside', '', L.feats([['users', 'Classes', 'Announcements, classwork and a class leaderboard.'], ['book', 'Courses', 'Lessons, labs and assignments in order.'], ['edit', 'Exams', 'Timed, shuffled, marked at once, with question analysis.'],
       ['chart', 'Results', 'Each student’s progress, ready to export.'], ['award', 'Certificates', 'With a code anyone can check.'], ['bell', 'Notifications', 'Marked work and new class posts, as they happen.']])) +
-    L.sec('Schools on Askolar', '', `<div class="pcards lschools">${ui.loading}</div>`) +
-    L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own address (school.askolar.com)'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
-    L.cta(p, 'Bring your school to Askolar.') + L.others('academy');
+    L.sec('Schools on Supademy', '', `<div class="pcards lschools">${ui.loading}</div>`) +
+    L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own address'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
+    L.cta(p, 'Bring your school to Supademy.') + L.others('academy');
   const box = el.querySelector('.lschools'), list = await safe(() => store().listSchools(), null);
   box.innerHTML = list && list.length ? list.map(schoolCard).join('') + `<a class="pcard more" href="#schools">${ico('arrow', 'picon')}<span class="pctext"><b>All schools</b><span>Search by name or town</span></span></a>` : '<p class="empty">No schools listed yet.</p>';
 });
@@ -143,10 +129,10 @@ page('challenges', async (el, p) => {
 /* ---------- Community: real stories, notices and clubs ---------- */
 page('community', async (el, p) => {
   el.innerHTML = L.hero({ p, title: 'Learn together, safely.', lead: 'Join a club, ask questions, hear about events and read stories. Club leaders and teachers look after every club, and anyone can report something that is not right.',
-      ctas: `${me() ? `<a class="btn y" href="#my/community">Open the community ${ico('arrow')}</a>${STEM.canWrite(me()) ? '<a class="btn ghost" href="#write">Write a story</a>' : ''}` : '<a class="btn y" href="#signup">Join Askolar</a><a class="btn ghost" href="#blog">Read the blog</a>'}`,
+      ctas: `${me() ? `<a class="btn y" href="#my/community">Open the community ${ico('arrow')}</a>${STEM.canWrite(me()) ? '<a class="btn ghost" href="#write">Write a story</a>' : ''}` : '<a class="btn y" href="#signup">Join Supademy</a><a class="btn ghost" href="#blog">Read the blog</a>'}`,
       visual: `<div class="lstack lposts">${ui.loading}</div>` }) +
     L.sec('Clubs', '', `<div class="pcards lclubs">${ui.loading}</div>`) +
-    L.sec('Latest notices', 'News from schools and clubs on Askolar.', '<div class="notices lnews"></div><p><a href="#club">All notices and ideas →</a></p>') +
+    L.sec('Latest notices', 'News from schools and clubs on Supademy.', '<div class="notices lnews"></div><p><a href="#club">All notices and ideas →</a></p>') +
     L.sec('Safe by design', '', L.feats([['shield', 'Looked after', 'Leaders and teachers can hide a post, and every step is recorded.'], ['flag', 'Report anything', 'Every post and comment has a Report link; staff review each one.'], ['key', 'Private details stay private', 'No phone numbers or home addresses, ever.'], ['user', 'First names only', 'Visitors see a student’s first name and initial.']])) +
     L.others('community');
   const [posts, clubs, news] = await Promise.all([safe(() => store().blogList(null), []), safe(() => store().listCommunities(), []), safe(() => store().getNews(), [])]);

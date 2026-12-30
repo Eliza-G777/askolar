@@ -99,7 +99,7 @@ Future<void> start(WidgetTester t, AppState s, Phone p, {Size size = const Size(
   await t.binding.setSurfaceSize(size);
   addTearDown(() => t.binding.setSurfaceSize(null));
   await t.pumpWidget(const SizedBox.shrink());
-  await t.pumpWidget(AskolarApp(
+  await t.pumpWidget(SupademyApp(
       state: s, books: FileBooks(), siteBuilder: (url, _, _) => Text('site:$url'), loadSims: () async => File('assets/sims.json').readAsStringSync(),
       routes: realRoutes(), demoWork: p.work, demoTeacher: p.teacher));
   await t.pumpAndSettle();

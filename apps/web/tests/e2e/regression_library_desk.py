@@ -1,4 +1,4 @@
-# The library desk (#books/desk): an Askolar admin gives many books their PDFs at once, by link or by file, and tests the links.
+# The library desk (#books/desk): a Supademy admin gives many books their PDFs at once, by link or by file, and tests the links.
 # Demo mode has no server to test a link with, so the answers of the link test are played here. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio, pathlib
 from playwright.async_api import async_playwright
@@ -28,11 +28,11 @@ async def main():
             try: await pg.wait_for_function("([n, w]) => [...document.querySelectorAll('.ldrow')].some(r => r.querySelector('b').title === n && r.querySelector('.ldst').textContent.includes(w))", arg=[name, words]); return True
             except Exception: print('     ', name, '→', await row(name).locator('.ldst').inner_text()); return False
 
-        # only the Askolar team
+        # only the Supademy team
         await pg.goto(B + '#books'); await pg.wait_for_selector('.bkrow'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_selector('.bkrow')
         ok(await pg.locator('a[href="#books/desk"]').count() == 0, 'a visitor is not shown the desk')
         await sign('teacher', 'teacher123'); await go('books/desk', '#dyn .btn')
-        ok('for the Askolar team' in await pg.inner_text('#dyn') and await pg.locator('.ldgrid').count() == 0, 'a teacher who opens its address is turned away')
+        ok('for the Supademy team' in await pg.inner_text('#dyn') and await pg.locator('.ldgrid').count() == 0, 'a teacher who opens its address is turned away')
         await sign('elizabeth', 'admin123'); await go('books', '.bkrow'); await pg.click('a[href="#books/desk"]'); await pg.wait_for_selector('.ldgrid'); await pg.evaluate(CHECK)
         ok(await pg.evaluate("STEM.products.of('books/desk')") == 'academy', 'the admin opens it from the library, and it belongs to Learn')
         ok(await cell('English, Grade 9: ready').count() == 1 and await cell('Physics, Grade 9: add').count() == 1 and '1 of ' in await pg.inner_text('.ldn'), 'the table shows which textbooks open in the reader')

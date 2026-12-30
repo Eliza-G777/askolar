@@ -2,14 +2,14 @@
 
 Ready to paste into the Play Console and App Store Connect. The Amharic and Afaan Oromoo texts need a native reader before they are published.
 
-**Name:** Askolar
+**Name:** Supademy
 **Short line (Apple 30, Google 80 letters):** Labs, school work and books / Interactive science labs, your school work, textbooks and tutors in one app.
 **Category:** Education. **Price:** free. **Adverts:** none.
 **Keywords (Apple):** school,science,lab,physics,chemistry,biology,math,Ethiopia,textbook,tutor,exam,homework
 
 **Description**
 
-> Askolar puts school in your pocket.
+> Supademy puts school in your pocket.
 >
 > - Science labs you can touch: pull, mix, measure and see what happens.
 > - Your school work: what is due, what is marked, your timetable and your results.
@@ -19,7 +19,7 @@ Ready to paste into the Play Console and App Store Connect. The Amharic and Afaa
 >
 > Works in English, Amharic and Afaan Oromoo. What you last read stays on the phone when there is no internet.
 >
-> School features need an account from a school that uses Askolar. Labs and books are open to everyone.
+> School features need an account from a school that uses Supademy. Labs and books are open to everyone.
 
 **አማርኛ (short):** የሳይንስ ቤተ ሙከራዎች፣ የትምህርት ቤት ሥራ፣ መጻሕፍት እና አስጠኚዎች በአንድ መተግበሪያ።
 **Afaan Oromoo (short):** Laabiraatoorii saayinsii, hojii mana barumsaa, kitaabotaa fi barsiisota dhuunfaa appii tokko keessatti.

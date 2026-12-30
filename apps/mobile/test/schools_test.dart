@@ -81,7 +81,7 @@ void main() {
 
   testWidgets('a school that is gone says so, and a search with no match too', (t) async {
     await open(t, Lang.en, 'nobody');
-    expect(find.textContaining('not on Askolar any more'), findsOneWidget);
+    expect(find.textContaining('not on Supademy any more'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await open(t);
     await t.enterText(find.byKey(const Key('school-search')), 'zzz');

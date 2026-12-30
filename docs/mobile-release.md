@@ -1,4 +1,4 @@
-# Putting the Askolar app in the stores
+# Putting the Supademy app in the stores
 
 The app is one project for Android and iPhone (`apps/mobile/`). GitHub builds it, signs it and, for the iPhone, sends it to Apple. You do not need a
 Mac. What it needs from you is accounts and keys, because only their owner can make them. Do the parts in any order; each works without the others.
@@ -50,7 +50,7 @@ Without step 3 the app does not start Firebase at all and shows no alert setting
 
 ### Try it on your own iPhone, without the paid account
 
-GitHub also makes an unsigned iPhone file: **Actions, iPhone file**, the newest run, **Artifacts**. `live` signs in to the real Askolar; `demo` has sample data only.
+GitHub also makes an unsigned iPhone file: **Actions, iPhone file**, the newest run, **Artifacts**. `live` signs in to the real Supademy; `demo` has sample data only.
 An iPhone refuses an unsigned file, so a tool on a computer (for example Sideloadly) signs it with an Apple ID while it installs it. With a free Apple ID it works
 for 7 days and must then be installed again, and alerts and web links that open the app do not work. It is for your own phone, not for giving to students.
 

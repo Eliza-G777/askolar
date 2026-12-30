@@ -1,6 +1,6 @@
 /// How a tutor is paid (Telebirr, CBE Birr, M-Pesa, a bank, cash), "I have paid" with a payment number, and what a tutor earned.
 /// The database decides everything (backend/supabase/migrations/*_askolar_pay_ways.sql); the app asks and shows. Before that update the
-/// lists are null, and the screens show the older, simpler way. Askolar holds no money.
+/// lists are null, and the screens show the older, simpler way. Supademy holds no money.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

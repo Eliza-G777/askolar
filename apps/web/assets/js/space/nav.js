@@ -1,4 +1,4 @@
-/* Askolar 3.2: one naming scheme for the menus of every product.
+/* Supademy 3.2: one naming scheme for the menus of every product.
    The top bar dropdown (navmenus.js) and the side menu of the product (shell.js) are both made from the table below,
    so they show the same groups in the same order:
      1. what anyone can do here (no heading)     2. "My ...": the person's own things     3. the role's tools (Teach, Tutor, Organize, Run the school)
@@ -79,7 +79,7 @@ const NAV = STEM.NAV = {
       i('organize-results', 'Publish results', 'flag', '#my/challenges/organize/results', [...SCHOOL, 'educator'], { when: canOrganize, line: 'Close a competition and show the winners', match: r => r === 'my/challenges/organize/results' }),
       i('create', 'Set a challenge', 'plus', '#my/challenges/create', STAFF, { side: true }), i('review', 'Review submissions', 'check', '#my/challenges/review', STAFF, { side: true }), i('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STAFF, { side: true })], { roles: STAFF })] },
   // ---------- Schools ----------
-  school: { app: 'school', head: ['Schools', 'A school’s own space on Askolar.'], signup: ['Bring your school', '#signup-school'], groups: [
+  school: { app: 'school', head: ['Schools', 'A school’s own space on Supademy.'], signup: ['Bring your school', '#signup-school'], groups: [
     g('', [i('find', 'Find your school', 'pin', '#schools', EVERY, { pub: '#schools', line: 'Its website, notices and login', match: r => r === 'schools' || r.startsWith('s/') }), any('School login', 'key', '#login')]),
     g('My school', [i('overview', 'Portal', 'school', '#my/school', [...SCHOOL, 'student'], { line: 'Your school at a glance' }), i('calendar', 'Calendar', 'calendar', '#my/school/calendar', [...SCHOOL, 'student'], { line: 'Terms, exams and events' }),
       i('notices', 'Notices', 'megaphone', '#my/school/notices', [...SCHOOL, 'student'], { line: 'News from the school' }),

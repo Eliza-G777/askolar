@@ -1,4 +1,4 @@
-/* Tutor Studio screens (Askolar 3.2, stage 3):
+/* Tutor Studio screens (Supademy 3.2, stage 3):
    #my/tutors/studio             my recordings and files, record a lesson, add a PDF or a video, my introduction video
    the lecture editor            "Studio" box on each saved lecture: record, add from the library, free preview, share the course for reuse
    the lecture page              recordings and files, what the lecture holds, the whiteboard of the last class
@@ -88,7 +88,7 @@ STEM.appPages.tutors = STEM.appPages.tutors || {};
 STEM.appPages.tutors.studio = async el => {
   el.innerHTML = D.head('My studio') + ui.loading;
   const ok = await safe(() => store().studioRole(), false);
-  if (!ok) { el.innerHTML = D.head('My studio', 'Record lessons and add videos once the Askolar team lists your tutor profile.') + D.empty('The studio opens when your tutor profile is listed.', '<a class="btn" href="#my/tutors/profile">My profile</a>'); return; }
+  if (!ok) { el.innerHTML = D.head('My studio', 'Record lessons and add videos once the Supademy team lists your tutor profile.') + D.empty('The studio opens when your tutor profile is listed.', '<a class="btn" href="#my/tutors/profile">My profile</a>'); return; }
   const draw = async () => { const files = await safe(() => store().myFiles(), []);
     el.innerHTML = D.head('My studio', 'Record a lesson with your screen and voice, add videos and PDFs, and use them in your courses.', `<button type="button" class="btn y sm strecord">${ico('video')} Record a lesson</button><button type="button" class="btn ghost sm stupload">${ico('upload')} Add a video or PDF</button>`) +
       `<p class="note">${ico('shield')} Class recordings are only for that course's students and their parents, and are deleted after 30 days. To keep a lesson, record it alone, add it to a lecture and publish it.</p>
@@ -119,11 +119,11 @@ const front = async (box, t) => {
 STEM.pages.unshift({ name: 'poster-tutor', match: r => { const m = /^poster\/tutor\/([a-z0-9._-]{2,40})$/.exec(r); return m ? { username: m[1] } : null; }, title: () => 'Poster',
   async render(el, { username }) {
     const t = await safe(() => store().tutorPage(username), null);
-    if (!t) { el.innerHTML = ui.band('Poster', 'This tutor is not listed on Askolar.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
-    const url = tutorUrl(username); let qr = ''; try { qr = STEM.qr.svg(url, { label: 'QR code that opens the page of ' + t.full_name + ' on Askolar' }); } catch (e) { qr = ''; }
-    el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#tutor/${E(username)}">${ico('arrow', 'flip')} Back to the page</a><h2>Poster: ${E(t.full_name)}</h2><p class="muted">Print this page (A4, portrait). Anyone who scans the code opens your page on Askolar.</p>
+    if (!t) { el.innerHTML = ui.band('Poster', 'This tutor is not listed on Supademy.') + '<div class="band"><div class="wrap"><a class="btn" href="#tutors">Find a tutor</a></div></div>'; return; }
+    const url = tutorUrl(username); let qr = ''; try { qr = STEM.qr.svg(url, { label: 'QR code that opens the page of ' + t.full_name + ' on Supademy' }); } catch (e) { qr = ''; }
+    el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#tutor/${E(username)}">${ico('arrow', 'flip')} Back to the page</a><h2>Poster: ${E(t.full_name)}</h2><p class="muted">Print this page (A4, portrait). Anyone who scans the code opens your page on Supademy.</p>
       <div class="row"><button type="button" class="btn y" id="posterPrint">${ico('file')} Print the poster</button></div></div></div>
-      <article class="poster" style="--pc:#059669"><p class="pkick">Askolar tutor${t.verified ? ' · checked' : ''}</p><h1>${E(t.full_name)}</h1>${t.headline ? `<p class="psum">${E(t.headline)}</p>` : ''}
+      <article class="poster" style="--pc:#059669"><p class="pkick">Supademy tutor${t.verified ? ' · checked' : ''}</p><h1>${E(t.full_name)}</h1>${t.headline ? `<p class="psum">${E(t.headline)}</p>` : ''}
         <ul>${(t.subjects || []).length ? `<li>${E((t.subjects || []).slice(0, 4).map(s => (STEM.ui.subj(s) || {}).name || s).join(', '))}</li>` : ''}${t.reviews ? `<li>${E(t.stars)} stars · ${+t.reviews} reviews</li>` : ''}<li>Free preview lesson on my page</li></ul>
         <div class="pscan"><div class="pqr">${qr}</div><div><b>Scan to meet me</b><p>See my introduction, a free lesson and my courses. Works on a phone, even with slow internet.</p><p class="purl">${E(url.replace(/^https?:\/\//, ''))}</p></div></div><p class="pfoot">English · አማርኛ · Afaan Oromoo</p></article>`;
     el.querySelector('#posterPrint').onclick = () => window.print();

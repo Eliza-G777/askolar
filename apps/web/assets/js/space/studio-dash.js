@@ -119,31 +119,12 @@ add('teach', async (el, u) => {
 });
 document.addEventListener('click', e => { const a = e.target.closest('a[data-subject][href="#my/labs/teach"]'); if (a) try { sessionStorage.setItem('branaTeachSubject', a.dataset.subject); } catch (er) {} });
 
-/* ---------- Labs: by subject, then by topic ---------- */
-const labRow = (l, p, teach) => { const [st, tone] = status(p); return `<a class="lrow" href="#${E(l.id)}"><span class="lrtitle"><b>${E(l.title)}</b><small>${E(l.blurb || '')}</small></span>
-  <span class="lrmeta">${l.level ? `<em>${E(l.level)}</em>` : ''}${isStudio(l) ? D.chip('Project studio') : l.kind === 'code' ? D.chip('Python') : l.kind === 'embed' ? D.chip('Outside simulation') : l.kind === 'guide' ? D.chip('Hands-on') : ''}${teach ? '' : D.chip(st, tone)}</span></a>`; };
+/* ---------- Labs: the lab finder (labs, project studios and simulations), with what this person has done ---------- */
 add('labs', async el => {
-  const { labs, subs, byLab } = await data(), teach = staff();
-  let f = { q: '', s: '', st: '' };
-  el.innerHTML = D.head('Explore labs', `${labs.length} labs in ${subs.length} subjects, grouped by topic.${teach ? '' : ' Each completed lab counts towards your certificates.'}`) +
-    `<div class="filters sticky"><div class="fsearch">${ico('search')}<input type="search" class="lq" placeholder="Search labs, e.g. circuit, enzyme, titration" aria-label="Search labs"></div>
-      <div class="chips2 lsubs" role="group" aria-label="Subject"><button class="on" data-s="">All</button>${subs.map(s => `<button data-s="${E(s.id)}" style="--c:${E(s.color)}"><i></i>${E(s.name)} <small>${labs.filter(l => l.subject_id === s.id).length}</small></button>`).join('')}</div>
-      ${teach ? '' : '<select class="lst" aria-label="Status"><option value="">Any status</option><option value="new">Not started</option><option value="doing">In progress</option><option value="done">Completed</option></select>'}</div><div class="lgroups"></div>`;
-  const box = el.querySelector('.lgroups');
-  const draw = () => {
-    const m = labs.filter(l => (!f.s || l.subject_id === f.s) && (!f.q || (l.title + ' ' + (l.blurb || '') + ' ' + (l.branch || '')).toLowerCase().includes(f.q))
-      && (!f.st || (f.st === 'new' ? !byLab[l.id] : f.st === 'done' ? byLab[l.id] && byLab[l.id].completed : byLab[l.id] && !byLab[l.id].completed)));
-    if (!m.length) { box.innerHTML = D.empty('No lab matches. Try another word or subject.'); return; }
-    box.innerHTML = subs.filter(s => m.some(l => l.subject_id === s.id)).map(s => {
-      const sl = m.filter(l => l.subject_id === s.id), all = labs.filter(l => l.subject_id === s.id), done = all.filter(l => byLab[l.id] && byLab[l.id].completed).length;
-      const topics = [...new Set(sl.map(branchOf))];
-      return `<details class="lgroup"${innerWidth > 700 || f.q || f.s || f.st ? ' open' : ''} style="--c:${E(s.color)}"><summary><span class="stico">${ico(SUBICON[s.id] || 'layers')}</span><span class="lgt"><b>${E(s.name)}</b><small>${sl.length} lab${sl.length === 1 ? '' : 's'}${teach ? '' : ` · ${done} of ${all.length} completed`}</small></span>${teach ? '' : D.bar(pct(done, all.length), s.name)}<a class="lgo" href="#${E(s.id)}" onclick="event.stopPropagation()">Open ${E(s.name)} ${ico('arrow')}</a></summary>
-        ${topics.map(t => `<div class="ltopic"><p class="ltname">${E(t)}</p><div class="lrows">${sl.filter(l => branchOf(l) === t).map(l => labRow(l, byLab[l.id], teach)).join('')}</div></div>`).join('')}</details>`; }).join('');
-  };
-  el.querySelector('.lq').oninput = e => { f.q = e.target.value.toLowerCase().trim(); draw(); };
-  const st = el.querySelector('.lst'); if (st) st.onchange = e => { f.st = e.target.value; draw(); };
-  el.querySelectorAll('.lsubs button').forEach(b => b.onclick = () => { f.s = b.dataset.s; el.querySelectorAll('.lsubs button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
-  draw();
+  const learner = STEM.labLearner();
+  el.innerHTML = D.head('Find a lab', learner ? 'Each completed lab counts towards your certificates.' : 'Labs, project studios and simulations in one place.', staff() ? `<a class="btn ghost sm" href="#my/labs/teach">Assign a lab</a>` : '') + `<div class="lfbox">${ui.loading}</div>`;
+  const [prog] = await Promise.all([learner ? safe(() => store().myProgress(), []) : [], STEM.loadScript('assets/js/space/lab-finder.js')]);
+  const b = el.querySelector('.lfbox'); if (b) STEM.labFinder(b, { progress: prog, track: learner });
 });
 add('subjects', async el => {
   const { labs, subs, byLab } = await data();

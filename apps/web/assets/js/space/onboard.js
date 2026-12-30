@@ -12,8 +12,8 @@ const LINE = {
   student: { academy: 'Your courses, lectures, homework, exams and marks', studio: 'Experiments and simulations in every science', tutors: 'Find a checked tutor and join tutor courses', challenges: 'Quizzes and hackathons, for you or your school', explore: 'Clubs, stories and learning together', school: 'Your school: calendar, notices, report cards' },
   teacher: { academy: 'Classes, courses, exams and marking', studio: 'Show labs in class and assign them', tutors: 'Find a tutor for a student', challenges: 'Run a competition for your school', explore: 'Clubs and the community', school: 'Attendance, marks, report cards and your school' },
   parent: { academy: 'What your child learns', studio: 'Try the labs with your child', tutors: 'Find a checked tutor for your child', challenges: 'Competitions your child can join', explore: 'Clubs and stories', school: 'Your children: marks, attendance and report cards' },
-  tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', tutors: 'Your tutor profile, requests and courses', challenges: 'Competitions for your students', explore: 'Clubs and the community', school: 'Schools on Askolar' },
-  admin: { academy: 'Classes and courses (most of the Askolar team does not need this)', studio: 'The labs everyone uses', tutors: 'Check tutors and read reports', challenges: 'Competitions and judging', explore: 'Clubs, stories and moderation', school: 'Manage a school' }
+  tutor: { academy: 'Teaching tools', studio: 'Use labs in your lessons', tutors: 'Your tutor profile, requests and courses', challenges: 'Competitions for your students', explore: 'Clubs and the community', school: 'Schools on Supademy' },
+  admin: { academy: 'Classes and courses (most of the Supademy team does not need this)', studio: 'The labs everyone uses', tutors: 'Check tutors and read reports', challenges: 'Competitions and judging', explore: 'Clubs, stories and moderation', school: 'Manage a school' }
 };
 const lineFor = (id, role) => ((LINE[role === 'educator' ? 'teacher' : role] || LINE.student)[id]) || (STEM.products.get(id) || {}).line || '';
 // The products a person chose, first one first. The database keeps the order; until the 3.2 update is applied it keeps only the old five products,
@@ -36,7 +36,7 @@ const KINDS = [
   ['educator', 'book', 'Independent teacher', 'Teach your own classes, without a school'],
   ['parent', 'home', 'Parent', 'Follow your children and find a tutor'],
   ['tutor', 'star', 'Tutor', 'Offer lessons to students and families'],
-  ['school', 'school', 'A school', 'Bring your whole school to Askolar']
+  ['school', 'school', 'A school', 'Bring your whole school to Supademy']
 ];
 const GRADES = ['', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'University', 'Other'];
 const kindForm = async (kind, schools) => ({
@@ -46,7 +46,7 @@ const kindForm = async (kind, schools) => ({
     <label>Teacher code <small class="muted">(from your school admin; leave empty to ask to join)</small><input name="code" maxlength="20" autocapitalize="characters" spellcheck="false" class="codein"></label>`,
   educator: '<p class="note">You get your own classes, courses, exams and the gradebook. Your students join with your class codes.</p>',
   parent: '<p class="note">Next, link each child with the family code from their school or from their own account.</p>',
-  tutor: '<p class="note">Next, fill in your tutor profile. The Askolar team checks it before families can find you.</p>',
+  tutor: '<p class="note">Next, fill in your tutor profile. The Supademy team checks it before families can find you.</p>',
   school: `<div class="grid2"><label>School name<input name="name" required maxlength="120"></label><label>City or town<input name="city" maxlength="80"></label>
     <label>Region<input name="region" maxlength="80"></label><label>Your role at the school<input name="role" maxlength="80" placeholder="Director, ICT teacher…"></label>
     <label>Phone<input name="phone" maxlength="40" inputmode="tel"></label><label>Email<input name="email" type="email" maxlength="120"></label></div>
@@ -58,7 +58,7 @@ const whoStep = async (el, u) => {
   let pre = ''; try { pre = localStorage.getItem('askolarWho') || ''; } catch (e) {}
   const schools = STEM.joinable(await safe(() => store().listSchools(), []));
   el.innerHTML = `<div class="band welcomeband"><div class="wrap narrow"><div class="card welcome">${steps(1, 1)}
-    <h2>Welcome to Askolar, ${E((u.full_name || u.username || '').split(' ')[0])}!</h2><p class="lead">What brings you here? Choose one. It decides what you see.</p>
+    <h2>Welcome to Supademy, ${E((u.full_name || u.username || '').split(' ')[0])}!</h2><p class="lead">What brings you here? Choose one. It decides what you see.</p>
     <div class="wkinds" role="radiogroup" aria-label="I am">${KINDS.map(([k, i, t, s]) => `<button type="button" role="radio" class="wkind${k === pre ? ' on' : ''}" data-k="${k}" aria-checked="${k === pre}">${ico(i)}<b>${t}</b><small>${s}</small></button>`).join('')}</div>
     <form class="wform stackform" hidden><div class="wfields"></div><div class="row"><button class="btn y">Continue</button></div><p class="formmsg" aria-live="polite"></p></form>
     <p class="note">Signed in as <b>${E(u.username)}</b>. <button type="button" class="linkbtn wout">Not you? Sign out</button></p></div></div></div>`;
@@ -103,7 +103,7 @@ const P = STEM.appPages = STEM.appPages || {};
 const wrap = () => { const base = P.home && P.home.settings; if (!base || base._products) return; const f = async (el, u, rest) => { await base(el, u, rest);
   if (u.role === 'pending') return;
   const grid = el.querySelector('.dgrid2'); if (!grid) return;
-  grid.insertAdjacentHTML('afterbegin', D.panel('My products', '<p class="note">Askolar set these up for your role. Your menus show the products you choose; the rest stay one click away under “More”.</p><div class="spick"></div><div class="row"><button type="button" class="btn sm ssave">Save my products</button></div><p class="formmsg" aria-live="polite"></p>', '', 'span2'));
+  grid.insertAdjacentHTML('afterbegin', D.panel('My products', '<p class="note">Supademy set these up for your role. Your menus show the products you choose; the rest stay one click away under “More”.</p><div class="spick"></div><div class="row"><button type="button" class="btn sm ssave">Save my products</button></div><p class="formmsg" aria-live="polite"></p>', '', 'span2'));
   const get = STEM.productPicker(grid.querySelector('.spick'), STEM.interestsOf(u), u.role), msg = grid.querySelector('.formmsg');
   grid.querySelector('.ssave').onclick = async () => { const list = get(); if (!list.length) { msg.textContent = 'Choose at least one.'; return; }
     try { await store().setInterests(list); STEM.state.user.interests = list; STEM.renderNav(); msg.textContent = ''; ui.toast('Saved'); } catch (er) { msg.textContent = ui.err(er); } }; };

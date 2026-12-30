@@ -1,4 +1,4 @@
-/* Admin tabs for Askolar: Products (switch each product on, preview or off), Schools, Reports (moderation queue,
+/* Admin tabs for Supademy: Products (switch each product on, preview or off), Schools, Reports (moderation queue,
    also for teachers) and the Audit log. The database checks every change again; these tabs only make it easy. */
 (() => {
 const ui = STEM.ui, { E, fmtDate } = ui, store = () => STEM.store;
@@ -8,7 +8,7 @@ const LABEL = { on: 'On', preview: 'Preview (page only, marked “coming soon”
 /* ---------- Products ---------- */
 tabs.push({ key: 'products', name: 'Products', async render(el) {
   let sw = STEM.products.switches(); try { sw = { ...STEM.DEFAULT_PRODUCT_SWITCHES, ...(await store().getProducts() || {}) }; } catch (e) {}
-  el.innerHTML = `<p class="note">Choose which parts of Askolar people can use. “Preview” shows only the product’s page, which explains what is coming. Labs is always on. Changes are saved in the audit log.</p>
+  el.innerHTML = `<p class="note">Choose which parts of Supademy people can use. “Preview” shows only the product’s page, which explains what is coming. Labs is always on. Changes are saved in the audit log.</p>
     <form class="stackform pform">${STEM.PRODUCTS.map(p => `<div class="card" style="border-left:5px solid ${p.color}"><div class="row between"><div><b>${E(p.name)}</b><br><small class="muted">${E(p.line)}</small></div>
       <select name="${p.id}" aria-label="${E(p.name)}" ${p.id === 'studio' ? 'disabled' : ''}>${['on', 'preview', 'off'].map(v => `<option value="${v}" ${sw[p.id] === v ? 'selected' : ''}>${LABEL[v]}</option>`).join('')}</select></div></div>`).join('')}
       <div class="row end"><button class="btn y">Save</button></div><p class="formmsg" aria-live="polite"></p></form>`;
@@ -28,13 +28,13 @@ tabs.push({ key: 'schools', name: 'Schools', async render(el) {
   const [list, reqs] = await Promise.all([store().listSchools(), store().listSchoolRequests ? store().listSchoolRequests().catch(() => []) : []]);
   const chip = st => `<span class="chip2 ${RSTATUS[st] ? RSTATUS[st][1] : ''}">${E(RSTATUS[st] ? RSTATUS[st][0] : st)}</span>`;
   el.innerHTML = `<h3>Schools that asked to join <span class="badge">${reqs.filter(r => r.status === 'new').length} new</span></h3>
-    <p class="note">From the “We are a school” sign-up. Contact each one, then mark what happened. Each school's own space (askolar.com/school-name) arrives with the next phase.</p>
+    <p class="note">From the “We are a school” sign-up. Contact each one, then mark what happened. Each school's own space (supademy.netlify.app/school-name) arrives with the next phase.</p>
     ${reqs.length ? `<div class="scroll">${ui.table([
       { h: 'School', v: r => `<b>${E(r.school_name)}</b><br><small class="muted">${E([r.city, r.region, r.country].filter(Boolean).join(', '))}${r.students ? ' · ' + r.students + ' students' : ''}</small>${r.message ? `<br><small>${E(r.message)}</small>` : ''}` },
       { h: 'Contact', v: r => `${E(r.contact_name)}${r.contact_role ? ` <small class="muted">(${E(r.contact_role)})</small>` : ''}<br>${r.phone ? `<a href="tel:${E(r.phone.replace(/\s/g, ''))}">${E(r.phone)}</a> ` : ''}${r.email ? `<a href="mailto:${E(r.email)}">${E(r.email)}</a>` : ''}${r.account ? `<br><small class="muted">account: ${E(r.account.username)}</small>` : ''}` },
       { h: 'Sent', v: r => E(ui.fmtDate(r.created_at)) },
       { h: 'Status', v: r => `${chip(r.status)}<br><select class="rqs" data-id="${E(r.id)}" aria-label="Status of ${E(r.school_name)}">${Object.entries(RSTATUS).map(([k, [t]]) => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${t}</option>`).join('')}</select>` }], reqs)}</div>` : '<p class="empty">No school has asked to join yet.</p>'}
-    <h3 style="margin-top:28px">Schools on Askolar</h3>
+    <h3 style="margin-top:28px">Schools on Supademy</h3>
     ${ui.table([{ h: 'School', v: s => `<a href="#academy/${E(s.slug)}"><b>${E(s.name)}</b></a>${s.name_am ? `<br><small lang="am">${E(s.name_am)}</small>` : ''}` },
       { h: 'Where', v: s => E([s.city, s.region].filter(Boolean).join(', ')) }, { h: 'Status', v: s => E(s.status) },
       { h: '', v: s => `<a class="btn ghost sm" href="#academy/${E(s.slug)}">Open and edit</a>` }], list)}`;

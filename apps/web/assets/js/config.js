@@ -9,13 +9,13 @@ STEM.CONFIG = {
   // Demo mode (fake accounts saved in one browser) only runs on these development hosts.
   // On the real website, if the server cannot be reached, the labs still work but nobody can log in.
   demoHosts: ['localhost', '127.0.0.1', ''],
-  // Your own domain for school addresses, such as 'askolar.com': then <school>.askolar.com opens that school. Empty = off.
+  // Your own domain for school addresses, such as 'supademy.com': then <school>.supademy.com opens that school. Empty = off.
   // On Netlify set SCHOOL_DOMAIN instead.
-  schoolDomain: '',
+  schoolDomain: 'supademy.com',
   loginDomain: 'dangila-stem.netlify.app', // must match LOGIN_DOMAIN in Netlify (usernames become name@this-domain)
   usersApi: '/api/users',      // the Netlify function that creates accounts
   tutorApi: '/api/tutor',      // the Netlify function for the AI tutor
-  clubName: 'Askolar'
+  clubName: 'Supademy'
 };
 
 /* Labs shown before the database loads (and in demo mode). In live mode the admin
@@ -78,12 +78,12 @@ STEM.LAB_BRANCH = {"circuit-builder": "Electricity", "ohms-law": "Electricity", 
 STEM.LAB_MOVED = { 'body-explorer': 'dissection-lab' };
 STEM.labNow = id => STEM.LAB_MOVED[id] || id;
 
-// Shown on the About Askolar page and in the footer until the admin changes it in Administration → About Askolar and team
+// Shown on the About Supademy page and in the footer until the admin changes it in Administration → About Supademy and team
 STEM.DEFAULT_ABOUT = {
-  mission: 'Askolar is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Askolar gets its own space, and every lab is free for everyone.',
+  mission: 'Supademy is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Supademy gets its own space, and every lab is free for everyone.',
   school: '', place: 'Ethiopia', meets: '', email: '', phone: '', founded: '2026'
 };
-// Text saved before Askolar described one club; it is not used for Askolar's own About page
+// Text saved before Supademy described one club; it is not used for Supademy's own About page
 STEM.oldClubText = t => /Brana STEM|STEM [Cc]lub of /.test(String(t || ''));
 
 STEM.branchOf = l => (l && (l.branch || STEM.LAB_BRANCH[l.id])) || '';

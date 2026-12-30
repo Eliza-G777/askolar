@@ -87,7 +87,7 @@ class _PeopleTabState extends State<PeopleTab> {
     }
   }
 
-  /// What can be done with a person; nothing for myself or for an account the Askolar team runs.
+  /// What can be done with a person; nothing for myself or for an account the Supademy team runs.
   Widget? _menu(SchoolPerson p) {
     final mine = p.id == s.user?.id, teacher = const {'teacher', 'educator'}.contains(p.role);
     final can = [if (p.role == 'student') ('code', 'soMakeCode'), if (teacher && !p.admin && !mine) ('admin', 'soMakeAdmin'), if (teacher && p.admin && !mine) ('unadmin', 'soUnadmin'), if ((teacher || p.role == 'student') && !mine) ('remove', 'soRemove')];

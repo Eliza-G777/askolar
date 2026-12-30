@@ -1,12 +1,12 @@
-# Askolar mobile: the road from the Flutter app to the full Askolar system
+# Supademy mobile: the road from the Flutter app to the full Supademy system
 
 > **Order of work (2026-12-25):** the order of phases is now **Plan C**, in `docs/restructure/` (start with `4-decisions.md` and `progress.md`). This file stays as the plan for the Flutter parts, which Plan C schedules in its Phase 8. Plan C also limits the app to the phone-first products and says to stop rewriting labs in Dart.
 
-**What "final functionality" means here.** Every task a person can do on the Askolar website can be done from the app, in one of three ways, chosen by what suits a phone:
+**What "final functionality" means here.** Every task a person can do on the Supademy website can be done from the app, in one of three ways, chosen by what suits a phone:
 
 - **N, native:** a full screen in the app. For the daily, short, on-the-move work: the student day, parents, tutor search and requests, competitions, books, notifications, quick jobs for teachers, tutors and school admins, and the labs that work well on a phone.
 - **Q, quick job:** a small part of a bigger product, done in a few taps (take attendance, give a mark, accept a tutor request, send a notice).
-- **B, big screen, opened from the app:** work that needs space or a keyboard (building courses and exams, school setup, running competitions, the Askolar team pages, labs with a large canvas). The app shows the website page inside the app with the person already signed in, says "best on a tablet or computer", and can send the link to their computer.
+- **B, big screen, opened from the app:** work that needs space or a keyboard (building courses and exams, school setup, running competitions, the Supademy team pages, labs with a large canvas). The app shows the website page inside the app with the person already signed in, says "best on a tablet or computer", and can send the link to their computer.
 
 Nothing is left out: a page either has a native screen or opens inside the app signed in. **Parity is therefore measured by the route table** (`packages/contracts/routes.json`, 99 website routes): a route is "native" when it maps to a native screen, and "in the app" otherwise. The goal is not that every route becomes native, but that every route is reachable from the app signed in, and that every phone-native journey in `docs/device-split.md` is native.
 
@@ -23,7 +23,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | ...that open the website page inside the app | 15 (listed under "What still opens the website"; signed in once the one sign-in is tried on a phone) |
 | Labs that run in the app | all 35, packed with the app, without internet |
 | Books | open in the app's own reader; what was read, or saved whole, opens without internet |
-| Bottom-bar places that are still website pages | the Askolar team's three |
+| Bottom-bar places that are still website pages | the Supademy team's three |
 | Flutter tests | 576 written, and `flutter analyze` is clean |
 | Live checks against a real database | 16: the app's own data code with every migration, the demo schools and the row rules (`backend/tests/live/`) |
 | Checks on GitHub | the app's tests, the unsigned iPhone build, and the app on a simulated iPhone and Android phone; see the latest run |
@@ -31,7 +31,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 | Tried against a hosted Supabase project | **no** (a staging project is needed for real sign-in, file storage and live updates) |
 
 **What still opens the website, on purpose:**
-- Wide-screen work: a course's sections, fees and subtitles, lecture writing, running a competition, results tables, printing posters and report cards, the first setup and the Askolar team pages.
+- Wide-screen work: a course's sections, fees and subtitles, lecture writing, running a competition, results tables, printing posters and report cards, the first setup and the Supademy team pages.
 - Paying online: the pay page is the website's, because no payment is taken inside the app.
 - Pages to read or show: about, privacy, a printable certificate, and the Python page.
 - Parts of a class page: ratings, the table of all marks, adding a student who already has an account, and choosing which mission of a lab a challenge asks for.
@@ -44,7 +44,7 @@ Companion documents: `docs/connected-journeys.md` (eight journeys, step by step,
 - **27 December, later:** blocking a person, a lecture's slides, videos and transcript with one's own notes, my portfolio, a tutor's earnings, and recording a short lesson with the phone's camera (not tried on a real phone).
 - **27 December:** the school portal for each kind of person, the school admin's screens, class pages, the gradebook, Explore with clubs and stories, sign-up, password, certificate check, reviews, and lab and project entries.
 - **Also since 07:00 on 25 December:** leaving a competition; teachers confirm school teams and judge competition entries; parents see what was paid for tutor courses; with no network the app shows what it last read; teachers answer questions asked on their lectures; school admins let in or decline people waiting to join.
-- **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Askolar look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
+- **App shell:** sign-in with the website account, language (English, Amharic, Afaan Oromoo), theme, the Supademy look, a role-based bottom bar (five places for each of six kinds of person, with a bell in the top bar and badges for waiting work), Home with a door per product and a card for the person's own work, web preview in a phone frame, Android debug build, unsigned iPhone build on GitHub.
 - **Connected to Supabase:** the app reads the website's public settings, so a plain build is connected; Account shows whether it is.
 - **One sign-in (built):** website pages inside the app are given the login (access token only, own address only). Not yet tried on a phone.
 - **Links:** one route table shared by the website and the app; website links, notification links and `askolar://` links open the right place.
@@ -139,7 +139,7 @@ Small commits, one part at a time, pushed after each when the tests pass. Demo m
 
 ### Phase 7: Big-screen products bridged, and the other 18 labs
 
-- Every big-screen page (Tutor Studio, Lecture Hall writing, exam and quiz building, school setup, report-card printing, running competitions, the Askolar team pages) opens in the app signed in, with the "best on a tablet or computer" note, "open on a computer" and the QR code that opens the page on the phone. Tutor Studio and Lecture Hall also get phone views: read, record, publish.
+- Every big-screen page (Tutor Studio, Lecture Hall writing, exam and quiz building, school setup, report-card printing, running competitions, the Supademy team pages) opens in the app signed in, with the "best on a tablet or computer" note, "open on a computer" and the QR code that opens the page on the phone. Tutor Studio and Lecture Hall also get phone views: read, record, publish.
 - **Labs:** the 18 labs that are not native yet are sorted into three: ones that can be made native (a `phone` flag on each simulation), ones that stay on the website but are marked phone-friendly, and ones that need a tablet (cell explorer, circuit builder, CAD, calculus, optics, body explorer and others).
 - **Exit:** the route-table count shows every route reachable signed in, and the native share is reported against the plan above.
 
@@ -196,7 +196,7 @@ N native, Q quick job, B big screen opened from the app signed in. "Now" is what
 | Schools, public pages | N | N | done |
 | Explore (clubs, community posts, stories) | N to read and post short text; B to manage | N, and running a club N | done |
 | Certificates | N view and share | N, and checking a code N; the printable page W | done |
-| Askolar team pages | B | B | done |
+| Supademy team pages | B | B | done |
 | Search, sharing, Next up | N | N | done |
 
 ## Database needs (all new migration files with SQL tests; none applied by me)

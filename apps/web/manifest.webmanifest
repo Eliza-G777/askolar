@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Askolar",
-  "short_name": "Askolar",
-  "description": "Askolar: interactive labs, projects, classes, exams, challenges and a learning community for learners and schools.",
+  "name": "Supademy",
+  "short_name": "Supademy",
+  "description": "Supademy: interactive labs, projects, classes, exams, challenges and a learning community for learners and schools.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/?source=app#home",

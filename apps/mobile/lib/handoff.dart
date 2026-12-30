@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'rules.dart';
 
-/// One sign-in: the person logs in once, in the app, and the Askolar website pages inside the app know who they are.
+/// One sign-in: the person logs in once, in the app, and the Supademy website pages inside the app know who they are.
 ///
 /// How (option A in docs/session-handoff.md): the app writes the login into the page's own storage, under the key the
 /// website's login library reads. Three rules keep it safe:

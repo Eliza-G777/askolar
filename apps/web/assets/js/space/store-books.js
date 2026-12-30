@@ -1,12 +1,12 @@
-/* The book library in the data layer. The list lives in the library_books table; teachers and tutors can share a link or a PDF, which an Askolar
+/* The book library in the data layer. The list lives in the library_books table; teachers and tutors can share a link or a PDF, which a Supademy
    admin approves before anyone else sees it (migration 20261231130000). The same rules run in demo mode, so the two behave alike.
    LIVE: reads the table; if the table is not there yet or the network fails, it uses the list built into the site (library-data.js).
    DEMO: the built-in list plus what was shared in this browser (PDFs are kept in this browser's IndexedDB). */
 (() => {
 const builtin = () => (STEM.BOOKS || []).map(b => ({ ...b, status: 'approved' }));
 const SHARE_ROLES = ['teacher', 'educator', 'tutor', 'admin'], KINDS = ['textbook', 'teacher_guide', 'exam', 'guide'], MAX = 20 * 1024 * 1024, WHOLE = 50 * 1024 * 1024;
-// the PDF an Askolar admin gives a listed book, a link or a file, so it opens in the reader (migration 20270123120000)
-const bookPdf = ({ url, file }, rights) => { const v = String(url || '').trim(); if ((v || file) && rights !== true) throw new Error('Confirm that Askolar may show this PDF'); if (v && file) throw new Error('Give either a link or a PDF file, not both');
+// the PDF a Supademy admin gives a listed book, a link or a file, so it opens in the reader (migration 20270123120000)
+const bookPdf = ({ url, file }, rights) => { const v = String(url || '').trim(); if ((v || file) && rights !== true) throw new Error('Confirm that Supademy may show this PDF'); if (v && file) throw new Error('Give either a link or a PDF file, not both');
   if (v && (!/^https:\/\/\S+$/.test(v) || v.length > 500)) throw new Error('The link must start with https://'); if (file && !/\.pdf$/i.test(file.name || '')) throw new Error('The file must be a PDF'); if (file && file.size > WHOLE) throw new Error('The PDF must be 50 MB or smaller'); return v; };
 const need = e => { const m = String((e && e.message) || e); return /library_set_pdf|library_submit|library_review|library_unshare|schema cache|PGRST202|library-files|Bucket not found/i.test(m) ? new Error('This part of the library needs the latest database update. Ask the site admin to run the newest migrations.') : e; };
 // checks shared by both modes (the database repeats them)
@@ -56,7 +56,7 @@ const demo = s => {
   const { db, me, save, uid, nowISO } = s._space, shared = () => (db().library_shared = db().library_shared || []);
   return {
     async listBooks() { const u = me(); return [...builtin(), ...shared().filter(b => (b.published && b.status === 'approved') || (u && (b.added_by === u.id || u.role === 'admin')))].map(b => ({ ...b, read_url: '', ...((db().library_pdfs || {})[b.id] || {}) })); },
-    async setBookPdf(id, pdf, rights) { const u = me(); if (!u || u.role !== 'admin') throw new Error('Only the Askolar team can set the PDF of a book'); const v = bookPdf(pdf, rights); if (!builtin().some(b => b.id === id)) throw new Error('That book is not in the library');
+    async setBookPdf(id, pdf, rights) { const u = me(); if (!u || u.role !== 'admin') throw new Error('Only the Supademy team can set the PDF of a book'); const v = bookPdf(pdf, rights); if (!builtin().some(b => b.id === id)) throw new Error('That book is not in the library');
       if (pdf.file) await idbDo('readwrite', st => st.put(pdf.file, id)); else { try { await idbDo('readwrite', st => st.delete(id)); } catch (e) {} } (db().library_pdfs = db().library_pdfs || {})[id] = { read_url: v, file_path: pdf.file ? 'demo/' + id + '.pdf' : '' }; save(); },
     testBookLink: async () => ({ ok: true, untested: true }),   // no server here to ask with
     canShare: () => SHARE_ROLES.includes((me() || {}).role),
@@ -68,7 +68,7 @@ const demo = s => {
       shared().push({ id, country: 'ET', kind: f.kind, subject: f.subject, grade: v.grade, title: v.title, lang: 'en', source: 'Shared by ' + String(u.full_name || u.username).split(' ')[0].slice(0, 40), url: v.url || null, how: v.file ? 'file' : 'portal',
         checked: '', note: v.note, position: 1000, published: admin, added_by: u.id, status: admin ? 'approved' : 'pending', file_path: v.file ? 'demo/' + id + '.pdf' : '', review_note: '', created_day: nowISO().slice(0, 10) });
       save(); return id; },
-    async reviewBook(id, approve, note = '') { const u = me(); if (!u || u.role !== 'admin') throw new Error('Only the Askolar team can review shared books'); const b = shared().find(x => x.id === id); if (!b) throw new Error('That shared book does not exist');
+    async reviewBook(id, approve, note = '') { const u = me(); if (!u || u.role !== 'admin') throw new Error('Only the Supademy team can review shared books'); const b = shared().find(x => x.id === id); if (!b) throw new Error('That shared book does not exist');
       b.published = !!approve; b.status = approve ? 'approved' : 'rejected'; b.review_note = String(note || '').slice(0, 300); save(); },
     async unshareBook(id) { const u = me(), l = shared(), i = l.findIndex(x => x.id === id && u && x.added_by === u.id); if (i < 0) throw new Error('That is not your book'); const b = l[i]; l.splice(i, 1); save(); if (b.file_path) { try { await idbDo('readwrite', st => st.delete(id)); } catch (e) {} } },
     async bookFileUrl(b) { const f = await idbDo('readonly', st => st.get(b.id)); if (!f) throw new Error('This PDF is no longer stored in this browser'); return URL.createObjectURL(f); }

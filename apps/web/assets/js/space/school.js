@@ -1,5 +1,5 @@
-/* Askolar schools: each school's own public site and the "My school" dashboard.
-   Public site:  #s/<school> (also askolar.com/<school>), with #s/<school>/<page>, #s/<school>/news and #s/<school>/join
+/* Supademy schools: each school's own public site and the "My school" dashboard.
+   Public site:  #s/<school> (also supademy.com/<school>), with #s/<school>/<page>, #s/<school>/news and #s/<school>/join
    My school:    #my/school/... overview, customize the site, pages, notices, people, how people join, classes, settings, activity
    The database decides what each person may see and change (a school's admins manage only their own school). */
 (() => {
@@ -7,8 +7,8 @@ const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STE
 const P = STEM.appPages, add = (k, f) => { (P.school = P.school || {})[k] = f; };
 const me = () => STEM.state.user;
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#4f46e5';
-const SITE = () => location.origin && location.origin !== 'null' ? location.origin.replace(/^https?:\/\//, '') : 'askolar.com';
-const siteUrl = sc => `${location.origin && location.origin !== 'null' ? location.origin : 'https://askolar.com'}/${sc.slug}`;
+const SITE = () => location.origin && location.origin !== 'null' ? location.origin.replace(/^https?:\/\//, '') : 'supademy.com';
+const siteUrl = sc => `${location.origin && location.origin !== 'null' ? location.origin : 'https://supademy.com'}/${sc.slug}`;
 const refreshSchool = async () => { await STEM.reloadMySchool(); STEM.renderNav(); };
 
 /* ---------- Simple, safe formatting for school pages ----------
@@ -45,7 +45,7 @@ const readImage = (file, maxW, maxH, quality = 0.85) => new Promise((res, rej) =
 });
 
 /* =================================================================== The public school site */
-const notFound = (el, slug) => { el.innerHTML = ui.band('School not found', `No school on Askolar uses the address “${E(slug)}”.`) + '<div class="band"><div class="wrap"><a class="btn" href="#academy">See all schools</a></div></div>'; };
+const notFound = (el, slug) => { el.innerHTML = ui.band('School not found', `No school on Supademy uses the address “${E(slug)}”.`) + '<div class="band"><div class="wrap"><a class="btn" href="#academy">See all schools</a></div></div>'; };
 STEM.pages.push({
   name: 'schoolsite', match: r => { const m = /^s\/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])(?:\/([a-z0-9][a-z0-9-]{0,38}[a-z0-9]))?$/.exec(r); return m ? { slug: m[1], sub: m[2] || '' } : null; },
   title: p => (STEM.state.schoolSite && STEM.state.schoolSite.slug === p.slug ? STEM.state.schoolSite.name : 'School'),
@@ -75,7 +75,7 @@ STEM.pages.push({
         : sub === 'compete' ? competeHTML(sc, mine)
         : sub === 'join' ? joinHTML(sc, mine) : sub === 'login' ? loginHTML(sc) : page ? `<article class="spage"><h2>${E(page.title)}</h2>${pageText(page.body)}</article>` : `<p class="empty">That page does not exist. <a href="#s/${E(sc.slug)}">Back to ${E(sc.name)}</a></p>`}</div></main>
       <footer class="sfoot2"><div class="wrap"><div><b>${E(sc.name)}</b>${sc.address ? `<p>${ico('pin')}${E(sc.address)}</p>` : ''}${sc.phone ? `<p>${ico('phone')}<a href="tel:${E(sc.phone.replace(/\s/g, ''))}">${E(sc.phone)}</a></p>` : ''}${sc.email ? `<p>${ico('mail')}<a href="mailto:${E(sc.email)}">${E(sc.email)}</a></p>` : ''}${sc.website ? `<p>${ico('globe')}<a href="${E(sc.website)}" target="_blank" rel="noopener">${E(sc.website.replace(/^https:\/\//, ''))}</a></p>` : ''}</div>
-        <p class="spow">A school on <a href="#academy">Askolar</a></p></div></footer></div>`;
+        <p class="spow">A school on <a href="#academy">Supademy</a></p></div></footer></div>`;
     const nb = el.querySelector('.snews');
     if (nb) { const n = await safe(() => store().getNews(sc.id), []); nb.innerHTML = n.length ? n.slice(0, sub === 'news' ? 50 : 3).map(STEM.noticeHTML).join('') + (sub === 'news' || n.length <= 3 ? '' : `<p><a href="#s/${E(sc.slug)}/news">All notices →</a></p>`) : '<p class="empty">No notices yet.</p>'; }
     const ev = el.querySelector('.sevents');
@@ -99,14 +99,14 @@ STEM.pages.push({
 });
 /* ---------- For the school's own people: what to open next ---------- */
 const memberHTML = (sc, mine) => { const u = me(); if (!u) return '';
-  if (!mine) return `<div class="smember visit">${ico('globe')}<span>You are visiting <b>${E(sc.name)}</b>.</span><a href="#competitions">Competitions</a><a href="${u.role === 'student' && STEM.state.mySchool ? '#my/school' : '#dashboard'}">My Askolar</a></div>`;
+  if (!mine) return `<div class="smember visit">${ico('globe')}<span>You are visiting <b>${E(sc.name)}</b>.</span><a href="#competitions">Competitions</a><a href="${u.role === 'student' && STEM.state.mySchool ? '#my/school' : '#dashboard'}">My Supademy</a></div>`;
   const tiles = u.role === 'student' ? [['#my/school', 'home', 'My portal'], ['#classes', 'users', 'My classes'], ['#my/academy/grades', 'chart', 'My marks'], ['#my/challenges/competitions', 'trophy', 'Compete']]
     : [['#my/school', 'gear', STEM.state.mySchool && STEM.state.mySchool.admin ? 'Run the school' : 'My school'], ['#classes', 'users', 'My classes'], ['#my/academy/gradebook', 'chart', 'Gradebook'], ['#my/academy/attendance', 'check', 'Attendance']];
-  return `<section class="smember"><div><b>Welcome back, ${E((u.full_name || u.username).split(' ')[0])}</b><small>${E(sc.name)} · ${E({ student: 'Student', teacher: 'Teacher', admin: 'Askolar team' }[u.role] || u.role)}</small></div>
+  return `<section class="smember"><div><b>Welcome back, ${E((u.full_name || u.username).split(' ')[0])}</b><small>${E(sc.name)} · ${E({ student: 'Student', teacher: 'Teacher', admin: 'Supademy team' }[u.role] || u.role)}</small></div>
     <nav>${tiles.map(([h, i, t]) => `<a href="${h}">${ico(i)}<span>${E(t)}</span></a>`).join('')}</nav></section>`; };
 const competeHTML = (sc, mine) => `<section class="ssect"><div class="scompete">${ico('trophy')}<div><h3>Compete for ${E(sc.name)}</h3><p>Students who join a competition can compete for the school. The five best scores count on the school board.</p></div>${mine ? '<a class="btn sm" href="#my/challenges/competitions">Find a competition</a>' : '<a class="btn ghost sm" href="#competitions">All competitions</a>'}</div><div class="scomp">${ui.loading}</div></section>`;
 /* ---------- The school's own login: students and teachers of the school ---------- */
-const loginHTML = sc => me() ? `<section class="spage"><h2>You are logged in</h2>${STEM.state.mySchool && STEM.state.mySchool.id === sc.id ? `<a class="btn y" href="#my/school">${me().role === 'student' ? 'Open my portal' : 'Open my school'}</a>` : '<a class="btn y" href="#dashboard">Open my Askolar</a>'}</section>` : `
+const loginHTML = sc => me() ? `<section class="spage"><h2>You are logged in</h2>${STEM.state.mySchool && STEM.state.mySchool.id === sc.id ? `<a class="btn y" href="#my/school">${me().role === 'student' ? 'Open my portal' : 'Open my school'}</a>` : '<a class="btn y" href="#dashboard">Open my Supademy</a>'}</section>` : `
   <section class="slogin"><form class="card login slf">
     <div class="slhead">${sc.logo && !STEM.lowData.skip(sc.logo) ? `<img src="${E(sc.logo)}" alt="">` : `<span class="slogo2 none">${E((sc.name || '?').charAt(0))}</span>`}<div><h2>Log in</h2><p class="muted">${E(sc.name)}</p></div></div>
     <div class="whoami" role="radiogroup" aria-label="I am"><button type="button" role="radio" data-w="student" aria-checked="true" class="on">Student</button><button type="button" role="radio" data-w="teacher" aria-checked="false">Teacher</button></div>
@@ -137,8 +137,8 @@ const homeHTML = (sc, pages, stats, home) => `
   <section class="ssect smhome" hidden><h3>Competitions open now</h3><div class="kgrid"></div><p><a href="#s/${E(sc.slug)}/compete">Competitions →</a></p></section>
   ${home.news ? `<section class="ssect"><h3>Latest notices</h3><div class="snews">${ui.loading}</div></section>` : ''}
   ${home.clubs ? `<section class="ssect"><h3>Clubs</h3><div class="sclubs">${ui.loading}</div></section>` : ''}`;
-const joinHTML = (sc, mine) => mine ? `<section class="spage"><h2>You are part of ${E(sc.name)}</h2><p>Your classes, courses and exams are in your Askolar.</p><a class="btn y" href="#dashboard">Open my Askolar</a></section>` : `
-  <section class="spage"><h2>Join ${E(sc.name)} on Askolar</h2>
+const joinHTML = (sc, mine) => mine ? `<section class="spage"><h2>You are part of ${E(sc.name)}</h2><p>Your classes, courses and exams are in your Supademy.</p><a class="btn y" href="#dashboard">Open my Supademy</a></section>` : `
+  <section class="spage"><h2>Join ${E(sc.name)} on Supademy</h2>
     <div class="sjoin">
       <div class="card">${ico('user')}<h3>Students</h3><p>Your teacher gives you a <b>class code</b>. Create your account with it, and you join the class and the school.</p><a class="btn y" href="#signup-student">I have a class code</a></div>
       <div class="card">${ico('users')}<h3>Teachers</h3><p>Use the school's <b>teacher code</b> from your school admin${sc.teacher_requests === false ? '' : ', or ask to join and an admin approves you'}.</p><a class="btn y" href="#signup-teacher" data-jointeach>Join as a teacher</a></div>
@@ -155,17 +155,17 @@ const need = (el, admin = false) => {
   if (admin && !sc.admin) { el.innerHTML = D.head('Not available', 'Only the school\'s admins can open this page.') + D.empty('', '<a class="btn" href="#my/school">Back to my school</a>'); return null; }
   return sc;
 };
-const ROLE = { student: 'Student', teacher: 'Teacher', admin: 'Askolar admin', pending: 'Waiting for approval' };
+const ROLE = { student: 'Student', teacher: 'Teacher', admin: 'Supademy admin', pending: 'Waiting for approval' };
 
 add('overview', async el => {
   const sc = need(el); if (!sc) return;
-  el.innerHTML = D.head(E(sc.name), 'Your school on Askolar.') + ui.loading;
+  el.innerHTML = D.head(E(sc.name), 'Your school on Supademy.') + ui.loading;
   const [stats, people, news, pages] = await Promise.all([safe(() => store().schoolStats(sc.id), {}), safe(() => store().schoolPeople(sc.id), []), safe(() => store().getNews(sc.id), []), sc.admin ? safe(() => store().listSchoolPages(sc.id, true), []) : []]);
   const waiting = people.filter(p => p.role === 'pending');
   const steps = [[!!sc.logo, 'Add the school\'s logo', '#my/school/site'], [!!sc.tagline && !!sc.about, 'Write a short line and an About text', '#my/school/site'],
     [pages.some(p => p.published), 'Publish a page (for example Admissions)', '#my/school/pages'], [news.length > 0, 'Post the first notice', '#my/school/notices'],
     [people.some(p => p.role === 'teacher' && !p.school_admin), 'Bring in your teachers with the teacher code', '#my/school/join']];
-  el.innerHTML = D.head(E(sc.name), E([sc.city, sc.region].filter(Boolean).join(', ') || 'Your school on Askolar.'), `<a class="btn ghost sm" href="#s/${E(sc.slug)}">${ico('globe')} Open the site</a>${sc.admin ? `<a class="btn y sm" href="#my/school/site">${ico('pen')} Customize</a>` : ''}`) +
+  el.innerHTML = D.head(E(sc.name), E([sc.city, sc.region].filter(Boolean).join(', ') || 'Your school on Supademy.'), `<a class="btn ghost sm" href="#s/${E(sc.slug)}">${ico('globe')} Open the site</a>${sc.admin ? `<a class="btn y sm" href="#my/school/site">${ico('pen')} Customize</a>` : ''}`) +
     D.stats([{ label: 'Students', value: (stats || {}).students || 0, icon: 'user', href: '#my/school/people' }, { label: 'Teachers', value: (stats || {}).teachers || 0, icon: 'users', tone: '#0891b2', href: '#my/school/people' },
       { label: 'Classes', value: (stats || {}).classes || 0, icon: 'school', tone: '#4f46e5', href: '#my/school/classes' }, { label: 'Waiting for approval', value: waiting.length, icon: 'clock', tone: waiting.length ? '#d97706' : '#16a34a', href: '#my/school/people' }]) +
     `<div class="dgrid">${sc.admin && waiting.length ? D.panel('Teachers waiting for approval', D.rows(waiting.map(p => D.row({ href: '#my/school/people', icon: 'user', tone: '#d97706', title: p.full_name, sub: `${p.username}${p.grade ? ' · ' + p.grade : ''} · asked ${D.ago(p.created_at)}`, side: D.chip('Approve or decline', 'amber') })))) : ''}
@@ -198,6 +198,7 @@ add('site', async el => {
           <div class="imgpick"><span class="lbl">Logo <small class="muted">(square works best)</small></span><div class="row"><span class="lprev"></span><label class="btn ghost sm upl">${ico('image')} Choose a picture<input type="file" accept="image/png,image/jpeg,image/webp" class="flogo" hidden></label><button type="button" class="btn ghost sm rmlogo">Remove</button></div></div>
           <div class="imgpick"><span class="lbl">Cover picture <small class="muted">(wide, behind the name)</small></span><div class="row"><span class="cprev"></span><label class="btn ghost sm upl">${ico('image')} Choose a picture<input type="file" accept="image/png,image/jpeg,image/webp" class="fcover" hidden></label><button type="button" class="btn ghost sm rmcover">Remove</button></div></div>`)}
         ${D.panel('Home page sections', `${[['stats', 'Numbers (students, teachers, classes, courses)'], ['news', 'Latest notices'], ['clubs', 'Clubs'], ['join', 'How to join']].map(([k, t]) => `<label class="check"><input type="checkbox" name="h_${k}" ${home[k] !== false ? 'checked' : ''}> ${t}</label>`).join('')}`)}
+        ${D.panel('Look and services for our people', `<div class="sclook">${ui.loading}</div>`)}
         ${D.panel('Preview', '<div class="spreview"></div>')}
       </div></div>
       <div class="row end sticky-save"><p class="formmsg" aria-live="polite"></p><button class="btn y">Save changes</button></div></form>`;
@@ -208,6 +209,7 @@ add('site', async el => {
     el.querySelector('.spreview').innerHTML = `<div class="ssite mini" style="--sc:${E(v('color'))};--sa:${E(v('accent'))};--son:${ui.onColor(v('color'))}"><div class="shero2${cover ? ' hascover' : ''}"${cover ? ` style="--cover:url('${E(cover)}')"` : ''}><div class="sid">${logo ? `<img class="slogo2" src="${E(logo)}" alt="">` : `<span class="slogo2 none">${E((v('name') || '?').charAt(0))}</span>`}<div><h2>${E(v('name'))}</h2>${v('tagline') ? `<p class="stag">${E(v('tagline'))}</p>` : ''}</div></div></div><div class="snav"><a>Home</a><a>Notices</a><a>Join</a></div></div>`;
   };
   f.oninput = preview; preview();
+  let lookNow = () => home.look; STEM.loadScript('assets/js/space/look-panel.js').then(() => { const b = el.querySelector('.sclook'); if (b) lookNow = STEM.schoolLook(b, sc); });
   const pick = (inp, max, q, set) => inp.onchange = async () => { const m = f.querySelector('.formmsg'); m.textContent = 'Preparing the picture…';
     try { set(await readImage(inp.files[0], ...max, q)); m.textContent = ''; preview(); } catch (e) { m.textContent = ui.err(e); } inp.value = ''; };
   pick(f.querySelector('.flogo'), [320, 320], 0.9, d => { logo = d; });
@@ -216,7 +218,7 @@ add('site', async el => {
   f.querySelector('.rmcover').onclick = () => { cover = ''; preview(); };
   f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Saving…';
     const fields = Object.fromEntries(['name', 'name_am', 'tagline', 'about', 'city', 'region', 'country', 'address', 'phone', 'email', 'website', 'color', 'accent'].map(k => [k, v(k)]));
-    fields.home = Object.fromEntries(['stats', 'news', 'clubs', 'join'].map(k => [k, f.elements['h_' + k].checked]));
+    fields.home = Object.fromEntries(['stats', 'news', 'clubs', 'join'].map(k => [k, f.elements['h_' + k].checked])); if (lookNow()) fields.home.look = lookNow();
     try { await store().saveSchool(sc.id, { ...fields, logo, cover }); m.textContent = ''; ui.toast('Saved. Your school\'s site is updated.'); await refreshSchool(); }
     catch (er) { m.textContent = ui.err(er); } };
 });
@@ -369,9 +371,9 @@ add('settings', async el => {
   const sc0 = need(el, true); if (!sc0) return;
   const sc = await safe(() => store().getSchoolById(sc0.id), sc0) || sc0;
   el.innerHTML = D.head('School settings', `Who can find and join ${E(sc.name)}.`) + `<form class="stackform setf">
-    ${D.panel('Visibility', `<label class="check"><input type="checkbox" name="listed" ${sc.listed !== false ? 'checked' : ''}> List the school on Askolar, so people can find it (the site at ${E(SITE())}/${E(sc.slug)} works either way)</label>`)}
+    ${D.panel('Visibility', `<label class="check"><input type="checkbox" name="listed" ${sc.listed !== false ? 'checked' : ''}> List the school on Supademy, so people can find it (the site at ${E(SITE())}/${E(sc.slug)} works either way)</label>`)}
     ${D.panel('Teachers', `<label class="check"><input type="checkbox" name="teacher_requests" ${sc.teacher_requests !== false ? 'checked' : ''}> Teachers without the teacher code may ask to join</label>`)}
-    ${D.panel('Address and status', `<dl class="kv"><dt>Address</dt><dd><code>${E(SITE())}/${E(sc.slug)}</code></dd><dt>Status</dt><dd>${E(sc.status === 'active' ? 'Open' : sc.status)}</dd></dl><p class="muted">To change the address, write to the Askolar team.</p>`)}
+    ${D.panel('Address and status', `<dl class="kv"><dt>Address</dt><dd><code>${E(SITE())}/${E(sc.slug)}</code></dd><dt>Status</dt><dd>${E(sc.status === 'active' ? 'Open' : sc.status)}</dd></dl><p class="muted">To change the address, write to the Supademy team.</p>`)}
     <div class="row end"><p class="formmsg" aria-live="polite"></p><button class="btn y">Save</button></div></form>`;
   const f = el.querySelector('.setf');
   f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Saving…';
@@ -394,7 +396,7 @@ P.academy.teachers = async () => location.replace('#my/school/people');
 P.academy.settings = async () => location.replace('#my/school/settings');
 document.addEventListener('click', e => { const a = e.target.closest('[data-jointeach]'); if (a && STEM.state.schoolSite) try { sessionStorage.setItem('branaSignupSchool', STEM.state.schoolSite.slug); } catch (er) {} });
 
-/* =================================================================== Admin → Schools (the Askolar team) */
+/* =================================================================== Admin → Schools (the Supademy team) */
 const RSTATUS = { new: ['New', 'amber'], contacted: ['Contacted', ''], approved: ['School created', 'green'], declined: ['Declined', 'red'] };
 const tabs = STEM.adminTabs = STEM.adminTabs || [];
 const i = tabs.findIndex(t => t.key === 'schools');
@@ -412,13 +414,13 @@ const schoolsTab = { key: 'schools', name: 'Schools', async render(el) {
       { h: 'Status', v: r => r.school_id ? `${chip('approved')}<br><a href="#s/${E((list.find(s => s.id === r.school_id) || {}).slug || '')}">Open the school</a>`
         : `${chip(r.status)}<br><select class="rqs" data-id="${E(r.id)}" aria-label="Status of ${E(r.school_name)}">${['new', 'contacted', 'declined'].map(k => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${RSTATUS[k][0]}</option>`).join('')}</select>` },
       { h: '', v: r => r.school_id || r.status === 'declined' ? '' : `<button class="btn y sm mk" data-id="${E(r.id)}">Create the school</button>` }], reqs)}</div>` : '<p class="empty">No school has asked to join yet.</p>'}
-    <div class="row between" style="margin-top:28px"><h3 style="margin:0">Schools on Askolar <span class="badge">${list.length}</span></h3></div>
+    <div class="row between" style="margin-top:28px"><h3 style="margin:0">Schools on Supademy <span class="badge">${list.length}</span></h3></div>
     <div class="scroll">${ui.table([{ h: 'School', v: s => `<a href="#s/${E(s.slug)}"><b>${E(s.name)}</b></a>${STEM.demoTag(s)}${s.name_am ? `<br><small lang="am">${E(s.name_am)}</small>` : ''}` },
       { h: 'Address', v: s => `<code>/${E(s.slug)}</code>` }, { h: 'Where', v: s => E([s.city, s.region].filter(Boolean).join(', ')) },
       { h: 'Listed', v: s => s.listed === false ? 'Hidden' : 'Yes' },
       { h: 'Status', v: s => `<select class="sst" data-id="${E(s.id)}" aria-label="Status of ${E(s.name)}">${[['active', 'Open'], ['suspended', 'Suspended']].map(([k, t]) => `<option value="${k}" ${k === s.status ? 'selected' : ''}>${t}</option>`).join('')}</select>` },
       { h: '', v: s => `<button class="btn sm ghost mng" data-id="${E(s.id)}">${ico('gear')} Manage</button>` }], list)}</div>
-    <p class="note">The Askolar team belongs to no school. <b>Manage</b> opens a school's own dashboard (terms, sections, people, report cards, site) for you, until you stop.</p>`;
+    <p class="note">The Supademy team belongs to no school. <b>Manage</b> opens a school's own dashboard (terms, sections, people, report cards, site) for you, until you stop.</p>`;
   el.querySelectorAll('.mng').forEach(b => b.onclick = () => STEM.manageSchool(b.dataset.id));
   el.querySelectorAll('.rqs').forEach(sel => sel.onchange = async () => { try { await store().setSchoolRequestStatus(sel.dataset.id, sel.value); ui.toast('Saved'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
   el.querySelectorAll('.sst').forEach(sel => sel.onchange = async () => { const s = list.find(x => x.id === sel.dataset.id);
@@ -427,7 +429,7 @@ const schoolsTab = { key: 'schools', name: 'Schools', async render(el) {
   el.querySelectorAll('.mk').forEach(b => b.onclick = () => { const r = reqs.find(x => x.id === b.dataset.id);
     const m = ui.modal(`<h3>Create ${E(r.school_name)}</h3><form class="stackform mkf">
       <label>School name<input name="name" required maxlength="120" value="${E(r.school_name)}"></label>
-      <label>Address<span class="slugf"><small>${E(SITE())}/</small><input name="slug" required maxlength="50" value="${E(STEM.schoolSlug(r.school_name))}"></span><small class="muted">Small letters, numbers and dashes. Only the Askolar team can change it later.</small></label>
+      <label>Address<span class="slugf"><small>${E(SITE())}/</small><input name="slug" required maxlength="50" value="${E(STEM.schoolSlug(r.school_name))}"></span><small class="muted">Small letters, numbers and dashes. Only the Supademy team can change it later.</small></label>
       <p class="note">${r.account ? `<b>${E(r.account.full_name || r.account.username)}</b> (${E(r.account.username)}) becomes the school's first admin.` : 'The account that asked no longer exists: make a school admin afterwards in Users.'}</p>
       <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Create the school</button></div><p class="formmsg" aria-live="polite"></p></form>`);
     const f = m.el.querySelector('.mkf'); m.el.querySelector('.c').onclick = () => m.close();

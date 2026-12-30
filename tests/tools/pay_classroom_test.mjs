@@ -42,7 +42,7 @@ check(!/email|first_name|last_name|phone/i.test(init.opt.body), 'no name, email 
 check(init.opt.headers.Authorization === 'Bearer CHASECK-test' && !/CHASECK/.test(JSON.stringify(sent)), 'the secret key is only in the header');
 check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), ENV, world({ payer: 'someone-else' }).f)).status === 404, 'checkout refuses someone else\'s payment');
 check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), ENV, world({ status: 'paid' }).f)).status === 404, 'and a payment that is not waiting');
-check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), ENV, world({ chapaOn: false }).f)).status === 503, 'checkout is refused while the Askolar team has it off');
+check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), ENV, world({ chapaOn: false }).f)).status === 503, 'checkout is refused while the Supademy team has it off');
 check((await pay(post({ action: 'checkout', payment_id: PID }, { 'x-brana-auth': 'good' }), { ...ENV, CHAPA_SECRET_KEY: '' }, w.f)).status === 503, 'checkout is refused without a provider key');
 
 // a tutoring session's fee has no course: the family comes back to their own sessions

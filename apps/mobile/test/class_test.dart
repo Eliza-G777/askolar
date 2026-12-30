@@ -49,7 +49,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  test('a post opens a page of Askolar or a secure address, and nothing else', () {
+  test('a post opens a page of Supademy or a secure address, and nothing else', () {
     expect(const ClassPost(kind: 'exam', ref: 'e1').opens, '#exam-e1');
     expect(const ClassPost(kind: 'lab', ref: 'ohms-law').opens, '#ohms-law');
     expect(const ClassPost(kind: 'material', link: 'https://example.org/a').opens, 'https://example.org/a');

@@ -20,7 +20,7 @@ STEM.notFound = {
     const near = STEM.search && STEM.search.find ? STEM.search.find(words(r)).slice(0, 4) : [], me = STEM.state.user;
     const places = [['labs', 'Labs'], ['learn', 'Learn'], ['books', 'Books and exams'], ['competitions', 'Compete'], ['tutors', 'Tutors'], ['schools', 'Schools'], ['help', 'Help']];
     el.innerHTML = ui.band('Page not found', 'The address may be old or have a typing mistake. Search, or choose a place below.') + `<div class="band"><div class="wrap nfound">
-      <div class="row"><button type="button" class="btn y nfs">Search Askolar</button><a class="btn ghost" href="#${me ? 'dashboard' : 'home'}">Go home</a></div>
+      <div class="row"><button type="button" class="btn y nfs">Search Supademy</button><a class="btn ghost" href="#${me ? 'dashboard' : 'home'}">Go home</a></div>
       ${near.length ? `<h3>Did you mean</h3><div class="row">${near.map(x => `<a class="btn ghost" href="${E(x.h)}">${E(x.t)}</a>`).join('')}</div>` : ''}
       <h3>Main places</h3><div class="row">${places.map(([h, n]) => `<a class="btn ghost" href="#${h}">${n}</a>`).join('')}</div></div></div>`;
     el.querySelector('.nfs').onclick = () => STEM.search.open();

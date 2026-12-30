@@ -1,5 +1,5 @@
 {
- "note": "Links to official sources only: Askolar does not host these books. checked = the day a person or script last got a normal answer from the link (empty = not checked). Edit this file, then run python tools/build_library.py.",
+ "note": "Links to official sources only: Supademy does not host these books. checked = the day a person or script last got a normal answer from the link (empty = not checked). Edit this file, then run python tools/build_library.py.",
  "books": [
   {
    "id": "et-mathematics-g9-student",
@@ -614,7 +614,7 @@
    "how": "portal",
    "checked": "2026-12-23",
    "source": "University of Colorado Boulder",
-   "note": "Simulations to try beside the Askolar labs.",
+   "note": "Simulations to try beside the Supademy labs.",
    "lang": "en"
   },
   {

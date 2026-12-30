@@ -1,6 +1,6 @@
 /* Live classroom in the data layer (phase 15, v3.1). LIVE: the database keeps the room name secret and gives it only while a
    class is live and only to people who may be in it; the Netlify function /api/classroom turns it into the video address
-   (and a signed token when the Askolar team runs its own Jitsi server). See backend/supabase/migrations/*_askolar_classroom.sql.
+   (and a signed token when the Supademy team runs its own Jitsi server). See backend/supabase/migrations/*_askolar_classroom.sql.
    DEMO: this browser copies the same rules. Nobody else is in a demo room, and the page says so. */
 (() => {
 const DEMO_DOMAIN = 'meet.jit.si';
@@ -54,7 +54,7 @@ const demo = s => {
     classroomPeople: id => run(d => { const l = lesson(id); if (!l || roleIn(course(l.course_id)) !== 'host') return null;
       return d.classroom_visits.filter(v => v.lesson_id === id).sort((a, b) => b.session.localeCompare(a.session) || a.joined_at.localeCompare(b.joined_at)).map(v => ({ user_id: v.user_id, name: label(U(v.user_id)), role: v.role, joined_at: v.joined_at, session: v.session })); }),
     startClassroom: id => run(d => { const l = lesson(id), c = l && course(l.course_id); if (!l || roleIn(c) !== 'host') throw new Error('Lecture not found');
-      if (!c.published) throw new Error('Publish the course first'); if (c.tutor_id && !isOpen(c)) throw new Error('You can teach live once the Askolar team lists your tutor profile');
+      if (!c.published) throw new Error('Publish the course first'); if (c.tutor_id && !isOpen(c)) throw new Error('You can teach live once the Supademy team lists your tutor profile');
       let r = d.lesson_rooms.find(x => x.lesson_id === id); if (r && is4h(r)) return { ...room(r), role: 'host', url: 'https://' + DEMO_DOMAIN + '/' + r.room };
       const fresh = { lesson_id: id, course_id: c.id, room: 'askolar-' + uid().replace(/-/g, '') + uid().replace(/-/g, '').slice(0, 8), started_at: nowISO(), started_by: me().id, ended_at: null };
       if (r) Object.assign(r, fresh); else { r = fresh; d.lesson_rooms.push(r); }

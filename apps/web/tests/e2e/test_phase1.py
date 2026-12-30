@@ -1,4 +1,4 @@
-"""Askolar Phase 1 in demo mode: product menus and pages, old links, Amharic, labs loading on first use,
+"""Supademy Phase 1 in demo mode: product menus and pages, old links, Amharic, labs loading on first use,
 notifications, reports and moderation, the audit log, product switches and age groups.
 Run through apps/web/tests/e2e/run_all.py (it starts a local server), or set BRANA_URL and run this file."""
 import asyncio, os, sys
@@ -30,18 +30,18 @@ async def main():
         heading = lambda: pg.locator('#dyn .lkicker, #dyn h2, .view.on h2').first.inner_text()
 
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
-        check(await pg.title() == 'Askolar', 'the site is called Askolar')
+        check(await pg.title() == 'Supademy', 'the site is called Supademy')
         nav = (await pg.inner_text('#nav')).replace('\n', ' ')
-        check(all(w in nav for w in ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'More']) and 'Studio' not in nav and 'Askolar' not in nav, 'the top menu lists the products: Labs, Learn, Tutors, Compete, Schools, More')
-        check(await pg.locator('.chart a').count() == 6 and await pg.locator('.day li a').count() == 6, 'the home page shows all six parts, as tiles and through the day')
-        check(await pg.locator('#labCards .lab').count() >= 5, 'the home page still shows the Studio subjects')
+        check(all(w in nav for w in ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'More']) and 'Studio' not in nav and 'Supademy' not in nav, 'the top menu lists the products: Labs, Learn, Tutors, Compete, Schools, More')
+        check(await pg.locator('.places a').count() == 6 and await pg.locator('.who a').count() == 5, 'the home page leads to all six places and to five kinds of people')
+        check(await pg.locator('.phsub label').count() == 3, 'the phone on the home page shows a lab of three subjects')
         check(await pg.locator('#bellBtn .bell').count() == 0, 'no bell for visitors')
 
         # product pages and old links
         for r, h, cur in [('studio', 'Labs', 'studio'), ('labs', 'Labs', 'studio'), ('tutors', 'Tutors', 'tutors'), ('projects', 'Labs', 'studio'), ('explore', 'Explore', ''),
                           ('academy', 'Learn', 'academy'), ('academy/dangila-gss', 'Dangila General Secondary School', 'school'),
                           ('challenges', 'Compete', 'challenges'), ('community', 'Community', ''),
-                          ('community/brana-stem-club', 'Brana STEM Club', ''), ('about', 'About Askolar', ''), ('schools', 'Schools', 'school'),
+                          ('community/brana-stem-club', 'Brana STEM Club', ''), ('about', 'About Supademy', ''), ('schools', 'Schools', 'school'),
                           ('blog', 'Blog', ''), ('physics', 'Physics lab', 'studio'), ('library', 'Simulation library', 'studio'),
                           ('verify', 'Check a certificate', ''), ('club', 'Notices and ideas', '')]:
             await go(r)

@@ -19,7 +19,7 @@ class _Turn {
   String problem = '';
 }
 
-/// Seven learning tools over the AI models the Askolar team switched on.
+/// Seven learning tools over the AI models the Supademy team switched on.
 class AiStudioPage extends StatefulWidget {
   const AiStudioPage({super.key, required this.state, required this.desk});
   final AppState state;

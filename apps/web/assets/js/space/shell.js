@@ -1,4 +1,4 @@
-/* Askolar app shell: one layout for the six product dashboards (and "My Askolar" and Administration).
+/* Supademy app shell: one layout for the six product dashboards (and "My Supademy" and Administration).
    - Logged-in pages show inside the shell: top bar with the product switcher, search, bell and account,
      a sidebar with the product's sections for this person's role, and breadcrumbs.
    - Public pages (home, product landing pages, a visitor's view of labs) keep the website layout.
@@ -37,7 +37,7 @@ const ico = STEM.ico = (n, cls = '') => `<svg class="ico i-${n} ${cls}" viewBox=
 // educator = an independent teacher: teaches like school staff, but only their own classes (the database enforces it)
 const ALL = ['student', 'teacher', 'admin', 'pending', 'educator'], LEARN = ['student', 'teacher', 'admin', 'educator'], STAFF = ['teacher', 'admin', 'educator'],
   SCHOOL = ['teacher', 'admin'], STUDENT = ['student'], LEARNER = ['student', 'pending'], ADMIN = ['admin'],
-  // tutors and parents use My Askolar, Labs and Tutors
+  // tutors and parents use My Supademy, Labs and Tutors
   EVERY = [...ALL, 'tutor', 'parent'], TUTOR = ['tutor'], FAMILY = ['student', 'parent'], VIEWER = ['teacher', 'admin', 'educator', 'pending'], PARENT = ['parent'];
 const it = (key, label, icon, href, roles = LEARN, x = {}) => ({ key, label, icon, href, roles, ...x });
 const soon = (key, label, icon, phase, roles = ALL) => ({ key, label, icon, roles, soon: phase });
@@ -118,7 +118,7 @@ const APPS = STEM.APPS = {
     { title: 'People', items: [it('users', 'Users', 'users', '#my/admin/users', ADMIN, { layout: 'wide' }), it('schools', 'Schools', 'school', '#my/admin/schools', ADMIN), it('tutors', 'Tutors', 'tutors', '#my/admin/tutors', ADMIN)] },
     { title: 'Learning content', items: [it('courses', 'Courses', 'book', '#learn', ADMIN, { match: r => /^(course|lesson|assignment)-/.test(r) }), it('competitions', 'Competitions', 'trophy', '#my/challenges/competitions', ADMIN, { match: r => /^competition\//.test(r) || r === 'competitions' }), it('classes', 'Classes', 'users', '#classes', ADMIN, { match: r => r.startsWith('class-') }),
       it('labs', 'Labs', 'flask', '#my/admin/labs', ADMIN), it('subjects', 'Subjects', 'layers', '#my/admin/subjects', ADMIN), it('ai', 'AI tutor', 'spark', '#my/admin/ai', ADMIN)] },
-    { title: 'Communication', items: [it('news', 'Notices', 'megaphone', '#my/admin/news', ADMIN), it('about', 'About Askolar and team', 'users', '#my/admin/about', ADMIN)] },
+    { title: 'Communication', items: [it('news', 'Notices', 'megaphone', '#my/admin/news', ADMIN), it('about', 'About Supademy and team', 'users', '#my/admin/about', ADMIN)] },
     { title: 'Safety', items: [it('moderation', 'Moderation', 'shield', '#my/admin/reports', ADMIN), it('audit', 'Audit log', 'list', '#my/admin/audit', ADMIN, { layout: 'wide' })] },
     { title: 'Settings', items: [it('products', 'Products', 'switch', '#my/admin/products', ADMIN), it('payments', 'Payments', 'wallet', '#my/admin/payments', ADMIN), it('brand', 'Site and branding', 'gear', '#my/admin/brand', ADMIN), it('setup', 'Setup check', 'check', '#setup', ADMIN)] }] }
 };
@@ -137,7 +137,7 @@ const allowed = (x, r = role()) => (!x.roles || x.roles.includes(r)) && (!x.when
 const groupsFor = (app, r = role()) => app.groups.filter(g => allowed(g, r)).map(g => ({ ...g, items: g.items.filter(i => allowed(i, r)) })).filter(g => g.items.length);
 STEM.shell = { APPS, groupsFor, allowed };
 // "My school" takes the school's name and colour
-STEM.shell.applySchool = () => { const sc = STEM.state.mySchool; APPS.school.name = sc ? sc.name : 'My school'; APPS.school.color = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#3f51a0'; };
+STEM.shell.applySchool = () => { const sc = STEM.state.mySchool; if (STEM.look) STEM.look.apply(); APPS.school.name = sc ? sc.name : 'My school'; APPS.school.color = sc && /^#[0-9a-f]{6}$/i.test(sc.color || '') ? sc.color : '#3f51a0'; };
 // The products this person can open in the switcher (switched-off products are left out; preview ones show "soon")
 // The phone tab bar: the product itself, two of its main sections, Search and Menu (the same layout in every product)
 const TABS = { home: ['overview', 'notifications', 'settings'], studio: ['labs', 'projects', 'teach', 'mylabs'], tutors: ['requests', 'courses', 'mine', 'places'],
@@ -164,9 +164,9 @@ const pid = a => a.id === 'family' ? 'school' : a.id;
 const myApps = () => appsFor().filter(a => chosen().includes(pid(a)));
 const moreApps = () => appsFor().filter(a => !chosen().includes(pid(a)));
 STEM.shell.appOf = appOf;
-// the Askolar team's administration lives in the switcher, not the top bar
+// the Supademy team's administration lives in the switcher, not the top bar
 const adminApps = () => { const u = STEM.state.user, out = []; if (!u) return out;
-  if (u.role === 'admin') out.push({ id: 'admin', href: '#my/admin', icon: 'shield', name: 'Askolar administration', line: 'Every school, user and product', color: APPS.admin.color });
+  if (u.role === 'admin') out.push({ id: 'admin', href: '#my/admin', icon: 'shield', name: 'Supademy administration', line: 'Every school, user and product', color: APPS.admin.color });
   return out; };
 STEM.shell.myApps = myApps; STEM.shell.moreApps = moreApps; STEM.shell.adminApps = adminApps;
 
@@ -217,7 +217,7 @@ const sideHTML = ctx => {
       const here = !!ctx.section && g.items.some(i => i.key === ctx.section.key && i.href === ctx.section.href), open = here || sideOpen(app.id, g.title, g.title !== 'More' && shown.filter(x => x.title).length <= 2);
       return `<div class="sgrp${open ? ' open' : ''}" data-g="${E(g.title)}"><button type="button" class="sgroup" aria-expanded="${open}">${E(g.title)}${ico('chev', 'schev')}</button><div class="sgitems"${open ? '' : ' hidden'}>${g.items.map(link).join('')}</div></div>`; }).join('')}</nav>
     <div class="sidego"><p class="ptitle">My products</p>${go.map(a => `<a class="sitem" href="#my/${STEM.productPath(a.id)}">${ico(a.icon)}<span>${E(a.name)}</span></a>`).join('')}</div>
-    <div class="sidefoot">${app.id === 'home' ? '' : `<a class="sitem" href="#dashboard">${ico('home')}<span>Home</span></a>`}<a class="sitem" href="#home">${ico('arrow')}<span>Askolar website</span></a></div>`;
+    <div class="sidefoot">${app.id === 'home' ? '' : `<a class="sitem" href="#dashboard">${ico('home')}<span>Home</span></a>`}<a class="sitem" href="#home">${ico('arrow')}<span>Supademy website</span></a></div>`;
 };
 // which categories of the side menu are open (remembered in this browser)
 const SIDEKEY = 'askolarSideOpen';
@@ -235,7 +235,7 @@ const switcherPanel = () => {
   return `<div class="ppanel" role="menu"><p class="ptitle">My products</p><div class="pgrid2">${mine.map(card).join('') || '<p class="note">No products chosen yet.</p>'}</div>
     ${adm.length ? `<p class="ptitle">Administration</p><div class="pgrid2 padm">${adm.map(a => `<a role="menuitem" href="${a.href}" style="--pc:${a.color}" class="${current && current.app.id === a.id ? 'on' : ''}">${ico(a.icon)}<span><b>${E(a.name)}</b><small>${E(a.line)}</small></span></a>`).join('')}</div>` : ''}
     ${more.length ? `<p class="ptitle">More products</p><div class="pmore">${more.map(a => `<a role="menuitem" href="#my/${STEM.productPath(a.id)}" style="--pc:${a.color}">${ico(a.icon)}${E(a.name)}</a>`).join('')}</div>` : ''}
-    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}Home</a><a role="menuitem" href="#home">${ico('arrow')}Askolar website</a></div></div>`;
+    <div class="plinks"><a role="menuitem" href="#dashboard">${ico('home')}Home</a><a role="menuitem" href="#home">${ico('arrow')}Supademy website</a></div></div>`;
 };
 const crumbsHTML = (ctx, title) => {
   const parts = [`<a href="#dashboard">Home</a>`];
@@ -251,14 +251,14 @@ const searchIndex = () => {
   const out = [];
   // the product pages, for everyone
   (STEM.PRODUCTS || []).filter(x => STEM.products.state(x.id) !== 'off').forEach(x => out.push({ t: x.name, s: x.line, h: '#' + x.id, i: x.id }));
-  if (!STEM.state.user) [['Log in', '#login', 'key'], ['Create an account', '#signup', 'user'], ['Check a certificate', '#verify', 'award'], ['Blog', '#blog', 'book'], ['Notices', '#club', 'megaphone'], ['Get the app', '#app', 'arrow']].forEach(([t, h, i]) => out.push({ t, s: 'Askolar', h, i }));
+  if (!STEM.state.user) [['Log in', '#login', 'key'], ['Create an account', '#signup', 'user'], ['Check a certificate', '#verify', 'award'], ['Blog', '#blog', 'book'], ['Notices', '#club', 'megaphone'], ['Get the app', '#app', 'arrow']].forEach(([t, h, i]) => out.push({ t, s: 'Supademy', h, i }));
   if (STEM.state.user) appsFor().concat(role() === 'admin' ? [APPS.admin] : [], allowed(APPS.school) ? [APPS.school] : [], [APPS.home]).forEach(a => groupsFor(a).forEach(g => g.items.filter(i => !i.soon).forEach(i => out.push({ t: i.label, s: a.name, h: i.href, i: i.icon }))));
   STEM.state.subjects.forEach(s => out.push({ t: s.name, s: 'Subject', h: '#' + s.id, i: 'layers' }));
   STEM.state.labs.filter(l => l.published !== false).forEach(l => out.push({ t: l.title, s: 'Lab · ' + ((STEM.state.subjects.find(s => s.id === l.subject_id) || {}).name || ''), h: '#' + l.id, i: 'flask' }));
   (STEM.BOOKS || []).forEach(b => out.push({ t: b.title, s: 'Book · ' + b.subject + (/^\d/.test(b.grade) ? ' · Grade ' + b.grade : ''), h: '#books', i: 'book', b: b.title, ref: b.id }));
   return out;
 };
-const searchHTML = `<div class="gsearch" role="search">${ico('search')}<input type="search" id="gq" placeholder="Search labs, books, tutors and schools" aria-label="Search Askolar" autocomplete="off"><kbd>/</kbd><div class="gres" hidden role="listbox"></div></div>`;
+const searchHTML = `<div class="gsearch" role="search">${ico('search')}<input type="search" id="gq" placeholder="Search labs, books, tutors and schools" aria-label="Search Supademy" autocomplete="off"><kbd>/</kbd><div class="gres" hidden role="listbox"></div></div>`;
 const wireSearch = box => {
   const q = box.querySelector('#gq'), res = box.querySelector('.gres'); let items = [], pos = 0;
   const close = () => { q.value = ''; res.hidden = true; };
@@ -297,7 +297,7 @@ STEM.search = {
   open() {
     if (document.querySelector('.ssheet')) return;
     const from = document.activeElement, back = document.createElement('div'); back.className = 'ssheet';
-    back.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sbar">${ico('search')}<input type="search" placeholder="Search labs, books, tutors and schools" aria-label="Search Askolar" autocomplete="off" enterkeyhint="go"><button type="button" class="sclose">Close</button></div>
+    back.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Search"><div class="sbar">${ico('search')}<input type="search" placeholder="Search labs, books, tutors and schools" aria-label="Search Supademy" autocomplete="off" enterkeyhint="go"><button type="button" class="sclose">Close</button></div>
       <div class="slist" role="listbox"></div></div>`;
     document.body.appendChild(back); document.body.classList.add('searching');
     const q = back.querySelector('input'), list = back.querySelector('.slist'); let items = [], pos = 0;
@@ -362,11 +362,11 @@ STEM.shell.apply = r => {
     b.onclick = e => { e.stopPropagation(); if (innerWidth < 1024) { tools.querySelector('.sidebtn').click(); b.setAttribute('aria-expanded', String(document.body.classList.contains('sideopen'))); return; } const open = pw.querySelector('.ppanel'); if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; } pw.insertAdjacentHTML('beforeend', switcherPanel()); b.setAttribute('aria-expanded', 'true'); pw.querySelectorAll('.ppanel a').forEach(a => a.onclick = () => { pw.querySelector('.ppanel').remove(); }); };
   }
   document.getElementById('crumbs').innerHTML = crumbsHTML(ctx, '');
-  // the Askolar team managing a school sees whose dashboard this is
+  // the Supademy team managing a school sees whose dashboard this is
   let mb = document.getElementById('manageBar'); const sc = STEM.state.mySchool;
   if (ctx.app.id === 'school' && sc && sc.managing) {
     if (!mb) { mb = document.createElement('div'); mb.id = 'manageBar'; mb.className = 'managebar'; document.getElementById('crumbs').after(mb); }
-    mb.innerHTML = `${ico('shield')}<span>You are managing <b>${E(sc.name)}</b> as the Askolar team.</span><a href="#my/admin/schools">Another school</a><button type="button" class="linkbtn mstop">Stop managing</button>`;
+    mb.innerHTML = `${ico('shield')}<span>You are managing <b>${E(sc.name)}</b> as the Supademy team.</span><a href="#my/admin/schools">Another school</a><button type="button" class="linkbtn mstop">Stop managing</button>`;
     mb.querySelector('.mstop').onclick = () => STEM.manageSchool(null); mb.hidden = false;
   } else if (mb) mb.hidden = true;
   setHH();

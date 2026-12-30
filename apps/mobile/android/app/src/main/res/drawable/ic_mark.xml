@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Askolar mark (apps/web/assets/icons/logo.svg) inside the part of an adaptive icon every phone shows. -->
+<!-- The Supademy mark (apps/web/assets/icons/logo.svg) inside the part of an adaptive icon every phone shows. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="1.6" android:scaleY="1.6" android:translateX="21" android:translateY="22">
-        <path android:pathData="M10.8,30.4 L19.1,10.5 a1,1 0 0 1 1.8,0 l8.3,19.9" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-        <path android:pathData="M14.6,23.6 h10.8" android:strokeColor="#FFC533" android:strokeWidth="3.2" android:strokeLineCap="round"/>
-        <path android:pathData="M30.5,5.6c0.4,2.3 1.3,3.2 3.6,3.6c-2.3,0.4 -3.2,1.3 -3.6,3.6c-0.4,-2.3 -1.3,-3.2 -3.6,-3.6c2.3,-0.4 3.2,-1.3 3.6,-3.6z" android:fillColor="#FFC533"/>
+    <group android:scaleX="1.55" android:scaleY="1.55" android:translateX="22" android:translateY="23">
+        <path android:pathData="M27.4 13.4c-1.5-2.4-4.2-3.7-7.5-3.7-4.5 0-7.6 2.1-7.6 5.3 0 7.4 15.7 2.9 15.7 10.2 0 3.2-3.3 5.4-8 5.4-3.7 0-6.8-1.4-8.3-3.9" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+        <path android:pathData="M31.2 5c.4 2.3 1.3 3.2 3.6 3.6-2.3.4-3.2 1.3-3.6 3.6-.4-2.3-1.3-3.2-3.6-3.6 2.3-.4 3.2-1.3 3.6-3.6z" android:fillColor="#FFC533"/>
     </group>
 </vector>

@@ -22,7 +22,7 @@ import 'writing.dart';
 import 'sessions.dart' show clockTime;
 import 'school_office.dart' show TestMarks;
 
-/// Opens a page of the Askolar website in the phone's browser (for example to hand in work).
+/// Opens a page of the Supademy website in the phone's browser (for example to hand in work).
 Future<bool> openWebsite(String path) => launchUrl(Uri.parse('${AppConfig.siteUrl}/$path'), mode: LaunchMode.externalApplication);
 
 String dueText(AppState s, DateTime? due, DateTime now) {

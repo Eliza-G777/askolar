@@ -1,5 +1,5 @@
 """Headless check of the Capacitor shim (apps/capacitor/native/native.js) on the bundled www/ folder.
-No phone, no real server: the app's own address is served locally and the Askolar server and Supabase are faked.
+No phone, no real server: the app's own address is served locally and the Supademy server and Supabase are faked.
 Run: npm run bundle ; python tests/check_native.py   (needs Playwright; PLAYWRIGHT_BROWSERS_PATH if the browsers are elsewhere)"""
 import json, sys, threading, http.server, functools, pathlib
 from playwright.sync_api import sync_playwright
@@ -34,7 +34,7 @@ window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plu
   Keyboard: { addListener: (n, f) => { window.__calls.listeners[n] = f; } } } };"""
 
 def open_page(b, base, native=True, config='ok', cached=False):
-    """config: 'ok' answers /api/config on the Askolar server; 'down' makes it fail."""
+    """config: 'ok' answers /api/config on the Supademy server; 'down' makes it fail."""
     ctx = b.new_context(viewport={'width': 390, 'height': 800})
     seen = []
     if native: ctx.add_init_script(NATIVE)
@@ -43,12 +43,12 @@ def open_page(b, base, native=True, config='ok', cached=False):
         seen.append(route.request.url)
         if config == 'ok': route.fulfill(status=200, content_type='application/json', body=json.dumps(CONFIG), headers={'access-control-allow-origin': '*'})
         else: route.abort()
-    ctx.route('https://askolar.netlify.app/**', server)
+    ctx.route('https://supademy.netlify.app/**', server)
     # the fake project: tables answer with empty lists, everything else (sign-in checks) with an empty object
     ctx.route('https://fake-project.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json',
         body='[]' if '/rest/v1/' in r.request.url else '{}', headers={'access-control-allow-origin': '*'}))
     # anything else on the internet (fonts, the CDN copy of supabase-js) is refused, as on a phone with no signal
-    ctx.route(lambda u: not u.startswith(base) and 'askolar.netlify.app' not in u and 'fake-project' not in u, lambda r: r.abort())
+    ctx.route(lambda u: not u.startswith(base) and 'supademy.netlify.app' not in u and 'fake-project' not in u, lambda r: r.abort())
     page = ctx.new_page(); errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(base + '/index.html'); page.wait_for_function('window.STEM && STEM.store', timeout=15000)
@@ -63,7 +63,7 @@ def main():
 
         ctx, pg, seen, errs = open_page(b, base, config='ok')
         ok(pg.evaluate('STEM.store.mode') == 'live', 'in the app, with the server answering, the site goes live (not demo)')
-        ok(any(u.startswith('https://askolar.netlify.app/api/config') for u in seen), 'the relative /api/config call was sent to the Askolar server')
+        ok(any(u.startswith('https://supademy.netlify.app/api/config') for u in seen), 'the relative /api/config call was sent to the Supademy server')
         ok(not any('127.0.0.1' in u and '/api/' in u for u in seen), 'no /api call stayed on the app\'s own address')
         ok(pg.evaluate('typeof window.supabase === "object" && typeof window.supabase.createClient === "function"'), 'the bundled sign-in library is there with no internet')
         ok(pg.evaluate('document.documentElement.classList.contains("native-app")'), 'the page is marked native-app')
@@ -90,9 +90,9 @@ def main():
         pg.click('#ext'); pg.wait_for_timeout(200)
         ok(pg.evaluate('window.__calls.opened[0]') == 'https://example.org/page' and pg.url.startswith(base), 'a link to another website opens in the browser sheet and the app stays')
         pg.click('#inn'); pg.wait_for_timeout(200)
-        ok(len(pg.evaluate('window.__calls.opened')) == 1, 'a link inside Askolar does not open the browser sheet')
-        pg.evaluate("navigator.share({title: 'T', text: 'x', url: 'https://askolar.netlify.app/#a'})"); pg.wait_for_timeout(100)
-        ok(pg.evaluate('window.__calls.shared[0].url') == 'https://askolar.netlify.app/#a', 'Share opens the phone\'s share sheet')
+        ok(len(pg.evaluate('window.__calls.opened')) == 1, 'a link inside Supademy does not open the browser sheet')
+        pg.evaluate("navigator.share({title: 'T', text: 'x', url: 'https://supademy.netlify.app/#a'})"); pg.wait_for_timeout(100)
+        ok(pg.evaluate('window.__calls.shared[0].url') == 'https://supademy.netlify.app/#a', 'Share opens the phone\'s share sheet')
         ok(pg.evaluate('navigator.canShare({files: [1]}) === false && navigator.canShare({url: "x"}) === true'), 'files are not offered to the share sheet, links and text are')
         pg.evaluate("location.hash = '#/guide'"); pg.wait_for_timeout(150)
         ok(pg.evaluate('document.querySelector("main").classList.contains("route-in")'), 'a page change slides in')

@@ -9,7 +9,7 @@ class LabFrame {
   LabFrame(void Function(String message) told) {
     _c
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel('AskolarLab', onMessageReceived: (m) => told(m.message))
+      ..addJavaScriptChannel('SupademyLab', onMessageReceived: (m) => told(m.message))
       // The page is inside the app. Anything else it could open is a link, and links are opened by the app.
       ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) => r.url.startsWith(labHome) || r.url.startsWith('about:') || r.url.startsWith('data:') ? NavigationDecision.navigate : NavigationDecision.prevent));
   }

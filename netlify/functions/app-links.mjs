@@ -1,4 +1,4 @@
-// The two files Apple and Google read before they let a web link open the Askolar app. They answer 404 until the owner sets the signing
+// The two files Apple and Google read before they let a web link open the Supademy app. They answer 404 until the owner sets the signing
 // details in Netlify (ANDROID_CERT_SHA256, APPLE_TEAM_ID; see docs/app-links.md), because a made-up value would look real and not be.
 import { appleLinks, assetLinks } from '../lib/phone-app.mjs';
 

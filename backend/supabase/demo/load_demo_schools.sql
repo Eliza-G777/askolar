@@ -1,5 +1,5 @@
 -- =====================================================================
--- Askolar demo schools: LOADS DEMO DATA INTO THE DATABASE YOU RUN IT ON. Made by tools/build_pilot.py; do not edit.
+-- Supademy demo schools: LOADS DEMO DATA INTO THE DATABASE YOU RUN IT ON. Made by tools/build_pilot.py; do not edit.
 --
 --  • Nothing runs this file by itself: it is not a migration. Read backend/supabase/demo/README.md first.
 --  • It needs the migrations 20261220120000_askolar_pilot.sql and 20261221120000_askolar_community.sql.
@@ -23,7 +23,7 @@ insert into pilot_in values ($pilot$[
   "region": "Amhara",
   "color": "#1d4ed8",
   "accent": "#f59e0b",
-  "tagline": "A demo school: see how Askolar works for a secondary school",
+  "tagline": "A demo school: see how Supademy works for a secondary school",
   "about": "This is a demo school. Its people and results are invented, so you can look around freely.\n\nTana Demo Secondary School shows a school with grades 9 to 12 that teaches science and mathematics with lectures, labs and weekly problem sets.",
   "terms": [
    {
@@ -461,7 +461,7 @@ insert into pilot_in values ($pilot$[
      "11A"
     ],
     "meets": "Mon and Wed, 10:00–10:45 · Physics lab",
-    "description": "How things move and why. You describe motion with numbers and graphs, explain it with Newton's laws, then solve the same problems again with energy. Each week has two lectures, and most weeks use an Askolar lab.",
+    "description": "How things move and why. You describe motion with numbers and graphs, explain it with Newton's laws, then solve the same problems again with energy. Each week has two lectures, and most weeks use a Supademy lab.",
     "syllabus": {
      "objectives": "- Describe motion with displacement, velocity and acceleration\n- Read and draw velocity–time graphs\n- Use Newton's three laws to predict what an object will do\n- Solve problems with work, kinetic energy and potential energy\n- Plan a fair experiment, record results and explain the uncertainty",
      "grading": "- Weekly problem sets: 20%\n- Two lab reports: 20%\n- Mid-term exam: 25%\n- Final exam: 35%",
@@ -1230,7 +1230,7 @@ begin
       continue when who is null;
       update profiles set full_name = x->>'name', grade = coalesce(x->>'grade', ''), role = x->>'role', school_id = case when x->>'role' = 'parent' then null else sid end, independent = false, is_demo = true
        where id = who and role <> 'admin';
-      if not found then raise exception 'The demo account % has no profile, or is an Askolar admin. Nothing was changed.', x->>'username'; end if;
+      if not found then raise exception 'The demo account % has no profile, or is a Supademy admin. Nothing was changed.', x->>'username'; end if;
       people := people || jsonb_build_object(x->>'key', who);
       if coalesce((x->>'admin')::boolean, false) then
         insert into memberships (user_id, school_id, role, source, status) values (who, sid, 'school_admin', 'manual', 'active')
@@ -1336,7 +1336,7 @@ begin
 
     -- competitions: for the demo school only (visibility 'school'), so nobody outside it sees them. Rounds follow each other, in the order of the file.
     -- The competition guards check dates against what is already saved, so they are stepped over here: build_pilot.py has checked the same rules.
-    perform set_config('askolar.compete', '1', true);
+    perform set_config('supademy.compete', '1', true);
     for c in select jsonb_array_elements(sc->'competitions') loop
       insert into competitions (id, title, subject, kind, summary, details, prize, color, starts_at, ends_at, minutes, visibility, school_id, for_schools, status, created_by, team_max, previous_id)
       values ((c->>'id')::uuid, c->>'title', c->>'subject', c->>'kind', c->>'summary', c->>'details', coalesce(c->>'prize', ''), c->>'color',
@@ -1363,7 +1363,7 @@ begin
       on conflict (competition_id, user_id) do update set team_id = excluded.team_id, answers = excluded.answers, link = excluded.link, note = excluded.note, score = excluded.score,
         max_score = excluded.max_score, status = excluded.status, feedback = excluded.feedback, started_at = excluded.started_at, submitted_at = excluded.submitted_at;
     end loop;
-    perform set_config('askolar.compete', '', true);
+    perform set_config('supademy.compete', '', true);
   end loop;
 end $$;
 

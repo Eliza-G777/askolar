@@ -102,7 +102,7 @@ async def main():
         # download my data: a student
         await login('abebe', 'student123')
         name, text, doc = await download()
-        ok(name.startswith('askolar-my-data-') and name.endswith('.json'), 'a JSON file is downloaded: ' + name)
+        ok(name.startswith('supademy-my-data-') and name.endswith('.json'), 'a JSON file is downloaded: ' + name)
         ok(doc['profile']['username'] == 'abebe' and doc['attendance'] and doc['exam_results'] and doc['school_and_classes']['classes'][0]['class'] == 'Grade 10 Science', 'with their own profile, classes, attendance and results')
         ok(not any(x in text for x in ('Hana', 'hana', 'Dawit', 'dawit', 'Meron', 'student123', 'password', 'Demo Teacher')), 'and nobody else\'s name, words or any password')
         for lang, label in (('am', 'መረጃዬን አውርድ'), ('om', 'Odeeffannoo koo buufadhu')):
@@ -111,7 +111,7 @@ async def main():
         await pg.evaluate("STEM.i18n.set('en')"); await pg.wait_for_timeout(500)
         ok(await narrow(), 'no sideways scrolling on a small phone (settings)')
         await go('#privacy')
-        ok('Download what Askolar keeps about you' in await pg.inner_text('#dyn'), 'the privacy page says so')
+        ok('Download what Supademy keeps about you' in await pg.inner_text('#dyn'), 'the privacy page says so')
 
         # a parent: their own data and the link to the child, not the child's records
         await pg.evaluate("""() => { const sp = STEM.store._space, d = sp.db(), liya = d.users.find(x => x.username === 'demo.liya');

@@ -1,7 +1,7 @@
 // Error reporting for Netlify functions and the browser (phase "hardening"). OFF unless the Netlify setting ERROR_REPORTING is "on".
 // What is kept: the name of the function or page area, the kind of error, and a short message with everything personal cut out.
 // What is never kept: names, emails, phone numbers, ids, tokens, keys, addresses of pages with their query, request bodies, IP addresses.
-// Reports are written to the Netlify function log (Netlify -> Logs -> Functions); nothing is stored by Askolar and nothing is sent elsewhere.
+// Reports are written to the Netlify function log (Netlify -> Logs -> Functions); nothing is stored by Supademy and nothing is sent elsewhere.
 export const reportingOn = () => String(process.env.ERROR_REPORTING || '').trim().toLowerCase() === 'on';
 
 export const scrub = (v, max = 200) => String(v == null ? '' : v)

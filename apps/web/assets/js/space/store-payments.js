@@ -69,7 +69,7 @@ const demo = s => {
     myTutorCourses: async () => (await base.myTutorCourses()).map(c => ({ ...withPrice(c), to_confirm: T().payments.filter(p => p.course_id === c.id && p.status === 'pending' && p.provider === 'manual' && p.claimed_at).length })),
     myCoursePlaces: async () => (await base.myCoursePlaces()).map(c => ({ ...withPrice(c), fee_met: feeMet(c.id, c.user_id) })),
     async tutorCoursePeople(id) { const l = await base.tutorCoursePeople(id); return l.map(p => ({ ...p, fee_met: feeMet(id, p.user_id), pending_payment: (T().payments.find(x => x.course_id === id && x.user_id === p.user_id && x.status === 'pending') || {}).id || null })); },
-    setCoursePrice: (id, amountMinor, howToPay = '') => run(d => { const c = course(id); if (!mine(c)) throw new Error('Course not found'); if (!isOpen(c)) throw new Error('You can set a fee once the Askolar team lists your tutor profile');
+    setCoursePrice: (id, amountMinor, howToPay = '') => run(d => { const c = course(id); if (!mine(c)) throw new Error('Course not found'); if (!isOpen(c)) throw new Error('You can set a fee once the Supademy team lists your tutor profile');
       if (!amountMinor) { d.course_prices = d.course_prices.filter(p => p.course_id !== id); audit('tutor.course.price', id, { free: true }); return; }
       if (amountMinor < 100 || amountMinor > 100000000) throw new Error('A fee is between 1 and 1,000,000 birr');
       const p = price(id), first = !p; if (p) Object.assign(p, { amount_minor: amountMinor, how_to_pay: String(howToPay || '').trim().slice(0, 500), updated_at: nowISO() });
@@ -113,7 +113,7 @@ const demo = s => {
       return { fee: price(id) ? { amount_minor: price(id).amount_minor, how_to_pay: price(id).how_to_pay } : null, received_minor: all.filter(p => p.status === 'paid').reduce((n, p) => n + p.amount_minor, 0), paid: all.filter(p => p.status === 'paid' && p.provider !== 'waived').length,
         rows: all.map(p => ({ id: p.id, student: nameOf(U(p.user_id)), user_id: p.user_id, amount_minor: p.amount_minor, provider: p.provider, status: p.status, claimed_at: p.claimed_at || null, paid_at: p.paid_at || null, created_at: p.created_at, note: p.note || '' })) }; }),
     paymentProviders: () => Promise.resolve(providers()),
-    setPaymentsSetting: chapa => run(d => { if (need().role !== 'admin') throw new Error('Only the Askolar team can change this'); d.payments_chapa = !!chapa; audit('payments.setting', 'payments', { chapa: !!chapa }); }),
+    setPaymentsSetting: chapa => run(d => { if (need().role !== 'admin') throw new Error('Only the Supademy team can change this'); d.payments_chapa = !!chapa; audit('payments.setting', 'payments', { chapa: !!chapa }); }),
     // Demo only: stands in for the payment provider telling the server a payment went through. No money moves.
     demoProviderPaid: id => run(() => { const p = pay(id); if (!p || p.provider !== 'chapa' || p.payer_id !== need().id) throw new Error('Payment not found');
       if (p.status === 'paid') return; p.status = 'pending'; paid(p, 'chapa'); T().payments.filter(x => sameThing(p, x) && x.status === 'pending' && x.id !== p.id).forEach(x => { x.status = 'cancelled'; }); }),

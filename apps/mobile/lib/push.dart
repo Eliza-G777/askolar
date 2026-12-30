@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Alerts on the phone: a message on the lock screen when something new arrives, even when Askolar is closed.
+/// Alerts on the phone: a message on the lock screen when something new arrives, even when Supademy is closed.
 ///
 /// The database decides who gets one and in which language (migration 20270101120000, backend/supabase/functions/send-push). The app has one
 /// job: tell the server this phone's address while the person who asked for alerts is signed in here, and take it back when they sign out.

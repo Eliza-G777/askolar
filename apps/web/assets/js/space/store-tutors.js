@@ -24,8 +24,8 @@ const profileOk = f => {
   return f;
 };
 const DEFAULT_RULES = STEM.TUTOR_RULES_DEFAULT = { version: 1, starter: true,
-  tutor_agreement: '1. I am the person in this profile, and I show my Fayda ID to the Askolar team.\n2. I meet a child in person only when a parent has asked for the session, and a parent or another adult is at home or we meet in a public place.\n3. I never ask a student for their home address, photos or private phone number. Parents arrange in-person details.\n4. My messages are about learning. I am polite, patient and on time.\n5. I tell the Askolar team at once about anything that worries me.\n6. I understand that the Askolar team can read messages to keep children safe, and can pause my profile.',
-  family_rules: '1. Students can ask for online sessions. In-person sessions are asked for by a parent.\n2. Write only your area (town or sub-city) here, never your home address. Agree on in-person details with the tutor by phone.\n3. For a session with a child, a parent or another adult is at home, or you meet in a public place.\n4. Tell the Askolar team at once about anything that worries you (use Report).\n5. The Askolar team can read messages to keep children safe.' };
+  tutor_agreement: '1. I am the person in this profile, and I show my Fayda ID to the Supademy team.\n2. I meet a child in person only when a parent has asked for the session, and a parent or another adult is at home or we meet in a public place.\n3. I never ask a student for their home address, photos or private phone number. Parents arrange in-person details.\n4. My messages are about learning. I am polite, patient and on time.\n5. I tell the Supademy team at once about anything that worries me.\n6. I understand that the Supademy team can read messages to keep children safe, and can pause my profile.',
+  family_rules: '1. Students can ask for online sessions. In-person sessions are asked for by a parent.\n2. Write only your area (town or sub-city) here, never your home address. Agree on in-person details with the tutor by phone.\n3. For a session with a child, a parent or another adult is at home, or you meet in a public place.\n4. Tell the Supademy team at once about anything that worries you (use Report).\n5. The Supademy team can read messages to keep children safe.' };
 
 /* ---------- LIVE ---------- */
 const noTube = e => /channel_url|'videos'|tutor_profiles\.videos|"videos"/.test(String(e && e.message));
@@ -45,7 +45,7 @@ const live = s => {
     async myTutorProfile() { const u = me(); if (!u) return null; const rows = await q(sb().from('tutor_profiles').select('*').eq('user_id', u.id)); return rows[0] || null; },
     async saveTutorProfile(f) { const u = me(); f = profileOk(pick(f)); const has = await this.myTutorProfile();
       const put = f => has ? q(sb().from('tutor_profiles').update(f).eq('user_id', u.id)) : q(sb().from('tutor_profiles').insert({ ...f, user_id: u.id }));
-      try { await put(f); } catch (e) { if (!noTube(e)) throw e; const { channel_url, videos, ...rest } = f; await put(rest); if (channel_url || (videos || []).length) throw new Error('Saved, but YouTube on your page opens after the next Askolar update'); } },
+      try { await put(f); } catch (e) { if (!noTube(e)) throw e; const { channel_url, videos, ...rest } = f; await put(rest); if (channel_url || (videos || []).length) throw new Error('Saved, but YouTube on your page opens after the next Supademy update'); } },
     async acceptTutorAgreement() { return rpc('accept_tutor_agreement'); },
     async submitTutorProfile() { await rpc('submit_tutor_profile'); },
     async withdrawTutorProfile() { await q(sb().from('tutor_profiles').update({ status: 'draft' }).eq('user_id', me().id)); },
@@ -96,7 +96,7 @@ const demo = s => {
     if (!d.tutor_seeded) { d.tutor_seeded = true; const add = (username, full_name, p) => { if (d.users.some(u => u.username === username)) return; const id = uid(); d.users.push({ id, username, password: 'tutor123', full_name, role: 'tutor', independent: true, school_id: null, grade: '', created_at: nowISO() });
         d.tutor_profiles.push({ user_id: id, photo: '', languages: ['Amharic', 'English'], availability: {}, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), ...p }); };
       add('mekdes', 'Mekdes Alemu', { hour_rate: 250, headline: 'Maths and physics for grades 9 to 12', bio: 'I studied physics at Bahir Dar University and have helped students prepare for the national exam for five years. I explain step by step and give short practice after each session.', subjects: ['math', 'physics'], grades: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'], online: true, in_person: true, areas: 'Bahir Dar', rate_note: 'Agreed with each family', availability: { sat: ['morning', 'afternoon'], sun: ['afternoon'], wed: ['evening'] } });
-      add('dawit.t', 'Dawit Tesfaye', { hour_rate: 200, headline: 'Chemistry and biology, online', bio: 'Chemistry teacher for eight years. I like using Askolar labs in sessions so students can see the reactions, not just read about them.', subjects: ['chemistry', 'biology'], grades: ['Grade 11', 'Grade 12'], online: true, in_person: false, areas: '', color: '#4f46e5', availability: { mon: ['evening'], thu: ['evening'] } }); }
+      add('dawit.t', 'Dawit Tesfaye', { hour_rate: 200, headline: 'Chemistry and biology, online', bio: 'Chemistry teacher for eight years. I like using Supademy labs in sessions so students can see the reactions, not just read about them.', subjects: ['chemistry', 'biology'], grades: ['Grade 11', 'Grade 12'], online: true, in_person: false, areas: '', color: '#4f46e5', availability: { mon: ['evening'], thu: ['evening'] } }); }
     return d; };
   try { T(); save(); } catch (e) {}   // the example tutors exist from the start, so their demo logins work
   const U = id => db().users.find(u => u.id === id) || {};
@@ -152,7 +152,7 @@ const demo = s => {
     requestTutor: d => run(() => { const u = need(); if (!['student', 'parent'].includes(u.role)) throw new Error('Only students and parents can ask a tutor for sessions'); if (!d.agree) throw new Error('Read and accept the safety rules first');
       const t = T().tutor_profiles.find(x => x.user_id === d.tutor_id); if (!t || !listed(t)) throw new Error('This tutor is not available');
       if (!['online', 'in_person'].includes(d.mode)) throw new Error('Choose online or in person');
-      if (d.mode === 'in_person' && u.role !== 'parent') throw new Error('In-person sessions are asked for by a parent. Ask a parent to make an Askolar account, or choose online.');
+      if (d.mode === 'in_person' && u.role !== 'parent') throw new Error('In-person sessions are asked for by a parent. Ask a parent to make a Supademy account, or choose online.');
       if ((d.mode === 'online' && !t.online) || (d.mode === 'in_person' && !t.in_person)) throw new Error('This tutor does not teach that way');
       if (String(d.subject || '').trim().length < 2) throw new Error('Choose a subject');
       const R = T().tutor_requests; if (R.some(r => r.tutor_id === d.tutor_id && r.requester_id === u.id && ['waiting_parent', 'requested', 'accepted'].includes(r.status))) throw new Error('You already have an open request with this tutor');
@@ -242,7 +242,7 @@ const demo = s => {
       const next = { ...t, ...Object.fromEntries(['status', 'id_checked', 'reference_checked', 'review_note', 'listed'].filter(k => f[k] !== undefined).map(k => [k, f[k]])) };
       if (next.status === 'approved' && t.status !== 'approved' && !(next.id_checked && next.reference_checked)) throw new Error('Check the tutor\'s ID and a reference before approving');
       const changed = next.status !== t.status; Object.assign(t, next, { reviewed_at: nowISO(), reviewed_by: me().id, updated_at: nowISO() });
-      if (changed && ['approved', 'rejected', 'suspended'].includes(t.status)) { notify(userId, 'tutor.' + t.status, { approved: 'Your tutor profile is listed', rejected: 'Your tutor profile needs changes', suspended: 'Your tutor profile is paused' }[t.status], t.review_note || (t.status === 'approved' ? 'Families can now find you and ask for sessions.' : 'Open My tutoring to see what the Askolar team wrote.'), '#my/tutors');
+      if (changed && ['approved', 'rejected', 'suspended'].includes(t.status)) { notify(userId, 'tutor.' + t.status, { approved: 'Your tutor profile is listed', rejected: 'Your tutor profile needs changes', suspended: 'Your tutor profile is paused' }[t.status], t.review_note || (t.status === 'approved' ? 'Families can now find you and ask for sessions.' : 'Open My tutoring to see what the Supademy team wrote.'), '#my/tutors');
         if (STEM.demoAudit) STEM.demoAudit('tutor.' + t.status, 'tutor', userId, { username: U(userId).username }, null); } })
   };
 };

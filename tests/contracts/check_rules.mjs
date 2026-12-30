@@ -98,7 +98,7 @@ for (const [name, dir, ext, allowed] of [['website', 'apps/web/assets/js', /\.js
 /* ---------- addresses no school may take ---------- */
 const listed = /STEM\.reservedSchoolNames = \(([^)]*)\)\.split\(' '\)/.exec(read('apps/web/assets/js/space/store-space.js'));
 const words = listed ? [...listed[1].matchAll(/'([^']*)'/g)].map(m => m[1]).join('').trim().split(/\s+/) : [];
-ok(JSON.stringify(words) === JSON.stringify(RULES.reservedSchoolNames.names), 'website: the same addresses are kept for Askolar');
+ok(JSON.stringify(words) === JSON.stringify(RULES.reservedSchoolNames.names), 'website: the same addresses are kept for Supademy');
 
 if (bad) { console.log(`\n${bad} rule(s) differ from packages/contracts/rules.json`); process.exit(1); }
 console.log('\nall copies match packages/contracts/rules.json');

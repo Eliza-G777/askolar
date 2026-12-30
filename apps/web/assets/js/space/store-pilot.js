@@ -90,7 +90,7 @@ const seed = (s, again) => {
         status: e.status, feedback: e.feedback || '', _started: e.status !== 'joined', started_at: e.day == null ? at(c.from, 0) : at(e.day, e.hour - 1), submitted_at: e.status === 'joined' ? null : at(e.day, e.hour) }));
     });
   });
-  // Only in this browser: an Askolar-team account and a checked tutor. Neither is ever sent to a live database (see tools/pilot/pilot.json, "demo_only").
+  // Only in this browser: a Supademy-team account and a checked tutor. Neither is ever sent to a live database (see tools/pilot/pilot.json, "demo_only").
   (((STEM.PILOT_ONLY || {}).people) || []).forEach(p => { put('users', { id: p.id, username: p.username, password: PASS, full_name: p.name, role: p.role, grade: '', school_id: null, independent: p.role === 'tutor', is_demo: true, created_at: nowISO() });
     if (p.tutor) { list('tutor_profiles'); put('tutor_profiles', { user_id: p.id, ...p.tutor, photo: '', languages: ['Amharic', 'English'], availability: { sat: ['morning'] }, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), hour_rate: 0 });
       const parents = (STEM.PILOT || []).flatMap(x => x.people).filter(x => x.role === 'parent'), parent = parents[0];

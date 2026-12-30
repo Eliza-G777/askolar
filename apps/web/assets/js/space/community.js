@@ -138,7 +138,7 @@ P.community.clubs = async function render(el) {
   const ours = list.filter(c => c.role || (sc && c.school_id === sc.id)), rest = list.filter(c => !ours.includes(c));
   const card = c => `<article class="subcard cclub" style="--c:#0891b2"><span class="subtop">${ico('users')}<b><a href="#community/${E(c.slug)}">${E(c.name)}</a></b>${c.name_am ? `<small lang="am">${E(c.name_am)}</small>` : ''}</span><p>${E(c.description)}</p><span class="subfoot"><span>${plural(c.members, 'member', 'members')}</span><span class="clubjoin">${joinBtn(c)}</span></span></article>`;
   el.innerHTML = head + (isFam() ? '<p class="note">Clubs are for students and teachers. You can read what each club shares with everyone.</p>' : '') +
-    (ours.length ? `<h3 class="csec">${sc ? E(sc.name) : 'Your clubs'}</h3><div class="subgrid">${ours.map(card).join('')}</div>` : sc ? D.empty('Your school has no clubs on Askolar yet.') : '') +
+    (ours.length ? `<h3 class="csec">${sc ? E(sc.name) : 'Your clubs'}</h3><div class="subgrid">${ours.map(card).join('')}</div>` : sc ? D.empty('Your school has no clubs on Supademy yet.') : '') +
     (rest.length ? `<h3 class="csec">Clubs at other schools and open groups</h3><div class="subgrid">${rest.map(card).join('')}</div>` : '');
   wireJoin(el, () => render(el));
   const a = el.querySelector('.cadd'); if (a) a.onclick = () => editClub({ school_id: sc ? sc.id : null }, slug => { location.hash = 'community/' + slug; });
@@ -151,7 +151,7 @@ STEM.pages.push({
   name: 'community-page', match: r => { const m = /^community\/([a-z0-9-]+)(?:\/([0-9a-f-]{36}))?$/i.exec(r); return m ? { slug: m[1], post: m[2] || null } : null; },
   async render(el, { slug, post }) {
     const c0 = await safe(() => store().getCommunity(slug), null);
-    if (!c0) { el.innerHTML = gone('Not found', 'That club or group is not on Askolar.'); return; }
+    if (!c0) { el.innerHTML = gone('Not found', 'That club or group is not on Supademy.'); return; }
     const c = { members: 0, access: 0, join_rule: 'ask', ...c0, ...((await safe(() => store().clubStatus([c0.id]), []))[0] || {}) }, again = () => this.render(el, { slug, post });
     const sc = c.school_id ? (await safe(() => store().listSchools(), [])).find(x => x.id === c.school_id) : null;
     const [posts, pub, people] = await Promise.all([c.access ? safe(() => store().clubFeed({ community: c.id, post, limit: 100 }), []) : [], c.access || post ? [] : safe(() => store().publicClubPosts(c.id), []), c.access === 3 && !post ? safe(() => store().clubPeople(c.id), []) : []]);

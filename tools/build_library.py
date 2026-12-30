@@ -2,7 +2,7 @@
 1. assets/js/space/library-data.js: the list the browser demo and the offline fallback use.
 2. backend/supabase/migrations/20261231120000_askolar_library_books.sql: the table, its rules and the same rows (rerunnable).
     python3 tools/build_library.py     (then python3 tools/build.py and python3 tools/build_sql.py)
-Askolar links to official sources; it does not host the books. Every link must start with https://."""
+Supademy links to official sources; it does not host the books. Every link must start with https://."""
 import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 src = json.loads((ROOT / 'tools' / 'library' / 'books.json').read_text(encoding='utf-8'))['books']
@@ -14,14 +14,14 @@ for b in src:
         sys.exit('Bad book: ' + b['id'])
 rows = [dict(b, position=i + 1) for i, b in enumerate(src)]
 (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'space' / 'library-data.js').write_text(
-    '/* Made by tools/build_library.py from tools/library/books.json: do not edit by hand. Links to official sources; Askolar does not host the books. */\nSTEM.BOOKS = '
+    '/* Made by tools/build_library.py from tools/library/books.json: do not edit by hand. Links to official sources; Supademy does not host the books. */\nSTEM.BOOKS = '
     + json.dumps(rows, ensure_ascii=False, indent=1) + ';\n', encoding='utf-8', newline='\n')
 q = lambda s: "'" + str(s).replace("'", "''") + "'"
 vals = ',\n'.join('  (' + ', '.join([q(r['id']), q(r['country']), q(r['kind']), q(r['subject']), q(r['grade']), q(r['title']), q(r['lang']), q(r['source']), q(r['url']), q(r['how']),
                                     q(r['checked']) + '::date' if r['checked'] else 'null', q(r.get('note', '')), str(r['position'])]) + ')' for r in rows)
-sql = f"""-- Askolar 3.2: the book library (links to official textbooks, national exam information and free guides).
+sql = f"""-- Supademy 3.2: the book library (links to official textbooks, national exam information and free guides).
 -- Made by tools/build_library.py from tools/library/books.json. Rerunnable: it keeps everything else and refreshes these rows.
--- Askolar does not host the books: every row is a link to the publisher or the Ministry.
+-- Supademy does not host the books: every row is a link to the publisher or the Ministry.
 create table if not exists public.library_books (
   id        text primary key check (id ~ '^[a-z0-9-]+$'),
   country   text not null check (country ~ '^[A-Z]{{2,3}}$'),
@@ -51,7 +51,7 @@ do $$ begin
 end $$;
 revoke all on public.library_books from anon, authenticated;
 grant select on public.library_books to anon, authenticated;
-grant insert, update, delete on public.library_books to authenticated;   -- the policy above lets only an Askolar admin through
+grant insert, update, delete on public.library_books to authenticated;   -- the policy above lets only a Supademy admin through
 insert into public.library_books (id, country, kind, subject, grade, title, lang, source, url, how, checked, note, position) values
 {vals}
 on conflict (id) do update set country = excluded.country, kind = excluded.kind, subject = excluded.subject, grade = excluded.grade, title = excluded.title,

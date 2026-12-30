@@ -69,7 +69,7 @@ write('page.html', f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Askolar lab</title>
+<title>Supademy lab</title>
 <!--LAB-->
 <script>/* light or dark as the app is: the site's own scripts read the choice from here (lang/theme code in i18n.js) */
 try {{ localStorage.setItem('dscTheme', LAB.theme); }} catch (e) {{}}</script>

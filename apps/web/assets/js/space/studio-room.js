@@ -1,4 +1,4 @@
-/* Askolar inside the live room (Askolar 3.2, stage 3): "Show to class", the shared whiteboard, and low-bandwidth mode.
+/* Supademy inside the live room (Supademy 3.2, stage 3): "Show to class", the shared whiteboard, and low-bandwidth mode.
    STEM.studioRoom.mount(box, { lid, host, slides, title }) is drawn by classroom-ui.js under the video while a class is live.
    One private channel per class ("class:<lecture id>"): only people who may be in that class can join it and only the teacher sends (database rules).
    The teacher's page repeats the whole state every few seconds, so a student who comes late catches up. Students only read.

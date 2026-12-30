@@ -90,7 +90,7 @@ class SessionCard extends StatelessWidget {
     var buttons = <Widget>[];
     if (x.toReturn) {
       note = line(x.asTutor ? 'seReturnTutor' : 'seReturnFamily', _clay);
-      // money paid online is returned by the Askolar team, not by the tutor
+      // money paid online is returned by the Supademy team, not by the tutor
       if (x.asTutor && x.payProvider == 'manual' && onMoney != null) buttons = [button('gaveback', 'seGaveBack')];
     } else if (x.paid) {
       note = SmallChip(s.t('sePaid'), color: _green);

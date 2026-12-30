@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from site_words import words
 
 CORE = ['core.js', 'config.js', 'i18n.js', 'skins.js', 'sound.js', 'sims/index.js', 'ui.js', 'pages/tutor.js']   # tutor.js: how an AI answer is laid out
-READER = ['space/reader-core.js', 'space/reader-look.js', 'space/reader.js']
+READER = ['space/reader-core.js', 'space/reader-look.js', 'space/pick-help.js', 'space/reader.js']
 LANGS = {'am': 'lang/am.js', 'om': 'lang/om.js'}
 LETTERS = [('Inter', '400 700', 'inter-latin', ''), ('Literata', '600 700', 'literata-latin', ''), ('Noto Sans Ethiopic', '400 700', 'noto-ethiopic', 'unicode-range:U+1200-139F,U+2D80-2DDF,U+AB00-AB2F;')]
 PDFJS = next((WEB / 'assets' / 'vendor').glob('pdfjs-*'))
@@ -54,7 +54,7 @@ write('page.html', f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Askolar book reader</title>
+<title>Supademy book reader</title>
 <!--READ-->
 {tag(read(APP / 'reader' / 'before.js'))}
 <style>

@@ -24,7 +24,7 @@ class ClassPost {
       due: DateTime.tryParse('${r['due_date'] ?? ''}'), at: DateTime.tryParse('${r['created_at'] ?? ''}'));
   bool get isWork => kind != 'announcement';
 
-  /// Where it opens: a page of Askolar, a secure web address, or nothing.
+  /// Where it opens: a page of Supademy, a secure web address, or nothing.
   String get opens => switch (kind) {
         'course' when ref.isNotEmpty => '#course-$ref',
         'exam' when ref.isNotEmpty => '#exam-$ref',

@@ -1,4 +1,4 @@
-# Staging: a practice copy of Askolar
+# Staging: a practice copy of Supademy
 
 Staging is a second Supabase project and a second address for the site, with **test people only**. Try every database
 change there before the live one. Commands are for PowerShell, run from the project folder; you need the tools listed in
@@ -23,7 +23,7 @@ python tools/ops/staging.py --project <staging reference>           # does it
    `staging` (SETUP.md, step 3), then make the branch and send it: `git push origin main:staging`. Branch deploys cost no
    Netlify credits.
 5. Authentication: the same settings as live (SETUP.md, step 2).
-6. Open `https://staging--askolar.netlify.app/#setup`, create the admin and a few test accounts. For demo schools see
+6. Open `https://staging--supademy.netlify.app/#setup`, create the admin and a few test accounts. For demo schools see
    `backend/supabase/demo/README.md`.
 
 ## Keep it up to date

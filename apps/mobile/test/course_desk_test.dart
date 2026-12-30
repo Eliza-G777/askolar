@@ -164,7 +164,7 @@ void main() {
     await open(t, d, id: 'e');
     await tapKey(t, 'ce-about');
     expect(find.byKey(const Key('ca-open')), findsNothing);
-    expect(find.textContaining('once the Askolar team lists your profile'), findsOneWidget);
+    expect(find.textContaining('once the Supademy team lists your profile'), findsOneWidget);
   });
 
   testWidgets('a lab, a link and a video are put in a lesson, and nothing else of it changes', (t) async {

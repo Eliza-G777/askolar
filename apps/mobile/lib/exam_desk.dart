@@ -293,5 +293,5 @@ class DemoExamDesk implements ExamDesk {
 
 ExamDesk examDesk() => AppConfig.live ? LiveExamDesk() : DemoExamDesk.shared;
 
-/// Who writes exams in the app. The Askolar team works on every school's exams at once, on the website.
+/// Who writes exams in the app. The Supademy team works on every school's exams at once, on the website.
 bool writesExams(Profile? u) => const {'teacher', 'educator'}.contains(u?.role);

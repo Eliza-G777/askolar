@@ -1,4 +1,4 @@
-/* Askolar 2.0c: one activity, many steps.
+/* Supademy 2.0c: one activity, many steps.
    A teacher turns an assignment into steps: Read (a short lesson), Lab, Python and Quiz. The student goes through them
    in one flow, with a progress line, and hands in once. The database marks the quiz (students never see the answers)
    and checks lab visits itself; the teacher confirms the mark with one click.

@@ -1,18 +1,18 @@
 /* Starts the site: menus, router, home page, notices, forms and the animation loop. Loaded last. */
-// askolar.com/<school> is a school's address: show its site (#s/<school>)
+// supademy.com/<school> is a school's address: show its site (#s/<school>)
 (() => { const m = /^\/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])\/?$/.exec(location.pathname);
   if (m && m[1] !== 'index' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
 STEM.configSource = await STEM.resolveConfig();
 // <school>.<your domain> is a school's address too (off until a domain is set)
-(() => { const slug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
-  if (slug && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '#s/' + slug); } catch (e) {} })();
+const siteSlug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
+if (siteSlug) { const front = () => { if (/^#?(home)?$/.test(location.hash)) try { history.replaceState(null, '', '#s/' + siteSlug); } catch (e) {} }; front(); window.addEventListener('hashchange', front, true); }
 // The built site leaves the sample data out of what a live visitor downloads. The demo, and a visit with no server, fetch it now.
 if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey)) {
   try { await STEM.loadScript(window.STEM_DEMO).catch(() => STEM.loadScript(window.STEM_DEMO)); }
   catch (e) {
-    document.body.insertAdjacentHTML('afterbegin', '<div role="alert" style="padding:14px;text-align:center">Askolar could not load fully. Check your internet, then <a href="" onclick="location.reload();return false">try again</a>.</div>');
+    document.body.insertAdjacentHTML('afterbegin', '<div role="alert" style="padding:14px;text-align:center">Supademy could not load fully. Check your internet, then <a href="" onclick="location.reload();return false">try again</a>.</div>');
     return;
   }
 }
@@ -21,6 +21,7 @@ if (STEM.store.mode !== 'unavailable') STEM.shareReads(STEM.store);
 { const signIn = STEM.store.signIn; if (signIn) STEM.store.signIn = (...a) => { if (STEM.labsMenu) STEM.labsMenu.forget(); else try { sessionStorage.removeItem('askolarLabIntent'); } catch (e) {} return signIn.apply(STEM.store, a); }; }
 const store = STEM.store;
 STEM.onLeave = STEM.onLeave || [];
+if (siteSlug) STEM.look.fromAddress(siteSlug).then(() => { if (STEM.renderNav) STEM.renderNav(); });   // its name, colours and choice of products
 
 /* ---------- Menus ---------- */
 // The person's own products (in their order) and the rest (they sit under More). Visitors: every product on the bar, none under More.
@@ -37,7 +38,7 @@ STEM.renderNav = () => {
   document.querySelectorAll('.adminonly').forEach(a => { a.hidden = !(u && u.role === 'admin'); });
   const pstate = id => STEM.products.state(id);
   const chev = '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  // Askolar 3.2: Labs · Learn · Tutors · Compete · Schools · Studio · More. Logged in: the person's own products come first (the one they came for is first), the rest sit under More.
+  // Supademy 3.2: Labs · Learn · Tutors · Compete · Schools · Studio · More. Logged in: the person's own products come first (the one they came for is first), the rest sit under More.
   const { mine, rest } = STEM.productSplit(u);
   const link = p => { const soon = pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : '';
     if (p.id === 'studio') return `<div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">${E(p.short)} ${chev}</button><div class="ddmenu lm" hidden>${STEM.labsMenu ? STEM.labsMenu.html(u) : '<a class="ddall" href="#labs">Labs →</a>'}</div></div>`;
@@ -55,9 +56,9 @@ STEM.renderNav = () => {
   const profile = !u ? '' : u.role === 'tutor' ? '#my/tutors/profile' : u.role === 'parent' ? '#my/home/settings' : '#profile';
   const dark = STEM.theme && STEM.theme.mode === 'dark';
   $('#acctBtn').innerHTML = u ? `${sc ? `<a class="schip${sc.managing ? ' managing' : ''}" href="#my/school" title="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" aria-label="${E(sc.managing ? 'Managing ' + sc.name : sc.name)}" style="--sc:${scol};--son:${ui.onColor(scol)}">${sc.logo && !STEM.lowData.skip(sc.logo) ? `<img src="${E(sc.logo)}" alt="">` : `<span class="schipl">${E((sc.name || '?').trim().charAt(0))}</span>`}<span class="schipn">${E(sc.name)}</span></a>` : ''}
-    <div class="acctmenu"><button type="button" class="acctb btn y sm" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${E(first)}"><span class="acctav" aria-hidden="true">${E(inits)}</span><span class="acctn">${E(first)}</span>${chev}</button>
-      <div class="acctpanel" role="menu" hidden><p class="acctwho"><b>${E(u.full_name || u.username)}</b><small>${E({ student: 'Student', teacher: 'Teacher', admin: 'Askolar team', pending: 'Waiting for approval', educator: 'Independent teacher', parent: 'Parent', tutor: 'Tutor' }[u.role] || u.role)}</small></p>
-        <a role="menuitem" href="${profile}">${STEM.ico('user')}My profile</a><a role="menuitem" href="#my/home/settings">${STEM.ico('grid')}My products</a><a role="menuitem" href="#my/home/settings">${STEM.ico('gear')}Settings</a>
+    <div class="acctmenu"><button type="button" class="acctb btn ghost sm" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${E(first)}"><span class="acctav" aria-hidden="true">${E(inits)}</span><span class="acctn">${E(first)}</span>${chev}</button>
+      <div class="acctpanel" role="menu" hidden><p class="acctwho"><b>${E(u.full_name || u.username)}</b><small>${E({ student: 'Student', teacher: 'Teacher', admin: 'Supademy team', pending: 'Waiting for approval', educator: 'Independent teacher', parent: 'Parent', tutor: 'Tutor' }[u.role] || u.role)}</small></p>
+        <a role="menuitem" href="${profile}">${STEM.ico('user')}My profile</a><a role="menuitem" href="#my/home/settings">${STEM.ico('grid')}My products</a><a role="menuitem" href="#my/home/settings">${STEM.ico('gear')}Settings</a><a role="menuitem" href="#look">${STEM.ico('spark')}Colours and text</a>
         <div class="acctset" role="group" aria-label="Language"><span>${STEM.ico('globe')}Language</span><span class="seg">${(STEM.i18n.LANGS || []).map(x => `<button type="button" data-setlang="${x[0]}" lang="${x[0]}" aria-pressed="${x[0] === STEM.i18n.lang}">${x[2]}</button>`).join('')}</span></div>
         <div class="acctset"><span>${STEM.ico('eye')}Dark mode</span><button type="button" class="acctdark" role="switch" aria-checked="${dark}" aria-label="Dark mode"><i></i></button></div>
         <button type="button" role="menuitem" class="acctsend">${STEM.ico('switch')}Open this page on my computer</button>
@@ -70,7 +71,7 @@ STEM.renderNav = () => {
   if (STEM.renderTabbar) STEM.renderTabbar();
   STEM.renderDrawer(u, []);
   if (STEM.renderFooter) STEM.renderFooter();
-  $('#heroCtas').innerHTML = (u ? `<a class="btn y" href="#dashboard">Open my Askolar</a><a class="btn ghost" href="#my/labs/labs">Explore labs</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Try a lab now</a><a class="btn ghost" href="#login">Log in</a>`);
+  $('#heroCtas').innerHTML = (u ? `<a class="btn y" href="#dashboard">Open my Supademy</a><a class="btn ghost" href="#my/labs/labs">Explore labs</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Try a lab now</a>`);
   if (STEM.renderHomeProducts) STEM.renderHomeProducts();
   if (STEM.renderBell) STEM.renderBell();
 };
@@ -148,9 +149,9 @@ STEM.renderDrawer = (u, links) => {
     <button type="button" class="dsearch searchbtn">${ico('search')}<span>Search labs, books, tutors and schools</span></button>
     <p class="dlabel">${u ? 'My products' : 'Products'}</p><nav class="dprods">${split.mine.map(pl).join('')}</nav>
     ${split.rest.length ? `<p class="dlabel">More products</p><nav class="dprods">${split.rest.map(pl).join('')}</nav>` : ''}
-    ${u ? `<p class="dlabel">My Askolar</p><nav class="dlinks">${STEM.state.mySchool ? `<a href="#my/school">${ico('academy')}${E(STEM.state.mySchool.name)}</a>` : ''}<a href="#dashboard">${ico('grid')}Overview</a><a href="#my/home/notifications">${ico('bell')}Notifications</a><a href="#profile">${ico('user')}Profile and portfolio</a>${u.role === 'admin' ? `<a href="#my/admin">${ico('shield')}Administration</a>` : staff ? `<a href="#my/community/moderation">${ico('shield')}Reports to review</a>` : ''}<a href="#my/home/settings">${ico('gear')}Account settings</a></nav>` : ''}
+    ${u ? `<p class="dlabel">My Supademy</p><nav class="dlinks">${STEM.state.mySchool ? `<a href="#my/school">${ico('academy')}${E(STEM.state.mySchool.name)}</a>` : ''}<a href="#dashboard">${ico('grid')}Overview</a><a href="#my/home/notifications">${ico('bell')}Notifications</a><a href="#profile">${ico('user')}Profile and portfolio</a>${u.role === 'admin' ? `<a href="#my/admin">${ico('shield')}Administration</a>` : staff ? `<a href="#my/community/moderation">${ico('shield')}Reports to review</a>` : ''}<a href="#my/home/settings">${ico('gear')}Account settings</a></nav>` : ''}
     ${showLabs ? `<p class="dlabel">Lab subjects</p><nav class="dchips">${subjects.map(s => `<a href="#${E(s.id)}" style="--c:${E(s.color)}"><i></i>${E(s.name)}</a>`).join('')}<a href="#library" style="--c:#64748b"><i></i>Simulation library</a></nav>` : ''}
-    <p class="dlabel">More</p><nav class="dlinks"><a href="#community">${ico('community')}Community and clubs</a><a href="#blog">${ico('book')}Blog</a><a href="#about">${ico('community')}About Askolar</a><a href="#help">${ico('flag')}Help</a></nav>
+    <p class="dlabel">More</p><nav class="dlinks"><a href="#community">${ico('community')}Community and clubs</a><a href="#blog">${ico('book')}Blog</a><a href="#about">${ico('community')}About Supademy</a><a href="#help">${ico('flag')}Help</a></nav>
     <p class="dlabel">Settings</p>
     <div class="dset"><span>Language</span>${seg('data-setlang', (STEM.i18n.LANGS || []).map(x => [x[0], x[2]]), STEM.i18n.lang)}</div>
     <div class="dset"><span>Theme</span>${seg('data-settheme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], STEM.theme.mode)}</div>
@@ -214,7 +215,7 @@ STEM.route = async (opts = {}) => {
   let title = '';
   if (fixed) {
     fixed.classList.add('on');
-    if (r === 'home') { renderNews('#homeNews', 3); let prog = []; if (u) { try { prog = await store.myProgress(); } catch (e) {} } if (no === routeNo) STEM.renderHomeLabs(prog); }
+    if (r === 'home') renderNews('#homeNews', 2);
     if (r === 'club') renderNews('#allNews', 50);
     title = r === 'home' ? '' : r[0].toUpperCase() + r.slice(1);
   } else {

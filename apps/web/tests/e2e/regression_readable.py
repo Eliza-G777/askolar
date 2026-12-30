@@ -43,7 +43,7 @@ async def main():
         try: await g.wait_for_function("!document.querySelector('#toast').textContent", timeout=12000); gone = True
         except Exception: gone = False
         check('a message that has gone leaves nothing over the bottom menu', gone)
-        # the Askolar team's home names what waits (it used to say that nothing did), and a greeting is not the page's name in the trail
+        # the Supademy team's home names what waits (it used to say that nothing did), and a greeting is not the page's name in the trail
         await g.set_viewport_size({'width': 1200, 'height': 850}); await g.evaluate("STEM.store.signIn('demo.platform', 'demo1234').then(() => { location.hash = 'dashboard' })"); await g.wait_for_selector('.nexta b')
         n = await g.evaluate("STEM.store.platformStats().then(s => (+s.reports_open || 0) + (+s.tutors_waiting || 0) + (+s.school_requests || 0) + (+s.pending || 0))"); t = await g.inner_text('.nexta b')
         check('the team\'s home agrees with Administration about what waits', (t == 'Everything is checked') == (n == 0), f'{n} waiting, says: {t}')

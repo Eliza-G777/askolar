@@ -125,7 +125,7 @@ STEM.pages.push({
     if (staff) {
       const code = () => el.querySelector('.ccode').textContent;
       el.querySelector('.cpc').onclick = () => ui.copy(code());
-      el.querySelector('.shr').onclick = () => ui.share('join-' + code(), c.name, `Join ${c.name} on Askolar. Class code: ${code()}`);
+      el.querySelector('.shr').onclick = () => ui.share('join-' + code(), c.name, `Join ${c.name} on Supademy. Class code: ${code()}`);
       el.querySelector('.rsc').onclick = async () => { if (!await ui.confirm('Make a new class code? The old code will stop working for new students (current students stay in the class).', 'New code')) return; try { const code = await store().resetClassCode(id); el.querySelector('.ccode').textContent = code; ui.toast('New code: ' + code); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
       el.querySelector('.edc').onclick = () => classDialog(c);
     }
@@ -207,7 +207,7 @@ STEM.pages.push({
         ${rows.length ? `<ol class="leader">${rows.map((r, i) => `<li class="${r.user_id === me.id ? 'me' : ''} ${i < 3 && r.points > 0 ? 'top' : ''}"><span class="rk">${r.points > 0 ? medal(i) : i + 1}</span><span class="av">${E((r.full_name || '?')[0])}</span><b>${E(r.full_name)}${r.user_id === me.id ? ' <small>(you)</small>' : ''}</b>
           <span class="lstats"><span title="Labs completed">🔬 ${r.labs}</span><span title="Exams passed">📝 ${r.exams}</span><span title="Certificates">🏅 ${r.certificates}</span><span title="Lessons finished">📚 ${r.lessons}</span></span><span class="pts">${r.points}<small> pts</small></span></li>`).join('')}</ol>`
           : '<p class="empty">The leaderboard fills up when students in this class complete labs, lessons and exams.</p>'}
-        <p class="note">Points: each lab completed 10 · each exam passed 20 · each certificate 30 · each lesson finished 5. Points count all your work on Askolar, not only this class.</p>`;
+        <p class="note">Points: each lab completed 10 · each exam passed 20 · each certificate 30 · each lesson finished 5. Points count all your work on Supademy, not only this class.</p>`;
       const lbt = body.querySelector('.lbt'); if (lbt) lbt.onclick = async () => { try { await store().saveClass({ id, leaderboard: c.leaderboard === false }); ui.toast(c.leaderboard === false ? 'Leaderboard shown to students' : 'Leaderboard hidden from students'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
     }
 
@@ -267,15 +267,15 @@ async function workDialog(classId) {
    #signup            the four choices
    #signup-student    a student: with a class code (school or independent teacher), or learning on their own
    #signup-educator   an independent teacher: own classes, courses and exams; sees only their own students
-   #signup-teacher    a teacher at a school on Askolar: the school teacher code, or wait for approval
-   #signup-school     a school that wants Askolar: a request that the Askolar team follows up
+   #signup-teacher    a teacher at a school on Supademy: the school teacher code, or wait for approval
+   #signup-school     a school that wants Supademy: a request that the Supademy team follows up
    The server (netlify/functions/signup.mjs) and the database check every rule again. */
 const ACCOUNT_KINDS = {
   student:  { icon: 'user', title: 'I am a student', line: 'Join your class with a code, or learn on your own with the labs, projects and challenges.', tone: '#2563eb' },
   educator: { icon: 'pen', title: 'I teach on my own', line: 'An independent teacher or tutor: make your own classes, courses and exams, and invite your students.', tone: '#059669' },
-  teacher:  { icon: 'school', title: 'I teach at a school on Askolar', line: 'Your school already uses Askolar. Use the school teacher code, or wait for approval.', tone: '#4f46e5' },
-  school:   { icon: 'users', title: 'We are a school', line: 'Bring Askolar to your whole school. Tell us about your school and we will set it up with you.', tone: '#e11d48' },
-  tutor:    { icon: 'star', title: 'I tutor', line: 'Offer lessons online or at home. The Askolar team checks your ID and a reference, then families can find you.', tone: '#0891b2' },
+  teacher:  { icon: 'school', title: 'I teach at a school on Supademy', line: 'Your school already uses Supademy. Use the school teacher code, or wait for approval.', tone: '#4f46e5' },
+  school:   { icon: 'users', title: 'We are a school', line: 'Bring Supademy to your whole school. Tell us about your school and we will set it up with you.', tone: '#e11d48' },
+  tutor:    { icon: 'star', title: 'I tutor', line: 'Offer lessons online or at home. The Supademy team checks your ID and a reference, then families can find you.', tone: '#0891b2' },
   parent:   { icon: 'home', title: 'I am a parent', line: 'Find a checked tutor for your child, and follow their learning.', tone: '#d97706' }
 };
 const eye = () => `<button type="button" class="lpeek" aria-label="Show the password" aria-pressed="false">${STEM.ico ? STEM.ico('eye') : ''}</button>`;
@@ -289,7 +289,7 @@ STEM.pages.push({
     if (STEM.state.user) { location.hash = 'dashboard'; return; }
     const ico = STEM.ico || (() => '');
     if (!kind) {
-      el.innerHTML = `<div class="band loginband lb2"><div class="wrap signwrap"><div class="signhead"><h2>Create your Askolar account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
+      el.innerHTML = `<div class="band loginband lb2"><div class="wrap signwrap"><div class="signhead"><h2>Create your Supademy account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
         ${[['To learn', ['student', 'parent']], ['To teach', ['teacher', 'educator', 'tutor']], ['For a whole school', ['school']]].map(([h, ks]) => `<p class="kindh">${h}</p>
         <div class="kindgrid">${ks.map(k => [k, ACCOUNT_KINDS[k]]).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span><em>Continue ${ico('arrow')}</em></a>`).join('')}</div>`).join('')}
         <div class="gsign" hidden><div class="ordiv"><span>or</span></div><button type="button" class="btn ghost gbtn2">${STEM.GOOGLE_G || ''} Sign up with Google</button><p class="note center">Then you choose student, teacher, parent, tutor or school.</p></div>
@@ -317,10 +317,10 @@ STEM.pages.push({
         <label>Full name<input name="full_name" required maxlength="80" autocomplete="name" placeholder="e.g. Ato Tesfaye Alemu"></label>
         <label>Subject(s) you teach<input name="subject" maxlength="40" placeholder="e.g. Physics, Maths"></label>
         ${userField('tesfaye.a')}${pwField(n)}`,
-      tutor: `<label>Full name <small class="muted">(as on your Fayda ID: the Askolar team checks it)</small><input name="full_name" required maxlength="80" autocomplete="name"></label>
+      tutor: `<label>Full name <small class="muted">(as on your Fayda ID: the Supademy team checks it)</small><input name="full_name" required maxlength="80" autocomplete="name"></label>
         <label>What you teach<input name="subject" maxlength="40" placeholder="e.g. Maths and physics, grades 9–12"></label>
         ${userField('mekdes.a')}${pwField(n)}
-        <p class="note">Next you write your tutor profile. Families see it only after the Askolar team checks your ID in person and one reference.</p>`,
+        <p class="note">Next you write your tutor profile. Families see it only after the Supademy team checks your ID in person and one reference.</p>`,
       parent: `<label>Full name<input name="full_name" required maxlength="80" autocomplete="name"></label>
         ${userField('tsehay.w')}${pwField(n)}
         <p class="note">Parents can ask tutors for sessions online or at home. Your children keep their own student accounts.</p>`,
@@ -334,7 +334,7 @@ STEM.pages.push({
         <div class="row2"><label>Phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label><label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label></div>
         <label>Anything we should know? <small class="muted">(optional)</small><textarea name="message" rows="3" maxlength="2000"></textarea></label>
         ${userField('director.bda')}${pwField(n)}
-        <p class="note">Your account waits while the Askolar team contacts you. Your school then gets its own space, address and admin dashboard.</p>`
+        <p class="note">Your account waits while the Supademy team contacts you. Your school then gets its own space, address and admin dashboard.</p>`
     }[kind];
     el.innerHTML = `<div class="band loginband lb2"><div class="wrap narrow">${back}<form class="card login stackform signform" style="--c:${K.tone}">
       <div class="signtop"><span class="kico">${ico(K.icon)}</span><div><h2>${K.title}</h2><p class="note">${K.line}</p></div></div>
@@ -352,7 +352,7 @@ STEM.pages.push({
     }
     if (kind === 'teacher') {
       let want = ''; try { want = sessionStorage.getItem('branaSignupSchool') || ''; } catch (e) {}
-      store().listSchools().then(STEM.joinable).then(list => { f.school.innerHTML = list.length ? '<option value="">Choose your school…</option>' + list.map(x => `<option value="${E(x.slug)}" ${x.slug === want ? 'selected' : ''}>${E(x.name)}${x.city ? ' · ' + E(x.city) : ''}</option>`).join('') : '<option value="">No school is on Askolar yet</option>'; })
+      store().listSchools().then(STEM.joinable).then(list => { f.school.innerHTML = list.length ? '<option value="">Choose your school…</option>' + list.map(x => `<option value="${E(x.slug)}" ${x.slug === want ? 'selected' : ''}>${E(x.name)}${x.city ? ' · ' + E(x.city) : ''}</option>`).join('') : '<option value="">No school is on Supademy yet</option>'; })
         .catch(() => { f.school.innerHTML = '<option value="">The schools could not be loaded</option>'; });
     }
     f.onsubmit = async e => { e.preventDefault();
@@ -366,14 +366,14 @@ STEM.pages.push({
         try { sessionStorage.removeItem('askolarJoin'); } catch (er) {}
         msg.textContent = 'Account created. Logging in…'; await store().signIn(r.username, f.password.value);
         const door = STEM.signupFrom ? await STEM.signupFrom(r) : '', go = h => { location.hash = door || h; };
-        if (r.request) { ui.toast('Thank you! The Askolar team will contact you about your school.'); go('dashboard'); }
+        if (r.request) { ui.toast('Thank you! The Supademy team will contact you about your school.'); go('dashboard'); }
         else if (r.role === 'tutor') { ui.toast('Welcome! Write your tutor profile next.'); go('my/tutors/profile'); }
         else if (r.role === 'parent') { ui.toast('Welcome! Link your child with a family code, or find a tutor.'); go('my/family'); }
         else if (r.role === 'educator') { ui.toast('Welcome! Create your first class and share its code with your students.'); go('my/academy'); }
         else if (r.role === 'teacher') { ui.toast('Welcome! Your teacher account is ready. Create your first class.'); go('my/academy'); }
         else if (r.role === 'pending') { try { sessionStorage.removeItem('branaSignupSchool'); } catch (er) {} ui.toast('Account created. The school\'s admin will approve it soon.'); go('dashboard'); }
         else if (r.class_name) { ui.toast(`Welcome! You joined ${r.class_name}.`); go('my/academy'); }
-        else { ui.toast('Welcome to Askolar! Start with a lab.'); go('my/labs'); }
+        else { ui.toast('Welcome to Supademy! Start with a lab.'); go('my/labs'); }
       } catch (er) { msg.textContent = ui.err(er); } };
   }
 });

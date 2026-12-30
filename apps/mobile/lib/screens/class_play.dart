@@ -123,7 +123,7 @@ class _Challenges extends StatelessWidget {
       );
 }
 
-/// Points for all the work done on Askolar. A teacher can keep it from the students.
+/// Points for all the work done on Supademy. A teacher can keep it from the students.
 class _Leaders extends StatelessWidget {
   const _Leaders({required this.page, required this.room, required this.staff});
   final _ClassPageState page;

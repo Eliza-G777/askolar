@@ -1,4 +1,4 @@
-/* Askolar 3.2, stage 2: the Competition Arena, the pages everyone sees.
+/* Supademy 3.2, stage 2: the Competition Arena, the pages everyone sees.
    #competition/<id>           the public page: banner, countdown, prizes, sponsors, rules, rounds, live boards, winners, share and poster
    #competition/<id>/enter     the same page, at the entry form (where "Continue with Google" and "Create an account" bring people back to)
    #competition/<id>/lab       the lab challenge: open the lab, type the number you got
@@ -65,7 +65,7 @@ const sharePicture = async (c, url) => {
   const wrap = (txt, x, y, max, lh, lines) => { const words = String(txt).split(/\s+/); let line = '', n = 0; for (const w of words) { const test = line ? line + ' ' + w : w;
     if (g.measureText(test).width > max && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= lines - 1) { /* last line below */ } } else line = test; if (n >= lines) break; }
     if (n < lines) g.fillText(line, x, y); return y + lh; };
-  g.fillStyle = '#fff'; g.font = '600 30px system-ui, sans-serif'; g.fillText('Askolar competition · ' + (c.subject || 'Any subject'), 64, 86);
+  g.fillStyle = '#fff'; g.font = '600 30px system-ui, sans-serif'; g.fillText('Supademy competition · ' + (c.subject || 'Any subject'), 64, 86);
   g.font = '800 68px system-ui, sans-serif'; let y = wrap(c.title, 64, 190, 700, 78, 3);
   g.font = '500 30px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.92)'; y = wrap(c.summary || c.eligibility || 'Quizzes, labs and projects. Compete for yourself, your club or your school.', 64, y + 8, 700, 40, 3);
   const first = (c.prizes || [])[0]; if (first) { g.fillStyle = '#fde68a'; g.font = '700 30px system-ui, sans-serif'; g.fillText('🏆 ' + first.title.slice(0, 48), 64, H - 120); }
@@ -76,16 +76,16 @@ const sharePicture = async (c, url) => {
     g.fillStyle = '#fff'; g.font = '600 22px system-ui, sans-serif'; g.textAlign = 'right'; g.fillText('Scan to join', W - 64, y0 - 14); g.textAlign = 'left'; } catch (e) { /* a picture without the code is still fine */ }
   return new Promise(res => cv.toBlob(res, 'image/png'));
 };
-const shareLink = c => ui.share('competition/' + c.id, c.title, c.summary || 'Join this Askolar competition');
+const shareLink = c => ui.share('competition/' + c.id, c.title, c.summary || 'Join this Supademy competition');
 const shareImage = async c => { const url = STEM.competitionUrl(c.id), blob = await sharePicture(c, url); if (!blob) { ui.toast('Could not make the picture on this phone', 'bad'); return; }
-  const file = new File([blob], 'askolar-competition.png', { type: 'image/png' });
+  const file = new File([blob], 'supademy-competition.png', { type: 'image/png' });
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: c.title, text: url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'askolar-competition.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ui.toast('Picture saved'); };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'supademy-competition.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ui.toast('Picture saved'); };
 
 /* ---------- The public page ---------- */
 const orig = STEM.pages.find(p => p.name === 'competition');
 const lines = (c, team) => {
-  const who = c.eligibility ? E(c.eligibility) : 'Everyone with an Askolar account';
+  const who = c.eligibility ? E(c.eligibility) : 'Everyone with a Supademy account';
   return `<ul class="afacts"><li>${ico('users')}<span><b>Who can enter</b>${who}</span></li>
     <li>${ico('flag')}<span><b>How</b>${c.team_max > 1 ? `In teams of ${+c.team_min === +c.team_max ? c.team_max : c.team_min + ' to ' + c.team_max}, with a teacher as coach` : 'On your own'}${c.for_schools ? ', for yourself, your club or your school' : ''}</span></li>
     <li>${ico('clock')}<span><b>When</b>${E(dt(c.starts_at))} to ${E(dt(c.ends_at))}${c.minutes ? ` · ${+c.minutes} minutes once you start` : ''}</span></li>
@@ -107,7 +107,7 @@ STEM.pages.unshift({ name: 'competition', match: r => { const m = /^competition\
   const sides = () => { const opts = [['self', 'For myself', 'Your own score and place.', true, '']];
     if (c.for_schools) {
       opts.push(['club', 'For my club', clubs.length ? 'The club earns your points too.' : 'Join a club first (Community). Then you can compete for it.', clubs.some(x => x.allowed), clubs.length && !clubs.some(x => x.allowed) ? 'Your clubs\' schools have not allowed competitions yet.' : '']);
-      opts.push(['school', 'For my school', sc ? (schoolOk ? 'The school earns your points too.' : 'Your school has not allowed students to enter for it yet. Ask a school admin.') : 'You are not in a school on Askolar.', !!sc && schoolOk, '']); }
+      opts.push(['school', 'For my school', sc ? (schoolOk ? 'The school earns your points too.' : 'Your school has not allowed students to enter for it yet. Ask a school admin.') : 'You are not in a school on Supademy.', !!sc && schoolOk, '']); }
     return `<fieldset class="choice asides"><legend>Who do you compete for?</legend>${opts.map(([k, n, s, ok], i) => `<label class="opt${ok ? '' : ' off'}"><input type="radio" name="side" value="${k}" ${i === 0 ? 'checked' : ''} ${ok ? '' : 'disabled'}><span><b>${n}</b><small>${E(s)}</small></span></label>`).join('')}</fieldset>
       ${c.for_schools && clubs.some(x => x.allowed) ? `<label class="aclub" hidden>Which club<select name="club">${clubs.filter(x => x.allowed).map(x => `<option value="${E(x.id)}">${E(x.name)}${x.school_name ? ' · ' + E(x.school_name) : ''}</option>`).join('')}</select></label>` : ''}`; };
   const money = youMinor ? '<p class="note">If you are under 18, a prize goes through your school, or to a parent linked to your account.</p>' : '<p class="note">If a winner is under 18, the prize goes through their school, or to a linked parent.</p>';
@@ -139,7 +139,7 @@ STEM.pages.unshift({ name: 'competition', match: r => { const m = /^competition\
   el.innerHTML = `<section class="ahero" style="--cc:${hex(c.color)}">${banner}<div class="ashade"></div><div class="wrap"><p class="ckick"><a href="#competitions">${ico('trophy')} Competitions</a> · ${E(c.subject || 'Any subject')} · ${E(KIND[c.kind][0])}</p>
     <h1>${E(c.title)}</h1>${c.summary ? `<p class="asum">${E(c.summary)}</p>` : ''}
     ${countdown(c, ph)}
-    <div class="cmeta"><span>${ico('users')}${+c.entrants} entered</span>${+c.schools ? `<span>${ico('school')}${+c.schools} schools</span>` : ''}${+c.clubs ? `<span>${ico('flag')}${+c.clubs} clubs</span>` : ''}<span>${ico('flag')}Hosted by ${c.host && c.host.slug ? `<a href="#s/${E(c.host.slug)}">${E(c.host.name)}</a>` : E((c.host || {}).name || 'Askolar')}</span></div>
+    <div class="cmeta"><span>${ico('users')}${+c.entrants} entered</span>${+c.schools ? `<span>${ico('school')}${+c.schools} schools</span>` : ''}${+c.clubs ? `<span>${ico('flag')}${+c.clubs} clubs</span>` : ''}<span>${ico('flag')}Hosted by ${c.host && c.host.slug ? `<a href="#s/${E(c.host.slug)}">${E(c.host.name)}</a>` : E((c.host || {}).name || 'Supademy')}</span></div>
     <div class="row">${entry ? `<a class="btn y" href="#competition/${E(id)}/enter">Go to my entry</a>` : ph === 'past' ? '' : '<a class="btn y" href="#competition/' + E(id) + '/enter">' + (u ? 'Enter the competition' : 'Join now') + '</a>'}<button type="button" class="btn ghost ashare">${ico('link')} Share</button>${organizer ? `<a class="btn ghost sm" href="#my/challenges/organize/${E(id)}/entries">${ico('gear')} Manage</a>` : ''}</div></div></section>
     <div class="band"><div class="wrap cone"><div class="cmain">
       ${rounds.length > 1 ? `<ol class="crounds" aria-label="Rounds">${rounds.map(r => `<li class="${r.id === c.id ? 'on' : ''}"><a href="#competition/${E(r.id)}"${r.id === c.id ? ' aria-current="step"' : ''}><small>Round ${r.round}${r.round === rounds.length ? ' · last' : ''} · ${E(KIND[r.kind][0])}</small><b>${E(r.title)}</b><small>${r.results_at ? 'Results are out' : (t(r.starts_at) > now() ? 'Starts ' : 'Ends ') + E(dt(t(r.starts_at) > now() ? r.starts_at : r.ends_at))}</small></a></li>`).join('')}</ol>` : ''}
@@ -195,7 +195,7 @@ STEM.pages.push({ name: 'competition-lab', match: r => { const m = /^competition
     <div class="band"><div class="wrap narrow"><div class="card alab"><ol class="csteps"><li><span class="snum">1</span><div><b>Open the lab</b><p>${E(lab.goal || 'Reach the target result in the lab.')}</p><a class="btn ghost sm" href="${labUrl}" target="_blank" rel="noopener">${ico('flask')} Open the lab in a new tab</a></div></li>
       <li><span class="snum">2</span><div><b>Type the number you got</b><form class="stackform labform"><label>Your result${lab.unit ? ` <small class="muted">(in ${E(lab.unit)})</small>` : ''}<input name="v" type="number" step="any" required inputmode="decimal" ${used >= tries ? 'disabled' : ''}></label><label>What did you change? <small class="muted">(optional)</small><input name="note" maxlength="300"></label>
       <button class="btn y" ${used >= tries ? 'disabled' : ''}>Check my number</button><p class="formmsg" aria-live="polite"></p></form></div></li></ol>
-      <p class="note">Tries left: <b class="ltries">${Math.max(0, tries - used)}</b> of ${tries}. Your best one counts.${best != null ? ` Best so far: <b>${+best} / 100</b>.` : ''} Askolar keeps the target number secret, and checks it.</p><div class="lresult" aria-live="polite"></div><div class="row">${back}</div></div></div></div>`;
+      <p class="note">Tries left: <b class="ltries">${Math.max(0, tries - used)}</b> of ${tries}. Your best one counts.${best != null ? ` Best so far: <b>${+best} / 100</b>.` : ''} Supademy keeps the target number secret, and checks it.</p><div class="lresult" aria-live="polite"></div><div class="row">${back}</div></div></div></div>`;
     const f = el.querySelector('.labform'); f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Checking…';
       try { const r = await s.submitLab(id, f.v.value, f.note.value); used = tries - r.tries_left; best = r.best; draw();
         el.querySelector('.lresult').innerHTML = `<div class="${r.hit ? 'cdone' : 'cdone near'}">${ico(r.hit ? 'check' : 'flask')}<div><b>${r.hit ? 'You hit the target!' : 'Not quite.'} This try: ${+r.score} / 100</b><p>${r.hit ? 'Your result is in.' : r.tries_left > 0 ? 'Change something in the lab and try again.' : 'That was your last try.'}</p></div></div>`; }
@@ -208,10 +208,10 @@ STEM.pages.unshift({ name: 'poster-competition', match: r => { const m = /^poste
   el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
   const c = await safe(() => store().competitionPublic(id), null);
   if (!c) { el.innerHTML = ui.band('Poster', 'This competition is not public yet.') + '<div class="band"><div class="wrap"><a class="btn" href="#competitions">All competitions</a></div></div>'; return; }
-  const url = STEM.competitionUrl(id); let qr = ''; try { qr = STEM.qr.svg(url, { label: 'QR code that opens ' + c.title + ' on Askolar' }); } catch (e) { qr = ''; }
-  el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#competition/${E(id)}">${ico('arrow', 'flip')} Back to the competition</a><h2>Poster: ${E(c.title)}</h2><p class="muted">Print this page (A4, portrait) and put it on a notice board. Anyone who scans the code opens the competition on Askolar.</p>
+  const url = STEM.competitionUrl(id); let qr = ''; try { qr = STEM.qr.svg(url, { label: 'QR code that opens ' + c.title + ' on Supademy' }); } catch (e) { qr = ''; }
+  el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#competition/${E(id)}">${ico('arrow', 'flip')} Back to the competition</a><h2>Poster: ${E(c.title)}</h2><p class="muted">Print this page (A4, portrait) and put it on a notice board. Anyone who scans the code opens the competition on Supademy.</p>
     <div class="row"><button type="button" class="btn y" id="posterPrint">${ico('file')} Print the poster</button><button type="button" class="btn ghost apic">${ico('image')} Share picture</button><button type="button" class="btn ghost ashare">${ico('link')} Share the link</button></div></div></div>
-    <article class="poster" style="--pc:${hex(c.color)}"><p class="pkick">Askolar competition · ${E(c.subject || 'Any subject')}</p><h1>${E(c.title)}</h1>${c.summary ? `<p class="psum">${E(c.summary)}</p>` : ''}
+    <article class="poster" style="--pc:${hex(c.color)}"><p class="pkick">Supademy competition · ${E(c.subject || 'Any subject')}</p><h1>${E(c.title)}</h1>${c.summary ? `<p class="psum">${E(c.summary)}</p>` : ''}
       <ul>${c.eligibility ? `<li>${E(c.eligibility)}</li>` : ''}<li>${E(dt(c.starts_at))} to ${E(dt(c.ends_at))}</li>${(c.prizes || []).slice(0, 3).map(p => `<li>${p.place <= 3 ? MEDAL[p.place - 1] : p.place} ${E(p.title)}</li>`).join('')}</ul>
       <div class="pscan"><div class="pqr">${qr}</div><div><b>Scan to join</b><p>Free. Works on a phone, even with slow internet. For yourself, your club or your school.</p><p class="purl">${E(url.replace(/^https?:\/\//, ''))}</p></div></div><p class="pfoot">English · አማርኛ · Afaan Oromoo</p></article>`;
   el.querySelector('#posterPrint').onclick = () => window.print(); el.querySelector('.apic').onclick = () => shareImage({ ...c, id }); el.querySelector('.ashare').onclick = () => shareLink({ ...c, id });

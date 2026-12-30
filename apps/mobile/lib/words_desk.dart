@@ -6,7 +6,7 @@ import 'i18n.dart' show Lang;
 const Map<String, Map<Lang, String>> deskWords = {
   // the heading panels of the product pages, in the website's words
   'phTutors': {Lang.en: 'A checked tutor, online or at home.', Lang.am: 'የተረጋገጠ አስጠኚ፣ በኦንላይን ወይም በቤትዎ።', Lang.om: 'Barsiisaa mirkanaa’e, toora irratti yookiin manatti.'},
-  'phTutorsText': {Lang.en: 'Find a tutor by subject, grade and how you want to learn. The Askolar team checks every tutor before families can see them.', Lang.am: 'በትምህርት፣ በክፍልና በሚፈልጉት የመማሪያ መንገድ አስጠኚ ያግኙ። ቤተሰቦች ከማየታቸው በፊት የአስኮላር ቡድን እያንዳንዱን አስጠኚ ያረጋግጣል።', Lang.om: 'Gosa barnootaa, kutaa fi akkaataa barachuu barbaaddaniin barsiisaa barbaadi. Osoo maatiin hin argin gareen Askolar barsiisaa hunda ni mirkaneessa.'},
+  'phTutorsText': {Lang.en: 'Find a tutor by subject, grade and how you want to learn. The Supademy team checks every tutor before families can see them.', Lang.am: 'በትምህርት፣ በክፍልና በሚፈልጉት የመማሪያ መንገድ አስጠኚ ያግኙ። ቤተሰቦች ከማየታቸው በፊት የሱፓዴሚ ቡድን እያንዳንዱን አስጠኚ ያረጋግጣል።', Lang.om: 'Gosa barnootaa, kutaa fi akkaataa barachuu barbaaddaniin barsiisaa barbaadi. Osoo maatiin hin argin gareen Supademy barsiisaa hunda ni mirkaneessa.'},
   'phCompete': {Lang.en: 'Compete. Learn. Represent your school.', Lang.am: 'ይወዳደሩ። ይማሩ። ትምህርት ቤትዎን ይወክሉ።', Lang.om: 'Dorgomi. Baradhu. Mana barumsaa kee bakka bu’i.'},
   'phCompeteText': {Lang.en: 'Quizzes, lab rounds and projects in every subject. Join alone or for your school.', Lang.am: 'በሁሉም ትምህርት ጥያቄዎች፣ የላብራቶሪ ዙሮችና ፕሮጀክቶች። ብቻዎን ወይም ለትምህርት ቤትዎ ይቀላቀሉ።', Lang.om: 'Gaaffilee, marsaa laabii fi pirojektoota gosa barnootaa hundaan. Kophaa yookiin mana barumsaa keetiif makami.'},
   'phOpenNow': {Lang.en: 'open now', Lang.am: 'አሁን ክፍት', Lang.om: 'amma banaa'},
@@ -149,6 +149,6 @@ const Map<String, Map<Lang, String>> deskWords = {
   'cpHidden': {Lang.en: 'Your teacher keeps the leaderboard hidden.', Lang.am: 'መምህርዎ ሰንጠረዡን ደብቀውታል።', Lang.om: 'Barsiisaan kee gabatee kana dhokseera.'},
   'cpNoLeaders': {Lang.en: 'This fills up when students complete labs, lessons and exams.', Lang.am: 'ተማሪዎች ቤተ ሙከራ፣ ትምህርትና ፈተና ሲጨርሱ ይሞላል።', Lang.om: 'Barattoonni laabii, barnootaa fi qormaata yeroo xumuran ni guutama.'},
   'cpLessons': {Lang.en: 'Lessons', Lang.am: 'ትምህርቶች', Lang.om: 'Barnootawwan'},
-  'cpPointsHow': {Lang.en: 'A lab gives 10 points, a passed exam 20, a certificate 30, a finished lesson 5. All your work on Askolar counts, not only this class.', Lang.am: 'ቤተ ሙከራ 10 ነጥብ፣ ያለፉት ፈተና 20፣ ሰርተፊኬት 30፣ የጨረሱት ትምህርት 5 ይሰጣል። በአስኮላር ላይ ያለው ሥራዎ ሁሉ ይቆጠራል፤ የዚህ ክፍል ብቻ አይደለም።', Lang.om: 'Laabiin qabxii 10, qormaanni darbame 20, ragaan 30, barnoonni xumurame 5 kenna. Hojiin kee Askolar irraa hundi ni lakkaa’ama, daree kana qofa miti.'},
+  'cpPointsHow': {Lang.en: 'A lab gives 10 points, a passed exam 20, a certificate 30, a finished lesson 5. All your work on Supademy counts, not only this class.', Lang.am: 'ቤተ ሙከራ 10 ነጥብ፣ ያለፉት ፈተና 20፣ ሰርተፊኬት 30፣ የጨረሱት ትምህርት 5 ይሰጣል። በሱፓዴሚ ላይ ያለው ሥራዎ ሁሉ ይቆጠራል፤ የዚህ ክፍል ብቻ አይደለም።', Lang.om: 'Laabiin qabxii 10, qormaanni darbame 20, ragaan 30, barnoonni xumurame 5 kenna. Hojiin kee Supademy irraa hundi ni lakkaa’ama, daree kana qofa miti.'},
   'dkSend': {Lang.en: 'Send', Lang.am: 'ላክ', Lang.om: 'Ergi'},
 };

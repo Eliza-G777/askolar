@@ -1,4 +1,4 @@
-/* Askolar shared services in the data layer: product switches, schools, communities, notifications,
+/* Supademy shared services in the data layer: product switches, schools, communities, notifications,
    reports (moderation), the audit log and age bands. Adds the same functions to both versions of STEM.store:
    LIVE (Supabase, where row-level security decides what each person may see or change) and DEMO (this browser only). */
 (() => {
@@ -6,7 +6,7 @@
 const SCHOOL = STEM.DEMO_SCHOOL = {
   id: 'a0000000-0000-4000-8000-000000000001', slug: 'dangila-gss', name: 'Dangila General Secondary School',
   name_am: 'ዳንግላ አጠቃላይ ሁለተኛ ደረጃ ትምህርት ቤት', city: 'Dangila', region: 'Amhara',
-  about: 'The first school on Askolar and home of the Brana STEM Club.', logo: '', status: 'active',
+  about: 'The first school on Supademy and home of the Brana STEM Club.', logo: '', status: 'active',
   tagline: 'Home of the Brana STEM Club', color: '#1d4ed8', accent: '#f59e0b', cover: '', country: 'Ethiopia', email: '', phone: '', address: '', website: '',
   listed: true, home: { stats: true, news: true, clubs: true, join: true }, teacher_requests: true
 };
@@ -18,7 +18,7 @@ const CLUB = STEM.DEMO_CLUB = {
 const REASONS = STEM.REPORT_REASONS = [['unsafe', 'Unsafe or harmful'], ['bullying', 'Bullying or unkind'], ['inappropriate', 'Not suitable for school'], ['spam', 'Spam or advertising'], ['privacy', 'Shares private information'], ['other', 'Something else']];
 const TYPES = ['blog_post', 'blog_comment', 'class_post', 'post_comment', 'profile', 'lab_report', 'project', 'community_post', 'community_comment', 'other'];
 const SCHOOL_FIELDS = ['name', 'name_am', 'city', 'region', 'about', 'logo', 'tagline', 'color', 'accent', 'cover', 'country', 'email', 'phone', 'address', 'website', 'listed', 'home', 'teacher_requests'];
-// Addresses kept for Askolar itself: the same list as packages/contracts/rules.json (the database refuses them).
+// Addresses kept for Supademy itself: the same list as packages/contracts/rules.json (the database refuses them).
 STEM.reservedSchoolNames = ('www app api admin mail email smtp imap pop ftp cdn static assets img images media files content share docs help support blog news ' +
   'status staging test tests dev demo askolar login signin signup join account accounts auth root system secure pay payments billing team school schools mobile ' +
   'web ns1 ns2 home library tutors compete learn labs explore privacy terms').split(' ');
@@ -63,7 +63,7 @@ const live = s => {
   return {
     async getProducts() { const rows = await q(sb().from('app_settings').select('value').eq('key', 'products')); return (rows[0] || {}).value || null; },
     async saveProducts(v) { await q(sb().from('app_settings').upsert({ key: 'products', value: productsOk(v) })); },
-    // listSchools(): the schools listed on Askolar; listSchools(true): every school this person may see (platform admin: all)
+    // listSchools(): the schools listed on Supademy; listSchools(true): every school this person may see (platform admin: all)
     async listSchools(all = false) {
       const get = cols => { let x = sb().from('schools').select(cols).order('name'); if (!all) x = x.eq('status', 'active').eq('listed', true); return q(x); }, cols = 'id,slug,name,name_am,city,region,country,about,logo,color,tagline,status,listed,created_at';
       try { return await get(cols + ',is_demo'); } catch (e) { try { return await get(cols); } catch (er) { return []; } } },   // the second one: a database without the pilot update
@@ -86,7 +86,7 @@ const live = s => {
     async setSchoolMember(userId, action) { await rpc('set_school_member', { p_user: userId, p_action: action }); },
     async teacherCode(schoolId) { const rows = await q(sb().from('school_secrets').select('teacher_code').eq('school_id', schoolId)); return rows[0] ? rows[0].teacher_code : null; },
     async resetTeacherCode(schoolId) { return rpc('reset_teacher_code', { p_school: schoolId }); },
-    async approveSchoolRequest(id, slug, name) { if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); if (STEM.reservedSchoolNames.includes(slug)) throw new Error('That address is kept for Askolar itself. Choose another.'); return rpc('approve_school_request', { p_request: id, p_slug: slug, p_name: name || null }); },
+    async approveSchoolRequest(id, slug, name) { if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).'); if (STEM.reservedSchoolNames.includes(slug)) throw new Error('That address is kept for Supademy itself. Choose another.'); return rpc('approve_school_request', { p_request: id, p_slug: slug, p_name: name || null }); },
     async schoolAudit(schoolId) { const rows = await q(sb().from('audit_log').select('*').eq('school_id', schoolId).order('id', { ascending: false }).limit(150)); return rows; },
     async listCommunities(schoolId) { try { let x = sb().from('communities').select('*').eq('status', 'active').order('name'); if (schoolId) x = x.eq('school_id', schoolId); return await q(x); } catch (e) { return []; } },
     async getCommunity(slug) { try { const rows = await q(sb().from('communities').select('*').eq('slug', slug)); return rows[0] || null; } catch (e) { return null; } },
@@ -100,7 +100,7 @@ const live = s => {
       return base; },
     async setNotifyPref(grp, v) { if (!NOTIFY_GROUPS.includes(grp)) throw new Error('Unknown kind of notification'); if (!me()) throw new Error('Please log in');
       await q(sb().from('notification_prefs').upsert({ user_id: me().id, grp, in_app: v.in_app !== false, push: v.push !== false }, { onConflict: 'user_id,grp' })); },
-    async sendToMyComputer(link) { if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar'); return rpc('send_to_my_computer', { p_link: link }); },
+    async sendToMyComputer(link) { if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Supademy'); return rpc('send_to_my_computer', { p_link: link }); },
     async setMyLanguage(lang) { if (!me()) return; return rpc('set_my_language', { p_lang: lang }); },
     async telegramStatus() { return rpc('telegram_status'); },
     async telegramLinkCode() { return rpc('telegram_link_code'); },
@@ -210,7 +210,7 @@ const demo = s => {
       const made = (rows, more = {}) => each(rows, { title: 'title', made: 'created_at', ...more });
       const profile = all('tutor_profiles').find(t => t.user_id === id);
       return {
-        about_this_file: { made_at: nowISO(), what: "What Askolar keeps about your account. Other people's names, words and records are left out. Passwords, sign-in keys and codes are never in it." },
+        about_this_file: { made_at: nowISO(), what: "What Supademy keeps about your account. Other people's names, words and records are left out. Passwords, sign-in keys and codes are never in it." },
         profile: { ...pick(u, { username: 'username', full_name: 'full_name', role: 'role', grade: 'grade', age_band: 'age_band', language: 'lang', interests: 'interests', account_made: 'created_at', signed_up_with: 'via' }), independent: !!u.independent, school: school(schoolOf(u)) },
         school_and_classes: {
           memberships: each(mine('memberships'), { role: 'role', status: 'status', since: 'created_at' }, m => ({ school: school(m.school_id) })),
@@ -309,7 +309,7 @@ const demo = s => {
     schoolPeople: schoolId => run(() => { if (!staffIn(schoolId)) throw new Error('Not allowed'); const adm = new Set(D().memberships.filter(m => m.school_id === schoolId && m.role === 'school_admin').map(m => m.user_id));
       return db().users.filter(u => schoolOf(u) === schoolId).map(u => ({ id: u.id, username: u.username, full_name: u.full_name, role: u.role, grade: u.grade, created_at: u.created_at, school_admin: adm.has(u.id) || u.role === 'admin' })).sort((a, b) => a.full_name.localeCompare(b.full_name)); }),
     setSchoolMember: (userId, action) => run(() => { const t = db().users.find(u => u.id === userId); if (!t) throw new Error('User not found'); const sid = schoolOf(t);
-      if (!sid || !schoolAdminOf(sid)) throw new Error('Only the school\'s admins can do this'); if (t.role === 'admin' && !isAdminDemo()) throw new Error('This account is managed by the Askolar team');
+      if (!sid || !schoolAdminOf(sid)) throw new Error('Only the school\'s admins can do this'); if (t.role === 'admin' && !isAdminDemo()) throw new Error('This account is managed by the Supademy team');
       const M = D().memberships;
       if (action === 'approve') { if (t.role !== 'pending') throw new Error('This person is not waiting for approval'); t.role = 'teacher'; t.independent = false; t.school_id = sid; notify(t.id, 'account.approved', 'Your teacher account is ready', 'You can now create classes, courses and exams.', '#dashboard'); }
       else if (action === 'decline') { if (t.role !== 'pending') throw new Error('This person is not waiting for approval'); t.school_id = null; }
@@ -328,11 +328,11 @@ const demo = s => {
     resetTeacherCode: schoolId => run(() => { if (!schoolAdminOf(schoolId)) throw new Error('Only the school\'s admins can do this'); const c = gen(7, 'T'); D().school_secrets[schoolId] = c; audit('school.teacher_code', 'school', schoolId, {}, schoolId); return c; }),
     approveSchoolRequest: (id, slug, name) => run(() => { need('admin'); const r = (db().school_requests || []).find(x => x.id === id); if (!r) throw new Error('Request not found'); if (r.school_id) return r.school_id;
       slug = String(slug || '').toLowerCase().trim(); if (!SLUG.test(slug)) throw new Error('The address may use small letters, numbers and dashes (3 to 50).');
-      if (STEM.reservedSchoolNames.includes(slug)) throw new Error('That address is kept for Askolar itself. Choose another.'); if (D().schools.some(x => x.slug === slug)) throw new Error('Another school already uses that address');
+      if (STEM.reservedSchoolNames.includes(slug)) throw new Error('That address is kept for Supademy itself. Choose another.'); if (D().schools.some(x => x.slug === slug)) throw new Error('Another school already uses that address');
       const sc = { ...JSON.parse(JSON.stringify(SCHOOL)), id: uid(), slug, name: String(name || r.school_name).trim(), name_am: '', city: r.city || '', region: r.region || '', country: r.country || 'Ethiopia', about: '', tagline: '', color: '#4f46e5', email: r.email || '', phone: r.phone || '', status: 'active', created_at: nowISO() };
       D().schools.push(sc); D().school_secrets[sc.id] = gen(7, 'T');
       const u = db().users.find(x => x.id === r.user_id); if (u) { u.role = 'teacher'; u.school_id = sc.id; u.independent = false; D().memberships.push({ user_id: u.id, school_id: sc.id, role: 'school_admin' });
-        notify(u.id, 'school.ready', 'Your school is ready on Askolar', 'Open My school to set up your school\'s site, pages and teachers.', '#my/school'); }
+        notify(u.id, 'school.ready', 'Your school is ready on Supademy', 'Open My school to set up your school\'s site, pages and teachers.', '#my/school'); }
       r.status = 'approved'; r.school_id = sc.id; r.handled_by = me().id; r.handled_at = nowISO(); audit('school.create', 'school', sc.id, { name: sc.name, slug }, sc.id); return sc.id; }),
     schoolAudit: schoolId => run(() => { if (!schoolAdminOf(schoolId)) throw new Error('Not allowed'); return D().audit.filter(a => a.school_id === schoolId).slice(0, 150); }),
     listCommunities: schoolId => run(() => D().communities.filter(c => c.status === 'active' && (!schoolId || c.school_id === schoolId))),
@@ -343,7 +343,7 @@ const demo = s => {
     listNotifications: (limit = 30) => run(() => { const u = me(); return u ? D().notifications.filter(n => n.user_id === u.id).slice(0, limit) : []; }),
     getNotifyPrefs: () => run(() => { const u = me(), base = defaultPrefs(); if (u) Object.assign(base, copy((D().notify_prefs || {})[u.id] || {})); return base; }),
     setNotifyPref: (grp, v) => run(() => { const u = need(); if (!NOTIFY_GROUPS.includes(grp)) throw new Error('Unknown kind of notification'); const d = D(); d.notify_prefs = d.notify_prefs || {}; d.notify_prefs[u.id] = d.notify_prefs[u.id] || {}; d.notify_prefs[u.id][grp] = { in_app: v.in_app !== false, push: v.push !== false }; }),
-    sendToMyComputer: link => run(() => { const u = need(); if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Askolar');
+    sendToMyComputer: link => run(() => { const u = need(); if (!STEM.APP_LINK.test(String(link || ''))) throw new Error('That is not a page of Supademy');
       const hour = D().notifications.filter(n => n.user_id === u.id && n.kind === 'handoff.computer' && Date.parse(n.created_at) > Date.now() - 3600000).length;
       if (hour >= 20) throw new Error('You have sent many pages in the last hour. Try again later');
       notify(u.id, 'handoff.computer', 'Open this on your computer', 'You sent this page from your phone. Tap to open it.', link); }),

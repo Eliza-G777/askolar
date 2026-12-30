@@ -1,6 +1,6 @@
-# Askolar
+# Supademy
 
-**One Space. Many Ways to Learn.** Askolar is a learning platform for Ethiopia, on the web and as a phone app, in English, Amharic and Afaan Oromoo. It started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School. Everything is under one account:
+**One Space. Many Ways to Learn.** Supademy is a learning platform for Ethiopia, on the web and as a phone app, in English, Amharic and Afaan Oromoo. It started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School. Everything is under one account:
 
 | Part | What it is |
 |---|---|
@@ -21,15 +21,15 @@ What changed and when is in [CHANGELOG.md](CHANGELOG.md). The phone app has its 
 3. Tap **I have paid** and write the payment number from the message. The tutor confirms it, and a course opens.
 
 **For a tutor**
-1. Sign up and get checked by the Askolar team: ID in person, one reference and the safety rules.
+1. Sign up and get checked by the Supademy team: ID in person, one reference and the safety rules.
 2. Save once how families pay you: Telebirr, CBE Birr, M-Pesa, a bank account or cash.
 3. Switch on **Available now**, accept requests, or make a course from videos and set its price.
 4. **Earnings** shows this month, the total, what is waiting and what is unpaid.
 
 **Good to know**
-- Families pay the tutor directly. Askolar holds none of that money and takes no share.
+- Families pay the tutor directly. Supademy holds none of that money and takes no share.
 - Only someone with a fee to pay a tutor sees that tutor's numbers. For a child's session, that is the parent.
-- Online checkout through Chapa is built in and switched off. The Askolar team switches it on in Admin → Payments, after the Chapa keys are set in Netlify.
+- Online checkout through Chapa is built in and switched off. The Supademy team switches it on in Admin → Payments, after the Chapa keys are set in Netlify.
 
 **To go live, follow [SETUP.md](SETUP.md).** Demo mode (everything saved in one browser) runs only on your own computer (localhost), never on the live site. Demo accounts: `elizabeth / admin123`, `teacher / teacher123` and `abebe / student123`.
 
@@ -63,7 +63,7 @@ Every product uses the same accounts and services, so none of them has its own l
 apps/web/                      the website: this is the folder Netlify publishes (the paths below are inside it)
   index.html                     page shell, home page, club and guide pages
   assets/css/style.css           base styles for every page
-  assets/css/space.css           Askolar design system: app shell, dashboards, product pages
+  assets/css/space.css           Supademy design system: app shell, dashboards, product pages
   assets/js/core.js              shared helpers, and loading of simulations on first use
   assets/js/config.js            settings that are not secret
   assets/js/i18n.js              English, Amharic and Afaan Oromoo; day and night mode
@@ -73,13 +73,13 @@ apps/web/                      the website: this is the folder Netlify publishes
   assets/js/labkit.js            shared parts for the bigger labs (loaded with the first lab)
   assets/js/sims/*.js            one file per simulation; sims/index.js is the generated list
   assets/js/pages/*.js           pages: labs, account, classes, courses, exams, admin, blog, profile …
-  assets/js/space/               Askolar shared services
+  assets/js/space/               Supademy shared services
       products.js                the products and their on/preview/off switches
       store-space.js             data functions for schools, clubs, notifications, reports, audit log
       pages.js                   school page, club pages, product cards
       landing.js                 the product landing pages
       shell.js                   app shell: sidebar, product switcher, search, breadcrumbs, building blocks (STEM.ds)
-      dash-learn.js              dashboards: My Askolar, Labs, Learn (#my/<product>/<section>)
+      dash-learn.js              dashboards: My Supademy, Labs, Learn (#my/<product>/<section>)
       tutors.js, tutor-match.js  finding tutors, and asking all of them at once
       payments-ui.js, pay-ways.js   fees, paying a tutor, and a tutor's earnings
       store-*.js                 the data functions of each part, live and demo
@@ -133,7 +133,7 @@ cd apps/mobile && flutter analyze && flutter test         # the phone app
 
 A lab counts as completed after 2 minutes of active use (and 10 actions in built-in simulations).
 
-## Before Askolar
+## Before Supademy
 
 ### Brana STEM phase 7: branding, reports, challenges, blog, Google sign-in
 

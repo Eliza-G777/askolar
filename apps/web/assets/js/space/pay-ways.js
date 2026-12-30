@@ -1,5 +1,5 @@
 /* How a tutor is paid, how a family pays, and the tutor's earnings. Loaded by name when one of these is opened (payments-ui.js, sessions-ui.js).
-   The data and its rules: store-pay-ways.js. Askolar holds no money: the family sends it to the tutor, and the tutor confirms it. */
+   The data and its rules: store-pay-ways.js. Supademy holds no money: the family sends it to the tutor, and the tutor confirms it. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, NAMES = STEM.PAY_WAYS, PHONE = ['telebirr', 'cbebirr', 'mpesa'];
 const birr = n => ((+n || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -14,7 +14,7 @@ const pay = ({ amount, ways, how = '', to = '', send }) => {
   const m = ui.modal(`<h3>Pay the tutor</h3><p>${money(amount)}${to ? ` · <span data-noi18n>${E(to)}</span>` : ''}</p><form class="stackform payform">
     <h4 style="margin:0">1. Send the money</h4><ul class="tupeople">${ways.map((w, i) => `<li style="flex-wrap:nowrap"><label class="check"><input type="radio" name="way" value="${E(w.id)}" data-w="${E(w.way)}"${i ? '' : ' checked'}> ${line(w)}</label>${w.account_no ? `<button type="button" class="btn ghost sm paycopy" data-no="${E(w.account_no)}">Copy</button>` : ''}</li>`).join('')}</ul>
     ${how ? `<blockquote class="payhow" data-noi18n>${E(how)}</blockquote>` : ''}
-    <p class="note">${ico('shield')} Check the name before you send. Askolar holds no money and never asks for your PIN.</p>
+    <p class="note">${ico('shield')} Check the name before you send. Supademy holds no money and never asks for your PIN.</p>
     <h4 style="margin:0">2. Tell the tutor</h4><label class="payref">Payment number <small class="muted">(in the message you get after you pay)</small><input name="ref" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <p class="formmsg" role="alert"></p><div class="row end"><button type="button" class="btn ghost c">Close</button><button class="btn y">I have paid</button></div></form>`);
   const f = m.el.querySelector('.payform'), ref = f.querySelector('.payref'), one = () => f.querySelector('[name=way]:checked');
@@ -65,15 +65,15 @@ const earnings = async (el, e) => {
     (ways.length ? editor(ways) : '') +
     (done.length ? D.panel('Received', '<div class="earndone">' + list(done.slice(0, SHOW)) + (done.length > SHOW ? '<button type="button" class="btn ghost sm earnmore">Show all</button>' : '') + '</div>', `<button type="button" class="btn ghost sm earncsv">Download</button>`) : '') +
     (!open.length && !done.length ? D.empty('No payments yet. When a family pays for a session or a course, it shows here.', '<a class="btn sm" href="#lectures">Schedule</a>') : '') +
-    (e.online_minor ? `<p class="note"><span>Paid by online checkout, to be sent on to you by the Askolar team:</span> ${money(e.online_minor)}</p>` : '') +
-    '<p class="note">Askolar holds no money and takes no share: families pay you directly, and you confirm it here.</p>';
+    (e.online_minor ? `<p class="note"><span>Paid by online checkout, to be sent on to you by the Supademy team:</span> ${money(e.online_minor)}</p>` : '') +
+    '<p class="note">Supademy holds no money and takes no share: families pay you directly, and you confirm it here.</p>';
   editorWire(el, ways);
   const wire = () => el.querySelectorAll('.payrows li').forEach(li => { const id = li.dataset.id, on = (s, f) => { const b = li.querySelector(s); if (b) b.onclick = f; }, r = e.rows.find(x => x.id === id);
     on('.payok', () => act(() => store().answerManualPayment(id, true), 'Marked as received.')); on('.payno', () => act(() => store().answerManualPayment(id, false), 'The family was told.'));
     on('.payback', async () => { if (await ui.confirm(`Did you give ${birr(r.amount_minor)} birr back to the family?`, 'I gave it back')) act(() => store().refundPayment(id, 'Given back by the tutor'), 'Fee given back'); }); });
   wire();
   const more = el.querySelector('.earnmore'); if (more) more.onclick = () => { el.querySelector('.earndone').innerHTML = list(done); wire(); };
-  const csv = el.querySelector('.earncsv'); if (csv) csv.onclick = () => ui.download('askolar-earnings.csv', '\ufeff' + ui.csv([['Date', 'Student', 'For', 'Birr', 'Paid with', 'Payment number', 'Status'], ...done.map(r => [String(r.paid_at || r.created_at).slice(0, 10), cell(r.student), cell(r.title), r.amount_minor / 100, NAMES[r.way] || '', r.ref, STATUS[r.status][0]])]));
+  const csv = el.querySelector('.earncsv'); if (csv) csv.onclick = () => ui.download('supademy-earnings.csv', '\ufeff' + ui.csv([['Date', 'Student', 'For', 'Birr', 'Paid with', 'Payment number', 'Status'], ...done.map(r => [String(r.paid_at || r.created_at).slice(0, 10), cell(r.student), cell(r.title), r.amount_minor / 100, NAMES[r.way] || '', r.ref, STATUS[r.status][0]])]));
 };
 STEM.ways = { pay, editor, editorWire, earnings, form };
 })();

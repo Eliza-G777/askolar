@@ -1,5 +1,5 @@
 {
-  "about": "Reads with no limit and no owner filter that are accepted for now, with why (tests/contracts/check_calls.mjs fails on any other). The server returns at most 1,000 rows per request; 'all()' asks page after page. Staff of one school see only that school's rows, so the ones marked 'platform staff' only grow with the whole system for Askolar's own team.",
+  "about": "Reads with no limit and no owner filter that are accepted for now, with why (tests/contracts/check_calls.mjs fails on any other). The server returns at most 1,000 rows per request; 'all()' asks page after page. Staff of one school see only that school's rows, so the ones marked 'platform staff' only grow with the whole system for Supademy's own team.",
   "lists": {
     "apps/web/assets/js/space/store-books.js library_books": { "count": 1, "why": "the shared book shelf is read whole to group and search it on the phone; hundreds of rows" },
     "apps/web/assets/js/space/store-open.js competitions": { "count": 2, "why": "extra columns for the competitions competition_list() returned; a few per year" },

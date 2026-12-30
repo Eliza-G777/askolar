@@ -25,7 +25,7 @@ class _HelpPageState extends State<HelpPage> {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('heTitle'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
-        PageHero(icon: Icons.help_outline, name: 'Askolar', title: s.t('heTitle'), text: s.t('heText')),
+        PageHero(icon: Icons.help_outline, name: 'Supademy', title: s.t('heTitle'), text: s.t('heText')),
         const SizedBox(height: 14),
         TextField(key: const Key('help-search'), onChanged: (v) => setState(() => _q = v), textInputAction: TextInputAction.search, decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: s.t('heSearch'))),
         if (shown.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(s.t('heNone'), textAlign: TextAlign.center)),

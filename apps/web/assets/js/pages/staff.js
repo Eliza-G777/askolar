@@ -17,7 +17,7 @@ const summarise = (people, progress, attempts, certs) => {
 /* ---------- Teacher home ---------- */
 STEM.renderStaffHome = async el => {
   const me = STEM.state.user;
-  el.innerHTML = ui.band(`Hello, ${E(me.full_name || me.username)}`, me.role === 'admin' ? (me.school_id ? 'Overview of the whole school.' : 'Overview of all schools on Askolar.') : me.role === 'educator' ? 'Your own classes and the students who joined them.' : 'Your class overview.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+  el.innerHTML = ui.band(`Hello, ${E(me.full_name || me.username)}`, me.role === 'admin' ? (me.school_id ? 'Overview of the whole school.' : 'Overview of all schools on Supademy.') : me.role === 'educator' ? 'Your own classes and the students who joined them.' : 'Your class overview.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
   const [people, progress, attempts, certs, exams] = await loadAll();
   const S = summarise(people, progress, attempts, certs), week = Date.now() - 7 * 864e5;
   const active = S.filter(s => s.last && new Date(s.last).getTime() > week).length;
@@ -88,7 +88,7 @@ STEM.addUsersDialog = (role = 'student') => {
   };
 };
 STEM.showSlips = (created, failed = []) => {
-  const url = location.origin && location.origin !== 'null' ? location.origin + location.pathname + '#login' : 'the Askolar website';
+  const url = location.origin && location.origin !== 'null' ? location.origin + location.pathname + '#login' : 'the Supademy website';
   const text = created.map(c => `${c.full_name}\tusername: ${c.username}\tpassword: ${c.password}`).join('\n');
   const m = ui.modal(`<h3>${created.length} login${created.length === 1 ? '' : 's'} created</h3>
     <p class="note">Save or print these now. Passwords are not shown again (you can reset them later).</p>

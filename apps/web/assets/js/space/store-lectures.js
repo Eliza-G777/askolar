@@ -107,11 +107,11 @@ const demo = s => {
   const sectionOk = c => { const secs = T().course_sections.filter(x => x.course_id === c.id).map(x => x.section_id);
     return !secs.length || staffOf(c) || S.staffIn(cSchool(c)) || (db().section_members || []).some(m => m.user_id === (me() || {}).id && secs.includes(m.section_id)); };
   const course = id => (db().courses || []).find(c => c.id === id);
-  // a tutor's course is online, and is published only once the Askolar team lists the tutor
+  // a tutor's course is online, and is published only once the Supademy team lists the tutor
   const checkTutorCourse = (c, old, ls) => { const t = (db().tutor_profiles || []).find(x => x.user_id === (old ? old.tutor_id : me().id)) || {};
     if (me().role === 'tutor' && t.status === 'suspended') throw new Error('Your tutor profile is paused');
     if (ls.some(l => l.room)) throw new Error('Tutor courses are online. In-person sessions are asked for by a parent in My requests.');
-    if (c.published && !(old && old.published) && t.status !== 'approved') throw new Error('You can publish a course once the Askolar team lists your tutor profile. Save it as a draft until then.'); };
+    if (c.published && !(old && old.published) && t.status !== 'approved') throw new Error('You can publish a course once the Supademy team lists your tutor profile. Save it as a draft until then.'); };
   const visible = c => !!c && !!me() && (c.tutor_id ? S.courseVisible(c) : staffOf(c) || (c.published && (cSchool(c) === null || cSchool(c) === S.schoolOf(me())) && sectionOk(c)));
   const lesson = id => (db().lessons || []).find(l => l.id === id);
   const isOpen = l => !!l && (staffOf(course(l.course_id)) || ((!l.release_at || new Date(l.release_at) <= Date.now()) && visible(course(l.course_id))));
@@ -125,7 +125,7 @@ const demo = s => {
     const dateOf = days => new Date(Date.now() + days * day).toISOString().slice(0, 10);
     const cid = uid(), w = [uid(), uid(), uid()];
     d.courses.push({ id: cid, title: 'Mechanics', code: 'PHYS 101', subject_id: 'physics', grade: 'Grade 11', color: '#e9a400', published: true, position: 0, created_by: teacher.id, school_id: S1(), created_at: nowISO(),
-      description: 'How things move and why: motion in one and two dimensions, forces and Newton\'s laws, work and energy. Two lectures a week, a tutorial, and labs in the Askolar simulations.',
+      description: 'How things move and why: motion in one and two dimensions, forces and Newton\'s laws, work and energy. Two lectures a week, a tutorial, and labs in the Supademy simulations.',
       instructor_id: teacher.id, term_id: null, meets: 'Mon and Wed, 10:00–11:30 · Physics hall', syllabus: {
         objectives: '- Describe motion with distance, displacement, speed, velocity and acceleration\n- Use Newton\'s three laws to explain and predict motion\n- Solve problems with work, energy and power\n- Plan a simple experiment and report it clearly',
         grading: '- Problem sets: 20%\n- Lab reports: 20%\n- Mid-term exam: 25%\n- Final exam: 35%',

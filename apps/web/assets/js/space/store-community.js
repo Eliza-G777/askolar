@@ -1,6 +1,6 @@
 /* Clubs and their feed in the data layer, for LIVE (Supabase checks every rule) and DEMO (this browser copies the
    rules). See backend/supabase/migrations/*_askolar_community.sql.
-   Access to a club: 0 nothing, 1 read announcements and events, 2 member, 3 leader, school staff or the Askolar team.
+   Access to a club: 0 nothing, 1 read announcements and events, 2 member, 3 leader, school staff or the Supademy team.
    A visitor gets only what a leader made public, through publicClubPosts: never a name. */
 (() => {
 const KINDS = ['post', 'question', 'announcement', 'event'];

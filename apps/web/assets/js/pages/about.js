@@ -1,4 +1,4 @@
-/* About Askolar and its team: the #about page, the site footer, and the admin editor (Administration → About Askolar and team).
+/* About Supademy and its team: the #about page, the site footer, and the admin editor (Administration → About Supademy and team).
    Clubs (such as a school's STEM club) have their own pages in Community, like every other club.
    Also STEM.pickImage(): choose a photo, crop it square and make it small, so pages stay fast. */
 (() => {
@@ -54,11 +54,11 @@ STEM.renderFooter = async (force) => {
     ft.innerHTML = lead.map(m => m.photo ? `<span title="${E(m.name)}" style="background-image:url('${E(m.photo)}')"></span>` : `<span title="${E(m.name)}">${E(initials(m.name))}</span>`).join('') + (lead.length ? `<a href="#about" style="margin-inline-start:16px;align-self:center;font-size:13px">Meet the team →</a>` : ''); }
 };
 
-/* ---------- #about: About Askolar ---------- */
+/* ---------- #about: About Supademy ---------- */
 STEM.pages.push({
   name: 'about', match: r => r === 'about' ? {} : null,
   async render(el) {
-    const nm = STEM.CONFIG.clubName || 'Askolar';
+    const nm = STEM.CONFIG.clubName || 'Supademy';
     el.innerHTML = ui.band('About ' + E(nm), 'One Space. Many Ways to Learn.', '#1d4ed8') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const [{ about: a, team }, schools] = await Promise.all([loadAbout(true), store().listSchools().catch(() => [])]);
     const facts = [['Based in', a.place], ['Founded', a.founded], ['Schools', schools.length ? String(schools.length) : ''], ['Email', a.email && `<a href="mailto:${E(a.email)}">${E(a.email)}</a>`], ['Phone', a.phone]].filter(x => x[1]);
@@ -69,15 +69,15 @@ STEM.pages.push({
       <div class="abouthero"><div><p class="eyebrow">Our mission</p>${ui.richText(missionOf(a))}
         <div class="row" style="margin-top:14px"><a class="btn y" href="#schools">See the schools</a><a class="btn ghost" href="#labs">Try the labs</a>${STEM.state.user ? '' : '<a class="btn ghost" href="#signup-school">Bring your school</a>'}${ui.isAdmin() ? '<a class="btn ghost" href="#my/admin/about">Edit this page</a>' : ''}</div></div>
         ${facts.length ? `<dl class="factlist">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${k === 'Email' ? v : E(v)}</dd></div>`).join('')}</dl>` : ''}</div>
-      <section class="aboutgroup"><h3>How Askolar works</h3><ul class="checks"><li><b>Labs are free for everyone</b>, no account needed.</li><li><b>Every school gets its own space</b>: its own site, teachers, students, classes, report cards and parent access.</li><li><b>Independent teachers and learners</b> can use Askolar on their own.</li><li><b>Clubs</b> belong to their school and have their own pages in <a href="#community">Community</a>.</li></ul></section>
+      <section class="aboutgroup"><h3>How Supademy works</h3><ul class="checks"><li><b>Labs are free for everyone</b>, no account needed.</li><li><b>Every school gets its own space</b>: its own site, teachers, students, classes, report cards and parent access.</li><li><b>Independent teachers and learners</b> can use Supademy on their own.</li><li><b>Clubs</b> belong to their school and have their own pages in <a href="#community">Community</a>.</li></ul></section>
       ${GROUPS.map(group).join('')}`;
   }
 });
 
-/* ---------- Administration → About Askolar and team ---------- */
+/* ---------- Administration → About Supademy and team ---------- */
 STEM.aboutAdminTab = async el => {
   const { about: a, team } = await loadAbout(true);
-  el.innerHTML = `<form class="card stackform aboutform"><h3>About Askolar</h3>
+  el.innerHTML = `<form class="card stackform aboutform"><h3>About Supademy</h3>
       <label>Mission (shown on the About page; the first sentence also appears in the footer)<textarea name="mission" rows="4" maxlength="1200">${E(STEM.oldClubText(a.mission) ? STEM.DEFAULT_ABOUT.mission : (a.mission || ''))}</textarea></label>
       <p class="note">Clubs have their own pages in Community. A school's club is edited by that school.</p>
       <input type="hidden" name="school" value=""><input type="hidden" name="meets" value="">

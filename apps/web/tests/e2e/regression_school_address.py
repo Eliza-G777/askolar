@@ -1,4 +1,4 @@
-# School addresses: <school>.<your domain> names a school, and no school takes a name Askolar needs. Run through apps/web/tests/e2e/run_all.py.
+# School addresses: <school>.<your domain> names a school, and no school takes a name Supademy needs. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
@@ -11,12 +11,12 @@ async def main():
         b = await p.chromium.launch(); pg = await b.new_page()
         errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
         await pg.goto(B); await pg.wait_for_function('!!(window.STEM && STEM.store && STEM.schoolFromHost)', timeout=20000)
-        got = await pg.evaluate("""[['tana-demo.askolar.com', 'askolar.com'], ['Tana-Demo.ASKOLAR.com', '.askolar.com'], ['askolar.com', 'askolar.com'],
-            ['www.askolar.com', 'askolar.com'], ['api.askolar.com', 'askolar.com'], ['a.tana.askolar.com', 'askolar.com'], ['tana.evil.com', 'askolar.com'],
-            ['tanaaskolar.com', 'askolar.com'], ['tana-demo.askolar.com', '']].map(([h, d]) => STEM.schoolFromHost(h, d))""")
+        got = await pg.evaluate("""[['tana-demo.supademy.com', 'supademy.com'], ['Tana-Demo.SUPADEMY.com', '.supademy.com'], ['supademy.com', 'supademy.com'],
+            ['www.supademy.com', 'supademy.com'], ['api.supademy.com', 'supademy.com'], ['a.tana.supademy.com', 'supademy.com'], ['tana.evil.com', 'supademy.com'],
+            ['tanasupademy.com', 'supademy.com'], ['tana-demo.supademy.com', '']].map(([h, d]) => STEM.schoolFromHost(h, d))""")
         ok(got[:2] == ['tana-demo', 'tana-demo'], 'a school\'s own address names it: %s' % got[:2])
         ok(got[2:] == [None] * 7, 'the main site, kept names, other sites and no domain name no school: %s' % got[2:])
-        # a new account asks for its school to be added, then the Askolar team tries to give it a kept address
+        # a new account asks for its school to be added, then the Supademy team tries to give it a kept address
         await pg.evaluate("""(() => { const k = Object.keys(localStorage).find(x => x.startsWith('dscDemoDB')); const d = JSON.parse(localStorage.getItem(k));
             d.users.push({ id: 'g-s', username: 'almaz.g', password: 'google-only-123', full_name: 'Almaz Kebede', role: 'pending', via: 'google', interests: null, created_at: new Date().toISOString() });
             localStorage.setItem(k, JSON.stringify(d)); })()""")

@@ -1,4 +1,4 @@
-"""Askolar 3.2 stage 1: products of their own (demo store, browser).
+"""Supademy 3.2 stage 1: products of their own (demo store, browser).
 Every product dropdown for a visitor, a student, a teacher, a tutor, a parent and a school admin: the group names and their order,
 the size limits, plain words, one name for one page, and that every link opens a real page. Then the six front doors, the share pages,
 the poster and its QR code, signing up from a door, products that work alone, the account menu and the phone bar.
@@ -26,7 +26,7 @@ MENUS = """[...document.querySelectorAll('#nav > .navdd')].map(d => ({ p: d.data
 
 TOP = ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools']
 GROUP3 = ['Teach', 'Tutor', 'Organize', 'Run the school']
-CAPS_OK = {'AI', 'Askolar'}
+CAPS_OK = {'AI', 'Supademy'}
 BAD_WORDS = re.compile(r'\b(manage|hub|center|centre)\b', re.I)
 
 async def main():
@@ -58,7 +58,7 @@ async def main():
             for d in m:
                 if d['p'] == 'more':
                     labels = [l['label'] for g in d['groups'] for l in g['links']]
-                    check(all(x in labels for x in ['Community and clubs', 'Blog', 'About Askolar', 'Help']), f'{who}: More has Community and clubs, Blog, About Askolar, Help')
+                    check(all(x in labels for x in ['Community and clubs', 'Blog', 'About Supademy', 'Help']), f'{who}: More has Community and clubs, Blog, About Supademy, Help')
                     continue
                 g = d['groups']; name = d['top']
                 check(1 <= len(g) <= 3, f'{who}: {name} has {len(g)} groups (1 to 3)')
@@ -242,7 +242,7 @@ async def main():
         await login('elizabeth', 'admin123')
         uid = await pg.evaluate("(JSON.parse(localStorage.getItem('dscDemoDB_v8')).users.find(u => u.username === 'teacher') || {}).id")
         r = await pg.evaluate(f"STEM.store.setSchoolMember('{uid}', 'admin').then(() => 'ok', e => e.message)")
-        check(r == 'ok', 'the Askolar team makes the demo teacher a school admin')
+        check(r == 'ok', 'the Supademy team makes the demo teacher a school admin')
         await logout()
         await login('teacher', 'teacher123')
         m = await audit('school admin')
@@ -263,7 +263,7 @@ async def main():
         ph = await br.new_page(viewport={'width': 380, 'height': 800}); await local_only(ph, B)
         await ph.goto(B); await ph.wait_for_timeout(1500)
         tabs = await ph.evaluate("[...document.querySelectorAll('#tabbar a span')].map(a => a.textContent.trim())")
-        check(tabs == ['Home', 'Tutors', 'Compete', 'Labs', 'Sign in'], 'phone, visitor: ' + ', '.join(tabs))
+        check(tabs == ['Home', 'Learn', 'Labs', 'Tutors', 'Sign in'], 'phone, visitor: ' + ', '.join(tabs))
         await ph.goto(B + '#tutors'); await ph.wait_for_timeout(1200)
         cur = await ph.evaluate("(document.querySelector('#tabbar [aria-current=page] span')||{}).textContent||''")
         check(cur == 'Tutors', 'phone: the bar marks the product you are in: ' + cur)
@@ -272,7 +272,7 @@ async def main():
         await ph.evaluate("STEM.store.signIn('abebe', 'student123')"); await ph.wait_for_timeout(1800)
         await ph.evaluate("location.hash = 'my/academy'"); await ph.wait_for_timeout(1300)
         tabs = await ph.evaluate("[...document.querySelectorAll('#tabbar a span')].map(a => a.textContent.trim())")
-        check(tabs == ['Home', 'Learn', 'Tutors', 'Compete', 'Me'], 'phone, student: ' + ', '.join(tabs))
+        check(tabs == ['Home', 'Learn', 'Labs', 'Tutors', 'Me'], 'phone, student: ' + ', '.join(tabs))
         await ph.click('#tabbar a[data-product]'); await ph.wait_for_timeout(500)
         check(await ph.evaluate("document.body.classList.contains('sideopen')"), 'phone: tapping the product name opens its full menu')
         if OUT: await ph.screenshot(path=os.path.join(OUT, 'phone_menu_student.png'))

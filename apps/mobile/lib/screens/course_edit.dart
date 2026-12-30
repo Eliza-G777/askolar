@@ -624,7 +624,7 @@ class _LessonEditPageState extends State<LessonEditPage> {
   }
 }
 
-/// Every lab of Askolar, to choose one for a lesson.
+/// Every lab of Supademy, to choose one for a lesson.
 class LabPickPage extends StatefulWidget {
   const LabPickPage({super.key, required this.state, required this.sims});
   final AppState state;

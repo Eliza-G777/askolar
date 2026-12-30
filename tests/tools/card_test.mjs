@@ -27,7 +27,7 @@ check(r.html.includes('content="Build something. Share a link."'), 'the summary 
 check(r.html.includes('og:image" content="https://askolar.example/assets/icons/icon-512.png"'), 'an SVG banner is replaced by the icon');
 
 answer = []; r = await get('/c/' + id);
-check(r.html.includes('A competition on Askolar'), 'a draft or a school-only competition shows nothing about itself');
+check(r.html.includes('A competition on Supademy'), 'a draft or a school-only competition shows nothing about itself');
 
 asked.length = 0;
 for (const bad of ['/c/%E0%A4%A', '/c/nonsense', '/c/' + id + '%22%3E%3Cscript%3E', '/c/', '/v/a', '/v/%3Cscript%3E']) {
@@ -43,16 +43,16 @@ check(r.html.includes('Certificate: Demo Maths Open') && !r.html.includes('Liya'
 check(r.html.includes('href="/#verify-BRS-DEMO-1"'), 'it leads to the check page');
 
 answer = { valid: false }; r = await get('/v/BRS-NOPE-99');
-check(r.html.includes('Askolar certificate') && !r.html.includes('A real'), 'an unknown code claims nothing');
+check(r.html.includes('Supademy certificate') && !r.html.includes('A real'), 'an unknown code claims nothing');
 
 // a tutor: only what the public profile shows
 asked.length = 0; answer = { full_name: 'Meseret Alemu', headline: 'Maths, grades 9 to 12', photo: 'data:image/png;base64,AAAA' };
 r = await get('/t/meseret');
 check(asked.length === 1 && asked[0].url === 'https://abc.supabase.co/rest/v1/rpc/tutor_page' && JSON.parse(asked[0].init.body).p_username === 'meseret', 'a tutor is asked for through the public function');
-check(r.html.includes('og:title" content="Meseret Alemu, tutor on Askolar"') && r.html.includes('content="Maths, grades 9 to 12"') && r.html.includes('href="/#tutor/meseret"'), 'its card has the name and headline, and leads to the profile');
+check(r.html.includes('og:title" content="Meseret Alemu, tutor on Supademy"') && r.html.includes('content="Maths, grades 9 to 12"') && r.html.includes('href="/#tutor/meseret"'), 'its card has the name and headline, and leads to the profile');
 check(r.html.includes('/assets/icons/icon-512.png') && !r.html.includes('data:image'), 'a stored picture that chat apps cannot fetch is left out');
 answer = null; r = await get('/t/nobody');
-check(r.html.includes('A tutor on Askolar') && r.html.includes('href="/#tutor/nobody"'), 'an unlisted tutor shows nothing about themselves');
+check(r.html.includes('A tutor on Supademy') && r.html.includes('href="/#tutor/nobody"'), 'an unlisted tutor shows nothing about themselves');
 
 // a school: name, tagline and picture only
 asked.length = 0; answer = [{ name: 'Tana Demo Secondary School', tagline: 'Learning by the lake', logo: 'https://example.org/logo.png', cover: '' }];
@@ -66,7 +66,7 @@ r = await get('/k/' + id);
 check(asked.length === 1 && asked[0].url === 'https://abc.supabase.co/rest/v1/rpc/tutor_course_page' && JSON.parse(asked[0].init.body).p_course === id, 'a course is asked for through the public function');
 check(r.html.includes('og:title" content="Algebra from the start"') && r.html.includes('content="A course with Meseret Alemu. What you learn Equations and graphs"') && r.html.includes(`href="/#tutor-course/${id}"`), 'its card has the title, the tutor and plain words, and leads to the course');
 answer = null; r = await get('/k/' + id);
-check(r.html.includes('A course on Askolar') && r.html.includes(`href="/#tutor-course/${id}"`), 'a course a visitor may not see shows nothing about itself');
+check(r.html.includes('A course on Supademy') && r.html.includes(`href="/#tutor-course/${id}"`), 'a course a visitor may not see shows nothing about itself');
 
 asked.length = 0;
 for (const bad of ['/t/A', '/t/%3Cscript%3E', '/s/ab', '/s/Tana%20Demo', '/s/x--%22', '/k/12345', '/k/%3Cscript%3E']) {

@@ -52,7 +52,7 @@ async def main():
                 pg.asked.append(r.request.url[:120]); await r.abort()
             await ctx.route('**/*', route)
             await pg.expose_function('toApp', lambda t: asyncio.ensure_future(app.told(pg, t)) and None)
-            await pg.add_init_script('window.AskolarReader = { postMessage: t => { window.toApp(t); } }')
+            await pg.add_init_script('window.SupademyReader = { postMessage: t => { window.toApp(t); } }')
             await pg.goto(HOME)
             try: await pg.wait_for_selector('.rdscene h2, .rdmid h2', timeout=12000)
             except Exception: raise SystemExit(f'the page did not open: {pg.errs[:4]} {pg.asked[:3]} {[str(x)[:200] for x in app.said[:6]]}')

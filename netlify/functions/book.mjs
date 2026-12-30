@@ -4,7 +4,7 @@
 //
 // GET /api/book?id=<book id>&part=<0, 1, 2 …>[&v=<tag of the link or the file>]   → up to 512 KB of the PDF; X-Book-Size is the whole size
 //
-// Only the books in the library can be read this way: the address comes from the database (a link or a file an Askolar admin set or approved),
+// Only the books in the library can be read this way: the address comes from the database (a link or a file a Supademy admin set or approved),
 // never from the request, so this is not an open relay. Nothing is stored here; the network keeps a part for a day.
 // Needs: SUPABASE_URL and SUPABASE_ANON_KEY (the public key: the row rules decide which books and files exist for a visitor).
 import { logError } from '../lib/report.mjs';

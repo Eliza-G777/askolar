@@ -13,12 +13,12 @@ passed to the website, which decides.
 - **Notifications:** tapping one opens the app's own screen when there is one, otherwise the website page inside the app. Every link a
   notification can carry (read from the database migrations) is checked against the table by the website test.
 - **`askolar://` links** (for example `askolar://competition/<id>` or `askolar://exams`) open the app on Android and iPhone. The same
-  address written as `https://askolar.netlify.app/#competition/<id>` is also understood once it reaches the app.
+  address written as `https://supademy.netlify.app/#competition/<id>` is also understood once it reaches the app.
 - **Refused on purpose:** any other site, any other scheme, an address with a space, a query or more than 200 characters. Such a link opens nothing.
 
 ## Web links opening the app: ready, waiting for two values from you
 
-Until they are set, a shared `https://askolar.netlify.app/...` link opens in the phone's browser, as it does now.
+Until they are set, a shared `https://supademy.netlify.app/...` link opens in the phone's browser, as it does now.
 
 | | Put in Netlify | Where to find it |
 |---|---|---|

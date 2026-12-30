@@ -51,12 +51,12 @@ const opens = url => { const u = new URL(url); for (const r of appleLinks('AB12C
   if (r['/'] && !wild(r['/'], u.pathname)) continue; if (r['#'] && !wild(r['#'], u.hash.slice(1))) continue;
   if (r['?'] && !Object.entries(r['?']).every(([k, v]) => u.searchParams.has(k) && wild(v, u.searchParams.get(k)))) continue;
   return !r.exclude; } return false; };
-const s = 'https://askolar.netlify.app';
+const s = 'https://supademy.netlify.app';
 check(['/#my/learn', '/#competition/1', '/c/12', '/t/abebe', '/k/1', '/s/a-school', '/v/ABC'].every(p => opens(s + p)), 'our pages and shared cards open the app');
 check(['/', '/#access_token=x&type=recovery', '/#error=denied&error_code=403', '/?code=abc#login', '/api/config', '/c/', '/assets/x.js'].every(p => !opens(s + p)), 'signing in with Google, email links and files stay in the browser');
 
 // The names agree with the two phone projects, and the app asks for the same addresses.
 check(read('apps/mobile/android/app/build.gradle.kts').includes(`applicationId = "${ANDROID_ID}"`) && read('apps/mobile/ios/Runner.xcodeproj/project.pbxproj').includes(`PRODUCT_BUNDLE_IDENTIFIER = ${IPHONE_ID};`), 'the app names match the phone projects');
 const manifest = read('apps/mobile/android/app/src/main/AndroidManifest.xml');
-check(['c', 't', 'k', 's', 'v'].every(x => manifest.includes(`android:pathPrefix="/${x}/"`)) && read('apps/mobile/ios/Runner/Runner.entitlements').includes('applinks:askolar.netlify.app'), 'both phones ask for these links');
+check(['c', 't', 'k', 's', 'v'].every(x => manifest.includes(`android:pathPrefix="/${x}/"`)) && read('apps/mobile/ios/Runner/Runner.entitlements').includes('applinks:supademy.netlify.app'), 'both phones ask for these links');
 console.log(failed ? `${failed} failed` : 'All passed'); process.exit(failed ? 1 : 0);

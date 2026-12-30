@@ -17,7 +17,7 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 
 import 'app_test.dart' show FakeSharer, liya, makeState;
 
-const site = 'https://askolar.netlify.app';
+const site = 'https://supademy.netlify.app';
 
 class FakeDelegate extends PlatformNavigationDelegate {
   FakeDelegate(super.params) : super.implementation();
@@ -102,18 +102,18 @@ class ListBooks implements BookSource {
 
 void main() {
   group('where an address opens', () {
-    PageLink go(String u, {bool main = true}) => pageLink(u, mainFrame: main, home: 'askolar.netlify.app');
+    PageLink go(String u, {bool main = true}) => pageLink(u, mainFrame: main, home: 'supademy.netlify.app');
 
-    test('only Askolar takes the whole page', () {
+    test('only Supademy takes the whole page', () {
       expect(go('$site/#my/learn'), PageLink.here);
-      for (final u in ['https://phet.colorado.edu/', 'http://example.org/', 'https://askolar.netlify.app.evil.example/', 'mailto:a@b.et', 'tel:+251911', 'sms:123']) {
+      for (final u in ['https://phet.colorado.edu/', 'http://example.org/', 'https://supademy.netlify.app.evil.example/', 'mailto:a@b.et', 'tel:+251911', 'sms:123']) {
         expect(go(u), PageLink.outside, reason: u);
       }
       for (final u in ['javascript:alert(1)', 'file:///etc/hosts', 'intent://x#Intent;end', 'about:blank', 'data:text/html,hi', 'blob:$site/1', 'askolar://home', 'not an address %%']) {
         expect(go(u), PageLink.stop, reason: u);
       }
-      expect(go('https://askolar.netlify.app@evil.example/'), PageLink.outside);
-      expect(go('https://me:pw@askolar.netlify.app/'), PageLink.outside);
+      expect(go('https://supademy.netlify.app@evil.example/'), PageLink.outside);
+      expect(go('https://me:pw@supademy.netlify.app/'), PageLink.outside);
     });
 
     test('a frame inside our page loads (videos, live classes, labs of other sites), but never a file or a script', () {
@@ -126,9 +126,9 @@ void main() {
     });
 
     test('only our pages and a student\'s own page may ask questions', () {
-      bool ask(String u) => mayAsk(u, home: 'askolar.netlify.app');
+      bool ask(String u) => mayAsk(u, home: 'supademy.netlify.app');
       expect([ask('$site/'), ask('about:srcdoc'), ask('')], [true, true, true]);
-      expect([ask('https://other.example/'), ask('http://askolar.netlify.app/'), ask('https://askolar.netlify.app.evil.example/')], [false, false, false]);
+      expect([ask('https://other.example/'), ask('http://supademy.netlify.app/'), ask('https://supademy.netlify.app.evil.example/')], [false, false, false]);
     });
   });
 
@@ -239,7 +239,7 @@ void main() {
       await told;
       await t.pump(const Duration(seconds: 1));
 
-      expect(await p.confirm(const JavaScriptConfirmDialogRequest(message: 'Your Askolar password?', url: 'https://ads.example/')), false);
+      expect(await p.confirm(const JavaScriptConfirmDialogRequest(message: 'Your Supademy password?', url: 'https://ads.example/')), false);
       await t.pump(const Duration(seconds: 1));
       expect(find.byType(AlertDialog), findsNothing);
       await close(t);

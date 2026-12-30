@@ -306,7 +306,7 @@ abstract class SchoolWorkSource {
   Future<void> setLessonDone(Profile who, Lecture lesson, bool done);
   /// Sends a question about a lecture to the teacher.
   Future<void> askLecture(Lecture l, String question);
-  /// Slides typed in Askolar, the transcript, and this person's own notes.
+  /// Slides typed in Supademy, the transcript, and this person's own notes.
   Future<LectureMore> lectureMore(Profile who, Lecture l);
   /// Own notes under a lecture. Only their writer can read them.
   Future<void> saveLectureNote(Profile who, Lecture l, String text);
@@ -838,7 +838,7 @@ class DemoSearch implements SearchSource {
     SearchHit(kind: 'tutor', ref: 'demo.tutor', title: 'Meseret Alemu', detail: 'Exam-ready algebra · mathematics', link: '#tutor/demo.tutor', rank: 1),
     SearchHit(kind: 'tutor', ref: 'demo.tutor.hanna', title: 'Hanna Tesfaye', detail: 'Chemistry you can see · chemistry', link: '#tutor/demo.tutor.hanna', rank: 1),
     SearchHit(kind: 'tutor_course', ref: 'c1', title: 'Demo: Python from zero', detail: 'Yonas Bekele · grade 10', link: '#tutor-course/00000000-0000-4000-8000-000000000001', rank: 1),
-    SearchHit(kind: 'competition', ref: 'k1', title: 'Demo Askolar Schools Cup 2026', detail: 'quiz · physics', link: '#competition/demo-cup-2026', rank: 1),
+    SearchHit(kind: 'competition', ref: 'k1', title: 'Demo Supademy Schools Cup 2026', detail: 'quiz · physics', link: '#competition/demo-cup-2026', rank: 1),
     SearchHit(kind: 'book', ref: 'b1', title: 'Physics Student Textbook Grade 9', detail: 'textbook · physics · grade 9', link: '#library', rank: 1),
     SearchHit(kind: 'book', ref: 'b2', title: 'Chemistry Grade 10 national exam', detail: 'exam · chemistry · grade 10', link: '#library', rank: 1),
     SearchHit(kind: 'school', ref: 's1', title: 'Tana Demo Secondary School', detail: 'Bahir Dar · Amhara', link: '#s/demo-tana-secondary', rank: 1),
@@ -892,7 +892,7 @@ abstract class AccountTools {
   Future<void> sendToMyComputer(String link);
   /// When the person asked for their account to be deleted; null when they have not.
   Future<DateTime?> deletionAskedAt(Profile who);
-  /// Asks the Askolar team to delete the account. Nothing is deleted at once; the team does it by hand.
+  /// Asks the Supademy team to delete the account. Nothing is deleted at once; the team does it by hand.
   Future<void> askDeletion(Profile who, String note);
   Future<void> cancelDeletion(Profile who);
   /// Everything the database holds about this person, as readable text for a file.
@@ -944,7 +944,7 @@ class LiveAccountTools implements AccountTools {
 
   @override
   Future<void> sendToMyComputer(String link) async {
-    if (!appLink.hasMatch(link)) throw const ActionFailure('That is not a page of Askolar');
+    if (!appLink.hasMatch(link)) throw const ActionFailure('That is not a page of Supademy');
     try {
       await Supabase.instance.client.rpc('send_to_my_computer', params: {'p_link': link});
     } on PostgrestException catch (e) {
@@ -1041,13 +1041,13 @@ class DemoNotices implements NoticeSource {
     _items = [
       AppNotice(id: 'n1', title: 'Your assignment was marked', body: 'Vectors quiz: 9 / 10', link: '#my/academy/assignments', at: _now.subtract(const Duration(hours: 3))),
       AppNotice(id: 'n2', title: 'New class post', body: 'Bring your calculator on Thursday.', link: '#my/academy', at: _now.subtract(const Duration(days: 1))),
-      AppNotice(id: 'n3', title: 'Welcome to Askolar', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
+      AppNotice(id: 'n3', title: 'Welcome to Supademy', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
     ];
     // A parent's notices are about their child, by first name, and open the Family place.
     _family = [
       AppNotice(id: 'p1', title: 'Liya: an assignment was marked', body: 'Vectors quiz', link: '#my/family', at: _now.subtract(const Duration(hours: 3))),
       AppNotice(id: 'p2', title: 'New notice from Tana Demo Secondary School', body: 'Semester 1 courses are open', link: '#my/family/school', at: _now.subtract(const Duration(days: 1))),
-      AppNotice(id: 'p3', title: 'Welcome to Askolar', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
+      AppNotice(id: 'p3', title: 'Welcome to Supademy', body: 'Log in to see your own notifications.', read: true, at: _now.subtract(const Duration(days: 5))),
     ];
   }
   final DateTime _now;
@@ -1242,7 +1242,7 @@ class DemoCompete implements CompeteSource {
   DemoCompete([DateTime? now]) : _now = now ?? DateTime.now() {
     DateTime d(int days) => _now.add(Duration(days: days));
     _all = [
-      Competition(id: 'demo-cup-2026', title: 'Demo Askolar Schools Cup 2026', subject: 'Mixed STEM', kind: 'quiz', prize: 'Certificates', summary: 'A sample cup for trying the app. It is labelled as a demo.', startsAt: d(-3), endsAt: d(12), entrants: 41, minutes: 30),
+      Competition(id: 'demo-cup-2026', title: 'Demo Supademy Schools Cup 2026', subject: 'Mixed STEM', kind: 'quiz', prize: 'Certificates', summary: 'A sample cup for trying the app. It is labelled as a demo.', startsAt: d(-3), endsAt: d(12), entrants: 41, minutes: 30),
       Competition(id: 'demo-lab-round', title: 'Demo Physics Lab Round', subject: 'Physics', kind: 'lab', prize: 'Certificates', summary: 'Swing a pendulum for 2.0 seconds and send in your result.', startsAt: d(-1), endsAt: d(6), entrants: 12, teamMax: 3, forSchools: true),
       Competition(id: 'demo-build-day', title: 'Demo Build Day', subject: 'Engineering', kind: 'project', prize: 'Certificates', summary: 'Build something useful from what you have at home, and show it.', startsAt: d(-2), endsAt: d(9), entrants: 7),
       Competition(id: 'demo-chem-sprint', title: 'Demo Chemistry Sprint', subject: 'Chemistry', prize: 'Certificates', summary: 'A short quiz that opens next week.', startsAt: d(5), endsAt: d(9), entrants: 0, minutes: 20),
@@ -1393,7 +1393,7 @@ class DemoCompete implements CompeteSource {
 // ------------------------------------------------------------------ tutor course fees
 
 /// Fees still to pay for places in tutor courses: the student's own, or a linked parent's children's. The database decides who
-/// owes what and who may say "paid" (`my_course_fees`, `start_course_payment`, `claim_manual_payment`); Askolar holds no money.
+/// owes what and who may say "paid" (`my_course_fees`, `start_course_payment`, `claim_manual_payment`); Supademy holds no money.
 abstract class FeeSource {
   bool get isDemo;
   Future<List<CourseFee>> fees(Profile who);
@@ -2200,8 +2200,8 @@ class DemoRequestBadge implements RequestBadge {
 const defaultFamilyRules = '1. Students can ask for online sessions. In-person sessions are asked for by a parent.\n'
     '2. Write only your area (town or sub-city) here, never your home address. Agree on in-person details with the tutor by phone.\n'
     '3. For a session with a child, a parent or another adult is at home, or you meet in a public place.\n'
-    '4. Tell the Askolar team at once about anything that worries you (use Report).\n'
-    '5. The Askolar team can read messages to keep children safe.';
+    '4. Tell the Supademy team at once about anything that worries you (use Report).\n'
+    '5. The Supademy team can read messages to keep children safe.';
 
 /// A tutor's coming lectures, for the Schedule place. Planning and editing them stays on the website.
 abstract class Diary {
@@ -2483,7 +2483,7 @@ class DemoTutors implements TutorSource {
     Tutor(id: 't1', username: 'mekdes', name: 'Mekdes Alemu', headline: 'Maths and physics for grades 9 to 12', bio: 'I studied physics at Bahir Dar University and have helped students prepare for the national exam for five years.',
         subjects: ['math', 'physics'], grades: ['Grade 11', 'Grade 12'], languages: ['Amharic', 'English'], online: true, inPerson: true, areas: 'Bahir Dar', rateNote: 'About 250 birr an hour', verified: true, stars: 4.8, reviews: 6,
         color: 0xFF0F5A3D, reviewList: [TutorReview(stars: 5, comment: 'Very clear and patient.', author: 'Abebe K.')]),
-    Tutor(id: 't2', username: 'dawit.t', name: 'Dawit Tesfaye', headline: 'Chemistry and biology, online', bio: 'Chemistry teacher for eight years. I like using Askolar labs in sessions.',
+    Tutor(id: 't2', username: 'dawit.t', name: 'Dawit Tesfaye', headline: 'Chemistry and biology, online', bio: 'Chemistry teacher for eight years. I like using Supademy labs in sessions.',
         subjects: ['chemistry', 'biology'], grades: ['Grade 9', 'Grade 10'], languages: ['Amharic', 'Afaan Oromoo'], online: true, inPerson: false, verified: true, stars: 4.6, reviews: 3, color: 0xFFB5452F),
     Tutor(id: 't3', username: 'demo.tutor', name: 'Meseret Alem', headline: 'National exam preparation', bio: 'I help with past papers and study plans.',
         subjects: ['exam-prep', 'english'], grades: ['Grade 12'], languages: ['Amharic', 'English'], online: true, inPerson: true, areas: 'Addis Ababa', verified: true, color: 0xFF7A4A9E),
@@ -2507,7 +2507,7 @@ class DemoTutors implements TutorSource {
     final t = tutors.where((x) => x.id == d.tutorId).firstOrNull;
     if (t == null) throw const ActionFailure('This tutor is not available');
     if (!d.agree) throw const ActionFailure('Read and accept the safety rules first');
-    if (d.mode == 'in_person' && who.role != 'parent') throw const ActionFailure('In-person sessions are asked for by a parent. Ask a parent to make an Askolar account, or choose online.');
+    if (d.mode == 'in_person' && who.role != 'parent') throw const ActionFailure('In-person sessions are asked for by a parent. Ask a parent to make a Supademy account, or choose online.');
     if (_requests.any((r) => r.requesterId == who.id && r.tutorId == d.tutorId && openRequestStatuses.contains(r.status))) throw const ActionFailure('You already have an open request with this tutor');
     final status = who.role == 'student' ? 'waiting_parent' : 'requested';
     _requests = [

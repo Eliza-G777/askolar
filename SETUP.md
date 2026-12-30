@@ -1,6 +1,6 @@
 # Going live: setup guide
 
-Askolar runs in **demo mode** only on your own computer (localhost). On the live site it always uses the database. You need free accounts on **GitHub**, **Netlify** and **Supabase**.
+Supademy runs in **demo mode** only on your own computer (localhost). On the live site it always uses the database. You need free accounts on **GitHub**, **Netlify** and **Supabase**.
 
 You never need to edit `apps/web/assets/js/config.js`. All settings go into Netlify.
 
@@ -120,7 +120,7 @@ Teachers can create their own account at **Log in → Teacher sign-up** (`/#sign
 
 ## The app (phones and computers)
 
-Askolar installs as an app on Android, iPhone, Windows, Mac and Chromebook, straight from the website: no store needed. Students can follow the steps at **Get the app** (`/#app`, in the footer). See [APP.md](APP.md) for Google Play / Microsoft Store packaging.
+Supademy installs as an app on Android, iPhone, Windows, Mac and Chromebook, straight from the website: no store needed. Students can follow the steps at **Get the app** (`/#app`, in the footer). See [APP.md](APP.md) for Google Play / Microsoft Store packaging.
 
 ## Students signing up
 
@@ -128,12 +128,12 @@ Students open the login page and choose **Create an account with your class code
 
 ## Sign in with Google (Gmail)
 
-Everyone (students, teachers, parents, tutors and school admins) can sign up and log in with their Google account. Askolar's code is ready; you only switch it on (about 10 minutes):
+Everyone (students, teachers, parents, tutors and school admins) can sign up and log in with their Google account. Supademy's code is ready; you only switch it on (about 10 minutes):
 
-1. Go to **console.cloud.google.com** → make a project (e.g. "Askolar") → **APIs & Services → OAuth consent screen**: choose *External*, app name "Askolar", your email, then **Publish app**.
+1. Go to **console.cloud.google.com** → make a project (e.g. "Supademy") → **APIs & Services → OAuth consent screen**: choose *External*, app name "Supademy", your email, then **Publish app**.
 2. **APIs & Services → Credentials → Create credentials → OAuth client ID** → *Web application*. Under **Authorised redirect URIs** add: `https://ujxnvyfkckujucqqvmiv.supabase.co/auth/v1/callback` (your Supabase URL + `/auth/v1/callback`). Copy the **Client ID** and **Client secret**.
 3. In Supabase: **Authentication → Sign In / Providers → Google**: turn it on, paste the Client ID and secret, Save. On the same page turn **on** "Allow new users to sign up".
-4. **Authentication → URL Configuration**: Site URL = your site's address, now `https://askolar.netlify.app`, and add `https://askolar.netlify.app/**` under Redirect URLs (keep the old `https://dangila-stem.netlify.app/**` too if people still use it). If this still names the old address, Google sends people back to the old site. The **Setup check** page (`#setup`) shows the exact addresses for the site you are on.
+4. **Authentication → URL Configuration**: Site URL = your site's address, now `https://supademy.netlify.app`, and add `https://supademy.netlify.app/**` under Redirect URLs (keep the old `https://dangila-stem.netlify.app/**` too if people still use it). If this still names the old address, Google sends people back to the old site. The **Setup check** page (`#setup`) shows the exact addresses for the site you are on.
 5. Done: the login page (and "Create an account") show **Continue with Google** as soon as Google is on. After Google, a new person lands on **Welcome**: they choose *student* (with a class code, or on their own), *teacher at a school* (with the school's teacher code, or asking to join), *independent teacher*, *parent*, *tutor* or *a school*. The database applies the same rules as the sign-up form (and your switches in Admin → Users). Then they pick the products they want.
 
 ## Site & Branding
@@ -154,10 +154,10 @@ Everyone with an account can write posts (**Blog → Write a post**) with a cove
 **Books and exams** has a reader that turns a PDF into a story, one topic at a time. A book needs its PDF:
 
 1. Apply the migrations `20270121120000_askolar_book_reader.sql` and `20270123120000_askolar_library_desk.sql`.
-2. Log in as an Askolar admin and open **Books and exams > Library desk**. The table shows which textbooks are ready.
+2. Log in as a Supademy admin and open **Books and exams > Library desk**. The table shows which textbooks are ready.
 3. For many books at once, paste the links, one on each line, with the name of the book before the link when the address does not say it (`Physics grade 9 https://…`), and press **Find the books**. Or choose the PDF files. For one book, press its place in the table.
 4. Look at each row: the book the desk chose, and the result of its check. Change the book if it is wrong. Rows with a red message are not saved.
-5. Tick the box only if the publishers allow Askolar to show the books, then press **Save**.
+5. Tick the box only if the publishers allow Supademy to show the books, then press **Save**.
 6. Press **Test every link** from time to time: a publisher can move or remove a file.
 
 **A link is better than an upload.** Use the address of the PDF itself (`https://…`), not of a page about it. For Google Drive or Dropbox, share the file so that anyone with the link can open it, then use the share link. A linked book can be up to 300 MB. An uploaded one can be up to 50 MB, and it uses the storage of your Supabase plan; if the plan's own limit for one file is lower, that limit counts.
@@ -170,9 +170,9 @@ Either way the book passes through the site's own function (`/api/book`, which n
 - **Admin → Users → Import students (CSV)**: a whole class at once. Columns `full_name, username, password, grade, class_code` (only the name is needed). Print the login slips at the end.
 - Shared computers with bad internet: lab time that cannot be saved waits in the browser and is sent later. Students can also use **My profile → Progress file** to carry it on a USB stick.
 
-## Askolar products, notifications and reports
+## Supademy products, notifications and reports
 
-- **Admin → Products**: switch each product **on**, to **preview** (only its page shows, marked "Coming soon") or **off** (hidden). Askolar Studio is always on. Askolar Tutors starts in preview until it is built (Phase 3).
+- **Admin → Products**: switch each product **on**, to **preview** (only its page shows, marked "Coming soon") or **off** (hidden). Supademy Studio is always on. Supademy Tutors starts in preview until it is built (Phase 3).
 - **The bell** (top right, for logged-in people) shows marked assignments, new class posts, approved teacher accounts and answers to reports. The database creates these; nobody can send one by hand.
 - **Report**: blog posts, blog comments, class comments and shared profiles have a small **Report** link. Reports go to **Admin → Reports**, which teachers see too. Look at the item, act if needed (for example delete it), then press **Resolved** or **No action needed**; the person who reported is thanked.
 - **Admin → Audit log**: who changed roles, age groups, settings, schools and reports, and who removed someone else's post. Entries can never be changed or deleted.
@@ -191,8 +191,8 @@ Nothing here is needed to use the site; each part is off or uses a safe default 
 | `JITSI_DOMAIN` | your own Jitsi server, e.g. `video.example.org` | optional (default `meet.jit.si`, a public server) |
 | `JITSI_APP_ID`, `JITSI_APP_SECRET` | the token login of your own Jitsi server (HS256) | optional; makes the class need a signed token |
 
-- **Paying the tutor directly** needs nothing: the tutor sets a fee and says how to pay them; the family pays outside Askolar; the tutor confirms.
-- **Online checkout:** set the two Chapa variables, give Chapa `https://YOUR-SITE/api/pay` as the webhook address, then switch it on in **Admin → Payments**. Money paid online goes to **your own Chapa account**; paying it on to tutors is up to you and is not tracked in the app. Refund an online payment in the Chapa dashboard first, then mark it as given back in Askolar. This has not been tried against Chapa's live service: test with a small payment first.
+- **Paying the tutor directly** needs nothing: the tutor sets a fee and says how to pay them; the family pays outside Supademy; the tutor confirms.
+- **Online checkout:** set the two Chapa variables, give Chapa `https://YOUR-SITE/api/pay` as the webhook address, then switch it on in **Admin → Payments**. Money paid online goes to **your own Chapa account**; paying it on to tutors is up to you and is not tracked in the app. Refund an online payment in the Chapa dashboard first, then mark it as given back in Supademy. This has not been tried against Chapa's live service: test with a small payment first.
 - **Live classroom:** works with the public server `meet.jit.si` with no setup (anyone holding the address can enter, so it is given out only while a class is live). For your own server, run Jitsi with token authentication, set the three `JITSI_*` variables, and change the address in the `Permissions-Policy` header in `netlify.toml`.
 - Database: run `20261224120000_askolar_payments.sql` and `20261225120000_askolar_classroom.sql` (they are in `ALL_IN_ONE.sql` too).
 

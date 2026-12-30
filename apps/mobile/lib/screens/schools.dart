@@ -12,7 +12,7 @@ import '../state.dart';
 import 'sessions.dart' show shortDate;
 
 
-/// The schools on Askolar: find one by name, town or region.
+/// The schools on Supademy: find one by name, town or region.
 class SchoolsPage extends StatefulWidget {
   const SchoolsPage({super.key, required this.state, required this.source, required this.page, required this.onBring, this.embedded = false});
   /// A place of the bottom bar already has the top bar.

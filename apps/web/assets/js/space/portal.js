@@ -1,5 +1,5 @@
 /* Schools and the student home.
-   - #schools: every school on Askolar, for everyone (visitors too), each with its own page at #s/<school>.
+   - #schools: every school on Supademy, for everyone (visitors too), each with its own page at #s/<school>.
    - The student home: a friendly page with what to do next. A student of a school lands on it at #my/school,
      dressed in the school's logo and colours (their school portal); a student on their own sees it at #dashboard. */
 (() => {
@@ -15,7 +15,7 @@ const logo = (s, cls = 'slg') => s.logo && !STEM.lowData.skip(s.logo) ? `<img cl
 STEM.pages.push({
   name: 'schools', match: r => r === 'schools' ? {} : null, title: () => 'Schools',
   async render(el) {
-    el.innerHTML = ui.band('Schools on Askolar', 'Every school has its own page: notices, calendar, clubs and how to join.', '#4f46e5') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+    el.innerHTML = ui.band('Schools on Supademy', 'Every school has its own page: notices, calendar, clubs and how to join.', '#4f46e5') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const list = await safe(() => store().listSchools(), []), mine = (STEM.state.mySchool || {}).id;
     const regions = [...new Set(list.map(s => s.region).filter(Boolean))].sort();
     const card = s => `<a class="schcard${s.id === mine ? ' mine' : ''}" href="#s/${E(s.slug)}" style="--sc:${hex(s.color)}" data-q="${E([s.name, s.name_am, s.city, s.region, s.tagline].join(' ').toLowerCase())}" data-r="${E(s.region || '')}">
@@ -27,7 +27,7 @@ STEM.pages.push({
       <div class="schgrid">${list.map(card).join('') || '<p class="empty">No schools are listed yet.</p>'}</div>
       <p class="empty snone" hidden>No school matches. Try another name or town.</p>
       <div class="ptiles schcta"><a class="ptile" href="#signup-school"><b>Bring your school</b><span>Your own school space with its own site, teachers, students, report cards and parent access.</span></a>
-        <a class="ptile" href="#signup-teacher"><b>I teach at a school on Askolar</b><span>Join your school with its teacher code.</span></a><a class="ptile" href="#labs"><b>No school? No problem</b><span>Every lab is free for everyone, no account needed.</span></a></div>`;
+        <a class="ptile" href="#signup-teacher"><b>I teach at a school on Supademy</b><span>Join your school with its teacher code.</span></a><a class="ptile" href="#labs"><b>No school? No problem</b><span>Every lab is free for everyone, no account needed.</span></a></div>`;
     let reg = '';
     const filter = () => { const v = el.querySelector('.sq').value.toLowerCase().trim(); let n = 0;
       el.querySelectorAll('.schcard').forEach(c => { const ok = (!v || c.dataset.q.includes(v)) && (!reg || c.dataset.r === reg); c.hidden = !ok; n += ok; });
@@ -79,7 +79,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
       <div class="shid">${logo(sc, 'shlogo')}<div><p class="shschool">${E(sc.name)}${STEM.demoTag(sc)}</p><h2>${greet()}, ${E(first)}</h2>
         <p class="shmeta">${[u.grade, sec && 'Section ' + sec.name, term && term.name].filter(Boolean).map(x => `<span>${E(x)}</span>`).join('')}</p></div></div>
       <div class="shacts"><a class="btn sm shbtn" href="#s/${E(sc.slug)}">${ico('globe')} School site</a><a class="btn sm shbtn" href="#my/school/calendar">${ico('calendar')} Calendar</a></div></section>`
-    : `<section class="shhero"><div class="shid"><span class="shlogo none">${E(first.charAt(0))}</span><div><p class="shschool">My Askolar</p><h2>${greet()}, ${E(first)}</h2><p class="shmeta">${u.grade ? `<span>${E(u.grade)}</span>` : ''}<span>${totalDone} of ${total} labs done</span></p></div></div>
+    : `<section class="shhero"><div class="shid"><span class="shlogo none">${E(first.charAt(0))}</span><div><p class="shschool">My Supademy</p><h2>${greet()}, ${E(first)}</h2><p class="shmeta">${u.grade ? `<span>${E(u.grade)}</span>` : ''}<span>${totalDone} of ${total} labs done</span></p></div></div>
       <div class="shacts"><a class="btn sm shbtn" href="#classes">${ico('plus')} Join a class</a><a class="btn sm shbtn" href="#schools">${ico('school')} Schools</a></div></section>`;
   el.querySelector(".sthome").innerHTML = hero +
     (todo.length ? `<div class="todo shnext">${todo.join('')}</div>` : '') +
@@ -110,7 +110,7 @@ P.school.clubs = async el => { // (3.3: replaced by the Clubs page of Community,
   const sc = STEM.state.mySchool; if (!sc) { location.replace('#dashboard'); return; }
   el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}.`) + ui.loading;
   const list = await safe(() => store().listCommunities(sc.id), []);
-  el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}. Open one to join it and take part.`) + (list.length ? D.rows(list.map(c => D.row({ href: '#community/' + c.slug, icon: 'users', tone: '#0891b2', title: c.name, sub: c.description || '' }))) : D.empty('Your school has no clubs on Askolar yet.'));
+  el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}. Open one to join it and take part.`) + (list.length ? D.rows(list.map(c => D.row({ href: '#community/' + c.slug, icon: 'users', tone: '#0891b2', title: c.name, sub: c.description || '' }))) : D.empty('Your school has no clubs on Supademy yet.'));
 };
 
 /* ---------- Students of a school: My school is their portal ---------- */
@@ -120,7 +120,7 @@ const schoolOverview = P.school && P.school.overview;
   if (schoolOverview) return schoolOverview(el, u, rest);
 };
 
-/* ---------- Askolar 3.3: one Notices page, one Clubs page ---------- */
+/* ---------- Supademy 3.3: one Notices page, one Clubs page ---------- */
 // Teachers and school admins get the notice editor (school.js) at #my/school/notices; students get the list. The old staff address and the school's own Clubs page redirect.
 const noticeList = P.school.notices, noticeEditor = P.school.news;
 P.school.notices = async (el, u, rest) => (u && ['teacher', 'admin'].includes(u.role) && noticeEditor) ? noticeEditor(el, u, rest) : noticeList(el, u, rest);

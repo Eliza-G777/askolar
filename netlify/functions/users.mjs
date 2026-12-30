@@ -24,7 +24,7 @@ const sb = (path, opt = {}) =>
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', ...(opt.headers || {}) }
   });
 
-// Every change is written to the audit log (Askolar foundation). If the database is older and has no log yet,
+// Every change is written to the audit log (Supademy foundation). If the database is older and has no log yet,
 // the change still happens: the log is a record, not a gate.
 const audit = (actor, action, target_id, details = {}) =>
   sb('/rest/v1/audit_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
@@ -80,7 +80,7 @@ const handler = async (req) => {
     if (!p) return [null, 'User not found'];
     if (isAdmin) return [p, null];
     if (!p.school_id || p.school_id !== me.school_id) return [null, 'You can only manage accounts of your own school'];
-    if (p.role === 'admin') return [null, 'This account is managed by the Askolar team'];
+    if (p.role === 'admin') return [null, 'This account is managed by the Supademy team'];
     if (p.role !== 'student' && !isSchoolAdmin) return [null, 'Teachers can only manage student accounts'];
     return [p, null];
   };

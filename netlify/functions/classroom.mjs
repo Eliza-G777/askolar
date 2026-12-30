@@ -1,5 +1,5 @@
 // The video address of a live class (phase 15). The database decides who may be in the class and gives the room name only then;
-// this function turns it into an address on the video server and, when the Askolar team runs its own Jitsi server, a signed token.
+// this function turns it into an address on the video server and, when the Supademy team runs its own Jitsi server, a signed token.
 // Needs: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY).
 // Optional: JITSI_DOMAIN (default meet.jit.si, a public server: anyone with the address can enter, so the address is given only while a class is live),
 //           JITSI_APP_ID + JITSI_APP_SECRET (a self-hosted Jitsi with token login: only holders of a signed token can enter, and only the host moderates),

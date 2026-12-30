@@ -13,11 +13,11 @@ TIBEB = ('url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 
          '%3Cpath fill=%27%23b8432e%27 d=%27M0 .5l2 2-2 2zM20 .5l-2 2 2 2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M10 1.6l.9.9-.9.9-.9-.9z%27/%3E%3C/svg%3E") 0 0/20px 5px,#0f5a3d')
 SKINS = {
  # the main look: Classic blue (bright royal blue and gold) with the flag's thread, letter tiles and Bricolage headings
- 'askolar': dict(name='Askolar', blurb='Soft chalk blue and gentle gold, easy on the eyes, with a green, yellow and red thread.', theme='#f8f9fb', serif=False, display=True, r='12px',
-   bg=('#f8f9fb','#12161f'), ink=('#23304a','#e3e8f0'), mut=('#59657a','#9ca7b9'), surface=('#f0f3f8','#171d28'), card=('#f0f3f8','#1b2230'), line=('#dfe4ec','#2b3445'), glass=('#ffffff','#1d2533'),
-   brand=('#35558a','#8faadb'), brandink=('#2f4b7c','#b3c6ea'), ac=('#4a6aa5','#9fb6e2'), soft=('#f3f5f9','#151b25'), panel=('#ffffff','#1a202c'), line2=('#e6eaf1','#262f3e'),
-   yel='#e9be62', gold='#a8802c', red='#b8514a', navy='#2a3652', navy2='#374668', hero='#4a6aa5', foot='#232d42', onyel='#23293a',
-   stripe='#4a9068 0 34%,#e4c566 34% 67%,#c4655c 67%', weave=FLAG, warm='35,48,74', glow='53,85,138'),
+ 'askolar': dict(name='Supademy', blurb='Clear royal blue for everything you can press, with a touch of gold.', theme='#ffffff', serif=False, display=True, r='12px',
+   bg=('#f8f9fd','#0f1320'), ink=('#161d33','#e8ecf7'), mut=('#535e78','#a3adc6'), surface=('#eef1fa','#161b2b'), card=('#eef1fa','#1a2033'), line=('#dbe0ee','#2b3450'), glass=('#ffffff','#1c2338'),
+   brand=('#2546d2','#a3b5ff'), brandink=('#1f3bb3','#bccaff'), ac=('#2546d2','#a3b5ff'), soft=('#f2f4fb','#131828'), panel=('#ffffff','#181e30'), line2=('#e3e7f2','#262f49'),
+   yel='#ffc642', gold='#946200', red='#c23a30', navy='#16205c', navy2='#22307d', hero='#2546d2', foot='#121a40', onyel='#1c2036',
+   stripe='#2546d2 0 100%', weave='none', warm='22,29,51', glow='37,70,210'),
  'classroom': dict(name='Classroom green', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
    bg=('#f7f6f1','#0c1310'), ink=('#15231c','#e8eee9'), mut=('#55645b','#a2b1a8'), surface=('#eeede6','#111a16'), card=('#ffffff','#151f1a'), line=('#e2e1d8','#243229'), glass=('#ffffff','#18231e'),
    brand=('#0f5a3d','#62c79a'), brandink=('#0f5a3d','#93deba'), ac=('#0f5a3d','#6fcb9e'), soft=('#f1f0ea','#101814'), panel=('#ffffff','#151f1a'), line2=('#eae9e1','#1f2b25'),
@@ -33,6 +33,26 @@ SKINS = {
    brand=('#c2410c','#fb923c'), brandink=('#b3380a','#fdba74'), ac=('#be185d','#f472b6'), soft=('#fff1e6','#1f1417'), panel=('#ffffff','#25181c'), line2=('#f4e1d3','#3b282d'),
    yel='#fbbf24', gold='#d97706', red='#e11d48', navy='#3b0d2b', navy2='#5b1a3f', hero='#be185d', foot='#3b0d2b', onyel='#2b1a1f',
    stripe='#c2410c 0 34%,#fbbf24 34% 67%,#be185d 67%', weave='repeating-linear-gradient(90deg,#fbbf24 0 14px,#be185d 14px 28px,#c2410c 28px 42px)', warm='120,40,20', glow='251,146,60'),
+ 'coffee': dict(name='Buna', blurb='Roasted coffee, cream and a green leaf. Warm and quiet, good for long reading.', theme='#2e1c12', serif=True,
+   bg=('#fbf7f1','#15100c'), ink=('#2a1c13','#f1e8de'), mut=('#665448','#b7a596'), surface=('#f3ebe0','#1e1712'), card=('#ffffff','#241b15'), line=('#e6d9c9','#3a2d24'), glass=('#ffffff','#281e18'),
+   brand=('#7a4523','#dba679'), brandink=('#66381b','#ecc3a0'), ac=('#7a4523','#dba679'), soft=('#f6efe6','#1a130f'), panel=('#fffdfa','#211913'), line2=('#ece2d5','#33271f'),
+   yel='#d9a441', gold='#8f6212', red='#b23a2a', navy='#2e1c12', navy2='#46301f', hero='#7a4523', foot='#2e1c12', onyel='#2a1c13',
+   stripe='#7a4523 0 100%', weave='none', warm='60,35,20', glow='219,166,121'),
+ 'meskel': dict(name='Meskel', blurb='The yellow daisy of September on fresh green. Bright and cheerful.', theme='#17401f', serif=False, round=True,
+   bg=('#fdfcf3','#10140b'), ink=('#1c2614','#edf2e2'), mut=('#58634b','#a9b596'), surface=('#f4f3de','#181d11'), card=('#ffffff','#1c2314'), line=('#e3e3c6','#2e3821'), glass=('#ffffff','#1f2717'),
+   brand=('#2f6b1f','#a8d672'), brandink=('#265819','#c3e598'), ac=('#2f6b1f','#a8d672'), soft=('#f8f7e6','#141a0d'), panel=('#ffffff','#1a2112'), line2=('#ebebd3','#29331d'),
+   yel='#f6c915', gold='#8a6a00', red='#c0451d', navy='#17401f', navy2='#22552b', hero='#2f6b1f', foot='#17401f', onyel='#1c2614',
+   stripe='#2f6b1f 0 50%,#f6c915 50%', weave='none', warm='40,60,20', glow='246,201,21'),
+ 'violet': dict(name='Night sky', blurb='Deep violet with a little pink. Calm by day, striking in the dark.', theme='#241a4d', serif=False,
+   bg=('#faf9fe','#100d1c'), ink=('#1f1a38','#ebe8f8'), mut=('#5c5678','#aaa3c8'), surface=('#f1eefb','#181428'), card=('#ffffff','#1d1830'), line=('#e2ddf3','#302947'), glass=('#ffffff','#201b35'),
+   brand=('#5b3fc4','#b9a6ff'), brandink=('#4a31a8','#cfc2ff'), ac=('#5b3fc4','#b9a6ff'), soft=('#f5f3fc','#141022'), panel=('#ffffff','#1b162c'), line2=('#e9e5f6','#2a243f'),
+   yel='#ff9ec4', gold='#a03a73', red='#c5304f', navy='#241a4d', navy2='#35286b', hero='#5b3fc4', foot='#241a4d', onyel='#33122a',
+   stripe='#5b3fc4 0 100%', weave='none', warm='40,30,80', glow='185,166,255'),
+ 'contrast': dict(name='High contrast', blurb='Black on white, with strong lines. The easiest to see in sunlight or with weak eyes.', theme='#000000', serif=False,
+   bg=('#ffffff','#000000'), ink=('#000000','#ffffff'), mut=('#2b2b2b','#e2e2e2'), surface=('#f2f2f2','#121212'), card=('#ffffff','#0b0b0b'), line=('#6b6b6b','#9a9a9a'), glass=('#ffffff','#0b0b0b'),
+   brand=('#00309c','#ffe04a'), brandink=('#00236f','#ffea85'), ac=('#00309c','#ffe04a'), soft=('#f7f7f7','#0a0a0a'), panel=('#ffffff','#0a0a0a'), line2=('#858585','#7d7d7d'),
+   yel='#ffd400', gold='#6b4e00', red='#a80000', navy='#000000', navy2='#1a1a1a', hero='#00309c', foot='#000000', onyel='#000000',
+   stripe='#00309c 0 100%', weave='none', warm='0,0,0', glow='255,212,0'),
 }
 ORDER = list(SKINS)
 def sel(k, extra=''): return f':root[data-skin={k}]{extra}'
@@ -80,60 +100,56 @@ footer.site{background:var(--foot)}
 /* corners: large for the few hero blocks, medium for cards, small for controls */
 .panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.bkrow{border-radius:var(--r)}
 .btn{border-radius:calc(var(--r) - 4px)}
-.btn.y,.btn.on{background:var(--yel);color:var(--onyel)}
-.btn.y:hover{filter:brightness(1.06)}
-.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.tabbar a[aria-current=page]{color:var(--brand-ink)}
+/* one colour for what to press: solid for the main thing, tinted for the one beside it, a line for the rest */
+:root :is(.btn.y,.btn.on,.hbtn,.installbtn){background:var(--brand)!important;color:var(--panel)!important;border-color:transparent!important;box-shadow:none}
+:root :is(.btn.y,.hbtn):hover{filter:none;background:var(--brand-ink)!important}
+:root :is(.btn.y~.btn,.btn:has(~.btn.y)):not(.y,.on,.ghost,.danger){background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand-ink)}
+:root .btn.ghost{background:var(--panel)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
 /* the admin's look picker */
 .skinpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .skinopt{display:grid;gap:8px;padding:12px;border:2px solid var(--line2);border-radius:16px;background:var(--panel);text-align:start;cursor:pointer;font:inherit;color:inherit}
 .skinopt[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
 .skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}''')
-# letter tiles and the home chart: every look has them
+# icon tiles: every look has them
 out.append('''/* Tiles: a product is a block of its own colour with its drawn icon and its name. */
-.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 4px);background:var(--yel);color:var(--onyel)}
+.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand)}
 .tile svg{width:30px;height:30px;stroke-width:1.8}
-.lkicker .lkicon.tile{width:52px;height:52px;border:0;background:var(--yel);color:var(--onyel);border-radius:calc(var(--r) - 4px);margin-inline-end:4px}
-.chartrow{padding:4px max(5vw,16px) 0}
-.chartrow+.lband{margin-top:20px}
-.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
-.chart a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;padding:12px;border-radius:var(--r);background:var(--panel);background-image:var(--grad);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);text-decoration:none;min-width:0}
-.chart a svg{width:34px;height:34px;fill:none;color:var(--brand);stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.chart a b{font-size:clamp(.82rem,1.5vw,1rem);line-height:1.2;overflow-wrap:anywhere}
-.chart a[hidden]{display:none}.chart a:hover{filter:brightness(1.08)}.chart a:active{transform:translateY(2px)}
-/* each tile rises while the phone above shows its part */
-.chart a{animation:lift 24s infinite}.chart a:nth-child(2){animation-delay:4s}.chart a:nth-child(3){animation-delay:8s}.chart a:nth-child(4){animation-delay:12s}.chart a:nth-child(5){animation-delay:16s}.chart a:nth-child(6){animation-delay:20s}
-@keyframes lift{1%,17%{transform:translateY(-7px)}19%,100%{transform:none}}
-.lhero.home:has(.psr:checked)+.chartrow a{animation:none}
-.lhero.home:has(.device:hover)+.chartrow a{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.chart a{animation:none}}
-@media (max-width:760px){.chart{grid-template-columns:repeat(3,minmax(0,1fr))}}''')
-# the Askolar look's own shapes: ink borders instead of soft shadows, a key-like main button, headings in Bricolage
+.lkicker .lkicon.tile{width:52px;height:52px;border:0;margin-inline-end:4px}''')
+# the Supademy look's own shapes: ink borders instead of soft shadows, headings in Bricolage
 HOUSE = '''& h1,& h2,& .lsh h1,& .lsec h2,& .dhead h1,& .lhero h1{font-weight:800}
 &:not(:lang(am)) h1,&:not(:lang(am)) h2{letter-spacing:-.018em}
 & header.top{border-bottom:0}
 & header.top::after{height:4px;margin-bottom:0}
 & footer.site{border-top:4px solid;border-image:var(--weave) 1}
 & .panel,& .card,& .dstat,& .lcard,& .subcard,& .pcard,& .ftile,& .lfeat,& .bkrow,& .tucard,& .lhcard,& .nextup,& .htile{border:1.5px solid var(--line);box-shadow:none}
-& .btn{font-weight:650}
-& .btn.y{box-shadow:0 3px 0 #b07a00}
-& .btn.y:active{transform:translateY(2px);box-shadow:0 1px 0 #b07a00}
+& .btn,& .hbtn{font-weight:650;border-radius:10px}
+& nav.main a[aria-current=page]{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand-ink)}
+& :is(.lhero:not(.home),.lcta) .btn.y{background:var(--brand)!important}
 & .btn.y svg.i-arrow,& .lctas svg.i-arrow,& .hbtn svg.i-arrow{display:none}
 & .chip2{border-radius:4px}
 & .hhero{border-radius:var(--r)}
 & .htile:hover{transform:none;box-shadow:none;border-color:var(--brand)}
-& .tabbar a[aria-current=page]{color:var(--onyel);background:var(--yel);border-radius:6px}
-& .tabbar a[aria-current=page] svg{stroke:var(--onyel);background:none}
 & .lbar i{display:none}
 & .lhero.home{background:var(--bg)}
 & .lhero.home::before{display:none}
-& .lhero.home h1{color:var(--brand);font-size:clamp(40px,6.4vw,76px);line-height:.98;max-width:12ch}
+& .lhero.home h1{color:var(--ink);font-size:clamp(40px,6.4vw,76px);line-height:.98;max-width:12ch}
 & .lhero.home .lkicker,& .lhero.home .llead,& .lhero.home .ltrust{color:var(--mut)}
 & .lhero.home .lkicker{color:var(--ink)}
 & .lhero.home .lam{color:var(--brand-ink)}
 & .lhero.home .ltrust span::before{color:#0f7a3e}
-& .lhero.home .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}'''
+& .lhero.home .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}'''
+# what a person (or a school) can adjust on top of any look: assets/js/look.js sets these on <html>
+out.append('''/* adjustable: corners, text size, easy reading, strong contrast, less motion */
+:root[data-corners=square]{--r:5px}:root[data-corners=square] :is(.btn,.hbtn,.chip2,.tile,.lfcard,.lfstud article,.htile,.places a){border-radius:5px!important}
+:root[data-corners=round]{--r:22px}:root[data-corners=round] :is(.btn,.hbtn){border-radius:99px!important}:root[data-corners=round] :is(.tile,.lfcard,.htile,.places a){border-radius:20px!important}
+:root[data-size=small] .view:not(:has(.sim)){zoom:.92}:root[data-size=large] .view:not(:has(.sim)){zoom:1.12}:root[data-size=huge] .view:not(:has(.sim)){zoom:1.25}
+:root[data-easy] :is(p,li,dd,td,small,label){line-height:1.8;letter-spacing:.02em;word-spacing:.1em}
+:root[data-clear]{--mut:color-mix(in srgb,var(--ink) 88%,var(--bg));--line:color-mix(in srgb,var(--ink) 42%,var(--bg));--line2:color-mix(in srgb,var(--ink) 36%,var(--bg))}
+:root[data-calm] *,:root[data-calm] ::before,:root[data-calm] ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+header.top .blet{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--panel);font-weight:750}
+header.top a.brand[data-school]{min-width:0}header.top a.brand[data-school] b{max-width:min(300px,34vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}''')
 pre = ':root:is([data-skin=askolar],:not([data-skin]))'
 out.append(HOUSE.replace('&', pre))
 (ROOT / 'apps' / 'web' / 'assets' / 'css' / 'askolar.css').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')

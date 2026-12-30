@@ -1,4 +1,4 @@
-/* Askolar inside the Capacitor app. Loaded only in the packaged app (the bundler adds it to www/index.html, never to the website).
+/* Supademy inside the Capacitor app. Loaded only in the packaged app (the bundler adds it to www/index.html, never to the website).
    The website's own code is not changed. Everything here is switched off outside the app, and each phone feature is used only if its plugin is there.
    1. The packaged site is served from the phone, so its relative "/api/..." calls are sent to the real server.
    2. Demo mode is for development only, so it is switched off here: with no internet on a first launch the site says
@@ -10,7 +10,7 @@
 (function () {
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
-  var ORIGIN = 'https://askolar.netlify.app';
+  var ORIGIN = 'https://supademy.netlify.app';
   var P = C.Plugins || {};
   var root = document.documentElement;
   var platform = (C.getPlatform && C.getPlatform()) || 'android';

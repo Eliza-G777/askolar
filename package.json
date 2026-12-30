@@ -1,7 +1,7 @@
 {
   "name": "dangila-stem",
   "private": true,
-  "description": "Askolar. The dependencies are for the Netlify functions; esbuild builds the website (tools/build-web.mjs).",
+  "description": "Supademy. The dependencies are for the Netlify functions; esbuild builds the website (tools/build-web.mjs).",
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "latest",

@@ -1,4 +1,4 @@
-/* Askolar 3.2, stage 2: the Competition Arena, in the data layer.
+/* Supademy 3.2, stage 2: the Competition Arena, in the data layer.
    LIVE: calls the database (backend/supabase/migrations/*_askolar_arena.sql). A database without that update is not broken:
    every call that needs it falls back to what the older database can do, or says so in plain words.
    DEMO: this browser copies the same rules (public fields only, entering for a club or school, teams that a teacher confirms,
@@ -8,8 +8,8 @@
 const missing = e => /PGRST202|schema cache|could not find the function|does not exist/i.test(String((e && (e.code || '')) + ' ' + (e && e.message || '')));
 const side = (v, club) => v === true ? 'school' : v === false || !v ? 'self' : v;
 const TEMPLATES = STEM.COMPETE_TEMPLATES = [
-  { id: 'quiz', name: 'Quiz contest', icon: 'edit', text: 'One timed quiz, marked by Askolar at once. The easiest way to start.', rounds: ['Quiz'] },
-  { id: 'lab', name: 'Lab challenge', icon: 'flask', text: 'Entrants reach a target result in an Askolar lab. Askolar checks the number.', rounds: ['Lab challenge'] },
+  { id: 'quiz', name: 'Quiz contest', icon: 'edit', text: 'One timed quiz, marked by Supademy at once. The easiest way to start.', rounds: ['Quiz'] },
+  { id: 'lab', name: 'Lab challenge', icon: 'flask', text: 'Entrants reach a target result in a Supademy lab. Supademy checks the number.', rounds: ['Lab challenge'] },
   { id: 'hackathon', name: 'Hackathon', icon: 'cube', text: 'Teams of 3 to 5 build something. Judges mark it with a rubric.', rounds: ['Project'] },
   { id: 'cup', name: 'Three-round cup', icon: 'trophy', text: 'A quiz qualifier, then a lab challenge, then a project final. The best go on.', rounds: ['Quiz', 'Lab challenge', 'Project'] }];
 STEM.RUBRIC_DEFAULT = [['The idea', 'Is it useful, and is it new?', 30], ['How well it works', 'Does it do what it says?', 30], ['Explaining it', 'Is it clear to someone who has not seen it?', 20], ['Teamwork', 'Did everyone have a part?', 20]];
@@ -24,7 +24,7 @@ const live = s => {
     const [rows, schools, rounds] = await Promise.all([s.competitionBoard(id).catch(() => []), s.competitionSchoolBoard(id).catch(() => []), s.competitionRounds(id).catch(() => [])]);
     return { id: c.id, root: c.id, title: c.title, subject: c.subject, kind: c.kind, summary: c.summary, rules: c.details, banner_url: '', color: c.color, eligibility: '', starts_at: c.starts_at, ends_at: c.ends_at, minutes: c.minutes, status: c.status,
       results_at: c.results_at || null, certs_at: c.certs_at || null, team_min: 1, team_max: c.team_max || 1, for_schools: c.for_schools, previous_id: c.previous_id || null, prize: c.prize, now: new Date().toISOString(),
-      host: { name: c.school_name || 'Askolar', slug: c.school_slug }, lab: null, entrants: c.entrants, teams: 0, schools: schools.length, clubs: 0, rounds: rounds.map(r => ({ ...r })), prizes: c.prize ? [{ place: 1, title: c.prize, details: '' }] : [], sponsors: [], rubric: [],
+      host: { name: c.school_name || 'Supademy', slug: c.school_slug }, lab: null, entrants: c.entrants, teams: 0, schools: schools.length, clubs: 0, rounds: rounds.map(r => ({ ...r })), prizes: c.prize ? [{ place: 1, title: c.prize, details: '' }] : [], sponsors: [], rubric: [],
       boards: { people: rows.map(r => ({ ...r })), teams: [], clubs: [], schools: schools.map(x => ({ rank: x.rank, name: x.school, slug: x.slug, entrants: x.entrants, points: x.points })) }, winners: [] };
   };
   const list = async (t, id, order) => soft(() => q(sb().from(t).select('*').eq('competition_id', id).order(order)), []);
@@ -36,7 +36,7 @@ const live = s => {
     pastWinners: (limit = 12) => soft(() => rpc('competition_past_winners', { p_limit: limit }), []),
     competitionWins: ({ school = null, community = null } = {}) => soft(() => rpc('competition_wins', { p_school: school, p_community: community }), []),
     myClubs: () => soft(() => rpc('my_competition_clubs'), []),
-    enterCompetition: (id, how = 'self', club = null) => soft(() => rpc('enter_competition', { p_comp: id, p_for: side(how), p_club: club }), () => { if (side(how) === 'club') throw new Error('Entering for a club needs the Askolar update. Ask your Askolar admin.'); return rpc('join_competition', { p_comp: id, p_for_school: side(how) === 'school' }); }),
+    enterCompetition: (id, how = 'self', club = null) => soft(() => rpc('enter_competition', { p_comp: id, p_for: side(how), p_club: club }), () => { if (side(how) === 'club') throw new Error('Entering for a club needs the Supademy update. Ask your Supademy admin.'); return rpc('join_competition', { p_comp: id, p_for_school: side(how) === 'school' }); }),
     createTeam: (id, name, how = 'self', club = null) => soft(() => rpc('make_competition_team', { p_comp: id, p_name: name, p_for: side(how), p_club: club }), () => rpc('create_competition_team', { p_comp: id, p_name: name, p_for_school: side(how) === 'school' })),
     confirmTeam: (team, coach = null) => rpc('confirm_competition_team', { p_team: team, p_coach: coach || null }),
     teamsToConfirm: () => soft(() => rpc('competition_teams_to_confirm'), []),
@@ -89,7 +89,7 @@ const demo = s => {
     if (how === 'self') return { sid: null, cid: null };
     if (!['school', 'club'].includes(how)) throw new Error('Choose to compete for yourself, your club or your school');
     if (c.for_schools === false) throw new Error('This competition is for people and teams only, not for schools or clubs');
-    if (how === 'school') { const sid = schoolOf(me()); if (!sid) throw new Error('You are not in a school on Askolar'); if (!allowed(sid)) throw new Error('Your school has not allowed competitions yet. Ask a teacher or your school admin.'); return { sid, cid: null }; }
+    if (how === 'school') { const sid = schoolOf(me()); if (!sid) throw new Error('You are not in a school on Supademy'); if (!allowed(sid)) throw new Error('Your school has not allowed competitions yet. Ask a teacher or your school admin.'); return { sid, cid: null }; }
     const cm = clubOf(clubId); if (!cm || cm.status === 'archived' || !inClub(clubId, me().id)) throw new Error('Join the club first');
     if (cm.school_id && !allowed(cm.school_id)) throw new Error('The club\'s school has not allowed competitions yet'); return { sid: null, cid: cm.id }; };
   const teamProblem = e => { const t = e.team_id && team(e.team_id); if (!t) return null; const c = C(e.competition_id), n = E_(c.id).filter(x => x.team_id === t.id).length;
@@ -128,7 +128,7 @@ const demo = s => {
     competitionPublic: id => run(() => { const c = C(id); ext(); if (!c || c.status === 'draft' || c.visibility !== 'public') return null; const r = root(id), sc = school(c.school_id), l = chain(id), E = E_(id);
       return { id: c.id, root: r.id, title: c.title, subject: c.subject, kind: c.kind, summary: c.summary, rules: c.details, banner_url: c.banner_url || '', color: c.color, eligibility: c.eligibility || '', starts_at: c.starts_at, ends_at: c.ends_at, minutes: c.minutes, status: c.status,
         results_at: c.results_at || null, certs_at: c.certs_at || null, team_min: c.team_min || 1, team_max: c.team_max || 1, for_schools: c.for_schools !== false, previous_id: c.previous_id || null, prize: c.prize || '', now: nowISO(),
-        host: sc ? { name: sc.name, slug: sc.slug } : { name: 'Askolar' }, lab: c.kind === 'lab' ? { lab_id: c.lab_id || '', goal: c.lab_goal || '', unit: c.lab_unit || '', tries: c.lab_tries || 3 } : null,
+        host: sc ? { name: sc.name, slug: sc.slug } : { name: 'Supademy' }, lab: c.kind === 'lab' ? { lab_id: c.lab_id || '', goal: c.lab_goal || '', unit: c.lab_unit || '', tries: c.lab_tries || 3 } : null,
         entrants: E.length, teams: T().competition_teams.filter(t => t.competition_id === id).length, schools: new Set(E.map(e => e.school_id).filter(Boolean)).size, clubs: new Set(E.map(e => e.community_id).filter(Boolean)).size,
         rounds: l.filter(x => visible(x)).map((x, i) => ({ id: x.id, round: l.indexOf(x) + 1, title: x.title, kind: x.kind, starts_at: x.starts_at, ends_at: x.ends_at, results_at: x.results_at || null })),
         prizes: ext().competition_prizes.filter(p => p.competition_id === r.id).sort((a, b) => a.place - b.place).map(p => ({ place: p.place, title: p.title, details: p.details || '' })),
@@ -213,7 +213,7 @@ const demo = s => {
           judges: new Set(ext().competition_marks.filter(m => m.entry_id === e.id).map(m => m.judge_id)).size, score: e.score ?? null, blocked: conflict(e) }; }); }),
     myJudging: () => run(() => { if (!me()) return []; return T().competitions.filter(c => c.kind === 'project' && c.status !== 'draft' && ext().competition_judges.some(j => j.competition_id === root(c.id).id && j.user_id === me().id)).map(c => ({ id: c.id, title: c.title, ends_at: c.ends_at, results_at: c.results_at || null })); }),
     listJudges: id => run(() => { if (!organizes(C(id))) return []; return ext().competition_judges.filter(j => j.competition_id === root(id).id).map(j => { const u = user(j.user_id); return { user_id: u.id, full_name: u.full_name, username: u.username, school_name: (school(schoolOf(u)) || {}).name || null }; }); }),
-    addJudge: (id, username) => run(() => { orgOnly(id); const u = db().users.find(x => String(x.username).toLowerCase() === String(username || '').trim().toLowerCase()); if (!u || !['teacher', 'educator', 'admin'].includes(u.role)) throw new Error('Judges are teachers or Askolar staff. Check the username.');
+    addJudge: (id, username) => run(() => { orgOnly(id); const u = db().users.find(x => String(x.username).toLowerCase() === String(username || '').trim().toLowerCase()); if (!u || !['teacher', 'educator', 'admin'].includes(u.role)) throw new Error('Judges are teachers or Supademy staff. Check the username.');
       const r = root(id); if (chain(r.id).some(c => E_(c.id).some(e => e.user_id === u.id))) throw new Error('This person has entered the competition, so they cannot judge it');
       if (!ext().competition_judges.some(j => j.competition_id === r.id && j.user_id === u.id)) ext().competition_judges.push({ competition_id: r.id, user_id: u.id, added_by: me().id, added_at: nowISO() }); tell(u.id, 'competition.judge', 'You were asked to judge a competition', C(id).title, '#my/challenges/judging'); }),
     removeJudge: (id, userId) => run(() => { orgOnly(id); const r = root(id); ext().competition_judges = ext().competition_judges.filter(j => !(j.competition_id === r.id && j.user_id === userId)); }),
@@ -261,14 +261,14 @@ const demo = s => {
         .sort((a, b) => (a.place ?? 1e9) - (b.place ?? 1e9) || String(a.full_name).localeCompare(b.full_name)); }),
     competitionFromTemplate: o => run(() => { const t = String(o.template || '').toLowerCase(), ttl = String(o.title || '').trim().slice(0, 100), vis = o.visibility === 'school' ? 'school' : 'public'; if (!me()) throw new Error('Log in first');
       if (!['quiz', 'lab', 'hackathon', 'cup'].includes(t)) throw new Error('Choose quiz contest, lab challenge, hackathon or cup'); if (ttl.length < 3) throw new Error('Give the competition a title (3 letters or more)');
-      if (!mayHost(o.school_id || null, vis)) throw new Error('Only school admins and the Askolar team can run a public competition. Teachers can run one for their own school.'); if (vis === 'school' && !o.school_id) throw new Error('A competition for one school needs a school');
+      if (!mayHost(o.school_id || null, vis)) throw new Error('Only school admins and the Supademy team can run a public competition. Teachers can run one for their own school.'); if (vis === 'school' && !o.school_id) throw new Error('A competition for one school needs a school');
       const tmin = Math.max(1, parseInt(o.team_min, 10) || (t === 'hackathon' ? 3 : 1)), tmax = Math.max(tmin, parseInt(o.team_max, 10) || (t === 'hackathon' ? 5 : 1)); if (tmax > 10) throw new Error('Team sizes go from 1 to 10');
       const st = o.starts_at ? new Date(o.starts_at).getTime() : Math.ceil((Date.now() + 864e5) / 36e5) * 36e5, D = n => new Date(st + n * 864e5).toISOString(), made = [];
       const mk = (title, kind, from, to, extra, prev) => { const c = { id: uid(), title, subject: '', kind, summary: '', details: '', prize: '', color: '#e11d48', starts_at: D(from), ends_at: D(to), minutes: null, visibility: vis, school_id: o.school_id || null, for_schools: true, status: 'draft', created_by: me().id, created_at: nowISO(),
         team_min: tmin, team_max: tmax, previous_id: prev ? prev.id : null, results_at: null, certs_at: null, banner_url: '', eligibility: '', lab_id: '', lab_goal: '', lab_unit: '', lab_tries: 3, ...extra }; T().competitions.push(c); made.push(c); return c; };
       let r1, r2, r3; const nm = x => t === 'cup' ? ttl + ' · ' + x : ttl;
       if (t === 'quiz' || t === 'cup') r1 = mk(nm('Qualifier'), 'quiz', 0, 3, { minutes: 20, summary: 'Answer the questions before the time runs out.' });
-      if (t === 'lab' || t === 'cup') r2 = mk(nm('Lab challenge'), 'lab', t === 'cup' ? 5 : 0, t === 'cup' ? 9 : 7, { minutes: 30, summary: 'Reach the target result in an Askolar lab.' }, t === 'cup' ? r1 : null);
+      if (t === 'lab' || t === 'cup') r2 = mk(nm('Lab challenge'), 'lab', t === 'cup' ? 5 : 0, t === 'cup' ? 9 : 7, { minutes: 30, summary: 'Reach the target result in a Supademy lab.' }, t === 'cup' ? r1 : null);
       if (t === 'hackathon' || t === 'cup') { r3 = mk(nm('Final'), 'project', t === 'cup' ? 11 : 0, t === 'cup' ? 19 : 14, { summary: 'Build something, share a link, and the judges mark it with the rubric.' }, t === 'cup' ? r2 : null);
         STEM.RUBRIC_DEFAULT.forEach(([name, details, points], i) => ext().competition_criteria.push({ id: uid(), competition_id: r3.id, position: i + 1, name, details, points })); }
       log('competition.template', made[0], { template: t }); return made[0].id; }),
@@ -287,14 +287,14 @@ const demo = s => {
     free.forEach(([id]) => people.push({ u: d.users.find(x => x.id === id), sid: null }));
     const mkc = (id, o) => { d.competitions.push({ id, created_by: admin, created_at: nowISO(), school_id: null, visibility: 'public', for_schools: true, status: 'published', minutes: null, prize: '', details: '', team_max: 1, team_min: 1, previous_id: null, results_at: null, certs_at: null, banner_url: '', eligibility: '', lab_id: '', lab_goal: '', lab_unit: '', lab_tries: 3, ...o }); return id; };
     const cup = 'cup-2026-r1', lab = 'cup-2026-r2', fin = 'cup-2026-r3', ban = '/assets/img/arena-cup.svg';
-    mkc(cup, { title: 'Askolar Schools Cup 2026 · Qualifier', subject: 'Science', kind: 'quiz', color: '#4338ca', banner_url: ban, minutes: 15, starts_at: at(-2), ends_at: at(6), eligibility: 'Students in any school, and students who are not in one. Grade 7 to 12.',
-      summary: 'The big one. A quiz, a lab challenge and a project final. Schools, clubs and people compete for the cup.', details: 'Round 1: a 15-minute quiz, marked by Askolar. Questions come in a different order for each person.\nRound 2: a lab challenge. Reach the target result in the Askolar pendulum lab.\nRound 3: a project final, judged with a rubric by teachers from other schools.\nYou can enter for yourself, for a club you belong to, or for your school if it allows it.\nPrizes for under-18s go through the school or a parent.' });
-    mkc(lab, { title: 'Askolar Schools Cup 2026 · Lab challenge', subject: 'Science', kind: 'lab', color: '#4338ca', banner_url: ban, minutes: 30, starts_at: at(7), ends_at: at(11), previous_id: cup, lab_id: 'pendulum-energy', lab_unit: 's', lab_tries: 3, lab_goal: 'Set up the pendulum so that one full swing takes 2.0 seconds. Type the period you measure.', summary: 'Reach the target result in the pendulum lab.' });
-    mkc(fin, { title: 'Askolar Schools Cup 2026 · Final', subject: 'Science', kind: 'project', color: '#4338ca', banner_url: ban, starts_at: at(12), ends_at: at(19), previous_id: lab, summary: 'Build something that uses what you learned, and share a link.' });
+    mkc(cup, { title: 'Supademy Schools Cup 2026 · Qualifier', subject: 'Science', kind: 'quiz', color: '#4338ca', banner_url: ban, minutes: 15, starts_at: at(-2), ends_at: at(6), eligibility: 'Students in any school, and students who are not in one. Grade 7 to 12.',
+      summary: 'The big one. A quiz, a lab challenge and a project final. Schools, clubs and people compete for the cup.', details: 'Round 1: a 15-minute quiz, marked by Supademy. Questions come in a different order for each person.\nRound 2: a lab challenge. Reach the target result in the Supademy pendulum lab.\nRound 3: a project final, judged with a rubric by teachers from other schools.\nYou can enter for yourself, for a club you belong to, or for your school if it allows it.\nPrizes for under-18s go through the school or a parent.' });
+    mkc(lab, { title: 'Supademy Schools Cup 2026 · Lab challenge', subject: 'Science', kind: 'lab', color: '#4338ca', banner_url: ban, minutes: 30, starts_at: at(7), ends_at: at(11), previous_id: cup, lab_id: 'pendulum-energy', lab_unit: 's', lab_tries: 3, lab_goal: 'Set up the pendulum so that one full swing takes 2.0 seconds. Type the period you measure.', summary: 'Reach the target result in the pendulum lab.' });
+    mkc(fin, { title: 'Supademy Schools Cup 2026 · Final', subject: 'Science', kind: 'project', color: '#4338ca', banner_url: ban, starts_at: at(12), ends_at: at(19), previous_id: lab, summary: 'Build something that uses what you learned, and share a link.' });
     d.competition_lab_keys.push({ competition_id: lab, target: 2.0, tolerance: 0.1 });
     STEM.RUBRIC_DEFAULT.forEach(([name, details, points], i) => d.competition_criteria.push({ id: uid(), competition_id: fin, position: i + 1, name, details, points }));
     [[1, 'Gold trophy and a lab kit for the winner', 'For the student or team in first place'], [2, 'Silver medal and a book voucher', ''], [3, 'Bronze medal and a book voucher', '']].forEach(([place, title, details]) => d.competition_prizes.push({ id: uid(), competition_id: cup, place, title, details }));
-    [['Askolar Labs', 'https://askolar.example/labs'], ['Tana Learning Fund', 'https://askolar.example/tana']].forEach(([name, url], i) => d.competition_sponsors.push({ id: uid(), competition_id: cup, position: i + 1, name, url, logo_url: '' }));
+    [['Supademy Labs', 'https://askolar.example/labs'], ['Tana Learning Fund', 'https://askolar.example/tana']].forEach(([name, url], i) => d.competition_sponsors.push({ id: uid(), competition_id: cup, position: i + 1, name, url, logo_url: '' }));
     const Q = [['What is the unit of force?', ['Joule', 'Newton', 'Watt', 'Pascal'], 1], ['Which gas do plants take in for photosynthesis?', ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Hydrogen'], 2], ['What is 15% of 200?', ['15', '30', '20', '35'], 1], ['What is the chemical symbol for sodium?', ['So', 'Sd', 'Na', 'S'], 2],
       ['Which organ pumps blood around the body?', ['Lungs', 'Heart', 'Liver', 'Kidney'], 1], ['Solve: 3x + 5 = 20', ['x = 3', 'x = 5', 'x = 15', 'x = 25'], 1], ['Light travels fastest in…', ['Water', 'Glass', 'Air', 'A vacuum'], 3], ['Lake Tana is the source of which river?', ['The Awash', 'The Blue Nile', 'The Omo', 'The Tekeze'], 1]];
     Q.forEach(([prompt, options, correct], i) => { const qid = uid(); d.competition_questions.push({ id: qid, competition_id: cup, position: i + 1, prompt, options, points: 1 }); d.competition_keys.push({ question_id: qid, correct }); });
@@ -303,7 +303,7 @@ const demo = s => {
     people.forEach((p, i) => { const sc = scores[i % scores.length], forClub = club && p.sid === club.school_id && i % 5 === 1 && inClub(club.id, p.u.id);
       d.competition_entries.push({ id: uid(), competition_id: cup, user_id: p.u.id, school_id: forClub ? null : p.sid && i % 6 !== 5 ? p.sid : null, community_id: forClub ? club.id : null, team_id: null, answers: {}, link: '', note: '', score: sc, max_score: 8, status: 'submitted', feedback: '', _started: true, started_at: at(-1.5), submitted_at: at(-1.4 + i / 100) }); });
     // an earlier cup, with its results out: past winners
-    const old = mkc('cup-2025', { title: 'Askolar Maths Cup 2025', subject: 'Mathematics', kind: 'quiz', color: '#0f766e', banner_url: '', starts_at: at(-120), ends_at: at(-110), status: 'closed', results_at: at(-108), summary: 'Last year\'s maths cup. Winners are on the board.', minutes: 20 });
+    const old = mkc('cup-2025', { title: 'Supademy Maths Cup 2025', subject: 'Mathematics', kind: 'quiz', color: '#0f766e', banner_url: '', starts_at: at(-120), ends_at: at(-110), status: 'closed', results_at: at(-108), summary: 'Last year\'s maths cup. Winners are on the board.', minutes: 20 });
     people.slice(0, 7).forEach((p, i) => d.competition_entries.push({ id: uid(), competition_id: old, user_id: p.u.id, school_id: p.sid, community_id: null, team_id: null, answers: {}, link: '', note: '', score: [19, 17, 17, 15, 12, 10, 8][i], max_score: 20, status: 'submitted', feedback: '', _started: true, started_at: at(-115), submitted_at: at(-114) }));
     d.competition_prizes.push({ id: uid(), competition_id: old, place: 1, title: 'Gold medal', details: '' });
     S.save(); };

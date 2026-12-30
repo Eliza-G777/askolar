@@ -7,7 +7,7 @@ on:
     inputs:
       site:
         description: Address of the site to check
-        default: https://askolar.netlify.app
+        default: https://supademy.netlify.app
 
 permissions:
   contents: read

@@ -1,7 +1,7 @@
 /* Coding in many languages, all on the student's own device (nothing is sent away):
    - Python: Pyodide in a Web Worker (assets/js/python.js)
    - JavaScript: a Web Worker made for each run, so a stuck program can be stopped
-   - Web page (HTML, CSS and JavaScript): a sandboxed frame with no access to Askolar, the login or the database
+   - Web page (HTML, CSS and JavaScript): a sandboxed frame with no access to Supademy, the login or the database
    - SQL: SQLite (sql.js) in a Web Worker; every run starts from an empty database
    Every runner answers run({ code, input, onOut, onErr, onStatus }) → Promise<{ error, images, tables, stopped }>. */
 (() => {
@@ -79,8 +79,8 @@ onmessage = async e => {
 };`;
 
 /* ---------- Web page ---------- */
-// What runs inside the page frame first: it passes console output up to Askolar. The frame is sandboxed without
-// allow-same-origin, so it cannot read Askolar's storage, cookies or login.
+// What runs inside the page frame first: it passes console output up to Supademy. The frame is sandboxed without
+// allow-same-origin, so it cannot read Supademy's storage, cookies or login.
 const FRAME_HEAD = `<script>(()=>{const up=(l,a)=>{try{parent.postMessage({askolarFrame:1,level:l,text:a.map(v=>{try{return typeof v==='string'?v:JSON.stringify(v)}catch(e){return String(v)}}).join(' ')},'*')}catch(e){}};
 ['log','info','warn','error'].forEach(k=>{const o=console[k];console[k]=(...a)=>{up(k,a);o.apply(console,a)}});
 window.alert=m=>up('log',[String(m)]);window.addEventListener('error',e=>up('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')]));})();<\/script>`;
@@ -91,7 +91,7 @@ const pageDoc = (code, scripts) => {
 
 /* ---------- Languages ---------- */
 const PY_EXAMPLES = [
-  ['Hello and input', 'name = input("What is your name? ")\nprint("Selam,", name + "!")\nprint("Welcome to the Askolar coding lab.")\n', 'Abebe'],
+  ['Hello and input', 'name = input("What is your name? ")\nprint("Selam,", name + "!")\nprint("Welcome to the Supademy coding lab.")\n', 'Abebe'],
   ['Times table (loops)', 'n = 7\nfor i in range(1, 11):\n    print(n, "x", i, "=", n * i)\n', ''],
   ['Falling ball (physics graph)', 'import matplotlib.pyplot as plt\n\ng = 9.8          # m/s²\ntimes = [t / 10 for t in range(0, 31)]   # 0 to 3 seconds\ndistance = [0.5 * g * t**2 for t in times]\n\nfor t, d in zip(times[::5], distance[::5]):\n    print(f"after {t:.1f} s the ball has fallen {d:.1f} m")\n\nplt.plot(times, distance)\nplt.xlabel("Time (s)")\nplt.ylabel("Distance fallen (m)")\nplt.title("A ball dropped from rest")\nplt.show()\n', ''],
   ['Rolling two dice (probability)', 'import random\nimport matplotlib.pyplot as plt\n\nrolls = 1000\ncounts = {total: 0 for total in range(2, 13)}\nfor _ in range(rolls):\n    counts[random.randint(1, 6) + random.randint(1, 6)] += 1\n\nfor total, c in counts.items():\n    print(total, "#" * (c // 10))\n\nplt.bar(list(counts.keys()), list(counts.values()))\nplt.xlabel("Total of two dice")\nplt.ylabel("How many times")\nplt.show()\n', ''],
@@ -99,14 +99,14 @@ const PY_EXAMPLES = [
   ['Lake Tana fish population (biology)', '# A simple model: fish grow by 30% a year, but the lake can hold at most 5000.\nimport matplotlib.pyplot as plt\n\nfish = 200\ncapacity = 5000\nyears, sizes = [], []\nfor year in range(25):\n    years.append(year)\n    sizes.append(fish)\n    fish = fish + 0.3 * fish * (1 - fish / capacity)\n\nprint("After 25 years:", round(fish), "fish")\nplt.plot(years, sizes)\nplt.xlabel("Year")\nplt.ylabel("Number of fish")\nplt.show()\n', '']
 ];
 const JS_EXAMPLES = [
-  ['Hello and input', 'const name = prompt("What is your name? ");\nconsole.log(`Selam, ${name}!`);\nconsole.log("Welcome to JavaScript on Askolar.");\n', 'Hirut'],
+  ['Hello and input', 'const name = prompt("What is your name? ");\nconsole.log(`Selam, ${name}!`);\nconsole.log("Welcome to JavaScript on Supademy.");\n', 'Hirut'],
   ['Arrays and averages', 'const marks = [78, 91, 64, 88, 70];\nconst total = marks.reduce((sum, m) => sum + m, 0);\nconsole.log("Average:", (total / marks.length).toFixed(1));\nconsole.log("Best mark:", Math.max(...marks));\nconsole.log("Passed:", marks.filter(m => m >= 70));\n', ''],
   ['Objects (a class list)', 'const students = [\n  { name: "Abebe", grade: 9, score: 82 },\n  { name: "Meseret", grade: 10, score: 95 },\n  { name: "Dawit", grade: 9, score: 67 }\n];\n\nstudents.sort((a, b) => b.score - a.score);\nfor (const s of students) {\n  console.log(`${s.name} (grade ${s.grade}): ${s.score}`);\n}\n', ''],
   ['Functions (temperature)', 'function toFahrenheit(c) {\n  return c * 9 / 5 + 32;\n}\n\nfor (const c of [0, 15, 25, 37, 100]) {\n  console.log(`${c} °C = ${toFahrenheit(c)} °F`);\n}\n', ''],
   ['Waiting (async)', 'const wait = ms => new Promise(r => setTimeout(r, ms));\n\nfor (let i = 3; i > 0; i--) {\n  console.log(i + "…");\n  await wait(500);\n}\nconsole.log("Launch! 🚀");\n', '']
 ];
 const WEB_EXAMPLES = [
-  ['A first web page', '<!doctype html>\n<html>\n<head>\n  <style>\n    body { font-family: system-ui, sans-serif; margin: 24px; background: #f5f7ff; }\n    h1 { color: #4338ca; }\n    .card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px #0001; }\n  </style>\n</head>\n<body>\n  <h1>Hello from my page</h1>\n  <div class="card">\n    <p>I am learning HTML and CSS on Askolar.</p>\n    <button id="btn">Click me</button>\n    <p id="out"></p>\n  </div>\n  <script>\n    let clicks = 0;\n    document.getElementById("btn").onclick = () => {\n      clicks++;\n      document.getElementById("out").textContent = "Clicked " + clicks + " times";\n      console.log("click", clicks);\n    };\n  </script>\n</body>\n</html>\n'],
+  ['A first web page', '<!doctype html>\n<html>\n<head>\n  <style>\n    body { font-family: system-ui, sans-serif; margin: 24px; background: #f5f7ff; }\n    h1 { color: #4338ca; }\n    .card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px #0001; }\n  </style>\n</head>\n<body>\n  <h1>Hello from my page</h1>\n  <div class="card">\n    <p>I am learning HTML and CSS on Supademy.</p>\n    <button id="btn">Click me</button>\n    <p id="out"></p>\n  </div>\n  <script>\n    let clicks = 0;\n    document.getElementById("btn").onclick = () => {\n      clicks++;\n      document.getElementById("out").textContent = "Clicked " + clicks + " times";\n      console.log("click", clicks);\n    };\n  </script>\n</body>\n</html>\n'],
   ['Drawing on a canvas', '<!doctype html>\n<html>\n<body style="margin:0;background:#0f172a">\n  <canvas id="c" width="400" height="300"></canvas>\n  <script>\n    const ctx = document.getElementById("c").getContext("2d");\n    // the Sun and three planets\n    ctx.fillStyle = "#facc15";\n    ctx.beginPath(); ctx.arc(200, 150, 30, 0, Math.PI * 2); ctx.fill();\n    const planets = [[70, "#60a5fa", 8], [110, "#f87171", 10], [140, "#34d399", 6]];\n    planets.forEach(([r, color, size], i) => {\n      ctx.strokeStyle = "#334155";\n      ctx.beginPath(); ctx.arc(200, 150, r, 0, Math.PI * 2); ctx.stroke();\n      const a = i * 2;\n      ctx.fillStyle = color;\n      ctx.beginPath(); ctx.arc(200 + r * Math.cos(a), 150 + r * Math.sin(a), size, 0, Math.PI * 2); ctx.fill();\n    });\n  </script>\n</body>\n</html>\n'],
   ['A tiny quiz', '<!doctype html>\n<html>\n<head>\n  <style>\n    body { font-family: system-ui, sans-serif; margin: 24px; }\n    button { margin: 4px; padding: 8px 14px; border-radius: 8px; border: 1px solid #c7d2fe; background: #eef2ff; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <h2>What gas do plants take in?</h2>\n  <button>Oxygen</button><button>Carbon dioxide</button><button>Nitrogen</button>\n  <p id="msg"></p>\n  <script>\n    document.querySelectorAll("button").forEach(b => b.onclick = () => {\n      document.getElementById("msg").textContent = b.textContent === "Carbon dioxide" ? "Correct! 🌱" : "Try again.";\n    });\n  </script>\n</body>\n</html>\n']
 ];
@@ -123,7 +123,7 @@ STEM.langs = {
   javascript: { id: 'javascript', name: 'JavaScript', note: 'The language of the web', ext: 'js', mime: 'text/javascript', tab: 2, indentAfter: /[{([]\s*$/, input: true, examples: JS_EXAMPLES, color: '#ca8a04',
     first: 'Use console.log() to show results and prompt() to read the program input. You can use await.', ...(() => { const r = workerRunner(JS_WORKER, { label: 'JavaScript' }); return { get busy() { return r.busy; }, run: o => r.run(o), stop: x => r.stop(x) }; })() },
   web: { id: 'web', name: 'Web page', note: 'HTML, CSS and JavaScript', ext: 'html', mime: 'text/html', tab: 2, indentAfter: /(<(?!\/|!|br|hr|img|input|meta|link)[a-z][^<>]*[^/]>\s*$)|[{(]\s*$/i, examples: WEB_EXAMPLES, color: '#e11d48', page: true,
-    first: 'The preview updates as you type. Scripts run when you press Run. The page runs in a sealed box: it cannot see your Askolar account.' },
+    first: 'The preview updates as you type. Scripts run when you press Run. The page runs in a sealed box: it cannot see your Supademy account.' },
   sql: { id: 'sql', name: 'SQL', note: 'Databases and questions about data', ext: 'sql', mime: 'application/sql', tab: 2, indentAfter: /\(\s*$/, examples: SQL_EXAMPLES, color: '#2563eb',
     first: 'Every run starts with an empty database, so create and fill your tables in the same program. The first run downloads the SQL engine (about 1 MB).', ...(() => { const r = workerRunner(SQL_WORKER, { label: 'The SQL engine', startText: 'Starting the database…' }); return { get busy() { return r.busy; }, run: o => r.run(o), stop: x => r.stop(x) }; })() }
 };

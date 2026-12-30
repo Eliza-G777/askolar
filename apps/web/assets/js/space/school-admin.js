@@ -1,7 +1,7 @@
 /* School administration pages:
    - My school: Academic year (terms), Sections (homerooms), School calendar, Report cards, Families
    - Academy: Gradebook and Attendance for teachers; Report cards and Attendance for students; school events in the Calendar
-   - My Askolar: "My family" for students; the "My family" space for parents
+   - My Supademy: "My family" for students; the "My family" space for parents
    The pages only make the work easy: the database checks every rule again (see *_askolar_school_admin.sql). */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
@@ -18,7 +18,7 @@ const gradeText = g => !g ? '' : /^\d+$/.test(String(g).trim()) ? 'grade ' + g :
 const pctText = p => p == null ? '—' : (Math.round(+p * 10) / 10) + '%';
 const avg = list => { const v = list.filter(x => x != null).map(Number); return v.length ? Math.round(10 * v.reduce((a, b) => a + b, 0) / v.length) / 10 : null; };
 const attRate = a => STEM.attendancePercent(a);
-const noSchool = el => { el.innerHTML = D.head('Not available') + D.empty('This page is for schools on Askolar. Your account is not part of a school.', '<a class="btn" href="#dashboard">Go home</a>'); };
+const noSchool = el => { el.innerHTML = D.head('Not available') + D.empty('This page is for schools on Supademy. Your account is not part of a school.', '<a class="btn" href="#dashboard">Go home</a>'); };
 const needSchool = (el, admin) => { const sc = school(); if (!sc) { noSchool(el); return null; }
   if (admin && !sc.admin) { el.innerHTML = D.head('Not available', 'Only the school\'s admins can change this.') + D.empty('', '<a class="btn" href="#my/school">Back to my school</a>'); return null; } return sc; };
 const pickTerm = terms => terms.find(t => t.is_current) || terms.find(t => t.starts_on <= today() && t.ends_on >= today()) || terms[0] || null;
@@ -197,8 +197,8 @@ add('school', 'reportcards', async el => {
 });
 
 /* =================================================================== My school: Families */
-const codeSlip = (code, student, sc) => `<article class="rcard slip"><header class="rchead"><span class="rclogo">${E((sc ? sc.name : 'A').charAt(0))}</span><div><h2>${E(sc ? sc.name : 'Askolar')}</h2><p>Family code for <b>${E(student)}</b></p></div></header>
-  <p class="slipcode">${E(code)}</p><ol><li>Create a parent account on Askolar (choose <b>Parent</b> when signing up), or log in.</li><li>Open <b>My family → Link a child</b> and type the code.</li><li>You then see report cards, attendance and classes.</li></ol><p class="muted">The code works once and for 14 days. Keep it private.</p></article>`;
+const codeSlip = (code, student, sc) => `<article class="rcard slip"><header class="rchead"><span class="rclogo">${E((sc ? sc.name : 'A').charAt(0))}</span><div><h2>${E(sc ? sc.name : 'Supademy')}</h2><p>Family code for <b>${E(student)}</b></p></div></header>
+  <p class="slipcode">${E(code)}</p><ol><li>Create a parent account on Supademy (choose <b>Parent</b> when signing up), or log in.</li><li>Open <b>My family → Link a child</b> and type the code.</li><li>You then see report cards, attendance and classes.</li></ol><p class="muted">The code works once and for 14 days. Keep it private.</p></article>`;
 const showCode = (code, student) => { const m = ui.modal(`<h3>Family code</h3>${codeSlip(code, student, school())}<div class="row end"><button class="btn ghost sm cp">${ico('copy')} Copy</button><button class="btn y sm pr">${ico('file')} Print the slip</button></div>`);
   m.el.querySelector('.cp').onclick = () => ui.copy(code); m.el.querySelector('.pr').onclick = () => printSheet(codeSlip(code, student, school())); };
 add('school', 'families', async el => {
@@ -209,7 +209,7 @@ add('school', 'families', async el => {
   el.innerHTML = D.head('Families', 'Parents link to their child with a one-time family code. Then they see report cards, attendance and classes.') +
     `<div class="dgrid"><div>${D.panel('Make a code for a student', `<div class="filters"><div class="fsearch">${ico('search')}<input type="search" class="fq" placeholder="Search students" aria-label="Search students"></div></div>
       <ul class="drows flist">${students.map(p => `<li data-q="${E((p.full_name + ' ' + (p.grade || '') + ' ' + secOf(p.id)).toLowerCase())}"><div><span class="ricon">${ico('user')}</span><span class="rtext"><b>${E(p.full_name)}</b><small>${[gradeText(p.grade), secOf(p.id)].filter(Boolean).map(E).join(' · ') || '&nbsp;'}</small></span><span class="rside"><button class="btn ghost sm mk" data-id="${E(p.id)}">Make a family code</button></span></div></li>`).join('') || '<li class="empty">No students yet.</li>'}</ul>`)}</div>
-      <div>${D.panel('How it works', `<ol class="steps2"><li>Make a code for the student here, or the student makes one in <b>My Askolar → My family</b>.</li><li>Give the printed slip to the parent.</li><li>The parent creates a <b>parent account</b> and types the code.</li></ol>
+      <div>${D.panel('How it works', `<ol class="steps2"><li>Make a code for the student here, or the student makes one in <b>My Supademy → My family</b>.</li><li>Give the printed slip to the parent.</li><li>The parent creates a <b>parent account</b> and types the code.</li></ol>
         <ul class="checks"><li>A code works once, for 14 days. Making a new one cancels the old one.</li><li>Parents only see their own child: report cards once published, attendance and class results.</li><li>The student is told when a parent links, and can remove the link.</li></ul>`)}</div></div>`;
   el.querySelector('.fq').oninput = e => { const v = e.target.value.toLowerCase().trim(); el.querySelectorAll('.flist li[data-q]').forEach(x => x.hidden = !!v && !x.dataset.q.includes(v)); };
   el.querySelectorAll('.mk').forEach(b => b.onclick = () => busy(b, async () => { try { const code = await store().makeFamilyCode(b.dataset.id); showCode(code, (students.find(p => p.id === b.dataset.id) || {}).full_name || ''); } catch (e) { ui.toast(ui.err(e), 'bad'); } }));
@@ -373,7 +373,7 @@ add('home', 'family', async el => {
   const fam = await safe(() => store().myFamily(), { parents: [] }), u = me();
   el.innerHTML = D.head('My family', 'Link a parent or guardian to your account. They then see your report cards and attendance.') + `<div class="dgrid">
     ${D.panel('Linked parents', fam.parents.length ? `<ul class="drows">${fam.parents.map(p => `<li><div><span class="ricon">${ico('user')}</span><span class="rtext"><b>${E(p.full_name)}</b><small>Parent or guardian</small></span><span class="rside"><button class="btn ghost sm rm" data-id="${E(p.id)}">Remove</button></span></div></li>`).join('')}</ul>` : D.empty('No parent is linked yet.'))}
-    ${D.panel('Link a parent', `<ol class="steps2"><li>Make a family code here.</li><li>Your parent creates a <b>parent account</b> on Askolar, or logs in.</li><li>They type the code in <b>My family → Link a child</b>.</li></ol><button class="btn y mk">${ico('key')} Make a family code</button><p class="note">The code works once, for 14 days. Only give it to your parent or guardian.</p>`)}</div>`;
+    ${D.panel('Link a parent', `<ol class="steps2"><li>Make a family code here.</li><li>Your parent creates a <b>parent account</b> on Supademy, or logs in.</li><li>They type the code in <b>My family → Link a child</b>.</li></ol><button class="btn y mk">${ico('key')} Make a family code</button><p class="note">The code works once, for 14 days. Only give it to your parent or guardian.</p>`)}</div>`;
   el.querySelector('.mk').onclick = e => busy(e.target, async () => { try { showCode(await store().makeFamilyCode(), u.full_name); } catch (er) { ui.toast(ui.err(er), 'bad'); } });
   el.querySelectorAll('.rm').forEach(b => b.onclick = async () => { if (!await ui.confirm('Remove this parent? They will no longer see your report cards and attendance.', 'Remove', true)) return;
     try { await store().unlinkFamily(b.dataset.id, u.id); ui.toast('Removed'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
@@ -389,7 +389,7 @@ add('family', 'overview', async (el, u) => {
   const school = !schools.length ? '' : `<div class="dgrid2">${D.panel('School notices', (notices.length ? D.rows(notices.slice(0, 5).map(n => D.row({ icon: 'megaphone', tone: '#b45309', title: n.title, sub: [ui.fmtDate(n.date), from(n.school_id), n.body].filter(Boolean).join(' · '), href: /^(https:\/\/|#)/.test(n.link || '') ? n.link : '' }))) : D.empty('No notices yet.')))}${D.panel('Coming up', events.length ? `<ul class="drows evlist">${events.slice(0, 5).map(e => eventRow(e, false)).join('')}</ul>` : D.empty('Nothing planned yet.'))}</div>`;
   el.innerHTML = D.head(`Hello, ${E((u.full_name || '').split(' ')[0] || u.username)}`, 'Your children\'s school life: report cards, attendance and class results.', `<a class="btn y sm" href="#my/family/link">${ico('plus')} Link a child</a>`) +
     (fam.children.length ? `<div class="kids">${fam.children.map(childCard).join('')}</div>` : D.empty('No child is linked yet. Ask your child, or their school, for a family code.', `<a class="btn y sm" href="#my/family/link">${ico('link')} Link a child</a>`)) + school +
-    `<div class="dgrid2">${D.panel('Find a tutor', '<p>Checked tutors for extra help, online or in person.</p><a class="btn ghost sm" href="#my/tutors">Find a tutor</a>')}${D.panel('Labs at home', '<p>Every Askolar lab is free to try with your child, no account needed.</p><a class="btn ghost sm" href="#labs">Open the labs</a>')}</div>`;
+    `<div class="dgrid2">${D.panel('Find a tutor', '<p>Checked tutors for extra help, online or in person.</p><a class="btn ghost sm" href="#my/tutors">Find a tutor</a>')}${D.panel('Labs at home', '<p>Every Supademy lab is free to try with your child, no account needed.</p><a class="btn ghost sm" href="#labs">Open the labs</a>')}</div>`;
   if (STEM.nextUpCard) await STEM.nextUpCard(el, u);          // a child absent today comes first
   if (STEM.classroom) await STEM.classroom.strip(el);          // a class my child is in is live: I can watch
 });
@@ -397,7 +397,7 @@ add('family', 'link', async el => {
   el.innerHTML = D.head('Link a child', 'Type the family code from your child or their school.') + `<div class="dgrid"><div class="panel"><div class="pbody"><form class="stackform lnk">
       <label>Family code<input name="code" required maxlength="12" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="e.g. 7KQ2MXPA" style="text-transform:uppercase;letter-spacing:3px;font-size:20px"></label>
       <div class="row"><button class="btn y">Link</button></div><p class="formmsg" aria-live="polite"></p></form></div></div>
-    ${D.panel('Where do I get a code?', '<ul class="checks"><li>Your child makes one in <b>My Askolar → My family</b>.</li><li>Or the school gives you a printed slip.</li><li>Each code works once, for 14 days.</li></ul>')}</div>`;
+    ${D.panel('Where do I get a code?', '<ul class="checks"><li>Your child makes one in <b>My Supademy → My family</b>.</li><li>Or the school gives you a printed slip.</li><li>Each code works once, for 14 days.</li></ul>')}</div>`;
   const f = el.querySelector('.lnk');
   f.onsubmit = e => { e.preventDefault(); busy(f.querySelector('button'), async () => { const m = f.querySelector('.formmsg'); m.textContent = 'Checking…';
     try { const r = await store().useFamilyCode(f.code.value); ui.toast(`Linked to ${r.full_name}`); location.hash = 'my/family/child/' + r.student_id; } catch (er) { m.textContent = ui.err(er); } }); };

@@ -6,7 +6,7 @@ From your computer:
 
 ```powershell
 python tools/ops/health.py                                        # the live site
-python tools/ops/health.py --site https://staging--askolar.netlify.app
+python tools/ops/health.py --site https://staging--supademy.netlify.app
 ```
 
 Or on GitHub: Actions -> **Health check** -> Run workflow (it runs only when you press it). It only reads, using the
@@ -22,7 +22,7 @@ public key every visitor's browser already gets.
 
 ## Be told by itself (off until you switch it on)
 
-GitHub can look once an hour and write to you once when Askolar breaks and once when it is back: an issue in the
+GitHub can look once an hour and write to you once when Supademy breaks and once when it is back: an issue in the
 repository, which GitHub also sends by email. Switch it on: the repository on GitHub -> Settings -> Secrets and
 variables -> Actions -> **Variables** -> New repository variable, name `HEALTH_WATCH`, value `on`. Delete the variable to
 switch it off. To get the emails, watch the repository or keep email notifications on in your GitHub settings.

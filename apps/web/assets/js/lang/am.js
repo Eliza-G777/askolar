@@ -17,10 +17,10 @@ Object.assign(AM, {
   'Accounts and results are saved only in this browser.': 'መለያዎችና ውጤቶች የሚቀመጡት በዚህ ብራውዘር ብቻ ነው።', 'How to go live': 'እንዴት በቀጥታ ማስጀመር ይቻላል',
 
   // home
-  'STEM Club · Dangila General Secondary School': 'STEM ክበብ · ዳንግላ አጠቃላይ ሁለተኛ ደረጃ ትምህርት ቤት', 'Brana STEM': 'ብራና STEM', 'Askolar': 'አስኮላር', 'One Space. Many Ways to Learn.': 'አንድ ቦታ። ብዙ የመማሪያ መንገዶች።',
+  'STEM Club · Dangila General Secondary School': 'STEM ክበብ · ዳንግላ አጠቃላይ ሁለተኛ ደረጃ ትምህርት ቤት', 'Brana STEM': 'ብራና STEM', 'Supademy': 'ሱፓዴሚ', 'One Space. Many Ways to Learn.': 'አንድ ቦታ። ብዙ የመማሪያ መንገዶች።',
   'Brana STEM · STEM Club of Dangila General Secondary School': 'ብራና STEM · የዳንግላ አጠቃላይ ሁለተኛ ደረጃ ትምህርት ቤት STEM ክበብ',
   'News from the Brana STEM Club, a place to join, and a place to suggest the next experiment.': 'ከብራና STEM ክበብ ዜና፣ ለመቀላቀል ቦታ እና ቀጣዩን ሙከራ ለመጠቆም ቦታ።',
-  'Every Askolar certificate has a code. Enter it to confirm it is real.': 'እያንዳንዱ የአስኮላር ሰርተፊኬት ኮድ አለው። እውነተኛ መሆኑን ለማረጋገጥ ኮዱን ያስገቡ።',
+  'Every Supademy certificate has a code. Enter it to confirm it is real.': 'እያንዳንዱ የሱፓዴሚ ሰርተፊኬት ኮድ አለው። እውነተኛ መሆኑን ለማረጋገጥ ኮዱን ያስገቡ።',
   'Earn certificates by completing labs and passing exams.': 'ቤተ ሙከራዎችን በማጠናቀቅና ፈተናዎችን በማለፍ ሰርተፊኬቶችን ያግኙ።',
   'Try science with your own hands': 'ሳይንስን በራሳችሁ እጅ ሞክሩ',
   'Mix chemicals, build circuits, watch living systems change and see maths move. Log in to track your progress, take exams and earn Brana STEM certificates.':
@@ -149,12 +149,12 @@ STEM.AM_PATTERNS = (STEM.AM_PATTERNS || []).concat(PATTERNS);
 
 // Phase 5: app, teacher sign-up, ratings, likes, leaderboard
 Object.assign(AM, {
-  'Install': 'ጫን', 'Install Askolar': 'አስኮላር ጫን', 'Get the app': 'መተግበሪያውን ያግኙ', 'Get the Askolar app': 'የአስኮላር መተግበሪያን ያግኙ',
+  'Install': 'ጫን', 'Install Supademy': 'ሱፓዴሚ ጫን', 'Get the app': 'መተግበሪያውን ያግኙ', 'Get the Supademy app': 'የሱፓዴሚ መተግበሪያን ያግኙ',
   'Install it once and open it like any other app, on phones, tablets and computers. The labs keep working without internet.': 'አንዴ ጭነው እንደ ማንኛውም መተግበሪያ በስልክ፣ በታብሌትና በኮምፒውተር ይክፈቱት። ቤተ ሙከራዎቹ ያለ ኢንተርኔትም ይሠራሉ።',
   'Android phone or tablet': 'አንድሮይድ ስልክ ወይም ታብሌት', 'iPhone or iPad': 'አይፎን ወይም አይፓድ', 'Windows, Mac, Linux or Chromebook': 'ዊንዶውስ፣ ማክ፣ ሊኑክስ ወይም ክሮምቡክ',
   'Computer lab with no internet': 'ኢንተርኔት የሌለው የኮምፒውተር ክፍል', 'More ways to install': 'ሌሎች የመጫኛ መንገዶች',
   'You are offline. The labs still work. Logins, classes, exams and the AI tutor need the internet.': 'ከመስመር ውጭ ነዎት። ቤተ ሙከራዎቹ አሁንም ይሠራሉ። መግባት፣ ክፍሎች፣ ፈተናዎችና AI አስጠኚው ኢንተርኔት ያስፈልጋቸዋል።',
-  'A new version of Askolar is ready.': 'አዲስ የአስኮላር ስሪት ዝግጁ ነው።', 'Update now': 'አሁን አዘምን', 'Later': 'በኋላ',
+  'A new version of Supademy is ready.': 'አዲስ የሱፓዴሚ ስሪት ዝግጁ ነው።', 'Update now': 'አሁን አዘምን', 'Later': 'በኋላ',
   'Me': 'እኔ', 'Code': 'ኮድ', 'Quick menu': 'ፈጣን ምናሌ', 'My account': 'የኔ መለያ', 'Python playground': 'የፓይተን መለማመጃ',
   '🎒 I am a student': '🎒 ተማሪ ነኝ', '🧑‍🏫 I am a teacher': '🧑‍🏫 መምህር ነኝ', 'Create a teacher account': 'የመምህር መለያ ይፍጠሩ', 'Create a student account': 'የተማሪ መለያ ይፍጠሩ',
   'School teacher code (optional)': 'የትምህርት ቤቱ የመምህራን ኮድ (አማራጭ)', 'Subject(s) you teach': 'የሚያስተምሩት ትምህርት', 'Choose a username': 'የተጠቃሚ ስም ይምረጡ',
@@ -165,7 +165,7 @@ Object.assign(AM, {
   'Poor': 'ደካማ', 'Fair': 'መካከለኛ', 'Good': 'ጥሩ', 'Very good': 'በጣም ጥሩ', 'Excellent': 'እጅግ በጣም ጥሩ', 'Thank you for your rating!': 'ስለ ደረጃዎ እናመሰግናለን!',
   'Like': 'ወደድኩት', 'Liked': 'ተወዷል', 'Leaderboard': 'የደረጃ ሰንጠረዥ', '(you)': '(እርስዎ)', 'pts': 'ነጥብ', 'Hide from students': 'ከተማሪዎች ደብቅ', 'Show to students': 'ለተማሪዎች አሳይ',
   'Students can see this leaderboard.': 'ተማሪዎች ይህን የደረጃ ሰንጠረዥ ማየት ይችላሉ።', 'Hidden from students. Only teachers see it.': 'ከተማሪዎች ተደብቋል። መምህራን ብቻ ያዩታል።',
-  'Points: each lab completed 10 · each exam passed 20 · each certificate 30 · each lesson finished 5. Points count all your work on Askolar, not only this class.': 'ነጥቦች፡ እያንዳንዱ የተጠናቀቀ ቤተ ሙከራ 10 · የታለፈ ፈተና 20 · ሰርተፊኬት 30 · የተጠናቀቀ ትምህርት 5። ነጥቦቹ በአስኮላር ላይ ያለውን ሥራዎን በሙሉ ይቆጥራሉ።',
+  'Points: each lab completed 10 · each exam passed 20 · each certificate 30 · each lesson finished 5. Points count all your work on Supademy, not only this class.': 'ነጥቦች፡ እያንዳንዱ የተጠናቀቀ ቤተ ሙከራ 10 · የታለፈ ፈተና 20 · ሰርተፊኬት 30 · የተጠናቀቀ ትምህርት 5። ነጥቦቹ በሱፓዴሚ ላይ ያለውን ሥራዎን በሙሉ ይቆጥራሉ።',
   'Show the class leaderboard to students': 'የክፍሉን የደረጃ ሰንጠረዥ ለተማሪዎች አሳይ', 'Teachers waiting for approval': 'ፈቃድ የሚጠብቁ መምህራን', 'Approve': 'አጽድቅ', 'Reject': 'አትቀበል',
   'School teacher code:': 'የትምህርት ቤቱ የመምህራን ኮድ፡', 'New code': 'አዲስ ኮድ', 'Copy': 'ቅዳ',
   'Menu': 'ምናሌ', 'Open menu': 'ምናሌ ክፈት', 'Close menu': 'ምናሌ ዝጋ', 'My space': 'የኔ ቦታ', 'Labs': 'ቤተ ሙከራዎች', 'Settings': 'ቅንብሮች', 'Language': 'ቋንቋ', 'Day / night': 'ቀን / ማታ', 'App': 'መተግበሪያ', 'Sign up': 'ይመዝገቡ', 'teacher (waiting for approval)': 'መምህር (ፈቃድ በመጠበቅ ላይ)'

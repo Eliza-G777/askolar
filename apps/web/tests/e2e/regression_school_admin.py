@@ -1,6 +1,6 @@
 """School administration (demo store): the school's admin sets up the year, sections and calendar; a teacher keeps a
 gradebook and takes attendance; report cards are written, published and reach the student and a linked parent.
-Also: the Askolar team's overview and grouped menus, and labs per role (students keep progress and lab reports,
+Also: the Supademy team's overview and grouped menus, and labs per role (students keep progress and lab reports,
 teachers get class tools, visitors just use the labs).
     python3 apps/web/tests/e2e/regression_school_admin.py
 """
@@ -40,17 +40,17 @@ async def main():
         check('Log in' in await text('#dyn .subhead') and await pg.locator('.pbadge .badge').count() == 0, 'visitors use the labs freely and are told how to save progress')
         check(await pg.locator('.lreport').count() == 0 and await pg.locator('.ltools').count() == 0, 'visitors see no lab report drawer and no teacher tools')
 
-        # ---------- The Askolar team: overview and grouped menu ----------
+        # ---------- The Supademy team: overview and grouped menu ----------
         await login('elizabeth', 'admin123')
-        check(pg.url.endswith('#my/admin'), 'the Askolar admin lands on the Administration overview')
-        check('Askolar at a glance' in await text() and await pg.locator('.stats .stat').count() == 4, 'the overview shows the numbers')
+        check(pg.url.endswith('#my/admin'), 'the Supademy admin lands on the Administration overview')
+        check('Supademy at a glance' in await text() and await pg.locator('.stats .stat').count() == 4, 'the overview shows the numbers')
         check('Account waiting for approval' in await text() or 'Accounts waiting for approval' in await text(), 'needs attention lists accounts waiting for approval')
         groups = await pg.evaluate("[...document.querySelectorAll('#appSide .sgroup')].map(x => x.textContent)")
         check(groups == ['People', 'Learning content', 'Communication', 'Safety', 'Settings'], 'the admin menu is grouped in five categories')
         check(await pg.locator('#appSide .sitem.soon').count() == 0, 'no "soon" items in the admin menu')
         await shot('admin_overview')
         r = await pg.evaluate(f"STEM.store.setSchoolMember('{await uid('teacher')}', 'admin').then(() => 'ok', e => e.message)")
-        check(r == 'ok', 'the Askolar team makes the demo teacher a school admin')
+        check(r == 'ok', 'the Supademy team makes the demo teacher a school admin')
         await logout()
 
         # ---------- A teacher who is not a school admin cannot change the year ----------

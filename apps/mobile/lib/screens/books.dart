@@ -28,7 +28,7 @@ class BooksTab extends StatefulWidget {
   final AppState state;
   final BookSource source;
   final Future<bool> Function(Book) open;
-  /// Opens a book in Askolar's reader, inside the app. Without it every book opens outside.
+  /// Opens a book in Supademy's reader, inside the app. Without it every book opens outside.
   final void Function(String route, String title)? read;
   final void Function(String link, [String title])? openLink;
   /// Lets somebody choose a PDF of their own.

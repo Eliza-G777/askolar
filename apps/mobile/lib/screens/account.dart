@@ -47,7 +47,7 @@ class AccountTab extends StatelessWidget {
                     decoration: BoxDecoration(gradient: washOf(Theme.of(context).brightness)),
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const AskolarMark(size: 46),
+                      const SupademyMark(size: 46),
                       const SizedBox(height: 14),
                       Text(state.t('signIn'), style: Theme.of(context).textTheme.headlineSmall),
                       const SizedBox(height: 6),
@@ -143,7 +143,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
   Future<void> _load() => _run(() async {});
 
   bool _making = false;
-  /// Everything Askolar holds about this person, handed to the phone's own "save or send" sheet. The app keeps no copy.
+  /// Everything Supademy holds about this person, handed to the phone's own "save or send" sheet. The app keeps no copy.
   Future<void> _download(BuildContext row) async {
     final s = widget.state, who = widget.user!, box = row.findRenderObject();
     setState(() => _making = true);

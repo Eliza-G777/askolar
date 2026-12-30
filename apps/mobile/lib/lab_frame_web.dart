@@ -30,7 +30,7 @@ class LabFrame {
   /// Stands in for what the phone's web view gives the page: a line to the app, and a place to keep things while the lab is open.
   static const _line = '<script>(()=>{const keep=()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}};'
       "for(const n of['localStorage','sessionStorage']){try{window[n].length}catch(e){Object.defineProperty(window,n,{value:keep()})}}"
-      "window.AskolarLab={postMessage:m=>parent.postMessage(m,'*')};addEventListener('message',e=>{if(e.source===parent&&typeof e.data==='string')(0,eval)(e.data)})})()</script>";
+      "window.SupademyLab={postMessage:m=>parent.postMessage(m,'*')};addEventListener('message',e=>{if(e.source===parent&&typeof e.data==='string')(0,eval)(e.data)})})()</script>";
 
   void background(Color c) => _frame.style.backgroundColor = '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
   Future<void> load(String html) async => _frame.srcdoc = html.replaceFirst('<head>', '<head>$_line').toJS;

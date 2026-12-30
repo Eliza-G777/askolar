@@ -1,4 +1,4 @@
-// Online checkout for tutor-course fees (phase 14), through Chapa's hosted payment page. Off until the Askolar team switches it on
+// Online checkout for tutor-course fees (phase 14), through Chapa's hosted payment page. Off until the Supademy team switches it on
 // (Administration → Payments) and these are set in Netlify: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CHAPA_SECRET_KEY, CHAPA_WEBHOOK_SECRET.
 // Optional: SITE_URL (the site's address; otherwise the address of the request).
 //
@@ -8,7 +8,7 @@
 //
 // A payment becomes "paid" only here, only after Chapa itself says "success" for that reference with the same amount and currency;
 // the database refuses the news from anyone but this function (record_payment_result is for the service role only).
-// Askolar sends Chapa no name, email or phone number of a family. NOT yet tried against Chapa's live service.
+// Supademy sends Chapa no name, email or phone number of a family. NOT yet tried against Chapa's live service.
 import { logError } from '../lib/report.mjs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
@@ -64,13 +64,13 @@ export const handle = async (req, env = process.env, fetchFn = fetch) => {
   const who = await fetchFn(SB + '/auth/v1/user', { headers: { apikey: KEY, Authorization: `Bearer ${token}` } });
   if (!who.ok) return json({ error: 'Please log in again' }, 401);
   const user = await who.json();
-  if (!(await on())) return json({ error: 'Online checkout is switched off. Ask the Askolar team.' }, 503);
+  if (!(await on())) return json({ error: 'Online checkout is switched off. Ask the Supademy team.' }, 503);
   if (!SECRET) return json({ error: 'Online payment is not set up on this site.' }, 503);
   const r = await sb(`/rest/v1/payments?id=eq.${b.payment_id}&select=id,payer_id,provider,status,amount_minor,currency,tx_ref,course_id`);
   const p = (r.ok ? await r.json() : [])[0];
   if (!p || p.payer_id !== user.id || p.provider !== 'chapa' || p.status !== 'pending') return json({ error: 'Payment not found' }, 404);
   const init = await fetchFn(`${CHAPA}/transaction/initialize`, { method: 'POST', headers: { Authorization: `Bearer ${SECRET}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: (p.amount_minor / 100).toFixed(2), currency: p.currency, tx_ref: p.tx_ref, callback_url: `${origin}/api/pay`, return_url: `${origin}/${p.course_id ? '#tutor-course/' + p.course_id : '#my/tutors/mine'}`, customization: { title: 'Askolar' } }) });
+    body: JSON.stringify({ amount: (p.amount_minor / 100).toFixed(2), currency: p.currency, tx_ref: p.tx_ref, callback_url: `${origin}/api/pay`, return_url: `${origin}/${p.course_id ? '#tutor-course/' + p.course_id : '#my/tutors/mine'}`, customization: { title: 'Supademy' } }) });
   const out = await init.json().catch(() => null);
   const link = out && out.data && out.data.checkout_url;
   if (!init.ok || !link || !/^https:\/\//.test(link)) return json({ error: 'The payment page could not be opened. Try again in a minute.' }, 502);

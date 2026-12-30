@@ -1,4 +1,4 @@
-/* Askolar inside the Capacitor app: makes the website behave like an app. Added only to the app's copy of index.html, only active under html.native-app. */
+/* Supademy inside the Capacitor app: makes the website behave like an app. Added only to the app's copy of index.html, only active under html.native-app. */
 
 /* no web-page habits: no grey tap flash, no long-press menu on buttons and images, no rubber-band bounce, no double-tap zoom */
 html.native-app { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }

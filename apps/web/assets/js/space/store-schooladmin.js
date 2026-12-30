@@ -1,5 +1,5 @@
 /* School administration in the data layer (terms, sections, attendance, gradebook, report cards, families,
-   the school calendar, the Askolar team's numbers), for LIVE (Supabase checks every rule) and DEMO (this browser
+   the school calendar, the Supademy team's numbers), for LIVE (Supabase checks every rule) and DEMO (this browser
    copies the rules). See backend/supabase/migrations/*_askolar_school_admin.sql. */
 (() => {
 const STATUSES = ['present', 'absent', 'late', 'excused'];

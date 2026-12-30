@@ -1,4 +1,4 @@
-"""Tutors (demo store): a tutor signs up, writes a profile, accepts the agreement and is checked by the Askolar team;
+"""Tutors (demo store): a tutor signs up, writes a profile, accepts the agreement and is checked by the Supademy team;
 a student asks for online sessions (never in person), a parent asks for in-person ones; the tutor accepts, they write
 to each other, and the student leaves a review. Also: Studio is now Labs, each person lands on their own home after
 logging in, schools have their own login page, and the phone tab bar follows the product.
@@ -73,7 +73,7 @@ async def main():
         await go('tutors', 1000)
         check('Selam Girma' not in await text(), 'an unchecked tutor is not listed')
 
-        # ---------- The Askolar team checks and lists the tutor ----------
+        # ---------- The Supademy team checks and lists the tutor ----------
         await login_form('elizabeth', 'admin123')
         await go('my/admin/tutors', 1200)
         card = pg.locator('.alist .treq').first
@@ -175,7 +175,7 @@ async def main():
         await go('my/labs/labs', 1000)
         check((await text('#appTools .pswitch')).strip() == 'Labs', 'the product is called Labs')
         crumbs = await text('.crumbs')
-        check('Askolar' not in crumbs and 'Labs' in crumbs, 'the path has no repeated "Askolar"')
+        check('Supademy' not in crumbs and 'Labs' in crumbs, 'the path has no repeated "Supademy"')
         await pg.set_viewport_size({'width': 390, 'height': 844})
         await go('my/tutors', 1000)
         tabs = await pg.evaluate("[...document.querySelectorAll('#tabbar a span')].map(x => x.textContent.trim())")

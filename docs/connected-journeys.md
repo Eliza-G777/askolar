@@ -1,4 +1,4 @@
-# Askolar connected journeys: today and what is missing
+# Supademy connected journeys: today and what is missing
 
 How to read: each step names where it happens (**A** = native in the Flutter app, **A+W** = the app showing a website page, **W** = website), the table or function behind it, the notification that goes out, and what is missing today. "Verified" means I read it in the code or a migration; "to check" means I did not find it and will confirm in the phase that needs it. Nothing here has been run against a live project.
 
@@ -79,7 +79,7 @@ Facts that shape every journey (verified):
 |---|---|---|---|---|---|
 | 1 | Signs up on a phone | A+W | `signup.mjs`, `accept_tutor_agreement`, `submit_tutor_profile` | | |
 | 2 | Intro video from the camera | A | `set_tutor_intro` (stores a link) | | A storage bucket, size and type limits, and an upload from the app. |
-| 3 | Askolar team checks | W | `#my/admin/tutors` | `tutor.submitted` (exists) | |
+| 3 | Supademy team checks | W | `#my/admin/tutors` | `tutor.submitted` (exists) | |
 | 4 | First request arrives | A | `tutor.request` (exists) | push | No push. |
 | 5 | Course building suggested | W | | via `send_to_my_computer` | New. |
 

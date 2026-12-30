@@ -20,10 +20,10 @@ async def main():
         css = lambda sel, prop: pg.evaluate("([s, p]) => getComputedStyle(document.querySelector(s))[p]", [sel, prop])
         rgb = lambda s: [int(x) for x in __import__('re').findall(r'\d+', s)[:3]]
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(2000)
-        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'the default look is Askolar')
+        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'the default look is Supademy')
         names = await pg.evaluate("Object.values(STEM.SKINS).map(s => s.name)")
         brand = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--brand')")
-        ok(len(names) >= 4 and '#35558a' in brand, 'at least four looks are offered, and the main one is the soft chalk blue: ' + ', '.join(names))
+        ok(len(names) >= 8 and '#2546d2' in brand, 'eight looks are offered, and the main one is royal blue: ' + ', '.join(names))
         # every look: a readable button, text on paper, and its own colours
         seen = {}
         for k in await pg.evaluate("Object.keys(STEM.SKINS)"):
@@ -35,7 +35,7 @@ async def main():
                 await pg.evaluate("t => { document.documentElement.dataset.theme = t }", theme); await pg.wait_for_timeout(100)
                 await pg.evaluate("() => { document.querySelector('header.top .btn.y, .btn.y') }")
                 y = await pg.evaluate("() => { const e = document.createElement('button'); e.className = 'btn y'; document.body.appendChild(e); const s = getComputedStyle(e); const r = [s.backgroundColor, s.color]; e.remove(); return r; }")
-                ok(ratio(rgb(y[0]), rgb(y[1])) >= 4.5, f'{k} ({theme}): the gold button text is readable ({ratio(rgb(y[0]), rgb(y[1])):.1f})')
+                ok(ratio(rgb(y[0]), rgb(y[1])) >= 4.5, f'{k} ({theme}): the main button text is readable ({ratio(rgb(y[0]), rgb(y[1])):.1f})')
                 bd = await pg.evaluate("() => { const e = document.createElement('button'); e.className = 'btn'; document.body.appendChild(e); const s = getComputedStyle(e); const r = [s.backgroundColor, s.color]; e.remove(); return r; }")
                 ok(ratio(rgb(bd[0]), rgb(bd[1])) >= 4.5, f'{k} ({theme}): the normal button text is readable ({ratio(rgb(bd[0]), rgb(bd[1])):.1f})')
             await pg.evaluate("() => { document.documentElement.dataset.theme = 'light' }")
@@ -54,9 +54,23 @@ async def main():
         ok(await pg.evaluate("document.documentElement.dataset.skin") == 'lake', 'a visitor sees the chosen look')
         await pg.set_viewport_size({'width': 380, 'height': 800}); await go('books', 900)
         ok(await pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), 'it fits a 380 px phone in the new look')
+        # a person's own look lies over the site's, on this device only
+        await pg.set_viewport_size({'width': 1280, 'height': 860}); await go('look', 900)
+        ok(await pg.locator('.lkskins button').count() >= 9, 'anybody can choose a look, also without an account')
+        await pg.click('.lkskins [data-v=violet]'); ok(await pg.evaluate("document.documentElement.dataset.skin") == 'violet', 'their choice shows at once')
+        await pg.click('[data-set=color] [data-v="#b3380a"]'); await pg.click('[data-set=size] [data-v=large]'); await pg.click('[data-set=corners] [data-v=round]'); await pg.check('[data-k=easy]')
+        now = await pg.evaluate("(() => { const d = document.documentElement; return [d.dataset.size, d.dataset.corners, d.dataset.easy, d.style.getPropertyValue('--brand')] })()")
+        ok(now[:3] == ['large', 'round', '1'] and 'b3380a' in now[3], f'colour, text size, corners and spacing too {now}')
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        ok(await pg.evaluate("document.documentElement.dataset.skin + document.documentElement.dataset.size") == 'violetlarge', 'and they stay after a reload')
+        # any colour is made readable: a pale one gets darker by day and stays light by night
+        for c in ('#ffe600', '#ffffff', '#000000', '#7fd4ff'):
+            t = await pg.evaluate("c => STEM.tones(c)", c); h = lambda x: [int(x[i:i + 2], 16) for i in (1, 3, 5)]
+            ok(ratio(h(t['day']), (255, 255, 255)) >= 4.5 and ratio(h(t['night']), (26, 30, 42)) >= 4.5, f'{c} becomes a readable button colour {t["day"]}, {t["night"]}')
+        await pg.click('.lkreset'); ok(await pg.evaluate("document.documentElement.dataset.skin") == 'lake', 'going back to normal gives the site\'s look again')
         # a bad saved value falls back to the default
         await pg.evaluate("localStorage.clear(); localStorage.setItem('branaBrand', JSON.stringify({ skin: 'nonsense' }))"); await pg.reload(); await pg.wait_for_timeout(1800)
-        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'an unknown look falls back to Askolar')
+        ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'an unknown look falls back to Supademy')
         ok(not errs, 'no script errors ' + str(errs[:2]))
         await b.close()
     print('FAILED: ' + ', '.join(fails) if fails else 'All look checks passed')

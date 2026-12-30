@@ -9,7 +9,7 @@ const refresh = async () => { await ui.loadSiteData(); STEM.renderNav(); STEM.ro
 STEM.adminPage = async el => {   // its place among the pages: space/staff-pages.js
     const admin = ui.isAdmin(); if (!admin && !(STEM.adminTabs || []).some(t => t.staff && t.key === tab)) tab = 'news';
     const want = sessionStorage.getItem('dscAdminTab'); if (want) { tab = want; sessionStorage.removeItem('dscAdminTab'); }
-    // more tabs come from other parts of Askolar (assets/js/space/admin-space.js): { key, name, render(el), staff }
+    // more tabs come from other parts of Supademy (assets/js/space/admin-space.js): { key, name, render(el), staff }
     const extra = (STEM.adminTabs || []).filter(t => admin || t.staff);
     const tabs = (admin ? [['labs', 'Labs'], ['subjects', 'Subjects'], ['users', 'Users'], ['brand', 'Site & Branding'], ['about', 'About & team'], ['ai', 'AI tutor'], ['news', 'Notices']] : [['news', 'Notices']]).concat(extra.map(t => [t.key, t.name]));
     if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
@@ -222,7 +222,7 @@ async function usersTab(el) {
     <div class="out signupset"><label class="check"><input type="checkbox" class="sgn" ${(settings.signup || {}).enabled === false ? '' : 'checked'}> Students may create their own account with a class code (on the login page)</label>
     <label class="check"><input type="checkbox" class="tsg" ${tc && tc.enabled === false ? '' : 'checked'}> Teachers may sign up at their school (they type their school's teacher code, or wait for the school's admins to approve them)</label>
       <p class="note">Each school has its own teacher code, in My school → How people join.</p>
-    ${[['educator_signup', 'Independent teachers may sign up'], ['school_signup', 'Schools may ask to join'], ['tutor_signup', 'Tutors may sign up (the Askolar team still checks each one)'], ['parent_signup', 'Parents may sign up']].map(([k, t]) => `<label class="check"><input type="checkbox" class="sgx" data-k="${k}" ${(settings[k] || {}).enabled === false ? '' : 'checked'}> ${t}</label>`).join('')}</div>`);
+    ${[['educator_signup', 'Independent teachers may sign up'], ['school_signup', 'Schools may ask to join'], ['tutor_signup', 'Tutors may sign up (the Supademy team still checks each one)'], ['parent_signup', 'Parents may sign up']].map(([k, t]) => `<label class="check"><input type="checkbox" class="sgx" data-k="${k}" ${(settings[k] || {}).enabled === false ? '' : 'checked'}> ${t}</label>`).join('')}</div>`);
   el.querySelectorAll('.apv').forEach(b => b.onclick = async () => { try { await store().manageUsers({ action: 'role', user_id: b.dataset.id, role: 'teacher' }); ui.toast('Approved: they can now log in as a teacher'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
   el.querySelectorAll('.apvs').forEach(b => b.onclick = async () => { try { await store().manageUsers({ action: 'role', user_id: b.dataset.id, role: 'student' }); ui.toast('Approved as a student'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
   el.querySelectorAll('.rjt').forEach(b => b.onclick = async () => { const p = people.find(x => x.id === b.dataset.id); if (!await ui.confirm(`Reject and delete the account of ${p.full_name}?`, 'Reject', true)) return; try { await store().manageUsers({ action: 'delete', user_id: p.id }); ui.toast('Rejected'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });

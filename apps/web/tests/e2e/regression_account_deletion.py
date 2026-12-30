@@ -55,7 +55,7 @@ async def main():
         ok(await pg.evaluate("STEM.store.deletionRequests().then(() => false, () => true)"), 'a teacher cannot either')
         ok(await pg.evaluate("STEM.store.myDeletionRequest()") is None, 'and sees no request of their own')
 
-        # the Askolar team sees it and marks it done
+        # the Supademy team sees it and marks it done
         await login('elizabeth', 'admin123')
         note = await pg.evaluate("STEM.store.listNotifications().then(n => n.filter(x => x.kind === 'account.deletion').length)")
         ok(note == 1, f'the team was told once ({note})')

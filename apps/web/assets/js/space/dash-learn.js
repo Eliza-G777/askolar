@@ -1,4 +1,4 @@
-/* Dashboards, part 1: the #my/... router, My Askolar (notifications, account settings), Labs and Academy.
+/* Dashboards, part 1: the #my/... router, My Supademy (notifications, account settings), Labs and Academy.
    Every number and list comes from the existing data functions (STEM.store): nothing here is made up. */
 (() => {
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico;
@@ -27,10 +27,10 @@ STEM.pages.push({
     if (app === 'academy' && sec === 'assignments' && ui.isStaff()) { location.replace('#my/academy/marking'); return; }   // "hand-ins to mark" and older notices point here
     const A = STEM.APPS[app], u = me();
     if (!A || !P[app]) { const to = STEM.notFound.means(parts[0]); if (to) location.replace('#' + to); else STEM.notFound.draw(el, parts.join(' ')); return; }
-    // the Askolar team has no school of its own: choose one to manage
-    if (app === 'school' && u.role === 'admin' && !STEM.state.mySchool) { ui.toast('The Askolar team belongs to no school. Choose a school to manage.'); location.replace('#my/admin/schools'); return; }
+    // the Supademy team has no school of its own: choose one to manage
+    if (app === 'school' && u.role === 'admin' && !STEM.state.mySchool) { ui.toast('The Supademy team belongs to no school. Choose a school to manage.'); location.replace('#my/admin/schools'); return; }
     if ((A.roles && !A.roles.includes(u.role)) || (A.when && !A.when())) { el.innerHTML = D.head('Not available', 'Your account does not use ' + E(A.name) + '.') + D.empty('', '<a class="btn" href="#dashboard">Go home</a>'); return; }
-    if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Askolar is switched off at the moment.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
+    if (STEM.PRODUCTS.some(p => p.id === app) && STEM.products.state(app) === 'off') { el.innerHTML = D.head(E(A.name)) + D.empty('This part of Supademy is switched off at the moment.', '<a class="btn" href="#dashboard">Go home</a>'); return; }
     const item = STEM.shell.groupsFor(A).flatMap(g => g.items).find(i => i.key === sec) || ((A.extra || []).includes(sec) ? { key: sec } : null);
     const f = P[app][sec];
     if (!f || (app !== 'admin' && !item && sec !== 'overview')) {
@@ -40,7 +40,7 @@ STEM.pages.push({
   }
 });
 
-/* ---------- My Askolar ---------- */
+/* ---------- My Supademy ---------- */
 const noteList = async (el, limit = 100) => {
   el.innerHTML = D.head('Notifications', 'Marked work, new class posts, approved accounts and answers to your reports.', '<a class="btn ghost sm" href="#my/home/settings">Settings</a><button class="btn ghost sm mall">Mark all as read</button>') + `<div class="nwrap">${ui.loading}</div>`;
   const box = el.querySelector('.nwrap');
@@ -58,12 +58,13 @@ add('community', 'notifications', el => noteList(el));
 add('home', 'settings', async (el, u) => {
   const ms = await safe(() => store().myMemberships(), []);
   const roles = { platform_admin: 'Platform admin', school_admin: 'School admin', teacher: 'Teacher', student: 'Student', parent: 'Parent', tutor: 'Tutor' };
-  el.innerHTML = D.head('Account settings', 'One account for every Askolar product.') + `<div class="dgrid2">
+  el.innerHTML = D.head('Account settings', 'One account for every Supademy product.') + `<div class="dgrid2">
     ${D.panel('Your account', `<dl class="kv"><dt>Name</dt><dd>${E(u.full_name || '')}</dd><dt>Username</dt><dd>${E(u.username || '')}</dd><dt>Account</dt><dd>${E({ student: 'Student', teacher: 'Teacher', educator: 'Teacher', parent: 'Parent', tutor: 'Tutor', admin: 'Admin', pending: 'Waiting for approval' }[u.role] || u.role)}</dd>
       ${ms.length ? `<dt>Roles</dt><dd>${ms.map(m => D.chip(roles[m.role] || m.role)).join(' ')}</dd>` : ''}${u.grade ? `<dt>Grade</dt><dd>${E(u.grade)}</dd>` : ''}</dl>
       <p class="pwrow" hidden><button type="button" class="btn ghost sm chpw">Change my password</button></p>
-      <p class="note">${['student', 'teacher'].includes(u.role) && u.school_id ? 'Your school can change your name, and give you a new password if you forget yours.' : 'The Askolar team can change your name.'}</p>`)}
+      <p class="note">${['student', 'teacher'].includes(u.role) && u.school_id ? 'Your school can change your name, and give you a new password if you forget yours.' : 'The Supademy team can change your name.'}</p>`)}
     ${D.panel('Display', `<div class="setrow"><span><b>Theme</b><small>Light, dark, or follow your device.</small></span><div class="seg">${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].map(([k, t]) => `<button type="button" data-settheme="${k}" aria-pressed="${STEM.theme.mode === k}">${t}</button>`).join('')}</div></div>
+      <div class="setrow"><span><b>Colours and text</b><small>Eight looks, any colour, text size, corners and easier reading.</small></span><a class="btn y sm" href="#look">Choose my look</a></div>
       <div class="setrow"><span><b>Save data</b><small>Pictures and videos wait for a tap, and screens refresh less often. Automatic follows your phone.</small></span><div class="seg">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, t]) => `<button type="button" data-setdata="${k}" aria-pressed="${STEM.lowData.setting() === k}">${t}</button>`).join('')}</div></div>
       <div class="setrow"><span><b>Language</b><small>For menus and pages. Text people write stays as written.</small></span><div class="seg" data-noi18n>${STEM.i18n.LANGS.map(([k, n]) => `<button type="button" data-setlang="${k}" lang="${k}" aria-pressed="${STEM.i18n.lang === k}">${n}</button>`).join('')}</div></div>`)}
     ${D.panel('Profile', `<p>Your profile, projects and CV, and who can see them.</p><a class="btn ghost sm" href="${me().role === 'tutor' ? '#my/tutors/profile' : '#profile'}">Open my profile</a>`)}
@@ -251,7 +252,7 @@ add('academy', 'reports', async el => {
     D.panel('Classes', classes.length ? `<div class="scroll">${ui.table([{ h: 'Class', v: c => `<a href="#class-${E(c.id)}"><b>${E(c.name)}</b></a>` }, { h: 'Students', v: c => String(+c.member_count || 0) }, { h: 'Code', v: c => `<code>${E(c.code || '')}</code>` }], classes)}</div>` : D.empty('No classes yet.'));
 });
 add('academy', 'school', async el => {
-  el.innerHTML = D.head('School overview', 'Your school on Askolar.') + ui.loading;
+  el.innerHTML = D.head('School overview', 'Your school on Supademy.') + ui.loading;
   const [people, classes, courses, exams, school] = await Promise.all([safe(() => store().listProfiles(), []), safe(() => store().listClasses(), []), safe(() => store().listCourses(), []), safe(() => store().listExams(), []), safe(() => store().getSchool((STEM.state.mySchool || {}).slug), null)]);
   const n = r => people.filter(p => p.role === r).length, s = school || STEM.state.mySchool || { name: 'My school', slug: '' };
   el.innerHTML = D.head(E(s.name), E([s.city, s.region, 'Ethiopia'].filter(Boolean).join(', ')), '<a class="btn ghost sm" href="#my/academy/settings">School settings</a><a class="btn ghost sm" href="#academy/' + E(s.slug) + '">Public page</a>') +
@@ -266,7 +267,7 @@ add('academy', 'teachers', async el => {
 });
 add('academy', 'settings', async el => {
   const s = (await safe(() => store().getSchool((STEM.state.mySchool || {}).slug), null)) || STEM.state.mySchool || { name: '', slug: '' };
-  el.innerHTML = D.head('School settings', 'How the school appears on Askolar. Saved changes show on the public school page.') + D.panel('School details', `<form class="stackform sset">
+  el.innerHTML = D.head('School settings', 'How the school appears on Supademy. Saved changes show on the public school page.') + D.panel('School details', `<form class="stackform sset">
     <label>Name<input name="sname" required maxlength="120" value="${E(s.name)}"></label><label>Name in Amharic<input name="name_am" maxlength="120" lang="am" value="${E(s.name_am || '')}"></label>
     <div class="row"><label>City<input name="city" maxlength="80" value="${E(s.city || '')}"></label><label>Region<input name="region" maxlength="80" value="${E(s.region || '')}"></label></div>
     <label>About the school<textarea name="about" rows="5" maxlength="4000">${E(s.about || '')}</textarea></label><div class="row end"><a class="btn ghost" href="#academy/${E(s.slug)}">See the public page</a><button class="btn y">Save</button></div><p class="formmsg" aria-live="polite"></p></form>`);

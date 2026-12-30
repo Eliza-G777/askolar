@@ -1,8 +1,8 @@
-/* Askolar 2.0b: a home page for each role, and the Journey.
+/* Supademy 2.0b: a home page for each role, and the Journey.
    - Student home: a hero that says where to pick up, the four products with what is waiting in each, cards to continue,
      what is coming up, and a side rail with progress, the week's activity and open competitions.
    - Teacher home: today's work (marking, attendance), classes, students who need help, and what is coming.
-   - Journey (My Space): one timeline of what a student opened, finished, made, handed in and won, from what Askolar already records.
+   - Journey (My Space): one timeline of what a student opened, finished, made, handed in and won, from what Supademy already records.
    Every number here comes from the person's own data; nothing is an example. */
 (() => {
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
@@ -10,7 +10,7 @@ const me = () => STEM.state.user;
 const P = STEM.appPages = STEM.appPages || {};
 // Trust badges, one set for the whole site (they say who may see a thing; never personal data)
 const TRUST = { demo: ['flask', 'Demo', 'Example data, not a real school'], school: ['school', 'School only', 'Only people of this school can see this'], public: ['globe', 'Public', 'Anyone can see this'],
-  checked: ['check', 'Checked tutor', 'The Askolar team checked this tutor\'s ID and a reference'], online: ['globe', 'Online', 'Taught online'], place: ['key', 'Place needed', 'Only students with a place can open the lectures'] };
+  checked: ['check', 'Checked tutor', 'The Supademy team checked this tutor\'s ID and a reference'], online: ['globe', 'Online', 'Taught online'], place: ['key', 'Place needed', 'Only students with a place can open the lectures'] };
 STEM.trust = (...kinds) => kinds.filter(k => TRUST[k]).map(k => `<span class="trustb ${k}" title="${E(TRUST[k][2])}">${ico(TRUST[k][0])} ${TRUST[k][1]}</span>`).join('');
 const first = u => E(((u.full_name || u.username || '').split(' ')[0]) || '');
 const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
@@ -125,7 +125,7 @@ const teacherHome = async (el, u) => {
     </aside></div>`;
 };
 
-// The one next thing, at the top of the home of roles that had only menus (parents, tutors, the Askolar team)
+// The one next thing, at the top of the home of roles that had only menus (parents, tutors, the Supademy team)
 const nextAction = async (el, u) => {
   if (!['parent', 'tutor', 'admin'].includes(u.role)) return;
   let a;
@@ -133,7 +133,7 @@ const nextAction = async (el, u) => {
     a = w ? [`${w} request${w === 1 ? '' : 's'} to answer`, 'Families are waiting for your reply.', '#my/tutors/requests', 'Answer them']
       : pay ? [`${pay} payment${pay === 1 ? '' : 's'} to confirm`, 'Families say they paid you. Confirm when it arrives, and the course opens.', '#my/tutors/courses', 'My courses']
       : ask ? [`${ask} place${ask === 1 ? '' : 's'} to give`, 'Someone asked to join your course. Say yes or no.', '#my/tutors/courses', 'My courses']
-      : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Askolar team can check it.', '#my/tutors/profile', 'Open my profile']
+      : !t || t.status !== 'approved' ? ['Get listed', 'Finish your profile so the Supademy team can check it.', '#my/tutors/profile', 'Open my profile']
       : !mine.length ? ['Sell a course', 'Make it from your videos, set your price, and let students join at any time.', '#my/tutors/make', 'Make a course']
       : draft ? ['Finish your course', 'Families cannot see it until you publish it.', '#course-edit-' + draft.id, 'Open the course']
       : ['Tell families about your page', 'Send its link to parents and school groups you know.', '#tutor/' + u.username, 'My public page']; }
@@ -144,7 +144,7 @@ const nextAction = async (el, u) => {
       : w ? [`${w} tutor profile${w === 1 ? '' : 's'} to check`, 'Check the ID and a reference, then list them.', '#my/admin/tutors', 'Check them']
       : sc ? [`${sc} school${sc === 1 ? '' : 's'} asked to join`, 'Contact the school, then create it.', '#my/admin/schools', 'See the schools']
       : acc ? [`${acc} account${acc === 1 ? '' : 's'} waiting for approval`, 'Check who they are, then approve them.', '#my/admin/users', 'Open the accounts']
-      : ['Everything is checked', 'Nothing is waiting for the Askolar team.', '#my/admin', 'Open administration']; }
+      : ['Everything is checked', 'Nothing is waiting for the Supademy team.', '#my/admin', 'Open administration']; }
   const box = document.createElement('section'); box.className = 'nexta'; box.innerHTML = `<div><small>Next</small><b>${E(a[0])}</b><span>${E(a[1])}</span></div><a class="btn y" href="${E(a[2])}">${E(a[3])} ${ico('arrow')}</a>`;
   el.prepend(box); const note = a[2] === '#my/admin/users' && el.querySelector('.approvenote'); if (note) note.remove();   // the line on the page below says the same
 };
@@ -191,7 +191,7 @@ STEM.nextUpCard = async (el, u, preloaded) => {   // preloaded: a home that alre
   const box = document.createElement('section'); box.className = 'nextup'; box.setAttribute('aria-labelledby', 'nuh'); box.innerHTML = html;
   const host = el.querySelector('.hmain'); (host || el).prepend(box); return true;
 };
-// Where a role had only the older one-line "Next" box (tutors, parents, the Askolar team), the list comes first and the old box stays as the fallback
+// Where a role had only the older one-line "Next" box (tutors, parents, the Supademy team), the list comes first and the old box stays as the fallback
 STEM.nextAction = async (el, u) => { if (!(await STEM.nextUpCard(el, u))) await nextAction(el, u); };
 
 

@@ -1,4 +1,4 @@
-/* Made by tools/build_library.py from tools/library/books.json: do not edit by hand. Links to official sources; Askolar does not host the books. */
+/* Made by tools/build_library.py from tools/library/books.json: do not edit by hand. Links to official sources; Supademy does not host the books. */
 STEM.BOOKS = [
  {
   "id": "et-mathematics-g9-student",
@@ -656,7 +656,7 @@ STEM.BOOKS = [
   "how": "portal",
   "checked": "2026-12-23",
   "source": "University of Colorado Boulder",
-  "note": "Simulations to try beside the Askolar labs.",
+  "note": "Simulations to try beside the Supademy labs.",
   "lang": "en",
   "position": 44
  },

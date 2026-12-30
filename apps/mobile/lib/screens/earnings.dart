@@ -97,7 +97,7 @@ class _EarningsPageState extends State<EarningsPage> {
               FilledButton(key: Key('fee-yes-${r.id}'), onPressed: busy ? null : () => _answer(r, 'yes', again), child: Text(s.t('seReceived'))),
               OutlinedButton(key: Key('fee-no-${r.id}'), onPressed: busy ? null : () => _answer(r, 'no', again), child: Text(s.t('seNotReceived'))),
             ] else if (r.toReturn) ...[
-              // money paid online is returned by the Askolar team, not by the tutor
+              // money paid online is returned by the Supademy team, not by the tutor
               if (r.provider == 'manual') FilledButton.tonal(key: Key('fee-back-${r.id}'), onPressed: busy ? null : () => _answer(r, 'back', again), child: Text(s.t('seGaveBack'))),
             ] else ...[
               SmallChip(s.t(r.status == 'paid' ? 'sePaid' : 'seReturned'), color: Color(r.status == 'paid' ? 0xFF1F8A5B : 0xFF9A6A07)),

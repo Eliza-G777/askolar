@@ -15,7 +15,7 @@ concurrency: site-watch
 
 jobs:
   watch:
-    name: Does Askolar answer?
+    name: Does Supademy answer?
     if: vars.HEALTH_WATCH == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 10

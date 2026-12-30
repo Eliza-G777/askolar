@@ -1,4 +1,4 @@
-/* Askolar as an app: offline support, "Install app", the phone bottom menu, offline and update notices, and the #app page. */
+/* Supademy as an app: offline support, "Install app", the phone bottom menu, offline and update notices, and the #app page. */
 (() => {
 const ui = STEM.ui, { E } = ui, $ = STEM.$;
 const app = STEM.app = {
@@ -33,7 +33,7 @@ if (app.canRegister()) try {
 const showUpdate = () => {
   if ($('#updbar')) return;
   const b = document.createElement('div'); b.id = 'updbar'; b.className = 'appbar';
-  b.innerHTML = `<span>A new version of Askolar is ready. It will switch on when you open another page.</span><button class="btn y sm">Update now</button><button class="linkbtn">Later</button>`;
+  b.innerHTML = `<span>A new version of Supademy is ready. It will switch on when you open another page.</span><button class="btn y sm">Update now</button><button class="linkbtn">Later</button>`;
   b.querySelector('.btn').onclick = () => location.reload();
   b.querySelector('.linkbtn').onclick = () => b.remove();
   document.body.appendChild(b);
@@ -66,43 +66,29 @@ document.addEventListener('DOMContentLoaded', net);
 
 /* ---------- Install ---------- */
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); app.prompt = e; updateInstall(); });
-window.addEventListener('appinstalled', () => { app.prompt = null; updateInstall(); ui.toast('Askolar is installed. Open it from your home screen or apps list.'); });
+window.addEventListener('appinstalled', () => { app.prompt = null; updateInstall(); ui.toast('Supademy is installed. Open it from your home screen or apps list.'); });
 const updateInstall = () => document.querySelectorAll('.installbtn').forEach(b => { b.hidden = app.standalone() || !(app.prompt || app.ios()); });
 app.install = async () => {
   if (app.prompt) {
     app.prompt.prompt();
     const r = await app.prompt.userChoice.catch(() => null);
     app.prompt = null; updateInstall();
-    if (r && r.outcome === 'accepted') ui.toast('Installing Askolar…');
+    if (r && r.outcome === 'accepted') ui.toast('Installing Supademy…');
     else try { localStorage.setItem('branaInstallDismissed', String(Date.now())); } catch (e) {} // never asked again unless they click
     return;
   }
-  const m = ui.modal(`<h3>Install Askolar</h3>${howTo()}<div class="row end"><a class="btn ghost" href="#app">More ways to install</a></div>`);
+  const m = ui.modal(`<h3>Install Supademy</h3>${howTo()}<div class="row end"><a class="btn ghost" href="#app">More ways to install</a></div>`);
   m.el.querySelector('a').onclick = () => m.close();
 };
 const howTo = () => app.ios()
   ? `<ol class="howto"><li>Open this site in <b>Safari</b>.</li><li>Tap the <b>Share</b> button <span aria-hidden="true">⬆︎</span>.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`
-  : `<ol class="howto"><li>Open the browser menu <b>⋮</b> (Chrome or Edge).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Open <b>Askolar</b> from your home screen or apps list.</li></ol>`;
+  : `<ol class="howto"><li>Open the browser menu <b>⋮</b> (Chrome or Edge).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Open <b>Supademy</b> from your home screen or apps list.</li></ol>`;
 document.addEventListener('click', e => { const b = e.target.closest('.installbtn'); if (b) { e.preventDefault(); app.install(); } });
 document.addEventListener('DOMContentLoaded', updateInstall);
 if (app.standalone()) document.documentElement.classList.add('is-app');
 
-/* ---------- Phone bottom menu ---------- */
-const ICON = {
-  labs: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 14h9',
-  home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
-  classes: 'M3 7h18v12H3zM8 7V4h8v3M3 12h18',
-  learn: 'M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2',
-  exams: 'M6 3h9l4 4v14H6zM9 12l2 2 4-4',
-  me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
-  students: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20a7 7 0 0 1 14 0M16 4a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6',
-  code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
-  login: 'M10 4h9v16h-9M3 12h11M10 8l4 4-4 4',
-  club: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z',
-  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4', menu: 'M4 7h16M4 12h16M4 17h16',
-  academy: 'M3 9l9-5 9 5-9 5-9-5zM7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5', community: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a2.5 2.5 0 1 0 0-5M3 20a6 6 0 0 1 12 0M15.5 14.2A5 5 0 0 1 21 19'
-};
-// Phone tab bar (Askolar 3.4): one set for each kind of person, Home first and Me last. The phone app uses the same order.
+/* ---------- The bar at the foot of a phone or a tablet ---------- */
+// The bar of a phone or a tablet: one set for each kind of person, Home first and Me last. The phone app uses the same order.
 // Search, the bell and the menu are in the top bar. A number on a tab is work that is waiting.
 const currentProduct = (u, r) => {
   let id = STEM.products.of(r);
@@ -113,7 +99,7 @@ const currentProduct = (u, r) => {
 STEM.tabSet = (u = STEM.state.user) => {
   const T = (key, href, short, icon, product = '') => ({ key, href, short, icon, product });
   const at = id => STEM.productHref(id, u);
-  if (!u) return [T('home', '#home', 'Home', 'home'), T('tutors', '#tutors', 'Tutors', 'tutors', 'tutors'), T('compete', '#competitions', 'Compete', 'challenges', 'challenges'), T('labs', '#labs', 'Labs', 'studio', 'studio'), T('me', '#login', 'Sign in', 'key')];
+  if (!u) return [T('home', '#home', 'Home', 'home'), T('learn', '#learn', 'Learn', 'academy', 'academy'), T('labs', '#labs', 'Labs', 'studio', 'studio'), T('tutors', '#tutors', 'Tutors', 'tutors', 'tutors'), T('me', '#login', 'Sign in', 'key')];
   const home = T('home', '#dashboard', 'Home', 'home'), me = T('me', '#my/home/settings', 'Me', 'user');
   const sc = STEM.state.mySchool;
   if (u.role === 'admin' || ((u.role === 'teacher' || u.role === 'educator') && sc && sc.admin)) {
@@ -123,7 +109,7 @@ STEM.tabSet = (u = STEM.state.user) => {
   if (u.role === 'parent') return [home, T('family', '#my/family', 'Family', 'users', 'school'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), T('school', '#schools', 'School', 'school'), me];
   if (u.role === 'tutor') return [home, T('requests', '#my/tutors/requests', 'Requests', 'inbox', 'tutors'), T('schedule', '#lectures', 'Schedule', 'calendar'), T('messages', '#my/tutors/messages', 'Messages', 'message'), me];
   if (u.role === 'teacher' || u.role === 'educator') return [home, T('classes', '#classes', 'Classes', 'users', 'academy'), T('marking', '#my/academy/marking', 'Marking', 'check', 'academy'), T('school', u.role === 'teacher' ? at('school') : '#schools', 'School', 'school', 'school'), me];
-  return [home, T('learn', at('academy'), 'Learn', 'academy', 'academy'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), T('compete', at('challenges'), 'Compete', 'challenges', 'challenges'), me];   // a student, or someone waiting for approval
+  return [home, T('learn', at('academy'), 'Learn', 'academy', 'academy'), T('labs', at('studio'), 'Labs', 'studio', 'studio'), T('tutors', at('tutors'), 'Tutors', 'tutors', 'tutors'), me];   // the same places as before signing in: a student, or someone waiting for approval
 };
 // Work that is waiting, shown as a number on the tab. Each count is over the same rows the person's own pages list, counted
 // without downloading them (a teacher's submissions carry every answer's full text).
@@ -176,15 +162,6 @@ STEM.renderTabbar = () => {
   }
   STEM.markTabbar(); if (u) STEM.refreshTabBadges();
 };
-// Phone "Labs" button: a sheet with every subject's simulations, the project studios and the library
-const simSheet = () => {
-  const subs = STEM.state.subjects.filter(x => x.published !== false), pub = STEM.state.labs.filter(l => l.published !== false);
-  const studios = STEM.STUDIOS.map(x => pub.find(l => l.id === x.id)).filter(Boolean);
-  const m = ui.modal(`<h3>Labs</h3><nav class="sheetlist"><a href="#labs" style="--c:var(--blue)"><i></i><b>Everything in Labs</b></a>${subs.map(x => { const n = pub.filter(l => l.subject_id === x.id).length; return `<a href="#${E(x.id)}" style="--c:${E(x.color)}"><i></i><b>${E(x.name)}</b><small>${n} lab${n === 1 ? '' : 's'}</small></a>`; }).join('')}</nav>
-    ${studios.length ? `<p class="dlabel">Project studios</p><nav class="sheetlist">${studios.map(l => `<a href="#${E(l.id)}" style="--c:${E(ui.subj(l.subject_id).color)}"><i></i><b>${E(l.title)}</b></a>`).join('')}</nav>` : ''}
-    <nav class="sheetlist"><a href="#library" style="--c:#64748b"><i></i><b>Simulation library (PhET and more)</b></a></nav>`);
-  m.el.classList.add('sheet'); m.el.querySelectorAll('a').forEach(a => a.addEventListener('click', () => m.close()));
-};
 // where each kind of person lands: that page lights the Home tab
 const HOME_OF = u => u.role === 'tutor' ? 'my/tutors' : u.role === 'admin' ? 'my/admin' : (u.role === 'teacher' || u.role === 'educator') && STEM.state.mySchool && STEM.state.mySchool.admin ? 'my/school' : u.role === 'parent' ? 'my/family' : '';
 STEM.markTabbar = () => {
@@ -204,16 +181,16 @@ STEM.pages.push({
   name: 'app', match: r => r === 'app' ? {} : null,
   async render(el) {
     const ready = app.standalone();
-    el.innerHTML = ui.band('Get the Askolar app', 'Install it once and open it like any other app, on phones, tablets and computers. The labs keep working without internet.') + `<div class="band"><div class="wrap">
+    el.innerHTML = ui.band('Get the Supademy app', 'Install it once and open it like any other app, on phones, tablets and computers. The labs keep working without internet.') + `<div class="band"><div class="wrap">
       <div class="appintro">
         <img src="${window.BRANA_ICON || 'assets/icons/icon-192.png'}" alt="" width="96" height="96">
-        <div>${ready ? '<p class="lead">✓ You are using the installed app.</p>' : `<p class="lead">Installing takes a few seconds and uses very little space.</p><button class="btn y installbtn big">Install Askolar</button>`}
+        <div>${ready ? '<p class="lead">✓ You are using the installed app.</p>' : `<p class="lead">Installing takes a few seconds and uses very little space.</p><button class="btn y installbtn big">Install Supademy</button>`}
           <p class="note">One app for everyone: students and teachers log in with the same account they use on the website.</p></div>
       </div>
       <div class="appgrid">
-        <article class="card"><h3>Android phone or tablet</h3><ol class="howto"><li>Open this website in <b>Chrome</b>.</li><li>Tap <b>Install app</b> (or menu <b>⋮</b> → <b>Add to Home screen</b>).</li><li>Askolar appears with your other apps.</li></ol></article>
+        <article class="card"><h3>Android phone or tablet</h3><ol class="howto"><li>Open this website in <b>Chrome</b>.</li><li>Tap <b>Install app</b> (or menu <b>⋮</b> → <b>Add to Home screen</b>).</li><li>Supademy appears with your other apps.</li></ol></article>
         <article class="card"><h3>iPhone or iPad</h3><ol class="howto"><li>Open this website in <b>Safari</b>.</li><li>Tap <b>Share</b> ⬆︎ → <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol></article>
-        <article class="card"><h3>Windows, Mac, Linux or Chromebook</h3><ol class="howto"><li>Open this website in <b>Chrome</b> or <b>Edge</b>.</li><li>Click the install icon <b>⊕</b> at the right end of the address bar.</li><li>Askolar opens in its own window and gets a desktop icon.</li></ol></article>
+        <article class="card"><h3>Windows, Mac, Linux or Chromebook</h3><ol class="howto"><li>Open this website in <b>Chrome</b> or <b>Edge</b>.</li><li>Click the install icon <b>⊕</b> at the right end of the address bar.</li><li>Supademy opens in its own window and gets a desktop icon.</li></ol></article>
         <article class="card"><h3>Computer lab with no internet</h3><p>Open each lab once while online. After that, the simulations and the Python editor work offline. Logins, classes, exams and the AI tutor need the internet.</p></article>
       </div>
     </div></div>`;

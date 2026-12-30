@@ -1,4 +1,4 @@
-# Askolar: what belongs on a phone and what belongs on a big screen
+# Supademy: what belongs on a phone and what belongs on a big screen
 
 Starting point: the split in the brief, corrected from the code. **Phone-native** = a full screen in the app. **Phone quick job** = a small part of a bigger product, done in a few taps. **Big screen** = the website (or a tablet), opened from the app with the sign-in carried over (Phase 1).
 "Today" says what exists now: **A** = native in the Flutter app, **W** = website only, **A+W** = the app shows the website page.
@@ -37,7 +37,7 @@ Starting point: the split in the brief, corrected from the code. **Phone-native*
 | Exam and quiz building | Many questions, options and an answer key. |
 | School setup, terms and sections, timetables, report-card printing | Wide tables and print. |
 | Running competitions (Arena admin) | Rounds, rubrics, results. |
-| The Askolar team pages | Admin tables. |
+| The Supademy team pages | Admin tables. |
 | Live teaching with the board | A shared screen, camera and microphone. |
 
 ## Added by me, not in the brief

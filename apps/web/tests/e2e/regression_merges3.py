@@ -1,4 +1,4 @@
-# Askolar 3.3, part 3: one Notices page, one Clubs page, one place to start a class challenge, and the sign-up switches on the Askolar team's page. Run through apps/web/tests/e2e/run_all.py.
+# Supademy 3.3, part 3: one Notices page, one Clubs page, one place to start a class challenge, and the sign-up switches on the Supademy team's page. Run through apps/web/tests/e2e/run_all.py.
 import os, asyncio
 from playwright.async_api import async_playwright
 B = os.environ.get('BRANA_URL', 'http://localhost:8770/')
@@ -37,7 +37,7 @@ async def main():
         ok('New notice' in t, 'and a teacher gets the editor there (New notice)')
         ok(not await pg.evaluate("STEM.nav.groups('studio').flatMap(g => g.items).some(i => i.label === 'Set a challenge')") and await pg.evaluate("STEM.nav.spec.challenges.groups.flatMap(g => g.items).some(i => i.label === 'Set a challenge')"), '"Set a challenge" lives in Compete, not repeated in the Labs menu')
         await ctx.close()
-        # the Askolar team
+        # the Supademy team
         ctx, pg = await login('demo.platform')
         await go(pg, 'my/admin/users', 2600)
         n = await pg.locator('#dyn input.sgx').count()
