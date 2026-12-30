@@ -76,6 +76,15 @@ const pack = l => !PACKS[l] ? Promise.resolve(true) : new Promise(done => {
 // then the everyday words of the pages (site-words.js, in the built site one file for each language), which only fill what the list does not have
 const load = l => { words(l); return l === 'en' || loaded[l] ? null : fetching[l] || (fetching[l] = pack(l).then(ok => ok && l === 'sw' ? STEM.loadScript('assets/js/lang/sw-more.js').then(() => (loaded.sw = true), () => true) : ok && STEM.loadScript(`assets/js/lang/site-words${PACKS[l] ? '.' + l : ''}.js`)
   .then(() => { if (STEM.siteWords) STEM.siteWords(l); return STEM.loadScript('assets/js/lang/page-words.js').catch(() => {}); }).then(() => { loaded[l] = true; return true; }, () => true)).then(ok => { delete fetching[l]; return ok; })); };
+// The words on the labs' controls, fetched with the first lab that opens and again when the language changes (STEM.loadSim waits for them)
+let labs = false;
+const labWords = async () => {
+  labs = true; const l = lang; if (l === 'en') return;
+  await (load(l) || 1);
+  await STEM.loadScript(`assets/js/lang/lab-words-${l}.js`);
+  if (lang === l) { obs.disconnect(); walk(document.body); obs.observe(document.body, { childList: true, subtree: true }); }
+};
+STEM.labWords = () => labWords().catch(() => {});   // without them a lab still opens, with English names
 const show = () => {
   if (lang !== 'en') { obs.disconnect(); walk(document.body); obs.observe(document.body, { childList: true, subtree: true }); }
   paintButtons();
@@ -97,6 +106,7 @@ STEM.i18n = {
     show();
     const wait = load(lang);
     if (wait) wait.then(ok => { if (ok && lang === l) show(); });
+    if (labs) STEM.labWords();
     if (STEM.syncLanguage) STEM.syncLanguage();
   },
   load: l => load(l) || Promise.resolve(true),
