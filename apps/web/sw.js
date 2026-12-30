@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "dd1fcca8c3";
+const VERSION = "b07bc6b16e";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -42,11 +42,13 @@ const FILES = [
  "/assets/js/lang/menu-words.js",
  "/assets/js/lang/om-more.js",
  "/assets/js/lang/om.js",
+ "/assets/js/lang/page-words.js",
  "/assets/js/lang/reader-words.js",
  "/assets/js/lang/refusals.js",
  "/assets/js/lang/site-words.js",
  "/assets/js/live.js",
  "/assets/js/logos.js",
+ "/assets/js/look.js",
  "/assets/js/lowdata.js",
  "/assets/js/pages/about.js",
  "/assets/js/pages/account.js",
@@ -125,13 +127,18 @@ const FILES = [
  "/assets/js/space/doors.js",
  "/assets/js/space/early-warnings.js",
  "/assets/js/space/family.js",
+ "/assets/js/space/fund.js",
+ "/assets/js/space/home-quick.js",
  "/assets/js/space/home.js",
+ "/assets/js/space/lab-finder.js",
  "/assets/js/space/lab-projects.js",
  "/assets/js/space/lab-results.js",
  "/assets/js/space/labsmenu.js",
  "/assets/js/space/landing.js",
  "/assets/js/space/library-data.js",
  "/assets/js/space/library-desk.js",
+ "/assets/js/space/library.js",
+ "/assets/js/space/look-panel.js",
  "/assets/js/space/nav.js",
  "/assets/js/space/navmenus.js",
  "/assets/js/space/not-found.js",
@@ -140,7 +147,9 @@ const FILES = [
  "/assets/js/space/pages.js",
  "/assets/js/space/pay-ways.js",
  "/assets/js/space/payments-ui.js",
+ "/assets/js/space/pick-help.js",
  "/assets/js/space/pilot-data.js",
+ "/assets/js/space/playground.js",
  "/assets/js/space/portal.js",
  "/assets/js/space/products.js",
  "/assets/js/space/reader-core.js",
@@ -242,7 +251,7 @@ async function cacheFirst(req) {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.headers.get('X-Askolar-Speedtest')) return;   // the speed test page (speedtest.html) asks for the network on purpose
+  if (req.headers.get('X-Supademy-Speedtest')) return;   // the speed test page (speedtest.html) asks for the network on purpose
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
