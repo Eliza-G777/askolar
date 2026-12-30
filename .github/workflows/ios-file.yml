@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-latest, macos-15, macos-26]   # whichever is free first; Intel Macs on GitHub have an Xcode too old for the app's Firebase part
+        mac: [macos-latest, macos-26]   # whichever is free first; macos-15 and the Intel Macs on GitHub have an Xcode too old for the app's Firebase part
     steps:
       - uses: actions/checkout@v4
 
