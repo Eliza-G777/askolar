@@ -23,6 +23,7 @@ def built():
     check('noindex' not in head, 'the home page may be listed')
     robots = (DIST / 'robots.txt').read_text(encoding='utf-8')
     check('Sitemap: https://supademy.com/sitemap.xml' in robots and 'Allow: /api/config' in robots and 'Disallow: /\n' not in robots, 'robots.txt lets the site be read and names the sitemap')
+    check(re.fullmatch(r'[0-9a-f]{32}\n', (DIST / 'indexnow.txt').read_text(encoding='utf-8')) is not None, 'indexnow.txt holds the key Bing reads back')
     urls = [x.text for x in ET.parse(DIST / 'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
     check(len(urls) == len(set(urls)) > 0 and all(u.startswith('https://supademy.com/') and '#' not in u and (DIST / u[21:].lstrip('/') / 'index.html').is_file() for u in urls), f'every address in the sitemap is a real page: {len(urls)}')
     for p in [DIST / '404.html', DIST / 'speedtest.html', *sorted((DIST / 'share').glob('*.html'))]:

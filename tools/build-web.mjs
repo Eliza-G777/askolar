@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
-import { BRAND, SITE, PAGES } from '../netlify/lib/site.mjs';
+import { BRAND, SITE, INDEXNOW, GOOGLE_CODE, PAGES } from '../netlify/lib/site.mjs';
 import { makePages, page } from '../apps/web/pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -167,7 +167,8 @@ const FACTS = [
 const factsOf = more => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [...FACTS, ...more] }).replace(/</g, '\\u003c')}</script>`;
 const HEAD = /<title>[^<]*<\/title>\r?\n<meta name="description" content="[^"]*">/;
 if (!HEAD.test(html)) fail('index.html no longer has its title and description next to each other');
-html = html.replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + nl + factsOf([]));
+if (GOOGLE_CODE && !/^[\w-]{20,100}$/.test(GOOGLE_CODE)) fail('GOOGLE_CODE in netlify/lib/site.mjs is not a code from Search Console: paste only the part inside content="..."');
+html = html.replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + (GOOGLE_CODE ? `${nl}<meta name="google-site-verification" content="${GOOGLE_CODE}">` : '') + nl + factsOf([]));
 put('index.html', html);
 mkdirSync(join(OUT, 'assets', 'img', 'labs'), { recursive: true });
 for (const s of data.SIMS) for (const look of ['light', 'dark']) {   // the lab running, taken for the phone app by tools/build_lab_pictures.py
@@ -183,6 +184,7 @@ for (const p of made) put(p.path.slice(1) + 'index.html', page({ tags: tagsOf(p)
 // /api/config stays open: without it the site a search engine draws would be the demo.
 // Nothing private is listed here. It would only point at it, and a page kept out by its own noindex must stay readable to be kept out.
 put('robots.txt', `User-agent: *\nAllow: /\nAllow: /api/config\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+put('indexnow.txt', INDEXNOW + '\n');
 put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${ALL.map(p => `  <url><loc>${attr(SITE + p.path)}</loc></url>\n`).join('')}</urlset>\n`);
 
 // Every script the site asks for by name must be in the built site: one left out of BY_NAME works from the source and is missing on the live site.

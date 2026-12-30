@@ -5,6 +5,10 @@
 // Not covered: the phone app, the database's own texts, and the messages of the other functions.
 export const BRAND = 'Supademy';
 export const SITE = 'https://supademy.com';
+// Public on purpose: Bing reads it back at /indexnow.txt to see that a message about new pages (tools/tell-search.mjs) comes from this site.
+export const INDEXNOW = 'aa20ab35d3346742b97f455edb1b24ff';
+// The code from Google Search Console's "HTML tag" (the part inside content="..."). Empty: no tag. It proves who owns the site, so keep it once set.
+export const GOOGLE_CODE = '';
 
 // What a search engine may list. A page belongs here only if it has its own address, real text, and nobody's personal data.
 // title: under 60 characters. description: under 160. picture: 1200x630, in apps/web. route: the same page inside the app, which
