@@ -2,5 +2,5 @@
 <resources>
     <!-- The page colour of the app (lib/theme.dart), so opening the app does not flash. -->
     <color name="launch">#F8F9FD</color>
-    <color name="alert">#2546D2</color>
+    <color name="alert">#101A3A</color>
 </resources>

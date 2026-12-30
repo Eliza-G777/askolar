@@ -7,7 +7,7 @@ const style = document.createElement('style'); style.textContent = `
 :root .bkon,:root .bkown{flex:0 0 min(290px,82%);display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer;scroll-snap-align:start}
 .bkon:hover,.bkown:hover{border-color:var(--brand)}
 .bkon>i,.bkown>i{grid-row:1/4;display:grid;place-items:center;width:52px;height:66px;border-radius:4px 9px 9px 4px;background:var(--sp,var(--brand));color:#fff;font-style:normal}
-.bkon>i .ico,.bkown>i .ico{width:22px;height:22px}.bkown>i{background:color-mix(in srgb,var(--brand) 14%,var(--panel));color:var(--brand)}
+.bkon>i .ico,.bkown>i .ico{width:22px;height:22px}.bkown>i{background:color-mix(in srgb,var(--tint) 14%,var(--panel));color:var(--brand)}
 .bkon b,.bkown b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bkon small,.bkown small{color:var(--mut);font-size:13px}
 .bkon u{height:5px;border-radius:9px;background:linear-gradient(var(--sp),var(--sp)) no-repeat 0/var(--w) 100%,var(--line)}
 .bkfilter{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);min-width:0}
@@ -20,7 +20,7 @@ const style = document.createElement('style'); style.textContent = `
 .bkpick>span{flex:none;font-weight:650;font-size:14px;color:var(--mut);min-width:58px}
 :root .bkpick button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;min-width:44px;justify-content:center;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .bkpick i{width:9px;height:9px;border-radius:50%;background:var(--sp)}
-:root .bkpick button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand-ink)}
+:root .bkpick button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand-ink)}
 .bkkinds{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}.bkkinds::-webkit-scrollbar{display:none}
 :root .bkkinds button{flex:none;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--mut);font:inherit;font-weight:650;font-size:15px;cursor:pointer}
 :root .bkkinds button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brand)}.bkkinds small{font-weight:600;font-size:12.5px;opacity:.85}
@@ -45,7 +45,7 @@ const style = document.createElement('style'); style.textContent = `
 .bkpanel{padding:14px;border:1px dashed var(--line2);border-radius:16px}.bkpanel+.bkpanel{margin-top:12px}.bkpanel h3{margin:0 0 10px;font-size:17px}
 .bkkept{display:grid;gap:10px;margin:0;padding:0;list-style:none}.bkkept li{display:grid;gap:8px;padding:14px 14px 10px;border:1px solid var(--line);border-inline-start:5px solid var(--sp);border-radius:8px 14px 14px 8px;background:var(--panel)}
 .bkkept p{margin:0;font-size:16.5px;line-height:1.55}.bkkept small{color:var(--mut)}.bkkept div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bkgap{padding:0 .3em;border-radius:6px;border:1.5px dashed var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);color:transparent}.bkgap.on{color:inherit;border-style:solid}
+.bkgap{padding:0 .3em;border-radius:6px;border:1.5px dashed var(--brand);background:color-mix(in srgb,var(--tint) 10%,transparent);color:transparent}.bkgap.on{color:inherit;border-style:solid}
 :root .bkgap{font:inherit;min-height:0;cursor:pointer;box-shadow:none}
 .bkhow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 @media(max-width:560px){#dyn .bkown small{display:none}:root .bkown{grid-template-columns:40px minmax(0,1fr);padding:9px 12px}.bkown>i{grid-row:auto;width:40px;height:40px;border-radius:10px}.bkbox{gap:14px}.bkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bkfind label{flex-basis:150px}.bkfind select{flex:0 0 116px;padding:0 6px}.bkfilter{padding:12px;gap:10px}.bkpick>span{min-width:0}.bkline .bkrow{flex-basis:142px}}

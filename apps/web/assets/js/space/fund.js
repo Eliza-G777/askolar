@@ -8,7 +8,7 @@ const style = document.createElement('style'); style.textContent = `
 .fuse{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.fuse li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.fuse li:first-child{border-top:0}
 .spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .spcard{display:grid;gap:10px;align-content:start;padding:16px;border:1px solid var(--line);border-top:4px solid var(--cc,var(--brand));border-radius:16px;background:var(--panel)}.spcard h3{margin:0;font-size:18px}.spcard p{margin:0}
-.fquick{display:flex;flex-wrap:wrap;gap:8px}:root .fquick button{min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;box-shadow:none}:root .fquick button[aria-pressed=true]{border-color:var(--brand);color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 12%,var(--panel))}
+.fquick{display:flex;flex-wrap:wrap;gap:8px}:root .fquick button{min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;box-shadow:none}:root .fquick button[aria-pressed=true]{border-color:var(--brand);color:var(--brand-ink);background:color-mix(in srgb,var(--tint) 12%,var(--panel))}
 .foffer{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}.foffer:first-child{border-top:0;padding-top:0}.foffer header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.foffer header .chip2{margin-left:auto}.foffer p{margin:0}
 .fpay{padding:12px;border-radius:12px;background:var(--soft);white-space:pre-line;overflow-wrap:anywhere}
 .fsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0;padding:0;list-style:none;counter-reset:f}.fsteps li{padding:14px;border-radius:14px;background:var(--soft);counter-increment:f}.fsteps b{display:block}.fsteps b::before{content:counter(f) '. '}
@@ -17,7 +17,7 @@ const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STE
 const birr = n => `<b class="money">${(+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}</b> <span>birr</span>`;
 const FOR = { any: 'What is needed most', prizes: 'Prizes', costs: 'Costs' }, USED = { prize: 'Prizes', cost: 'Costs', organizer: 'The organizers’ work' };
 const STATE = { offered: ['Waiting for an answer', 'amber'], accepted: ['Accepted: send the money', 'blue'], sent: ['Sent: waiting for a yes', 'amber'], received: ['The money arrived', 'green'], declined: ['The organizers said no', ''], withdrawn: ['You took it back', ''] };
-const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#2546d2', me = () => STEM.state.user;
+const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#101a3a', me = () => STEM.state.user;
 const canGive = u => !!u && !['student', 'pending'].includes(u.role);
 const bar = m => { const g = +m.goal || 1, a = Math.min(100, 100 * m.received / g), b = Math.min(100 - a, 100 * (+m.promised || 0) / g);
   return `<div class="fbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a)}" aria-label="Money that arrived"><i style="width:${a}%"></i><i style="width:${b}%"></i></div>

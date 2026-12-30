@@ -12,12 +12,12 @@ FLAG = 'linear-gradient(90deg,#4a9068 0 33.34%,#e4c566 33.34% 66.67%,#c4655c 66.
 TIBEB = ('url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%275%27%3E%3Cpath fill=%27%23e5a62b%27 d=%27M10 0l2.5 2.5L10 5 7.5 2.5z%27/%3E'
          '%3Cpath fill=%27%23b8432e%27 d=%27M0 .5l2 2-2 2zM20 .5l-2 2 2 2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M10 1.6l.9.9-.9.9-.9-.9z%27/%3E%3C/svg%3E") 0 0/20px 5px,#0f5a3d')
 SKINS = {
- # the main look: Classic blue (bright royal blue and gold) with the flag's thread, letter tiles and Bricolage headings
- 'askolar': dict(name='Supademy', blurb='Clear royal blue for everything you can press, with a touch of gold.', theme='#ffffff', serif=False, display=True, r='12px',
-   bg=('#f8f9fd','#0f1320'), ink=('#161d33','#e8ecf7'), mut=('#535e78','#a3adc6'), surface=('#eef1fa','#161b2b'), card=('#eef1fa','#1a2033'), line=('#dbe0ee','#2b3450'), glass=('#ffffff','#1c2338'),
-   brand=('#2546d2','#a3b5ff'), brandink=('#1f3bb3','#bccaff'), ac=('#2546d2','#a3b5ff'), soft=('#f2f4fb','#131828'), panel=('#ffffff','#181e30'), line2=('#e3e7f2','#262f49'),
-   yel='#ffc642', gold='#946200', red='#c23a30', navy='#16205c', navy2='#22307d', hero='#2546d2', foot='#121a40', onyel='#1c2036',
-   stripe='#2546d2 0 100%', weave='none', warm='22,29,51', glow='37,70,210'),
+ # the main look: midnight blue (#101a3a, the colour of Supademy) and gold, with the flag's thread, letter tiles and Bricolage headings
+ 'askolar': dict(name='Supademy', blurb='Midnight blue for everything you can press, with a touch of gold.', theme='#ffffff', serif=False, display=True, r='12px',
+   bg=('#f8f9fd','#0b1024'), ink=('#121a35','#e8ecf7'), mut=('#535e78','#a3adc6'), surface=('#eef1fa','#121a33'), card=('#eef1fa','#151e3a'), line=('#dbe0ee','#27325a'), glass=('#ffffff','#182243'),
+   brand=('#101a3a','#a3b5ff'), brandink=('#24377f','#bccaff'), ac=('#2546d2','#a3b5ff'), soft=('#f2f4fb','#0e1530'), panel=('#ffffff','#141c38'), line2=('#e3e7f2','#212b50'),
+   yel='#ffc642', gold='#946200', red='#c23a30', navy='#101a3a', navy2='#1e2f6b', hero='#101a3a', foot='#0b1230', onyel='#1c2036',
+   stripe='#101a3a 0 100%', weave='none', warm='16,26,58', glow='47,91,255'),
  'classroom': dict(name='Classroom green', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
    bg=('#f7f6f1','#0c1310'), ink=('#15231c','#e8eee9'), mut=('#55645b','#a2b1a8'), surface=('#eeede6','#111a16'), card=('#ffffff','#151f1a'), line=('#e2e1d8','#243229'), glass=('#ffffff','#18231e'),
    brand=('#0f5a3d','#62c79a'), brandink=('#0f5a3d','#93deba'), ac=('#0f5a3d','#6fcb9e'), soft=('#f1f0ea','#101814'), panel=('#ffffff','#151f1a'), line2=('#eae9e1','#1f2b25'),
@@ -86,7 +86,12 @@ p,li{text-wrap:pretty}
 .muted,.mut,small{letter-spacing:.005em}
 :lang(am) h1,:lang(am) h2,:lang(am) h3,html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{font-family:var(--font);letter-spacing:0}
 .dash h3,.panel h3,.card h3,.ppcard b{font-family:var(--font);font-weight:650}
-.brand b,.bname b{font-family:var(--font-head);letter-spacing:-.01em}
+/* the name beside the mark: the plain letters of the site, set close. The mark's two colours follow the look. */
+.brand b,.bname b{font-family:var(--font);letter-spacing:-.035em;font-weight:700}
+:root{--lm1:var(--brand);--lm2:var(--brand-ink);--tint:var(--brand)}:root:is([data-skin=askolar],:not([data-skin])){--tint:var(--ac);--lm1:#2f5bff;--lm2:#101a3a}:root:is([data-skin=askolar],:not([data-skin]))[data-theme=dark]{--lm1:#fff;--lm2:#a3b5ff}
+@supports(color:light-dark(#000,#fff)){:root:is([data-skin=askolar],:not([data-skin])):root{--lm1:light-dark(#2f5bff,#fff);--lm2:light-dark(#101a3a,#a3b5ff)}}
+.fbrand{--lmf:#fff}
+header.top .brand .bname b{color:var(--ink)}.fbrand .brand .bname b{color:#fff}
 /* the top bar's woven edge (looks without one keep a plain line) */
 header.top{border-bottom:1px solid var(--line)}
 header.top::after{content:"";display:block;height:5px;background:var(--weave);margin-bottom:-1px}
@@ -103,18 +108,18 @@ footer.site{background:var(--foot)}
 /* one colour for what to press: solid for the main thing, tinted for the one beside it, a line for the rest */
 :root :is(.btn.y,.btn.on,.hbtn,.installbtn){background:var(--brand)!important;color:var(--panel)!important;border-color:transparent!important;box-shadow:none}
 :root :is(.btn.y,.hbtn):hover{filter:none;background:var(--brand-ink)!important}
-:root :is(.btn.y~.btn,.btn:has(~.btn.y)):not(.y,.on,.ghost,.danger){background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand-ink)}
+:root :is(.btn.y~.btn,.btn:has(~.btn.y)):not(.y,.on,.ghost,.danger){background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand-ink)}
 :root .btn.ghost:not(:where(.lhhero,.lhstaff,.chero,.cdhero,.sctas,.ahero,.lhero,.lcta,.hero) *){background:var(--panel)}
 .btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
 /* the admin's look picker */
 .skinpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .skinopt{display:grid;gap:8px;padding:12px;border:2px solid var(--line2);border-radius:16px;background:var(--panel);text-align:start;cursor:pointer;font:inherit;color:inherit}
-.skinopt[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.skinopt[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 20%,transparent)}
 .skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}''')
 # icon tiles: every look has them
 out.append('''/* Tiles: a product is a block of its own colour with its drawn icon and its name. */
-.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand)}
+.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand)}
 .tile svg{width:30px;height:30px;stroke-width:1.8}
 .lkicker .lkicon.tile{width:52px;height:52px;border:0;margin-inline-end:4px}''')
 # the Supademy look's own shapes: ink borders instead of soft shadows, headings in Bricolage
@@ -125,7 +130,7 @@ HOUSE = '''& h1,& h2,& .lsh h1,& .lsec h2,& .dhead h1,& .lhero h1{font-weight:80
 & footer.site{border-top:4px solid;border-image:var(--weave) 1}
 & .panel,& .card,& .dstat,& .lcard,& .subcard,& .pcard,& .ftile,& .lfeat,& .bkrow,& .tucard,& .lhcard,& .nextup,& .htile{border:1.5px solid var(--line);box-shadow:none}
 & .btn,& .hbtn{font-weight:650;border-radius:10px}
-& nav.main a[aria-current=page]{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand-ink)}
+& nav.main a[aria-current=page]{background:color-mix(in srgb,var(--tint) 10%,transparent);color:var(--brand-ink)}
 & :is(.lhero:not(.home),.lcta) .btn.y{background:var(--brand)!important}
 & .btn.y svg.i-arrow,& .lctas svg.i-arrow,& .hbtn svg.i-arrow{display:none}
 & .chip2{border-radius:4px}
@@ -161,7 +166,7 @@ def dart(c): return '0xFF' + c[1:].upper()
 def q(s): return "'" + s.replace("'", "\\'") + "'"
 rows = []
 for k, s in SKINS.items():
-    tone = lambda i: 'Tone(' + ', '.join(f'{n}: Color({dart(s[key][i])})' for n, key in [('page', 'bg'), ('ink', 'ink'), ('quiet', 'mut'), ('soft', 'surface'), ('card', 'panel'), ('line', 'line'), ('brand', 'brand'), ('brandInk', 'brandink')]) + ')'
+    tone = lambda i: 'Tone(' + ', '.join(f'{n}: Color({dart(s[key][i])})' for n, key in [('page', 'bg'), ('ink', 'ink'), ('quiet', 'mut'), ('soft', 'surface'), ('card', 'panel'), ('line', 'line'), ('brand', 'brand'), ('brandInk', 'brandink'), ('accent', 'ac')]) + ')'
     rows.append(f"  Look({q(k)}, {q(s['name'])}, {q(s['blurb'])},\n      day: {tone(0)},\n      night: {tone(1)},\n      spark: Color({dart(s['yel'])}), onSpark: Color({dart(s['onyel'])}), warn: Color({dart(s['red'])})),")
 (ROOT / 'apps' / 'mobile' / 'lib' / 'looks.dart').write_text("""/// Made by tools/build_skins.py: do not edit by hand. The looks a person or a school can choose, the same as on the website.
 library;
@@ -170,8 +175,8 @@ import 'package:material_ui/material_ui.dart' show Color;
 
 /// The colours of a look by day or by night.
 class Tone {
-  const Tone({required this.page, required this.ink, required this.quiet, required this.soft, required this.card, required this.line, required this.brand, required this.brandInk});
-  final Color page, ink, quiet, soft, card, line, brand, brandInk;
+  const Tone({required this.page, required this.ink, required this.quiet, required this.soft, required this.card, required this.line, required this.brand, required this.brandInk, required this.accent});
+  final Color page, ink, quiet, soft, card, line, brand, brandInk, accent;
 }
 
 class Look {

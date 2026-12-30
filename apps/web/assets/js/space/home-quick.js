@@ -9,7 +9,7 @@ const style = document.createElement('style'); style.textContent = `
 .hqs li{position:relative;min-width:0}
 .hqs a,.hqs .hqi{display:grid;justify-items:center;align-content:start;gap:6px;height:100%;padding:12px 6px 10px;border-radius:14px;color:var(--ink);text-decoration:none;text-align:center}
 .hqs a:hover{background:var(--surface)}
-.hqs em{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--brand) 11%,var(--panel));color:var(--brand-ink)}.hqs em .ico{width:23px;height:23px}
+.hqs em{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--tint) 11%,var(--panel));color:var(--brand-ink)}.hqs em .ico{width:23px;height:23px}
 .hqs b{font-size:14px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}.hqs small{font-size:12.5px;line-height:1.3;color:var(--mut)}
 .hqe{display:flex;justify-content:center;gap:4px;margin-top:2px}
 :root .hqe button{display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border:1px solid var(--line2);border-radius:9px;background:var(--panel);box-shadow:none;color:var(--ink);cursor:pointer}.hqe button:disabled{opacity:.35}.hqe .ico{width:15px;height:15px}.hqe [data-m="-1"] .ico{transform:rotate(180deg)}

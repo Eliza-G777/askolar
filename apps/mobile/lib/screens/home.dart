@@ -4,6 +4,7 @@ import '../ai_studio.dart' show aiRoles;
 import '../brand.dart';
 import '../school_office.dart';
 import '../state.dart';
+import '../theme.dart' show kRound;
 import 'next_up.dart';
 
 /// "Good morning", "Good afternoon" or "Good evening" from the phone's clock.
@@ -82,24 +83,28 @@ class HomeTab extends StatelessWidget {
   }
 }
 
-/// The places, three in a row; two when the phone's letters are large, more on a tablet.
+/// The places on one card, four in a row like the apps on a phone; two when the phone's letters are large, more on a tablet.
 class _Places extends StatelessWidget {
   const _Places(this.places);
   final List<_Place> places;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final big = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.35;
-        final n = big ? 2 : box.maxWidth > 640 ? 5 : 3;
-        return Column(children: [
-          for (var i = 0; i < places.length; i += n)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (var k = i; k < i + n; k++) ...[if (k > i) const SizedBox(width: 10), Expanded(child: k < places.length ? places[k] : const SizedBox.shrink())],
-              ])),
-            ),
-        ]);
-      });
+  Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
+          child: LayoutBuilder(builder: (context, box) {
+            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final n = scale > 1.35 ? 2 : box.maxWidth > 640 ? 6 : box.maxWidth < 320 || scale > 1.1 ? 3 : 4;
+            return Column(children: [
+              for (var i = 0; i < places.length; i += n)
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (var k = i; k < i + n; k++) Expanded(child: k < places.length ? places[k] : const SizedBox.shrink()),
+                ]),
+            ]);
+          }),
+        ),
+      );
 }
 
 class _Place extends StatelessWidget {
@@ -108,19 +113,16 @@ class _Place extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 14, 6, 10),
-            child: Column(children: [
-              IconTile(icon, size: 48),
-              const SizedBox(height: 8),
-              Text(title, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5, height: 1.25)),
-            ]),
-          ),
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(kRound),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(3, 8, 3, 8),
+          child: Column(children: [
+            IconTile(icon, size: 56),
+            const SizedBox(height: 7),
+            Text(title, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, height: 1.25)),
+          ]),
         ),
       );
 }

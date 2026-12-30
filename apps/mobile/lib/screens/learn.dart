@@ -262,11 +262,17 @@ class _LearnTabState extends State<LearnTab> with SingleTickerProviderStateMixin
             );
         // Four short names that always fit side by side; joining a class is a button on the Classes tab, and every list pulls down to reload.
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TabBar(
-            controller: _tc,
-            onTap: (_) => HapticFeedback.selectionClick(),
-            labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-            tabs: [for (final t in LearnTop.values) Tab(text: s.t(switch (t) { LearnTop.today => 'learnToday', LearnTop.classes => 'classes', LearnTop.exams => 'exams', LearnTop.books => 'books' }))],
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(color: cs.onSurface.withValues(alpha: .07), borderRadius: BorderRadius.circular(LookShape.of(context).control)),
+            child: TabBar(
+              controller: _tc,
+              onTap: (_) => HapticFeedback.selectionClick(),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+              indicator: BoxDecoration(color: cs.surfaceContainerLow, borderRadius: BorderRadius.circular(LookShape.of(context).control - 3), boxShadow: const [BoxShadow(color: Color(0x1F16224A), blurRadius: 5, offset: Offset(0, 1))]),
+              tabs: [for (final t in LearnTop.values) Tab(height: 44, text: s.t(switch (t) { LearnTop.today => 'learnToday', LearnTop.classes => 'classes', LearnTop.exams => 'exams', LearnTop.books => 'books' }))],
+            ),
           ),
           if (_isDemo && !AppConfig.live)
             AnimatedBuilder(

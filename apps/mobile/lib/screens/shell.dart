@@ -770,6 +770,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
       onPopInvokedWithResult: (didPop, _) { if (!didPop) _onBack(); },
       child: Scaffold(
         appBar: _TopBar(
+          home: item.kind == BarKind.home,
           title: item.kind == BarKind.home ? 'Supademy' : s.t(item.label),
           state: s,
           notices: noticeSourceFor(s, _live, _demo),
@@ -848,7 +849,9 @@ class _OfflineBanner extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget implements PreferredSizeWidget {
-  const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices, required this.openSearch, this.onShare});
+  const _TopBar({required this.title, required this.state, required this.notices, required this.openNotices, required this.openSearch, this.onShare, this.home = false});
+  /// Home shows Supademy's mark and name.
+  final bool home;
   final String title;
   final AppState state;
 
@@ -869,27 +872,28 @@ class _TopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     return AppBar(
-      toolbarHeight: 52,
-      bottom: const PreferredSize(preferredSize: Size.fromHeight(4), child: FlagThread()),
+      toolbarHeight: 56,
       automaticallyImplyLeading: false,
-      titleSpacing: 14,
+      centerTitle: false,
+      titleSpacing: 16,
       title: Row(children: [
-        // on a narrow phone the mark makes way, so the name of the place is read in full
-        if (MediaQuery.sizeOf(context).width >= 360) ...[const SupademyMark(size: 30), const SizedBox(width: 10)],
+        // the mark stands beside Supademy's own name; every other place has its name alone, large
+        if (home) ...[const SupademyMark(size: 32), const SizedBox(width: 9)],
         Expanded(
           child: Semantics(
             header: true,
-            child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text(title, maxLines: 1, style: tt.titleLarge?.copyWith(color: cs.primary))),
+            child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: home ? const SupademyName() : Text(title, maxLines: 1, style: tt.headlineMedium)),
           ),
         ),
       ]),
-      actions: [
+      actions: [IconButtonTheme(data: IconButtonThemeData(style: IconButton.styleFrom(backgroundColor: cs.surfaceContainerLow, fixedSize: const Size.square(40), iconSize: 21)), child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (onShare != null)
           Builder(builder: (bc) => IconButton(key: const Key('share-page'), tooltip: state.t('shareLabel'), icon: const Icon(Icons.ios_share), onPressed: () => onShare!(bc))),
         IconButton(key: const Key('open-search'), tooltip: state.t('search'), icon: const Icon(Icons.search), onPressed: openSearch),
         if (notices != null) NoticeBell(key: ValueKey('bell-${state.user?.id}'), state: state, source: notices!, onOpen: openNotices),
         IconButton(key: const Key('open-preferences'), tooltip: state.t('langTheme'), icon: const Icon(Icons.language), onPressed: () => showPreferences(context, state)),
-      ],
+        const SizedBox(width: 8),
+      ]))],
     );
   }
 }
@@ -957,7 +961,7 @@ class _SitePageState extends State<SitePage> {
         onPopInvokedWithResult: (didPop, _) { if (!didPop) _onBack(); },
         child: Scaffold(
           appBar: AppBar(
-            leading: IconButton(tooltip: widget.state.t('back'), icon: const Icon(Icons.arrow_back), onPressed: _onBack),
+            leading: IconButton(tooltip: widget.state.t('back'), icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22), onPressed: _onBack),
             title: Text(widget.title),
             actions: [
               if (shareUrlFor(widget.url) != null)

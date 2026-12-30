@@ -584,7 +584,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3{font-weight:700;letter-spacing:-.015em;color:var(--ink)}
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05}
 h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
-::selection{background:color-mix(in srgb,var(--brand) 22%,transparent)}
+::selection{background:color-mix(in srgb,var(--tint) 22%,transparent)}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 
 /* Header: white bar, navy brand, one line of links */
@@ -833,7 +833,7 @@ footer.site a{color:#e7edf8;text-decoration:none}footer.site a:hover{text-decora
 .btn.ghost.on,.chips button.on.ghost{background:var(--brand);color:var(--bg);box-shadow:none}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.grid3 label{display:grid;gap:3px;font-size:13px}.grid3 input,.grid3 select{font:inherit;font-size:14px;min-height:36px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--glass);color:var(--ink);width:100%}
 .fedit .fname{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--glass);color:var(--ink);min-width:0;flex:1}
-.ftree{max-height:200px;overflow:auto}.ftree li{display:flex;gap:10px;align-items:center;cursor:pointer;padding:6px 8px;border-radius:8px}.ftree li.on{background:color-mix(in srgb,var(--brand) 10%,transparent)}.ftree .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.ftree{max-height:200px;overflow:auto}.ftree li{display:flex;gap:10px;align-items:center;cursor:pointer;padding:6px 8px;border-radius:8px}.ftree li.on{background:color-mix(in srgb,var(--tint) 10%,transparent)}.ftree .sw{width:14px;height:14px;border-radius:4px;flex:none}
 @media(max-width:500px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .molname{display:grid;gap:2px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--chem) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--chem) 30%,var(--line))}
 .molname small{color:var(--mut);font-size:12px;font-weight:650}.molname b{font-size:21px;overflow-wrap:anywhere}.molname span{color:var(--mut);font-size:14px}

@@ -29,7 +29,7 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 .wbrule{width:1px;height:24px;background:var(--line);margin:0 2px}
 .wbt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .wbt svg{width:20px;height:20px;flex:none}
-.wbt:hover:not(:disabled),.wbt[aria-expanded=true]{background:color-mix(in srgb,var(--brand) 11%,transparent)}
+.wbt:hover:not(:disabled),.wbt[aria-expanded=true]{background:color-mix(in srgb,var(--tint) 11%,transparent)}
 .wbt:disabled{opacity:.38;cursor:default}
 .wbrun{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .wbrun .row,.wbrun .ktool{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
@@ -43,16 +43,16 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 .wbfloat .ktool{gap:2px;flex-wrap:nowrap}
 .wbfloat .btn{min-height:36px;padding:4px 9px;border:0;box-shadow:none;background:none;font-size:13px}
 /* the cabinet: every drawer is a heading and its tiles. In a row the headings come first and the open drawer under them. */
-.wbshelf{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:8px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--brand) 5%,var(--bg))}
+.wbshelf{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:8px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--tint) 5%,var(--bg))}
 .wbshelf[hidden]{display:none}
 .wbdr{order:1;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:600;text-align:start;cursor:pointer}
 .wbdr:hover{color:var(--ink)}
-.wbdr[aria-expanded=true]{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--ink)}
+.wbdr[aria-expanded=true]{background:color-mix(in srgb,var(--tint) 14%,transparent);color:var(--ink)}
 .wbtiles{order:2;flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
 .wbtiles[hidden]{display:none}
 .wbshelf .wbtile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:74px;min-width:0;padding:6px 3px;border:1px solid var(--line);border-radius:9px;background:var(--panel,var(--bg));color:var(--ink);box-shadow:none;font:inherit;font-size:12.5px;font-weight:600;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transform:none}
 .wbshelf .wbtile:hover{border-color:var(--brand)}
-.wbshelf .wbtile:is(.on,[aria-pressed=true]){border-color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--panel,var(--bg)));color:var(--ink)}
+.wbshelf .wbtile:is(.on,[aria-pressed=true]){border-color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand);background:color-mix(in srgb,var(--tint) 10%,var(--panel,var(--bg)));color:var(--ink)}
 .wbtile .wbi{display:grid;place-items:center;width:100%;height:38px;pointer-events:none}
 .wbtile .wbi svg{width:30px;height:30px}.wbtile .wbi canvas{width:64px;height:38px}
 .wbtile .wbi b{font-size:18px;font-weight:650}
@@ -73,7 +73,7 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 .wbpop .ktool{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .wbpop .btn{justify-content:flex-start;text-align:start;min-height:44px;width:100%;box-shadow:none}
 .wbpop.slim{display:none}.wbpop.slim:is(.open,:popover-open){display:grid;gap:2px}
-.wbpop.slim .btn{border:0;background:none;border-radius:8px}.wbpop.slim .btn:hover{background:color-mix(in srgb,var(--brand) 11%,transparent)}
+.wbpop.slim .btn{border:0;background:none;border-radius:8px}.wbpop.slim .btn:hover{background:color-mix(in srgb,var(--tint) 11%,transparent)}
 .wbpop.slim label{display:grid;gap:4px;padding:8px 10px;font-size:14px}.wbpop.slim label[hidden]{display:none}
 .wbsave{display:none}.staged .wbsave{display:inline-flex}
 @media(max-width:980px){.wb .kmain{grid-template-columns:minmax(0,1fr)}.wb .kpanel{border-inline-start:0;border-top:1px solid var(--line);max-height:none;overflow:visible}.wb .wbdesk .fig{border-radius:0}}

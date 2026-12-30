@@ -6,7 +6,7 @@ const style = document.createElement('style'); style.textContent = `
 .lk{display:grid;gap:26px;max-width:940px}.lk fieldset{border:0;margin:0;padding:0;min-width:0}.lk legend{padding:0;margin:0 0 10px;font-weight:700;font-size:17px}
 .lkskins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 :root .lkskins button{display:grid;gap:8px;padding:12px;border:2px solid var(--line2);border-radius:14px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
-:root .lk button[aria-pressed=true]{border-color:var(--brand);outline:2px solid color-mix(in srgb,var(--brand) 28%,transparent);outline-offset:1px}
+:root .lk button[aria-pressed=true]{border-color:var(--brand);outline:2px solid color-mix(in srgb,var(--tint) 28%,transparent);outline-offset:1px}
 .lkpic{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:10px;border-radius:9px;border:1px solid var(--line2)}.lkpic i{height:7px;border-radius:9px;background:currentColor;opacity:.75}.lkpic i+i{width:60%;opacity:.35;grid-row:2}.lkpic em{grid-row:1/3;grid-column:2;width:46px;height:24px;border-radius:7px}
 .lkskins small{color:var(--mut);line-height:1.4}
 .lkcolors{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -17,7 +17,7 @@ const style = document.createElement('style'); style.textContent = `
 .lktry{padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}.lktry h3{margin:0 0 6px}.lktry p{margin:0 0 12px}
 .sclook .lkskins{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.sclook .lkskins small{display:none}
 `; document.head.appendChild(style);
-const COLORS = ['#2546d2', '#0b6e75', '#2f6b1f', '#b3380a', '#be185d', '#5b3fc4', '#7a4523', '#334155'];
+const COLORS = ['#101a3a', '#2546d2', '#0b6e75', '#2f6b1f', '#b3380a', '#be185d', '#5b3fc4', '#7a4523'];
 const SIZES = [['small', 'Small'], ['', 'Normal'], ['large', 'Large'], ['huge', 'Very large']], CORNERS = [['square', 'Straight'], ['', 'As the look has them'], ['round', 'Round']];
 const seg = (name, list, v) => `<div class="lkrow" data-set="${name}">${list.map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${(v || '') === k}">${t}</button>`).join('')}</div>`;
 const skins = (v, first) => `<div class="lkskins" data-set="skin"><button type="button" data-v="" aria-pressed="${!v}"><b>${first}</b><small>${E('Nothing of your own: it changes when the site does.')}</small></button>${Object.entries(STEM.SKINS).map(([k, s]) => { const [a, , ink, , paper] = s.swatch;

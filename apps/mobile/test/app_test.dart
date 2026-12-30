@@ -1487,6 +1487,7 @@ void main() {
     await t.pumpAndSettle();
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Link a child'), 160, scrollable: find.byType(Scrollable).last);
     await tapVisible(t, find.text('Link a child'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'wrong');
@@ -1495,6 +1496,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('family code is not right'), findsOneWidget);
     await t.pump(const Duration(seconds: 6));
+    await t.scrollUntilVisible(find.text('Link a child'), 160, scrollable: find.byType(Scrollable).last);
     await tapVisible(t, find.text('Link a child'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'fam123');
@@ -1517,8 +1519,7 @@ void main() {
     expect(find.text('Waiting to be marked'), findsOneWidget);
     expect(find.text('Problem set 1: describing motion'), findsOneWidget);
     expect(find.text('Quadratics worksheet'), findsOneWidget);
-    await t.tap(find.text('Problem set 1: describing motion'));
-    await t.pumpAndSettle();
+    await tapVisible(t, find.text('Problem set 1: describing motion'));
     expect(find.text('Save mark'), findsOneWidget);
     expect(find.textContaining('12 m/s east'), findsOneWidget);
     await t.enterText(find.byType(TextField).first, '25');

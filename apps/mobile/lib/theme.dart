@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 import 'brand.dart' show BottomBar;
@@ -7,7 +8,7 @@ import 'looks.dart';
 
 /// The Supademy look on the phone, the same as the website's: one colour for everything you can press, a touch of gold, and quiet
 /// surfaces. A person (or their school) can choose another look, another colour and other corners: see [LookChoice] and looks.dart.
-const kBlue = Color(0xFF2546D2), kInk = Color(0xFF161D33), kYellow = Color(0xFFFFC642);
+const kInk = Color(0xFF121A35), kYellow = Color(0xFFFFC642);
 
 /// The flag's colours, softened, for the thread and for "when" on the next-up list.
 const kFlagGreen = Color(0xFF4A9068), kFlagYellow = Color(0xFFE4C566), kFlagRed = Color(0xFFC4655C);
@@ -47,11 +48,14 @@ Color _until(Color c, Color towards, Color paper, double want) {
 
 /// The corners of the look in use, for blocks that draw themselves.
 class LookShape extends ThemeExtension<LookShape> {
-  const LookShape({this.card = kRound, this.control = kRoundSmall});
+  const LookShape({this.card = kRound, this.control = kRoundSmall, this.accent});
   final double card, control;
+
+  /// The brighter colour beside the main one, for tints and the top of an icon tile.
+  final Color? accent;
   static LookShape of(BuildContext context) => Theme.of(context).extension<LookShape>() ?? const LookShape();
   @override
-  LookShape copyWith({double? card, double? control}) => LookShape(card: card ?? this.card, control: control ?? this.control);
+  LookShape copyWith({double? card, double? control, Color? accent}) => LookShape(card: card ?? this.card, control: control ?? this.control, accent: accent ?? this.accent);
   @override
   LookShape lerp(LookShape? other, double t) => t < .5 ? this : other ?? this;
 }
@@ -79,7 +83,7 @@ const kEthiopic = 'NotoEthiopic';
 const kFallback = [kEthiopic];
 
 /// Corners: cards and panels, then buttons and fields.
-const kRound = 14.0, kRoundSmall = 10.0;
+const kRound = 18.0, kRoundSmall = 13.0;
 
 /// The soft shadow under cards and panels, as on the website. None at night, where a shadow is only dirt.
 List<BoxShadow> softShadow(Brightness b) => b == Brightness.dark ? const [] : const [BoxShadow(color: Color(0x0D16224A), blurRadius: 2, offset: Offset(0, 1)), BoxShadow(color: Color(0x1416224A), blurRadius: 16, offset: Offset(0, 6), spreadRadius: -4)];
@@ -87,11 +91,13 @@ List<BoxShadow> softShadow(Brightness b) => b == Brightness.dark ? const [] : co
 ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) {
   final dark = b == Brightness.dark, look = choice.look, tone = dark ? look.night : look.day, own = choice.color == null ? null : readable(choice.color!, b);
   final brand = own?.brand ?? tone.brand, brandInk = own?.ink ?? tone.brandInk;
-  final page = tone.page, card = tone.card, soft = tone.soft, line = tone.line, ink = tone.ink, onBrand = dark ? page : Colors.white;
+  final accent = look.id == looks.first.id ? own?.brand ?? tone.accent : brand;
+  // as in an iPhone's settings: white groups without lines, on a page one shade darker than they are
+  final page = dark ? tone.page : Color.lerp(tone.page, tone.ink, .035)!, card = tone.card, soft = tone.soft, line = tone.line, ink = tone.ink, onBrand = dark ? page : Colors.white, plainEdge = look.id == 'contrast';
   final cs = ColorScheme.fromSeed(seedColor: brand, brightness: b).copyWith(
     primary: brand,
     onPrimary: onBrand,
-    primaryContainer: Color.lerp(card, brand, dark ? .18 : .12),
+    primaryContainer: Color.lerp(card, accent, dark ? .18 : .12),
     onPrimaryContainer: brandInk,
     secondary: look.spark,
     onSecondary: look.onSpark,
@@ -114,8 +120,8 @@ ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) 
     outline: Color.lerp(line, ink, .42),
     outlineVariant: line,
   );
-  final shape = switch (choice.corners) { 'square' => const LookShape(card: 4, control: 4), 'round' => const LookShape(card: 22, control: 24), _ => const LookShape() };
-  const display = TextStyle(fontFamily: kDisplay, fontFamilyFallback: kFallback, fontWeight: FontWeight.w800);
+  final shape = switch (choice.corners) { 'square' => const LookShape(card: 4, control: 4), 'round' => const LookShape(card: 26, control: 24), _ => const LookShape() };
+  const display = TextStyle(fontFamily: kText, fontFamilyFallback: kFallback, fontWeight: FontWeight.w700);
   final control = RoundedRectangleBorder(borderRadius: BorderRadius.circular(shape.control));
   final edge = BorderSide(color: line);
   // Inter is set without the extra space between letters that Material gives its own font
@@ -128,11 +134,11 @@ ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) 
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     colorScheme: cs,
-    extensions: [shape],
+    extensions: [shape.copyWith(accent: accent)],
     scaffoldBackgroundColor: page,
     textTheme: TextTheme(
-      headlineLarge: display.copyWith(fontSize: 32, height: 1.12, letterSpacing: -.4), headlineMedium: display.copyWith(fontSize: 27, height: 1.15, letterSpacing: -.3),
-      headlineSmall: display.copyWith(fontSize: 23, height: 1.2, letterSpacing: -.2), titleLarge: display.copyWith(fontSize: 20, height: 1.25, letterSpacing: -.1),
+      headlineLarge: display.copyWith(fontSize: 32, height: 1.15, letterSpacing: -.8), headlineMedium: display.copyWith(fontSize: 27, height: 1.2, letterSpacing: -.6),
+      headlineSmall: display.copyWith(fontSize: 23, height: 1.25, letterSpacing: -.45), titleLarge: display.copyWith(fontSize: 19.5, height: 1.25, letterSpacing: -.35),
       titleMedium: plain(16, 1.35, FontWeight.w600), titleSmall: plain(14.5, 1.35, FontWeight.w600),
       bodyLarge: plain(15.5, 1.5), bodyMedium: plain(14.5, 1.45), bodySmall: plain(12.5, 1.4),
       labelLarge: plain(14.5, 1.3, FontWeight.w600), labelMedium: plain(12.5, 1.3, FontWeight.w600), labelSmall: plain(11.5, 1.3, FontWeight.w600),
@@ -142,9 +148,31 @@ ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) 
       foregroundColor: ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: kDisplay, fontFamilyFallback: kFallback, fontWeight: FontWeight.w800, fontSize: 20, color: ink),
+      centerTitle: true,
+      iconTheme: IconThemeData(color: brand),
+      actionsIconTheme: IconThemeData(color: brand),
+      titleTextStyle: plain(17.5, 1.25, FontWeight.w600).copyWith(color: ink, letterSpacing: -.2),
     ),
-    cardTheme: CardThemeData(margin: const EdgeInsets.symmetric(vertical: 5), color: card, elevation: dark ? 0 : 1, shadowColor: const Color(0x3816224A), surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(shape.card), side: edge)),
+    // pages slide in from the side and go back with a swipe, and the arrow back is a chevron, on every phone
+    pageTransitionsTheme: PageTransitionsTheme(builders: {for (final p in TargetPlatform.values) p: const CupertinoPageTransitionsBuilder()}),
+    actionIconTheme: ActionIconThemeData(backButtonIconBuilder: (_) => const Icon(Icons.arrow_back_ios_new_rounded, size: 22)),
+    switchTheme: SwitchThemeData(
+      thumbIcon: const WidgetStatePropertyAll(Icon(null)),   // the same large knob, on or off
+      thumbColor: WidgetStatePropertyAll(dark ? ink : Colors.white),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? (dark ? const Color(0xFF2C8A4B) : const Color(0xFF2E9E50)) : Color.lerp(card, ink, dark ? .26 : .2)),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+    tabBarTheme: TabBarThemeData(
+      dividerColor: Colors.transparent,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicator: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(shape.control + 6)),
+      splashBorderRadius: BorderRadius.circular(shape.control + 6),
+      labelColor: brandInk,
+      unselectedLabelColor: tone.quiet,
+      labelStyle: plain(14.5, 1.2, FontWeight.w700),
+      unselectedLabelStyle: plain(14.5, 1.2, FontWeight.w600),
+    ),
+    cardTheme: CardThemeData(margin: const EdgeInsets.symmetric(vertical: 5), color: card, elevation: 0, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(shape.card), side: plainEdge ? edge : BorderSide.none)),
     dividerTheme: DividerThemeData(color: line),
     navigationBarTheme: NavigationBarThemeData(
       // the tile behind the chosen place is drawn by the bar itself (BottomBar), around the picture and the word
@@ -157,11 +185,11 @@ ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) 
       iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? cs.onPrimaryContainer : cs.onSurfaceVariant)),
     ),
     // one colour for the main thing to press
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: brand, foregroundColor: onBrand, minimumSize: const Size(48, 46), shape: control, elevation: 0, textStyle: plain(15, 1.2, FontWeight.w700))),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: brand, foregroundColor: onBrand, minimumSize: const Size(48, 48), shape: control, elevation: 0, textStyle: plain(15, 1.2, FontWeight.w700))),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(48, 46), shape: control, side: edge, backgroundColor: card, foregroundColor: ink, iconColor: cs.primary, textStyle: plain(14.5, 1.2, FontWeight.w600))),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: control, textStyle: plain(14.5, 1.2, FontWeight.w600))),
     // short labels such as x² and |x| are a few thin strokes: in the lighter grey, at a regular weight, they are too faint
-    segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(foregroundColor: cs.onSurface, textStyle: const TextStyle(fontWeight: FontWeight.w600))),
+    segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(backgroundColor: card, foregroundColor: ink, selectedBackgroundColor: cs.primaryContainer, selectedForegroundColor: brandInk, side: BorderSide(color: line), shape: control, textStyle: const TextStyle(fontWeight: FontWeight.w600))),
     // the chosen filter has the colour of the buttons, as on the website, and needs no tick
     chipTheme: ChipThemeData(
       color: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? brand : card),
@@ -171,8 +199,8 @@ ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) 
       labelStyle: plain(13.5, 1.25, FontWeight.w600).copyWith(color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? onBrand : ink)),
       secondaryLabelStyle: plain(13.5, 1.25, FontWeight.w600).copyWith(color: onBrand),
     ),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: card, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20)))),
-    dialogTheme: DialogThemeData(backgroundColor: card, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: card, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28)))),
+    dialogTheme: DialogThemeData(backgroundColor: card, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26))),
     snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: control),
     listTileTheme: ListTileThemeData(iconColor: cs.primary),
     inputDecorationTheme: InputDecorationTheme(

@@ -134,7 +134,7 @@ void main() {
       await press('accent-1');
       expect(s.accent, lookColours[1]);
       await press('corners-round');
-      expect(LookShape.of(t.element(find.byType(ListView))).card, 22);
+      expect(LookShape.of(t.element(find.byType(ListView))).card, 26);
       await press('look-reset');
       expect(button(), first);
       expect(t.takeException(), isNull);

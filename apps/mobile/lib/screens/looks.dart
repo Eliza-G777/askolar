@@ -6,7 +6,7 @@ import '../theme.dart';
 import 'preferences.dart' show ThemeChoice;
 
 /// The colours anybody can choose for what can be pressed, the same as on the website.
-const lookColours = [0xFF2546D2, 0xFF0B6E75, 0xFF2F6B1F, 0xFFB3380A, 0xFFBE185D, 0xFF5B3FC4, 0xFF7A4523, 0xFF334155];
+const lookColours = [0xFF101A3A, 0xFF2546D2, 0xFF0B6E75, 0xFF2F6B1F, 0xFFB3380A, 0xFFBE185D, 0xFF5B3FC4, 0xFF7A4523];
 
 String lookName(AppState s, Look l) => s.t('look_${l.id}');
 

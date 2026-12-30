@@ -43,9 +43,9 @@ const CSS_TEXT = `
 .labmore{display:flex;flex-wrap:wrap;gap:2px;margin-inline-start:auto}
 .labtools{display:flex;flex-wrap:wrap;gap:2px}
 :is(.labtools,.labmore) button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 12px;border-radius:9px;border:0;background:none;color:var(--ink);text-decoration:none;cursor:pointer}
-:is(.labtools,.labmore) button:hover{background:color-mix(in srgb,var(--brand) 9%,transparent)}
+:is(.labtools,.labmore) button:hover{background:color-mix(in srgb,var(--tint) 9%,transparent)}
 .labtools button:not(.lc-go)::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-.labtools button[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 15%,transparent)}
+.labtools button[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 15%,transparent)}
 .labtools .lc-go{background:#35558a;border-color:#35558a;color:#fff;font-weight:600}
 .labtools .lc-go[aria-expanded=true]{box-shadow:inset 0 -3px 0 #e3b341}
 .labstagebox{position:relative;min-width:0}

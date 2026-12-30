@@ -18,7 +18,7 @@ const style = document.createElement('style'); style.textContent = `
 .lfsubs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}.lfsubs::-webkit-scrollbar{display:none}
 :root .lfsubs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .lfsubs i{width:9px;height:9px;border-radius:50%;background:var(--c)}.lfsubs small{color:var(--mut);font-weight:500}
-:root .lfsubs button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand-ink)}
+:root .lfsubs button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand-ink)}
 .lfnote{margin:0;color:var(--mut)}
 .lfsub{display:grid;gap:12px;min-width:0}.lfsub+.lfsub{margin-top:14px}
 .lfsh{display:flex;align-items:center;gap:12px}.lfsh h3{margin:0;font-size:20px;line-height:1.2}.lfsh p{margin:0;font-size:14px;color:var(--mut)}

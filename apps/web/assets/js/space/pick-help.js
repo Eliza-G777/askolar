@@ -17,7 +17,7 @@ const style = document.createElement('style'); style.textContent = `
 [data-wh] :is(.whunit,[data-s]){cursor:pointer}
 @media(hover:hover){[data-wh] :is(.whunit,[data-s]):hover{background:color-mix(in srgb,var(--spi,var(--brand)) 11%,transparent);border-radius:4px}}
 .whtip{display:flex;align-items:center;gap:6px;margin:0 0 10px;color:var(--mut);font-size:13.5px}.whtip .ico{width:15px;height:15px;color:var(--brand)}
-.wharea .whunit{cursor:pointer;border-radius:5px}.wharea .whunit:hover{background:color-mix(in srgb,var(--brand) 9%,transparent)}.wharea .whon{background:color-mix(in srgb,var(--gold,#ffc642) 34%,transparent)}
+.wharea .whunit{cursor:pointer;border-radius:5px}.wharea .whunit:hover{background:color-mix(in srgb,var(--tint) 9%,transparent)}.wharea .whon{background:color-mix(in srgb,var(--gold,#ffc642) 34%,transparent)}
 .whkept{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--spi,var(--brand)) 55%,transparent);text-decoration-thickness:3px;text-underline-offset:5px}
 .whside{position:fixed;z-index:90;inset:auto 0 0 0;display:flex;flex-direction:column;max-height:62vh;border-top:1px solid var(--pline);border-radius:18px 18px 0 0;background:var(--pbg);box-shadow:0 -18px 50px -20px rgba(10,14,30,.5)}
 .whside header{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 18px}.whside h3{flex:1;margin:0;font-size:16.5px;font-weight:700}

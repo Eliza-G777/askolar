@@ -1,72 +1,117 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// The Supademy mark, the same drawing as the website's: a blue square with a white S, a path that rises to a gold spark.
+/// The Supademy mark, the same drawing as the website's: a hexagon whose two folded ribbons make an S, from blue to midnight.
 class SupademyMark extends StatelessWidget {
   const SupademyMark({super.key, this.size = 40});
   final double size;
   @override
-  Widget build(BuildContext context) => Semantics(label: 'Supademy', child: CustomPaint(size: Size.square(size), painter: const _MarkPainter()));
+  Widget build(BuildContext context) => Semantics(label: 'Supademy', child: CustomPaint(size: Size.square(size), painter: _MarkPainter(Theme.of(context))));
+}
+
+/// The name beside the mark, in the app's plain bold letters, set close.
+class SupademyName extends StatelessWidget {
+  const SupademyName({super.key, this.size = 22});
+  final double size;
+  @override
+  Widget build(BuildContext context) => Text('Supademy', maxLines: 1, style: TextStyle(fontFamily: 'Inter', fontSize: size, height: 1.2, fontWeight: FontWeight.w700, letterSpacing: size * -.035, color: Theme.of(context).colorScheme.onSurface));
 }
 
 class _MarkPainter extends CustomPainter {
-  const _MarkPainter();
+  _MarkPainter(ThemeData theme)
+      : colors = theme.colorScheme.primary == const Color(0xFF101A3A)
+            ? const [Color(0xFF2F5BFF), Color(0xFF101A3A)]
+            : theme.colorScheme.primary == const Color(0xFFA3B5FF)
+                ? const [Colors.white, Color(0xFFA3B5FF)]
+                : [theme.colorScheme.primary, theme.colorScheme.primary];
+  final List<Color> colors;
+
+  /// One ribbon around the middle of the mark; the other is the same one turned half a circle.
+  static final _ribbon = Path()
+    ..moveTo(7, -62)
+    ..lineTo(57, -34.3)
+    ..quadraticBezierTo(62, -31.5, 57, -28.7)
+    ..lineTo(40.5, -19.6)
+    ..quadraticBezierTo(36.5, -17.4, 32.5, -19.6)
+    ..lineTo(-4, -40.3)
+    ..quadraticBezierTo(-9, -43, -14, -40.3)
+    ..lineTo(-25, -34)
+    ..cubicTo(-36, -27.5, -36, -18.5, -26, -12)
+    ..lineTo(13, 12.4)
+    ..cubicTo(19.5, 16.5, 19.5, 19, 12.8, 22.6)
+    ..lineTo(5, 26.7)
+    ..quadraticBezierTo(0, 29.4, -5, 26.6)
+    ..lineTo(-56, -3.2)
+    ..quadraticBezierTo(-61.5, -6.4, -61.5, -12.5)
+    ..lineTo(-61.5, -26.5)
+    ..quadraticBezierTo(-61.5, -31.5, -57, -34.2)
+    ..lineTo(-7, -62)
+    ..quadraticBezierTo(0, -66, 7, -62)
+    ..close();
+  static final _mark = Path()
+    ..addPath(_ribbon, Offset.zero)
+    ..addPath(_ribbon, Offset.zero, matrix4: (Matrix4.identity()..rotateZ(math.pi)).storage);
+
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 40);
-    const box = Rect.fromLTWH(0, 0, 40, 40);
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(box, const Radius.circular(11)),
-        Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3F66FF), Color(0xFF1A2A9C)]).createShader(box));
-    final letter = Path()
-      ..moveTo(27.4, 13.4)
-      ..relativeCubicTo(-1.5, -2.4, -4.2, -3.7, -7.5, -3.7)
-      ..relativeCubicTo(-4.5, 0, -7.6, 2.1, -7.6, 5.3)
-      ..relativeCubicTo(0, 7.4, 15.7, 2.9, 15.7, 10.2)
-      ..relativeCubicTo(0, 3.2, -3.3, 5.4, -8, 5.4)
-      ..relativeCubicTo(-3.7, 0, -6.8, -1.4, -8.3, -3.9);
-    canvas.drawPath(
-        letter,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round);
-    final spark = Path()
-      ..moveTo(31.2, 5)
-      ..relativeCubicTo(.4, 2.3, 1.3, 3.2, 3.6, 3.6)
-      ..relativeCubicTo(-2.3, .4, -3.2, 1.3, -3.6, 3.6)
-      ..relativeCubicTo(-.4, -2.3, -1.3, -3.2, -3.6, -3.6)
-      ..relativeCubicTo(2.3, -.4, 3.2, -1.3, 3.6, -3.6)
-      ..close();
-    canvas.drawPath(spark, Paint()..color = kYellow);
+    canvas
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(size.width / 139);
+    canvas.drawPath(_mark, Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors, stops: const [0, .9]).createShader(const Rect.fromLTWH(-69, -69, 138, 138)));
   }
 
   @override
-  bool shouldRepaint(_MarkPainter oldDelegate) => false;
+  bool shouldRepaint(_MarkPainter oldDelegate) => oldDelegate.colors != colors;
 }
 
-/// A square block of a product's colour with its icon, like the tiles on the website's home page.
+/// An icon on a rounded square, like the apps on a phone's home screen: the look's colour, a little lighter at the top.
 /// Decoration only: the name is always written next to it.
 class IconTile extends StatelessWidget {
   const IconTile(this.icon, {super.key, this.size = 52});
   final IconData icon;
   final double size;
+
+  /// From the brighter colour down to the main one, as on Supademy's own icon.
+  static List<Color> _tile(BuildContext context) {
+    final main = Theme.of(context).colorScheme.primary, accent = LookShape.of(context).accent ?? main;
+    return [accent == main ? Color.lerp(main, Colors.white, .2)! : Color.lerp(main, accent, .7)!, main];
+  }
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(gradient: washOf(context), border: Border.all(color: edgeOf(context)), borderRadius: BorderRadius.circular(size * .2)),
-          child: Icon(icon, size: size * .54, color: Theme.of(context).colorScheme.primary),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _tile(context)),
+            borderRadius: BorderRadius.circular(size * .27),
+          ),
+          child: Icon(icon, size: size * .54, color: Theme.of(context).colorScheme.onPrimary),
         ),
       );
 }
 
-/// The flag's green, yellow and red as one thread: under the top bar and along the foot of the blue cards.
+/// The small coloured square at the start of a row in a list of settings.
+class RowIcon extends StatelessWidget {
+  const RowIcon(this.icon, this.color, {super.key});
+  final IconData icon;
+  final Color color;
+  static const blue = Color(0xFF2F6BFF), green = Color(0xFF2E9E50), orange = Color(0xFFD9730D), red = Color(0xFFD63B30), purple = Color(0xFF7C4DDB), grey = Color(0xFF6B7280);
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 32,
+        height: 32,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(9)),
+        child: Icon(icon, size: 20, color: Colors.white),
+      );
+}
+
+/// The flag's green, yellow and red as one thread, along the foot of the lab of the day.
 class FlagThread extends StatelessWidget {
   const FlagThread({super.key, this.height = 4});
   final double height;
@@ -92,10 +137,7 @@ class HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, round = BorderRadius.circular(LookShape.of(context).card);
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(borderRadius: round, border: Border.all(color: edgeOf(context))),
-      child: ClipRRect(
+    return ClipRRect(
         borderRadius: round,
         child: DecoratedBox(
           decoration: BoxDecoration(gradient: washOf(context)),
@@ -106,18 +148,16 @@ class HeroCard extends StatelessWidget {
               child: ExcludeSemantics(
                 // fainter with each line, so that they never compete with the words on the card
                 child: Text.rich(TextSpan(children: [
-                  for (final (line, a) in const [('\u1200 \u1201 \u1202', .09), ('\n\u1208 \u1209 \u120A', .05), ('\n\u1218 \u1219 \u121A', .025)])
+                  for (final (line, a) in const [('\u1200 \u1201 \u1202', .13), ('\n\u1208 \u1209 \u120A', .08), ('\n\u1218 \u1219 \u121A', .04)])
                     TextSpan(text: line, style: TextStyle(color: cs.primary.withValues(alpha: a))),
                 ]), textAlign: TextAlign.right, textScaler: TextScaler.noScaling,
                     style: const TextStyle(fontFamily: kEthiopic, fontSize: 28, height: 1.2, fontWeight: FontWeight.w700)),
               ),
             ),
             Padding(padding: padding, child: child),
-            const Positioned(left: 0, right: 0, bottom: 0, child: FlagThread()),
           ]),
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -155,29 +195,37 @@ class PageHero extends StatelessWidget {
   }
 }
 
-/// The five places at the foot of the app. The chosen one stands on a tile of the look's colour that holds its picture and its word.
+/// The five places at the foot of the app, on a pane that floats above the page. The chosen one stands on a tile of the look's colour.
 class BottomBar extends StatelessWidget {
   const BottomBar({super.key, required this.selected, required this.count, required this.child});
   final int selected, count;
   final Widget child;
-  static const height = 66.0;
+  static const height = 62.0;
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context), still = MediaQuery.disableAnimationsOf(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(color: t.cardTheme.color, border: Border(top: BorderSide(color: t.dividerTheme.color ?? t.colorScheme.outlineVariant))),
+    final below = MediaQuery.viewPaddingOf(context).bottom, narrow = MediaQuery.sizeOf(context).width < 360;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(narrow ? 8 : 14, 2, narrow ? 8 : 14, below > 12 ? below - 4 : 12),
+      child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.cardTheme.color,
+        borderRadius: BorderRadius.circular(height / 2),
+        border: Border.all(color: (t.dividerTheme.color ?? t.colorScheme.outlineVariant).withValues(alpha: .7)),
+        boxShadow: const [BoxShadow(color: Color(0x2416224A), blurRadius: 24, offset: Offset(0, 8), spreadRadius: -6)],
+      ),
       child: Stack(children: [
         Positioned(
           left: 0, right: 0, top: 0, height: height,
           child: AnimatedAlign(
             duration: Duration(milliseconds: still ? 0 : 200), curve: Curves.easeOut,
             alignment: AlignmentDirectional(count < 2 ? 0 : 2 * selected / (count - 1) - 1, 0),
-            child: FractionallySizedBox(widthFactor: 1 / count, heightFactor: 1, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5), child: DecoratedBox(decoration: BoxDecoration(color: t.colorScheme.primaryContainer, borderRadius: BorderRadius.circular(LookShape.of(context).control))))),
+            child: FractionallySizedBox(widthFactor: 1 / count, heightFactor: 1, child: Padding(padding: const EdgeInsets.all(4), child: DecoratedBox(decoration: BoxDecoration(color: t.colorScheme.primaryContainer, borderRadius: BorderRadius.circular(height / 2 - 4))))),
           ),
         ),
-        child,
+        MediaQuery.removePadding(context: context, removeBottom: true, child: child),
       ]),
-    );
+    ))));
   }
 }
 

@@ -13,15 +13,17 @@ CAP = ROOT / 'apps' / 'capacitor'
 RES = APP / 'android' / 'app' / 'src' / 'main' / 'res'
 SVG = (ROOT / 'apps' / 'web' / 'assets' / 'icons' / 'logo.svg').read_text(encoding='utf-8')
 START, END = re.findall(r'stop-color="(#\w+)"', SVG)
-LETTER, SPARK = re.findall(r'<path d="([^"]+)"', SVG)
+STOP = re.findall(r'offset="([\d.]+)"', SVG)[1]      # how far down the corner-to-corner line the second colour is reached
+MARK, = re.findall(r'<path d="([^"]+)"', SVG)
 INNER = SVG[SVG.index('<path'):SVG.index('</svg>')]
+MIDDLE = '#%02X%02X%02X' % tuple(round(int(START[i:i + 2], 16) + (int(END[i:i + 2], 16) - int(START[i:i + 2], 16)) * min(1, .5 / float(STOP))) for i in (1, 3, 5))
 GRAD = SVG[SVG.index('<defs>'):SVG.index('</defs>') + 7]
 
 
 def draw(kind):
     """rounded: the logo itself. full: colour to the edges (the phone cuts its own shape). mark: only the letter. back: only the colour."""
     # inside a full square the mark is smaller, so a round cut never touches it
-    fit = {'full': .94, 'safe': .78, 'mark': .62}.get(kind, 1)
+    fit = {'full': 1.06, 'safe': .84, 'mark': .74}.get(kind, 1)
     move = 20 * (1 - fit)
     inner = '' if kind == 'back' else f'<g transform="translate({move} {move}) scale({fit})">{INNER}</g>'
     if kind == 'rounded':
@@ -34,22 +36,22 @@ def vectors():
     head = '<?xml version="1.0" encoding="utf-8"?>\n'
     ns = 'xmlns:android="http://schemas.android.com/apk/res/android"'
 
-    def paths(gold, pad):
-        return (f'{pad}<path android:pathData="{LETTER}" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"/>\n'
-                f'{pad}<path android:pathData="{SPARK}" android:fillColor="{gold}"/>\n')
+    def path(pad):
+        return f'{pad}<path android:pathData="{MARK}" android:fillColor="#FFFFFF"/>\n'
 
-    def icon(note, gold, dp, scale, x, y):
+    def icon(note, dp, scale, x, y):
         return (f'{head}<!-- {note} -->\n<vector {ns} android:width="{dp}dp" android:height="{dp}dp" android:viewportWidth="{dp}" android:viewportHeight="{dp}">\n'
-                f'    <group android:scaleX="{scale}" android:scaleY="{scale}" android:translateX="{x}" android:translateY="{y}">\n{paths(gold, " " * 8)}    </group>\n</vector>\n')
+                f'    <group android:scaleX="{scale}" android:scaleY="{scale}" android:translateX="{x}" android:translateY="{y}">\n{path(" " * 8)}    </group>\n</vector>\n')
     out = {
-        'ic_mark': icon('The Supademy mark (apps/web/assets/icons/logo.svg) inside the part of an adaptive icon every phone shows.', '#FFC533', 108, 1.55, 22, 23),
-        'ic_mark_plain': icon('The mark in one colour, for phones that tint icons to match the wallpaper.', '#FFFFFF', 108, 1.55, 22, 23),
-        'ic_notify': icon('The small picture beside an alert. Android shows only its shape, in white.', '#FFFFFF', 24, .82, -5.3, -4.2),
-        'ic_mark_back': f'{head}<shape {ns} android:shape="rectangle">\n    <gradient android:angle="315" android:startColor="{START.upper()}" android:endColor="{END.upper()}"/>\n</shape>\n',
+        'ic_mark': icon('The Supademy mark (apps/web/assets/icons/logo.svg) inside the part of an adaptive icon every phone shows.', 108, 1.95, 15, 15),
+        'ic_mark_plain': icon('The mark in one colour, for phones that tint icons to match the wallpaper.', 108, 1.95, 15, 15),
+        'ic_notify': icon('The small picture beside an alert. Android shows only its shape, in white.', 24, .8, -4, -4),
+        'ic_mark_back': f'{head}<shape {ns} android:shape="rectangle">\n    <gradient android:angle="315" android:startColor="{START.upper()}" android:centerColor="{MIDDLE}" android:endColor="{END.upper()}"/>\n</shape>\n',
         'launch_logo': (f'{head}<vector {ns} xmlns:aapt="http://schemas.android.com/aapt" android:width="96dp" android:height="96dp" android:viewportWidth="40" android:viewportHeight="40">\n'
-                        '    <path android:pathData="M11,0h18a11,11 0 0 1 11,11v18a11,11 0 0 1 -11,11h-18a11,11 0 0 1 -11,-11v-18a11,11 0 0 1 11,-11z">\n        <aapt:attr name="android:fillColor">\n'
-                        f'            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="40" android:endY="40" android:startColor="{START.upper()}" android:endColor="{END.upper()}"/>\n'
-                        '        </aapt:attr>\n    </path>\n' + paths('#FFC533', ' ' * 4) + '</vector>\n'),
+                        '    <path android:pathData="M10,0h20a10,10 0 0 1 10,10v20a10,10 0 0 1 -10,10h-20a10,10 0 0 1 -10,-10v-20a10,10 0 0 1 10,-10z">\n        <aapt:attr name="android:fillColor">\n'
+                        f'            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="40" android:endY="40">\n'
+                        f'                <item android:offset="0" android:color="{START.upper()}"/>\n                <item android:offset="{STOP}" android:color="{END.upper()}"/>\n            </gradient>\n'
+                        '        </aapt:attr>\n    </path>\n' + path(' ' * 4) + '</vector>\n'),
     }
     for name, text in out.items():
         (RES / 'drawable' / f'{name}.xml').write_text(text, encoding='utf-8', newline='\n')
@@ -89,7 +91,7 @@ def main():
         old.close()
         if k == 'splash':
             s = min(w, h) // 5
-            new = Image.new('RGB', (w, h), '#12161f' if re.search('dark|night', str(f)) else '#f8f9fb')
+            new = Image.new('RGB', (w, h), '#0b1024' if re.search('dark|night', str(f)) else '#f8f9fd')
             logo = big['rounded'].resize((s, s), Image.LANCZOS)
             new.paste(logo, ((w - s) // 2, (h - s) // 2), logo)
         else:

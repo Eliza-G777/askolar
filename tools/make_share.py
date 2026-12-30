@@ -11,7 +11,7 @@ WEB = ROOT / 'apps' / 'web'          # the website: the folder Netlify publishes
 SITE = os.environ.get('SUPADEMY_SITE', 'https://supademy.com').rstrip('/')
 # id, route, name, colour, headline, line
 DOORS = [
-    ('studio', 'labs', 'Labs', '#2546d2', 'Do the experiment, not just read about it.', 'Real labs in your browser, free. Works offline once installed.'),
+    ('studio', 'labs', 'Labs', '#101a3a', 'Do the experiment, not just read about it.', 'Real labs in your browser, free. Works offline once installed.'),
     ('academy', 'learn', 'Learn', '#4338ca', 'Your lessons, assignments and marks in one place.', 'Join your class with a code. Exams and certificates.'),
     ('tutors', 'tutors', 'Tutors', '#059669', 'A checked tutor, online or at home.', 'Tutors checked by the Supademy team. Parents see and agree to everything.'),
     ('challenges', 'competitions', 'Compete', '#e11d48', 'Compete. Learn. Represent your school.', 'Quizzes and hackathons in every subject. Alone, in a team, or for your school.'),
