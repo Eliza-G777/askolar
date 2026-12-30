@@ -136,7 +136,7 @@ console.log(JSON.stringify([run('/tana-demo/'), run('/tana-demo'), run('/'), run
         print('skip  node is not installed: the script itself was not run')
 
 # 5. the published folder is the built site, which holds the website and nothing else of the repository
-allowed = {'index.html', '404.html', 'manifest.webmanifest', 'sw.js', 'speedtest.html', 'assets', 'content', 'share', 'b'}
+allowed = {'index.html', '404.html', 'manifest.webmanifest', 'sw.js', 'speedtest.html', 'assets', 'content', 'share', 'b', 'robots.txt', 'sitemap.xml'}
 builder = (ROOT / 'tools' / 'build-web.mjs').read_text(encoding='utf-8')
 copied = set(re.findall(r"'([^']+)'", (re.search(r'const COPIED = \[([^\]]*)\]', builder) or [None, ''])[1]))
 check(PUBLISH == 'apps/web/dist' and 'tools/build-web.mjs' in toml, f'Netlify builds the site and publishes the result ({PUBLISH})')

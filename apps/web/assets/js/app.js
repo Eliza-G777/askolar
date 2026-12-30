@@ -4,6 +4,7 @@
   if (m && m[1] !== 'index' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
+const homeTitle = document.title;   // the page's own title: what a search engine and a visitor on the home page read
 STEM.configSource = await STEM.resolveConfig();
 // <school>.<your domain> is a school's address too (off until a domain is set)
 const siteSlug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
@@ -250,7 +251,7 @@ STEM.route = async (opts = {}) => {
   }
   ui.pageTitle($('#dyn'));
   if (STEM.shell) { try { STEM.shell.title(title); } catch (e) {} }
-  document.title = (title ? title + ' · ' : '') + STEM.CONFIG.clubName;
+  document.title = title ? title + ' · ' + STEM.CONFIG.clubName : r === 'home' && !STEM.state.user ? homeTitle : STEM.CONFIG.clubName;
   if (STEM.renderTabbar) STEM.renderTabbar();
   if (STEM.markDrawer) STEM.markDrawer(); if (STEM.closeMenu) STEM.closeMenu();
   if (!opts.keepScroll) window.scrollTo(0, 0);

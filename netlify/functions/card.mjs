@@ -6,6 +6,7 @@
 // Only what a signed-out visitor may read is asked for, with the public key, so the database's rules decide.
 // A certificate's card never carries the holder's name. If anything goes wrong the card is plain and the link still works.
 import { logError } from '../lib/report.mjs';
+import { BRAND } from '../lib/site.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CODE = /^[A-Za-z0-9-]{6,40}$/;
@@ -26,7 +27,7 @@ const page = ({ target, title, text, image }) => `<!doctype html>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(text)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Supademy">
+<meta property="og:site_name" content="${esc(BRAND)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(text)}">
 <meta property="og:image" content="${esc(image)}">
@@ -62,24 +63,24 @@ export default async (req) => {
   let card;
   if (kind === 'v') {
     const ok = CODE.test(id);
-    card = { target: ok ? '/#verify-' + id : '/', title: 'Supademy certificate', text: 'Check this certificate on Supademy.', image: picture };
+    card = { target: ok ? '/#verify-' + id : '/', title: `${BRAND} certificate`, text: `Check this certificate on ${BRAND}.`, image: picture };
     if (ok) {
       try {
         const c = await ask('rpc/verify_certificate', { p_code: id });
         if (c && c.valid) {
           card.title = short(c.title ? 'Certificate: ' + c.title : 'Certificate: ' + c.subject_name, 90);
-          card.text = 'A real Supademy certificate. Open to see it.';
+          card.text = `A real ${BRAND} certificate. Open to see it.`;
         }
       } catch (e) { logError('card', e); }
     }
   } else if (kind === 't') {
     const ok = TUTOR.test(id);
-    card = { target: ok ? '/#tutor/' + id : '/#tutors', title: 'A tutor on Supademy', text: 'Open to see the profile and ask for a session.', image: picture };
+    card = { target: ok ? '/#tutor/' + id : '/#tutors', title: `A tutor on ${BRAND}`, text: 'Open to see the profile and ask for a session.', image: picture };
     if (ok) {
       try {
         const t = await ask('rpc/tutor_page', { p_username: id });   // only an approved, listed tutor is answered to a visitor
         if (t && t.full_name) {
-          card.title = short(t.full_name + ', tutor on Supademy', 90);
+          card.title = short(t.full_name + `, tutor on ${BRAND}`, 90);
           card.text = short(t.headline || card.text);
           if (raster(t.photo)) card.image = t.photo;
         }
@@ -87,7 +88,7 @@ export default async (req) => {
     }
   } else if (kind === 'k') {
     const ok = UUID.test(id);
-    card = { target: ok ? '/#tutor-course/' + id : '/#tutors', title: 'A course on Supademy', text: 'Open to see what it covers and ask for a place.', image: picture };
+    card = { target: ok ? '/#tutor-course/' + id : '/#tutors', title: `A course on ${BRAND}`, text: 'Open to see what it covers and ask for a place.', image: picture };
     if (ok) {
       try {
         const c = await ask('rpc/tutor_course_page', { p_course: id });   // only a published course of a listed tutor is answered to a visitor
@@ -100,7 +101,7 @@ export default async (req) => {
     }
   } else if (kind === 's') {
     const ok = SCHOOL.test(id);
-    card = { target: ok ? '/#s/' + id : '/#schools', title: 'A school on Supademy', text: 'Open to see the school\'s page.', image: picture };
+    card = { target: ok ? '/#s/' + id : '/#schools', title: `A school on ${BRAND}`, text: 'Open to see the school\'s page.', image: picture };
     if (ok) {
       try {
         const rows = await ask('schools?select=name,tagline,logo,cover&limit=1&status=eq.active&slug=eq.' + id);
@@ -114,7 +115,7 @@ export default async (req) => {
       } catch (e) { logError('card', e); }
     }
   } else {
-    card = { target: SLUG.test(id) ? '/#competition/' + id : '/#challenges', title: 'A competition on Supademy', text: 'Open to see it and take part.', image: picture };
+    card = { target: SLUG.test(id) ? '/#competition/' + id : '/#challenges', title: `A competition on ${BRAND}`, text: 'Open to see it and take part.', image: picture };
     if (UUID.test(id)) {   // only the database's own ids are looked up
       try {
         const rows = await ask('competitions?select=title,summary,banner_url&limit=1&id=eq.' + id);

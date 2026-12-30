@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
+import { BRAND, SITE, PAGES } from '../netlify/lib/site.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'apps', 'web');
@@ -29,10 +30,14 @@ const PACK = /^assets\/js\/lang\/(am|om|sw(?!-more))(-[\w-]+)?\.js$/;
 const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-bench.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/sw-more.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/lang/page-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/lab-finder.js', 'assets/js/space/library.js', 'assets/js/space/home-quick.js', 'assets/js/space/look-panel.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/pick-help.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', 'assets/js/space/pay-ways.js', 'assets/js/space/fund.js', 'assets/js/space/playground.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
+const TEXT = /\.(html|json|webmanifest|svg|txt)$/;
 const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];
 
 const fail = m => { console.error('build-web: ' + m); process.exit(1); };
-const read = p => readFileSync(join(WEB, p), 'utf8');
+// The source is written with the name Supademy. Another name in netlify/lib/site.mjs takes its place in everything that is built;
+// addresses, saved keys and header names are written differently (supademy.com, X-Supademy-…) and stay.
+const rename = s => BRAND === 'Supademy' ? s : s.replace(/(?<!X-)Supademy/g, () => BRAND);
+const read = p => rename(readFileSync(join(WEB, p), 'utf8'));
 const minifyJs = (code, file) => {
   try { return esbuild.transformSync(code, { loader: 'js', minify: true, charset: 'utf8', target: 'es2020', legalComments: 'none', sourcefile: file }).code; }
   catch (e) { fail(file + ': ' + e.message); }
@@ -56,6 +61,7 @@ mkdirSync(OUT, { recursive: true });
 // copy everything that is published as it is, without the scripts and stylesheets that are built below
 for (const e of COPIED) if (existsSync(join(WEB, e))) cpSync(join(WEB, e), join(OUT, e), { recursive: true,
   filter: from => { const r = relative(WEB, from).split(sep).join('/'); return r !== 'assets/js' && r !== 'assets/css' && !r.endsWith('.woff2'); } });
+if (BRAND !== 'Supademy') for (const e of readdirSync(OUT, { recursive: true }).map(String)) if (TEXT.test(e)) { const f = join(OUT, e), t = readFileSync(f, 'utf8'); writeFileSync(f, rename(t), 'utf8'); }
 for (const p of BY_NAME) { if (!existsSync(join(WEB, p))) fail(p + ' is missing'); put(p, minifyJs(read(p), p)); }
 // The everyday words of the pages hold both languages side by side, which is easy to correct; a visitor downloads one file with only their own
 // (assets/js/i18n.js asks for site-words.<language>.js in the built site). A list the page already has always comes first.
@@ -127,7 +133,35 @@ const packPaths = Object.fromEntries(Object.entries(packs).map(([l, files]) => [
 const tags = [`<script>window.STEM_PACKS=${JSON.stringify(packPaths)};window.STEM_DEMO=${JSON.stringify(demoPath)}</script>`, ...bundles.map(b => `<script src="${b.path}"></script>`)].join(nl) + nl;
 html = html.slice(0, body[0].index) + tags + html.slice(body.at(-1).index + body.at(-1)[0].length);
 if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built');
+
+// ---------- What search engines and chat apps read (the words are in netlify/lib/site.mjs) ----------
+const attr = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+for (const p of PAGES) {
+  if (!p.path.startsWith('/') || (p.path !== '/' && !p.path.endsWith('/'))) fail(`the address ${p.path} must start and end with /`);
+  if (!p.title || p.title.length >= 60) fail(`the title of ${p.path} has ${(p.title || '').length} characters; it must be under 60`);
+  if (!p.description || p.description.length >= 160) fail(`the description of ${p.path} has ${(p.description || '').length} characters; it must be under 160`);
+  if (!existsSync(join(OUT, p.picture))) fail(`the share picture of ${p.path} is missing: ${p.picture}`);
+}
+for (const k of ['path', 'title', 'description']) if (new Set(PAGES.map(p => p[k])).size !== PAGES.length) fail(`two public pages have the same ${k}`);
+const tagsOf = p => {
+  const at = SITE + p.path, pic = `${SITE}/${p.picture}`;
+  return [`<title>${attr(p.title)}</title>`, `<meta name="description" content="${attr(p.description)}">`, `<link rel="canonical" href="${at}">`,
+    ...[['og:type', 'website'], ['og:site_name', BRAND], ['og:title', p.title], ['og:description', p.description], ['og:url', at], ['og:image', pic], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', p.pictureText]]
+      .map(([k, v]) => `<meta property="${k}" content="${attr(v)}">`),
+    ...[['twitter:card', 'summary_large_image'], ['twitter:title', p.title], ['twitter:description', p.description], ['twitter:image', pic]].map(([k, v]) => `<meta name="${k}" content="${attr(v)}">`)].join(nl);
+};
+// Only what is true of the site: no ratings, no street address, no school (EducationalOrganization is for a school or a college).
+const facts = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Organization', '@id': SITE + '/#organization', name: BRAND, url: SITE + '/', logo: SITE + '/assets/icons/icon-512.png' },
+  { '@type': 'WebSite', '@id': SITE + '/#website', name: BRAND, url: SITE + '/', inLanguage: 'en', publisher: { '@id': SITE + '/#organization' } }] };
+const HEAD = /<title>[^<]*<\/title>\r?\n<meta name="description" content="[^"]*">/;
+if (!HEAD.test(html)) fail('index.html no longer has its title and description next to each other');
+html = html.replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + nl + `<script type="application/ld+json">${JSON.stringify(facts).replace(/</g, '\\u003c')}</script>`);
 put('index.html', html);
+// /api/config stays open: without it the site a search engine draws would be the demo.
+// Nothing private is listed here. It would only point at it, and a page kept out by its own noindex must stay readable to be kept out.
+put('robots.txt', `User-agent: *\nAllow: /\nAllow: /api/config\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(p => `  <url><loc>${attr(SITE + p.path)}</loc></url>\n`).join('')}</urlset>\n`);
 
 // Every script the site asks for by name must be in the built site: one left out of BY_NAME works from the source and is missing on the live site.
 for (const f of readdirSync(join(WEB, 'assets', 'js'), { recursive: true }).map(f => 'assets/js/' + String(f).split(sep).join('/')).filter(f => f.endsWith('.js')))

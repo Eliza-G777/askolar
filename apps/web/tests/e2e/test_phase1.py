@@ -30,7 +30,7 @@ async def main():
         heading = lambda: pg.locator('#dyn .lkicker, #dyn h2, .view.on h2').first.inner_text()
 
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
-        check(await pg.title() == 'Supademy', 'the site is called Supademy')
+        check((await pg.title()).startswith('Supademy'), 'the site is called Supademy')
         nav = (await pg.inner_text('#nav')).replace('\n', ' ')
         check(all(w in nav for w in ['Labs', 'Learn', 'Tutors', 'Compete', 'Schools', 'More']) and 'Studio' not in nav and 'Supademy' not in nav, 'the top menu lists the products: Labs, Learn, Tutors, Compete, Schools, More')
         check(await pg.locator('.places a').count() == 6 and await pg.locator('.who a').count() == 5, 'the home page leads to all six places and to five kinds of people')
