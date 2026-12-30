@@ -42,7 +42,10 @@ async def main():
             await go('login', 700); await pg.fill('form.login [name=u]', u); await pg.fill('form.login [name=p]', pw); await pg.click('form.login button[type=submit]'); await pg.wait_for_timeout(t)
         async def shot(name):
             if OUT: await pg.screenshot(path=os.path.join(OUT, name + '.png'))
-        async def menus(): return await pg.evaluate(MENUS)
+        async def menus():
+            # the Labs menu is one more file, which arrives once the page stands
+            await pg.wait_for_function("()=>!document.querySelector('#nav .navdd[data-p=\"studio\"]') || window.STEM.labsMenu")
+            return await pg.evaluate(MENUS)
         async def hash_(): return await pg.evaluate("location.hash")
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
 
