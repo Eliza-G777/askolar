@@ -13,7 +13,8 @@ const urls = only.length ? only.map(p => SITE + p) : all, odd = urls.filter(u =>
 if (odd.length) stop('Not in the live sitemap: ' + odd.join(' '));
 console.log(`${urls.length} addresses, from ${urls[0]} to ${urls[urls.length - 1]}`);
 if (!send) { console.log('Nothing was sent. Add --send to send them.'); process.exit(0); }
-const res = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+const res = await fetch('https://www.bing.com/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
   body: JSON.stringify({ host: new URL(SITE).host, key: INDEXNOW, keyLocation: SITE + '/indexnow.txt', urlList: urls }) });
+// Bing's own address: it passes the message on to the others, and api.indexnow.org could not be reached from the owner's network.
 // 200: taken. 202: taken, the key is still to be read back.
 console.log(res.status, res.ok ? 'taken' : 'refused: ' + (await res.text()).slice(0, 300)); if (!res.ok) process.exitCode = 1;
