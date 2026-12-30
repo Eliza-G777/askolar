@@ -191,7 +191,8 @@ function attach(art, lab, api) {
   // the lab's own buttons, all of them in one row: how to look at it on the left, the whole-screen view and its projects on the right
   const row = document.createElement('div'), acts = document.createElement('span'); row.className = 'labbar'; acts.className = 'labmore';
   acts.append(...['.projBtn', '.focusBtn'].map(q => art.querySelector('header ' + q)).filter(Boolean)); row.append(tools, acts);
-  body.before(row, work); stage.append(body, pen); work.append(stage, coach);
+  const menu = STEM.kit && STEM.kit.openMenu && STEM.kit.openMenu(body);
+  body.before(row, work); stage.append(body, pen); work.append(stage, coach); if (menu) menu();
   const uidTab = 'lc-' + lab.id;
 
   const drawTools = () => {

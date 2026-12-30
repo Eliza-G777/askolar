@@ -227,6 +227,20 @@ async def typing(br, errs):
         await pg.keyboard.type('I think' if lab == 'bio-studio' else '1'); come.set(); await pg.wait_for_function("i => document.getElementById(i).__coach", arg=lab, timeout=20000)
         await pg.keyboard.type(' warm' if lab == 'bio-studio' else '0'); v = await f.input_value(); check(v == ('I think warm' if lab == 'bio-studio' else '10'), lab + ': typing goes on while the guide arrives', v); await pg.close()
 
+async def menus(br, errs):
+    """The guide moves the bench when it comes. A menu somebody has just opened must stay open, and its button must work."""
+    pg = await page(br, errs); come = asyncio.Event()
+    async def later(r): await come.wait(); await r.continue_()
+    await pg.route('**/lab-coach*.js*', later)
+    await pg.goto(B + '#molecule-studio'); a = pg.locator('#molecule-studio'); x = a.locator('.presets [data-m=octane]'); await x.wait_for(state='attached', timeout=30000)
+    await pg.evaluate("() => { const a = document.getElementById('molecule-studio'); if (!a.classList.contains('focused')) STEM.labFocus.open(a); }"); await pg.wait_for_timeout(300)
+    await x.evaluate('n => STEM.kit.reveal(n)'); check(await x.is_visible(), 'the menu opens before the guide is there')
+    come.set(); await pg.wait_for_function("() => document.getElementById('molecule-studio').__coach", timeout=20000); await pg.wait_for_timeout(300)
+    seen = await x.is_visible(); check(seen, 'and is still open when the guide has arrived')
+    if seen: await x.click(); await pg.wait_for_timeout(300)
+    await pg.evaluate("() => document.dispatchEvent(new Event('scroll'))"); await pg.wait_for_timeout(200)
+    check(not await x.is_visible(), 'a choice closes it, and scrolling does not open it again'); await pg.close()
+
 async def templates(br, errs):
     """Every template opens in its studio with something to start from, and nothing breaks."""
     pg = await page(br, errs); ids = await pg.evaluate("STEM.loadSpace ? 0 : 0"); await pg.goto(B + '#login'); await pg.fill('form.login [name=u]', 'demo.liya'); await pg.fill('form.login [name=p]', 'demo1234'); await pg.click('form.login button[type=submit]'); await pg.wait_for_function('STEM.state.user')
@@ -260,7 +274,7 @@ async def phone(br, errs):
     check(await a.locator('[aria-label*="pinch to zoom"]').count() == 1, 'a phone is told to pinch'); await cx.close()
 
 async def main():
-    errs, run = [], [f for f in (circuit, cad, chemistry, biology, gadgets, machines, products, share, typing, templates, phone) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]   # name a part to run it alone
+    errs, run = [], [f for f in (circuit, cad, chemistry, biology, gadgets, machines, products, share, typing, menus, templates, phone) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]   # name a part to run it alone
     async with async_playwright() as p:
         br = await p.chromium.launch()
         res = await asyncio.gather(*[f(br, errs) for f in run], return_exceptions=True)

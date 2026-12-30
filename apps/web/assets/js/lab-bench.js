@@ -89,6 +89,7 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 
 // A menu that opens over everything, kept inside the studio
 const pops = new Set(), top = 'showPopover' in HTMLElement.prototype;
+const isOpen = p => top ? p.matches(':popover-open') : p.classList.contains('open');   // the menu itself, not its button: a menu whose place on the page moves closes without a word
 const openPop = (p, b) => {
   if (top) { if (!p.matches(':popover-open')) p.showPopover(); } else p.classList.add('open');
   b.setAttribute('aria-expanded', true); const r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
@@ -96,18 +97,20 @@ const openPop = (p, b) => {
   p.style.top = Math.max(10, Math.min(innerHeight - h - 10, r.bottom + 6)) + 'px';
 };
 const shut = p => { if (top) { if (p.matches(':popover-open')) p.hidePopover(); } else p.classList.remove('open'); p.__b.setAttribute('aria-expanded', false); };
-document.addEventListener('scroll', e => pops.forEach(p => { if (p.__b.getAttribute('aria-expanded') === 'true' && e.target !== p) openPop(p, p.__b); }), { capture: true, passive: true });   // an open menu stays with its button
+document.addEventListener('scroll', e => pops.forEach(p => { if (isOpen(p) && e.target !== p) openPop(p, p.__b); }), { capture: true, passive: true });   // an open menu stays with its button
 if (!top) document.addEventListener('pointerdown', e => pops.forEach(p => { if (!p.contains(e.target) && !p.__b.contains(e.target)) shut(p); }));
 const menu = (bar, cls, label, icon, words, nodes, slim) => {
   const b = document.createElement('button'), p = document.createElement('div'); b.type = 'button'; b.className = 'wbt ' + cls; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.title = label; b.setAttribute('aria-label', label);
   b.innerHTML = svg(icon) + (words ? `<span class="wbl">${E(words)}</span>` : ''); p.className = 'wbpop' + (slim ? ' slim' : ''); if (top) p.setAttribute('popover', 'auto');
   p.append(...nodes); p.__b = b; bar.append(b, p); pops.add(p);
-  let was = false; b.addEventListener('pointerdown', () => { was = top ? p.matches(':popover-open') : p.classList.contains('open'); });
-  b.onclick = e => { if (was || (!e.detail && b.getAttribute('aria-expanded') === 'true')) { was = false; shut(p); } else openPop(p, b); };
+  let was = false; b.addEventListener('pointerdown', () => { was = isOpen(p); });
+  b.onclick = e => { if (was || (!e.detail && isOpen(p))) { was = false; shut(p); } else openPop(p, b); };
   if (top) p.addEventListener('toggle', e => { if (e.newState === 'closed') b.setAttribute('aria-expanded', false); });
   p.addEventListener('click', e => { if (e.target.closest('button')) shut(p); });
   return b;
 };
+// For whoever moves a bench (the lab guide does when it arrives): the menu that is open in it, to open again after the move
+K.openMenu = el => { const p = [...pops].find(x => el.contains(x) && isOpen(x)); return () => { if (p) openPop(p, p.__b); }; };
 // Brings a button that waits in a drawer or a menu into sight
 K.reveal = node => { const t = node.closest('.wbtiles'), p = node.closest('.wbpop'); if (t && t.hidden) t.previousElementSibling.click(); if (p) openPop(p, p.__b); node.scrollIntoView({ block: 'nearest' }); };
 

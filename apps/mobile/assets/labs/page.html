@@ -1387,7 +1387,7 @@ html:is([lang=am],[lang=om]) .hlines>p{font-family:var(--font);letter-spacing:0}
 .hart{position:absolute;inset:0;background:radial-gradient(50% 75% at 16% 34%,color-mix(in srgb,var(--tint,#2546d2) 9%,transparent),transparent);-webkit-mask-image:linear-gradient(90deg,#000 34%,transparent 62%);mask-image:linear-gradient(90deg,#000 34%,transparent 62%);pointer-events:none}
 .hart svg{position:absolute;left:0;top:4%;width:58%;height:92%;fill:none;stroke:var(--tint,#2546d2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hart g{opacity:0;animation:hline 20s infinite;animation-delay:calc(var(--i)*4s)}.hart path{stroke-dasharray:1;opacity:.13;animation:hdraw 20s infinite;animation-delay:calc(var(--i)*4s)}.hart .t{stroke-width:1.6;opacity:.09}
-.hart circle{fill:#f0a810;stroke:none;opacity:.32}.hart path.g{stroke:#f0a810;stroke-width:6;opacity:.32}.hart text{fill:var(--tint,#2546d2);stroke:none;opacity:.09;font-family:"Nyala","Ebrima",var(--font-head);font-weight:700}
+.hart circle{fill:#f0a810;stroke:none;opacity:.32}.hart path.g{stroke:#f0a810;stroke-width:6;opacity:.32}.hart text{fill:var(--tint,#2546d2);stroke:none;opacity:.09;font-family:"Nyala","Ebrima",sans-serif;font-weight:700}
 @keyframes hdraw{0%{stroke-dashoffset:1}9%,100%{stroke-dashoffset:0}}
 @media(max-width:900px){.hart{height:520px;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}.hart svg{width:100%}}
 /* a fidel chart, the first thing many of us learned to read, behind the phone */
@@ -4712,6 +4712,7 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 
 // A menu that opens over everything, kept inside the studio
 const pops = new Set(), top = 'showPopover' in HTMLElement.prototype;
+const isOpen = p => top ? p.matches(':popover-open') : p.classList.contains('open');   // the menu itself, not its button: a menu whose place on the page moves closes without a word
 const openPop = (p, b) => {
   if (top) { if (!p.matches(':popover-open')) p.showPopover(); } else p.classList.add('open');
   b.setAttribute('aria-expanded', true); const r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
@@ -4719,18 +4720,20 @@ const openPop = (p, b) => {
   p.style.top = Math.max(10, Math.min(innerHeight - h - 10, r.bottom + 6)) + 'px';
 };
 const shut = p => { if (top) { if (p.matches(':popover-open')) p.hidePopover(); } else p.classList.remove('open'); p.__b.setAttribute('aria-expanded', false); };
-document.addEventListener('scroll', e => pops.forEach(p => { if (p.__b.getAttribute('aria-expanded') === 'true' && e.target !== p) openPop(p, p.__b); }), { capture: true, passive: true });   // an open menu stays with its button
+document.addEventListener('scroll', e => pops.forEach(p => { if (isOpen(p) && e.target !== p) openPop(p, p.__b); }), { capture: true, passive: true });   // an open menu stays with its button
 if (!top) document.addEventListener('pointerdown', e => pops.forEach(p => { if (!p.contains(e.target) && !p.__b.contains(e.target)) shut(p); }));
 const menu = (bar, cls, label, icon, words, nodes, slim) => {
   const b = document.createElement('button'), p = document.createElement('div'); b.type = 'button'; b.className = 'wbt ' + cls; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.title = label; b.setAttribute('aria-label', label);
   b.innerHTML = svg(icon) + (words ? `<span class="wbl">${E(words)}</span>` : ''); p.className = 'wbpop' + (slim ? ' slim' : ''); if (top) p.setAttribute('popover', 'auto');
   p.append(...nodes); p.__b = b; bar.append(b, p); pops.add(p);
-  let was = false; b.addEventListener('pointerdown', () => { was = top ? p.matches(':popover-open') : p.classList.contains('open'); });
-  b.onclick = e => { if (was || (!e.detail && b.getAttribute('aria-expanded') === 'true')) { was = false; shut(p); } else openPop(p, b); };
+  let was = false; b.addEventListener('pointerdown', () => { was = isOpen(p); });
+  b.onclick = e => { if (was || (!e.detail && isOpen(p))) { was = false; shut(p); } else openPop(p, b); };
   if (top) p.addEventListener('toggle', e => { if (e.newState === 'closed') b.setAttribute('aria-expanded', false); });
   p.addEventListener('click', e => { if (e.target.closest('button')) shut(p); });
   return b;
 };
+// For whoever moves a bench (the lab guide does when it arrives): the menu that is open in it, to open again after the move
+K.openMenu = el => { const p = [...pops].find(x => el.contains(x) && isOpen(x)); return () => { if (p) openPop(p, p.__b); }; };
 // Brings a button that waits in a drawer or a menu into sight
 K.reveal = node => { const t = node.closest('.wbtiles'), p = node.closest('.wbpop'); if (t && t.hidden) t.previousElementSibling.click(); if (p) openPop(p, p.__b); node.scrollIntoView({ block: 'nearest' }); };
 
@@ -5192,7 +5195,8 @@ function attach(art, lab, api) {
   // the lab's own buttons, all of them in one row: how to look at it on the left, the whole-screen view and its projects on the right
   const row = document.createElement('div'), acts = document.createElement('span'); row.className = 'labbar'; acts.className = 'labmore';
   acts.append(...['.projBtn', '.focusBtn'].map(q => art.querySelector('header ' + q)).filter(Boolean)); row.append(tools, acts);
-  body.before(row, work); stage.append(body, pen); work.append(stage, coach);
+  const menu = STEM.kit && STEM.kit.openMenu && STEM.kit.openMenu(body);
+  body.before(row, work); stage.append(body, pen); work.append(stage, coach); if (menu) menu();
   const uidTab = 'lc-' + lab.id;
 
   const drawTools = () => {
