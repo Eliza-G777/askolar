@@ -566,7 +566,7 @@ svg.cell .part:hover,svg.cell .part.sel{filter:drop-shadow(0 0 3px #ffc533) drop
 .dhead b{font-size:18px}
 .dwho{display:flex;gap:12px;align-items:center;padding:8px 4px}.dwho div{display:grid}.dwho small{color:var(--mut)}
 .dauth{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0}
-.dlabel{margin:10px 4px 2px;font-size:12px;color:var(--mut);font-weight:600}
+
 .dlinks{display:grid;gap:2px}
 .dlinks a{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;text-decoration:none;color:var(--ink);font-size:16px}
 .dlinks a:hover{background:var(--card)}
@@ -981,9 +981,9 @@ footer.site .btagline{margin:6px 0 0;font-size:13px;opacity:.75}
 /* CSV import */
 .csvt{width:100%;font-family:ui-monospace,monospace;font-size:13px}
 /* Phone "Labs" sheet */
-.sheetlist{display:grid;gap:4px;margin-bottom:8px}
-.sheetlist a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;text-decoration:none;color:var(--ink);background:var(--surface);min-height:48px}
-.sheetlist a i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}.sheetlist a small{margin-inline-start:auto;color:var(--mut)}
+
+
+
 @media(max-width:760px){.modal.sheet{place-items:end center;padding:0}.modal.sheet .box{border-radius:18px 18px 0 0;width:100%;max-height:85vh}}
 
 /* ===== Smooth day/night change ===== */

@@ -216,9 +216,9 @@ Reply with JSON only: {"questions":[{"question":"...","options":["...","...","..
     }
 
     if (read) {
-      const inBook = s => clip(s, 6000).replace(/<\/?book>/gi, ''), to = body.to === 'om' ? 'Afaan Oromoo' : 'Amharic';
+      const inBook = s => clip(s, 6000).replace(/<\/?book>/gi, ''), to = { om: 'Afaan Oromoo', sw: 'Swahili' }[body.to] || 'Amharic';
       const words = `${body.title ? 'Book: ' + clip(body.title, 200) + '\n' : ''}${body.head ? 'Topic: ' + clip(body.head, 200) + '\n' : ''}<book>\n${inBook(body.text)}${body.caption ? '\nPicture: ' + inBook(clip(body.caption, 300)) : ''}\n</book>${body.task === 'ask' ? '\nMy question: ' + clip(body.question, 600) : ''}`;
-      const how = body.task !== 'translate' && body.lang === 'om' ? '\nThe student has chosen Afaan Oromoo: reply in Afaan Oromoo (keep standard scientific symbols and units).' : '';
+      const how = body.task !== 'translate' && ['om', 'sw'].includes(body.lang) ? '\nThe student has chosen NAME: reply in NAME (keep standard scientific symbols and units).'.replace(/NAME/g, body.lang === 'om' ? 'Afaan Oromoo' : 'Swahili') : '';
       const t = await callModel(chosen, system + READ_BASE + read.system.replaceAll('LANGUAGE', to) + how, [{ role: 'user', content: words }], read.max, seen ? seen[1] : '');
       const base = { model: chosen.label, used: quota.used, limit: quota.limit };
       if (!read.json) return json({ ...base, reply: t || 'Sorry, I could not answer that. Try asking in a different way.' });

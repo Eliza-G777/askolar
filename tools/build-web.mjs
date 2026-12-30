@@ -23,10 +23,10 @@ const GROUPS = [
   ['core', 'assets/js/core.js'], ['base', 'assets/js/skins.js'], ['data', 'assets/js/space/store-space.js'],
   ['pages', 'assets/js/ratings.js'], ['space', 'assets/js/space/pages.js'], ['school', 'assets/js/space/payments-ui.js'], ['more', 'assets/js/qr.js'],
 ];
-// Amharic and Afaan Oromoo: each is one file, fetched only while that language is in use (assets/js/i18n.js)
-const PACK = /^assets\/js\/lang\/(am|om)(-[\w-]+)?\.js$/;
+// Amharic, Afaan Oromoo and Swahili: each is one file, fetched only while that language is in use (assets/js/i18n.js)
+const PACK = /^assets\/js\/lang\/(am|om|sw(?!-more))(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
-const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-bench.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/lang/page-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/lab-finder.js', 'assets/js/space/library.js', 'assets/js/space/home-quick.js', 'assets/js/space/look-panel.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/pick-help.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', 'assets/js/space/pay-ways.js', 'assets/js/space/fund.js', 'assets/js/space/playground.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
+const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-bench.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/sw-more.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/lang/page-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/lab-finder.js', 'assets/js/space/library.js', 'assets/js/space/home-quick.js', 'assets/js/space/look-panel.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/pick-help.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', 'assets/js/space/pay-ways.js', 'assets/js/space/fund.js', 'assets/js/space/playground.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
 const NOT_PUBLISHED = ['index.html', 'sw.js', 'sw.template.js', 'tests', 'dist'];
@@ -99,7 +99,7 @@ for (let i = 1; i < body.length; i++) {
 const order = body.map(m => m[1]).filter(s => !PACK.test(s));
 const packs = {};
 for (const [, src] of body) { const m = PACK.exec(src); if (m) (packs[m[1]] ||= []).push(src); }
-if (!packs.am || !packs.om) fail('index.html no longer loads a language list in assets/js/lang/');
+if (!packs.am || !packs.om || !packs.sw) fail('index.html no longer loads a language list in assets/js/lang/');
 for (const [name, first] of GROUPS) if (!order.includes(first)) fail(`group ${name} starts at ${first}, which index.html no longer loads`);
 if (order[0] !== GROUPS[0][1]) fail('the first script is not ' + GROUPS[0][1]);
 const groups = [];

@@ -8,9 +8,9 @@ const AM = {};   // filled by assets/js/lang/am*.js: the Amharic lists
 
 const SKIP = 'script,style,textarea,pre,code,.ed,.console,.tmsgs,.certificate,[data-noi18n],.notice h3,.notice p,input';
 const ATTRS = ['placeholder', 'aria-label', 'title'];
-// Languages: English (the site is written in it), Amharic (assets/js/lang/am*.js) and Afaan Oromoo (assets/js/lang/om*.js)
-const LANGS = [['en', 'English', 'EN'], ['am', 'አማርኛ', 'አማ'], ['om', 'Afaan Oromoo', 'OM']];
-const DICTS = { am: AM, om: {} };
+// Languages: English (the site is written in it), Amharic (assets/js/lang/am*.js), Afaan Oromoo (om*.js) and Swahili (sw.js)
+const LANGS = [['en', 'English', 'EN'], ['am', 'አማርኛ', 'አማ'], ['om', 'Afaan Oromoo', 'OM'], ['sw', 'Kiswahili', 'SW']];
+const DICTS = { am: AM, om: {}, sw: {} };
 const okLang = l => LANGS.some(x => x[0] === l) ? l : 'en';
 let lang = 'en';
 try { lang = okLang(localStorage.getItem('dscLang') || 'en'); } catch (e) {}
@@ -20,7 +20,7 @@ const tr0 = k => {
   const D = DICTS[lang] || {};
   if (Object.prototype.hasOwnProperty.call(D, k)) return D[k];
   if (lang === 'am') for (const [re, out] of (STEM.AM_PATTERNS || [])) { const m = re.exec(k); if (m) return out.replace(/\$(\d)/g, (_, i) => AM[m[i]] || m[i]); }
-  if (lang === 'om') for (const [re, out] of (STEM.OM_PATTERNS || [])) { const m = re.exec(k); if (m) return out.replace(/\$(\d)/g, (_, i) => D[m[i]] || m[i]); }
+  if (lang !== 'am') for (const [re, out] of (STEM[lang.toUpperCase() + '_PATTERNS'] || [])) { const m = re.exec(k); if (m) return out.replace(/\$(\d)/g, (_, i) => D[m[i]] || m[i]); }
   return null;
 };
 // The admin may rename the site (Admin → Site & Branding): look sentences up with the default name, show them with the new one.
@@ -65,8 +65,8 @@ const paintButtons = () => {
 // In the built site the two dictionaries are separate files, fetched only for a language in use (tools/build-web.mjs sets
 // window.STEM_PACKS). From the source they are already on the page, and there is nothing to fetch.
 const PACKS = window.STEM_PACKS || {}, fetching = {}, loaded = {};
-// The database's refusals in the same language, fetched only for Amharic and Afaan Oromoo (STEM.ui.err reads them)
-const words = l => { if (l !== 'en' && STEM.loadScript) STEM.loadScript('assets/js/lang/refusals.js').catch(() => {}); };
+// The database's refusals in the same language, fetched only for Amharic and Afaan Oromoo (STEM.ui.err reads them; in Swahili they stay English)
+const words = l => { if ((l === 'am' || l === 'om') && STEM.loadScript) STEM.loadScript('assets/js/lang/refusals.js').catch(() => {}); };
 const pack = l => !PACKS[l] ? Promise.resolve(true) : new Promise(done => {
   const s = document.createElement('script'); s.src = PACKS[l];
   s.onload = () => done(true);
@@ -74,7 +74,7 @@ const pack = l => !PACKS[l] ? Promise.resolve(true) : new Promise(done => {
   document.head.appendChild(s);
 });
 // then the everyday words of the pages (site-words.js, in the built site one file for each language), which only fill what the list does not have
-const load = l => { words(l); return l === 'en' || loaded[l] ? null : fetching[l] || (fetching[l] = pack(l).then(ok => ok && STEM.loadScript(`assets/js/lang/site-words${PACKS[l] ? '.' + l : ''}.js`)
+const load = l => { words(l); return l === 'en' || loaded[l] ? null : fetching[l] || (fetching[l] = pack(l).then(ok => ok && l === 'sw' ? STEM.loadScript('assets/js/lang/sw-more.js').then(() => (loaded.sw = true), () => true) : ok && STEM.loadScript(`assets/js/lang/site-words${PACKS[l] ? '.' + l : ''}.js`)
   .then(() => { if (STEM.siteWords) STEM.siteWords(l); return STEM.loadScript('assets/js/lang/page-words.js').catch(() => {}); }).then(() => { loaded[l] = true; return true; }, () => true)).then(ok => { delete fetching[l]; return ok; })); };
 const show = () => {
   if (lang !== 'en') { obs.disconnect(); walk(document.body); obs.observe(document.body, { childList: true, subtree: true }); }

@@ -17,7 +17,7 @@ Ready to paste into the Play Console and App Store Connect. The Amharic and Afaa
 > - Tutors and competitions, with a parent's approval for younger students.
 > - For parents: attendance, marks and messages from school. For teachers: classes, attendance and marking.
 >
-> Works in English, Amharic and Afaan Oromoo. What you last read stays on the phone when there is no internet.
+> Works in English, Amharic, Afaan Oromoo and Swahili. What you last read stays on the phone when there is no internet.
 >
 > School features need an account from a school that uses Supademy. Labs and books are open to everyone.
 

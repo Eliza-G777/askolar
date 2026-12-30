@@ -59,7 +59,7 @@ STEM.pickHelp = o => {
     side.dataset.for = p.text; const lang = STEM.i18n && STEM.i18n.lang;
     side.innerHTML = `<header><h3>Reading helper</h3><button type="button" class="whx" aria-label="Close">${STEM.readerLook ? STEM.readerLook.X : '✕'}</button></header>
       ${p.text ? `<blockquote class="whq" data-noi18n>${E(p.text.length > 420 ? p.text.slice(0, 420) + '…' : p.text)}</blockquote>` : ''}
-      <div class="whacts"><button type="button" data-a="explain">Explain it simply</button><button type="button" data-a="example">Give an example</button><button type="button" data-a="quiz">Ask me a question</button>${(lang === 'om' ? ['om', 'am'] : ['am', 'om']).map(l => `<button type="button" data-a="${l}" lang="${l}" data-noi18n>${l === 'am' ? 'አማርኛ' : 'Afaan Oromoo'}</button>`).join('')}</div>
+      <div class="whacts"><button type="button" data-a="explain">Explain it simply</button><button type="button" data-a="example">Give an example</button><button type="button" data-a="quiz">Ask me a question</button>${(lang === 'om' ? ['om', 'am'] : lang === 'sw' ? ['sw', 'am', 'om'] : ['am', 'om']).map(l => `<button type="button" data-a="${l}" lang="${l}" data-noi18n>${WANT[l]()[0]}</button>`).join('')}</div>
       <div class="in" aria-live="polite"></div><form><input name="q" maxlength="300" autocomplete="off" aria-label="Your question" placeholder="Ask about these words"><button>Ask</button></form>`;
     side.querySelector('.whx').onclick = () => { shut(); if (o.back) o.back(); };
     side.querySelector('.whacts').onclick = e => { const b = e.target.closest('[data-a]'); if (b) run(b.dataset.a, p); };
@@ -70,7 +70,7 @@ STEM.pickHelp = o => {
     explain: p => ['Explain it simply', p.whole ? { task: 'explain' } : { task: 'ask', question: few(p.text) ? `What does “${p.text}” mean here? Use very simple words and one everyday example.` : `Explain in very simple words what this means: “${p.text.slice(0, 280)}”` }],
     example: p => ['Give an example', { task: 'ask', question: 'Give one clear example from everyday life.' + about(p) }],
     quiz: p => ['Ask me a question', { task: 'ask', question: 'Ask me one short question that checks whether I understood, then give the answer on a new line after the word “Answer:”.' + about(p) }],
-    am: p => ['አማርኛ', { task: 'translate', to: 'am' }], om: p => ['Afaan Oromoo', { task: 'translate', to: 'om' }],
+    am: p => ['አማርኛ', { task: 'translate', to: 'am' }], om: p => ['Afaan Oromoo', { task: 'translate', to: 'om' }], sw: p => ['Kiswahili', { task: 'translate', to: 'sw' }],
     own: (p, q) => [q, { task: 'ask', question: q + about(p) }] };
   const run = async (what, p, q) => {
     hide(); panel(p); const [title, body] = WANT[what](p, q), box = side.querySelector('.in'), key = what + '|' + (q || '') + '|' + p.text;
@@ -85,7 +85,7 @@ STEM.pickHelp = o => {
   const show = (p, r) => {
     pick = p; if (menu) menu.remove(); menu = document.createElement('div'); menu.className = 'wh'; menu.setAttribute('role', 'toolbar'); menu.setAttribute('aria-label', 'Help with these words');
     const b = (k, i, t, on) => `<button type="button" data-m="${k}"${on === undefined ? '' : ` aria-pressed="${on}"`}>${k === 'listen' ? SOUND : ico(i)}<span>${t}</span></button>`, l = STEM.i18n && STEM.i18n.lang;
-    menu.innerHTML = b('explain', 'star', 'Explain') + b(l === 'om' ? 'om' : 'am', 'globe', 'Translate') + b('ask', 'pen', 'Ask') + (o.listen ? b('listen', 'bell', 'Listen') : '') + (o.keep ? b('keep', 'bookmark', 'Keep', !!(o.kept && o.kept(p))) : '') + b('copy', 'copy', 'Copy') + (p.whole || p.words ? '' : b('all', 'menu', 'Paragraph'));
+    menu.innerHTML = b('explain', 'star', 'Explain') + b(l === 'om' || l === 'sw' ? l : 'am', 'globe', 'Translate') + b('ask', 'pen', 'Ask') + (o.listen ? b('listen', 'bell', 'Listen') : '') + (o.keep ? b('keep', 'bookmark', 'Keep', !!(o.kept && o.kept(p))) : '') + b('copy', 'copy', 'Copy') + (p.whole || p.words ? '' : b('all', 'menu', 'Paragraph'));
     host.append(menu);
     // above the words with a mouse; below them on a touch screen, where the phone puts its own menu above
     const w = menu.offsetWidth, h = menu.offsetHeight, touch = matchMedia('(pointer:coarse)').matches, up = r.top - h - 8, down = r.bottom + 10;

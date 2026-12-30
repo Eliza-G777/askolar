@@ -7,7 +7,7 @@ const HELP = [
     ['I forgot my password', 'Ask your teacher or school admin to reset it, or use the Supademy team if you are on your own. Your username stays the same.'],
     ['How do I join my school?', 'Ask your school for its code, or find the school on the Schools page.', 'schools', 'Find your school'],
     ['How do I join a class?', 'Ask your teacher for the class code. Open Classes and type it there.', 'classes', 'Join a class', ['student']],
-    ['In which languages?', 'English, Amharic and Afaan Oromoo. Change the language in the account menu or the globe button.']]],
+    ['In which languages?', 'English, Amharic, Afaan Oromoo and Swahili. Change the language in the account menu or the globe button.']]],
   ['Labs and learning', [
     ['Do I need the internet?', 'Install Supademy on your phone or computer from the Install page. Labs you have opened work without internet.', 'app', 'Install the app'],
     ['My internet is slow or costs a lot', 'Turn on “Save data” in Account settings. Pictures and videos then wait for a tap.', 'my/home/settings', 'Account settings'],

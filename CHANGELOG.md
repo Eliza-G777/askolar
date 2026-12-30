@@ -1,5 +1,15 @@
 # Changelog
 
+## Supademy, January 2027 update: Swahili, midnight blue and an iPhone look
+
+Needs one small database update: `20270204120000_supademy_swahili.sql`, after `20270203120000`. Until then everything works, but an account does not remember Swahili on another device and notifications come in English.
+
+- **Swahili** is the fourth language, on the website and in the phone app. Rarely used pages, messages from the database and the words of the book maker are partly still in English. **Please have a native speaker check it.**
+- **Midnight blue (`#101A3A`) is the colour of Supademy**, with a new mark: a folded ribbon S.
+- **Home page:** an iPhone shows Labs, Learn and Tutors in turn, and the headline and a faint drawing behind it change with it. The Ethiopic letters are back.
+- **On a phone:** a shorter menu behind the three lines and a floating bar. The phone app has large titles, grouped lists and a floating glass bar.
+- **While a page is getting its data** it shows moving grey bars instead of a blank page.
+
 ## Supademy (December 2026): a new name, a clearer face and more to choose
 
 Askolar is now **Supademy**. The version with the old name is kept on the branch `askolar`. Needs one database update: `20270203120000_supademy_competition_money.sql`, after `20270202120000`; until then the money part of competitions stays hidden.

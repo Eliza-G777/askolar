@@ -4,7 +4,8 @@
 (() => {
 const W = {
   // home page and menus
-  'Labs, lessons, books and tutors in one place. In English, Amharic and Afaan Oromoo, even without internet.': ['ቤተ ሙከራዎች፣ ትምህርቶች፣ መጻሕፍትና አስጠኚዎች በአንድ ቦታ። በእንግሊዝኛ፣ በአማርኛና በአፋን ኦሮሞ፣ ያለ ኢንተርኔትም ጭምር።', 'Laabiiwwan, barnoota, kitaabotaa fi barsiistota dhuunfaa bakka tokkotti. Afaan Ingilizii, Amaaraa fi Afaan Oromootiin, interneetii malees.'],
+  'Labs, lessons, books and tutors in one place. In English, Amharic, Afaan Oromoo and Swahili, even without internet.': ['ቤተ ሙከራዎች፣ ትምህርቶች፣ መጻሕፍትና አስጠኚዎች በአንድ ቦታ። በእንግሊዝኛ፣ በአማርኛ፣ በአፋን ኦሮሞና በስዋሂሊ፣ ያለ ኢንተርኔትም ጭምር።', 'Laabiiwwan, barnoota, kitaabotaa fi barsiistota dhuunfaa bakka tokkotti. Afaan Ingilizii, Amaaraa, Oromoo fi Swaahilii, interneetii malees.'],
+  'The super academy in your pocket.': ['ታላቁ አካዳሚ በኪስዎ ውስጥ።', 'Akaadaamii guddaa kiisii kee keessatti.'], 'Look inside everything.': ['የሁሉንም ነገር ውስጥ ይመልከቱ።', 'Keessa waan hundaa ilaali.'], 'A checked tutor when you need one.': ['በሚፈልጉት ጊዜ የተረጋገጠ አስጠኚ።', 'Barsiisaa mirkanaa’e yeroo barbaadde.'], 'Do it. See it. Understand it.': ['ይስሩት። ይዩት። ይረዱት።', 'Hojjedhu. Ilaali. Hubadhu.'],
   'Where would you like to go?': ['ወዴት መሄድ ይፈልጋሉ?', 'Eessa deemuu barbaadda?'],
   'Do the experiment on your screen, even without internet.': ['ሙከራውን በስክሪንዎ ላይ ይሥሩ፣ ያለ ኢንተርኔትም ቢሆን።', 'Yaalii kana iskiriinii kee irratti hojjedhu, interneetii malees.'],
   'Your classes, lessons, homework and exams in one place.': ['ክፍሎችዎ፣ ትምህርቶችዎ፣ የቤት ሥራዎችዎና ፈተናዎችዎ በአንድ ቦታ።', 'Kutaan kee, barnoonni, hojiin manaa fi qormaanni kee bakka tokkotti.'],

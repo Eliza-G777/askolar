@@ -49,6 +49,15 @@ async def main():
         ok(not any('fonts.googleapis' in x or 'fonts.gstatic' in x for x in asked), 'nothing is asked of Google Fonts')
         await ctx.close()
 
+        # Swahili: its own words, and the less common ones that follow by themselves
+        ctx, pg, asked = await visit('sw')
+        ok(packs(asked) == (['lang-sw'] if built else []), f'a Swahili visit fetches only the Swahili words ({packs(asked)})')
+        try: await pg.wait_for_function("Object.keys(STEM.i18n.dicts.sw).length > 1800", timeout=8000)
+        except Exception: pass   # the check below says so
+        n = await pg.evaluate("Object.keys(STEM.i18n.dicts.sw).length"); ok(n > 1800, f'the less common Swahili words follow ({n})')
+        ok(await pg.evaluate("document.documentElement.lang") == 'sw' and 'Maabara' in await pg.inner_text('main'), 'the first page is in Swahili')
+        await ctx.close()
+
         # behind the login too: the pages of a teacher, a school's admin and a student hold no English headings, buttons or notes
         for lang, other in (('am', 'om'), ('om', 'am')):
             ctx, pg, asked = await visit(lang)

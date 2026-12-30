@@ -62,9 +62,9 @@ window.STEM = (() => {
 
 
   /* One id maker and one date, time, number and money formatter for the whole site (Supademy 3.3).
-     Dates follow the chosen language where the browser knows it (Amharic, Afaan Oromoo), else English. */
+     Dates follow the chosen language where the browser knows it (Amharic, Afaan Oromoo, Swahili), else English. */
   const id = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
-  const LOC = { am: 'am-ET', om: 'om-ET' }, okLoc = {};
+  const LOC = { am: 'am-ET', om: 'om-ET', sw: 'sw-KE' }, okLoc = {};
   const loc = () => { const l = LOC[(window.STEM && STEM.i18n && STEM.i18n.lang) || 'en']; if (!l) return 'en-GB'; if (okLoc[l] === undefined) { try { okLoc[l] = Intl.DateTimeFormat.supportedLocalesOf([l]).length > 0; } catch (e) { okLoc[l] = false; } } return okLoc[l] ? l : 'en-GB'; };
   const when = v => v instanceof Date ? v : new Date(typeof v === 'string' && v.length === 10 ? v + 'T12:00:00' : v);
   const fmt = {

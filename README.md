@@ -1,6 +1,6 @@
 # Supademy
 
-**One Space. Many Ways to Learn.** Supademy is a learning platform for Ethiopia, on the web and as a phone app, in English, Amharic and Afaan Oromoo. It started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School. Everything is under one account:
+**One Space. Many Ways to Learn.** Supademy is a learning platform for Ethiopia, on the web and as a phone app, in English, Amharic, Afaan Oromoo and Swahili. It started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School. Everything is under one account:
 
 | Part | What it is |
 |---|---|
@@ -66,7 +66,7 @@ apps/web/                      the website: this is the folder Netlify publishes
   assets/css/space.css           Supademy design system: app shell, dashboards, product pages
   assets/js/core.js              shared helpers, and loading of simulations on first use
   assets/js/config.js            settings that are not secret
-  assets/js/i18n.js              English, Amharic and Afaan Oromoo; day and night mode
+  assets/js/i18n.js              English, Amharic, Afaan Oromoo and Swahili; day and night mode
   assets/js/brand.js             platform name and colours (Admin → Site & Branding)
   assets/js/store.js             data layer: Supabase (live) or this browser (demo)
   assets/js/ui.js                tables, dialogs, toasts, site data
@@ -86,7 +86,7 @@ apps/web/                      the website: this is the folder Netlify publishes
       dash-more.js               dashboards: Tutors, Studio projects, Challenges, Community, Administration
       notify.js                  notification bell and the Report dialog
       admin-space.js             Admin tabs: Products, Schools, Reports, Audit log
-  assets/js/lang/                Amharic and Afaan Oromoo words (first version, to be checked by native speakers)
+  assets/js/lang/                Amharic, Afaan Oromoo and Swahili words (first version, to be checked by native speakers)
   assets/js/pwa.js               the app: install, phone menu, offline and update notices
   assets/js/app.js               menus, router, start-up
   tests/e2e/                   browser tests (Playwright) in demo mode; run_all.py runs them all; outside websites are blocked (localonly.py)

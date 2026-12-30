@@ -48,12 +48,12 @@ header.top::after{content:"";display:block;height:5px;background:var(--weave);ma
 :root[data-skin=lake] header.top::after{display:none}
 /* front pages: one solid field */
 .lhero{background:var(--navy)}
-.dtop span{background:var(--brand);color:#fff}
+
 .lhero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--weave)}
 .lcta{background:var(--navy)}
 footer.site{background:var(--foot)}
 /* corners: large for the few hero blocks, medium for cards, small for controls */
-.panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.bkrow{border-radius:var(--r)}
+.panel,.card,.lcard,.subcard,.pcard,.ftile,.bkrow{border-radius:var(--r)}
 .btn{border-radius:calc(var(--r) - 4px)}
 /* one colour for what to press: solid for the main thing, tinted for the one beside it, a line for the rest */
 :root :is(.btn.y,.btn.on,.hbtn,.installbtn){background:var(--brand)!important;color:var(--panel)!important;border-color:transparent!important;box-shadow:none}
@@ -72,8 +72,8 @@ footer.site{background:var(--foot)}
 .tile svg{width:30px;height:30px;stroke-width:1.8}
 .lkicker .lkicon.tile{width:52px;height:52px;border:0;margin-inline-end:4px}
 /* adjustable: corners, text size, easy reading, strong contrast, less motion */
-:root[data-corners=square]{--r:5px}:root[data-corners=square] :is(.btn,.hbtn,.chip2,.tile,.lfcard,.lfstud article,.htile,.places a){border-radius:5px!important}
-:root[data-corners=round]{--r:22px}:root[data-corners=round] :is(.btn,.hbtn){border-radius:99px!important}:root[data-corners=round] :is(.tile,.lfcard,.htile,.places a){border-radius:20px!important}
+:root[data-corners=square]{--r:5px}
+:root[data-corners=round]{--r:22px}:root[data-corners=round] :is(.btn,.hbtn){border-radius:99px!important}
 :root[data-size=small] .view:not(:has(.sim)){zoom:.92}:root[data-size=large] .view:not(:has(.sim)){zoom:1.12}:root[data-size=huge] .view:not(:has(.sim)){zoom:1.25}
 :root[data-easy] :is(p,li,dd,td,small,label){line-height:1.8;letter-spacing:.02em;word-spacing:.1em}
 :root[data-clear]{--mut:color-mix(in srgb,var(--ink) 88%,var(--bg));--line:color-mix(in srgb,var(--ink) 42%,var(--bg));--line2:color-mix(in srgb,var(--ink) 36%,var(--bg))}
@@ -85,20 +85,20 @@ header.top a.brand[data-school]{min-width:0}header.top a.brand[data-school] b{ma
 :root:is([data-skin=askolar],:not([data-skin])) header.top{border-bottom:0}
 :root:is([data-skin=askolar],:not([data-skin])) header.top::after{height:4px;margin-bottom:0}
 :root:is([data-skin=askolar],:not([data-skin])) footer.site{border-top:4px solid;border-image:var(--weave) 1}
-:root:is([data-skin=askolar],:not([data-skin])) .panel,:root:is([data-skin=askolar],:not([data-skin])) .card,:root:is([data-skin=askolar],:not([data-skin])) .dstat,:root:is([data-skin=askolar],:not([data-skin])) .lcard,:root:is([data-skin=askolar],:not([data-skin])) .subcard,:root:is([data-skin=askolar],:not([data-skin])) .pcard,:root:is([data-skin=askolar],:not([data-skin])) .ftile,:root:is([data-skin=askolar],:not([data-skin])) .lfeat,:root:is([data-skin=askolar],:not([data-skin])) .bkrow,:root:is([data-skin=askolar],:not([data-skin])) .tucard,:root:is([data-skin=askolar],:not([data-skin])) .lhcard,:root:is([data-skin=askolar],:not([data-skin])) .nextup,:root:is([data-skin=askolar],:not([data-skin])) .htile{border:1.5px solid var(--line);box-shadow:none}
+:root:is([data-skin=askolar],:not([data-skin])) .panel,:root:is([data-skin=askolar],:not([data-skin])) .card,:root:is([data-skin=askolar],:not([data-skin])) .lcard,:root:is([data-skin=askolar],:not([data-skin])) .subcard,:root:is([data-skin=askolar],:not([data-skin])) .pcard,:root:is([data-skin=askolar],:not([data-skin])) .ftile,:root:is([data-skin=askolar],:not([data-skin])) .lfeat,:root:is([data-skin=askolar],:not([data-skin])) .bkrow,:root:is([data-skin=askolar],:not([data-skin])) .tucard,:root:is([data-skin=askolar],:not([data-skin])) .lhcard,:root:is([data-skin=askolar],:not([data-skin])) .nextup{border:1.5px solid var(--line);box-shadow:none}
 :root:is([data-skin=askolar],:not([data-skin])) .btn,:root:is([data-skin=askolar],:not([data-skin])) .hbtn{font-weight:650;border-radius:10px}
 :root:is([data-skin=askolar],:not([data-skin])) nav.main a[aria-current=page]{background:color-mix(in srgb,var(--tint) 10%,transparent);color:var(--brand-ink)}
 :root:is([data-skin=askolar],:not([data-skin])) :is(.lhero:not(.home),.lcta) .btn.y{background:var(--brand)!important}
 :root:is([data-skin=askolar],:not([data-skin])) .btn.y svg.i-arrow,:root:is([data-skin=askolar],:not([data-skin])) .lctas svg.i-arrow,:root:is([data-skin=askolar],:not([data-skin])) .hbtn svg.i-arrow{display:none}
 :root:is([data-skin=askolar],:not([data-skin])) .chip2{border-radius:4px}
 :root:is([data-skin=askolar],:not([data-skin])) .hhero{border-radius:var(--r)}
-:root:is([data-skin=askolar],:not([data-skin])) .htile:hover{transform:none;box-shadow:none;border-color:var(--brand)}
+
 :root:is([data-skin=askolar],:not([data-skin])) .lbar i{display:none}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home{background:var(--bg)}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home::before{display:none}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home h1{color:var(--ink);font-size:clamp(40px,6.4vw,76px);line-height:.98;max-width:12ch}
-:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .lkicker,:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .llead,:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .ltrust{color:var(--mut)}
+:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .lkicker,:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .llead{color:var(--mut)}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home .lkicker{color:var(--ink)}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home .lam{color:var(--brand-ink)}
-:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .ltrust span::before{color:#0f7a3e}
+
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}

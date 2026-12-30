@@ -124,14 +124,14 @@ const badgeJobs = () => { const u = STEM.state.user, st = STEM.store; if (!u || 
 // apps/web/tests/e2e/regression_tabbar.py compares the two. They are kept apart from the site's dictionary because the same English word
 // ("Labs", "School") is a longer phrase elsewhere on the page.
 STEM.tabLabels = {
-  Home: ['Home', 'ቤት', 'Mana'], Learn: ['Learn', 'ተማር', 'Baradhu'], Tutors: ['Tutors', 'አስጠኚ', 'Barsiisa'],
-  Labs: ['Labs', 'ሙከራ', 'Laabii'], 'Sign in': ['Sign in', 'ግባ', 'Seeni'], Me: ['Me', 'እኔ', 'Ana'], Family: ['Family', 'ቤተሰብ', 'Maatii'],
-  School: ['School', 'ት/ቤት', 'Skuulii'], Classes: ['Classes', 'ክፍሎች', 'Kutaalee'], Marking: ['Marking', 'ማረም', 'Sirreessa'], Requests: ['Requests', 'ጥያቄ', 'Gaaffii'],
-  Schedule: ['Schedule', 'ሰሌዳ', 'Sagantaa'], Messages: ['Messages', 'መልዕክት', 'Ergaa'], People: ['People', 'ሰዎች', 'Namoota'], Notices: ['Notices', 'ማስታወቂያ', 'Beeksisa'],
-  Reports: ['Reports', 'ሪፖርት', 'Gabaasa'],
+  Home: ['Home', 'ቤት', 'Mana', 'Mwanzo'], Learn: ['Learn', 'ተማር', 'Baradhu', 'Jifunze'], Tutors: ['Tutors', 'አስጠኚ', 'Barsiisa', 'Wakufunzi'],
+  Labs: ['Labs', 'ሙከራ', 'Laabii', 'Maabara'], 'Sign in': ['Sign in', 'ግባ', 'Seeni', 'Ingia'], Me: ['Me', 'እኔ', 'Ana', 'Mimi'], Family: ['Family', 'ቤተሰብ', 'Maatii', 'Familia'],
+  School: ['School', 'ት/ቤት', 'Skuulii', 'Shule'], Classes: ['Classes', 'ክፍሎች', 'Kutaalee', 'Madarasa'], Marking: ['Marking', 'ማረም', 'Sirreessa', 'Sahihisha'], Requests: ['Requests', 'ጥያቄ', 'Gaaffii', 'Maombi'],
+  Schedule: ['Schedule', 'ሰሌዳ', 'Sagantaa', 'Ratiba'], Messages: ['Messages', 'መልዕክት', 'Ergaa', 'Ujumbe'], People: ['People', 'ሰዎች', 'Namoota', 'Watu'], Notices: ['Notices', 'ማስታወቂያ', 'Beeksisa', 'Matangazo'],
+  Reports: ['Reports', 'ሪፖርት', 'Gabaasa', 'Ripoti'],
 };
-STEM.tabWaiting = ['waiting', 'በመጠበቅ ላይ', 'eegaa jira'];
-const tabLang = () => ({ am: 1, om: 2 }[STEM.i18n && STEM.i18n.lang] || 0);
+STEM.tabWaiting = ['waiting', 'በመጠበቅ ላይ', 'eegaa jira', 'zinasubiri'];
+const tabLang = () => ({ am: 1, om: 2, sw: 3 }[STEM.i18n && STEM.i18n.lang] || 0);
 STEM.tabText = en => { const r = STEM.tabLabels[en]; return r ? r[tabLang()] : en; };
 const paintBadges = () => document.querySelectorAll('#tabbar a[data-key]').forEach(a => {
   const n = STEM.tabBadges[a.dataset.key] || 0; let b = a.querySelector('.tbadge');
