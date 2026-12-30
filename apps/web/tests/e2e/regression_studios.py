@@ -24,6 +24,10 @@ async def studio(pg, lab, kind=None, data=None):
 async def tap(a, sel):
     b = a.locator(sel); await b.evaluate('n => STEM.kit.reveal(n)'); await b.click()
 done = lambda a: a.locator('.kmis li.done').count()
+# What the chosen part reads. The bench writes it with its next picture, which a busy computer draws late, so wait for the number
+async def reading(pg, a):
+    await pg.wait_for_function("() => /\\d/.test((document.querySelector('#circuit-studio .props .live') || {}).textContent)", timeout=15000)
+    return await a.locator('.props .live').inner_text()
 
 async def circuit(br, errs):
     pg = await page(br, errs); a = await studio(pg, 'circuit-studio'); cv = a.locator('.fig canvas')
@@ -32,7 +36,7 @@ async def circuit(br, errs):
         await a.locator('.tools [data-t=select]').click(); await pg.wait_for_timeout(150)
     async def pick(x, y):
         z = float(await cv.get_attribute('data-zoom')); await cv.scroll_into_view_if_needed(); await cv.click(position={'x': x * 40 * z, 'y': y * 40 * z}); await pg.wait_for_timeout(120)
-        return await a.locator('.props .live').inner_text()
+        return await reading(pg, a)
     # RC: 9 V, 10 kilo-ohm, 100 microfarad, so one second to 63%
     await bench('rc'); await pg.wait_for_timeout(1500); await a.locator('.run').click(); await pg.wait_for_timeout(100)
     live, clock = await pick(10, 5), await a.locator('.o-t').inner_text(); t = num(clock) / (1000 if 'ms' in clock else 1)
@@ -139,7 +143,7 @@ async def gadgets(br, errs):
     async def start(k): await tap(a, f'.tpl [data-k={k}]'); await a.locator('.tools [data-t=select]').click(); await pg.wait_for_timeout(200)
     async def pick(x, y):
         z = float(await cv.get_attribute('data-zoom')); await cv.scroll_into_view_if_needed(); await cv.click(position={'x': x * 40 * z, 'y': y * 40 * z}); await pg.wait_for_timeout(150)
-        return await a.locator('.props .live').inner_text()
+        return await reading(pg, a)
     async def world(k, v): await a.locator('.' + k).evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }", v); await pg.wait_for_timeout(600)
     mA = lambda t: float(re.search(r'(-?[\d.]+) mA', t).group(1))
     await start('night'); await world('lx', 90); day = mA(await pick(12, 5)); await world('lx', 5); night = mA(await a.locator('.props .live').inner_text())
