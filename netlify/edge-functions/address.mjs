@@ -36,6 +36,7 @@ const answer = (body, res, status) => {
 };
 
 export default async (req, context) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return;   // here and not in config: Netlify's build refuses HEAD there, and with it the whole deploy
   const url = new URL(req.url), name = url.pathname.replace(/^\/|\/$/g, '');
   if (OWN.has(url.pathname)) return;
   if (OWN.has(`/${name.toLowerCase()}/`)) return Response.redirect(new URL(`/${name.toLowerCase()}/${url.search}`, url), 301);
@@ -55,6 +56,5 @@ export default async (req, context) => {
 export const config = {
   pattern: '^/[^/]+/?$',
   excludedPattern: ['^/(index|404|speedtest)\\.html$', '^/(sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml)$'],
-  method: ['GET', 'HEAD'],
   onError: 'bypass',
 };

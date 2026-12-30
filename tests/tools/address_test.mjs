@@ -44,6 +44,8 @@ const runs = p => new RegExp(config.pattern).test(p) && !config.excludedPattern.
 for (const p of ['/tana-demo', '/tana-demo/', '/nope.php']) check(runs(p), 'looked at: ' + p);
 for (const p of ['/', '/index.html', '/sw.js', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/404.html', '/speedtest.html', '/api/config', '/c/abc', '/share/tutors.html', '/assets/js/labkit.js', '/.well-known/assetlinks.json']) check(!runs(p), 'left alone: ' + p);
 check(config.onError === 'bypass', 'an error in this check never stops a page');
+check([].concat(config.method || []).every(m => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(m)), 'the methods are ones Netlify builds with (one it does not know stops the deploy)');
+check(await address(new Request('https://supademy.com/nope.php', { method: 'POST' }), {}) === undefined, 'a request that sends something is left alone');
 const DIST = new URL('../../apps/web/dist/', import.meta.url);
 if (existsSync(DIST)) for (const e of readdirSync(DIST, { withFileTypes: true })) if (e.isFile()) check(!runs('/' + e.name), `the published file /${e.name} is left alone`);
 console.log(failed ? `FAILED: ${failed}` : 'all checks passed'); process.exit(failed ? 1 : 0);
