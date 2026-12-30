@@ -102,7 +102,8 @@ const APPS = STEM.APPS = {
   challenges: { roles: EVERY, extra: ['play'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/challenges', LEARN)] },
     { title: 'Competitions', items: [it('competitions', 'All competitions', 'trophy', '#my/challenges/competitions', EVERY, { match: r => /^competition\//.test(r) || r === 'competitions' }),
-      it('entries', 'My entries', 'inbox', '#my/challenges/entries', EVERY), it('organize', 'Organize', 'flag', '#my/challenges/organize', [...SCHOOL, 'educator'], { when: () => role() === 'admin' || inSchool() })] },
+      it('entries', 'My entries', 'inbox', '#my/challenges/entries', EVERY), it('organize', 'Organize', 'flag', '#my/challenges/organize', [...SCHOOL, 'educator'], { when: () => role() === 'admin' || inSchool() }),
+      it('sponsor', 'Sponsor one', 'wallet', '#my/challenges/sponsor', ['teacher', 'admin', 'educator', 'parent', 'tutor'], { match: r => r === 'sponsor' })] },
     { title: 'Class challenges', roles: STUDENT, items: [it('available', 'Available', 'compass', '#my/challenges/available', STUDENT), it('active', 'In progress', 'clock', '#my/challenges/active', STUDENT),
       it('submissions', 'My submissions', 'check', '#my/challenges/submissions', STUDENT), it('results', 'Results', 'chart', '#my/challenges/results', STUDENT), it('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STUDENT),
       it('achievements', 'Badges', 'award', '#my/challenges/achievements', STUDENT)] },
@@ -184,7 +185,7 @@ const OWNER = [
   // attendance and report cards are listed in Schools, so they open there
   ['school', r => /^my\/academy\/(attendance|reportcards)$/.test(r) && !!STEM.state.mySchool && ['student', 'teacher', 'admin'].includes(role())],
   ['academy', r => r.startsWith('books') || r.startsWith('my/academy') || r === 'classes' || r === 'learn' || r.startsWith('lectures') || r === 'exams' || r === 'students' || /^(class|course|lesson|assignment|exam|results|edit|student)-/.test(r)],
-  ['challenges', r => r.startsWith('my/challenges') || r === 'competitions' || r.startsWith('competitions/') || r.startsWith('competition/')],
+  ['challenges', r => r.startsWith('my/challenges') || r === 'sponsor' || r === 'competitions' || r.startsWith('competitions/') || r.startsWith('competition/')],
   ['explore', r => r.startsWith('my/community') || r === 'blog' || r === 'write' || /^(post|blog|write)-/.test(r)],
   ['tutors', r => r.startsWith('my/tutors') || r.startsWith('tutor/') || r.startsWith('tutor-course/') || r.startsWith('tutors/')]
 ];

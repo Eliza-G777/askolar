@@ -37,7 +37,9 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # one request to every matching tutor
           'tutor_calls',
           # how a tutor is paid
-          'tutor_pay_ways']
+          'tutor_pay_ways',
+          # sponsors and funders of competitions
+          'competition_funding', 'competition_funds', 'competition_spends']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================

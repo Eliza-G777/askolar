@@ -68,6 +68,7 @@ const NAV = STEM.NAV = {
     g('', [i('competitions', 'Open now', 'trophy', '#competitions', EVERY, { pub: '#competitions', line: 'Join one today', match: r => r === 'competitions' || /^competition\//.test(r) }),
       i('soon', 'Coming soon', 'calendar', '#competitions/soon', EVERY, { pub: '#competitions/soon', line: 'Get ready', match: r => r === 'competitions/soon' }),
       i('winners', 'Results and winners', 'star', '#competitions/past', EVERY, { pub: '#competitions/past', line: 'Who won, and how', match: r => r === 'competitions/past' }),
+      i('sponsor', 'Sponsor one', 'wallet', '#my/challenges/sponsor', ['teacher', 'admin', 'educator', 'parent', 'tutor'], { pub: '#sponsor', line: 'Pay for prizes, see what they did', match: r => r === 'sponsor' || r === 'my/challenges/sponsor' }),
       i('overview', 'Class challenges', 'compass', '#my/challenges', LEARN, { side: true })]),
     g('My entries', [i('entries', 'My competitions', 'inbox', '#my/challenges/entries', EVERY, { line: 'The ones you joined' }), i('team', 'My team', 'users', '#my/challenges/entries/team', ['student', 'pending', 'parent', 'tutor'], { line: 'Your team and its members' }),
       i('certificates', 'Certificates', 'award', '#certificates', ['teacher', 'admin', 'educator', 'parent', 'tutor', 'pending'], { line: 'What you have earned' }),

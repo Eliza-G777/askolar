@@ -24,7 +24,7 @@ async def main():
         for theme in ('light', 'dark'):
             c = await b.new_context(viewport={'width': 1200, 'height': 850}); await c.add_init_script(f"localStorage.setItem('dscTheme','{theme}')"); g = await c.new_page()
             await g.goto(B); await g.wait_for_function('window.STEM&&STEM.state&&STEM.state.labs')
-            for r, at in (('login', '.lside h2'), ('signup', '.signhead h2'), ('signup-student', '.signform'), ('books', '.bkg'), ('competitions', '.view.on h2, .view.on h1')):
+            for r, at in (('login', '.lside h2'), ('signup', '.signhead h2'), ('signup-student', '.signform'), ('books', '.bkbox .bkpick'), ('competitions', '.view.on h2, .view.on h1'), ('sponsor', '.spcard')):
                 await g.evaluate('r=>{location.hash=r}', r); await g.wait_for_selector(at); await g.wait_for_timeout(400)
                 bad = await g.evaluate(FAINT); check(f'{theme}: all text on #{r} can be read', not bad, str(bad[:4]))
             for who, pages in (('demo.liya', ('my/challenges', 'my/community/clubs', 'my/school/public', 'labs/grade', 'my/academy/assignments')), ('demo.tutor', ('my/tutors/profile', 'my/tutors/requests')), ('demo.almaz', ('library', 'my/school', 'my/school/site'))):

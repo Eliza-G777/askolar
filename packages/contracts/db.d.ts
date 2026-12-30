@@ -34,12 +34,15 @@ export interface Tables {
   competition_board_cache: { competition_id: string; board: Json; computed_at: string };
   competition_criteria: { id: string; competition_id: string; position: number; name: string; details: string; points: number };
   competition_entries: { id: string; competition_id: string; user_id: string; school_id: string | null; answers: Json; link: string; note: string; score: number | null; max_score: number | null; status: string; feedback: string; started_at: string; submitted_at: string | null; team_id: string | null; community_id: string | null };
+  competition_funding: { competition_id: string; is_open: boolean; goal: number; share: number; note: string; updated_at: string };
+  competition_funds: { id: string; competition_id: string; funder_id: string | null; name: string; url: string; logo_url: string; amount: number; for_what: string; message: string; named: boolean; status: string; pay_to: string; answer: string; pay_way: string; pay_ref: string; created_at: string; answered_at: string | null; sent_at: string | null; received_at: string | null };
   competition_judges: { competition_id: string; user_id: string; added_by: string | null; added_at: string };
   competition_keys: { question_id: string; correct: number };
   competition_lab_keys: { competition_id: string; target: number; tolerance: number };
   competition_marks: { entry_id: string; judge_id: string; criterion_id: string; points: number; marked_at: string };
   competition_prizes: { id: string; competition_id: string; place: number; title: string; details: string };
   competition_questions: { id: string; competition_id: string; position: number; prompt: string; options: string[]; points: number };
+  competition_spends: { id: string; competition_id: string; kind: string; what: string; amount: number; added_by: string | null; created_at: string };
   competition_sponsors: { id: string; competition_id: string; position: number; name: string; url: string; logo_url: string };
   competition_teams: { id: string; competition_id: string; name: string; code: string; captain_id: string | null; school_id: string | null; created_at: string; community_id: string | null; coach_id: string | null; confirmed_at: string | null; confirmed_by: string | null };
   competitions: { id: string; title: string; subject: string; kind: string; summary: string; details: string; prize: string; color: string; starts_at: string; ends_at: string; minutes: number | null; visibility: string; school_id: string | null; for_schools: boolean; status: string; created_by: string | null; created_at: string; team_max: number; previous_id: string | null; results_at: string | null; certs_at: string | null; banner_url: string; eligibility: string; team_min: number; lab_id: string; lab_goal: string; lab_unit: string; lab_tries: number };
@@ -116,6 +119,7 @@ export interface Tables {
 export interface FunctionArgs {
   accept_tutor_agreement: Record<string, never>;
   add_competition_judge: { p_comp: string; p_username: string };
+  add_competition_spend: { p_comp: string; p_kind: string; p_what: string; p_amount: number };
   add_job: { p_kind: string; p_payload: Json; p_idem: string };
   advance_competition: { p_comp: string; p_top: number };
   advance_competition_pick: { p_comp: string; p_units: string[] };
@@ -124,6 +128,7 @@ export interface FunctionArgs {
   announce_tutor_call: { p_id: string };
   answer_child_tutor_call: { p_id: string; p_ok: boolean };
   answer_child_tutor_request: { p_id: string; p_ok: boolean };
+  answer_competition_fund: { p_id: string; p_yes: boolean; p_pay_to?: string; p_answer?: string };
   answer_manual_payment: { p_payment: string; p_received: boolean };
   api_cleanup: Record<string, never>;
   approve_school_request: { p_request: string; p_slug: string; p_name?: string };
@@ -181,9 +186,12 @@ export interface FunctionArgs {
   competition_judge_queue: { p_comp: string };
   competition_judges_for: { p_comp: string };
   competition_list: Record<string, never>;
+  competition_money: { p_comp: string };
+  competition_money_desk: { p_comp: string };
   competition_my_questions: { p_comp: string };
   competition_past_winners: { p_limit?: number };
   competition_public: { p_comp: string };
+  competition_received: { p_root: string };
   competition_results_for: { p_comp: string };
   competition_root: { p_comp: string };
   competition_rounds: { p_comp: string };
@@ -195,6 +203,7 @@ export interface FunctionArgs {
   competition_visible: { p: string };
   competition_winners: { p_comp: string };
   competition_wins: { p_school?: string; p_community?: string };
+  competitions_to_fund: { p_limit?: number };
   complete_code_lab: { p_lab: string };
   confirm_competition_team: { p_team: string; p_coach?: string };
   course_fee_met: { p_course: string; p_user: string };
@@ -289,6 +298,7 @@ export interface FunctionArgs {
   my_class_ids: Record<string, never>;
   my_competition_awards: Record<string, never>;
   my_competition_clubs: Record<string, never>;
+  my_competition_funds: Record<string, never>;
   my_competition_team: { p_comp: string };
   my_course_fees: Record<string, never>;
   my_course_places: Record<string, never>;
@@ -333,6 +343,7 @@ export interface FunctionArgs {
   notification_group: { p_kind: string };
   notify: { p_user: string; p_kind: string; p_title: string; p_body?: string; p_link?: string };
   notify_t: { p_user: string; p_kind: string; p_template: string; p_params?: Json; p_link?: string };
+  offer_competition_fund: { p_comp: string; p_name: string; p_amount: number; p_for?: string; p_message?: string; p_url?: string; p_logo?: string; p_named?: boolean };
   open_competition_round: { p_comp: string };
   open_tutor_calls: Record<string, never>;
   organizes_competition: { p: string };
@@ -356,11 +367,13 @@ export interface FunctionArgs {
   rate_hit: { p_key: string; p_seconds: number; p_max: number };
   rating_details: { p_type: string; p_target: string };
   rating_summary: { p_type: string; p_ids?: string[] };
+  receive_competition_fund: { p_id: string; p_arrived?: boolean };
   record_payment_result: { p_tx_ref: string; p_paid: boolean; p_provider_ref?: string; p_amount_minor?: number; p_currency?: string };
   refund_payment: { p_payment: string; p_reason?: string };
   register_device: { p_platform: string; p_token: string };
   register_file: { p_kind: string; p_path: string; p_mime: string; p_size: number; p_seconds?: number; p_title?: string; p_lesson?: string; p_trim_start?: number; p_trim_end?: number };
   remove_competition_judge: { p_comp: string; p_user: string };
+  remove_competition_spend: { p_id: string };
   render_notification: { p_id: string };
   render_text: { p_text: string; p_params: Json };
   report_card: { p_user: string; p_term: string };
@@ -386,9 +399,11 @@ export interface FunctionArgs {
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
   section_school: { p_section: string };
   send_to_my_computer: { p_link: string };
+  sent_competition_fund: { p_id: string; p_way?: string; p_ref?: string };
   session_notice: { p_session: string };
   set_age_band: { p_user: string; p_band: string };
   set_community_member: { p_community: string; p_user: string; p_action: string };
+  set_competition_funding: { p_comp: string; p_open: boolean; p_goal: number; p_share?: number; p_note?: string };
   set_course_instant: { p_course: string; p_on: boolean };
   set_course_place: { p_course: string; p_user: string; p_status: string };
   set_course_price: { p_course: string; p_amount_minor: number; p_how_to_pay?: string };
@@ -428,6 +443,7 @@ export interface FunctionArgs {
   telegram_status: Record<string, never>;
   telegram_unlink_chat: { p_chat: number };
   tell_guardians: { p_student: string; p_kind: string; p_title: string; p_body: string };
+  tell_organizers: { p_comp: string; p_kind: string; p_title: string; p_body: string; p_link: string };
   tell_session_family: { p_request: string; p_kind: string; p_title: string; p_body: string };
   track_lab: { p_lab: string; p_subject: string; p_kind: string; p_seconds: number; p_interactions: number };
   tutor_card: { t: string };
@@ -452,6 +468,7 @@ export interface FunctionArgs {
   verify_certificate: { p_code: string };
   video_list_ok: { v: Json };
   waive_course_fee: { p_course: string; p_user: string };
+  withdraw_competition_fund: { p_id: string };
 }
 
 export type TableName = keyof Tables;

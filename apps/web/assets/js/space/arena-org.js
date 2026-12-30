@@ -10,27 +10,11 @@ const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#4338ca';
 const wrap = (key, fn) => { const f = () => { const base = C()[key]; if (!base || base._arena) return; const g = (el, u, rest) => fn(base, el, u, rest || []); g._arena = true; C()[key] = g; }; f(); setTimeout(f, 0); setTimeout(f, 400); };
 const canPublicHost = u => u.role === 'admin' || !!(STEM.state.mySchool && STEM.state.mySchool.admin);
 
-/* ---------- Start from a template ---------- */
-const startPage = async (el, u) => {
-  const sc = STEM.state.mySchool, pub = canPublicHost(u), tpl = STEM.COMPETE_TEMPLATES;
-  el.innerHTML = D.head('Start a competition', 'Pick a template. Supademy makes the rounds as drafts; you add the questions, prizes and judges.', '<a class="btn ghost sm" href="#my/challenges/organize/new">Start from a blank page</a>') + `
-    <form class="panel stackform cstart"><div class="pbody">
-      <fieldset class="choice tpls"><legend>What kind of competition?</legend>${tpl.map((x, i) => `<label class="opt"><input type="radio" name="template" value="${E(x.id)}" ${i === 0 ? 'checked' : ''}><span class="tplc">${ico(x.icon)}<b>${E(x.name)}</b><small>${E(x.text)}</small><em>${x.rounds.map(E).join(' → ')}</em></span></label>`).join('')}</fieldset>
-      <div class="grid2"><label>Title<input name="title" required minlength="3" maxlength="100" placeholder="e.g. Grade 10 science cup"></label>
-        <label>First round starts<input name="starts_at" type="datetime-local" value="${new Date(Math.ceil((Date.now() + 864e5) / 36e5) * 36e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}"></label>
-        <label>Who can take part<select name="visibility">${pub ? '<option value="public">Everyone with an account</option>' : ''}${sc ? `<option value="school" ${pub ? '' : 'selected'}>Only ${E(sc.name)}</option>` : ''}</select></label></div>
-      <div class="grid2 tsize" hidden><label>Smallest team<input name="team_min" type="number" min="1" max="10" value="3"></label><label>Largest team<input name="team_max" type="number" min="1" max="10" value="5"></label></div>
-      <div class="row"><button class="btn y">Make the draft</button></div><p class="formmsg" aria-live="polite"></p></div></form>`;
-  const f = el.querySelector('.cstart'), msg = f.querySelector('.formmsg'), sz = f.querySelector('.tsize');
-  const kind = () => (f.querySelector('input[name=template]:checked') || {}).value, sync = () => { sz.hidden = !['hackathon', 'cup'].includes(kind()); f.team_min.value = f.team_min.value || 3; };
-  f.querySelectorAll('input[name=template]').forEach(r => r.onchange = sync); sync();
-  f.onsubmit = async e => { e.preventDefault(); msg.textContent = 'Making it…'; const vis = f.visibility.value;
-    try { if (store().arenaReady) await store().arenaReady();
-      const id = await store().competitionFromTemplate({ template: kind(), title: f.title.value, visibility: vis, school_id: vis === 'school' || (sc && u.role !== 'admin') ? (sc && sc.id) : (sc && sc.id) || null, starts_at: new Date(f.starts_at.value).toISOString(),
-        team_min: ['hackathon', 'cup'].includes(kind()) ? f.team_min.value : null, team_max: ['hackathon', 'cup'].includes(kind()) ? f.team_max.value : null });
-      ui.toast('The draft is ready'); location.hash = 'my/challenges/organize/' + id; }
-    catch (er) { msg.textContent = /competition_from_template|schema cache|PGRST202/i.test(String(er.message)) ? 'This needs the latest database update (the Arena migration). Ask the site admin.' : ui.err(er); } };
-};
+/* ---------- Start from an idea or a template (playground.js, only when it opens) ---------- */
+const startPage = async (el, u) => { el.innerHTML = ui.loading; await STEM.loadScript('assets/js/space/playground.js'); STEM.playground(el, u, canPublicHost(u)); };
+// one row of steps on every page of a competition you run
+const tabs = (id, on, pub) => `<nav class="ctabs otabs" aria-label="This competition">${[['', 'Details'], ['/setup', 'Prizes, judges'], ...(pub ? [['/money', 'Money, sponsors']] : []), ['/entries', 'Run it']].map(([k, n]) => `<a class="btn ghost sm" href="#my/challenges/organize/${E(id)}${k}"${k === on ? ' aria-current="page" style="background:var(--ink);color:var(--bg)"' : ''}>${n}</a>`).join('')}</nav>`;
+const addTabs = async (el, id, on) => { const c = await safe(() => store().getCompetition(id), null), h = el.querySelector('.phead'); if (c && c.organizer && h && !el.querySelector('.otabs')) h.insertAdjacentHTML('afterend', tabs(id, on, c.visibility === 'public')); };
 
 /* ---------- Prizes, sponsors, rubric, judges ---------- */
 // a small editor for rows of fields: cols = [[name, label, type, attrs]]
@@ -48,7 +32,7 @@ const setupPage = async (el, id) => {
   const rounds = await safe(() => s.competitionRounds(id), []), root = (rounds[0] || { id }).id;
   const [prizes, sponsors, crit, judges] = await Promise.all([safe(() => s.listPrizes(root), []), safe(() => s.listSponsors(root), []), c.kind === 'project' ? safe(() => s.listCriteria(id), []) : [], safe(() => s.listJudges(id), [])]);
   const proj = c.kind === 'project';
-  el.innerHTML = D.head('Prizes and judges: ' + E(c.title), 'What entrants see before they enter, and who marks the projects.', `<a class="btn ghost sm" href="#my/challenges/organize/${E(id)}">Edit</a><a class="btn ghost sm" href="#competition/${E(id)}">Public page</a><a class="btn ghost sm" href="#my/challenges/organize/${E(id)}/entries">Entries</a>`) + `
+  el.innerHTML = D.head('Prizes and judges: ' + E(c.title), 'What entrants see before they enter, and who marks the projects.', `<a class="btn ghost sm" href="#competition/${E(id)}">Public page</a>`) + `
     <div class="dgrid2">${D.panel('Prizes', '<p class="note">Listed on the public page before anyone enters. A prize for a student under 18 goes through the school or a linked parent.</p><div class="ped"></div><div class="row"><button type="button" class="btn y sm psave">Save prizes</button></div><p class="formmsg pmsg" aria-live="polite"></p>')}
     ${D.panel('Sponsors', '<p class="note">Names, and links or logos that start with https://.</p><div class="sed"></div><div class="row"><button type="button" class="btn y sm ssave">Save sponsors</button></div><p class="formmsg smsg" aria-live="polite"></p>')}
     ${proj ? D.panel('Rubric', '<p class="note">Judges give marks for each part. The score is the share of the points, from 0 to 100, averaged across judges.</p><div class="red"></div><div class="row"><button type="button" class="btn y sm rsave">Save rubric</button><button type="button" class="btn ghost sm rdef">Use the standard rubric</button></div><p class="formmsg rmsg" aria-live="polite"></p>', '', 'span2') : ''}
@@ -92,6 +76,8 @@ const judgeHome = async el => {
 };
 C().judge = async (el, u, rest = []) => rest[0] ? judgePage(el, rest[0]) : judgeHome(el);
 
+C().sponsor = async el => (await STEM.fundKit()).page(el);
+
 /* ---------- Teams to confirm ---------- */
 const confirmPage = async el => {
   const s = store(); el.innerHTML = D.head('Teams to confirm', 'A team that competes for your school or club starts after a teacher or club leader confirms it.') + `<div class="ebox">${ui.loading}</div>`;
@@ -118,9 +104,11 @@ wrap('entries', async (base, el, u, rest) => {
 /* ---------- Organize: start page, setup, judging ---------- */
 wrap('organize', async (base, el, u, rest) => {
   if (rest[0] === 'start') return startPage(el, u);
-  if (rest[0] && rest[1] === 'setup') return setupPage(el, rest[0]);
+  if (rest[0] && rest[1] === 'money') { await (await STEM.fundKit()).desk(el, rest[0], tabs(rest[0], '/money', true)); return; }
+  if (rest[0] && rest[1] === 'setup') { await setupPage(el, rest[0]); return addTabs(el, rest[0], '/setup'); }
   if (rest[0] && rest[1] === 'judge') return judgePage(el, rest[0]);
   await base(el, u, rest);
+  if (rest[0] && !['judging', 'results', 'new'].includes(rest[0])) return addTabs(el, rest[0], rest[1] === 'entries' ? '/entries' : '');
   if (rest[0] === 'judging') { const mine = (await safe(() => store().myJudging ? store().myJudging() : [], [])).filter(x => !x.results_at); const box = el.querySelector('.obox');
     if (mine.length && box) box.insertAdjacentHTML('afterend', D.panel('Competitions I judge', D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: '#4338ca', title: c.title, sub: 'Entries without names, marked with the rubric', side: D.chip('Judge', 'amber') }))))); }
 });

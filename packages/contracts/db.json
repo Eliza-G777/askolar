@@ -660,6 +660,66 @@
     "started_at"
    ]
   },
+  "competition_funding": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "is_open": "boolean",
+    "goal": "numeric(12,2)",
+    "share": "integer",
+    "note": "text",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "competition_id",
+    "is_open",
+    "goal",
+    "share",
+    "note",
+    "updated_at"
+   ]
+  },
+  "competition_funds": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "funder_id": "uuid",
+    "name": "text",
+    "url": "text",
+    "logo_url": "text",
+    "amount": "numeric(12,2)",
+    "for_what": "text",
+    "message": "text",
+    "named": "boolean",
+    "status": "text",
+    "pay_to": "text",
+    "answer": "text",
+    "pay_way": "text",
+    "pay_ref": "text",
+    "created_at": "timestamp with time zone",
+    "answered_at": "timestamp with time zone",
+    "sent_at": "timestamp with time zone",
+    "received_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "name",
+    "url",
+    "logo_url",
+    "amount",
+    "for_what",
+    "message",
+    "named",
+    "status",
+    "pay_to",
+    "answer",
+    "pay_way",
+    "pay_ref",
+    "created_at"
+   ]
+  },
   "competition_judges": {
    "kind": "table",
    "columns": {
@@ -749,6 +809,26 @@
     "prompt",
     "options",
     "points"
+   ]
+  },
+  "competition_spends": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "kind": "text",
+    "what": "text",
+    "amount": "numeric(12,2)",
+    "added_by": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "kind",
+    "what",
+    "amount",
+    "created_at"
    ]
   },
   "competition_sponsors": {
@@ -2507,6 +2587,25 @@
     "definer": true
    }
   ],
+  "add_competition_spend": [
+   {
+    "args": [
+     "p_comp",
+     "p_kind",
+     "p_what",
+     "p_amount"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "numeric"
+    ],
+    "required": 4,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "add_job": [
    {
     "args": [
@@ -2621,6 +2720,25 @@
     "types": [
      "uuid",
      "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "answer_competition_fund": [
+   {
+    "args": [
+     "p_id",
+     "p_yes",
+     "p_pay_to",
+     "p_answer"
+    ],
+    "types": [
+     "uuid",
+     "boolean",
+     "text",
+     "text"
     ],
     "required": 2,
     "returns": "void",
@@ -3432,6 +3550,32 @@
     "definer": true
    }
   ],
+  "competition_money": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competition_money_desk": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "competition_my_questions": [
    {
     "args": [
@@ -3468,6 +3612,19 @@
     ],
     "required": 1,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competition_received": [
+   {
+    "args": [
+     "p_root"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "numeric",
     "definer": true
    }
   ],
@@ -3610,6 +3767,19 @@
     "types": [
      "uuid",
      "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "competitions_to_fund": [
+   {
+    "args": [
+     "p_limit"
+    ],
+    "types": [
+     "integer"
     ],
     "required": 0,
     "returns": "jsonb",
@@ -4862,6 +5032,15 @@
     "definer": true
    }
   ],
+  "my_competition_funds": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_competition_team": [
    {
     "args": [
@@ -5310,6 +5489,33 @@
     "definer": true
    }
   ],
+  "offer_competition_fund": [
+   {
+    "args": [
+     "p_comp",
+     "p_name",
+     "p_amount",
+     "p_for",
+     "p_message",
+     "p_url",
+     "p_logo",
+     "p_named"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "numeric",
+     "text",
+     "text",
+     "text",
+     "text",
+     "boolean"
+    ],
+    "required": 3,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "open_competition_round": [
    {
     "args": [
@@ -5619,6 +5825,21 @@
     "definer": true
    }
   ],
+  "receive_competition_fund": [
+   {
+    "args": [
+     "p_id",
+     "p_arrived"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "record_payment_result": [
    {
     "args": [
@@ -5710,6 +5931,19 @@
      "uuid"
     ],
     "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "remove_competition_spend": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
     "returns": "void",
     "definer": true
    }
@@ -6115,6 +6349,23 @@
     "definer": true
    }
   ],
+  "sent_competition_fund": [
+   {
+    "args": [
+     "p_id",
+     "p_way",
+     "p_ref"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "session_notice": [
    {
     "args": [
@@ -6153,6 +6404,27 @@
     "types": [
      "uuid",
      "uuid",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_competition_funding": [
+   {
+    "args": [
+     "p_comp",
+     "p_open",
+     "p_goal",
+     "p_share",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "boolean",
+     "numeric",
+     "integer",
      "text"
     ],
     "required": 3,
@@ -6715,6 +6987,27 @@
     "definer": true
    }
   ],
+  "tell_organizers": [
+   {
+    "args": [
+     "p_comp",
+     "p_kind",
+     "p_title",
+     "p_body",
+     "p_link"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 5,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "tell_session_family": [
    {
     "args": [
@@ -7035,6 +7328,19 @@
      "uuid"
     ],
     "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "withdraw_competition_fund": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
     "returns": "void",
     "definer": true
    }

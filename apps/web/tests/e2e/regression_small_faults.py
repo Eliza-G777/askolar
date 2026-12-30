@@ -24,7 +24,7 @@ async def main():
             await cx.add_init_script(f"try {{ localStorage.setItem('dscTheme', '{theme}') }} catch (e) {{}}")
             g = await cx.new_page(); g.set_default_timeout(15000); g.on('pageerror', lambda e: errs.append(str(e)))
             await g.goto(B); await g.wait_for_function('window.STEM && STEM.store && STEM.state && STEM.state.labs && !!STEM.renderNav'); return g
-        async def sign(g, who): await g.evaluate("n => { location.hash = 'help'; return STEM.store.signIn(n, 'demo1234') }", who); await g.wait_for_function('n => STEM.state.user && STEM.state.user.username === n', arg=who)
+        async def sign(g, who): await g.wait_for_function("n => (localStorage.dscDemoDB_v8 || '').includes(n)", arg=who); await g.evaluate("n => { location.hash = 'help'; return STEM.store.signIn(n, 'demo1234') }", who); await g.wait_for_function('n => STEM.state.user && STEM.state.user.username === n', arg=who)
         async def go(g, h, sel): await g.evaluate('h => { location.hash = h }', h); await g.wait_for_selector(sel)
 
         g = await page(); await sign(g, 'demo.bekele'); await go(g, 'edit-new', '#dyn .oo')

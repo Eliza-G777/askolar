@@ -83,6 +83,9 @@ const shareImage = async c => { const url = STEM.competitionUrl(c.id), blob = aw
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'supademy-competition.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ui.toast('Picture saved'); };
 
 /* ---------- The public page ---------- */
+// sponsors and funders (fund.js), only when a page needs them
+STEM.fundKit = async () => { await STEM.loadScript('assets/js/space/fund.js'); return STEM.fund; };
+STEM.pages.unshift({ name: 'sponsor', match: r => r === 'sponsor' ? {} : null, title: () => 'Sponsor a competition', render: async el => (await STEM.fundKit()).publicPage(el) });
 const orig = STEM.pages.find(p => p.name === 'competition');
 const lines = (c, team) => {
   const who = c.eligibility ? E(c.eligibility) : 'Everyone with a Supademy account';
@@ -146,6 +149,7 @@ STEM.pages.unshift({ name: 'competition', match: r => { const m = /^competition\
       ${c.results_at ? `<div class="card cfinal">${ico('award')}<div><b>The results are out</b><p>${last ? (c.certs_at ? 'Certificates are with everyone who took part.' : 'These results are final.') : 'The best go on to the next round.'}${c.certs_at && entry ? ' <a href="#certificates">My certificates</a>' : ''}</p></div></div>` : ''}
       ${(c.winners || []).length ? `<section class="card"><h2 class="ah">Winners</h2>${winnersHTML(c.winners)}</section>` : ''}
       <section class="card"><h2 class="ah">${ico('award')} Prizes</h2>${prizesHTML(c)}${sponsorsHTML(c) ? `<h3 class="ah2">With thanks to</h3>${sponsorsHTML(c)}` : ''}${money}</section>
+      <div class="cfslot"></div>
       <section class="card cact" id="entry" tabindex="-1"><h2 class="ah">${entry ? 'Your entry' : 'Enter'}</h2>${action()}${team ? teamCard(team, c, entry, ph) : ''}${entry && entry.status === 'joined' && !entry._started && !(entry.answers || {})._started && ph !== 'past' ? '<p><button type="button" class="linkbtn cleave">Leave the competition</button></p>' : ''}</section>
       <section class="card"><h2 class="ah">Who can enter, and how</h2>${lines(c, team)}</section>
       ${c.rules ? `<section class="card"><h2 class="ah">Rules</h2>${rulesHTML(c.rules)}<ul class="plain arules"><li>One entry per person.</li><li>Quiz questions come in a different order for each entrant.</li><li>Nobody judges their own school or club.</li></ul></section>` : ''}
@@ -155,6 +159,7 @@ STEM.pages.unshift({ name: 'competition', match: r => { const m = /^competition\
       <section class="card ashareb"><h2 class="ah">Share it</h2><div class="row"><button type="button" class="btn ghost sm ashare">${ico('link')} Share the link</button><button type="button" class="btn ghost sm apic">${ico('image')} Share picture</button><a class="btn ghost sm" href="#poster/competition/${E(id)}">${ico('file')} Poster with QR code</a></div></section>
       <p class="note"><a href="#competitions">All competitions and past winners</a></p></aside></div></div>`;
   wireBoards(el); tickCounts(el, () => STEM.route({ keepScroll: true }));
+  STEM.fundKit().then(k => k.box(el.querySelector('.cfslot'), { ...c, id, organizer })).catch(() => {});
   // live board: ask the database again while the page is open
   if (ph !== 'past') { const h = setInterval(async () => { const box = el.querySelector('.aboards'); if (!box || document.hidden || !STEM.lowData.due('boards')) return; const b = await safe(() => store0.competitionBoards(id), null); if (!b) return;
     const tab = (el.querySelector('button[data-b][aria-selected=true]') || {}).dataset; box.innerHTML = boardsHTML(b, teams); wireBoards(el); if (tab && tab.b) { const x = el.querySelector(`button[data-b="${tab.b}"]`); if (x) x.click(); } }, 30000); STEM.onLeave.push(() => clearInterval(h)); }

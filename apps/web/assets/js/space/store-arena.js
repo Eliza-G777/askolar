@@ -67,7 +67,20 @@ const live = s => {
     awardsFor: id => soft(() => rpc('competition_awards_for', { p_comp: id }), []),
     markAward: (id, handed = true) => rpc('mark_competition_award', { p_award: id, p_handed: !!handed }),
     myAwards: () => soft(() => rpc('my_competition_awards'), []),
-    resultsFor: id => soft(() => rpc('competition_results_for', { p_comp: id }), [])
+    resultsFor: id => soft(() => rpc('competition_results_for', { p_comp: id }), []),
+    // sponsors and funders (20270203120000): an older database answers null, and the pages leave these parts out
+    competitionMoney: id => soft(() => rpc('competition_money', { p_comp: id }), null),
+    competitionMoneyDesk: id => soft(() => rpc('competition_money_desk', { p_comp: id }), null),
+    setCompetitionFunding: (id, o) => rpc('set_competition_funding', { p_comp: id, p_open: o.open !== false, p_goal: +o.goal || 0, p_share: +o.share || 0, p_note: o.note || '' }),
+    offerCompetitionFund: (id, o) => rpc('offer_competition_fund', { p_comp: id, p_name: o.name || '', p_amount: +o.amount || 0, p_for: o.for_what || 'any', p_message: o.message || '', p_url: o.url || '', p_logo: o.logo_url || '', p_named: o.named !== false }),
+    withdrawCompetitionFund: id => rpc('withdraw_competition_fund', { p_id: id }),
+    sentCompetitionFund: (id, way = '', ref = '') => rpc('sent_competition_fund', { p_id: id, p_way: way, p_ref: ref }),
+    answerCompetitionFund: (id, yes, payTo = '', answer = '') => rpc('answer_competition_fund', { p_id: id, p_yes: !!yes, p_pay_to: payTo, p_answer: answer }),
+    receiveCompetitionFund: (id, arrived = true) => rpc('receive_competition_fund', { p_id: id, p_arrived: !!arrived }),
+    addCompetitionSpend: (id, o) => rpc('add_competition_spend', { p_comp: id, p_kind: o.kind, p_what: o.what, p_amount: +o.amount || 0 }),
+    removeCompetitionSpend: id => rpc('remove_competition_spend', { p_id: id }),
+    myCompetitionFunds: () => soft(() => rpc('my_competition_funds'), null),
+    competitionsToFund: (limit = 30) => soft(() => rpc('competitions_to_fund', { p_limit: limit }), [])
   };
 };
 
@@ -77,7 +90,7 @@ const demo = s => {
   const X = s._arena; if (!X) return {};
   const { S, T, C, E_, myE, units, team, organizes, visible, school, short, begun, myRows, tell, log, chain, newCode, orgOnly, canCompete, run, isPA, mayHost } = X;
   const { db, uid, nowISO, schoolOf, staffIn } = S, me = () => S.me();
-  const KEYS = ['competition_prizes', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks', 'competition_attempts', 'competition_awards', 'competition_lab_keys', 'communities', 'community_members', 'guardianships', 'badges', 'certificates'];
+  const KEYS = ['competition_prizes', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks', 'competition_attempts', 'competition_awards', 'competition_lab_keys', 'competition_spends', 'communities', 'community_members', 'guardianships', 'badges', 'certificates'];
   const ext = () => { const d = db(); KEYS.forEach(k => { d[k] = d[k] || []; }); T(); return d; };
   const user = id => db().users.find(x => x.id === id) || {};
   const minor = u => u.age_band ? u.age_band !== 'adult' : ['student', 'pending'].includes(u.role);
@@ -122,6 +135,16 @@ const demo = s => {
   const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const recompute = e => { const c = C(e.competition_id), crit = ext().competition_criteria.filter(k => k.competition_id === c.id), mx = crit.reduce((t, k) => t + k.points, 0), by = {};
     ext().competition_marks.filter(m => m.entry_id === e.id).forEach(m => { by[m.judge_id] = (by[m.judge_id] || 0) + m.points; }); const l = Object.values(by); return l.length ? Math.round(10 * l.reduce((t, x) => t + 100 * x / mx, 0) / l.length) / 10 : null; };
+
+  // sponsors and funders
+  const funds = () => { const d = ext(); return (d.competition_funds = d.competition_funds || []); }, spends = r => { const d = ext(); return (d.competition_spends = d.competition_spends || []).filter(x => x.competition_id === r); };
+  const funding = id => (ext().competition_funding || []).find(g => g.competition_id === root(id).id), inOf = r => funds().filter(f => f.competition_id === r && f.status === 'received').reduce((a, f) => a + f.amount, 0);
+  const mineRoot = id => { const r = C(id) && root(id); if (!r || !organizes(r)) throw new Error('Only the organizers can do this'); return r; };
+  const myFund = id => { const f = me() && funds().find(x => x.id === id && x.funder_id === me().id); if (!f) throw new Error('This offer was not found'); return f; };
+  const orgFund = id => { const f = funds().find(x => x.id === id); if (!f || !organizes(C(f.competition_id))) throw new Error('Only the organizers can do this'); if (f.funder_id === me().id) throw new Error('You cannot answer your own offer'); return f; };
+  const tellOrg = (r, title, body) => { const to = new Set([r.created_by, ...(db().memberships || []).filter(m => r.school_id && m.school_id === r.school_id && m.role === 'school_admin').map(m => m.user_id)]); to.delete((me() || {}).id); to.forEach(u => u && tell(u, 'competition.fund', title, body, '#my/challenges/organize/' + r.id + '/money')); };
+  const moneyOf = id => { const c = C(id); if (!c || !visible(c)) return null; const r = root(id), g = funding(id); if (!g) return null; const by = k => spends(r.id).filter(x => x.kind === k).reduce((a, x) => a + x.amount, 0), F = funds().filter(f => f.competition_id === r.id);
+    return { id: r.id, open: g.is_open && r.status === 'published' && r.visibility === 'public', goal: g.goal, share: g.share, note: g.note, received: inOf(r.id), promised: F.filter(f => ['accepted', 'sent'].includes(f.status)).reduce((a, f) => a + f.amount, 0), sponsors: F.filter(f => f.status === 'received').length, used: { prize: by('prize'), cost: by('cost'), organizer: by('organizer') } }; };
 
   const api = {
     arenaReady: () => { STEM.arenaReady = true; return Promise.resolve(true); },
@@ -272,6 +295,38 @@ const demo = s => {
       if (t === 'hackathon' || t === 'cup') { r3 = mk(nm('Final'), 'project', t === 'cup' ? 11 : 0, t === 'cup' ? 19 : 14, { summary: 'Build something, share a link, and the judges mark it with the rubric.' }, t === 'cup' ? r2 : null);
         STEM.RUBRIC_DEFAULT.forEach(([name, details, points], i) => ext().competition_criteria.push({ id: uid(), competition_id: r3.id, position: i + 1, name, details, points })); }
       log('competition.template', made[0], { template: t }); return made[0].id; }),
+
+    /* ----- sponsors and funders: the same rules as 20270203120000_supademy_competition_money.sql ----- */
+    competitionMoney: id => run(() => moneyOf(id)),
+    competitionMoneyDesk: id => run(() => { const r = mineRoot(id), F = funds(); return { money: moneyOf(r.id), funds: F.filter(f => f.competition_id === r.id && f.status !== 'withdrawn').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+      .map(f => ({ ...f, by: user(f.funder_id).full_name || '', way: f.pay_way, ref: f.pay_ref, mine: f.funder_id === me().id })), spends: spends(r.id).map(x => ({ ...x })) }; }),
+    setCompetitionFunding: (id, o) => run(() => { if (!me()) throw new Error('Please log in'); const r = mineRoot(id), d = ext(), goal = +o.goal, share = +o.share || 0, was = (d.competition_funding = d.competition_funding || []).find(g => g.competition_id === r.id);
+      if (r.visibility !== 'public') throw new Error('Only a public competition can look for sponsors'); if (!(goal >= 100 && goal <= 1e7)) throw new Error('Write how much is needed, from 100 birr'); if (share < 0 || share > 30) throw new Error('The organizers can keep at most 30 in 100');
+      if (was && share > was.share && funds().some(f => f.competition_id === r.id && ['accepted', 'sent', 'received'].includes(f.status))) throw new Error('Sponsors have already agreed, so the organizers\' part cannot go up');
+      const g = { competition_id: r.id, is_open: o.open !== false, goal, share, note: String(o.note || '').trim().slice(0, 400) }; if (was) Object.assign(was, g); else d.competition_funding.push(g); log('competition.funding', r, { goal, share }); }),
+    offerCompetitionFund: (id, o) => run(() => { const u = me(); if (!u) throw new Error('Please log in'); const r = root(id), nm = String(o.name || '').trim().replace(/\s+/g, ' ').slice(0, 80), g = funding(id);
+      if (['student', 'pending'].includes(u.role) || minor(u)) throw new Error('Only an adult with their own account can sponsor a competition'); if (!r || r.status !== 'published' || r.visibility !== 'public') throw new Error('This competition is not open'); if (!g || !g.is_open) throw new Error('This competition is not looking for sponsors now');
+      if (r.created_by === u.id || (r.school_id && X.SA(r.school_id) && schoolOf(u) === r.school_id && !isPA())) throw new Error('You run this competition, so you cannot sponsor it here'); if (nm.length < 2) throw new Error('Write the name of the sponsor'); if (!(+o.amount >= 50 && +o.amount <= 1e7)) throw new Error('Write an amount from 50 birr');
+      if (funds().some(f => f.competition_id === r.id && f.funder_id === u.id && f.status === 'offered')) throw new Error('Your offer is waiting for the organizers\' answer');
+      const f = { id: uid(), competition_id: r.id, funder_id: u.id, name: nm, url: String(o.url || '').trim(), logo_url: String(o.logo_url || '').trim(), amount: +o.amount, for_what: o.for_what || 'any', message: String(o.message || '').trim().slice(0, 500), named: o.named !== false, status: 'offered', pay_to: '', answer: '', pay_way: '', pay_ref: '', created_at: nowISO() };
+      funds().push(f); tellOrg(r, 'A sponsor offers money for your competition', r.title); return f.id; }),
+    withdrawCompetitionFund: id => run(() => { const f = myFund(id); if (!['offered', 'accepted'].includes(f.status)) throw new Error('This offer can no longer be taken back'); Object.assign(f, { status: 'withdrawn', pay_to: '' }); tellOrg(C(f.competition_id), 'A sponsor took an offer back', f.name); }),
+    sentCompetitionFund: (id, way = '', ref = '') => run(() => { const f = myFund(id), n = String(ref || '').replace(/\s/g, '').toUpperCase(); if (f.status !== 'accepted') throw new Error('The organizers have to say yes first'); if (n && !/^[A-Z0-9/-]{4,40}$/.test(n)) throw new Error('Check the payment number. It has only letters and digits.');
+      Object.assign(f, { status: 'sent', pay_way: way || '', pay_ref: n, sent_at: nowISO() }); tellOrg(C(f.competition_id), 'A sponsor says the money is sent', f.name); }),
+    answerCompetitionFund: (id, yes, payTo = '', answer = '') => run(() => { const f = orgFund(id); if (f.status !== 'offered') throw new Error('This offer already has an answer'); if (yes && String(payTo || '').trim().length < 5) throw new Error('Write where the sponsor should send the money');
+      Object.assign(f, { status: yes ? 'accepted' : 'declined', pay_to: yes ? String(payTo).trim().slice(0, 300) : '', answer: String(answer || '').trim().slice(0, 300), answered_at: nowISO() }); if (f.funder_id) tell(f.funder_id, 'competition.fund', yes ? 'The organizers said yes to your offer' : 'The organizers said no to your offer', C(f.competition_id).title, '#my/challenges/sponsor'); }),
+    receiveCompetitionFund: (id, arrived = true) => run(() => { const f = orgFund(id), l = ext().competition_sponsors, r = C(f.competition_id); if (f.status !== 'sent' && !(f.status === 'accepted' && arrived)) throw new Error('The sponsor has not sent this money yet');
+      if (arrived) { Object.assign(f, { status: 'received', received_at: nowISO(), pay_to: '' }); if (f.named && !l.some(s => s.competition_id === r.id && s.name.toLowerCase() === f.name.toLowerCase())) l.push({ id: uid(), competition_id: r.id, position: Math.max(0, ...l.filter(s => s.competition_id === r.id).map(s => +s.position || 0)) + 1, name: f.name, url: f.url, logo_url: f.logo_url }); }
+      else Object.assign(f, { status: 'accepted', pay_ref: '', sent_at: null }); if (f.funder_id) tell(f.funder_id, 'competition.fund', arrived ? 'Your money arrived. Thank you!' : 'The organizers did not find your payment', r.title, '#my/challenges/sponsor'); }),
+    addCompetitionSpend: (id, o) => run(() => { const r = mineRoot(id), n = +o.amount, inn = inOf(r.id), l = spends(r.id), sum = x => x.reduce((a, b) => a + b.amount, 0), g = funding(id) || { share: 0 };
+      if (!['prize', 'cost', 'organizer'].includes(o.kind)) throw new Error('Choose what the money was used for'); if (String(o.what || '').trim().length < 2) throw new Error('Write what the money was used for'); if (!(n >= 1)) throw new Error('Write the amount in birr');
+      if (sum(l) + n > inn) throw new Error('That is more than the money that arrived'); if (o.kind === 'organizer' && sum(l.filter(x => x.kind === 'organizer')) + n > inn * g.share / 100) throw new Error('That is more than the part the organizers said they keep');
+      const s1 = { id: uid(), competition_id: r.id, kind: o.kind, what: String(o.what).trim().slice(0, 120), amount: n, created_at: nowISO() }; ext().competition_spends.push(s1); return s1.id; }),
+    removeCompetitionSpend: id => run(() => { const d = ext(), x = (d.competition_spends || []).find(y => y.id === id); if (!x || !organizes(C(x.competition_id))) throw new Error('Only the organizers can do this'); d.competition_spends = d.competition_spends.filter(y => y !== x); }),
+    myCompetitionFunds: () => run(() => me() ? funds().filter(f => f.funder_id === me().id).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map(f => { const c = C(f.competition_id) || {}, got = f.status === 'received', en = E_(f.competition_id);
+      return { ...f, title: c.title, host: (school(c.school_id) || {}).name || 'Supademy', way: f.pay_way, ref: f.pay_ref, results_at: c.results_at || null, entrants: en.length, schools: new Set(en.map(e => e.school_id).filter(Boolean)).size, money: got ? moneyOf(c.id) : null, spends: got ? spends(c.id).map(x => ({ ...x })) : [] }; }) : []),
+    competitionsToFund: (limit = 30) => run(() => (ext().competition_funding || []).filter(g => g.is_open).map(g => ({ g, c: C(g.competition_id) })).filter(({ c }) => c && c.status === 'published' && c.visibility === 'public' && !c.results_at)
+      .sort((a, b) => String(a.c.ends_at).localeCompare(String(b.c.ends_at))).slice(0, limit).map(({ g, c }) => ({ id: c.id, title: c.title, subject: c.subject, summary: c.summary, color: c.color, starts_at: c.starts_at, ends_at: c.ends_at, host: (school(c.school_id) || {}).name || 'Supademy', host_slug: (school(c.school_id) || {}).slug || '', goal: g.goal, share: g.share, note: g.note, received: inOf(c.id), entrants: E_(c.id).length }))),
   };
 
   /* ----- the sample cup: three schools, people without a school ----- */
@@ -307,10 +362,15 @@ const demo = s => {
     people.slice(0, 7).forEach((p, i) => d.competition_entries.push({ id: uid(), competition_id: old, user_id: p.u.id, school_id: p.sid, community_id: null, team_id: null, answers: {}, link: '', note: '', score: [19, 17, 17, 15, 12, 10, 8][i], max_score: 20, status: 'submitted', feedback: '', _started: true, started_at: at(-115), submitted_at: at(-114) }));
     d.competition_prizes.push({ id: uid(), competition_id: old, place: 1, title: 'Gold medal', details: '' });
     S.save(); };
+  // the sample cup looks for sponsors: one has given already
+  const seedMoney = () => { const d = ext(); if (d.money_seeded || !d.competitions.some(c => c.id === 'cup-2026-r1')) return; d.money_seeded = true; const id = 'cup-2026-r1';
+    (d.competition_funding = d.competition_funding || []).push({ competition_id: id, is_open: true, goal: 60000, share: 10, note: 'Prizes for the first three schools, travel for the finalists from outside the city, and lab materials for the final.' });
+    funds().push({ id: 'fund-abay', competition_id: id, funder_id: null, name: 'Abay Books (sample)', url: '', logo_url: '', amount: 18000, for_what: 'prizes', message: 'Good luck to every school.', named: true, status: 'received', pay_to: '', answer: '', pay_way: 'cbe', pay_ref: 'FT26362ABCD', created_at: nowISO(), received_at: nowISO() });
+    d.competition_spends.push({ id: 'spend-1', competition_id: id, kind: 'prize', what: 'Three trophies and medals', amount: 7500, created_at: nowISO() }, { id: 'spend-2', competition_id: id, kind: 'cost', what: 'Printing the posters', amount: 1200, created_at: nowISO() }); S.save(); };
   // the sample cup is put in place once the demo schools are there
-  const init = s.init; s.init = async function () { const r = await init.apply(this, arguments); try { seedCup(); } catch (e) { console.warn('The sample cup could not be loaded', e); } return r; };
-  const reset = s.resetDemo; if (reset) s.resetDemo = function () { const r = reset.apply(this, arguments); setTimeout(() => { try { seedCup(); } catch (e) {} }, 400); return r; };
-  const reload = s.reloadSamples; if (reload) s.reloadSamples = async function () { const r = await reload.apply(this, arguments); try { db().arena_seeded = false; seedCup(); } catch (e) {} return r; };
+  const init = s.init; s.init = async function () { const r = await init.apply(this, arguments); try { seedCup(); seedMoney(); } catch (e) { console.warn('The sample cup could not be loaded', e); } return r; };
+  const reset = s.resetDemo; if (reset) s.resetDemo = function () { const r = reset.apply(this, arguments); setTimeout(() => { try { seedCup(); seedMoney(); } catch (e) {} }, 400); return r; };
+  const reload = s.reloadSamples; if (reload) s.reloadSamples = async function () { const r = await reload.apply(this, arguments); try { db().arena_seeded = false; seedCup(); seedMoney(); } catch (e) {} return r; };
   return api;
 };
 /* @end-demo-only */

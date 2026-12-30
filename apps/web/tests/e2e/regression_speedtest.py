@@ -17,11 +17,11 @@ async def main():
         b = await p.chromium.launch(); ctx = await b.new_context(); pg = await ctx.new_page(); errors = []; seen = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         async def outside(route):
-            seen.append((route.request.url, route.request.headers.get('x-askolar-speedtest')))
+            seen.append((route.request.url, route.request.headers.get('x-supademy-speedtest')))
             await route.fulfill(status=200, body='')                       # an outside server answers at once
         await pg.route('https://dynamodb.*.amazonaws.com/**', outside)
         async def own(route):
-            seen.append((route.request.url, route.request.headers.get('x-askolar-speedtest'))); await route.continue_()
+            seen.append((route.request.url, route.request.headers.get('x-supademy-speedtest'))); await route.continue_()
         await pg.route('**/manifest.webmanifest*', own); await pg.route('**/assets/**', own); await pg.route('**/b/**', own)
         r = await pg.goto(B + 'speedtest.html')
         ok(r.status == 200, 'speedtest.html is served')

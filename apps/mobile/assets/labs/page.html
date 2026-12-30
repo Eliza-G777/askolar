@@ -2907,7 +2907,7 @@ footer.site{background:var(--foot)}
 :root :is(.btn.y,.btn.on,.hbtn,.installbtn){background:var(--brand)!important;color:var(--panel)!important;border-color:transparent!important;box-shadow:none}
 :root :is(.btn.y,.hbtn):hover{filter:none;background:var(--brand-ink)!important}
 :root :is(.btn.y~.btn,.btn:has(~.btn.y)):not(.y,.on,.ghost,.danger){background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand-ink)}
-:root .btn.ghost{background:var(--panel)}
+:root .btn.ghost:not(:where(.lhhero,.lhstaff,.chero,.cdhero,.sctas,.ahero,.lhero,.lcta,.hero) *){background:var(--panel)}
 .btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
 /* the admin's look picker */
 .skinpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
@@ -3288,7 +3288,7 @@ const pack = l => !PACKS[l] ? Promise.resolve(true) : new Promise(done => {
 });
 // then the everyday words of the pages (site-words.js, in the built site one file for each language), which only fill what the list does not have
 const load = l => { words(l); return l === 'en' || loaded[l] ? null : fetching[l] || (fetching[l] = pack(l).then(ok => ok && STEM.loadScript(`assets/js/lang/site-words${PACKS[l] ? '.' + l : ''}.js`)
-  .then(() => { if (STEM.siteWords) STEM.siteWords(l); loaded[l] = true; return true; }, () => true)).then(ok => { delete fetching[l]; return ok; })); };
+  .then(() => { if (STEM.siteWords) STEM.siteWords(l); return STEM.loadScript('assets/js/lang/page-words.js').catch(() => {}); }).then(() => { loaded[l] = true; return true; }, () => true)).then(ok => { delete fetching[l]; return ok; })); };
 const show = () => {
   if (lang !== 'en') { obs.disconnect(); walk(document.body); obs.observe(document.body, { childList: true, subtree: true }); }
   paintButtons();

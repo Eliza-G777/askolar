@@ -49,7 +49,8 @@ STEM.pages.push({ name: 'competitions', match: r => r === 'competitions' ? {} : 
     <div class="cstats"></div></div></section>
     <div class="band"><div class="wrap"><div class="clist"></div>
     <div class="chow"><div>${ico('user')}<b>1. Join</b><p>Log in and press Join. Students of a school can compete for it.</p></div><div>${ico('edit')}<b>2. Take part</b><p>Answer the quiz before the time runs out, or hand in your project.</p></div><div>${ico('trophy')}<b>3. Rise</b><p>Climb the board for yourself and for your school.</p></div></div>
-    <div class="chost">${ico('school')}<div><b>Run a competition for your school, or for every school</b><p>School admins and the Supademy team can host public competitions; teachers can host one for their own school.</p></div>${u && (u.role === 'admin' || (STEM.state.mySchool && ['teacher'].includes(u.role))) ? '<a class="btn sm" href="#my/challenges/organize">Organize</a>' : '<a class="btn ghost sm" href="#signup-school">Bring your school</a>'}</div></div></div>`;
+    <div class="chost">${ico('school')}<div><b>Run a competition for your school, or for every school</b><p>School admins and the Supademy team can host public competitions; teachers can host one for their own school.</p></div>${u && (u.role === 'admin' || (STEM.state.mySchool && ['teacher'].includes(u.role))) ? '<a class="btn sm" href="#my/challenges/organize/start">Start a competition</a>' : '<a class="btn ghost sm" href="#signup-school">Bring your school</a>'}</div>
+    <div class="chost">${ico('wallet')}<div><b>Sponsor a competition</b><p>Shops, companies and parents pay for the prizes, and see what each birr was used for.</p></div><a class="btn ghost sm" href="#sponsor">Find one to support</a></div></div></div>`;
   const all = await listInto(el.querySelector('.clist'), { tab: p.tab });
   const open = all.filter(c => phase(c) === 'open');
   el.querySelector('.cstats').innerHTML = `<span><b>${open.length}</b> open now</span><span><b>${all.reduce((n, c) => n + (c.entrants || 0), 0)}</b> entries</span><span><b>${new Set(all.map(c => c.subject).filter(Boolean)).size}</b> subjects</span>`;
@@ -215,7 +216,7 @@ const editor = async (el, u, id, canPublic, prevId = null) => {
   c = c || { title: '', subject: '', kind: 'quiz', summary: '', details: '', prize: '', color: '#e11d48', starts_at: new Date().toISOString(), ends_at: new Date(now() + 14 * 864e5).toISOString(), minutes: 20, visibility: canPublic ? 'public' : 'school', school_id: sc ? sc.id : null, for_schools: true, team_max: 1, status: 'draft' };
   if (!qs.length) qs = [{ prompt: '', options: ['', ''], correct: 0, points: 1 }];
   const locked = id && c.entrants > 0;
-  el.innerHTML = D.head(id ? 'Edit competition' : prev ? 'Next round' : 'New competition', prev ? `After “${E(prev.title)}”. The same people and teams; points start again.` : id ? `${c.entrants} joined so far` : 'Any subject, for everyone or for your school.', id ? `<a class="btn ghost sm" href="#competition/${E(id)}">Open its page</a><a class="btn ghost sm" href="#my/challenges/organize/${E(id)}/setup">Prizes, judges</a><a class="btn ghost sm" href="#my/challenges/organize/${E(id)}/entries">Entries</a>` : '') + `
+  el.innerHTML = D.head(id ? 'Edit competition' : prev ? 'Next round' : 'New competition', prev ? `After “${E(prev.title)}”. The same people and teams; points start again.` : id ? `${c.entrants} joined so far` : 'Any subject, for everyone or for your school.', id ? `<a class="btn ghost sm" href="#competition/${E(id)}">Public page</a>` : '') + `
     <form class="panel stackform cedit"><div class="pbody">
       <div class="grid2"><label>Title<input name="title" required maxlength="120" value="${E(c.title)}" placeholder="e.g. Grade 10 maths cup"></label>
       <label>Subject<input name="subject" list="csubs" maxlength="60" value="${E(c.subject)}" placeholder="Any subject"><datalist id="csubs">${C.SUBJECTS.map(s => `<option value="${E(s)}">`).join('')}</datalist></label></div>
@@ -270,7 +271,7 @@ const editor = async (el, u, id, canPublic, prevId = null) => {
 const entriesPage = async (el, id) => {
   const c = await safe(() => store().getCompetition(id), null);
   if (!c || !c.organizer) { el.innerHTML = D.head('Not found') + D.empty('', '<a class="btn" href="#my/challenges/organize">Back</a>'); return; }
-  el.innerHTML = D.head('Entries: ' + E(c.title), `${c.entrants} joined`, `<a class="btn ghost sm" href="#my/challenges/organize/${E(id)}">Edit</a><button class="btn ghost sm ecsv">Download CSV</button>`) + `<div class="ebox">${ui.loading}</div>`;
+  el.innerHTML = D.head('Entries: ' + E(c.title), `${c.entrants} joined`, `<button class="btn ghost sm ecsv">Download CSV</button>`) + `<div class="ebox">${ui.loading}</div>`;
   const all = await safe(() => store().competitionEntries(id), []), rounds = await safe(() => store().competitionRounds(id), []);
   // a team is one row: its members share one result
   const list = []; all.forEach(e => { const t0 = e.team_id && list.find(x => x.team_id === e.team_id); if (t0) t0.people.push(e.full_name || e.username); else list.push({ ...e, people: [e.full_name || e.username] }); });
