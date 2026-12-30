@@ -67,6 +67,7 @@ const flow = async (el, a, c, mine) => {
       const ctx = !s ? `Handing in the activity "${a.title}"` : s.kind === 'read' ? `Reading "${s.title}": ${String(s.body || '').slice(0, 600)}` : s.kind === 'lab' ? `Doing the lab "${l ? l.title : ''}". Task: ${s.task || ''}` : s.kind === 'code' ? `A Python exercise: ${s.prompt}\nMy code:\n${st.code[i] || s.starter || ''}` : `A quiz in the activity "${a.title}". Give hints, never the answers.`;
       STEM.tutor.open({ subjectId: l ? l.subject_id : null, labId: l ? l.id : null, context: `Student activity "${a.title}", step ${Math.min(i + 1, N)} of ${N}. ${ctx}` }); };
     wire(i, s, last);
+    if (s && STEM.readHelp) STEM.readHelp(el, el.querySelectorAll('.actread'), a.title).catch(() => {});   // tap a sentence for help
   };
   const stepHTML = (s, i) => {
     if (s.kind === 'read') return `<p class="hkick">${ico('book')} Read</p><h3>${E(s.title || 'Read this')}</h3><div class="actread">${ui.richText(s.body || '')}</div>`;

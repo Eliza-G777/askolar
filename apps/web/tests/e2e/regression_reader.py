@@ -31,7 +31,7 @@ async def main():
         row = '.bkrow[data-id="et-physics-g9-student"]'
 
         await pg.goto(B + '#books'); await pg.wait_for_selector('.bkrow'); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_selector('.bkrow')
-        ok(await pg.locator('.bkgo .bkown').count() == 1 and 'like a story' in await pg.inner_text('.bkgo'), 'the library offers to read a PDF from this device')
+        ok(await pg.locator('.bkgo .bkown').count() == 1 and 'One topic at a time' in await pg.inner_text('.bkgo'), 'the library offers to read a PDF from this device')
         ok(await pg.locator('.bkrow[data-id="et-english-g9-student"] .bkread').count() == 1 and await pg.locator(row + ' .bkread').count() == 0, 'a book with a PDF says "Read here"; one without does not')
         ok(await pg.locator('.bklink').count() == 0, 'a visitor cannot set the PDF of a book')
         ok('Only the Supademy team' in await pg.evaluate("STEM.store.setBookPdf('et-physics-g9-student', { url: 'https://example.org/a.pdf' }, true).then(() => 'allowed', e => e.message)"), 'and the data layer refuses it')

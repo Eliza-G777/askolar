@@ -12,6 +12,8 @@ const gradeName = g => g === 'all' ? 'All grades' : /^\d+-\d+$/.test(String(g)) 
 const inReader = b => !!(b.file_path || b.read_url || /\.pdf($|[?#])/i.test(b.url || ''));
 const isAdmin = () => !!me() && me().role === 'admin';
 const readerCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/reader-words.js').catch(() => {}); for (const f of ['reader-core', 'reader-look', 'pick-help', 'reader']) await STEM.loadScript(`assets/js/space/${f}.js`); return STEM.reader; };
+// tap a sentence for help, in any text of the site (pick-help.js)
+STEM.readHelp = async (root, areas, title) => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/reader-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/pick-help.js'); return STEM.lessonHelp(root, areas, title); };
 const kit = () => ({ SUBJECT, ORDER, KIND, SPINE, gradeName, inReader, shared, readerCode, deskCode });
 // the forms and the library desk load only for the people who use them
 const deskCode = async () => { STEM.booksKit = kit(); if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/maker-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/library-desk.js'); return STEM.libraryDesk; };

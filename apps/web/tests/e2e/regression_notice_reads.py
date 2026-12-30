@@ -21,7 +21,7 @@ async def main():
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(B)
-        await pg.wait_for_function('!!(window.STEM && STEM.store && STEM.store.signIn)', timeout=60000)
+        await pg.wait_for_function('!!(window.STEM && STEM.store && STEM.store.signIn && document.readyState === "complete")', timeout=60000); await pg.wait_for_timeout(800)   # the sample schools are written while the page starts
 
         async def become(user, route):
             await pg.evaluate("async (u) => { await STEM.store.signOut().catch(() => {}); await STEM.store.signIn(u, 'demo1234'); }", user)

@@ -16,6 +16,8 @@ const style = document.createElement('style'); style.textContent = `
 .whon{background:color-mix(in srgb,var(--spi,var(--brand)) 24%,transparent);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 [data-wh] :is(.whunit,[data-s]){cursor:pointer}
 @media(hover:hover){[data-wh] :is(.whunit,[data-s]):hover{background:color-mix(in srgb,var(--spi,var(--brand)) 11%,transparent);border-radius:4px}}
+.whtip{display:flex;align-items:center;gap:6px;margin:0 0 10px;color:var(--mut);font-size:13.5px}.whtip .ico{width:15px;height:15px;color:var(--brand)}
+.wharea .whunit{cursor:pointer;border-radius:5px}.wharea .whunit:hover{background:color-mix(in srgb,var(--brand) 9%,transparent)}.wharea .whon{background:color-mix(in srgb,var(--gold,#ffc642) 34%,transparent)}
 .whkept{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--spi,var(--brand)) 55%,transparent);text-decoration-thickness:3px;text-underline-offset:5px}
 .whside{position:fixed;z-index:90;inset:auto 0 0 0;display:flex;flex-direction:column;max-height:62vh;border-top:1px solid var(--pline);border-radius:18px 18px 0 0;background:var(--pbg);box-shadow:0 -18px 50px -20px rgba(10,14,30,.5)}
 .whside header{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 18px}.whside h3{flex:1;margin:0;font-size:16.5px;font-weight:700}
@@ -118,4 +120,20 @@ STEM.pickHelp = o => {
 // text that is not cut into sentences yet (a lesson): each sentence gets its own span, links and formulas stay as they are
 STEM.pickUnits = el => { const w = document.createTreeWalker(el, 4), ts = []; while (w.nextNode()) if (w.currentNode.nodeValue.trim().length > 1 && !w.currentNode.parentElement.closest('code,pre,a,button,svg,.whunit,.katex')) ts.push(w.currentNode);
   ts.forEach(t => { const f = document.createDocumentFragment(); (t.nodeValue.match(/[^.!?።፧]+[.!?።፧]*\s*|[.!?።፧]+\s*/g) || [t.nodeValue]).forEach(x => { const s = document.createElement('span'); s.className = 'whunit'; s.textContent = x; f.append(s); }); t.replaceWith(f); }); };
+/* The same help in a lesson, a lecture's notes or a class post: `areas` are the elements that hold text, inside `root`.
+   What is kept goes to the same shelf as the lines kept in books (Books and exams, "My kept lines"). */
+STEM.lessonHelp = (root, areas, title) => {
+  const list = [...areas].filter(Boolean); if (!list.length || !root.isConnected) return; list.forEach(a => { STEM.pickUnits(a); a.classList.add('wharea'); });
+  list[0].insertAdjacentHTML('afterbegin', `<small class="whtip">${ico('spark')} <span>Tap a sentence for help with it.</span></small>`);
+  const hash = location.hash.replace(/^#/, ''), id = 'lesson:' + hash.slice(0, 120), KEY = 'askRead:' + ((STEM.state.user || {}).id || 'guest');
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }, kept = () => ((load().books || {})[id] || {}).kept || [];
+  const S = window.speechSynthesis, api = STEM.pickHelp({ root, unit: '.whunit', block: '.wharea :is(p,li,h2,h3,h4,blockquote,td),.wharea',
+    ask: ({ pick, ...b }) => { if (STEM.store.mode === 'live' && !STEM.state.user) return Promise.reject(Object.assign(new Error('Log in to use the AI help.'), { login: true }));
+      return STEM.store.ai({ mode: 'read', title, head: title, ...b, text: b.text || pick.text }); },
+    listen: S && typeof SpeechSynthesisUtterance !== 'undefined' ? p => { const u = new SpeechSynthesisUtterance(p.text); u.lang = 'en-GB'; u.rate = .85; S.cancel(); S.speak(u); } : null,
+    kept: p => kept().some(k => k.text === p.text.slice(0, 240)),
+    keep: p => { const m = load(), text = p.text.slice(0, 240); m.books = m.books || {}; const b = m.books[id] = m.books[id] || { title, kept: [] }, had = b.kept.some(k => k.text === text); b.at = Date.now(); b.href = hash;
+      b.kept = b.kept.filter(k => k.text !== text); if (!had) b.kept.push({ p: '', near: text.slice(0, 40), text }); if (!b.kept.length) delete m.books[id];
+      try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} ui.toast(had ? 'Taken out of your kept lines' : 'Kept. Find it in Books and exams, under My kept lines.'); } });
+  window.addEventListener('hashchange', () => { if (S) S.cancel(); api.stop(); }, { once: true }); return api; };
 })();

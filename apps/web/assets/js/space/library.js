@@ -90,7 +90,7 @@ STEM.library = async (el, kit) => {
 
   const card = b => { const read = inReader(b), g = /^\d+$/.test(b.grade), word = read ? 'Read here' : b.file_path || b.how === 'file' ? 'Open the PDF' : 'Open the site';
     const cover = `<span>${E(SUBJECT[b.subject] || b.subject)}</span><strong${g ? '' : ' class="w"'}>${g ? E(b.grade) : E(KIND[b.kind] || '')}</strong><em>${E(gradeName(b.grade))}</em>`;
-    return `<li class="bkrow" data-id="${E(b.id)}" style="--sp:${spine(b.subject)}">${read || b.file_path ? `<div class="bkcover ${read ? 'bkread' : 'bkfile'}" aria-hidden="true">${cover}</div>` : `<a class="bkcover" href="${E(b.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${cover}</a>`}
+    return `<li class="bkrow" data-id="${E(b.id)}" style="--sp:${spine(b.subject)}">${read || b.file_path ? `<div class="bkcover" data-act="${read ? 'read' : 'file'}" aria-hidden="true">${cover}</div>` : `<a class="bkcover" href="${E(b.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${cover}</a>`}
     <div class="bkmain"><b>${E(b.title)}</b><small>${E(b.source || '')}${b.note && b.how !== 'portal' ? ' · ' + E(b.note) : ''}${b.review_note ? ' · Team note: ' + E(b.review_note) : ''}</small>
     <span class="bkchips">${shared(b) ? '<em class="bkshared">Shared by a teacher</em>' : ''}${b.status && !open(b) ? `<em class="${(STATUS[b.status] || [])[1] || ''}">${E((STATUS[b.status] || [b.status])[0])}</em>` : ''}</span></div>
     <div class="bkact">${read ? '<button type="button" class="btn y sm bkread">Read here</button>' : ''}${b.file_path ? `<button type="button" class="btn ghost sm bkfile">Open the PDF</button>` : read && b.how === 'portal' ? '' : `<a class="btn ghost sm" href="${E(b.url)}" target="_blank" rel="noopener noreferrer">${E(read ? 'Open the PDF' : word)} ${ico('arrow')}</a>`}
@@ -103,7 +103,7 @@ STEM.library = async (el, kit) => {
     return E(text.slice(0, i)) + `<button type="button" class="bkgap" aria-label="Show the hidden word">${E(w)}</button>` + E(text.slice(i + w.length)); };
   let hide = false;
   const keptShelf = () => { const l = lines(); return `<section class="bkshelf" id="shelf-lines">${l.length ? `<div class="bkhow"><p class="bkcount">Sentences you kept while reading. Hide a word in each one and try to remember it.</p><button type="button" class="btn sm bkhide" aria-pressed="${hide}">${hide ? 'Show every word' : 'Test me'}</button></div>` : ''}
-    <ul class="bkkept">${l.map(x => `<li style="--sp:${spine(x.b.subject)}"><p data-noi18n>${hide ? quiz(x.k.text) : E(x.k.text)}</p><small data-noi18n>${E(x.b.title)} · ${+x.k.p}</small><div><button type="button" class="btn ghost sm" data-at="${E(x.id)}|${x.i}">Open in the book</button><button type="button" class="btn ghost sm" data-off="${E(x.id)}|${x.i}">Remove</button></div></li>`).join('')}</ul></section>`; };
+    <ul class="bkkept">${l.map(x => `<li style="--sp:${spine(x.b.subject)}"><p data-noi18n>${hide ? quiz(x.k.text) : E(x.k.text)}</p><small data-noi18n>${E(x.b.title)} ${x.k.p ? ' · ' + +x.k.p : ''}</small><div><button type="button" class="btn ghost sm" data-at="${E(x.id)}|${x.i}">${x.b.href ? 'Open the lesson' : 'Open in the book'}</button><button type="button" class="btn ghost sm" data-off="${E(x.id)}|${x.i}">Remove</button></div></li>`).join('')}</ul></section>`; };
 
   const draw = () => {
     try { sessionStorage.setItem(KEY(), JSON.stringify({ c: st.c, k: st.k, s: st.s, g: st.g })); } catch (e) {}
@@ -132,10 +132,10 @@ STEM.library = async (el, kit) => {
     else if (is('bkhide')) { hide = !hide; draw(); }
     else if (is('bkgap')) b.classList.toggle('on');
     else if (d.at || d.off) { const [bk, i] = (d.at || d.off).split('|'), m = memory(), r = m.books[bk], k = r.kept[+i];
-      if (d.off) { r.kept.splice(+i, 1); saveMemory(m); draw(); } else { Object.assign(r, { p: k.tp, i: k.ti, near: k.near, on: k.p, at: Date.now() }); saveMemory(m); location.hash = 'read/' + (bk.startsWith('device-') ? 'device' : bk); } }
-    else if (is('bkread')) location.hash = 'read/' + id;
+      if (d.off) { r.kept.splice(+i, 1); saveMemory(m); draw(); } else if (r.href) location.hash = r.href; else { Object.assign(r, { p: k.tp, i: k.ti, near: k.near, on: k.p, at: Date.now() }); saveMemory(m); location.hash = 'read/' + (bk.startsWith('device-') ? 'device' : bk); } }
+    else if (is('bkread') || d.act === 'read') location.hash = 'read/' + id;
     else if (is('bklink')) (await deskCode()).pdf(all.find(x => x.id === id), again);
-    else if (is('bkfile')) tryTo(b, async () => { window.open(await store().bookFileUrl(all.find(x => x.id === id)), '_blank', 'noopener'); });
+    else if (is('bkfile') || d.act === 'file') tryTo(b, async () => { window.open(await store().bookFileUrl(all.find(x => x.id === id)), '_blank', 'noopener'); });
     else if (is('bkok') || is('bkno')) { const yes = is('bkok'); tryTo(b, async () => { await store().reviewBook(id, yes, yes ? '' : (prompt('A short reason for the teacher (optional)') || '')); await again(); }, yes ? 'Approved' : 'Turned down'); }
     else if (is('bkback')) tryTo(b, async () => { await store().unshareBook(id); await again(); }, 'Taken back');
   });

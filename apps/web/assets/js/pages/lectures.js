@@ -162,6 +162,7 @@ STEM.pages.push({
     fb.onclick = () => fset(!document.body.classList.contains('lhfocus')); try { if (sessionStorage.getItem('askolarFocus')) fset(true); } catch (e) {}
     STEM.leaveFocus = () => document.body.classList.remove('lhfocus');
     document.addEventListener('keydown', function esc(e) { if (!document.body.contains(fb)) { document.removeEventListener('keydown', esc); document.body.classList.remove('lhfocus'); return; } if (e.key === 'Escape' && document.body.classList.contains('lhfocus') && !document.fullscreenElement) fset(false); });
+    if (STEM.readHelp) STEM.readHelp(el.querySelector('.lhmain'), el.querySelectorAll('.lhnotes,.lhtrans,.lhkey .lhmd'), l.title).catch(() => {});   // tap a sentence for help
     // stage tabs
     const show = k => { el.querySelectorAll('.lhstabs button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); el.querySelectorAll('.lhpane').forEach(p => p.hidden = p.dataset.k !== k); };
     el.querySelectorAll('.lhstabs button').forEach(b => b.onclick = () => show(b.dataset.k)); show(stages[0][0]);
