@@ -1,5 +1,14 @@
 # Changelog
 
+## Being found on Google and Bing, stage 2 (December 2026)
+
+One small database update, which can wait: `20270205120000_supademy_reserved_page_names.sql`, after `20270204120000`. It keeps a new school from taking the address of a page.
+
+- **49 pages have an address of their own**, with all of their words in the file: `/labs/`, one page for each subject and each of the 35 labs (`/labs/ohms-law/`), `/tutors/`, `/compete/`, `/books/`, `/schools/`, `/parents/`, `/how-it-works/`, `/about/`, `/help/` and `/privacy/`. They are in the sitemap and linked from the foot of the home page.
+- **A lab's page is made from the lab's own lesson**, so the two always agree. Its button opens the lab.
+- **Nothing in the app moved.** Every `#` link opens what it opened before, in all four languages. Without internet, a page's address opens the same page of the app.
+- The words are in `apps/web/pages.mjs`. There is no contact page and no terms page yet: they need a real contact and approved terms.
+
 ## Being found on Google and Bing, stage 1 (December 2026)
 
 No database change. Findings and the plan: `docs/seo/1-findings.md`.
