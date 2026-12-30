@@ -40,6 +40,10 @@ async def main():
         await pg.goto(B + '#home'); await pg.wait_for_function('t=>document.title===t', arg=own); check(True, 'and back on the home page the title is back')
         await pg.goto(B + '#login'); await pg.fill('form.login [name=u]', 'demo.liya'); await pg.fill('form.login [name=p]', 'demo1234'); await pg.press('form.login [name=p]', 'Enter')
         await pg.wait_for_function('()=>STEM.state.user'); await pg.goto(B + '#home'); await pg.wait_for_function("()=>document.title==='Supademy'"); check(True, 'a signed-in person\'s home is just called Supademy')
+        # the 404 page at a school's address (a school that is not open yet) still leads to the school
+        await pg.route('**/tana-demo', lambda r: r.fulfill(status=404, content_type='text/html', body=(WEB / '404.html').read_text(encoding='utf-8')))
+        await pg.goto(B + 'tana-demo'); check(await pg.locator('#sch a').get_attribute('href') == '/#s/tana-demo' and await pg.locator('#sch').is_visible(), 'the 404 page offers to look for the school')
+        await pg.goto(B + '404.html'); check(not await pg.locator('#sch').is_visible(), 'and offers it nowhere else')
         await b.close(); print('PAGEERR ' + '; '.join(errs) if errs else 'no page errors')
     print('FAILED: %d' % len(fails) if fails else 'all checks passed'); sys.exit(1 if fails else 0)
 asyncio.run(main())
