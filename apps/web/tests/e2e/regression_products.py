@@ -211,13 +211,13 @@ async def main():
         # the account menu
         await pg.click('#acctBtn .acctb'); await pg.wait_for_timeout(250)
         items = await pg.evaluate("[...document.querySelectorAll('#acctBtn .acctpanel > a, #acctBtn .acctpanel .acctset > span:first-child, #acctBtn .acctpanel .acctout')].map(x => x.textContent.trim())")
-        check(items == ['My profile', 'My products', 'Settings', 'Language', 'Dark mode', 'Log out'], 'the account menu: ' + ', '.join(items))
+        check(items == ['My profile', 'Settings', 'Colours and text', 'Language', 'Dark mode', 'Log out'], 'the account menu: ' + ', '.join(items))
         await shot('account_menu')
         await pg.click('#acctBtn .acctdark'); await pg.wait_for_timeout(300)
         check(await pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'Dark mode switches from the account menu')
         await pg.click('#acctBtn .acctdark'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#acctBtn .acctb'); await pg.click('#acctBtn .acctpanel a:has-text("My products")'); await pg.wait_for_timeout(1300)
-        check('My products' in await pg.inner_text('#dyn'), 'My products opens the product choice')
+        await pg.click('#acctBtn .acctb'); await pg.click('#acctBtn .acctpanel a:has-text("Settings")'); await pg.wait_for_timeout(1300)
+        check('My products' in await pg.inner_text('#dyn'), 'Settings opens the product choice')
         await logout()
 
         # ---------- a teacher ----------
