@@ -10,19 +10,21 @@ import 'looks.dart';
 /// surfaces. A person (or their school) can choose another look, another colour and other corners: see [LookChoice] and looks.dart.
 const kInk = Color(0xFF121A35), kYellow = Color(0xFFFFC642);
 
-/// The flag's colours, softened, for the thread and for "when" on the next-up list.
-const kFlagGreen = Color(0xFF4A9068), kFlagYellow = Color(0xFFE4C566), kFlagRed = Color(0xFFC4655C);
+/// A soft green and red for "when" on the next-up list.
+const kFlagGreen = Color(0xFF4A9068), kFlagRed = Color(0xFFC4655C);
 
 /// What was chosen: a look by its id ('' for Supademy's own), a colour for what can be pressed, and the corners ('', 'square', 'round').
 class LookChoice {
-  const LookChoice({this.skin = '', this.color, this.corners = ''});
-  final String skin, corners;
+  const LookChoice({this.skin = '', this.color, this.corners = '', this.tongue = ''});
+
+  /// tongue: the language whose own colours show (see `tongues` in looks.dart), '' for none.
+  final String skin, corners, tongue;
   final Color? color;
   Look get look => looks.firstWhere((l) => l.id == skin, orElse: () => looks.first);
   @override
-  bool operator ==(Object other) => other is LookChoice && other.skin == skin && other.color == color && other.corners == corners;
+  bool operator ==(Object other) => other is LookChoice && other.skin == skin && other.color == color && other.corners == corners && other.tongue == tongue;
   @override
-  int get hashCode => Object.hash(skin, color, corners);
+  int get hashCode => Object.hash(skin, color, corners, tongue);
 }
 
 double _contrast(Color a, Color b) {
@@ -48,14 +50,17 @@ Color _until(Color c, Color towards, Color paper, double want) {
 
 /// The corners of the look in use, for blocks that draw themselves.
 class LookShape extends ThemeExtension<LookShape> {
-  const LookShape({this.card = kRound, this.control = kRoundSmall, this.accent});
+  const LookShape({this.card = kRound, this.control = kRoundSmall, this.accent, this.band});
   final double card, control;
 
   /// The brighter colour beside the main one, for tints and the top of an icon tile.
   final Color? accent;
+
+  /// The colours of the language on screen, as a thin band (null: none).
+  final List<Color>? band;
   static LookShape of(BuildContext context) => Theme.of(context).extension<LookShape>() ?? const LookShape();
   @override
-  LookShape copyWith({double? card, double? control, Color? accent}) => LookShape(card: card ?? this.card, control: control ?? this.control, accent: accent ?? this.accent);
+  LookShape copyWith({double? card, double? control, Color? accent, List<Color>? band}) => LookShape(card: card ?? this.card, control: control ?? this.control, accent: accent ?? this.accent, band: band ?? this.band);
   @override
   LookShape lerp(LookShape? other, double t) => t < .5 ? this : other ?? this;
 }
@@ -96,7 +101,8 @@ List<BoxShadow> softShadow(Brightness b) => b == Brightness.dark ? const [] : co
 ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) {
   final dark = b == Brightness.dark, look = choice.look, tone = dark ? look.night : look.day, own = choice.color == null ? null : readable(choice.color!, b);
   final brand = own?.brand ?? tone.brand, brandInk = own?.ink ?? tone.brandInk;
-  final accent = look.id == looks.first.id ? own?.brand ?? tone.accent : brand;
+  final tongue = look.id == looks.first.id && own == null ? tongues[choice.tongue] : null;
+  final accent = tongue != null ? (dark ? tongue.$3 : tongue.$2) : look.id == looks.first.id ? own?.brand ?? tone.accent : brand;
   // as in an iPhone's settings: white groups without lines, on a page one shade darker than they are
   final page = dark ? tone.page : Color.lerp(tone.page, tone.ink, .035)!, card = tone.card, soft = tone.soft, line = tone.line, ink = tone.ink, onBrand = dark ? page : Colors.white, plainEdge = look.id == 'contrast';
   final cs = ColorScheme.fromSeed(seedColor: brand, brightness: b).copyWith(
@@ -139,7 +145,7 @@ ThemeData supademyTheme(Brightness b, [LookChoice choice = const LookChoice()]) 
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     colorScheme: cs,
-    extensions: [shape.copyWith(accent: accent)],
+    extensions: [shape.copyWith(accent: accent, band: tongue?.$1)],
     scaffoldBackgroundColor: page,
     textTheme: TextTheme(
       headlineLarge: display.copyWith(fontSize: 32, height: 1.15, letterSpacing: -.8), headlineMedium: display.copyWith(fontSize: 27, height: 1.2, letterSpacing: -.6),

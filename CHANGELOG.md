@@ -25,6 +25,7 @@ Needs one small database update: `20270204120000_supademy_swahili.sql`, after `2
 - **Swahili** is the fourth language, on the website and in the phone app. Rarely used pages, messages from the database and the words of the book maker are partly still in English. **Please have a native speaker check it.**
 - **Midnight blue (`#101A3A`) is the colour of Supademy**, with a new mark: a folded ribbon S.
 - **Home page:** an iPhone shows Labs, Learn and Tutors in turn, and the headline and a faint drawing behind it change with it. The Ethiopic letters are back.
+- **Colours by language:** Amharic shows green, yellow and red, Afaan Oromoo black, red and white, Swahili a woven pan-African band, on the website and in the phone app. Buttons keep the brand colour, English stays midnight blue. Only the admin turns each one on or off, in **Site and branding**; a school's or a person's own colours come first.
 - **On a phone:** a shorter menu behind the three lines and a floating bar. The phone app has large titles, grouped lists and a floating glass bar.
 - **While a page is getting its data** it shows moving grey bars instead of a blank page.
 

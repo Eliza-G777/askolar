@@ -176,6 +176,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Widg
     if (id == _lookFor) return;
     _lookFor = id;
     widget.state.loadSchoolLook();
+    widget.state.loadTongues();
   }
 
   PhoneAlerts? _alerts;

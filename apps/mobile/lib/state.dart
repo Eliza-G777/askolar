@@ -10,6 +10,7 @@ import 'i18n.dart';
 import 'kept_work.dart';
 import 'lab_pack.dart';
 import 'lesson_shelf.dart';
+import 'looks.dart' show tongues;
 import 'models.dart';
 import 'offline.dart';
 import 'outbox.dart';
@@ -28,6 +29,7 @@ class AppState extends ChangeNotifier {
         skin = _prefs.getString('look_skin') ?? '',
         accent = _prefs.getInt('look_accent'),
         corners = _prefs.getString('look_corners') ?? '',
+        tongueColours = {...(_prefs.getStringList('tongues') ?? tongues.keys)},
         user = auth.current,
         saved = {...?_prefs.getStringList('saved')},
         linked = [for (final r in _prefs.getStringList('linked') ?? const <String>[]) ?LinkedAccount.tryParse(r)].take(maxLinked).toList() {
@@ -69,6 +71,11 @@ class AppState extends ChangeNotifier {
   int? accent;
   /// Reads the school's colour and look; a test puts its own here.
   Future<School?> Function(String id) readSchool = AppConfig.live ? LiveSchools().look : (_) async => null;
+  /// The languages that show their own colours. Only the admin of Supademy chooses them (Site and branding on the website).
+  Set<String> tongueColours;
+
+  /// Reads the admin's choice (null: none was made); a test puts its own here.
+  Future<List<String>?> Function() readTongues = AppConfig.live ? liveTongues : () async => null;
   Profile? user;
   /// Ids of books the person bookmarked; kept on the phone so they are there offline.
   final Set<String> saved;
@@ -182,7 +189,7 @@ class AppState extends ChangeNotifier {
   /// The look in use, as on the website: the person's own choices over their school's, over Supademy's.
   LookChoice get look {
     final l = schoolLook, own = accent != null ? Color(accent!) : null;
-    return LookChoice(skin: skin.isNotEmpty ? skin : l?.skin ?? '', corners: corners.isNotEmpty ? corners : l?.corners ?? '', color: own ?? (skin.isEmpty && l != null ? Color(_schoolNow!.color) : null));
+    return LookChoice(skin: skin.isNotEmpty ? skin : l?.skin ?? '', corners: corners.isNotEmpty ? corners : l?.corners ?? '', color: own ?? (skin.isEmpty && l != null ? Color(_schoolNow!.color) : null), tongue: tongueColours.contains(lang.name) ? lang.name : '');
   }
 
   /// A product this person's school does not use: its tile is left out. Nothing is locked by it.
@@ -196,6 +203,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final colour = '#${(s.color & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
     _prefs.setString('look_school', jsonEncode({'id': s.id, 'slug': s.slug, 'name': s.name, 'color': colour, 'home': {'look': s.look.toJson()}}));
+  }
+
+  /// Asks the server which languages show their own colours; without a network the last answer stays.
+  Future<void> loadTongues() async {
+    try {
+      final now = {...await readTongues() ?? tongues.keys};
+      if (now.length == tongueColours.length && now.containsAll(tongueColours)) return;
+      tongueColours = now;
+      notifyListeners();
+      await _prefs.setStringList('tongues', [...now]);
+    } catch (_) {}
   }
 
   /// Asks the server for the look of the person's school. Trouble is no trouble: the one kept on the phone stays.

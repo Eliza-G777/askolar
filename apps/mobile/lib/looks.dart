@@ -51,3 +51,10 @@ const looks = <Look>[
       night: Tone(page: Color(0xFF000000), ink: Color(0xFFFFFFFF), quiet: Color(0xFFE2E2E2), soft: Color(0xFF121212), card: Color(0xFF0A0A0A), line: Color(0xFF9A9A9A), brand: Color(0xFFFFE04A), brandInk: Color(0xFFFFEA85), accent: Color(0xFFFFE04A)),
       spark: Color(0xFFFFD400), onSpark: Color(0xFF000000), warn: Color(0xFFA80000)),
 ];
+
+/// Colours by language (the admin turns each on or off): the band, the accent by day and by night.
+const tongues = <String, (List<Color>, Color, Color)>{
+  'am': ([Color(0xFF2F8A57), Color(0xFFEDC23C), Color(0xFFCC4236)], Color(0xFF18713F), Color(0xFF74D3A0)),
+  'om': ([Color(0xFF17171B), Color(0xFFC8242F), Color(0xFFFFFFFF)], Color(0xFFB3262E), Color(0xFFFF9D96)),
+  'sw': ([Color(0xFFC8242F), Color(0xFF17171B), Color(0xFF1D8A4A), Color(0xFFE9B530), Color(0xFF1D8A4A), Color(0xFF17171B)], Color(0xFF94560A), Color(0xFFF0BA55)),
+};

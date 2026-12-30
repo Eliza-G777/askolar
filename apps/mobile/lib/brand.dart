@@ -87,21 +87,26 @@ class RowIcon extends StatelessWidget {
   Widget build(BuildContext context) => IconTile(icon, size: 34);
 }
 
-/// The flag's green, yellow and red as one thread, along the foot of the lab of the day.
+/// The colours of the language on screen as one thin band, along the foot of a main card. Nothing where the language has none,
+/// where the admin turned it off, and where a school's or a person's own colours are in use.
 class FlagThread extends StatelessWidget {
   const FlagThread({super.key, this.height = 4});
   final double height;
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: SizedBox(
-          height: height,
-          child: const Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: ColoredBox(color: kFlagGreen)),
-            Expanded(child: ColoredBox(color: kFlagYellow)),
-            Expanded(child: ColoredBox(color: kFlagRed)),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final band = LookShape.of(context).band;
+    if (band == null) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: height,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // three colours lie once along the card; a longer pattern is woven, so it repeats
+          for (var i = 0; i < (band.length > 3 ? 4 : 1); i++)
+            for (final c in band) Expanded(child: ColoredBox(color: c)),
+        ]),
+      ),
+    );
+  }
 }
 
 /// The one heading block on a screen (a greeting, a summary of where you are): a pale wash with dark words and a few
@@ -131,6 +136,7 @@ class HeroCard extends StatelessWidget {
               ),
             ),
             Padding(padding: padding, child: child),
+            const Positioned(left: 0, right: 0, bottom: 0, child: FlagThread(height: 3)),
           ]),
         ),
       );
