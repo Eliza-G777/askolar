@@ -93,6 +93,13 @@ Map<String, dynamic> homeOf(Object? was, School s) {
   return {...map(was), for (final p in School.parts) p: !s.hides.contains(p), 'look': {...map(map(was)['look']), ...s.look.toJson()}};
 }
 
+/// The languages the admin lets show their own colours (Site and branding); null when no choice was made.
+Future<List<String>?> liveTongues() async {
+  final r = await Supabase.instance.client.from('app_settings').select('value').eq('key', 'brand').maybeSingle();
+  final v = (r?['value'] as Map?)?['tongues'];
+  return v is List ? [for (final x in v) '$x'] : null;
+}
+
 class LiveSchools implements SchoolDirectory {
   SupabaseClient get _c => Supabase.instance.client;
 
