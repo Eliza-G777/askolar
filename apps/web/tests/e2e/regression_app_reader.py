@@ -72,10 +72,13 @@ async def main():
         ok(m['title'] == 'Physics, Grade 9' and m['n'] > 1 and m['on'] >= 1 and m['near'], 'the app is told where the reader is')
 
         # the AI, through the app
-        await pg.click('[data-t=explain]'); await pg.wait_for_selector('.rdsheet strong, .rdsheet b')
-        ok(a.ai and a.ai[0]['mode'] == 'read' and a.ai[0]['task'] == 'explain' and a.ai[0]['lang'] == 'en' and 'Written by AI' in await pg.inner_text('.rdsheet'), 'simpler words are asked through the app, and say they are AI')
+        await pg.click('[data-t=explain]'); await pg.wait_for_selector('.whside strong, .whside b')
+        ok(a.ai and a.ai[0]['mode'] == 'read' and a.ai[0]['task'] == 'explain' and a.ai[0]['lang'] == 'en' and 'Written by AI' in await pg.inner_text('.whside'), 'simpler words are asked through the app, and say they are AI')
         await shot(pg, 'read-3'); await pg.evaluate('STEM.appBack()')
-        ok(await pg.locator('.rdsheet').count() == 0 and a.count('close') == 0, 'Back closes the answer first, not the book')
+        ok(await pg.locator('.whside').count() == 0 and a.count('close') == 0, 'Back closes the answer first, not the book')
+        # a tap on a sentence opens the helper's menu; Back closes that first too
+        await pg.locator('.rdp.on [data-s]').first.click(position={'x': 12, 'y': 10}); await pg.wait_for_selector('.wh'); await pg.evaluate('STEM.appBack()')
+        ok(await pg.locator('.wh').count() == 0 and a.count('close') == 0, 'Back closes the sentence menu, not the book')
         # the phone's voice
         await pg.click('[data-t=listen]'); await pg.wait_for_timeout(400)
         said = [x['args']['text'] for x in a.said if x.get('call') == 'say']
@@ -104,7 +107,7 @@ async def main():
         c.net = True; await pg.click('.re'); await pg.wait_for_selector('.rdscene h2'); ok(True, 'Try again opens it once the internet is back')
 
         # a visitor, a PDF from the phone, and the other languages on a small phone
-        v = App(); pg = await open_(v, user=None); await pg.wait_for_selector('.rdscene h2'); await pg.click('[data-t=explain]'); await pg.click('.rdsheet a[href="#login"]'); await pg.wait_for_timeout(60)
+        v = App(); pg = await open_(v, user=None); await pg.wait_for_selector('.rdscene h2'); await pg.click('[data-t=explain]'); await pg.click('.whside a[href="#login"]'); await pg.wait_for_timeout(60)
         ok(not v.ai and any(x['t'] == 'go' and x['route'] == 'login' for x in v.said), 'a visitor is asked to log in for the AI, by the app')
         o = App(); pg = await open_(o, book={'id': 'device-1abc', 'title': 'My notes', 'subject': 'all', 'url': '', 'read_url': 'device', 'lang': 'en', 'status': 'approved'}); await pg.wait_for_selector('.rdscene h2'); await pg.click('.toc'); await pg.wait_for_selector('.rdsheet [data-r]')
         ok(not await pg.locator('.rdsheet .all').is_visible(), 'a PDF from the phone has nothing to save')

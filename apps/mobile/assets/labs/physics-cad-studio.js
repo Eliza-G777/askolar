@@ -498,7 +498,7 @@ SIMS.push({ id: 'cad-studio', subject: 'physics', position: 11, title: 'Engineer
             const xr = X(mx[0]) + 14; c.beginPath(); c.moveTo(xr, Y(mn[1])); c.lineTo(xr, Y(mx[1])); c.stroke(); c.save(); c.translate(xr + 12, (Y(mn[1]) + Y(mx[1])) / 2); c.rotate(-Math.PI / 2); c.fillText((mx[1] - mn[1]).toFixed(0) + ' mm', 0, 0); c.restore(); } });
         const ox = pad * 2 + cw, oy = pad * 2 + ch; c.fillStyle = T.ink; c.font = '12px system-ui'; c.textAlign = 'left';
         const bm = beam();
-        [['Part', (($('.kproj .kpinfo b', el) || {}).textContent || '').replace(/^New project$/, '') || 'Askolar studio part'], ['Material', t.rows.map(r => r.name).join(' + ') || mat()[0]],
+        [['Part', (($('.kproj .kpinfo b', el) || {}).textContent || '').replace(/^New project$/, '') || 'Supademy studio part'], ['Material', t.rows.map(r => r.name).join(' + ') || mat()[0]],
          ['Volume', (t.V / 1000).toFixed(2) + ' cm³'], ['Mass', t.m >= 1000 ? (t.m / 1000).toFixed(2) + ' kg' : t.m.toFixed(1) + ' g'],
          ['Centre of mass', t.V > 1e-6 ? t.com.map(v => Math.round(v) || 0).join(', ') + ' mm' : '–'],
          ['Features', `${feats.length} (${feats.reduce((n, f) => n + place(f).length, 0)} in all)`],

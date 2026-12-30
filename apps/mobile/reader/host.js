@@ -49,7 +49,7 @@ document.addEventListener('click', e => {
 window.addEventListener('hashchange', () => { if (location.hash === '#books') tell({ t: 'close' }); });
 
 // The phone's Back button: first what lies over the story, then the book
-STEM.appBack = () => { const r = STEM.reader.state(); if (!r) { tell({ t: 'close' }); return; } const x = s => r.el.querySelector(s); (x('.rdsheet header button') || x('.rdpage .back') || x('.x')).click(); };
+STEM.appBack = () => { const r = STEM.reader.state(); if (!r) { tell({ t: 'close' }); return; } const x = s => r.el.querySelector(s); if (r.help && r.help.open()) { r.help.hide(); return; } (x('.whside .whx') || x('.rdsheet header button') || x('.rdpage .back') || x('.x')).click(); };
 window.READ_START = () => {
   if (SET.lang !== 'en') STEM.i18n.set(SET.lang); document.body.classList.toggle('ownbook', SET.book.id.startsWith('device-'));
   STEM.reader.start(SET.book.id, SET.book); tell({ t: 'ready' });

@@ -18,8 +18,8 @@ async def main():
             return ctx, pg
         ctx, pg = await login('demo.liya')
         await pg.evaluate("location.hash = '#dashboard'"); await pg.wait_for_timeout(1800)
-        tiles = await pg.evaluate("[...document.querySelectorAll('#dyn .htile b')].map(x => x.textContent.trim())")
-        ok(tiles == ['Learn', 'Labs', 'Compete', 'Tutors'], 'the student home tiles are Learn, Labs, Compete, Tutors: ' + ', '.join(tiles))
+        tiles = await pg.evaluate("[...document.querySelectorAll('#dyn .hqs b')].map(x => x.textContent.trim())")
+        ok(tiles[:4] == ['Learn', 'Labs', 'Compete', 'Tutors'], 'the student home starts with shortcuts to Learn, Labs, Compete, Tutors: ' + ', '.join(tiles))
         greet = await pg.evaluate("(document.querySelector('#dyn').innerText.match(/Good (morning|afternoon|evening)/g) || []).length")
         ok(greet == 1, f'the greeting appears once on the student home ({greet})')
         side = await pg.evaluate("document.querySelector('#appSide') ? document.querySelector('#appSide').innerText : ''")

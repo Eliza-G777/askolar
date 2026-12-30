@@ -1184,11 +1184,7 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .hbtn:hover{background:var(--yel);filter:brightness(1.06)}.hbtn .ico{width:18px;height:18px}
 .hbtn2{background:var(--panel);color:var(--ink);border:1px solid var(--edge,var(--line));border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600}
 @media(max-width:640px){.hhero{padding:22px 18px 26px}}
-.htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.htile{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);color:var(--ink);text-decoration:none;transition:transform .12s,box-shadow .12s}
-.htile:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
 .hti{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--pc) 13%,transparent);color:var(--pc);flex:none}.hti .ico{width:22px;height:22px}
-.htile>span:nth-child(2){flex:1;display:grid}.htile small{color:var(--mut);font-size:.78rem}.htile b{font-size:1.02rem}.htile .hta{width:16px;height:16px;color:var(--mut)}
 .hsec{background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:18px 20px}
 .hsh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.hsh h3{margin:0;font-size:1.12rem}.hsh a{font-weight:600;font-size:.9rem;white-space:nowrap}.hsh small{color:var(--mut)}
 .hconts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
@@ -1210,13 +1206,14 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .hme{display:grid;justify-items:center;text-align:center;gap:6px}.hme small{color:var(--mut)}
 .hring{--p:0;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--p)*1%),color-mix(in srgb,var(--rc) 14%,var(--line2)) 0);flex:none}
 .hring b{display:grid;place-items:center;width:calc(100% - 14px);height:calc(100% - 14px);border-radius:50%;background:var(--panel);font-size:.95rem}
-.hbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:130px;padding:8px 6px 0;background:linear-gradient(transparent 32%,var(--line2) 33%,transparent 34%,transparent 65%,var(--line2) 66%,transparent 67%);border-radius:12px}
-.hbars span{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;text-align:center}.hbars i{align-self:end;border-radius:8px 8px 4px 4px;background:color-mix(in srgb,var(--ac) 26%,transparent);min-height:6px}
-.hbars i.today{background:var(--ac)}.hbars small{color:var(--mut);font-size:.72rem}
+.htabs{display:flex;gap:4px;margin:-4px 0 12px;border-bottom:1px solid var(--line)}:root .htabs button{display:flex;white-space:nowrap;align-items:center;gap:7px;min-height:46px;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--mut);font:inherit;font-weight:650;cursor:pointer}:root .htabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brand)}
+.hall{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:8px;font-weight:600;font-size:14.5px}.hall .ico{width:15px;height:15px}
+.hmy{display:grid;gap:12px}.hmyt{display:flex;align-items:center;gap:14px;color:var(--ink)}.hmyt small{display:block;color:var(--mut)}.hqslot:empty{display:none}.dash>.hqslot{margin-bottom:18px}
+.hbars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;height:110px}:root .hbars button{display:grid;grid-template-rows:1fr auto;gap:4px;min-height:0;height:100%;padding:6px 3px 2px;border:0;border-radius:10px;background:none;box-shadow:none;text-align:center;cursor:pointer}:root .hbars button:is(:hover,[aria-pressed=true]){background:var(--surface)}.hbars i{align-self:end;border-radius:6px;background:color-mix(in srgb,var(--ac) 26%,transparent)}.hbars i.today,.hbars [aria-pressed=true] i{background:var(--ac)}.hbars small{color:var(--mut);font-size:12px}
+.hday{display:grid;gap:4px}.hday:empty{display:none}.hday a{display:flex;align-items:center;gap:8px;min-height:38px;color:var(--ink);font-size:14px}.hday .ico{width:16px;height:16px;color:var(--c);flex:none}
 .hmini{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hmini li{display:flex;align-items:center;gap:10px}
 .hmi{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--pc) 13%,transparent);color:var(--pc);flex:none}.hmi .ico{width:18px;height:18px}
 .hmini li>span:nth-child(2){flex:1;display:grid;min-width:0}.hmini b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hmini small{color:var(--mut);font-size:.78rem}
-.hbig{font-size:2.6rem;font-weight:800;margin:0;color:#d97706}
 /* the Journey */
 .jcard{background:var(--panel);border:1px solid var(--line2);border-radius:24px;padding:22px;margin-bottom:18px}
 .jtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}.jtop h3{margin:2px 0 0}.jtop .hkick{color:color-mix(in srgb,#d97706 65%,var(--ink));opacity:1}
@@ -1706,10 +1703,7 @@ header.top{z-index:50}
 /* Books and exams (#books) */
 .bkshare .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
 
-.htiles:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
-/* two tiles side by side on a small phone: long Amharic and Oromo words wrap, and the arrow makes room */
-.htile,.htile>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
-@media(max-width:420px){.htile{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.htile .hta{display:none}}
+@media(max-width:560px){:root .htabs button{padding:0 10px}}
 /* Supademy 3.4: a number on a phone tab = work that is waiting */
 .tabbar .tbadge{position:absolute;top:1px;inset-inline-start:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center;box-sizing:border-box;pointer-events:none}
 /* Supademy 3.4: "Next up" at the top of each home: the few things to do next, one line each */
@@ -1755,11 +1749,6 @@ html[lang=am] .pv [data-l=am],html[lang=om] .pv [data-l=om]{display:block}
 .dash .stats .stat{flex:1 1 150px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px 12px;border:0;border-radius:0;box-shadow:none;transform:none;min-width:0;overflow-wrap:anywhere}
 .dash .stats a.stat:hover{box-shadow:none;transform:none;background:var(--soft)}.stats .sicon{display:none}
 .stats .sval{font-family:var(--font-head);font-size:32px;font-weight:700;line-height:1}.stats .slabel{line-height:1.3}
-/* The places on Home are lines of one list. */
-.htiles,.htiles:has(>:nth-child(4):last-child){display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r,14px);overflow:hidden}
-:root .htiles>a.htile{flex:1 1 260px;flex-direction:row;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:0;box-shadow:none;transform:none}
-:root .htiles>a.htile:hover{background:var(--soft);transform:none}:root .htiles>a.htile .hta{display:block;flex:none}
-.htiles .hti{width:28px;height:28px;border-radius:0;background:none;color:var(--brand)}.htiles .hti .ico{width:26px;height:26px}
 /* The fidel chart, faint, on every page heading card: the same hand on each. */
 body.appmode .phead:has(>div>h2){position:relative}body.appmode .phead:has(>div>h2)>*{position:relative;z-index:1}
 body.appmode .phead:has(>div>h2)::after{content:"ሀ ለ ሐ መ\A ሠ ረ ሰ ቀ";white-space:pre;position:absolute;right:12px;top:6px;text-align:right;font:600 30px/1.4 "Nyala","Ebrima",sans-serif;color:var(--brand);opacity:.09;pointer-events:none}

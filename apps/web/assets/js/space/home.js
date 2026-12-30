@@ -1,6 +1,7 @@
 /* Supademy 2.0b: a home page for each role, and the Journey.
-   - Student home: a hero that says where to pick up, the four products with what is waiting in each, cards to continue,
-     what is coming up, and a side rail with progress, the week's activity and open competitions.
+   - Every home: shortcuts each person chooses (home-quick.js).
+   - Student home: a hero that says where to pick up, one panel with three tabs (to do, continue, compete), and progress with
+     the week's steps: a tap on a day lists them.
    - Teacher home: today's work (marking, attendance), classes, students who need help, and what is coming.
    - Journey (My Space): one timeline of what a student opened, finished, made, handed in and won, from what Supademy already records.
    Every number here comes from the person's own data; nothing is an example. */
@@ -57,6 +58,9 @@ const timeline = (ev, maxWeeks = 10) => {
     <g transform="translate(${nowX.toFixed(1)} ${y(nowX).toFixed(1)})" class="jnow"><circle r="12"/><text y="-20" text-anchor="middle">Today</text></g></svg>`;
 };
 
+// the shortcuts a person chose (home-quick.js, loaded when a home opens)
+const quick = (el, notes) => { const box = el.querySelector('.hqslot'); if (box) STEM.loadScript('assets/js/space/home-quick.js').then(() => STEM.homeQuick(box, notes)).catch(() => box.remove()); };
+
 /* ---------- Student home ---------- */
 const studentHome = async (el, u) => {
   el.innerHTML = `<div class="uhome">${ui.loading}</div>`;
@@ -75,24 +79,28 @@ const studentHome = async (el, u) => {
     : { kick: 'Start here', title: 'Do your first experiment', sub: 'Pick a lab in any science. It takes five minutes.', href: '#my/labs/labs', cta: 'Explore labs' };
   const card = p => { const l = labs.find(x => x.id === p.lab_id), s = subj(l.subject_id), q = p.completed ? 100 : Math.min(90, 15 + Math.round((+p.interactions || 0) * 5));
     return `<a class="ccont" href="#${E(l.id)}" style="--pc:${s.color}"><span class="ccvis">${ico('flask')}</span><span class="cctag">${E(s.name)}</span><b>${E(l.title)}</b><span class="pbar"><i style="width:${q}%"></i></span><small>${p.completed ? 'Finished' : 'Opened ' + E(ago(p.last_at))}</small></a>`; };
-  const tile = (href, icon, color, top2, name) => `<a class="htile" href="${href}" style="--pc:${color}"><span class="hti">${ico(icon)}</span><span><small>${top2}</small><b>${name}</b></span>${ico('arrow', 'hta')}</a>`;
+  const early = new Set(nu.map(n => n.title)), later = todo.filter(w => !early.has(w.title));   // what "Next up" already shows is not said twice
+  const row = w => { const [t, tone] = due(w.due); return `<a role="row" href="${E(w.href)}"><span class="htk">${ico(({ exam: 'edit', lab: 'flask', challenge: 'trophy' })[w.kind] || 'file')}</span><span><b>${E(w.title)}</b><small>${E(w.cls || '')}</small></span>${D.chip(t, tone)}<span class="hst">${E(w.text || 'To do')}</span></a>`; };
+  const tabs = [['todo', 'To do', todo.length, later.length ? `<div class="htable" role="table">${later.slice(0, 6).map(row).join('')}</div>` : D.empty(todo.length ? 'Everything you have to do is in Next up.' : 'Nothing is due. Well done!', ''), '#my/academy/assignments', 'All my work'],
+    ['go', 'Continue', recent.length, recent.length ? `<div class="hconts">${recent.slice(0, 3).map(card).join('')}</div>` : D.empty('Labs you open appear here, with your progress.', '<a class="btn sm" href="#my/labs/labs">Find a lab</a>'), '#my/labs/mylabs', 'All my labs'],
+    ['win', 'Compete', open.length, open.length ? `<ul class="hmini">${open.slice(0, 5).map(c => `<li><span class="hmi" style="--pc:${E(c.color)}">${ico('trophy')}</span><span><b>${E(c.title)}</b><small>${E(c.subject || 'Any subject')}</small></span><a class="btn ghost sm" href="#competition/${E(c.id)}">${c.mine ? 'Open' : 'Join'}</a></li>`).join('')}</ul>` : D.empty('No competition is open right now.', ''), '#competitions', 'All competitions']];
+  const at = later.length ? 'todo' : recent.length ? 'go' : 'win', steps = n => `${n} step${n === 1 ? '' : 's'}`;
   el.innerHTML = `<div class="uhome"><div class="hmain">
     <section class="hhero"><div><p class="hkick">${E(u.grade ? u.grade + ' · ' : '')}${sc ? E(sc.name) + STEM.demoTag(sc) : 'Your learning space'}</p><h2>${hello()}, ${first(u)}!</h2>
       <div class="hpick"><small>${hero.kick}</small><b>${hero.title}</b><span>${hero.sub}</span></div><a class="btn hbtn" href="${E(hero.href)}">${hero.cta} ${ico('arrow')}</a></div></section>
-    <div class="htiles">${tile('#my/academy', 'academy', '#3f51a0', `${todo.length} to do`, 'Learn')}${tile('#my/labs', 'flask', '#1b6f8f', `${done}/${labs.length} labs finished`, 'Labs')}
-      ${tile('#my/challenges', 'trophy', '#b5452f', `${open.length} open competition${open.length === 1 ? '' : 's'}`, 'Compete')}${tile('#my/tutors', 'tutors', '#c2701b', 'Checked tutors', 'Tutors')}</div>
-    <section class="hsec"><div class="hsh"><h3>Continue learning</h3><a href="#my/labs/mylabs">All →</a></div>
-      ${recent.length ? `<div class="hconts">${recent.slice(0, 3).map(card).join('')}</div>` : D.empty('Labs you open appear here, with your progress.', '<a class="btn sm" href="#my/labs/labs">Find a lab</a>')}</section>
-    <section class="hsec"><div class="hsh"><h3>Coming up</h3><a href="#my/academy/assignments">View all →</a></div>
-      ${todo.length ? `<div class="htable" role="table">${todo.slice(0, 5).map(w => { const [t, tone] = due(w.due); return `<a role="row" href="${E(w.href)}"><span class="htk">${ico(({ exam: 'edit', lab: 'flask', challenge: 'trophy' })[w.kind] || 'file')}</span><span><b>${E(w.title)}</b><small>${E(w.cls || '')}</small></span>${D.chip(t, tone)}<span class="hst">${E(w.text || 'To do')}</span></a>`; }).join('')}</div>`
-        : D.empty('Nothing is due. Well done!', '')}</section></div>
-    <aside class="hrail">
-      <section class="hcard hme">${ring(pct(done, labs.length), pct(done, labs.length) + '%', 104)}<b>Your progress</b><small>${done} of ${labs.length} labs finished${J.certs.length ? ` · ${J.certs.length} certificate${J.certs.length === 1 ? '' : 's'}` : ''}</small><a class="linkbtn" href="#my/home/journey">See your Journey →</a></section>
-      <section class="hcard"><div class="hsh"><h3>This week</h3><small>${(n => `${n} step${n === 1 ? '' : 's'}`)(per.reduce((a, b) => a + b, 0))}</small></div>
-        <div class="hbars" role="img" aria-label="Steps per day this week: ${per.join(', ')}">${per.map((n, i) => `<span><i style="height:${Math.max(6, 100 * n / top)}%" class="${i === 6 ? 'today' : ''}" title="${n} on ${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'long' })}"></i><small>${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'narrow' })}</small></span>`).join('')}</div></section>
-      <section class="hcard"><div class="hsh"><h3>Compete</h3><a href="#my/challenges/competitions">All →</a></div>
-        ${open.length ? `<ul class="hmini">${open.slice(0, 4).map(c => `<li><span class="hmi" style="--pc:${E(c.color)}">${ico('trophy')}</span><span><b>${E(c.title)}</b><small>${E(c.subject || 'Any subject')}</small></span><a class="btn ghost sm" href="#competition/${E(c.id)}">${c.mine ? 'Open' : 'Join'}</a></li>`).join('')}</ul>` : '<p class="note">No competition is open right now.</p>'}</section>
-    </aside></div>`;
+    <section class="hqslot"></section>
+    <section class="hsec hdesk"><div class="htabs" role="tablist" aria-label="Your work">${tabs.map(([k, t, n]) => `<button type="button" role="tab" id="ht-${k}" aria-controls="hp-${k}" aria-selected="${k === at}" data-tab="${k}"><span>${t}</span>${n ? ` <small data-noi18n>${n}</small>` : ''}</button>`).join('')}</div>
+      ${tabs.map(([k, , , html, href, all]) => `<div role="tabpanel" id="hp-${k}" aria-labelledby="ht-${k}"${k === at ? '' : ' hidden'}>${html}<a class="hall" href="${href}">${all} ${ico('arrow')}</a></div>`).join('')}</section></div>
+    <aside class="hrail"><section class="hcard hmy"><a class="hmyt" href="#my/home/journey">${ring(pct(done, labs.length), pct(done, labs.length) + '%', 76)}<span><b>Your progress</b><small>${done} of ${labs.length} labs finished${J.certs.length ? ` · ${J.certs.length} certificate${J.certs.length === 1 ? '' : 's'}` : ''}</small></span></a>
+        <div class="hsh"><h3>This week</h3><small>${steps(per.reduce((a, b) => a + b, 0))}</small></div>
+        <div class="hbars" role="group" aria-label="Steps per day this week: ${per.join(', ')}">${per.map((n, i) => `<button type="button" data-day="${i}" aria-pressed="false" aria-label="${E(days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'long' }))}: ${n}"><i style="height:${Math.max(6, 100 * n / top)}%" class="${i === 6 ? 'today' : ''}"></i><small>${days[i].toLocaleDateString(STEM.fmt.loc(), { weekday: 'narrow' })}</small></button>`).join('')}</div><div class="hday" aria-live="polite"></div>
+        <a class="hall" href="#my/home/journey">See your Journey ${ico('arrow')}</a></section></aside></div>`;
+  el.querySelector('.hdesk').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; el.querySelectorAll('.hdesk [data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b))); el.querySelectorAll('.hdesk [role=tabpanel]').forEach(p => { p.hidden = p.id !== 'hp-' + b.dataset.tab; }); };
+  // a tap on a day lists what was done on it
+  el.querySelector('.hbars').onclick = e => { const b = e.target.closest('[data-day]'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true', d = days[+b.dataset.day], list = J.ev.filter(x => { const t = day(x.at); return t >= d && t < new Date(+d + 864e5); });
+    el.querySelectorAll('.hbars button').forEach(x => x.setAttribute('aria-pressed', String(on && x === b)));
+    el.querySelector('.hday').innerHTML = !on ? '' : list.length ? list.slice(-5).map(x => `<a href="${E(x.href)}" style="--c:${x.color}">${ico(x.icon)}<span>${E(x.title)}</span></a>`).join('') : '<p class="note">Nothing on this day.</p>'; };
+  quick(el, { '#my/academy': `${todo.length} to do`, '#my/labs': `${done}/${labs.length}`, '#competitions': open.length ? `${open.length} open` : '' });
   await STEM.nextUpCard(el, u, nu);   // the list asked for above, so the hero and the card do not say the same thing
 };
 
@@ -109,8 +117,7 @@ const teacherHome = async (el, u) => {
     <section class="hhero teach"><div><p class="hkick">${sc ? E(sc.name) + STEM.demoTag(sc) : 'Your classroom'}</p><h2>${hello()}, ${first(u)}!</h2>
       ${fresh ? `<div class="hpick"><small>Start here</small><b>Create your first class</b><span>It takes a minute. Your students join with its code.</span></div><div class="row"><a class="btn hbtn" href="#classes">New class ${ico('arrow')}</a></div></div></section>` : `<div class="hpick"><small>Today</small><b>${tomark.length ? `${tomark.length} piece${tomark.length === 1 ? '' : 's'} of work to mark` : 'All work is marked'}</b><span>${mine.length} class${mine.length === 1 ? '' : 'es'}${events.length ? ` · next: ${E(events[0].title)}` : ''}</span></div>
       <div class="row">${tomark.length ? `<a class="btn hbtn" href="#my/academy/marking">Mark work ${ico('arrow')}</a>` : ''}${sc ? `<a class="btn hbtn2" href="#my/academy/attendance">Take attendance</a>` : `<a class="btn hbtn2" href="#learn">Build an activity</a>`}</div></div></section>`}
-    <div class="htiles">${[['#classes', 'users', '#3f51a0', `${mine.length} active`, 'Classes'], ['#my/academy/marking', 'check', '#d97706', `${tomark.length} waiting`, 'Marking'], ['#learn', 'book', '#0f766e', 'Lessons, labs, quizzes', 'Activities'], ['#my/labs/teach', 'flask', '#1b6f8f', 'Assign a lab', 'Labs']]
-      .map(([h, i, c, a, b]) => `<a class="htile" href="${h}" style="--pc:${c}"><span class="hti">${ico(i)}</span><span><small>${a}</small><b>${b}</b></span>${ico('arrow', 'hta')}</a>`).join('')}</div>
+    <section class="hqslot"></section>
     ${fresh ? `<section class="hsec"><div class="hsh"><h3>Getting started</h3></div><ol class="tstepper">${[['Create a class', '#classes', 'You get a code to share.'], ['Share the code with your students', '', 'They join with it, or you import a list.'], ['Give the first work', '#learn', 'A lab, a lesson, a quiz or an exam.']]
       .map(([t, h, s], i) => `<li class="${i ? '' : 'now'}"><span>${i + 1}</span><div>${h ? `<a href="${h}"><b>${t}</b></a>` : `<b>${t}</b>`}<small>${s}</small></div></li>`).join('')}</ol></section>` : `<section class="hsec"><div class="hsh"><h3>Your classes</h3><a href="#classes">All →</a></div>
       <div class="hconts">${mine.slice(0, 3).map((c, i) => `<a class="ccont" href="#class-${E(c.id)}" style="--pc:${['#3f51a0', '#3f4e66', '#c2701b'][i % 3]}"><span class="ccvis">${ico('users')}<i></i><i></i></span><span class="cctag">${E(c.subject || 'Class')}</span><b>${E(c.name)}</b><small>Code ${E(c.code || '')}</small></a>`).join('')}</div></section>`}
@@ -121,8 +128,8 @@ const teacherHome = async (el, u) => {
       ${fresh ? '' : `<section class="hcard hme">${ring(subs.length ? pct(subs.length - tomark.length, subs.length) : 100, (subs.length ? pct(subs.length - tomark.length, subs.length) : 100) + '%', 104, '#16a34a')}<b>Marking done</b><small>${subs.length - tomark.length} of ${subs.length} handed-in pieces marked</small></section>`}
       <section class="hcard"><div class="hsh"><h3>Coming up</h3>${sc ? '<a href="#my/school/calendar">Calendar →</a>' : ''}</div>
         ${events.length ? `<ul class="hmini">${events.slice(0, 4).map(e => `<li><span class="hmi" style="--pc:#0f766e">${ico('calendar')}</span><span><b>${E(e.title)}</b><small>${E(ui.fmtDate(e.starts_on))}</small></span></li>`).join('')}</ul>` : '<p class="note">Nothing on the calendar.</p>'}</section>
-      ${fresh ? '' : `<section class="hcard"><div class="hsh"><h3>To mark</h3><a href="#my/academy/marking">All →</a></div>${tomark.length ? `<p class="hbig">${tomark.length}</p><p class="note">Oldest handed in ${E(ago(tomark.map(s => s.submitted_at).sort()[0]))}</p>` : '<p class="note">Nothing waiting.</p>'}</section>`}
     </aside></div>`;
+  quick(el, { '#classes': `${mine.length} active`, '#my/academy/marking': tomark.length ? `${tomark.length} waiting` : '' });
 };
 
 // The one next thing, at the top of the home of roles that had only menus (parents, tutors, the Supademy team)
@@ -195,6 +202,9 @@ STEM.nextUpCard = async (el, u, preloaded) => {   // preloaded: a home that alre
 STEM.nextAction = async (el, u) => { if (!(await STEM.nextUpCard(el, u))) await nextAction(el, u); };
 
 
+// homes made elsewhere (the Supademy team, tutors, parents): the shortcuts come right after the one next thing
+const homeShortcuts = STEM.homeShortcuts = (el, notes) => { if (!me() || el.querySelector('.hqslot')) return; const box = document.createElement('section'); box.className = 'hqslot'; const n = [...el.querySelectorAll(':scope > .nexta, :scope > .nextup')].pop(); if (n) n.after(box); else el.prepend(box); quick(el, notes); };
+
 // #dashboard is each role's home
 const old = STEM.pages.findIndex(p => p.name === 'dashboard'); const prev = old >= 0 ? STEM.pages[old] : null;
 if (old >= 0) STEM.pages.splice(old, 1);
@@ -206,6 +216,7 @@ STEM.pages.push({ name: 'dashboard', match: r => r === 'dashboard' ? {} : null, 
     if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); const ew = el.querySelector('.ewslot'); if (ew) STEM.loadScript('assets/js/space/early-warnings.js').then(() => STEM.earlyWarnings(ew)).catch(() => {}); await STEM.nextUpCard(el, u); return live(); }
     if (prev) await prev.render(el, params);
     await STEM.nextAction(el, u);
+    homeShortcuts(el);
     return live(); } });
 
 /* ---------- My Space → Journey ---------- */

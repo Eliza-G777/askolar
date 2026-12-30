@@ -90,7 +90,7 @@ const sketch = c => { const P = c.prog || [], used = new Set(P.filter(s => ['on'
       : s.o === 'if' ? `if (${/^b/.test(s.src) ? (s.c === '<' ? '!' : '') + val(s.src) : `${val(s.src)} ${s.c === '<' ? '<' : '>'} ${n}`}) {` : s.o === 'else' ? '} else {' : s.o === 'repeat' ? (rep++, `for (int i${rep} = 0; i${rep} < ${Math.round(n)}; i${rep}++) {`) : '}';
     if (['if', 'else', 'repeat'].includes(s.o)) d++; return tab + t; });
   for (; d > 1; d--) lines.push('  '.repeat(d - 1) + '}');
-  return ['// Made on the Askolar electronics bench. Works on an Arduino Uno: use the same pin numbers.', ...(sv.length ? ['#include <Servo.h>', ...sv.map(p => `Servo servo${p};`)] : []), 'float counter = 0;', '', 'void setup() {', '  Serial.begin(9600);',
+  return ['// Made on the Supademy electronics bench. Works on an Arduino Uno: use the same pin numbers.', ...(sv.length ? ['#include <Servo.h>', ...sv.map(p => `Servo servo${p};`)] : []), 'float counter = 0;', '', 'void setup() {', '  Serial.begin(9600);',
     ...[...used].filter(p => !btn.includes(p)).sort().map(p => `  pinMode(${p}, OUTPUT);`), ...btn.map(p => `  pinMode(${p}, INPUT_PULLUP);   // a button from this pin to GND`), ...sv.map(p => `  servo${p}.attach(${p});`), '}', '', 'void loop() {', ...lines, '}', ''].join('\n'); };
 // What a box part puts into the equations, using what it decided on the last step
 function stampBox(c, G, src) { const q = c.qn;
@@ -284,7 +284,7 @@ SIMS.push({ id: 'circuit-studio', subject: 'physics', position: 10, title: 'Elec
       const node = pt => { const r = find(kk(pt)); return nd(r.split(',').map(Number)); };
       const gnd = parts.find(isSource); const zero = gnd ? find(kk(gnd.b)) : null;
       const name = pt => (zero && find(kk(pt)) === zero) ? '0' : node(pt);
-      const lines = ['* Askolar electronics bench — netlist', '* Nodes are the grid dots; 0 is the negative side of the first source.'];
+      const lines = ['* Supademy electronics bench — netlist', '* Nodes are the grid dots; 0 is the negative side of the first source.'];
       parts.filter(p => !['wire', 'ammeter', 'voltmeter'].includes(p.t)).forEach(p => {
         if (p.qp) lines.push(`* ${ref(p)} ${valOf(p)}: ${p.qp.map((k, i) => `${BOX[p.t].n[i]}=${name(k)}`).join(' ')}`);
         else if (p.t === 'motor') lines.push(`R${ref(p)} ${name(p.a)} ${name(p.b)} ${MOT.R}`);

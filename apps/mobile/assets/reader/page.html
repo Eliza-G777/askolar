@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Askolar book reader</title>
+<title>Supademy book reader</title>
 <!--READ-->
 <script>
 /* Runs before anything else on the reader's page in the phone app. What a page would keep in the browser (where each book was left, kept
    lines, letters and colours) is kept by the app instead, so the library can show it and it is there on every phone. */
 (() => {
 const SET = window.READ, KEY = 'askRead:' + (SET.user ? SET.user.id : 'guest'), box = new Map([[KEY, SET.memory || '{}'], ['dscTheme', SET.dark ? 'dark' : 'light']]);
-window.TELL = m => { try { window.AskolarReader.postMessage(JSON.stringify(m)); } catch (e) {} };
+window.TELL = m => { try { window.SupademyReader.postMessage(JSON.stringify(m)); } catch (e) {} };
 Object.defineProperty(window, 'localStorage', { configurable: true, value: {
   getItem: k => box.has(String(k)) ? box.get(String(k)) : null,
   setItem(k, v) { box.set(String(k), String(v)); if (String(k) === KEY) TELL({ t: 'memory', text: String(v) }); },
@@ -233,8 +233,6 @@ td .meter{width:120px}
 .levelcard{border-radius:14px;padding:16px;background:var(--card);display:grid;gap:4px;align-content:start}
 .levelcard .seal{width:44px;height:44px;border-radius:50%;background:var(--lc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 0 0 4px color-mix(in srgb,var(--lc) 30%,transparent)}
 .levelcard b{font-size:18px}.levelcard p{margin:0;font-size:14px;color:var(--mut)}
-.brandband{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:24px;align-items:center;background:var(--card);border-radius:20px;padding:clamp(18px,3vw,32px)}
-.brandband .levelcard{background:var(--bg)}
 .notice .nd span{white-space:nowrap}
 .loginband{background:var(--blue);min-height:60vh}
 .loginband .wrap{display:grid;gap:16px}
@@ -292,7 +290,7 @@ label.inline{display:flex;align-items:center;gap:8px;font-weight:500}label.inlin
 .crule{max-width:70cqw;font-size:max(12px,1.8cqw);margin:0;color:#3a4152}
 .cfoot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;gap:2cqw;font-size:max(11px,1.6cqw)}
 .cfoot>div:not(.cseal){display:grid}.cfoot small{color:#5a6278}.cseal svg{width:max(70px,13cqw);display:block}
-@media(max-width:900px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.brandband{grid-template-columns:minmax(0,1fr)}.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.acct{position:static}.examtop{top:64px}.itemrow{grid-template-columns:minmax(0,1fr) 56px}.itemrow .meter{grid-column:1/-1;grid-row:2}.row input[type=search]{min-width:0;flex:1}.row.tight{flex-wrap:wrap}}
 @media print{
   header.top,.acct,.demobar,footer,.noprint,.toast,#acctBtn{display:none!important}
@@ -495,14 +493,6 @@ svg.cell .part:hover,svg.cell .part.sel{filter:drop-shadow(0 0 3px #ffc533) drop
 .btn.installbtn.big{font-size:17px;padding:14px 22px}
 .tabbar{display:none}
 @media(max-width:760px){
-  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:1px solid var(--line);padding:4px 4px max(4px,env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
-  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;justify-content:center;text-decoration:none;color:var(--mut);font-size:11.5px;font-weight:500;border-radius:12px}
-  .tabbar a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .tabbar a[aria-current=page]{color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
-  :root[data-theme=dark] .tabbar a[aria-current=page],.tabbar a[aria-current=page]{color:light-dark(#1f3f99,#9db4ff)}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-  .fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}
-  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
   .acct nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.acct nav a,.acct nav button{flex:none;white-space:nowrap}.acct .who{display:none}
   .installbtn span{display:none}
 }
@@ -746,7 +736,7 @@ input[type=search]:focus,select:focus,.card input:focus,.card textarea:focus{bor
 footer.site{background:light-dark(#0f1a33,#070c18);color:#c9d3e6;font-size:14.5px;padding:clamp(36px,5vw,60px) max(5vw,16px) 24px;margin-top:24px}
 footer.site .wrap{display:block}
 footer.site a{color:#e7edf8;text-decoration:none}footer.site a:hover{text-decoration:underline}
-.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:28px}
+.ftgrid{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:28px}
 .fbrand{display:grid;gap:10px;align-content:start}
 .fbrand .brand{color:#fff}.fbrand .bname b{color:#fff}
 .fbrand p{margin:0;color:#aab6cc;max-width:42ch}
@@ -754,8 +744,7 @@ footer.site a{color:#e7edf8;text-decoration:none}footer.site a:hover{text-decora
 .fcol ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 
 .fbottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;border-top:1px solid rgba(255,255,255,.1);margin-top:32px;padding-top:18px;color:#8ea0c0;font-size:13px}
-@media(max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrand{grid-column:1/-1}}
-@media(max-width:480px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.ftgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrand{grid-column:1/-1}}
 
 /* About page */
 .abouthero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
@@ -1032,7 +1021,7 @@ html.theme-anim,html.theme-anim *:not(canvas):not(img):not(video):not(iframe){tr
 footer.site .installlink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;opacity:.85}
 footer.site .installlink:hover{opacity:1}
 
-/* ===================== Askolar: products, product pages, bell, reports ===================== */
+/* ===================== Supademy: products, product pages, bell, reports ===================== */
 /* One accent colour per product (set as --pc on the element). Text in that colour is lightened in night mode. */
 .pcard,.phero,.ptile,nav.main a[data-p]{--pc-ink:light-dark(var(--pc),color-mix(in srgb,var(--pc) 45%,#fff))}
 @supports not (color:light-dark(#000,#fff)){.pcard,.phero,.ptile,nav.main a[data-p]{--pc-ink:var(--pc)}}
@@ -1110,20 +1099,32 @@ html[lang=am] .pctext small[lang=am],html[lang=am] .phero .am[lang=am],html[lang
 /* Made by tools/build_skins.py: do not edit by hand. The looks of the site (skins), loaded last. The default is "askolar".
    Only colours, type, corners and shadows change; layout and behaviour are the same in every skin. Amharic keeps its own sans-serif font.
    Older phones without light-dark() get plain colours. */
-:root[data-skin=askolar],:root:not([data-skin]){--bg:light-dark(#f8f9fb,#12161f);--ink:light-dark(#23304a,#e3e8f0);--mut:light-dark(#59657a,#9ca7b9);--surface:light-dark(#f0f3f8,#171d28);--card:light-dark(#f0f3f8,#1b2230);--line:light-dark(#dfe4ec,#2b3445);--glass:light-dark(#ffffff,#1d2533);--brand:light-dark(#35558a,#8faadb);--brand-ink:light-dark(#2f4b7c,#b3c6ea);--ac:light-dark(#4a6aa5,#9fb6e2);--soft:light-dark(#f3f5f9,#151b25);--panel:light-dark(#ffffff,#1a202c);--line2:light-dark(#e6eaf1,#262f3e);--yel:#e9be62;--gold:#a8802c;--red:#b8514a;--navy:#2a3652;--navy2:#374668;--hero:#4a6aa5;--foot:#232d42;--onyel:#23293a;--glow:53,85,138;--stripe:#4a9068 0 34%,#e4c566 34% 67%,#c4655c 67%;--weave:linear-gradient(90deg,#4a9068 0 33.34%,#e4c566 33.34% 66.67%,#c4655c 66.67%);--font-head:"Bricolage","Noto Sans Ethiopic",var(--font);--r:12px;--shadow:0 1px 2px rgba(35,48,74,.06),0 6px 18px rgba(35,48,74,.07);--sh2:0 1px 2px rgba(35,48,74,.05),0 10px 26px -10px rgba(35,48,74,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=askolar],:root:not([data-skin]){--bg:light-dark(#f8f9fd,#0f1320);--ink:light-dark(#161d33,#e8ecf7);--mut:light-dark(#535e78,#a3adc6);--surface:light-dark(#eef1fa,#161b2b);--card:light-dark(#eef1fa,#1a2033);--line:light-dark(#dbe0ee,#2b3450);--glass:light-dark(#ffffff,#1c2338);--brand:light-dark(#2546d2,#a3b5ff);--brand-ink:light-dark(#1f3bb3,#bccaff);--ac:light-dark(#2546d2,#a3b5ff);--soft:light-dark(#f2f4fb,#131828);--panel:light-dark(#ffffff,#181e30);--line2:light-dark(#e3e7f2,#262f49);--yel:#ffc642;--gold:#946200;--red:#c23a30;--navy:#16205c;--navy2:#22307d;--hero:#2546d2;--foot:#121a40;--onyel:#1c2036;--glow:37,70,210;--stripe:#2546d2 0 100%;--weave:none;--font-head:"Bricolage","Noto Sans Ethiopic",var(--font);--r:12px;--shadow:0 1px 2px rgba(22,29,51,.06),0 6px 18px rgba(22,29,51,.07);--sh2:0 1px 2px rgba(22,29,51,.05),0 10px 26px -10px rgba(22,29,51,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
 :root[data-skin=classroom]{--bg:light-dark(#f7f6f1,#0c1310);--ink:light-dark(#15231c,#e8eee9);--mut:light-dark(#55645b,#a2b1a8);--surface:light-dark(#eeede6,#111a16);--card:light-dark(#ffffff,#151f1a);--line:light-dark(#e2e1d8,#243229);--glass:light-dark(#ffffff,#18231e);--brand:light-dark(#0f5a3d,#62c79a);--brand-ink:light-dark(#0f5a3d,#93deba);--ac:light-dark(#0f5a3d,#6fcb9e);--soft:light-dark(#f1f0ea,#101814);--panel:light-dark(#ffffff,#151f1a);--line2:light-dark(#eae9e1,#1f2b25);--yel:#e5a62b;--gold:#a8720f;--red:#b8432e;--navy:#0c2a1f;--navy2:#123d2c;--hero:#1b7a52;--foot:#0c2a1f;--onyel:#1d2a22;--glow:227,167,47;--stripe:#0f5a3d 0 34%,#e3a72f 34% 67%,#b5452f 67%;--weave:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%275%27%3E%3Cpath fill=%27%23e5a62b%27 d=%27M10 0l2.5 2.5L10 5 7.5 2.5z%27/%3E%3Cpath fill=%27%23b8432e%27 d=%27M0 .5l2 2-2 2zM20 .5l-2 2 2 2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M10 1.6l.9.9-.9.9-.9-.9z%27/%3E%3C/svg%3E") 0 0/20px 5px,#0f5a3d;--font-head:"Literata","Iowan Old Style",Georgia,"Noto Serif","Noto Sans Ethiopic",serif;--r:14px;--shadow:0 1px 2px rgba(20,40,30,.06),0 6px 18px rgba(20,40,30,.07);--sh2:0 1px 2px rgba(20,40,30,.05),0 10px 26px -10px rgba(20,40,30,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
 :root[data-skin=lake]{--bg:light-dark(#f6fbfa,#0a1517);--ink:light-dark(#14302f,#e4f0ee);--mut:light-dark(#566e6c,#9bb3b0);--surface:light-dark(#e9f3f1,#0f1d20);--card:light-dark(#eef6f4,#112428);--line:light-dark(#d3e4e1,#223a3e);--glass:light-dark(#fcfffe,#142a2e);--brand:light-dark(#0b6e75,#4fc3cb);--brand-ink:light-dark(#0b6e75,#8adde2);--ac:light-dark(#0e7c86,#5fd0d6);--soft:light-dark(#edf6f4,#0c1a1c);--panel:light-dark(#fcfffe,#102226);--line2:light-dark(#d9e9e6,#213639);--yel:#e8b04a;--gold:#b88428;--red:#d9593d;--navy:#072f33;--navy2:#0b4a50;--hero:#0e7c86;--foot:#072f33;--onyel:#14302f;--glow:95,208,214;--stripe:#0b6e75 0 34%,#e8b04a 34% 67%,#d9593d 67%;--weave:none;--font-head:var(--font);--r:14px;--shadow:0 1px 2px rgba(10,60,60,.06),0 6px 18px rgba(10,60,60,.07);--sh2:0 1px 2px rgba(10,60,60,.05),0 10px 26px -10px rgba(10,60,60,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
 :root[data-skin=sunrise]{--bg:light-dark(#fffaf5,#1a1113);--ink:light-dark(#2b1a1f,#f6e9ea);--mut:light-dark(#6e5a5f,#c0a9ae);--surface:light-dark(#fdf0e6,#22171a);--card:light-dark(#fff3ea,#2a1b1f);--line:light-dark(#f0dccd,#3d292f);--glass:light-dark(#ffffff,#2d1d22);--brand:light-dark(#c2410c,#fb923c);--brand-ink:light-dark(#b3380a,#fdba74);--ac:light-dark(#be185d,#f472b6);--soft:light-dark(#fff1e6,#1f1417);--panel:light-dark(#ffffff,#25181c);--line2:light-dark(#f4e1d3,#3b282d);--yel:#fbbf24;--gold:#d97706;--red:#e11d48;--navy:#3b0d2b;--navy2:#5b1a3f;--hero:#be185d;--foot:#3b0d2b;--onyel:#2b1a1f;--glow:251,146,60;--stripe:#c2410c 0 34%,#fbbf24 34% 67%,#be185d 67%;--weave:repeating-linear-gradient(90deg,#fbbf24 0 14px,#be185d 14px 28px,#c2410c 28px 42px);--font-head:"Trebuchet MS","Segoe UI",var(--font);--r:14px;--shadow:0 1px 2px rgba(120,40,20,.06),0 6px 18px rgba(120,40,20,.07);--sh2:0 1px 2px rgba(120,40,20,.05),0 10px 26px -10px rgba(120,40,20,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=coffee]{--bg:light-dark(#fbf7f1,#15100c);--ink:light-dark(#2a1c13,#f1e8de);--mut:light-dark(#665448,#b7a596);--surface:light-dark(#f3ebe0,#1e1712);--card:light-dark(#ffffff,#241b15);--line:light-dark(#e6d9c9,#3a2d24);--glass:light-dark(#ffffff,#281e18);--brand:light-dark(#7a4523,#dba679);--brand-ink:light-dark(#66381b,#ecc3a0);--ac:light-dark(#7a4523,#dba679);--soft:light-dark(#f6efe6,#1a130f);--panel:light-dark(#fffdfa,#211913);--line2:light-dark(#ece2d5,#33271f);--yel:#d9a441;--gold:#8f6212;--red:#b23a2a;--navy:#2e1c12;--navy2:#46301f;--hero:#7a4523;--foot:#2e1c12;--onyel:#2a1c13;--glow:219,166,121;--stripe:#7a4523 0 100%;--weave:none;--font-head:"Literata","Iowan Old Style",Georgia,"Noto Serif","Noto Sans Ethiopic",serif;--r:14px;--shadow:0 1px 2px rgba(60,35,20,.06),0 6px 18px rgba(60,35,20,.07);--sh2:0 1px 2px rgba(60,35,20,.05),0 10px 26px -10px rgba(60,35,20,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=meskel]{--bg:light-dark(#fdfcf3,#10140b);--ink:light-dark(#1c2614,#edf2e2);--mut:light-dark(#58634b,#a9b596);--surface:light-dark(#f4f3de,#181d11);--card:light-dark(#ffffff,#1c2314);--line:light-dark(#e3e3c6,#2e3821);--glass:light-dark(#ffffff,#1f2717);--brand:light-dark(#2f6b1f,#a8d672);--brand-ink:light-dark(#265819,#c3e598);--ac:light-dark(#2f6b1f,#a8d672);--soft:light-dark(#f8f7e6,#141a0d);--panel:light-dark(#ffffff,#1a2112);--line2:light-dark(#ebebd3,#29331d);--yel:#f6c915;--gold:#8a6a00;--red:#c0451d;--navy:#17401f;--navy2:#22552b;--hero:#2f6b1f;--foot:#17401f;--onyel:#1c2614;--glow:246,201,21;--stripe:#2f6b1f 0 50%,#f6c915 50%;--weave:none;--font-head:"Trebuchet MS","Segoe UI",var(--font);--r:14px;--shadow:0 1px 2px rgba(40,60,20,.06),0 6px 18px rgba(40,60,20,.07);--sh2:0 1px 2px rgba(40,60,20,.05),0 10px 26px -10px rgba(40,60,20,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=violet]{--bg:light-dark(#faf9fe,#100d1c);--ink:light-dark(#1f1a38,#ebe8f8);--mut:light-dark(#5c5678,#aaa3c8);--surface:light-dark(#f1eefb,#181428);--card:light-dark(#ffffff,#1d1830);--line:light-dark(#e2ddf3,#302947);--glass:light-dark(#ffffff,#201b35);--brand:light-dark(#5b3fc4,#b9a6ff);--brand-ink:light-dark(#4a31a8,#cfc2ff);--ac:light-dark(#5b3fc4,#b9a6ff);--soft:light-dark(#f5f3fc,#141022);--panel:light-dark(#ffffff,#1b162c);--line2:light-dark(#e9e5f6,#2a243f);--yel:#ff9ec4;--gold:#a03a73;--red:#c5304f;--navy:#241a4d;--navy2:#35286b;--hero:#5b3fc4;--foot:#241a4d;--onyel:#33122a;--glow:185,166,255;--stripe:#5b3fc4 0 100%;--weave:none;--font-head:var(--font);--r:14px;--shadow:0 1px 2px rgba(40,30,80,.06),0 6px 18px rgba(40,30,80,.07);--sh2:0 1px 2px rgba(40,30,80,.05),0 10px 26px -10px rgba(40,30,80,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
+:root[data-skin=contrast]{--bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#ffffff);--mut:light-dark(#2b2b2b,#e2e2e2);--surface:light-dark(#f2f2f2,#121212);--card:light-dark(#ffffff,#0b0b0b);--line:light-dark(#6b6b6b,#9a9a9a);--glass:light-dark(#ffffff,#0b0b0b);--brand:light-dark(#00309c,#ffe04a);--brand-ink:light-dark(#00236f,#ffea85);--ac:light-dark(#00309c,#ffe04a);--soft:light-dark(#f7f7f7,#0a0a0a);--panel:light-dark(#ffffff,#0a0a0a);--line2:light-dark(#858585,#7d7d7d);--yel:#ffd400;--gold:#6b4e00;--red:#a80000;--navy:#000000;--navy2:#1a1a1a;--hero:#00309c;--foot:#000000;--onyel:#000000;--glow:255,212,0;--stripe:#00309c 0 100%;--weave:none;--font-head:var(--font);--r:14px;--shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.07);--sh2:0 1px 2px rgba(0,0,0,.05),0 10px 26px -10px rgba(0,0,0,.18);--sh3:0 24px 60px -22px rgba(12,20,30,.45)}
 @supports not (color:light-dark(#000,#fff)){
-  :root[data-skin=askolar],:root:not([data-skin]){--bg:#f8f9fb;--ink:#23304a;--mut:#59657a;--surface:#f0f3f8;--card:#f0f3f8;--line:#dfe4ec;--glass:#ffffff;--brand:#35558a;--brand-ink:#2f4b7c;--ac:#4a6aa5;--soft:#f3f5f9;--panel:#ffffff;--line2:#e6eaf1;}
-  :root[data-skin=askolar][data-theme=dark]{--bg:#12161f;--ink:#e3e8f0;--mut:#9ca7b9;--surface:#171d28;--card:#1b2230;--line:#2b3445;--glass:#1d2533;--brand:#8faadb;--brand-ink:#b3c6ea;--ac:#9fb6e2;--soft:#151b25;--panel:#1a202c;--line2:#262f3e;}
-  :root:not([data-skin])[data-theme=dark]{--bg:#12161f;--ink:#e3e8f0;--mut:#9ca7b9;--surface:#171d28;--card:#1b2230;--line:#2b3445;--glass:#1d2533;--brand:#8faadb;--brand-ink:#b3c6ea;--ac:#9fb6e2;--soft:#151b25;--panel:#1a202c;--line2:#262f3e;}
+  :root[data-skin=askolar],:root:not([data-skin]){--bg:#f8f9fd;--ink:#161d33;--mut:#535e78;--surface:#eef1fa;--card:#eef1fa;--line:#dbe0ee;--glass:#ffffff;--brand:#2546d2;--brand-ink:#1f3bb3;--ac:#2546d2;--soft:#f2f4fb;--panel:#ffffff;--line2:#e3e7f2;}
+  :root[data-skin=askolar][data-theme=dark]{--bg:#0f1320;--ink:#e8ecf7;--mut:#a3adc6;--surface:#161b2b;--card:#1a2033;--line:#2b3450;--glass:#1c2338;--brand:#a3b5ff;--brand-ink:#bccaff;--ac:#a3b5ff;--soft:#131828;--panel:#181e30;--line2:#262f49;}
+  :root:not([data-skin])[data-theme=dark]{--bg:#0f1320;--ink:#e8ecf7;--mut:#a3adc6;--surface:#161b2b;--card:#1a2033;--line:#2b3450;--glass:#1c2338;--brand:#a3b5ff;--brand-ink:#bccaff;--ac:#a3b5ff;--soft:#131828;--panel:#181e30;--line2:#262f49;}
   :root[data-skin=classroom]{--bg:#f7f6f1;--ink:#15231c;--mut:#55645b;--surface:#eeede6;--card:#ffffff;--line:#e2e1d8;--glass:#ffffff;--brand:#0f5a3d;--brand-ink:#0f5a3d;--ac:#0f5a3d;--soft:#f1f0ea;--panel:#ffffff;--line2:#eae9e1;}
   :root[data-skin=classroom][data-theme=dark]{--bg:#0c1310;--ink:#e8eee9;--mut:#a2b1a8;--surface:#111a16;--card:#151f1a;--line:#243229;--glass:#18231e;--brand:#62c79a;--brand-ink:#93deba;--ac:#6fcb9e;--soft:#101814;--panel:#151f1a;--line2:#1f2b25;}
   :root[data-skin=lake]{--bg:#f6fbfa;--ink:#14302f;--mut:#566e6c;--surface:#e9f3f1;--card:#eef6f4;--line:#d3e4e1;--glass:#fcfffe;--brand:#0b6e75;--brand-ink:#0b6e75;--ac:#0e7c86;--soft:#edf6f4;--panel:#fcfffe;--line2:#d9e9e6;}
   :root[data-skin=lake][data-theme=dark]{--bg:#0a1517;--ink:#e4f0ee;--mut:#9bb3b0;--surface:#0f1d20;--card:#112428;--line:#223a3e;--glass:#142a2e;--brand:#4fc3cb;--brand-ink:#8adde2;--ac:#5fd0d6;--soft:#0c1a1c;--panel:#102226;--line2:#213639;}
   :root[data-skin=sunrise]{--bg:#fffaf5;--ink:#2b1a1f;--mut:#6e5a5f;--surface:#fdf0e6;--card:#fff3ea;--line:#f0dccd;--glass:#ffffff;--brand:#c2410c;--brand-ink:#b3380a;--ac:#be185d;--soft:#fff1e6;--panel:#ffffff;--line2:#f4e1d3;}
   :root[data-skin=sunrise][data-theme=dark]{--bg:#1a1113;--ink:#f6e9ea;--mut:#c0a9ae;--surface:#22171a;--card:#2a1b1f;--line:#3d292f;--glass:#2d1d22;--brand:#fb923c;--brand-ink:#fdba74;--ac:#f472b6;--soft:#1f1417;--panel:#25181c;--line2:#3b282d;}
+  :root[data-skin=coffee]{--bg:#fbf7f1;--ink:#2a1c13;--mut:#665448;--surface:#f3ebe0;--card:#ffffff;--line:#e6d9c9;--glass:#ffffff;--brand:#7a4523;--brand-ink:#66381b;--ac:#7a4523;--soft:#f6efe6;--panel:#fffdfa;--line2:#ece2d5;}
+  :root[data-skin=coffee][data-theme=dark]{--bg:#15100c;--ink:#f1e8de;--mut:#b7a596;--surface:#1e1712;--card:#241b15;--line:#3a2d24;--glass:#281e18;--brand:#dba679;--brand-ink:#ecc3a0;--ac:#dba679;--soft:#1a130f;--panel:#211913;--line2:#33271f;}
+  :root[data-skin=meskel]{--bg:#fdfcf3;--ink:#1c2614;--mut:#58634b;--surface:#f4f3de;--card:#ffffff;--line:#e3e3c6;--glass:#ffffff;--brand:#2f6b1f;--brand-ink:#265819;--ac:#2f6b1f;--soft:#f8f7e6;--panel:#ffffff;--line2:#ebebd3;}
+  :root[data-skin=meskel][data-theme=dark]{--bg:#10140b;--ink:#edf2e2;--mut:#a9b596;--surface:#181d11;--card:#1c2314;--line:#2e3821;--glass:#1f2717;--brand:#a8d672;--brand-ink:#c3e598;--ac:#a8d672;--soft:#141a0d;--panel:#1a2112;--line2:#29331d;}
+  :root[data-skin=violet]{--bg:#faf9fe;--ink:#1f1a38;--mut:#5c5678;--surface:#f1eefb;--card:#ffffff;--line:#e2ddf3;--glass:#ffffff;--brand:#5b3fc4;--brand-ink:#4a31a8;--ac:#5b3fc4;--soft:#f5f3fc;--panel:#ffffff;--line2:#e9e5f6;}
+  :root[data-skin=violet][data-theme=dark]{--bg:#100d1c;--ink:#ebe8f8;--mut:#aaa3c8;--surface:#181428;--card:#1d1830;--line:#302947;--glass:#201b35;--brand:#b9a6ff;--brand-ink:#cfc2ff;--ac:#b9a6ff;--soft:#141022;--panel:#1b162c;--line2:#2a243f;}
+  :root[data-skin=contrast]{--bg:#ffffff;--ink:#000000;--mut:#2b2b2b;--surface:#f2f2f2;--card:#ffffff;--line:#6b6b6b;--glass:#ffffff;--brand:#00309c;--brand-ink:#00236f;--ac:#00309c;--soft:#f7f7f7;--panel:#ffffff;--line2:#858585;}
+  :root[data-skin=contrast][data-theme=dark]{--bg:#000000;--ink:#ffffff;--mut:#e2e2e2;--surface:#121212;--card:#0b0b0b;--line:#9a9a9a;--glass:#0b0b0b;--brand:#ffe04a;--brand-ink:#ffea85;--ac:#ffe04a;--soft:#0a0a0a;--panel:#0a0a0a;--line2:#7d7d7d;}
 }
 ::selection{background:var(--yel);color:var(--onyel)}
 /* headings use the skin's heading font, but Amharic keeps its own font (the serif has no Ethiopic letters) */
@@ -1147,10 +1148,12 @@ footer.site{background:var(--foot)}
 /* corners: large for the few hero blocks, medium for cards, small for controls */
 .panel,.card,.dstat,.lcard,.subcard,.pcard,.ftile,.bkrow{border-radius:var(--r)}
 .btn{border-radius:calc(var(--r) - 4px)}
-.btn.y,.btn.on{background:var(--yel);color:var(--onyel)}
-.btn.y:hover{filter:brightness(1.06)}
-.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.tabbar a[aria-current=page]{color:var(--brand-ink)}
+/* one colour for what to press: solid for the main thing, tinted for the one beside it, a line for the rest */
+:root :is(.btn.y,.btn.on,.hbtn,.installbtn){background:var(--brand)!important;color:var(--panel)!important;border-color:transparent!important;box-shadow:none}
+:root :is(.btn.y,.hbtn):hover{filter:none;background:var(--brand-ink)!important}
+:root :is(.btn.y~.btn,.btn:has(~.btn.y)):not(.y,.on,.ghost,.danger){background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand-ink)}
+:root .btn.ghost{background:var(--panel)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
 /* the admin's look picker */
 .skinpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .skinopt{display:grid;gap:8px;padding:12px;border:2px solid var(--line2);border-radius:16px;background:var(--panel);text-align:start;cursor:pointer;font:inherit;color:inherit}
@@ -1158,47 +1161,40 @@ footer.site{background:var(--foot)}
 .skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}
 /* Tiles: a product is a block of its own colour with its drawn icon and its name. */
-.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 4px);background:var(--yel);color:var(--onyel)}
+.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--brand) 12%,var(--panel));color:var(--brand)}
 .tile svg{width:30px;height:30px;stroke-width:1.8}
-.lkicker .lkicon.tile{width:52px;height:52px;border:0;background:var(--yel);color:var(--onyel);border-radius:calc(var(--r) - 4px);margin-inline-end:4px}
-.chartrow{padding:4px max(5vw,16px) 0}
-.chartrow+.lband{margin-top:20px}
-.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
-.chart a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;padding:12px;border-radius:var(--r);background:var(--panel);background-image:var(--grad);box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);text-decoration:none;min-width:0}
-.chart a svg{width:34px;height:34px;fill:none;color:var(--brand);stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.chart a b{font-size:clamp(.82rem,1.5vw,1rem);line-height:1.2;overflow-wrap:anywhere}
-.chart a[hidden]{display:none}.chart a:hover{filter:brightness(1.08)}.chart a:active{transform:translateY(2px)}
-/* each tile rises while the phone above shows its part */
-.chart a{animation:lift 24s infinite}.chart a:nth-child(2){animation-delay:4s}.chart a:nth-child(3){animation-delay:8s}.chart a:nth-child(4){animation-delay:12s}.chart a:nth-child(5){animation-delay:16s}.chart a:nth-child(6){animation-delay:20s}
-@keyframes lift{1%,17%{transform:translateY(-7px)}19%,100%{transform:none}}
-.lhero.home:has(.psr:checked)+.chartrow a{animation:none}
-.lhero.home:has(.device:hover)+.chartrow a{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.chart a{animation:none}}
-@media (max-width:760px){.chart{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lkicker .lkicon.tile{width:52px;height:52px;border:0;margin-inline-end:4px}
+/* adjustable: corners, text size, easy reading, strong contrast, less motion */
+:root[data-corners=square]{--r:5px}:root[data-corners=square] :is(.btn,.hbtn,.chip2,.tile,.lfcard,.lfstud article,.htile,.places a){border-radius:5px!important}
+:root[data-corners=round]{--r:22px}:root[data-corners=round] :is(.btn,.hbtn){border-radius:99px!important}:root[data-corners=round] :is(.tile,.lfcard,.htile,.places a){border-radius:20px!important}
+:root[data-size=small] .view:not(:has(.sim)){zoom:.92}:root[data-size=large] .view:not(:has(.sim)){zoom:1.12}:root[data-size=huge] .view:not(:has(.sim)){zoom:1.25}
+:root[data-easy] :is(p,li,dd,td,small,label){line-height:1.8;letter-spacing:.02em;word-spacing:.1em}
+:root[data-clear]{--mut:color-mix(in srgb,var(--ink) 88%,var(--bg));--line:color-mix(in srgb,var(--ink) 42%,var(--bg));--line2:color-mix(in srgb,var(--ink) 36%,var(--bg))}
+:root[data-calm] *,:root[data-calm] ::before,:root[data-calm] ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+header.top .blet{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--panel);font-weight:750}
+header.top a.brand[data-school]{min-width:0}header.top a.brand[data-school] b{max-width:min(300px,34vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
 :root:is([data-skin=askolar],:not([data-skin])) h1,:root:is([data-skin=askolar],:not([data-skin])) h2,:root:is([data-skin=askolar],:not([data-skin])) .lsh h1,:root:is([data-skin=askolar],:not([data-skin])) .lsec h2,:root:is([data-skin=askolar],:not([data-skin])) .dhead h1,:root:is([data-skin=askolar],:not([data-skin])) .lhero h1{font-weight:800}
 :root:is([data-skin=askolar],:not([data-skin])):not(:lang(am)) h1,:root:is([data-skin=askolar],:not([data-skin])):not(:lang(am)) h2{letter-spacing:-.018em}
 :root:is([data-skin=askolar],:not([data-skin])) header.top{border-bottom:0}
 :root:is([data-skin=askolar],:not([data-skin])) header.top::after{height:4px;margin-bottom:0}
 :root:is([data-skin=askolar],:not([data-skin])) footer.site{border-top:4px solid;border-image:var(--weave) 1}
 :root:is([data-skin=askolar],:not([data-skin])) .panel,:root:is([data-skin=askolar],:not([data-skin])) .card,:root:is([data-skin=askolar],:not([data-skin])) .dstat,:root:is([data-skin=askolar],:not([data-skin])) .lcard,:root:is([data-skin=askolar],:not([data-skin])) .subcard,:root:is([data-skin=askolar],:not([data-skin])) .pcard,:root:is([data-skin=askolar],:not([data-skin])) .ftile,:root:is([data-skin=askolar],:not([data-skin])) .lfeat,:root:is([data-skin=askolar],:not([data-skin])) .bkrow,:root:is([data-skin=askolar],:not([data-skin])) .tucard,:root:is([data-skin=askolar],:not([data-skin])) .lhcard,:root:is([data-skin=askolar],:not([data-skin])) .nextup,:root:is([data-skin=askolar],:not([data-skin])) .htile{border:1.5px solid var(--line);box-shadow:none}
-:root:is([data-skin=askolar],:not([data-skin])) .btn{font-weight:650}
-:root:is([data-skin=askolar],:not([data-skin])) .btn.y{box-shadow:0 3px 0 #b07a00}
-:root:is([data-skin=askolar],:not([data-skin])) .btn.y:active{transform:translateY(2px);box-shadow:0 1px 0 #b07a00}
+:root:is([data-skin=askolar],:not([data-skin])) .btn,:root:is([data-skin=askolar],:not([data-skin])) .hbtn{font-weight:650;border-radius:10px}
+:root:is([data-skin=askolar],:not([data-skin])) nav.main a[aria-current=page]{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand-ink)}
+:root:is([data-skin=askolar],:not([data-skin])) :is(.lhero:not(.home),.lcta) .btn.y{background:var(--brand)!important}
 :root:is([data-skin=askolar],:not([data-skin])) .btn.y svg.i-arrow,:root:is([data-skin=askolar],:not([data-skin])) .lctas svg.i-arrow,:root:is([data-skin=askolar],:not([data-skin])) .hbtn svg.i-arrow{display:none}
 :root:is([data-skin=askolar],:not([data-skin])) .chip2{border-radius:4px}
 :root:is([data-skin=askolar],:not([data-skin])) .hhero{border-radius:var(--r)}
 :root:is([data-skin=askolar],:not([data-skin])) .htile:hover{transform:none;box-shadow:none;border-color:var(--brand)}
-:root:is([data-skin=askolar],:not([data-skin])) .tabbar a[aria-current=page]{color:var(--onyel);background:var(--yel);border-radius:6px}
-:root:is([data-skin=askolar],:not([data-skin])) .tabbar a[aria-current=page] svg{stroke:var(--onyel);background:none}
 :root:is([data-skin=askolar],:not([data-skin])) .lbar i{display:none}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home{background:var(--bg)}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home::before{display:none}
-:root:is([data-skin=askolar],:not([data-skin])) .lhero.home h1{color:var(--brand);font-size:clamp(40px,6.4vw,76px);line-height:.98;max-width:12ch}
+:root:is([data-skin=askolar],:not([data-skin])) .lhero.home h1{color:var(--ink);font-size:clamp(40px,6.4vw,76px);line-height:.98;max-width:12ch}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home .lkicker,:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .llead,:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .ltrust{color:var(--mut)}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home .lkicker{color:var(--ink)}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home .lam{color:var(--brand-ink)}
 :root:is([data-skin=askolar],:not([data-skin])) .lhero.home .ltrust span::before{color:#0f7a3e}
-:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+:root:is([data-skin=askolar],:not([data-skin])) .lhero.home .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 
 /* The reader inside the app fills the screen. A PDF that is on the phone already has nothing to save. */
 html, body { height: 100%; margin: 0; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
@@ -1320,7 +1316,7 @@ window.STEM = (() => {
   };
 
 
-  /* One id maker and one date, time, number and money formatter for the whole site (Askolar 3.3).
+  /* One id maker and one date, time, number and money formatter for the whole site (Supademy 3.3).
      Dates follow the chosen language where the browser knows it (Amharic, Afaan Oromoo), else English. */
   const id = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
   const LOC = { am: 'am-ET', om: 'om-ET' }, okLoc = {};
@@ -1337,7 +1333,7 @@ window.STEM = (() => {
 
   return { $, clamp, lerp, T, readTheme, fit, slider, tried, markTried, escapeHTML, SIMS, loadSim, loadScript, id, fmt };
 })();
-// The only links a notification may carry and the app may open: a page of Askolar (packages/contracts/rules.json).
+// The only links a notification may carry and the app may open: a page of Supademy (packages/contracts/rules.json).
 STEM.APP_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
 // work not handed in yet, kept on this device for the signed-in person only: STEM.kept('exam:12').get() / .set(x) / .clear()
 STEM.kept = name => {
@@ -1358,13 +1354,13 @@ STEM.CONFIG = {
   // Demo mode (fake accounts saved in one browser) only runs on these development hosts.
   // On the real website, if the server cannot be reached, the labs still work but nobody can log in.
   demoHosts: ['localhost', '127.0.0.1', ''],
-  // Your own domain for school addresses, such as 'askolar.com': then <school>.askolar.com opens that school. Empty = off.
+  // Your own domain for school addresses, such as 'supademy.com': then <school>.supademy.com opens that school. Empty = off.
   // On Netlify set SCHOOL_DOMAIN instead.
-  schoolDomain: '',
+  schoolDomain: 'supademy.com',
   loginDomain: 'dangila-stem.netlify.app', // must match LOGIN_DOMAIN in Netlify (usernames become name@this-domain)
   usersApi: '/api/users',      // the Netlify function that creates accounts
   tutorApi: '/api/tutor',      // the Netlify function for the AI tutor
-  clubName: 'Askolar'
+  clubName: 'Supademy'
 };
 
 /* Labs shown before the database loads (and in demo mode). In live mode the admin
@@ -1427,12 +1423,12 @@ STEM.LAB_BRANCH = {"circuit-builder": "Electricity", "ohms-law": "Electricity", 
 STEM.LAB_MOVED = { 'body-explorer': 'dissection-lab' };
 STEM.labNow = id => STEM.LAB_MOVED[id] || id;
 
-// Shown on the About Askolar page and in the footer until the admin changes it in Administration → About Askolar and team
+// Shown on the About Supademy page and in the footer until the admin changes it in Administration → About Supademy and team
 STEM.DEFAULT_ABOUT = {
-  mission: 'Askolar is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Askolar gets its own space, and every lab is free for everyone.',
+  mission: 'Supademy is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Supademy gets its own space, and every lab is free for everyone.',
   school: '', place: 'Ethiopia', meets: '', email: '', phone: '', founded: '2026'
 };
-// Text saved before Askolar described one club; it is not used for Askolar's own About page
+// Text saved before Supademy described one club; it is not used for Supademy's own About page
 STEM.oldClubText = t => /Brana STEM|STEM [Cc]lub of /.test(String(t || ''));
 
 STEM.branchOf = l => (l && (l.branch || STEM.LAB_BRANCH[l.id])) || '';
@@ -1615,15 +1611,15 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */
 STEM.SKINS = {
  "askolar": {
-  "name": "Askolar",
-  "line": "Soft chalk blue and gentle gold, easy on the eyes, with a green, yellow and red thread.",
-  "theme": "#f8f9fb",
+  "name": "Supademy",
+  "line": "Clear royal blue for everything you can press, with a touch of gold.",
+  "theme": "#ffffff",
   "swatch": [
-   "#35558a",
-   "#e9be62",
-   "#2a3652",
-   "#4a6aa5",
-   "#f8f9fb"
+   "#2546d2",
+   "#ffc642",
+   "#16205c",
+   "#2546d2",
+   "#f8f9fd"
   ]
  },
  "classroom": {
@@ -1660,6 +1656,54 @@ STEM.SKINS = {
    "#3b0d2b",
    "#e11d48",
    "#fffaf5"
+  ]
+ },
+ "coffee": {
+  "name": "Buna",
+  "line": "Roasted coffee, cream and a green leaf. Warm and quiet, good for long reading.",
+  "theme": "#2e1c12",
+  "swatch": [
+   "#7a4523",
+   "#d9a441",
+   "#2e1c12",
+   "#b23a2a",
+   "#fbf7f1"
+  ]
+ },
+ "meskel": {
+  "name": "Meskel",
+  "line": "The yellow daisy of September on fresh green. Bright and cheerful.",
+  "theme": "#17401f",
+  "swatch": [
+   "#2f6b1f",
+   "#f6c915",
+   "#17401f",
+   "#c0451d",
+   "#fdfcf3"
+  ]
+ },
+ "violet": {
+  "name": "Night sky",
+  "line": "Deep violet with a little pink. Calm by day, striking in the dark.",
+  "theme": "#241a4d",
+  "swatch": [
+   "#5b3fc4",
+   "#ff9ec4",
+   "#241a4d",
+   "#c5304f",
+   "#faf9fe"
+  ]
+ },
+ "contrast": {
+  "name": "High contrast",
+  "line": "Black on white, with strong lines. The easiest to see in sunlight or with weak eyes.",
+  "theme": "#000000",
+  "swatch": [
+   "#00309c",
+   "#ffd400",
+   "#000000",
+   "#a80000",
+   "#ffffff"
   ]
  }
 };
@@ -2057,7 +2101,7 @@ const skeleton = (label = 'Loading…', rows = 3) => `<span class="skel" role="s
 
 const ui = STEM.ui = {
   E,
-  /* Askolar 3.3: every page has one visible level-1 title. If a page was written with only a level-2 heading, the first one becomes the title for screen readers (same look). */
+  /* Supademy 3.3: every page has one visible level-1 title. If a page was written with only a level-2 heading, the first one becomes the title for screen readers (same look). */
   pageTitle(root) { try { if (!root) return; const shown = h => !!(h.offsetWidth || h.offsetHeight) && !h.closest('[role=dialog],.modal,.skel'); if ([...root.querySelectorAll('h1,[role=heading][aria-level="1"]')].some(shown)) return; const h = [...root.querySelectorAll('h2,h3')].find(shown); if (h) { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '1'); } } catch (e) {} },
   skeleton,
   fmtDate: d => { if (!d) return ''; const t = new Date(String(d).length === 10 ? d + 'T12:00:00' : d); return isNaN(t) ? E(d) : STEM.fmt.date(t); },
@@ -2182,7 +2226,7 @@ const ui = STEM.ui = {
     STEM.SIMS.forEach((x, i) => { if (!have.has(x.subject) && st.subjects.some(s => s.id === x.subject)) st.labs.push({ id: x.id, subject_id: x.subject, kind: 'builtin', title: x.title, level: x.level, blurb: x.blurb, position: 100 + i, published: true }); });
     if (okS && okL && STEM.store.mode === 'live') { try { localStorage.setItem(KEY, JSON.stringify({ subjects: st.subjects, labs: st.labs })); } catch (e) {} }
     st.labs = this.movedLabs(st.labs);
-    // Askolar 2.0: the open-source library joins each subject (not saved, so the library list stays the one source)
+    // Supademy 2.0: the open-source library joins each subject (not saved, so the library list stays the one source)
     if (STEM.openLabs) st.labs = st.labs.concat(STEM.openLabs(st.labs, st.subjects));
   },
   labsOf: (subjectId, includeHidden = false) => STEM.state.labs.filter(l => l.subject_id === subjectId && !l.moved && (includeHidden || l.published)).sort((a, b) => (a.position || 0) - (b.position || 0)),
@@ -2215,7 +2259,7 @@ new MutationObserver(ms => {
 
 /* ---------- "My school" ----------
    Teachers and students: the school their account belongs to (with admin: true for its school admins).
-   The Askolar team (platform admins) belongs to no school; they can "Manage" any school from Administration → Schools,
+   The Supademy team (platform admins) belongs to no school; they can "Manage" any school from Administration → Schools,
    which opens that school's dashboard for them until they stop (kept for this browser tab only). */
 const MANAGE = 'askolarManageSchool';
 STEM.reloadMySchool = async () => {
@@ -2228,7 +2272,7 @@ STEM.reloadMySchool = async () => {
   return st.mySchool;
 };
 STEM.manageSchool = async (id, stay) => {
-  if (id && !(STEM.state.user && STEM.state.user.role === 'admin')) return null;   // only the Askolar team can work in a school it does not belong to
+  if (id && !(STEM.state.user && STEM.state.user.role === 'admin')) return null;   // only the Supademy team can work in a school it does not belong to
   try { if (id) sessionStorage.setItem(MANAGE, id); else sessionStorage.removeItem(MANAGE); } catch (e) {}
   const sc = await STEM.reloadMySchool(); STEM.renderNav();
   if (stay) return sc;   // the Site Admin hub changes the school context and stays where it is
@@ -2371,7 +2415,7 @@ const ico = STEM.ico = (n, cls = '') => `<svg class="ico i-${n} ${cls}" viewBox=
 <script>
 /* The website's book reader, running inside the phone app. The website's own files do the work, unchanged: tools/build_mobile_reader.py
    packs them, and this file stands in for what they expect around them. The page itself never reaches the network: the parts of a book,
-   the AI help and the voice are asked of the app (lib/screens/reader_page.dart) through one channel, AskolarReader.
+   the AI help and the voice are asked of the app (lib/screens/reader_page.dart) through one channel, SupademyReader.
    The app writes the settings into window.READ first: { book, lang, dark, user, memory, voice }. */
 (() => {
 const SET = window.READ, ui = STEM.ui, tell = window.TELL;
@@ -2420,7 +2464,7 @@ document.addEventListener('click', e => {
 window.addEventListener('hashchange', () => { if (location.hash === '#books') tell({ t: 'close' }); });
 
 // The phone's Back button: first what lies over the story, then the book
-STEM.appBack = () => { const r = STEM.reader.state(); if (!r) { tell({ t: 'close' }); return; } const x = s => r.el.querySelector(s); (x('.rdsheet header button') || x('.rdpage .back') || x('.x')).click(); };
+STEM.appBack = () => { const r = STEM.reader.state(); if (!r) { tell({ t: 'close' }); return; } const x = s => r.el.querySelector(s); if (r.help && r.help.open()) { r.help.hide(); return; } (x('.whside .whx') || x('.rdsheet header button') || x('.rdpage .back') || x('.x')).click(); };
 window.READ_START = () => {
   if (SET.lang !== 'en') STEM.i18n.set(SET.lang); document.body.classList.toggle('ownbook', SET.book.id.startsWith('device-'));
   STEM.reader.start(SET.book.id, SET.book); tell({ t: 'ready' });
@@ -2730,6 +2774,7 @@ const CSS = `
 .rdpage{position:absolute;inset:0;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr);background:color-mix(in srgb,var(--rink) 12%,var(--paper))}.rdpage header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--paper)}.rdpage .hold{overflow:auto;padding:16px}.rdpage .sheet{position:relative;margin:0 auto;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.25)}.rdpage .sheet canvas,.rdpage .sheet img{display:block;width:100%;height:auto}.rdpage svg.over{position:absolute;inset:0;width:100%;height:100%}.rdpage .dim{fill:#fff;fill-opacity:.66;fill-rule:evenodd}.rdpage .tie{fill:none;stroke:var(--sp);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:3 8}
 .rdmid{min-height:70vh;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}.rdmid h2{margin:0;font:700 26px/1.2 ${SERIF}}.rdmid p{margin:0;max-width:44ch;color:var(--rmut)}.rdmid .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .rdspin{width:34px;height:34px;border:3px solid var(--rline);border-top-color:var(--sp);border-radius:50%;animation:rdsp 1s linear infinite}@keyframes rdsp{to{transform:rotate(1turn)}}
+@media(min-width:1000px){.rd.whopen :is(.rdtop,.rdscroll,.rdbar){margin-right:390px}.rd.whopen .rdscene{grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:0 28px}.rd.whopen .rdscene.nopic{grid-template-columns:minmax(0,38rem)}.rd.whopen .rdthread{display:none}.rd.whopen :is(.rdhead,.rdtext,.rdend){grid-column:1}.rd.whopen .rdpic{grid-column:2}}
 @media(max-width:1180px){.rdscene{grid-template-columns:minmax(0,38rem) minmax(0,320px);gap:0 34px}.rdscene.nopic{grid-template-columns:minmax(0,38rem)}.rdthread{display:none}.rdhead,.rdtext,.rdend{grid-column:1}.rdpic{grid-column:2}}
 @media(max-width:820px){.rdscene,.rdscene.nopic{display:flex;flex-direction:column;padding:22px 18px 14vh}.rdhead{margin-bottom:18px}.rdpic{position:sticky;top:0;z-index:1;order:1;margin:0 -18px 18px;padding:8px 18px;background:var(--paper);border-bottom:1px solid var(--rline)}.rdpic figure{position:static;display:flex;gap:12px;align-items:center}.rdpic button{flex:0 0 46%;padding:4px}.rdpic button:only-child,.rdpic figure.bare button{flex-basis:100%}.rdpic img{max-height:19vh}.rdpic figcaption{margin:0;font-size:13px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.rdpic figcaption:empty{display:none}.rdtext{order:2}.rdend{order:3}.rdbar{justify-content:space-around;gap:0;padding-inline:4px}.rdbar button{flex-direction:column;gap:2px;padding:5px 3px;min-width:52px}.rd .rdbar button{font-size:11.5px}.rdtime span{display:none}.rdp{line-height:1.62}.rdsheet{right:12px;bottom:76px}}
 `;
@@ -2747,6 +2792,130 @@ const frame = b => {
   return el;
 };
 STEM.readerLook = { frame, RING, X };
+})();
+
+</script>
+<script>
+/* Help with the words on a page: tap a sentence, or select any words, and a small menu appears beside them: Explain, Translate, Ask,
+   Listen, Keep and Copy. The answer opens in a panel at the side (at the bottom on a phone) and the reading stays in view.
+   The book reader and the lessons use it; each gives the place, the text around the words and the way to ask (`o` below).
+     o.root    the element that holds the text          o.host   where the menu and the panel go
+     o.unit    selector of one sentence                 o.block  selector of one paragraph
+     o.ask     ({ task, to, question, text, pick }) => Promise of { reply }
+     o.listen, o.keep, o.kept   optional                o.lang   the language of the text */
+(() => {
+const ui = STEM.ui, { E } = ui, ico = STEM.ico;
+const style = document.createElement('style'); style.textContent = `
+.wh,.whside{--pbg:var(--paper,var(--panel));--pink:var(--rink,var(--ink));--pmut:var(--rmut,var(--mut));--pline:var(--rline,var(--line));--pac:var(--spi,var(--brand-ink));color:var(--pink);font:15px/1.5 var(--font)}
+.wh{position:fixed;z-index:95;display:flex;flex-wrap:wrap;gap:2px;max-width:min(430px,calc(100vw - 16px));padding:5px;border:1px solid var(--pline);border-radius:14px;background:var(--pbg);box-shadow:0 14px 40px -10px rgba(10,14,30,.45);animation:whin .14s ease-out}
+.wh button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border:0;border-radius:10px;background:none;box-shadow:none;color:inherit;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.wh button:hover,.wh button[aria-pressed=true]{background:color-mix(in srgb,var(--pac) 14%,transparent)}.wh .ico{width:17px;height:17px;color:var(--pac)}
+@keyframes whin{from{opacity:0;transform:translateY(4px)}}
+.whon{background:color-mix(in srgb,var(--spi,var(--brand)) 24%,transparent);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-wh] :is(.whunit,[data-s]){cursor:pointer}
+@media(hover:hover){[data-wh] :is(.whunit,[data-s]):hover{background:color-mix(in srgb,var(--spi,var(--brand)) 11%,transparent);border-radius:4px}}
+.whkept{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--spi,var(--brand)) 55%,transparent);text-decoration-thickness:3px;text-underline-offset:5px}
+.whside{position:fixed;z-index:90;inset:auto 0 0 0;display:flex;flex-direction:column;max-height:62vh;border-top:1px solid var(--pline);border-radius:18px 18px 0 0;background:var(--pbg);box-shadow:0 -18px 50px -20px rgba(10,14,30,.5)}
+.whside header{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 18px}.whside h3{flex:1;margin:0;font-size:16.5px;font-weight:700}
+.whside .whx{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:11px;background:none;box-shadow:none;color:inherit;cursor:pointer}
+.whq{margin:0 18px 10px;padding:8px 12px;border-left:3px solid var(--pac);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--pac) 8%,transparent);font-size:14.5px;line-height:1.45;max-height:6.2em;overflow:auto}
+.whacts{display:flex;gap:6px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:none}.whacts button{flex:none;min-height:40px;padding:0 13px;border:1px solid var(--pline);border-radius:99px;background:none;box-shadow:none;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.whacts button:hover{border-color:var(--pac)}
+.whside .in{flex:1;overflow:auto;padding:4px 18px 12px;font-size:15.5px;overscroll-behavior:contain}.whside .in p{margin:0 0 10px}
+.whturn+.whturn{margin-top:14px;padding-top:14px;border-top:1px solid var(--pline)}.whturn>b:first-child{display:block;margin-bottom:4px;font-size:14px;color:var(--pac)}
+.whside small.ai{display:block;color:var(--pmut);font-size:13px}
+.whside form{display:flex;gap:8px;padding:10px 14px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--pline)}
+.whside input{flex:1;min-width:0;min-height:46px;padding:8px 13px;border:1px solid var(--pline);border-radius:12px;background:transparent;color:inherit;font:inherit}
+.whside form button{min-height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--brand);color:light-dark(#fff,#0e1430);font:inherit;font-weight:650;cursor:pointer}
+@media(min-width:1000px){.whside{inset:0 0 0 auto;width:390px;max-height:none;border-top:0;border-left:1px solid var(--pline);border-radius:0;box-shadow:none}}
+@media(max-width:520px){.wh{left:8px!important;right:8px;justify-content:space-between}.wh button{flex-direction:column;gap:1px;min-height:52px;padding:4px 7px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.wh{animation:none}}
+`; document.head.appendChild(style);
+
+const DOTS = '<div class="whwait" role="status"><p>One moment…</p></div>', BY = '<small class="ai">Written by AI. It can make mistakes, so check it with the text.</small>';
+const SOUND = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
+const few = t => t.split(/\s+/).length <= 3;
+let now = null;   // one helper at a time
+
+STEM.pickHelp = o => {
+  if (now) now.stop();
+  const root = o.root, host = o.host || document.body; root.dataset.wh = ''; let menu = null, side = null, pick = null, timer = 0;
+  const said = new Map();
+  const unlight = () => root.querySelectorAll('.whon').forEach(x => x.classList.remove('whon'));
+  const hide = () => { if (menu) menu.remove(); menu = null; unlight(); };
+  const blockOf = n => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return e && root.contains(e) ? e.closest(o.block) : null; };
+  const clean = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const units = b => [...b.querySelectorAll(o.unit)];
+  const whole = b => { const us = units(b); return clean(us.length ? us.map(x => x.textContent).join(' ') : b.textContent); };
+
+  /* ---- the panel at the side ---- */
+  const shut = () => { if (!side) return; side.remove(); side = null; host.classList.remove('whopen'); };
+  const panel = p => {
+    if (!side) { side = document.createElement('section'); side.className = 'whside'; side.setAttribute('role', 'region'); side.setAttribute('aria-label', 'Reading helper'); host.append(side); host.classList.add('whopen'); }
+    else if (side.dataset.for === p.text) return;
+    side.dataset.for = p.text; const lang = STEM.i18n && STEM.i18n.lang;
+    side.innerHTML = `<header><h3>Reading helper</h3><button type="button" class="whx" aria-label="Close">${STEM.readerLook ? STEM.readerLook.X : '✕'}</button></header>
+      ${p.text ? `<blockquote class="whq" data-noi18n>${E(p.text.length > 420 ? p.text.slice(0, 420) + '…' : p.text)}</blockquote>` : ''}
+      <div class="whacts"><button type="button" data-a="explain">Explain it simply</button><button type="button" data-a="example">Give an example</button><button type="button" data-a="quiz">Ask me a question</button>${(lang === 'om' ? ['om', 'am'] : ['am', 'om']).map(l => `<button type="button" data-a="${l}" lang="${l}" data-noi18n>${l === 'am' ? 'አማርኛ' : 'Afaan Oromoo'}</button>`).join('')}</div>
+      <div class="in" aria-live="polite"></div><form><input name="q" maxlength="300" autocomplete="off" aria-label="Your question" placeholder="Ask about these words"><button>Ask</button></form>`;
+    side.querySelector('.whx').onclick = () => { shut(); if (o.back) o.back(); };
+    side.querySelector('.whacts').onclick = e => { const b = e.target.closest('[data-a]'); if (b) run(b.dataset.a, p); };
+    side.querySelector('form').onsubmit = e => { e.preventDefault(); const i = e.target.elements.q, q = i.value.trim(); if (!q) return; i.value = ''; run('own', p, q); };
+  };
+  const about = p => p.whole || !p.text ? '' : few(p.text) ? ` (about the word “${p.text}”)` : ` (about this part: “${p.text.slice(0, 130)}”)`;
+  const WANT = {   // what each button asks for
+    explain: p => ['Explain it simply', p.whole ? { task: 'explain' } : { task: 'ask', question: few(p.text) ? `What does “${p.text}” mean here? Use very simple words and one everyday example.` : `Explain in very simple words what this means: “${p.text.slice(0, 280)}”` }],
+    example: p => ['Give an example', { task: 'ask', question: 'Give one clear example from everyday life.' + about(p) }],
+    quiz: p => ['Ask me a question', { task: 'ask', question: 'Ask me one short question that checks whether I understood, then give the answer on a new line after the word “Answer:”.' + about(p) }],
+    am: p => ['አማርኛ', { task: 'translate', to: 'am' }], om: p => ['Afaan Oromoo', { task: 'translate', to: 'om' }],
+    own: (p, q) => [q, { task: 'ask', question: q + about(p) }] };
+  const run = async (what, p, q) => {
+    hide(); panel(p); const [title, body] = WANT[what](p, q), box = side.querySelector('.in'), key = what + '|' + (q || '') + '|' + p.text;
+    const turn = document.createElement('div'); turn.className = 'whturn'; turn.innerHTML = `<b${what === 'own' ? ' data-noi18n' : ''}>${E(title)}</b><div>${DOTS}</div>`; box.append(turn); turn.scrollIntoView({ block: 'nearest' });
+    const put = h => { if (turn.isConnected) { turn.lastChild.innerHTML = h; box.scrollTop = turn.offsetTop - box.offsetTop; } };
+    try { let got = said.get(key); if (!got) { got = await o.ask({ ...body, text: body.task === 'translate' && !p.whole ? p.text : p.block ? whole(p.block) : '', pick: p }); said.set(key, got); } put(`<div data-noi18n>${STEM.tutor.fmt(got.reply)}</div>${BY}`); }
+    catch (e) { put(`<p>${E(ui.err(e))}</p>${e.login ? '<p><a class="rdb" href="#login">Log in</a></p>' : ''}`); }
+  };
+
+  /* ---- the small menu beside the words ---- */
+  const copy = async t => { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; host.append(a); a.select(); document.execCommand('copy'); a.remove(); } ui.toast('Copied'); };
+  const show = (p, r) => {
+    pick = p; if (menu) menu.remove(); menu = document.createElement('div'); menu.className = 'wh'; menu.setAttribute('role', 'toolbar'); menu.setAttribute('aria-label', 'Help with these words');
+    const b = (k, i, t, on) => `<button type="button" data-m="${k}"${on === undefined ? '' : ` aria-pressed="${on}"`}>${k === 'listen' ? SOUND : ico(i)}<span>${t}</span></button>`, l = STEM.i18n && STEM.i18n.lang;
+    menu.innerHTML = b('explain', 'star', 'Explain') + b(l === 'om' ? 'om' : 'am', 'globe', 'Translate') + b('ask', 'pen', 'Ask') + (o.listen ? b('listen', 'bell', 'Listen') : '') + (o.keep ? b('keep', 'bookmark', 'Keep', !!(o.kept && o.kept(p))) : '') + b('copy', 'copy', 'Copy') + (p.whole || p.words ? '' : b('all', 'menu', 'Paragraph'));
+    host.append(menu);
+    // above the words with a mouse; below them on a touch screen, where the phone puts its own menu above
+    const w = menu.offsetWidth, h = menu.offsetHeight, touch = matchMedia('(pointer:coarse)').matches, up = r.top - h - 8, down = r.bottom + 10;
+    const top = (touch || up < 8) && down + h < innerHeight - 8 ? down : up > 8 ? up : Math.max(8, innerHeight - h - 8);
+    menu.style.top = top + 'px'; menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    menu.addEventListener('pointerdown', e => e.preventDefault());   // the selection stays while a button is pressed
+    menu.onclick = e => { const x = e.target.closest('[data-m]'); if (!x) return; const k = x.dataset.m, q = pick;
+      if (k === 'all') { unlight(); units(q.block).forEach(u => u.classList.add('whon')); show({ text: whole(q.block), whole: true, block: q.block, unit: null }, q.block.getBoundingClientRect()); return; }
+      if (k === 'copy') { copy(q.text); hide(); } else if (k === 'listen') { hide(); o.listen(q); } else if (k === 'keep') { o.keep(q); hide(); }
+      else if (k === 'ask') { hide(); panel(q); side.querySelector('input').focus(); } else run(k, q);
+      const s = getSelection(); if (s) s.removeAllRanges(); };
+  };
+  const picked = () => {   // words chosen with the mouse, the keyboard or a long press
+    const s = getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return false; const b = blockOf(s.anchorNode), t = clean(s.toString());
+    if (!b || !blockOf(s.focusNode) || t.length < 2) return false; unlight(); show({ text: t.slice(0, 2000), words: true, block: b }, s.getRangeAt(0).getBoundingClientRect()); return true; };
+  const onSel = () => { clearTimeout(timer); timer = setTimeout(() => { if (!down) picked(); }, 350); };
+  let down = false, was = false;
+  const onDown = e => { if (menu && menu.contains(e.target)) return; down = true; was = !!menu; if (menu) hide(); };
+  const onUp = () => { down = false; setTimeout(picked, 10); };
+  const onClick = e => {   // a tap on a sentence
+    if (e.defaultPrevented || e.target.closest('button,a,input,mark button')) return; const s = getSelection(); if (s && !s.isCollapsed) return;
+    const u = e.target.closest(o.unit), b = u && blockOf(u); if (!b || was) return; const t = clean(u.textContent); if (t.length < 2) return;
+    if (o.at) o.at(b); u.classList.add('whon'); show({ text: t, block: b, unit: u, whole: units(b).length < 2 }, [...u.getClientRects()].find(r => e.clientY >= r.top - 2 && e.clientY <= r.bottom + 2) || u.getBoundingClientRect()); };
+  const onScroll = () => { if (menu && !(getSelection() || {}).toString()) hide(); else if (menu) { menu.remove(); menu = null; onSel(); } };
+  const scroller = o.scroll || window;
+  document.addEventListener('selectionchange', onSel); document.addEventListener('pointerdown', onDown, true); document.addEventListener('pointerup', onUp, true); root.addEventListener('click', onClick); scroller.addEventListener('scroll', onScroll, { passive: true });
+  const api = now = { hide, shut, open: () => !!menu, run, panel,
+    para: b => ({ text: b ? whole(b) : '', whole: true, block: b }),
+    stop() { hide(); shut(); clearTimeout(timer); document.removeEventListener('selectionchange', onSel); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('pointerup', onUp, true); root.removeEventListener('click', onClick); scroller.removeEventListener('scroll', onScroll); if (now === api) now = null; } };
+  return api;
+};
+// text that is not cut into sentences yet (a lesson): each sentence gets its own span, links and formulas stay as they are
+STEM.pickUnits = el => { const w = document.createTreeWalker(el, 4), ts = []; while (w.nextNode()) if (w.currentNode.nodeValue.trim().length > 1 && !w.currentNode.parentElement.closest('code,pre,a,button,svg,.whunit,.katex')) ts.push(w.currentNode);
+  ts.forEach(t => { const f = document.createDocumentFragment(); (t.nodeValue.match(/[^.!?።፧]+[.!?።፧]*\s*|[.!?።፧]+\s*/g) || [t.nodeValue]).forEach(x => { const s = document.createElement('span'); s.className = 'whunit'; s.textContent = x; f.append(s); }); t.replaceWith(f); }); };
 })();
 
 </script>
@@ -2929,7 +3098,7 @@ async function show(p, i, { from = false, near = '' } = {}) {
   if (op) { op.onclick = () => story(op); if (had) hook(had); }
   $$('.rdref').forEach(b => { b.onclick = () => light(+b.closest('.rdp').dataset.i, b.dataset.key); });
   $('.rdpic button').onclick = () => { if (R.fig) closer(R.fig); };
-  prints(); arrive(0); if (near) { const k = t.parts.findIndex(s => s.text.startsWith(near)); if (k > 0) into(k, true); }
+  prints(); keptMarks(); arrive(0); if (near) { const k = t.parts.findIndex(s => s.text.startsWith(near)); if (k > 0) into(k, true); }
   if (n) info(n.p + 1).catch(() => {});   // the next scene is ready before it is asked for
 }
 const go = (p, i, o) => show(p, i, o).catch(e => { console.error(e); if (R) trouble(e); });
@@ -2976,7 +3145,7 @@ const save = () => { const t = R && R.topic; if (!t) return; const s = t.parts[t
 /* ---------- The panel: AI answers, contents, letters and colours ---------- */
 function sheet(title, html) {
   const old = $('.rdsheet'); if (old) old.remove(); if (!title) return null;
-  const el = document.createElement('section'); el.className = 'rdsheet'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', title);
+  if (R.help) R.help.shut(); const el = document.createElement('section'); el.className = 'rdsheet'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', title);
   el.innerHTML = `<header><h3>${E(title)}</h3><button type="button" class="rdib" aria-label="Close">${X}</button></header><div class="in" aria-live="polite">${html}</div>`;
   el.querySelector('header button').onclick = () => { el.remove(); $('.rdscroll').focus({ preventScroll: true }); }; R.el.append(el); return el.querySelector('.in');
 }
@@ -2985,7 +3154,7 @@ const failed = e => `<p>${E(ui.err(e))}</p>${e.login ? '<p><a class="rdb" href="
 async function ai(body) {
   const s = R.topic.parts[R.topic.at || 0], id = R.book.subject === 'mathematics' ? 'math' : R.book.subject;
   if (store().mode === 'live' && !me()) throw Object.assign(new Error('Log in to use the AI help. Everything else in the reader works without an account.'), { login: true });
-  const b = { mode: 'read', subject_id: (STEM.state.subjects || []).some(x => x.id === id) ? id : undefined, title: R.book.title, head: R.topic.title, text: s.text, ...body };
+  const b = { mode: 'read', subject_id: (STEM.state.subjects || []).some(x => x.id === id) ? id : undefined, title: R.book.title, head: R.topic.title, ...body, text: body.text === undefined ? s.text : body.text };
   if (!b.image && (s.print || !b.text) && body.task !== 'story') b.image = await photo(s.p, s.box);   // a formula or a scanned page: the AI looks at it
   return store().ai(b);
 }
@@ -3002,16 +3171,26 @@ async function story(b) {
 }
 const at = () => `${R.topic.p}.${R.topic.i}.${R.topic.at || 0}`;
 const keptHere = () => { const s = R.topic.parts[R.topic.at || 0]; return ((memory().books[R.id] || {}).kept || []).find(k => k.p === s.p && k.near === s.text.slice(0, 40)); };
+const keptWords = text => { const s = R.topic.parts[R.topic.at || 0]; return ((memory().books[R.id] || {}).kept || []).find(k => k.p === s.p && k.text === text); };
+// the sentences this reader kept stay underlined in the text
+const flat = x => x.replace(/\s+/g, ' ').trim();
+const keptMarks = () => { const ks = (memory().books[R.id] || {}).kept || []; $$('.rdp [data-s]').forEach(x => { const s = R.topic.parts[+x.closest('.rdp').dataset.i], t = flat(x.textContent).slice(0, 240); x.classList.toggle('whkept', ks.some(k => k.p === s.p && k.near === s.text.slice(0, 40) && flat(k.text) === t)); }); };
+/* ---------- Help with one sentence, one paragraph or the words chosen (pick-help.js) ---------- */
+const here = () => R.help.para($(`.rdp[data-i="${R.topic.at || 0}"]`));
+const helper = () => STEM.pickHelp({ root: $('.rdscroll'), host: R.el, scroll: $('.rdscroll'), unit: '[data-s]', block: '.rdp', at: b => { R.jump = Date.now(); arrive(+b.dataset.i); }, back: () => $('.rdscroll').focus({ preventScroll: true }),
+  ask: ({ pick, ...b }) => { const on = pick.block && pick.block.isConnected; if (on) arrive(+pick.block.dataset.i); else if (pick.text) b.text = pick.text; if (pick.whole && on) b.text = undefined; return ai(b); },
+  listen: p => { hush(); speakWords(p.text); }, keep: p => { if (p.block) arrive(+p.block.dataset.i); TOOLS.keep(p); }, kept: p => p.whole ? keptHere() : keptWords(p.text.slice(0, 240)) });
 const TOOLS = {
   listen: () => R.voice ? hush() : speak(R.topic.at || 0),
-  explain: () => answer('In simpler words', { task: 'explain' }, 'e' + at()),
-  translate: () => { const box = sheet('Translate this part', '<p>Into which language?</p><p><button type="button" class="rdb" data-to="am" data-noi18n>አማርኛ</button> <button type="button" class="rdb" data-to="om" data-noi18n>Afaan Oromoo</button></p>');
-    box.querySelectorAll('[data-to]').forEach(b => { b.onclick = () => answer('Translate this part', { task: 'translate', to: b.dataset.to }, 't' + b.dataset.to + at()); }); },
-  ask: () => { const box = sheet('Ask about this part', '<form><input name="q" maxlength="400" autocomplete="off" aria-label="Your question" placeholder="What do you want to know?"><button class="rdb">Ask</button></form><br><div class="a"></div>'), f = box.querySelector('form'), a = box.querySelector('.a'); f.elements.q.focus();
-    f.onsubmit = async e => { e.preventDefault(); const question = f.elements.q.value.trim(), r = R; if (!question) return; a.innerHTML = SPIN; try { const g = await ai({ task: 'ask', question }); if (R === r) a.innerHTML = `<div data-noi18n>${STEM.tutor.fmt(g.reply)}</div>${BY}`; } catch (er) { if (R === r) a.innerHTML = failed(er); } }; },
-  keep: () => { const t = R.topic, s = t.parts[t.at || 0], l = t.lines[t.at || 0], had = keptHere(), near = s.text.slice(0, 40);
-    remember(m => { const b = book(m, R.id); b.kept = (b.kept || []).filter(k => !(k.p === s.p && k.near === near)); if (!had) b.kept = [...b.kept, { p: s.p, tp: t.p, ti: t.i, near, text: (l ? l.text : s.text || t.title || R.book.title).slice(0, 240) }].slice(-100); });
-    $('[data-t=keep]').setAttribute('aria-pressed', String(!had)); ui.toast(had ? 'Taken out of your kept lines' : 'Kept. Find it under Contents.'); },
+  explain: () => R.help.run('explain', here()),
+  translate: () => { const l = STEM.i18n.lang; if (l !== 'en') { R.help.run(l, here()); return; }
+    const box = sheet('Translate this part', '<p>Into which language?</p><p><button type="button" class="rdb" data-to="am" data-noi18n>አማርኛ</button> <button type="button" class="rdb" data-to="om" data-noi18n>Afaan Oromoo</button></p>');
+    box.querySelectorAll('[data-to]').forEach(b => { b.onclick = () => { sheet(); R.help.run(b.dataset.to, here()); }; }); },
+  ask: () => { sheet(); R.help.panel(here()); $('.whside input').focus(); },
+  // the whole paragraph's line from the bar, or just the words that were chosen
+  keep: pick => { const t = R.topic, s = t.parts[t.at || 0], l = t.lines[t.at || 0], some = pick && !pick.whole ? pick.text.slice(0, 240) : '', had = some ? keptWords(some) : keptHere(), near = s.text.slice(0, 40);
+    remember(m => { const b = book(m, R.id); b.kept = (b.kept || []).filter(k => !(k.p === s.p && k.near === near && (!some || k.text === some))); if (!had) b.kept = [...b.kept, { p: s.p, tp: t.p, ti: t.i, near, text: some || (l ? l.text : s.text || t.title || R.book.title).slice(0, 240) }].slice(-100); });
+    keptMarks(); $('[data-t=keep]').setAttribute('aria-pressed', String(!!keptHere())); ui.toast(had ? 'Taken out of your kept lines' : 'Kept. Find it under Contents.'); },
   page: () => realPage()
 };
 function cover(label, html) {   // something shown over the story, until "Back to the story"
@@ -3071,10 +3250,16 @@ function speak(from) {
   S.cancel(); say(from, 0);
 }
 
+function speakWords(text) {   // only the words that were chosen
+  const S = window.speechSynthesis; if (!S || typeof SpeechSynthesisUtterance === 'undefined') { ui.toast('This device cannot read aloud.'); return; }
+  const lang = R.book.lang || 'en', mine = R.voice = {}, u = new SpeechSynthesisUtterance(text); u.lang = lang === 'en' ? 'en-GB' : lang; u.rate = .85; u.onend = u.onerror = () => { if (R && R.voice === mine) hush(); };
+  $('[data-t=listen]').setAttribute('aria-pressed', 'true'); S.cancel(); S.speak(u);
+}
+
 /* ---------- Keys, clock, opening and closing ---------- */
 function keys(e) {
   if (!R || document.querySelector('.modal')) return;
-  if (e.key === 'Escape') { e.preventDefault(); if ($('.rdsheet')) sheet(); else if ($('.rdpage')) $('.rdpage').remove(); else close(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); if (R.help && R.help.open()) R.help.hide(); else if ($('.whside')) R.help.shut(); else if ($('.rdsheet')) sheet(); else if ($('.rdpage')) $('.rdpage').remove(); else close(); return; }
   if (e.key === 'Tab') { const f = $$('button:not(:disabled),a[href],input').filter(x => x.offsetParent), a = f[0], z = f[f.length - 1], now = document.activeElement; if (e.shiftKey ? now === a : now === z) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } return; }
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || !R.topic || $('.rdpage')) return; const i = R.topic.at || 0;
   if (e.key === 'ArrowRight') { e.preventDefault(); if (i < R.topic.parts.length - 1) into(i + 1); else $('.rdend').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }
@@ -3095,14 +3280,14 @@ const pick = () => { const f = document.createElement('input'); f.type = 'file';
     if (location.hash === '#read/device') { close(true); start('device'); } else location.hash = 'read/device'; }; f.click(); };
 function close(silent) {
   if (!R) return; const r = R; hush(); save(); clearInterval(r.clock); document.removeEventListener('keydown', keys, true); r.el.remove(); document.documentElement.style.overflow = '';
-  r.asleep.forEach(x => { x.inert = false; }); R = null; if (r.doc) r.doc.destroy().catch(() => {}); if (!silent) location.hash = 'books';
+  if (r.help) r.help.stop(); r.asleep.forEach(x => { x.inert = false; }); R = null; if (r.doc) r.doc.destroy().catch(() => {}); if (!silent) location.hash = 'books';
 }
 async function start(id, given) {
   if (R && R.id0 === id) return; close(true); let b = given;
   if (id === 'device') { const file = await files('readonly', st => st.get('device')).catch(() => null); if (!file) { location.hash = 'books'; return; } b = { id, title: String(file.name || 'My PDF').replace(/\.pdf$/i, ''), subject: 'all', file, lang: 'en' }; }
   const el = frame(b), r = R = { el, id0: id, id: b.file ? 'device-' + tag(b.title + b.file.size) : id, book: b, pages: new Map(), titles: new Set(), trail: [], hooks: {}, said: {}, turn: 0, lit: 0, act: Date.now(), secs: memory().days[today()] || 0 };
   r.asleep = [...document.body.children].filter(x => x.id !== 'toast' && !x.inert && !/SCRIPT|STYLE/.test(x.tagName)); r.asleep.forEach(x => { x.inert = true; });
-  document.body.append(el); document.documentElement.style.overflow = 'hidden'; looks(); $('.x').onclick = () => close(); $('.toc').onclick = contents; $('.look').onclick = look;
+  document.body.append(el); document.documentElement.style.overflow = 'hidden'; looks(); $('.x').onclick = () => close(); $('.toc').onclick = contents; $('.look').onclick = look; r.help = helper();
   $$('.rdbar button').forEach(x => { x.onclick = () => TOOLS[x.dataset.t](); }); let q = 0; $('.rdscroll').addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; scrolled(); }); }, { passive: true });
   document.addEventListener('keydown', keys, true); r.clock = setInterval(tick, 1000); tick();
   r.slow = setTimeout(() => { if (R === r && !r.n && $('.rdspin')) trouble(new Error('The book is slow to arrive. Still trying…'), 'This is taking a while'); }, 20000);   // it still opens by itself when it comes
