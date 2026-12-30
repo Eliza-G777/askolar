@@ -1,5 +1,15 @@
 # Changelog
 
+## Supademy, January 2027 update 2: labs in every language and a first day with content
+
+Needs three small database updates, `20270204120000` to `20270206120000`. The starter content is separate and optional: `backend/supabase/content/supademy_starter.sql`.
+
+- **Labs in Amharic, Afaan Oromoo and Swahili:** the names of controls, choices and readings are translated, on the website and in the phone app. Long explanations, formulas and the titles of outside (PhET) labs are still in English. **Please have native speakers check the words.**
+- **Starter content by Supademy itself:** five free courses with 23 lessons and four practice tests, a class with three lab challenges, a club, a competition in three rounds, a maths quiz and two news items. No invented people, scores, reviews or prizes. One file adds it, another takes it out again.
+- **Three labs that were missing from the live list** are added: the machine workshop, making electricity, and geometry by hand. A check now makes sure every built-in lab is in the database's list.
+- **Fixed:** the home page made everybody download the Amharic font (190 KB), also people who read English.
+- **Fixed:** running `ALL_IN_ONE.sql` again would stop as soon as somebody used Swahili, and it put people without a school into the default school.
+
 ## Supademy, January 2027 update: Swahili, midnight blue and an iPhone look
 
 Needs one small database update: `20270204120000_supademy_swahili.sql`, after `20270203120000`. Until then everything works, but an account does not remember Swahili on another device and notifications come in English.
