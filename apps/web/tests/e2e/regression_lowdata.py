@@ -44,7 +44,7 @@ async def main():
 
         ctx, pg, errs = await visit(saver=True)
         ok(await pg.evaluate("STEM.lowData.on()"), "it follows the phone's data saver")
-        await pg.click('.menubtn'); await pg.wait_for_timeout(500)
+        await pg.click('.menubtn'); await pg.wait_for_timeout(500); await pg.click('.drawer .dmore summary')
         ok(await pg.get_attribute('.drawer [data-setdata="auto"]', 'aria-pressed') == 'true', 'the menu shows the choice, to visitors too')
         await pg.click('.drawer [data-setdata="off"]'); await pg.wait_for_timeout(200)
         ok(not await pg.evaluate("STEM.lowData.on()") and await pg.get_attribute('.drawer [data-setdata="off"]', 'aria-pressed') == 'true', 'Off in the menu beats the data saver')

@@ -138,32 +138,26 @@ addEventListener('resize', () => { clearTimeout(STEM._fitT); STEM._fitT = setTim
 /* ---------- Menu drawer (the ☰ button on smaller screens) ---------- */
 const drawer = $('#drawer'), back = document.querySelector('.drawerback'), menuBtn = document.querySelector('.menubtn');
 STEM.renderDrawer = (u, links) => {
-  const subjects = STEM.state.subjects.filter(s => s.published !== false), ico = STEM.ico || (() => '');
-  const staff = u && (u.role === 'teacher' || u.role === 'admin');
-  const split = STEM.productSplit(u), pl = p => `<a href="${STEM.productHref(p, u)}" style="--pc:${p.color}">${ico(p.id)}<span>${E(p.short)}</span>${STEM.products.state(p.id) === 'preview' ? '<small class="soon">soon</small>' : ''}</a>`;
-  const showLabs = !u || split.mine.some(p => p.id === 'studio');
+  const ico = STEM.ico || (() => ''), split = STEM.productSplit(u), staff = u && u.role === 'teacher';
   const seg = (attr, list, cur) => `<div class="seg" role="group">${list.map(([k, t]) => `<button type="button" ${attr}="${k}" aria-pressed="${k === cur}"${attr === 'data-setlang' ? ` lang="${k}"` : ''}>${t}</button>`).join('')}</div>`;
-  drawer.innerHTML = `<div class="dhead"><a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#logoMark"/></svg><span class="bname"><b>${E(STEM.CONFIG.clubName)}</b></span></a><button class="iconbtn dclose" aria-label="Close menu">✕</button></div>
-    ${u ? `<a class="dwho" href="#my/home/settings"><span class="avatar">${E((u.full_name || u.username || '?').split(' ').map(x => x[0]).join('').slice(0, 2))}</span><div><b>${E(u.full_name || u.username)}</b><small>${E(u.role === 'pending' ? 'waiting for approval' : u.role)}${u.grade ? ' · ' + E(u.grade) : ''}</small></div></a>`
-      : `<div class="dauth"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#login">Log in</a></div>`}
-    <button type="button" class="dsearch searchbtn">${ico('search')}<span>Search labs, books, tutors and schools</span></button>
-    <p class="dlabel">${u ? 'My products' : 'Products'}</p><nav class="dprods">${split.mine.map(pl).join('')}</nav>
-    ${split.rest.length ? `<p class="dlabel">More products</p><nav class="dprods">${split.rest.map(pl).join('')}</nav>` : ''}
-    ${u ? `<p class="dlabel">My Supademy</p><nav class="dlinks">${STEM.state.mySchool ? `<a href="#my/school">${ico('academy')}${E(STEM.state.mySchool.name)}</a>` : ''}<a href="#dashboard">${ico('grid')}Overview</a><a href="#my/home/notifications">${ico('bell')}Notifications</a><a href="#profile">${ico('user')}Profile and portfolio</a>${u.role === 'admin' ? `<a href="#my/admin">${ico('shield')}Administration</a>` : staff ? `<a href="#my/community/moderation">${ico('shield')}Reports to review</a>` : ''}<a href="#my/home/settings">${ico('gear')}Account settings</a></nav>` : ''}
-    ${showLabs ? `<p class="dlabel">Lab subjects</p><nav class="dchips">${subjects.map(s => `<a href="#${E(s.id)}" style="--c:${E(s.color)}"><i></i>${E(s.name)}</a>`).join('')}<a href="#library" style="--c:#64748b"><i></i>Simulation library</a></nav>` : ''}
-    <p class="dlabel">More</p><nav class="dlinks"><a href="#community">${ico('community')}Community and clubs</a><a href="#blog">${ico('book')}Blog</a><a href="#about">${ico('community')}About Supademy</a><a href="#help">${ico('flag')}Help</a></nav>
-    <p class="dlabel">Settings</p>
-    <div class="dset"><span>Language</span>${seg('data-setlang', (STEM.i18n.LANGS || []).map(x => [x[0], x[2]]), STEM.i18n.lang)}</div>
-    <div class="dset"><span>Theme</span>${seg('data-settheme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], STEM.theme.mode)}</div>
-    <div class="dset"><span>Save data</span>${seg('data-setdata', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], STEM.lowData.setting())}</div>
-    <div class="dset"><span>Lab sounds</span><button class="btn ghost sm soundbtn" aria-pressed="${STEM.sound && STEM.sound.on}">${STEM.sound && STEM.sound.on ? '🔊' : '🔈'}</button></div>
-    <div class="dset"><span>App</span><a class="btn ghost sm" href="#app">Get the app</a></div>
-    ${u ? '<button class="btn ghost dswap">Switch account</button><button class="btn ghost dout">Log out</button>' : ''}`;
+  const link = (h, i, t) => `<a href="${h}">${ico(i)}${t}</a>`, was = drawer.querySelector('.dmore'), open = was && was.open;
+  // Short on purpose: who you are, the places, your own few links, the language. Everything used once in a while is under More.
+  drawer.innerHTML = `<div class="dhead">${u ? `<a class="dwho" href="${u.role === 'tutor' ? '#my/tutors/profile' : u.role === 'parent' ? '#my/home/settings' : '#profile'}"><span class="avatar">${E((u.full_name || u.username || '?').split(' ').map(x => x[0]).join('').slice(0, 2))}</span><span><b>${E(u.full_name || u.username)}</b><small>My profile</small></span></a>`
+      : `<div class="dauth"><a class="btn y sm" href="#signup">Sign up</a><a class="btn ghost sm" href="#login">Log in</a></div>`}<button class="iconbtn dclose" aria-label="Close menu">✕</button></div>
+    <nav class="dprods" aria-label="Places">${[...split.mine, ...split.rest].map(p => `<a href="${STEM.productHref(p, u)}" style="--pc:${p.color}">${ico(p.id)}<span>${E(p.short)}</span></a>`).join('')}</nav>
+    <nav class="dlinks">${u ? `${STEM.state.mySchool ? link('#my/school', 'academy', E(STEM.state.mySchool.name)) : ''}${link('#my/home/notifications', 'bell', 'Notifications')}${u.role === 'admin' ? link('#my/admin', 'shield', 'Administration') : staff ? link('#my/community/moderation', 'shield', 'Reports to review') : ''}${link('#my/home/settings', 'gear', 'Settings')}` : ''}${link('#help', 'flag', 'Help')}</nav>
+    <div class="dbox"><div class="dset"><span>Language</span><select class="dlang" aria-label="Language" data-noi18n>${(STEM.i18n.LANGS || []).map(x => `<option value="${x[0]}" lang="${x[0]}"${x[0] === STEM.i18n.lang ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div>
+    <details class="dmore"${open ? ' open' : ''}><summary>More</summary>
+      <div class="dset"><span>Theme</span>${seg('data-settheme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], STEM.theme.mode)}</div>
+      <div class="dset"><span>Save data</span>${seg('data-setdata', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], STEM.lowData.setting())}</div>
+      <div class="dset"><span>Lab sounds</span><button class="btn ghost sm soundbtn" aria-pressed="${STEM.sound && STEM.sound.on}">${STEM.sound && STEM.sound.on ? '🔊' : '🔈'}</button></div>
+      <nav class="dlinks">${link('#look', 'spark', 'Colours and text')}${link('#app', 'studio', 'Get the app')}${link('#blog', 'book', 'Blog')}${link('#about', 'community', 'About Supademy')}</nav></details></div>
+    ${u ? '<div class="dend"><button class="btn ghost sm dswap">Switch account</button><button class="btn ghost sm dout">Log out</button></div>' : ''}`;
+  drawer.querySelector('.dlang').onchange = e => { STEM.i18n.set(e.target.value); setTimeout(() => STEM.renderNav(), 50); };
   if (STEM.theme) STEM.theme.apply();
   const swap = drawer.querySelector('.dswap'); if (swap) swap.onclick = () => { STEM.closeMenu(); STEM.switchAccount(); };
   const out = drawer.querySelector('.dout'); if (out) out.onclick = async () => { STEM.closeMenu(); await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
   drawer.querySelector('.dclose').onclick = () => STEM.closeMenu();
-  drawer.querySelector('.dsearch').addEventListener('click', () => STEM.closeMenu());
   STEM.markDrawer();
 };
 STEM.markDrawer = () => { const r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home'; drawer.querySelectorAll('a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); };
