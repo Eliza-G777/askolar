@@ -64,7 +64,8 @@ nav.main a{text-decoration:none;font-size:15px;display:flex;align-items:center;g
 
 nav.main i{border-radius:50%;display:inline-block}
 
-.view{display:none}.view.on{display:block}
+.view{display:none}.view.on,:root[data-early=home] .view[data-view=home]{display:block}
+:root[data-wait] main{min-height:100vh}
 .hero{padding-top:clamp(20px,3vw,40px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
 

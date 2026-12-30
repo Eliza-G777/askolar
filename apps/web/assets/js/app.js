@@ -203,6 +203,7 @@ STEM.route = async (opts = {}) => {
   if (STEM.forgetReads && STEM.current && !opts.keepReads) STEM.forgetReads();   // the next screen asks afresh
   // Logged-in pages show inside the app shell (sidebar, product switcher, search, breadcrumbs); public pages keep the website layout
   if (STEM.shell) { try { STEM.shell.apply(r); } catch (e) { console.error(e); } }
+  document.documentElement.removeAttribute('data-early');   // theme-boot.js: the home page shown before the scripts were here
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.querySelectorAll('#nav > a, #acct a').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   STEM.markNav(r); if (r === 'library') { const dd = $('#nav .navdd[data-p="studio"]'); if (dd) dd.classList.add('cur'); }
@@ -296,7 +297,7 @@ if (store.mode === 'demo') { // demo data lives in this browser: instant, so loa
 } else ui.loadCachedSiteData();
 STEM.renderNav();
 STEM.theme.apply();
-const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang));
+const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang)).finally(() => document.documentElement.removeAttribute('data-wait'));
 const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPage();
 (async () => {
   if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; } }); return; }

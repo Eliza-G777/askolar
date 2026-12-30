@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-skin="askolar">
 <head>
 <meta charset="utf-8">
 <!-- A school's address with a trailing slash (/tana-demo/) goes to the one without it, before any relative file is asked for. -->
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/css/space.css">
 <link rel="stylesheet" href="assets/css/lectures.css">
 <link rel="stylesheet" href="assets/css/askolar.css">
-<script>try{var k=JSON.parse(localStorage.getItem("branaBrand")||"{}").skin;if(/^[a-z]{3,12}$/.test(k))document.documentElement.dataset.skin=k}catch(e){}</script>
+<script>try{var k=JSON.parse(localStorage.getItem("branaBrand")||"{}").skin;if(k&&/^[a-z]{3,12}$/.test(k))document.documentElement.dataset.skin=k}catch(e){}</script>
 <script src="assets/js/theme-boot.js"></script>
 <noscript><style>.view[data-view=home]{display:block}</style></noscript>
 </head>
@@ -52,7 +52,7 @@
     <div class="lhtext">
       <div class="hlines"><h1 class="btagline">One Space. Many Ways to Learn.</h1><p aria-hidden="true" style="--i:1">Do it. See it. Understand it.</p><p aria-hidden="true" style="--i:2">Look inside everything.</p><p aria-hidden="true" style="--i:3">The super academy in your pocket.</p><p aria-hidden="true" style="--i:4">A checked tutor when you need one.</p></div>
       <p class="llead">Labs, lessons, books and tutors in one place. In English, Amharic, Afaan Oromoo and Swahili, even without internet.</p>
-      <div class="lctas" id="heroCtas"></div>
+      <div class="lctas" id="heroCtas"><a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Try a lab now</a></div>
     </div>
     <div class="lhvis">
       <div class="device" role="group" aria-label="Supademy"><input type="radio" name="ps" id="ps1" class="psr" aria-label="Physics"><input type="radio" name="ps" id="ps2" class="psr" aria-label="Maths"><input type="radio" name="ps" id="ps3" class="psr" aria-label="Biology"><input type="radio" name="ps" id="ps4" class="psr" aria-label="Learn"><input type="radio" name="ps" id="ps5" class="psr" aria-label="Tutors"><div class="dscreen">

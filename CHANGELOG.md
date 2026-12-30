@@ -1,5 +1,13 @@
 # Changelog
 
+## A home page that is there at once (December 2026)
+
+No database change.
+
+- **The home page no longer jumps while it loads.** Until the scripts had arrived, only the top bar and the bottom bar stood there, and then the page pushed the bottom bar away. A visitor reading English now sees the home page at once. Somebody signed in, or reading another language, still waits for the scripts, without the jump. On a slow phone the first words appear after about 2.3 seconds instead of 4.8.
+- **Fixed:** on a first visit the page had the wrong colours until the scripts had arrived.
+- **Bing can be told about new pages:** `node tools/tell-search.mjs --send`, after a publish that changes them.
+
 ## Being found on Google and Bing, stage 2 (December 2026)
 
 One small database update, which can wait: `20270207120000_supademy_reserved_page_names.sql`, after `20270206120000`. It keeps a new school from taking the address of a page.
