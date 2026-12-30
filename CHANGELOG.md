@@ -1,5 +1,14 @@
 # Changelog
 
+## Being found on Google and Bing, stage 1 (December 2026)
+
+No database change. Findings and the plan: `docs/seo/1-findings.md`.
+
+- **The home page says what Supademy is** in its title and description, names supademy.com as the main address, and a shared link to it now has a picture.
+- **`robots.txt` and `sitemap.xml`** are made by the build. The sitemap holds the home page only, until the other pages get addresses of their own.
+- **A made-up address answers 404** instead of "OK". A school's address opens as before; written with capital letters it now works too. Schools' pages, share pages and the 404 page are kept out of search results. If the check cannot be made, the address answers as it did before (`netlify/edge-functions/address.mjs`).
+- **The name in one place:** `netlify/lib/site.mjs` holds the site's name, address and public pages. The website's build, the preview cards and the share pages read it from there. The phone app, the database's texts and the other functions' messages still have their own.
+
 ## Supademy, January 2027 update: Swahili, midnight blue and an iPhone look
 
 Needs one small database update: `20270204120000_supademy_swahili.sql`, after `20270203120000`. Until then everything works, but an account does not remember Swahili on another device and notifications come in English.

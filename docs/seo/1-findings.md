@@ -41,7 +41,7 @@ Nothing was changed. Word counts and headings were read in demo mode; addresses,
 
 **Everything else is a hash route**, including every lab, and counts as the home page.
 
-**False "OK" answers.** The rule that gives each school its own address (`/:school`) answers every one-word address with the home page and status 200. `/robots.txt`, `/sitemap.xml`, `/labs` and `/any-nonsense` all do this. An unknown name then opens a school page that was still showing "Loading…" after five seconds. Deeper addresses such as `/labs/ohms-law/` do return a true 404.
+**False "OK" answers.** The rule that gives each school its own address (`/:school`) answers every one-word address with the home page and status 200. `/robots.txt`, `/sitemap.xml`, `/labs` and `/any-nonsense` all do this. An unknown name shows a helpful "School not found" page, but still with status 200. Deeper addresses such as `/labs/ohms-law/` do return a true 404.
 
 **Name clashes.** New addresses share space with school names. `labs`, `learn`, `tutors`, `compete`, `library`, `help`, `privacy` and `terms` are already reserved. `about`, `contact`, `books`, `how-it-works` and `parents` are not, so a school could register one.
 
