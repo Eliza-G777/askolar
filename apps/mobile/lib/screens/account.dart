@@ -44,7 +44,7 @@ class AccountTab extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Container(
-                    decoration: BoxDecoration(gradient: washOf(context)),
+                    decoration: BoxDecoration(color: washOf(context)),
                     padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const SupademyMark(size: 46),
@@ -69,15 +69,15 @@ class AccountTab extends StatelessWidget {
             const SizedBox(height: 12),
             _Rows([
               if (const {'student', 'pending'}.contains(u?.role) && openLink != null)
-                ListTile(key: const Key('me-certificates'), leading: const RowIcon(Icons.workspace_premium_outlined, RowIcon.orange), title: Text(state.t('compCerts')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#certificates')),
+                ListTile(key: const Key('me-certificates'), leading: const RowIcon(Icons.workspace_premium_outlined), title: Text(state.t('compCerts')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#certificates')),
               if (openLink != null && (hasPortfolio(u) || canRecordLessons(u)))
-                if (u!.role == 'tutor') ListTile(key: const Key('me-earnings'), leading: const RowIcon(Icons.payments_outlined, RowIcon.green), title: Text(state.t('eaTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#my/tutors/payments'))
-                else ListTile(key: const Key('me-portfolio'), leading: const RowIcon(Icons.badge_outlined, RowIcon.purple), title: Text(state.t('poTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#profile')),
+                if (u!.role == 'tutor') ListTile(key: const Key('me-earnings'), leading: const RowIcon(Icons.payments_outlined), title: Text(state.t('eaTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#my/tutors/payments'))
+                else ListTile(key: const Key('me-portfolio'), leading: const RowIcon(Icons.badge_outlined), title: Text(state.t('poTitle')), trailing: const Icon(Icons.chevron_right), onTap: () => openLink!('#profile')),
               if (openLink != null && onRecord != null && canRecordLessons(u))
-                ListTile(key: const Key('me-record'), leading: const RowIcon(Icons.videocam_outlined, RowIcon.red), title: Text(state.t('reTitle')), trailing: const Icon(Icons.chevron_right), onTap: onRecord),
+                ListTile(key: const Key('me-record'), leading: const RowIcon(Icons.videocam_outlined), title: Text(state.t('reTitle')), trailing: const Icon(Icons.chevron_right), onTap: onRecord),
               ListTile(
                 key: const Key('me-preferences'),
-                leading: const RowIcon(Icons.language, RowIcon.blue),
+                leading: const RowIcon(Icons.language),
                 title: Text(state.t('langTheme')),
                 subtitle: Text('${state.lang.label}, ${state.t(themeKey(state.themeMode))}'),
                 trailing: const Icon(Icons.chevron_right),
@@ -86,7 +86,7 @@ class AccountTab extends StatelessWidget {
               if (u != null || !AppConfig.live)
                 ListTile(
                   key: const Key('open-notify-settings'),
-                  leading: const RowIcon(Icons.notifications_active_outlined, RowIcon.red),
+                  leading: const RowIcon(Icons.notifications_active_outlined),
                   title: Text(state.t('notifSettings')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => NotifySettingsPage(state: state))),
@@ -198,7 +198,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
       if (widget.openSite != null)
         ListTile(
           key: const Key('check-certificate'),
-          leading: const RowIcon(Icons.verified_outlined, RowIcon.green),
+          leading: const RowIcon(Icons.verified_outlined),
           title: Text(t('ccTitle')),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => widget.openSite!('#verify', t('ccTitle')),
@@ -206,7 +206,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
       if (widget.openSite != null)
         ListTile(
           key: const Key('open-help'),
-          leading: const RowIcon(Icons.help_outline, RowIcon.orange),
+          leading: const RowIcon(Icons.help_outline),
           title: Text(t('heTitle')),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => widget.openSite!('#help', t('heTitle')),
@@ -214,7 +214,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
       if (widget.openSite != null)
         ListTile(
           key: const Key('open-privacy'),
-          leading: const RowIcon(Icons.privacy_tip_outlined, RowIcon.grey),
+          leading: const RowIcon(Icons.privacy_tip_outlined),
           title: Text(t('privacyPage')),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => widget.openSite!('#privacy', t('privacyPage')),
@@ -222,7 +222,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
       if (widget.user != null && widget.state.auth.hasPassword)
         ListTile(
           key: const Key('change-password'),
-          leading: const RowIcon(Icons.password, RowIcon.grey),
+          leading: const RowIcon(Icons.password),
           title: Text(t('pwChange')),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PasswordPage(state: widget.state, user: widget.user!))),
@@ -230,7 +230,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
       if (widget.user != null && widget.people != null)
         ListTile(
           key: const Key('me-blocked'),
-          leading: const RowIcon(Icons.block, RowIcon.red),
+          leading: const RowIcon(Icons.block),
           title: Text(t('blTitle')),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BlockedPage(state: widget.state, source: widget.people!))),
@@ -238,7 +238,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
       if (widget.user != null)
         Builder(builder: (row) => ListTile(
               key: const Key('download-data'),
-              leading: const RowIcon(Icons.download_outlined, RowIcon.blue),
+              leading: const RowIcon(Icons.download_outlined),
               title: Text(t('downloadData')),
               subtitle: _making ? Text(t('dataMaking')) : null,
               trailing: _making ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
@@ -246,7 +246,7 @@ class _PrivacyCardState extends State<_PrivacyCard> {
               onTap: () => _download(row),
             )),
       if (widget.user != null && asked == null)
-        ListTile(key: const Key('ask-delete'), leading: const RowIcon(Icons.delete_outline, RowIcon.red), title: Text(t('askDelete')), enabled: !_busy, onTap: _ask),
+        ListTile(key: const Key('ask-delete'), leading: const RowIcon(Icons.delete_outline), title: Text(t('askDelete')), enabled: !_busy, onTap: _ask),
       if (widget.user != null && asked != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -378,13 +378,8 @@ class _SectionTitle extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Row(children: [
-      Container(
-        width: 32, height: 32,
-        decoration: BoxDecoration(color: cs.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
-        child: Icon(icon, size: 18, color: cs.primary),
-      ),
+      IconTile(icon, size: 34),
       const SizedBox(width: 10),
       Expanded(child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
     ]);

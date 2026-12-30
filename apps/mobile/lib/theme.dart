@@ -60,10 +60,15 @@ class LookShape extends ThemeExtension<LookShape> {
   LookShape lerp(LookShape? other, double t) => t < .5 ? this : other ?? this;
 }
 
-/// The one pale wash behind headings, main cards and icon tiles, and the line around them.
-LinearGradient washOf(BuildContext context) {
-  final cs = Theme.of(context).colorScheme, tint = LookShape.of(context).accent ?? cs.primary;
-  return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [for (final a in const [.13, .04]) Color.lerp(cs.surfaceContainerLow, tint, a)!]);
+/// The one pale, flat tint behind headings and main cards; the line around them; and the quiet square behind an icon.
+Color washOf(BuildContext context) {
+  final cs = Theme.of(context).colorScheme;
+  return Color.lerp(cs.surfaceContainerLow, LookShape.of(context).accent ?? cs.primary, .1)!;
+}
+
+Color quietOf(BuildContext context) {
+  final cs = Theme.of(context).colorScheme;
+  return Color.lerp(cs.surfaceContainerLow, cs.onSurface, .05)!;
 }
 
 Color edgeOf(BuildContext context) => Color.lerp(Theme.of(context).colorScheme.surfaceContainerLow, LookShape.of(context).accent ?? Theme.of(context).colorScheme.primary, .22)!;

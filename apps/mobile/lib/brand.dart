@@ -62,48 +62,29 @@ class _MarkPainter extends CustomPainter {
   bool shouldRepaint(_MarkPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// An icon on a rounded square, like the apps on a phone's home screen: the look's colour, a little lighter at the top.
-/// Decoration only: the name is always written next to it.
+/// An icon in fine midnight lines on a quiet, flat square. Decoration only: the name is always written next to it.
 class IconTile extends StatelessWidget {
   const IconTile(this.icon, {super.key, this.size = 52});
   final IconData icon;
   final double size;
-
-  /// From the brighter colour down to the main one, as on Supademy's own icon.
-  static List<Color> _tile(BuildContext context) {
-    final main = Theme.of(context).colorScheme.primary, accent = LookShape.of(context).accent ?? main;
-    return [accent == main ? Color.lerp(main, Colors.white, .2)! : Color.lerp(main, accent, .7)!, main];
-  }
-
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _tile(context)),
-            borderRadius: BorderRadius.circular(size * .27),
-          ),
-          child: Icon(icon, size: size * .54, color: Theme.of(context).colorScheme.onPrimary),
+          decoration: BoxDecoration(color: quietOf(context), borderRadius: BorderRadius.circular(size * .29)),
+          child: Icon(icon, size: size * .46, color: Theme.of(context).colorScheme.primary),
         ),
       );
 }
 
-/// The small coloured square at the start of a row in a list of settings.
+/// The same square, small, at the start of a row in a list of settings.
 class RowIcon extends StatelessWidget {
-  const RowIcon(this.icon, this.color, {super.key});
+  const RowIcon(this.icon, {super.key});
   final IconData icon;
-  final Color color;
-  static const blue = Color(0xFF2F6BFF), green = Color(0xFF2E9E50), orange = Color(0xFFD9730D), red = Color(0xFFD63B30), purple = Color(0xFF7C4DDB), grey = Color(0xFF6B7280);
   @override
-  Widget build(BuildContext context) => Container(
-        width: 32,
-        height: 32,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(9)),
-        child: Icon(icon, size: 20, color: Colors.white),
-      );
+  Widget build(BuildContext context) => IconTile(icon, size: 34);
 }
 
 /// The flag's green, yellow and red as one thread, along the foot of the lab of the day.
@@ -135,7 +116,7 @@ class HeroCard extends StatelessWidget {
     return ClipRRect(
         borderRadius: round,
         child: DecoratedBox(
-          decoration: BoxDecoration(gradient: washOf(context)),
+          decoration: BoxDecoration(color: washOf(context)),
           child: Stack(children: [
             Positioned(
               right: -4,
@@ -361,7 +342,7 @@ class Register extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(kRound),
       child: Container(
-        decoration: BoxDecoration(color: theme.cardTheme.color ?? cs.surface, border: Border(top: BorderSide(color: cs.primary, width: 3))),
+        decoration: BoxDecoration(color: theme.cardTheme.color ?? cs.surface),
         // a table gives each row the height its longest label really takes
         child: Table(border: TableBorder(horizontalInside: rule, verticalInside: rule), children: [
           for (var r = 0; r < figures.length; r += columns)

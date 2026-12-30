@@ -58,24 +58,24 @@ class HomeTab extends StatelessWidget {
           // every place at once, without scrolling: a picture and a name
           _Places([
             switch (u?.role) {
-              'parent' => _Place(icon: Icons.family_restroom, title: state.t('openFamily'), onTap: () => go('family')),
-              'tutor' => _Place(icon: Icons.inbox, title: state.t('openTutoring'), onTap: () => go('requests')),
+              'parent' => _Place(icon: Icons.family_restroom_outlined, title: state.t('openFamily'), onTap: () => go('family')),
+              'tutor' => _Place(icon: Icons.inbox_outlined, title: state.t('openTutoring'), onTap: () => go('requests')),
               // a school admin's work is the portal, next to this
               'teacher' || 'educator' when u!.schoolAdmin && schoolOf(u).isNotEmpty => null,
-              'teacher' || 'educator' when u!.schoolAdmin => _Place(icon: Icons.account_balance, title: state.t('openSchoolWork'), onTap: () => go('people')),
-              'teacher' || 'educator' => _Place(icon: Icons.fact_check, title: state.t('openTeach'), onTap: () => go('classes')),
+              'teacher' || 'educator' when u!.schoolAdmin => _Place(icon: Icons.account_balance_outlined, title: state.t('openSchoolWork'), onTap: () => go('people')),
+              'teacher' || 'educator' => _Place(icon: Icons.fact_check_outlined, title: state.t('openTeach'), onTap: () => go('classes')),
               _ when state.leaves('academy') => null,
-              _ => _Place(icon: Icons.school, title: state.t('openLearn'), onTap: () => go('learn')),
+              _ => _Place(icon: Icons.school_outlined, title: state.t('openLearn'), onTap: () => go('learn')),
             },
             // a parent's portal is their children's school place
-            if (u?.role == 'parent' || schoolOf(u).isNotEmpty) _Place(key: const Key('home-portal'), icon: Icons.account_balance, title: state.t('soPortal'), onTap: () => open('#my/school', state.t('soPortal'))),
-            if (!state.leaves('studio')) _Place(icon: Icons.science, title: state.t('openLabs'), onTap: () => go('labs')),
-            _Place(icon: Icons.menu_book, title: state.t('openBooks'), onTap: () => go('books')),
-            if (!state.leaves('tutors')) _Place(icon: Icons.person_search, title: state.t('tutors'), onTap: () => open('#my/tutors', state.t('tutors'))),
-            if (!state.leaves('challenges')) _Place(icon: Icons.emoji_events, title: state.t('compete'), onTap: openCompete),
+            if (u?.role == 'parent' || schoolOf(u).isNotEmpty) _Place(key: const Key('home-portal'), icon: Icons.account_balance_outlined, title: state.t('soPortal'), onTap: () => open('#my/school', state.t('soPortal'))),
+            if (!state.leaves('studio')) _Place(icon: Icons.science_outlined, title: state.t('openLabs'), onTap: () => go('labs')),
+            _Place(icon: Icons.auto_stories_outlined, title: state.t('openBooks'), onTap: () => go('books')),
+            if (!state.leaves('tutors')) _Place(icon: Icons.person_search_outlined, title: state.t('tutors'), onTap: () => open('#my/tutors', state.t('tutors'))),
+            if (!state.leaves('challenges')) _Place(icon: Icons.emoji_events_outlined, title: state.t('compete'), onTap: openCompete),
             _Place(icon: Icons.holiday_village_outlined, title: state.t('schools'), onTap: () => open('#schools', state.t('schools'))),
-            if (!state.leaves('explore')) _Place(icon: Icons.explore, title: state.t('explore'), onTap: () => open('#my/community', state.t('explore'))),
-            if (aiRoles.contains(u?.role)) _Place(key: const Key('home-ai'), icon: Icons.auto_awesome, title: state.t('aiTitle'), onTap: () => open('#ai', state.t('aiTitle'))),
+            if (!state.leaves('explore')) _Place(icon: Icons.explore_outlined, title: state.t('explore'), onTap: () => open('#my/community', state.t('explore'))),
+            if (aiRoles.contains(u?.role)) _Place(key: const Key('home-ai'), icon: Icons.auto_awesome_outlined, title: state.t('aiTitle'), onTap: () => open('#ai', state.t('aiTitle'))),
           ].nonNulls.toList()),
         ]);
       },
