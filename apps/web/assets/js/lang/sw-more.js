@@ -67,7 +67,7 @@ Object.assign(STEM.i18n.dicts.sw, {
   'Curriculum': 'Mtaala',
   'Guides': 'Miongozo',
   'Nothing here yet.': 'Bado hakuna kitu hapa.',
-  'Enter': 'Shiriki',
+  'Enter': 'Jiunge',
   'You are in.': 'Umeingia.',
   'Leave': 'Ondoka',
   'Leave this competition?': 'Uondoke kwenye shindano hili?',
