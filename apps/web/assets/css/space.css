@@ -1536,6 +1536,7 @@ header.top{z-index:50}
 @media(prefers-reduced-motion:reduce){.skbar{animation:none}}
 .skslow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:14.5px}
 .skslow[hidden]{display:none}
+.pgload{min-height:72vh}
 
 /* Site Admin hub (Administration → Overview) */
 .ctxbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line2)}

@@ -224,7 +224,7 @@ STEM.route = async (opts = {}) => {
     for (const p of STEM.pages) { params = p.match(r); if (params) { page = p; break; } }
     // opts.soft (live updates): draw the new copy out of sight next to the old one, then swap, so the page does not blink or jump
     const old = opts.soft && page && dyn.firstElementChild && (!page.roles || (u && page.roles.includes(u.role))) ? dyn.firstElementChild : null;
-    const holder = document.createElement('div'); if (old) { holder.className = 'softnext'; dyn.appendChild(holder); } else dyn.replaceChildren(holder);
+    const waited = dyn.querySelector('.pgload'), holder = document.createElement('div'); if (old) { holder.className = 'softnext'; dyn.appendChild(holder); } else dyn.replaceChildren(holder);
     if (!page) { const to = STEM.notFound.means(r); if (to) { location.replace('#' + to); return; } STEM.notFound.draw(holder, r); }
     else if (page.roles && !u && !STEM.authReady.done) { holder.innerHTML = ui.loading; await STEM.authReady; if (no === routeNo) return STEM.route(opts); return; }
     else if (page.roles && !u) { try { sessionStorage.setItem('dscNext', r); } catch (e) {} location.hash = 'login'; return; }
@@ -233,16 +233,24 @@ STEM.route = async (opts = {}) => {
     else if (page.name === 'profile' && u.role === 'parent') { location.replace('#my/home/settings'); return; }   // a parent has no student CV
     else if (page.roles && !page.roles.includes(u.role)) { holder.innerHTML = ui.band('Not available', 'Your account does not have access to this page.') + '<div class="band"><div class="wrap"><a class="btn" href="#dashboard">Go to my dashboard</a></div></div>'; }
     else {
+      // Many pages ask for their data before they draw anything. After a moment a loading sign stands there instead of an empty page.
+      let sign = null, eye = null;
+      const signOff = () => { if (eye) eye.disconnect(); if (sign) sign.remove(); }, signOn = () => {
+        if (no !== routeNo || !holder.isConnected || holder.firstElementChild) return;
+        sign = document.createElement('div'); sign.className = 'band pgload'; sign.innerHTML = `<div class="wrap">${ui.loading}</div>`; holder.after(sign);
+        eye = new MutationObserver(() => { if (holder.firstElementChild) signOff(); }); eye.observe(holder, { childList: true });
+      };
+      const soon = old ? 0 : setTimeout(signOn, waited ? 0 : 200);
       const slow = setTimeout(() => {
-        if (old || no !== routeNo || !holder.isConnected || holder.querySelector('.skslow:not([hidden])')) return;
+        if (old || no !== routeNo || !holder.isConnected || dyn.querySelector('.skslow:not([hidden])')) return;
         const w = document.createElement('div'); w.className = 'slowbar';
         w.innerHTML = `<span>This page is taking longer than usual. The internet may be slow.</span><button class="btn sm">Try again</button><a class="btn ghost sm" href="#home">Go home</a>`;
         w.querySelector('button').onclick = () => STEM.route(); holder.prepend(w);
       }, 10000);
       try { await page.render(holder, params); } catch (e) { console.error(e); if (old) { holder.remove(); return; } holder.innerHTML = ui.band('Something went wrong', E(ui.err(e))) + '<div class="band"><div class="wrap"><button class="btn" onclick="STEM.route()">Try again</button> <a class="btn ghost" href="#home">Go home</a></div></div>'; }
-      clearTimeout(slow); const sb = holder.querySelector('.slowbar'); if (sb) sb.remove();
+      clearTimeout(soon); signOff(); clearTimeout(slow); const sb = holder.querySelector('.slowbar'); if (sb) sb.remove();
       if (no !== routeNo) { if (old) holder.remove(); return; }
-      if (old) { const y = window.scrollY; old.remove(); holder.className = ''; window.scrollTo(0, y); }
+      if (old) { const y = window.scrollY; old.remove(); dyn.querySelectorAll('.pgload').forEach(x => x.remove()); holder.className = ''; window.scrollTo(0, y); }
       title = page.title ? page.title(params) : page.name === 'subject' ? params.s.name : (holder.querySelector('h2') || {}).textContent || '';
     }
   }
