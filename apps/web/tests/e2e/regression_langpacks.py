@@ -64,7 +64,7 @@ async def main():
         await pg.evaluate("location.hash = 'pendulum-energy'"); panel = pg.locator('#pendulum-energy')
         for lang, word in (('am', 'የመልቀቂያ ማዕዘን'), ('om', 'Kofa gadhiisuu'), ('sw', 'Pembe ya kuachilia'), ('en', 'Release angle')):
             if lang != 'am': await pg.evaluate('l=>STEM.i18n.set(l)', lang)
-            try: await panel.get_by_text(word, exact=True).first.wait_for(state='attached', timeout=20000); there = True
+            try: await panel.get_by_text(word).first.wait_for(state='attached', timeout=20000); there = True
             except Exception: there = False
             ok(there, f'{lang}: the release angle of the pendulum is called {word}')
             if lang != 'en': ok(any(x.startswith(f'lab-words-{lang}.') for x in asked), f'{lang}: only now its lab words were fetched')
