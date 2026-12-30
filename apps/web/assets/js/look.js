@@ -29,8 +29,11 @@ const apply = () => {
   const set = (k, v) => v ? root.setAttribute(k, v) : root.removeAttribute(k), ld = window.CSS && CSS.supports('color', 'light-dark(#000,#fff)');
   root.dataset.skin = skin; const css = {};
   if (color) { const t = STEM.tones(color); css['--brand'] = ld ? `light-dark(${t.day},${t.night})` : t.day; css['--brand-ink'] = ld ? `light-dark(${t.dayInk},${t.nightInk})` : t.dayInk; css['--ac'] = css['--brand']; }
-  ['--brand', '--brand-ink', '--ac'].forEach(k => css[k] ? root.style.setProperty(k, css[k]) : root.style.removeProperty(k));
-  const at = { 'data-size': mine.size, 'data-corners': mine.corners || L.corners || '', 'data-easy': mine.easy ? '1' : '', 'data-clear': mine.clear ? '1' : '', 'data-calm': mine.calm ? '1' : '' };
+  // colours by language, on the site's own look only: a school's or a person's own colours come first
+  const l = STEM.i18n ? STEM.i18n.lang : root.lang, T = skin === STEM.DEFAULT_SKIN && (B.tongues || []).includes(l) && !okHex(mine.color) && !(color && sc && color === sc.color) && STEM.TONGUES[l];
+  if (T) { css['--weave'] = T[2]; css['--tint'] = css['--ac'] = ld ? `light-dark(${T[3]},${T[4]})` : T[3]; css['--yel'] = T[5]; }
+  ['--brand', '--brand-ink', '--ac', '--tint', '--weave', '--yel'].forEach(k => css[k] ? root.style.setProperty(k, css[k]) : root.style.removeProperty(k));
+  const at = { 'data-size': mine.size, 'data-corners': mine.corners || L.corners || '', 'data-easy': mine.easy ? '1' : '', 'data-clear': mine.clear ? '1' : '', 'data-calm': mine.calm ? '1' : '', 'data-tongue': T ? l : '' };
   Object.entries(at).forEach(([k, v]) => set(k, v));
   try { localStorage.setItem(NOW, JSON.stringify({ skin, css, at })); } catch (e) {}
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', color ? STEM.tones(color).day : (STEM.SKINS[skin] || {}).theme || '#ffffff');

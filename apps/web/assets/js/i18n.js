@@ -93,6 +93,7 @@ STEM.i18n = {
     lang = l;
     try { localStorage.setItem('dscLang', lang); } catch (e) {}
     document.documentElement.lang = lang;
+    if (STEM.look) STEM.look.apply();   // colours by language
     show();
     const wait = load(lang);
     if (wait) wait.then(ok => { if (ok && lang === l) show(); });

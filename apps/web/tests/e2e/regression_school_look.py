@@ -15,6 +15,7 @@ async def main():
         c = await b.new_context(viewport={'width': 1280, 'height': 860}, service_workers='block'); pg = await c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(B); await pg.wait_for_function('window.STEM&&STEM.store&&STEM.state.labs')
         await pg.wait_for_function("window.STEM && STEM.store && STEM.store.listSchools && STEM.store.listSchools().then(l => l.some(s => s.name.includes('Tana')))")   # the sample schools come a moment later
+        await pg.wait_for_function("async () => (await STEM.store.listSchools()).some(s => s.name.includes('Tana'))")   # the sample schools load after the page
         slug = await pg.evaluate("STEM.store.listSchools().then(l => l.find(s => s.name.includes('Tana')).slug)")
         # the school's admin chooses a look and leaves out what the school does not use
         await pg.evaluate("STEM.store.signIn('demo.almaz', 'demo1234').then(() => { location.hash = 'my/school/site' })"); await pg.wait_for_selector('.sclook .lkskins')

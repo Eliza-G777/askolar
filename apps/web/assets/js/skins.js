@@ -98,3 +98,30 @@ STEM.SKINS = {
  }
 };
 STEM.DEFAULT_SKIN = "askolar";
+// colours by language: [name, colours in words, the band, accent by day, by night, spark]
+STEM.TONGUES = {
+ "am": [
+  "Amharic",
+  "Green, yellow and red",
+  "linear-gradient(90deg,#2f8a57 0 33.33%,#edc23c 33.33% 66.67%,#cc4236 66.67% 100%)",
+  "#18713f",
+  "#74d3a0",
+  "#edc23c"
+ ],
+ "om": [
+  "Afaan Oromoo",
+  "Black, red and white",
+  "linear-gradient(90deg,#17171b 0 33.33%,#c8242f 33.33% 66.67%,#fff 66.67% 100%)",
+  "#b3262e",
+  "#ff9d96",
+  "#d8434c"
+ ],
+ "sw": [
+  "Swahili",
+  "Pan-African red, black, green and gold, woven",
+  "repeating-linear-gradient(90deg,#c8242f 0 14px,#17171b 14px 28px,#1d8a4a 28px 42px,#e9b530 42px 56px,#1d8a4a 56px 70px,#17171b 70px 84px)",
+  "#94560a",
+  "#f0ba55",
+  "#1d8a4a"
+ ]
+};

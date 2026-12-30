@@ -49,6 +49,13 @@ async def main():
         still = await pg.evaluate("""() => ({ moving: document.querySelector('.lhvis').getAnimations({ subtree: true }).length, subjects: document.querySelector('.phsub').innerText.split(/\\s+/).join(' '),
           slides: [...document.querySelectorAll('.phsl')].filter(e => +getComputedStyle(e).opacity > .95).length })""")
         check(still == {'moving': 0, 'subjects': 'Physics Maths Biology', 'slides': 1}, f'with less motion it stands still and still names the three subjects {still}')
+        # both buttons under the headline can be read, by day and by night
+        for theme in ('light', 'dark'):
+            seen = await pg.evaluate('''t => { document.documentElement.dataset.theme = t; const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+              const px = (...cs) => { cx.clearRect(0, 0, 1, 1); cs.forEach(c => { cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); }); return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+              const lum = a => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(a[0]) + .7152 * f(a[1]) + .0722 * f(a[2]); };
+              return [...document.querySelectorAll('#heroCtas .btn')].map(e => { const s = getComputedStyle(e), paper = getComputedStyle(document.body).backgroundColor, x = lum(px(s.color)), y = lum(px(paper, s.backgroundColor)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }); }''', theme)
+            check(len(seen) == 2 and min(seen) >= 4.5, f'{theme}: both buttons under the headline are readable {[round(x, 1) for x in seen]}')
         await b.close()
     print('\n' + ('FAILED: ' + str(len(FAILS)) if FAILS else 'All checks passed.'))
     raise SystemExit(1 if FAILS else 0)

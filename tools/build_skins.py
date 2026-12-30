@@ -55,6 +55,17 @@ SKINS = {
    stripe='#00309c 0 100%', weave='none', warm='0,0,0', glow='255,212,0'),
 }
 ORDER = list(SKINS)
+# Colours by language: on the Supademy look each language can bring its own band and small accents (buttons stay midnight blue).
+# The admin turns each one on or off in Site and branding; look.js puts the colours of the language on screen on <html>.
+# id: (name, what it looks like, [(colour, from %, to %)] of one repeat, width of a repeat ('' = the whole band once), accent by day, by night, spark)
+TONGUES = {
+ 'am': ('Amharic', 'Green, yellow and red', ['#2f8a57', '#edc23c', '#cc4236'], '', '#18713f', '#74d3a0', '#edc23c'),
+ 'om': ('Afaan Oromoo', 'Black, red and white', ['#17171b', '#c8242f', '#fff'], '', '#b3262e', '#ff9d96', '#d8434c'),
+ 'sw': ('Swahili', 'Pan-African red, black, green and gold, woven', ['#c8242f', '#17171b', '#1d8a4a', '#e9b530', '#1d8a4a', '#17171b'], 14, '#94560a', '#f0ba55', '#1d8a4a'),
+}
+def band(t):
+    c, w = t[2], t[3]; step = lambda i: f'{i*w}px' if w else f'{round(100*i/len(c),2):g}%'
+    return ('repeating-' if w else '') + 'linear-gradient(90deg,' + ','.join(f'{x} {step(i) if i else 0} {step(i+1)}' for i, x in enumerate(c)) + ')'
 def sel(k, extra=''): return f':root[data-skin={k}]{extra}'
 def vars_(s, mode):
     i = 0 if mode == 'light' else 1
@@ -140,10 +151,7 @@ HOUSE = '''& h1,& h2,& .lsh h1,& .lsec h2,& .dhead h1,& .lhero h1{font-weight:80
 & .lhero.home{background:var(--bg)}
 & .lhero.home::before{display:none}
 & .lhero.home h1{color:var(--ink);font-size:clamp(40px,6.4vw,76px);line-height:.98;max-width:12ch}
-& .lhero.home .lkicker,& .lhero.home .llead,& .lhero.home .ltrust{color:var(--mut)}
-& .lhero.home .lkicker{color:var(--ink)}
-& .lhero.home .lam{color:var(--brand-ink)}
-& .lhero.home .ltrust span::before{color:#0f7a3e}
+& .lhero.home .llead{color:var(--mut)}
 & .lhero.home .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}'''
 # what a person (or a school) can adjust on top of any look: assets/js/look.js sets these on <html>
 out.append('''/* adjustable: corners, text size, easy reading, strong contrast, less motion */
@@ -157,12 +165,13 @@ header.top .blet{display:grid;place-items:center;width:34px;height:34px;border-r
 header.top a.brand[data-school]{min-width:0}header.top a.brand[data-school] b{max-width:min(300px,34vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}''')
 pre = ':root:is([data-skin=askolar],:not([data-skin]))'
 out.append(HOUSE.replace('&', pre))
+out.append(':root[data-tongue] header.top::after{box-shadow:0 1px var(--line)}.tband{display:block;height:6px;margin:4px 0 8px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}')
 (ROOT / 'apps' / 'web' / 'assets' / 'css' / 'askolar.css').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')
 import json
 (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'skins.js').write_text('/* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */\nSTEM.SKINS = ' + json.dumps(
-  {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k != 'askolar' else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n', encoding='utf-8', newline='\n')
+  {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k != 'askolar' else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n// colours by language: [name, colours in words, the band, accent by day, by night, spark]\nSTEM.TONGUES = ' + json.dumps({k: [t[0], t[1], band(t), *t[4:]] for k, t in TONGUES.items()}, indent=1) + ';\n', encoding='utf-8', newline='\n')
 # the same looks for the phone app
-def dart(c): return '0xFF' + c[1:].upper()
+def dart(c): return '0xFF' + (c[1:] if len(c) == 7 else ''.join(x * 2 for x in c[1:])).upper()
 def q(s): return "'" + s.replace("'", "\\'") + "'"
 rows = []
 for k, s in SKINS.items():
@@ -188,5 +197,5 @@ class Look {
 
 /// The first one is the look of Supademy itself.
 const looks = <Look>[
-""" + '\n'.join(rows) + '\n];\n', encoding='utf-8', newline='\n')
+""" + '\n'.join(rows) + '\n];\n\n/// Colours by language (the admin turns each on or off): the band, the accent by day and by night.\nconst tongues = <String, (List<Color>, Color, Color)>{\n' + ''.join(f"  {q(k)}: ([{', '.join(f'Color({dart(c)})' for c in t[2])}], Color({dart(t[4])}), Color({dart(t[5])})),\n" for k, t in TONGUES.items()) + '};\n', encoding='utf-8', newline='\n')
 print('skins:', ', '.join(ORDER))

@@ -6,7 +6,8 @@
 const DEF = STEM.DEFAULT_BRAND = {
   name: 'Supademy', name_am: 'ሱፓዴሚ',
   tagline: 'One Space. Many Ways to Learn.', tagline_am: 'አንድ ቦታ። ብዙ የመማሪያ መንገዶች።',
-  color: '#101a3a', logo: '', issuer: '', skin: 'askolar'   // skin: the look of the site (assets/js/skins.js)
+  color: '#101a3a', logo: '', issuer: '', skin: 'askolar',   // skin: the look of the site (assets/js/skins.js)
+  tongues: ['am', 'om', 'sw']   // the languages that show their own colours (STEM.TONGUES); only the admin chooses
 };
 const KEY = 'branaBrand';
 let B = { ...DEF };
@@ -19,6 +20,7 @@ const norm = v => {
   if (!v.name || OLD_NAMES.includes(v.name)) { o.name = DEF.name; o.name_am = DEF.name_am; }
   if (!v.color || ['#1b3a8c', '#1f3f99', '#1d4ed8', '#2546d2'].includes(String(v.color).toLowerCase())) o.color = DEF.color;
   if (!STEM.SKINS || !STEM.SKINS[o.skin]) o.skin = DEF.skin;
+  if (!Array.isArray(o.tongues)) o.tongues = DEF.tongues;
   if (!v.tagline || OLD_TAGLINES.includes(v.tagline)) { o.tagline = DEF.tagline; o.tagline_am = DEF.tagline_am; }
   return o;
 };
