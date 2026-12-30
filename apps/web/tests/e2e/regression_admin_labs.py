@@ -12,8 +12,9 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); c = await b.new_context(viewport={'width': 390, 'height': 800}); g = await c.new_page(); await local_only(g, B)
         errs = []; g.on('pageerror', lambda e: errs.append(str(e)))
-        await g.goto(B + '#login'); await g.wait_for_function('window.STEM&&STEM.state&&STEM.state.labs')
-        await g.evaluate("STEM.store.signIn('demo.platform','demo1234').then(()=>{location.hash='dashboard'})"); await g.wait_for_selector('.nexta b'); await g.wait_for_selector('.itemrow'); await g.wait_for_timeout(400)
+        await g.goto(B + '#login'); await g.wait_for_selector('#dyn input[type=password]')   # the page has started
+        await g.wait_for_function("window.STEM&&STEM.state&&STEM.state.labs&&STEM.store&&STEM.store.signIn('demo.platform','demo1234').then(()=>true,()=>false)", polling=250)   # the sample accounts arrive a moment after the page
+        await g.evaluate("location.hash='dashboard'"); await g.wait_for_selector('.nexta b'); await g.wait_for_selector('.itemrow'); await g.wait_for_timeout(400)
         n = await g.evaluate("[document.querySelectorAll('.itemrow').length, [...document.querySelectorAll('.itemrow b')].filter(x=>x.textContent.endsWith('/0')).length, document.querySelectorAll('.approvenote').length, document.querySelector('.nexta a').getAttribute('href')]")
         check('the home lists only labs somebody opened', 0 < n[0] <= 40 and n[1] == 0, n)
         check('accounts that wait are named once', not (n[2] and n[3] == '#my/admin/users'), n)

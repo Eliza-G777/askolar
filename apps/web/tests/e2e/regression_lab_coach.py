@@ -166,8 +166,14 @@ async def main():
         check('blur' in await lab.locator('.stat b').first.evaluate('e => getComputedStyle(e).filter'), 'the numbers can be hidden for a class prediction')
         await lab.locator('.lc-hide').click()
         await lab.locator('.lc-pen').click()
-        box = await lab.locator('.labpen').bounding_box()
-        await pg.mouse.move(box['x'] + 40, box['y'] + 40); await pg.mouse.down(); await pg.mouse.move(box['x'] + 200, box['y'] + 120); await pg.mouse.up()
+        await lab.locator('.labpen.on').evaluate("e => e.scrollIntoView({ block: 'center', behavior: 'instant' })")
+        box = None
+        for _ in range(20):   # measured once the page has stopped moving
+            was, box = box, await lab.locator('.labpen').bounding_box()
+            if was == box: break
+            await pg.wait_for_timeout(150)
+        x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+        await pg.mouse.move(x - 80, y - 30); await pg.mouse.down(); await pg.mouse.move(x, y, steps=4); await pg.mouse.move(x + 80, y + 30, steps=4); await pg.mouse.up()
         ink = "c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v)"
         check(await lab.locator('.labpen').evaluate(ink), 'the pen draws over the lab')
         await lab.locator('.lc-wipe').click()
