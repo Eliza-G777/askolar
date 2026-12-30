@@ -70,11 +70,16 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/project_studios_test.sql | 
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutor_match_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/pay_ways_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/competition_money_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/swahili_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/starter_content_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/school_members_test.sql | grep -v "^$" | tail -1
 # the demo loader must stop when its address belongs to a real school
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "insert into schools (slug, name) values ('demo-tana-secondary', 'A real school')"
 if psql -v ON_ERROR_STOP=1 -q -d "$DB" -f supabase/demo/load_demo_schools.sql > /dev/null 2>&1; then echo "The demo loader overwrote a real school"; exit 1; fi
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "delete from schools where slug = 'demo-tana-secondary'"
 echo "--- second run of every migration (must change nothing) ---"
+# one file at a time, the older three-language rule refuses a Swahili reader; ALL_IN_ONE.sql is tested with one below
+psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "update profiles set lang = null where lang = 'sw'"
 before=$(psql -At -d "$DB" -c "select (select count(*) from memberships) || '/' || (select count(*) from schools) || '/' || (select count(*) from communities) || '/' || (select count(*) from app_settings)")
 for f in supabase/migrations/*.sql; do run "$f"; done
 after=$(psql -At -d "$DB" -c "select (select count(*) from memberships) || '/' || (select count(*) from schools) || '/' || (select count(*) from communities) || '/' || (select count(*) from app_settings)")
@@ -84,4 +89,8 @@ echo "--- the single-file setup (ALL_IN_ONE.sql) on a fresh database ---"
 psql -v ON_ERROR_STOP=1 -q -d postgres -c "drop database if exists ${DB}_aio" -c "create database ${DB}_aio"
 psql -v ON_ERROR_STOP=1 -q -d "${DB}_aio" -f tests/sql/mock_supabase.sql > /dev/null
 psql -v ON_ERROR_STOP=1 -q -d "${DB}_aio" -At -f supabase/ALL_IN_ONE.sql | tail -1
+echo "--- ALL_IN_ONE.sql again, with somebody who reads Swahili ---"
+psql -v ON_ERROR_STOP=1 -q -d "${DB}_aio" -c "insert into auth.users (email, raw_user_meta_data, raw_app_meta_data) values ('sw_z@test.local', '{\"username\":\"sw_z\",\"full_name\":\"Person Z\"}', '{\"brana\":true}')" -c "update profiles set lang = 'sw' where username = 'sw_z'"
+psql -v ON_ERROR_STOP=1 -q -d "${DB}_aio" -At -f supabase/ALL_IN_ONE.sql | tail -1
+[ "$(psql -At -d "${DB}_aio" -c "select lang from profiles where username = 'sw_z'")" = sw ] || { echo "Running ALL_IN_ONE.sql again lost a person's language"; exit 1; }
 echo "SQL tests passed"

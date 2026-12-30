@@ -43,7 +43,7 @@ body{margin:0;width:1200px;height:630px;font-family:Inter,"Segoe UI",system-ui,s
 body:after{content:"";position:absolute;right:-120px;top:-120px;width:520px;height:520px;border-radius:50%%;background:rgba(255,255,255,.12)}
 .k{font-size:30px;font-weight:700;letter-spacing:.04em;opacity:.9;margin:0 0 24px}h1{font-size:80px;line-height:1.05;margin:0 0 26px;max-width:900px}p{font-size:34px;margin:0;max-width:860px;opacity:.95}
 .f{position:absolute;left:90px;bottom:48px;font-size:28px;font-weight:600;opacity:.9}</style>
-<p class="k">%(b)s · %(n)s</p><h1>%(h)s</h1><p>%(l)s</p><div class="f">English · አማርኛ · Afaan Oromoo</div>'''
+<p class="k">%(b)s · %(n)s</p><h1>%(h)s</h1><p>%(l)s</p><div class="f">English · አማርኛ · Afaan Oromoo · Kiswahili</div>'''
 
 # the picture of the site itself (a link to the home page)
 HOME = '''<!DOCTYPE html><meta charset="utf-8"><style>

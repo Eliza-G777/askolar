@@ -74,28 +74,20 @@ void main() {
 
   NavigatorState root(WidgetTester t) => t.state<NavigatorState>(find.byType(Navigator).first);
 
-  // A row half behind the bottom bar shows its paper and hardly its letters, so it measures as faint. Words that come out faint
-  // are scrolled a little and measured again: they are only faint if they still are, or if they went out of sight.
-  Future<bool> stillFaint(WidgetTester t, Evaluation first) async {
-    Set<String> words(Evaluation e) => {for (final m in RegExp('(?:label|value): "([^"]*)"').allMatches(e.reason ?? '')) m[1]!};
-    final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).hitTestable();
-    if (words(first).isEmpty || list.evaluate().isEmpty) return true;
-    final position = t.state<ScrollableState>(list.first).position, was = position.pixels;
-    final to = position.maxScrollExtent - was >= 40 ? was + 80 : was - 80;
-    position.jumpTo(to.clamp(position.minScrollExtent, position.maxScrollExtent));
-    await settle(t);
-    final again = words(await const _Readable().evaluate(t));
-    final faint = words(first).any((w) => again.contains(w) || find.text(w).hitTestable().evaluate().isEmpty);
-    position.jumpTo(was);
-    await settle(t);
-    return faint;
-  }
-
   // what is on screen now: big enough to tap, named, and readable
   Future<void> usable(WidgetTester t, Set<String> found, String place) async {
     for (final (name, rule) in [('tap target', iOSTapTargetGuideline), ('unnamed', labeledTapTargetGuideline), ('contrast', const _Readable())]) {
+      // colours are measured on a tall screen, so nothing is half hidden behind the floating bottom bar while it is measured
+      if (name == 'contrast') {
+        await t.binding.setSurfaceSize(const Size(320, 3200));
+        await settle(t);
+      }
       final r = await rule.evaluate(t);
-      if (!r.passed && (name != 'contrast' || await stillFaint(t, r))) found.add('$place: $name: ${r.reason}');
+      if (!r.passed) found.add('$place: $name: ${r.reason}');
+      if (name == 'contrast') {
+        await t.binding.setSurfaceSize(const Size(320, 640));
+        await settle(t);
+      }
     }
   }
 
@@ -120,7 +112,7 @@ void main() {
   Finder onTopBar() => find.descendant(of: find.byType(AppBar), matching: find.byType(IconButton)).hitTestable();
 
   for (final who in people.entries) {
-    testWidgets('${who.key}: every tab fits a small phone with large text, in all three languages', (t) async {
+    testWidgets('${who.key}: every tab fits a small phone with large text, in every language', (t) async {
       t.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       final found = <String>{};

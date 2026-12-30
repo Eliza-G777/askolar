@@ -50,11 +50,11 @@ window.STEM = (() => {
     const s = SIMS.find(x => x.id === id);
     const bench = () => /-studio$/.test(id) && loadScript('assets/js/lab-bench.js');   // the studios also need their workbench
     if (!s || !s.lazy) { await bench(); return s; }   // another lab may have fetched a studio's file already, to use its engine
-    const kit = Promise.all([loadScript('assets/js/labkit.js'), bench()]);
+    const kit = Promise.all([loadScript('assets/js/labkit.js'), bench()]), words = STEM.labWords && STEM.labWords();
     // fetched side by side; scripts added this way still run in order, so the kit is there first
     const src = 'assets/js/sims/' + s.file, code = loadScript(src); code.catch(() => {});
     await kit.catch(e => { delete scripts[src]; throw e; });
-    await code;
+    await code; await words;
     const full = SIMS.find(x => x.id === id);
     if (!full || full.lazy) throw new Error('The simulation ' + id + ' did not load');
     return full;

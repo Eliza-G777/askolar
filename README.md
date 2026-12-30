@@ -96,6 +96,7 @@ backend/supabase/migrations/*.sql   database changes, in order (Supabase CLI: ru
 backend/supabase/ALL_IN_ONE.sql     all migrations in one file, for the SQL Editor (generated)
 backend/supabase/functions/    Supabase Edge Functions (the push sender)
 backend/supabase/demo/         demo and pilot data scripts: run by hand, never automatically
+backend/supabase/content/     Supademy's own starter content: run by hand, never automatically (made by tools/starter/build.py)
 backend/tests/run_sql_tests.sh      runs the migrations twice on an empty Postgres, then the security tests
 backend/tests/sql/             security tests: each role tries what it should and should not do
 packages/contracts/            what the website, the app, the database and the tests share: routes, rules, refusals, the database's shape

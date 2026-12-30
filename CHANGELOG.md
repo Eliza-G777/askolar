@@ -2,7 +2,7 @@
 
 ## Being found on Google and Bing, stage 2 (December 2026)
 
-One small database update, which can wait: `20270205120000_supademy_reserved_page_names.sql`, after `20270204120000`. It keeps a new school from taking the address of a page.
+One small database update, which can wait: `20270207120000_supademy_reserved_page_names.sql`, after `20270206120000`. It keeps a new school from taking the address of a page.
 
 - **49 pages have an address of their own**, with all of their words in the file: `/labs/`, one page for each subject and each of the 35 labs (`/labs/ohms-law/`), `/tutors/`, `/compete/`, `/books/`, `/schools/`, `/parents/`, `/how-it-works/`, `/about/`, `/help/` and `/privacy/`. They are in the sitemap and linked from the foot of the home page.
 - **A lab's page is made from the lab's own lesson**, so the two always agree. Its button opens the lab.
@@ -17,6 +17,16 @@ No database change. Findings and the plan: `docs/seo/1-findings.md`.
 - **`robots.txt` and `sitemap.xml`** are made by the build. The sitemap holds the home page only, until the other pages get addresses of their own.
 - **A made-up address answers 404** instead of "OK". A school's address opens as before; written with capital letters it now works too. Schools' pages, share pages and the 404 page are kept out of search results. If the check cannot be made, the address answers as it did before (`netlify/edge-functions/address.mjs`).
 - **The name in one place:** `netlify/lib/site.mjs` holds the site's name, address and public pages. The website's build, the preview cards and the share pages read it from there. The phone app, the database's texts and the other functions' messages still have their own.
+
+## Supademy, January 2027 update 2: labs in every language and a first day with content
+
+Needs three small database updates, `20270204120000` to `20270206120000`. The starter content is separate and optional: `backend/supabase/content/supademy_starter.sql`.
+
+- **Labs in Amharic, Afaan Oromoo and Swahili:** the names of controls, choices and readings are translated, on the website and in the phone app. Long explanations, formulas and the titles of outside (PhET) labs are still in English. **Please have native speakers check the words.**
+- **Starter content by Supademy itself:** five free courses with 23 lessons and four practice tests, a class with three lab challenges, a club, a competition in three rounds, a maths quiz and two news items. No invented people, scores, reviews or prizes. One file adds it, another takes it out again.
+- **Three labs that were missing from the live list** are added: the machine workshop, making electricity, and geometry by hand. A check now makes sure every built-in lab is in the database's list.
+- **Fixed:** the home page made everybody download the Amharic font (190 KB), also people who read English.
+- **Fixed:** running `ALL_IN_ONE.sql` again would stop as soon as somebody used Swahili, and it put people without a school into the default school.
 
 ## Supademy, January 2027 update: Swahili, midnight blue and an iPhone look
 

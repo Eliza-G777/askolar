@@ -100,5 +100,10 @@ const listed = /STEM\.reservedSchoolNames = \(([^)]*)\)\.split\(' '\)/.exec(read
 const words = listed ? [...listed[1].matchAll(/'([^']*)'/g)].map(m => m[1]).join('').trim().split(/\s+/) : [];
 ok(JSON.stringify(words) === JSON.stringify(RULES.reservedSchoolNames.names), 'website: the same addresses are kept for Supademy');
 
+/* ---------- every built-in lab has its row in the database: a lab without one works in the demo and is missing on the live site ---------- */
+const allSql = walk('backend/supabase/migrations', /\.sql$/).map(read).join('\n'), simList = read('apps/web/assets/js/sims/index.js');
+const rowless = JSON.parse(simList.slice(simList.indexOf('push(...') + 8, simList.lastIndexOf(']);') + 1)).map(x => x.id).filter(id => !allSql.includes(`'${id}',`));
+ok(!rowless.length, 'every built-in lab is in the database’s list of labs' + (rowless.length ? ' — ' + rowless.join(', ') : ''));
+
 if (bad) { console.log(`\n${bad} rule(s) differ from packages/contracts/rules.json`); process.exit(1); }
 console.log('\nall copies match packages/contracts/rules.json');

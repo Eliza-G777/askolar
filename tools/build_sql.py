@@ -50,6 +50,12 @@ head = f"""-- ============================================================
 -- ============================================================
 """
 body = '\n'.join(f'-- >>> {f.name}\n' + f.read_text(encoding='utf-8').strip() + '\n' for f in files)
+# An older migration allows three languages and a later one adds Swahili. Run one after the other on a database where somebody
+# already uses Swahili, the older rule would refuse that person's row and stop the file, so here it allows all four from the start.
+OLD_RULE = "check (lang is null or lang in ('en', 'am', 'om'))"
+if body.count(OLD_RULE) != 1:
+    raise SystemExit('build_sql.py: the old language rule was expected once, found ' + str(body.count(OLD_RULE)))
+body = body.replace(OLD_RULE, OLD_RULE.replace("'om')", "'om', 'sw')"))
 check = "\n-- Check: this should say {n}.\nselect count(*) as tables_found from information_schema.tables\n where table_schema = 'public' and table_name in ({names});\n".format(
     n=len(TABLES), names=', '.join(f"'{t}'" for t in TABLES))
 (ROOT / 'backend' / 'supabase' / 'ALL_IN_ONE.sql').write_text(head + body + check, encoding='utf-8', newline='\n')

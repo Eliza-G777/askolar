@@ -58,6 +58,18 @@ async def main():
         ok(await pg.evaluate("document.documentElement.lang") == 'sw' and 'Maabara' in await pg.inner_text('main'), 'the first page is in Swahili')
         await ctx.close()
 
+        # the names on a lab's own controls come with the first lab that opens, and follow a change of language
+        ctx, pg, asked = await visit('am')
+        ok(not any(x.startswith('lab-words') for x in asked), 'no lab is open: the lab words are not fetched')
+        await pg.evaluate("location.hash = 'pendulum-energy'"); panel = pg.locator('#pendulum-energy')
+        for lang, word in (('am', 'የመልቀቂያ ማዕዘን'), ('om', 'Kofa gadhiisuu'), ('sw', 'Pembe ya kuachilia'), ('en', 'Release angle')):
+            if lang != 'am': await pg.evaluate('l=>STEM.i18n.set(l)', lang)
+            try: await panel.get_by_text(word).first.wait_for(state='attached', timeout=20000); there = True
+            except Exception: there = False
+            ok(there, f'{lang}: the release angle of the pendulum is called {word}')
+            if lang != 'en': ok(any(x.startswith(f'lab-words-{lang}.') for x in asked), f'{lang}: only now its lab words were fetched')
+        await ctx.close()
+
         # behind the login too: the pages of a teacher, a school's admin and a student hold no English headings, buttons or notes
         for lang, other in (('am', 'om'), ('om', 'am')):
             ctx, pg, asked = await visit(lang)

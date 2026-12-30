@@ -1,5 +1,5 @@
 -- ============================================================
--- Supademy: the whole database in one file (64 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (66 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 102.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -8581,7 +8581,7 @@ notify pgrst, 'reload schema';
 -- 1. Each person's language. Notifications are written once and shown in the reader's language when they are read.
 alter table public.profiles add column if not exists lang text;
 alter table public.profiles drop constraint if exists profiles_lang_check;
-alter table public.profiles add constraint profiles_lang_check check (lang is null or lang in ('en', 'am', 'om'));
+alter table public.profiles add constraint profiles_lang_check check (lang is null or lang in ('en', 'am', 'om', 'sw'));
 
 create or replace function public.set_my_language(p_lang text) returns void
 language plpgsql security definer set search_path = public as $$
@@ -12799,7 +12799,29 @@ on conflict (template, lang) do update set title = excluded.title, body = exclud
 notify pgrst, 'reload schema';
 commit;
 
--- >>> 20270205120000_supademy_reserved_page_names.sql
+-- >>> 20270205120000_supademy_three_labs.sql
+-- Supademy: three built-in labs that were on the site's own list but never in the database's, so the live Labs page did not show them.
+--   machines-lab        lever, pulleys, gears and engine
+--   electricity-maker   magnet, dam and power line
+--   geometry-hands      triangles, circles and heights
+-- Only adds the rows to the public list of labs. An admin who has already added, renamed or hidden one keeps their version.
+-- Safe to run again.
+insert into public.labs (id, subject_id, kind, title, level, blurb, position, branch) values
+  ('machines-lab', 'physics', 'builtin', 'Machine workshop: lever, pulleys, gears and engine', 'Grade 9–12', 'Lift a rock with a plank, haul a sack of teff up to the loft, crank gears with your hand, then turn an engine through its four strokes and watch the pressure.', 13, 'Mechanics'),
+  ('electricity-maker', 'physics', 'builtin', 'Make electricity: magnet, dam and power line', 'Grade 10–12', 'Push a magnet through a coil with your own hand and light a bulb. Then open the gate of a dam to give a village 220 volts, and send the power to a town without losing it on the way.', 9, 'Electricity'),
+  ('geometry-hands', 'math', 'builtin', 'Geometry by hand: triangles, circles and heights', 'Grade 9–10', 'Tear the corners off a triangle and see why they make 180°. Watch c² turn into a² + b², slide points round a circle to find its rules, then measure the stele at Aksum without climbing it.', 4, 'Geometry')
+on conflict (id) do nothing;
+
+-- >>> 20270206120000_supademy_school_members.sql
+-- A person without a school is not a member of one.
+-- The first migration of all puts every student and teacher into the default school, which was right when there was only one. Run
+-- again on today's database (as happens with ALL_IN_ONE.sql), it does the same to people who learn on their own, and the school's
+-- staff could then find them among their members. This takes those rows out again. It only touches memberships that follow from a
+-- person's role (source 'role') and name another school than the person's own; one given by hand stays. Safe to run again.
+delete from public.memberships m using public.profiles p
+ where p.id = m.user_id and m.source = 'role' and m.school_id is not null and m.school_id is distinct from p.school_id;
+
+-- >>> 20270207120000_supademy_reserved_page_names.sql
 -- No school may take the address of a page of the site: supademy.com/about/, /books/, /parents/, /how-it-works/ and, later, /contact/.
 -- The list is 20270117140000's with six more names; it is also in packages/contracts/rules.json, and tools/gen-db-contract.py --check
 -- fails if they differ. Schools that already exist keep their address. Safe to run again.
