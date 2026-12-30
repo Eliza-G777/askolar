@@ -367,7 +367,7 @@ class _WhoPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(color: cs.surface, border: Border.all(color: edgeOf(context)), borderRadius: BorderRadius.circular(20)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: cs.primary), const SizedBox(width: 6), Text(text, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w600))]),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: cs.primary), const SizedBox(width: 6), Flexible(child: Text(text, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w600)))]),
     );
   }
 }

@@ -3077,9 +3077,9 @@ void main() {
     });
   });
 
-  // The newest screens on a small phone, where Amharic and Afaan Oromoo words are longer. A row that
+  // The newest screens on a small phone, where Amharic, Afaan Oromoo and Swahili words are longer. A row that
   // does not fit fails the test by itself; the test font is wider than real fonts, so this is strict.
-  for (final lang in [Lang.am, Lang.om]) {
+  for (final lang in [Lang.am, Lang.om, Lang.sw]) {
     Future<AppState> small(WidgetTester t, {Profile? user}) async {
       final s = await makeState(user: user);
       await s.setLang(lang);

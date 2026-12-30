@@ -3,7 +3,7 @@
 Nothing is rewritten: the website's own files are joined, in the order the website loads them, with apps/mobile/labs/host.js around
 them. The app joins the page and one lab's files when the lab is opened (apps/mobile/lib/lab_pack.dart).
   apps/mobile/assets/labs/page.html   the page, its styles, its letters and the shared code
-  apps/mobile/assets/labs/am.js, om.js   the two languages, used only when chosen
+  apps/mobile/assets/labs/am.js, om.js, sw.js   the other languages, used only when chosen
   apps/mobile/assets/labs/<file>.js   one lab each
   apps/mobile/assets/labs/labs.json   which files each lab needs"""
 import base64, json, pathlib, re, sys
@@ -16,7 +16,7 @@ from site_words import words
 
 # before the lab's own file, in index.html's order, then what a lab page fetches by itself
 CORE = ['core.js', 'config.js', 'i18n.js', 'skins.js', 'sound.js', 'sims/index.js', 'ui.js', 'pages/labs.js', 'labkit.js', 'lab-bench.js', 'lab-lessons.js', 'lab-coach.js', 'space/lab-projects.js']
-WORDS = {'am': ['lang/am.js', 'lang/am-space.js', 'lang/am-more.js'], 'om': ['lang/om.js', 'lang/om-more.js']}
+WORDS = {'am': ['lang/am.js', 'lang/am-space.js', 'lang/am-more.js'], 'om': ['lang/om.js', 'lang/om-more.js'], 'sw': ['lang/sw.js']}
 STYLES = ['style.css', 'space.css', 'askolar.css']
 LETTERS = [('Inter', '400 700', 'inter-latin'), ('Bricolage', '800', 'bricolage-latin')]
 
@@ -90,6 +90,6 @@ try {{ localStorage.setItem('dscTheme', LAB.theme); }} catch (e) {{}}</script>
 </html>
 ''')
 have = {p.name for p in OUT.iterdir()}
-for old in have - {f.split('/')[-1] for f in wanted} - {'am.js', 'om.js', 'labs.json', 'page.html'}:
+for old in have - {f.split('/')[-1] for f in wanted} - {'am.js', 'om.js', 'sw.js', 'labs.json', 'page.html'}:
     (OUT / old).unlink()
 print('apps/mobile/assets/labs:', len(sims), 'labs,', sum(p.stat().st_size for p in OUT.iterdir()) // 1024, 'KB')

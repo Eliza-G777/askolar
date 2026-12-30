@@ -368,7 +368,7 @@ class _PhPageState extends State<PhPage> {
           ]),
         );
     return _Frame(
-      height: 160,
+      height: 176,
       title: _s.t('simPh'),
       canvas: Padding(
         padding: const EdgeInsets.all(14),

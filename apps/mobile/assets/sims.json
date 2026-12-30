@@ -12,6 +12,10 @@
   "om": {
    "title": "Hargansuu fi wal jijjiirraa gaasii",
    "blurb": "Daayaafiraamii ofii keetiin gadi harkisiitii qomni akkamitti qilleensa akka fudhatu ilaali. Sana booda fiigi, gara Finfinnee fi Raas Daashan ol ba’i, yookaan asmii fi tamboon maal akka godhan ilaali; oksijiinii hanga dhiigaatti hordofi."
+  },
+  "sw": {
+   "title": "Kupumua na kubadilishana gesi",
+   "blurb": "Vuta kiwambo chini mwenyewe uhisi kifua kikivuta hewa. Kisha kimbia, panda hadi Addis Ababa na Ras Dashen, au ona pumu na uvutaji sigara hufanya nini, na ufuate oksijeni hadi kwenye damu."
   }
  },
  {
@@ -27,6 +31,10 @@
   "om": {
    "title": "Qorannoo seelii: seelii bineensaa fi biqiltuu",
    "blurb": "Seelii bineensaa fi seelii biqiltuu wal bira qabi. Kutaan tokkoon tokkoon isaa maal akka hojjetu baruuf tuqi."
+  },
+  "sw": {
+   "title": "Chunguza seli: seli za wanyama na mimea",
+   "blurb": "Linganisha seli ya mnyama na ya mmea. Bonyeza kila sehemu ujue inafanya nini."
   }
  },
  {
@@ -43,6 +51,9 @@
   "om": {
    "title": "Qaama namaa: qoradhuu bani",
    "blurb": "Qaama lubbuu qabu 3D’n. Naannessi, sirnoota isaa bani, akka fiigu taasisi, nyaata kenni. Sana booda qorannoo jalqabi: iskaalpelii fudhadhu, qaamolee keessaa baasi, qaama irraa gara seelii fi molakiyuulotaatti guddisi."
+  },
+  "sw": {
+   "title": "Mwili wa binadamu: chunguza na pasua"
   }
  },
  {
@@ -58,6 +69,10 @@
   "om": {
    "title": "Inzaayimoota: saffisiisuu fi caccabuu",
    "blurb": "Ho’aa fi pH naannoo kaataaleezii jijjiiri. Hoomacha oksijiinii ilaali, gara molakiyuulotaatti dhiheessi, yeroo baay’ee ho’u inzaayimichi yeroo hiikkamu argi."
+  },
+  "sw": {
+   "title": "Vimeng'enya: uchocheaji na kuharibika",
+   "blurb": "Pasha joto, poza na ubadilishe pH karibu na katalesi. Tazama mapovu ya oksijeni, sogea hadi kwenye molekuli, na uone kimeng'enya kikikunjuka kinapopata joto kupita kiasi."
   }
  },
  {
@@ -73,6 +88,10 @@
   "om": {
    "title": "Jeneetiksii: DNA irraa gara pirootiiniitti, fi gabatee Punnett",
    "blurb": "DNA gara mRNA tti garagalchi, gara pirootiiniitti hiiki, jijjiiramoonni garaa garaa maal akka godhan ilaali. Sana booda gabatee Punnett amaloota hanga sadii qabuun warra wal diqaalchi, reeshiyoo isaas yaali."
+  },
+  "sw": {
+   "title": "Jenetiki: kutoka DNA hadi protini na miraba ya Punnett",
+   "blurb": "Nakili DNA kuwa mRNA, itafsiri kuwa protini, na uone mabadiliko mbalimbali hufanya nini. Kisha changanya wazazi katika miraba ya Punnett yenye hadi sifa tatu na ujaribu uwiano kwa kuzalisha."
   }
  },
  {
@@ -88,7 +107,8 @@
   "om": {
    "title": "Keessa onnee",
    "blurb": "Dha’annaa onnee tokko keessatti kutaalee afran, vaalvotaa fi yaa’insa dhiigaa ilaali. Tarkaanfii hunda arguuf suuta godhi."
-  }
+  },
+  "sw": {}
  },
  {
   "id": "bio-studio",
@@ -104,6 +124,9 @@
   "om": {
    "title": "Istuudiyoo qorannoo: yaalii saxaxiitii bu’aa isaa xiinxali",
    "blurb": "Akka baayoloojistiitti hojjedhu. Sirna lubbuu qabu filadhu, waan tokkicha jijjiirtuu fi waan akkuma jirutti eegdu addaan baasi, sadarkaa meeqaa fi irra-deebii meeqa akka ta’u murteessi, sana booda yaalicha oofi. Istuudiyichi ragaa dheedhii garaagarummaa lubbuun dhugumaan qabdu of keessaa qabu, giddugaleessa sarara dogoggoraa waliin, sarara walsimu fi t-test garaagarummaan dhugaa ta’uu himu siif kenna. Saxaxa kee olkaa’i, ragaa isaas pirojektii keetiif buufadhu."
+  },
+  "sw": {
+   "title": "Studio ya uchunguzi: buni jaribio na ulichambue"
   }
  },
  {
@@ -119,7 +142,8 @@
   "om": {
    "title": "Faca’iinsa golgaa seelii keessaan",
    "blurb": "Molakiyuuloonni xixiqqoon qaawwa golgaa keessa darbu; gurguddoon ni dhorkamu. Hamma qaawwaa fi ho’a jijjiiri."
-  }
+  },
+  "sw": {}
  },
  {
   "id": "nerve-muscle",
@@ -134,6 +158,10 @@
   "om": {
    "title": "Ergaa narvii fi maashaalee",
    "blurb": "Jabanaa ho’aa tuqiitii saffisa deebii isaa safari. Sana booda ergaa narvii keessaa ayoonii ayooniin, qaawwa ce’ee hanga maashaatti hordofi; haguuggiin, qorri, lilmoon hadoochuu fi qorichi ilbiisaa maal akka isa godhan bari."
+  },
+  "sw": {
+   "title": "Ishara za neva na misuli",
+   "blurb": "Gusa birika la kahawa moto na upime muda wa mrejesho. Kisha ufuate ishara kwenye neva ioni kwa ioni, kuvuka pengo, hadi kwenye msuli, na ujue kihami, baridi, sindano ya ganzi na dawa ya wadudu huifanyia nini."
   }
  },
  {
@@ -149,6 +177,10 @@
   "om": {
    "title": "Adamsituu fi adamfamaa",
    "blurb": "Borofni marga nyaata, leenci borofa nyaata. Saffisa isaanii jijjiiriitii baay’inni lamaan marsaan yeroo dabaluu fi hir’atu ilaali."
+  },
+  "sw": {
+   "title": "Wawindaji na mawindo",
+   "blurb": "Swala hula nyasi na simba hula swala. Badilisha viwango na utazame idadi zote mbili zikipanda na kushuka kwa mizunguko."
   }
  },
  {
@@ -164,6 +196,10 @@
   "om": {
    "title": "Walqixxaattota keemikaalaa madaaluu",
    "blurb": "Walnyaatinsa keessatti atomoonni hin uumaman, hin badanis. Hanga atomiin hundi wal qixxaatutti lakkoofsota foormulaa dura jiran jijjiiri."
+  },
+  "sw": {
+   "title": "Kusawazisha milinganyo ya kemia",
+   "blurb": "Atomu haziumbwi wala kuharibiwa katika mmenyuko. Badilisha namba mbele ya kila fomula hadi kila atomu isawazike."
   }
  },
  {
@@ -179,6 +215,10 @@
   "om": {
    "title": "Walnyaatinsa dhiheenyaan: yaadiddama walitti bu’iinsaa",
    "blurb": "Suudoowwan A fi B wal rukutanii AB yeroo uuman ilaali. Ho’a, tuuta fi kaataalistii jijjiiriitii saffisa walnyaatinsaa wal bira qabi."
+  },
+  "sw": {
+   "title": "Mmenyuko kwa karibu: nadharia ya mgongano",
+   "blurb": "Tazama chembe A na B zikigongana na kuungana kuwa AB. Badilisha halijoto, ukolezi na kichocheo, kisha linganisha kasi za mmenyuko."
   }
  },
  {
@@ -195,6 +235,9 @@
   "om": {
    "title": "Istuudiyoo sintesisii: karaa karoorsiitii hamma isaa shallagi",
    "blurb": "Hidhata fi geengoo, alkiinota, alkaayinota, alkoolota fi asiidota ijaari; maqaa IUPAC, foormulaa fi hanga isaa argadhu. Sana booda akka keemistiitti hojjedhu: walnyaatinsa hanga bu’aa isaatti hordofi, karaa sintesisii tarkaanfii tarkaanfiin ijaari, hammas shallagi: moolii, walnyaataa daangessu, oomisha argamuu danda’uu fi qusannaa atoomii. Karicha akka pirojektiitti olkaa’iitii karoora laabii buufadhu."
+  },
+  "sw": {
+   "title": "Studio ya usanisi: panga njia na ukokotoe viasi"
   }
  },
  {
@@ -210,6 +253,10 @@
   "om": {
    "title": "pH fi mallattoowwan",
    "blurb": "Wantoota guyyaa guyyaa agarsiistuu waliigalaatiin qoriitii hammam asiidawaa yookaan alkaalaawaa akka ta’an ilaali."
+  },
+  "sw": {
+   "title": "pH na viashiria",
+   "blurb": "Pima vitu vya kila siku kwa kiashiria cha jumla na uone vina asidi au alikali kiasi gani."
   }
  },
  {
@@ -225,6 +272,10 @@
   "om": {
    "title": "Makaa walnyaatinsaa",
    "blurb": "Keemikaala lama filadhu, walitti maki, maal akka ta’uu fi maaliif akka ta’u ilaali."
+  },
+  "sw": {
+   "title": "Kichanganya kemikali",
+   "blurb": "Chagua kemikali mbili, zichanganye, na uone kinachotokea na kwa nini."
   }
  },
  {
@@ -240,6 +291,10 @@
   "om": {
    "title": "Taayitireeshinii asiidii fi beezii",
    "blurb": "Beezii asiidii keessatti copsi, agarsiistuun halluu yeroo jijjiiruu fi qixxeen pH yeroo ol ka’u ilaali. Tuqaa wal qixxaa’insaa ga’iitii tuuta hin beekamne argadhu."
+  },
+  "sw": {
+   "title": "Titresheni ya asidi na besi",
+   "blurb": "Dondosha besi kwenye asidi, tazama kiashiria kikibadilika rangi na mstari wa pH ukipanda. Fikia nukta ya usawa na utafute ukolezi usiojulikana."
   }
  },
  {
@@ -255,7 +310,8 @@
   "om": {
    "title": "Kaalkulasii ol’aanaa: intigraalii, tartiibaa fi dirree caasaa",
    "blurb": "Bal’ina golboo jalaa argiitii naannessuun gara boca jajjabootti jijjiiri. Poolinoomiyaaloonni sin x, cos x fi eˣ tti kutaa kutaan yeroo dhihaatan ilaali. Dirree caasaa kaasi, furmaata walqixxaattota difarenshiyaalaas hordofi."
-  }
+  },
+  "sw": {}
  },
  {
   "id": "applied-math",
@@ -270,6 +326,10 @@
   "om": {
    "title": "Herrega hojiirraa: boca 3D, carraa fi veektaroota",
    "blurb": "Ji’oomeetirii 3D fi bal’ina irra keessaa (boca jajjaboo gara diriiraatti hiikuu), carraa fi istaatistiksii (daayisii, saantima, raabsaa fi sarara madaqsuu), akkasumas veektaroota fi tirigonoomeetirii (humnootaa fi dambalii)."
+  },
+  "sw": {
+   "title": "Hesabu za matumizi: maumbo ya 3D, bahati na vekta",
+   "blurb": "Jiometria ya 3D na maeneo ya nyuso (kunjua maumbo kuwa nyavu), Uwezekano na takwimu (dadu, sarafu, migawanyo na mstari wa ulinganifu), na Vekta na trigonometria (kani na mawimbi)."
   }
  },
  {
@@ -285,6 +345,10 @@
   "om": {
    "title": "Fankishinii hiikuu: deriivaatiivii fi intigraalii",
    "blurb": "Fankishinii kamiyyuu barreessiitii seera tokko tokkoon hiiki: seera ati filatta, laaboraatoriin kutaan hundi maal akka ta’uu fi akkamitti akka walitti makaman agarsiisa. Sana booda golboo irra siqi, yookaan bal’ina jala jiru diriirsi, deebii kaafames ilaali."
+  },
+  "sw": {
+   "title": "Chambua kitendakazi: derivativu na integrali",
+   "blurb": "Andika kitendakazi chochote na ukichambue kanuni moja kwa wakati: wewe unachagua kanuni, maabara inaonyesha kila sehemu inakuwa nini na sehemu zinavyoungana. Kisha teleza kwenye mchirizi, au tanua eneo chini yake, uone jibu likichorwa."
   }
  },
  {
@@ -300,6 +364,10 @@
   "om": {
    "title": "Kaalkulasii sochii keessatti",
    "blurb": "Taanjantii golboo irra harkisi, bal’ina rog-arfee Riemann tiin guuti, konkolaataa iddoon, saffisnii fi ariitiin isaa f, f′ fi f″ irraa dhufu oofi."
+  },
+  "sw": {
+   "title": "Kalkulasi katika mwendo",
+   "blurb": "Buruta mstari mguso kwenye mchirizi, tia kivuli eneo kwa mistatili ya Riemann, na uendeshe gari ambalo mahali, kasi na mchapuko wake vinatokana na f, f′ na f″."
   }
  },
  {
@@ -315,6 +383,10 @@
   "om": {
    "title": "Daayisii lama: carraa",
    "blurb": "Daayisii lama yeroo baay’ee darbi. Ida’amni 7 maaliif baay’inaan argama? Bu’aawwan yaadiddama waliin wal bira qabi."
+  },
+  "sw": {
+   "title": "Dadu mbili: uwezekano",
+   "blurb": "Tupa dadu mbili mara nyingi. Kwa nini 7 ndiyo jumla inayotokea zaidi? Linganisha matokeo na nadharia."
   }
  },
  {
@@ -330,6 +402,10 @@
   "om": {
    "title": "Ji’oomeetirii harkaan: rog-sadee, geengoo fi dheerina",
    "blurb": "Rogoota rog-sadee tarsaasiitii maaliif 180° akka ta’an ilaali. c² gara a² + b² tti yeroo jijjiiramu argi, seera geengoo argachuuf tuqaalee naannoo isaa sochoosi, sana booda siidaa Aksum osoo hin yaabbatin safari."
+  },
+  "sw": {
+   "title": "Jiometria kwa mikono: pembetatu, duara na urefu",
+   "blurb": "Kata pembe za pembetatu uone kwa nini zinafanya 180°. Tazama c² ikigeuka kuwa a² + b², telezesha nukta kwenye duara upate kanuni zake, kisha pima mnara wa Aksum bila kuupanda."
   }
  },
  {
@@ -345,6 +421,10 @@
   "om": {
    "title": "Jijjiirtuu giraafii",
    "blurb": "Fankishinii filadhuutii siqsituudhaan diriirsi, cuunfi, sochoosi: y = a·f(b(x − h)) + k."
+  },
+  "sw": {
+   "title": "Kibadilisha grafu",
+   "blurb": "Chagua kitendakazi, kitanue, kibane na ukisogeze kwa vitelezi: y = a·f(b(x − h)) + k."
   }
  },
  {
@@ -361,6 +441,9 @@
   "om": {
    "title": "Hiikaa kaalkulasii fi giraadiyentii disentii",
    "blurb": "Faankishinii kamiyyuu barreessi; deerivaatiivii isaa tarkaanfiin, bal’ina integiraalaa fi adeemsa giraadiyentii disentii kaartaa irratti argadhu."
+  },
+  "sw": {
+   "title": "Kikokotoo cha kalkulasi na mteremko wa gradienti"
   }
  },
  {
@@ -376,6 +459,9 @@
   "om": {
    "title": "Geengoo tokkee fi dambalii saayinii",
    "blurb": "Tuqaan geengoo raadiyasiin isaa 1 ta’e irra naanna’a. Dheerinni isaa dambalii saayinii kaasa, iddoon cinaa isaa immoo koosaayinii dha."
+  },
+  "sw": {
+   "title": "Duara kizio na wimbi la sine"
   }
  },
  {
@@ -392,6 +478,10 @@
   "om": {
    "title": "Istuudiyoo saxaxa injinariingii: kutaa 3D’n saxaxi",
    "blurb": "Kutaa dhugaa saxaxi: saanduqa, silindarii, saxaxa ol harkifamuu fi boca siiqqee irra naanna’u; qaawwa muri; boca tokko sararaan yookaan geengoodhaan irra deebi’i; akka daawwitiitti garagalchi. Hanga isaa, handhuura hangaa, tarree meeshaalee fi qorannoo cimina isaa argadhu; sana booda saxaxa injinariingii fi faayilii STL maxxansuuf baasi."
+  },
+  "sw": {
+   "title": "Studio ya usanifu wa uhandisi: buni kipande kwa 3D",
+   "blurb": "Buni kipande halisi: visanduku, silinda, michoro unayoitanua na maumbo unayoyazungusha; toboa matundu; rudia sehemu kwa mstari au kuzunguka duara; iakisi. Pata uzito wake, kitovu cha uzito, orodha ya vifaa na ukaguzi wa uimara, kisha mchoro wa uhandisi na faili ya STL ya kuchapisha."
   }
  },
  {
@@ -407,6 +497,10 @@
   "om": {
    "title": "Ijaartuu sarkiyuutii: tartiibaa fi cinaa",
    "blurb": "Baatirii fi ampuulii lama jijjiiri, sana booda seera Ohm (V = I × R) fayyadamuun sarkiyuutii tartiibaa fi cinaa wal bira qabi."
+  },
+  "sw": {
+   "title": "Kijenga saketi: mfululizo na sambamba",
+   "blurb": "Badilisha betri na balbu mbili, kisha linganisha saketi za mfululizo na sambamba kwa sheria ya Ohm (V = I × R)."
   }
  },
  {
@@ -423,6 +517,10 @@
   "om": {
    "title": "Minjaala elektirooniksii: sarkiyuutii saxaxiitii yaali",
    "blurb": "Sarkiyuutii dhugaa saxaxiitii yaali: baatirii fi maddisiisaa siginaalaa, reezistarii fi pooteenshiyoomeetirii, kaappaasiterii, marfata shiboo, daayoodii, LED, tiraanzistarii, banaa-cufaa fi safartuu. Gabatee irratti shiboon walqabsiisi, karentii fi vooltejii hunda ilaali, osiiloskooppii itti qabsiisi, tarree sarkiyuutichaa (netlist) buufadhu. Akka pirojektiitti olkaa’i."
+  },
+  "sw": {
+   "title": "Meza ya elektroniki: buni na ujaribu saketi",
+   "blurb": "Buni na ujaribu saketi halisi: betri na jenereta ya mawimbi, vipinga na potentiomita, kapasita, koili, diodi, LED, transista, swichi na mita. Ziunganishe kwenye gridi, tazama kila mkondo na volti, weka kipimo kwenye osiloskopu na uhamishe orodha ya miunganisho. Ihifadhi kama mradi."
   }
  },
  {
@@ -438,6 +536,10 @@
   "om": {
    "title": "Elektirikii maddisiisuu: maagneetii, hidha bishaanii fi sarara humnaa",
    "blurb": "Maagneetii harka keetiin marsaa shiboo keessa dhiibiitii ampuulii ibsi. Sana booda ganda tokkoof voltii 220 kennuuf balbala hidhichaa bani, humnichas osoo karaatti hin badin gara magaalaatti ergi."
+  },
+  "sw": {
+   "title": "Tengeneza umeme: sumaku, bwawa na nyaya",
+   "blurb": "Sukuma sumaku ndani ya koili kwa mkono wako na uwashe balbu. Kisha fungua lango la bwawa ili kijiji kipate volti 220, na upeleke umeme mjini bila kuupoteza njiani."
   }
  },
  {
@@ -453,6 +555,10 @@
   "om": {
    "title": "Humnaa fi sochii: F = m × a",
    "blurb": "Saanduqa humna, hanga fi irra keessa garaa garaatiin dhiibi. Rigataa fi humni waliigalaa ariitii akkamitti akka murteessan ilaali."
+  },
+  "sw": {
+   "title": "Kani na mwendo: F = m × a",
+   "blurb": "Sukuma kisanduku kwa kani, uzito na nyuso tofauti. Ona jinsi msuguano na kani halisi zinavyoamua mchapuko."
   }
  },
  {
@@ -468,6 +574,10 @@
   "om": {
    "title": "Mana hojii maashinii: kaastuu, puulii, giirii fi motora",
    "blurb": "Dhagaa muka diriiraan kaasi, keeshaa xaafii gara qooxii ol harkisi, giirota harka keetiin naannessi, sana booda motora dha’annaa isaa afraniin naannessiitii dhiibbaa ilaali."
+  },
+  "sw": {
+   "title": "Karakana ya mashine: wenzo, puli, gia na injini",
+   "blurb": "Inua mwamba kwa ubao, vuta gunia la teff hadi darini, zungusha gia kwa mkono wako, kisha zungusha injini katika mipigo yake minne na utazame shinikizo."
   }
  },
  {
@@ -483,6 +593,10 @@
   "om": {
    "title": "Laaboraatorii seera Ohm",
    "blurb": "Akka yaalii dhugaatti dubbisa fudhadhuutii danqaa argachuuf karantii fi voolteejii giraafii irratti kaasi."
+  },
+  "sw": {
+   "title": "Maabara ya sheria ya Ohm",
+   "blurb": "Chukua vipimo kama jaribio halisi na uchore grafu ya mkondo dhidi ya volti ili kupata ukinzani."
   }
  },
  {
@@ -498,6 +612,10 @@
   "om": {
    "title": "Minjaala ifaa: lensii, daawwitii fi piriizimii",
    "blurb": "Meeshaa lensii fi daawwitii dura sochoosiitii raayyaawwan yeroo suuraa argatan ilaali. Ifa adii piriizimiidhaan addaan baasi, kofa murteessaa ifni guutummaatti itti calaqqisu argadhu."
+  },
+  "sw": {
+   "title": "Meza ya miale ya mwanga: lenzi, vioo na prizimu",
+   "blurb": "Sogeza kitu mbele ya lenzi na vioo, utazame miale ikipata taswira. Tawanya mwanga mweupe kwa prizimu, na utafute pembe kikomo ambapo mwanga unaakisiwa wote."
   }
  },
  {
@@ -513,6 +631,10 @@
   "om": {
    "title": "Pendulamii fi anniisaa",
    "blurb": "Peendulamiin yeroo raafamu anniisaan kaayinetikii fi pooteenshaalii gidduutti yeroo jijjiiramu ilaali. Yeroo raafama tokkoo maaltu jijjiira?"
+  },
+  "sw": {
+   "title": "Pendulamu na nishati",
+   "blurb": "Tazama nishati ikibadilika kati ya mwendo na nafasi pendulamu inapoyumba. Ni nini hubadilisha muda wa myumbo mmoja?"
   }
  },
  {
@@ -528,6 +650,10 @@
   "om": {
    "title": "Fageenya darbataa: Lafa, Ji’a fi Maarsii",
    "blurb": "Madfii xiyyeeffadhu, pilaaneetotaa fi danqaa qilleensaa jijjiiri, kubbaan yeroo balali’u saffisaa fi anniisaa isaa ilaali. Darbannaa hunda galmeessiitii galma rukuti."
+  },
+  "sw": {
+   "title": "Umbali wa kitu kilichorushwa: Dunia, Mwezi na Mirihi",
+   "blurb": "Lenga mzinga, badili sayari na ukinzani wa hewa, na uone kasi na nishati mpira unaporuka. Rekodi kila risasi na ulenge shabaha."
   }
  }
 ]

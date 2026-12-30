@@ -3,14 +3,16 @@ import 'words_new.dart';
 import 'words_pay.dart';
 import 'words_desk.dart';
 import 'words_pages.dart';
+import 'words_sw.dart';
 
-/// English, Amharic and Afaan Oromoo. Amharic and Afaan Oromoo strings need a native-reader review before release.
-enum Lang { en, am, om }
+/// English, Amharic, Afaan Oromoo and Swahili. The strings of the other three need a native-reader review before release.
+/// Swahili has its own list (words_sw.dart), looked up by the English phrase.
+enum Lang { en, am, om, sw }
 
 extension LangInfo on Lang {
-  String get label => switch (this) { Lang.en => 'English', Lang.am => 'አማርኛ', Lang.om => 'Afaan Oromoo' };
+  String get label => switch (this) { Lang.en => 'English', Lang.am => 'አማርኛ', Lang.om => 'Afaan Oromoo', Lang.sw => 'Kiswahili' };
   /// Two letters for the chip beside each language.
-  String get code => switch (this) { Lang.en => 'EN', Lang.am => 'አማ', Lang.om => 'OM' };
+  String get code => switch (this) { Lang.en => 'EN', Lang.am => 'አማ', Lang.om => 'OM', Lang.sw => 'SW' };
 }
 
 const Map<String, Map<Lang, String>> _t = {
@@ -1767,8 +1769,10 @@ const Map<String, Map<Lang, String>> _t = {
 };
 
 /// Looks up a phrase; falls back to English, then to the key, so a missing translation never crashes.
-String tr(Lang lang, String key) => _t[key]?[lang] ?? _t[key]?[Lang.en] ?? key;
+String tr(Lang lang, String key) => _said(key, lang) ?? _t[key]?[Lang.en] ?? key;
 
-/// Every key has all three languages (checked by a test).
+String? _said(String key, Lang lang) => lang == Lang.sw ? swWords[_t[key]?[Lang.en]] : _t[key]?[lang];
+
+/// Every key has English, Amharic and Afaan Oromoo, and almost every key Swahili (checked by a test).
 Iterable<String> get translationKeys => _t.keys;
-bool hasAllLanguages(String key) => Lang.values.every((l) => (_t[key]?[l] ?? '').isNotEmpty);
+bool hasAllLanguages(String key) => Lang.values.every((l) => (_said(key, l) ?? '').isNotEmpty);

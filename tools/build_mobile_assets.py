@@ -23,8 +23,8 @@ conf = (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'config.js').read_text(encodin
 studios = re.findall(r"\{ id: '([a-z-]+)'", conf[conf.index('STEM.STUDIOS = ['):conf.index('];', conf.index('STEM.STUDIOS = ['))])
 for x in out:
     if x['id'] in studios: x['studio'] = studios.index(x['id']) + 1
-# their titles and descriptions in the other two languages, from the website's own lists
-for lang in ('am', 'om'):
+# their titles and descriptions in the other languages, from the website's own lists
+for lang in ('am', 'om', 'sw'):
     said = words(lang)
     for x in out:
         x[lang] = {k: said[x[k]] for k in ('title', 'blurb') if x[k] in said}

@@ -68,8 +68,8 @@ void main() {
     expect([for (final m in sent.single['messages'] as List) (m as Map)['role']], ['user', 'assistant', 'user']);
   });
 
-  test('every word of these pages is there in three languages', () {
-    for (final e in pageWords.entries) { for (final l in Lang.values) { expect(e.value[l], isNotEmpty, reason: '${e.key} ${l.name}'); } }
+  test('every word of these pages is there in every language', () {
+    for (final e in pageWords.entries) { expect(hasAllLanguages(e.key), isTrue, reason: e.key); }
   });
 
   testWidgets('a profile shows the work and opens it', (t) async {

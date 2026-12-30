@@ -2,7 +2,7 @@
     python3 tools/build_mobile_reader.py        (tools/build_mobile_assets.py runs it too)
 Nothing is rewritten: the website's own files are joined in the order the website loads them, with apps/mobile/reader/ around them.
   apps/mobile/assets/reader/page.html   the page, its styles and letters, the reader and PDF.js
-  apps/mobile/assets/reader/am.js, om.js   the reader's words in the two languages, used only when chosen"""
+  apps/mobile/assets/reader/am.js, om.js, sw.js   the reader's words in the other languages, used only when chosen"""
 import base64, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -13,7 +13,7 @@ from site_words import words
 
 CORE = ['core.js', 'config.js', 'i18n.js', 'skins.js', 'sound.js', 'sims/index.js', 'ui.js', 'pages/tutor.js']   # tutor.js: how an AI answer is laid out
 READER = ['space/reader-core.js', 'space/reader-look.js', 'space/pick-help.js', 'space/reader.js']
-LANGS = {'am': 'lang/am.js', 'om': 'lang/om.js'}
+LANGS = {'am': 'lang/am.js', 'om': 'lang/om.js', 'sw': 'lang/sw.js'}
 LETTERS = [('Inter', '400 700', 'inter-latin', ''), ('Literata', '600 700', 'literata-latin', ''), ('Noto Sans Ethiopic', '400 700', 'noto-ethiopic', 'unicode-range:U+1200-139F,U+2D80-2DDF,U+AB00-AB2F;')]
 PDFJS = next((WEB / 'assets' / 'vendor').glob('pdfjs-*'))
 
@@ -75,6 +75,6 @@ write('page.html', f'''<!DOCTYPE html>
 </body>
 </html>
 ''')
-for old in {p.name for p in OUT.iterdir()} - {'page.html', 'am.js', 'om.js'}:
+for old in {p.name for p in OUT.iterdir()} - {'page.html', 'am.js', 'om.js', 'sw.js'}:
     (OUT / old).unlink()
 print('apps/mobile/assets/reader:', sum(p.stat().st_size for p in OUT.iterdir()) // 1024, 'KB')
