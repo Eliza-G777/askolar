@@ -77,16 +77,15 @@ void main() {
   // what is on screen now: big enough to tap, named, and readable
   Future<void> usable(WidgetTester t, Set<String> found, String place) async {
     for (final (name, rule) in [('tap target', iOSTapTargetGuideline), ('unnamed', labeledTapTargetGuideline), ('contrast', const _Readable())]) {
-      // colours are measured on a tall screen, so nothing is half hidden behind the bottom bar while it is measured
-      final size = t.view.physicalSize;
+      // colours are measured on a tall screen, so nothing is half hidden behind the floating bottom bar while it is measured
       if (name == 'contrast') {
-        t.view.physicalSize = Size(size.width, size.height * 3);
+        await t.binding.setSurfaceSize(const Size(320, 3200));
         await settle(t);
       }
       final r = await rule.evaluate(t);
       if (!r.passed) found.add('$place: $name: ${r.reason}');
       if (name == 'contrast') {
-        t.view.physicalSize = size;
+        await t.binding.setSurfaceSize(const Size(320, 640));
         await settle(t);
       }
     }
@@ -113,7 +112,7 @@ void main() {
   Finder onTopBar() => find.descendant(of: find.byType(AppBar), matching: find.byType(IconButton)).hitTestable();
 
   for (final who in people.entries) {
-    testWidgets('${who.key}: every tab fits a small phone with large text, in all three languages', (t) async {
+    testWidgets('${who.key}: every tab fits a small phone with large text, in every language', (t) async {
       t.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       final found = <String>{};
