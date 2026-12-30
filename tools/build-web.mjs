@@ -174,7 +174,8 @@ for (const s of data.SIMS) for (const look of ['light', 'dark']) {   // the lab 
   const from = join(ROOT, 'apps', 'mobile', 'assets', 'lab_pics', `${s.id}-${look}.webp`); if (!existsSync(from)) fail('no picture of the lab ' + s.id + ': python3 tools/build_lab_pictures.py ' + s.id);
   cpSync(from, join(OUT, 'assets', 'img', 'labs', `${s.id}-${look}.webp`));
 }
-for (const p of made) put(p.path.slice(1) + 'index.html', page({ tags: tagsOf(p), facts: factsOf(p.data), body: rename(p.body), path: p.path, font: font('inter-latin.woff2'), BRAND, nl }));
+const MARK = (read('index.html').match(/id="logoMark"[^>]*><path d="([^"]+)"/) || fail('index.html no longer holds the mark (logoMark)'))[1];
+for (const p of made) put(p.path.slice(1) + 'index.html', page({ tags: tagsOf(p), facts: factsOf(p.data), body: rename(p.body), path: p.path, font: font('inter-latin.woff2'), head: font('bricolage-latin.woff2'), mark: MARK, BRAND, nl }));
 { // a link between these pages must lead to one of them, and a link into the app must name a page
   const real = new Set(ALL.map(p => p.path));
   for (const p of made) for (const [, to] of p.body.matchAll(/href="([^"]+)"/g)) if (!(to.startsWith('/#') || real.has(to))) fail(`${p.path} links to ${to}, which is not a page`);
