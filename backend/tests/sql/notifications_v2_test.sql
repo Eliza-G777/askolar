@@ -204,13 +204,13 @@ select pg_temp.login('nv_b'); set role authenticated;
 do $$ begin if exists (select 1 from public.my_notifications(200) where kind = 'handoff.computer') then raise exception 'SECURITY TEST FAILED: another person sees a handoff note'; end if; end $$;
 reset role;
 -- i. running the migration again keeps the texts, the settings and the switch
-do $$ begin if (select count(*) from public.notification_templates where template in ('assignment_marked', 'handoff_computer')) <> 6 then raise exception 'TEST FAILED: the seed texts are not 6'; end if; end $$;
+do $$ begin if (select count(*) from public.notification_templates where template in ('assignment_marked', 'handoff_computer')) <> 8 then raise exception 'TEST FAILED: the seed texts are not 8 (two in four languages)'; end if; end $$;
 \i supabase/migrations/20270101120000_askolar_notifications_v2.sql
 -- a later migration adds a kind to notification_group: put the newest version back, so later tests see it
 \i supabase/migrations/20270106120000_askolar_tutor_parent_ok.sql
 \i supabase/migrations/20270107120000_askolar_parent_marks.sql
 do $$ begin
-  if (select count(*) from public.notification_templates where template in ('assignment_marked', 'handoff_computer')) <> 6 then raise exception 'TEST FAILED: running the migration again changed the seed texts'; end if;
+  if (select count(*) from public.notification_templates where template in ('assignment_marked', 'handoff_computer')) <> 8 then raise exception 'TEST FAILED: running the migration again changed the seed texts'; end if;
   if coalesce((select value from public.app_settings where key = 'push_enabled'), 'null'::jsonb) <> 'false'::jsonb then raise exception 'TEST FAILED: running the migration again changed the push switch'; end if;
   if not exists (select 1 from public.notification_prefs p join public.profiles u on u.id = p.user_id where u.username = 'nv_a' and p.grp = 'school' and not p.in_app) then raise exception 'TEST FAILED: running the migration again lost a setting'; end if;
 end $$;
