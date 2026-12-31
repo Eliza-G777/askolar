@@ -37,6 +37,7 @@ async def main():
               if (a.tagName === 'IMG') return getComputedStyle(a).objectFit !== 'contain' || r.bottom > t.top + 1;
               return [...a.querySelectorAll('circle, path')].filter(x => !x.closest('clipPath') && !x.matches('.phrun')).some(x => { const q = x.getBoundingClientRect(); return q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1; }); }).map(e => e.getAttribute('href'))""")
             check(not cut, f'at {w} px every lab drawing is whole, not cut at the edges {cut}')
+            await pg.wait_for_function('window.STEM && STEM.current && STEM.state.labs.length', timeout=20000)   # the phone is there before the scripts are
             ids = await pg.evaluate("[...document.querySelectorAll('.phsl')].map(a => a.getAttribute('href').slice(1)).filter(id => STEM.state.labs.some(l => l.id === id))")
             check(len(ids) == 3, 'every slide opens a lab that is really there'); await c.close()
         c = await b.new_context(viewport={'width': 1280, 'height': 800}); pg = await c.new_page(); await local_only(pg, B)
