@@ -32,9 +32,9 @@ async def main():
         # ---------- Guests: competitions invite them in ----------
         await go('competitions')
         check(await pg.locator('.kcard').count() >= 1 and 'Represent your school' in await text('#dyn .lhero'), 'guests see open competitions on a promotional page')
-        await pg.click('.ctabs button[data-t="soon"]'); await pg.wait_for_timeout(150)
-        check('History and Amharic bee' in await text('.clist'), 'the Coming tab lists what opens later')
-        await pg.click('.ctabs button[data-t="open"]'); await pg.wait_for_timeout(150)
+        await pg.select_option('.fbar select[data-t]', 'soon'); await pg.wait_for_timeout(150)
+        check('History and Amharic bee' in await text('.clist'), 'choosing Coming lists what opens later')
+        await pg.select_option('.fbar select[data-t]', 'open'); await pg.wait_for_timeout(150)
         await pg.locator('.kcard', has_text='Supademy Science Cup').click(); await pg.wait_for_timeout(1200)
         check(await pg.locator('.cact a[href="#signup"]').count() == 1, 'a guest is asked to create an account to join')
         await shot('competition_guest')

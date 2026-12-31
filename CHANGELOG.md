@@ -1,5 +1,18 @@
 # Changelog
 
+## Slides, one bar of filters, progress graphs, and a page for people who teach (December 2026)
+
+- **Learn, Tutors, Compete and Schools open with a panel of slides.** It turns by itself every eight seconds, stops at the first press, and does not turn for people who asked for less motion or less data. Tutors starts with a checked tutor as parents see one, then who can help, then a try at "parents decide". Learn has subjects, the inside of a course and the class code. Compete has a question, what closes first and how schools take part. Schools has the school page, a week and marks over a term. Where there is nothing real to show, the slide says "Example".
+- **`#tutors/teach` (`/tutors/teach/`) is a new page for people who teach**, with the birr calculator, how to start, what they can offer and common questions. The calculator is no longer on the page for families. The menu, the footer and "I want to tutor" lead there.
+- **Filters are one joined bar with choices** in place of rows of buttons, on Compete, Learn and Tutors.
+- **Progress graphs.** A student sees marks over time, the average in each subject and the labs they finished (on Marks and on the Journey page; the first one in the school portal too). A parent sees a child's exams and classes, and a teacher sees the average mark of each exam. They show a value on hover, touch and with the arrow keys, and the same numbers as a table. They use only what that person could already read, and with fewer than two marks the box says when the graph starts.
+- **One soft accent colour**, teal (`--fresh`), marks what is chosen and what moves. Buttons and links stay navy.
+- **The Google button, icon tiles and avatars** are at full strength.
+- The demo student has three older results, so the graphs can be seen in demo mode.
+- The build now stops when a script inside `index.html` cannot be read.
+- The code is `space/slides.js` and `space/graphs.js`, loaded only where they are used. The new words are in Amharic, Afaan Oromoo and Swahili (`lang/fronts-words.js`); please have native speakers check them.
+- No database change.
+
 ## Pages that answer to a press, and pictures on the labs (December 2026)
 
 - **A tutor's page has "Plan your sessions".** Press the times that suit you, choose the subject and the length, and see what a week costs. The request form opens with all of it filled in. A visitor's plan is kept while they log in. A child's request still goes to a parent first.

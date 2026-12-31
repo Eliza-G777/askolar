@@ -40,7 +40,7 @@ async def main():
 
         # ---------- A visitor reads how to teach ----------
         await go('tutors', 1300); t = await text()
-        check('Teach and earn' in t and await pg.locator('a[href="#signup-tutor"]').count() >= 1, 'the tutors page says how to teach and earn'); await shot('tm_landing')
+        check(await pg.locator('#dyn a[href="#tutors/teach"]').count() >= 1, 'the tutors page leads people who teach to their own page'); await shot('tm_landing')
 
         # ---------- A child asks once; nobody sees it before a parent says yes ----------
         await as_('abebe', 'student123'); await go('my/tutors', 1200); await shot('tm_family')
