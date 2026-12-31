@@ -6,7 +6,7 @@ const KIND = { textbook: 'Textbooks', teacher_guide: 'Teacher guides', exam: 'Na
 const SUBJECT = { mathematics: 'Mathematics', physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology', ict: 'Information technology', 'technical-drawing': 'Technical drawing', 'general-science': 'General science', english: 'English', all: 'Every subject' };
 const ORDER = Object.keys(SUBJECT);
 const shared = b => !!b.added_by;
-const SPINE = { mathematics: '#3d7dca', physics: '#c98a1b', chemistry: '#d0583d', biology: '#3f9b66', ict: '#2a8fb0', 'technical-drawing': '#8f7a63', 'general-science': '#d08a3a', english: '#9a62b3', all: '#7a8a7f' };
+const SPINE = { mathematics: '#3a64b0', physics: '#2f5490', chemistry: '#4b6b96', biology: '#2f6799', ict: '#4d7fb0', 'technical-drawing': '#64748b', 'general-science': '#44719f', english: '#5b6ca3', all: '#6a7890' };
 const gradeName = g => g === 'all' ? 'All grades' : /^\d+-\d+$/.test(String(g)) ? 'Grades ' + String(g).replace('-', ' to ') : 'Grade ' + g;
 // a book opens in the reader when there is a PDF: a shared file, a link a Supademy admin gave, or a link straight to a PDF
 const inReader = b => !!(b.file_path || b.read_url || /\.pdf($|[?#])/i.test(b.url || ''));

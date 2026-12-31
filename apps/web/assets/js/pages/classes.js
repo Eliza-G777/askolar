@@ -53,7 +53,7 @@ STEM.pages.push({
     const classes = await store().listClasses();
     const joinf = '<form class="row joinf"><input type="search" class="jc" style="flex:0 1 180px" placeholder="Class code" maxlength="8" autocapitalize="characters" aria-label="Class code" spellcheck="false"><button class="btn">Join class</button></form>', first = staff && !classes.length;
     wrap.innerHTML = first ? `<div class="card firstclass"><h3>Create your first class</h3><p>It takes a minute. Your students join with its code.</p><button class="btn y newc">+ New class</button></div><p class="note">Or join a colleague's class with its code.</p>${joinf}` : `<div class="row between">${staff ? '<button class="btn y newc">+ New class</button>' : ''}${joinf}</div>
-      ${classes.length ? `<div class="classgrid">${classes.map(c => `<a class="classcard" href="#class-${E(c.id)}" style="--c:${E(c.color)}"><div class="cbanner">${STEM.logos.html(c.logo, c.color, c.subject_id, 'logo')}<div><b>${E(c.name)}</b><small>${c.subject_id ? `<i style="background:${E(subj(c.subject_id).color)}"></i>${E(subj(c.subject_id).name)}` : 'General'}${c.grade ? ' · ' + E(c.grade) : ''}</small></div></div><div class="cbody"><span>${c.member_count} student${c.member_count === 1 ? '' : 's'}</span><span class="rsum" data-rsum="class:${E(c.id)}" data-title="${E(c.name)}"></span>${staff ? `<span class="code">Code <b>${E(c.code)}</b></span>` : ''}${c.archived ? '<span class="badge soft">Archived</span>' : ''}</div></a>`).join('')}</div>`
+      ${classes.length ? `<div class="classgrid">${classes.map(c => `<a class="classcard" href="#class-${E(c.id)}" style="--c:${E(c.color)}"><div class="cbanner">${STEM.logos.html(c.logo, c.color, c.subject_id, 'logo')}<div><b>${E(c.name)}</b><small>${c.subject_id ? `<i style="background:var(--brand)"></i>${E(subj(c.subject_id).name)}` : 'General'}${c.grade ? ' · ' + E(c.grade) : ''}</small></div></div><div class="cbody"><span>${c.member_count} student${c.member_count === 1 ? '' : 's'}</span><span class="rsum" data-rsum="class:${E(c.id)}" data-title="${E(c.name)}"></span>${staff ? `<span class="code">Code <b>${E(c.code)}</b></span>` : ''}${c.archived ? '<span class="badge soft">Archived</span>' : ''}</div></a>`).join('')}</div>`
         : '<p class="empty">You are not in a class yet. Ask your teacher for the class code and type it above.</p>'}`;
     wrap.querySelector('.joinf').onsubmit = async e => { e.preventDefault(); const v = wrap.querySelector('.jc').value.trim(); if (!v) return;
       try { const c = await store().joinClass(v); ui.toast(`You joined ${c.name}`); STEM.at.hash = 'class-' + c.id; } catch (er) { ui.toast(ui.err(er), 'bad'); } };
@@ -271,12 +271,12 @@ async function workDialog(classId) {
    #signup-school     a school that wants Supademy: a request that the Supademy team follows up
    The server (netlify/functions/signup.mjs) and the database check every rule again. */
 const ACCOUNT_KINDS = {
-  student:  { icon: 'user', title: 'I am a student', line: 'Join your class with a code, or learn on your own with the labs, projects and challenges.', tone: '#2563eb' },
-  educator: { icon: 'pen', title: 'I teach on my own', line: 'An independent teacher or tutor: make your own classes, courses and exams, and invite your students.', tone: '#059669' },
-  teacher:  { icon: 'school', title: 'I teach at a school on Supademy', line: 'Your school already uses Supademy. Use the school teacher code, or wait for approval.', tone: '#4f46e5' },
-  school:   { icon: 'users', title: 'We are a school', line: 'Bring Supademy to your whole school. Tell us about your school and we will set it up with you.', tone: '#e11d48' },
-  tutor:    { icon: 'star', title: 'I tutor', line: 'Offer lessons online or at home. The Supademy team checks your ID and a reference, then families can find you.', tone: '#0891b2' },
-  parent:   { icon: 'home', title: 'I am a parent', line: 'Find a checked tutor for your child, and follow their learning.', tone: '#d97706' }
+  student:  { icon: 'user', title: 'I am a student', line: 'Join your class with a code, or learn on your own with the labs, projects and challenges.', tone: 'var(--brand)' },
+  educator: { icon: 'pen', title: 'I teach on my own', line: 'An independent teacher or tutor: make your own classes, courses and exams, and invite your students.', tone: 'var(--brand)' },
+  teacher:  { icon: 'school', title: 'I teach at a school on Supademy', line: 'Your school already uses Supademy. Use the school teacher code, or wait for approval.', tone: 'var(--brand)' },
+  school:   { icon: 'users', title: 'We are a school', line: 'Bring Supademy to your whole school. Tell us about your school and we will set it up with you.', tone: 'var(--brand)' },
+  tutor:    { icon: 'star', title: 'I tutor', line: 'Offer lessons online or at home. The Supademy team checks your ID and a reference, then families can find you.', tone: 'var(--brand)' },
+  parent:   { icon: 'home', title: 'I am a parent', line: 'Find a checked tutor for your child, and follow their learning.', tone: 'var(--warn)' }
 };
 const eye = () => `<button type="button" class="lpeek" aria-label="Show the password" aria-pressed="false">${STEM.ico ? STEM.ico('eye') : ''}</button>`;
 const pwField = n => `<label>Choose a password<span class="lin"><input name="password" type="password" required minlength="${n}" autocomplete="new-password">${eye()}</span><small class="note">At least ${n} characters.</small></label>

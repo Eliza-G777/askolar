@@ -94,8 +94,8 @@ const earnings = async el => {
     <span class="row tight">${r.status === 'pending' ? `${D.chip('Says they paid', 'amber')}<button class="btn y sm payok">I received it</button><button class="btn ghost sm payno">Not received</button>` : chip(r.status)}</span></li>`;
   const list = l => l.length ? `<ul class="tupeople payrows">${l.map(row).join('')}</ul>` : '';
   el.innerHTML = D.head('Earnings', 'What families paid you, and what waits for your answer.', `<a class="btn ghost sm" href="#lectures">${ico('calendar')} Schedule</a>`) +
-    D.stats([{ label: 'Birr received', value: (got / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }), icon: 'wallet', tone: '#16a34a' },
-      { label: 'Waiting for your answer', value: todo, icon: 'inbox', tone: todo ? '#d97706' : '#64748b' }]) +
+    D.stats([{ label: 'Birr received', value: (got / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }), icon: 'wallet', tone: 'var(--ok)' },
+      { label: 'Waiting for your answer', value: todo, icon: 'inbox', tone: todo ? 'var(--warn)' : '#64748b' }]) +
     (todo ? D.panel('Waiting for your answer', '<div class="earnopen"></div>' + list(claimed)) : '') +
     (settled.length ? D.panel('Tutoring sessions', '<div class="earndone"></div>') : '') +
     (others.length ? D.panel('Tutor courses', list(others)) : '') +

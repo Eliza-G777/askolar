@@ -7,7 +7,7 @@ const ui = STEM.ui, { E } = ui, ico = STEM.ico;
 const css = document.createElement('style');
 css.textContent = `
 .wopts{display:grid;gap:8px}.wopt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;text-align:start;cursor:pointer}.wopt:hover:not(:disabled){border-color:var(--brand)}.wopt:disabled{cursor:default;color:var(--ink);opacity:1}
-.wopt .ico{width:20px;height:20px;flex:none}.wopt.right{border-color:light-dark(#15803d,#4ade80);box-shadow:inset 0 0 0 1px light-dark(#15803d,#4ade80)}.wopt.right .ico{color:light-dark(#15803d,#4ade80)}.wopt.wrong{border-color:light-dark(#b42318,#fda29b);box-shadow:inset 0 0 0 1px light-dark(#b42318,#fda29b)}
+.wopt .ico{width:20px;height:20px;flex:none}.wopt.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.wopt.right .ico{color:var(--ok)}.wopt.wrong{border-color:light-dark(#b42318,#fda29b);box-shadow:inset 0 0 0 1px light-dark(#b42318,#fda29b)}
 .wwhy{margin:14px 0 0}.wwhy p{margin:4px 0 14px;max-width:65ch}.wstep{display:flex;gap:6px;margin:0 0 14px}.wstep i{height:5px;flex:1;border-radius:5px;background:var(--line2)}.wstep i.on{background:var(--brand)}
 .wlabs{list-style:none;margin:12px 0 16px;padding:0;display:grid}.wlabs a{display:flex;align-items:center;gap:10px;min-height:44px}.wlabs .ico{width:19px;height:19px}
 @media (prefers-reduced-motion:no-preference){.wwhy{animation:wrin .22s ease-out}@keyframes wrin{from{opacity:0;transform:translateY(4px)}}}`;

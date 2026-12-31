@@ -2,14 +2,14 @@
 STEM.SKINS = {
  "askolar": {
   "name": "Supademy",
-  "line": "Midnight blue for everything you can press, with a touch of gold.",
+  "line": "One calm blue for everything you can press, on white and cool grey, with navy words.",
   "theme": "#ffffff",
   "swatch": [
-   "#101a3a",
-   "#ffc642",
-   "#101a3a",
-   "#2546d2",
-   "#f8f9fd"
+   "#24478f",
+   "#e3bd6a",
+   "#1b3263",
+   "#24478f",
+   "#f7f9fc"
   ]
  },
  "classroom": {

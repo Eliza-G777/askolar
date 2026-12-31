@@ -53,7 +53,7 @@ const timeline = (ev, maxWeeks = 10) => {
   const dots = pts.map(e => { const px = x(+day(e.at)); return `<a href="${E(e.href)}" class="tdot${e.big ? ' big' : ''}" style="--c:${e.color}" transform="translate(${px.toFixed(1)} ${y(px).toFixed(1)})"><title>${E(e.title)} · ${E(ui.fmtDate(e.at))}</title><circle r="${e.big ? 9 : 6}"/></a>`; }).join('');
   const months = []; for (let t = start; t <= Date.now(); t += 7 * 864e5 * (weeks > 5 ? 2 : 1)) months.push(`<text x="${x(t).toFixed(1)}" y="180" class="tlab">${new Date(t).toLocaleDateString(STEM.fmt.loc(), { day: 'numeric', month: 'short' })}</text>`);
   return `<svg class="jline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your learning over the last ${weeks} weeks: ${pts.length} steps">
-    <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#3f51a0"/></linearGradient></defs>
+    <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#a9bfe8"/><stop offset="1" stop-color="#24478f"/></linearGradient></defs>
     <path d="${d}" class="jpath"/>${months.join('')}${dots}
     <g transform="translate(${nowX.toFixed(1)} ${y(nowX).toFixed(1)})" class="jnow"><circle r="12"/><text y="-20" text-anchor="middle">Today</text></g></svg>`;
 };
@@ -125,7 +125,7 @@ const teacherHome = async (el, u) => {
     ${fresh ? '' : `<section class="hsec"><div class="hsh"><h3>Students who may need help</h3><a href="#my/academy/reports">Reports →</a></div>
       ${low.length ? `<div class="htable">${low.slice(0, 5).map(a => `<a href="#results-${E(a.exam_id)}"><span class="htk">${ico('user')}</span><span><b>${E(who(a.user_id))}</b><small>Exam score</small></span>${D.chip(Math.round(+a.percent || 0) + '%', 'red')}<span class="hst">${E(ago(a.submitted_at || a.created_at))}</span></a>`).join('')}</div>` : D.empty('No low exam scores. Everyone is on track.', '')}</section>`}</div>
     <aside class="hrail">
-      ${fresh ? '' : `<section class="hcard hme">${ring(subs.length ? pct(subs.length - tomark.length, subs.length) : 100, (subs.length ? pct(subs.length - tomark.length, subs.length) : 100) + '%', 104, '#16a34a')}<b>Marking done</b><small>${subs.length - tomark.length} of ${subs.length} handed-in pieces marked</small></section>`}
+      ${fresh ? '' : `<section class="hcard hme">${ring(subs.length ? pct(subs.length - tomark.length, subs.length) : 100, (subs.length ? pct(subs.length - tomark.length, subs.length) : 100) + '%', 104, 'var(--brand)')}<b>Marking done</b><small>${subs.length - tomark.length} of ${subs.length} handed-in pieces marked</small></section>`}
       <section class="hcard"><div class="hsh"><h3>Coming up</h3>${sc ? '<a href="#my/school/calendar">Calendar →</a>' : ''}</div>
         ${events.length ? `<ul class="hmini">${events.slice(0, 4).map(e => `<li><span class="hmi" style="--pc:#0f766e">${ico('calendar')}</span><span><b>${E(e.title)}</b><small>${E(ui.fmtDate(e.starts_on))}</small></span></li>`).join('')}</ul>` : '<p class="note">Nothing on the calendar.</p>'}</section>
     </aside></div>`;
@@ -234,7 +234,7 @@ P.home.journey = async (el, u) => {
   el.innerHTML = D.head('My Journey', 'Everything you opened, finished, made and won, on one line.') + `
     <section class="jcard"><div class="jtop"><div><p class="hkick">Your learning, step by step</p><h3>${J.ev.length ? `${J.ev.length} step${J.ev.length === 1 ? '' : 's'} on your journey` : 'Your journey starts with your first lab'}</h3></div>
       <div class="jcounts">${counts.map(([i, n, t]) => `<span>${ico(i)}<b>${n}</b><small>${t}</small></span>`).join('')}</div></div>${timeline(J.ev)}
-      <div class="jlegend">${[['#1b6f8f', 'Opened a lab'], ['#16a34a', 'Finished'], ['#c2701b', 'Project'], ['#3f51a0', 'Work'], ['#3f4e66', 'Exam'], ['#3f51a0', 'Certificate'], ['#b5452f', 'Competition']].map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div></section>
+      <div class="jlegend">${[['flask', 'Opened a lab'], ['check', 'Finished'], ['cube', 'Project'], ['file', 'Work'], ['edit', 'Exam'], ['award', 'Certificate'], ['trophy', 'Competition']].map(([i, t]) => `<span>${ico(i)}${t}</span>`).join('')}</div></section>
     <div class="jgrid">
       <section class="jbox"><h3>Next to do</h3>${todo.length ? `<ul class="jtodo">${todo.slice(0, 4).map(w => { const [t, tone] = due(w.due); return `<li><a href="${E(w.href)}"><b>${E(w.title)}</b><small>${E(w.cls || '')}</small></a>${D.chip(t, tone)}</li>`; }).join('')}</ul>` : '<p class="note">Nothing with a due date. Look in Explore for a competition.</p>'}</section>
       <section class="jbox"><h3>Skills by subject</h3><ul class="jskills">${bySub.map(x => `<li style="--pc:${x.s.color}">${ring(pct(x.d, x.n), pct(x.d, x.n) + '%', 52, x.s.color)}<span><b>${E(x.s.name)}</b><small>${x.d} of ${x.n} labs</small></span></li>`).join('')}</ul></section>

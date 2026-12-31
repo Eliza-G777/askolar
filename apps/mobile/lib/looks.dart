@@ -18,10 +18,10 @@ class Look {
 
 /// The first one is the look of Supademy itself.
 const looks = <Look>[
-  Look('askolar', 'Supademy', 'Midnight blue for everything you can press, with a touch of gold.',
-      day: Tone(page: Color(0xFFF8F9FD), ink: Color(0xFF121A35), quiet: Color(0xFF535E78), soft: Color(0xFFEEF1FA), card: Color(0xFFFFFFFF), line: Color(0xFFDBE0EE), brand: Color(0xFF101A3A), brandInk: Color(0xFF24377F), accent: Color(0xFF2546D2)),
-      night: Tone(page: Color(0xFF0B1024), ink: Color(0xFFE8ECF7), quiet: Color(0xFFA3ADC6), soft: Color(0xFF121A33), card: Color(0xFF141C38), line: Color(0xFF27325A), brand: Color(0xFFA3B5FF), brandInk: Color(0xFFBCCAFF), accent: Color(0xFFA3B5FF)),
-      spark: Color(0xFFFFC642), onSpark: Color(0xFF1C2036), warn: Color(0xFFC23A30)),
+  Look('askolar', 'Supademy', 'One calm blue for everything you can press, on white and cool grey, with navy words.',
+      day: Tone(page: Color(0xFFF7F9FC), ink: Color(0xFF14203C), quiet: Color(0xFF536079), soft: Color(0xFFEFF3F9), card: Color(0xFFFFFFFF), line: Color(0xFFDBE2ED), brand: Color(0xFF24478F), brandInk: Color(0xFF1C3A78), accent: Color(0xFF24478F)),
+      night: Tone(page: Color(0xFF0E1526), ink: Color(0xFFE6EBF5), quiet: Color(0xFFA2AEC4), soft: Color(0xFF141D31), card: Color(0xFF162038), line: Color(0xFF293753), brand: Color(0xFFA4BDF2), brandInk: Color(0xFFC2D3F8), accent: Color(0xFFA4BDF2)),
+      spark: Color(0xFFE3BD6A), onSpark: Color(0xFF14203C), warn: Color(0xFFB5443B)),
   Look('classroom', 'Classroom green', 'Deep green, gold and clay red on warm paper. A friendly serif for headings.',
       day: Tone(page: Color(0xFFF7F6F1), ink: Color(0xFF15231C), quiet: Color(0xFF55645B), soft: Color(0xFFEEEDE6), card: Color(0xFFFFFFFF), line: Color(0xFFE2E1D8), brand: Color(0xFF0F5A3D), brandInk: Color(0xFF0F5A3D), accent: Color(0xFF0F5A3D)),
       night: Tone(page: Color(0xFF0C1310), ink: Color(0xFFE8EEE9), quiet: Color(0xFFA2B1A8), soft: Color(0xFF111A16), card: Color(0xFF151F1A), line: Color(0xFF243229), brand: Color(0xFF62C79A), brandInk: Color(0xFF93DEBA), accent: Color(0xFF6FCB9E)),

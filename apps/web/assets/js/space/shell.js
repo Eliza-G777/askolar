@@ -31,7 +31,7 @@ const I = STEM.UI_ICONS = {
 };
 Object.assign(I, STEM.PRODUCT_ICONS || {});
 I.create = I.create || I.cube; I.explore = I.explore || I.compass; I.school = I.school || I.academy; I.learn = I.learn || I.academy;
-const ico = STEM.ico = (n, cls = '') => `<svg class="ico i-${n} ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || I.dot}"/></svg>`;
+const ico = STEM.ico = (n, cls = '') => `<svg class="ico i-${n} ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n] || (STEM.logos && STEM.logos.ICONS[n]) || I.dot}"/></svg>`;
 
 /* ---------- Which sections each dashboard has, by role ---------- */
 // educator = an independent teacher: teaches like school staff, but only their own classes (the database enforces it)

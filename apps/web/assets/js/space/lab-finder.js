@@ -17,7 +17,7 @@ const style = document.createElement('style'); style.textContent = `
 .lffind select{flex:0 1 150px;min-height:46px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;padding:0 10px}
 .lfsubs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}.lfsubs::-webkit-scrollbar{display:none}
 :root .lfsubs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
-.lfsubs i{width:9px;height:9px;border-radius:50%;background:var(--c)}.lfsubs small{color:var(--mut);font-weight:500}
+.lfsubs i{display:none}.lfsubs small{color:var(--mut);font-weight:500}
 :root .lfsubs button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand-ink)}
 .lfnote{margin:0;color:var(--mut)}
 .lfsub{display:grid;gap:12px;min-width:0}.lfsub+.lfsub{margin-top:14px}
@@ -31,7 +31,7 @@ const style = document.createElement('style'); style.textContent = `
 .lfcard b{font-size:16px;line-height:1.3}.lfcard p{grid-column:1/-1;margin:0;font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lfcard .lfm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:13px;color:var(--mut)}
 .lfcard .lfgo{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--c)}.lfgo .ico{width:15px;height:15px}
-.lfst{font-weight:650}.lfst.done{color:light-dark(#15703d,#86e0ab)}.lfst.doing{color:light-dark(#8a5a00,#f3c969)}
+.lfst{font-weight:650}.lfst.done{color:var(--ok)}.lfst.doing{color:light-dark(#8a5a00,#f3c969)}
 .lfstud{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
 .lfstud article{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,var(--panel)),var(--panel) 60%)}
 .lfstud svg.lfpic{width:52px;height:52px;padding:11px;border-radius:15px;background:var(--c);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -41,7 +41,7 @@ const style = document.createElement('style'); style.textContent = `
 @media(prefers-reduced-motion:reduce){.lfcard{transition:none}.lfcard:hover{transform:none}}
 `; document.head.appendChild(style);
 const ui = STEM.ui, { E, subj } = ui, ico = STEM.ico, KEY = 'askolarFinder';
-const ICON = { chemistry: 'flask', physics: 'spark', biology: 'users', math: 'chart', coding: 'code' };
+const ICON = { chemistry: 'flask', physics: 'bolt', biology: 'leaf', math: 'sigma', coding: 'code' };
 const isStudio = l => STEM.STUDIOS.some(x => x.id === l.id);
 const PARTS = [
   ['labs', 'Labs', 'flask', l => !isStudio(l) && !(l.kind === 'embed' && l.open), 'Experiments you can run here. Change one thing at a time and see what happens.'],

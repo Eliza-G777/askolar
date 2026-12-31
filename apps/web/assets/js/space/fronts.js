@@ -31,7 +31,7 @@ css.textContent = `
 .frsteps{list-style:none;counter-reset:s;margin:0 0 18px;padding:0}.frsteps li{counter-increment:s;border-top:1px solid var(--line)}
 .frsteps summary,.frsteps .frl{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:8px 0;cursor:pointer;list-style:none}.frsteps .frl{cursor:default}.frsteps summary::-webkit-details-marker{display:none}
 .frsteps summary::before,.frsteps .frl::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--brand) 11%,transparent);color:var(--brand-ink);font-size:.86rem;font-weight:700}
-.frsteps li.done summary::before{content:"✓";background:light-dark(#15803d,#4ade80);color:light-dark(#fff,#052e16)}
+.frsteps li.done summary::before{content:"✓";background:var(--ok);color:light-dark(#fff,#052e16)}
 .frsteps summary>span{font-weight:550;line-height:1.35}.frsteps small{color:var(--mut);font-size:.86rem;white-space:nowrap}.frsteps summary:hover>span{text-decoration:underline;text-underline-offset:3px}
 .frsteps details>div{padding:0 0 14px 38px}.frsteps details p{margin:0 0 10px;color:var(--mut);max-width:56ch}.frsteps h4{margin:14px 0 4px;font-size:1rem}
 .frin .row .btn{min-height:44px}

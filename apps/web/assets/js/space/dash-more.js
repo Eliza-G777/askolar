@@ -22,8 +22,8 @@ const IDEAS = STEM.projectIdeas = { 'circuit-studio': ['A traffic light with thr
 add('studio', 'projects', async el => {
   const list = await projects(), cv = await safe(() => store().myCV(), null);
   el.innerHTML = D.head('My projects', 'Make things in the studios, keep them as projects, and choose what goes on your portfolio.', '<a class="btn y sm" href="#my/labs/create">' + ico('plus') + ' New project</a>') +
-    D.stats([{ label: 'Projects', value: list.length, icon: 'folder', href: '#my/labs/allprojects' }, { label: 'Published', value: list.filter(p => p.is_public).length, icon: 'check', tone: '#16a34a', href: '#my/labs/published' },
-      { label: 'Drafts', value: list.filter(p => !p.is_public).length, icon: 'pen', tone: '#d97706', href: '#my/labs/drafts' }, { label: 'Portfolio', value: cv && cv.is_public ? 'Shared' : 'Private', icon: 'user', tone: '#4f46e5', href: '#profile' }]) +
+    D.stats([{ label: 'Projects', value: list.length, icon: 'folder', href: '#my/labs/allprojects' }, { label: 'Published', value: list.filter(p => p.is_public).length, icon: 'check', tone: 'var(--ok)', href: '#my/labs/published' },
+      { label: 'Drafts', value: list.filter(p => !p.is_public).length, icon: 'pen', tone: 'var(--warn)', href: '#my/labs/drafts' }, { label: 'Portfolio', value: cv && cv.is_public ? 'Shared' : 'Private', icon: 'user', tone: 'var(--brand)', href: '#profile' }]) +
     `<div class="dgrid">${D.panel('Recent projects', list.length ? D.rows(list.slice(0, 6).map(projRow)) : D.empty('No projects yet. Open a studio, make something and press Save.', '<a class="btn sm" href="#my/labs/create">Start a project</a>'), '<a href="#my/labs/allprojects">All →</a>')}
       ${D.panel('Start from a studio', `<div class="minis">${STEM.STUDIOS.map(s => { const l = STEM.state.labs.find(x => x.id === s.id); return l ? `<a class="mini" href="#${E(l.id)}">${ico('cube')}<span><b>${E(l.title)}</b><small>${E(s.tag)}</small></span></a>` : ''; }).join('')}</div>`)}</div>
     ${D.panel('Who can see your work', `<p>Projects are <b>drafts</b> until you publish them on your profile. Your portfolio (profile and CV) is ${cv && cv.is_public ? '<b>shared</b>: anyone with the link can see it' : '<b>private</b>: only you and your teachers can see it'}. Visitors see a student’s first name and initial only.</p><a class="btn ghost sm" href="#profile">Manage my portfolio</a>`)}`;
@@ -53,7 +53,7 @@ add('studio', 'templates', async el => {
 /* ---------- Challenges ---------- */
 const rows = () => STEM.challengeRows();
 const KINDS = { value: 'Find a value', mission: 'Lab mission', report: 'Lab report' };
-const chRow = (x, side) => D.row({ href: '#class-' + x.c.id, icon: 'trophy', tone: '#e11d48', title: x.ch.title, sub: `${x.c.name} · ${(STEM.state.labs.find(l => l.id === x.ch.lab_id) || {}).title || ''}${x.ch.due_date ? ' · due ' + D.date(x.ch.due_date) : ''}`, side });
+const chRow = (x, side) => D.row({ href: '#class-' + x.c.id, icon: 'trophy', tone: 'var(--brand)', title: x.ch.title, sub: `${x.c.name} · ${(STEM.state.labs.find(l => l.id === x.ch.lab_id) || {}).title || ''}${x.ch.due_date ? ' · due ' + D.date(x.ch.due_date) : ''}`, side });
 const linkTab = html => html.replace(/<a href="#class-/g, '<a data-classtab="challenges" href="#class-');
 const chTable = list => `<div class="panel"><div class="scroll">${linkTab(ui.table([{ h: 'Challenge', v: x => `<a href="#class-${E(x.c.id)}"><b>${E(x.ch.title)}</b></a>` }, { h: 'Class', v: x => E(x.c.name) },
   { h: 'Kind', v: x => D.chip(KINDS[x.ch.kind] || x.ch.kind) }, { h: 'Points', v: x => `<b>${+x.ch.points || 0}</b>` }, { h: 'Due', v: x => x.ch.due_date ? E(D.date(x.ch.due_date)) : '—' },
@@ -74,8 +74,8 @@ const teacherChallenges = async el => {
   el.innerHTML = D.head('Challenges', 'Set challenges in any lab and review what students send.') + ui.loading;
   const list = await rows(), toReview = list.flatMap(x => x.all.filter(s => s.passed == null).map(s => ({ ...x, s })));
   el.innerHTML = D.head('Challenges', 'Set challenges in any lab and review what students send.', '<a class="btn y sm" href="#my/challenges/create">' + ico('plus') + ' Set a challenge</a>') +
-    D.stats([{ label: 'Challenges set', value: list.length, icon: 'trophy', tone: '#e11d48' }, { label: 'Submissions', value: list.reduce((a, x) => a + x.all.length, 0), icon: 'inbox' },
-      { label: 'Waiting for review', value: toReview.length, icon: 'check', tone: toReview.length ? '#dc2626' : '#16a34a', href: '#my/challenges/review' }, { label: 'Passed', value: list.reduce((a, x) => a + x.all.filter(s => s.passed).length, 0), icon: 'award', tone: '#16a34a' }]) +
+    D.stats([{ label: 'Challenges set', value: list.length, icon: 'trophy', tone: 'var(--brand)' }, { label: 'Submissions', value: list.reduce((a, x) => a + x.all.length, 0), icon: 'inbox' },
+      { label: 'Waiting for review', value: toReview.length, icon: 'check', tone: toReview.length ? 'var(--bad)' : 'var(--ok)', href: '#my/challenges/review' }, { label: 'Passed', value: list.reduce((a, x) => a + x.all.filter(s => s.passed).length, 0), icon: 'award', tone: 'var(--ok)' }]) +
     (list.length ? chTable(list) : D.empty('No challenges yet.', '<a class="btn sm" href="#my/challenges/create">Set a challenge</a>'));
 };
 const filtered = (t, s, f, e) => async el => { el.innerHTML = D.head(t, s) + ui.loading; const l = (await rows()).filter(f); el.innerHTML = D.head(t, s) + (l.length ? chTable(l) : D.empty(e, '<a class="btn ghost sm" href="#classes">My classes</a>')); };

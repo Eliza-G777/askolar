@@ -1,5 +1,15 @@
 # Changelog
 
+## One colour pattern on every page (December 2026)
+
+- **One blue** (`#24478f`) for everything you can press, instead of near-black on some pages and bright blue on others. Its pale tint is used for banners, icon tiles and what is chosen; navy for words, dark banners and the footer; white and cool grey for the rest.
+- **Subjects, competitions and tutors no longer bring colours of their own.** Each subject has one icon, the same on every page. The colours inside the simulations stay, because they teach something. A competition's colour is still used on the picture people share.
+- **Green, amber and red only mean something**: right or done, soon, and late or wrong. They are quieter than before, and set in one place (`--ok`, `--warn`, `--bad` in style.css).
+- A school that chose its own colour keeps it. The other looks in Admin still work, and the colours by language too.
+- Book covers are shades of blue. The key under "My Journey" shows icons.
+- White words on pale blocks at night are fixed: buttons and blocks with white words use a blue that stays dark (`--solid`).
+- The phone app takes the same colours from `tools/build_skins.py` at its next build.
+
 ## Learn, Tutors and Compete you can try at once (December 2026)
 
 **Learn, Tutors and Compete answer to a press (no database change).**

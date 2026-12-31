@@ -71,7 +71,7 @@ const judgePage = async (el, id) => {
 const judgeHome = async el => {
   el.innerHTML = D.head('Competitions I judge', 'You see each entry without names. Nobody judges their own school or club.') + `<div class="obox">${ui.loading}</div>`;
   const mine = await safe(() => store().myJudging ? store().myJudging() : [], []);
-  el.querySelector('.obox').innerHTML = mine.length ? D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: '#4338ca', title: c.title, sub: c.results_at ? 'Results are out' : 'Open to mark the entries', side: D.chip(c.results_at ? 'Final' : 'Judge', c.results_at ? 'green' : 'amber') })))
+  el.querySelector('.obox').innerHTML = mine.length ? D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: 'var(--brand)', title: c.title, sub: c.results_at ? 'Results are out' : 'Open to mark the entries', side: D.chip(c.results_at ? 'Final' : 'Judge', c.results_at ? 'green' : 'amber') })))
     : D.empty('Nobody has asked you to judge a competition yet. An organizer adds judges by username.');
 };
 C().judge = async (el, u, rest = []) => rest[0] ? judgePage(el, rest[0]) : judgeHome(el);
@@ -110,7 +110,7 @@ wrap('organize', async (base, el, u, rest) => {
   await base(el, u, rest);
   if (rest[0] && !['judging', 'results', 'new'].includes(rest[0])) return addTabs(el, rest[0], rest[1] === 'entries' ? '/entries' : '');
   if (rest[0] === 'judging') { const mine = (await safe(() => store().myJudging ? store().myJudging() : [], [])).filter(x => !x.results_at); const box = el.querySelector('.obox');
-    if (mine.length && box) box.insertAdjacentHTML('afterend', D.panel('Competitions I judge', D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: '#4338ca', title: c.title, sub: 'Entries without names, marked with the rubric', side: D.chip('Judge', 'amber') }))))); }
+    if (mine.length && box) box.insertAdjacentHTML('afterend', D.panel('Competitions I judge', D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: 'var(--brand)', title: c.title, sub: 'Entries without names, marked with the rubric', side: D.chip('Judge', 'amber') }))))); }
 });
 
 /* ---------- School admins: let students compete for the school ---------- */

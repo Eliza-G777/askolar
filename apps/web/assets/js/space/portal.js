@@ -27,7 +27,7 @@ const ring = (pct, color, label) => { const r = 22, c = 2 * Math.PI * r, v = Mat
 const KIND = { assignment: 'Assignment', lab: 'Lab', exam: 'Exam', quiz: 'Quiz', material: 'Reading', announcement: 'Notice', challenge: 'Challenge' };
 const studentHome = STEM.studentHome = async (el, sc) => {
   const u = me(), first = (u.full_name || u.username).split(' ')[0];
-  const color = sc ? hex(sc.color) : '#1d4ed8';
+  const color = sc ? hex(sc.color) : 'var(--brand)';
   el.innerHTML = `<div class="sthome" style="--sc:${color};--son:${ui.onColor(color)}">${ui.loading}</div>`;
   const [progress, status, attempts, certs, exams, work, news, events, terms, secs, scores, cards, att] = await Promise.all([
     safe(() => store().myProgress(), []), safe(() => store().certStatus(), []), safe(() => store().myAttempts(), []), safe(() => store().myCertificates(), []), safe(() => store().listExams(), []),
@@ -69,9 +69,9 @@ const studentHome = STEM.studentHome = async (el, sc) => {
     `<div class="shgrid"><div>
       ${D.panel('Due soon', due.length ? D.rows(due.map(STEM.workRow)) : D.empty('Nothing due. Nice work!'), '<a href="#my/academy/assignments">All →</a>')}
       ${sc ? D.panel('Notices', news.length ? news.slice(0, 3).map(STEM.noticeHTML).join('') : D.empty('No notices from your school yet.'), `<a href="#s/${E(sc.slug)}/news">All →</a>`) : ''}
-      ${scores.length ? D.panel('Latest marks', D.rows(scores.filter(x => x.assessment).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || ''))).slice(0, 4).map(x => D.row({ href: '#my/academy/grades', icon: 'chart', tone: '#16a34a', title: x.assessment.title, side: `<b>${+x.score}</b>/${+x.assessment.max_points}` }))), '<a href="#my/academy/grades">Grades →</a>') : ''}
+      ${scores.length ? D.panel('Latest marks', D.rows(scores.filter(x => x.assessment).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || ''))).slice(0, 4).map(x => D.row({ href: '#my/academy/grades', icon: 'chart', tone: 'var(--ok)', title: x.assessment.title, side: `<b>${+x.score}</b>/${+x.assessment.max_points}` }))), '<a href="#my/academy/grades">Grades →</a>') : ''}
     </div><div>
-      ${D.panel('My labs', subjects.length ? `<div class="rings">${subjects.map(x => `<a href="#${E(x.s.id)}" class="ringcard">${ring(x.n ? 100 * x.d / x.n : 0, x.s.color, `${x.s.name}: ${x.d} of ${x.n} labs done`)}<span style="min-width:0;font-size:.86rem"><b>${E(x.s.name)}</b><small>${x.d} of ${x.n}</small></span></a>`).join('')}</div>` : D.empty('No labs yet.'), '<a href="#my/labs/mylabs">My labs →</a>')}
+      ${D.panel('My labs', subjects.length ? `<div class="rings">${subjects.map(x => `<a href="#${E(x.s.id)}" class="ringcard">${ring(x.n ? 100 * x.d / x.n : 0, 'var(--brand)', `${x.s.name}: ${x.d} of ${x.n} labs done`)}<span style="min-width:0;font-size:.86rem"><b>${E(x.s.name)}</b><small>${x.d} of ${x.n}</small></span></a>`).join('')}</div>` : D.empty('No labs yet.'), '<a href="#my/labs/mylabs">My labs →</a>')}
       ${sc ? D.panel('Coming up', events.length ? `<ul class="drows evlist">${events.slice(0, 4).map(e => STEM.eventRow ? STEM.eventRow(e, false) : '').join('')}</ul>` : D.empty('Nothing on the school calendar.'), '<a href="#my/school/calendar">Calendar →</a>') : ''}
       ${sc && att.length ? D.panel('Attendance', `<div class="attbig"><b>${attRate == null ? '—' : attRate + '%'}</b><span>attended in the last 30 days${att30.some(a => a.status === 'absent') ? ` · ${att30.filter(a => a.status === 'absent').length} absent` : ''}</span></div>`, '<a href="#my/academy/attendance">Details →</a>') : ''}
     </div></div>
@@ -93,7 +93,7 @@ P.school.clubs = async el => { // (3.3: replaced by the Clubs page of Community,
   const sc = STEM.state.mySchool; if (!sc) { location.replace('#dashboard'); return; }
   el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}.`) + ui.loading;
   const list = await safe(() => store().listCommunities(sc.id), []);
-  el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}. Open one to join it and take part.`) + (list.length ? D.rows(list.map(c => D.row({ href: '#community/' + c.slug, icon: 'users', tone: '#0891b2', title: c.name, sub: c.description || '' }))) : D.empty('Your school has no clubs on Supademy yet.'));
+  el.innerHTML = D.head('Clubs', `Clubs at ${E(sc.name)}. Open one to join it and take part.`) + (list.length ? D.rows(list.map(c => D.row({ href: '#community/' + c.slug, icon: 'users', tone: 'var(--brand)', title: c.name, sub: c.description || '' }))) : D.empty('Your school has no clubs on Supademy yet.'));
 };
 
 /* ---------- Students of a school: My school is their portal ---------- */

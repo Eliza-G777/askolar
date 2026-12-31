@@ -13,7 +13,7 @@ const pub = () => STEM.state.labs.filter(l => l.published !== false && STEM.stat
 const subjects = () => STEM.state.subjects.filter(s => s.published !== false);
 const isStudio = l => STEM.STUDIOS.some(x => x.id === l.id);
 const branchOf = l => (STEM.branchOf ? STEM.branchOf(l) : l.branch) || 'More labs';
-const SUBICON = { chemistry: 'flask', physics: 'spark', biology: 'users', math: 'chart', coding: 'code' };
+const SUBICON = { chemistry: 'flask', physics: 'bolt', biology: 'leaf', math: 'sigma', coding: 'code' };
 const status = p => !p ? ['Not started', ''] : p.completed ? ['Completed', 'green'] : ['In progress', 'amber'];
 const data = async () => {
   const [prog, certs, projects] = await Promise.all([safe(() => store().myProgress(), []), safe(() => store().myCertificates(), []), safe(() => store().listProjects(), [])]);
@@ -85,8 +85,8 @@ const teacherOverview = async (el, u) => {
   const classes = await safe(() => store().listClasses(), []), mine = classes.filter(c => !u || c.owner_id === u.id || ui.isSchoolStaff());
   const labs = pub(), subs = subjects();
   el.innerHTML = D.head('Labs for teachers', 'Use the labs in class, assign them to your classes, and set challenges in any lab.', '<a class="btn y sm" href="#my/labs/teach">' + ico('plus') + ' Assign a lab</a>') +
-    D.stats([{ label: 'Labs ready to use', value: labs.length, icon: 'flask', href: '#my/labs/labs' }, { label: 'Subjects', value: subs.length, icon: 'layers', tone: '#4f46e5', href: '#my/labs/subjects' },
-      { label: 'Project studios', value: STEM.STUDIOS.filter(x => labs.some(l => l.id === x.id)).length, icon: 'cube', tone: '#0891b2', href: '#my/labs/studios' }, { label: 'Your classes', value: mine.length, icon: 'users', tone: '#059669', href: '#classes' }]) +
+    D.stats([{ label: 'Labs ready to use', value: labs.length, icon: 'flask', href: '#my/labs/labs' }, { label: 'Subjects', value: subs.length, icon: 'layers', tone: 'var(--brand)', href: '#my/labs/subjects' },
+      { label: 'Project studios', value: STEM.STUDIOS.filter(x => labs.some(l => l.id === x.id)).length, icon: 'cube', tone: 'var(--brand)', href: '#my/labs/studios' }, { label: 'Your classes', value: mine.length, icon: 'users', tone: 'var(--brand)', href: '#classes' }]) +
     `<section class="ssec"><div class="ssh"><h3>Subjects</h3><a href="#my/labs/labs">All labs ${ico('arrow')}</a></div>${subjectTiles(subs, labs, {}, true)}</section>` +
     `<div class="dgrid2">${D.panel('In class', `<ul class="checks"><li>Open any lab on the projector: it works full screen and offline.</li><li><b>Assign a lab</b> to a class: it appears in the class's classwork.</li><li>Set a <b>challenge</b> in a lab: a value to find, a mission or a lab report.</li><li>Students' lab reports come to you for marking.</li></ul>`)}
       ${D.panel('Make a teaching project', `<p>Build a circuit, a 3D part or a molecule in a project studio to show the class, then publish it as an example.</p><a class="btn ghost sm" href="#my/labs/create">Open a project studio</a>`)}</div>`;

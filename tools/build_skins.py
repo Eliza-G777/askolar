@@ -12,12 +12,13 @@ FLAG = 'linear-gradient(90deg,#4a9068 0 33.34%,#e4c566 33.34% 66.67%,#c4655c 66.
 TIBEB = ('url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2720%27 height=%275%27%3E%3Cpath fill=%27%23e5a62b%27 d=%27M10 0l2.5 2.5L10 5 7.5 2.5z%27/%3E'
          '%3Cpath fill=%27%23b8432e%27 d=%27M0 .5l2 2-2 2zM20 .5l-2 2 2 2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M10 1.6l.9.9-.9.9-.9-.9z%27/%3E%3C/svg%3E") 0 0/20px 5px,#0f5a3d')
 SKINS = {
- # the main look: midnight blue (#101a3a, the colour of Supademy) and gold, with the flag's thread, letter tiles and Bricolage headings
- 'askolar': dict(name='Supademy', blurb='Midnight blue for everything you can press, with a touch of gold.', theme='#ffffff', serif=False, display=True, r='12px',
-   bg=('#f8f9fd','#0b1024'), ink=('#121a35','#e8ecf7'), mut=('#535e78','#a3adc6'), surface=('#eef1fa','#121a33'), card=('#eef1fa','#151e3a'), line=('#dbe0ee','#27325a'), glass=('#ffffff','#182243'),
-   brand=('#101a3a','#a3b5ff'), brandink=('#24377f','#bccaff'), ac=('#2546d2','#a3b5ff'), soft=('#f2f4fb','#0e1530'), panel=('#ffffff','#141c38'), line2=('#e3e7f2','#212b50'),
-   yel='#ffc642', gold='#946200', red='#c23a30', navy='#101a3a', navy2='#1e2f6b', hero='#101a3a', foot='#0b1230', onyel='#1c2036',
-   stripe='#101a3a 0 100%', weave='none', warm='16,26,58', glow='47,91,255'),
+ # the main look. One pattern on every page: one blue for what you press, its pale tint for banners, tiles and what is chosen, navy for words,
+ # dark blocks and the footer, white and cool grey for the rest. Green, amber and red (--ok, --warn, --bad in style.css) only say right, soon and wrong.
+ 'askolar': dict(name='Supademy', blurb='One calm blue for everything you can press, on white and cool grey, with navy words.', theme='#ffffff', serif=False, display=True, r='12px',
+   bg=('#f7f9fc','#0e1526'), ink=('#14203c','#e6ebf5'), mut=('#536079','#a2aec4'), surface=('#eff3f9','#141d31'), card=('#f3f6fb','#17213a'), line=('#dbe2ed','#293753'), glass=('#ffffff','#19243d'),
+   brand=('#24478f','#a4bdf2'), brandink=('#1c3a78','#c2d3f8'), ac=('#24478f','#a4bdf2'), soft=('#f3f6fb','#111a2d'), panel=('#ffffff','#162038'), line2=('#e2e8f1','#23304a'),
+   yel='#e3bd6a', gold='#86601f', red='#b5443b', navy='#1b3263', navy2='#2b4a86', hero='#24478f', foot='#13234a', onyel='#14203c',
+   stripe='#24478f 0 100%', weave='none', warm='20,32,60', glow='36,71,143'),
  'classroom': dict(name='Classroom green', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
    bg=('#f7f6f1','#0c1310'), ink=('#15231c','#e8eee9'), mut=('#55645b','#a2b1a8'), surface=('#eeede6','#111a16'), card=('#ffffff','#151f1a'), line=('#e2e1d8','#243229'), glass=('#ffffff','#18231e'),
    brand=('#0f5a3d','#62c79a'), brandink=('#0f5a3d','#93deba'), ac=('#0f5a3d','#6fcb9e'), soft=('#f1f0ea','#101814'), panel=('#ffffff','#151f1a'), line2=('#eae9e1','#1f2b25'),
@@ -88,6 +89,7 @@ for k, s in SKINS.items():
     out.append(f"  {','.join(sels)}{{{vars_(s,'light')}}}")
     out.append(f"  {sel(k,'[data-theme=dark]')}{{{vars_(s,'dark')}}}")
     if k == ORDER[0]: out.append(f"  :root:not([data-skin])[data-theme=dark]{{{vars_(s,'dark')}}}")
+out.append('  :root:is([data-skin=askolar],:not([data-skin])){--tint:#2c60cc}')
 out.append('}')
 out.append('''::selection{background:var(--yel);color:var(--onyel)}
 /* headings use the skin's heading font, but Amharic keeps its own font (the serif has no Ethiopic letters) */
@@ -99,7 +101,13 @@ p,li{text-wrap:pretty}
 .dash h3,.panel h3,.card h3,.ppcard b{font-family:var(--font);font-weight:650}
 /* the name beside the mark: the plain letters of the site, set close. The mark has the colour of the name. */
 .brand b,.bname b{font-family:var(--font);letter-spacing:-.035em;font-weight:700}
-:root{--tint:var(--brand)}:root:is([data-skin=askolar],:not([data-skin])){--tint:var(--ac)}
+/* One pattern: a subject, a competition, a tutor or a level is told by its icon and its name, never by a colour of its own. Colours inside a simulation
+   teach something, so they stay; so do the pickers that show a colour somebody chose, and the printed certificate. */
+:root{--tint:var(--brand)}:root:is([data-skin=askolar],:not([data-skin])){--tint:light-dark(#2c60cc,#8fb0f5)}
+:root :is([style*="--c:"],[style*="--pc:"],[style*="--cc:"],[style*="--tc:"],[style*="--lc:"]):not(.sim,.sim *,.lkcolors *,.lpick *,.pgwrap,.pgwrap *,.certificate,.certificate *,.owncol){--c:var(--brand)!important;--pc:var(--brand)!important;--cc:var(--brand)!important;--tc:var(--brand)!important;--lc:var(--navy2)!important;--on:var(--panel)!important}
+:root .oslab{--c:var(--navy2)!important}
+/* a school that has not chosen a colour of its own */
+:root :is([style*="--sc:#1d4ed8"],[style*="--sc:#4f46e5"]){--sc:var(--navy2)!important}
 header.top .brand,.blogo{--lm:var(--ink)}
 .fbrand{--lm:#fff}
 header.top .brand .bname b{color:var(--ink)}.fbrand .brand .bname b{color:#fff}

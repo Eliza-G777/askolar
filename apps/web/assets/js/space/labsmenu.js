@@ -16,7 +16,7 @@ nav.main .ddmenu.lm .ddtile,.ddmenu.lm .ddtile{display:flex;flex-direction:colum
 .lmchips{display:flex;flex-wrap:wrap;gap:6px}
 .ddmenu .lmchip,nav.main .ddmenu .lmchip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:550;padding:7px 12px;min-height:36px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
 .lmchip .ico{width:16px;height:16px;color:var(--mut)}
-nav.main .ddmenu .lmchip[aria-pressed=true],.ddmenu .lmchip[aria-pressed=true]{background:var(--brand,#2563eb);border-color:var(--brand,#2563eb);color:#fff}.ddmenu .lmchip[aria-pressed=true] .ico{color:#fff}
+nav.main .ddmenu .lmchip[aria-pressed=true],.ddmenu .lmchip[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:#fff}.ddmenu .lmchip[aria-pressed=true] .ico{color:#fff}
 .lmchip:hover{border-color:var(--brand,#2563eb)}
 .lmfind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .lmsearch{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);min-height:40px}
@@ -28,7 +28,7 @@ nav.main .ddmenu .lmchip[aria-pressed=true],.ddmenu .lmchip[aria-pressed=true]{b
 .lmbody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px 16px;min-height:120px}
 .lmbody .ddtiles{width:auto}
 .lmbar{display:block;height:5px;border-radius:9px;background:var(--line2);overflow:hidden;margin:4px 0 2px}.lmbar i{display:block;height:100%;background:var(--c)}
-.ddmenu a .lmok{margin-inline-start:auto;color:#16a34a;display:grid}.lmok .ico{width:16px;height:16px}
+.ddmenu a .lmok{margin-inline-start:auto;color:var(--ok);display:grid}.lmok .ico{width:16px;height:16px}
 .lmres{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.lmres .ddlabel{grid-column:1/-1}.lmres .lmnone,.lmres .ddall{grid-column:1/-1}
 .lmnone{margin:4px 8px 8px;color:var(--mut);font-size:13.5px}
 .lmfoot{display:flex;flex-wrap:wrap;gap:4px 16px;border-top:1px solid var(--line2);margin-top:8px;padding-top:6px}.lmfoot .ddall{margin-top:0}
