@@ -35,7 +35,7 @@ STEM.enterNow = u => { const id = STEM.enterAfter.get(); if (!id || !u || !u.rol
 STEM.fundKit = async () => { await STEM.loadScript('assets/js/space/fund.js'); return STEM.fund; };
 STEM.pages.unshift({ name: 'sponsor', match: r => r === 'sponsor' ? {} : null, title: () => 'Sponsor a competition', render: async el => (await STEM.fundKit()).publicPage(el) });
 // One competition, its lab challenge and its poster are in compete-page.js, fetched when one of them opens (with its words in the other languages)
-const pageCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/compete-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/compete-page.js'); return STEM.competePage; };
+const pageCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/compete-words.js').catch(() => {}); await Promise.all([STEM.loadScript('assets/js/space/practice.js'), STEM.loadScript('assets/js/space/compete-page.js')]); return STEM.competePage; };
 const later = (name, re, title, extra = {}) => STEM.pages.unshift({ name, match: r => { const m = re.exec(r); return m ? { id: m[1], enter: !!m[2] } : null; }, title, ...extra,
   async render(el, p) { el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`; const at = STEM.at.hash, k = await pageCode(); if (STEM.at.hash === at) await k[name](el, p); } });
 later('competition', /^competition\/([0-9a-z-]{8,40})(\/enter)?$/, () => (STEM.state.comp || {}).title || 'Competition');

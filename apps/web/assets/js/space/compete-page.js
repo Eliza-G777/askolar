@@ -17,7 +17,7 @@ css.textContent = `
 @container (min-width:800px){.cpg{gap:26px 36px;grid-template:"top pass" auto "rest pass" 1fr / minmax(0,1fr) minmax(320px,370px)}}
 .cpass{filter:drop-shadow(0 1px 1px rgb(12 20 50/.10)) drop-shadow(0 10px 22px rgb(12 20 50/.10));align-self:start}
 @media (min-width:800px) and (min-height:760px){.cpass.fits{position:sticky;top:78px}}
-.cpstub{color:#fff;background:#16245a;border-radius:18px 18px 0 0;overflow:hidden;-webkit-mask:radial-gradient(circle 10px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat}
+.cpstub{color:#fff;background:#2a4593;border-radius:18px 18px 0 0;overflow:hidden;-webkit-mask:radial-gradient(circle 10px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 100%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 100%,#0000 97%,#000) right/51% 100% no-repeat}
 .cpstub .abanner{display:block;width:100%;height:112px;object-fit:cover}
 .cpcount{padding:16px 20px 20px}.acount{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.acount .alabel{grid-column:1/-1;font-weight:600;margin-bottom:4px}
 .abox{display:grid;gap:3px}.abox b{font-size:2rem;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.abox small{font-size:.8rem;color:#cfd8f5}
@@ -51,11 +51,7 @@ css.textContent = `
 .cprest .kboard{gap:0}.cprest .kboard li{background:linear-gradient(var(--brand),var(--brand)) 0 100%/calc(var(--w,0)*100%) 3px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 3px no-repeat;border-radius:0;min-height:54px}.cprest .kboard li.me{outline:0;background-color:color-mix(in srgb,var(--brand) 10%,transparent);border-radius:8px 8px 0 0}
 .cplive{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:.92rem;color:var(--mut)}.cplive::before{content:'';width:9px;height:9px;border-radius:50%;background:light-dark(#15803d,#4ade80)}
 .cpwarm{border-radius:16px;background:var(--panel);border:1px solid var(--line2);padding:20px}.cpwarm h2{margin-bottom:4px}.cpwarm>p{margin:0 0 14px;color:var(--mut);max-width:60ch}.cpwarm h3{margin:0 0 12px;font-size:1.08rem;line-height:1.4;outline:0}
-.wopts{display:grid;gap:8px}.wopt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;text-align:start;cursor:pointer}.wopt:hover:not(:disabled){border-color:var(--brand)}.wopt:disabled{cursor:default;color:var(--ink);opacity:1}
-.wopt .ico{width:20px;height:20px;flex:none}.wopt.right{border-color:light-dark(#15803d,#4ade80);box-shadow:inset 0 0 0 1px light-dark(#15803d,#4ade80)}.wopt.right .ico{color:light-dark(#15803d,#4ade80)}.wopt.wrong{border-color:light-dark(#b42318,#fda29b);box-shadow:inset 0 0 0 1px light-dark(#b42318,#fda29b)}
-.wwhy{margin:14px 0 0}.wwhy p{margin:4px 0 14px;max-width:65ch}.wstep{display:flex;gap:6px;margin:0 0 14px}.wstep i{height:5px;flex:1;border-radius:5px;background:var(--line2)}.wstep i.on{background:var(--brand)}
-.wlabs{list-style:none;margin:12px 0 16px;padding:0;display:grid}.wlabs a{display:flex;align-items:center;gap:10px;min-height:44px}.wlabs .ico{width:19px;height:19px}
-@media (prefers-reduced-motion:no-preference){.wwhy,.cppane:not([hidden]){animation:cpin .22s ease-out}@keyframes cpin{from{opacity:0;transform:translateY(4px)}}}
+@media (prefers-reduced-motion:no-preference){.cppane:not([hidden]){animation:cpin .22s ease-out}@keyframes cpin{from{opacity:0;transform:translateY(4px)}}}
 @media print{.cpass{filter:none}}`;
 document.head.appendChild(css);
 // somebody who changes the language while a competition is open gets its words too
@@ -96,7 +92,7 @@ const textHTML = x => x ? (STEM.schoolText ? STEM.schoolText(x) : `<p>${E(x).rep
 const short = x => String(x || '').split(' · ').pop();
 const teamSize = c => +c.team_min === +c.team_max ? +c.team_max : `${+c.team_min || 1} to ${+c.team_max}`;
 const facts = c => `<ul class="afacts"><li>${ico('users')}<span><b>Who can enter</b><span>${c.visibility === 'school' ? `Only for ${E(c.host.name)}` : c.eligibility ? E(c.eligibility) : 'Everyone with a Supademy account'}</span></span></li>
-  <li>${ico('flag')}<span><b>How</b><span>${c.team_max > 1 ? `In teams of ${teamSize(c)}, with a teacher as coach` : 'On your own'}${c.for_schools ? ', for yourself, your club or your school' : ''}</span></span></li>
+  <li>${ico('flag')}<span><b>How</b><span>${c.team_max > 1 ? (+c.team_min > 1 ? `In teams of ${teamSize(c)}, with a teacher as coach` : `On your own or in a team of up to ${+c.team_max}`) : 'On your own'}${c.for_schools ? ', for yourself, your club or your school' : ''}</span></span></li>
   <li>${ico(KIND[c.kind][1])}<span><b>What</b><span>${E(KIND[c.kind][0])}${c.kind === 'lab' && c.lab && c.lab.goal ? ': ' + E(c.lab.goal) : ''}</span></span></li>
   ${c.minutes ? `<li>${ico('clock')}<span><b>Time</b><span>${+c.minutes} minutes once you start</span></span></li>` : ''}</ul>`;
 // opens, closes, results: how far it is today
@@ -112,26 +108,6 @@ const calendar = c => { const z = iso => new Date(iso).toISOString().replace(/[-
   const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Supademy//Competitions//EN', 'BEGIN:VEVENT', `UID:${c.id}@supademy.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(c.starts_at)}`, `DTEND:${z(c.ends_at)}`, `SUMMARY:${x(c.title)}`, `DESCRIPTION:${x(c.summary)}`, `URL:${STEM.competitionUrl(c.id)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'supademy-competition.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); ui.toast('Open the file to add it to your calendar'); };
 const canSave = () => !window.Capacitor && !/; wv\)/.test(navigator.userAgent);   // the phone apps cannot save a file from a page
-
-/* ---------- The warm-up: three questions from the labs, never the competition's own ---------- */
-const warmKey = s => { s = String(s || '').toLowerCase(); return /phys/.test(s) ? 'physics' : /chem/.test(s) ? 'chemistry' : /bio/.test(s) ? 'biology' : /math|algebra|geometry|calculus/.test(s) ? 'math' : !s || /science|general|stem/.test(s) ? 'all' : ''; };
-const warm = async (box, key) => {
-  const start = box.querySelector('button'); if (start) start.disabled = true;
-  try { await STEM.loadScript('assets/js/lab-lessons.js'); if (STEM.labWords) await STEM.labWords(); } catch (e) { ui.toast('The questions did not load. Check your internet.', 'bad'); if (start) start.disabled = false; return; }
-  const labs = STEM.SIMS.filter(s => STEM.LESSONS[s.id] && (key === 'all' || s.subject === key) && !box.seen.has(s.id)), pick = [];
-  while (pick.length < 3 && labs.length) pick.push(labs.splice(Math.floor(Math.random() * labs.length), 1)[0]);
-  if (pick.length < 3) { box.seen.clear(); if (!pick.length) return warm(box, key); }
-  pick.forEach(s => box.seen.add(s.id)); let i = 0, got = 0;
-  const area = box.querySelector('.warea'), focus = () => { const h = area.querySelector('h3'); if (h) h.focus({ preventScroll: true }); };
-  const ask = () => { const s = pick[i], q = STEM.LESSONS[s.id];
-    area.innerHTML = `<div class="wstep" aria-hidden="true">${pick.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div><h3 tabindex="-1">${E(q.q)}</h3><div class="wopts">${q.a.map((x, n) => `<button type="button" class="wopt" data-n="${n}"><span>${E(x)}</span></button>`).join('')}</div><div class="wwhy" aria-live="polite" hidden></div>`;
-    area.querySelectorAll('.wopt').forEach(b => b.onclick = () => { const n = +b.dataset.n, ok = n === q.r; if (ok) got++;
-      area.querySelectorAll('.wopt').forEach(x => { x.disabled = true; if (+x.dataset.n === q.r) { x.classList.add('right'); x.insertAdjacentHTML('beforeend', ico('check')); } }); if (!ok) b.classList.add('wrong');
-      const why = area.querySelector('.wwhy'); why.hidden = false; why.innerHTML = `<b>${ok ? 'Right!' : 'Not this time.'}</b><p>${E(q.why)}</p><button type="button" class="btn y">${i < pick.length - 1 ? 'Next question' : 'See my score'}</button>`;
-      const nx = why.querySelector('button'); nx.onclick = () => { i++; if (i < pick.length) ask(); else end(); focus(); }; nx.focus({ preventScroll: true }); }); };
-  const end = () => { area.innerHTML = `<h3 tabindex="-1">You got ${got} of ${pick.length}</h3><p>Try these ideas yourself in the labs:</p><ul class="wlabs">${pick.map(s => `<li><a ${STEM.at.link(s.id)}>${ico('flask')}<span>${E(s.title)}</span></a></li>`).join('')}</ul><button type="button" class="btn">Three more questions</button>`;
-    area.querySelector('button').onclick = async () => { await warm(box, key); focus(); }; };
-  ask(); focus(); };
 
 /* ---------- The share picture and the poster ---------- */
 const sharePicture = async (c, url) => {
@@ -203,7 +179,7 @@ const show = async (el, { id, enter }) => {
   };
   const kept = STEM.state.compTab && STEM.state.compTab.id === id ? STEM.state.compTab.tab : null;
   let tab = kept || (ph === 'past' && !(c.winners || []).length && (b0.people || []).length ? 'board' : 'overview');
-  const key = ph === 'past' ? '' : warmKey(c.subject), points = (c.rubric || []).reduce((n, k) => n + (+k.points || 0), 0) || 1;
+  const key = ph === 'past' ? '' : STEM.practice.key(c.subject), points = (c.rubric || []).reduce((n, k) => n + (+k.points || 0), 0) || 1;
   const sec = (title, html) => html ? `<section><h2>${title}</h2>${html}</section>` : '';
   const panes = {
     overview: `${c.results_at ? `<div class="cfinal">${ico('award')}<div><b>The results are out</b><p>${last ? (c.certs_at ? 'Certificates are with everyone who took part.' : 'These results are final.') : 'The best go on to the next round.'}${c.certs_at && entry ? ' <a href="#certificates">My certificates</a>' : ''}</p></div></div>` : ''}
@@ -233,7 +209,7 @@ const show = async (el, { id, enter }) => {
   const pass = el.querySelector('.cpass'), fit = () => pass.classList.toggle('fits', pass.offsetHeight < innerHeight - 100);
   if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(pass); addEventListener('resize', fit); STEM.onLeave.push(() => { ro.disconnect(); removeEventListener('resize', fit); }); }
   wireBoards(el); tick(el, () => STEM.route({ keepScroll: true }));
-  const wb = el.querySelector('.cpwarm'); if (wb) { wb.seen = new Set(); wb.querySelector('button').onclick = () => warm(wb, key); }
+  const wb = el.querySelector('.cpwarm'); if (wb) wb.querySelector('button').onclick = () => STEM.practice(wb, key);
   if (!c.old) STEM.fundKit().then(k => k.box(el.querySelector('.cfslot'), { ...c, id, organizer })).catch(() => {});
   // live board: ask the database again while the page is open
   if (ph !== 'past' && !c.old) { const h = setInterval(async () => { const box = el.querySelector('.aboards'); if (!box || document.hidden || !STEM.lowData.due('boards')) return; const b = await safe(() => s.competitionBoards(id), null); if (!b || !box.isConnected) return;

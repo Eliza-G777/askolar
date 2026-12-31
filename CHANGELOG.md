@@ -1,6 +1,17 @@
 # Changelog
 
+## Learn, Tutors and Compete you can try at once (December 2026)
+
+**Learn, Tutors and Compete answer to a press (no database change).**
+- Learn shows courses anyone may open: eleven short courses made of our own labs, and courses by tutors. Choose a subject or a grade, and look inside a course before starting. Students find them under their school's courses, with what they have finished. A school's own courses stay private to the school.
+- Tutors: press a subject, a grade and online or in person, and see at once who matches; the list below follows. Tutors can see what their own price and hours come to. While no tutor is listed, the page says so and invites people to teach.
+- Compete: a practice question from the labs is there at once, marked with the reason, and the competition that closes first is next to it. The questions are shared with each competition's own page (practice.js).
+- Compete's buttons and chosen tabs are a clear blue instead of near-black. The red line on the Learn page is gone.
+- A competition that people may enter alone or in a team says so: "On your own or in a team of up to 3".
+- The words Google reads on /learn/ list the same courses.
+
 ## A new competition page (December 2026)
+
 
 **Each competition's page is new.** The countdown and the one thing to do next (join, make a team, start, see your score) are now together on an entry pass: beside the title on a computer, right under it on a phone. It stays in view while you read when it fits the screen.
 - **Four tabs** instead of one long page: Overview, Prizes, Rules and Leaderboard. The arrow keys move between them.

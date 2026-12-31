@@ -52,6 +52,7 @@ STEM.pages.push({
     wrap.querySelector('.cq').oninput = e => { st.q = e.target.value; draw(); };
     const g = wrap.querySelector('.cgr'); if (g) g.onchange = () => { st.grade = g.value; draw(); };
     draw();
+    if (!staff && STEM.front) { wrap.insertAdjacentHTML('beforeend', '<section class="frmore"></section>'); STEM.front('more', wrap.querySelector('.frmore'), courses); }
   }
 });
 

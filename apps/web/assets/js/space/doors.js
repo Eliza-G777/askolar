@@ -44,6 +44,11 @@ STEM.doorShare = async id => { const d = STEM.DOORS[id], url = STEM.doorUrl(id);
   try { await navigator.clipboard.writeText(url); ui.toast('Link copied. Paste it in a message.'); } catch (e) { prompt('Copy this link', url); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) { e.preventDefault(); STEM.doorShare(b.dataset.share); } });
 
+// the parts of the Learn, Tutors and Compete pages that answer to a press (fronts.js): fetched when one of those pages opens. Without them the page still reads well.
+STEM.front = async (part, el, ...a) => { if (!el) return;
+  try { await Promise.all([STEM.loadScript('assets/js/space/fronts.js'), STEM.i18n.lang !== 'en' && STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {})]); await STEM.fronts[part](el, ...a); if (STEM.i18n.lang !== 'en') STEM.i18n.refresh(); }
+  catch (e) { console.warn('front', part, e); el.querySelectorAll('.frpick,.frmatch,.frcsec').forEach(x => { x.hidden = true; }); if (el.matches('.frquiz,.frmore')) el.hidden = true; } };
+
 // the one main button, with the small links under it
 STEM.doorCtas = id => { const d = STEM.DOORS[id]; if (!d) return '';
   const main = d.go === 'labs' ? `<button type="button" class="btn y" data-find="labs">${E(d.main)} ${ico('arrow')}</button>` : d.go === 'find' ? `<button type="button" class="btn y" data-find>${E(d.main)} ${ico('arrow')}</button>` : `<a class="btn y" href="${d.go}"${d.signup ? ` data-from="${id}"` : ''}>${E(d.main)} ${ico('arrow')}</a>`;
@@ -143,13 +148,11 @@ const wrap = (name, build) => { const pg = STEM.pages.find(x => x.name === name)
     const holder = document.createElement('div'); await base.call(this, holder, p);      // the live list, built by the page itself
     await build(el, holder, pr);
   }; pg._door = true; };
-const when = c => { const d = Math.ceil((new Date(c.ends_at) - Date.now()) / 864e5); return d > 0 ? `Ends in ${d} day${d === 1 ? '' : 's'}` : 'Open'; };
 const row = (t, s, i) => `<div class="lprow"><span class="lpi">${ico(i)}</span><span><b>${E(t)}</b><small>${E(s)}</small></span></div>`;
 
 wrap('competitions', async (el, holder, p) => {
   const all = (await safe(() => store().listCompetitions(), [])).filter(c => c.status !== 'draft' && !c.previous_id), open = all.filter(c => new Date(c.starts_at) <= Date.now() && new Date(c.ends_at) > Date.now());
-  const shown = (open.length ? open : all).slice(0, 3);
-  const visual = L.frame(shown.length ? `<div class="lplist">${shown.map(c => row(c.title, `${c.subject || 'Any subject'} · ${when(c)}`, c.kind === 'project' ? 'cube' : 'edit')).join('')}</div>` : '<div class="dempty"><p>The next competition will show here.</p></div>', 'Open now');
+  const visual = '<div class="frquiz" style="min-height:420px"></div>';
     el.innerHTML = L.hero({ p, title: 'Compete. Learn. Represent your school.', lead: 'Quizzes and hackathons in every subject, from maths and coding to history and art. Anyone with a free account can join, alone, in a team or for their school.', ctas: '', visual }) +
     `<div class="lband"><div class="lwrap">${L.stats([[open.length, 'open now'], [all.reduce((n, c) => n + (c.entrants || 0), 0), 'entries'], [new Set(all.map(c => c.subject).filter(Boolean)).size, 'subjects'], [new Set(all.map(c => c.school_id).filter(Boolean)).size, 'schools hosting']].filter(x => x[0]))}</div></div>` +
     L.sec('Find a competition', 'Open now, coming soon, and finished. Pick a subject to narrow it down.', '<div class="doorlist"></div>') +
@@ -158,6 +161,7 @@ wrap('competitions', async (el, holder, p) => {
     L.cta(p, 'Your first competition is waiting.') + L.others('challenges');
   const box = el.querySelector('.doorlist'); box.appendChild(holder); const ch = holder.querySelector('.chero'); if (ch) ch.remove(); holder.querySelectorAll('.chow, .chost').forEach(x => { x.hidden = true; });
   const heroCta = el.querySelector('.lctas'); if (heroCta) heroCta.innerHTML = STEM.doorCtas('challenges') + STEM.doorCan('challenges');
+  STEM.front('compete', el.querySelector('.frquiz'), open);
 });
 
 wrap('schools', async (el, holder, p) => {

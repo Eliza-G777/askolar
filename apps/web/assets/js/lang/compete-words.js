@@ -95,6 +95,7 @@ const P = [
   [/^(\d+) competing$/, "$1 ይወዳደራሉ", "$1 ni dorgomu", "$1 wanashindana"],
   [/^You get (\d+) tries\. Your best one counts\.$/, "$1 ሙከራዎች አሉዎት። ምርጡ ይቆጠራል።", "Yaalii $1 qabda. Isa caalutu lakkaa'ama.", "Una majaribio $1. Bora zaidi ndiyo huhesabiwa."],
   [/^In teams of (\d+) to (\d+), with a teacher as coach(, for yourself, your club or your school)?$/, "ከ$1 እስከ $2 ሰዎች ባለው ቡድን፣ ከአሠልጣኝ መምህር ጋር", "Garee nama $1 hanga $2, barsiisaa leenjisaa waliin", "Katika timu za watu $1 hadi $2, na mwalimu kama kocha"],
+  [/^On your own or in a team of up to (\d+)(, for yourself, your club or your school)?$/, "ብቻዎን ወይም እስከ $1 ሰዎች ባለው ቡድን", "Kophaa kee yookaan garee hanga nama $1 qabuun", "Peke yako au katika timu ya hadi watu $1"],
   [/^In teams of (\d+), with a teacher as coach(, for yourself, your club or your school)?$/, "በ$1 ሰዎች ቡድን፣ ከአሠልጣኝ መምህር ጋር", "Garee nama $1, barsiisaa leenjisaa waliin", "Katika timu za watu $1, na mwalimu kama kocha"],
   [/^Ends (?!in )(.+)$/, "የሚያበቃው $1", "Kan xumuramu $1", "Inaisha $1"],
   [/^Starts (?!in )(.+)$/, "የሚጀምረው $1", "Kan jalqabu $1", "Inaanza $1"],

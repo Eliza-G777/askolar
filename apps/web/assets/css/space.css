@@ -214,9 +214,6 @@ html:not([lang=am]) [lang=am]{font-family:"Nyala","Ebrima",sans-serif}
 .lhero[data-p=challenges]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 190V128h56v62M72 190V96h56v94M130 190v-44h56v44M8 190h184'/%3E%3Cpath d='M84 30h32v18a16 16 0 0 1-32 0zM84 36H72a12 12 0 0 0 13 14M116 36h12a12 12 0 0 1-13 14M100 64v14M88 80h24' stroke='%23c9992f'/%3E%3C/svg%3E")}
 .lhero[data-p=school]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 190v-86l64-40 64 40v86M8 190h184M68 190v-42h32v42M40 120h16M112 120h16M40 148h16M112 148h16'/%3E%3Cpath d='M168 190V24'/%3E%3Cpath d='M170 28h26v10h-26z' fill='%234a9068' stroke='none'/%3E%3Cpath d='M170 38h26v10h-26z' fill='%23e4c566' stroke='none'/%3E%3Cpath d='M170 48h26v10h-26z' fill='%23c4655c' stroke='none'/%3E%3C/svg%3E")}
 .lhero[data-p=explore]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2335558a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='44' cy='150' r='22'/%3E%3Ccircle cx='150' cy='58' r='26'/%3E%3Ccircle cx='160' cy='164' r='14'/%3E%3Ccircle cx='58' cy='44' r='14'/%3E%3Cpath d='M62 134L130 76M70 50l52 6M154 86l6 62M66 152l78 10' stroke-dasharray='2 14'/%3E%3C/svg%3E")}
-/* Learn: the pages of an exercise book */
-:root .lhero[data-p=academy]:not(.home){--m:calc(max(5vw,16px) - 12px);background-image:linear-gradient(90deg,transparent 0 var(--m),rgba(196,101,92,.55) var(--m) calc(var(--m) + 3px),transparent 0),linear-gradient(90deg,var(--bg) 45%,transparent 85%),repeating-linear-gradient(180deg,transparent 0 33px,rgba(53,85,138,.13) 33px 34px)}
-.lhero[data-p=academy]::after{display:none}
 /* Tutors: the first letters a tutor chalks up */
 /* The Ge’ez letters used as ornament take the device’s own font: naming ours made every English visitor download it (190 KB) */
 .lhero[data-p=tutors]:not(.home)::after{content:"ሀ ለ ሐ\A መ ሠ ረ";white-space:pre;width:auto;height:auto;right:2%;bottom:14px;text-align:end;font:600 clamp(64px,9vw,120px)/1.15 "Nyala","Ebrima",sans-serif;color:var(--brand);opacity:.13}
@@ -241,7 +238,7 @@ fieldset.choice{flex-wrap:wrap}form fieldset.choice>.opt{flex:1 1 210px;display:
 .exlabel{margin-inline-start:auto;font-size:11.5px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:99px;padding:1px 8px;background:var(--panel)}
 .lfbody{padding:16px}
 .lframe.live .lfbody{padding:12px;max-height:520px;overflow:auto}
-.lframe.live .simbody .fig{min-height:260px}.lhero[data-p=studio] .lfloat.b{top:-46px}.lhero[data-p=studio] .lfloat.a{bottom:-58px}.lhero[data-p=academy] .lfloat.a{bottom:-48px}@media(max-width:900px){.lhero[data-p=studio] .lfloat{display:none}}.labpicture{position:relative;display:grid;justify-items:center;margin:-12px;padding:14px 14px 0;color:var(--ink);text-decoration:none;background:linear-gradient(light-dark(#eaf1fa,#1a2436),light-dark(#cfdcec,#101827))}.labpicture>img{width:auto}.labpicture>:is(img,svg){height:calc(min(400px,60vh) - 88px);margin-bottom:88px}.labpicture>svg{width:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.labpicture span{position:absolute;inset-inline:14px;bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel);box-shadow:var(--sh2)}.labpicture small{display:block;color:var(--mut)}.labpicture i{flex:none;font-style:normal}
+.lframe.live .simbody .fig{min-height:260px}.lhero[data-p=studio] .lfloat.b{top:-46px}.lhero[data-p=studio] .lfloat.a{bottom:-58px}@media(max-width:900px){.lhero[data-p=studio] .lfloat{display:none}}.labpicture{position:relative;display:grid;justify-items:center;margin:-12px;padding:14px 14px 0;color:var(--ink);text-decoration:none;background:linear-gradient(light-dark(#eaf1fa,#1a2436),light-dark(#cfdcec,#101827))}.labpicture>img{width:auto}.labpicture>:is(img,svg){height:calc(min(400px,60vh) - 88px);margin-bottom:88px}.labpicture>svg{width:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.labpicture span{position:absolute;inset-inline:14px;bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel);box-shadow:var(--sh2)}.labpicture small{display:block;color:var(--mut)}.labpicture i{flex:none;font-style:normal}
 /* the place of a lab that has not started yet */
 article.sim .simbody:empty{min-height:480px;border-radius:12px;background:var(--panel)}
 .dtabs{display:flex;gap:4px;margin-inline-start:10px;overflow-x:auto}
@@ -1087,16 +1084,17 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 .ctabs button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
 .ctabs button small{background:var(--soft);border-radius:999px;padding:0 7px;font-size:.75rem}
-.ctabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctabs button[aria-selected=true],.cchips button[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 13%,var(--panel));color:var(--brand-ink);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent)}
+/* Compete: the clear blue instead of the near-black one */
+.landing:has([data-p=challenges]),.chero,.clist,.frquiz,.cpband{--brand:var(--ac)}
 .ctabs.small button{padding:5px 11px;font-size:.85rem}
 .cchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .cchips button{padding:5px 11px;border-radius:999px;border:1px dashed var(--line2);background:none;color:var(--mut);cursor:pointer;font-size:.85rem}
-.cchips button[aria-pressed=true]{border-style:solid;border-color:var(--ink);color:var(--bg);background:var(--ink)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .kcard{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-content:start;padding:16px 16px 20px;border-radius:16px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none;overflow:hidden}
 .kcard:hover{border-color:var(--brand)}.kcard:hover .cctitle{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .ccleaf{display:grid;justify-items:center;align-content:center;height:58px;border-radius:12px;background:var(--soft)}.ccleaf b{font-size:1.4rem;line-height:1.1}.ccleaf small{font-size:.8rem;color:var(--mut)}
-.kcard.open .ccleaf{background:#16245a;color:#fff}.kcard.open .ccleaf small{color:#cfd8f5}
+.kcard.open .ccleaf{background:#2a4593;color:#fff}.kcard.open .ccleaf small{color:#cfd8f5}
 .ccbody{display:grid;gap:5px;align-content:start;min-width:0}.ccwhen{font-size:.86rem;font-weight:600;color:var(--mut)}.kcard.open .ccwhen{color:light-dark(#166534,#6ee7a0)}
 .cctitle{font-size:1.1rem;line-height:1.25}
 .ccsum{color:var(--mut);font-size:.92rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1171,7 +1169,7 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 .snav .wrap{overflow-x:auto;scrollbar-width:none}
 .qtime:empty{display:none}
 .sctas .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.55)}
-.ctabs button[aria-selected=true] small{background:rgba(255,255,255,.22);color:inherit}
+
 
 /* ===================== Supademy 2.0: one design system =====================
    Soft white, deep indigo, navy text; each product keeps one accent colour (--pc) and its icon. */

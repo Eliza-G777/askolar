@@ -88,13 +88,10 @@ page('studio', async (el, p) => {
 /* ---------- Academy ---------- */
 const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="--pc:${/^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#3f51a0'}">${s.logo && !STEM.lowData.skip(s.logo) ? `<img class="slogo" src="${E(s.logo)}" alt="">` : ico('academy', 'picon')}<span class="pctext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}<span>${E([s.city, s.region].filter(Boolean).join(', '))}</span></span></a>`;
 page('academy', async (el, p) => {
-  const st = (v, l, c) => `<div class="mstat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`;
-  const act = (n, t, w) => `<li><span class="avatar sm">${initials(n)}</span><span><b>${n}</b> ${t}</span><small>${w}</small></li>`;
-  el.innerHTML = L.hero({ p, title: 'Your whole school, in one calm place.', lead: 'Classes, courses, assignments, exams and notices for each school. Teachers see their classes and marking; students see their own work and grades.',
+  el.innerHTML = L.hero({ p, title: 'Choose a course, or join your class.', lead: 'Open a free course now, or bring the code from your teacher and see your lessons, assignments, exams and marks in one place.',
       ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#schools">See the schools</a>`,
-      visual: L.frame(`<div class="mdash"><p class="bkh"><b>Good morning, teacher</b><small>Grade 10 · Physics</small></p><div class="mstats">${st('42', 'Students', '#3f51a0')}${st('7', 'To mark', '#d97706')}${st('86%', 'Average', '#16a34a')}</div>
-        <ul class="mact">${act('Abebe K.', 'sent a lab report', '2 min')}${act('Meron A.', 'passed the circuits exam', '1 h')}${act('Yared T.', 'joined Grade 10 A', 'today')}</ul></div>`) +
-        `<div class="lfloat a">${ico('check')}<span><b>Marked at once</b><small>timed exams</small></span></div>` }) +
+      visual: '<div class="frpick" style="min-height:360px"></div>' }) +
+    L.sec('Courses you can open now', 'Look inside before you start. The lab courses are free and need no account.', `<div class="frcourses">${ui.loading}</div>`, 'frcsec') +
     L.sec('One space, three views', '', L.uses([['Students', 'user', ['Classes, courses and assignments', 'Timed exams marked straight away', 'Grades, feedback and a calendar']],
       ['Teachers', 'school', ['Classes with codes students join', 'A question bank and exam builder', 'Marking, reports and CSV export']],
       ['School admins', 'shield', ['Teachers, students and classes', 'Reports across the school', 'The school page and settings']]])) +
@@ -103,6 +100,7 @@ page('academy', async (el, p) => {
     L.sec('Schools on Supademy', '', `<div class="pcards lschools">${ui.loading}</div>`) +
     L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Parent–teacher messages', 'Each school at its own address'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
     L.cta(p, 'Bring your school to Supademy.') + L.others('academy');
+  STEM.front('learn', el);
   const box = el.querySelector('.lschools'), list = await safe(() => store().listSchools(), null);
   box.innerHTML = list && list.length ? list.map(schoolCard).join('') + `<a class="pcard more" href="#schools">${ico('arrow', 'picon')}<span class="pctext"><b>All schools</b><span>Search by name or town</span></span></a>` : '<p class="empty">No schools listed yet.</p>';
 });

@@ -5,7 +5,11 @@
 // Their titles and descriptions are in netlify/lib/site.mjs (the hand-written pages) and in LABS below (one for each lab).
 // A lab's words are made from the lab's own lesson (assets/js/lab-lessons.js), so the two never say different things.
 // Nothing here comes from the database. The pages of schools and competitions do: netlify/lib/live-pages.mjs.
+import { readFileSync } from 'node:fs';
 import { frame } from '../../netlify/lib/shell.mjs';
+
+// the short courses made of the labs, as the Learn page lists them (the list itself is in assets/js/space/fronts.js)
+const PATHS = new Function('return ' + /const PATHS = (\[[\s\S]*?\n\]);/.exec(readFileSync(new URL('./assets/js/space/fronts.js', import.meta.url), 'utf8').replace(/\r/g, ''))[1])();
 
 // lab id: [title, without the site's name; description]
 export const LABS = {
@@ -88,7 +92,8 @@ export const BODIES = {
     <h2>What it costs</h2><p>An account is free, and so are the labs and the competitions. Some tutors and courses ask for a fee, which you see before you agree. <a href="/how-it-works/">How Supademy works</a>.</p>
     <h2>Just looking?</h2><p>You can open every <a href="/labs/">lab</a> and the <a href="/books/">book list</a> without an account. Read <a href="/privacy/">what is kept about you</a> before you decide.</p><p>Already have an account? <a href="/app/login">Log in</a>.</p>` },
   '/learn/': { h1: 'Your lessons, homework and exams in one place', lead: 'Follow the classes of your school, or a course you chose yourself, in any subject.', open: ['Start learning', 'signup-student'],
-    html: `<h2>What you do here</h2>${facts([['Lessons and lectures', 'Read, watch and try things out. A lesson can hold a virtual lab, so you run the experiment where it is explained.'], ['Assignments', 'See what is due and when, hand your work in, and read what your teacher wrote about it.'], ['Quizzes and exams', 'Answer on your phone or a computer. Your marks stay together, for every subject.'], ['Certificates', 'A certificate carries a code, so anybody can check on the site that it is real.']])}
+    html: `<div data-first><h2>Courses you can open now</h2><p>These short courses are made of our free labs. You need no account.</p>${PATHS.filter(p => p[3]).map(([, title, goal, ids]) => `<h3>${title}</h3><p>${goal}</p><ul>${ids.filter(id => LABS[id]).map(id => `<li><a href="/labs/${id}/">${LABS[id][0]}</a></li>`).join('')}</ul>`).join('')}</div>
+    <h2>What you do here</h2>${facts([['Lessons and lectures', 'Read, watch and try things out. A lesson can hold a virtual lab, so you run the experiment where it is explained.'], ['Assignments', 'See what is due and when, hand your work in, and read what your teacher wrote about it.'], ['Quizzes and exams', 'Answer on your phone or a computer. Your marks stay together, for every subject.'], ['Certificates', 'A certificate carries a code, so anybody can check on the site that it is real.']])}
     <h2>How to start</h2>${steps([['Make a free account.', 'You need a name, a username and a password, but no email address.'], ['Join your class.', 'Type the code your teacher gave you. Without a class, choose a course that is open to everybody.'], ['Open today’s work.', 'Your home page shows the next lesson and what is due first.']])}
     <h2>For teachers</h2><p>Make a class or a course in any subject, add lessons, set assignments and exams, and mark them in one list. You can teach with your school or on your own. <a href="/schools/">What a school gets</a>.</p><p><a href="/app/signup-educator">Start teaching</a></p>
     <h2>For parents</h2><p>Link your child’s account to follow marks and attendance. <a href="/parents/">What parents can see</a>.</p>
