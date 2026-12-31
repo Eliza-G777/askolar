@@ -119,7 +119,7 @@ STEM.labsMenu = {
     menu.querySelectorAll('.lmgrades button').forEach(b => b.onclick = e => { e.stopPropagation(); st.g = +b.dataset.g || 0; menu.querySelectorAll('.lmgrades button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
     const q = menu.querySelector('.lmq2');
     q.oninput = () => { st.q = q.value; draw(); };
-    q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const a = body.querySelector('.lmres a[href^="#"]:not(.ddall)'); if (a) { location.hash = a.getAttribute('href'); if (STEM.closeDD) STEM.closeDD(); } } };
+    q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const a = body.querySelector('.lmres a[href^="#"]:not(.ddall)'); if (a) { STEM.at.hash = a.getAttribute('href'); if (STEM.closeDD) STEM.closeDD(); } } };
     q.onclick = e => e.stopPropagation();
     draw();
     if (u && kind(u) === 'learner') { await loadProgress(u); if (menu.isConnected) draw(); }

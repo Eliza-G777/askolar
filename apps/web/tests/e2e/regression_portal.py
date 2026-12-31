@@ -36,7 +36,7 @@ async def main():
         # ---------- Visitors: every school, every club, every lab ----------
         await go('schools')
         n = await pg.locator('.schcard').count()
-        check(n >= 1 and 'Schools on Supademy' in await text(), 'visitors see the list of schools')
+        check(n >= 1 and 'Find your school' in await text(), 'visitors see the list of schools')
         await pg.fill('.sq', 'zzzz'); await pg.wait_for_timeout(100)
         check(await pg.locator('.schcard:not([hidden])').count() == 0 and not await pg.locator('.snone').is_hidden(), 'searching for a school that is not there says so')
         await pg.fill('.sq', ''); await pg.locator('.schcard').first.click(); await pg.wait_for_timeout(1200)

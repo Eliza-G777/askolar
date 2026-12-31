@@ -110,7 +110,7 @@ const pdf = (bk, changed, stay) => {
     if (!url && !file) { msg.textContent = 'Paste the link or choose a PDF file first.'; return; } if (url && file) { msg.textContent = 'Give either a link or a PDF file, not both'; return; }
     if (!f.elements.rights.checked) { msg.textContent = 'Confirm that Supademy may show this PDF'; return; }
     go.disabled = true; msg.textContent = file ? 'Checking the PDF…' : 'Testing the link…';
-    try { await (file ? checkFile(file) : checkLink(url)); msg.textContent = file ? 'Uploading…' : 'Saving…'; await store().setBookPdf(bk.id, { url, file }, true); m.close(); if (stay) { ui.toast('Saved'); await changed(); } else location.hash = 'read/' + bk.id; }
+    try { await (file ? checkFile(file) : checkLink(url)); msg.textContent = file ? 'Uploading…' : 'Saving…'; await store().setBookPdf(bk.id, { url, file }, true); m.close(); if (stay) { ui.toast('Saved'); await changed(); } else STEM.at.hash = 'read/' + bk.id; }
     catch (er) { msg.textContent = ui.err(er); } go.disabled = false;
   };
   if (off) off.onclick = async () => { off.disabled = true; try { await store().setBookPdf(bk.id, {}, false); m.close(); ui.toast('PDF taken away'); await changed(); } catch (er) { msg.textContent = ui.err(er); off.disabled = false; } };

@@ -174,7 +174,7 @@ const requestDialog = async t => {
     try { const id = await store().requestTutor({ tutor_id: t.user_id, subject: f.subject.value, mode, area: f.area.value, learner_name: f.learner_name.value, learner_grade: f.learner_grade.value, times: f.times.value, message: f.message.value, agree: f.agree.checked });
       // a child's request goes to a linked parent first: say so, rather than "sent to the tutor"
       const sent = (await safe(() => store().myTutorRequests(), [])).find(x => x.id === id);
-      m.close(); ui.toast(sent && sent.status === 'waiting_parent' ? 'Sent to your parent. The tutor sees it after they say yes.' : 'Request sent. You will get a notification when the tutor answers.'); location.hash = 'my/tutors/mine'; }
+      m.close(); ui.toast(sent && sent.status === 'waiting_parent' ? 'Sent to your parent. The tutor sees it after they say yes.' : 'Request sent. You will get a notification when the tutor answers.'); STEM.at.hash = 'my/tutors/mine'; }
     catch (er) { msg.textContent = ui.err(er); } };
 };
 
@@ -288,7 +288,7 @@ add('profile', async el => {
   const ag = f.querySelector('.agreeb'); if (ag) ag.onclick = async () => { if (!await save(true)) return; try { await store().acceptTutorAgreement(); ui.toast('Thank you. You accepted the tutor agreement.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
   const sb = f.querySelector('.subm'); if (sb) sb.onclick = async () => { if (!await save(true)) return; try { await store().submitTutorProfile(); ui.toast('Sent. The Supademy team will contact you.'); STEM.route({ keepScroll: true }); } catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
   const wd = f.querySelector('.wd'); if (wd) wd.onclick = async () => { try { await store().withdrawTutorProfile(); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
-  if (location.hash.endsWith('#agree')) setTimeout(() => { const a = el.querySelector('#agree'); if (a) a.scrollIntoView({ block: 'center' }); }, 50);
+  if (STEM.at.hash.endsWith('#agree')) setTimeout(() => { const a = el.querySelector('#agree'); if (a) a.scrollIntoView({ block: 'center' }); }, 50);
 });
 
 // Tutors: incoming requests

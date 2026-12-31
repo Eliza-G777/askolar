@@ -53,7 +53,7 @@ const box = async (slot, comp) => {
   const m = await safe(() => store().competitionMoney(comp.id), null); if (!m || !slot.isConnected || (!m.open && !+m.received)) return;
   slot.innerHTML = `<section class="card cfund"><h2 class="ah">${ico('wallet')} ${m.open ? 'Help make it happen' : 'Paid for by its sponsors'}</h2>${bar(m)}${m.note ? `<p>${E(m.note)}</p>` : ''}${usedList(m)}${shareLine(m)}
     ${m.open && !comp.organizer ? `<div class="row">${giveBtn({ id: m.id })}<a class="btn ghost" href="#sponsor">How it works</a></div>` : ''}${comp.organizer ? `<p><a class="btn ghost sm" href="#my/challenges/organize/${E(m.id)}/money">Money and sponsors</a></p>` : ''}</section>`;
-  wireGive(slot, [{ id: m.id, title: comp.title }], () => { location.hash = 'my/challenges/sponsor'; });
+  wireGive(slot, [{ id: m.id, title: comp.title }], () => { STEM.at.hash = 'my/challenges/sponsor'; });
 };
 
 /* ---------- The sponsor's page ---------- */
@@ -72,7 +72,7 @@ const page = async (el, pub) => {
   const M = el.querySelector('.fmine'), A = el.querySelector('.fall'); if (!A) return;
   if (M) M.innerHTML = mine && mine.length ? D.panel('My offers', mine.map(mineCard).join('')) : '';
   A.innerHTML = (pub ? '' : mine && mine.length ? '' : HOW) + `<h3>Competitions that look for sponsors</h3>` + (list.length ? `<div class="spgrid">${list.map(fundCard).join('')}</div>` : D.empty('No competition is looking for sponsors right now.', '<a class="btn ghost" href="#competitions">See all competitions</a>'));
-  wireGive(A, list, () => { if (pub) location.hash = 'my/challenges/sponsor'; else again(); });
+  wireGive(A, list, () => { if (pub) STEM.at.hash = 'my/challenges/sponsor'; else again(); });
   if (M) M.querySelectorAll('.foffer').forEach(x => { const id = x.dataset.f, f = x.querySelector('.fsent'), b = x.querySelector('.fback');
     if (f) f.onsubmit = async e => { e.preventDefault(); try { await store().sentCompetitionFund(id, f.way.value, f.ref.value); ui.toast('The organizers have been told.'); again(); } catch (er) { x.querySelector('.formmsg').textContent = ui.err(er); } };
     if (b) b.onclick = async () => { if (!await ui.confirm('Take this offer back?', 'Take it back', true)) return; try { await store().withdrawCompetitionFund(id); again(); } catch (er) { ui.toast(ui.err(er), 'bad'); } }; });

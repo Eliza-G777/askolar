@@ -53,6 +53,7 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="supademy.com"/>
                 <data android:host="supademy.netlify.app"/>
+                <data android:pathPrefix="/app/"/>
                 <data android:pathPrefix="/c/"/>
                 <data android:pathPrefix="/t/"/>
                 <data android:pathPrefix="/k/"/>

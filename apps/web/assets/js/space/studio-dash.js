@@ -173,12 +173,12 @@ const TEMPLATES = STEM.PROJECT_TEMPLATES = [
 const brief = t => `Goal: ${t.goal}\n\nSteps:\n${t.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\nDone when: ${t.done}`;
 STEM.startTemplate = async id => {
   const t = TEMPLATES.find(x => x.id === id); if (!t) return;
-  if (!STEM.state.user) { location.hash = 'login'; return; }
+  if (!STEM.state.user) { STEM.at.hash = 'login'; return; }
   const k = KIND[t.kind], as = t.kind === 'investigation' ? { kind: 'lab', lab_id: k[1] } : { kind: t.kind };   // the database keeps it as a lab's project
   try {
     const row = await store().saveProject({ ...as, title: t.title, notes: brief(t), data: t.data || null, is_public: false });
     sessionStorage.setItem('branaOpenProject', JSON.stringify({ ...as, data: t.data || null, id: row.id, title: row.title, notes: row.notes, is_public: false, mine: true }));
-    ui.toast('Project created from the template. It is saved as a draft.'); location.hash = k[1];
+    ui.toast('Project created from the template. It is saved as a draft.'); STEM.at.hash = k[1];
   } catch (e) { ui.toast(ui.err(e), 'bad'); }
 };
 add('create', async el => {

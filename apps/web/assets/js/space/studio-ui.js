@@ -103,7 +103,7 @@ STEM.appPages.tutors.studio = async el => {
 };
 
 /* ---------- The tutor's front door ---------- */
-const tutorUrl = u => location.origin + location.pathname + '#tutor/' + u;
+const tutorUrl = u => STEM.at.url('tutor/' + u);
 const front = async (box, t) => {
   if (!box || !store().tutorFront) return;
   const f = await safe(() => store().tutorFront(t.username), null), own = me() && me().id === t.user_id;

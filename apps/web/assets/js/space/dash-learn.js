@@ -70,7 +70,7 @@ add('home', 'settings', async (el, u) => {
     ${D.panel('Profile', `<p>Your profile, projects and CV, and who can see them.</p><a class="btn ghost sm" href="${me().role === 'tutor' ? '#my/tutors/profile' : '#profile'}">Open my profile</a>`)}
     ${D.panel('Sign out', `<p>Sign out on shared computers, such as in the school lab.</p><div class="row"><button class="btn ghost sm swapa">${ico('users')} Switch account</button><button class="btn ghost sm sout">${ico('out')} Sign out</button></div>`)}</div>`;
   el.querySelector('.swapa').onclick = () => STEM.switchAccount();
-  el.querySelector('.sout').onclick = async () => { await store().signOut(); location.hash = 'home'; };
+  el.querySelector('.sout').onclick = async () => { await store().signOut(); STEM.at.hash = 'home'; };
   safe(() => store().hasPassword(), false).then(y => { const row = el.querySelector('.pwrow'); if (!y || !row) return; row.hidden = false;
     row.querySelector('.chpw').onclick = async () => { await STEM.loadScript('assets/js/space/account-privacy.js'); STEM.privacy.password(); }; });
   if (STEM.notifySettings) STEM.notifySettings(el.querySelector('.dgrid2'));

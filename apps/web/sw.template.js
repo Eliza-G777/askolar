@@ -25,14 +25,14 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 // ("stale-while-revalidate"). When the site itself has changed, open pages are told so they can offer "Update now".
 async function fresh(req, cache, cached) {
   try {
-    const res = await fetch(req, { cache: 'no-cache' });
+    const res = await fetch(new URL(req.url).pathname.startsWith('/app/') ? '/' : req, { cache: 'no-cache' });
     if (res && res.ok && res.type === 'basic') {
       if (req.mode === 'navigate' && cached) {
         const [a, b] = await Promise.all([cached.clone().text(), res.clone().text()]);
         if (a !== b) {
           (await self.clients.matchAll()).forEach(c => c.postMessage('brana-updated'));
           // a new page that points at files this version has not saved would break offline: the next version brings both
-          if (/["']b\/[^"']+\.js/.test(b)) return res;
+          if (/["']\/?b\/[^"']+\.js/.test(b)) return res;
         }
       }
       await cache.put(req.mode === 'navigate' ? '/index.html' : req, res.clone());
@@ -72,7 +72,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
-    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html') {
+    // /app/<route> is the app itself (STEM.at in core.js): opened from the saved copy, like /
+    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html' && !url.pathname.startsWith('/app/')) {
       e.respondWith(fetch(req).catch(() => { const own = PAGES[url.pathname.replace(/\/?$/, '/')]; return typeof own === 'string' ? Response.redirect('/#' + own, 302) : caches.match('/index.html'); })); return;
     }
     // the PDF engine of the book reader: large, and its folder names its version, so it is saved once, when a book is first opened

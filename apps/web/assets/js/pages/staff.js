@@ -88,7 +88,7 @@ STEM.addUsersDialog = (role = 'student') => {
   };
 };
 STEM.showSlips = (created, failed = []) => {
-  const url = location.origin && location.origin !== 'null' ? location.origin + location.pathname + '#login' : 'the Supademy website';
+  const url = location.origin && location.origin !== 'null' ? STEM.at.url('login') : 'the Supademy website';
   const text = created.map(c => `${c.full_name}\tusername: ${c.username}\tpassword: ${c.password}`).join('\n');
   const m = ui.modal(`<h3>${created.length} login${created.length === 1 ? '' : 's'} created</h3>
     <p class="note">Save or print these now. Passwords are not shown again (you can reset them later).</p>
@@ -99,7 +99,7 @@ STEM.showSlips = (created, failed = []) => {
   m.el.querySelector('.pr').onclick = () => { try { window.print(); } catch (e) { ui.toast('Printing is not available here.'); } };
   m.el.querySelector('.cp').onclick = () => ui.copy(text);
   m.el.querySelector('.dl').onclick = () => ui.download('new-logins.csv', ui.csv([['Name', 'Grade', 'Username', 'Password', 'Role'], ...created.map(c => [c.full_name, c.grade, c.username, c.password, c.role])]));
-  if (location.hash === '#students' || location.hash === '#admin') setTimeout(() => STEM.route({ keepModal: true }), 50);
+  if (STEM.at.hash === '#students' || STEM.at.hash === '#admin') setTimeout(() => STEM.route({ keepModal: true }), 50);
 };
 
 /* ---------- One student's report ---------- */

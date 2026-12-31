@@ -111,6 +111,13 @@
   status = 404
   force = true
 
+# The app's own pages: supademy.com/app/<route> is what the address bar shows for #<route> (STEM.at in assets/js/core.js).
+# app.html is the app with a "noindex": these pages belong to a person, so a search engine must not list them.
+[[redirects]]
+  from = "/app/*"
+  to = "/app.html"
+  status = 200
+
 # A school's address: supademy.com/<school> opens the app, which shows that school's site (#s/<school>).
 # Not forced, so real files (sw.js, 404.html, ...) are still served. Keep this rule last.
 # Netlify ignores a trailing slash when it matches a rule. A rule "/:school/" -> "/:school" (301) therefore also matched

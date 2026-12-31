@@ -102,7 +102,7 @@ STEM.pages.push({ name: 'competition', match: r => { const m = /^competition\/([
   const j = el.querySelector('.cjoin'); if (j) j.onclick = async () => { j.disabled = true; try { const fs = el.querySelector('.forschool'); await store().joinCompetition(c.id, !!(fs && fs.checked)); ui.toast('You joined. Good luck!'); STEM.route(); } catch (e) { ui.toast(ui.err(e)); j.disabled = false; } };
   const form = (sel, go) => { const x = el.querySelector(sel); if (x) x.onsubmit = async e => { e.preventDefault(); const b = x.querySelector('.btn'); b.disabled = true; try { await go(x); STEM.route(); } catch (er) { x.querySelector('.formmsg').textContent = ui.err(er); b.disabled = false; } }; };
   form('.ctnew', async x => { const fs = x.querySelector('.forschool'); await store().createTeam(c.id, x.elements.name.value, !!(fs && fs.checked)); ui.toast('Your team is ready. Share its code.'); });
-  form('.ctjoin', async x => { const to = await store().joinTeam(x.code.value); ui.toast('You are in the team!'); if (to !== c.id) location.hash = 'competition/' + to; });
+  form('.ctjoin', async x => { const to = await store().joinTeam(x.code.value); ui.toast('You are in the team!'); if (to !== c.id) STEM.at.hash = 'competition/' + to; });
   const cp = el.querySelector('.tcopy'); if (cp) cp.onclick = () => ui.copy(team.code);
   const lv = el.querySelector('.cleave'); if (lv) lv.onclick = async () => { if (!await ui.confirm('Leave this competition?', 'Leave', true)) return; try { await store().leaveCompetition(c.id); STEM.route(); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
   const f = el.querySelector('.cproj'); if (f) f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Handing in…';
@@ -263,9 +263,9 @@ const editor = async (el, u, id, canPublic, prevId = null) => {
       if (store().arenaReady) await store().arenaReady();
       const nid = await store().saveCompetition(data, data.kind === 'quiz' && !locked ? read() : null);
       if (data.kind === 'lab') await store().saveLabKey(nid, v('lab_target'), v('lab_tol'));
-      ui.toast('Saved'); location.hash = 'my/challenges/organize/' + nid; if (nid === id) STEM.route(); }
+      ui.toast('Saved'); STEM.at.hash = 'my/challenges/organize/' + nid; if (nid === id) STEM.route(); }
     catch (er) { msg.textContent = ui.err(er); } };
-  const del = f.querySelector('.cdel'); if (del) del.onclick = async () => { if (!await ui.confirm('Delete this competition, its later rounds and every entry? Certificates already given stay valid.', 'Delete', true)) return; try { await store().deleteCompetition(id); ui.toast('Deleted'); location.hash = 'my/challenges/organize'; } catch (er) { msg.textContent = ui.err(er); } };
+  const del = f.querySelector('.cdel'); if (del) del.onclick = async () => { if (!await ui.confirm('Delete this competition, its later rounds and every entry? Certificates already given stay valid.', 'Delete', true)) return; try { await store().deleteCompetition(id); ui.toast('Deleted'); STEM.at.hash = 'my/challenges/organize'; } catch (er) { msg.textContent = ui.err(er); } };
 };
 
 const entriesPage = async (el, id) => {

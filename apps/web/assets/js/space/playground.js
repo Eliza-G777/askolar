@@ -51,7 +51,7 @@ const start = (el, u, pub) => {
         async () => { const p = [1, 2, 3].map(n => ({ place: n, title: v('p' + n), details: '' })).filter(x => x.title); if (p.length) await s.savePrizes(id, p); },
         async () => { if (vis === 'public' && v('goal')) await s.setCompetitionFunding(id, { goal: v('goal'), share: 0, open: true, note: '' }); }];
       let miss = false; for (const go of rest) { try { await go(); } catch (er) { miss = true; console.warn('playground', er); } }
-      ui.toast(miss ? 'The draft is ready. Check the colour, prizes and money in it.' : 'The draft is ready'); location.hash = 'my/challenges/organize/' + id; }
+      ui.toast(miss ? 'The draft is ready. Check the colour, prizes and money in it.' : 'The draft is ready'); STEM.at.hash = 'my/challenges/organize/' + id; }
     catch (er) { b.disabled = false; msg.textContent = /competition_from_template|schema cache|PGRST202/i.test(String(er.message)) ? 'This needs the latest database update (the Arena migration). Ask the site admin.' : ui.err(er); } };
 };
 STEM.playground = start;

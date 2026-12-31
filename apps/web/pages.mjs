@@ -1,5 +1,6 @@
 // The public pages that have an address of their own: supademy.com/labs/, /labs/ohms-law/, /tutors/ and the rest.
-// tools/build-web.mjs writes each one as a finished HTML file: all of its words are in the file, and it needs no script.
+// tools/build-web.mjs writes each one as a finished HTML file: all of its words are in the file, and it needs no script. (Its one
+// script is for a person who was using the app at this address and reloads: the app comes back instead of this page.)
 // Their titles and descriptions are in netlify/lib/site.mjs (the hand-written pages) and in LABS below (one for each lab).
 // A lab's page is made from the lab's own lesson (assets/js/lab-lessons.js), so the two never say different things.
 // Nothing here may come from the database: these pages are for everybody and hold nobody's name.
@@ -78,19 +79,19 @@ export const COUNTRIES = [
 // The hand-written pages. h1, lead, open: [button, the app's page], then the text.
 export const BODIES = {
   '/signup/': { h1: 'Sign up free', lead: 'One account for classes, courses, tutors, labs and competitions. Choose who you are, and you get the pages that fit.', open: ['Create an account', 'signup'],
-    html: `<h2>To learn</h2>${facts([['<a href="/#signup-student">I am a student</a>', 'Join your class with the code from your teacher, or learn on your own. Your results, points and certificates are kept.'], ['<a href="/#signup-parent">I am a parent</a>', 'Link your child to follow marks and attendance, and find a checked tutor. <a href="/parents/">What parents see</a>.']])}
-    <h2>To teach</h2>${facts([['<a href="/#signup-teacher">I teach at a school on Supademy</a>', 'Join with your school’s teacher code. Without a code, the school approves you first.'], ['<a href="/#signup-educator">I teach on my own</a>', 'Make your own classes, courses and exams, and invite your students.'], ['<a href="/#signup-tutor">I tutor</a>', 'Offer lessons online or at home. Your ID and one reference are checked before families can find you. <a href="/tutors/">How tutoring works</a>.']])}
-    <h2>For a whole school</h2>${facts([['<a href="/#signup-school">We are a school</a>', 'Tell us about your school, and we set up its space with you: classes, exams, attendance, report cards and notices. <a href="/schools/">More for schools</a>.']])}
+    html: `<h2>To learn</h2>${facts([['<a href="/app/signup-student">I am a student</a>', 'Join your class with the code from your teacher, or learn on your own. Your results, points and certificates are kept.'], ['<a href="/app/signup-parent">I am a parent</a>', 'Link your child to follow marks and attendance, and find a checked tutor. <a href="/parents/">What parents see</a>.']])}
+    <h2>To teach</h2>${facts([['<a href="/app/signup-teacher">I teach at a school on Supademy</a>', 'Join with your school’s teacher code. Without a code, the school approves you first.'], ['<a href="/app/signup-educator">I teach on my own</a>', 'Make your own classes, courses and exams, and invite your students.'], ['<a href="/app/signup-tutor">I tutor</a>', 'Offer lessons online or at home. Your ID and one reference are checked before families can find you. <a href="/tutors/">How tutoring works</a>.']])}
+    <h2>For a whole school</h2>${facts([['<a href="/app/signup-school">We are a school</a>', 'Tell us about your school, and we set up its space with you: classes, exams, attendance, report cards and notices. <a href="/schools/">More for schools</a>.']])}
     <h2>What you need</h2><p>A name, a username and a password. Students don’t need an email address. If a teacher or a school gave you a code, keep it ready, because it puts you straight into the right class.</p>
     <h2>What it costs</h2><p>An account is free, and so are the labs and the competitions. Some tutors and courses ask for a fee, which you see before you agree. <a href="/how-it-works/">How Supademy works</a>.</p>
-    <h2>Just looking?</h2><p>You can open every <a href="/labs/">lab</a> and the <a href="/books/">book list</a> without an account. Read <a href="/privacy/">what is kept about you</a> before you decide.</p><p>Already have an account? <a href="/#login">Log in</a>.</p>` },
+    <h2>Just looking?</h2><p>You can open every <a href="/labs/">lab</a> and the <a href="/books/">book list</a> without an account. Read <a href="/privacy/">what is kept about you</a> before you decide.</p><p>Already have an account? <a href="/app/login">Log in</a>.</p>` },
   '/tutors/': { h1: 'Find a tutor, online or at home', lead: 'Any subject you want help with: choose by subject, grade and how you want to learn. The Supademy team checks every tutor’s ID and calls a reference before families can see them.', open: ['Find a tutor', 'tutors'],
     html: `<h2>How it works</h2>${steps([['Find.', 'Look through the tutors by subject, grade, language and price, or ask all of them at once.'], ['Ask.', 'Send a request with the times that suit you. Students can ask for online lessons. Only a parent can ask for lessons in person.'],
       ['Agree.', 'When a tutor accepts, you write to each other on Supademy and agree on the details and the price.'], ['Review.', 'After the lessons, say how they went, so that other families can choose well.']])}
     <h2>How tutors are checked</h2><p>A member of the Supademy team sees the tutor’s national ID in person (in Ethiopia, the Fayda ID) and calls one reference. ID numbers are not stored. Every tutor also accepts a set of safety rules before being listed.</p>
     <h2>What keeps children safe</h2>${list(['A tutor sees nothing about a child until the child’s parent has approved the request.', 'A request names only an area, never a home address.', 'Messages stay on Supademy, where the team can read them if something is wrong.', 'Anybody can report a profile, and the team can pause a tutor at once.'])}
     <h2>What it costs</h2><p>Each tutor sets a price, and you see it before you agree. You pay the tutor directly. Some tutors also sell courses made of recorded lessons, which you can follow in your own time.</p>
-    <h2>Teach on Supademy</h2><p>If you teach well, you can be listed too. Make a tutor account, write a short profile, and the team will meet you to check your ID. You decide when you are free, which requests to take and what to charge.</p><p><a href="/#signup-tutor">Start teaching</a>, or read <a href="/parents/">what parents can see and decide</a>.</p>` },
+    <h2>Teach on Supademy</h2><p>If you teach well, you can be listed too. Make a tutor account, write a short profile, and the team will meet you to check your ID. You decide when you are free, which requests to take and what to charge.</p><p><a href="/app/signup-tutor">Start teaching</a>, or read <a href="/parents/">what parents can see and decide</a>.</p>` },
   '/compete/': { h1: 'Student competitions in every subject', lead: 'Quizzes that are marked at once and hackathons judged by people. Enter alone, in a team or for your school.', open: ['See the competitions', 'competitions'],
     html: `<h2>Two kinds of competition</h2>${facts([['Quizzes', 'You answer against the clock and see your result straight away. The answers stay on the server, so nobody can look them up in the page.'], ['Hackathons', 'You build or write something, alone or with a team, and hand it in before the deadline. Judges read the entries and score them.']])}
     <h2>How to enter</h2>${steps([['Make a free account.', 'You need one so that your result is yours.'], ['Choose a competition.', 'Each has its own page with the subject, the dates, the rules and any prizes.'], ['Take part.', 'Practise first in the <a href="/labs/">free labs</a>; many questions come from the same topics.'], ['See where you came.', 'Results go on a leaderboard, and your points count for your school too.']])}
@@ -167,7 +168,7 @@ export const makePages = ({ BRAND, SITE, PAGES, sims, lessons, help, privacy, es
   const cards = (list, h = 'h3') => `<ul class="labs">${list.map(s => `<li>${shot(s)}<a href="${s.path}">${esc(s.title)}</a><p>${esc(s.blurb.split(/(?<=[.?!])\s/).slice(0, 2).join(' '))}</p></li>`).join('')}</ul>`;
   const crumbs = trail => ({ html: `<nav class="crumb" aria-label="Where you are">${trail.map(([p, n], i) => i < trail.length - 1 ? `<a href="${p}">${esc(n)}</a> / ` : `<span aria-current="page">${esc(n)}</span>`).join('')}</nav>`,
     data: { '@type': 'BreadcrumbList', itemListElement: trail.map(([p, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + p })) } });
-  const button = ([label, route], note = '') => `<a class="go" href="/#${route}">${esc(label)}</a>${note ? `<p class="small">${note}</p>` : ''}`;
+  const button = ([label, route], note = '') => `<a class="go" href="${route === 'home' ? '/' : '/app/' + route}">${esc(label)}</a>${note ? `<p class="small">${note}</p>` : ''}`;
   const frame = (banner, rest, look = ' plain') => `<div class="hero${look}"><div class="in">${banner}</div></div>
 <div class="in rest">${rest}</div>`;
   const out = [];
@@ -217,7 +218,7 @@ export const makePages = ({ BRAND, SITE, PAGES, sims, lessons, help, privacy, es
   return out;
 };
 
-export const page = ({ tags, facts, body, path, font, head, mark, BRAND, nl }) => `<!DOCTYPE html>
+export const page = ({ tags, facts, body, path, again, font, head, mark, BRAND, nl }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -233,10 +234,11 @@ ${facts}
 <meta name="theme-color" content="#f8f9fd" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#0b1024" media="(prefers-color-scheme:dark)">
 <style>@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/${font}) format('woff2')}@font-face{font-family:Bricolage;font-weight:800;font-display:swap;src:url(/${head}) format('woff2')}
-${CSS}</style>
+${CSS}</style>${again ? `
+<script>try{if(history.state&&history.state.app)location.replace('${again}')}catch(e){}</script>` : ''}
 </head>
 <body>
-<header class="bar"><div class="in"><a class="home" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${mark}"/></svg>${BRAND}</a><nav aria-label="Pages">${SHORT.map(([p, n]) => `<a href="${p}"${p === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="me"><a class="go in2" href="/#login">Log in</a><a class="go" href="/signup/">Sign up</a></div></div></header>
+<header class="bar"><div class="in"><a class="home" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${mark}"/></svg>${BRAND}</a><nav aria-label="Pages">${SHORT.map(([p, n]) => `<a href="${p}"${p === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="me"><a class="go in2" href="/app/login">Log in</a><a class="go" href="/signup/">Sign up</a></div></div></header>
 <main>
 ${body}
 </main>

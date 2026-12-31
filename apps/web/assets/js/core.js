@@ -80,6 +80,52 @@ window.STEM = (() => {
 })();
 // The only links a notification may carry and the app may open: a page of Supademy (packages/contracts/rules.json).
 STEM.APP_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
+/* The page's address. Links, notifications and the phone app name a page as #route, everywhere. On the live site the address bar shows a real
+   address instead: / for the home page, /labs/ohms-law/ for a page a search engine can read, /<school>, and /app/<route> for all others.
+   Every #route still opens: it is a normal link, and tidy() then rewrites the address. Read and set the route with STEM.at.hash, never location.hash.
+   Off (plain #route) on a test server, inside the phone apps and in a frame. tools/build-web.mjs checks OWN against the published pages. */
+STEM.at = (() => {
+  const OWN = { __proto__: null, labs: 'labs', signup: 'signup', tutors: 'tutors', competitions: 'compete', books: 'books', schools: 'schools', about: 'about', help: 'help', privacy: 'privacy' };
+  const SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, back = { __proto__: null };
+  for (const r in OWN) back[OWN[r]] = r;
+  let on = false;
+  try {
+    const ua = navigator.userAgent, inApp = /; wv\)/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
+    on = top === window && !window.Capacitor && !inApp && ((location.protocol === 'https:' && !location.port && location.hostname !== 'localhost') || localStorage.getItem('dscCleanLinks') === '1');
+  } catch (e) {}
+  const read = () => {
+    if (location.hash || !on) return location.hash;
+    const p = location.pathname, m = /^\/(labs\/)?([a-z0-9-]+)\/?$/.exec(p);
+    if (p.startsWith('/app/')) return p.length > 5 ? '#' + p.slice(5).replace(/%23/g, '#').replace(/%3F/gi, '?') : '';
+    return !m || m[2] === 'app' ? '' : '#' + (m[1] ? m[2] : back[m[2]] || 's/' + m[2]);
+  };
+  const path = r => {
+    if (!on) return '/#' + r;
+    if (!r || r === 'home') return '/';
+    if (OWN[r]) return `/${OWN[r]}/`;
+    if (STEM.SIMS.some(s => s.id === r)) return `/labs/${r}/`;
+    return r.startsWith('s/') && SLUG.test(r.slice(2)) ? r.slice(1) : '/app/' + r.replace(/#/g, '%23').replace(/\?/g, '%3F');
+  };
+  const base = () => on ? location.origin + '/' : location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+  let now = read();
+  const at = {
+    was: '', path, base, url: r => on ? location.origin + path(r) : base() + '#' + r,
+    get hash() { return read(); },
+    set hash(v) { v = '#' + String(v).replace(/^#/, ''); if (v !== read()) location.hash = v; },
+    // Left alone: a sign-in on its way back (#access_token=…, ?code=…), and a route an address cannot hold (a//b, ../).
+    tidy() {
+      const r = read().slice(1);
+      if (on && !/^[\w.]+=|&/.test(r) && !/[?&](code|error|state)=/.test(location.search) && !(r && /(^|\/)(\.|%2e){0,2}(\/|$)/i.test(r))) {
+        const to = path(r); if (location.hash || location.pathname !== to) history.replaceState({ app: 1 }, '', to + location.search);
+      }
+      const n = read(); if (n !== now) { at.was = now; now = n; }
+    }
+  };
+  addEventListener('hashchange', () => at.tidy(), true);
+  // Back and forward between two real addresses: the browser says popstate only
+  addEventListener('popstate', () => { if (on && !location.hash && read() !== now) dispatchEvent(new Event('hashchange')); });
+  return at;
+})();
 // work not handed in yet, kept on this device for the signed-in person only: STEM.kept('exam:12').get() / .set(x) / .clear()
 STEM.kept = name => {
   const key = `askolarKept:${(STEM.state.user || {}).id || 'guest'}:${name}`;

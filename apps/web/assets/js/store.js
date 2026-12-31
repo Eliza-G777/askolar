@@ -658,7 +658,7 @@ function liveStore() {
       const prov = await this.authProviders();
       if (!prov.google) throw new Error('Sign in with Google is not switched on for this site yet. Log in with your username and password, or ask the admin (SETUP.md, “Sign in with Google”).');
       try { sessionStorage.setItem('dscNext', 'welcome'); } catch (e) {}
-      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: STEM.at.base(), queryParams: { prompt: 'select_account' } } });
       if (error) throw new Error(/not enabled|provider/i.test(error.message) ? 'Sign in with Google is not switched on for this site yet.' : error.message);
     },
     async myCV() { const rows = await q(sb.from('cv_profiles').select('*').eq('user_id', me.id)); return rows[0] || null; },

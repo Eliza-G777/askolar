@@ -157,7 +157,7 @@ STEM.renderTabbar = () => {
     bar.innerHTML = items.map(x => `<a href="${E(x.href)}" data-key="${E(x.key)}"${x.product ? ` data-product="${E(x.product)}"` : ''}>${STEM.ico(x.icon || 'dot')}<span data-noi18n>${E(STEM.tabText(x.short))}</span></a>`).join('');
     paintBadges();
     // tapping the tab of the product you are already in opens that product's full menu
-    bar.querySelectorAll('a[data-product]').forEach(a => a.onclick = e => { const now = STEM.state.user, cur = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
+    bar.querySelectorAll('a[data-product]').forEach(a => a.onclick = e => { const now = STEM.state.user, cur = decodeURIComponent((STEM.at.hash || '#home').slice(1)) || 'home';
       if (currentProduct(now, cur) !== a.dataset.product || a.getAttribute('aria-current') !== 'page') return;
       const sb = document.querySelector('.sidebtn'); if (now && sb) { e.preventDefault(); e.stopPropagation(); sb.click(); } });
   }
@@ -166,7 +166,7 @@ STEM.renderTabbar = () => {
 // where each kind of person lands: that page lights the Home tab
 const HOME_OF = u => u.role === 'tutor' ? 'my/tutors' : u.role === 'admin' ? 'my/admin' : (u.role === 'teacher' || u.role === 'educator') && STEM.state.mySchool && STEM.state.mySchool.admin ? 'my/school' : u.role === 'parent' ? 'my/family' : '';
 STEM.markTabbar = () => {
-  const u = STEM.state.user, r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
+  const u = STEM.state.user, r = decodeURIComponent((STEM.at.hash || '#home').slice(1)) || 'home';
   const links = [...document.querySelectorAll('#tabbar a')], prod = currentProduct(u, r);
   // a person's own home lights Home first (for a parent, Home and Family are the same overview; Family lights on a child's page)
   const hit = (r === 'dashboard' || r === 'home' || (u && r === HOME_OF(u)) ? links.find(a => a.dataset.key === 'home') : null)

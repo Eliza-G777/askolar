@@ -94,7 +94,7 @@ STEM.pages.push({
       </div></div>
       <div class="band lhbody" style="--c:${E(col)}"><div class="wrap">${panes[tab]}</div></div>`;
     const del = el.querySelector('.del');
-    if (del) del.onclick = async () => { if (!await ui.confirm('Delete this course with all its lectures, assignments, questions and student work?', 'Delete', true)) return; try { await store().deleteCourse(id); ui.toast('Course deleted'); location.hash = tutors.slice(1); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+    if (del) del.onclick = async () => { if (!await ui.confirm('Delete this course with all its lectures, assignments, questions and student work?', 'Delete', true)) return; try { await store().deleteCourse(id); ui.toast('Course deleted'); STEM.at.hash = tutors.slice(1); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
     const post = el.querySelector('.lhpost');
     if (post) post.onsubmit = async e => { e.preventDefault(); try { await store().postAnnouncement(id, { title: post.title.value, body: post.body.value, pinned: post.pinned.checked }); ui.toast('Posted. Students have been told.'); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
     el.querySelectorAll('.delnews').forEach(b => b.onclick = async () => { if (!await ui.confirm('Delete this announcement?', 'Delete', true)) return; try { await store().deleteAnnouncement(b.dataset.id); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
@@ -315,7 +315,7 @@ STEM.pages.push({
       const bad = ls.find(l => l.video_url && !/^https:\/\//i.test(l.video_url)); if (bad) { ui.toast(`The recording link in "${bad.title}" must start with https://`, 'bad'); return; }
       const early = ls.find(l => l.release_mode === 'given' && !l.scheduled_at); if (early) { ui.toast(`"${early.title}" opens when it is given: choose when it is given`, 'bad'); return; }
       const secIds = secs.length ? [...el.querySelectorAll('[name=sec]:checked')].map(x => x.value) : null;
-      try { const nid = await store().saveCourseFull(data, units, ls, as, secIds); work.saved(); ui.toast(data.published ? 'Course saved and published' : 'Course saved as draft'); location.hash = 'course-' + nid; }
+      try { const nid = await store().saveCourseFull(data, units, ls, as, secIds); work.saved(); ui.toast(data.published ? 'Course saved and published' : 'Course saved as draft'); STEM.at.hash = 'course-' + nid; }
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     };
   }

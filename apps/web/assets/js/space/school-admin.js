@@ -235,7 +235,7 @@ add('school', 'overview', async (el, u, rest) => {
 /* =================================================================== Academy: Gradebook (teachers) */
 let gbPick = { cls: '', term: '' };
 // what the school office pages share with these (school-office.js)
-STEM.schoolKit = { dialog, printSheet, needSchool, pickTerm, termOpts, form, openGradebook: (cls, term) => { gbPick = { cls, term }; location.hash = '#my/academy/gradebook'; } };
+STEM.schoolKit = { dialog, printSheet, needSchool, pickTerm, termOpts, form, openGradebook: (cls, term) => { gbPick = { cls, term }; STEM.at.hash = '#my/academy/gradebook'; } };
 add('academy', 'gradebook', async el => {
   const head = (acts = '') => D.head('Gradebook', 'Tests, quizzes and other marks for each class. Students see their marks; the weighted result goes on the report card.', acts);
   el.innerHTML = head() + ui.loading;
@@ -411,7 +411,7 @@ add('family', 'link', async el => {
     ${D.panel('Where do I get a code?', '<ul class="checks"><li>Your child makes one in <b>My Supademy → My family</b>.</li><li>Or the school gives you a printed slip.</li><li>Each code works once, for 14 days.</li></ul>')}</div>`;
   const f = el.querySelector('.lnk');
   f.onsubmit = e => { e.preventDefault(); busy(f.querySelector('button'), async () => { const m = f.querySelector('.formmsg'); m.textContent = 'Checking…';
-    try { const r = await store().useFamilyCode(f.code.value); ui.toast(`Linked to ${r.full_name}`); location.hash = 'my/family/child/' + r.student_id; } catch (er) { m.textContent = ui.err(er); } }); };
+    try { const r = await store().useFamilyCode(f.code.value); ui.toast(`Linked to ${r.full_name}`); STEM.at.hash = 'my/family/child/' + r.student_id; } catch (er) { m.textContent = ui.err(er); } }); };
 });
 const childPage = async (el, id) => {
   el.innerHTML = D.head('My child') + ui.loading;
@@ -428,7 +428,7 @@ const childPage = async (el, id) => {
   if (STEM.schoolWeek) { const w = document.createElement('div'); el.querySelector('.dgrid').before(w); STEM.schoolWeek.child(w, id); }
   el.querySelectorAll('.vw').forEach(b => b.onclick = () => showCard(id, b.dataset.t));
   el.querySelector('.unl').onclick = async () => { if (!await ui.confirm(`Remove the link to ${o.student.full_name}? You need a new family code to link again.`, 'Remove', true)) return;
-    try { await store().unlinkFamily(me().id, id); ui.toast('Removed'); location.hash = 'my/family'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+    try { await store().unlinkFamily(me().id, id); ui.toast('Removed'); STEM.at.hash = 'my/family'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };
 };
 add('family', 'child', async (el, u, rest) => { if (rest && rest[0]) return childPage(el, rest[0]); location.replace('#my/family'); });
 })();

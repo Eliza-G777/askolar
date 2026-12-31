@@ -230,7 +230,7 @@ STEM.schoolPages['school/timetable'] = async (el, u, rest = []) => {
   el.innerHTML = head(`<button class="btn ghost sm pr">Print</button>${sc.admin ? '<button class="btn ghost sm tm">Days and times</button>' : ''}${edit ? '<button class="btn y sm fl">Fill the week</button>' : ''}`) +
     `<div class="filters"><label class="fpick"><span>Week of</span> <select class="ps"><optgroup label="Sections">${d.sections.map(s => opt(s, s === sec)).join('')}</optgroup>${teach.length ? `<optgroup label="Teachers">${teach.map(t => opt(t, t === T)).join('')}</optgroup>` : ''}</select></label></div>` +
     D.panel(E((T || sec).name), lessons.length || edit ? grid(d, lessons, edit) : D.empty('No lessons yet.'), `<span class="muted">${lessons.length} lessons a week</span>`);
-  wireDays(el); el.querySelector('.ps').onchange = e => { location.hash = '#my/school/timetable/' + e.target.value; }; el.querySelector('.pr').onclick = () => print(d, lessons, (T || sec).name);
+  wireDays(el); el.querySelector('.ps').onchange = e => { STEM.at.hash = '#my/school/timetable/' + e.target.value; }; el.querySelector('.pr').onclick = () => print(d, lessons, (T || sec).name);
   const on = (s, f) => { const b = el.querySelector(s); if (b) b.onclick = f; }; on('.tm', () => schoolTimes(sc, d)); on('.fl', () => fill(sc, d, sec));
   if (edit) el.querySelectorAll('[data-at]').forEach(b => b.onclick = () => editLesson(sc, d, sec, b.dataset.at));
 };

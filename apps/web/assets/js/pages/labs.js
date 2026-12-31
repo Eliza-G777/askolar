@@ -205,7 +205,7 @@ addEventListener('hashchange', () => { if (document.body.classList.contains('lab
 
 // Back from a lab opened from a phone's list goes to that lab in the list
 let cameFrom = '';
-addEventListener('hashchange', e => { if (cameFrom && ![e.oldURL, e.newURL].some(u => String(u).endsWith('#' + cameFrom))) cameFrom = ''; });
+addEventListener('hashchange', () => { if (cameFrom && ![STEM.at.was, STEM.at.hash].includes('#' + cameFrom)) cameFrom = ''; });
 STEM.pages.push({
   name: 'subject',
   match: r => { const s = STEM.state.subjects.find(x => x.id === r); if (s) return { s }; const l = STEM.state.labs.find(x => x.id === r && x.published); return l ? { s: subj(l.subject_id), target: l.id } : null; },
@@ -250,7 +250,7 @@ STEM.pages.push({
     builtins.forEach(l => { const a = artOf(l); if (!a) return; a.__begin = () => begin(l);
       if (!phone) return;   // on a phone this page is a list: a lab opens as its own screen, and downloads only then
       a.classList.add('shut'); a.querySelector('header').insertAdjacentHTML('beforeend', `<a class="btn y labopen" href="#${E(l.id)}">Open the lab</a>`);
-      a.querySelector('.labopen').onclick = e => { if (location.hash === '#' + l.id) { e.preventDefault(); STEM.labFocus.open(a); } else cameFrom = l.id; }; });
+      a.querySelector('.labopen').onclick = e => { if (STEM.at.hash === '#' + l.id) { e.preventDefault(); STEM.labFocus.open(a); } else cameFrom = l.id; }; });
     const linked = builtins.find(l => l.id === target);
     // on a phone a linked lab opens by itself, as its own screen, before the very long subject page is ever laid out
     const alone = !!linked && phone;
@@ -297,5 +297,5 @@ STEM.pages.push({
   }
 });
 // a link to one lab: its code starts downloading while the rest of the site is still starting
-const first = STEM.labNow(location.hash.slice(1)); if (STEM.SIMS.some(x => x.id === first)) STEM.loadSim(first).catch(() => {});
+const first = STEM.labNow(STEM.at.hash.slice(1)); if (STEM.SIMS.some(x => x.id === first)) STEM.loadSim(first).catch(() => {});
 })();

@@ -1,14 +1,14 @@
 /* Starts the site: menus, router, home page, notices, forms and the animation loop. Loaded last. */
 // supademy.com/<school> is a school's address: show its site (#s/<school>)
 (() => { const m = /^\/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])\/?$/.exec(location.pathname);
-  if (m && m[1] !== 'index' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
+  if (m && m[1] !== 'index' && m[1] !== 'app' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
 const homeTitle = document.title;   // the page's own title: what a search engine and a visitor on the home page read
 STEM.configSource = await STEM.resolveConfig();
 // <school>.<your domain> is a school's address too (off until a domain is set)
 const siteSlug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
-if (siteSlug) { const front = () => { if (/^#?(home)?$/.test(location.hash)) try { history.replaceState(null, '', '#s/' + siteSlug); } catch (e) {} }; front(); window.addEventListener('hashchange', front, true); }
+if (siteSlug) { const front = () => { if (/^#?(home)?$/.test(STEM.at.hash)) try { history.replaceState(null, '', '#s/' + siteSlug); } catch (e) {} }; front(); window.addEventListener('hashchange', front, true); }
 // The built site leaves the sample data out of what a live visitor downloads. The demo, and a visit with no server, fetch it now.
 if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey)) {
   try { await STEM.loadScript(window.STEM_DEMO).catch(() => STEM.loadScript(window.STEM_DEMO)); }
@@ -90,7 +90,7 @@ function wireAccount() {
     const lg = e.target.closest('[data-setlang]'); if (lg) setTimeout(() => { STEM.renderNav(); const p = document.querySelector('#acctBtn .acctpanel'); if (p) { p.hidden = false; document.querySelector('#acctBtn .acctb').setAttribute('aria-expanded', 'true'); } }, 60); };
   panel.querySelector('.acctsend').onclick = async () => { set(false); try { await STEM.sendToComputer(); ui.toast('Sent. Open Notifications on your computer to continue.'); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
   panel.querySelector('.acctswap').onclick = () => { set(false); STEM.switchAccount(); };
-  panel.querySelector('.acctout').onclick = async () => { set(false); await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
+  panel.querySelector('.acctout').onclick = async () => { set(false); await store.signOut(); ui.toast('Logged out'); STEM.at.hash = 'home'; };
   panel.onkeydown = e => { if (e.key === 'Escape') { set(false); b.focus(); } };
 }
 document.addEventListener('click', e => { if (!e.target.closest('.acctmenu') && STEM.closeAccount) STEM.closeAccount(); }, true);   // first, so a menu that keeps its click to itself closes this one too
@@ -110,7 +110,7 @@ function wireDropdown(stay) {
     let t; if (fine) { dd.onmouseenter = () => { clearTimeout(t); t = setTimeout(() => open(true), dd.classList.contains('pdd') ? 120 : 0); }; dd.onmouseleave = () => { clearTimeout(t); t = setTimeout(() => open(false), 180); }; }
     dd.onkeydown = e => { if (e.key === 'Escape') { open(false); btn.focus(); } };
     menu.onclick = e => { const a = e.target.closest('a'); if (!a) return; open(false);
-      if (a.dataset.to === 'studio-search') { try { sessionStorage.setItem('branaFocusSearch', '1'); } catch (er) {} if (location.hash === '#labs') { e.preventDefault(); STEM.route(); } } };
+      if (a.dataset.to === 'studio-search') { try { sessionStorage.setItem('branaFocusSearch', '1'); } catch (er) {} if (STEM.at.hash === '#labs') { e.preventDefault(); STEM.route(); } } };
   });
   STEM.closeDD = () => all.forEach(dd => set(dd, false));
   const was = stay && all.find(dd => dd.dataset.p === stay); if (was) set(was, true);
@@ -162,11 +162,11 @@ STEM.renderDrawer = (u, links) => {
   drawer.querySelector('.dlang').onchange = e => { STEM.i18n.set(e.target.value); setTimeout(() => STEM.renderNav(), 50); };
   if (STEM.theme) STEM.theme.apply();
   const swap = drawer.querySelector('.dswap'); if (swap) swap.onclick = () => { STEM.closeMenu(); STEM.switchAccount(); };
-  const out = drawer.querySelector('.dout'); if (out) out.onclick = async () => { STEM.closeMenu(); await store.signOut(); ui.toast('Logged out'); location.hash = 'home'; };
+  const out = drawer.querySelector('.dout'); if (out) out.onclick = async () => { STEM.closeMenu(); await store.signOut(); ui.toast('Logged out'); STEM.at.hash = 'home'; };
   drawer.querySelector('.dclose').onclick = () => STEM.closeMenu();
   STEM.markDrawer();
 };
-STEM.markDrawer = () => { const r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home'; drawer.querySelectorAll('a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); };
+STEM.markDrawer = () => { const r = decodeURIComponent((STEM.at.hash || '#home').slice(1)) || 'home'; drawer.querySelectorAll('a[href^="#"]').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); };
 STEM.openMenu = () => { drawer.hidden = false; back.hidden = false; requestAnimationFrame(() => { drawer.classList.add('open'); back.classList.add('open'); }); menuBtn.setAttribute('aria-expanded', 'true'); document.body.classList.add('menuopen'); const f = drawer.querySelector('a,button'); if (f) f.focus(); };
 STEM.closeMenu = () => { if (drawer.hidden) return; drawer.classList.remove('open'); back.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menuopen'); setTimeout(() => { if (!drawer.classList.contains('open')) { drawer.hidden = true; back.hidden = true; } }, 220); };
 menuBtn.onclick = () => drawer.hidden ? STEM.openMenu() : STEM.closeMenu();
@@ -201,10 +201,11 @@ STEM.route = async (opts = {}) => {
   STEM.tracker.stop(); STEM.activeSims = []; STEM.themeDirty = true;
   if (STEM.tutor) STEM.tutor.hideAll();
   if (!opts.keepModal) document.querySelectorAll('.modal').forEach(m => m.remove());
-  let r = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
-  if (STEM.LAB_MOVED[r]) { r = STEM.LAB_MOVED[r]; history.replaceState(null, '', '#' + r); }   // an old link to a lab that was merged into another
+  STEM.at.tidy();
+  let r = decodeURIComponent((STEM.at.hash || '#home').slice(1)) || 'home';
+  if (STEM.LAB_MOVED[r]) { r = STEM.LAB_MOVED[r]; history.replaceState(null, '', '#' + r); STEM.at.tidy(); }   // an old link to a lab that was merged into another
   const u = STEM.state.user;
-  if (u && STEM.siteReady) STEM.drawnFor = location.hash;   // drawn with the person and their school known
+  if (u && STEM.siteReady) STEM.drawnFor = STEM.at.hash;   // drawn with the person and their school known
   if (STEM.forgetReads && STEM.current && !opts.keepReads) STEM.forgetReads();   // the next screen asks afresh
   // Logged-in pages show inside the app shell (sidebar, product switcher, search, breadcrumbs); public pages keep the website layout
   if (STEM.shell) { try { STEM.shell.apply(r); } catch (e) { console.error(e); } }
@@ -228,7 +229,7 @@ STEM.route = async (opts = {}) => {
     const waited = dyn.querySelector('.pgload'), holder = document.createElement('div'); if (old) { holder.className = 'softnext'; dyn.appendChild(holder); } else dyn.replaceChildren(holder);
     if (!page) { const to = STEM.notFound.means(r); if (to) { location.replace('#' + to); return; } STEM.notFound.draw(holder, r); }
     else if (page.roles && !u && !STEM.authReady.done) { holder.innerHTML = ui.loading; await STEM.authReady; if (no === routeNo) return STEM.route(opts); return; }
-    else if (page.roles && !u) { try { sessionStorage.setItem('dscNext', r); } catch (e) {} location.hash = 'login'; return; }
+    else if (page.roles && !u) { try { sessionStorage.setItem('dscNext', r); } catch (e) {} STEM.at.hash = 'login'; return; }
     // an account made with Google or an email that has not said who it is yet (pending): always choose first, never land inside a teacher's menus
     else if (page.roles && u.role === 'pending' && u.via && page.name !== 'welcome') { location.replace('#welcome'); return; }
     else if (page.name === 'profile' && u.role === 'parent') { location.replace('#my/home/settings'); return; }   // a parent has no student CV
@@ -268,7 +269,7 @@ window.addEventListener('hashchange', () => STEM.route());
 // Clicking the link of the page you are already on reloads that page (no full reload needed if it got stuck).
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey) return;
-  const h = a.getAttribute('href'); if (h.length > 1 && h === (location.hash || '#home')) { e.preventDefault(); STEM.route(); }
+  const h = a.getAttribute('href'); if (h.length > 1 && h === (STEM.at.hash || '#home')) { e.preventDefault(); STEM.route(); }
 });
 // Any unexpected error: tell the user and offer a way out instead of a frozen page.
 let lastErr = 0;
@@ -279,7 +280,7 @@ window.addEventListener('unhandledrejection', e => { console.error(e.reason); if
 if (store.mode === 'unavailable') setTimeout(() => ui.toast('The server cannot be reached right now: the labs work, but logging in is paused.', 'bad'), 800);
 if (store.mode === 'demo') {
   $('#demoBar').hidden = false;
-  $('#demoBar .reset').onclick = async () => { if (await ui.confirm('Reset all demo data (accounts, results, labs) to the starting example?', 'Reset', true)) { store.resetDemo(); await ui.loadSiteData(); STEM.state.user = null; STEM.renderNav(); location.hash = 'home'; STEM.route(); } };
+  $('#demoBar .reset').onclick = async () => { if (await ui.confirm('Reset all demo data (accounts, results, labs) to the starting example?', 'Reset', true)) { store.resetDemo(); await ui.loadSiteData(); STEM.state.user = null; STEM.renderNav(); STEM.at.hash = 'home'; STEM.route(); } };
 }
 // Fast start: show the page at once with the subjects and labs saved last time (or the built-in ones),
 // then connect to the database in the background and refresh what changed.
@@ -305,11 +306,11 @@ STEM.theme.apply();
 const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang)).finally(() => document.documentElement.removeAttribute('data-wait'));
 const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPage();
 (async () => {
-  if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; } }); return; }
+  if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) STEM.at.hash = next; } }); return; }
   // Listening from the start: a slow start-up is still loading while someone signs in, and that sign-in must not be lost.
   const signedIn = async u => {
     STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u && STEM.offline) STEM.offline.flush();
-    if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) location.hash = next; }
+    if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) STEM.at.hash = next; }
   };
   store.onChange(signedIn);
   const started = store.init();
@@ -327,10 +328,10 @@ const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPag
   await site;
   const changed = before !== JSON.stringify([STEM.state.subjects, STEM.state.labs]);
   STEM.renderNav();
-  const r = (location.hash || '#home').slice(1) || 'home';
+  const r = (STEM.at.hash || '#home').slice(1) || 'home';
   // Draw again only what was drawn before the person and their school were known (a page that waited for them is already right: drawing it again
   // would ask for everything twice). Never with a lab running, so a student's experiment is not restarted.
-  const hasLab = !!document.querySelector('.view.on canvas'), fresh = STEM.drawnFor === location.hash;
+  const hasLab = !!document.querySelector('.view.on canvas'), fresh = STEM.drawnFor === STEM.at.hash;
   if (!fresh && (!STEM.live || STEM.live.quiet()) && (r === 'home' || (!hasLab && (changed || STEM.state.user)))) await STEM.route({ keepScroll: true, keepModal: true, keepReads: true });
   STEM.i18n.set(STEM.i18n.lang);
 })();

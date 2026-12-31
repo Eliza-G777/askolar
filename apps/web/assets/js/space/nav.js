@@ -81,7 +81,7 @@ const NAV = STEM.NAV = {
       i('create', 'Set a challenge', 'plus', '#my/challenges/create', STAFF, { side: true }), i('review', 'Review submissions', 'check', '#my/challenges/review', STAFF, { side: true }), i('leaderboards', 'Leaderboards', 'list', '#my/challenges/leaderboards', STAFF, { side: true })], { roles: STAFF })] },
   // ---------- Schools ----------
   school: { app: 'school', head: ['Schools', 'A school’s own space on Supademy.'], signup: ['Bring your school', '#signup-school'], groups: [
-    g('', [i('find', 'Find your school', 'pin', '#schools', EVERY, { pub: '#schools', line: 'Its website, notices and login', match: r => r === 'schools' || r.startsWith('s/') }), any('School login', 'key', '#login')]),
+    g('', [i('find', 'Find your school', 'pin', '#schools', EVERY, { pub: '#schools', sideWhen: () => !inSchool2(), line: 'Its website, notices and login', match: r => r === 'schools' || r.startsWith('s/') }), any('School login', 'key', '#login')]),
     g('My school', [i('overview', 'Portal', 'school', '#my/school', [...SCHOOL, 'student'], { line: 'Your school at a glance' }), i('calendar', 'Calendar', 'calendar', '#my/school/calendar', [...SCHOOL, 'student'], { line: 'Terms, exams and events' }),
       i('timetable', 'Timetable', 'clock', '#my/school/timetable', [...SCHOOL, 'student'], { when: () => role() === 'student' || !isSA(), line: 'Lessons, teachers and rooms', match: r => r.startsWith('my/school/timetable/'), layout: 'wide' }), i('timetable', 'Timetable', 'clock', '#my/school/timetable', SCHOOL, { when: isSA, side: true, match: r => r.startsWith('my/school/timetable/'), layout: 'wide' }),
       i('notices', 'Notices', 'megaphone', '#my/school/notices', [...SCHOOL, 'student'], { line: 'News from the school' }),
@@ -109,7 +109,7 @@ const NAV = STEM.NAV = {
 };
 
 /* ---------- the side menus are made from the same table ---------- */
-const toApp = (items) => items.map(x => ({ key: x.key, label: x.label, icon: x.icon, href: x.href, roles: x.visitor ? [] : x.roles, ...(x.match ? { match: x.match } : {}), ...(x.when ? { when: x.when } : {}), ...(x.layout ? { layout: x.layout } : {}) }));
+const toApp = (items) => items.map(x => ({ key: x.key, label: x.label, icon: x.icon, href: x.href, roles: x.visitor ? [] : x.roles, ...(x.match ? { match: x.match } : {}), ...(x.sideWhen || x.when ? { when: x.sideWhen || x.when } : {}), ...(x.layout ? { layout: x.layout } : {}) }));
 Object.values(NAV).forEach(p => { const app = A[p.app]; if (!app) return;
   app.groups = p.groups.map(gr => ({ ...(gr.title ? { title: gr.title } : {}), ...(gr.roles ? { roles: gr.roles } : {}), ...(gr.when ? { when: gr.when } : {}), items: toApp(gr.items) })); });
 // Explore is now only the community: clubs, feed, events and stories

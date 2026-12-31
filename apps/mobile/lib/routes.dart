@@ -74,7 +74,8 @@ class RouteTable {
 
   /// The route in [input] without any `#`, or null when it is not one of ours or is not safe.
   /// Accepts `#route`, `/#route`, `route`, `https://<our site>/#route`, `supademy://route` and `supademy:///route`
-  /// (`askolar:` too, from older messages), and the address of a school, which opens the school's page.
+  /// (`askolar:` too, from older messages), the addresses the website shows (`/app/<route>`, `/labs/ohms-law/`, `/tutors/`),
+  /// and the address of a school, which opens the school's page.
   /// Anything with another scheme or on another site is refused: such a link must never open inside the app.
   String? normalize(String input) {
     var s = input.trim();
@@ -94,7 +95,7 @@ class RouteTable {
         if (scheme == 'https' || scheme == 'http') {
           final host = u.host.toLowerCase(), school = schoolOfHost(host);
           if (_siteHost == null || (host != _siteHost && !siteHosts.contains(host) && school.isEmpty)) return null;
-          route = u.fragment.isNotEmpty ? u.fragment : _cardRoute(u.pathSegments);
+          route = u.fragment.isNotEmpty ? u.fragment : _pathRoute(u.pathSegments);
           if (route.isEmpty && school.isNotEmpty) route = 's/$school';
         } else {
           return null;
@@ -108,6 +109,17 @@ class RouteTable {
     if (route.endsWith('/')) route = route.substring(0, route.length - 1);
     if (route.isEmpty) route = 'home';
     return appLink.hasMatch('#$route') ? route : null;
+  }
+
+  /// The website's public pages whose address is not the route itself (STEM.at in apps/web/assets/js/core.js); the rest are the same word.
+  static const _pages = {'labs': 'labs', 'signup': 'signup', 'tutors': 'tutors', 'compete': 'competitions', 'books': 'books', 'schools': 'schools', 'about': 'about', 'help': 'help', 'privacy': 'privacy'};
+
+  static String _pathRoute(List<String> segments) {
+    final parts = [for (final s in segments) if (s.isNotEmpty) s];
+    if (parts.length > 1 && parts[0] == 'app') return parts.skip(1).join('/');
+    if (parts.length == 1) return _pages[parts[0]] ?? '';
+    if (parts.length == 2 && parts[0] == 'labs') return const {'physics', 'chemistry', 'biology', 'maths'}.contains(parts[1]) ? 'labs' : parts[1];
+    return _cardRoute(parts);
   }
 
   /// The page behind a shared preview card (/c/…, /t/…, /k/…, /s/…, /v/…), so a link copied from a chat opens the same place.

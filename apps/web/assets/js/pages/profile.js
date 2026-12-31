@@ -8,7 +8,7 @@ const KIND = { circuit: ['Circuit design', 'circuit-studio'], cad: ['3D part (CA
 // what kind of project it is, and the lab that opens it: any lab can hold one
 const kindOf = p => { const l = p.kind === 'lab' && STEM.state.labs.find(x => x.id === p.lab_id && x.kind === 'builtin'); return l ? [l.title, l.id] : KIND[p.kind] || KIND.other; };
 STEM.projectKind = kindOf;
-const link = u => `${location.origin}${location.pathname}#u-${encodeURIComponent(u)}`;
+const link = u => STEM.at.url('u-' + encodeURIComponent(u));
 const initials = n => ui.initials ? ui.initials(n) : (n || '?')[0];
 
 /* ---------- edit ---------- */
@@ -113,7 +113,7 @@ STEM.pages.push({
       ${p.kind === 'molecule' && d.pins && d.pins.length ? `<ol class="pinlist">${d.pins.map(x => `<li><div><b>${E(x.title)}</b><div class="mathbox">${E(x.eq)}</div>${x.note ? `<small>${E(x.note)}</small>` : ''}</div></li>`).join('')}</ol>` : ''}
       ${p.kind === 'dissection' && d.notes ? Object.entries(d.notes).filter(([, v]) => v).map(([k, v]) => `<p><b>${E(k)}:</b> ${E(v)}</p>`).join('') : ''}
       <div class="row">${K[1] ? `<button class="btn y open">${p.mine ? 'Open in the lab' : 'Try it, and make your own version'}</button>` : ''}${p.is_public ? '<button class="btn ghost pshare">Share</button>' : ''}<button class="btn ghost pprint">Print or save as PDF</button>${p.can_unlist ? '<button class="btn ghost punlist">Take it off the school’s list</button>' : ''}</div></div>`;
-    const o = wrap.querySelector('.open'); if (o) o.onclick = () => { sessionStorage.setItem('branaOpenProject', JSON.stringify({ kind: p.kind, data: p.data, id: p.id, title: p.title, notes: p.notes, is_public: p.is_public, listed: p.listed, lab_id: p.lab_id, mine: !!p.mine })); location.hash = K[1]; };
+    const o = wrap.querySelector('.open'); if (o) o.onclick = () => { sessionStorage.setItem('branaOpenProject', JSON.stringify({ kind: p.kind, data: p.data, id: p.id, title: p.title, notes: p.notes, is_public: p.is_public, listed: p.listed, lab_id: p.lab_id, mine: !!p.mine })); STEM.at.hash = K[1]; };
     wrap.querySelector('.pprint').onclick = () => print();
     const sh = wrap.querySelector('.pshare'); if (sh) sh.onclick = () => ui.share('project-' + p.id, p.title);
     const un = wrap.querySelector('.punlist'); if (un) un.onclick = async () => { try { await store().unlistProject(p.id); un.remove(); ui.toast('It is no longer on the school’s list'); } catch (e) { ui.toast(ui.err(e), 'bad'); } };

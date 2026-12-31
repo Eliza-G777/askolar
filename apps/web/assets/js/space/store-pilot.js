@@ -15,7 +15,7 @@ STEM.demoLogins = sc => STEM.store.mode === 'demo' && sc && sc.is_demo && STEM.P
   ? `<p class="demologins"><span>Open it as:</span>${((STEM.PILOT.find(s => s.id === sc.id) || {}).people || []).map(p => `<button type="button" class="btn ghost sm" data-demo-login="${E(p.username)}">${E(p.name.split(' ')[0])} <small>${E(p.role === 'teacher' ? p.admin ? 'School admin' : 'Teacher' : p.section || 'Student')}</small></button>`).join('')}</p>` : '';
 if (!STEM.demoClicks) document.addEventListener('click', STEM.demoClicks = async e => {
   const b = e.target.closest && e.target.closest('[data-demo-login]'); if (!b || STEM.store.mode !== 'demo') return;
-  try { await STEM.store.signIn(b.dataset.demoLogin, PASS); location.hash = 'dashboard'; } catch (er) { STEM.ui.toast(STEM.ui.err(er), 'bad'); }
+  try { await STEM.store.signIn(b.dataset.demoLogin, PASS); STEM.at.hash = 'dashboard'; } catch (er) { STEM.ui.toast(STEM.ui.err(er), 'bad'); }
 });
 
 /* @demo-only const seed = () => {}; STEM.demoSampleCounts = () => ({}); */

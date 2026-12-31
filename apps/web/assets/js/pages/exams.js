@@ -31,7 +31,7 @@ STEM.pages.push({
           try { await store().deleteExam(b.dataset.id); ui.toast('Exam deleted'); STEM.route(); } catch (e) { ui.toast(ui.err(e), 'bad'); }
         });
         wrap.querySelectorAll('.dup').forEach(b => b.onclick = async () => {
-          try { const { exam, questions } = await store().getExamForEdit(b.dataset.id); const id = await store().saveExam({ ...exam, id: null, title: exam.title + ' (copy)', published: false }, questions); ui.toast('Copied as a draft'); location.hash = 'edit-' + id; } catch (e) { ui.toast(ui.err(e), 'bad'); }
+          try { const { exam, questions } = await store().getExamForEdit(b.dataset.id); const id = await store().saveExam({ ...exam, id: null, title: exam.title + ' (copy)', published: false }, questions); ui.toast('Copied as a draft'); STEM.at.hash = 'edit-' + id; } catch (e) { ui.toast(ui.err(e), 'bad'); }
         });
       };
       wrap.querySelector('.fs').onchange = draw; draw(); return;
@@ -93,7 +93,7 @@ STEM.pages.push({
         wrap.querySelector('.submit').disabled = true; wrap.querySelector('.submit').textContent = 'Marking…';
         try {
           // the last send had no reply: ask first whether it arrived, so that no second attempt is used
-          if (unsure && (await store().getPaper(id)).attempts_used > attempts_used) { kept.clear(); ui.toast('Your answers were received.'); location.hash = 'exams'; return; }
+          if (unsure && (await store().getPaper(id)).attempts_used > attempts_used) { kept.clear(); ui.toast('Your answers were received.'); STEM.at.hash = 'exams'; return; }
           const res = await store().submitExam(id, answers, started); kept.clear(); showResult(res); }
         catch (x) { done = false; wrap.querySelector('.submit').disabled = false; wrap.querySelector('.submit').textContent = 'Submit exam'; const gone = offlineErr(x); unsure = unsure || gone; if (!wrap.isConnected) return;
           if (Date.now() >= end) { wrap.querySelectorAll('.paper input').forEach(i => { i.disabled = true; }); if (gone) timerId = setInterval(() => { if (navigator.onLine) submit(); }, 15000); } else if (e.time_limit) timerId = setInterval(tick, 1000);
@@ -219,7 +219,7 @@ STEM.pages.push({
       const bad = clean.findIndex(q => q.options.length < 2 || q.answer < 0);
       if (!clean.length) { ui.toast('Add at least one question', 'bad'); return; }
       if (bad >= 0) { ui.toast(`Question ${bad + 1} needs at least 2 options and a correct answer`, 'bad'); return; }
-      try { const newId = await store().saveExam(data, clean); work.saved(); ui.toast(data.published ? 'Saved and published' : 'Saved as draft'); location.hash = 'edit-' + newId; if (id === newId) STEM.route(); }
+      try { const newId = await store().saveExam(data, clean); work.saved(); ui.toast(data.published ? 'Saved and published' : 'Saved as draft'); STEM.at.hash = 'edit-' + newId; if (id === newId) STEM.route(); }
       catch (e) { ui.toast(ui.err(e), 'bad'); }
     };
   }

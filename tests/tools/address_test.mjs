@@ -33,6 +33,7 @@ for (const bad of ['/wp-login.php', '/favicon.ico', '/a', '/%E1%88%80', '/a_b', 
 
 const passed = await address(new Request('https://supademy.com/labs/'), context); asked = [];
 check(passed === undefined, 'a page of the site is left alone');
+check(await address(new Request('https://supademy.com/app/'), context) === undefined && !new RegExp(config.pattern).test('/app/my/school'), 'the app\'s own addresses are left alone');
 for (const [from, to] of [['/labs', '/labs/'], ['/Tutors/', '/tutors/'], ['/about?x=1', '/about/?x=1']]) { r = await get(from); check(r.status === 301 && r.to === 'https://supademy.com' + to && !asked.length, `${from} leads to ${to}`); }
 
 const same = async label => { r = await get('/other-school'); check(r.status === 200 && r.text === APP && !r.robots, label + ': the address answers as it did before'); };

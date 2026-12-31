@@ -16,24 +16,7 @@ STEM.pages.push({
   name: 'schools', match: r => r === 'schools' ? {} : null, title: () => 'Schools',
   async render(el) {
     el.innerHTML = ui.band('Schools on Supademy', 'Every school has its own page: notices, calendar, clubs and how to join.', '#4f46e5') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
-    const list = await safe(() => store().listSchools(), []), mine = (STEM.state.mySchool || {}).id;
-    const regions = [...new Set(list.map(s => s.region).filter(Boolean))].sort();
-    const card = s => `<a class="schcard${s.id === mine ? ' mine' : ''}" href="#s/${E(s.slug)}" style="--sc:${hex(s.color)}" data-q="${E([s.name, s.name_am, s.city, s.region, s.tagline].join(' ').toLowerCase())}" data-r="${E(s.region || '')}">
-      <span class="schtop"></span>${logo(s)}<span class="schtext"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am ? `<small lang="am">${E(s.name_am)}</small>` : ''}${place(s) ? `<small>${ico('pin')}${E(place(s))}</small>` : ''}${s.tagline ? `<span>${E(s.tagline)}</span>` : ''}</span>${s.id === mine ? '<span class="chip2 green">Your school</span>' : ''}</a>`;
-    el.querySelector('.band:last-child .wrap').innerHTML = `
-      <div class="filters schfind"><div class="fsearch">${ico('search')}<input type="search" class="sq" placeholder="Search by school name or town" aria-label="Search schools"></div>
-        ${regions.length > 1 ? `<div class="chips2 sreg" role="group" aria-label="Region"><button type="button" class="on" data-r="">All regions</button>${regions.map(r => `<button type="button" data-r="${E(r)}">${E(r)}</button>`).join('')}</div>` : ''}</div>
-      <p class="muted scount">${list.length} school${list.length === 1 ? '' : 's'}</p>
-      <div class="schgrid">${list.map(card).join('') || '<p class="empty">No schools are listed yet.</p>'}</div>
-      <p class="empty snone" hidden>No school matches. Try another name or town.</p>
-      <div class="ptiles schcta"><a class="ptile" href="#signup-school"><b>Bring your school</b><span>Your own school space with its own site, teachers, students, report cards and parent access.</span></a>
-        <a class="ptile" href="#signup-teacher"><b>I teach at a school on Supademy</b><span>Join your school with its teacher code.</span></a><a class="ptile" href="#labs"><b>No school? No problem</b><span>Every lab is free for everyone, no account needed.</span></a></div>`;
-    let reg = '';
-    const filter = () => { const v = el.querySelector('.sq').value.toLowerCase().trim(); let n = 0;
-      el.querySelectorAll('.schcard').forEach(c => { const ok = (!v || c.dataset.q.includes(v)) && (!reg || c.dataset.r === reg); c.hidden = !ok; n += ok; });
-      el.querySelector('.scount').textContent = `${n} school${n === 1 ? '' : 's'}`; el.querySelector('.snone').hidden = n > 0 || !list.length; };
-    el.querySelector('.sq').oninput = filter;
-    el.querySelectorAll('.sreg button').forEach(b => b.onclick = () => { reg = b.dataset.r; el.querySelectorAll('.sreg button').forEach(x => x.classList.toggle('on', x === b)); filter(); });
+    await STEM.loadScript('assets/js/space/schools-list.js'); await STEM.schoolsList(el.querySelector('.band:last-child .wrap'));
   }
 });
 

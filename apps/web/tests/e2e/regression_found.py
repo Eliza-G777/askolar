@@ -46,7 +46,8 @@ def pages():
         if len(h1) != 1: bad.append(f'{at} has {len(h1)} h1')
         if canon != [root + at]: bad.append(at + ' canonical')
         if len(re.findall(r'<h2', body)) < 1: bad.append(at + ' has no h2')
-        if re.search(r'<script(?! type="application/ld\+json")', t): bad.append(at + ' needs a script')
+        # its words need no script; one may bring back the app for someone who was using it at this address and reloads
+        if re.search(r'<script(?! type="application/ld\+json")(?!>try\{if\(history\.state&&history\.state\.app\)location\.replace\(\'/app/[a-z-]+\'\)\}catch\(e\)\{\}</script>)', t): bad.append(at + ' needs a script')
         for k, v in (('title', title[0]), ('desc', desc[0]), ('h1', h1[0])):
             if v in seen[k]: bad.append(f'{at} has the {k} of {seen[k][v]}')
             seen[k][v] = at
@@ -55,7 +56,7 @@ def pages():
             if not (DIST / src.lstrip('/')).is_file(): bad.append(f'{at} is missing {src}')
         if re.search(r'<img(?![^>]*\balt=)', t): bad.append(at + ' has a picture without words')
         for to in re.findall(r'href="([^"]+)"', body):
-            if to.startswith('/#'): routes.add(to[2:])
+            if to.startswith('/app/'): routes.add(to[5:])
             elif not (DIST / to.lstrip('/') / 'index.html').is_file(): bad.append(f'{at} links to {to}')
         json.loads(one(r'ld\+json">(.*?)</script>', head)[0])
     check(len(files) >= 49 and not bad, f'{len(files)} pages: one title, description, h1 and main address each, all different, no script, every link and picture there {bad[:6]}')

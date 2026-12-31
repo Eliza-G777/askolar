@@ -28,7 +28,7 @@ const GROUPS = [
 // Amharic, Afaan Oromoo and Swahili: each is one file, fetched only while that language is in use (assets/js/i18n.js)
 const PACK = /^assets\/js\/lang\/(am|om|sw(?!-more))(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
-const BY_NAME = ['assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-bench.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/sw-more.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/lang/school-words.js', 'assets/js/lang/lab-words-am.js', 'assets/js/lang/lab-words-om.js', 'assets/js/lang/lab-words-sw.js', 'assets/js/lang/page-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/lab-finder.js', 'assets/js/space/library.js', 'assets/js/space/home-quick.js', 'assets/js/space/look-panel.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/school-office.js', 'assets/js/space/school-reports.js', 'assets/js/space/timetable.js', 'assets/js/lang/timetable-words.js', 'assets/js/space/store-school-office.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/pick-help.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', 'assets/js/space/pay-ways.js', 'assets/js/space/fund.js', 'assets/js/space/playground.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
+const BY_NAME = ['assets/js/space/schools-list.js', 'assets/js/space/school-admin.js', 'assets/js/pages/admin.js', 'assets/js/pages/help.js', 'assets/js/labkit.js', 'assets/js/lab-bench.js', 'assets/js/lab-lessons.js', 'assets/js/lab-coach.js', 'assets/js/body3d.js', 'assets/js/lang/refusals.js', 'assets/js/lang/sw-more.js', 'assets/js/lang/reader-words.js', 'assets/js/lang/maker-words.js', 'assets/js/lang/menu-words.js', 'assets/js/lang/school-words.js', 'assets/js/lang/lab-words-am.js', 'assets/js/lang/lab-words-om.js', 'assets/js/lang/lab-words-sw.js', 'assets/js/lang/page-words.js', 'assets/js/space/labsmenu.js', 'assets/js/space/lab-finder.js', 'assets/js/space/library.js', 'assets/js/space/home-quick.js', 'assets/js/space/look-panel.js', 'assets/js/space/pilot-data.js', 'assets/js/space/lab-results.js', 'assets/js/space/lab-projects.js', 'assets/js/space/course-maker.js', 'assets/js/space/account-privacy.js', 'assets/js/space/school-office.js', 'assets/js/space/school-reports.js', 'assets/js/space/timetable.js', 'assets/js/lang/timetable-words.js', 'assets/js/space/store-school-office.js', 'assets/js/space/early-warnings.js', 'assets/js/space/telegram.js', 'assets/js/space/reader-core.js', 'assets/js/space/reader-look.js', 'assets/js/space/pick-help.js', 'assets/js/space/reader.js', 'assets/js/space/library-desk.js', 'assets/js/space/recorder.js', 'assets/js/space/pay-ways.js', 'assets/js/space/fund.js', 'assets/js/space/playground.js', ...readdirSync(join(WEB, 'assets', 'js', 'sims')).filter(f => f.endsWith('.js') && f !== 'index.js').map(f => 'assets/js/sims/' + f)];
 // What else is published, as it is. Anything new at the top of apps/web must be added here or to NOT_PUBLISHED.
 const COPIED = ['404.html', 'favicon.ico', 'manifest.webmanifest', 'speedtest.html', 'assets', 'content', 'share'];
 const TEXT = /\.(html|json|webmanifest|svg|txt)$/;
@@ -39,8 +39,10 @@ const fail = m => { console.error('build-web: ' + m); process.exit(1); };
 // addresses, saved keys and header names are written differently (supademy.com, X-Supademy-…) and stay.
 const rename = s => BRAND === 'Supademy' ? s : s.replace(/(?<!X-)Supademy/g, () => BRAND);
 const read = p => rename(readFileSync(join(WEB, p), 'utf8'));
+// A page can stand at /app/my/school, so the built site asks for its own files from the top (/assets/…). The source keeps them relative.
+const fromTop = s => s.replace(/(["'`]|url\()(assets|content|b)\//g, '$1/$2/');
 const minifyJs = (code, file) => {
-  try { return esbuild.transformSync(code, { loader: 'js', minify: true, charset: 'utf8', target: 'es2020', legalComments: 'none', sourcefile: file }).code; }
+  try { return esbuild.transformSync(fromTop(code), { loader: 'js', minify: true, charset: 'utf8', target: 'es2020', legalComments: 'none', sourcefile: file }).code; }
   catch (e) { fail(file + ': ' + e.message); }
 };
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
@@ -168,18 +170,25 @@ const factsOf = more => `<script type="application/ld+json">${JSON.stringify({ '
 const HEAD = /<title>[^<]*<\/title>\r?\n<meta name="description" content="[^"]*">/;
 if (!HEAD.test(html)) fail('index.html no longer has its title and description next to each other');
 if (GOOGLE_CODE && !/^[\w-]{20,100}$/.test(GOOGLE_CODE)) fail('GOOGLE_CODE in netlify/lib/site.mjs is not a code from Search Console: paste only the part inside content="..."');
-html = html.replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + (GOOGLE_CODE ? `${nl}<meta name="google-site-verification" content="${GOOGLE_CODE}">` : '') + nl + factsOf([]));
+html = fromTop(html).replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"').replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + (GOOGLE_CODE ? `${nl}<meta name="google-site-verification" content="${GOOGLE_CODE}">` : '') + nl + factsOf([]));
 put('index.html', html);
+// the same page for /app/… (netlify.toml): a person's own pages, which a search engine must not list or take for the home page
+put('app.html', html.replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, ''));
 mkdirSync(join(OUT, 'assets', 'img', 'labs'), { recursive: true });
 for (const s of data.SIMS) for (const look of ['light', 'dark']) {   // the lab running, taken for the phone app by tools/build_lab_pictures.py
   const from = join(ROOT, 'apps', 'mobile', 'assets', 'lab_pics', `${s.id}-${look}.webp`); if (!existsSync(from)) fail('no picture of the lab ' + s.id + ': python3 tools/build_lab_pictures.py ' + s.id);
   cpSync(from, join(OUT, 'assets', 'img', 'labs', `${s.id}-${look}.webp`));
 }
+// the addresses the app shows for its public pages (STEM.at in core.js) must be these pages
+const OWN = new Function('return ' + (read('assets/js/core.js').match(/const OWN = (\{[^}]*\});/) || fail('core.js no longer holds OWN'))[1])(), appAt = {};
+for (const r in OWN) appAt[r] = `/${OWN[r]}/`;
+for (const s of data.SIMS) appAt[s.id] = `/labs/${s.id}/`;
+for (const r in appAt) if (!made.some(p => p.path === appAt[r] && p.route === r)) fail(`the app shows ${appAt[r]} for #${r}, which is not a published page of that route`);
 const MARK = (read('index.html').match(/id="logoMark"[^>]*><path d="([^"]+)"/) || fail('index.html no longer holds the mark (logoMark)'))[1];
-for (const p of made) put(p.path.slice(1) + 'index.html', page({ tags: tagsOf(p), facts: factsOf(p.data), body: rename(p.body), path: p.path, font: font('inter-latin.woff2'), head: font('bricolage-latin.woff2'), mark: MARK, BRAND, nl }));
+for (const p of made) put(p.path.slice(1) + 'index.html', page({ tags: tagsOf(p), facts: factsOf(p.data), body: rename(p.body), path: p.path, again: appAt[p.route] === p.path ? '/app/' + p.route : '', font: font('inter-latin.woff2'), head: font('bricolage-latin.woff2'), mark: MARK, BRAND, nl }));
 { // a link between these pages must lead to one of them, and a link into the app must name a page
   const real = new Set(ALL.map(p => p.path));
-  for (const p of made) for (const [, to] of p.body.matchAll(/href="([^"]+)"/g)) if (!(to.startsWith('/#') || real.has(to))) fail(`${p.path} links to ${to}, which is not a page`);
+  for (const p of made) for (const [, to] of p.body.matchAll(/href="([^"]+)"/g)) if (!(to.startsWith('/app/') || real.has(to))) fail(`${p.path} links to ${to}, which is not a page`);
 }
 // /api/config stays open: without it the site a search engine draws would be the demo.
 // Nothing private is listed here. It would only point at it, and a page kept out by its own noindex must stay readable to be kept out.

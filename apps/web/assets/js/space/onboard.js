@@ -67,15 +67,15 @@ const whoStep = async (el, u) => {
     f.querySelector('.wfields').innerHTML = await kindForm(k, schools); f.hidden = false; msg.textContent = ''; const first = f.querySelector('input,select'); if (first) first.focus(); };
   el.querySelectorAll('.wkind').forEach(b => b.onclick = () => pick(b.dataset.k));
   if (pre && KINDS.some(([k]) => k === pre)) pick(pre);
-  el.querySelector('.wout').onclick = async () => { await store().signOut(); location.hash = 'login'; };
+  el.querySelector('.wout').onclick = async () => { await store().signOut(); STEM.at.hash = 'login'; };
   f.onsubmit = async e => { e.preventDefault(); msg.textContent = 'One moment…';
     const v = n => (f.elements[n] ? f.elements[n].value : '').trim();
     let slug = '';
     if (kind === 'teacher') { const s = schools.find(x => x.name.toLowerCase() === v('schoolq').toLowerCase() || x.slug === v('schoolq').toLowerCase()); if (!s) { msg.textContent = 'Choose your school from the list.'; return; } slug = s.slug; }
     const details = kind === 'school' ? { name: v('name'), city: v('city'), region: v('region'), role: v('role'), phone: v('phone'), email: v('email'), message: v('message') } : kind === 'student' ? { grade: v('grade') } : {};
     try { const role = await store().chooseAccount(kind, v('code'), slug, details); const nu = await store().refreshMe(); STEM.state.user = nu; await STEM.reloadMySchool(); STEM.renderNav();
-      if (role === 'pending') { ui.toast(kind === 'school' ? 'Thank you! We will contact you about your school.' : 'Your school\'s admins will approve you soon.'); location.hash = 'dashboard'; return; }
-      ui.toast('Welcome! Your space is ready.'); location.hash = (STEM.signupFrom ? await STEM.signupFrom({ role }) : '') || await STEM.homeFor(nu); }
+      if (role === 'pending') { ui.toast(kind === 'school' ? 'Thank you! We will contact you about your school.' : 'Your school\'s admins will approve you soon.'); STEM.at.hash = 'dashboard'; return; }
+      ui.toast('Welcome! Your space is ready.'); STEM.at.hash = (STEM.signupFrom ? await STEM.signupFrom({ role }) : '') || await STEM.homeFor(nu); }
     catch (er) { const m = ui.err(er); msg.textContent = /choose_account|function|schema cache|PGRST202/i.test(m) ? 'This step needs the latest database update. Ask the site admin to run ALL_IN_ONE.sql in Supabase, then try again.' : m; } };
 };
 

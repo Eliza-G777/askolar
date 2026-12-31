@@ -994,19 +994,10 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
   .staged .labtools{top:calc(56px + var(--fh));bottom:auto;border-bottom:1px solid var(--line2)}}
 @media(max-height:480px){.staged .fstage:not(.fig)>:not(.fig,.ksound,.kwarn){margin:3px 6px}}
 
-/* ---------- Schools on Supademy ---------- */
-.schfind{margin-bottom:6px}.scount{margin:6px 0 14px}
-.schgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.schcard{position:relative;display:flex;gap:12px;align-items:flex-start;padding:18px 16px 16px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);text-decoration:none;color:var(--ink);overflow:hidden;box-shadow:var(--sh1)}
-.schcard:hover{box-shadow:var(--sh2);border-color:var(--sc)}.schcard[hidden]{display:none}
-.schcard .schtop{position:absolute;left:0;right:0;top:0;height:5px;background:var(--sc)}
-.schcard.mine{border-color:var(--sc)}
+/* ---------- Schools on Supademy (the list: schools-list.js) ---------- */
+.schcard{text-decoration:none;color:var(--ink)}
 .slg{width:52px;height:52px;border-radius:12px;object-fit:contain;flex:none;background:var(--panel);border:1px solid var(--line2)}
 .slg.none{display:grid;place-items:center;background:var(--sc);color:var(--son);font-size:24px;font-weight:700;border:0}
-.schtext{display:grid;gap:2px;flex:1;min-width:0}.schtext b{font-size:16.5px;line-height:1.25}.schtext small{color:var(--mut);display:flex;align-items:center;gap:4px}.schtext small .ico{width:14px;height:14px}
-.schtext span{font-size:14px;margin-top:4px;color:var(--ink2,var(--ink))}
-.schcard .chip2{position:absolute;right:12px;top:14px}
-.schcta{margin-top:26px}
 .pcard.more{border-style:dashed}
 
 /* ---------- Student home (school portal) ---------- */

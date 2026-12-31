@@ -133,7 +133,7 @@ add('section', async (el, u, rest = []) => {
       <dl class="kv"><dt>Codes given</dt><dd>${codes.length} of ${rows.length}</dd><dt>Opened</dt><dd>${opened}</dd><dt>Report cards published</dt><dd>${done} of ${rows.length}</dd></dl>
       ${done < rows.length ? '<p class="note">A code shows the results only after the school publishes the report card.</p>' : ''}
       <div class="row tight"><button class="btn y sm mk">${ico('file')} ${codes.length ? 'Make new codes' : 'Make codes and print'}</button>${codes.length ? '<button class="btn ghost sm cx">Cancel all codes</button>' : ''}</div></div>`));
-  const go = id => { location.hash = '#my/school/section/' + id; };
+  const go = id => { STEM.at.hash = '#my/school/section/' + id; };
   el.querySelector('.ps').onchange = e => go(e.target.value); el.querySelector('.pt').onchange = e => { pickT = e.target.value; again(); };
   el.querySelector('.att').onclick = () => { try { sessionStorage.setItem('branaSection', sec.id); } catch (e) {} };
   el.querySelectorAll('.gb').forEach(b => b.onclick = () => K().openGradebook(b.dataset.id, term.id));
@@ -143,7 +143,7 @@ add('section', async (el, u, rest = []) => {
   if (cx) cx.onclick = async () => { if (await ui.confirm('Cancel all codes of this section? The slips stop working.', 'Cancel all codes', true)) act(() => store().cancelResultCodes(term.id, sec.id), 'Cancelled'); };
 });
 const showCodes = (sc, sec, term, list) => {
-  const site = (location.protocol.startsWith('http') && !/^(localhost|127\.)/.test(location.host) ? location.host : 'supademy.com') + '/#results';
+  const site = (location.protocol.startsWith('http') && !/^(localhost|127\.)/.test(location.host) ? location.host : 'supademy.com') + STEM.at.path('results');
   const m = ui.modal(`<h3>${E(sec.name)}: ${E(term.name)}</h3><p class="note">Print these now. The codes are not shown again, but you can always make new ones.</p><ul class="codelist">${list.map(x => `<li><span>${E(x.full_name)}</span><code>${E(x.code)}</code></li>`).join('')}</ul><div class="row end"><button class="btn ghost sm cl">Close</button><button class="btn y sm pr">${ico('file')} Print slips</button></div>`, { wide: true });
   m.el.querySelector('.cl').onclick = m.close;
   m.el.querySelector('.pr').onclick = () => K().printSheet(`<div class="slips">${list.map(x => `<div class="slip"><b>${E(sc.name)}</b><span>${E(x.full_name)}, ${E(sec.name)}</span><span>${E(term.name)}</span><code>${E(x.code)}</code><span>Open ${E(site)} and type this code. Keep it private.</span></div>`).join('')}</div>`);

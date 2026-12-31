@@ -104,6 +104,10 @@ for p in ('/tana-demo', '/tana-demo/', '/entoto-demo-academy', '/askolar', '/a1b
     check(st != 'LOOP', f'{p} does not redirect to itself ({steps[:1] if steps else "no redirect"})')
     check(st in (200, 301) and (st == 200 and to == '/index.html' or steps), f'{p} opens the app (status {st}, {to})')
 
+for p in ('/app/my/school', '/app/competition/demo-cup-2026', '/app/', '/app'):
+    st, to, steps = resolve(p)
+    check((st, to, steps) == (200, '/app.html', []), f'{p} opens the app, and is not taken for a school (status {st}, {to})')
+
 # 2. no rule leads back to itself: try each rule with an address it matches, with and without a trailing slash
 for r in RULES:
     sample = re.sub(r':\w+', 'abc', r.get('from', '')).replace('*', 'x/y')
@@ -123,8 +127,8 @@ head = html.split('</head>')[0]
 m = re.search(r'<script>([^<]*location\.replace[^<]*)</script>', head)
 check(bool(m), 'index.html has the trailing-slash script in its head')
 if m:
-    rel = re.search(r'(?:src|href)="(?!https?:|data:|#|/)[^"]+"', head)
-    check(m.start() < rel.start(), 'the script comes before the first relative file in the head')
+    rel = re.search(r'(?:src|href)="(?!https?:|data:|#|/)[^"]+"', head)   # none in the built site: its files are asked for from the top
+    check(rel is None or m.start() < rel.start(), 'the script comes before the first relative file in the head')
     js = f'''
 const run = (path) => {{ let to = null; const location = {{ pathname: path, search: '?a=1', hash: '#h', replace: u => to = u }}; new Function('location', {json.dumps(m.group(1))})(location); return to; }};
 console.log(JSON.stringify([run('/tana-demo/'), run('/tana-demo'), run('/'), run('/index.html'), run('/assets/')]));'''
@@ -136,7 +140,7 @@ console.log(JSON.stringify([run('/tana-demo/'), run('/tana-demo'), run('/'), run
         print('skip  node is not installed: the script itself was not run')
 
 # 5. the published folder is the built site, which holds the website and nothing else of the repository
-allowed = {'index.html', '404.html', 'favicon.ico', 'manifest.webmanifest', 'sw.js', 'speedtest.html', 'assets', 'content', 'share', 'b', 'robots.txt', 'sitemap.xml', 'indexnow.txt'}
+allowed = {'index.html', '404.html', 'favicon.ico', 'manifest.webmanifest', 'sw.js', 'speedtest.html', 'app.html', 'assets', 'content', 'share', 'b', 'robots.txt', 'sitemap.xml', 'indexnow.txt'}
 allowed |= {p.strip('/').split('/')[0] for p in re.findall(r"path: '(/[^']+)'", (ROOT / 'netlify' / 'lib' / 'site.mjs').read_text(encoding='utf-8'))}   # and the pages with an address of their own
 builder = (ROOT / 'tools' / 'build-web.mjs').read_text(encoding='utf-8')
 copied = set(re.findall(r"'([^']+)'", (re.search(r'const COPIED = \[([^\]]*)\]', builder) or [None, ''])[1]))

@@ -23,7 +23,7 @@ STEM.pages.push({ name: 'read', match: r => { const m = /^read\/([a-z0-9-]{1,80}
   if (id !== 'device' && STEM.authReady && !STEM.authReady.done) await STEM.authReady;   // a waiting book shows only to the person who shared it and the team
   const b = id === 'device' ? null : (await store().listBooks()).find(x => x.id === id);
   if (id !== 'device' && !b) { el.innerHTML = ui.band('Book not found', 'This book is not in the library.') + '<div class="band"><div class="wrap"><a class="btn" href="#books">Books and exams</a></div></div>'; return; }
-  const reader = await readerCode(); if (location.hash === '#read/' + id) reader.start(id, b); } });
+  const reader = await readerCode(); if (STEM.at.hash === '#read/' + id) reader.start(id, b); } });
 // the page itself (library.js) loads when the library is opened
 STEM.pages.push({ name: 'books', match: r => r === 'books' ? {} : null, title: () => 'Books and exams', async render(el) {
   const u = me(), canShare = !!(u && store().canShare && store().canShare());

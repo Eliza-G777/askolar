@@ -46,7 +46,7 @@ const wirePosts = (root, posts, again) => {
       else if (act === 'lock') ok = await tryTo(() => store().setClubPost(p.id, { locked: !p.locked }));
       else if (act === 'hide') { const why = p.hidden ? '' : await askReason(); if (why !== null) ok = await tryTo(() => store().moderateClub('community_post', p.id, !p.hidden, why)); }
       else if (act === 'edit') compose([{ id: p.community_id, name: p.club, access: p.access }], { post: p, done: again });
-      else if (act === 'del' && await ui.confirm('Delete this post and its replies?', 'Delete', true)) { ok = await tryTo(() => store().deleteClubPost(p.id), 'Deleted'); if (ok && STEM.current.page === 'community-page') { location.hash = 'community/' + p.slug; return; } }
+      else if (act === 'del' && await ui.confirm('Delete this post and its replies?', 'Delete', true)) { ok = await tryTo(() => store().deleteClubPost(p.id), 'Deleted'); if (ok && STEM.current.page === 'community-page') { STEM.at.hash = 'community/' + p.slug; return; } }
       b.disabled = false; if (ok) again();
     }; }); });
 };
@@ -141,7 +141,7 @@ P.community.clubs = async function render(el) {
     (ours.length ? `<h3 class="csec">${sc ? E(sc.name) : 'Your clubs'}</h3><div class="subgrid">${ours.map(card).join('')}</div>` : sc ? D.empty('Your school has no clubs on Supademy yet.') : '') +
     (rest.length ? `<h3 class="csec">Clubs at other schools and open groups</h3><div class="subgrid">${rest.map(card).join('')}</div>` : '');
   wireJoin(el, () => render(el));
-  const a = el.querySelector('.cadd'); if (a) a.onclick = () => editClub({ school_id: sc ? sc.id : null }, slug => { location.hash = 'community/' + slug; });
+  const a = el.querySelector('.cadd'); if (a) a.onclick = () => editClub({ school_id: sc ? sc.id : null }, slug => { STEM.at.hash = 'community/' + slug; });
 };
 
 /* ---------- A club's page ---------- */

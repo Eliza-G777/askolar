@@ -9,7 +9,7 @@
     .replace(/eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{4,}/g, '[token]').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]')
     .replace(/https?:\/\/[^\s"')]+/g, '[url]').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')
     .replace(/\+?\d[\d ()-]{7,}\d/g, '[number]').replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[secret]').replace(/\s+/g, ' ').trim().slice(0, max || 200);
-  const route = () => String(location.hash || '').replace(/^#\/?/, '').split('?')[0].split('/').slice(0, 3).join('/').replace(/[0-9a-f-]{20,}/gi, ':id').slice(0, 60);
+  const route = () => String(STEM.at.hash || '').replace(/^#\/?/, '').split('?')[0].split('/').slice(0, 3).join('/').replace(/[0-9a-f-]{20,}/gi, ':id').slice(0, 60);
   function flush() {
     while (on && queue.length && sent < 5) {
       const r = queue.shift(); sent++;

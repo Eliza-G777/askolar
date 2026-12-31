@@ -874,5 +874,14 @@ Object.assign(STEM.i18n.dicts.sw, {
   'Organize': 'Andaa',
   'My Supademy': 'Supademy yangu',
   'Administration': 'Usimamizi',
+  // the list of schools
+  'A school’s page': 'Ukurasa wa shule',
+  'With the code from the school': 'Kwa msimbo kutoka shuleni',
+  'For students, teachers and parents': 'Kwa wanafunzi, walimu na wazazi',
+  'Demo schools': 'Shule za majaribio',
+  'Made-up schools with sample data, to look around in.': 'Shule za kubuni zenye data ya mfano, za kutazama.',
+  'Other places': 'Maeneo mengine',
+  'Is your school not here yet?': 'Je, shule yako bado haipo hapa?',
+  'Open my portal': 'Fungua ukurasa wangu',
 });
-STEM.SW_PATTERNS = (STEM.SW_PATTERNS || []).concat([[/^Ends in (\d+) h$/, 'Linaisha baada ya saa $1'], [/^Ends in (\d+) min$/, 'Linaisha baada ya dakika $1'], [/^Starts in (\d+) h$/, 'Linaanza baada ya saa $1'], [/^Starts in (\d+) min$/, 'Linaanza baada ya dakika $1'], [/^Finished (\d.*)$/, 'Lilimalizika $1'], [/^Ends in (\d+) days?$/, 'Linaisha baada ya siku $1'], [/^Starts in (\d+) days?$/, 'Linaanza baada ya siku $1'], [/^(\d+) joined$/, '$1 wamejiunga']]);
+STEM.SW_PATTERNS = (STEM.SW_PATTERNS || []).concat([[/^(\d+) schools?$/, 'Shule $1'], [/^Ends in (\d+) h$/, 'Linaisha baada ya saa $1'], [/^Ends in (\d+) min$/, 'Linaisha baada ya dakika $1'], [/^Starts in (\d+) h$/, 'Linaanza baada ya saa $1'], [/^Starts in (\d+) min$/, 'Linaanza baada ya dakika $1'], [/^Finished (\d.*)$/, 'Lilimalizika $1'], [/^Ends in (\d+) days?$/, 'Linaisha baada ya siku $1'], [/^Starts in (\d+) days?$/, 'Linaanza baada ya siku $1'], [/^(\d+) joined$/, '$1 wamejiunga']]);

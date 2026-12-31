@@ -1,5 +1,17 @@
 # Changelog
 
+## Real addresses, and a clearer list of schools (December 2026)
+
+**No more `#` in the address bar.** On the live site a page now shows a real address: `/labs/ohms-law/`, `/tutors/`, a school's own `/<school>`, and `/app/<page>` for the pages of a person's account. Reloading, Back, Forward, offline use and copied links all work with them.
+- Every old `#` link still opens: posters, messages, notifications and the phone app keep working. The address is tidied after the page opens.
+- The public pages are the same addresses a search engine already lists. A person's own pages (`/app/…`) carry a "noindex", because they hold school work and marks.
+- Inside the phone app, in a frame and on a test computer nothing changes.
+- The phone app's next build also opens the new addresses.
+
+**The list of schools** puts your own school first with its everyday links, then the other schools under their region, and the demo schools under a heading of their own. A long region shows eight schools and a button for the rest; a search looks through all of them. With schools in several countries, each region says which.
+
+**A student's school menu** is one short list again: "Find your school" is no longer in it, because the student already has one.
+
 ## The school's timetable (December 2026)
 
 - **Timetable** (`#my/school/timetable`): the school's admins set the days the school is open and the time of each lesson, then press a time of the week to put a lesson there, with its teacher and room. Two lessons of a section can change places.

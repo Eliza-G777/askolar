@@ -181,10 +181,20 @@ const W = {
   'New competitions are on the way. Schools can run their own.': ['አዳዲስ ውድድሮች በመምጣት ላይ ናቸው። ትምህርት ቤቶች የራሳቸውን ማዘጋጀት ይችላሉ።', 'Dorgommiiwwan haaraan dhufaa jiru. Manneen barnootaa kan ofii isaanii qopheessuu dandaʼu.'],
   'Clubs, stories and events': ['ክበቦች፣ ታሪኮችና ዝግጅቶች', 'Gumiiwwan, seenaa fi qophii'],
   'Stories from learners and teachers': ['የተማሪዎችና የመምህራን ታሪኮች', 'Seenaa barattootaa fi barsiisotaa'],
+  // the list of schools
+  'A school’s page': ['የአንድ ትምህርት ቤት ገጽ', 'Fuula mana barumsaa tokkoo'],
+  'With the code from the school': ['ከትምህርት ቤቱ በተሰጠ ኮድ', 'Koodii mana barumsaa irraa kennameen'],
+  'For students, teachers and parents': ['ለተማሪዎች፣ ለመምህራንና ለወላጆች', 'Barattootaaf, barsiisotaa fi maatiif'],
+  'Demo schools': ['የማሳያ ትምህርት ቤቶች', 'Manneen barnootaa agarsiisaa'],
+  'Made-up schools with sample data, to look around in.': ['ለመመልከት የተዘጋጁ ምናባዊ ትምህርት ቤቶች ከናሙና መረጃ ጋር።', 'Manneen barnootaa agarsiisaa ragaa fakkeenyaa qaban, akka daawwattuuf.'],
+  'Other places': ['ሌሎች ቦታዎች', 'Bakkeewwan biroo'],
+  'Is your school not here yet?': ['ትምህርት ቤትዎ ገና እዚህ የለም?', 'Manni barumsaa kee ammallee as hin jiruu?'],
+  'Open my portal': ['መግቢያዬን ክፈት', 'Fuula koo bani'],
+  'Search schools': ['ትምህርት ቤቶችን ይፈልጉ', 'Manneen barnootaa barbaadi'],
   'Who we are': ['እኛ ማን ነን', 'Eenyu akka taane'],
   'Answers and how to reach us': ['መልሶችና እኛን ማግኛ መንገዶች', 'Deebii fi akkaataa nu argattu'],
 };
-const P = [[/^Ends in (\d+) h$/, 'በ$1 ሰዓት ውስጥ ያበቃል', 'Saʼaatii $1 keessatti dhuma'], [/^Ends in (\d+) min$/, 'በ$1 ደቂቃ ውስጥ ያበቃል', 'Daqiiqaa $1 keessatti dhuma'], [/^Starts in (\d+) h$/, 'በ$1 ሰዓት ውስጥ ይጀምራል', 'Saʼaatii $1 keessatti jalqaba'], [/^Starts in (\d+) min$/, 'በ$1 ደቂቃ ውስጥ ይጀምራል', 'Daqiiqaa $1 keessatti jalqaba'], [/^Finished (\d.*)$/, '$1 ተጠናቋል', '$1 xumurame'], [/^(\d+) entered$/, '$1 ተመዝግበዋል', '$1 galmaaʼaniiru'], [/^See all (\d+) →$/, 'ሁሉንም $1 ይመልከቱ →', 'Hunda $1 ilaali →'], [/^Colour (\d+)$/, 'ቀለም $1', 'Halluu $1'], [/^Opened (.+) ago$/, 'ከ$1 በፊት ተከፍቷል', 'Dura $1 baname'], [/^Money and sponsors: (.+)$/, 'ገንዘብና ደጋፊዎች፦ $1', 'Maallaqaa fi deeggartoota: $1']];
+const P = [[/^(\d+) schools?$/, '$1 ትምህርት ቤቶች', 'Manneen barnootaa $1'], [/^Ends in (\d+) h$/, 'በ$1 ሰዓት ውስጥ ያበቃል', 'Saʼaatii $1 keessatti dhuma'], [/^Ends in (\d+) min$/, 'በ$1 ደቂቃ ውስጥ ያበቃል', 'Daqiiqaa $1 keessatti dhuma'], [/^Starts in (\d+) h$/, 'በ$1 ሰዓት ውስጥ ይጀምራል', 'Saʼaatii $1 keessatti jalqaba'], [/^Starts in (\d+) min$/, 'በ$1 ደቂቃ ውስጥ ይጀምራል', 'Daqiiqaa $1 keessatti jalqaba'], [/^Finished (\d.*)$/, '$1 ተጠናቋል', '$1 xumurame'], [/^(\d+) entered$/, '$1 ተመዝግበዋል', '$1 galmaaʼaniiru'], [/^See all (\d+) →$/, 'ሁሉንም $1 ይመልከቱ →', 'Hunda $1 ilaali →'], [/^Colour (\d+)$/, 'ቀለም $1', 'Halluu $1'], [/^Opened (.+) ago$/, 'ከ$1 በፊት ተከፍቷል', 'Dura $1 baname'], [/^Money and sponsors: (.+)$/, 'ገንዘብና ደጋፊዎች፦ $1', 'Maallaqaa fi deeggartoota: $1']];
 ['am', 'om'].forEach((l, i) => { const d = STEM.i18n.dicts[l], K = l.toUpperCase() + '_PATTERNS';
   if (d) for (const k in W) if (!Object.prototype.hasOwnProperty.call(d, k)) d[k] = W[k][i];
   STEM[K] = (STEM[K] || []).concat(P.map(p => [p[0], p[i + 1]])); });

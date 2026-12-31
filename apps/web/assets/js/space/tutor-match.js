@@ -7,7 +7,7 @@ const ui = STEM.ui, { E } = ui, store = () => STEM.store;
 /* ---------- Words in Amharic and Afaan Oromoo come with the course maker's ---------- */
 const words = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/maker-words.js').catch(() => {}); };
 const safe = (f, d) => STEM.ds.safe(f, d), ico = n => STEM.ico(n), chip = (t, c) => STEM.ds.chip(t, c);
-const act = async (f, msg, then) => { try { await f(); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); ui.toast(msg); if (then) location.hash = then; else STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); STEM.route({ keepScroll: true }); } };
+const act = async (f, msg, then) => { try { await f(); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); ui.toast(msg); if (then) STEM.at.hash = then; else STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); STEM.route({ keepScroll: true }); } };
 const card = (small, b, text, button) => `<section class="nexta"><div><small>${small}</small><b>${b}</b><span>${text}</span></div>${button}</section>`;
 const facts = c => `<dl class="kv">${c.child ? `<dt>Child</dt><dd>${E(c.child)}</dd>` : ''}${c.learner_grade ? `<dt>Grade</dt><dd>${E(c.learner_grade)}</dd>` : ''}${c.area ? `<dt>Area</dt><dd>${E(c.area)}</dd>` : ''}${c.times ? `<dt>Times</dt><dd>${E(c.times)}</dd>` : ''}${c.budget != null ? `<dt>Price in mind</dt><dd>${(+c.budget).toLocaleString()} birr <span>per hour</span></dd>` : ''}</dl>${c.message ? `<blockquote>${E(c.message)}</blockquote>` : ''}`;
 const box = (c, state, acts) => `<article class="treq tcall" data-call="${E(c.id)}"><header><div><b>${E(c.subject)}</b> ${chip(c.mode === 'online' ? 'Online' : 'In person', '')} ${state}</div><small>${E(STEM.ds.ago(c.created_at))}</small></header>${facts(c)}<div class="row tacts">${acts}</div></article>`;
@@ -32,7 +32,7 @@ const dialog = async (subject = '') => {
   f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'), b = f.querySelector('.btn.y'); msg.textContent = 'Sending…'; b.disabled = true;
     try { const id = await store().callTutors({ subject_id: f.subject.value, subject: T.name(f.subject.value), mode: f.mode.value, area: f.area.value, learner_name: parent ? f.name.value : String(u.full_name || '').split(' ')[0], learner_grade: f.grade.value, times: f.times.value, message: f.message.value, budget: f.budget.value, agree: f.agree.checked });
       const c = ((await safe(() => store().myTutorCalls(), [])) || []).find(x => x.id === id); m.close(); ui.toast(c && c.status === 'waiting_parent' ? 'Sent to your parent. Tutors see it after they say yes.' : 'Sent to every matching tutor. You will get a notification when one accepts.');
-      if (location.hash === '#my/tutors/mine') STEM.route(); else location.hash = 'my/tutors/mine'; }
+      if (STEM.at.hash === '#my/tutors/mine') STEM.route(); else STEM.at.hash = 'my/tutors/mine'; }
     catch (er) { msg.textContent = ui.err(er); b.disabled = false; } };
 };
 const STATE = { waiting_parent: ['Waiting for a parent', 'amber'], parent_declined: ['Your parent said no', 'red'], open: ['Looking for a tutor', 'amber'], taken: ['Accepted', 'green'], expired: ['No tutor in 3 days', ''], cancelled: ['Cancelled', ''] };

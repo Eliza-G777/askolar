@@ -355,14 +355,14 @@ function trouble(e, head = 'The book did not open') {
 }
 const pick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/pdf,.pdf';
   f.onchange = async () => { const file = f.files[0]; if (!file) return; try { await files('readwrite', st => st.put(file, 'device')); } catch (e) { ui.toast('There is not enough space on this device.', 'bad'); return; }
-    if (location.hash === '#read/device') { close(true); start('device'); } else location.hash = 'read/device'; }; f.click(); };
+    if (STEM.at.hash === '#read/device') { close(true); start('device'); } else STEM.at.hash = 'read/device'; }; f.click(); };
 function close(silent) {
   if (!R) return; const r = R; hush(); save(); clearInterval(r.clock); document.removeEventListener('keydown', keys, true); r.el.remove(); document.documentElement.style.overflow = '';
-  if (r.help) r.help.stop(); r.asleep.forEach(x => { x.inert = false; }); R = null; if (r.doc) r.doc.destroy().catch(() => {}); if (!silent) location.hash = 'books';
+  if (r.help) r.help.stop(); r.asleep.forEach(x => { x.inert = false; }); R = null; if (r.doc) r.doc.destroy().catch(() => {}); if (!silent) STEM.at.hash = 'books';
 }
 async function start(id, given) {
   if (R && R.id0 === id) return; close(true); let b = given;
-  if (id === 'device') { const file = await files('readonly', st => st.get('device')).catch(() => null); if (!file) { location.hash = 'books'; return; } b = { id, title: String(file.name || 'My PDF').replace(/\.pdf$/i, ''), subject: 'all', file, lang: 'en' }; }
+  if (id === 'device') { const file = await files('readonly', st => st.get('device')).catch(() => null); if (!file) { STEM.at.hash = 'books'; return; } b = { id, title: String(file.name || 'My PDF').replace(/\.pdf$/i, ''), subject: 'all', file, lang: 'en' }; }
   const el = frame(b), r = R = { el, id0: id, id: b.file ? 'device-' + tag(b.title + b.file.size) : id, book: b, pages: new Map(), titles: new Set(), trail: [], hooks: {}, said: {}, turn: 0, lit: 0, act: Date.now(), secs: memory().days[today()] || 0 };
   r.asleep = [...document.body.children].filter(x => x.id !== 'toast' && !x.inert && !/SCRIPT|STYLE/.test(x.tagName)); r.asleep.forEach(x => { x.inert = true; });
   document.body.append(el); document.documentElement.style.overflow = 'hidden'; looks(); $('.x').onclick = () => close(); $('.toc').onclick = contents; $('.look').onclick = look; r.help = helper();
@@ -375,7 +375,7 @@ async function start(id, given) {
     const m = memory().books[r.id], ok = m && m.p >= 1 && m.p <= r.n; await show(ok ? m.p : 1, ok ? m.i || 0 : 0, { near: ok ? m.near : '' });
   } catch (e) { console.warn(e); if (R === r) trouble(e.name === 'PasswordException' ? new Error('This PDF is locked with a password.') : e.name === 'InvalidPDFException' ? new Error('This file is not a PDF the reader can open.') : e); }
 }
-window.addEventListener('hashchange', () => { if (R && location.hash !== '#read/' + R.id0) close(true); });
+window.addEventListener('hashchange', () => { if (R && STEM.at.hash !== '#read/' + R.id0) close(true); });
 window.addEventListener('pagehide', () => { if (R) save(); });
 STEM.reader = { start, pick, state: () => R };
 })();

@@ -122,7 +122,7 @@ const wireLogin = (el, sc) => {
   f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Logging in…';
     try { try { sessionStorage.removeItem('dscNext'); } catch (er) {} const u = await store().signIn(f.u.value, f.p.value);
       if (u.school_id !== sc.id && u.role !== 'admin') ui.toast(`Welcome, ${u.full_name || u.username}. Your account is not part of ${sc.name}.`); else ui.toast(`Welcome, ${u.full_name || u.username}`);
-      location.hash = STEM.afterLogin ? await STEM.afterLogin(u, null) : await STEM.homeFor(u); } catch (er) { m.textContent = ui.err(er); } };
+      STEM.at.hash = STEM.afterLogin ? await STEM.afterLogin(u, null) : await STEM.homeFor(u); } catch (er) { m.textContent = ui.err(er); } };
 };
 const homeHTML = (sc, pages, stats, home) => `
   <div class="shome">
@@ -339,7 +339,7 @@ add('join', async el => {
         <div class="bigcode"></div>
         <p class="muted">Make a new code if the old one was shared too widely. The old code stops working.</p>
         <label class="check"><input type="checkbox" class="treq" ${sc.teacher_requests !== false ? 'checked' : ''}> Teachers without the code may ask to join (you approve them in Teachers and students)</label>
-        <p>Sign-up link for teachers: <a href="#signup-teacher" data-jointeach>${E(SITE())}/#signup-teacher</a></p>`)}
+        <p>Sign-up link for teachers: <a href="#signup-teacher" data-jointeach>${E(SITE() + STEM.at.path('signup-teacher'))}</a></p>`)}
       ${D.panel('Students', `<p>Each class has its own <b>class code</b>. A student who signs up with it joins the class and ${E(sc.name)}.</p>
         ${mine.length ? `<div class="scroll">${ui.table([{ h: 'Class', v: c => `<a href="#class-${E(c.id)}"><b>${E(c.name)}</b></a>` }, { h: 'Students', v: c => String(+c.member_count || 0) }, { h: 'Code', v: c => `<code>${E(c.code || '')}</code>` }], mine)}</div>` : D.empty('No classes yet. Teachers create them in Academy.', '<a class="btn sm" href="#classes">Create a class</a>')}
         <p class="muted">You can also make student logins yourself in Teachers and students → Add students, and print login slips.</p>`)}

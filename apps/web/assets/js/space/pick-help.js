@@ -125,7 +125,7 @@ STEM.pickUnits = el => { const w = document.createTreeWalker(el, 4), ts = []; wh
 STEM.lessonHelp = (root, areas, title) => {
   const list = [...areas].filter(Boolean); if (!list.length || !root.isConnected) return; list.forEach(a => { STEM.pickUnits(a); a.classList.add('wharea'); });
   list[0].insertAdjacentHTML('afterbegin', `<small class="whtip">${ico('spark')} <span>Tap a sentence for help with it.</span></small>`);
-  const hash = location.hash.replace(/^#/, ''), id = 'lesson:' + hash.slice(0, 120), KEY = 'askRead:' + ((STEM.state.user || {}).id || 'guest');
+  const hash = STEM.at.hash.replace(/^#/, ''), id = 'lesson:' + hash.slice(0, 120), KEY = 'askRead:' + ((STEM.state.user || {}).id || 'guest');
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }, kept = () => ((load().books || {})[id] || {}).kept || [];
   const S = window.speechSynthesis, api = STEM.pickHelp({ root, unit: '.whunit', block: '.wharea :is(p,li,h2,h3,h4,blockquote,td),.wharea',
     ask: ({ pick, ...b }) => { if (STEM.store.mode === 'live' && !STEM.state.user) return Promise.reject(Object.assign(new Error('Log in to use the AI help.'), { login: true }));

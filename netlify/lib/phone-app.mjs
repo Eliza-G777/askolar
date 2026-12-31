@@ -31,7 +31,7 @@ export function appleLinks(teamId) {
   return {
     applinks: { details: [{ appIDs: [app], components: [
       { '/': '/', '#': '*access_token=*', exclude: true }, { '/': '/', '#': '*error*=*', exclude: true }, { '/': '/', '?': { code: '?*' }, exclude: true },
-      { '/': '/', '#': '?*' },
+      { '/': '/', '#': '?*' }, { '/': '/app/?*' },
       ...['c', 't', 'k', 's', 'v'].map(x => ({ '/': `/${x}/?*` })),
     ] }] },
     webcredentials: { apps: [app] },

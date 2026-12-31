@@ -41,7 +41,7 @@ const askDialog = async (c, { invited = false, kids = null } = {}) => {
   f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'); msg.textContent = 'Sending…';
     try { const st = await store().askTutorCourse(c.id, { agree: f.agree.checked, note: f.note ? f.note.value : '', student: f.student ? f.student.value : null }); m.close();
       ui.toast(st === 'active' && buy ? 'You have a place. Now pay the tutor.' : st === 'active' ? 'Welcome to the course!' : 'Asked. You will get a notification when the tutor answers.');
-      if (st === 'active' && !kids && !buy) location.hash = 'course-' + c.id; else STEM.route({ keepScroll: true }); }
+      if (st === 'active' && !kids && !buy) STEM.at.hash = 'course-' + c.id; else STEM.route({ keepScroll: true }); }
     catch (er) { msg.textContent = ui.err(er); } };
 };
 const stopDialog = async (c, userId, status, text, yes, msg) => { if (await ui.confirm(text, yes, true)) act(() => store().setCoursePlace(c.id, userId, status), msg); };

@@ -124,7 +124,7 @@ STEM.library = async (el, kit) => {
   const again = async () => { await load(); draw(); }, tryTo = async (b, act, said) => { b.disabled = true; try { await act(); if (said) ui.toast(said); } catch (e) { ui.toast(ui.err(e), 'bad'); } b.disabled = false; };
   box.addEventListener('click', async e => {
     const b = e.target.closest('button,.bkcover'); if (!b) return; const row = b.closest('.bkrow'), id = row && row.dataset.id, is = c => b.classList.contains(c), d = b.dataset;
-    if (is('bkon')) location.hash = 'read/' + d.on;
+    if (is('bkon')) STEM.at.hash = 'read/' + d.on;
     else if (is('bkown')) tryTo(b, async () => (await readerCode()).pick());
     else if (d.v != null) { st[b.parentNode.dataset.of] = d.v; draw(); }
     else if (d.go) { st.k = d.go; draw(); }
@@ -132,8 +132,8 @@ STEM.library = async (el, kit) => {
     else if (is('bkhide')) { hide = !hide; draw(); }
     else if (is('bkgap')) b.classList.toggle('on');
     else if (d.at || d.off) { const [bk, i] = (d.at || d.off).split('|'), m = memory(), r = m.books[bk], k = r.kept[+i];
-      if (d.off) { r.kept.splice(+i, 1); saveMemory(m); draw(); } else if (r.href) location.hash = r.href; else { Object.assign(r, { p: k.tp, i: k.ti, near: k.near, on: k.p, at: Date.now() }); saveMemory(m); location.hash = 'read/' + (bk.startsWith('device-') ? 'device' : bk); } }
-    else if (is('bkread') || d.act === 'read') location.hash = 'read/' + id;
+      if (d.off) { r.kept.splice(+i, 1); saveMemory(m); draw(); } else if (r.href) STEM.at.hash = r.href; else { Object.assign(r, { p: k.tp, i: k.ti, near: k.near, on: k.p, at: Date.now() }); saveMemory(m); STEM.at.hash = 'read/' + (bk.startsWith('device-') ? 'device' : bk); } }
+    else if (is('bkread') || d.act === 'read') STEM.at.hash = 'read/' + id;
     else if (is('bklink')) (await deskCode()).pdf(all.find(x => x.id === id), again);
     else if (is('bkfile') || d.act === 'file') tryTo(b, async () => { window.open(await store().bookFileUrl(all.find(x => x.id === id)), '_blank', 'noopener'); });
     else if (is('bkok') || is('bkno')) { const yes = is('bkok'); tryTo(b, async () => { await store().reviewBook(id, yes, yes ? '' : (prompt('A short reason for the teacher (optional)') || '')); await again(); }, yes ? 'Approved' : 'Turned down'); }

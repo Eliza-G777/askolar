@@ -70,7 +70,7 @@ STEM.tutor = {
   fmt,
   open({ subjectId, labId, code, context } = {}) {
     if (!panel) build();
-    if (!STEM.state.user) { ui.toast('Log in to use the AI tutor'); location.hash = 'login'; return; }
+    if (!STEM.state.user) { ui.toast('Log in to use the AI tutor'); STEM.at.hash = 'login'; return; }
     const s = subjectId ? subj(subjectId) : null;
     if (s && !canUse(s)) { ui.toast(`The AI tutor is turned off for ${s.name}.`); return; }
     if (subjectId !== state.subjectId) state = { subjectId, labId: null, msgs: restore(subjectId) };

@@ -70,7 +70,7 @@ const ui = STEM.ui = {
     const m = /^(?:(competition|tutor-course|tutor|s)\/|(verify)-)([A-Za-z0-9._-]+)$/.exec(route);
     const kind = m && { competition: 'c', tutor: 't', 'tutor-course': 'k', s: 's', verify: 'v' }[m[1] || m[2]];
     return STEM.served && kind ? location.origin + '/' + kind + '/' + encodeURIComponent(m[3])
-      : location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + '#' + route;
+      : STEM.at.url(route);
   },
   async share(route, title, text) {
     const url = ui.shareUrl(route);
@@ -186,7 +186,7 @@ STEM.manageSchool = async (id, stay) => {
   try { if (id) sessionStorage.setItem(MANAGE, id); else sessionStorage.removeItem(MANAGE); } catch (e) {}
   const sc = await STEM.reloadMySchool(); STEM.renderNav();
   if (stay) return sc;   // the Site Admin hub changes the school context and stays where it is
-  if (id && sc) { STEM.ui.toast(`Managing ${sc.name}`); location.hash = 'my/school'; } else { STEM.ui.toast('Stopped managing the school'); location.hash = 'my/admin/schools'; }
+  if (id && sc) { STEM.ui.toast(`Managing ${sc.name}`); STEM.at.hash = 'my/school'; } else { STEM.ui.toast('Stopped managing the school'); STEM.at.hash = 'my/admin/schools'; }
 };
 // Skeletons still on screen after ui.slowMs show their "taking longer" line and a Try again button (which draws the page again).
 setInterval(() => {

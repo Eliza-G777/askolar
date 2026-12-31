@@ -163,7 +163,7 @@ STEM.notifyGroup = kind => {
 };
 const defaultPrefs = () => Object.fromEntries(NOTIFY_GROUPS.map(g => [g, { in_app: true, push: true }]));
 // A page address that is safe to send: the part before any "?" and only plain characters; the home page when nothing is left
-STEM.handoffLink = (hash = location.hash) => { const h = String(hash || '').split('?')[0]; return STEM.APP_LINK.test(h) ? h : '#dashboard'; };
+STEM.handoffLink = (hash = STEM.at.hash) => { const h = String(hash || '').split('?')[0]; return STEM.APP_LINK.test(h) ? h : '#dashboard'; };
 
 /* ---------- DEMO (this browser) ---------- */
 /* @demo-only const demo = () => ({}), demoTriggers = () => {}; */

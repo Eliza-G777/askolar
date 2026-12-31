@@ -57,12 +57,12 @@ STEM.pages.push({
         ${p.comments.map(c => `<div class="pcom"><b>${E(c.author_name)}</b> <small class="muted">${fmt(c.created_at)}</small>${me && (me.id === c.user_id || staff) ? ` <button class="linkbtn cdel" data-id="${E(c.id)}">delete</button>` : ''}${(!me || me.id !== c.user_id) && STEM.report ? ' ' + STEM.report.button({ type: 'blog_comment', id: c.id, label: c.body, link: '#post-' + p.id }) : ''}<p>${E(c.body)}</p></div>`).join('') || '<p class="note">No comments yet.</p>'}
         ${me ? (p.published ? `<form class="cform"><textarea name="c" rows="2" maxlength="1000" placeholder="Write a kind, helpful comment" required></textarea><button class="btn y sm">Comment</button></form>` : '') : '<p class="note"><a href="#login">Log in</a> to like and comment.</p>'}</section></article>`;
     const like = w.querySelector('.likebtn');
-    like.onclick = async () => { if (!me) { location.hash = 'login'; return; } const on = !p.liked; try { await store().blogLike(id, on); p.liked = on; p.likes = (+p.likes || 0) + (on ? 1 : -1); like.classList.toggle('on', on); like.setAttribute('aria-pressed', on); like.querySelector('[aria-hidden]').textContent = on ? '♥' : '♡'; like.querySelector('b').textContent = p.likes || ''; like.querySelector('.lt').textContent = on ? 'Liked' : 'Like'; if (on && STEM.sound) STEM.sound.play('pop'); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
-    w.querySelector('.shr').onclick = () => ui.copy(`${location.origin}${location.pathname}#post-${id}`);
+    like.onclick = async () => { if (!me) { STEM.at.hash = 'login'; return; } const on = !p.liked; try { await store().blogLike(id, on); p.liked = on; p.likes = (+p.likes || 0) + (on ? 1 : -1); like.classList.toggle('on', on); like.setAttribute('aria-pressed', on); like.querySelector('[aria-hidden]').textContent = on ? '♥' : '♡'; like.querySelector('b').textContent = p.likes || ''; like.querySelector('.lt').textContent = on ? 'Liked' : 'Like'; if (on && STEM.sound) STEM.sound.play('pop'); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+    w.querySelector('.shr').onclick = () => ui.copy(STEM.at.url('post-' + id));
     if (STEM.report) STEM.report.wire(w);
     const cf = w.querySelector('.cform'); if (cf) cf.onsubmit = async e => { e.preventDefault(); try { await store().blogComment(id, cf.c.value); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };
     w.querySelectorAll('.cdel').forEach(b => b.onclick = async () => { try { await store().blogDeleteComment(b.dataset.id); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } });
-    const d = w.querySelector('.pdel'); if (d) d.onclick = async () => { if (!(await ui.confirm('Delete this post for good?', 'Delete', true))) return; try { await store().blogDelete(id); location.hash = 'blog'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+    const d = w.querySelector('.pdel'); if (d) d.onclick = async () => { if (!(await ui.confirm('Delete this post for good?', 'Delete', true))) return; try { await store().blogDelete(id); STEM.at.hash = 'blog'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };
     const h = w.querySelector('.phide'); if (h) h.onclick = async () => { try { await store().blogSave({ id, title: p.title, published: false }); ui.toast('Hidden'); STEM.route(); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
   }
 });
@@ -89,7 +89,7 @@ STEM.pages.push({
     f.querySelector('.prev').onclick = () => { const b = f.querySelector('.bpreview'); b.hidden = !b.hidden; b.innerHTML = `<h2>${E(f.title.value)}</h2>${body(f.body.value)}`; };
     f.onsubmit = async e => { e.preventDefault();
       const row = { ...(id ? { id } : {}), title: f.title.value.trim(), body: f.body.value.trim(), cover, tags: f.tags.value.split(',').map(t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean).slice(0, 8), published: f.pub.checked };
-      try { const saved = await store().blogSave(row); try { localStorage.removeItem(DK); } catch (er) {} ui.toast(row.published ? 'Posted!' : 'Saved as a draft'); location.hash = 'post-' + saved.id; } catch (er) { ui.toast(ui.err(er), 'bad'); } };
+      try { const saved = await store().blogSave(row); try { localStorage.removeItem(DK); } catch (er) {} ui.toast(row.published ? 'Posted!' : 'Saved as a draft'); STEM.at.hash = 'post-' + saved.id; } catch (er) { ui.toast(ui.err(er), 'bad'); } };
   }
 });
 })();

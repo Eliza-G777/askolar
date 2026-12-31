@@ -17,8 +17,7 @@ const dt = iso => iso ? STEM.fmt.dateTime(iso) : '';
 const KIND = { quiz: ['Quiz', 'edit'], lab: ['Lab challenge', 'flask'], project: ['Project or hackathon', 'cube'] };
 const MEDAL = ['🥇', '🥈', '🥉'];
 const phase = STEM.competitionPhase;
-const base = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
-STEM.competitionUrl = id => `${base()}#competition/${id}`;
+STEM.competitionUrl = id => STEM.at.url('competition/' + id);
 
 /* ---------- Coming back after sign-up: the entry form ---------- */
 const ENTER = 'askolarEnter';
@@ -176,7 +175,7 @@ STEM.pages.unshift({ name: 'competition', match: r => { const m = /^competition\
   const form = (sel, go) => { const x = el.querySelector(sel); if (x) x.onsubmit = async e => { e.preventDefault(); const b = x.querySelector('.btn'), m = x.querySelector('.formmsg'); b.disabled = true; try { await go(x); STEM.route(); } catch (er) { m.textContent = ui.err(er); b.disabled = false; } }; };
   form('.centry', async f => { const [how, club] = sideOf(f); if (how === 'club' && !club) throw new Error('Choose a club'); await store0.enterCompetition(id, how, club); ui.toast('You are in. Good luck!'); });
   form('.ctnew', async f => { const [how, club] = sideOf(f); await store0.createTeam(id, f.elements.name.value, how, club); ui.toast('Your team is ready. Share its code.'); });
-  form('.ctjoin', async f => { const to = await store0.joinTeam(f.code.value); ui.toast('You are in the team!'); if (to !== id) location.hash = 'competition/' + to; });
+  form('.ctjoin', async f => { const to = await store0.joinTeam(f.code.value); ui.toast('You are in the team!'); if (to !== id) STEM.at.hash = 'competition/' + to; });
   const cp = el.querySelector('.tcopy'); if (cp) cp.onclick = () => ui.copy(team.code);
   const lv = el.querySelector('.cleave'); if (lv) lv.onclick = async () => { if (!await ui.confirm('Leave this competition?', 'Leave', true)) return; try { await store0.leaveCompetition(id); STEM.route(); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
   const pf = el.querySelector('.cproj'); if (pf) pf.onsubmit = async e => { e.preventDefault(); const m = pf.querySelector('.formmsg'); m.textContent = 'Handing in…'; try { await store0.submitCompetition(id, {}, pf.link.value, pf.note.value); ui.toast('Handed in. Well done!'); STEM.route(); } catch (er) { m.textContent = ui.err(er); } };
@@ -195,7 +194,7 @@ STEM.pages.push({ name: 'competition-lab', match: r => { const m = /^competition
   skew = t(c.now) - Date.now();
   try { await s.startCompetition(id); } catch (e) { el.innerHTML = ui.band(E(c.title), E(ui.err(e))) + `<div class="band"><div class="wrap">${back}</div></div>`; return; }
   const lab = c.lab || {}, tries = +lab.tries || 3; let used = +((entry.answers || {}).tries || 0), best = entry.score;
-  const labUrl = `${base()}#${E(lab.lab_id)}`;
+  const labUrl = E(STEM.at.url(lab.lab_id));
   const draw = () => { el.innerHTML = `<section class="ahero small" style="--cc:${hex(c.color)}"><div class="ashade"></div><div class="wrap"><p class="ckick"><a href="#competition/${E(id)}">${ico('trophy')} ${E(c.title)}</a></p><h1>Lab challenge</h1></div></section>
     <div class="band"><div class="wrap narrow"><div class="card alab"><ol class="csteps"><li><span class="snum">1</span><div><b>Open the lab</b><p>${E(lab.goal || 'Reach the target result in the lab.')}</p><a class="btn ghost sm" href="${labUrl}" target="_blank" rel="noopener">${ico('flask')} Open the lab in a new tab</a></div></li>
       <li><span class="snum">2</span><div><b>Type the number you got</b><form class="stackform labform"><label>Your result${lab.unit ? ` <small class="muted">(in ${E(lab.unit)})</small>` : ''}<input name="v" type="number" step="any" required inputmode="decimal" ${used >= tries ? 'disabled' : ''}></label><label>What did you change? <small class="muted">(optional)</small><input name="note" maxlength="300"></label>

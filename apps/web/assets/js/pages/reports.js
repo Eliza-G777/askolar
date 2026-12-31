@@ -101,7 +101,7 @@ STEM.pages.push({
     const me = STEM.state.user, mine = me && me.id === r.user_id;
     el.innerHTML = `<div class="band"><div class="wrap narrow"><div class="row noprint">${mine ? '<a class="btn ghost" href="#reports">← My reports</a>' : ''}<button class="btn y pr">🖨 Print or save as PDF</button>${mine ? `<a class="btn ghost" href="#${E(r.lab_id)}">Open the lab</a><button class="btn ghost del">Delete</button>` : ''}</div>${reportHTML(r, r.author_name)}</div></div>`;
     el.querySelector('.pr').onclick = () => window.print();
-    const d = el.querySelector('.del'); if (d) d.onclick = async () => { if (!(await ui.confirm('Delete this report?', 'Delete', true))) return; await store().deleteReport(id); location.hash = 'reports'; };
+    const d = el.querySelector('.del'); if (d) d.onclick = async () => { if (!(await ui.confirm('Delete this report?', 'Delete', true))) return; await store().deleteReport(id); STEM.at.hash = 'reports'; };
   }
 });
 

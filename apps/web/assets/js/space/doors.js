@@ -28,18 +28,17 @@ STEM.from = { get: () => { try { return valid(sessionStorage.getItem(FROM)); } c
 // ?from=tutors (from a shared link or a poster): keep it, and open that product's door when nothing else is asked for
 (() => { let q = ''; try { q = new URLSearchParams(location.search).get('from') || ''; } catch (e) {}
   q = valid(q); if (!q) return; remember(q);
-  const h = location.hash.replace(/^#/, ''); if (!h || h === 'home') history.replaceState(null, '', location.pathname + '#' + STEM.DOORS[q].route);
+  const h = STEM.at.hash.replace(/^#/, ''); if (!h || h === 'home') history.replaceState(null, '', location.pathname + '#' + STEM.DOORS[q].route);
   else history.replaceState(null, '', location.pathname + location.hash); })();
 // a click on a sign-up button on a door (data-from="tutors") or in a product menu or the bar (data-from-here): the product is remembered
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-from],[data-from-here]'); if (!a) return;
-  const id = a.dataset.from || STEM.products.of(location.hash.replace(/^#/, ''));
+  const id = a.dataset.from || STEM.products.of(STEM.at.hash.replace(/^#/, ''));
   remember(id);
 }, true);
 
 /* ---------- Share and poster ---------- */
-const base = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
-STEM.doorUrl = id => `${base()}share/${id}.html`;                  // the short address: a small page with the share picture that opens the door
+STEM.doorUrl = id => `${STEM.at.base()}share/${id}.html`;                  // the short address: a small page with the share picture that opens the door
 STEM.doorShare = async id => { const d = STEM.DOORS[id], url = STEM.doorUrl(id);
   try { if (navigator.share) { await navigator.share({ title: 'Supademy ' + d.name, text: d.head, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); ui.toast('Link copied. Paste it in a message.'); } catch (e) { prompt('Copy this link', url); } };
@@ -54,7 +53,7 @@ STEM.doorCan = id => { const d = STEM.DOORS[id]; return d ? `<ul class="doorcan"
 STEM.doorBar = id => { const d = STEM.DOORS[id]; if (!d || me()) return '';
   return `<section class="doorbar" style="--pc:${(STEM.products.get(id) || {}).color || '#1d4ed8'}"><div class="lwrap"><div><b>${E(d.head)}</b><ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul></div>${STEM.doorCtas(id)}</div></section>`; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-find]'); if (!b) return;
-  if (b.dataset.find) { if (!document.getElementById('findlab')) location.hash = '#labs'; return; }   // the Labs page moves to its own list of labs
+  if (b.dataset.find) { if (!document.getElementById('findlab')) STEM.at.hash = '#labs'; return; }   // the Labs page moves to its own list of labs
   const q = document.querySelector('#dyn .sq, #dyn input[type=search]'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } });
 
 // visitors see one main button on every product landing page (they are built with STEM.lp.hero)
@@ -162,11 +161,9 @@ wrap('competitions', async (el, holder, p) => {
 });
 
 wrap('schools', async (el, holder, p) => {
-  const list = (await safe(() => store().listSchools(), [])), pick = list.slice(0, 3);
-  const visual = L.frame(`<div class="lplist">${pick.map(s => row(s.name, [s.city, s.region].filter(Boolean).join(', ') || 'Supademy school', 'school')).join('') || '<p class="empty">Schools appear here when they join.</p>'}</div>`, 'Schools on Supademy');
+  const visual = L.frame(`<div class="lplist">${[['Notices', 'News from the school', 'megaphone'], ['Calendar', 'Terms, exams and events', 'calendar'], ['Check results', 'With the code from the school', 'award'], ['School login', 'For students, teachers and parents', 'key']].map(x => row(...x)).join('')}</div>`, 'A school’s page');
   const dir = holder.querySelector('.band:last-child');
   el.innerHTML = L.hero({ p, title: 'Every school has its own page.', lead: 'Notices, calendar, clubs and how to join, in one place for students, teachers and parents. Find your school, or bring it to Supademy.', ctas: '', visual }) +
-    `<div class="lband"><div class="lwrap">${L.stats([[list.length, 'schools'], [new Set(list.map(s => s.region).filter(Boolean)).size || '—', 'regions'], ['4', 'languages: English, Amharic, Afaan Oromoo, Swahili']])}</div></div>` +
     L.sec('Find your school', 'Search by name or town.', '<div class="doorlist"></div>') +
     L.sec('What a school gets', '', L.feats([['school', 'Its own site', 'Colours, logo, pages and news, at supademy.com/your-school.'], ['calendar', 'Terms and attendance', 'Classes by grade and term, with who was there.'], ['award', 'Report cards', 'Marks in one table and a printed card for each term.'], ['users', 'Parents in the loop', 'A family code links a parent to their child.']])) +
     L.sec('Who it is for', '', L.uses([['Students', 'user', ['See your school’s notices', 'Open your classes and marks', 'Compete for your school']], ['Teachers', 'school', ['Run classes and marking', 'Post to your class', 'Take attendance']], ['School leaders', 'shield', ['Run the school site', 'Manage people and terms', 'Print report cards']]])) +

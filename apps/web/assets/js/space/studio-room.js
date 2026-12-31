@@ -13,7 +13,7 @@ const W = 800, H = 450, BOARD_MAX = 100000;
 let room = null;           // the room that is open: one at a time
 
 const slidesOf = t => String(t || '').split(/\n\s*---+\s*\n/).map(s => s.trim()).filter(Boolean);
-const frameSrc = r => location.pathname + '?embed=1#' + r;
+const frameSrc = r => new URL(STEM.at.base()).pathname + '?embed=1#' + r;
 
 /* ---------- Drawing the whiteboard ---------- */
 const drawOp = (g, o) => { g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = o.c || '#111827'; g.lineWidth = o.w || 3;

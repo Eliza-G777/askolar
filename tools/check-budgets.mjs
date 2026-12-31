@@ -14,7 +14,7 @@ const br = p => brotliCompressSync(readFileSync(join(OUT, p)), { params: { [cons
 
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 const packs = Object.values(JSON.parse((html.match(/window\.STEM_PACKS=(\{[^}]*\})/) || [, '{}'])[1]));
-const styles = [...html.matchAll(/<link rel="stylesheet" href="(b\/[^"]+)">/g)].map(m => m[1]);
+const styles = [...html.matchAll(/<link rel="stylesheet" href="(\/?b\/[^"]+)">/g)].map(m => m[1]);
 if (!scripts.length || !styles.length || !packs.length) { console.error('check-budgets: nothing to measure in ' + OUT + ' (was it built?)'); process.exit(1); }
 const sizes = scripts.map(p => [p, br(p)]);
 const got = {
