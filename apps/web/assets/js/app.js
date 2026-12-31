@@ -44,8 +44,9 @@ STEM.renderNav = () => {
   const link = p => { const soon = pstate(p.id) === 'preview' ? '<small class="soon">soon</small>' : '';
     if (p.id === 'studio') return `<div class="navdd" data-p="studio"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">${E(p.short)} ${chev}</button><div class="ddmenu lm" hidden>${STEM.labsMenu ? STEM.labsMenu.html(u) : '<a class="ddall" href="#labs">Labs →</a>'}</div></div>`;
     return `<div class="navdd pdd" data-p="${p.id}"><a class="ddlink" href="${STEM.productHref(p, u)}" data-p="${p.id}" style="--pc:${p.color}">${E(p.short)}${soon}</a><button type="button" class="ddbtn ddchev" aria-expanded="false" aria-haspopup="true" aria-label="What is in ${E(p.name)}">${chev}</button><div class="ddmenu pm" hidden>${STEM.productMenu(p.id, u)}</div></div>`; };
+  const was = document.querySelector('#nav .navdd.open'), stay = was && was.dataset.p;   // a menu opened while the page was still loading stays open
   $('#nav').innerHTML = `${mine.map(link).join('')}<div class="navdd pdd" data-p="more"><button type="button" class="ddbtn" aria-expanded="false" aria-haspopup="true">More ${chev}</button><div class="ddmenu pm" hidden>${STEM.moreMenu(u, rest)}</div></div>`;
-  wireDropdown();
+  wireDropdown(stay);
   // the Labs menu arrives once the page stands, or as soon as someone reaches for it
   const labs = $('#nav .navdd[data-p="studio"] .ddmenu');
   if (labs && STEM.labsMenu) STEM.labsMenu.wire(labs, u);
@@ -97,7 +98,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && STEM.close
 addEventListener('hashchange', () => { if (STEM.closeAccount) STEM.closeAccount(); });
 
 /* ---------- Simulations drop-down ---------- */
-function wireDropdown() {
+function wireDropdown(stay) {
   const all = [...document.querySelectorAll('#nav .navdd')]; if (!all.length) return;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const set = (dd, v) => { const menu = dd.querySelector('.ddmenu'), btn = dd.querySelector('.ddbtn'); menu.hidden = !v; btn.setAttribute('aria-expanded', String(v)); dd.classList.toggle('open', v); if (v) { menu.style.marginInlineStart = ''; const r = menu.getBoundingClientRect(); const dx = r.left < 8 ? 8 - r.left : r.right > innerWidth - 8 ? innerWidth - 8 - r.right : 0; if (dx) menu.style.marginInlineStart = Math.round(dx) + 'px'; }
@@ -112,6 +113,7 @@ function wireDropdown() {
       if (a.dataset.to === 'studio-search') { try { sessionStorage.setItem('branaFocusSearch', '1'); } catch (er) {} if (location.hash === '#labs') { e.preventDefault(); STEM.route(); } } };
   });
   STEM.closeDD = () => all.forEach(dd => set(dd, false));
+  const was = stay && all.find(dd => dd.dataset.p === stay); if (was) set(was, true);
 }
 document.addEventListener('click', e => { if (STEM.closeDD && !e.target.closest('.navdd')) STEM.closeDD(); });
 document.addEventListener('click', e => { document.querySelectorAll('details.navmore[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.nmlist a')) d.open = false; }); });

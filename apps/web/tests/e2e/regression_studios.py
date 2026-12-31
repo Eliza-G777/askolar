@@ -72,7 +72,12 @@ async def cad(br, errs):
         await pg.goto(B + '#help'); await pg.reload(); await pg.wait_for_function('window.STEM && STEM.store && STEM.state.labs.length')
         await pg.evaluate("STEM.ui.download = (name, text) => { window.__file = { name, text }; }")
         a = await studio(pg, 'cad-studio', 'cad', {'material': 'steel', 'feats': feats, **k}); await pg.wait_for_timeout(700); return a
-    vol = lambda a: a.locator('.o-v').inner_text()
+    async def vol(a):   # the figure appears once the part is drawn, which a slow computer takes a while over
+        for _ in range(60):
+            v = await a.locator('.o-v').inner_text()
+            if re.search(r'\d', v): break
+            await pg.wait_for_timeout(250)
+        return v
     a = await part([BOX('A', 0), BOX('B', 5)]); check(near(num(await vol(a)), 1.5, .01), 'two boxes that overlap are not counted twice', await vol(a))
     check((await a.locator('.o-c').inner_text()).startswith(('3', '2')), 'and the centre of mass sits between them', await a.locator('.o-c').inner_text())
     a = await part([BOX('A', 0), BOX('Hole', 5, op='cut')]); check(near(num(await vol(a)), .5, .01), 'a cut takes away only what was there', await vol(a))

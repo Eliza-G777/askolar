@@ -33,6 +33,16 @@ async def main():
                 await pg.evaluate("location.hash = 'dashboard'"); await pg.wait_for_timeout(400); await click(m); await pg.wait_for_timeout(120)
                 await pg.evaluate("location.hash = 'books'"); await pg.wait_for_timeout(500)
                 if await pg.evaluate(OPEN): stay.append(m)
+            if w > 1024:   # the bar is drawn again when something arrives: an open menu stays open, and filled
+                lost = []
+                for p_ in await pg.evaluate("[...document.querySelectorAll('#nav .navdd')].map(d => d.dataset.p)"):
+                    await pg.locator(f'#nav .navdd[data-p="{p_}"] .ddbtn').click(); await pg.wait_for_timeout(300)
+                    see = f"(() => {{ const m = document.querySelector('#nav .navdd[data-p=\"{p_}\"] .ddmenu'); return !m.hidden && m.querySelectorAll('a').length > 1; }})()"
+                    before = await pg.evaluate(see); await pg.evaluate('STEM.renderNav()'); await pg.wait_for_timeout(400)
+                    if not before or not await pg.evaluate(see): lost.append(p_)
+                    await pg.keyboard.press('Escape'); await pg.mouse.move(600, 700); await pg.wait_for_timeout(250)
+                    if await pg.evaluate("!!document.querySelector('#nav .navdd.open')"): lost.append(p_ + ' does not close')
+                check(not lost, f'an open menu stays open when the bar is drawn again {lost}')
             check(len(here) >= 2 and not two, f'at {w} px one menu closes the others {two}')
             check(not stuck, f'at {w} px Escape closes each {stuck}')
             check(not stay and not errs, f'at {w} px another page closes each {stay} {errs}')

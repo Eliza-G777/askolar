@@ -224,8 +224,10 @@ export const page = ({ tags, facts, body, path, font, head, mark, BRAND, nl }) =
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${tags}
 ${facts}
-<link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml">
-<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icons/search-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/assets/icons/search-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="preload" href="/${head}" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#f8f9fd" media="(prefers-color-scheme:light)">

@@ -1,5 +1,12 @@
 # Changelog
 
+## The logo in search results (December 2026)
+
+No database change.
+
+- **A logo Google can show:** the blue mark on white, as `favicon.ico` and as squares of 96, 192 and 512 pixels. Before, the only picture was 32 pixels, smaller than the 48 Google asks for, and `/favicon.ico` was missing. The icon of the installed app stays blue. `tools/make_icons.py` draws all of them.
+- **An open menu stays open** when the top bar is drawn again while the page is still loading.
+
 ## Clearer menus at the top (December 2026)
 
 No database change.

@@ -29,6 +29,23 @@ def draw(kind):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">{square}{inner}</svg>'
 
 
+def search():
+    """The mark on white, for search results and browser tabs: Google asks for a square of 48 pixels or more and cuts it to a circle."""
+    web = ROOT / 'apps' / 'web'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#fff"/>'
+           f'<g transform="translate(1.2 1.2) scale(.94)">{INNER.replace("#fff", COLOR).strip()}</g></svg>\n')
+    (web / 'assets/icons/favicon.svg').write_text(svg, encoding='utf-8', newline='\n')
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={'width': 1024, 'height': 1024})
+        pg.set_content('<style>*{margin:0}svg{display:block;width:1024px;height:1024px}</style>' + svg)
+        big = Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
+        b.close()
+    for n in (96, 192, 512):
+        big.resize((n, n), Image.LANCZOS).save(web / f'assets/icons/search-{n}.png', optimize=True)
+    big.resize((48, 48), Image.LANCZOS).save(web / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+
+
 def vectors():
     head = '<?xml version="1.0" encoding="utf-8"?>\n'
     ns = 'xmlns:android="http://schemas.android.com/apk/res/android"'
@@ -64,7 +81,8 @@ def kind_of(f):
 
 def main():
     vectors()
-    files = [*(ROOT / 'apps/web/assets/icons').glob('*.png'), *(APP / 'web').rglob('*.png'), *(APP / 'ios/Runner/Assets.xcassets').rglob('*.png'), *RES.rglob('*.png'),
+    search()
+    files = [*(f for f in (ROOT / 'apps/web/assets/icons').glob('*.png') if not f.name.startswith('search-')), *(APP / 'web').rglob('*.png'), *(APP / 'ios/Runner/Assets.xcassets').rglob('*.png'), *RES.rglob('*.png'),
              *(CAP / 'assets').glob('*.png'), *(CAP / 'android/app/src/main/res').rglob('*.png'), *(CAP / 'ios/App/App/Assets.xcassets').rglob('*.png')]
     with sync_playwright() as p:
         b = p.chromium.launch()

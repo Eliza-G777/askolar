@@ -55,6 +55,6 @@ export default async (req, context) => {
 // Every file at the top of the published folder must be left out here: tests/tools/address_test.mjs checks it.
 export const config = {
   pattern: '^/[^/]+/?$',
-  excludedPattern: ['^/(index|404|speedtest)\\.html$', '^/(sw\\.js|manifest\\.webmanifest|robots\\.txt|indexnow\\.txt|sitemap\\.xml)$'],
+  excludedPattern: ['^/(index|404|speedtest)\\.html$', '^/(sw\\.js|favicon\\.ico|manifest\\.webmanifest|robots\\.txt|indexnow\\.txt|sitemap\\.xml)$'],
   onError: 'bypass',
 };

@@ -21,6 +21,10 @@ def built():
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S)[1]); kinds = [x['@type'] for x in data['@graph']]
     check(kinds == ['Organization', 'WebSite'] and not re.search(r'rating|review|address|award', json.dumps(data), re.I), f'the facts for search engines say only what is true: {kinds}')
     check('noindex' not in head, 'the home page may be listed')
+    for at in ('index.html', 'labs/index.html'):   # Google shows a square icon of 48 pixels or more, and looks for /favicon.ico too
+        icons = re.findall(r'<link rel="icon" href="([^"]+)"', (DIST / at).read_text(encoding='utf-8')); sizes = [struct.unpack('>II', (DIST / i.lstrip('/')).read_bytes()[16:24]) for i in icons if i.endswith('.png')]
+        check(icons[0] == '/favicon.ico' and (DIST / 'favicon.ico').is_file() and all((DIST / i.lstrip('/')).is_file() for i in icons) and sizes and all(w == h and w % 48 == 0 for w, h in sizes), f'{at} has an icon a search can show: {sizes}')
+    logo = DIST / data['@graph'][0]['logo'].replace('https://supademy.com/', ''); check(logo.is_file(), 'the logo in the facts is there')
     robots = (DIST / 'robots.txt').read_text(encoding='utf-8')
     check('Sitemap: https://supademy.com/sitemap.xml' in robots and 'Allow: /api/config' in robots and 'Disallow: /\n' not in robots, 'robots.txt lets the site be read and names the sitemap')
     check(re.fullmatch(r'[0-9a-f]{32}\n', (DIST / 'indexnow.txt').read_text(encoding='utf-8')) is not None, 'indexnow.txt holds the key Bing reads back')
@@ -56,7 +60,8 @@ def pages():
         json.loads(one(r'ld\+json">(.*?)</script>', head)[0])
     check(len(files) >= 49 and not bad, f'{len(files)} pages: one title, description, h1 and main address each, all different, no script, every link and picture there {bad[:6]}')
     named = [at for at in words if '/books/ethiopia/' not in at and re.search('ethiop', ' '.join(re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>|<h1.*?</h1>|<footer.*?</footer>', (DIST / at.lstrip('/') / 'index.html').read_text(encoding='utf-8'), re.S)), re.I)]
-    check(not named and not re.search('ethiop|stem labs', title[0] + desc[0], re.I), f'no page is said to be for one country, except that country\'s own {named}')
+    home = (DIST / 'index.html').read_text(encoding='utf-8'); home = ' '.join(re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>', home))
+    check(not named and home and not re.search('ethiop|stem labs', home, re.I), f'no page is said to be for one country, except that country\'s own {named}')
     thin = {k: v for k, v in words.items() if v < 180}; check(not thin, f'none is thin: the shortest has {min(words.values())} words {thin}')
     urls = {x.text for x in ET.parse(DIST / 'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
     check(urls == {root + '/'} | {root + a for a in words}, 'the sitemap holds exactly these pages and the home page')

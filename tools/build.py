@@ -45,7 +45,7 @@ def sims_index():
     (SIMS / 'index.js').write_text(out, encoding='utf-8', newline='\n')   # LF on every machine, so the hash below is the same on Windows and Linux
     print(f'assets/js/sims/index.js: {len(items)} simulations')
 
-NOT_SAVED = ('assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/share/', 'assets/vendor/')
+NOT_SAVED = ('assets/icons/icon-512.png', 'assets/icons/search-', 'assets/icons/maskable-512.png', 'assets/share/', 'assets/vendor/')
 
 
 def service_worker():
