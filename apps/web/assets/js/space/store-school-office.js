@@ -23,7 +23,14 @@ const live = s => {
     makeResultCodes: (termId, sectionId, studentId) => call('make_result_codes', { p_term: termId, p_section: sectionId, p_student: studentId || null }),
     cancelResultCodes: (termId, sectionId) => call('cancel_result_codes', { p_term: termId, p_section: sectionId }),
     resultCodeState: (termId, sectionId) => call('result_code_state', { p_term: termId, p_section: sectionId }),
-    checkResult: code => call('check_result', { p_code: String(code || '') })
+    checkResult: code => call('check_result', { p_code: String(code || '') }),
+    // marks on their way up the school (20270209120000)
+    schoolReports: (schoolId, termId, departmentId) => call('school_reports', { p_school: schoolId, p_term: termId || null, p_department: departmentId || null }),
+    handInMarks: (classId, termId, note) => call('hand_in_marks', { p_class: classId, p_term: termId, p_note: note || '' }),
+    reviewMarks: (classId, termId, ok, note) => call('review_marks', { p_class: classId, p_term: termId, p_ok: !!ok, p_note: note || '' }),
+    remindMarks: (classId, termId) => call('remind_marks', { p_class: classId, p_term: termId }),
+    sendDepartmentReport: (id, termId, note) => call('send_department_report', { p_department: id, p_term: termId, p_note: note || '' }),
+    readDepartmentReport: (id, termId) => call('read_department_report', { p_department: id, p_term: termId })
   };
 };
 
@@ -33,7 +40,7 @@ const demo = s => {
   const run = f => { try { const v = f(); save(); return Promise.resolve(v === undefined ? undefined : JSON.parse(JSON.stringify(v))); } catch (e) { return Promise.reject(e); } };
   const U = id => db().users.find(u => u.id === id) || {};
   const T = () => { const d = db();
-    ['school_terms', 'school_sections', 'section_members', 'attendance', 'assessments', 'assessment_scores', 'report_cards', 'memberships', 'result_codes'].forEach(k => { d[k] = d[k] || []; });
+    ['school_terms', 'school_sections', 'section_members', 'attendance', 'assessments', 'assessment_scores', 'report_cards', 'memberships', 'result_codes', 'mark_reports', 'department_reports'].forEach(k => { d[k] = d[k] || []; });
     if (!d.school_staff) { d.school_staff = []; d.school_departments = [];   // the demo schools start with a principal and one department
       (d.schools || []).filter(x => x.is_demo).forEach(x => { const staff = d.users.filter(u => u.role === 'teacher' && schoolOf(u) === x.id), admin = staff.find(u => d.memberships.some(m => m.user_id === u.id && m.school_id === x.id && m.role === 'school_admin')), t = staff.find(u => u !== admin);
         if (admin) d.school_staff.push({ school_id: x.id, user_id: admin.id, office: 'principal', title: '', department_id: null, status: 'active' });
@@ -65,6 +72,21 @@ const demo = s => {
   const gives = id => { const x = T().school_sections.find(y => y.id === id); return !!x && (SA(x.school_id) || (x.homeroom_teacher === me().id && staffIn(x.school_id))); };
   const needGive = id => { if (!gives(id)) throw new Error('Only the school\'s admins and the homeroom teacher give result codes'); };
   const clean = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // ---- marks on their way up: the same rules as the database ----
+  const C = id => (db().classes || []).find(c => c.id === id) || {}, tell = (...a) => STEM.demoNotify && STEM.demoNotify(...a), LINK = '#my/school/reports';
+  const depOf = c => { const r = row(classSchool(c.id), c.owner_id), x = r && T().school_departments.find(y => y.id === r.department_id); return x && x.head_id ? x : null; };
+  const heads = x => !!x && x.head_id === me().id && isStaff(me()), rep = (c, t) => T().mark_reports.find(r => r.class_id === c && r.term_id === t);
+  const reviews = c => !!c.id && (leads(classSchool(c.id)) || (c.owner_id !== me().id && heads(depOf(c))));
+  const secsOf = (sid, c) => T().school_sections.filter(x => x.school_id === sid && !x.archived && members(x.id).some(id => pupils(c).includes(id)));
+  const tellLeaders = (sid, ...a) => { const l = T().school_staff.filter(x => x.school_id === sid && LEADERS.includes(x.office) && x.status !== 'paused').map(x => x.user_id);
+    (l.length ? l : T().memberships.filter(m => m.school_id === sid && m.role === 'school_admin').map(m => m.user_id)).filter(id => id !== me().id).forEach(id => tell(id, ...a)); };
+  const termIn = (id, sid) => { if (!T().school_terms.some(t => t.id === id && t.school_id === sid)) throw new Error('That term belongs to another school'); };
+  const DAY = 20 * 36e5, byName = (a, b) => String(a.name).localeCompare(String(b.name));
+  const rowsOf = (list, t) => list.map(c => { const r = rep(c.id, t.id) || {}, ks = tasks(c.id, t), m = marks(c.id, t), st = pupils(c.id).length, kinds = {}, last = m.map(x => x.at || '').sort().pop() || '', status = r.status || 'open';
+    ks.forEach(a => { const k = kinds[a.kind] = kinds[a.kind] || { tasks: 0, entered: 0 }; k.tasks++; k.entered += T().assessment_scores.filter(x => x.assessment_id === a.id && x.score != null).length; });
+    return { id: c.id, name: c.name, teacher_id: c.owner_id, teacher: U(c.owner_id).full_name, students: st, kinds, tasks: ks.length, entered: m.length, expected: ks.length * st, average: pct(m), status, note: r.note || '', review_note: r.review_note || '',
+      submitted_at: r.submitted_at || null, reviewed_at: r.reviewed_at || null, changed: ['submitted', 'approved'].includes(status) && last > (r.submitted_at || ''), reminded: !!r.reminded_at && Date.now() - new Date(r.reminded_at) < DAY }; }).sort(byName);
+  const depReport = (id, t) => { const r = T().department_reports.find(x => x.department_id === id && x.term_id === t.id); return r ? { note: r.note, sent_at: r.sent_at, by: U(r.sent_by).full_name, read_at: r.read_at || null } : null; };
   const onlyAdmins = sid => { if (!SA(sid)) throw new Error('Only the school\'s admins can do this'); };
   return {
     schoolStaff: sid => run(() => { const d = T(); if (!staffIn(sid)) return { staff: [], departments: [] }; return { staff: d.school_staff.filter(x => x.school_id === sid), departments: d.school_departments.filter(x => x.school_id === sid).sort((a, b) => a.name.localeCompare(b.name)) }; }),
@@ -105,6 +127,37 @@ const demo = s => {
       audit('result_codes.make', 'section', sectionId, { count: out.length, name: x.name }, x.school_id); return out; }),
     cancelResultCodes: (termId, sectionId) => run(() => { needGive(sectionId); const d = T(), m = members(sectionId), n = d.result_codes.length; d.result_codes = d.result_codes.filter(c => !(c.term_id === termId && m.includes(c.user_id))); return n - d.result_codes.length; }),
     resultCodeState: (termId, sectionId) => run(() => gives(sectionId) ? Object.fromEntries(T().result_codes.filter(c => c.term_id === termId && members(sectionId).includes(c.user_id)).map(c => [c.user_id, { made: c.created_at, opened: c.opened_at, expires: c.expires_at }])) : null),
+    schoolReports: (sid, termId, dep) => run(() => { if (!staffIn(sid)) throw new Error('Only the staff of the school can see this');
+      const d = T(), leader = leads(sid), t = termId ? d.school_terms.find(x => x.id === termId && x.school_id === sid) : termOf(sid), all = classesOf(sid), inDep = id => all.filter(c => (row(sid, c.owner_id) || {}).department_id === id);
+      if (termId && !t) throw new Error('That term belongs to another school');
+      const D0 = dep && d.school_departments.find(x => x.id === dep && x.school_id === sid); if (dep && !(D0 && (leader || heads(D0)))) throw new Error('Only the head of the department and the school\'s leaders can see this');
+      if (!t) return { term: null, leader };
+      const r = { term: { id: t.id, name: t.name, ends_on: t.ends_on }, leader }, deps = d.school_departments.filter(x => x.school_id === sid).sort(byName), full = x => ({ id: x.id, name: x.name, head_id: x.head_id, report: depReport(x.id, t), classes: rowsOf(inDep(x.id), t) });
+      if (dep) return { ...r, department: full(D0) };
+      const secs = d.school_sections.filter(x => x.school_id === sid && !x.archived), of = id => all.filter(c => pupils(c.id).some(u => members(id).includes(u))), st = c => (rep(c.id, t.id) || {}).status, n = (l, ...k) => l.filter(c => k.includes(st(c))).length;
+      Object.assign(r, { mine: rowsOf(all.filter(c => c.owner_id === me().id), t), homeroom: secs.filter(x => x.homeroom_teacher === me().id).sort(byName).map(x => ({ id: x.id, name: x.name, classes: rowsOf(of(x.id), t).map(({ note, review_note, ...c }) => c) })), heads: deps.filter(heads).map(full) });
+      if (!leader) return r;
+      return { ...r, total: all.length, handed: n(all, 'submitted', 'approved'), approved: n(all, 'approved'),
+        departments: deps.filter(x => x.head_id).map(x => { const l = inDep(x.id); return { id: x.id, name: x.name, head: U(x.head_id).full_name, report: depReport(x.id, t), total: l.length, handed: n(l, 'submitted', 'approved'), approved: n(l, 'approved') }; }),
+        sections: secs.sort((a, b) => String(a.grade).localeCompare(String(b.grade), undefined, { numeric: true }) || byName(a, b)).map(x => { const l = of(x.id); return { id: x.id, name: x.name, homeroom: U(x.homeroom_teacher).full_name || null, total: l.length, handed: n(l, 'submitted', 'approved') }; }),
+        others: rowsOf(all.filter(c => { const x = depOf(c); return !x || x.head_id === c.owner_id; }), t) }; }),
+    handInMarks: (cid, tid, note) => run(() => { const c = C(cid), sid = c.id && classSchool(cid); if (!sid || c.owner_id !== me().id || !staffIn(sid)) throw new Error('Only the teacher of the class can hand in its marks'); termIn(tid, sid);
+      if (!tasks(cid, { id: tid }).length) throw new Error('Add at least one test or task for this term first');
+      let r = rep(cid, tid); if (!r) T().mark_reports.push(r = { class_id: cid, term_id: tid }); Object.assign(r, { status: 'submitted', note: String(note || '').trim().slice(0, 500), submitted_by: me().id, submitted_at: nowISO(), review_note: '', reviewed_by: null, reviewed_at: null });
+      const x = depOf(c), body = c.name + ', ' + me().full_name; if (x && x.head_id !== me().id) tell(x.head_id, 'marks.handed_in', 'Marks to check', body, LINK); else tellLeaders(sid, 'marks.handed_in', 'Marks to check', body, LINK);
+      [...new Set(secsOf(sid, cid).map(s => s.homeroom_teacher))].filter(id => id && id !== me().id).forEach(id => tell(id, 'marks.handed_in', 'Marks handed in for your section', body, LINK)); audit('marks.hand_in', 'class', cid, { name: c.name }, sid); }),
+    reviewMarks: (cid, tid, ok, note) => run(() => { const c = C(cid), r = rep(cid, tid), n = String(note || '').trim().slice(0, 500); if (!reviews(c)) throw new Error('Only the head of the department and the school\'s leaders can check these marks');
+      if (!r || r.status !== 'submitted') throw new Error('These marks are not handed in'); if (!ok && !n) throw new Error('Write what needs to change');
+      Object.assign(r, { status: ok ? 'approved' : 'returned', review_note: n, reviewed_by: me().id, reviewed_at: nowISO() }); if (r.submitted_by !== me().id) tell(r.submitted_by, 'marks.reviewed', ok ? 'Your marks are approved' : 'Your marks came back', c.name + (n ? ': ' + n : ''), LINK);
+      audit(ok ? 'marks.approve' : 'marks.return', 'class', cid, { name: c.name }, classSchool(cid)); }),
+    remindMarks: (cid, tid) => run(() => { const c = C(cid), sid = c.id && classSchool(cid); if (!(reviews(c) || (sid && staffIn(sid) && secsOf(sid, cid).some(s => s.homeroom_teacher === me().id)))) throw new Error('Only the homeroom teacher, the head of the department and the school\'s leaders can remind a teacher'); termIn(tid, sid);
+      let r = rep(cid, tid); if (r && ['submitted', 'approved'].includes(r.status)) throw new Error('These marks are already handed in'); if (r && r.reminded_at && Date.now() - new Date(r.reminded_at) < DAY) throw new Error('This teacher was already reminded today');
+      if (!r) T().mark_reports.push(r = { class_id: cid, term_id: tid, status: 'open' }); r.reminded_at = nowISO(); tell(c.owner_id, 'marks.reminder', 'Please hand in the marks', c.name, LINK); }),
+    sendDepartmentReport: (id, tid, note) => run(() => { const d = T(), x = d.school_departments.find(y => y.id === id); if (!heads(x)) throw new Error('Only the head of the department can send its report'); termIn(tid, x.school_id);
+      d.department_reports = d.department_reports.filter(r => !(r.department_id === id && r.term_id === tid)); d.department_reports.push({ department_id: id, term_id: tid, note: String(note || '').trim().slice(0, 1000), sent_by: me().id, sent_at: nowISO(), read_at: null });
+      tellLeaders(x.school_id, 'report.department', 'A department sent its report', x.name, LINK); audit('department.report', 'department', id, { name: x.name }, x.school_id); }),
+    readDepartmentReport: (id, tid) => run(() => { const d = T(), x = d.school_departments.find(y => y.id === id); if (!x || !leads(x.school_id)) throw new Error('Only the school\'s leaders can see this'); const r = d.department_reports.find(y => y.department_id === id && y.term_id === tid);
+      if (r && !r.read_at) { r.read_at = nowISO(); if (r.sent_by !== me().id) tell(r.sent_by, 'report.department', 'Your department\'s report was read', x.name, LINK); } }),
     checkResult: code => run(() => { const d = T(), k = d.result_codes.find(c => c.code === clean(code) && new Date(c.expires_at) > new Date()), p = k && U(k.user_id);
       if (!k || p.role !== 'student' || schoolOf(p) !== k.school_id) throw new Error('That code is not right, or it is no longer valid. Ask your school for a new one.');
       if (!d.report_cards.some(r => r.term_id === k.term_id && r.user_id === k.user_id && r.published)) throw new Error('The results are not published yet. Try again after your school publishes them.');

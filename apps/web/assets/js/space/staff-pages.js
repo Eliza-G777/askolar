@@ -14,6 +14,8 @@ Object.entries(LATE).forEach(([app, keys]) => keys.split(' ').forEach(key => {
 }));
 // The school office (offices, the whole school, sections, results by code): its pages and its part of the data layer are one more visit away
 const officeCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/school-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/store-school-office.js'); await STEM.loadScript('assets/js/space/school-office.js'); };
+const reportCode = STEM.schoolReportCode = async () => { await Promise.all([officeCode(), STEM.loadScript('assets/js/space/school-admin.js')]); await STEM.loadScript('assets/js/space/school-reports.js'); };
+put('school', 'reports', async (el, u, rest) => { wait(el); await reportCode(); return SP['school/reports'](el, u, rest); });
 ['staff', 'office', 'section'].forEach(key => put('school', key, async (el, u, rest) => { wait(el); await Promise.all([officeCode(), STEM.loadScript('assets/js/space/school-admin.js')]); return SP['school/' + key](el, u, rest); }));
 STEM.pages.push({ name: 'results', match: r => r === 'results' ? {} : null, async render(el) { wait(el); await officeCode(); STEM.resultsPage(el); } });
 STEM.pages.push({ name: 'admin', match: r => r === 'admin' ? {} : null, roles: ['teacher', 'admin'], async render(el) { if (!STEM.adminPage) { wait(el); await STEM.loadScript('assets/js/pages/admin.js'); } await STEM.adminPage(el); } });

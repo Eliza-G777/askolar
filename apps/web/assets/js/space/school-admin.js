@@ -225,6 +225,8 @@ add('school', 'overview', async (el, u, rest) => {
   el.insertAdjacentHTML('beforeend', `${SA() ? '<div class="ewslot"></div>' : ''}<div class="dgrid sacad">${D.panel('School year', `<dl class="kv"><dt>Current term</dt><dd>${t ? `${E(t.name)} <small class="muted">until ${E(ui.fmtDate(t.ends_on))}</small>` : '<span class="muted">Not set</span>'}</dd><dt>Sections</dt><dd>${secs.filter(s => !s.archived).length}</dd></dl>
       <div class="row tight"><a class="btn ghost sm" href="#my/academy/attendance">${ico('clock')} Take attendance</a><a class="btn ghost sm" href="#my/school/section">${ico('layers')} Section portal</a>${SA() ? `<a class="btn ghost sm" href="#my/school/office">${ico('chart')} Whole school</a>` : ''}</div>`)}
     ${D.panel('Coming up', evs.length ? `<ul class="drows evlist">${evs.slice(0, 5).map(e => eventRow(e, false)).join('')}</ul>` : D.empty('Nothing on the calendar.'), '<a href="#my/school/calendar">Calendar →</a>')}</div>`);
+  // what waits for this person comes first; a database without this part shows nothing
+  if (ui.isSchoolStaff()) { const w = document.createElement('div'); (el.querySelector('.phead') || el.firstElementChild).after(w); STEM.schoolReportCode().then(() => STEM.schoolWaiting(w, sc)).catch(() => {}); }
   const ew = el.querySelector('.ewslot'); if (ew) STEM.loadScript('assets/js/space/early-warnings.js').then(() => STEM.earlyWarnings(ew, sc.id)).catch(() => {});
   // the school year's first steps join the set-up checklist
   const list = el.querySelector('ul.setup'); if (list) list.insertAdjacentHTML('beforeend', steps.map(([done, tx, h]) => `<li class="${done ? 'done' : ''}">${ico(done ? 'check' : 'dot')}<a href="${h}">${E(tx)}</a></li>`).join(''));
@@ -249,23 +251,30 @@ add('academy', 'gradebook', async el => {
   const sc0 = {}; scores.forEach(x => { sc0[x.assessment_id + '|' + x.user_id] = x.score; });
   const val = (a, uid) => sc0[a + '|' + uid];
   const weighted = uid => { let w = 0, s = 0; as.filter(a => a.published).forEach(a => { const v = val(a.id, uid); if (v != null && v !== '') { w += +a.weight; s += +a.weight * v / a.max_points; } }); return w ? Math.round(1000 * s / w) / 10 : null; };
-  el.innerHTML = head(`<button class="btn y sm adda">${ico('plus')} Add a test or task</button>`) +
+  const own = !!sc && !!term && cls.owner_id === u.id;   // the class's own teacher sets up the term and hands in its marks
+  el.innerHTML = head(`${own && as.length ? `<button class="btn ghost sm hand">${ico('inbox')} Hand in</button>` : ''}<button class="btn y sm adda">${ico('plus')} Add a test or task</button>`) +
     `<div class="filters"><label class="fpick">Class <select class="gc">${classes.map(c => `<option value="${E(c.id)}" ${c.id === cls.id ? 'selected' : ''}>${E(c.name)}</option>`).join('')}</select></label>
       ${terms.length ? `<label class="fpick">Term <select class="gt">${termOpts(terms, term)}<option value="all" ${!term ? 'selected' : ''}>All terms</option></select></label>` : ''}
       <button class="btn ghost sm csv">${ico('file')} Download as CSV</button></div>
     ${!students.length ? D.empty('No students in this class yet. Share the class code with them.', `<a class="btn sm" href="#class-${E(cls.id)}">Open the class</a>`)
-      : !as.length ? D.empty(`No tests or tasks${term ? ' in ' + E(term.name) : ''} yet. Add one, then type each student's mark.`, `<button class="btn y sm adda">${ico('plus')} Add a test or task</button>`)
+      : !as.length ? D.empty(`No tests or tasks${term ? ' in ' + E(term.name) : ''} yet. Add one, then type each student's mark.`, `${own ? `<button class="btn y sm setup">${ico('list')} Set up the term</button> ` : ''}<button class="btn y sm adda">${ico('plus')} Add a test or task</button>`)
       : `<div class="panel"><div class="pbody"><div class="gbwrap"><table class="gbook"><thead><tr><th class="gname">Student</th>${as.map(a => `<th><button type="button" class="gbh" data-id="${E(a.id)}" title="Edit"><b>${E(a.title)}</b><small>${E(KIND[a.kind] || a.kind)} · out of ${+a.max_points} · weight ${+a.weight}${a.published ? '' : ' · hidden'}</small></button></th>`).join('')}<th>Result</th></tr></thead>
         <tbody>${students.map(p => `<tr data-u="${E(p.user_id)}"><th class="gname">${E(p.full_name)}</th>${as.map(a => `<td><input class="gin" inputmode="decimal" aria-label="${E(p.full_name)}: ${E(a.title)}" data-a="${E(a.id)}" data-max="${+a.max_points}" value="${val(a.id, p.user_id) ?? ''}" size="4"></td>`).join('')}<td class="gbres">${pctText(weighted(p.user_id))}</td></tr>`).join('')}</tbody>
         <tfoot><tr><th class="gname">Class average</th>${as.map(a => { const v = students.map(p => val(a.id, p.user_id)).filter(x => x != null && x !== ''); return `<td>${v.length ? Math.round(10 * v.reduce((s, x) => s + +x, 0) / v.length) / 10 : '—'}</td>`; }).join('')}<td>${pctText(avg(students.map(p => weighted(p.user_id))))}</td></tr></tfoot></table></div>
         <div class="row end sticky-save"><p class="formmsg" aria-live="polite"></p><span class="muted gchg"></span><button class="btn y gsave" disabled>Save marks</button></div></div></div>
-        <p class="note">Leave a box empty for “not marked”. The result is the weighted average of the marked tasks. Students see a mark as soon as it is saved, unless the task is hidden.</p>`}`;
+        <p class="note">Leave a box empty for “not marked”. The result is the weighted average of the marked tasks. Students see a mark as soon as it is saved, unless the task is hidden.</p><p class="note">You can copy a column of marks in Excel and paste it into the first box.</p>`}`;
+  const more = (c, f) => { const b = el.querySelector(c); if (b) b.onclick = async () => { b.disabled = true; try { await STEM.schoolReportCode(); await f(); } catch (e) { ui.toast(ui.err(e), 'bad'); } b.disabled = false; }; };
+  more('.hand', () => { if (changed.size) throw new Error('Save the marks first'); return STEM.handInClass(sc.id, cls.id, term.id); });
+  more('.setup', () => STEM.setupTerm({ id: cls.id, name: cls.name }, term));
   el.querySelector('.gc').onchange = e => { gbPick.cls = e.target.value; STEM.route({ keepScroll: true }); };
   const gt = el.querySelector('.gt'); if (gt) gt.onchange = e => { gbPick.term = e.target.value; STEM.route({ keepScroll: true }); };
   const changed = new Map(), save = el.querySelector('.gsave');
   el.querySelectorAll('.gin').forEach(i => { i.oninput = () => { const v = i.value.trim().replace(',', '.'), bad = v !== '' && (!(+v >= 0) || +v > +i.dataset.max);
       i.classList.toggle('bad', bad); const k = i.dataset.a + '|' + i.closest('tr').dataset.u; if ((val(i.dataset.a, i.closest('tr').dataset.u) ?? '') + '' === v) changed.delete(k); else changed.set(k, v);
       save.disabled = !changed.size || !!el.querySelector('.gin.bad'); el.querySelector('.gchg').textContent = changed.size ? `${changed.size} change${changed.size === 1 ? '' : 's'} not saved` : ''; };
+    i.onpaste = e => { const t = ((e.clipboardData || {}).getData ? e.clipboardData.getData('text') : '').replace(/\r/g, '').replace(/\n+$/, ''); if (!/[\n\t]/.test(t)) return; e.preventDefault();   // cells from a spreadsheet fill down and across
+      const trs = [...el.querySelectorAll('.gbook tbody tr')], r = trs.indexOf(i.closest('tr')), c = [...i.closest('tr').querySelectorAll('.gin')].indexOf(i);
+      t.split('\n').forEach((l, y) => l.split('\t').forEach((v, x) => { const n = trs[r + y] && trs[r + y].querySelectorAll('.gin')[c + x]; if (n) { n.value = v.trim(); n.oninput(); } })); };
     i.onkeydown = e => { if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const td = i.closest('td'), col = [...td.parentNode.children].indexOf(td), tr = e.key === 'ArrowUp' ? td.parentNode.previousElementSibling : td.parentNode.nextElementSibling; const n = tr && tr.children[col] && tr.children[col].querySelector('input'); if (n) n.focus(); } }; });
   if (save) save.onclick = () => busy(save, async () => { const m = el.querySelector('.formmsg'); m.textContent = 'Saving…';
     try { await store().saveScores([...changed].map(([k, v]) => { const [assessment_id, user_id] = k.split('|'); return { assessment_id, user_id, score: v }; })); changed.clear(); m.textContent = ''; ui.toast('Marks saved'); STEM.route({ keepScroll: true }); } catch (e) { m.textContent = ui.err(e); } });
