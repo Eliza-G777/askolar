@@ -749,7 +749,7 @@ footer.site a{color:#e7edf8;text-decoration:none}footer.site a:hover{text-decora
 
 /* About page */
 .abouthero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.factlist{display:grid;gap:10px;margin:0;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.abouthero.only{grid-template-columns:minmax(0,72ch)}.factlist{display:grid;gap:10px;margin:0;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .factlist div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:15px}.factlist dt{color:var(--mut)}.factlist dd{margin:0;font-weight:550}
 .teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .person{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg);display:grid;justify-items:center;text-align:center;gap:4px;transition:box-shadow .2s}
@@ -1429,11 +1429,13 @@ STEM.labNow = id => STEM.LAB_MOVED[id] || id;
 
 // Shown on the About Supademy page and in the footer until the admin changes it in Administration → About Supademy and team
 STEM.DEFAULT_ABOUT = {
-  mission: 'Supademy is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Supademy gets its own space, and every lab is free for everyone.',
-  school: '', place: 'Ethiopia', meets: '', email: '', phone: '', founded: '2026'
+  mission: 'Supademy is one place to learn, teach and practise any subject. Courses, classes, tutors, labs, books and competitions work together, for students, parents, teachers and whole schools, wherever they are.',
+  school: '', place: '', meets: '', email: '', phone: '', founded: ''
 };
 // Text saved before Supademy described one club; it is not used for Supademy's own About page
 STEM.oldClubText = t => /Brana STEM|STEM [Cc]lub of /.test(String(t || ''));
+// The record saved in those days holds that club's address as well: all of it is left out until the admin saves the page again. A contact stays.
+STEM.aboutNow = a => a && (STEM.oldClubText(a.mission) || a.school) ? { ...STEM.DEFAULT_ABOUT, email: a.email || '', phone: a.phone || '' } : { ...STEM.DEFAULT_ABOUT, ...a };
 
 STEM.branchOf = l => (l && (l.branch || STEM.LAB_BRANCH[l.id])) || '';
 // Project studios (shown on the home page). Icons are simple line drawings.
