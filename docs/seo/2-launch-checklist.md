@@ -25,7 +25,7 @@ If one of them is wrong, stop and ask for it to be fixed first.
 
 ## 2. Give Google the list of pages
 
-1. In Search Console open **Sitemaps**, type `sitemap.xml` and press **Submit**.
+1. In Search Console open **Sitemaps**, type `sitemap.xml` and press **Submit**. Do the same with `sitemap-live.xml`: the schools and competitions, kept up to date by itself.
 2. The status should become **Success** within a day or so.
 
 ## 3. Ask for the first pages

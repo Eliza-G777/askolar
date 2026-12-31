@@ -1,5 +1,20 @@
 # Changelog
 
+## One site for visitors and for Google (December 2026)
+
+**The separate pages made for Google are gone.** `/about/`, `/labs/`, `/tutors/`, each lab and the other public addresses now open the site's own page, with its menus. The words a search engine needs are in the same page: a visitor can read them before the scripts arrive, then the page of the site takes their place and carries on with what it does not say itself (a lab has them folded under it).
+- A visitor who comes back opens these pages from the saved copy, which is faster and leaves the extra words out.
+- The subjects have addresses too (`/labs/physics/`), and pages opened inside Telegram and similar apps start on the right page.
+
+**Schools and competitions can be found in a search.** A school's address (`/<school>`) and a competition's (`/compete/<id>`) carry their own title, words and preview.
+- A school is listed when it chose to be public, is not a demo, and its short line and About text have at least 200 characters together. A competition is listed when it is public, not a draft, not a demo, and its summary and rules have as many.
+- No notices, results, winners or names of students are in these pages. They ask the database only for what a visitor may read, with the public key.
+- `/sitemap-live.xml` lists them and keeps itself up to date.
+
+**The speed test page** can measure the download again. It had stopped when the addresses changed.
+
+No database change. The phone app's next build also opens `/compete/<id>` links.
+
 ## Real addresses, and a clearer list of schools (December 2026)
 
 **No more `#` in the address bar.** On the live site a page now shows a real address: `/labs/ohms-law/`, `/tutors/`, a school's own `/<school>`, and `/app/<page>` for the pages of a person's account. Reloading, Back, Forward, offline use and copied links all work with them.

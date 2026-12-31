@@ -2589,6 +2589,9 @@ void main() {
       expect(r.normalize('$site/app/verify-AbC-1?x=1'), 'verify-AbC-1');
       expect(r.normalize('$site/labs/ohms-law/'), 'ohms-law');
       expect(r.normalize('$site/labs/maths/'), 'labs');
+      expect(r.normalize('$site/labs/physics/'), 'labs');
+      expect(r.normalize('$site/compete/123e4567-e89b-12d3-a456-426614174000'), 'competition/123e4567-e89b-12d3-a456-426614174000');
+      expect(r.normalize('$site/labs/maths/'), 'labs');
       expect(r.normalize('$site/labs/'), 'labs');
       expect(r.normalize('$site/compete/'), 'competitions');
       expect(r.normalize('$site/tana-demo'), 's/tana-demo');

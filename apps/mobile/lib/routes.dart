@@ -132,7 +132,7 @@ class RouteTable {
   static String _cardRoute(List<String> parts) {
     if (parts.length != 2 || parts[1].isEmpty) return '';
     return switch (parts[0]) {
-      'c' => 'competition/${parts[1]}',
+      'c' || 'compete' => 'competition/${parts[1]}',
       't' => 'tutor/${parts[1]}',
       'k' => 'tutor-course/${parts[1]}',
       's' => 's/${parts[1]}',
