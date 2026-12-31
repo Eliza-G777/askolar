@@ -18,10 +18,10 @@ class Look {
 
 /// The first one is the look of Supademy itself.
 const looks = <Look>[
-  Look('askolar', 'Supademy', 'One calm blue for everything you can press, on white and cool grey, with navy words.',
-      day: Tone(page: Color(0xFFF7F9FC), ink: Color(0xFF151D2E), quiet: Color(0xFF536079), soft: Color(0xFFEFF3F9), card: Color(0xFFFFFFFF), line: Color(0xFFDBE2ED), brand: Color(0xFF2C4674), brandInk: Color(0xFF223759), accent: Color(0xFF2C4674)),
-      night: Tone(page: Color(0xFF0E131E), ink: Color(0xFFE6EBF5), quiet: Color(0xFFA2AEC4), soft: Color(0xFF141A28), card: Color(0xFF171E2D), line: Color(0xFF2A3448), brand: Color(0xFFADBFE0), brandInk: Color(0xFFC9D6EE), accent: Color(0xFFADBFE0)),
-      spark: Color(0xFFE3BD6A), onSpark: Color(0xFF151D2E), warn: Color(0xFFB5443B)),
+  Look('askolar', 'Supademy', 'The navy of the logo for words and buttons, on white with a pale blue tint.',
+      day: Tone(page: Color(0xFFFCFDFF), ink: Color(0xFF101A3A), quiet: Color(0xFF4C5674), soft: Color(0xFFF1F5FB), card: Color(0xFFFFFFFF), line: Color(0xFFCDD6E6), brand: Color(0xFF1B2C66), brandInk: Color(0xFF131F4B), accent: Color(0xFF1B2C66)),
+      night: Tone(page: Color(0xFF090E20), ink: Color(0xFFE9ECF8), quiet: Color(0xFFA9B2D0), soft: Color(0xFF10172F), card: Color(0xFF131A36), line: Color(0xFF2D3860), brand: Color(0xFFAEBCF5), brandInk: Color(0xFFCBD4FA), accent: Color(0xFFAEBCF5)),
+      spark: Color(0xFFE3BD6A), onSpark: Color(0xFF101A3A), warn: Color(0xFFB5443B)),
   Look('classroom', 'Classroom green', 'Deep green, gold and clay red on warm paper. A friendly serif for headings.',
       day: Tone(page: Color(0xFFF7F6F1), ink: Color(0xFF15231C), quiet: Color(0xFF55645B), soft: Color(0xFFEEEDE6), card: Color(0xFFFFFFFF), line: Color(0xFFE2E1D8), brand: Color(0xFF0F5A3D), brandInk: Color(0xFF0F5A3D), accent: Color(0xFF0F5A3D)),
       night: Tone(page: Color(0xFF0C1310), ink: Color(0xFFE8EEE9), quiet: Color(0xFFA2B1A8), soft: Color(0xFF111A16), card: Color(0xFF151F1A), line: Color(0xFF243229), brand: Color(0xFF62C79A), brandInk: Color(0xFF93DEBA), accent: Color(0xFF6FCB9E)),

@@ -32,6 +32,9 @@ async def main():
         # Independent teacher
         await go('signup-educator', 700)
         await fill({'full_name': 'Meron Tesfaye', 'subject': 'Physics', 'username': 'meronedu', 'password': 'teach-2026', 'password2': 'teach-2026'})
+        notes = await pg.evaluate("[...document.querySelectorAll('.aunote.on b')].map(b => b.textContent).join()")
+        await pg.evaluate("document.querySelectorAll('.audots button')[1].click()")
+        check(notes == 'Labs' and await pg.evaluate("[...document.querySelectorAll('.aunote.on b')].map(b => b.textContent).join() + document.querySelectorAll('.aunote[aria-hidden=true]').length") == 'Learn4', 'beside the form one note shows at a time, and a dot brings another')
         await pg.click('.lpeek'); shown = await pg.evaluate("[...document.querySelectorAll('.signform [name^=password]')].map(i => i.type).join()"); await pg.click('.lpeek')
         check(shown == 'text,text' and await pg.locator('.signform input[type=password]').count() == 2, 'the eye shows both passwords, and hides them again')
         await pg.click('form.signform button.y'); await pg.wait_for_timeout(1800)

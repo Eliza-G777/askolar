@@ -20,7 +20,7 @@ css.textContent = `
 .frwrap{container-type:inline-size}
 .frbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 16px}
 .frchips{display:flex;flex-wrap:wrap;gap:8px}.frchips button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-size:.96rem;cursor:pointer}
-.frchips button:hover{border-color:var(--brand)}.frchips button[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 13%,var(--panel));border-color:color-mix(in srgb,var(--ac) 45%,transparent);color:var(--brand-ink);font-weight:600}
+.frchips button:hover{border-color:var(--brand)}.frchips button[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 13%,var(--panel));border-color:color-mix(in srgb,var(--ac) 45%,transparent);color:var(--brand-ink);font-weight:600}
 .frbar select{min-height:44px;border-radius:12px}
 .frgrid{display:grid;gap:26px;align-items:start}
 .frlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line2)}.frlist>li{border-bottom:1px solid var(--line2)}

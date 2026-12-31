@@ -37,18 +37,26 @@ const drawHere = (box, f) => {
   box.querySelectorAll('.pick').forEach(b => b.onclick = () => { f.u.value = list[+b.dataset.i].u; f.p.value = ''; f.p.focus(); });
   box.querySelectorAll('.drop').forEach(b => b.onclick = () => { keepHere(list.filter((_, i) => i !== +b.dataset.i)); drawHere(box, f); (box.querySelector('.pick') || f.u).focus(); });
 };
+// The side of the log-in and sign-up pages: a title, notes that slide past (what is inside Supademy, one at a time) and the logo, faint in the corner.
+// The notes wait while the mouse or the keyboard is on them, and do not move by themselves for a person who asked for less movement.
+STEM.authSide = title => { const L = STEM.PRODUCTS.filter(p => p.bar && STEM.products.state(p.id) === 'on');
+  return `<aside class="auside signhead">${title}<div class="aunotes" role="group" aria-label="Supademy">${L.map((p, i) => `<div class="aunote${i ? '' : ' on'}"${i ? ' aria-hidden="true"' : ''}>${STEM.ico(p.id)}<b>${E(p.name)}</b><p>${E(p.line)}</p></div>`).join('')}<div class="audots">${L.map((p, i) => `<button type="button" aria-label="${E(p.name)}" aria-pressed="${!i}"></button>`).join('')}</div></div><svg class="aumark" viewBox="0 0 40 40" aria-hidden="true"><use href="#logoMark"/></svg></aside>`; };
+STEM.authNotes = el => { const box = el.querySelector('.aunotes'), N = [...box.querySelectorAll('.aunote')], B = [...box.querySelectorAll('button')]; let at = 0;
+  const show = i => { at = i; N.forEach((n, k) => { n.classList.toggle('on', k === i); n.classList.toggle('past', k < i); n.setAttribute('aria-hidden', String(k !== i)); B[k].setAttribute('aria-pressed', String(k === i)); }); };
+  B.forEach((b, i) => b.onclick = () => show(i));
+  if (N.length < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.dataset.calm) return;
+  const t = setInterval(() => { if (!box.isConnected) clearInterval(t); else if (!document.hidden && !box.matches(':hover,:focus-within')) show((at + 1) % N.length); }, 5000); };
 STEM.pages.push({
   name: 'login', match: r => r === 'login' ? {} : null,
   render(el) {
     if (STEM.state.user) { STEM.homeFor(STEM.state.user).then(h => { STEM.at.hash = h; }); return; }
     const demo = store().mode === 'demo';
     // Supademy 2.0: one login for everyone. Being a student, teacher, parent, tutor or school matters only when creating an account.
-    const KINDS = [['student', 'user', 'Student', 'Learn, do labs, compete'], ['teacher', 'users', 'Teacher', 'Teach your classes'], ['parent', 'home', 'Parent', 'Follow your children'], ['tutor', 'star', 'Tutor', 'Offer lessons'], ['school', 'school', 'School', 'Bring your school']];
+    const KINDS = [['student', 'user', 'Student'], ['teacher', 'users', 'Teacher'], ['parent', 'home', 'Parent'], ['tutor', 'star', 'Tutor'], ['school', 'school', 'School']];
     const ic = n => STEM.ico ? STEM.ico(n) : '';
-    el.innerHTML = `<div class="band loginband lb2"><div class="wrap"><div class="lgrid">
-      <aside class="lside"><div class="lsart" aria-hidden="true"><i></i><i></i><i></i></div><p class="hkick">Supademy</p><h2>Welcome back.</h2><p>One account opens everything: labs, classes, your school, competitions and tutors.</p>
-        <ul class="lsroles">${KINDS.map(([, i, t]) => `<li>${ic(i)}${t}</li>`).join('')}</ul><p class="lsnote">Students, teachers, parents, tutors and school admins all log in here.</p></aside>
-      <div class="lmain"><section class="card herebox" hidden></section><form class="card login" autocomplete="on" novalidate>
+    el.innerHTML = `<div class="band auband"><div class="wrap"><div class="auth">
+      ${STEM.authSide('<h2>Welcome back.</h2><p>One account opens everything: labs, classes, your school, competitions and tutors.</p>')}
+      <div class="aumain"><section class="card herebox" hidden></section><form class="card login" autocomplete="on" novalidate>
         <h2>Log in</h2><p class="note">With your username and password, or with Google.</p>
         <button type="button" class="btn ghost gbtn"${demo ? ' hidden' : ''}>${STEM.GOOGLE_G} Continue with Google</button>
         <p class="note gstate" hidden></p>
@@ -56,16 +64,17 @@ STEM.pages.push({
         <label class="lfield">Username <small class="muted">(or your full login email)</small><span class="lin">${ic('user')}<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. abebe.k"></span></label>
         <label class="lfield">Password<span class="lin">${ic('key')}<input name="p" type="password" required autocomplete="current-password" placeholder="Your password"><button type="button" class="lpeek" aria-label="Show the password" aria-pressed="false">${ic('eye')}</button></span></label>
         <p class="note lcaps" hidden>Caps Lock is on.</p>
-        <button class="btn y lsubmit" type="submit">Log in ${ic('arrow')}</button><p class="formmsg" aria-live="polite"></p>
+        <button class="btn y lsubmit" type="submit">Log in</button><p class="formmsg" aria-live="polite"></p>
         <details class="forgotd"><summary>Forgot your password?</summary><p class="note">Students: ask your teacher to reset it. Teachers and parents: ask your school's admin. Tutors and school admins: write to the Supademy team. If you use Google, just press “Continue with Google”.</p></details>
         <details class="diag"><summary>Login help (for the admin)</summary><div class="diagout note">Checking…</div><p class="note">More in the <a href="#setup">setup check</a>.</p></details>
       </form>
-      <section class="lnew"><h3>New to Supademy?</h3><div class="lkinds">${KINDS.map(([k, i, t, d]) => `<a class="lkind" href="#signup-${k}">${ic(i)}<span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
+      <section class="lnew"><h3>New to Supademy?</h3><div class="lkinds">${KINDS.map(([k, i, t]) => `<a class="lkind" href="#signup-${k}">${ic(i)}<b>${t}</b></a>`).join('')}</div>
         <p class="note">Looking for your school? <a href="#schools">Find its page and login</a>.</p><p class="note"><a href="#results">Check results with a code</a></p></section>
+      </div></div>
       ${demo ? `<div class="card demohelp"><h3>Demo accounts</h3><p class="note">This site is in demo mode, so data is saved only in this browser. Try each role:</p>
         <div class="row">${[['elizabeth', 'admin123', 'Admin'], ['teacher', 'teacher123', 'Teacher'], ['abebe', 'student123', 'Student'], ['mekdes', 'tutor123', 'Tutor']].map(([u, p, r]) => `<button class="btn ghost quick" data-u="${u}" data-p="${p}">${r}: ${u}</button>`).join('')}</div>${demoList()}</div>` : ''}
-      </div></div></div></div>`;
-    const f = el.querySelector('form'), msg = f.querySelector('.formmsg');
+      </div></div>`;
+    STEM.authNotes(el); const f = el.querySelector('form'), msg = f.querySelector('.formmsg');
     const pw = f.querySelector('[name=p]'), peek = f.querySelector('.lpeek');
     drawHere(el.querySelector('.herebox'), f);
     peek.onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; peek.setAttribute('aria-pressed', String(show)); peek.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password'); pw.focus(); };

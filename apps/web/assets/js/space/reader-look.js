@@ -1,7 +1,7 @@
 /* How the book reader looks: its styles and its empty frame. Loaded by name with the reader (reader.js). */
 (() => {
 const { E } = STEM.ui, ico = STEM.ico;
-const SPINE = { mathematics: '#3d5a8c', physics: '#2c4674', chemistry: '#4f6788', biology: '#3b6079', ict: '#557a9e', 'technical-drawing': '#64748b', 'general-science': '#4a6a88', english: '#5a668c' };
+const SPINE = { mathematics: '#22357a', physics: '#1b2c66', chemistry: '#3a4d88', biology: '#2a4f7d', ict: '#4760a0', 'technical-drawing': '#64748b', 'general-science': '#3f5a88', english: '#4b538f' };
 const SERIF = 'Literata,"Noto Sans Ethiopic",Georgia,serif';
 const CSS = `
 .rd{position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--paper:#fffdf8;--rink:#22252e;--rmut:#626675;--rline:#e7e2d6;--lit:color-mix(in srgb,var(--sp) 26%,transparent);--spi:color-mix(in srgb,var(--sp) 62%,#000);background:var(--paper);color:var(--rink);font:16px/1.6 var(--font)}

@@ -279,8 +279,8 @@ const ACCOUNT_KINDS = {
   parent:   { icon: 'home', title: 'I am a parent', line: 'Find a checked tutor for your child, and follow their learning.', tone: 'var(--warn)' }
 };
 const eye = () => `<button type="button" class="lpeek" aria-label="Show the password" aria-pressed="false">${STEM.ico ? STEM.ico('eye') : ''}</button>`;
-const pwField = n => `<label>Choose a password<span class="lin"><input name="password" type="password" required minlength="${n}" autocomplete="new-password">${eye()}</span><small class="note">At least ${n} characters.</small></label>
-  <label>Type the password again<input name="password2" type="password" required minlength="${n}" autocomplete="new-password"></label>`;
+const pwField = n => `<div class="row2 pw2"><label>Choose a password<span class="lin"><input name="password" type="password" required minlength="${n}" autocomplete="new-password">${eye()}</span><small class="note">At least ${n} characters.</small></label>
+  <label>Type the password again<input name="password2" type="password" required minlength="${n}" autocomplete="new-password"></label></div>`;
 const userField = ph => `<label>Choose a username<input name="username" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="letters and numbers, e.g. ${ph}"></label>`;
 STEM.pages.push({
   name: 'signup', match: r => r === 'signup' ? { kind: null } : /^signup-(student|educator|teacher|school|tutor|parent)$/.test(r) ? { kind: r.slice(7) } : null,
@@ -289,12 +289,12 @@ STEM.pages.push({
     if (STEM.state.user) { STEM.at.hash = 'dashboard'; return; }
     const ico = STEM.ico || (() => '');
     if (!kind) {
-      el.innerHTML = `<div class="band loginband lb2"><div class="wrap signwrap"><div class="signhead"><h2>Create your Supademy account</h2><p>Who are you? Each kind of account gets its own dashboard.</p></div>
+      el.innerHTML = `<div class="band auband"><div class="wrap"><div class="auth">${STEM.authSide('<h2>Create your Supademy account</h2><p>Who are you? Each kind of account gets its own dashboard.</p>')}<div class="aumain">
         ${[['To learn', ['student', 'parent']], ['To teach', ['teacher', 'educator', 'tutor']], ['For a whole school', ['school']]].map(([h, ks]) => `<p class="kindh">${h}</p>
-        <div class="kindgrid">${ks.map(k => [k, ACCOUNT_KINDS[k]]).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span><em>Continue ${ico('arrow')}</em></a>`).join('')}</div>`).join('')}
+        <div class="kindgrid">${ks.map(k => [k, ACCOUNT_KINDS[k]]).map(([k, x]) => `<a class="kindcard" href="#signup-${k}" style="--c:${x.tone}"><span class="kico">${ico(x.icon)}</span><b>${x.title}</b><span>${x.line}</span></a>`).join('')}</div>`).join('')}
         <div class="gsign" hidden><div class="ordiv"><span>or</span></div><button type="button" class="btn ghost gbtn2">${STEM.GOOGLE_G || ''} Sign up with Google</button><p class="note center">Then you choose student, teacher, parent, tutor or school.</p></div>
-        <p class="note center">Already have an account? <a href="#login">Log in</a></p></div></div>`;
-      store().authProviders().then(p => { if (p && p.google) el.querySelector('.gsign').hidden = false; }).catch(() => {});
+        <p class="note center">Already have an account? <a href="#login">Log in</a></p></div></div></div></div>`;
+      STEM.authNotes(el); store().authProviders().then(p => { if (p && p.google) el.querySelector('.gsign').hidden = false; }).catch(() => {});
       el.querySelector('.gbtn2').onclick = async () => { try { await store().googleSignIn(); } catch (er) { ui.toast(ui.err(er)); } };
       return;
     }
@@ -336,12 +336,11 @@ STEM.pages.push({
         ${userField('director.bda')}${pwField(n)}
         <p class="note">Your account waits while the Supademy team contacts you. Your school then gets its own space, address and admin dashboard.</p>`
     }[kind];
-    el.innerHTML = `<div class="band loginband lb2"><div class="wrap narrow">${back}<form class="card login stackform signform" style="--c:${K.tone}">
-      <div class="signtop"><span class="kico">${ico(K.icon)}</span><div><h2>${K.title}</h2><p class="note">${K.line}</p></div></div>
+    el.innerHTML = `<div class="band auband"><div class="wrap"><div class="auth">${STEM.authSide(`<h2>${K.title}</h2><p>${K.line}</p>`)}<div class="aumain">${back}<form class="card login stackform signform" aria-label="${K.title}">
       ${fields}
-      <button class="btn y">${kind === 'school' ? 'Send our request' : 'Create my account'}</button><p class="formmsg" aria-live="polite"></p>
-      <p class="note">Already have an account? <a href="#login">Log in</a></p><p class="note"><a href="#privacy">What we keep about you</a></p></form></div></div>`;
-    const f = el.querySelector('form'), msg = f.querySelector('.formmsg'), v = k => f.elements[k] ? f.elements[k].value : '';
+      <button class="btn y lsubmit">${kind === 'school' ? 'Send our request' : 'Create my account'}</button><p class="formmsg" aria-live="polite"></p>
+      <p class="note">Already have an account? <a href="#login">Log in</a></p><p class="note"><a href="#privacy">What we keep about you</a></p></form></div></div></div></div>`;
+    STEM.authNotes(el); const f = el.querySelector('form'), msg = f.querySelector('.formmsg'), v = k => f.elements[k] ? f.elements[k].value : '';
     const peek = f.querySelector('.lpeek');
     peek.onclick = () => { const show = f.password.type === 'password'; f.password.type = f.password2.type = show ? 'text' : 'password'; peek.setAttribute('aria-pressed', String(show)); peek.setAttribute('aria-label', show ? 'Hide the password' : 'Show the password'); f.password.focus(); };
     f.username.oninput = () => { f.username.value = f.username.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''); };

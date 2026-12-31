@@ -55,7 +55,7 @@ async def main():
         await lang('om'); ok(await band() == 'none', 'the one turned off is plain')
         await lang('am'); ok('rgb(47, 138, 87)' in await band(), 'the others stay')
         # an older saved branding (another blue, no choice about languages) keeps its colour and gets the bands
-        await pg.evaluate("STEM.brand.apply({ name: 'Supademy', color: '#132f7c' })"); ok('rgb(47, 138, 87)' in await band(), 'a brand colour of the admin’s own does not hide them')
+        await pg.evaluate("STEM.brand.apply({ name: 'Supademy', color: '#123f7a' })"); ok('rgb(47, 138, 87)' in await band(), 'a brand colour of the admin’s own does not hide them')
         await pg.set_viewport_size({'width': 360, 'height': 740}); await lang('om'); ok(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), 'it fits a small phone')
         ok(not errs, 'no errors: ' + '; '.join(errs)[:200]); await b.close()
     print('fails', len(fails)); raise SystemExit(1 if fails else 0)

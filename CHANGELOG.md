@@ -1,5 +1,12 @@
 # Changelog
 
+## The logo's navy, and new log-in and sign-up pages (December 2026)
+
+- **Colours follow the logo.** Its navy (`#101a3a`) is used for words, dark blocks, the footer and night mode; buttons and links are the same shade one step lighter (`#1b2c66`). Pages are white with clearer lines, and pale parts are tinted blue instead of grey.
+- A brand colour saved in Admin as `#132f7c` now counts as the default, so the live site takes the new colours without a change in the database. Any other colour chosen there still wins.
+- **Log in and Sign up share one layout**: a pale side that says where you are, with short notes that slide past and the logo faint in the corner, and the form beside it. The button is the only strong colour. The kinds of account are a short list. The two password boxes stand side by side on a wide screen and one under the other on a phone. Nothing about how login works has changed.
+- No database change.
+
 ## One colour pattern on every page (December 2026)
 
 - **One blue** (`#2c4674`, a soft blue-black) for everything you can press, instead of near-black on some pages and bright blue on others. Its pale tint is used for banners, icon tiles and what is chosen; navy for words, dark banners and the footer; white and cool grey for the rest.
