@@ -223,7 +223,7 @@ add('school', 'overview', async (el, u, rest) => {
   const [terms, secs, evs] = await Promise.all([safe(() => store().listTerms(sc.id), []), safe(() => store().listSections(sc.id), []), safe(() => store().listEvents(sc.id, today()), [])]);
   const t = pickTerm(terms), steps = [[terms.length > 0, 'Add the terms of the school year', '#my/school/year'], [secs.length > 0, 'Create sections (homerooms) and add students', '#my/school/sections'], [evs.length > 0, 'Put holidays and exam weeks on the calendar', '#my/school/calendar']];
   el.insertAdjacentHTML('beforeend', `${SA() ? '<div class="ewslot"></div>' : ''}<div class="dgrid sacad">${D.panel('School year', `<dl class="kv"><dt>Current term</dt><dd>${t ? `${E(t.name)} <small class="muted">until ${E(ui.fmtDate(t.ends_on))}</small>` : '<span class="muted">Not set</span>'}</dd><dt>Sections</dt><dd>${secs.filter(s => !s.archived).length}</dd></dl>
-      <div class="row tight"><a class="btn ghost sm" href="#my/academy/attendance">${ico('clock')} Take attendance</a><a class="btn ghost sm" href="#my/school/reportcards">${ico('award')} Report cards</a></div>`)}
+      <div class="row tight"><a class="btn ghost sm" href="#my/academy/attendance">${ico('clock')} Take attendance</a><a class="btn ghost sm" href="#my/school/section">${ico('layers')} Section portal</a>${SA() ? `<a class="btn ghost sm" href="#my/school/office">${ico('chart')} Whole school</a>` : ''}</div>`)}
     ${D.panel('Coming up', evs.length ? `<ul class="drows evlist">${evs.slice(0, 5).map(e => eventRow(e, false)).join('')}</ul>` : D.empty('Nothing on the calendar.'), '<a href="#my/school/calendar">Calendar →</a>')}</div>`);
   const ew = el.querySelector('.ewslot'); if (ew) STEM.loadScript('assets/js/space/early-warnings.js').then(() => STEM.earlyWarnings(ew, sc.id)).catch(() => {});
   // the school year's first steps join the set-up checklist
@@ -232,6 +232,8 @@ add('school', 'overview', async (el, u, rest) => {
 
 /* =================================================================== Academy: Gradebook (teachers) */
 let gbPick = { cls: '', term: '' };
+// what the school office pages share with these (school-office.js)
+STEM.schoolKit = { dialog, printSheet, needSchool, pickTerm, termOpts, form, openGradebook: (cls, term) => { gbPick = { cls, term }; location.hash = '#my/academy/gradebook'; } };
 add('academy', 'gradebook', async el => {
   const head = (acts = '') => D.head('Gradebook', 'Tests, quizzes and other marks for each class. Students see their marks; the weighted result goes on the report card.', acts);
   el.innerHTML = head() + ui.loading;

@@ -85,15 +85,15 @@ const APPS = STEM.APPS = {
     { title: 'School', roles: SCHOOL, when: inSchool, items: [it('school', 'My school', 'school', '#my/school', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL),
       it('teachers', 'Teachers and students', 'users', '#my/school/people', SCHOOL)] }] },
   // A school's own space: its public site, pages, notices and people (school admins manage it; teachers see it)
-  school: { name: 'My school', color: 'var(--brand)', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, extra: ['news', 'clubs', 'public'], groups: [
+  school: { name: 'My school', color: 'var(--brand)', icon: 'school', roles: [...SCHOOL, 'student'], when: inSchool, extra: ['news', 'clubs', 'public', 'office'], groups: [
     { items: [it('overview', 'Overview', 'grid', '#my/school', SCHOOL), it('overview', 'Home', 'home', '#my/school', STUDENT)] },
     { title: 'My school', roles: STUDENT, items: [it('calendar', 'School calendar', 'calendar', '#my/school/calendar', STUDENT), it('notices', 'Notices', 'megaphone', '#my/school/notices', STUDENT),
       it('site', 'The school\'s site', 'globe', '#my/school/public', STUDENT)] },
     { title: 'My school work', roles: STUDENT, items: [it('lectures', 'Lectures this week', 'megaphone', '#lectures', STUDENT), it('classes', 'Classes', 'users', '#classes', STUDENT), it('grades', 'Grades', 'chart', '#my/academy/grades', STUDENT),
-      it('reportcards', 'Report cards', 'award', '#my/academy/reportcards', STUDENT), it('attendance', 'Attendance', 'check', '#my/academy/attendance', STUDENT)] },
-    { title: 'Academics', roles: SCHOOL, items: [it('year', 'Academic year', 'calendar', '#my/school/year', SCHOOL), it('sections', 'Sections', 'layers', '#my/school/sections', SCHOOL),
+      it('reportcards', 'Report cards', 'award', '#my/academy/reportcards', STUDENT), it('attendance', 'Attendance', 'check', '#my/academy/attendance', STUDENT), it('section', 'My section', 'layers', '#my/school/section', STUDENT)] },
+    { title: 'Academics', roles: SCHOOL, items: [it('year', 'Academic year', 'calendar', '#my/school/year', SCHOOL), it('office', 'Whole school', 'chart', '#my/school/office', SCHOOL, { when: isSA, layout: 'wide', match: r => r.startsWith('my/school/office/') }), it('section', 'Section portal', 'grid', '#my/school/section', SCHOOL, { layout: 'wide', match: r => r.startsWith('my/school/section/') }), it('sections', 'Sections', 'layers', '#my/school/sections', SCHOOL),
       it('classes', 'Classes', 'school', '#my/school/classes', SCHOOL), it('calendar', 'School calendar', 'flag', '#my/school/calendar', SCHOOL), it('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL, { layout: 'wide' })] },
-    { title: 'People', roles: SCHOOL, items: [it('people', 'Teachers and students', 'users', '#my/school/people', SCHOOL), it('families', 'Families', 'user', '#my/school/families', SCHOOL),
+    { title: 'People', roles: SCHOOL, items: [it('staff', 'Staff and offices', 'award', '#my/school/staff', SCHOOL), it('people', 'Teachers and students', 'users', '#my/school/people', SCHOOL), it('families', 'Families', 'user', '#my/school/families', SCHOOL),
       it('join', 'How people join', 'key', '#my/school/join', SCHOOL, { when: isSA })] },
     { title: 'School site', roles: SCHOOL, items: [it('site', 'Customize the site', 'pen', '#my/school/site', SCHOOL, { when: isSA }), it('pages', 'Pages', 'file', '#my/school/pages', SCHOOL, { when: isSA }),
       it('notices', 'Notices', 'megaphone', '#my/school/notices', SCHOOL), it('public', 'Open the site', 'globe', '#my/school/public', SCHOOL, { match: r => !!STEM.state.mySchool && (r === 's/' + STEM.state.mySchool.slug || r.startsWith('s/' + STEM.state.mySchool.slug + '/')) })] },
@@ -252,7 +252,7 @@ const searchIndex = () => {
   const out = [];
   // the product pages, for everyone
   (STEM.PRODUCTS || []).filter(x => STEM.products.state(x.id) !== 'off').forEach(x => out.push({ t: x.name, s: x.line, h: '#' + x.id, i: x.id }));
-  if (!STEM.state.user) [['Log in', '#login', 'key'], ['Create an account', '#signup', 'user'], ['Check a certificate', '#verify', 'award'], ['Blog', '#blog', 'book'], ['Notices', '#club', 'megaphone'], ['Get the app', '#app', 'arrow']].forEach(([t, h, i]) => out.push({ t, s: 'Supademy', h, i }));
+  if (!STEM.state.user) [['Log in', '#login', 'key'], ['Create an account', '#signup', 'user'], ['Check a certificate', '#verify', 'award'], ['Check results', '#results', 'chart'], ['Blog', '#blog', 'book'], ['Notices', '#club', 'megaphone'], ['Get the app', '#app', 'arrow']].forEach(([t, h, i]) => out.push({ t, s: 'Supademy', h, i }));
   if (STEM.state.user) appsFor().concat(role() === 'admin' ? [APPS.admin] : [], allowed(APPS.school) ? [APPS.school] : [], [APPS.home]).forEach(a => groupsFor(a).forEach(g => g.items.filter(i => !i.soon).forEach(i => out.push({ t: i.label, s: a.name, h: i.href, i: i.icon }))));
   STEM.state.subjects.forEach(s => out.push({ t: s.name, s: 'Subject', h: '#' + s.id, i: 'layers' }));
   STEM.state.labs.filter(l => l.published !== false).forEach(l => out.push({ t: l.title, s: 'Lab · ' + ((STEM.state.subjects.find(s => s.id === l.subject_id) || {}).name || ''), h: '#' + l.id, i: 'flask' }));

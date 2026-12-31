@@ -110,6 +110,7 @@ STEM.i18n = {
     if (STEM.syncLanguage) STEM.syncLanguage();
   },
   load: l => load(l) || Promise.resolve(true),
+  refresh: () => show(),   // after more words were loaded
   // the first page waits for the words of the language it will be shown in (at most 4 s); null when there is nothing to wait for
   ready: () => { const p = load(lang); return p && Promise.race([p, new Promise(r => setTimeout(r, 4000))]); },
   dict: AM,

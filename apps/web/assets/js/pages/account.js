@@ -61,7 +61,7 @@ STEM.pages.push({
         <details class="diag"><summary>Login help (for the admin)</summary><div class="diagout note">Checking…</div><p class="note">More in the <a href="#setup">setup check</a>.</p></details>
       </form>
       <section class="lnew"><h3>New to Supademy?</h3><div class="lkinds">${KINDS.map(([k, i, t, d]) => `<a class="lkind" href="#signup-${k}">${ic(i)}<span><b>${t}</b><small>${d}</small></span></a>`).join('')}</div>
-        <p class="note">Looking for your school? <a href="#schools">Find its page and login</a>.</p></section>
+        <p class="note">Looking for your school? <a href="#schools">Find its page and login</a>.</p><p class="note"><a href="#results">Check results with a code</a></p></section>
       ${demo ? `<div class="card demohelp"><h3>Demo accounts</h3><p class="note">This site is in demo mode, so data is saved only in this browser. Try each role:</p>
         <div class="row">${[['elizabeth', 'admin123', 'Admin'], ['teacher', 'teacher123', 'Teacher'], ['abebe', 'student123', 'Student'], ['mekdes', 'tutor123', 'Tutor']].map(([u, p, r]) => `<button class="btn ghost quick" data-u="${u}" data-p="${p}">${r}: ${u}</button>`).join('')}</div>${demoList()}</div>` : ''}
       </div></div></div></div>`;
