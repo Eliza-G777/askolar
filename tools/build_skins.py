@@ -90,7 +90,8 @@ for k, s in SKINS.items():
     out.append(f"  {','.join(sels)}{{{vars_(s,'light')}}}")
     out.append(f"  {sel(k,'[data-theme=dark]')}{{{vars_(s,'dark')}}}")
     if k == ORDER[0]: out.append(f"  :root:not([data-skin])[data-theme=dark]{{{vars_(s,'dark')}}}")
-out.append('  :root:is([data-skin=askolar],:not([data-skin])){--tint:#1f56b8}')
+out.append('  :root:is([data-skin=askolar],:not([data-skin])){--tint:#1f56b8;--fresh:#00798c}')
+out.append('  :root:is([data-skin=askolar],:not([data-skin]))[data-theme=dark]{--fresh:#36aebf}')
 out.append('}')
 out.append('''::selection{background:var(--yel);color:var(--onyel)}
 /* headings use the skin's heading font, but Amharic keeps its own font (the serif has no Ethiopic letters) */
@@ -104,7 +105,8 @@ p,li{text-wrap:pretty}
 .brand b,.bname b{font-family:var(--font);letter-spacing:-.035em;font-weight:700}
 /* One pattern: a subject, a competition, a tutor or a level is told by its icon and its name, never by a colour of its own. Colours inside a simulation
    teach something, so they stay; so do the pickers that show a colour somebody chose, and the printed certificate. */
-:root{--tint:var(--brand)}:root:is([data-skin=askolar],:not([data-skin])){--tint:light-dark(#1f56b8,#8fb0f5)}
+/* --fresh: the one gentle colour for what answers to a press (what is chosen, icon tiles, sliders, graphs). Main buttons stay the brand colour. */
+:root{--tint:var(--brand);--fresh:var(--ac)}:root:is([data-skin=askolar],:not([data-skin])){--tint:light-dark(#1f56b8,#8fb0f5);--fresh:light-dark(#00798c,#36aebf)}
 :root :is([style*="--c:"],[style*="--pc:"],[style*="--cc:"],[style*="--tc:"],[style*="--lc:"]):not(.sim,.sim *,.lkcolors *,.lpick *,.pgwrap,.pgwrap *,.certificate,.certificate *,.owncol){--c:var(--brand)!important;--pc:var(--brand)!important;--cc:var(--brand)!important;--tc:var(--brand)!important;--lc:var(--navy2)!important;--on:var(--panel)!important}
 :root .oslab{--c:var(--navy2)!important}
 /* a school that has not chosen a colour of its own */
@@ -139,7 +141,7 @@ footer.site{background:var(--foot)}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}''')
 # icon tiles: every look has them
 out.append('''/* Tiles: a product is a block of its own colour with its drawn icon and its name. */
-.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand)}
+.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--fresh) 13%,var(--panel));color:var(--fresh)}
 .tile svg{width:30px;height:30px;stroke-width:1.8}
 .lkicker .lkicon.tile{width:52px;height:52px;border:0;margin-inline-end:4px}''')
 # the Supademy look's own shapes: ink borders instead of soft shadows, headings in Bricolage
