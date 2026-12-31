@@ -49,7 +49,7 @@ body:after{content:"";position:absolute;right:-120px;top:-120px;width:520px;heig
 HOME = '''<!DOCTYPE html><meta charset="utf-8"><style>
 body{margin:0;width:1200px;height:630px;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#101a3a;color:#fff;box-sizing:border-box;padding:76px 90px;display:flex;flex-direction:column;justify-content:space-between}
 .k{display:flex;align-items:center;gap:22px;font-size:46px;font-weight:700}.k svg{width:84px;height:84px}h1{font-size:82px;line-height:1.08;margin:0 0 24px;max-width:1000px;letter-spacing:-.02em}p{font-size:35px;line-height:1.35;margin:0;max-width:980px;color:#d5dcf5}
-.f{font-size:28px;color:#d5dcf5}</style><div class="k">%(logo)s%(b)s</div><div><h1>Science labs, classes and tutors in one place</h1><p>For students, teachers, parents and schools in Ethiopia.</p></div><div class="f">English, አማርኛ, Afaan Oromoo, Kiswahili</div>'''
+.f{font-size:28px;color:#d5dcf5}</style><div class="k">%(logo)s%(b)s</div><div><h1>Learn, teach and practise in one place</h1><p>Courses, classes, tutors, labs, books and competitions.</p></div><div class="f">English, አማርኛ, Afaan Oromoo, Kiswahili</div>'''
 
 def main():
     (WEB / 'share').mkdir(exist_ok=True)

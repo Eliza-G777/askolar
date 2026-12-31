@@ -14,24 +14,26 @@ export const GOOGLE_CODE = '';
 // title: under 60 characters. description: under 160. picture: 1200x630, in apps/web. route: the same page inside the app, which
 // takes its place when there is no internet. The words of each page are in apps/web/pages.mjs, which also makes the pages of the
 // labs and their subjects (/labs/ohms-law/, /labs/physics/).
+// These pages speak to every country and every subject. What belongs to one country (its textbooks, its national exams) has a page of
+// its own: COUNTRIES in apps/web/pages.mjs, one entry for each.
 // A one-word address must also be on the list of names no school may take (packages/contracts/rules.json and the database).
 const share = (picture, about) => ({ picture: `assets/share/${picture}.png`, pictureText: `${BRAND}: ${about}` });
 export const PAGES = [
   {
     path: '/',
-    title: `${BRAND}: virtual STEM labs, classes and tutors in Ethiopia`,
-    description: 'Virtual science and maths labs, school classes, tutors, competitions and textbooks in one place, for students, teachers, parents and schools in Ethiopia.',
+    title: `${BRAND}: classes, tutors, labs and books in one place`,
+    description: 'Learn, teach and practise any subject in one place: courses, classes, exams, tutors, virtual labs, books and competitions for students, parents and schools.',
     picture: 'assets/share/home.png',
-    pictureText: `${BRAND}: science labs, classes and tutors in one place`,
+    pictureText: `${BRAND}: learn, teach and practise in one place`,
   },
-  { path: '/labs/', route: 'labs', title: `Free virtual science labs, Grades 9 to 12 · ${BRAND}`,
+  { path: '/labs/', route: 'labs', title: `Free virtual labs for science and maths · ${BRAND}`,
     description: 'Free physics, chemistry, biology and maths labs that run in the browser. Take readings, change one thing at a time and see why. No account needed.', ...share('studio', 'Labs') },
-  { path: '/tutors/', route: 'tutors', title: `Find a tutor in Ethiopia, online or home · ${BRAND}`,
+  { path: '/tutors/', route: 'tutors', title: `Find a tutor, online or at home · ${BRAND}`,
     description: 'Find a tutor by subject, grade, language and price. Every tutor’s ID and a reference are checked first, and a parent agrees before a child is taught.', ...share('tutors', 'Tutors') },
   { path: '/compete/', route: 'competitions', title: `Student quizzes and hackathons · ${BRAND}`,
     description: 'Enter quizzes that are marked at once and hackathons judged by people. Compete alone, in a team or for your school, and earn a certificate.', ...share('challenges', 'Compete') },
-  { path: '/books/', route: 'books', title: `Ethiopian textbooks and exam guides · ${BRAND}`,
-    description: 'Find the official student textbooks, teacher guides and national exam information for Ethiopian grades, sorted by subject and grade.', ...share('home', 'books') },
+  { path: '/books/', route: 'books', title: `Free textbooks, guides and exam help · ${BRAND}`,
+    description: 'Find free textbooks, teacher guides and exam information by country, subject and grade, with links to the official pages and to open books for any country.', ...share('home', 'books') },
   { path: '/schools/', route: 'schools', title: `Classes, exams and marks for schools · ${BRAND}`,
     description: 'Give your school one place for classes, assignments, exams, attendance, report cards, notices and parents, in English, Amharic, Afaan Oromoo and Swahili.', ...share('school', 'Schools') },
   { path: '/parents/', route: 'home', title: `For parents: marks, attendance, tutors · ${BRAND}`,

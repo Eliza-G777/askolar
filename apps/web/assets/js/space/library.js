@@ -55,7 +55,7 @@ const ui = STEM.ui, { E } = ui, ico = STEM.ico, store = () => STEM.store, me = (
 const COUNTRY = { ET: 'Ethiopia', ALL: 'Free, for any country' };
 const STATUS = { pending: ['Waiting for review', 'amber'], approved: ['Approved', 'green'], rejected: ['Not approved', 'red'] };
 const ORDERS = { teacher: ['textbook', 'teacher_guide', 'exam', 'framework', 'guide'], other: ['textbook', 'exam', 'guide', 'teacher_guide', 'framework'] };
-const HOW = { textbook: 'Student books, STEM first. Ministry books open the eLearn portal: choose the subject and the grade there.', teacher_guide: 'Guides that go with the textbooks, for teachers.', exam: 'National exam information and practice, including the Grade 12 exam.', framework: 'How the national curriculum is planned.', guide: 'Free study guides and tools from other publishers.' };
+const HOW = { textbook: 'Student books, by subject and grade. Ministry books open the eLearn portal: choose the subject and the grade there.', teacher_guide: 'Guides that go with the textbooks, for teachers.', exam: 'National exam information and practice, including the Grade 12 exam.', framework: 'How the national curriculum is planned.', guide: 'Free study guides and tools from other publishers.' };
 const KEY = () => 'askolarLibrary:' + ((me() || {}).id || 'guest'), gradeNo = g => parseInt(String(g), 10) || 99;
 const memory = () => { try { return JSON.parse(localStorage.getItem('askRead:' + ((me() || {}).id || 'guest')) || '{}'); } catch (e) { return {}; } };
 const saveMemory = m => { try { localStorage.setItem('askRead:' + ((me() || {}).id || 'guest'), JSON.stringify(m)); } catch (e) {} };

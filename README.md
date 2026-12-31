@@ -1,6 +1,6 @@
 # Supademy
 
-**One Space. Many Ways to Learn.** Supademy is a learning platform for Ethiopia, on the web and as a phone app, in English, Amharic, Afaan Oromoo and Swahili. It started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School. Everything is under one account:
+**One Space. Many Ways to Learn.** Supademy is a learning platform for every subject and any country, on the web and as a phone app, in English, Amharic, Afaan Oromoo and Swahili. It started as Brana STEM, the website of the Brana STEM Club at Dangila General Secondary School. Everything is under one account:
 
 | Part | What it is |
 |---|---|

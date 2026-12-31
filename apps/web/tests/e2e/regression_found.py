@@ -55,6 +55,8 @@ def pages():
             elif not (DIST / to.lstrip('/') / 'index.html').is_file(): bad.append(f'{at} links to {to}')
         json.loads(one(r'ld\+json">(.*?)</script>', head)[0])
     check(len(files) >= 49 and not bad, f'{len(files)} pages: one title, description, h1 and main address each, all different, no script, every link and picture there {bad[:6]}')
+    named = [at for at in words if '/books/ethiopia/' not in at and re.search('ethiop', ' '.join(re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>|<h1.*?</h1>|<footer.*?</footer>', (DIST / at.lstrip('/') / 'index.html').read_text(encoding='utf-8'), re.S)), re.I)]
+    check(not named and not re.search('ethiop|stem labs', title[0] + desc[0], re.I), f'no page is said to be for one country, except that country\'s own {named}')
     thin = {k: v for k, v in words.items() if v < 180}; check(not thin, f'none is thin: the shortest has {min(words.values())} words {thin}')
     urls = {x.text for x in ET.parse(DIST / 'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
     check(urls == {root + '/'} | {root + a for a in words}, 'the sitemap holds exactly these pages and the home page')

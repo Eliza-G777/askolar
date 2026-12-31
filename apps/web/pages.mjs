@@ -63,12 +63,24 @@ const steps = list => `<ol class="steps">${list.map(([b, t]) => `<li><b>${b}</b>
 const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const facts = items => `<dl>${items.map(([b, t]) => `<dt>${b}</dt><dd>${t}</dd>`).join('')}</dl>`;
 
+// What belongs to one country. A new country is one more entry here, with its books in assets/js/space/library-data.js: its page, the link on
+// /books/ and its line in the sitemap follow from it. Only a country whose books are really in the list belongs here.
+export const COUNTRIES = [
+  { path: '/books/ethiopia/', route: 'books', name: 'Ethiopia', line: 'textbooks for Grades 7 to 12, teacher guides and the national exams.', title: 'Ethiopian textbooks and exam guides',
+    description: 'Find the official student textbooks, teacher guides and national exam information for Ethiopian grades, sorted by subject and grade.',
+    h1: 'Ethiopian textbooks and exam guides, Grades 7 to 12', lead: 'The official places to read student textbooks, teacher guides and national exam information in Ethiopia, sorted by subject and grade.',
+    html: () => `<h2>What is in the list</h2>${facts([['Student textbooks', 'Mathematics, physics, chemistry, biology, information technology, technical drawing and English for the secondary grades, with mathematics and general science for Grades 7 and 8.'], ['Teacher guides', 'Guides for Grades 9 to 12 in mathematics, physics, chemistry, biology, information technology and technical drawing.'], ['National exams', 'The official pages about the Grade 12 and Grade 8 national exams.']])}
+    <h2>Where the books come from</h2><p>Most links lead to the Ministry of Education’s own sites, such as its eLearn portal, where you choose the subject and the grade. Supademy does not copy those books. It helps you find the right page without searching for it.</p>
+    <h2>Practise what you read</h2><p>The <a href="/labs/">virtual labs</a> suit Grades 9 to 12, and each one says which grade it is for. After a chapter on electric current, take readings in the <a href="/labs/ohms-law/">Ohm’s law lab</a>. Before an exam, a <a href="/tutors/">tutor</a> can go through the parts you find hard.</p>
+    <h2>Languages</h2><p>Supademy can be used in Amharic, Afaan Oromoo and English. The books themselves are in the language they were published in.</p><p>See <a href="/books/">the books for every country</a>.</p>` },
+];
+
 // The hand-written pages. h1, lead, open: [button, the app's page], then the text.
 export const BODIES = {
-  '/tutors/': { h1: 'Find a tutor in Ethiopia, online or at home', lead: 'Choose by subject, grade and how you want to learn. The Supademy team checks every tutor’s ID and calls a reference before families can see them.', open: ['Find a tutor', 'tutors'],
+  '/tutors/': { h1: 'Find a tutor, online or at home', lead: 'Any subject you want help with: choose by subject, grade and how you want to learn. The Supademy team checks every tutor’s ID and calls a reference before families can see them.', open: ['Find a tutor', 'tutors'],
     html: `<h2>How it works</h2>${steps([['Find.', 'Look through the tutors by subject, grade, language and price, or ask all of them at once.'], ['Ask.', 'Send a request with the times that suit you. Students can ask for online lessons. Only a parent can ask for lessons in person.'],
       ['Agree.', 'When a tutor accepts, you write to each other on Supademy and agree on the details and the price.'], ['Review.', 'After the lessons, say how they went, so that other families can choose well.']])}
-    <h2>How tutors are checked</h2><p>A member of the Supademy team sees the tutor’s Fayda ID in person and calls one reference. ID numbers are not stored. Every tutor also accepts a set of safety rules before being listed.</p>
+    <h2>How tutors are checked</h2><p>A member of the Supademy team sees the tutor’s national ID in person (in Ethiopia, the Fayda ID) and calls one reference. ID numbers are not stored. Every tutor also accepts a set of safety rules before being listed.</p>
     <h2>What keeps children safe</h2>${list(['A tutor sees nothing about a child until the child’s parent has approved the request.', 'A request names only an area, never a home address.', 'Messages stay on Supademy, where the team can read them if something is wrong.', 'Anybody can report a profile, and the team can pause a tutor at once.'])}
     <h2>What it costs</h2><p>Each tutor sets a price, and you see it before you agree. You pay the tutor directly. Some tutors also sell courses made of recorded lessons, which you can follow in your own time.</p>
     <h2>Teach on Supademy</h2><p>If you teach well, you can be listed too. Make a tutor account, write a short profile, and the team will meet you to check your ID. You decide when you are free, which requests to take and what to charge.</p><p><a href="/#signup-tutor">Start teaching</a>, or read <a href="/parents/">what parents can see and decide</a>.</p>` },
@@ -77,11 +89,12 @@ export const BODIES = {
     <h2>How to enter</h2>${steps([['Make a free account.', 'You need one so that your result is yours.'], ['Choose a competition.', 'Each has its own page with the subject, the dates, the rules and any prizes.'], ['Take part.', 'Practise first in the <a href="/labs/">free labs</a>; many questions come from the same topics.'], ['See where you came.', 'Results go on a leaderboard, and your points count for your school too.']])}
     <h2>Certificates</h2><p>A certificate from Supademy carries a code. Anybody can type that code on the site and see whether the certificate is real.</p>
     <h2>For teachers</h2><p>Teachers can run a competition for their own school or open one to every school. Inside a class they can also set smaller challenges in a lab: find a value, finish a mission, or write a report.</p><p>See what else is there <a href="/schools/">for schools and teachers</a>.</p>` },
-  '/books/': { h1: 'Ethiopian textbooks and exam guides, Grades 7 to 12', lead: 'One list of the official places to read student textbooks, teacher guides and national exam information, sorted by subject and grade.', open: ['Open the book list', 'books'],
-    html: `<h2>What is in the list</h2>${facts([['Student textbooks', 'Mathematics, physics, chemistry, biology, information technology, technical drawing and English for the secondary grades, with mathematics and general science for Grades 7 and 8.'], ['Teacher guides', 'Guides for Grades 9 to 12 in mathematics, physics, chemistry, biology, information technology and technical drawing.'],
-      ['National exams', 'The official pages about the Grade 12 and Grade 8 national exams.'], ['Free guides', 'Open textbooks and lessons from places such as OpenStax, LibreTexts and Khan Academy.']])}
-    <h2>Where the books come from</h2><p>Most links lead to the Ministry of Education’s own sites, such as its eLearn portal, where you choose the subject and the grade. Supademy does not copy those books. It helps you find the right page without searching for it.</p>
-    <h2>Read, then try it</h2><p>A chapter is easier to remember when you have seen it happen. After reading about electric current, take readings in the <a href="/labs/ohms-law/">Ohm’s law lab</a>. After cells, open the <a href="/labs/cell-explorer/">cell explorer</a>. Every lab says which grades it suits.</p>${list(['<a href="/labs/physics/">Physics labs</a>', '<a href="/labs/chemistry/">Chemistry labs</a>', '<a href="/labs/biology/">Biology labs</a>', '<a href="/labs/maths/">Maths labs</a>'])}` },
+  '/books/': { h1: 'Free textbooks, guides and exam help', lead: 'One list of good places to read, sorted by country, subject and grade: official textbooks, open books that anybody may use, and exam information.', open: ['Open the book list', 'books'],
+    html: `<h2>What is in the list</h2>${facts([['Open books for any country', 'Textbooks and lessons from places such as OpenStax, LibreTexts and Khan Academy, which are free to read wherever you live.'], ['Official textbooks', 'Student books and teacher guides on the pages of the ministry that publishes them.'], ['Exam information', 'The official pages about national exams, with dates and rules at the source.']])}
+    <h2>By country</h2><p>Textbooks and national exams differ from one country to the next, so each country has its own part of the list. Ready now:</p>${list(COUNTRIES.map(c => `<a href="${c.path}">${c.name}</a>: ${c.line}`))}<p>More countries are added one at a time, once the official sources have been checked. Until yours is here, the open books are a good place to start.</p>
+    <h2>Teachers can add books</h2><p>A teacher can suggest a book or a guide for the list. Somebody from the Supademy team reads each suggestion before others can see it.</p>
+    <h2>Where the books come from</h2><p>Most links lead to the publisher’s own site. Supademy does not copy those books. It helps you find the right page without searching for it.</p>
+    <h2>Read, then try it</h2><p>A chapter is easier to remember when you have seen it happen. After reading about electric current, take readings in the <a href="/labs/ohms-law/">Ohm’s law lab</a>. After cells, open the <a href="/labs/cell-explorer/">cell explorer</a>. See <a href="/labs/">all the labs</a>, or ask a <a href="/tutors/">tutor</a> about the parts that stay difficult.</p>` },
   '/schools/': { h1: 'One place for your school’s classes, marks and notices', lead: 'Every school on Supademy gets its own space, with its own page, teachers, students, classes, report cards and access for parents.', open: ['Add your school', 'signup-school'],
     html: `<h2>What each person gets</h2>${facts([['Students', 'Their classes, courses, assignments and exams, with marks, feedback and a calendar.'], ['Teachers', 'Classes that students join with a code, a question bank and exam builder, a gradebook, and marking in one list.'], ['School admins', 'Teachers, students and classes, attendance, report cards, notices and the school’s own page.'], ['Parents', 'Their own child’s marks, attendance and report cards. <a href="/parents/">What parents see</a>.']])}
     <h2>How to start</h2>${steps([['Make a school account.', 'You choose the school’s address, such as supademy.com/your-school.'], ['Add your teachers.', 'They join with the school’s teacher code.'], ['Make the classes.', 'Each class gets a code for its students.'], ['Teach.', 'Start with one class and one assignment, and add the rest when you are ready.']])}
@@ -102,11 +115,11 @@ export const BODIES = {
     <h2>If you are learning on your own</h2><p>You don’t need a school. Use the labs, find <a href="/books/">textbooks</a>, enter <a href="/compete/">competitions</a> or ask a <a href="/tutors/">tutor</a>.</p>
     <h2>What is free</h2><p>The labs, the code playground and the competitions are free for everyone. Some tutors and courses ask for a fee, which you see before you agree.</p>
     <h2>Slow or costly internet</h2><p>You can install Supademy on a phone or a computer from the browser. Labs you have opened then work without internet. In the account settings, “Save data” keeps pictures and videos waiting until you tap them.</p>
-    <h2>Languages</h2><p>English, Amharic, Afaan Oromoo and Swahili. The lessons inside the labs are in English, the language of science lessons from Grade 9.</p>` },
-  '/about/': { h1: 'About Supademy', lead: 'One space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community.', open: ['Open Supademy', 'home'],
-    html: `<h2>Why it exists</h2><p>Many students read about experiments they never get to do. A lab needs a room, equipment and chemicals, and many schools go without. Supademy puts the experiment on the screen a student already has, and builds the rest of school life round it: classes, books, competitions, tutors and a way for parents to follow along.</p>
-    <h2>What is here</h2>${list(['<a href="/labs/">Virtual labs</a> in physics, chemistry, biology and mathematics, free and without an account', '<a href="/schools/">A space for each school</a>, with classes, exams, marks and report cards', '<a href="/tutors/">Tutors</a> whose ID has been checked', '<a href="/compete/">Competitions</a> in every subject', '<a href="/books/">Textbooks and exam guides</a> for Ethiopian grades'])}
-    <h2>Where it starts</h2><p>Supademy starts in Ethiopia. The labs are written for the Ethiopian grades, and their examples come from here: breathing on Ras Dashen, the stele at Aksum, teff on a pulley. The site can be used in English, Amharic, Afaan Oromoo and Swahili.</p>
+    <h2>Languages</h2><p>English, Amharic, Afaan Oromoo and Swahili. The longer explanations inside the labs are in English for now.</p>` },
+  '/about/': { h1: 'About Supademy', lead: 'One space to learn, teach and practise any subject: courses, classes, tutors, labs, books and competitions.', open: ['Open Supademy', 'home'],
+    html: `<h2>Why it exists</h2><p>Learning is spread over too many places: a class here, a tutor there, books somewhere else, and parents who hear about it last. Supademy brings them together, so that a student can read, practise, ask and be marked in one place, on the phone or computer they already have.</p><p>It also lets students do what many schools have no room or equipment for. An experiment on the screen can be run by anybody, as often as they like.</p>
+    <h2>What is here</h2>${list(['<a href="/schools/">A space for each school</a>, with classes, courses, exams, marks and report cards in any subject', '<a href="/tutors/">Tutors</a> whose ID has been checked', '<a href="/labs/">Virtual labs</a> in physics, chemistry, biology and mathematics, free and without an account', '<a href="/compete/">Competitions</a> in every subject', '<a href="/books/">Textbooks and exam guides</a>, by country'])}
+    <h2>For any country</h2><p>Supademy began in Ethiopia and is made to be used anywhere. Classes, courses, tutors, competitions and labs work the same in every country. What differs, such as official textbooks and national exams, is <a href="/books/">added country by country</a>. The site speaks English, Amharic, Afaan Oromoo and Swahili today, and is built so that more languages can follow.</p>
     <h2>What we hold to</h2>${list(['Every lab is free for everyone.', 'A child is shown to others by first name and an initial.', 'We do not sell anybody’s information.'])}<p>Read <a href="/privacy/">the privacy page</a> or <a href="/how-it-works/">how it works</a>.</p>` },
 };
 
@@ -176,10 +189,17 @@ export const makePages = ({ BRAND, SITE, PAGES, sims, lessons, help, privacy, es
         `<h2>The ${own.length} ${x.name.toLowerCase()} labs</h2>${cards(own)}<div class="text"><h2>About these labs</h2>${x.text.slice(1).map(t => `<p>${t}</p>`).join('')}</div>`, ' plain swing') });
   }
 
+  // ---- one for each country ----
+  for (const x of COUNTRIES) {
+    const c = crumbs([['/books/', 'Books'], [x.path, x.name]]);
+    out.push({ path: x.path, route: x.route, title: `${x.title} · ${BRAND}`, description: x.description, picture: 'assets/share/home.png', pictureText: `${BRAND}: books for ${x.name}`, data: [c.data],
+      body: frame(`${c.html}<h1>${x.h1}</h1><p class="lead">${x.lead}</p>${button(['Open the book list', x.route])}`, `<div class="text">${x.html()}</div>`) });
+  }
+
   // ---- the hand-written ones ----
   for (const p of PAGES.filter(p => p.path !== '/')) {
     let b = BODIES[p.path];
-    if (p.path === '/labs/') b = { h1: 'Free virtual science labs for Grades 9 to 12', lead: `${labs.length} experiments in physics, chemistry, biology and maths that run in your browser. Change something, take readings, and find out why.`, open: ['Open the labs', 'labs'],
+    if (p.path === '/labs/') b = { h1: 'Free virtual labs for science and maths', lead: `${labs.length} experiments in physics, chemistry, biology and maths for secondary school, running in your browser. Change something, take readings, and find out why.`, open: ['Open the labs', 'labs'],
       html: `<h2>How a lab works</h2><p>Each lab begins with a question to guess. Then you run the experiment, write down what you measured and compare it with your guess. The explanation comes last, when it means something. You can repeat a lab as often as you like, and nothing breaks.</p><h2>What you need</h2><p>A phone or a computer with a browser. No account and no payment. If you install Supademy, the labs you have opened also work without internet.</p>`,
       after: Object.entries(SUBJECTS).map(([id, x]) => `<h2><a href="${x.path}">${x.name}</a></h2>${cards(labs.filter(s => s.subject === id))}`).join('') };
     if (p.path === '/help/') b = { h1: 'Help', lead: 'Answers to the questions people ask most.', open: ['Search the answers', 'help'], html: help.map(([g, qs]) => `<h2>${esc(g)}</h2>${facts(qs.map(([q, a]) => [esc(q), esc(a)]))}`).join('') };
@@ -211,7 +231,7 @@ ${CSS}</style>
 <main>
 ${body}
 </main>
-<footer><div class="in"><nav aria-label="More pages">${FOOT.map(([p, n]) => `<a href="${p}">${n}</a>`).join('')}</nav><p>${BRAND}. Learn by doing, starting in Ethiopia.</p></div></footer>
+<footer><div class="in"><nav aria-label="More pages">${FOOT.map(([p, n]) => `<a href="${p}">${n}</a>`).join('')}</nav><p>${BRAND}. One space, many ways to learn.</p></div></footer>
 </body>
 </html>
 `.replace(/\n/g, nl);
