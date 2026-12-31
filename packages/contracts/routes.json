@@ -87,6 +87,7 @@
     {"page": "labs-grade", "pattern": "^labs/grade$", "sample": "labs/grade", "app": "labs"},
     {"page": "labs-subjects", "pattern": "^labs/subjects$", "sample": "labs/subjects", "app": "labs"},
     {"page": "product-studio", "pattern": "^labs$", "sample": "labs", "app": "labs"},
+    {"page": "tutors-teach", "pattern": "^tutors/teach$", "sample": "tutors/teach", "app": "tutoring-steps"},
     {"page": "tutors-how", "pattern": "^tutors/how$", "sample": "tutors/how", "app": "tutoring-steps"},
     {"page": "tutors-courses", "pattern": "^tutors/courses$", "sample": "tutors/courses", "app": "tutor-courses"},
     {"page": "product-tutors", "pattern": "^tutors$", "sample": "tutors", "app": "tutors"},

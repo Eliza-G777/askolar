@@ -90,7 +90,7 @@ const schoolCard = s => `<a class="pcard school" href="#s/${E(s.slug)}" style="-
 page('academy', async (el, p) => {
   el.innerHTML = L.hero({ p, title: 'Choose a course, or join your class.', lead: 'Open a free course now, or bring the code from your teacher and see your lessons, assignments, exams and marks in one place.',
       ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#schools">See the schools</a>`,
-      visual: '<div class="frpick" style="min-height:360px"></div>' }) +
+      visual: '<div class="slhost" style="min-height:430px"></div>' }) +
     L.sec('Courses you can open now', 'Look inside before you start. The lab courses are free and need no account.', `<div class="frcourses">${ui.loading}</div>`, 'frcsec') +
     L.sec('One answer, seen by everyone who needs it', 'Try it: answer the question, then change the screen.', '<div class="frviews">' + L.uses([['Students', 'user', ['Classes, courses and assignments', 'Timed exams marked straight away', 'Grades, feedback and a calendar']],
       ['Teachers', 'school', ['Classes with codes students join', 'A question bank and exam builder', 'Marking, reports and CSV export']],
@@ -100,7 +100,7 @@ page('academy', async (el, p) => {
     L.sec('Schools on Supademy', '', `<div class="pcards lschools">${ui.loading}</div>`) +
     L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Parent–teacher messages', 'Each school at its own address'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
     L.cta(p, 'Bring your school to Supademy.') + L.others('academy');
-  STEM.front('learn', el); STEM.front('views', el.querySelector('.frviews'));
+  STEM.front('s-learn', el); STEM.front('views', el.querySelector('.frviews'));
   const box = el.querySelector('.lschools'), list = await safe(() => store().listSchools(), null);
   box.innerHTML = list && list.length ? list.map(schoolCard).join('') + `<a class="pcard more" href="#schools">${ico('arrow', 'picon')}<span class="pctext"><b>All schools</b><span>Search by name or town</span></span></a>` : '<p class="empty">No schools listed yet.</p>';
 });

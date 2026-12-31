@@ -37,12 +37,11 @@ const listInto = async (box, { only, tab: first } = {}) => {
   const cards = () => { const list = all.filter(c => phase(c) === tab && (!sub || c.subject === sub) && (!find || `${c.title} ${c.subject || ''} ${c.summary || ''}`.toLowerCase().includes(find))).sort(order[tab]);
     box.querySelector('.kgrid').innerHTML = list.map((c, i) => card(c, i === 0 && tab === 'open' && list.length > 2)).join('') || `<p class="empty">${find ? 'No competition matches. Try another word.' : tab === 'open' ? 'No competition is open right now. Look at what is coming.' : 'Nothing here yet.'}</p>`; };
   const draw = () => {
-    box.innerHTML = `<div class="cclead"><div class="ctabs" role="tablist" aria-label="Competitions">${[['open', 'Open now'], ['soon', 'Coming'], ['past', 'Finished']].map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${all.filter(c => phase(c) === k).length}</small></button>`).join('')}</div>
-      ${all.length > 6 ? `<label class="fsearch">${ico('search')}<input type="search" placeholder="Find a competition" aria-label="Find a competition" value="${E(find)}"></label>` : ''}</div>
-      ${subs.length > 1 ? `<div class="cchips">${['', ...subs].map(x => `<button type="button" data-s="${E(x)}" aria-pressed="${x === sub}">${E(x || 'All subjects')}</button>`).join('')}</div>` : ''}
+    const many = k => all.filter(c => phase(c) === k).length;
+    box.innerHTML = `<div class="fbar">${STEM.fcell('Show', 'data-t', [['open', `Open now (${many('open')})`], ['soon', `Coming (${many('soon')})`], ['past', `Finished (${many('past')})`]], tab)}${subs.length > 1 ? STEM.fcell('Subject', 'data-s', [['', 'All subjects'], ...subs.map(x => [x, x])], sub) : ''}${all.length > 3 ? `<label class="fcell find"><span>Search</span><input type="search" placeholder="Find a competition" value="${E(find)}"></label>` : ''}</div>
       <div class="kgrid"></div>`; cards();
-    box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); box.querySelector(`[data-t=${tab}]`).focus({ preventScroll: true }); });
-    box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sub = b.dataset.s; box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); cards(); });
+    box.querySelector('[data-t]').onchange = e => { tab = e.target.value; cards(); };
+    const sb = box.querySelector('[data-s]'); if (sb) sb.onchange = () => { sub = sb.value; cards(); };
     const q = box.querySelector('input[type=search]'); if (q) q.oninput = () => { find = q.value.trim().toLowerCase(); cards(); };
   };
   draw(); all.all = every; return all;       // .all: with the later rounds, for the line of time

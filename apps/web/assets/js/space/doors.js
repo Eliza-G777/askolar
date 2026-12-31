@@ -45,9 +45,17 @@ STEM.doorShare = async id => { const d = STEM.DOORS[id], url = STEM.doorUrl(id);
 document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) { e.preventDefault(); STEM.doorShare(b.dataset.share); } });
 
 // the parts of the public pages that answer to a press (fronts.js and lively.js): fetched when one of those pages opens. Without them the page still reads well.
-STEM.front = async (part, el, ...a) => { if (!el) return;
-  try { await Promise.all([STEM.loadScript('assets/js/space/fronts.js'), STEM.loadScript('assets/js/space/lively.js'), STEM.i18n.lang !== 'en' && STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {})]); await (STEM.fronts[part] || STEM.lively[part])(el, ...a); if (STEM.i18n.lang !== 'en') STEM.i18n.refresh(); }
-  catch (e) { console.warn('front', part, e); el.querySelectorAll('.frpick,.frmatch,.frcsec').forEach(x => { x.hidden = true; }); if (el.matches('.frquiz,.frmore')) el.hidden = true; } };
+// A part whose name starts with "s-" is the sliding panel beside the title (slides.js, with the graphs it can show).
+STEM.front = async (part, el, ...a) => { if (!el) return; const s = part.startsWith('s-') && part.slice(2);
+  try { await Promise.all([STEM.loadScript('assets/js/space/fronts.js'), STEM.loadScript('assets/js/space/lively.js'), s && STEM.loadScript('assets/js/space/slides.js'), s && STEM.loadScript('assets/js/space/graphs.js'), STEM.i18n.lang !== 'en' && STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {})]); await (s ? STEM.slides[s] : STEM.fronts[part] || STEM.lively[part])(el, ...a); if (STEM.i18n.lang !== 'en') STEM.i18n.refresh(); }
+  catch (e) { console.warn('front', part, e); el.querySelectorAll('.slhost,.frcsec').forEach(x => { x.hidden = true; }); if (el.matches('.frquiz,.frmore')) el.hidden = true; } };
+
+// a progress graph (graphs.js) in a box that is already on the page; without it the page reads as before
+STEM.graphs = async (who, box, ...a) => { if (!box) return;
+  try { await Promise.all([STEM.loadScript('assets/js/space/graphs.js'), STEM.i18n.lang !== 'en' && STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {})]); await STEM.graph[who](box, ...a); if (STEM.i18n.lang !== 'en') STEM.i18n.refresh(); }
+  catch (e) { console.warn('graph', who, e); box.remove(); } };
+// one cell of the joined filter bar (.fbar): its name above its choices
+STEM.fcell = (name, attr, opts, now) => `<label class="fcell"><span>${name}</span><select ${attr}>${opts.map(([v, l]) => `<option value="${E(v)}"${String(v) === String(now) ? ' selected' : ''}>${E(l)}</option>`).join('')}</select></label>`;
 
 // the one main button, with the small links under it
 STEM.doorCtas = id => { const d = STEM.DOORS[id]; if (!d) return '';
@@ -109,12 +117,21 @@ add({ name: 'tutors-courses', match: r => r === 'tutors/courses' ? {} : null, ti
   el.innerHTML = ui.band('Tutor courses', 'Weekly lectures with a checked tutor. Ask for a place; the tutor and (for children) a parent say yes.', '#059669') + `<div class="band"><div class="wrap"><div class="tcbox">${ui.loading}</div>${me() ? '' : STEM.doorBar('tutors')}</div></div>`;
   const box = el.querySelector('.tcbox'); await (STEM.tutorCourses ? STEM.tutorCourses.list(box, { limit: 60 }) : null);
   if (!box.querySelector('.tugrid')) box.innerHTML = '<p class="empty">No tutor course is open right now. Check again soon, or find a tutor for private lessons.</p><p><a class="btn" href="#tutors">Find a tutor</a></p>'; } });
+// for people who teach: what lessons could come to, how to start, and what they can sell
+add({ name: 'tutors-teach', match: r => r === 'tutors/teach' ? {} : null, title: () => 'Teach on Supademy', async render(el) {
+  const u = me(), mine = u && u.role === 'tutor', p = STEM.products.get('tutors'); el.classList.add('landing');
+  el.innerHTML = `<section class="lhero" data-p="tutors"><div class="lwrap"><div class="lhtext"><h1>Teach on Supademy.</h1><p class="llead">Online or in person, at the times and the price you choose. Move the sliders to see what your lessons could come to.</p><div class="lctas">${mine ? '<a class="btn y" href="#my/tutors/profile">My tutor profile</a>' : u ? '' : '<a class="btn y" href="#signup-tutor" data-from="tutors">Start teaching</a><a class="btn ghost" href="#login" data-from="tutors">Log in</a>'}</div></div>
+      <div class="lhvis"><div class="lframe frpad"><h2>What your lessons could come to</h2><div class="frearn"></div></div></div></div></section>` +
+    L.sec('How to start', '', L.steps([['Sign up', 'Write a short profile and accept the safety rules.'], ['Get checked', 'The Supademy team sees your ID in person and calls one reference.'], ['Take requests', 'Go available when you are free. The first tutor to accept a request gets it.'], ['Get paid', 'Families pay you directly. You confirm it on Supademy.']])) +
+    L.sec('What you can offer', '', L.feats([['users', 'Lessons with one student', 'Online, or in person when a parent asks for it.'], ['video', 'Courses of your own', 'Make a course from your videos, set your price, and let students join at any time.'], ['calendar', 'Weekly lectures', 'Teach a small group at a fixed time each week.'], ['shield', 'Rules that protect you too', 'Requests and messages stay on Supademy, and anybody can report a problem.']])) +
+    L.sec('Questions', '', L.faq([['Who can teach here?', 'Anyone who passes the checks: a teacher, a university student or somebody who knows a subject well.'], ['Do I choose what I charge?', 'Yes. You set your price, and you can change it at any time.'], ['Which requests do I have to take?', 'None. You decide which requests to take and when you are free.']])) + L.others('tutors');
+  STEM.front('s-teach', el); } });
 add({ name: 'tutors-how', match: r => r === 'tutors/how' ? {} : null, title: () => 'How tutoring works', async render(el) {
   el.innerHTML = ui.band('How tutoring works', 'Four steps, and a parent is always in the loop for children.', '#059669') + `<div class="band"><div class="wrap narrow">${L.steps([
     ['Find', 'Look at tutors the Supademy team has checked: their subjects, grades, languages and prices.'], ['Ask', 'Send a request. The tutor answers in the app, and you can ask a question first.'],
     ['Agree', 'Agree on the time, the place (online or at home) and the price. A parent says yes for a child.'], ['Review', 'After the lessons, say how it went. Reviews help other families.']])}
     <p class="note">${ico('shield')} Every tutor shows an ID check and a reference to the Supademy team before families can find them. The Supademy team never sees your payment details.</p>
-    <div class="row"><a class="btn y" href="${me() ? '#my/tutors' : '#signup-parent'}"${me() ? '' : ' data-from="tutors"'}>Find a tutor</a>${!me() ? '<a class="btn ghost" href="#signup-tutor" data-from="tutors">Become a tutor</a>' : me().role === 'tutor' ? '<a class="btn ghost" href="#my/tutors/profile">My tutor profile</a>' : ''}</div></div></div>`; } });
+    <div class="row"><a class="btn y" href="${me() ? '#my/tutors' : '#signup-parent'}"${me() ? '' : ' data-from="tutors"'}>Find a tutor</a>${!me() ? '<a class="btn ghost" href="#tutors/teach">Become a tutor</a>' : me().role === 'tutor' ? '<a class="btn ghost" href="#my/tutors/profile">My tutor profile</a>' : ''}</div></div></div>`; } });
 
 // Help
 add({ name: 'help', match: r => r === 'help' ? {} : null, title: () => 'Help', async render(el) { if (!STEM.helpPage) { el.innerHTML = ui.loading; await STEM.loadScript('assets/js/pages/help.js'); } STEM.helpPage(el); } });
@@ -148,11 +165,10 @@ const wrap = (name, build) => { const pg = STEM.pages.find(x => x.name === name)
     const holder = document.createElement('div'); await base.call(this, holder, p);      // the live list, built by the page itself
     await build(el, holder, pr);
   }; pg._door = true; };
-const row = (t, s, i) => `<div class="lprow"><span class="lpi">${ico(i)}</span><span><b>${E(t)}</b><small>${E(s)}</small></span></div>`;
 
 wrap('competitions', async (el, holder, p) => {
   const all = (await safe(() => store().listCompetitions(), [])).filter(c => c.status !== 'draft' && !c.previous_id), open = all.filter(c => new Date(c.starts_at) <= Date.now() && new Date(c.ends_at) > Date.now());
-  const visual = '<div class="frquiz" style="min-height:420px"></div>';
+  const visual = '<div class="slhost" style="min-height:430px"></div>';
     el.innerHTML = L.hero({ p, title: 'Compete. Learn. Represent your school.', lead: 'Quizzes and hackathons in every subject, from maths and coding to history and art. Anyone with a free account can join, alone, in a team or for their school.', ctas: '', visual }) +
     `<div class="lband"><div class="lwrap">${L.stats([[open.length, 'open now'], [all.reduce((n, c) => n + (c.entrants || 0), 0), 'entries'], [new Set(all.map(c => c.subject).filter(Boolean)).size, 'subjects'], [new Set(all.map(c => c.school_id).filter(Boolean)).size, 'schools hosting']].filter(x => x[0]))}</div></div>` +
     L.sec('Find a competition', 'Open now, coming soon, and finished. Pick a subject to narrow it down.', '<div class="doorlist"></div>') +
@@ -161,11 +177,11 @@ wrap('competitions', async (el, holder, p) => {
     L.cta(p, 'Your first competition is waiting.') + L.others('challenges');
   const box = el.querySelector('.doorlist'); box.appendChild(holder); const ch = holder.querySelector('.chero'); if (ch) ch.remove(); holder.querySelectorAll('.chow, .chost').forEach(x => { x.hidden = true; });
   const heroCta = el.querySelector('.lctas'); if (heroCta) heroCta.innerHTML = STEM.doorCtas('challenges') + STEM.doorCan('challenges');
-  STEM.front('compete', el.querySelector('.frquiz'), open);
+  STEM.front('s-compete', el, all);
 });
 
 wrap('schools', async (el, holder, p) => {
-  const visual = L.frame(`<div class="lplist">${[['Notices', 'News from the school', 'megaphone'], ['Calendar', 'Terms, exams and events', 'calendar'], ['Check results', 'With the code from the school', 'award'], ['School login', 'For students, teachers and parents', 'key']].map(x => row(...x)).join('')}</div>`, 'A school’s page');
+  const visual = '<div class="slhost" style="min-height:400px"></div>';
   const dir = holder.querySelector('.band:last-child');
   el.innerHTML = L.hero({ p, title: 'Every school has its own page.', lead: 'Notices, calendar, clubs and how to join, in one place for students, teachers and parents. Find your school, or bring it to Supademy.', ctas: '', visual }) +
     L.sec('Find your school', 'Search by name or town.', '<div class="doorlist"></div>') +
@@ -174,6 +190,6 @@ wrap('schools', async (el, holder, p) => {
     L.cta(p, 'Bring your school to Supademy.', '<a class="btn ghost" href="#signup-school" data-from="school">Bring your school</a>') + L.others('school');
   const box = el.querySelector('.doorlist'); box.appendChild(holder); const head = holder.querySelector('.band'); if (head && head !== dir) head.hidden = true; holder.querySelectorAll('.schcta').forEach(x => { x.hidden = true; });
   const heroCta = el.querySelector('.lctas'); if (heroCta) heroCta.innerHTML = STEM.doorCtas('school') + STEM.doorCan('school');
-  STEM.front('views', el.querySelector('.frviews'));
+  STEM.front('s-schools', el); STEM.front('views', el.querySelector('.frviews'));
 });
 })();

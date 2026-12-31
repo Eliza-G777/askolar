@@ -34,6 +34,8 @@ export const PAGES = [
     description: 'Join a class with a code or follow a course on your own. Lessons, lectures, assignments, quizzes, exams and marks for any subject, on a phone or a computer.', ...share('academy', 'Learn') },
   { path: '/tutors/', route: 'tutors', title: `Find a tutor, online or at home · ${BRAND}`,
     description: 'Find a tutor by subject, grade, language and price. Every tutor’s ID and a reference are checked first, and a parent agrees before a child is taught.', ...share('tutors', 'Tutors') },
+  { path: '/tutors/teach/', route: 'tutors/teach', title: `Teach online or in person · ${BRAND}`,
+    description: 'Teach any subject at the times and the price you choose. See what your lessons could come to, how tutors are checked, and how to sell a course of your own.', ...share('tutors', 'Tutors') },
   { path: '/compete/', route: 'competitions', title: `Student quizzes and hackathons · ${BRAND}`,
     description: 'Enter quizzes that are marked at once and hackathons judged by people. Compete alone, in a team or for your school, and earn a certificate.', ...share('challenges', 'Compete') },
   { path: '/books/', route: 'books', title: `Free textbooks, guides and exam help · ${BRAND}`,

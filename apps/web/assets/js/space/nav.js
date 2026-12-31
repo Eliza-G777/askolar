@@ -49,7 +49,7 @@ const NAV = STEM.NAV = {
       i('students', 'Students', 'user', '#students', STAFF, { side: true, match: r => r.startsWith('student-') }), i('calendar', 'Calendar', 'calendar', '#my/academy/calendar', STAFF, { side: true }),
       i('questions', 'Question bank', 'list', '#my/academy/questions', STAFF, { side: true }), i('reports', 'Reports', 'layers', '#my/academy/reports', STAFF, { side: true, layout: 'wide' })], { roles: STAFF })] },
   // ---------- Tutors ----------
-  tutors: { app: 'tutors', head: ['Tutors', 'Checked tutors and tutor courses.'], signup: ['Become a tutor', '#signup-tutor'], groups: [
+  tutors: { app: 'tutors', head: ['Tutors', 'Checked tutors and tutor courses.'], signup: ['Teach here', '#tutors/teach'], groups: [
     g('', [i('overview', 'Find a tutor', 'tutors', '#my/tutors', [...FAMILY, ...VIEWER], { pub: '#tutors', line: 'Checked tutors, online or at home', match: r => r.startsWith('tutor/') }),
       i('find', 'Find a tutor', 'tutors', '#tutors', TUTOR, { line: 'See the tutors families see', match: r => r.startsWith('tutor/') }),
       i('courses2', 'Tutor courses', 'layers', '#tutors/courses', EVERY, { pub: '#tutors/courses', line: 'Weekly lectures with a tutor', match: r => r === 'tutors/courses' || r.startsWith('tutor-course/') }),

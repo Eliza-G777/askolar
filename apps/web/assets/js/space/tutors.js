@@ -16,7 +16,7 @@ const EXTRA = [['english', 'English'], ['amharic', 'Amharic'], ['oromo', 'Afaan 
 const SUBJECTS = () => [...STEM.state.subjects.filter(s => s.published !== false).map(s => [s.id, s.name]), ...EXTRA];
 const subjName = id => (SUBJECTS().find(([k]) => k === id) || [id, id])[1];
 const GRADES = ['KG', 'Grade 1-4', 'Grade 5-8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12', 'University'];
-STEM.tutorLists = { subjects: SUBJECTS, name: subjName, grades: GRADES, photo: (t, cls) => photo(t, cls) };
+STEM.tutorLists = { subjects: SUBJECTS, name: subjName, grades: GRADES, photo: (t, cls) => photo(t, cls), card: (t, link) => card(t, link) };
 const now = t => !!STEM.match && STEM.match.now(t);
 const LANGS = ['Amharic', 'English', 'Afaan Oromoo', 'Tigrinya', 'Somali'];
 const DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
@@ -60,12 +60,9 @@ const finder = async (box, { inApp = false } = {}) => {
   const list = await safe(() => store().tutorDirectory(), []);
   if (!list.length) { box.innerHTML = `<div class="frnone"><p><b>No tutors are listed yet.</b></p><p>Tutors appear here after the Supademy team checks them.</p>${inApp ? '' : `<p><a class="btn ghost" ${STEM.at.link('learn')}>See the free courses</a></p>`}</div>`; return list; }
   const subs = [...new Set(list.flatMap(t => t.subjects || []))];
-  box.innerHTML = `<div class="filters tfilters"><div class="fsearch">${ico('search')}<input type="search" class="tq" placeholder="Search a name, subject or town" aria-label="Search tutors"></div>
-      <div class="row"><select class="ts" aria-label="Subject"><option value="">Any subject</option>${subs.map(s => `<option value="${E(s)}">${E(subjName(s))}</option>`).join('')}</select>
-      <select class="tg" aria-label="Grade"><option value="">Any grade</option>${GRADES.map(g => `<option>${g}</option>`).join('')}</select>
-      <select class="tm" aria-label="How"><option value="">Online or in person</option><option value="online">Online</option><option value="in_person">In person</option></select>
-      ${list.some(t => DAYS.some(([d]) => ((t.availability || {})[d] || []).length)) ? `<select class="td" aria-label="Day"><option value="">Any day</option>${LONG.map(([d, l]) => `<option value="${d}">${l}</option>`).join('')}</select>` : ''}
-      <select class="to" aria-label="Sort"><option value="">Best for you</option><option value="stars">Best rated</option><option value="cheap">Lowest price</option><option value="sessions">Most sessions</option></select></div></div>
+  box.innerHTML = `<div class="fbar tfilters"><label class="fcell find"><span>Search</span><input type="search" class="tq" placeholder="Name, subject or town" aria-label="Search tutors"></label>
+      ${STEM.fcell('Subject', 'class="ts"', [['', 'Any subject'], ...subs.map(s => [s, subjName(s)])])}${STEM.fcell('Grade', 'class="tg"', [['', 'Any grade'], ...GRADES.map(g => [g, g])])}${STEM.fcell('How', 'class="tm"', [['', 'Online or in person'], ['online', 'Online'], ['in_person', 'In person']])}
+      ${list.some(t => DAYS.some(([d]) => ((t.availability || {})[d] || []).length)) ? STEM.fcell('Day', 'class="td"', [['', 'Any day'], ...LONG]) : ''}${STEM.fcell('Sort', 'class="to"', [['', 'Best for you'], ['stars', 'Best rated'], ['cheap', 'Lowest price'], ['sessions', 'Most sessions']])}</div>
     <div class="tgrid"></div>`;
   const grid = box.querySelector('.tgrid'), v = c => (box.querySelector(c) || {}).value || '';
   const draw = () => { const q = v('.tq').toLowerCase().trim();
@@ -84,15 +81,14 @@ const overrideLanding = () => {
     const p = STEM.products.get('tutors'), u = me(), L = STEM.lp;
     if (STEM.products.state('tutors') === 'off') { el.innerHTML = ui.band('Tutors', 'This part of Supademy is switched off at the moment.'); return; }
     const [list] = await Promise.all([safe(() => store().tutorDirectory(), []), STEM.match && STEM.match.words()]);
-    const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#signup-tutor">I want to tutor</a>'
+    const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#tutors/teach">I want to tutor</a>'
       : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a>${['student', 'parent'].includes(role()) ? '<a class="btn ghost" href="#my/tutors/mine">My requests</a>' : ''}`;
-    const visual = '<div class="frmatch" style="min-height:360px"></div>';
+    const visual = '<div class="slhost" style="min-height:440px"></div>';
     el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Supademy team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
         visual }) +
       L.sec('Find a tutor', list.length ? `${list.length} checked tutor${list.length === 1 ? '' : 's'}` : '', '<div class="tfind"></div>') +
       '<div class="tcland"></div>' +
-      (u && role() !== 'tutor' ? '' : L.sec('Teach and earn', 'Anyone who passes the checks can teach here.', L.steps([['Sign up', 'Write a short profile and accept the safety rules.'], ['Get checked', 'The Supademy team sees your ID in person and calls one reference.'],
-        ['Take requests', 'Go available when you are free. The first tutor to accept a request gets it.'], ['Sell your lessons', 'Make a course from your videos, set your price, and let students join at any time.']]) + (list.length ? '<div class="frearn"></div>' : '') + (u ? '' : `<p><a class="btn y" href="#signup-tutor">Start teaching ${ico('arrow')}</a></p>`))) +
+      (u ? '' : L.sec('', '', `<div class="lcta"><div><h2>Teach and earn on Supademy.</h2><p>Choose your price and your hours. See what your lessons could come to, and how to start.</p></div><div class="lctas"><a class="btn y" href="#tutors/teach">See how teaching works</a></div></div>`)) +
       L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn, or ask all tutors at once.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
         ['Agree', 'When the tutor accepts, you write to each other in Supademy and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
       L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Supademy team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
@@ -101,7 +97,7 @@ const overrideLanding = () => {
         ['flag', 'Report and pause', 'Report a profile at any time; the Supademy team can pause a tutor at once.']])) +
       L.sec('Questions', '', L.faq([['Does Supademy take payments?', 'You pay the tutor directly, for sessions and for courses. The tutor confirms it on Supademy, and a paid course then opens for you.'], ['How do I become a tutor?', 'Create a tutor account, write your profile and accept the tutor agreement. The Supademy team then meets you to check your ID and calls a reference.'],
         ['Can my child ask for a tutor?', 'Yes, for online sessions. For in-person sessions, a parent makes a Supademy account and asks.']])) + L.others('tutors');
-    finder(el.querySelector('.tfind')); STEM.front('tutors', el, list);
+    finder(el.querySelector('.tfind')); STEM.front('s-tutors', el, list);
     if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcland'), { wrap: h => L.sec('Online courses by tutors', 'Weekly lectures you follow in your own time. Read what a course covers, then ask for a place.', h) });
   } });
 };
