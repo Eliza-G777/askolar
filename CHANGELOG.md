@@ -1,13 +1,16 @@
 # Changelog
 
-## The body from a corner, and labs that fit the window (December 2026)
+## The school office (December 2026)
 
-**The school office (needs migration 20270208120000).**
+Needs migration 20270208120000.
+
 - *Staff and offices* (`#my/school/staff`): director, principal, vice principals, registrar and titles; departments with a head; the school's admins can pause an account and restore it. An office gives a view, never more rights.
 - *Whole school* (`#my/school/office`) for the school's admins, director, principal and vice principals: attendance today, marks entered, results published, every teacher and class. A head of department sees the same for their department only.
 - *Section portal* (`#my/school/section`): a section's students with their results in every class, one press from the gradebook. A student sees their own section and results.
 - *Results with a code* (`#results`): the homeroom teacher or an admin prints a slip for each student; the code on it opens that student's published results for one term without an account. The database keeps only a fingerprint of a code.
 - Until the migration is applied, these pages say that the database needs an update; everything else works as before.
+
+## The body from a corner, and labs that fit the window (December 2026)
 
 No database change.
 
