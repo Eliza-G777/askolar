@@ -99,7 +99,7 @@ async function download() {   // a few of the site's own files, uncached: how fa
   let files = [], n = 0, s = 0, wire = 0, raw = 0;
   try {
     // the files the site itself loads first, as index.html names them (the built site has different names from the source)
-    files = [...(await (await get('index.html')).text()).matchAll(/<(?:link rel="stylesheet" href|script src)="((?:assets|b)\/[^"]+)"/g)].map(m => m[1]);
+    files = [...(await (await get('index.html')).text()).matchAll(/<(?:link rel="stylesheet" href|script src)="(\/?(?:assets|b)\/[^"]+)"/g)].map(m => m[1]);
     s = performance.now();
     for (const f of files) { if (n >= 3 && raw >= 250000) break; const url = new URL(f, location.href).href; const r = await get(url); raw += (await r.arrayBuffer()).byteLength; n++;
       const e = performance.getEntriesByName(url).pop(); wire += (e && e.transferSize) || 0; }
