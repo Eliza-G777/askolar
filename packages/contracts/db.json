@@ -1957,6 +1957,43 @@
     "created_at"
    ]
   },
+  "result_codes": {
+   "kind": "table",
+   "columns": {
+    "code_hash": "text",
+    "school_id": "uuid",
+    "term_id": "uuid",
+    "user_id": "uuid",
+    "created_by": "uuid",
+    "created_at": "timestamp with time zone",
+    "expires_at": "timestamp with time zone",
+    "opened_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "code_hash",
+    "school_id",
+    "term_id",
+    "user_id",
+    "created_at",
+    "expires_at"
+   ]
+  },
+  "school_departments": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "school_id": "uuid",
+    "name": "text",
+    "head_id": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "school_id",
+    "name",
+    "created_at"
+   ]
+  },
   "school_events": {
    "kind": "table",
    "columns": {
@@ -2077,6 +2114,27 @@
     "name",
     "archived",
     "created_at"
+   ]
+  },
+  "school_staff": {
+   "kind": "table",
+   "columns": {
+    "school_id": "uuid",
+    "user_id": "uuid",
+    "office": "text",
+    "title": "text",
+    "department_id": "uuid",
+    "status": "text",
+    "updated_by": "uuid",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "school_id",
+    "user_id",
+    "office",
+    "title",
+    "status",
+    "updated_at"
    ]
   },
   "school_terms": {
@@ -2980,6 +3038,19 @@
     "definer": true
    }
   ],
+  "can_give_result_codes": [
+   {
+    "args": [
+     "p_section"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "can_hand_in": [
    {
     "args": [
@@ -3028,6 +3099,21 @@
     "definer": true
    }
   ],
+  "cancel_result_codes": [
+   {
+    "args": [
+     "p_term",
+     "p_section"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
   "cancel_tutor_call": [
    {
     "args": [
@@ -3064,6 +3150,19 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "check_result": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -3944,6 +4043,19 @@
     "definer": false
    }
   ],
+  "delete_department": [
+   {
+    "args": [
+     "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "delete_file": [
    {
     "args": [
@@ -3976,6 +4088,19 @@
     "types": [],
     "required": 0,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "department_head_of": [
+   {
+    "args": [
+     "p_department"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
     "definer": true
    }
   ],
@@ -4856,6 +4981,23 @@
     "definer": true
    }
   ],
+  "make_result_codes": [
+   {
+    "args": [
+     "p_term",
+     "p_section",
+     "p_student"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "mark_competition_award": [
    {
     "args": [
@@ -5251,6 +5393,15 @@
     "definer": false
    }
   ],
+  "my_section": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_seen_user_ids": [
    {
     "args": [],
@@ -5587,6 +5738,21 @@
     ],
     "required": 1,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "pause_school_staff": [
+   {
+    "args": [
+     "p_user",
+     "p_pause"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -6100,6 +6266,34 @@
     "definer": true
    }
   ],
+  "result_code_hash": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "result_code_state": [
+   {
+    "args": [
+     "p_term",
+     "p_section"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "run_job": [
    {
     "args": [
@@ -6185,6 +6379,25 @@
     "definer": true
    }
   ],
+  "save_department": [
+   {
+    "args": [
+     "p_school",
+     "p_id",
+     "p_name",
+     "p_head"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "text",
+     "uuid"
+    ],
+    "required": 4,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "save_exam": [
    {
     "args": [
@@ -6235,6 +6448,27 @@
     ],
     "required": 2,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "save_school_staff": [
+   {
+    "args": [
+     "p_user",
+     "p_office",
+     "p_title",
+     "p_department",
+     "p_on_leave"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "uuid",
+     "boolean"
+    ],
+    "required": 5,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -6290,6 +6524,34 @@
     ],
     "required": 1,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "school_leader_of": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "school_office": [
+   {
+    "args": [
+     "p_school",
+     "p_department"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],
