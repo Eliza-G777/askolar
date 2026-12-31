@@ -10,7 +10,7 @@ const www = join(here, '..', 'www');
 
 rmSync(www, { recursive: true, force: true });
 mkdirSync(www, { recursive: true });
-for (const p of ['index.html', 'manifest.webmanifest', 'assets', 'content']) {
+for (const p of ['index.html', 'favicon.ico', 'manifest.webmanifest', 'assets', 'content']) {
   if (existsSync(join(root, p))) cpSync(join(root, p), join(www, p), { recursive: true });
 }
 cpSync(join(here, '..', 'native', 'native.js'), join(www, 'assets', 'js', 'native.js'));

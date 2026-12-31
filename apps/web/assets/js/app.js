@@ -135,7 +135,9 @@ STEM.fitNav = () => {
   const root = document.documentElement, nav = $('#nav'); if (!nav) return;
   root.classList.remove('navtight');
   if (innerWidth < 1024) return;
-  if (nav.scrollWidth > nav.clientWidth + 2) root.classList.add('navtight');
+  const open = nav.querySelector('.navdd.open .ddmenu'); if (open) open.style.display = 'none';   // only the links are measured: an open menu is wider than they are
+  const tight = nav.scrollWidth > nav.clientWidth + 2; if (open) open.style.display = '';
+  if (tight) root.classList.add('navtight');
 };
 addEventListener('resize', () => { clearTimeout(STEM._fitT); STEM._fitT = setTimeout(STEM.fitNav, 80); });
 
