@@ -37,7 +37,7 @@ let cache = null;
 const loadAbout = async (force) => {
   if (cache && !force) return cache;
   const [about, team] = await Promise.all([store().getAbout().catch(() => ({ ...STEM.DEFAULT_ABOUT })), store().listTeam().catch(() => [])]);
-  return (cache = { about, team });
+  return (cache = { about: STEM.aboutNow(about), team });
 };
 STEM.renderFooter = async (force) => {
   const subs = document.getElementById('fSubjects');
@@ -60,15 +60,16 @@ STEM.pages.push({
   async render(el) {
     const nm = STEM.CONFIG.clubName || 'Supademy';
     el.innerHTML = ui.band('About ' + E(nm), 'One Space. Many Ways to Learn.', '#1d4ed8') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
-    const [{ about: a, team }, schools] = await Promise.all([loadAbout(true), store().listSchools().catch(() => [])]);
-    const facts = [['Based in', a.place], ['Founded', a.founded], ['Schools', schools.length ? String(schools.length) : ''], ['Email', a.email && `<a href="mailto:${E(a.email)}">${E(a.email)}</a>`], ['Phone', a.phone]].filter(x => x[1]);
+    const { about: a, team } = await loadAbout(true);
+    const facts = [['Based in', a.place], ['Founded', a.founded], ['Email', a.email && `<a href="mailto:${E(a.email)}">${E(a.email)}</a>`], ['Phone', a.phone]].filter(x => x[1]);
     const pub = team.filter(m => m.published !== false);
     const group = ([g, title]) => { const list = pub.filter(m => m.grp === g); if (!list.length) return '';
       return `<section class="aboutgroup"><h3>${title} <span>${list.length}</span></h3><div class="teamgrid ${g === 'member' ? 'members' : ''}">${list.map(m => `<article class="person">${photo(m)}<b>${E(m.name)}</b>${m.title ? `<span class="t">${E(m.title)}</span>` : ''}${m.grade ? `<small>${E(m.grade)}</small>` : ''}${m.bio ? `<p>${E(m.bio)}</p>` : ''}</article>`).join('')}</div></section>`; };
     el.querySelector('.band:last-child .wrap').innerHTML = `
-      <div class="abouthero"><div><p class="eyebrow">Our mission</p>${ui.richText(missionOf(a))}
-        <div class="row" style="margin-top:14px"><a class="btn y" href="#schools">See the schools</a><a class="btn ghost" href="#labs">Try the labs</a>${STEM.state.user ? '' : '<a class="btn ghost" href="#signup-school">Bring your school</a>'}${ui.isAdmin() ? '<a class="btn ghost" href="#my/admin/about">Edit this page</a>' : ''}</div></div>
+      <div class="abouthero${facts.length ? '' : ' only'}"><div><p class="eyebrow">Our mission</p>${ui.richText(missionOf(a))}
+        <div class="row" style="margin-top:14px">${STEM.state.user ? '' : '<a class="btn y" href="#signup">Create a free account</a>'}<a class="btn ghost" href="#labs">Try the labs</a>${STEM.state.user ? '<a class="btn ghost" href="#schools">See the schools</a>' : '<a class="btn ghost" href="#signup-school">Bring your school</a>'}${ui.isAdmin() ? '<a class="btn ghost" href="#my/admin/about">Edit this page</a>' : ''}</div></div>
         ${facts.length ? `<dl class="factlist">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${k === 'Email' ? v : E(v)}</dd></div>`).join('')}</dl>` : ''}</div>
+      ${STEM.productCards ? `<section class="aboutgroup"><h3>Everything in Supademy</h3><div class="pcards all">${STEM.productCards()}</div></section>` : ''}
       <section class="aboutgroup"><h3>How Supademy works</h3><ul class="checks"><li><b>Labs are free for everyone</b>, no account needed.</li><li><b>Every school gets its own space</b>: its own site, teachers, students, classes, report cards and parent access.</li><li><b>Independent teachers and learners</b> can use Supademy on their own.</li><li><b>Clubs</b> belong to their school and have their own pages in <a href="#community">Community</a>.</li></ul></section>
       ${GROUPS.map(group).join('')}`;
   }

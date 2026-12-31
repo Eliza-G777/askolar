@@ -80,11 +80,13 @@ STEM.labNow = id => STEM.LAB_MOVED[id] || id;
 
 // Shown on the About Supademy page and in the footer until the admin changes it in Administration → About Supademy and team
 STEM.DEFAULT_ABOUT = {
-  mission: 'Supademy is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Supademy gets its own space, and every lab is free for everyone.',
-  school: '', place: 'Ethiopia', meets: '', email: '', phone: '', founded: '2026'
+  mission: 'Supademy is one place to learn, teach and practise any subject. Courses, classes, tutors, labs, books and competitions work together, for students, parents, teachers and whole schools, wherever they are.',
+  school: '', place: '', meets: '', email: '', phone: '', founded: ''
 };
 // Text saved before Supademy described one club; it is not used for Supademy's own About page
 STEM.oldClubText = t => /Brana STEM|STEM [Cc]lub of /.test(String(t || ''));
+// The record saved in those days holds that club's address as well: all of it is left out until the admin saves the page again. A contact stays.
+STEM.aboutNow = a => a && (STEM.oldClubText(a.mission) || a.school) ? { ...STEM.DEFAULT_ABOUT, email: a.email || '', phone: a.phone || '' } : { ...STEM.DEFAULT_ABOUT, ...a };
 
 STEM.branchOf = l => (l && (l.branch || STEM.LAB_BRANCH[l.id])) || '';
 // Project studios (shown on the home page). Icons are simple line drawings.

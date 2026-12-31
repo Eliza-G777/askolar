@@ -1,5 +1,12 @@
 # Changelog
 
+## About Supademy, for everybody (December 2026)
+
+No database change.
+
+- **Both About pages** (`#about` and `/about/`) describe Supademy for any subject and any country, and name no town. The one in the app now shows everything in Supademy as cards, in all four languages. **Please have native speakers check the new mission sentence.**
+- **The old record of the first club** (its name, mission and address) is no longer shown. Saving Administration > About Supademy and team once replaces it for good.
+
 ## A home page that is there at once (December 2026)
 
 No database change.

@@ -871,7 +871,7 @@ Object.assign(STEM.i18n.dicts.sw, {
   'Write about a lab, a project or something you learned. A picture and a few lines are enough.': 'Andika kuhusu maabara, mradi au jambo ulilojifunza. Picha na mistari michache inatosha.',
   'One Space. Many Ways to Learn.': 'Mahali Pamoja. Njia Nyingi za Kujifunza.',
   'Our mission': 'Dhamira yetu',
-  'Supademy is one space where students learn by doing: virtual labs, projects, school classes, challenges and a safe learning community. Every school on Supademy gets its own space, and every lab is free for everyone.': 'Supademy ni mahali pamoja ambapo wanafunzi hujifunza kwa kutenda: maabara za mtandaoni, miradi, madarasa ya shule, changamoto na jamii salama ya kujifunza. Kila shule katika Supademy hupata nafasi yake, na kila maabara ni bure kwa kila mtu.',
+  'Supademy is one place to learn, teach and practise any subject. Courses, classes, tutors, labs, books and competitions work together, for students, parents, teachers and whole schools, wherever they are.': 'Supademy ni mahali pamoja pa kujifunza, kufundisha na kufanya mazoezi ya somo lolote. Kozi, madarasa, wakufunzi, maabara, vitabu na mashindano hufanya kazi pamoja, kwa wanafunzi, wazazi, walimu na shule nzima, popote walipo.',
   'See the schools': 'Ona shule',
   'Try the labs': 'Jaribu maabara',
   'Based in': 'Makao yetu',

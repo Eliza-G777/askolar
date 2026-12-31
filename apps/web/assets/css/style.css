@@ -724,7 +724,7 @@ footer.site a{color:#e7edf8;text-decoration:none}footer.site a:hover{text-decora
 
 /* About page */
 .abouthero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.factlist{display:grid;gap:10px;margin:0;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.abouthero.only{grid-template-columns:minmax(0,72ch)}.factlist{display:grid;gap:10px;margin:0;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .factlist div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:15px}.factlist dt{color:var(--mut)}.factlist dd{margin:0;font-weight:550}
 .teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .person{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg);display:grid;justify-items:center;text-align:center;gap:4px;transition:box-shadow .2s}
