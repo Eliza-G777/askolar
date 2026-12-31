@@ -58,6 +58,9 @@ async def main():
         await go('labs', '.lfcard'); await g.wait_for_timeout(700); im = await g.evaluate("[...document.querySelectorAll('.lfimg')].filter(x => x.getBoundingClientRect().top < innerHeight && x.offsetWidth).map(x => [x.complete, x.naturalWidth > 0, x.getAttribute('alt')])")
         check(all(x[0] and x[1] and x[2] == '' for x in im) and len(await text('.lfcard')) > 5, 'the lab cards on the screen show their pictures', im[:4])
         lines = await g.evaluate("[...document.querySelectorAll('nav.main .navdd')].filter(x => getComputedStyle(x, '::after').content !== 'none').length"); check(lines == 1, 'the menu bar marks one place', lines)
+        one = "[...document.querySelectorAll('nav.main .navdd')].filter(x => getComputedStyle(x, '::after').content !== 'none').map(x => x.dataset.p).join()"
+        for r, sel, p_ in (('labs', '.lfcard', 'studio'), ('competitions', '.lvrow', 'challenges'), ('tutors', '.tcmp', 'tutors')):
+            await go(r, sel); a = await g.evaluate(one); await g.evaluate('STEM.renderNav()'); z = await g.evaluate(one); check(a == z == p_, f'{r}: the place stays marked when the menu is drawn again', [a, z])
 
         # ---------- a phone, and Amharic ----------
         c2 = await b.new_context(viewport={'width': 360, 'height': 780}, is_mobile=True, has_touch=True); await c2.add_init_script("localStorage.setItem('dscLang','am')"); g = await c2.new_page(); g.on('pageerror', lambda e: errs.append(str(e)[:200]))

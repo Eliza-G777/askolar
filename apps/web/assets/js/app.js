@@ -86,6 +86,7 @@ STEM.renderNav = () => {
   $('#heroCtas').innerHTML = (u ? `<a class="btn y" href="#dashboard">Open my Supademy</a><a class="btn ghost" href="#my/labs/labs">Explore labs</a>` : `<a class="btn y" href="#signup">Create a free account</a><a class="btn ghost" href="#labs">Try a lab now</a>`);
   if (STEM.renderHomeProducts) STEM.renderHomeProducts();
   if (STEM.renderBell) STEM.renderBell();
+  if (STEM.navAt) STEM.markNav(STEM.navAt, true);   // drawn again after the page: the place is marked again
 };
 // The account menu (the avatar at the right of the bar)
 function wireAccount() {
@@ -127,16 +128,16 @@ function wireDropdown(stay) {
 document.addEventListener('click', e => { if (STEM.closeDD && !e.target.closest('.navdd')) STEM.closeDD(); });
 document.addEventListener('click', e => { document.querySelectorAll('details.navmore[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.nmlist a')) d.open = false; }); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && STEM.closeDD) STEM.closeDD(); });
-STEM.markNav = r => {
+STEM.markNav = (r, again) => { STEM.navAt = r;
   const dd = $('#nav .navdd[data-p="studio"]'); document.querySelectorAll('#nav .pdd').forEach(d => d.classList.toggle('cur', d.dataset.p === (r === 'schools' || /^s\//.test(r) ? 'school' : (STEM.products ? STEM.products.of(r) : '')))); if (!dd) return;
   const isSim = STEM.state.subjects.some(s => s.id === r) || STEM.state.labs.some(l => l.id === r);
   const sub = STEM.state.subjects.find(s => s.id === r) || STEM.ui.subj((STEM.state.labs.find(l => l.id === r) || {}).subject_id);
   const pid = STEM.products ? STEM.products.of(r) : '';
   const here = r === 'schools' || /^s\//.test(r) ? 'school' : pid;   // schools live in Academy
   document.querySelectorAll('#nav a[data-p]').forEach(a => a.dataset.p === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  dd.classList.toggle('cur', isSim || pid === 'studio');
+  dd.classList.toggle('cur', isSim || pid === 'studio' || r === 'library');
   dd.querySelectorAll('.ddmenu a:not(.ddall)').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (STEM.closeDD) STEM.closeDD();
+  if (STEM.closeDD && !again) STEM.closeDD();
 };
 
 /* ---------- Keep the top menu on one line: if the links still do not fit (long names, Amharic, many subjects), use the ☰ menu */
@@ -222,7 +223,7 @@ STEM.route = async (opts = {}) => {
   document.documentElement.removeAttribute('data-early');   // theme-boot.js: the home page shown before the scripts were here
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.querySelectorAll('#nav > a, #acct a').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  STEM.markNav(r); if (r === 'library') { const dd = $('#nav .navdd[data-p="studio"]'); if (dd) dd.classList.add('cur'); }
+  STEM.markNav(r);
   const fixed = document.querySelector(`.view[data-view="${CSS.escape(r)}"]:not(#dyn)`);
   let title = '';
   if (fixed) {

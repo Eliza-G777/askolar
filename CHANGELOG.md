@@ -7,7 +7,7 @@
 - **Competitions** are shown on one line of time; press one to see its dates. On a competition's page you choose how you want to take part and see the steps, the warm-up starts when you reach it, and the leaderboard can be searched and says how far the next place is.
 - **Learn and Schools** show one answer as the student, the teacher, the parent and the school see it. It is an example class and nothing is saved.
 - **Labs have pictures**, the same ones the phone app uses, in light and dark. The coloured stripes on the lab page and in the menu are gone.
-- **The menu bar** marks the page you are on once, under the whole item, and all its items have one shape. The cup's banner is navy instead of purple.
+- **The menu bar** keeps the mark when it is drawn again after the page (it was lost on a second visit). It marks the page you are on once, under the whole item, and all its items have one shape. The cup's banner is navy instead of purple.
 - The code is `space/lively.js`, loaded only on these pages. The new words are in Amharic, Afaan Oromoo and Swahili (`lang/fronts-words.js`, `lang/compete-words.js`); please have native speakers check them.
 - No database change.
 
