@@ -1,5 +1,15 @@
 # Changelog
 
+## Marks go up the school (December 2026)
+
+Needs migrations 20270208120000 and 20270209120000, in that order.
+
+- *Marks and reports* (`#my/school/reports`), one page for the whole chain: a teacher hands in the marks of a class for a term; the homeroom teachers of its students see what is in and what is missing; the head of the department approves the marks or sends them back with a reason, one class or all at once; the head sends the department's report; the director reads it. Each person sees only their part, with one button on each line. Heads' own classes, and teachers without a head, are checked by the school's leaders.
+- **Waiting for you** on the school's first page lists what each member of staff has to do, and nothing when there is nothing. A late teacher can be reminded with one press, once a day.
+- **Set up the term** makes the assignments, quizzes, tests and final exam of a class in one go, and for the teacher's other classes too. In the gradebook a column copied from Excel can be pasted, and the marks handed in from the same page.
+- Nothing is locked: a mark changed after it was handed in shows as changed. No existing rule changed.
+- The school admin's menu is seven pages again; the rest is under More.
+
 ## The school office (December 2026)
 
 Needs migration 20270208120000.
