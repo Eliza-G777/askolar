@@ -1097,7 +1097,7 @@ body{font-family:var(--font);font-feature-settings:"cv11","ss01";-webkit-font-sm
 h1,h2,h3{letter-spacing:-.02em;font-weight:650}
 html[lang=am] h1,html[lang=am] h2,html[lang=am] h3{letter-spacing:0}
 .btn{border-radius:10px;font-weight:550;transition:background .15s,box-shadow .15s,transform .15s}
-.btn.y{box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.btn.y:hover{filter:brightness(1.18)}.btn:active{transform:translateY(1px)}
 .btn .ico{width:17px;height:17px}
 .ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .avatar{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;flex:none;background:color-mix(in srgb,var(--pc,var(--ac)) 14%,var(--panel));color:color-mix(in srgb,var(--pc,var(--ac)) 80%,var(--ink));font-weight:650;font-size:14px}
@@ -1835,7 +1835,7 @@ a.tcard:hover{border-color:var(--tc);box-shadow:0 8px 22px rgba(15,23,42,.08)}
 
 
 
-.tpage .tbanner{background:color-mix(in srgb,var(--tc) 18%,var(--bg));border-bottom:1px solid var(--line);padding:28px max(5vw,16px)}
+.tpage .tbanner{background:color-mix(in srgb,var(--tint) 9%,var(--panel));border-bottom:1px solid var(--line);padding:28px max(5vw,16px)}
 .tid{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.tid h2{margin:0}
 .tbadges{margin:0;font-size:13.5px;color:var(--mut)}
 .tact{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -2163,8 +2163,8 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 
 .ctabs.small button{padding:5px 11px;font-size:.85rem}
 .cchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.cchips button{padding:5px 11px;border-radius:999px;border:1px dashed var(--line2);background:none;color:var(--mut);cursor:pointer;font-size:.85rem}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.cchips button{padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--mut);cursor:pointer;font-size:.9rem}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.kgrid>:only-child{max-width:620px}
 .kcard{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-content:start;padding:16px 16px 20px;border-radius:16px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none;overflow:hidden}
 .kcard:hover{border-color:var(--brand)}.kcard:hover .cctitle{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .ccleaf{display:grid;justify-items:center;align-content:center;height:58px;border-radius:12px;background:var(--soft)}.ccleaf b{font-size:1.4rem;line-height:1.1}.ccleaf small{font-size:.8rem;color:var(--mut)}
@@ -2421,9 +2421,10 @@ body.labpic{--fw:0px}body.labpic article.sim.staged.focused{width:300px;visibili
 
 /* ===================== Supademy 2.0: product menus in the top bar ===================== */
 .navdd.pdd{align-items:center}
-.navdd.pdd>.ddlink{padding-right:2px}
-.navdd.pdd>.ddchev{padding:8px 6px 8px 2px;min-height:40px}
-.navdd.pdd.open>.ddlink{background:var(--surface);color:var(--ink)}
+/* every item of the bar is one shape: the word and its arrow, with the same room on both sides */
+.navdd{border-radius:10px}.navdd:hover,.navdd.open{background:var(--surface)}header.top nav.main .navdd>:is(.ddlink,.ddbtn){background:none;font-size:clamp(13px,1.1vw,15.5px);padding:8px clamp(6px,.85vw,13px)}header.top nav.main .pdd>.ddlink{padding-inline-end:5px}header.top nav.main .pdd>.ddchev{padding-inline-start:0}@media(min-width:1100px){header.top nav.main{gap:4px}}
+.navdd>:is(.ddlink,.ddbtn)::after{display:none}.navdd:is(.cur,:has(>[aria-current=page]))::after{content:'';position:absolute;inset:auto clamp(6px,.85vw,13px) 2px;height:2.5px;border-radius:2px;background:var(--brand)}
+.navdd:is(.cur,:has(>[aria-current=page])){background:color-mix(in srgb,var(--tint) 10%,transparent);border-radius:10px}nav.main .navdd>a[aria-current=page]{background:none!important}
 .ddmenu.pm{display:block;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;padding:10px;border-radius:16px;border:1px solid var(--line2);background:var(--panel);box-shadow:0 24px 60px -24px rgba(15,23,42,.4);z-index:70}
 .ddmenu.pm[hidden]{display:none}
 .ddmenu.pm::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px}
@@ -2445,6 +2446,7 @@ nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{position:relative;display:grid;
 .tcard.tcard2:hover{transform:translateY(-3px);box-shadow:0 18px 40px -20px rgba(15,23,42,.35)}
 .tcard.tcard2.dark{background:#111827;color:#f8fafc;border-color:#111827}
 .tcard.tcard2.dark small,.tcard.tcard2.dark .tstats{color:#cbd5e1}
+.tdays{display:flex;gap:4px}.tdays span{flex:1;padding:3px 0;border-radius:7px;font-size:.74rem;text-align:center;background:var(--surface);color:var(--mut)}.tdays .on{background:color-mix(in srgb,var(--tint) 16%,var(--panel));color:var(--brand-ink);font-weight:700}
 .tbadges{display:flex;flex-wrap:wrap;gap:6px}
 .tb{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px}.tb .ico{width:13px;height:13px}
 .tb.ok{background:var(--okb);color:var(--ok)}.tb.top,.tb.star{background:var(--warnb);color:var(--warn)}.tb.new{background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand-ink)}
@@ -5084,7 +5086,6 @@ const CSS_TEXT = `
 .labpen.on{pointer-events:auto;cursor:crosshair;touch-action:none}
 .labwork{display:grid;gap:16px;min-width:0}
 .coach{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden;min-width:0;align-content:start}
-.coach::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#2f7d4f 0 33.4%,#e3b341 0 66.7%,#c0473a 0)}
 .lc-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
 .lc-tabs button{font:inherit;font-weight:600;min-height:48px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}
 .lc-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}

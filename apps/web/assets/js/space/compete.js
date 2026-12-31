@@ -28,6 +28,7 @@ const card = (c, feat) => `<a class="kcard ${phase(c)}${feat === true ? ' feat' 
 const listInto = async (box, { only, tab: first } = {}) => {
   box.innerHTML = ui.loading;
   let [all] = await Promise.all([safe(() => store().listCompetitions(), []), STEM.i18n.lang !== 'en' ? STEM.loadScript('assets/js/lang/compete-words.js').catch(() => {}) : null]);
+  const every = all;
   all = all.filter(c => !c.previous_id || c.mine || c.organizer);   // later rounds are reached from the first one
   if (only) all = all.filter(only);
   const subs = [...new Set(all.map(c => c.subject).filter(Boolean))].sort();
@@ -44,7 +45,7 @@ const listInto = async (box, { only, tab: first } = {}) => {
     box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sub = b.dataset.s; box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); cards(); });
     const q = box.querySelector('input[type=search]'); if (q) q.oninput = () => { find = q.value.trim().toLowerCase(); cards(); };
   };
-  draw(); return all;
+  draw(); all.all = every; return all;       // .all: with the later rounds, for the line of time
 };
 
 /* ---------- The public page: an invitation ---------- */
@@ -54,12 +55,13 @@ STEM.pages.push({ name: 'competitions', match: r => r === 'competitions' ? {} : 
     <p>Quizzes and hackathons in every subject, from maths and coding to history and art. Anyone with a free account can join, alone or for their school.</p>
     ${u ? '<div class="row"><a class="btn y" href="#my/challenges/entries">My entries</a></div>' : STEM.doorCtas('challenges') + STEM.doorCan('challenges')}
     <div class="cstats"></div></div></section>
-    <div class="band"><div class="wrap"><div class="clist"></div>${u ? '<section class="frquiz flat"></section>' : ''}
+    <div class="band"><div class="wrap"><section class="lvseason"></section><div class="clist"></div>${u ? '<section class="frquiz flat"></section>' : ''}
     <div class="chow"><div>${ico('user')}<b>1. Join</b><p>Log in and press Join. Students of a school can compete for it.</p></div><div>${ico('edit')}<b>2. Take part</b><p>Answer the quiz before the time runs out, or hand in your project.</p></div><div>${ico('trophy')}<b>3. Rise</b><p>Climb the board for yourself and for your school.</p></div></div>
     <div class="chost">${ico('school')}<div><b>Run a competition for your school, or for every school</b><p>School admins and the Supademy team can host public competitions; teachers can host one for their own school.</p></div>${u && (u.role === 'admin' || (STEM.state.mySchool && ['teacher'].includes(u.role))) ? '<a class="btn sm" href="#my/challenges/organize/start">Start a competition</a>' : '<a class="btn ghost sm" href="#signup-school">Bring your school</a>'}</div>
     <div class="chost">${ico('wallet')}<div><b>Sponsor a competition</b><p>Shops, companies and parents pay for the prizes, and see what each birr was used for.</p></div><a class="btn ghost sm" href="#sponsor">Find one to support</a></div></div></div>`;
   const all = await listInto(el.querySelector('.clist'), { tab: p.tab });
   const open = all.filter(c => phase(c) === 'open'); if (u) STEM.front('compete', el.querySelector('.frquiz'), []);
+  if (!p.tab) STEM.front('season', el.querySelector('.lvseason'), all.all || all);
   el.querySelector('.cstats').innerHTML = `<span><b>${open.length}</b> open now</span><span><b>${all.reduce((n, c) => n + (c.entrants || 0), 0)}</b> entries</span><span><b>${new Set(all.map(c => c.subject).filter(Boolean)).size}</b> subjects</span>`;
 } });
 

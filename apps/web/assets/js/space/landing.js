@@ -92,15 +92,15 @@ page('academy', async (el, p) => {
       ctas: `${open(p, 'Open my Academy')}<a class="btn ghost" href="#schools">See the schools</a>`,
       visual: '<div class="frpick" style="min-height:360px"></div>' }) +
     L.sec('Courses you can open now', 'Look inside before you start. The lab courses are free and need no account.', `<div class="frcourses">${ui.loading}</div>`, 'frcsec') +
-    L.sec('One space, three views', '', L.uses([['Students', 'user', ['Classes, courses and assignments', 'Timed exams marked straight away', 'Grades, feedback and a calendar']],
+    L.sec('One answer, seen by everyone who needs it', 'Try it: answer the question, then change the screen.', '<div class="frviews">' + L.uses([['Students', 'user', ['Classes, courses and assignments', 'Timed exams marked straight away', 'Grades, feedback and a calendar']],
       ['Teachers', 'school', ['Classes with codes students join', 'A question bank and exam builder', 'Marking, reports and CSV export']],
-      ['School admins', 'shield', ['Teachers, students and classes', 'Reports across the school', 'The school page and settings']]])) +
+      ['School admins', 'shield', ['Teachers, students and classes', 'Reports across the school', 'The school page and settings']]]) + '</div>') +
     L.sec('What is inside', '', L.feats([['users', 'Classes', 'Announcements, classwork and a class leaderboard.'], ['book', 'Courses', 'Lessons, labs and assignments in order.'], ['edit', 'Exams', 'Timed, shuffled, marked at once, with question analysis.'],
       ['chart', 'Results', 'Each student’s progress, ready to export.'], ['award', 'Certificates', 'With a code anyone can check.'], ['bell', 'Notifications', 'Marked work and new class posts, as they happen.']])) +
     L.sec('Schools on Supademy', '', `<div class="pcards lschools">${ui.loading}</div>`) +
     L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Parent–teacher messages', 'Each school at its own address'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
     L.cta(p, 'Bring your school to Supademy.') + L.others('academy');
-  STEM.front('learn', el);
+  STEM.front('learn', el); STEM.front('views', el.querySelector('.frviews'));
   const box = el.querySelector('.lschools'), list = await safe(() => store().listSchools(), null);
   box.innerHTML = list && list.length ? list.map(schoolCard).join('') + `<a class="pcard more" href="#schools">${ico('arrow', 'picon')}<span class="pctext"><b>All schools</b><span>Search by name or town</span></span></a>` : '<p class="empty">No schools listed yet.</p>';
 });

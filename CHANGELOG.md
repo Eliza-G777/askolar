@@ -1,5 +1,16 @@
 # Changelog
 
+## Pages that answer to a press, and pictures on the labs (December 2026)
+
+- **A tutor's page has "Plan your sessions".** Press the times that suit you, choose the subject and the length, and see what a week costs. The request form opens with all of it filled in. A visitor's plan is kept while they log in. A child's request still goes to a parent first.
+- **The list of tutors** shows each tutor's free days, can be filtered by day, and puts up to three tutors side by side.
+- **Competitions** are shown on one line of time; press one to see its dates. On a competition's page you choose how you want to take part and see the steps, the warm-up starts when you reach it, and the leaderboard can be searched and says how far the next place is.
+- **Learn and Schools** show one answer as the student, the teacher, the parent and the school see it. It is an example class and nothing is saved.
+- **Labs have pictures**, the same ones the phone app uses, in light and dark. The coloured stripes on the lab page and in the menu are gone.
+- **The menu bar** marks the page you are on once, under the whole item, and all its items have one shape. The cup's banner is navy instead of purple.
+- The code is `space/lively.js`, loaded only on these pages. The new words are in Amharic, Afaan Oromoo and Swahili (`lang/fronts-words.js`, `lang/compete-words.js`); please have native speakers check them.
+- No database change.
+
 ## The logo's navy, and new log-in and sign-up pages (December 2026)
 
 - **Colours follow the logo.** Its navy (`#101a3a`) is used for words, dark blocks, the footer and night mode; buttons and links are the same shade one step lighter (`#1b2c66`). Pages are white with clearer lines, and pale parts are tinted blue instead of grey.

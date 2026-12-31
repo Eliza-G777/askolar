@@ -134,7 +134,7 @@ STEM.markNav = r => {
   const pid = STEM.products ? STEM.products.of(r) : '';
   const here = r === 'schools' || /^s\//.test(r) ? 'school' : pid;   // schools live in Academy
   document.querySelectorAll('#nav a[data-p]').forEach(a => a.dataset.p === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  dd.classList.toggle('cur', isSim || pid === 'studio'); if (isSim && sub) dd.style.setProperty('--cur', sub.color); else dd.style.removeProperty('--cur');
+  dd.classList.toggle('cur', isSim || pid === 'studio');
   dd.querySelectorAll('.ddmenu a:not(.ddall)').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (STEM.closeDD) STEM.closeDD();
 };

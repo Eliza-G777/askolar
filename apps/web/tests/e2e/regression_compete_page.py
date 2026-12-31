@@ -38,7 +38,7 @@ async def main():
         check('BEGIN:VEVENT' in ics and 'SUMMARY:Supademy Schools Cup 2026' in ics and 'DTEND:' in ics and '/cup-2026-r1' in ics, 'the calendar file has the name, the dates and the address', ics)
 
         # ---------- the warm-up ----------
-        await g.click('#cpt-overview'); await g.click('.cpwarm button'); await g.wait_for_selector('.wopt')
+        await g.click('#cpt-overview'); await g.locator('.cpwarm').scroll_into_view_if_needed(); await g.wait_for_selector('.wopt', timeout=6000); check(True, 'the first question is there as soon as you reach it')
         for i in range(3):
             q = await text('.cpwarm h3'); r = await g.evaluate("q => Object.values(STEM.LESSONS).find(l => l.q === q).r", q)
             await g.click(f'.wopt[data-n="{r if i < 2 else (r + 1) % 3}"]')

@@ -28,6 +28,7 @@ const style = document.createElement('style'); style.textContent = `
 .lfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
 .lfcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .lfcard:hover{border-color:var(--brand);transform:translateY(-2px)}
+.lfimg{grid-column:1/-1;display:block;margin:-14px -14px 8px;aspect-ratio:3/2;overflow:hidden;border-radius:13px 13px 0 0;border-bottom:1px solid var(--line);background:var(--surface)}.lfimg img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}.lfcard:hover .lfimg img{transform:scale(1.04)}.lfstud .lfimg{margin:-18px -18px 0;border-radius:17px 17px 0 0}.lfstud .lfimg~.lfpic{display:none}
 .lfcard b{font-size:16px;line-height:1.3}.lfcard p{grid-column:1/-1;margin:0;font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lfcard .lfm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:13px;color:var(--mut)}
 .lfcard .lfgo{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--c)}.lfgo .ico{width:15px;height:15px}
@@ -37,8 +38,8 @@ const style = document.createElement('style'); style.textContent = `
 .lfstud svg.lfpic{width:52px;height:52px;padding:11px;border-radius:15px;background:var(--c);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lfstud h4{margin:0;font-size:18px}.lfstud small{color:var(--mut)}.lfstud p{margin:0;flex:1;font-size:14.5px;line-height:1.5}
 .lfstud footer{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:560px){.lfbar{padding:10px}:root .lfparts button{flex-direction:column;gap:2px;font-size:13.5px;min-height:62px;padding:6px 4px}.lfparts small{display:none}.lffind select{flex:1 1 130px}.lfgrid{grid-template-columns:minmax(0,1fr)}.lfcard{padding:12px}}
-@media(prefers-reduced-motion:reduce){.lfcard{transition:none}.lfcard:hover{transform:none}}
+@media(max-width:560px){.lfbar{padding:10px}:root .lfparts button{flex-direction:column;gap:2px;font-size:13.5px;min-height:62px;padding:6px 4px}.lfparts small{display:none}.lffind select{flex:1 1 130px}.lfgrid{grid-template-columns:minmax(0,1fr)}.lfcard{padding:12px}.lfcard:has(.lfimg){grid-template-columns:104px minmax(0,1fr) auto;column-gap:14px}.lfcard .lfimg{grid-column:1;grid-row:1/span 4;margin:-12px 0 -12px -12px;aspect-ratio:auto;min-height:100%;border:0;border-inline-end:1px solid var(--line);border-radius:13px 0 0 13px}.lfcard .lfimg~:is(p,.lfm){grid-column:2/-1}}
+@media(prefers-reduced-motion:reduce){.lfcard,.lfimg img{transition:none}.lfcard:hover,.lfcard:hover .lfimg img{transform:none}}
 `; document.head.appendChild(style);
 const ui = STEM.ui, { E, subj } = ui, ico = STEM.ico, KEY = 'askolarFinder';
 const ICON = { chemistry: 'flask', physics: 'bolt', biology: 'leaf', math: 'sigma', coding: 'code' };
@@ -49,7 +50,10 @@ const PARTS = [
   ['more', 'Simulations', 'compass', l => l.kind === 'embed' && l.open && !isStudio(l), 'Free simulations from other makers. They need the internet.']];
 const grades = l => { const m = /(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?/.exec(l.level || ''); return m ? [+m[1], +(m[2] || m[1])] : null; };
 const fits = (l, g) => { const r = g && grades(l); return !r || (g >= r[0] && g <= r[1]); };
-const FEW = matchMedia('(max-width:560px)').matches ? 3 : 6;   // how many labs of each subject to show at first
+const narrow = matchMedia('(max-width:560px)').matches;
+// the lab as it looks when it runs (the build copies the pictures); a lab without one simply has no picture
+const night = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
+const pic = l => STEM.lowData.on() || !STEM.SIMS.some(s => s.id === l.id) ? '' : `<span class="lfimg"><img src="assets/img/labs/${E(l.id)}-${night() ? 'dark' : 'light'}.webp" alt="" width="480" height="320" loading="lazy" decoding="async"></span>`;
 
 /* box: where to draw · progress: the person's lab progress ([] for visitors) · track: show what is done */
 STEM.labFinder = (box, { progress = [], track = false } = {}) => {
@@ -72,12 +76,13 @@ STEM.labFinder = (box, { progress = [], track = false } = {}) => {
   const $ = s => box.querySelector(s), list = $('.lflist');
   $('.lfg').value = f.g; if ($('.lst')) $('.lst').value = f.st;
   const card = l => { const c = subj(l.subject_id).color, st = track ? state(l) : '';
-    return `<a class="lfcard" href="#${E(l.id)}" style="--c:${E(c)}"><b>${E(l.title)}</b><span class="lfgo">${ico(st === 'done' ? 'check' : 'arrow')}</span><p>${E(l.blurb || '')}</p>
+    return `<a class="lfcard" href="#${E(l.id)}" style="--c:${E(c)}">${pic(l)}<b>${E(l.title)}</b><span class="lfgo">${ico(st === 'done' ? 'check' : 'arrow')}</span><p>${E(l.blurb || '')}</p>
       <span class="lfm">${l.level ? `<span>${E(l.level)}</span>` : ''}${l.kind === 'code' ? '<span>Python</span>' : l.kind === 'guide' ? '<span>Hands-on</span>' : ''}${st && st !== 'new' ? `<span class="lfst ${st}">${st === 'done' ? 'Completed' : 'In progress'}</span>` : ''}</span></a>`; };
   const studio = l => { const x = STEM.STUDIOS.find(y => y.id === l.id), kind = Object.entries(STEM.PROJECT_KINDS || {}).find(([, v]) => v[1] === l.id), c = kind ? kind[1][2] : subj(l.subject_id).color, tpl = STEM.state.user && kind && (STEM.PROJECT_TEMPLATES || []).some(t => t.kind === kind[0]);
-    return `<article style="--c:${E(c)}"><svg class="lfpic" viewBox="0 0 24 24" aria-hidden="true"><path d="${x.icon}"/></svg><div><h4>${E(l.title)}</h4><small>${E(x.tag)}</small></div><p>${E(l.blurb || '')}</p>
+    return `<article style="--c:${E(c)}">${pic(l)}<svg class="lfpic" viewBox="0 0 24 24" aria-hidden="true"><path d="${x.icon}"/></svg><div><h4>${E(l.title)}</h4><small>${E(x.tag)}</small></div><p>${E(l.blurb || '')}</p>
       <footer><a class="btn y sm" href="#${E(l.id)}">Open the studio</a>${tpl ? `<a class="btn ghost sm" href="#my/labs/templates" data-tk="${E(kind[0])}">Start from a template</a>` : ''}</footer></article>`; };
   const draw = () => {
+    const FEW = narrow ? 3 : Math.max(3, Math.min(5, Math.floor((box.clientWidth + 14) / 254) || 4));      // one full row of each subject at first
     const part = parts.find(p => p[0] === f.part), found = all.filter(match), mine = found.filter(part[3]);
     box.querySelectorAll('.lfparts button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.part === f.part)); b.querySelector('small').textContent = found.filter(parts.find(p => p[0] === b.dataset.part)[3]).length; });
     const n = id => mine.filter(l => !id || l.subject_id === id).length;
@@ -105,6 +110,7 @@ STEM.labFinder = (box, { progress = [], track = false } = {}) => {
     if (p) set({ part: p.dataset.part });
     else if (s) { e.preventDefault(); const far = s.tagName === 'A'; set({ s: s.dataset.s }); if (far) { box.scrollIntoView({ block: 'start' }); const b = box.querySelector('.lfsubs [aria-pressed=true]'); if (b) b.focus({ preventScroll: true }); } }
   });
+  box.addEventListener('error', e => { if (e.target.closest && e.target.closest('.lfimg')) e.target.closest('.lfimg').remove(); }, true);
   draw();
   return { show: part => set({ part, s: '' }) };
 };

@@ -52,7 +52,7 @@ css.textContent = `
 @media (prefers-reduced-motion:reduce){.frrow>.ico{transition:none}}`;
 document.head.appendChild(css);
 // somebody who changes the language while one of these pages is open gets its words too
-new MutationObserver(async () => { const l = STEM.i18n.lang; if (l === 'en' || !document.querySelector('.frpanel,.frwrap')) return; await STEM.i18n.load(l); await STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {}); if (STEM.i18n.lang === l) STEM.i18n.refresh(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+new MutationObserver(async () => { const l = STEM.i18n.lang; if (l === 'en' || !document.querySelector('.frpanel,.frwrap,.lvplan,.lvcmp,.lvseason,.lvviews')) return; await STEM.i18n.load(l); await STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {}); if (STEM.i18n.lang === l) STEM.i18n.refresh(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 /* ---------- Learn ---------- */
 // The short courses: our own labs in a sensible order, the project studio last. A lab the admin has hidden drops out; a course needs two that are open.

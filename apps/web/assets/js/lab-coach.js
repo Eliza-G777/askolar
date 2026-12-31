@@ -55,7 +55,6 @@ const CSS_TEXT = `
 .labpen.on{pointer-events:auto;cursor:crosshair;touch-action:none}
 .labwork{display:grid;gap:16px;min-width:0}
 .coach{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden;min-width:0;align-content:start}
-.coach::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#2f7d4f 0 33.4%,#e3b341 0 66.7%,#c0473a 0)}
 .lc-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
 .lc-tabs button{font:inherit;font-weight:600;min-height:48px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}
 .lc-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}

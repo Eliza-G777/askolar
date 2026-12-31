@@ -20,6 +20,7 @@ STEM.tutorLists = { subjects: SUBJECTS, name: subjName, grades: GRADES, photo: (
 const now = t => !!STEM.match && STEM.match.now(t);
 const LANGS = ['Amharic', 'English', 'Afaan Oromoo', 'Tigrinya', 'Somali'];
 const DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
+const LONG = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
 const SLOTS = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
 const STATUS = { waiting_parent: ['Waiting for a parent', 'amber'], parent_declined: ['Your parent said no', 'red'], requested: ['Waiting for the tutor', 'amber'], accepted: ['Accepted', 'green'], declined: ['Declined', 'red'], cancelled: ['Cancelled', ''], completed: ['Finished', ''] };
 const PSTATUS = { draft: ['Draft', ''], submitted: ['Being checked', 'amber'], approved: ['Listed', 'green'], rejected: ['Needs changes', 'red'], suspended: ['Paused', 'red'] };
@@ -27,6 +28,7 @@ const stars = n => n == null ? '' : `<span class="stars" aria-label="${n} of 5 s
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 const photo = (t, cls = 'tphoto') => t.photo && !STEM.lowData.skip(t.photo) ? `<img class="${cls}" src="${E(t.photo)}" alt="">` : `<span class="${cls} none" style="--tc:${hex(t.color)}">${E(initials(t.full_name))}</span>`;
 const modes = t => [t.online ? 'Online' : '', t.in_person ? 'In person' + (t.areas ? ' · ' + t.areas : '') : ''].filter(Boolean).join(' · ');
+const modesHTML = t => [t.online ? 'Online' : '', t.in_person ? 'In person' : '', t.in_person ? t.areas : ''].filter(Boolean).map(x => `<span>${E(x)}</span>`).join(', ');
 const rules = async () => (await safe(() => store().tutorRules(), STEM.TUTOR_RULES_DEFAULT)) || STEM.TUTOR_RULES_DEFAULT;
 const readImage = (file, max = 400) => new Promise((res, rej) => {
   if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) { rej(new Error('Choose a PNG, JPEG or WebP photo.')); return; }
@@ -48,6 +50,7 @@ const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` :
   <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
   <p class="thead">${E(t.headline || 'Your headline')}</p>
   <div class="tstats">${+t.sessions ? `<span>${ico('users')} ${+t.sessions} session${+t.sessions === 1 ? '' : 's'}</span>` : ''}${+t.reviews ? `<span>${ico('star')} ${+t.reviews} review${+t.reviews === 1 ? '' : 's'}</span>` : ''}<span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
+  ${DAYS.some(([d]) => ((t.availability || {})[d] || []).length) ? `<div class="tdays"><span class="sr">Usually free</span>${DAYS.map(([d, l]) => (t.availability[d] || []).length ? `<span class="on">${l}</span>` : `<span aria-hidden="true">${l}</span>`).join('')}</div>` : ''}
   <div class="tfoot">${price(t)}<span class="btn sm tview">View more</span></div>
 </${link ? 'a' : 'div'}>`;
 
@@ -61,16 +64,18 @@ const finder = async (box, { inApp = false } = {}) => {
       <div class="row"><select class="ts" aria-label="Subject"><option value="">Any subject</option>${subs.map(s => `<option value="${E(s)}">${E(subjName(s))}</option>`).join('')}</select>
       <select class="tg" aria-label="Grade"><option value="">Any grade</option>${GRADES.map(g => `<option>${g}</option>`).join('')}</select>
       <select class="tm" aria-label="How"><option value="">Online or in person</option><option value="online">Online</option><option value="in_person">In person</option></select>
+      ${list.some(t => DAYS.some(([d]) => ((t.availability || {})[d] || []).length)) ? `<select class="td" aria-label="Day"><option value="">Any day</option>${LONG.map(([d, l]) => `<option value="${d}">${l}</option>`).join('')}</select>` : ''}
       <select class="to" aria-label="Sort"><option value="">Best for you</option><option value="stars">Best rated</option><option value="cheap">Lowest price</option><option value="sessions">Most sessions</option></select></div></div>
     <div class="tgrid"></div>`;
-  const grid = box.querySelector('.tgrid'), v = c => box.querySelector(c).value;
+  const grid = box.querySelector('.tgrid'), v = c => (box.querySelector(c) || {}).value || '';
   const draw = () => { const q = v('.tq').toLowerCase().trim();
-    const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')])
+    const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')]) && (!v('.td') || ((t.availability || {})[v('.td')] || []).length)
       && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
     const o = v('.to'), r = x => x.hour_rate == null ? 1e9 : +x.hour_rate;
     m.sort((a, b) => o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified));
-    grid.innerHTML = m.length ? m.map(t => card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
+    grid.innerHTML = m.length ? m.map(t => list.length > 1 && !inApp ? `<div class="tcwrap">${card(t)}<button type="button" class="tcmp" data-u="${E(t.username)}" aria-pressed="false">${ico('layers')}<span>Compare</span></button></div>` : card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
   box.querySelectorAll('input,select').forEach(x => x.oninput = draw); draw();
+  if (list.length > 1 && !inApp) STEM.front('compare', box, list);
   return list;
 };
 const overrideLanding = () => {
@@ -125,6 +130,7 @@ STEM.pages.push({
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Supademy team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
         <section><div class="tabout"><h3>About</h3>${ui.richText(t.bio || '')}</div>
+          <div class="tplan"></div>
           <div class="tfront"></div>
           ${tube(t)}
           <div class="tcbox"></div>
@@ -132,15 +138,17 @@ STEM.pages.push({
         <aside class="tfacts">
           <div><span>Teaches</span><p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p></div>
           ${(t.grades || []).length ? `<div><span>Grades</span><p>${E(t.grades.join(', '))}</p></div>` : ''}
-          <div><span>How</span><p>${E(modes(t))}</p></div>
+          <div><span>How</span><p>${modesHTML(t)}</p></div>
           ${(t.languages || []).length ? `<div><span>Languages</span><p>${E(t.languages.join(', '))}</p></div>` : ''}
           ${t.hour_rate != null || t.rate_note ? `<div><span>Price</span><p>${t.hour_rate == null ? '' : +t.hour_rate === 0 ? '<b>Free</b><br>' : `<b>${Number(t.hour_rate).toLocaleString()} birr per hour</b><br>`}${E(t.rate_note || '')}<br><small class="muted">Agreed with the tutor. Supademy takes no payments.</small></p></div>` : ''}
-          ${hasAv ? `<div><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+          ${hasAv ? `<div class="tusual"><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
     tubeWire(el);
     const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
     el.querySelector('.sharepage').onclick = () => ui.share('tutor/' + t.username, t.full_name, t.headline);
+    // planning the week is for the people who may ask: visitors, students and parents
+    const pl = el.querySelector('.tplan'); if (!own && (!u || canAsk)) STEM.front('plan', pl, t, plan => requestDialog(t, plan)).then(() => { const x = el.querySelector('.tusual'); if (x && pl.firstChild) x.remove(); });
     if (STEM.studio) STEM.studio.front(el.querySelector('.tfront'), t);
     if (STEM.tutorCourses) STEM.tutorCourses.list(el.querySelector('.tcbox'), { username, title: '<h3>Courses</h3>' });
     el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', a.dataset.next); } catch (e) {} });
@@ -149,17 +157,17 @@ STEM.pages.push({
 });
 
 /* ---------- Asking for a session ---------- */
-const requestDialog = async t => {
+const requestDialog = async (t, plan = {}) => {
   const u = me(), parent = u.role === 'parent', R = await rules();
   const canIn = t.in_person && parent, first = String(u.full_name || '').split(' ')[0];
   const m = ui.modal(`<h3>Ask ${E(t.full_name)} for sessions</h3><form class="stackform reqf">
-    <label>Subject<select name="subject" required>${(t.subjects || []).map(s => `<option value="${E(subjName(s))}">${E(subjName(s))}</option>`).join('')}</select></label>
+    <label>Subject<select name="subject" required>${(t.subjects || []).map(s => `<option value="${E(subjName(s))}"${s === plan.subject ? ' selected' : ''}>${E(subjName(s))}</option>`).join('')}</select></label>
     <fieldset class="choice"><legend>How</legend>${t.online ? '<label class="opt"><input type="radio" name="mode" value="online" checked><span><b>Online</b><small>Video call</small></span></label>' : ''}
       ${t.in_person ? `<label class="opt${canIn ? '' : ' off'}"><input type="radio" name="mode" value="in_person" ${canIn ? (t.online ? '' : 'checked') : 'disabled'}><span><b>In person</b><small>${canIn ? E(t.areas || 'Agree on the place') : 'A parent asks for in-person sessions'}</small></span></label>` : ''}</fieldset>
     <label class="areaf" hidden>Your area <small class="muted">(town or sub-city only, never your home address)</small><input name="area" maxlength="120" placeholder="e.g. Bahir Dar, Kebele 4"></label>
     <div class="row2"><label>${parent ? 'Your child\'s first name' : 'Your first name'}<input name="learner_name" maxlength="40" value="${parent ? '' : E(first)}" ${parent ? 'required' : ''}></label>
       <label>Grade<select name="learner_grade"><option value="">Choose…</option>${ui.grades.concat(['Grade 1-4', 'Grade 5-8', 'KG', 'University']).map(g => `<option ${!parent && u.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label></div>
-    <label>Good times <small class="muted">(e.g. Saturday mornings)</small><input name="times" maxlength="300"></label>
+    <label>Good times <small class="muted">(e.g. Saturday mornings)</small><input name="times" maxlength="300" value="${E(plan.times || '')}"></label>
     <label>What do you need help with?<textarea name="message" rows="3" maxlength="1000"></textarea></label>
     <details class="trules" open><summary>${ico('shield')} Safety rules</summary><div>${ui.richText(R.family_rules)}</div></details>
     <label class="check"><input type="checkbox" name="agree" required> I have read the safety rules</label>
@@ -168,6 +176,7 @@ const requestDialog = async t => {
     <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y" ${!t.online && !canIn ? 'disabled' : ''}>Send the request</button></div><p class="formmsg" aria-live="polite"></p></form>`, { wide: true });
   const f = m.el.querySelector('.reqf'); m.el.querySelector('.c').onclick = () => m.close();
   const sync = () => { const r = f.querySelector('input[name=mode]:checked'); f.querySelector('.areaf').hidden = !(r && r.value === 'in_person'); };
+  if (plan.mode) { const x = f.querySelector(`input[name=mode][value=${plan.mode}]`); if (x && !x.disabled) x.checked = true; }
   f.querySelectorAll('input[name=mode]').forEach(x => x.onchange = sync); sync();
   f.onsubmit = async e => { e.preventDefault(); const msg = f.querySelector('.formmsg'), mode = (f.querySelector('input[name=mode]:checked') || {}).value;
     if (!mode) { msg.textContent = 'Choose how you want to learn.'; return; }
@@ -403,7 +412,7 @@ const adminTutors = async el => {
   el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their Fayda ID in person and one reference. Never write an ID number here.') +
     `<div class="tabs" role="tablist">${F.map(([k, l]) => `<button role="tab" data-f="${k}" class="${k === afilter ? 'on' : ''}">${l} <span class="badge">${list.filter(t => t.status === k).length}</span></button>`).join('')}</div>
     <div class="alist">${list.filter(t => t.status === afilter).map(t => `<article class="treq" data-id="${E(t.user_id)}"><header><div class="row">${photo(t, 'tphoto sm')}<div><b>${E(t.full_name)}</b> <small class="muted">${E(t.username)}</small><br><small>${E(t.headline)}</small></div></div>${D.chip((PSTATUS[t.status] || [t.status])[0], (PSTATUS[t.status] || [])[1] || '')}</header>
-      <p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p><p class="muted small">${E(modes(t))}${t.submitted_at ? ' · sent ' + E(D.ago(t.submitted_at)) : ''}${t.agreed_at ? ' · agreement accepted' : ' · agreement not accepted'}</p>
+      <p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p><p class="muted small">${modesHTML(t)}${t.submitted_at ? ' · sent ' + E(D.ago(t.submitted_at)) : ''}${t.agreed_at ? ' · agreement accepted' : ' · agreement not accepted'}</p>
       ${t.channel_url || (t.videos || []).length ? `<p class="small">${ico('video')} YouTube: ${[t.channel_url && `<a href="${E(STEM.youtube.channel(t.channel_url))}" target="_blank" rel="noopener">channel ↗</a>`, ...(t.videos || []).map((v, i) => `<a href="https://www.youtube.com/watch?v=${E(v.id)}" target="_blank" rel="noopener">${E(v.title || 'video ' + (i + 1))} ↗</a>`)].filter(Boolean).join(', ')}</p>` : ''}
       <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their Fayda ID in person, and it matches the name</label>
         <label class="check"><input type="checkbox" class="rfc" ${t.reference_checked ? 'checked' : ''}> I called a reference (a school, an employer or a family they taught)</label>

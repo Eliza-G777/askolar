@@ -44,9 +44,9 @@ STEM.doorShare = async id => { const d = STEM.DOORS[id], url = STEM.doorUrl(id);
   try { await navigator.clipboard.writeText(url); ui.toast('Link copied. Paste it in a message.'); } catch (e) { prompt('Copy this link', url); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) { e.preventDefault(); STEM.doorShare(b.dataset.share); } });
 
-// the parts of the Learn, Tutors and Compete pages that answer to a press (fronts.js): fetched when one of those pages opens. Without them the page still reads well.
+// the parts of the public pages that answer to a press (fronts.js and lively.js): fetched when one of those pages opens. Without them the page still reads well.
 STEM.front = async (part, el, ...a) => { if (!el) return;
-  try { await Promise.all([STEM.loadScript('assets/js/space/fronts.js'), STEM.i18n.lang !== 'en' && STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {})]); await STEM.fronts[part](el, ...a); if (STEM.i18n.lang !== 'en') STEM.i18n.refresh(); }
+  try { await Promise.all([STEM.loadScript('assets/js/space/fronts.js'), STEM.loadScript('assets/js/space/lively.js'), STEM.i18n.lang !== 'en' && STEM.loadScript('assets/js/lang/fronts-words.js').catch(() => {})]); await (STEM.fronts[part] || STEM.lively[part])(el, ...a); if (STEM.i18n.lang !== 'en') STEM.i18n.refresh(); }
   catch (e) { console.warn('front', part, e); el.querySelectorAll('.frpick,.frmatch,.frcsec').forEach(x => { x.hidden = true; }); if (el.matches('.frquiz,.frmore')) el.hidden = true; } };
 
 // the one main button, with the small links under it
@@ -170,9 +170,10 @@ wrap('schools', async (el, holder, p) => {
   el.innerHTML = L.hero({ p, title: 'Every school has its own page.', lead: 'Notices, calendar, clubs and how to join, in one place for students, teachers and parents. Find your school, or bring it to Supademy.', ctas: '', visual }) +
     L.sec('Find your school', 'Search by name or town.', '<div class="doorlist"></div>') +
     L.sec('What a school gets', '', L.feats([['school', 'Its own site', 'Colours, logo, pages and news, at supademy.com/your-school.'], ['calendar', 'Terms and attendance', 'Classes by grade and term, with who was there.'], ['award', 'Report cards', 'Marks in one table and a printed card for each term.'], ['users', 'Parents in the loop', 'A family code links a parent to their child.']])) +
-    L.sec('Who it is for', '', L.uses([['Students', 'user', ['See your school’s notices', 'Open your classes and marks', 'Compete for your school']], ['Teachers', 'school', ['Run classes and marking', 'Post to your class', 'Take attendance']], ['School leaders', 'shield', ['Run the school site', 'Manage people and terms', 'Print report cards']]])) +
+    L.sec('One answer, seen by everyone who needs it', 'Try it: answer the question, then change the screen.', '<div class="frviews">' + L.uses([['Students', 'user', ['See your school’s notices', 'Open your classes and marks', 'Compete for your school']], ['Teachers', 'school', ['Run classes and marking', 'Post to your class', 'Take attendance']], ['School leaders', 'shield', ['Run the school site', 'Manage people and terms', 'Print report cards']]]) + '</div>') +
     L.cta(p, 'Bring your school to Supademy.', '<a class="btn ghost" href="#signup-school" data-from="school">Bring your school</a>') + L.others('school');
   const box = el.querySelector('.doorlist'); box.appendChild(holder); const head = holder.querySelector('.band'); if (head && head !== dir) head.hidden = true; holder.querySelectorAll('.schcta').forEach(x => { x.hidden = true; });
   const heroCta = el.querySelector('.lctas'); if (heroCta) heroCta.innerHTML = STEM.doorCtas('school') + STEM.doorCan('school');
+  STEM.front('views', el.querySelector('.frviews'));
 });
 })();
