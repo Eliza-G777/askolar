@@ -17,7 +17,10 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(); pg = await (await br.new_context(viewport={'width': 1280, 'height': 900})).new_page(); await local_only(pg, B)
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        async def go(r, at): await pg.goto(B + '#home'); await pg.goto(B + '#' + r); await pg.wait_for_selector(at)
+        async def go(r, at):
+            await pg.goto(B + '#home'); await pg.goto(B + '#' + r)
+            if r.startswith('competition/'): await pg.click('#cpt-prizes')   # the money is with the prizes
+            await pg.wait_for_selector(at)
         async def as_(u, pw='demo1234'): await pg.evaluate("([u, w]) => STEM.store.signOut().then(() => STEM.store.signIn(u, w)).then(() => 1)", [u, pw]); await pg.wait_for_timeout(400)
         text = lambda sel='#dyn': pg.evaluate("s => (document.querySelector(s) || {}).innerText || ''", sel)
         call = lambda js: pg.evaluate(f"Promise.resolve().then(() => {js}).then(r => r === undefined ? 'done' : r, e => 'ERR ' + e.message)")

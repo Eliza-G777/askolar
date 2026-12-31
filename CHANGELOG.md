@@ -1,5 +1,20 @@
 # Changelog
 
+## A new competition page (December 2026)
+
+**Each competition's page is new.** The countdown and the one thing to do next (join, make a team, start, see your score) are now together on an entry pass: beside the title on a computer, right under it on a phone. It stays in view while you read when it fits the screen.
+- **Four tabs** instead of one long page: Overview, Prizes, Rules and Leaderboard. The arrow keys move between them.
+- **A line with the dates** shows how far the competition is: open, closed, results.
+- **Prizes stand on a podium**, and the judges' criteria show how much each one counts.
+- **Warm up first:** three questions from the labs, marked at once with the reason, for science and maths competitions. They are never the competition's own questions. The questions are in English only.
+- **Add to calendar** saves the dates in the phone's or computer's calendar. Sharing (link, picture, poster) is folded into one button.
+- Your own place shows on your pass, and scores have bars.
+- A competition for one school, and a draft, use the same page. The older second page is gone.
+
+**The list of competitions:** the one that closes first is large and comes first, each card shows its day and how much time has passed, and a longer list has a search.
+
+The page's code is fetched when a competition opens, so the first visit is lighter (296.6 to 288.3 KB of scripts). New words in Amharic, Afaan Oromoo and Swahili need a native speaker's check. No database change.
+
 ## One site for visitors and for Google (December 2026)
 
 **The separate pages made for Google are gone.** `/about/`, `/labs/`, `/tutors/`, each lab and the other public addresses now open the site's own page, with its menus. The words a search engine needs are in the same page: a visitor can read them before the scripts arrive, then the page of the site takes their place and carries on with what it does not say itself (a lab has them folded under it).

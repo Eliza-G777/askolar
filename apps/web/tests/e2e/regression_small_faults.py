@@ -49,7 +49,7 @@ async def main():
             g = await page(theme); await sign(g, 'demo.liya')
             course = await g.evaluate("STEM.store.listCourses().then(l => l.filter(c => c.subject_id === 'physics').map(c => c.id))")
             jobs = [('coding', '.subhero a.btn.y'), ('ohms-law', '#ohms-law .askBtn'), ('ph-scale', '#ph-scale .chips button.on'),
-                    ('competition/cup-2026-r1', '.alive'), ('poster/tutors', '.pkick')] + [('course-' + c, '.lhst') for c in course[:1]]
+                    ('competition/cup-2026-r1', '.cpstub .alabel'), ('poster/tutors', '.pkick')] + [('course-' + c, '.lhst') for c in course[:1]]
             for h, sel in jobs:
                 try: await go(g, h, sel); await g.wait_for_timeout(250); r = await g.evaluate(RATIO, sel)
                 except Exception as e: r = str(e).splitlines()[0][:90]

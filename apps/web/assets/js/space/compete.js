@@ -16,26 +16,33 @@ const host = c => c.school_name ? `<a href="#s/${E(c.school_slug)}">${E(c.school
 const KIND = { quiz: ['Quiz', 'edit'], lab: ['Lab', 'flask'], project: ['Project', 'cube'] };
 const STATE = { joined: ['Joined', 'amber'], submitted: ['Handed in', 'green'], judged: ['Judged', 'green'] };
 
-const card = c => `<a class="kcard ${phase(c)}" ${STEM.at.link('competition/' + c.id)} style="--cc:${hex(c.color)}">
-  <span class="cctop"><span class="ccsub">${E(c.subject || 'Any subject')}</span><span class="cckind">${ico(KIND[c.kind][1])}${KIND[c.kind][0]}${c.team_max > 1 ? ' · Teams' : ''}</span></span>
-  <b class="cctitle">${E(c.title)}</b><span class="ccsum">${E(c.summary || '')}</span>
-  <span class="ccfoot"><span class="ccwhen">${ico('clock')}${E(when(c))}</span><span>${ico('users')}${c.entrants} joined</span>${c.mine ? D.chip(STATE[c.mine][0], STATE[c.mine][1]) : ''}${c.status === 'draft' ? D.chip('Draft', 'amber') : ''}</span></a>`;
+// the leaf shows the day that matters: when it starts, when it closes, or when it ended
+const leaf = c => { const d = phase(c) === 'soon' ? c.starts_at : c.ends_at; return `<span class="ccleaf"><b>${E(STEM.fmt.date(d, { day: 'numeric' }))}</b><small>${E(STEM.fmt.date(d, { month: 'short' }))}</small></span>`; };
+const gone = c => Math.min(1, Math.max(0, (now() - t(c.starts_at)) / Math.max(1, t(c.ends_at) - t(c.starts_at)))).toFixed(3);
+const card = (c, feat) => `<a class="kcard ${phase(c)}${feat === true ? ' feat' : ''}" ${STEM.at.link('competition/' + c.id)}>
+  ${leaf(c)}<span class="ccbody"><span class="ccwhen">${E(when(c))}</span><b class="cctitle">${E(c.title)}</b><span class="ccsum">${E(c.summary || '')}</span>
+  <span class="ccfoot"><span class="ccsub">${E(c.subject || 'Any subject')}</span><span>${ico(KIND[c.kind][1])}${KIND[c.kind][0]}</span>${c.team_max > 1 ? `<span>${ico('users')}Teams</span>` : ''}${c.entrants ? `<span>${c.entrants} joined</span>` : ''}${c.mine ? D.chip(STATE[c.mine][0], STATE[c.mine][1]) : ''}${c.status === 'draft' ? D.chip('Draft', 'amber') : ''}</span></span>
+  ${phase(c) === 'open' ? `<i class="cctime" aria-hidden="true" style="--p:${gone(c)}"></i>` : ''}</a>`;
 
 // the list, with subject chips and Open / Coming / Finished tabs (used on the public page and in the dashboard)
 const listInto = async (box, { only, tab: first } = {}) => {
   box.innerHTML = ui.loading;
-  let all = await safe(() => store().listCompetitions(), []);
+  let [all] = await Promise.all([safe(() => store().listCompetitions(), []), STEM.i18n.lang !== 'en' ? STEM.loadScript('assets/js/lang/compete-words.js').catch(() => {}) : null]);
   all = all.filter(c => !c.previous_id || c.mine || c.organizer);   // later rounds are reached from the first one
   if (only) all = all.filter(only);
   const subs = [...new Set(all.map(c => c.subject).filter(Boolean))].sort();
-  let tab = first || all.some(c => phase(c) === 'open') ? 'open' : all.some(c => phase(c) === 'soon') ? 'soon' : 'past', sub = '';
+  let tab = first || (all.some(c => phase(c) === 'open') ? 'open' : all.some(c => phase(c) === 'soon') ? 'soon' : 'past'), sub = '', find = '';
+  const order = { open: (a, b) => t(a.ends_at) - t(b.ends_at), soon: (a, b) => t(a.starts_at) - t(b.starts_at), past: (a, b) => t(b.ends_at) - t(a.ends_at) };
+  const cards = () => { const list = all.filter(c => phase(c) === tab && (!sub || c.subject === sub) && (!find || `${c.title} ${c.subject || ''} ${c.summary || ''}`.toLowerCase().includes(find))).sort(order[tab]);
+    box.querySelector('.kgrid').innerHTML = list.map((c, i) => card(c, i === 0 && tab === 'open' && list.length > 2)).join('') || `<p class="empty">${find ? 'No competition matches. Try another word.' : tab === 'open' ? 'No competition is open right now. Look at what is coming.' : 'Nothing here yet.'}</p>`; };
   const draw = () => {
-    const list = all.filter(c => phase(c) === tab && (!sub || c.subject === sub));
-    box.innerHTML = `<div class="ctabs" role="tablist">${[['open', 'Open now'], ['soon', 'Coming'], ['past', 'Finished']].map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${all.filter(c => phase(c) === k).length}</small></button>`).join('')}</div>
+    box.innerHTML = `<div class="cclead"><div class="ctabs" role="tablist" aria-label="Competitions">${[['open', 'Open now'], ['soon', 'Coming'], ['past', 'Finished']].map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${all.filter(c => phase(c) === k).length}</small></button>`).join('')}</div>
+      ${all.length > 6 ? `<label class="fsearch">${ico('search')}<input type="search" placeholder="Find a competition" aria-label="Find a competition" value="${E(find)}"></label>` : ''}</div>
       ${subs.length > 1 ? `<div class="cchips">${['', ...subs].map(x => `<button type="button" data-s="${E(x)}" aria-pressed="${x === sub}">${E(x || 'All subjects')}</button>`).join('')}</div>` : ''}
-      <div class="kgrid">${list.map(card).join('') || `<p class="empty">${tab === 'open' ? 'No competition is open right now. Look at what is coming.' : 'Nothing here yet.'}</p>`}</div>`;
-    box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
-    box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sub = b.dataset.s; draw(); });
+      <div class="kgrid"></div>`; cards();
+    box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); box.querySelector(`[data-t=${tab}]`).focus({ preventScroll: true }); });
+    box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { sub = b.dataset.s; box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); cards(); });
+    const q = box.querySelector('input[type=search]'); if (q) q.oninput = () => { find = q.value.trim().toLowerCase(); cards(); };
   };
   draw(); return all;
 };
@@ -54,59 +61,6 @@ STEM.pages.push({ name: 'competitions', match: r => r === 'competitions' ? {} : 
   const all = await listInto(el.querySelector('.clist'), { tab: p.tab });
   const open = all.filter(c => phase(c) === 'open');
   el.querySelector('.cstats').innerHTML = `<span><b>${open.length}</b> open now</span><span><b>${all.reduce((n, c) => n + (c.entrants || 0), 0)}</b> entries</span><span><b>${new Set(all.map(c => c.subject).filter(Boolean)).size}</b> subjects</span>`;
-} });
-
-/* ---------- One competition ---------- */
-const boardHTML = (rows, schools) => `<div class="cboards"><div class="ctabs small" role="tablist"><button type="button" role="tab" data-b="p" aria-selected="true">People</button><button type="button" role="tab" data-b="s" aria-selected="false">Schools</button></div>
-  <div class="cb" data-b="p">${rows.length ? `<ol class="kboard">${rows.map(r => `<li class="${r.is_me ? 'me' : ''}"><span class="brank">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="bname"><b>${E(r.name)}${r.is_me ? ' (you)' : ''}</b>${r.school ? `<small>${E(r.school)}</small>` : ''}</span><span class="bscore">${+r.score}${r.max_score ? `<small>/${+r.max_score}</small>` : ''}</span></li>`).join('')}</ol>` : '<p class="empty">No scores yet. Be the first!</p>'}</div>
-  <div class="cb" data-b="s" hidden>${schools.length ? `<ol class="kboard">${schools.map(r => `<li><span class="brank">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="bname"><b>${r.slug ? `<a href="#s/${E(r.slug)}">${E(r.school)}</a>` : E(r.school)}</b><small>${r.entrants} competing</small></span><span class="bscore">${+r.points}</span></li>`).join('')}</ol><p class="note">A school's points: the five best scores of its students.</p>` : '<p class="empty">No school has scored yet. Compete for yours!</p>'}</div></div>`;
-const wireBoards = el => el.querySelectorAll('[data-b]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { el.querySelectorAll('button[data-b]').forEach(x => x.setAttribute('aria-selected', String(x === b))); el.querySelectorAll('.cb').forEach(x => { x.hidden = x.dataset.b !== b.dataset.b; }); }; });
-
-STEM.pages.push({ name: 'competition', match: r => { const m = /^competition\/([0-9a-z-]{8,40})$/.exec(r); return m ? { id: m[1] } : null; }, title: () => (STEM.state.comp || {}).title || 'Competition', async render(el, { id }) {
-  el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
-  const c = await safe(() => store().getCompetition(id), null);
-  if (!c) { el.innerHTML = ui.band('Competition not found', 'It may have been removed, or it is only for one school.') + '<div class="band"><div class="wrap"><a class="btn" href="#competitions">All competitions</a></div></div>'; return; }
-  STEM.state.comp = c; if (STEM.shell && STEM.shell.title) STEM.shell.title(c.title);
-  const u = me(), [entry, rows, schools] = await Promise.all([u ? safe(() => store().myCompetitionEntry(id), null) : null, safe(() => store().competitionBoard(id), []), safe(() => store().competitionSchoolBoard(id), [])]);
-  const ph = phase(c), sc = STEM.state.mySchool, teams = c.team_max > 1, [rounds, team] = await Promise.all([safe(() => store().competitionRounds(id), []), u && entry && teams ? safe(() => store().myTeam(id), null) : null]);
-  const captain = !team || team.captain, school = c.for_schools && sc && u && u.role !== 'admin' ? `<label class="chk"><input type="checkbox" class="forschool" checked> Compete for <b>${E(sc.name)}</b></label>` : '';
-  const action = () => {
-    if (c.status === 'draft') return '<p class="note">This is a draft: only the organizers see it. Publish it in Organize.</p>';
-    if (!u) return ph === 'past' ? '' : `<p><b>Log in or create a free account to join.</b></p><div class="row"><a class="btn y" href="#signup" data-next>Create a free account</a><a class="btn ghost" href="#login" data-next>Log in</a></div>`;
-    if (!entry && ph !== 'past' && c.organizer) return '<p class="note">You run this competition, so you cannot compete in it.</p>';
-    if (!entry && ph !== 'past' && c.previous_id) return '<p class="note">People reach this round from the round before.</p>';
-    if (!entry && ph !== 'past' && teams) return `<div class="cteam2"><form class="stackform ctnew"><h3>Make a team</h3><label>Team name<input name="name" required minlength="2" maxlength="40"></label>${school}<button class="btn y">Make the team</button><p class="formmsg" aria-live="polite"></p></form>
-      <form class="stackform ctjoin"><h3>Join a team</h3><label>Team code<input name="code" required maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button class="btn ghost">Join the team</button><p class="formmsg" aria-live="polite"></p></form></div><p class="note">Teams have up to ${+c.team_max} people. You can also take part on your own: make a team and do not share the code.</p>`;
-    if (!entry) return ph === 'past' ? '<p class="note">This competition has finished.</p>' : `${school}<button class="btn y cjoin">${ico('plus')} Join the competition</button>`;
-    if (entry.status !== 'joined') return `<div class="cdone">${ico('check')}<div><b>${entry.status === 'judged' || c.kind === 'quiz' ? `Your score: ${+entry.score} / ${+entry.max_score}` : 'Handed in. The organizers will judge it.'}</b>${entry.feedback ? `<p>${E(entry.feedback)}</p>` : ''}${entry.link ? `<p><a href="${E(entry.link)}" target="_blank" rel="noopener">Your project</a></p>` : ''}</div></div>`;
-    if (ph === 'soon') return `<p class="note">You are in! It starts ${ui.fmtDate(c.starts_at)}. Come back then.</p>`;
-    if (ph === 'past') return '<p class="note">This competition has finished.</p>';
-    if (!captain && !(c.kind === 'quiz' && (entry.answers || {})._started || entry._started)) return '<p class="note">Your captain opens the questions and hands in for the team.</p>';
-    if (!captain) return c.kind === 'quiz' ? `<a class="btn y" href="#competition/${E(c.id)}/play">See the questions</a><p class="note">Your captain hands in for the team.</p>` : '';
-    return c.kind === 'quiz' ? `<a class="btn y" href="#competition/${E(c.id)}/play">${ico('arrow')} Start the quiz</a><p class="note">${c.questions} questions${c.minutes ? ` · ${c.minutes} minutes once you start` : ''}. ${team ? 'You hand in once, for the whole team. Nobody can join the team after you start.' : 'You can hand in once.'}</p>`
-      : `<form class="stackform cproj"><label>Link to your project <small class="muted">(video, photos, document or code; starts with https://)</small><input name="link" type="url" required placeholder="https://"></label><label>Tell the judges about it<textarea name="note" rows="3" maxlength="2000"></textarea></label><button class="btn y">Hand in</button><p class="formmsg" aria-live="polite"></p></form>`;
-  };
-  el.innerHTML = `<section class="chero one" style="--cc:${hex(c.color)}"><div class="wrap"><p class="ckick"><a href="#competitions">${ico('trophy')} Competitions</a> · ${E(c.subject || 'Any subject')} · ${KIND[c.kind][0]}</p>
-    <h2>${E(c.title)}</h2>${c.summary ? `<p>${E(c.summary)}</p>` : ''}<div class="cmeta"><span>${ico('clock')}${E(when(c))}</span><span>${ico('users')}${c.entrants} joined</span><span>${ico('flag')}Hosted by ${host(c)}</span>${c.prize ? `<span>${ico('award')}${E(c.prize)}</span>` : ''}</div>
-    ${c.organizer ? `<a class="btn ghost sm" href="#my/challenges/organize/${E(c.id)}">${ico('gear')} Manage</a>` : ''}</div></section>
-    <div class="band"><div class="wrap cone"><div class="cmain">${rounds.length > 1 ? `<ol class="crounds" aria-label="Rounds">${rounds.map(r => `<li class="${r.id === c.id ? 'on' : ''}"><a href="#competition/${E(r.id)}"${r.id === c.id ? ' aria-current="step"' : ''}><small>Round ${r.round}${r.round === rounds.length ? ' · last' : ''}</small><b>${E(r.title)}</b><small>${r.results_at ? 'Results are out' : when(r)}${r.mine ? ' · you are in' : ''}</small></a></li>`).join('')}</ol>` : ''}
-      ${c.results_at ? `<div class="card cfinal">${ico('award')}<div><b>The results are out</b><p>${c.certs_at ? 'Certificates are with everyone who took part.' : rounds.length && rounds[rounds.length - 1].id !== c.id ? 'The best go on to the next round.' : 'These results are final.'}${c.certs_at && entry && entry.score != null ? ' <a href="#certificates">My certificates</a>' : ''}</p></div></div>` : ''}
-      <div class="card cact">${action()}</div>
-      ${team ? `<section class="card cteam"><h3>${E(team.name)}</h3>${team.school ? `<p class="note">Competes for ${E(team.school)}</p>` : ''}<ul class="plain">${team.members.map(m => `<li>${ico('user')} ${E(m.name)}${m.captain ? ' ' + D.chip('Captain') : ''}${m.me ? ' ' + D.chip('You', 'green') : ''}</li>`).join('')}</ul>${entry.status === 'joined' && ph !== 'past' && !c.previous_id ? `<p>Team code: <b class="tcode">${E(team.code)}</b> <button type="button" class="btn ghost sm tcopy">Copy</button></p><p class="note">Give it only to people you want in the team (up to ${+c.team_max}).</p>` : ''}</section>` : ''}
-      ${entry && entry.status === 'joined' && !entry._started && !(entry.answers || {})._started && ph !== 'past' ? '<p><button type="button" class="linkbtn cleave">Leave the competition</button></p>' : ''}
-      ${c.details ? `<section class="card"><h3>How it works</h3>${STEM.schoolText ? STEM.schoolText(c.details) : `<p>${E(c.details)}</p>`}</section>` : ''}
-      <p class="note">${ui.fmtDate(c.starts_at)} to ${ui.fmtDate(c.ends_at)}${c.visibility === 'school' ? ` · only for ${E(c.school_name || 'one school')}` : ' · open to everyone with an account'}</p></div>
-      <aside class="card cside"><h3>Leaderboard</h3>${boardHTML(rows, schools)}</aside></div></div>`;
-  wireBoards(el);
-  el.querySelectorAll('[data-next]').forEach(a => a.onclick = () => { try { sessionStorage.setItem('dscNext', 'competition/' + c.id); } catch (e) {} });
-  const j = el.querySelector('.cjoin'); if (j) j.onclick = async () => { j.disabled = true; try { const fs = el.querySelector('.forschool'); await store().joinCompetition(c.id, !!(fs && fs.checked)); ui.toast('You joined. Good luck!'); STEM.route(); } catch (e) { ui.toast(ui.err(e)); j.disabled = false; } };
-  const form = (sel, go) => { const x = el.querySelector(sel); if (x) x.onsubmit = async e => { e.preventDefault(); const b = x.querySelector('.btn'); b.disabled = true; try { await go(x); STEM.route(); } catch (er) { x.querySelector('.formmsg').textContent = ui.err(er); b.disabled = false; } }; };
-  form('.ctnew', async x => { const fs = x.querySelector('.forschool'); await store().createTeam(c.id, x.elements.name.value, !!(fs && fs.checked)); ui.toast('Your team is ready. Share its code.'); });
-  form('.ctjoin', async x => { const to = await store().joinTeam(x.code.value); ui.toast('You are in the team!'); if (to !== c.id) STEM.at.hash = 'competition/' + to; });
-  const cp = el.querySelector('.tcopy'); if (cp) cp.onclick = () => ui.copy(team.code);
-  const lv = el.querySelector('.cleave'); if (lv) lv.onclick = async () => { if (!await ui.confirm('Leave this competition?', 'Leave', true)) return; try { await store().leaveCompetition(c.id); STEM.route(); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
-  const f = el.querySelector('.cproj'); if (f) f.onsubmit = async e => { e.preventDefault(); const m = f.querySelector('.formmsg'); m.textContent = 'Handing in…';
-    try { await store().submitCompetition(c.id, {}, f.link.value, f.note.value); ui.toast('Handed in. Well done!'); STEM.route(); } catch (er) { m.textContent = ui.err(er); } };
 } });
 
 /* ---------- The quiz ---------- */

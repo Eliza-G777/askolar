@@ -120,7 +120,7 @@ footer.site{background:var(--foot)}
 :root :is(.btn.y,.btn.on,.hbtn,.installbtn){background:var(--brand)!important;color:var(--panel)!important;border-color:transparent!important;box-shadow:none}
 :root :is(.btn.y,.hbtn):hover{filter:none;background:var(--brand-ink)!important}
 :root :is(.btn.y~.btn,.btn:has(~.btn.y)):not(.y,.on,.ghost,.danger){background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand-ink)}
-:root .btn.ghost:not(:where(.lhhero,.lhstaff,.chero,.cdhero,.sctas,.ahero,.lhero,.lcta,.hero) *){background:var(--panel)}
+:root .btn.ghost:not(:where(.lhhero,.lhstaff,.chero,.cdhero,.sctas,.lhero,.lcta,.hero) *){background:var(--panel)}
 .btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
 /* the admin's look picker */
 .skinpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}

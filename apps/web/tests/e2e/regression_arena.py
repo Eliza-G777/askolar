@@ -39,7 +39,7 @@ async def main():
         # ---------- 1. The public page: a guest sees everything that is public, and nothing that is not ----------
         await go('competition/' + CUP, 1200); await shot('arena_public')
         t = await text()
-        check('Supademy Schools Cup 2026' in await text('.ahero h1') and await pg.locator('.acount .abox').count() == 4, 'the public page has a title and a live countdown')
+        check('Supademy Schools Cup 2026' in await text('.cptop h1') and await pg.locator('.acount .abox').count() == 4, 'the public page has a title and a live countdown')
         check(await pg.locator('.abanner').count() == 1, 'it has a banner picture')
         check(await pg.locator('.aprizes li').count() == 3 and await pg.locator('.asponsors li').count() == 2, 'prizes and sponsors are listed before entry')
         check(await pg.locator('.crounds li').count() == 3 and 'Rules' in t and 'Who can enter' in t, 'rounds, rules and who can enter')

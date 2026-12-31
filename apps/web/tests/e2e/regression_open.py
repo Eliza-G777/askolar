@@ -63,7 +63,7 @@ async def main():
         await shot('competition_result')
         await go('competition/' + cid, 1300)
         check(await pg.locator('.kboard li.me').count() == 1 and 'Your score' in await text('.cact'), 'the student is on the board')
-        await pg.click('button[data-b="schools"]'); await pg.wait_for_timeout(150)
+        await pg.click('#cpt-board'); await pg.click('button[data-b="schools"]'); await pg.wait_for_timeout(150)
         check(await pg.locator('.cb[data-b="schools"] .kboard li').count() == 1, 'the school board counts the school')
         await go('my/challenges/entries')
         check('Supademy Science Cup' in await text(), 'My entries lists the competition')
