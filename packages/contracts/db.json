@@ -1106,6 +1106,24 @@
     "created_at"
    ]
   },
+  "department_reports": {
+   "kind": "table",
+   "columns": {
+    "department_id": "uuid",
+    "term_id": "uuid",
+    "note": "text",
+    "sent_by": "uuid",
+    "sent_at": "timestamp with time zone",
+    "read_by": "uuid",
+    "read_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "department_id",
+    "term_id",
+    "note",
+    "sent_at"
+   ]
+  },
   "device_tokens": {
    "kind": "table",
    "columns": {
@@ -1583,6 +1601,28 @@
     "review_note",
     "created_day",
     "read_url"
+   ]
+  },
+  "mark_reports": {
+   "kind": "table",
+   "columns": {
+    "class_id": "uuid",
+    "term_id": "uuid",
+    "status": "text",
+    "note": "text",
+    "submitted_by": "uuid",
+    "submitted_at": "timestamp with time zone",
+    "review_note": "text",
+    "reviewed_by": "uuid",
+    "reviewed_at": "timestamp with time zone",
+    "reminded_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "class_id",
+    "term_id",
+    "status",
+    "note",
+    "review_note"
    ]
   },
   "memberships": {
@@ -3064,6 +3104,19 @@
     "definer": true
    }
   ],
+  "can_review_marks": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "can_view_file": [
    {
     "args": [
@@ -3247,6 +3300,19 @@
     ],
     "required": 1,
     "returns": "text",
+    "definer": true
+   }
+  ],
+  "class_department": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "uuid",
     "definer": true
    }
   ],
@@ -4104,6 +4170,21 @@
     "definer": true
    }
   ],
+  "department_report": [
+   {
+    "args": [
+     "p_department",
+     "p_term"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "display_name": [
    {
     "args": [
@@ -4301,6 +4382,23 @@
     "definer": true
    }
   ],
+  "hand_in_marks": [
+   {
+    "args": [
+     "p_class",
+     "p_term",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "hand_in_upload_ok": [
    {
     "args": [
@@ -4338,6 +4436,19 @@
      "text[]"
     ],
     "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "homeroom_of_class": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
     "returns": "boolean",
     "definer": true
    }
@@ -5991,6 +6102,21 @@
     "definer": true
    }
   ],
+  "read_department_report": [
+   {
+    "args": [
+     "p_department",
+     "p_term"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "receive_competition_fund": [
    {
     "args": [
@@ -6086,6 +6212,21 @@
     "definer": true
    }
   ],
+  "remind_marks": [
+   {
+    "args": [
+     "p_class",
+     "p_term"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "remove_competition_judge": [
    {
     "args": [
@@ -6165,6 +6306,21 @@
     ],
     "types": [
      "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "report_rows": [
+   {
+    "args": [
+     "p_classes",
+     "p_term"
+    ],
+    "types": [
+     "uuid[]",
      "uuid"
     ],
     "required": 2,
@@ -6291,6 +6447,25 @@
     ],
     "required": 2,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "review_marks": [
+   {
+    "args": [
+     "p_class",
+     "p_term",
+     "p_ok",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "boolean",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -6555,6 +6730,23 @@
     "definer": true
    }
   ],
+  "school_reports": [
+   {
+    "args": [
+     "p_school",
+     "p_term",
+     "p_department"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "school_stats": [
    {
     "args": [
@@ -6595,6 +6787,23 @@
     ],
     "required": 1,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "send_department_report": [
+   {
+    "args": [
+     "p_department",
+     "p_term",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -7253,6 +7462,27 @@
    {
     "args": [
      "p_comp",
+     "p_kind",
+     "p_title",
+     "p_body",
+     "p_link"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 5,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "tell_school_leaders": [
+   {
+    "args": [
+     "p_school",
      "p_kind",
      "p_title",
      "p_body",

@@ -54,6 +54,7 @@ export interface Tables {
   courses: { id: string; title: string; subject_id: string; grade: string; description: string; color: string; published: boolean; position: number; created_by: string | null; created_at: string; logo: string; school_id: string | null; code: string; instructor_id: string | null; term_id: string | null; meets: string; syllabus: Json; tutor_id: string | null; shared_for_reuse: boolean; instant: boolean };
   cv_profiles: { user_id: string; headline: string; bio: string; photo: string; skills: string[]; interests: string; links: Json; is_public: boolean; updated_at: string; profession: string; linkedin: string };
   deletion_requests: { id: string; user_id: string | null; note: string; status: string; created_at: string; closed_at: string | null; closed_by: string | null };
+  department_reports: { department_id: string; term_id: string; note: string; sent_by: string | null; sent_at: string; read_by: string | null; read_at: string | null };
   device_tokens: { id: string; user_id: string; platform: string; token: string; seen_at: string };
   exam_questions: { id: string; exam_id: string; position: number; question: string; options: Json; answer: number; points: number };
   exams: { id: string; title: string; subject_id: string; grade: string; description: string; time_limit: number; pass_mark: number; max_attempts: number; published: boolean; created_by: string | null; created_at: string; updated_at: string; school_id: string | null };
@@ -74,6 +75,7 @@ export interface Tables {
   lesson_rooms: { lesson_id: string; course_id: string; room: string; started_at: string; started_by: string | null; ended_at: string | null };
   lessons: { id: string; course_id: string; position: number; title: string; body: string; video_url: string; resources: string; lab_id: string; exam_id: string | null; minutes: number; unit_id: string | null; kind: string; slides_url: string; slides: string; transcript: string; takeaways: string; scheduled_at: string | null; release_at: string | null; lecturer_id: string | null; room: string; free_preview: boolean };
   library_books: { id: string; country: string; kind: string; subject: string; grade: string; title: string; lang: string; source: string; url: string | null; how: string; checked: string | null; note: string; position: number; published: boolean; created_at: string; added_by: string | null; status: string; file_path: string; review_note: string; created_day: string; read_url: string };
+  mark_reports: { class_id: string; term_id: string; status: string; note: string; submitted_by: string | null; submitted_at: string | null; review_note: string; reviewed_by: string | null; reviewed_at: string | null; reminded_at: string | null };
   memberships: { id: string; user_id: string; school_id: string | null; role: string; status: string; source: string; created_by: string | null; created_at: string; updated_at: string };
   news: { id: string; date: string; tag: string; title: string; body: string; link: string; link_text: string; created_by: string | null; created_at: string; school_id: string | null };
   notice_reads: { news_id: string; user_id: string; read_at: string };
@@ -149,6 +151,7 @@ export interface FunctionArgs {
   can_confirm_team: { t: string };
   can_give_result_codes: { p_section: string };
   can_hand_in: { p_assignment: string };
+  can_review_marks: { p_class: string };
   can_view_file: { p_path: string };
   cancel_account_deletion: Record<string, never>;
   cancel_course_payment: { p_payment: string };
@@ -163,6 +166,7 @@ export interface FunctionArgs {
   claim_jobs: { p_worker: string; p_n?: number; p_lease_seconds?: number };
   claim_manual_payment: { p_payment: string };
   class_channel_role: { p_topic: string };
+  class_department: { p_class: string };
   class_leaderboard: { p_class: string };
   class_people: { p_class: string };
   class_percent: { p_class: string; p_user: string; p_term?: string };
@@ -227,6 +231,7 @@ export interface FunctionArgs {
   delete_pay_way: { p_id: string };
   deletion_request_list: Record<string, never>;
   department_head_of: { p_department: string };
+  department_report: { p_department: string; p_term: string };
   display_name: { p_user: string };
   display_name_for: { p_user: string; p_viewer: string };
   early_warnings: { p_school?: string };
@@ -242,9 +247,11 @@ export interface FunctionArgs {
   gen_teacher_code: Record<string, never>;
   get_exam_paper: { p_exam: string };
   hand_in_locked: { p_name: string };
+  hand_in_marks: { p_class: string; p_term: string; p_note?: string };
   hand_in_upload_ok: { p_name: string };
   has_contact_details: { p: string };
   has_school_role: { p_school: string; p_roles: string[] };
+  homeroom_of_class: { p_class: string };
   i_blocked: { p_user: string };
   idem_begin: { p_person: string; p_key: string; p_hash: string };
   idem_finish: { p_person: string; p_key: string; p_status?: number; p_response?: Json };
@@ -378,17 +385,20 @@ export interface FunctionArgs {
   rate_hit: { p_key: string; p_seconds: number; p_max: number };
   rating_details: { p_type: string; p_target: string };
   rating_summary: { p_type: string; p_ids?: string[] };
+  read_department_report: { p_department: string; p_term: string };
   receive_competition_fund: { p_id: string; p_arrived?: boolean };
   record_payment_result: { p_tx_ref: string; p_paid: boolean; p_provider_ref?: string; p_amount_minor?: number; p_currency?: string };
   refund_payment: { p_payment: string; p_reason?: string };
   register_device: { p_platform: string; p_token: string };
   register_file: { p_kind: string; p_path: string; p_mime: string; p_size: number; p_seconds?: number; p_title?: string; p_lesson?: string; p_trim_start?: number; p_trim_end?: number };
+  remind_marks: { p_class: string; p_term: string };
   remove_competition_judge: { p_comp: string; p_user: string };
   remove_competition_spend: { p_id: string };
   render_notification: { p_id: string };
   render_text: { p_text: string; p_params: Json };
   report_card: { p_user: string; p_term: string };
   report_cards_for: { p_term: string; p_section: string };
+  report_rows: { p_classes: string[]; p_term: string };
   request_account_deletion: { p_note?: string };
   request_tutor: { p_tutor: string; p_subject: string; p_mode: string; p_area?: string; p_times?: string; p_message?: string; p_learner_name?: string; p_learner_grade?: string; p_agree?: boolean };
   reserved_school_names: Record<string, never>;
@@ -397,6 +407,7 @@ export interface FunctionArgs {
   resolve_report: { p_id: string; p_status: string; p_resolution?: string };
   result_code_hash: { p_code: string };
   result_code_state: { p_term: string; p_section: string };
+  review_marks: { p_class: string; p_term: string; p_ok: boolean; p_note?: string };
   run_job: { p_id: string; p_worker: string };
   save_attendance: { p_section: string; p_day: string; p_rows: Json };
   save_board: { p_lesson: string; p_data: Json };
@@ -412,9 +423,11 @@ export interface FunctionArgs {
   school_admin_of: { p_school: string };
   school_leader_of: { p_school: string };
   school_office: { p_school: string; p_department?: string };
+  school_reports: { p_school: string; p_term?: string; p_department?: string };
   school_stats: { p_school: string };
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
   section_school: { p_section: string };
+  send_department_report: { p_department: string; p_term: string; p_note?: string };
   send_to_my_computer: { p_link: string };
   sent_competition_fund: { p_id: string; p_way?: string; p_ref?: string };
   session_notice: { p_session: string };
@@ -461,6 +474,7 @@ export interface FunctionArgs {
   telegram_unlink_chat: { p_chat: number };
   tell_guardians: { p_student: string; p_kind: string; p_title: string; p_body: string };
   tell_organizers: { p_comp: string; p_kind: string; p_title: string; p_body: string; p_link: string };
+  tell_school_leaders: { p_school: string; p_kind: string; p_title: string; p_body: string; p_link: string };
   tell_session_family: { p_request: string; p_kind: string; p_title: string; p_body: string };
   track_lab: { p_lab: string; p_subject: string; p_kind: string; p_seconds: number; p_interactions: number };
   tutor_card: { t: string };
