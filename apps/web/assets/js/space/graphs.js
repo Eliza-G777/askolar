@@ -100,7 +100,7 @@ const student = async (host, opt = {}) => {
 // a parent's child: what the child overview already holds
 const child = (host, o) => { const ex = (o.exams || []).filter(x => num(x.percent) != null && x.at), cl = (o.classes || []).filter(c => num(c.percent) != null); if (ex.length < 2 && cl.length < 2) { host.remove(); return; }
   host.className = 'gsec'; host.innerHTML = '<div class="ggrid"></div>'; const g = host.firstChild;
-  if (ex.length > 1) line(slot(g), { title: 'Exams over time', note: 'The latest 5', points: ex.map(x => ({ at: x.at, value: +x.percent, name: x.title })) });
+  if (ex.length > 1) line(slot(g), { title: 'Exams over time', note: ex.length < 5 ? '' : 'The latest 5', points: ex.map(x => ({ at: x.at, value: +x.percent, name: x.title })) });
   if (cl.length > 1) bars(slot(g), { title: 'Marks in each class', rows: cl.map(c => ({ name: c.name, value: +c.percent })).sort((a, b) => b.value - a.value) }); };
 // a teacher: how each exam went, and how many students handed it in
 const teacher = (host, exams, att) => { const rows = exams.map(e => { const a = att.filter(x => x.exam_id === e.id && num(x.percent) != null), best = {}; a.forEach(x => { best[x.user_id] = Math.max(best[x.user_id] || 0, +x.percent); }); const v = Object.values(best);
