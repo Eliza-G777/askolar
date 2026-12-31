@@ -5,10 +5,10 @@ STEM.SKINS = {
   "line": "One calm blue for everything you can press, on white and cool grey, with navy words.",
   "theme": "#ffffff",
   "swatch": [
-   "#24478f",
+   "#2c4674",
    "#e3bd6a",
-   "#1b3263",
-   "#24478f",
+   "#1f2f4d",
+   "#2c4674",
    "#f7f9fc"
   ]
  },

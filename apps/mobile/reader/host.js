@@ -46,7 +46,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href]'); if (!a) return; e.preventDefault(); e.stopImmediatePropagation();
   const h = a.getAttribute('href'); if (/^#./.test(h)) tell({ t: 'go', route: h.slice(1) }); else if (/^https:\/\//.test(h)) tell({ t: 'link', url: h });
 }, true);
-window.addEventListener('hashchange', () => { if (location.hash === '#books') tell({ t: 'close' }); });
+window.addEventListener('hashchange', () => { if (STEM.at.hash === '#books') tell({ t: 'close' }); });
 
 // The phone's Back button: first what lies over the story, then the book
 STEM.appBack = () => { const r = STEM.reader.state(); if (!r) { tell({ t: 'close' }); return; } const x = s => r.el.querySelector(s); if (r.help && r.help.open()) { r.help.hide(); return; } (x('.whside .whx') || x('.rdsheet header button') || x('.rdpage .back') || x('.x')).click(); };

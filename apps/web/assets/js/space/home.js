@@ -53,7 +53,7 @@ const timeline = (ev, maxWeeks = 10) => {
   const dots = pts.map(e => { const px = x(+day(e.at)); return `<a href="${E(e.href)}" class="tdot${e.big ? ' big' : ''}" style="--c:${e.color}" transform="translate(${px.toFixed(1)} ${y(px).toFixed(1)})"><title>${E(e.title)} · ${E(ui.fmtDate(e.at))}</title><circle r="${e.big ? 9 : 6}"/></a>`; }).join('');
   const months = []; for (let t = start; t <= Date.now(); t += 7 * 864e5 * (weeks > 5 ? 2 : 1)) months.push(`<text x="${x(t).toFixed(1)}" y="180" class="tlab">${new Date(t).toLocaleDateString(STEM.fmt.loc(), { day: 'numeric', month: 'short' })}</text>`);
   return `<svg class="jline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your learning over the last ${weeks} weeks: ${pts.length} steps">
-    <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#a9bfe8"/><stop offset="1" stop-color="#24478f"/></linearGradient></defs>
+    <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#a9bfe8"/><stop offset="1" stop-color="#2c4674"/></linearGradient></defs>
     <path d="${d}" class="jpath"/>${months.join('')}${dots}
     <g transform="translate(${nowX.toFixed(1)} ${y(nowX).toFixed(1)})" class="jnow"><circle r="12"/><text y="-20" text-anchor="middle">Today</text></g></svg>`;
 };

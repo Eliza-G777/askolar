@@ -1,7 +1,7 @@
 /* How the book reader looks: its styles and its empty frame. Loaded by name with the reader (reader.js). */
 (() => {
 const { E } = STEM.ui, ico = STEM.ico;
-const SPINE = { mathematics: '#3a64b0', physics: '#2f5490', chemistry: '#4b6b96', biology: '#2f6799', ict: '#4d7fb0', 'technical-drawing': '#64748b', 'general-science': '#44719f', english: '#5b6ca3' };
+const SPINE = { mathematics: '#3d5a8c', physics: '#2c4674', chemistry: '#4f6788', biology: '#3b6079', ict: '#557a9e', 'technical-drawing': '#64748b', 'general-science': '#4a6a88', english: '#5a668c' };
 const SERIF = 'Literata,"Noto Sans Ethiopic",Georgia,serif';
 const CSS = `
 .rd{position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--paper:#fffdf8;--rink:#22252e;--rmut:#626675;--rline:#e7e2d6;--lit:color-mix(in srgb,var(--sp) 26%,transparent);--spi:color-mix(in srgb,var(--sp) 62%,#000);background:var(--paper);color:var(--rink);font:16px/1.6 var(--font)}
@@ -55,7 +55,7 @@ const CSS = `
 const RING = 2 * Math.PI * 11, path = (n, d) => ico(n).replace(/d="[^"]+"/, `d="${d}"`), X = path('minus', 'M6 6l12 12M18 6L6 18');
 const TOOLS = [['listen', path('minus', 'M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11'), 'Listen'], ['explain', ico('star'), 'Simpler'], ['translate', ico('globe'), 'Translate'], ['ask', ico('pen'), 'Ask'], ['keep', ico('bookmark'), 'Keep'], ['page', ico('image'), 'Real page']];
 const frame = b => {
-  const el = document.createElement('div'); el.className = 'rd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Book reader'); el.style.setProperty('--sp', SPINE[b.subject] || '#4f7f6b');
+  const el = document.createElement('div'); el.className = 'rd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Book reader'); el.style.setProperty('--sp', SPINE[b.subject] || '#4f6788');
   el.innerHTML = `<style>${CSS}</style><header class="rdtop"><button type="button" class="rdib x" aria-label="Close the book" title="Close the book">${X}</button>
     <div class="rdname"><b data-noi18n>${E(b.title)}</b><small data-noi18n class="where"></small></div>
     <div class="rdtime" title="Reading time today"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><circle class="go" cx="14" cy="14" r="11" stroke-dasharray="${RING}" stroke-dashoffset="${RING}"/></svg><span><b class="mins" data-noi18n>0</b> <span>min today</span></span></div>

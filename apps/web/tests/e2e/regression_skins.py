@@ -23,7 +23,7 @@ async def main():
         ok(await pg.evaluate("document.documentElement.dataset.skin") == 'askolar', 'the default look is Supademy')
         names = await pg.evaluate("Object.values(STEM.SKINS).map(s => s.name)")
         brand = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--brand')")
-        ok(len(names) >= 8 and '#24478f' in brand, 'eight looks are offered, and the main one is the calm blue: ' + ', '.join(names))
+        ok(len(names) >= 8 and '#2c4674' in brand, 'eight looks are offered, and the main one is the calm blue: ' + ', '.join(names))
         # every look: a readable button, text on paper, and its own colours
         seen = {}
         for k in await pg.evaluate("Object.keys(STEM.SKINS)"):

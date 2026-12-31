@@ -6,7 +6,7 @@
 const DEF = STEM.DEFAULT_BRAND = {
   name: 'Supademy', name_am: 'ሱፓዴሚ',
   tagline: 'One Space. Many Ways to Learn.', tagline_am: 'አንድ ቦታ። ብዙ የመማሪያ መንገዶች።',
-  color: '#24478f', logo: '', issuer: '', skin: 'askolar',   // skin: the look of the site (assets/js/skins.js)
+  color: '#2c4674', logo: '', issuer: '', skin: 'askolar',   // skin: the look of the site (assets/js/skins.js)
   tongues: ['am', 'om', 'sw']   // the languages that show their own colours (STEM.TONGUES); only the admin chooses
 };
 const KEY = 'branaBrand';
