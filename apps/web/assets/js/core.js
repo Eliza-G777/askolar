@@ -85,7 +85,7 @@ STEM.APP_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
    Every #route still opens: it is a normal link, and tidy() then rewrites the address. Read and set the route with STEM.at.hash, never location.hash.
    Off (plain #route) on a test server, inside the phone apps and in a frame. tools/build-web.mjs checks OWN against the published pages. */
 STEM.at = (() => {
-  const OWN = { __proto__: null, labs: 'labs', physics: 'labs/physics', chemistry: 'labs/chemistry', biology: 'labs/biology', math: 'labs/maths', signup: 'signup', tutors: 'tutors', competitions: 'compete', books: 'books', schools: 'schools', about: 'about', help: 'help', privacy: 'privacy' };
+  const OWN = { __proto__: null, labs: 'labs', physics: 'labs/physics', chemistry: 'labs/chemistry', biology: 'labs/biology', math: 'labs/maths', signup: 'signup', learn: 'learn', tutors: 'tutors', competitions: 'compete', books: 'books', schools: 'schools', about: 'about', help: 'help', privacy: 'privacy' };
   const SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, COMP = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, back = { __proto__: null };
   for (const r in OWN) back[OWN[r]] = r;
   const bare = p => p.replace(/^\/|\/$/g, '');

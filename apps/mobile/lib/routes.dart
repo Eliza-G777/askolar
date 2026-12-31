@@ -112,7 +112,7 @@ class RouteTable {
   }
 
   /// The website's public pages whose address is not the route itself (STEM.at in apps/web/assets/js/core.js); the rest are the same word.
-  static const _pages = {'labs': 'labs', 'signup': 'signup', 'tutors': 'tutors', 'compete': 'competitions', 'books': 'books', 'schools': 'schools', 'about': 'about', 'help': 'help', 'privacy': 'privacy'};
+  static const _pages = {'labs': 'labs', 'signup': 'signup', 'learn': 'learn', 'tutors': 'tutors', 'compete': 'competitions', 'books': 'books', 'schools': 'schools', 'about': 'about', 'help': 'help', 'privacy': 'privacy'};
 
   static String _pathRoute(List<String> segments) {
     final parts = [for (final s in segments) if (s.isNotEmpty) s];

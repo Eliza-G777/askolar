@@ -30,6 +30,8 @@ export const PAGES = [
     description: 'Make a free account as a student, parent, teacher, tutor or school. See what each kind of account can do, what you need to join, and what stays private.', ...share('home', 'sign up') },
   { path: '/labs/', route: 'labs', title: `Free virtual labs for science and maths · ${BRAND}`,
     description: 'Free physics, chemistry, biology and maths labs that run in the browser. Take readings, change one thing at a time and see why. No account needed.', ...share('studio', 'Labs') },
+  { path: '/learn/', route: 'learn', title: `Courses, homework and exams in one place · ${BRAND}`,
+    description: 'Join a class with a code or follow a course on your own. Lessons, lectures, assignments, quizzes, exams and marks for any subject, on a phone or a computer.', ...share('academy', 'Learn') },
   { path: '/tutors/', route: 'tutors', title: `Find a tutor, online or at home · ${BRAND}`,
     description: 'Find a tutor by subject, grade, language and price. Every tutor’s ID and a reference are checked first, and a parent agrees before a child is taught.', ...share('tutors', 'Tutors') },
   { path: '/compete/', route: 'competitions', title: `Student quizzes and hackathons · ${BRAND}`,

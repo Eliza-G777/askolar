@@ -4,6 +4,7 @@
 
 **The separate pages made for Google are gone.** `/about/`, `/labs/`, `/tutors/`, each lab and the other public addresses now open the site's own page, with its menus. The words a search engine needs are in the same page: a visitor can read them before the scripts arrive, then the page of the site takes their place and carries on with what it does not say itself (a lab has them folded under it).
 - A visitor who comes back opens these pages from the saved copy, which is faster and leaves the extra words out.
+- **Learn is at `/learn/`** instead of `/app/learn`, with its own words, so it can be found in a search too. The older address still opens it. No school can take the name: it was already kept.
 - The subjects have addresses too (`/labs/physics/`), and pages opened inside Telegram and similar apps start on the right page.
 
 **Schools and competitions can be found in a search.** A school's address (`/<school>`) and a competition's (`/compete/<id>`) carry their own title, words and preview.
