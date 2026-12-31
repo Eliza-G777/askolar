@@ -94,6 +94,7 @@ export interface Tables {
   report_cards: { id: string; school_id: string; term_id: string; user_id: string; homeroom_comment: string; principal_comment: string; published: boolean; published_at: string | null; updated_by: string | null; updated_at: string };
   reports: { id: string; reporter_id: string | null; target_type: string; target_id: string; target_label: string; target_link: string; school_id: string | null; reason: string; details: string; status: string; resolution: string; handled_by: string | null; handled_at: string | null; created_at: string };
   result_codes: { code_hash: string; school_id: string; term_id: string; user_id: string; created_by: string | null; created_at: string; expires_at: string; opened_at: string | null };
+  school_days: { school_id: string; days: number[]; periods: Json; updated_by: string | null; updated_at: string };
   school_departments: { id: string; school_id: string; name: string; head_id: string | null; created_at: string };
   school_events: { id: string; school_id: string; title: string; kind: string; starts_on: string; ends_on: string | null; details: string; public: boolean; created_by: string | null; created_at: string };
   school_pages: { id: string; school_id: string; slug: string; title: string; body: string; position: number; published: boolean; in_nav: boolean; created_by: string | null; created_at: string; updated_at: string };
@@ -111,6 +112,8 @@ export interface Tables {
   telegram_codes: { code: string; user_id: string; expires_at: string };
   telegram_links: { user_id: string; chat_id: number; linked_at: string };
   telegram_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
+  timetable_lessons: { id: string; school_id: string; section_id: string; day: number; period: number; subject: string; teacher_id: string | null; room: string };
+  timetable_needs: { id: string; section_id: string; subject: string; teacher_id: string | null; room: string; per_week: number; position: number };
   tutor_calls: { id: string; requester_id: string; subject_id: string; subject: string; mode: string; area: string; learner_name: string; learner_grade: string; times: string; message: string; budget: number | null; status: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; tutor_id: string | null; request_id: string | null; agreed_at: string; expires_at: string; created_at: string; updated_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_pay_ways: { id: string; tutor_id: string; way: string; bank: string; account_name: string; account_no: string; created_at: string; updated_at: string };
@@ -348,6 +351,7 @@ export interface FunctionArgs {
   my_staff_school: Record<string, never>;
   my_staff_section_ids: Record<string, never>;
   my_taught_student_ids: Record<string, never>;
+  my_timetable: { p_child?: string };
   my_tutor_calls: Record<string, never>;
   my_tutor_courses: Record<string, never>;
   my_ungraded: { p_limit?: number };
@@ -417,7 +421,10 @@ export interface FunctionArgs {
   save_exam: { p_exam: Json; p_questions: Json };
   save_lab_result: { p_lesson: string; p_note?: string; p_readings?: Json };
   save_pay_way: { p_id: string; p_way: string; p_account_name?: string; p_account_no?: string; p_bank?: string };
+  save_school_day: { p_school: string; p_days: number[]; p_periods: Json };
   save_school_staff: { p_user: string; p_office: string; p_title: string; p_department: string; p_on_leave: boolean };
+  save_timetable: { p_school: string; p_sections: Json };
+  save_timetable_needs: { p_section: string; p_needs: Json };
   say_paid: { p_course?: string; p_student?: string; p_session?: string; p_way?: string; p_ref?: string };
   schedule_session: { p_request: string; p_starts: string; p_minutes: number; p_fee_minor?: number; p_note?: string };
   school_admin_of: { p_school: string };
@@ -425,6 +432,7 @@ export interface FunctionArgs {
   school_office: { p_school: string; p_department?: string };
   school_reports: { p_school: string; p_term?: string; p_department?: string };
   school_stats: { p_school: string };
+  school_timetable: { p_school: string };
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
   section_school: { p_section: string };
   send_department_report: { p_department: string; p_term: string; p_note?: string };

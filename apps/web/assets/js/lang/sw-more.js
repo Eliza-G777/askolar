@@ -819,6 +819,8 @@ Object.assign(STEM.i18n.dicts.sw, {
   'News from the school': 'Habari kutoka shuleni',
   'Staff and offices': 'Wafanyakazi na nyadhifa',
   'Whole school': 'Shule nzima',
+  'Timetable': 'Ratiba',
+  'Lessons, teachers and rooms': 'Masomo, walimu na vyumba',
   'Marks and reports': 'Alama na ripoti',
   'Hand in marks and check them': 'Wasilisha na kagua alama',
   'What teachers handed in': 'Walimu walichowasilisha',

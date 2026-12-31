@@ -2018,6 +2018,22 @@
     "expires_at"
    ]
   },
+  "school_days": {
+   "kind": "table",
+   "columns": {
+    "school_id": "uuid",
+    "days": "integer[]",
+    "periods": "jsonb",
+    "updated_by": "uuid",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "school_id",
+    "days",
+    "periods",
+    "updated_at"
+   ]
+  },
   "school_departments": {
    "kind": "table",
    "columns": {
@@ -2424,6 +2440,48 @@
     "status",
     "attempts",
     "created_at"
+   ]
+  },
+  "timetable_lessons": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "school_id": "uuid",
+    "section_id": "uuid",
+    "day": "integer",
+    "period": "integer",
+    "subject": "text",
+    "teacher_id": "uuid",
+    "room": "text"
+   },
+   "notNull": [
+    "id",
+    "school_id",
+    "section_id",
+    "day",
+    "period",
+    "subject",
+    "room"
+   ]
+  },
+  "timetable_needs": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "section_id": "uuid",
+    "subject": "text",
+    "teacher_id": "uuid",
+    "room": "text",
+    "per_week": "integer",
+    "position": "integer"
+   },
+   "notNull": [
+    "id",
+    "section_id",
+    "subject",
+    "room",
+    "per_week",
+    "position"
    ]
   },
   "tutor_calls": {
@@ -5603,6 +5661,19 @@
     "definer": true
    }
   ],
+  "my_timetable": [
+   {
+    "args": [
+     "p_child"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_tutor_calls": [
    {
     "args": [],
@@ -6626,6 +6697,23 @@
     "definer": true
    }
   ],
+  "save_school_day": [
+   {
+    "args": [
+     "p_school",
+     "p_days",
+     "p_periods"
+    ],
+    "types": [
+     "uuid",
+     "integer[]",
+     "jsonb"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "save_school_staff": [
    {
     "args": [
@@ -6643,6 +6731,36 @@
      "boolean"
     ],
     "required": 5,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "save_timetable": [
+   {
+    "args": [
+     "p_school",
+     "p_sections"
+    ],
+    "types": [
+     "uuid",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "save_timetable_needs": [
+   {
+    "args": [
+     "p_section",
+     "p_needs"
+    ],
+    "types": [
+     "uuid",
+     "jsonb"
+    ],
+    "required": 2,
     "returns": "void",
     "definer": true
    }
@@ -6748,6 +6866,19 @@
    }
   ],
   "school_stats": [
+   {
+    "args": [
+     "p_school"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "school_timetable": [
    {
     "args": [
      "p_school"

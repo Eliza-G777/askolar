@@ -212,8 +212,10 @@ STEM.pages.push({ name: 'dashboard', match: r => r === 'dashboard' ? {} : null, 
   async render(el, params) { const u = me(); el.classList.add('dash');
     if (u.role === 'pending' && u.via) { location.replace('#welcome'); return; }
     const live = () => STEM.classroom && STEM.classroom.strip(el);       // a class that is live now comes first
-    if (u.role === 'student') { await studentHome(el, u); return live(); }
-    if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); const ew = el.querySelector('.ewslot'); if (ew) STEM.loadScript('assets/js/space/early-warnings.js').then(() => STEM.earlyWarnings(ew)).catch(() => {}); await STEM.nextUpCard(el, u); return live(); }
+    // the lessons of today, under what comes next; a school without a timetable shows nothing
+    const lessons = () => { if (!STEM.state.mySchool || !STEM.schoolWeek) return; const box = document.createElement('div'), n = el.querySelector('section.nextup'), host = el.querySelector('.hmain') || el; box.className = 'ttslot'; if (n) n.after(box); else host.prepend(box); STEM.schoolWeek.today(box); };
+    if (u.role === 'student') { await studentHome(el, u); lessons(); return live(); }
+    if (u.role === 'teacher' || u.role === 'educator') { await teacherHome(el, u); const ew = el.querySelector('.ewslot'); if (ew) STEM.loadScript('assets/js/space/early-warnings.js').then(() => STEM.earlyWarnings(ew)).catch(() => {}); await STEM.nextUpCard(el, u); if (u.role === 'teacher') lessons(); return live(); }
     if (prev) await prev.render(el, params);
     await STEM.nextAction(el, u);
     homeShortcuts(el);

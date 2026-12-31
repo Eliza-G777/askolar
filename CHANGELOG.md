@@ -1,5 +1,15 @@
 # Changelog
 
+## The school's timetable (December 2026)
+
+- **Timetable** (`#my/school/timetable`): the school's admins set the days the school is open and the time of each lesson, then press a time of the week to put a lesson there, with its teacher and room. Two lessons of a section can change places.
+- **Fill the week** places the lessons by itself from a short list (subject, teacher, room, lessons a week), for one section or all of them. Lessons already placed stay unless the admin lets them move. What does not fit is listed, never forced.
+- No teacher, room or section is used twice at the same time. The database checks this, not only the page.
+- Teachers see their own week first and can open any section or teacher; students see the week of their section; a linked parent sees the week of the child. The home pages of students and teachers show the next three lessons and skip the school's holidays.
+- On a phone the week is shown one day at a time. Any week can be printed.
+- In the side menu of teachers, Timetable takes the place of Calendar, which is now under More.
+- Database: `20270210120000_supademy_school_timetable.sql` (only adds; needs `20270208120000`). Until it is run, the page says that the database needs an update and the home pages show nothing.
+
 ## Marks go up the school (December 2026)
 
 Needs migrations 20270208120000 and 20270209120000, in that order.

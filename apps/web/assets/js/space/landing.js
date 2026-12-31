@@ -101,7 +101,7 @@ page('academy', async (el, p) => {
     L.sec('What is inside', '', L.feats([['users', 'Classes', 'Announcements, classwork and a class leaderboard.'], ['book', 'Courses', 'Lessons, labs and assignments in order.'], ['edit', 'Exams', 'Timed, shuffled, marked at once, with question analysis.'],
       ['chart', 'Results', 'Each student’s progress, ready to export.'], ['award', 'Certificates', 'With a code anyone can check.'], ['bell', 'Notifications', 'Marked work and new class posts, as they happen.']])) +
     L.sec('Schools on Supademy', '', `<div class="pcards lschools">${ui.loading}</div>`) +
-    L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Weekly timetables', 'Parent–teacher messages', 'Each school at its own address'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
+    L.sec('Coming next', '', `<div class="roadmap">${['Notices to parents by Telegram or SMS', 'Parent–teacher messages', 'Each school at its own address'].map(x => `<span>${ico('clock')}${x}</span>`).join('')}</div>`) +
     L.cta(p, 'Bring your school to Supademy.') + L.others('academy');
   const box = el.querySelector('.lschools'), list = await safe(() => store().listSchools(), null);
   box.innerHTML = list && list.length ? list.map(schoolCard).join('') + `<a class="pcard more" href="#schools">${ico('arrow', 'picon')}<span class="pctext"><b>All schools</b><span>Search by name or town</span></span></a>` : '<p class="empty">No schools listed yet.</p>';

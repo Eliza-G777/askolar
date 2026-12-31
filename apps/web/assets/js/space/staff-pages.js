@@ -16,6 +16,11 @@ Object.entries(LATE).forEach(([app, keys]) => keys.split(' ').forEach(key => {
 const officeCode = async () => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/school-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/store-school-office.js'); await STEM.loadScript('assets/js/space/school-office.js'); };
 const reportCode = STEM.schoolReportCode = async () => { await Promise.all([officeCode(), STEM.loadScript('assets/js/space/school-admin.js')]); await STEM.loadScript('assets/js/space/school-reports.js'); };
 put('school', 'reports', async (el, u, rest) => { wait(el); await reportCode(); return SP['school/reports'](el, u, rest); });
+// the week of the school, and its lessons of today on the home pages
+const words = f => STEM.i18n.lang === 'en' ? Promise.resolve() : STEM.loadScript(f).catch(() => {});
+const weekCode = async () => { await words('assets/js/lang/timetable-words.js'); await STEM.loadScript('assets/js/space/timetable.js'); };
+put('school', 'timetable', async (el, u, rest) => { wait(el); await Promise.all([weekCode(), STEM.loadScript('assets/js/space/school-admin.js')]); return SP['school/timetable'](el, u, rest); });
+STEM.schoolWeek = { today: box => weekCode().then(() => STEM.lessonsToday(box)).catch(() => {}), child: (box, id) => weekCode().then(() => STEM.childWeek(box, id)).catch(() => {}) };   // a database without this part shows nothing
 ['staff', 'office', 'section'].forEach(key => put('school', key, async (el, u, rest) => { wait(el); await Promise.all([officeCode(), STEM.loadScript('assets/js/space/school-admin.js')]); return SP['school/' + key](el, u, rest); }));
 STEM.pages.push({ name: 'results', match: r => r === 'results' ? {} : null, async render(el) { wait(el); await officeCode(); STEM.resultsPage(el); } });
 STEM.pages.push({ name: 'admin', match: r => r === 'admin' ? {} : null, roles: ['teacher', 'admin'], async render(el) { if (!STEM.adminPage) { wait(el); await STEM.loadScript('assets/js/pages/admin.js'); } await STEM.adminPage(el); } });

@@ -139,6 +139,8 @@ const W = {
   'News from the school': ['ከትምህርት ቤቱ የመጡ ዜናዎች', 'Oduu mana barumsaa irraa'],
   'Staff and offices': ['ሠራተኞችና ኃላፊነቶች', 'Hojjettootaa fi itti gaafatamummaa'],
   'Whole school': ['መላው ትምህርት ቤት', 'Mana barumsaa guutuu'],
+  'Timetable': ['የጊዜ ሰሌዳ', 'Gabatee yeroo'],
+  'Lessons, teachers and rooms': ['ትምህርቶች፣ መምህራንና የመማሪያ ክፍሎች', 'Barnoota, barsiisotaa fi kutaalee'],
   'Marks and reports': ['ውጤትና ሪፖርቶች', 'Qabxii fi gabaasa'],
   'Hand in marks and check them': ['ውጤት ማስረከብና ማረጋገጥ', 'Qabxii galchuu fi mirkaneessuu'],
   'What teachers handed in': ['መምህራን ያስረከቡት', 'Kan barsiisonni galchan'],

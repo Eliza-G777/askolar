@@ -83,6 +83,7 @@ const NAV = STEM.NAV = {
   school: { app: 'school', head: ['Schools', 'A school’s own space on Supademy.'], signup: ['Bring your school', '#signup-school'], groups: [
     g('', [i('find', 'Find your school', 'pin', '#schools', EVERY, { pub: '#schools', line: 'Its website, notices and login', match: r => r === 'schools' || r.startsWith('s/') }), any('School login', 'key', '#login')]),
     g('My school', [i('overview', 'Portal', 'school', '#my/school', [...SCHOOL, 'student'], { line: 'Your school at a glance' }), i('calendar', 'Calendar', 'calendar', '#my/school/calendar', [...SCHOOL, 'student'], { line: 'Terms, exams and events' }),
+      i('timetable', 'Timetable', 'clock', '#my/school/timetable', [...SCHOOL, 'student'], { when: () => role() === 'student' || !isSA(), line: 'Lessons, teachers and rooms', match: r => r.startsWith('my/school/timetable/'), layout: 'wide' }), i('timetable', 'Timetable', 'clock', '#my/school/timetable', SCHOOL, { when: isSA, side: true, match: r => r.startsWith('my/school/timetable/'), layout: 'wide' }),
       i('notices', 'Notices', 'megaphone', '#my/school/notices', [...SCHOOL, 'student'], { line: 'News from the school' }),
       i('attendance', 'Attendance', 'check', '#my/academy/attendance', [...SCHOOL, 'student'], { when: () => !isSA(), line: 'Who was there' }), i('attendance', 'Attendance', 'check', '#my/academy/attendance', SCHOOL, { when: isSA, side: true }),
       i('reportcards', 'Report cards', 'award', '#my/academy/reportcards', STUDENT, { line: 'Printed marks, each term' }), i('reportcards', 'Report cards', 'award', '#my/school/reportcards', SCHOOL, { when: () => !isSA(), line: 'Printed marks, each term', layout: 'wide' }),
@@ -127,7 +128,7 @@ const MAIN = {
   academy: { student: ['overview', 'classes', 'courses', 'assignments', 'exams', 'grades', 'books'], staff: ['overview', 'classes', 'courses', 'marking', 'gradebook', 'exams', 'students'] },
   tutors: { student: ['overview', 'courses2', 'mine', 'places', 'payments'], parent: ['overview', 'courses2', 'mine', 'places', 'payments'], tutor: ['overview', 'requests', 'lectures', 'messages', 'courses', 'payments', 'profile'] },
   challenges: { student: ['competitions', 'entries', 'overview', 'team', 'leaderboards', 'achievements'], staff: ['competitions', 'overview', 'organize-new', 'organize', 'create', 'review'], other: ['competitions', 'entries', 'team', 'winners'] },
-  school: { student: ['overview', 'notices', 'calendar', 'attendance', 'reportcards'], staff: ['overview', 'reports', 'section', 'attendance', 'notices', 'calendar', 'reportcards'], lead: ['overview', 'office', 'reports', 'staff', 'people', 'sections', 'notices'] }
+  school: { student: ['overview', 'timetable', 'notices', 'calendar', 'attendance', 'reportcards'], staff: ['overview', 'reports', 'section', 'attendance', 'timetable', 'notices', 'reportcards'], lead: ['overview', 'office', 'reports', 'staff', 'people', 'sections', 'notices'] }
 };
 STEM.navMain = (app, r = role()) => { const m = MAIN[app]; if (!m) return null;
   return app === 'school' && isSA() && r !== 'student' ? m.lead : m[r] || (STAFF.includes(r) ? m.staff : r === 'pending' ? m.student : m.other) || null; };
