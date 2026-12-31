@@ -57,7 +57,7 @@ page('studio', async (el, p) => {
   el.querySelectorAll('[data-find]').forEach(b => b.onclick = () => { if (finder) finder.show(b.dataset.find); el.querySelector('#findlab').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
   const box = el.querySelector('.demo');
   const SLIDES = Object.fromEntries(DEMOS.map(([id], k) => { const p = document.querySelectorAll('.phsl')[[2, 0, 1][k]], svg = p && p.querySelector('svg'), t = q => E((n => n ? n.__en || n.nodeValue : '')(p && p.querySelector(q).firstChild));
-    return [id, { title: t('b'), line: t('small'), art: svg ? svg.outerHTML.replace(/phwave/g, 'lpwave').replace('slice', 'meet') : '<img src="assets/img/human-body.webp" alt="A human body in 3D with its organs" width="330" height="560">' }]; }));
+    return [id, { title: t('b'), line: t('small'), art: svg ? svg.outerHTML.replace(/phwave/g, 'lpwave') : '<img src="assets/img/body-iso.webp" alt="A human body in 3D with its organs" width="300" height="594">' }]; }));
   const show = async (id, still) => {
     el.querySelectorAll('.dtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
     // a picture of the lab: the 3D body itself, and the drawings from the phone on the home page. The body's own lab, with its 3D file, opens on its own page

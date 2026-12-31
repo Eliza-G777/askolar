@@ -1,5 +1,15 @@
 # Changelog
 
+## The body from a corner, and labs that fit the window (December 2026)
+
+No database change.
+
+- **The human body stands in an isometric view:** the whole body, seen from a corner above. The new **3D** button brings that view back; Front, Side and Behind are still there.
+- **Tap an organ and the camera flies to it** in one glide. **Look inside** goes on into it while the rest of the body fades, and each step to tissue, cell and molecule zooms through the ring. Devices without 3D get the same journey in the flat drawing, and people who ask for less motion get none of it.
+- **On a computer the whole picture of a lab fits in the window.** Titles and bars take less room, and the body's project bar stands under the lab.
+- **The labs on the home page are whole too:** the phone there no longer cuts the pendulum, the unit circle or the body at the edges, and the body stands in the same isometric view, there and on the Labs page.
+- **A lab opens at the top of the window** and stays there while the labs above it load.
+
 ## The logo in search results (December 2026)
 
 No database change.

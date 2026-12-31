@@ -118,7 +118,7 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
       .bodylab .solid{background:linear-gradient(light-dark(#eef3f8,#22304a),light-dark(#c6d2df,#0e1626))}.bodylab .fig>canvas:not(.solid){z-index:1}.bodylab .fig>canvas:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
       .bodylab .bview:not([hidden]){position:absolute;right:8px;top:52px;z-index:2;display:grid;gap:6px}.bodylab .bview button{font:inherit;font-size:12px;font-weight:600;line-height:1;padding:0;width:52px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;opacity:.9}.bodylab .bview button:hover{opacity:1}
       .bodylab .bcap{position:absolute;left:10px;top:10px;right:66px;z-index:2;margin:0;justify-self:start;padding:9px 13px;border-radius:10px;background:#14233a;color:#fff;font-size:15px;font-weight:600;line-height:1.35;width:fit-content}
-      .bodylab .bcard{display:none}
+      .bodylab .bcard{display:none}@media(max-width:980px){.bodylab .bview:not([hidden]){top:8px;gap:4px}}
       @media(max-width:980px){.bodylab .kfigwrap .fig.tall{min-height:max(440px,62vh)}.bodylab .bcard:not([hidden]){display:flex;position:absolute;left:8px;right:8px;bottom:8px;z-index:2;flex-flow:row nowrap;align-items:center;gap:10px;justify-content:space-between;padding:8px 8px 8px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);box-shadow:0 4px 16px rgba(10,20,40,.18)}.bodylab .bcard .btn{flex:none;width:auto;margin:0}.bodylab .acts{margin-block:10px 4px}}
       .bodylab .vitals:not([hidden]){display:grid;gap:8px;margin-block:4px}.bodylab .vgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
       .bodylab .vgrid button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;align-content:space-between;text-align:start;padding:10px 12px 6px;border:0;border-radius:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.bodylab .vgrid button:hover{background:var(--surface)}.bodylab .vgrid button:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
@@ -145,7 +145,7 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     let bpm = 72, br = 14, at = 0, sign = null, run = 0, settle = 0, held = 0, thin = 0, hp = 0, ap = 0, flow = 0, spark = 0, pulse = 0, breath = 0, meal = -1, ate = false;
     const v = { sys: 118, dia: 78, o2: 97.4, co2: 40, temp: 36.9, sugar: 90, urine: 1, muscle: 20 }, past = {}; signs(v, bpm, br, at, false, 0);
     const met = new Set(), fig = $('.fig', el), cv = $('canvas', fig), solid = document.createElement('canvas'); solid.className = 'solid'; solid.setAttribute('aria-hidden', 'true'); cv.after(solid); cv.tabIndex = 0;
-    fig.insertAdjacentHTML('beforeend', `<div class="bview" role="group" aria-label="Turn the body">${[['Front', 0], ['Side', 1.57], ['Behind', 3.14]].map(([n, a]) => `<button type="button" data-y="${a}">${n}</button>`).join('')}</div><p class="bcap" role="status" hidden></p><div class="bcard" hidden><b></b><button type="button" class="btn y sm"></button></div>`);
+    fig.insertAdjacentHTML('beforeend', `<div class="bview" role="group" aria-label="Turn the body">${[['3D', 'iso'], ['Front', 0], ['Side', 1.57], ['Behind', 3.14]].map(([n, a]) => `<button type="button" data-y="${a}">${n}</button>`).join('')}</div><p class="bcap" role="status" hidden></p><div class="bcard" hidden><b></b><button type="button" class="btn y sm"></button></div>`);
     const cap = $('.bcap', fig), card = $('.bcard', fig);
     const log = kit.logger(el, ['Organ', 'Level', 'Part', 'Job'], { name: 'dissection-notes' });
     $('.rec', el).onclick = () => { if (!organ) { STEM.ui.toast('Choose an organ first'); return; } const l = Math.max(0, level), L = ALL[organ].L[l]; log.add([ALL[organ].name, LEVELS[l], L[0], L[1].split('. ')[0]]); };
@@ -163,7 +163,7 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     // ---------- the controls ----------
     const LAY = ['skin', 'muscle', 'bone'], opened = { skin: 0, muscle: 0, bone: 0 }, top = () => LAY.find(k => layers[k]), free = () => !top() && LAY.every(k => opened[k] > .9);
     const floor = k => ORGANS[k] ? 4 : flat ? 0 : 1, small = matchMedia('(max-width:980px)'), tried = () => STEM.markTried('dissection-lab'), sound = n => { if (STEM.sound) STEM.sound.play(n); };
-    kit.views(el, ['Explore', 'Dissect'], i => { mode = i; $('.forx', el).hidden = !!i; $('.ford', el).hidden = !i; $('.vitals', el).hidden = !!i; $('.acts', el).style.display = i ? 'none' : ''; organ = sign = null; level = -1; meal = -1; turnTo = 0; show(); });
+    kit.views(el, ['Explore', 'Dissect'], i => { mode = i; $('.forx', el).hidden = !!i; $('.ford', el).hidden = !i; $('.vitals', el).hidden = !!i; $('.acts', el).style.display = i ? 'none' : ''; organ = sign = null; level = -1; meal = -1; pose(i ? 0 : ISO); show(); });
     el.querySelectorAll('.sys button').forEach(b => b.onclick = () => { const k = b.dataset.s; if (!k) systems.clear(); else systems.has(k) ? systems.delete(k) : systems.add(k); if (systems.size === SYS.length) systems.clear(); organ = sign = null; level = -1; meal = -1; tried(); show(); });
     ['bpm', 'br'].forEach(k => $('.' + k, el).oninput = e => { run = settle = 0; if (k === 'bpm') bpm = +e.target.value; else br = +e.target.value; tell(); tried(); });
     const tell = () => { $('.bpm', el).value = bpm; $('.br', el).value = br; $('.bpmv', el).textContent = Math.round(bpm) + ' beats/min'; $('.brv', el).textContent = Math.round(br) + ' breaths/min'; };
@@ -171,19 +171,20 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     el.querySelectorAll('.place button').forEach(b => b.onclick = () => { at = +b.dataset.p; el.querySelectorAll('.place button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); run = 0; settle = .01; thin = at ? 8 : 0; tried(); });
     el.querySelectorAll('.vgrid button').forEach(b => b.onclick = () => { sign = sign === b.dataset.m ? null : b.dataset.m; organ = null; level = -1; tried(); show(); });
     let place = ''; const home = () => { const at = el.closest('.staged') ? 'side' : small.matches ? 'under' : 'wide'; if (at === place || !el.isConnected) return; place = at; const V = $('.vitals', el), A = $('.acts', el), F = $('.forx', el);
-      if (at === 'under') $('.kfigwrap', el).append(A, V); else { F[at === 'side' ? 'prepend' : 'append'](A); $('.kmain', el).after(V); } }; home(); addEventListener('resize', home);   // theatre view: under its tabs, never over the picture
+      if (at === 'under') $('.kfigwrap', el).append(A, V); else { F[at === 'side' ? 'prepend' : 'append'](A); $('.kmain', el).after(V); }
+      const bar = $('.kproj', el); if (at === 'wide') V.after(bar); else $('.klab', el).before(bar); }; home(); addEventListener('resize', home);   // theatre view: under its tabs, never over the picture
     $('.eat', el).onclick = () => { meal = 0; organ = null; level = -1; tried(); show(); };
     const setLayers = () => el.querySelectorAll('.layers button').forEach(b => { b.classList.toggle('on', layers[b.dataset.l]); b.setAttribute('aria-pressed', layers[b.dataset.l]); });
     el.querySelectorAll('.layers button').forEach(b => b.onclick = () => { layers[b.dataset.l] = !layers[b.dataset.l]; cut = 0; auto = false; setLayers(); go(null, -1); });
     $('.peel', el).onclick = () => { if (organ) go(null, -1); if (top()) { auto = true; spent = false; turnTo = 0; } else STEM.ui.toast('All layers are open: tap an organ.'); tried(); };
     $('.reset', el).onclick = () => { layers = { skin: true, muscle: true, bone: true }; out.clear(); cut = 0; auto = false; turnTo = 0; setLayers(); go(null, -1); };
-    const go = (o, l) => { if (o) sign = null; organ = o; level = l; anim = 0; meal = -1; if (o) { met.add(o); if (l >= 0) (visited[o] = visited[o] || new Set()).add(l); } if (l === 0) turnTo = 0; show(); };
+    const go = (o, l) => { leave(o, l); if (o) sign = null; organ = o; level = l; anim = 0; meal = -1; if (o) { met.add(o); if (l >= 0) (visited[o] = visited[o] || new Set()).add(l); } if (l === 0) pose(0); else if (l < 0 && !mode) pose(ISO); show(); };
     const select = k => { if (k === organ && level < 0) k = null; if (k) { sound('tick'); sign = null; } organ = k; level = -1; meal = -1; if (k) met.add(k); tried(); show(); };
     const deeper = () => { if (!organ) { STEM.ui.toast(mode && top() ? 'Open the layers, then tap an organ' : 'Tap an organ'); return; } if (level + 1 < floor(organ)) go(organ, level + 1); };
     $('.in', el).onclick = $('button', card).onclick = deeper;
     $('.out', el).onclick = () => { if (level > 0) go(organ, level - 1); else if (level === 0) { const o = organ; go(null, -1); select(o); } else if (organ) select(null); };
     $('.notes', el).oninput = e => { if (organ) notes[organ] = e.target.value; };
-    fig.querySelectorAll('.bview button').forEach(b => b.onclick = () => { still(); turnTo = +b.dataset.y; tried(); });
+    fig.querySelectorAll('.bview button').forEach(b => b.onclick = () => { still(); pose(b.dataset.y === 'iso' ? ISO : +b.dataset.y); tried(); });
     const title = k => { const x = ALL[k][lang()] || ALL[k].am; return ALL[k].name + (x ? ' · ' + x : ''); };
     const lit = () => meal >= 0 ? ['food'] : sign ? SIGNS[sign][2] : systems.size ? [...systems] : null, parts = () => lit() ? SYS.filter(s => lit().includes(s[0])).flatMap(s => s[2]) : MAIN;
     function show() {
@@ -206,7 +207,7 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
       $('.bview', fig).hidden = level > 0 || flat;
       const say = mode && top() ? 'Drag the scalpel down' : flat ? 'Tap an organ' : 'Drag to turn, tap an organ', tip = $('.grabtip', fig); if (tip && say !== said) tip.textContent = said = say;
     }
-    let turnTo = null, cut = 0, auto = false, spent = false, lift = null; const out = new Set();
+    let turnTo = null, tiltTo = null, cut = 0, auto = false, spent = false, lift = null; const out = new Set();
     show();
 
     // ---------- the living body: heart, breath, blood, a meal ----------
@@ -242,9 +243,17 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     // ---------- the 3D body ----------
     let B = null, asked = false, rest = 0, sway = 0; const still = () => { cam.yaw += sway; sway = rest = 0; };
     const start = () => { asked = true; if (shown) { shown.free(); shown = null; } STEM.loadScript('assets/js/body3d.js').then(() => { if (!solid.isConnected) return; shown = B = STEM.body3d(solid); if (!B) { flat = true; show(); } }).catch(() => { flat = true; show(); }); };
-    const TAN = Math.tan(.25), cam = { yaw: -.5, pitch: .03, far: 240, x: 0, y: 6, z: 0 }, off = {}, rise = {}, LIFT = [...MAIN, 'spleen', 'pancreas']; LIFT.forEach(k => { off[k] = [0, 0, 0]; rise[k] = [0, 0, 0, 1]; });
+    const TAN = Math.tan(.25), ISO = [-.72, .5], cam = { yaw: ISO[0], pitch: ISO[1], far: 240, x: 0, y: 6, z: 0 }, off = {}, rise = {}, LIFT = [...MAIN, 'spleen', 'pancreas']; LIFT.forEach(k => { off[k] = [0, 0, 0]; rise[k] = [0, 0, 0, 1]; });
     const deep = () => ({ skin: 0, muscle: 1.2, bone: 2.6 })[top()] || 0, y0 = () => top() === 'bone' ? 17.4 : 20, y1 = () => top() === 'bone' ? .6 : -25.6, along = v => { const y = y0() + (y1() - y0()) * v; return B.at([0, y, B.front(y, deep())]); };
     const cutTo = v => { const L = top(); if (!L || spent) return; cut = Math.max(cut, clamp(v, 0, 1)); if (cut < .97) return; layers[L] = false; cut = 0; auto = false; spent = true; setLayers(); show(); tried(); sound('whoosh'); };
+    function pose(p) { [turnTo, tiltTo] = p === ISO ? ISO : [p, null]; }   // turn the body to an angle, or to the view from a corner above
+    // Going in and out: the last picture grows towards the point you go into (or shrinks away) while the next one appears
+    let cross = null, fly = { key: '', t: 1, from: null }, dove = false;
+    const shoot = (x, y, grow, len) => { const w = cv.clientWidth, h = cv.clientHeight; if (kit.calm || !w || !cv.width) return; const img = document.createElement('canvas'), g = img.getContext('2d'); img.width = cv.width; img.height = cv.height;
+      if (is3() && level <= 0) { if (!view) return; B.draw({ ...view, dt: 0 }); g.fillStyle = dark() ? '#18233a' : '#dbe4ed'; g.fillRect(0, 0, img.width, img.height); g.drawImage(solid, 0, 0, img.width, img.height); } else g.drawImage(cv, 0, 0); cross = { img, x: x ?? w / 2, y: y ?? h / 2, grow, len, t: 0 }; };
+    const leave = (o, l) => { if (!shown && !flat) return; if (l > 0 && l > level && ring) shoot(ring.x, ring.y, 3.4, .75); else if (l >= 0 && l < level) shoot(null, null, .3, .6); else if (level >= 0 && l < 0) shoot(null, null, level ? .3 : 1, level ? .6 : .4);
+      else if (l === 0 && level < 0 && flat && HOME2[o]) shoot(G.cx + HOME2[o][0] * G.S, G.oy + HOME2[o][1] * G.S, 3, .75); };
+    const ghost = (c, w, h, real) => { if (!cross) return; cross.t += Math.min(.3, pace || real) / cross.len; last = ''; if (cross.t >= 1) { cross = null; return; } const e = cross.t * cross.t * (3 - 2 * cross.t), k = 1 + (cross.grow - 1) * e; c.save(); c.globalAlpha = 1 - e; c.translate(cross.x, cross.y); c.scale(k, k); c.translate(-cross.x, -cross.y); c.drawImage(cross.img, 0, 0, w, h); c.restore(); };
     const is3 = () => B && !flat && !B.lost, scale = () => 2 * cam.far * TAN / Math.max(1, cv.clientHeight);
     let spin = null; const can = {
       knife: { down() { spent = false; auto = false; }, move(x, y) { if (!is3()) return cutTo(((y - G.oy) / G.S - F0()) / (F1() - F0())); let a = 0, b = 1; for (let i = 0; i < 13; i++) { const m = (a + b) / 2; along(m)[1] < y ? a = m : b = m; } cutTo(a); }, up() { spent = false; } },
@@ -270,7 +279,7 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     function tags(c, w, h, list) {
       const fs = w < 520 ? 12 : 13, high = fs + 9; c.font = `600 ${fs}px system-ui,sans-serif`; c.textBaseline = 'middle';
       list.forEach(q => { const s = sides[q.txt]; q.side = sides[q.txt] = q.x < w * (s > 0 ? .43 : s < 0 ? .57 : .52) ? -1 : 1; });
-      [-1, 1].forEach(side => { const own = list.filter(q => q.side === side).sort((a, b) => a.y - b.y); let y = side > 0 ? 206 : 58; own.forEach(q => { q.ty = Math.max(q.y, y); y = q.ty + high + 3; });
+      [-1, 1].forEach(side => { const own = list.filter(q => q.side === side).sort((a, b) => a.y - b.y); let y = side > 0 ? small.matches ? 214 : 258 : 58; own.forEach(q => { q.ty = Math.max(q.y, y); y = q.ty + high + 3; });
         let floor = h - (level < 0 && side < 0 ? 106 : 18); for (let i = own.length - 1; i >= 0; i--) { own[i].ty = Math.min(own[i].ty, floor); floor = own[i].ty - high - 3; }
         own.forEach(q => { const txt = w < 520 ? q.txt.split(':')[0] : q.txt, tw = c.measureText(txt).width + 14, x = side < 0 ? 8 : w - 8 - tw, e = side < 0 ? x + tw : x; c.strokeStyle = T.ink; c.globalAlpha = .55; c.lineWidth = 1.2; c.beginPath(); c.moveTo(e, q.ty); c.lineTo(q.x, q.y); c.stroke(); c.globalAlpha = 1; c.fillStyle = T.ink; c.beginPath(); c.arc(q.x, q.y, 2.6, 0, 7); c.fill();
           c.fillStyle = q.hot ? '#14233a' : T.bg; c.beginPath(); c.roundRect ? c.roundRect(x, q.ty - high / 2, tw, high, 6) : c.rect(x, q.ty - high / 2, tw, high); c.fill(); c.fillStyle = q.hot ? '#fff' : T.ink; c.textAlign = 'left'; c.fillText(txt, x + 7, q.ty + 1); }); });
@@ -282,10 +291,13 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     let view = null;
     function scene(c, w, h, real, dt) {
       const asp = w / h, close = level === 0, open = free(), sys = mode || close ? null : lit() || ['blood', 'air', 'food', 'nerve', 'water'], seat = (x, y, z, a, b) => [x, y, z, Math.max(a, b / asp) / TAN];
-      let aim = close ? seat(...B.HOME[organ], B.REACH[organ] * (asp < .8 ? 1.25 : 1.12), B.REACH[organ] * (asp < .8 ? 1 : 1.12)) : mode ? (top() ? seat(0, -2.5, 0, 28, 22) : seat(0, 8.5, 0, 43.5, 31)) : seat(0, 5, 0, 50, 33);
-      if (meal >= 0) { const f = B.FOOD[Math.min(400, Math.floor(meal * 400))]; aim = seat(0, clamp(f[1] * .8, -12, 26), 0, 26, 21); } else if (!mode && organ && !close && organ !== 'skin') { const q = B.HOME[organ]; aim = [q[0] * .6, aim[1] + (q[1] - aim[1]) * .72, 0, aim[3] * .62]; }
-      const k = kit.calm ? 1 : 1 - Math.exp(-real * 4.5); ['x', 'y', 'z', 'far'].forEach((n, i) => cam[n] += (aim[i] - cam[n]) * k);
-      if (turnTo != null) { let d = (turnTo - cam.yaw) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; cam.yaw += d * k; cam.pitch += ((close ? .12 : mode && open ? .1 : .03) - cam.pitch) * k; if (Math.abs(d) < .004) turnTo = null; }
+      let aim = close ? seat(...B.HOME[organ], B.REACH[organ] * 1.32, B.REACH[organ] * (asp < .8 ? 1 : 1.12)) : mode ? (top() ? seat(0, -2.5, 0, 28, 22) : seat(0, 8.5, 0, 43.5, 31)) : seat(0, 3.4, 0, 52, 36);
+      if (meal >= 0) { const f = B.FOOD[Math.min(400, Math.floor(meal * 400))]; aim = seat(0, clamp(f[1] * .8, -12, 26), 0, 26, 21); } else if (!mode && organ && !close && B.REACH[organ] < 20) { const q = B.HOME[organ], r = clamp(B.REACH[organ] * 1.75, 15, 30); aim = seat(q[0], q[1] - (small.matches ? r * .16 : 0), q[2], r, r * .9); }
+      // a new place to look at: the camera flies there in one glide, and the rest of the body stays until it has nearly arrived
+      const key = [close, organ, mode, meal >= 0, mode && !!top()].join(); if (key !== fly.key) fly = { key, t: fly.key && !kit.calm ? 0 : 1, from: { ...cam } }; fly.t = Math.min(1, fly.t + Math.min(.3, pace || real) / 1.25);
+      const diving = close && fly.t < .82; if (dove && !diving && close && view) shoot(null, null, 1, .4); dove = diving;
+      const k = kit.calm ? 1 : 1 - Math.exp(-real * 4.5); if (fly.t < 1) { const a = fly.from, e = fly.t * fly.t * (3 - 2 * fly.t), d = aim[3] - a.far; cam.far = a.far * (aim[3] / a.far) ** e; const u = Math.abs(d) > 4 ? (cam.far - a.far) / d : e; ['x', 'y', 'z'].forEach((n, i) => cam[n] = a[n] + (aim[i] - a[n]) * u); } else ['x', 'y', 'z', 'far'].forEach((n, i) => cam[n] += (aim[i] - cam[n]) * k);
+      if (turnTo != null) { let d = (turnTo - cam.yaw) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; cam.yaw += d * k; cam.pitch += ((close ? .12 : mode && open ? .1 : tiltTo ?? .03) - cam.pitch) * k; if (Math.abs(d) < .004) turnTo = null; }
       rest = spin || lift || turnTo != null || (mode && !close) || kit.calm ? 0 : rest + dt; sway = Math.sin(rest * .45) * .3 * Math.min(1, rest / 3);
       LAY.forEach(n => opened[n] = clamp(opened[n] + (layers[n] ? -1 : 1) * real * (kit.calm ? 9 : 1.5), 0, 1)); const ease = v => v * v * (3 - 2 * v);
       if (auto) { cutTo(cut + real * .8); spent = false; }
@@ -293,15 +305,16 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
       const away = {}; if (mode) LIFT.forEach(n => { const q = rise[n], a = off[n].map((v, i) => v + q[i] * q[3] * 12); if (a.some(v => v)) away[n] = a; });
       const name = lift && lift.far >= 6 ? lift.k : hand.held && LIFT.includes(hand.held) ? hand.held : hover || (level < 0 ? organ : null);
       if (B.ready < 1) { B.build(Math.max(7, real * 300)); solid.dataset.ready = Math.floor(B.ready * 100); }
-      view = { yaw: cam.yaw + sway, pitch: cam.pitch, far: cam.far, look: [cam.x, cam.y, cam.z], only: close ? organ : null, sys, open: mode ? { skin: ease(opened.skin), muscle: ease(opened.muscle), bone: ease(opened.bone) } : { skin: 0, muscle: 0, bone: 0 }, layer: mode ? top() : null, blade: cut, off: away, hot: close ? null : name || (sign && meal < 0 ? SIGNS[sign][3] : null), warm: mode ? 0 : clamp((v.temp - 37.2) / 1.3, 0, 1), lifted: lift && lift.far >= 6 ? lift.k : null, beat: pulse, air: breath, food: meal >= 0 ? B.FOOD[Math.min(400, Math.floor(meal * 400))] : null, flow, spark, dark: dark(), dt: pace };
+      view = { yaw: cam.yaw + sway, pitch: cam.pitch, far: cam.far, look: [cam.x, cam.y, cam.z], only: close && !diving ? organ : null, sys: diving && !mode ? ['blood', 'air', 'food', 'nerve', 'water'] : sys, open: mode ? { skin: ease(opened.skin), muscle: ease(opened.muscle), bone: ease(opened.bone) } : { skin: 0, muscle: 0, bone: 0 }, layer: mode ? top() : null, blade: cut, off: away, hot: close ? diving ? organ : null : name || (sign && meal < 0 ? SIGNS[sign][3] : null), warm: mode ? 0 : clamp((v.temp - 37.2) / 1.3, 0, 1), lifted: lift && lift.far >= 6 ? lift.k : null, beat: pulse, air: breath, food: meal >= 0 ? B.FOOD[Math.min(400, Math.floor(meal * 400))] : null, flow, spark, dark: dark(), dt: pace };
       const now = JSON.stringify([w, h, cut, anim, meal, B.ready, organ, level, mode, $('.labels', el).checked, T.ink, small.matches, { ...view, dt: 0 }]); if (now === last) return; last = now;
       B.draw(view); ring = null; c.clearRect(0, 0, w, h);
       if (B.ready < 1) { plate(c, w, h, `Preparing the body… ${solid.dataset.ready}%`, w / 2, B.has('head') ? h - 26 : h / 2); return; }
       const toward = B.axes[2], P = q => { const [x, y] = B.at(q); return { x, y }; };
       hand.off('knife');
+      if (diving) { ghost(c, w, h, real); return; }
       if (close) {
-        const M = MARKS[organ] || { parts: [] }, home = B.HOME[organ], seen = q => { const d = q.map((v, i) => v - home[i]), l = Math.hypot(...d) || 1; return (d[0] * toward[0] + d[1] * toward[1] + d[2] * toward[2]) / l > -.25; };
-        if (anim > .6) tags(c, w, h, M.parts.map(([q, txt, asIs]) => [!asIs && ORGANS[organ] && organ !== 'kidney' && organ !== 'intestine' ? B.on(organ, q) : q, txt]).filter(([q]) => seen(q)).map(([q, txt]) => ({ ...P(q), txt })));
+        ghost(c, w, h, real); const M = MARKS[organ] || { parts: [] }, home = B.HOME[organ], seen = q => { const d = q.map((v, i) => v - home[i]), l = Math.hypot(...d) || 1; return (d[0] * toward[0] + d[1] * toward[1] + d[2] * toward[2]) / l > -.25; };
+        if (anim > .6 && !cross) tags(c, w, h, M.parts.map(([q, txt, asIs]) => [!asIs && ORGANS[organ] && organ !== 'kidney' && organ !== 'intestine' ? B.on(organ, q) : q, txt]).filter(([q]) => seen(q)).map(([q, txt]) => ({ ...P(q), txt })));
         if (M.ring) { const q = organ === 'kidney' || organ === 'intestine' ? M.ring.slice(0, 3) : B.on(organ, M.ring.slice(0, 3)); if (seen(q)) glowRing(c, ...B.at(q), Math.max(15, M.ring[3] / scale())); }
         plate(c, w, h, nameOf(organ), 0, 22); return;
       }
@@ -329,7 +342,7 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     // ---------- the flat drawing, for a device that cannot draw in 3D: the same steps on a picture seen from the front
     const HOME2 = { brain: [0, 34], lungs: [0, 196], heart: [9, 214], liver: [-22, 287], stomach: [38, 300], intestine: [0, 342], kidney: [0, 322] }, BACK = ['kidney', 'lungs', 'heart', 'liver', 'stomach', 'intestine'], off2 = {}; KEYS.forEach(k => off2[k] = [0, 0]);
     const SPOT = { brain: [[0, 0, 26]], lungs: [[-54, 0, 38], [54, -8, 34]], heart: [[0, 4, 27]], liver: [[-28, -4, 36]], stomach: [[8, 0, 27]], intestine: [[-34, 8, 30], [34, 8, 30], [0, 12, 34]], kidney: [[-46, 0, 22], [46, 0, 22]] };
-    let G = { S: 1, cx: 0, oy: 0 }; const F0 = () => top() === 'bone' ? 126 : 112, F1 = () => top() === 'bone' ? 262 : 404;
+    let near = null, close2 = 0, G = { S: 1, cx: 0, oy: 0 }; const F0 = () => top() === 'bone' ? 126 : 112, F1 = () => top() === 'bone' ? 262 : 404;
     const inside = k => { const x = HOME2[k][0] + off2[k][0], y = HOME2[k][1] + off2[k][1]; return k === 'brain' ? Math.hypot(...off2[k]) < 34 : Math.abs(x) < 108 && y > 100 && y < 404; };
     KEYS.forEach(k => SPOT[k].forEach((_, i) => can[k + i] = {
       down(x, y) { lift = { k, x, y, from: [...off2[k]], far: 0 }; },
@@ -356,7 +369,8 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
     };
     const SKIN = [-17, 70, -17, 92, -30, 102, -62, 108, -104, 114, -140, 120, -146, 160, -150, 210, -128, 262, -122, 300, -120, 340, -134, 384, -130, 432, -60, 440, 60, 440, 130, 432, 134, 384, 120, 340, 122, 300, 128, 262, 150, 210, 146, 160, 140, 120, 104, 114, 62, 108, 30, 102, 17, 92, 17, 70], HALF = [0, 108, 56, 104, 98, 116, 104, 150, 110, 220, 88, 290, 98, 350, 99, 400, 50, 413, 0, 413];
     function flatBody(c, w, h, dt) {
-      const S = Math.min(w / 340, h / 446), cx = w / 2, oy = (h - 446 * S) / 2 + 3 * S, X = x => cx + x * S, Y = y => oy + y * S, L = mode ? top() : null, loosen = mode && free(), seen1 = k => mode || !lit() || parts().includes(k); G = { S, cx, oy };
+      const S0 = Math.min(w / 340, h / 462), want = !mode && meal < 0 && ORGANS[organ] ? organ : null; if (want) near = want; close2 = kit.calm ? +!!want : clamp(close2 + (want ? 1 : -1) * dt / .9, 0, 1);
+      const z = close2 * close2 * (3 - 2 * close2), S = S0 * (1 + 1.15 * z), [nx, ny] = near ? HOME2[near] : [0, 0], y00 = (h - 446 * S0) / 2 + 3 * S0, cx = w / 2 + nx * S0 * (1 - z) - nx * S, oy = (y00 + ny * S0) * (1 - z) + h * .45 * z - ny * S, X = x => cx + x * S, Y = y => oy + y * S, L = mode ? top() : null, loosen = mode && free(), seen1 = k => mode || !lit() || parts().includes(k); G = { S, cx, oy };
       if (auto) { cutTo(cut + dt * 1.3); spent = false; }
       LAY.forEach(k => opened[k] = clamp(opened[k] + (mode && layers[k] ? -1 : 1) * dt * (kit.calm ? 9 : 1.7), 0, 1)); KEYS.forEach(k => { if (!mode || !(lift && lift.k === k) && !out.has(k)) off2[k] = off2[k].map(v => Math.abs(v) < .3 ? 0 : v * Math.max(0, 1 - dt * 9)); });
       // the skin of the whole body, then the space inside it
@@ -561,9 +575,9 @@ SIMS.push({ id: 'dissection-lab', subject: 'biology', position: 0, title: 'The h
       if (level === 0 && !solid3 && flat && !ORGANS[organ]) { level = -1; show(); return; }
       solid.style.visibility = solid3 && !picture ? '' : 'hidden'; if (picture || !solid3) [...LIFT, 'knife'].forEach(k => hand.off(k)); if (picture || solid3) KEYS.forEach(k => SPOT[k].forEach((_, i) => hand.off(k + i)));
       if (!solid3 && !flat) { c.clearRect(0, 0, w, h); plate(c, w, h, 'Preparing the body…', w / 2, h / 2); return; }
-      if (solid3 && !picture) { scene(c, w, h, real, dt); hand.draw(c); return; }
+      if (cross) last = ''; if (solid3 && !picture) { scene(c, w, h, real, dt); if (level < 0) ghost(c, w, h, real); hand.draw(c); return; }
       c.fillStyle = T.card; c.fillRect(0, 0, w, h); c.save(); if (picture && anim < 1) { const k = .6 + .4 * anim; c.globalAlpha = anim; c.translate(w / 2, h / 2); c.scale(k, k); c.translate(-w / 2, -h / 2); }
-      ring = null; if (picture) zoomed(c, w, h); else flatBody(c, w, h, real); c.restore(); hand.draw(c);
+      ring = null; if (picture) zoomed(c, w, h); else flatBody(c, w, h, real); c.restore(); ghost(c, w, h, real); hand.draw(c);
     } };
   } });
 })();

@@ -289,7 +289,10 @@ STEM.pages.push({
     };
     if (!target) near();
     if (target) requestAnimationFrame(() => { const t = el.querySelector('#' + CSS.escape(target)); if (!t) return near(); const g = t.closest('.branchgroup'); if (g && g.hidden) { const b = el.querySelector('.branchbar button[data-b="*"]'); if (b) b.click(); }
-      if (!alone) t.scrollIntoView({ block: 'start' });
+      if (!alone) {   // the labs above it are still finding their size: the lab asked for stays at the top until the person does something
+        const hold = () => { if (t.isConnected && !t.classList.contains('staged')) t.scrollIntoView({ block: 'start' }); }, ro = 'ResizeObserver' in window ? new ResizeObserver(hold) : null, own = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+        const stop = () => { if (ro) ro.disconnect(); own.forEach(e => removeEventListener(e, stop, true)); }; hold(); if (ro) ro.observe(el); own.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); setTimeout(stop, 6000);
+      }
       near(); });
   }
 });

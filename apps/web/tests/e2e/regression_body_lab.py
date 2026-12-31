@@ -82,6 +82,15 @@ async def main():
         await pg.evaluate("STEM.i18n.set('am')")
         await pg.click(L + '.kviews [data-v="0"]')
         check(await soon(pg, "() => /የደም ግፊት/.test(document.querySelector('#dissection-lab .vitals').innerText)"), 'the vital signs are in Amharic')
+        await pg.context.close()
+
+        # ---------- on a laptop: the whole picture is in the window, and a lab in the middle of the list opens at the top ----------
+        pg = await new(br, 1366, 700)
+        await start(pg); await pg.wait_for_timeout(1600)
+        r = await pg.evaluate("() => { const f = document.querySelector('#dissection-lab .kfigwrap .fig').getBoundingClientRect(); return [Math.round(f.top), Math.round(f.bottom), innerHeight]; }")
+        check(r[0] > 60 and r[1] <= r[2] and r[1] - r[0] >= 320, f'the whole body fits in a laptop window {r}')
+        await pg.goto(B + '#home'); await pg.goto(B + '#optics-bench'); await soon(pg, "() => !!document.querySelector('#optics-bench canvas')", secs=40); await pg.wait_for_timeout(2500)
+        top = await pg.evaluate("() => Math.round(document.getElementById('optics-bench').getBoundingClientRect().top)"); check(60 <= top <= 110, f'a lab in the middle of the page opens at the top ({top} px)')
         await br.close()
 
         # ---------- the 3D body (software drawing, so at a third of the size) ----------
@@ -94,6 +103,11 @@ async def main():
             check(await pg.locator(L + '.bview').first.is_visible(), 'the 3D body can be turned: Front, Side and Behind')
             seen = await pg.evaluate("() => { const c = [...document.querySelectorAll('#dissection-lab canvas')].find(c => c.__snap).__snap(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let red = 0; for (let i = 0; i < d.length; i += 40) if (d[i] > 110 && d[i] > d[i + 1] * 1.6 && d[i] > d[i + 2] * 1.6) red++; return red }")
             check(seen > 50, f'and its organs are drawn ({seen} red points)')
+            RED = "() => { const c = [...document.querySelectorAll('#dissection-lab canvas')].find(c => c.__snap).__snap(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let red = 0; for (let i = 0; i < d.length; i += 40) if (d[i] > 110 && d[i] > d[i + 1] * 1.6 && d[i] > d[i + 2] * 1.6) red++; return red; }"
+            check((await pg.locator(L + '.bview button').first.inner_text()) == '3D', 'the first view is from a corner above, and a button brings it back')
+            await pg.evaluate("document.querySelector('#dissection-lab .orgs [data-o=heart]').click()")
+            check(await soon(pg, "was => (" + RED + ")() > was * 1.5", seen, 40), 'tapping the heart flies in to it')
+            await pg.evaluate("document.querySelector('#dissection-lab .in').click()"); check(await soon(pg, "() => /Heart/.test(document.querySelector('#dissection-lab .zoomtrail').innerText)"), 'and Look inside goes on into it')
         await br.close()
         check(not errs, 'no page errors: ' + '; '.join(errs[:3]))
     print(f'{len(fails)} problem(s)')

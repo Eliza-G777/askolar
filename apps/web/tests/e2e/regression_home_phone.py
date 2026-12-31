@@ -33,6 +33,10 @@ async def main():
             check(seen == FILM + FILM[:1], f'at {w} px the phone shows three labs, Learn and Tutors in turn with their headlines, and starts again {seen}')
             fits = await pg.evaluate("[...document.querySelectorAll('.phpage, .phhead, .phbody, .phrow span, .phlab, .phsub, .phsl')].every(e => e.scrollWidth <= e.clientWidth + 1)")
             check(fits and not errs, f'at {w} px nothing sticks out of the slides')
+            cut = await pg.evaluate("""() => [...document.querySelectorAll('.phsl')].filter(e => { const a = e.querySelector('svg, img'), r = a.getBoundingClientRect(), t = e.querySelector('p').getBoundingClientRect();
+              if (a.tagName === 'IMG') return getComputedStyle(a).objectFit !== 'contain' || r.bottom > t.top + 1;
+              return [...a.querySelectorAll('circle, path')].filter(x => !x.closest('clipPath') && !x.matches('.phrun')).some(x => { const q = x.getBoundingClientRect(); return q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1; }); }).map(e => e.getAttribute('href'))""")
+            check(not cut, f'at {w} px every lab drawing is whole, not cut at the edges {cut}')
             ids = await pg.evaluate("[...document.querySelectorAll('.phsl')].map(a => a.getAttribute('href').slice(1)).filter(id => STEM.state.labs.some(l => l.id === id))")
             check(len(ids) == 3, 'every slide opens a lab that is really there'); await c.close()
         c = await b.new_context(viewport={'width': 1280, 'height': 800}); pg = await c.new_page(); await local_only(pg, B)

@@ -39,6 +39,8 @@ const CSS_TEXT = `
 .sim:not(.staged) .simbody :is(.split>.panel,.klab .kpanel){padding:14px 16px}
 .sim>header>p{flex:1 0 100%;max-width:100%;box-sizing:border-box;padding-inline-end:max(0px,calc(100% - 78ch))}
 .simbody .checks label{display:flex!important;flex-direction:row;align-items:center;gap:8px}
+@media(min-width:981px){.sim:not(.staged) .kfigwrap .fig,.sim:not(.staged) .kfigwrap .fig.tall{height:clamp(330px,calc(100vh - var(--figtop,320px) - 12px),660px);min-height:0}}
+@media(min-width:981px) and (max-height:900px){.sim:not(.staged)>header{margin-bottom:8px}.sim:not(.staged)>header>p{padding-inline-end:0}.sim:not(.staged) .labbar{margin-bottom:8px}}
 .staged .labbar{display:contents}.staged .labmore{display:none}
 .labmore{display:flex;flex-wrap:wrap;gap:2px;margin-inline-start:auto}
 .labtools{display:flex;flex-wrap:wrap;gap:2px}
@@ -193,6 +195,9 @@ function attach(art, lab, api) {
   acts.append(...['.projBtn', '.focusBtn'].map(q => art.querySelector('header ' + q)).filter(Boolean)); row.append(tools, acts);
   const menu = STEM.kit && STEM.kit.openMenu && STEM.kit.openMenu(body);
   body.before(row, work); stage.append(body, pen); work.append(stage, coach); if (menu) menu();
+  // on a computer the whole picture fits in the window, under everything that stands above it
+  const fitStage = () => { if (!art.isConnected) { removeEventListener('resize', fitStage); return; } const f = body.querySelector('.kfigwrap .fig'); if (!f || art.classList.contains('staged')) return; const head = document.querySelector('header.top'); art.style.setProperty('--figtop', Math.round(f.getBoundingClientRect().top - art.getBoundingClientRect().top + (head ? head.offsetHeight : 64) + 22) + 'px'); };
+  addEventListener('resize', fitStage); [0, 250, 1200].forEach(ms => setTimeout(fitStage, ms));
   const uidTab = 'lc-' + lab.id;
 
   const drawTools = () => {
