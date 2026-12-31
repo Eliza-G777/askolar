@@ -30,19 +30,24 @@ def draw(kind):
 
 
 def search():
-    """The mark on white, for search results and browser tabs: Google asks for a square of 48 pixels or more and cuts it to a circle."""
+    """The mark on white. For browser tabs and search results: a circle with clear corners (Google asks for 48 pixels or more).
+    For the facts about Supademy that search engines read: a full square of 512."""
     web = ROOT / 'apps' / 'web'
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#fff"/>'
-           f'<g transform="translate(1.2 1.2) scale(.94)">{INNER.replace("#fff", COLOR).strip()}</g></svg>\n')
-    (web / 'assets/icons/favicon.svg').write_text(svg, encoding='utf-8', newline='\n')
+    mark = lambda k: f'<g transform="translate({20 - 20 * k:.2f} {20 - 20 * k:.2f}) scale({k})">{INNER.replace("#fff", COLOR).strip()}</g>'
+    svg = lambda back, k: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">{back}{mark(k)}</svg>\n'
+    tab, square = svg('<circle cx="20" cy="20" r="20" fill="#fff"/>', .96), svg('<rect width="40" height="40" fill="#fff"/>', .94)
+    (web / 'assets/icons/tab.svg').write_text(tab, encoding='utf-8', newline='\n')
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={'width': 1024, 'height': 1024})
-        pg.set_content('<style>*{margin:0}svg{display:block;width:1024px;height:1024px}</style>' + svg)
-        big = Image.open(io.BytesIO(pg.screenshot())).convert('RGB')
+        def draw(s):
+            pg.set_content('<style>*{margin:0}body{background:transparent}svg{display:block;width:1024px;height:1024px}</style>' + s)
+            return Image.open(io.BytesIO(pg.screenshot(omit_background=True))).convert('RGBA')
+        big, full = draw(tab), draw(square).convert('RGB')
         b.close()
-    for n in (96, 192, 512):
-        big.resize((n, n), Image.LANCZOS).save(web / f'assets/icons/search-{n}.png', optimize=True)
+    for n in (96, 192):
+        big.resize((n, n), Image.LANCZOS).save(web / f'assets/icons/tab-{n}.png', optimize=True)
+    full.resize((512, 512), Image.LANCZOS).save(web / 'assets/icons/search-512.png', optimize=True)
     big.resize((48, 48), Image.LANCZOS).save(web / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
 
 
@@ -82,7 +87,7 @@ def kind_of(f):
 def main():
     vectors()
     search()
-    files = [*(f for f in (ROOT / 'apps/web/assets/icons').glob('*.png') if not f.name.startswith('search-')), *(APP / 'web').rglob('*.png'), *(APP / 'ios/Runner/Assets.xcassets').rglob('*.png'), *RES.rglob('*.png'),
+    files = [*(f for f in (ROOT / 'apps/web/assets/icons').glob('*.png') if not f.name.startswith(('search-', 'tab-'))), *(APP / 'web').rglob('*.png'), *(APP / 'ios/Runner/Assets.xcassets').rglob('*.png'), *RES.rglob('*.png'),
              *(CAP / 'assets').glob('*.png'), *(CAP / 'android/app/src/main/res').rglob('*.png'), *(CAP / 'ios/App/App/Assets.xcassets').rglob('*.png')]
     with sync_playwright() as p:
         b = p.chromium.launch()

@@ -193,7 +193,7 @@ for (const f of readdirSync(join(WEB, 'assets', 'js'), { recursive: true }).map(
 
 // the offline helper: the built files are named by content, so the copy saved by name is kept for good
 // Not saved in advance: the large install icons (the phone fetches them when installing), the link-preview pictures, and the PDF engine (saved when a book is first opened).
-const NOT_SAVED = ['assets/icons/icon-512.png', 'assets/icons/search-', 'assets/icons/maskable-512.png', 'assets/share/', 'assets/vendor/'];
+const NOT_SAVED = ['assets/icons/icon-512.png', 'assets/icons/search-', 'assets/icons/tab-', 'assets/icons/maskable-512.png', 'assets/share/', 'assets/vendor/'];
 const walk = d => readdirSync(join(OUT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
 const files = ['/', '/index.html', '/manifest.webmanifest', '/404.html', ...['inter-latin.woff2', 'literata-latin.woff2'].filter(n => fonts.has(n)).map(n => '/' + fonts.get(n)),   // the two fonts every page uses
   ...['assets', 'b', 'content'].filter(d => existsSync(join(OUT, d))).flatMap(walk)
