@@ -13,8 +13,11 @@ const NAMED = f => f.startsWith('/b/');
 const saving = () => { const c = self.navigator && self.navigator.connection; return !!c && (!!c.saveData || /(^|-)2g$/.test(c.effectiveType || '')); };
 const LAB = f => f.startsWith('/assets/js/sims/') && !f.endsWith('/index.js');
 
+// Without these the site cannot start. If one cannot be saved (the internet stopped half way), this version is not installed: the one before it
+// stays, whole, and the browser tries again on a later visit. Anything else that is missing is saved when it is first used.
+const NEEDED = f => f === '/index.html' || (NAMED(f) && !/^\/b\/(lang-|demo)/.test(f));
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.filter(f => !(saving() && LAB(f))).map(f => c.add(new Request(f, { cache: NAMED(f) ? 'default' : 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.filter(f => !(saving() && LAB(f))).map(f => c.add(new Request(f, { cache: NAMED(f) ? 'default' : 'reload' })).catch(err => { if (NEEDED(f)) throw err; })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('brana-') && k !== CACHE && k !== CDN).map(k => caches.delete(k)))).then(() => self.clients.claim()));

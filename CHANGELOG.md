@@ -10,6 +10,8 @@
 
 **The list of schools** puts your own school first with its everyday links, then the other schools under their region, and the demo schools under a heading of their own. A long region shows eight schools and a button for the rest; a search looks through all of them. With schools in several countries, each region says which.
 
+**An update that stops half way** (the internet drops while a new version is being saved) no longer replaces the version that works: the old one stays until the new one is complete.
+
 **A student's school menu** is one short list again: "Find your school" is no longer in it, because the student already has one.
 
 ## The school's timetable (December 2026)

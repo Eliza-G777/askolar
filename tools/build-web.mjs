@@ -171,6 +171,10 @@ const HEAD = /<title>[^<]*<\/title>\r?\n<meta name="description" content="[^"]*"
 if (!HEAD.test(html)) fail('index.html no longer has its title and description next to each other');
 if (GOOGLE_CODE && !/^[\w-]{20,100}$/.test(GOOGLE_CODE)) fail('GOOGLE_CODE in netlify/lib/site.mjs is not a code from Search Console: paste only the part inside content="..."');
 html = fromTop(html).replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"').replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + (GOOGLE_CODE ? `${nl}<meta name="google-site-verification" content="${GOOGLE_CODE}">` : '') + nl + factsOf([]));
+// The offline helper of the versions before 2027 looks for "b/….js" to know that a new page needs files it has not saved, and then keeps its old
+// page until the new version is complete. The scripts are now written /b/…, so this line says it in the old way.
+html = html.replace('</body>', () => '<!-- "b/new.js" -->' + nl + '</body>');
+if (!/["']b\/[^"']+\.js/.test(html)) fail('index.html no longer tells the older offline helper that its files changed');
 put('index.html', html);
 // the same page for /app/… (netlify.toml): a person's own pages, which a search engine must not list or take for the home page
 put('app.html', html.replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, ''));
