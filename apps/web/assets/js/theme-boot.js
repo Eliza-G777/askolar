@@ -13,6 +13,7 @@
     var in_ = localStorage.getItem('dscDemoSession'), n = localStorage.getItem('dscLang');
     for (k in localStorage) if (/^sb-.+-auth-token$/.test(k)) in_ = 1;
     if (/^(#(home)?)?$/.test(location.hash) && /^\/(index\.html)?$/.test(location.pathname) && !in_ && (!n || n === 'en')) document.documentElement.setAttribute('data-early', 'home');
+    else if (document.documentElement.getAttribute('data-page') && !location.hash && !in_ && (!n || n === 'en')) document.documentElement.setAttribute('data-early', 'page');   // netlify/lib/shell.mjs
   } catch (e) {}
   document.documentElement.setAttribute('data-wait', '');   // until the first page is drawn, so the bottom bar does not jump up and down
 })();

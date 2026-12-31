@@ -1,10 +1,19 @@
 /* Starts the site: menus, router, home page, notices, forms and the animation loop. Loaded last. */
 // supademy.com/<school> is a school's address: show its site (#s/<school>)
-(() => { const m = /^\/([a-z0-9][a-z0-9-]{1,48}[a-z0-9])\/?$/.exec(location.pathname);
-  if (m && m[1] !== 'index' && m[1] !== 'app' && (!location.hash || location.hash === '#')) try { history.replaceState(null, '', '/#s/' + m[1]); } catch (e) {} })();
+(() => { const r = STEM.at.page || (location.hash && location.hash !== '#') ? '' : STEM.at.routeOf(location.pathname);
+  if (r) try { history.replaceState(null, '', '/#' + r); } catch (e) {} })();
 (async () => {
 const { $, readTheme } = STEM, ui = STEM.ui, { E } = ui;
-const homeTitle = document.title;   // the page's own title: what a search engine and a visitor on the home page read
+const ownTitle = document.title;   // the page's own title: what a search engine and a visitor who opened this address read
+// A public address arrives with its words in it. They stay until its page of the app is drawn; then the page carries on with what it does not say itself.
+const asSent = document.querySelector('#dyn > .pgwords'), sent = asSent ? asSent.dataset.words : '', rest = asSent && asSent.querySelector('.pgrest');
+if (sent === 'only') STEM.pages.push({ name: 'words', match: r => r === STEM.at.page ? {} : null, render(el) { el.append(asSent); } });
+else if (sent) rest.querySelectorAll('[data-first]').forEach(x => x.remove());
+const readOn = (el, r) => {
+  if (!rest || !sent || sent === 'only' || r !== STEM.at.page || STEM.state.user || STEM.i18n.lang !== 'en') return;
+  const lab = sent === 'lab' && el.querySelector('#' + CSS.escape(r)), box = document.createElement(lab ? 'details' : 'section'); box.className = lab ? 'pgmore' : 'pgmore band';
+  if (lab) { box.innerHTML = '<summary>About this lab: the idea, the steps and the answer</summary>'; box.append(rest); lab.after(box); } else { box.append(rest); el.append(box); }
+};
 STEM.configSource = await STEM.resolveConfig();
 // <school>.<your domain> is a school's address too (off until a domain is set)
 const siteSlug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
@@ -202,6 +211,7 @@ STEM.route = async (opts = {}) => {
   if (STEM.tutor) STEM.tutor.hideAll();
   if (!opts.keepModal) document.querySelectorAll('.modal').forEach(m => m.remove());
   STEM.at.tidy();
+  const early = document.documentElement.dataset.early === 'page';
   let r = decodeURIComponent((STEM.at.hash || '#home').slice(1)) || 'home';
   if (STEM.LAB_MOVED[r]) { r = STEM.LAB_MOVED[r]; history.replaceState(null, '', '#' + r); STEM.at.tidy(); }   // an old link to a lab that was merged into another
   const u = STEM.state.user;
@@ -225,7 +235,7 @@ STEM.route = async (opts = {}) => {
     let page = null, params = null;
     for (const p of STEM.pages) { params = p.match(r); if (params) { page = p; break; } }
     // opts.soft (live updates): draw the new copy out of sight next to the old one, then swap, so the page does not blink or jump
-    const old = opts.soft && page && dyn.firstElementChild && (!page.roles || (u && page.roles.includes(u.role))) ? dyn.firstElementChild : null;
+    const old = opts.soft && page && dyn.firstElementChild && (!page.roles || (u && page.roles.includes(u.role))) ? dyn.firstElementChild : early && page && sent !== 'only' ? asSent : null;
     const waited = dyn.querySelector('.pgload'), holder = document.createElement('div'); if (old) { holder.className = 'softnext'; dyn.appendChild(holder); } else dyn.replaceChildren(holder);
     if (!page) { const to = STEM.notFound.means(r); if (to) { location.replace('#' + to); return; } STEM.notFound.draw(holder, r); }
     else if (page.roles && !u && !STEM.authReady.done) { holder.innerHTML = ui.loading; await STEM.authReady; if (no === routeNo) return STEM.route(opts); return; }
@@ -253,12 +263,13 @@ STEM.route = async (opts = {}) => {
       clearTimeout(soon); signOff(); clearTimeout(slow); const sb = holder.querySelector('.slowbar'); if (sb) sb.remove();
       if (no !== routeNo) { if (old) holder.remove(); return; }
       if (old) { const y = window.scrollY; old.remove(); dyn.querySelectorAll('.pgload').forEach(x => x.remove()); holder.className = ''; window.scrollTo(0, y); }
+      readOn(holder, r);
       title = page.title ? page.title(params) : page.name === 'subject' ? params.s.name : (holder.querySelector('h2') || {}).textContent || '';
     }
   }
   ui.pageTitle($('#dyn'));
   if (STEM.shell) { try { STEM.shell.title(title); } catch (e) {} }
-  document.title = title ? title + ' · ' + STEM.CONFIG.clubName : r === 'home' && !STEM.state.user ? homeTitle : STEM.CONFIG.clubName;
+  document.title = !u && r === (STEM.at.page || 'home') ? ownTitle : title ? (STEM.SIMS.find(s => s.id === r) || { title }).title + ' · ' + STEM.CONFIG.clubName : STEM.CONFIG.clubName;
   if (STEM.renderTabbar) STEM.renderTabbar();
   if (STEM.markDrawer) STEM.markDrawer(); if (STEM.closeMenu) STEM.closeMenu();
   if (!opts.keepScroll) window.scrollTo(0, 0);
@@ -270,6 +281,12 @@ window.addEventListener('hashchange', () => STEM.route());
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey) return;
   const h = a.getAttribute('href'); if (h.length > 1 && h === (STEM.at.hash || '#home')) { e.preventDefault(); STEM.route(); }
+});
+// A real address (/labs/ohms-law/) that is a page of the app opens in place, without loading the site again.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="/"]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download')) return;
+  const to = a.getAttribute('href'), r = STEM.at.routeOf(to, true) || (a.dataset.r || ''); if (!r) return;
+  e.preventDefault(); if ('#' + r === STEM.at.hash) STEM.route(); else STEM.at.hash = r;
 });
 // Any unexpected error: tell the user and offer a way out instead of a frozen page.
 let lastErr = 0;

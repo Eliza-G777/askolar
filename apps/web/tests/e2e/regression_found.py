@@ -26,7 +26,7 @@ def built():
         check(icons[0] == '/favicon.ico' and (DIST / 'favicon.ico').is_file() and all((DIST / i.lstrip('/')).is_file() for i in icons) and sizes and all(w == h and w % 48 == 0 for w, h in sizes), f'{at} has an icon a search can show: {sizes}')
     logo = DIST / data['@graph'][0]['logo'].replace('https://supademy.com/', ''); check(logo.is_file(), 'the logo in the facts is there')
     robots = (DIST / 'robots.txt').read_text(encoding='utf-8')
-    check('Sitemap: https://supademy.com/sitemap.xml' in robots and 'Allow: /api/config' in robots and 'Disallow: /\n' not in robots, 'robots.txt lets the site be read and names the sitemap')
+    check('Sitemap: https://supademy.com/sitemap.xml\n' in robots and 'Sitemap: https://supademy.com/sitemap-live.xml\n' in robots and 'Allow: /api/config' in robots and 'Disallow: /\n' not in robots, 'robots.txt lets the site be read and names the sitemap')
     check(re.fullmatch(r'[0-9a-f]{32}\n', (DIST / 'indexnow.txt').read_text(encoding='utf-8')) is not None, 'indexnow.txt holds the key Bing reads back')
     urls = [x.text for x in ET.parse(DIST / 'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
     check(len(urls) == len(set(urls)) > 0 and all(u.startswith('https://supademy.com/') and '#' not in u and (DIST / u[21:].lstrip('/') / 'index.html').is_file() for u in urls), f'every address in the sitemap is a real page: {len(urls)}')
@@ -36,9 +36,10 @@ def built():
 def pages():
     """Every page with an address of its own: finished in the file, one of a kind, and linked to real places."""
     seen = {'title': {}, 'desc': {}, 'h1': {}}; bad = []; routes = set(); words = {}
-    files = [f for f in DIST.rglob('index.html') if f.parent != DIST]; root = 'https://supademy.com'
+    app = (DIST / 'app.html').read_text(encoding='utf-8'); files = [f for f in DIST.rglob('index.html') if f.parent != DIST]; root = 'https://supademy.com'
     for f in files:
-        at = '/' + f.parent.relative_to(DIST).as_posix() + '/'; t = f.read_text(encoding='utf-8'); head, body = t.split('</head>')
+        at = '/' + f.parent.relative_to(DIST).as_posix() + '/'; t = f.read_text(encoding='utf-8'); head, all_ = t.split('</head>')
+        body = all_.split('<div class="pgwords"')[1].split('</section>')[0]   # its own words, in the site's own page
         one = lambda pat, s: (re.findall(pat, s, re.S) or [''])
         title, desc, h1, canon = one(r'<title>(.*?)</title>', head), one(r'name="description" content="([^"]*)"', head), one(r'<h1[^>]*>(.*?)</h1>', body), one(r'rel="canonical" href="([^"]*)"', head)
         if len(title) != 1 or not 20 < len(html.unescape(title[0])) < 60: bad.append(at + ' title')
@@ -46,24 +47,27 @@ def pages():
         if len(h1) != 1: bad.append(f'{at} has {len(h1)} h1')
         if canon != [root + at]: bad.append(at + ' canonical')
         if len(re.findall(r'<h2', body)) < 1: bad.append(at + ' has no h2')
-        # its words need no script; one may bring back the app for someone who was using it at this address and reloads
-        if re.search(r'<script(?! type="application/ld\+json")(?!>try\{if\(history\.state&&history\.state\.app\)location\.replace\(\'/app/[a-z-]+\'\)\}catch\(e\)\{\}</script>)', t): bad.append(at + ' needs a script')
+        # it is the app's own page, and the home page's words wait where a search engine does not read them
+        if t.split('<body>')[1].split('<main>')[0] != app.split('<body>')[1].split('<main>')[0] or t.split('</main>')[1] != app.split('</main>')[1]: bad.append(at + ' is not the site itself')
+        shown = re.sub(r'<template>.*?</template>', '', all_, flags=re.S)
+        if '<template>' not in all_ or 'data-view="home"' in shown or len(re.findall('<h1', shown)) != 1: bad.append(at + ' says what the home page says')
+        if 'data-page="' not in t or 'data-page=""' in t or 'noindex' in head: bad.append(at + ' does not say which page it is')
         for k, v in (('title', title[0]), ('desc', desc[0]), ('h1', h1[0])):
             if v in seen[k]: bad.append(f'{at} has the {k} of {seen[k][v]}')
             seen[k][v] = at
-        main_ = re.sub(r'<[^>]+>', ' ', body.split('<main')[1].split('</main>')[0]); words[at] = len(main_.split())
+        main_ = re.sub(r'<[^>]+>', ' ', body); words[at] = len(main_.split())
         for src in re.findall(r'(?:src|srcset)="(/[^"]+)"', t):
             if not (DIST / src.lstrip('/')).is_file(): bad.append(f'{at} is missing {src}')
-        if re.search(r'<img(?![^>]*\balt=)', t): bad.append(at + ' has a picture without words')
+        if re.search(r'<img(?![^>]*\balt=)', body): bad.append(at + ' has a picture without words')
         for to in re.findall(r'href="([^"]+)"', body):
             if to.startswith('/app/'): routes.add(to[5:])
             elif not (DIST / to.lstrip('/') / 'index.html').is_file(): bad.append(f'{at} links to {to}')
         json.loads(one(r'ld\+json">(.*?)</script>', head)[0])
-    check(len(files) >= 49 and not bad, f'{len(files)} pages: one title, description, h1 and main address each, all different, no script, every link and picture there {bad[:6]}')
+    check(len(files) >= 49 and not bad, f'{len(files)} pages: one title, description, h1 and main address each, all different, each the site itself, every link and picture there {bad[:6]}')
     named = [at for at in words if '/books/ethiopia/' not in at and re.search('ethiop', ' '.join(re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>|<h1.*?</h1>|<footer.*?</footer>', (DIST / at.lstrip('/') / 'index.html').read_text(encoding='utf-8'), re.S)), re.I)]
     home = (DIST / 'index.html').read_text(encoding='utf-8'); home = ' '.join(re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>', home))
     check(not named and home and not re.search('ethiop|stem labs', home, re.I), f'no page is said to be for one country, except that country\'s own {named}')
-    thin = {k: v for k, v in words.items() if v < 180}; check(not thin, f'none is thin: the shortest has {min(words.values())} words {thin}')
+    thin = {k: v for k, v in words.items() if v < 140}; check(not thin, f'none is thin: the shortest has {min(words.values())} words {thin}')   # its own words only: the descriptions of other labs are not repeated
     urls = {x.text for x in ET.parse(DIST / 'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
     check(urls == {root + '/'} | {root + a for a in words}, 'the sitemap holds exactly these pages and the home page')
     front = (DIST / 'index.html').read_text(encoding='utf-8'); linked = set(re.findall(r'href="(/[a-z/-]+/)"', front))

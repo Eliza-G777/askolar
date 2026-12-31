@@ -15,7 +15,7 @@ class Site(http.server.SimpleHTTPRequestHandler):
     def send_head(self):
         at = self.path.split('?')[0]; f = DIST / at.lstrip('/')
         if at != '/' and not f.is_file() and not (f / 'index.html').is_file():
-            if at.startswith('/app/') or at == '/app': self.path = '/app.html'
+            if at.startswith(('/app/', '/compete/')) or at == '/app': self.path = '/app.html'
             elif re.fullmatch(r'/[a-z0-9][a-z0-9-]{1,48}[a-z0-9]', at): self.path = '/index.html'
             elif not at.startswith('/api/'): missing.append(at)
         return super().send_head()
@@ -50,9 +50,27 @@ async def main():
         await g.wait_for_selector('.view.on canvas')
         n = await g.evaluate('history.length'); await g.evaluate("STEM.at.hash = 'ohms-law'"); check(await g.evaluate('history.length') == n, 'opening the page you are on adds nothing to Back')
 
-        # a page a search engine lists is a finished page, and its button opens the app at the same address
-        c2, h = await visitor(); await h.goto(O + '/labs/ohms-law/'); check(await h.evaluate('!window.STEM') and await h.locator('h1').count() == 1, 'opened from a search, the lab has its own page to read')
-        await h.click('main a[href="/app/ohms-law"]'); await on(h, 'ohms-law', '/labs/ohms-law/', 'its button opens the lab'); await c2.close()
+        # a page a search engine lists is the site's own page: its words are there at once, the app takes over, and the title stays
+        c2, h = await visitor(); held = []; gate = asyncio.Event()
+        async def hold(r): held.append(r.request.url); await gate.wait(); await r.continue_()
+        await h.route(re.compile(r'/b/(?!boot)[^/]*\.js$'), hold); await h.goto(O + '/labs/ohms-law/', wait_until='commit'); await h.wait_for_selector('#dyn h1')
+        title = await h.title(); check(held and await h.locator('#dyn h1').inner_text() == 'Ohm’s law lab' and await h.locator('#dyn h2:has-text("What to do in the lab")').is_visible(), 'opened from a search, the words of the lab can be read before the scripts are here')
+        gate.set(); await on(h, 'ohms-law', '/labs/ohms-law/', 'then the lab itself opens in the same place'); await h.wait_for_selector('.view.on canvas')
+        check(await h.title() == title and await h.locator('.pgwords').count() == 0, f'the page keeps its own title: {title}')
+        more = h.locator('#ohms-law + details.pgmore'); check(await more.count() == 1 and 'Outside school' in await more.text_content(), 'and what the lab does not say itself is under it, folded away')
+        await h.evaluate("STEM.at.hash = 'home'"); await on(h, 'home', '/', 'the home page opens from there'); check(await h.locator('.view[data-view=home] h1').is_visible() and await h.title() == 'Supademy', 'whole, and under its own name')
+        await h.evaluate("STEM.at.hash = 'unit-circle'"); await on(h, 'unit-circle', '/labs/unit-circle/', 'another lab'); check('nit circle' in await h.title() and not await h.locator('.pgmore').count(), 'is named after itself, and does not carry the words of the first')
+        for path, page, says in [('/about/', 'about', 'Why it exists'), ('/labs/maths/', 'math', 'About these labs'), ('/parents/', 'parents', 'What you decide'), ('/how-it-works/', 'how-it-works', 'What is free'), ('/books/ethiopia/', 'books/ethiopia', 'Teacher guides')]:
+            await c2.close(); c2, h = await visitor()   # a first visit: later ones open from the saved copy, which starts faster and leaves the extra words out
+            await h.goto(O + path); await on(h, page, path, f'{path} opens as a page of the site'); await h.wait_for_selector(f'#dyn :text("{says}")', timeout=10000); check( await h.locator('#nav > a, #nav .navdd').count() > 3, f'with the site\'s menus and its own words ({says})')
+        await h.click('footer a[href="/labs/"]'); await on(h, 'labs', '/labs/', 'a link to a real address opens in place'); check(await h.evaluate("performance.getEntriesByType('navigation')[0].name") == O + '/books/ethiopia/', 'without loading the site again')
+        await h.goto(O + '/#schools'); await h.wait_for_selector('a.schcard'); check(all(re.fullmatch('/[a-z0-9-]+', x) for x in await h.eval_on_selector_all('a.schcard', 'xs => xs.map(x => x.getAttribute("href"))')), 'the list of schools links to their real addresses')
+        to = await h.locator('a.schcard').first.get_attribute('href'); await h.locator('a.schcard').first.click(); await on(h, 's' + to, to, 'and one opens in place')
+        cid = '123e4567-e89b-12d3-a456-426614174000'; await h.goto(O + '/compete/' + cid); await on(h, 'competition/' + cid, '/compete/' + cid, 'a competition has a real address too'); await c2.close()
+        c2, h = await visitor(); await h.goto(O + '/#login'); await h.fill('form.login [name=u]', 'demo.liya'); await h.fill('form.login [name=p]', 'demo1234'); await h.press('form.login [name=p]', 'Enter'); await on(h, 'dashboard', '/app/dashboard', 'somebody signed in')
+        await h.goto(O + '/about/'); await on(h, 'about', '/about/', 'opens the same page'); check(not await h.locator('.pgmore, .pgwords').count(), 'without the introduction for visitors'); await c2.close()
+        c2, h = await visitor(clean=False, user_agent='Mozilla/5.0 (Linux; Android 13; Pixel 6; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0 Mobile Safari/537.36')
+        await h.goto(O + '/tutors/'); await on(h, 'tutors', '/tutors/', 'a link opened inside Telegram or another app opens the right page'); await c2.close()
 
         # old links
         for old, page, at in [('/#tutors', 'tutors', '/tutors/'), ('/#competitions', 'competitions', '/compete/'), ('/#s/tana-demo', 's/tana-demo', '/tana-demo'), ('/tana-demo', 's/tana-demo', '/tana-demo'),

@@ -12,7 +12,8 @@ import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { BRAND, SITE, INDEXNOW, GOOGLE_CODE, PAGES } from '../netlify/lib/site.mjs';
-import { makePages, page } from '../apps/web/pages.mjs';
+import { makePages, WORDS_CSS } from '../apps/web/pages.mjs';
+import { NOINDEX, esc, factsOf, fill, tagsOf } from '../netlify/lib/shell.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'apps', 'web');
@@ -138,14 +139,13 @@ html = html.slice(0, body[0].index) + tags + html.slice(body.at(-1).index + body
 if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built');
 
 // ---------- What search engines and chat apps read (the words are in netlify/lib/site.mjs) ----------
-const attr = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // the pages with an address of their own: their words are in apps/web/pages.mjs, the labs' and the help and privacy pages' in the app's own files
 const piece = (file, from, to) => { const t = read(file), a = t.indexOf(from), b = t.indexOf(to, a); if (a < 0 || b < 0) fail(`${file} no longer holds ${from.trim()}`); return new Function('return ' + t.slice(a + from.length, b) + ']')(); };
 const data = { SIMS: [] };
 for (const f of ['assets/js/sims/index.js', 'assets/js/lab-lessons.js']) new Function('STEM', read(f))(data);
 let made;
 try {
-  made = makePages({ BRAND, SITE, PAGES, sims: data.SIMS, lessons: data.LESSONS, esc: attr, help: piece('assets/js/pages/help.js', 'const HELP = ', '\n];'), privacy: piece('assets/js/space/account-privacy.js', '\n  en: ', '\n  ],') });
+  made = makePages({ BRAND, SITE, PAGES, sims: data.SIMS, lessons: data.LESSONS, esc, help: piece('assets/js/pages/help.js', 'const HELP = ', '\n];'), privacy: piece('assets/js/space/account-privacy.js', '\n  en: ', '\n  ],') });
 } catch (e) { fail(e.message); }
 const ALL = [PAGES.find(p => p.path === '/'), ...made];
 for (const p of ALL) {
@@ -155,29 +155,27 @@ for (const p of ALL) {
   if (!existsSync(join(OUT, p.picture))) fail(`the share picture of ${p.path} is missing: ${p.picture}`);
 }
 for (const k of ['path', 'title', 'description']) if (new Set(ALL.map(p => p[k])).size !== ALL.length) fail(`two public pages have the same ${k}`);
-const tagsOf = p => {
-  const at = SITE + p.path, pic = `${SITE}/${p.picture}`;
-  return [`<title>${attr(p.title)}</title>`, `<meta name="description" content="${attr(p.description)}">`, `<link rel="canonical" href="${at}">`,
-    ...[['og:type', 'website'], ['og:site_name', BRAND], ['og:title', p.title], ['og:description', p.description], ['og:url', at], ['og:image', pic], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', p.pictureText]]
-      .map(([k, v]) => `<meta property="${k}" content="${attr(v)}">`),
-    ...[['twitter:card', 'summary_large_image'], ['twitter:title', p.title], ['twitter:description', p.description], ['twitter:image', pic]].map(([k, v]) => `<meta name="${k}" content="${attr(v)}">`)].join(nl);
-};
-// Only what is true of the site: no ratings, no street address, no school (EducationalOrganization is for a school or a college).
-const FACTS = [
-  { '@type': 'Organization', '@id': SITE + '/#organization', name: BRAND, url: SITE + '/', logo: SITE + '/assets/icons/search-512.png' },
-  { '@type': 'WebSite', '@id': SITE + '/#website', name: BRAND, url: SITE + '/', inLanguage: 'en', publisher: { '@id': SITE + '/#organization' } }];
-const factsOf = more => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [...FACTS, ...more] }).replace(/</g, '\\u003c')}</script>`;
 const HEAD = /<title>[^<]*<\/title>\r?\n<meta name="description" content="[^"]*">/;
 if (!HEAD.test(html)) fail('index.html no longer has its title and description next to each other');
 if (GOOGLE_CODE && !/^[\w-]{20,100}$/.test(GOOGLE_CODE)) fail('GOOGLE_CODE in netlify/lib/site.mjs is not a code from Search Console: paste only the part inside content="..."');
-html = fromTop(html).replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"').replace(HEAD, () => tagsOf(PAGES.find(p => p.path === '/')) + (GOOGLE_CODE ? `${nl}<meta name="google-site-verification" content="${GOOGLE_CODE}">` : '') + nl + factsOf([]));
+const HOME = tagsOf(PAGES.find(p => p.path === '/')) + (GOOGLE_CODE ? `\n<meta name="google-site-verification" content="${GOOGLE_CODE}">` : '') + '\n' + factsOf([]);
+html = fromTop(html).replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"').replace(HEAD, '<!--head--><!--/head-->');
+// The first script takes the / off a school's address. The site's own pages keep theirs.
+const SLASH = "if(/^\\/[^\\/]+\\/$/.test(location.pathname))"; if (!html.includes(SLASH)) fail('index.html no longer holds the first script');
+html = html.replace(SLASH, () => `if(/^\\/(?!(${PAGES.map(p => p.path.slice(1, -1)).filter(Boolean).join('|')})\\/)[^\\/]+\\/$/.test(location.pathname))`);
 // The offline helper of the versions before 2027 looks for "b/….js" to know that a new page needs files it has not saved, and then keeps its old
 // page until the new version is complete. The scripts are now written /b/…, so this line says it in the old way.
 html = html.replace('</body>', () => '<!-- "b/new.js" -->' + nl + '</body>');
 if (!/["']b\/[^"']+\.js/.test(html)) fail('index.html no longer tells the older offline helper that its files changed');
-put('index.html', html);
-// the same page for /app/… (netlify.toml): a person's own pages, which a search engine must not list or take for the home page
-put('app.html', html.replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, ''));
+put('index.html', html.replace('<!--head--><!--/head-->', () => HOME));
+// The same page for every other address (netlify/lib/shell.mjs fills it in). The home page and the two other pages written in index.html wait in a
+// <template>, so that a file about Ohm's law does not say everything the home page says; the script after it puts them back at once.
+// As it is, it answers /app/…: a person's own pages, which a search engine must not list or take for the home page.
+const FROM = '<section class="view" data-view="home">', TO = '<section class="view" id="dyn" data-view="dyn" aria-live="polite"></section>', at0 = html.indexOf(FROM), at1 = html.indexOf(TO), QUIET = '<noscript><style>.view[data-view=home]{display:block}</style></noscript>';
+if (at0 < 0 || at1 < at0 || !html.includes(QUIET) || !html.includes('<html lang="en"')) fail('index.html no longer holds the home page, #dyn or the <noscript> where the build looks for them');
+const app = (html.slice(0, at0) + '<template>' + html.slice(at0, at1) + '</template><script>(t=>t.replaceWith(t.content))(document.currentScript.previousElementSibling)</script>' + nl + TO.replace('></section>', '><!--words--></section>') + html.slice(at1 + TO.length))
+  .replace(QUIET, () => `<noscript><style>#dyn{display:block}</style></noscript><style>${WORDS_CSS}</style>`).replace('<html lang="en"', '<html lang="en" data-page=""');
+put('app.html', app.replace('<!--head--><!--/head-->', () => `<!--head--><title>${BRAND}</title>\n${NOINDEX}<!--/head-->`));
 mkdirSync(join(OUT, 'assets', 'img', 'labs'), { recursive: true });
 for (const s of data.SIMS) for (const look of ['light', 'dark']) {   // the lab running, taken for the phone app by tools/build_lab_pictures.py
   const from = join(ROOT, 'apps', 'mobile', 'assets', 'lab_pics', `${s.id}-${look}.webp`); if (!existsSync(from)) fail('no picture of the lab ' + s.id + ': python3 tools/build_lab_pictures.py ' + s.id);
@@ -188,17 +186,17 @@ const OWN = new Function('return ' + (read('assets/js/core.js').match(/const OWN
 for (const r in OWN) appAt[r] = `/${OWN[r]}/`;
 for (const s of data.SIMS) appAt[s.id] = `/labs/${s.id}/`;
 for (const r in appAt) if (!made.some(p => p.path === appAt[r] && p.route === r)) fail(`the app shows ${appAt[r]} for #${r}, which is not a published page of that route`);
-const MARK = (read('index.html').match(/id="logoMark"[^>]*><path d="([^"]+)"/) || fail('index.html no longer holds the mark (logoMark)'))[1];
-for (const p of made) put(p.path.slice(1) + 'index.html', page({ tags: tagsOf(p), facts: factsOf(p.data), body: rename(p.body), path: p.path, again: appAt[p.route] === p.path ? '/app/' + p.route : '', font: font('inter-latin.woff2'), head: font('bricolage-latin.woff2'), mark: MARK, BRAND, nl }));
+const APP = readFileSync(join(OUT, 'app.html'), 'utf8');
+for (const p of made) put(p.path.slice(1) + 'index.html', fill(APP, { ...p, body: rename(p.body) }));
 { // a link between these pages must lead to one of them, and a link into the app must name a page
   const real = new Set(ALL.map(p => p.path));
   for (const p of made) for (const [, to] of p.body.matchAll(/href="([^"]+)"/g)) if (!(to.startsWith('/app/') || real.has(to))) fail(`${p.path} links to ${to}, which is not a page`);
 }
 // /api/config stays open: without it the site a search engine draws would be the demo.
 // Nothing private is listed here. It would only point at it, and a page kept out by its own noindex must stay readable to be kept out.
-put('robots.txt', `User-agent: *\nAllow: /\nAllow: /api/config\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+put('robots.txt', `User-agent: *\nAllow: /\nAllow: /api/config\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-live.xml\n`);
 put('indexnow.txt', INDEXNOW + '\n');
-put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${ALL.map(p => `  <url><loc>${attr(SITE + p.path)}</loc></url>\n`).join('')}</urlset>\n`);
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${ALL.map(p => `  <url><loc>${esc(SITE + p.path)}</loc></url>\n`).join('')}</urlset>\n`);
 
 // Every script the site asks for by name must be in the built site: one left out of BY_NAME works from the source and is missing on the live site.
 for (const f of readdirSync(join(WEB, 'assets', 'js'), { recursive: true }).map(f => 'assets/js/' + String(f).split(sep).join('/')).filter(f => f.endsWith('.js')))

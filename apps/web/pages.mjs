@@ -1,9 +1,11 @@
-// The public pages that have an address of their own: supademy.com/labs/, /labs/ohms-law/, /tutors/ and the rest.
-// tools/build-web.mjs writes each one as a finished HTML file: all of its words are in the file, and it needs no script. (Its one
-// script is for a person who was using the app at this address and reloads: the app comes back instead of this page.)
+// The words of the public pages: supademy.com/labs/, /labs/ohms-law/, /tutors/ and the rest. Each address is the site's own page (the app);
+// tools/build-web.mjs puts these words into its file, where a search engine reads them and where a visitor on a slow connection reads them
+// until the app has drawn the page. What the app's page does not say itself is then added at its end (readOn in assets/js/app.js).
+// data-first: only for the file; the app's page shows the same thing better (a picture of the lab, the cards of all labs).
 // Their titles and descriptions are in netlify/lib/site.mjs (the hand-written pages) and in LABS below (one for each lab).
-// A lab's page is made from the lab's own lesson (assets/js/lab-lessons.js), so the two never say different things.
-// Nothing here may come from the database: these pages are for everybody and hold nobody's name.
+// A lab's words are made from the lab's own lesson (assets/js/lab-lessons.js), so the two never say different things.
+// Nothing here comes from the database. The pages of schools and competitions do: netlify/lib/live-pages.mjs.
+import { frame } from '../../netlify/lib/shell.mjs';
 
 // lab id: [title, without the site's name; description]
 export const LABS = {
@@ -60,7 +62,7 @@ export const SUBJECTS = {
       'Grades 9 and 10 can start with <a href="/labs/geometry-hands/">geometry by hand</a> or <a href="/labs/graph-transformer/">graph transformations</a>. Grades 11 and 12 have four calculus labs, from the slope of a curve to volumes of revolution.'] },
 };
 
-const steps = list => `<ol class="steps">${list.map(([b, t]) => `<li><b>${b}</b> ${t}</li>`).join('')}</ol>`;
+const steps = list => `<ol>${list.map(([b, t]) => `<li><b>${b}</b> ${t}</li>`).join('')}</ol>`;
 const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const facts = items => `<dl>${items.map(([b, t]) => `<dt>${b}</dt><dd>${t}</dd>`).join('')}</dl>`;
 
@@ -131,46 +133,25 @@ export const BODIES = {
     <h2>What we hold to</h2>${list(['Every lab is free for everyone.', 'A child is shown to others by first name and an initial.', 'We do not sell anybody’s information.'])}<p>Read <a href="/privacy/">the privacy page</a> or <a href="/how-it-works/">how it works</a>.</p>` },
 };
 
-const SHORT = [['/labs/', 'Labs'], ['/tutors/', 'Tutors'], ['/compete/', 'Compete'], ['/books/', 'Books'], ['/schools/', 'Schools'], ['/parents/', 'Parents']];
-const FOOT = [['/signup/', 'Sign up'], ...SHORT, ['/how-it-works/', 'How it works'], ['/about/', 'About'], ['/help/', 'Help'], ['/privacy/', 'Privacy']];
-
-// The look of the site itself (assets/css/askolar.css), in the little these pages need: they load no stylesheet of the app.
-// The banner's drawing is the pendulum of the Labs page, and the atom of the home page everywhere else.
-const SWING = c => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 260' fill='none' stroke='%23${c}' stroke-linecap='round'%3E%3Cpath stroke-width='7' d='M70 12h160M150 12l74 178'/%3E%3Cpath stroke-width='5' stroke-dasharray='1 15' d='M62 188q88 58 176 0'/%3E%3Cpath stroke-width='4' stroke-dasharray='12 14' d='M150 12L76 190'/%3E%3Ccircle cx='228' cy='202' r='25' fill='%23e5a62b' stroke='none'/%3E%3C/svg%3E")`;
-const ATOM = c => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 260' fill='none' stroke='%23${c}' stroke-width='3'%3E%3Cellipse cx='150' cy='130' rx='130' ry='46'/%3E%3Cellipse cx='150' cy='130' rx='130' ry='46' transform='rotate(60 150 130)'/%3E%3Cellipse cx='150' cy='130' rx='130' ry='46' transform='rotate(120 150 130)'/%3E%3Cg stroke='none'%3E%3Ccircle cx='150' cy='130' r='9' fill='%23${c}'/%3E%3Ccircle cx='215' cy='17' r='9' fill='%23e5a62b'/%3E%3Ccircle cx='20' cy='130' r='9' fill='%23e5a62b'/%3E%3C/g%3E%3C/svg%3E")`;
-const CSS = `:root{--bg:#f8f9fd;--card:#f2f4fc;--panel:#fff;--ink:#121a35;--dim:#535e78;--line:#dbe0ee;--link:#23379b;--go:#101a3a;--ongo:#fff;--mark:#101a3a;--sky:linear-gradient(110deg,#dfeefb,#eef4fd);--swing:${SWING('8ea3cf')};--atom:${ATOM('8ea3cf')};color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1024;--card:#141c38;--panel:#1d2544;--ink:#e8ecf7;--dim:#a3adc6;--line:#27325a;--link:#a3b5ff;--go:#a3b5ff;--ongo:#141c38;--mark:#e8ecf7;--sky:linear-gradient(110deg,#141d40,#0e1530);--swing:${SWING('5a6ba3')};--atom:${ATOM('5a6ba3')};color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-wrap:break-word}
-a{color:var(--link)}a:focus-visible{outline:3px solid #e5a62b;outline-offset:2px;border-radius:8px}img{max-width:100%;height:auto}
-.in{max-width:1200px;margin:0 auto;padding:0 max(20px,4vw)}h1,h2{font-family:Bricolage,Inter,sans-serif;font-weight:800;letter-spacing:-.018em;text-wrap:balance}
-.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}.bar .in{display:flex;align-items:center;gap:0 24px;min-height:64px}.bar a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-.home{color:var(--ink);font-weight:700;font-size:19px;letter-spacing:-.02em;gap:10px}.home svg{width:32px;height:32px;fill:var(--mark)}.bar nav{display:flex;gap:0 22px;margin:0 auto}.bar nav a{color:var(--dim);font-size:14.5px;font-weight:550;border-block:2px solid transparent}.bar nav a:hover{color:var(--ink)}.bar nav [aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:10px;background:var(--go);color:var(--ongo);font-weight:650;text-decoration:none}.go:hover{opacity:.9}.me{display:flex;gap:8px}.me .go{min-height:44px;padding:6px 14px;border-radius:8px;font-size:14.5px;white-space:nowrap}.me .in2{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-@media(max-width:900px){.bar .in{flex-wrap:wrap;padding-top:8px}.me{margin-left:auto}.bar nav{order:3;width:100%;margin:0;justify-content:space-between;gap:0 6px}}@media(max-width:400px){.bar nav a{font-size:13.5px}.home{font-size:17px;gap:7px}.me .go{padding:6px 11px}}
-.hero{background:var(--sky);border-bottom:1px solid var(--line);position:relative;overflow:hidden}.hero .in{position:relative;padding-top:clamp(18px,3vw,36px);padding-bottom:clamp(36px,5vw,68px)}.hero.plain::after{content:"";position:absolute;right:max(3vw,calc(50% - 560px));top:calc(50% - 130px);width:300px;height:260px;background:var(--atom) no-repeat;opacity:.5}.hero.swing::after{top:-14px;background-image:var(--swing);opacity:.45}.hero:not(:has(.crumb)) .in{padding-top:clamp(34px,5vw,64px)}@media(max-width:900px){.hero.plain::after{display:none}}
-.crumb{font-size:15px;color:var(--dim);margin:0 0 clamp(6px,2vw,22px)}.crumb a{display:inline-block;padding:10px 0;color:inherit}
-h1{font-size:clamp(34px,5.6vw,62px);line-height:1.06;margin:0 0 18px;max-width:17ch}h2{font-size:clamp(25px,3vw,32px);line-height:1.18;margin:52px 0 14px}h2 a{color:inherit;text-decoration-thickness:2px;text-underline-offset:5px}
-.lead{font-size:18px;line-height:1.55;margin:0 0 26px;max-width:54ch}.text{max-width:68ch}.text li{margin:8px 0}.small{font-size:15px;color:var(--dim);margin:12px 0 0}
-.top2{display:grid;gap:32px 56px;align-items:center}@media(min-width:820px){.top2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.shot{display:block;width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 50px -22px rgba(16,26,58,.4)}
-.rest{padding-bottom:72px}.steps{padding-left:1.4em}.steps li{padding-left:.3em}dl{margin:0}dt{font-weight:650;margin-top:16px}dd{margin:3px 0 0;color:var(--dim)}
-.ask{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px 14px;margin-top:44px}.ask h2{margin-top:0}.ask ul{padding-left:1.2em}
-.labs{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.labs li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding-bottom:20px}.labs li:hover{border-color:var(--link)}.labs img{display:block;width:100%;border-bottom:1px solid var(--line)}.labs a{color:var(--ink);font-weight:650;font-size:17px;text-decoration:none;display:block;padding:16px 20px 4px}.labs a::after{content:"";position:absolute;inset:0}.labs p{margin:0;padding:0 20px;font-size:15px;line-height:1.5;color:var(--dim)}
-footer{background:#0b1230;color:#c9d3e6;font-size:14.5px}footer .in{padding-top:30px;padding-bottom:36px}footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}footer a:hover{color:#fff;text-decoration:underline}footer p{margin:12px 0 0}
-@media(prefers-color-scheme:dark){footer{border-top:1px solid var(--line)}}`;
+// The look of the words, from the site's own colours (assets/css/askolar.css). In the page's head, so only these pages carry it.
+export const WORDS_CSS = `:root[data-early=page] #dyn{display:block}.pgwords h1{margin:0 0 10px;font-size:clamp(26px,3.4vw,38px);line-height:1.12;letter-spacing:-.018em;text-wrap:balance}
+.pgwords .subhead .wrap>p{max-width:62ch;margin:0 0 10px}.pgwords .subhead{--c:var(--ac)}.crumb{font-size:14.5px;margin:0 0 6px}.crumb a{display:inline-block;padding:10px 0}
+.pgrest>*{max-width:70ch}.pgrest h2{font-size:clamp(20px,2.2vw,25px);margin:34px 0 10px}.pgrest>h2:first-child,.pgrest>div>h2:first-child{margin-top:0}.pgrest li{margin:7px 0}.pgrest dt{font-weight:650;margin-top:14px}.pgrest dd{margin:3px 0 0;color:var(--mut)}
+.pgrest .wide{max-width:none}.pglabs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}.pgrest .pglabs li{margin:0;padding:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.pglabs img{display:block;width:100%;height:auto}.pglabs a{display:block;padding:14px 16px 4px;font-weight:650}.pglabs p{margin:0;padding:0 16px;font-size:15px;color:var(--mut)}
+.pgrest .shot{display:block;width:100%;max-width:560px;height:auto;border-radius:14px;border:1px solid var(--line)}
+section.pgmore{border-top:1px solid var(--line)}details.pgmore{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 20px;margin:0 0 26px}details.pgmore summary{cursor:pointer;font-weight:650;padding:15px 0}details.pgmore .pgrest{padding:0 0 18px;margin:0;max-width:none}`;
 
 /* Everything the build needs: given the labs, their lessons and the site's texts, the finished pages.
-   -> [{ path, route, title, description, picture, pictureText, body, data }] ; `page` wraps a body in the frame. */
+   -> [{ path, route, page, words, title, description, picture, pictureText, body, data }]: what netlify/lib/shell.mjs fills a page with. */
 export const makePages = ({ BRAND, SITE, PAGES, sims, lessons, help, privacy, esc }) => {
   const labs = sims.filter(s => LABS[s.id]).map(s => ({ ...s, path: `/labs/${s.id}/`, on: SUBJECTS[s.subject] }));
   const missing = sims.filter(s => !LABS[s.id]).map(s => s.id), extra = Object.keys(LABS).filter(id => !sims.some(s => s.id === id));
   if (missing.length || extra.length) throw new Error(`apps/web/pages.mjs, LABS: ${missing.length ? 'no words for ' + missing.join(', ') : ''} ${extra.length ? 'no such lab: ' + extra.join(', ') : ''}`);
-  const shot = (s, first) => `<picture><source srcset="/assets/img/labs/${s.id}-dark.webp" media="(prefers-color-scheme:dark)"><img${first ? ' class="shot" fetchpriority="high"' : ' loading="lazy"'} src="/assets/img/labs/${s.id}-light.webp" width="480" height="320" alt="${esc(s.title)}: the lab on screen"></picture>`;
-  const cards = (list, h = 'h3') => `<ul class="labs">${list.map(s => `<li>${shot(s)}<a href="${s.path}">${esc(s.title)}</a><p>${esc(s.blurb.split(/(?<=[.?!])\s/).slice(0, 2).join(' '))}</p></li>`).join('')}</ul>`;
+  const shot = (s, first) => `<picture><source srcset="/assets/img/labs/${s.id}-dark.webp" media="(prefers-color-scheme:dark)"><img${first ? ' class="shot"' : ''} loading="lazy" src="/assets/img/labs/${s.id}-light.webp" width="480" height="320" alt="${esc(s.title)}: the lab on screen"></picture>`;
+  const cards = (list, h = 'h3') => `<ul class="pglabs wide" data-first>${list.map(s => `<li>${shot(s)}<a href="${s.path}">${esc(s.title)}</a><p>${esc(s.blurb.split(/(?<=[.?!])\s/).slice(0, 2).join(' '))}</p></li>`).join('')}</ul>`;
   const crumbs = trail => ({ html: `<nav class="crumb" aria-label="Where you are">${trail.map(([p, n], i) => i < trail.length - 1 ? `<a href="${p}">${esc(n)}</a> / ` : `<span aria-current="page">${esc(n)}</span>`).join('')}</nav>`,
     data: { '@type': 'BreadcrumbList', itemListElement: trail.map(([p, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + p })) } });
-  const button = ([label, route], note = '') => `<a class="go" href="${route === 'home' ? '/' : '/app/' + route}">${esc(label)}</a>${note ? `<p class="small">${note}</p>` : ''}`;
-  const frame = (banner, rest, look = ' plain') => `<div class="hero${look}"><div class="in">${banner}</div></div>
-<div class="in rest">${rest}</div>`;
+  const button = ([label, route]) => `<p><a class="btn y" href="${route === 'home' ? '/' : '/app/' + route}">${esc(label)}</a></p>`;
   const out = [];
   const LABPIC = { picture: 'assets/share/studio.png', pictureText: `${BRAND} labs` };
 
@@ -179,70 +160,44 @@ export const makePages = ({ BRAND, SITE, PAGES, sims, lessons, help, privacy, es
     const l = lessons[s.id]; if (!l) throw new Error(`the lab ${s.id} has no lesson in assets/js/lab-lessons.js`);
     const [title, description] = LABS[s.id], c = crumbs([['/labs/', 'Labs'], [s.on.path, s.on.name], [s.path, s.title]]);
     const same = labs.filter(x => x.subject === s.subject), at = same.indexOf(s), next = [1, 2, 3].map(i => same[(at + i) % same.length]);
-    out.push({ path: s.path, route: s.id, title: `${title} · ${BRAND}`, description, ...LABPIC,
+    out.push({ path: s.path, route: s.id, page: s.id, words: 'lab', title: `${title} · ${BRAND}`, description, ...LABPIC,
       data: [c.data, { '@type': 'LearningResource', name: s.title, description, url: SITE + s.path, learningResourceType: 'Interactive simulation', educationalLevel: s.level, about: s.on.name, inLanguage: 'en', isAccessibleForFree: true, provider: { '@id': SITE + '/#organization' } }],
-      body: frame(`${c.html}<div class="top2"><div><h1>${esc(s.title)}</h1><p class="lead">${esc(s.blurb)}</p>${button(['Open the lab', s.id], `${esc(s.level)}. Free, and no account needed.`)}</div>${shot(s, true)}</div>`, `<div class="text"><section class="ask"><h2>Guess first</h2><p>${esc(l.q)}</p><ul>${l.a.map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>
-<h2>What to do in the lab</h2><ol class="steps">${l.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      body: frame(`${c.html}<h1>${esc(s.title)}</h1><p>${esc(s.blurb)}</p><p>${esc(s.level)}. Free, and no account needed.</p>`, `<div data-first>${shot(s, true)}</div>
+<h2>Guess first</h2><p>${esc(l.q)}</p><ul>${l.a.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+<h2>What to do in the lab</h2><ol>${l.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
 <h2>The answer, and why</h2><p><b>${esc(l.a[l.r])}.</b> ${esc(l.why)}</p>
-<h2>Explain it in your own words</h2><p>${esc(l.ask)}</p><h2>Outside school</h2><p>${esc(l.life)}</p></div>
-<h2>More ${esc(s.on.name.toLowerCase())} labs</h2>${cards(next)}<p><a href="${s.on.path}">All ${esc(s.on.name.toLowerCase())} labs</a></p>`, '') });
+<h2>Explain it in your own words</h2><p>${esc(l.ask)}</p><h2>Outside school</h2><p>${esc(l.life)}</p>
+<h2>More ${esc(s.on.name.toLowerCase())} labs</h2><ul>${next.map(x => `<li><a href="${x.path}">${esc(x.title)}</a></li>`).join('')}<li><a href="${s.on.path}">All ${esc(s.on.name.toLowerCase())} labs</a></li></ul>`) });
   }
 
   // ---- one for each subject ----
   for (const [id, x] of Object.entries(SUBJECTS)) {
     const own = labs.filter(s => s.subject === id), c = crumbs([['/labs/', 'Labs'], [x.path, x.name]]);
     if (!own.length) throw new Error('no labs for the subject ' + id);
-    out.push({ path: x.path, route: id, title: `${x.title} · ${BRAND}`, description: x.description, ...LABPIC, data: [c.data],
-      body: frame(`${c.html}<h1>${x.h1}</h1><p class="lead">${x.text[0]}</p>${button([`Open the ${x.name.toLowerCase()} labs`, id], 'Free, and no account needed.')}`,
-        `<h2>The ${own.length} ${x.name.toLowerCase()} labs</h2>${cards(own)}<div class="text"><h2>About these labs</h2>${x.text.slice(1).map(t => `<p>${t}</p>`).join('')}</div>`, ' plain swing') });
+    out.push({ path: x.path, route: id, page: id, words: 'end', title: `${x.title} · ${BRAND}`, description: x.description, ...LABPIC, data: [c.data],
+      body: frame(`${c.html}<h1>${x.h1}</h1><p>${x.text[0]}</p>`,
+        `<div class="wide" data-first><h2>The ${own.length} ${x.name.toLowerCase()} labs</h2>${cards(own)}</div><h2>About these labs</h2>${x.text.slice(1).map(t => `<p>${t}</p>`).join('')}`) });
   }
 
   // ---- one for each country ----
   for (const x of COUNTRIES) {
     const c = crumbs([['/books/', 'Books'], [x.path, x.name]]);
-    out.push({ path: x.path, route: x.route, title: `${x.title} · ${BRAND}`, description: x.description, picture: 'assets/share/home.png', pictureText: `${BRAND}: books for ${x.name}`, data: [c.data],
-      body: frame(`${c.html}<h1>${x.h1}</h1><p class="lead">${x.lead}</p>${button(['Open the book list', x.route])}`, `<div class="text">${x.html()}</div>`) });
+    out.push({ path: x.path, route: 'home', page: x.path.slice(1, -1), words: 'only', title: `${x.title} · ${BRAND}`, description: x.description, picture: 'assets/share/home.png', pictureText: `${BRAND}: books for ${x.name}`, data: [c.data],
+      body: frame(`${c.html}<h1>${x.h1}</h1><p>${x.lead}</p>${button(['Open the book list', x.route])}`, x.html()) });
   }
 
   // ---- the hand-written ones ----
   for (const p of PAGES.filter(p => p.path !== '/')) {
     let b = BODIES[p.path];
-    if (p.path === '/labs/') b = { h1: 'Free virtual labs for science and maths', lead: `${labs.length} experiments in physics, chemistry, biology and maths for secondary school, running in your browser. Change something, take readings, and find out why.`, open: ['Open the labs', 'labs'],
+    if (p.path === '/labs/') b = { h1: 'Free virtual labs for science and maths', lead: `${labs.length} experiments in physics, chemistry, biology and maths for secondary school, running in your browser. Change something, take readings, and find out why.`, 
       html: `<h2>How a lab works</h2><p>Each lab begins with a question to guess. Then you run the experiment, write down what you measured and compare it with your guess. The explanation comes last, when it means something. You can repeat a lab as often as you like, and nothing breaks.</p><h2>What you need</h2><p>A phone or a computer with a browser. No account and no payment. If you install Supademy, the labs you have opened also work without internet.</p>`,
-      after: Object.entries(SUBJECTS).map(([id, x]) => `<h2><a href="${x.path}">${x.name}</a></h2>${cards(labs.filter(s => s.subject === id))}`).join('') };
-    if (p.path === '/help/') b = { h1: 'Help', lead: 'Answers to the questions people ask most.', open: ['Search the answers', 'help'], html: help.map(([g, qs]) => `<h2>${esc(g)}</h2>${facts(qs.map(([q, a]) => [esc(q), esc(a)]))}`).join('') };
-    if (p.path === '/privacy/') b = { h1: 'Privacy', lead: 'What Supademy keeps about you, who can see it, and what you can change.', open: ['Read it in your language', 'privacy'], html: privacy.map(([h, xs]) => `<h2>${esc(h)}</h2>${list(xs.map(esc))}`).join('') };
+      after: Object.entries(SUBJECTS).map(([id, x]) => `<h2><a href="${x.path}">${x.name}</a></h2><p>${labs.filter(s => s.subject === id).length} labs. ${x.description.split('. ').pop()}</p>${cards(labs.filter(s => s.subject === id))}`).join('') };
+    if (p.path === '/help/') b = { h1: 'Help', lead: 'Answers to the questions people ask most.', html: help.map(([g, qs]) => `<h2>${esc(g)}</h2>${facts(qs.map(([q, a]) => [esc(q), esc(a)]))}`).join('') };
+    if (p.path === '/privacy/') b = { h1: 'Privacy', lead: 'What Supademy keeps about you, who can see it, and what you can change.', html: privacy.map(([h, xs]) => `<h2>${esc(h)}</h2>${list(xs.map(esc))}`).join('') };
     if (!b) throw new Error(`apps/web/pages.mjs has no text for ${p.path}`);
-    out.push({ ...p, data: [], body: frame(`<h1>${b.h1}</h1><p class="lead">${b.lead}</p>${button(b.open)}`, `<div class="text">${b.html}</div>${b.after || ''}`, p.path === '/labs/' ? ' plain swing' : ' plain') });
+    // the pages the app has none of are only these words; help, privacy and signing up are said in full by the app's own pages
+    const only = p.route === 'home', says = ['/help/', '/privacy/', '/signup/'].includes(p.path);
+    out.push({ ...p, page: only ? p.path.slice(1, -1) : p.route, words: only ? 'only' : says ? '' : 'end', data: [], body: frame(`<h1>${b.h1}</h1><p>${b.lead}</p>${only ? button(b.open) : ''}`, `${b.html}${b.after || ''}`) });
   }
   return out;
 };
-
-export const page = ({ tags, facts, body, path, again, font, head, mark, BRAND, nl }) => `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-${tags}
-${facts}
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/icons/tab-96.png" type="image/png" sizes="96x96">
-<link rel="icon" href="/assets/icons/tab-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="/assets/icons/tab.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-<link rel="preload" href="/${head}" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#f8f9fd" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#0b1024" media="(prefers-color-scheme:dark)">
-<style>@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/${font}) format('woff2')}@font-face{font-family:Bricolage;font-weight:800;font-display:swap;src:url(/${head}) format('woff2')}
-${CSS}</style>${again ? `
-<script>try{if(history.state&&history.state.app)location.replace('${again}')}catch(e){}</script>` : ''}
-</head>
-<body>
-<header class="bar"><div class="in"><a class="home" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${mark}"/></svg>${BRAND}</a><nav aria-label="Pages">${SHORT.map(([p, n]) => `<a href="${p}"${p === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="me"><a class="go in2" href="/app/login">Log in</a><a class="go" href="/signup/">Sign up</a></div></div></header>
-<main>
-${body}
-</main>
-<footer><div class="in"><nav aria-label="More pages">${FOOT.map(([p, n]) => `<a href="${p}">${n}</a>`).join('')}</nav><p>${BRAND}. One space, many ways to learn.</p></div></footer>
-</body>
-</html>
-`.replace(/\n/g, nl);

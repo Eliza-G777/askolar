@@ -35,7 +35,7 @@ STEM.schoolsList = async box => {
   const last = k => k === 'demo' ? 2 : k === 'Other places' ? 1 : 0, keys = [...groups.keys()].sort((a, b) => last(a) - last(b) || a.localeCompare(b));
   const text = new Map(list.map(s => [s, [s.name, s.name_am, s.city, s.region, s.country, s.tagline].join(' ').toLowerCase()]));
   const row = s => { const town = same(s.city, s.region) || s.is_demo ? [s.city, same(s.city, s.region) ? '' : s.region].filter(Boolean).join(', ') : s.city;
-    return `<a class="schcard" href="#s/${E(s.slug)}">${logo(s)}<span class="sdname"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am && !same(s.name_am, s.name) ? `<small lang="am">${E(s.name_am)}</small>` : ''}${s.tagline ? `<small>${E(s.tagline)}</small>` : ''}</span>
+    return `<a class="schcard" ${STEM.at.link('s/' + s.slug)}>${logo(s)}<span class="sdname"><b>${E(s.name)}</b>${STEM.demoTag(s)}${s.name_am && !same(s.name_am, s.name) ? `<small lang="am">${E(s.name_am)}</small>` : ''}${s.tagline ? `<small>${E(s.tagline)}</small>` : ''}</span>
       <span class="sdplace">${town ? ico('pin') + `<span>${E(town)}</span>` : ''}</span>${ico('chev', 'sdgo')}</a>`; };
   const links = !my || !u ? '' : [['#my/school/timetable', 'Timetable'], ['#my/school/notices', 'Notices'], ['#s/' + my.slug, 'School site']].map(([h, t]) => `<a href="${E(h)}">${t}</a>`).join('');
   box.innerHTML = `

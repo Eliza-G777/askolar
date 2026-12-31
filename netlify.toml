@@ -118,6 +118,12 @@
   to = "/app.html"
   status = 200
 
+# A competition's address: supademy.com/compete/<id> (edge-functions/competition.mjs puts its words in). The list, /compete/, is a file.
+[[redirects]]
+  from = "/compete/*"
+  to = "/app.html"
+  status = 200
+
 # A school's address: supademy.com/<school> opens the app, which shows that school's site (#s/<school>).
 # Not forced, so real files (sw.js, 404.html, ...) are still served. Keep this rule last.
 # Netlify ignores a trailing slash when it matches a rule. A rule "/:school/" -> "/:school" (301) therefore also matched

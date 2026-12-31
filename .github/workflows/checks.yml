@@ -82,7 +82,7 @@ jobs:
       - name: Preview cards for shared links
         run: node tests/tools/card_test.mjs
       - name: One-word addresses (schools open, made-up addresses answer 404)
-        run: node tests/tools/address_test.mjs
+        run: node tests/tools/address_test.mjs && node tests/tools/live_pages_test.mjs
       - name: What the website tells phones about the app (alert settings, link files)
         run: node tests/tools/phone_app_test.mjs
       - name: Push sender rules (which links travel, what each Firebase answer means)

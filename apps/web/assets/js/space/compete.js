@@ -16,7 +16,7 @@ const host = c => c.school_name ? `<a href="#s/${E(c.school_slug)}">${E(c.school
 const KIND = { quiz: ['Quiz', 'edit'], lab: ['Lab', 'flask'], project: ['Project', 'cube'] };
 const STATE = { joined: ['Joined', 'amber'], submitted: ['Handed in', 'green'], judged: ['Judged', 'green'] };
 
-const card = c => `<a class="kcard ${phase(c)}" href="#competition/${E(c.id)}" style="--cc:${hex(c.color)}">
+const card = c => `<a class="kcard ${phase(c)}" ${STEM.at.link('competition/' + c.id)} style="--cc:${hex(c.color)}">
   <span class="cctop"><span class="ccsub">${E(c.subject || 'Any subject')}</span><span class="cckind">${ico(KIND[c.kind][1])}${KIND[c.kind][0]}${c.team_max > 1 ? ' · Teams' : ''}</span></span>
   <b class="cctitle">${E(c.title)}</b><span class="ccsum">${E(c.summary || '')}</span>
   <span class="ccfoot"><span class="ccwhen">${ico('clock')}${E(when(c))}</span><span>${ico('users')}${c.entrants} joined</span>${c.mine ? D.chip(STATE[c.mine][0], STATE[c.mine][1]) : ''}${c.status === 'draft' ? D.chip('Draft', 'amber') : ''}</span></a>`;

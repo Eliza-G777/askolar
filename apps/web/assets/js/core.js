@@ -85,31 +85,43 @@ STEM.APP_LINK = /^#[A-Za-z0-9/_.-]{1,200}$/;
    Every #route still opens: it is a normal link, and tidy() then rewrites the address. Read and set the route with STEM.at.hash, never location.hash.
    Off (plain #route) on a test server, inside the phone apps and in a frame. tools/build-web.mjs checks OWN against the published pages. */
 STEM.at = (() => {
-  const OWN = { __proto__: null, labs: 'labs', signup: 'signup', tutors: 'tutors', competitions: 'compete', books: 'books', schools: 'schools', about: 'about', help: 'help', privacy: 'privacy' };
-  const SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, back = { __proto__: null };
+  const OWN = { __proto__: null, labs: 'labs', physics: 'labs/physics', chemistry: 'labs/chemistry', biology: 'labs/biology', math: 'labs/maths', signup: 'signup', tutors: 'tutors', competitions: 'compete', books: 'books', schools: 'schools', about: 'about', help: 'help', privacy: 'privacy' };
+  const SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/, COMP = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, back = { __proto__: null };
   for (const r in OWN) back[OWN[r]] = r;
+  const bare = p => p.replace(/^\/|\/$/g, '');
+  // a page with an address of its own says which page of the app it is (netlify/lib/shell.mjs)
+  const PAGE = document.documentElement.dataset.page || '', HERE = PAGE && location.pathname; if (PAGE) back[bare(HERE)] = PAGE;
   let on = false;
   try {
     const ua = navigator.userAgent, inApp = /; wv\)/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
     on = top === window && !window.Capacitor && !inApp && ((location.protocol === 'https:' && !location.port && location.hostname !== 'localhost') || localStorage.getItem('dscCleanLinks') === '1');
   } catch (e) {}
+  // the page an address of this site opens; sure: only one that is certainly the app's
+  const routeOf = (p, sure) => {
+    if (p.startsWith('/app/')) return p.slice(5).replace(/%23/g, '#').replace(/%3F/gi, '?');
+    const b = bare(p), m = /^(labs|compete)\/([a-z0-9-]+)$/.exec(b);
+    return back[b] || (m ? (m[1] === 'labs' ? m[2] : 'competition/' + m[2]) : !sure && SLUG.test(b) && b !== 'app' && b !== 'index' ? 's/' + b : '');
+  };
   const read = () => {
-    if (location.hash || !on) return location.hash;
-    const p = location.pathname, m = /^\/(labs\/)?([a-z0-9-]+)\/?$/.exec(p);
-    if (p.startsWith('/app/')) return p.length > 5 ? '#' + p.slice(5).replace(/%23/g, '#').replace(/%3F/gi, '?') : '';
-    return !m || m[2] === 'app' ? '' : '#' + (m[1] ? m[2] : back[m[2]] || 's/' + m[2]);
+    if (location.hash) return location.hash;
+    const r = on || location.pathname === HERE ? routeOf(location.pathname) : ''; return r && '#' + r;
   };
   const path = r => {
     if (!on) return '/#' + r;
     if (!r || r === 'home') return '/';
+    if (PAGE && r === PAGE) return HERE;
     if (OWN[r]) return `/${OWN[r]}/`;
     if (STEM.SIMS.some(s => s.id === r)) return `/labs/${r}/`;
+    if (r.startsWith('competition/') && COMP.test(r.slice(12))) return '/compete/' + r.slice(12);
     return r.startsWith('s/') && SLUG.test(r.slice(2)) ? r.slice(1) : '/app/' + r.replace(/#/g, '%23').replace(/\?/g, '%3F');
   };
-  const base = () => on ? location.origin + '/' : location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+  const base = () => on || PAGE ? location.origin + '/' : location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
   let now = read();
   const at = {
-    was: '', path, base, url: r => on ? location.origin + path(r) : base() + '#' + r,
+    was: '', page: PAGE, path, base, routeOf,
+    // for a link a search engine should follow: the real address where there is one
+    link: r => on ? `href="${STEM.ui.E(path(r))}" data-r="${STEM.ui.E(r)}"` : `href="#${STEM.ui.E(r)}"`,
+    url: r => on ? location.origin + path(r) : base() + '#' + r,
     get hash() { return read(); },
     set hash(v) { v = '#' + String(v).replace(/^#/, ''); if (v !== read()) location.hash = v; },
     // Left alone: a sign-in on its way back (#access_token=…, ?code=…), and a route an address cannot hold (a//b, ../).

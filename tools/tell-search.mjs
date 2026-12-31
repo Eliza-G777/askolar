@@ -8,7 +8,7 @@ const args = process.argv.slice(2), send = args.includes('--send'), only = args.
 const get = async p => { const r = await fetch(SITE + p); if (!r.ok) throw new Error(`${p} answers ${r.status}`); return r.text(); };
 const stop = m => { console.error(m); process.exit(1); };
 if (await get('/indexnow.txt').then(t => t.trim(), e => e.message) !== INDEXNOW) stop('The live site does not hold this key at /indexnow.txt yet: publish first.');
-const all = [...(await get('/sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+const all = [...(await get('/sitemap.xml') + await get('/sitemap-live.xml').catch(() => '')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 const urls = only.length ? only.map(p => SITE + p) : all, odd = urls.filter(u => !all.includes(u));
 if (odd.length) stop('Not in the live sitemap: ' + odd.join(' '));
 console.log(`${urls.length} addresses, from ${urls[0]} to ${urls[urls.length - 1]}`);

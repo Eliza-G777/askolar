@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "d1379550ca";
+const VERSION = "abeed409a8";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -205,6 +205,8 @@ const FILES = [
 ];
 // the pages with an address of their own (/labs/ohms-law/), and the page of the app that stands in for each without internet
 const PAGES = '__PAGES__';
+// Is this address the app itself (STEM.at in core.js)? Then it opens from the saved copy, like /. Not the pages that are only words (their stand-in is 'home').
+const APP = p => { if (p.startsWith('/app/')) return true; const r = PAGES[p.replace(/\/?$/, '/')]; return typeof r === 'string' && r !== 'home'; };
 // In the built site (tools/build-web.mjs) the scripts and the stylesheet live under /b/, named by their content.
 const NAMED = f => f.startsWith('/b/');
 // On the phone's data saver, or a very slow connection, only the app is saved in advance; each lab is saved when first opened.
@@ -226,7 +228,7 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 // ("stale-while-revalidate"). When the site itself has changed, open pages are told so they can offer "Update now".
 async function fresh(req, cache, cached) {
   try {
-    const res = await fetch(new URL(req.url).pathname.startsWith('/app/') ? '/' : req, { cache: 'no-cache' });
+    const res = await fetch(req.mode === 'navigate' && APP(new URL(req.url).pathname) ? '/' : req, { cache: 'no-cache' });
     if (res && res.ok && res.type === 'basic') {
       if (req.mode === 'navigate' && cached) {
         const [a, b] = await Promise.all([cached.clone().text(), res.clone().text()]);
@@ -273,8 +275,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
-    // /app/<route> is the app itself (STEM.at in core.js): opened from the saved copy, like /
-    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html' && !url.pathname.startsWith('/app/')) {
+    if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html' && !APP(url.pathname)) {
       e.respondWith(fetch(req).catch(() => { const own = PAGES[url.pathname.replace(/\/?$/, '/')]; return typeof own === 'string' ? Response.redirect('/#' + own, 302) : caches.match('/index.html'); })); return;
     }
     // the PDF engine of the book reader: large, and its folder names its version, so it is saved once, when a book is first opened
