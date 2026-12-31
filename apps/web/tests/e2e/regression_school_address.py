@@ -10,7 +10,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page()
         errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
-        await pg.goto(B); await pg.wait_for_function('!!(window.STEM && STEM.store && STEM.schoolFromHost)', timeout=20000)
+        await pg.goto(B); await pg.wait_for_function('!!(window.STEM && STEM.store && STEM.schoolFromHost && STEM.current)', timeout=20000); await pg.wait_for_timeout(1500)   # starting up also saves the demo data, the last time just after the page is drawn
         got = await pg.evaluate("""[['tana-demo.supademy.com', 'supademy.com'], ['Tana-Demo.SUPADEMY.com', '.supademy.com'], ['supademy.com', 'supademy.com'],
             ['www.supademy.com', 'supademy.com'], ['api.supademy.com', 'supademy.com'], ['a.tana.supademy.com', 'supademy.com'], ['tana.evil.com', 'supademy.com'],
             ['tanasupademy.com', 'supademy.com'], ['tana-demo.supademy.com', '']].map(([h, d]) => STEM.schoolFromHost(h, d))""")
