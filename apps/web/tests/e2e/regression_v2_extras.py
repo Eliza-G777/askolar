@@ -57,7 +57,7 @@ async def main():
 
         # tutor marketplace
         await go('tutors', 1800)
-        check(await pg.locator('.tfilters + .tgrid .tcard2 .tprice b').count() >= 1, 'tutor cards show the price per hour')
+        check(await pg.locator('.tfilters ~ .tgrid .tcard2 .tprice b').count() >= 1, 'tutor cards show the price per hour')
         await pg.select_option('.tfilters .to', 'cheap'); await pg.wait_for_timeout(200)
         prices = await pg.evaluate("[...document.querySelectorAll('.tfilters + .tgrid .tprice b')].map(b => +b.textContent.replace(/[^0-9]/g, ''))")
         check(prices == sorted(prices), 'sorting by lowest price works')
