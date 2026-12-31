@@ -33,8 +33,9 @@ async def main():
         ok(foot == ['Home', 'Supademy website'], 'inside a product the side footer is Home and Supademy website: ' + ', '.join(foot))
         # dropdown length
         n = await pg.evaluate("['academy','tutors','challenges','school'].map(id => [id, (STEM.productGroupsHTML(id).match(/class=\"pmrow\"/g) || []).length, /pmmore/.test(STEM.productGroupsHTML(id))])")
-        ok(all(c <= 6 for _, c, _ in n), 'a student sees at most six links in each product menu: ' + ', '.join(f'{i} {c}' for i, c, _ in n))
-        ok(any(m for _, c, m in n), 'a long menu ends with "More in <product>"')
+        ok(all(c <= 8 for _, c, _ in n), 'a student sees at most eight links in each product menu: ' + ', '.join(f'{i} {c}' for i, c, _ in n))
+        whole = await pg.evaluate("['academy','tutors','challenges','school'].map(id => STEM.nav.groups(id).flatMap(g => g.items).length)")
+        ok(all(m == (t > c) for (_, c, m), t in zip(n, whole)), f'"More in <product>" is there exactly when links were left out: {n}, {whole}')
         full = await pg.evaluate("STEM.nav.groups('academy').flatMap(g => g.items).length")
         ok(full >= 8, f'the cut links are still in the side menu and the full list ({full})')
         ok(not await pg.evaluate("STEM.nav.groups('challenges').flatMap(g => g.items).some(x => x.label === 'Certificates')"), 'Certificates are not repeated in the Compete menu for a student')

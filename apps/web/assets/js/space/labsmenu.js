@@ -10,7 +10,7 @@ const style = document.createElement('style'); style.textContent = `
 nav.main .ddmenu.lm .ddtile,.ddmenu.lm .ddtile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 10px}
 .ddmenu.lm .ddtile .ddtn{display:flex;flex-direction:row;justify-content:space-between;align-items:center}
 .ddmenu.lm .ddtile .lmbar{display:block}
-.lmask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:color-mix(in srgb,var(--brand,#2563eb) 8%,var(--bg))}
+.lmask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:2px 4px 12px}
 .lmask.done{background:none;padding:0 4px 4px}
 .lmq{margin:0;font-weight:650;font-size:15px}.lmask.done .lmq{font-weight:500;font-size:13px;color:var(--mut)}
 .lmchips{display:flex;flex-wrap:wrap;gap:6px}

@@ -1,5 +1,14 @@
 # Changelog
 
+## Clearer menus at the top (December 2026)
+
+No database change.
+
+- **Every drop-down is built the same way:** groups with a heading, side by side, up to eight links. The title band and the advert panels are gone.
+- **Compete lists the competitions:** open ones by their last day, then the coming ones, then the latest results, each with its date and the number who joined.
+- **The account menu** starts with My Supademy, My profile and your school, then the settings, then Switch account and Log out. The language buttons no longer run over the edge. "Open this page on my computer" is hidden on a computer.
+- **The line under each link** is now in Amharic, Afaan Oromoo and Swahili too. **Please have native speakers check them.**
+
 ## About Supademy, for everybody (December 2026)
 
 No database change.

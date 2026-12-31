@@ -64,7 +64,8 @@ async def main():
         await pg.evaluate("location.hash = '#my/learn/work?x=1'"); await pg.wait_for_timeout(1500)
         await pg.click('#acctBtn .acctb'); await pg.wait_for_timeout(300)
         ok(await pg.evaluate("!!document.querySelector('#acctBtn .acctsend')"), 'the account menu has "Open this page on my computer"')
-        await pg.click('#acctBtn .acctsend'); await pg.wait_for_timeout(600)
+        await pg.evaluate("document.querySelector('#acctBtn .acctsend').click()")  # hidden where there is a mouse: that is the computer
+        await pg.wait_for_timeout(600)
         h = await pg.evaluate("STEM.store.listNotifications(100).then(l => l.filter(n => n.kind === 'handoff.computer').map(n => [n.link, n.title, n.user_id === STEM.state.user.id]))")
         ok(len(h) == 1 and h[0][0] == '#my/learn/work' and h[0][2], 'one note to myself with the page address (no query): ' + str(h))
         ok(await pg.evaluate("[...document.querySelectorAll('.toast, #toasts *')].some(t => /Sent\\. Open Notifications/.test(t.textContent))"), 'a message says it was sent')

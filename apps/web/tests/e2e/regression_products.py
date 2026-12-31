@@ -65,7 +65,7 @@ async def main():
                     continue
                 g = d['groups']; name = d['top']
                 check(1 <= len(g) <= 3, f'{who}: {name} has {len(g)} groups (1 to 3)')
-                if g: check(g[0]['title'] == '', f'{who}: {name}: the first group has no title')
+                if g: check(g[0]['title'] == name, f'{who}: {name}: the first group is headed by the product')
                 shape = ['My' if x['title'].startswith('My ') else 'ROLE' if x['title'] in GROUP3 else x['title'] for x in g[1:]]
                 check(shape in ([], ['My'], ['ROLE'], ['My', 'ROLE']), f'{who}: {name}: groups follow the order untitled, "My …", role tools ({[x["title"] for x in g]})')
                 check(d['count'] <= 8, f'{who}: {name} has {d["count"]} links (8 at most)')
@@ -213,8 +213,12 @@ async def main():
         check(not miss, 'the Learn side menu has every link of the Learn dropdown' + (f' (missing {miss})' if miss else ''))
         # the account menu
         await pg.click('#acctBtn .acctb'); await pg.wait_for_timeout(250)
-        items = await pg.evaluate("[...document.querySelectorAll('#acctBtn .acctpanel > a, #acctBtn .acctpanel .acctset > span:first-child, #acctBtn .acctpanel .acctout')].map(x => x.textContent.trim())")
-        check(items == ['My profile', 'Settings', 'Colours and text', 'Language', 'Dark mode', 'Log out'], 'the account menu: ' + ', '.join(items))
+        out = await pg.evaluate("(() => { const p = document.querySelector('#acctBtn .acctpanel'), r = p.getBoundingClientRect(); return [...p.querySelectorAll('*')].filter(e => { const x = e.getBoundingClientRect(); return x.width && (x.right > r.right + 1 || x.left < r.left - 1); }).length; })()")
+        check(out == 0, f'nothing sticks out of the account menu ({out})')
+        tall = await pg.evaluate("document.querySelector('#acctBtn .acctpanel').scrollHeight")
+        check(tall <= 550, f'the account menu fits a small laptop without scrolling ({tall} px)')
+        items = await pg.evaluate("[...document.querySelectorAll('#acctBtn .acctpanel > a:not(.acctsch), #acctBtn .acctpanel .acctset > span:first-child, #acctBtn .acctpanel .acctout')].map(x => x.textContent.trim())")
+        check(items == ['My Supademy', 'My profile', 'Settings', 'Colours and text', 'Language', 'Dark mode', 'Log out'], 'the account menu: ' + ', '.join(items))
         await shot('account_menu')
         await pg.click('#acctBtn .acctdark'); await pg.wait_for_timeout(300)
         check(await pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'Dark mode switches from the account menu')
@@ -235,7 +239,7 @@ async def main():
         tops = [x['top'] for x in m]
         check('Schools' not in tops, 'a tutor with no school has no Schools in the bar')
         tu = [x for x in m if x['p'] == 'tutors'][0]
-        check([g['title'] for g in tu['groups']] == ['', 'Tutor'] and [l['label'] for l in tu['groups'][1]['links']] == ['My profile', 'My courses', 'Live classes'], 'the Tutors menu (3.3: at most six links, Students and Earnings are behind More in Tutors): Find a tutor… and Tutor: ' + str([l['label'] for g in tu['groups'] for l in g['links']]))
+        check([g['title'] for g in tu['groups']] == ['Tutors', 'Tutor'] and [l['label'] for l in tu['groups'][1]['links']] == ['My profile', 'My courses', 'Live classes', 'Students', 'Messages'], 'the Tutors menu (at most eight links, Earnings is behind More in Tutors): Find a tutor… and Tutor: ' + str([l['label'] for g in tu['groups'] for l in g['links']]))
         await open_all('tutor', m)
         await go('my/tutors', 1200)
         check(not re.search(r'join a school|school code|waiting for approval', await pg.inner_text('#dyn'), re.I), 'the tutor home has no school wall')
@@ -250,7 +254,7 @@ async def main():
         await login('teacher', 'teacher123')
         m = await audit('school admin')
         sc = [x for x in m if x['p'] == 'school']
-        check(bool(sc) and [g['title'] for g in sc[0]['groups']] == ['', 'My school', 'Run the school'], 'the Schools menu of a school admin has Run the school: ' + str([g['title'] for g in sc[0]['groups']] if sc else None))
+        check(bool(sc) and [g['title'] for g in sc[0]['groups']] == ['Schools', 'My school', 'Run the school'], 'the Schools menu of a school admin has Run the school: ' + str([g['title'] for g in sc[0]['groups']] if sc else None))
         await open_all('school admin', m)
         await shot('menu_school_admin')
         await logout()

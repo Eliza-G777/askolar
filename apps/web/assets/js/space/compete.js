@@ -310,5 +310,5 @@ const entriesPage = async (el, id) => {
     const csv = rows.map(r => r.map(cell).join(',')).join('\n'), a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'competition-results.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 };
-STEM.competitionCard = card; STEM.competitionPhase = phase;
+STEM.competitionCard = card; STEM.competitionPhase = phase; STEM.competitionWhen = when;
 })();

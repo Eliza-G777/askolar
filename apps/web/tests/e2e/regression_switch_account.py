@@ -21,8 +21,8 @@ async def main():
         await g.click('.acctb'); await g.click('.acctout'); await g.wait_for_selector('#acctBtn a[href="#login"]')
         check('logging out keeps no name', await g.evaluate(kept) is None, await g.evaluate(kept))
         await g.evaluate("location.hash='login'"); await g.wait_for_selector('form.login'); await login('abebe', 'student123')
-        await g.click('.acctb'); look = await g.evaluate("[...document.querySelectorAll('.acctpanel>button')].map(b=>{const s=getComputedStyle(b);return [s.borderTopWidth,s.display,b.offsetHeight>=44].join()})")
-        check('every row of the account menu looks alike', len(look) == 3 and set(look) == {'0px,flex,true'}, look)
+        await g.click('.acctb'); look = await g.evaluate("[...document.querySelectorAll('.acctpanel>button')].filter(b=>b.offsetParent).map(b=>{const s=getComputedStyle(b);return [s.borderTopWidth,s.display,b.offsetHeight>=44].join()})")
+        check('every row of the account menu looks alike', len(look) == 2 and set(look) == {'0px,flex,true'}, look)   # Switch account and Log out; "on my computer" is for touch screens
         await g.click('.acctswap'); await g.wait_for_selector('.herebox .pick')
         check('switching signs out', await g.evaluate('!STEM.state.user'))
         rec = json.loads(await g.evaluate(kept))
