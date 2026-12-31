@@ -186,9 +186,11 @@ const teacherOverview = async (el, u) => {
   el.innerHTML = head + D.stats([{ label: 'Classes', value: classes.length, icon: 'users', href: '#classes' }, { label: 'Students in my classes', value: students, icon: 'user', tone: 'var(--brand)', href: '#students' },
     { label: 'Waiting to be marked', value: toMark.length, icon: 'check', tone: toMark.length ? 'var(--bad)' : 'var(--ok)', sub: toMark.length ? 'Needs attention' : 'All marked', href: '#my/academy/marking' },
     { label: 'Published exams', value: exams.filter(e => e.published).length, icon: 'edit', tone: 'var(--brand)', sub: `${att.length} attempts`, href: '#my/academy/reports' }]) +
+    '<div class="gslot2"></div>' +
     `<div class="dgrid">${D.panel('Waiting to be marked', toMark.length ? D.rows(toMark.slice(0, 6).map(s => D.row({ href: '#assignment-' + s.assignment_id, icon: 'file', title: titles[s.assignment_id] || 'Assignment', sub: 'Submitted ' + D.ago(s.submitted_at), side: D.chip('Mark', 'amber') }))) : D.empty('Nothing to mark. New submissions appear here.'), '<a href="#my/academy/marking">All →</a>')}
       ${D.panel('Recent exam attempts', recent.length ? D.rows(recent.map(a => { const x = exams.find(e => e.id === a.exam_id) || {}; return D.row({ href: '#results-' + a.exam_id, icon: 'edit', title: x.title || 'Exam', sub: D.ago(a.submitted_at), side: D.chip(Math.round(+a.percent) + '%', a.passed ? 'green' : 'red') }); })) : D.empty('No attempts yet.'), '<a href="#my/academy/reports">Reports →</a>')}</div>
     ${D.panel('My classes', classes.length ? `<div class="minis">${classes.map(c => `<a class="mini" href="#class-${E(c.id)}">${ico('users')}<span><b>${E(c.name)}</b><small>${+c.member_count || 0} students · code ${E(c.code || '')}</small></span></a>`).join('')}</div>` : D.empty('Create your first class and share its code with students.', '<a class="btn sm" href="#classes">Create a class</a>'))}`;
+  STEM.graphs('teacher', el.querySelector('.gslot2'), exams, att);
 };
 STEM.workRow = workRow;
 add('academy', 'assignments', async el => {
@@ -203,9 +205,10 @@ add('academy', 'grades', async el => {
   const [att, exams, subs] = await Promise.all([safe(() => store().myAttempts(), []), safe(() => store().listExams(), []), safe(() => store().mySubmissions(), [])]);
   const best = Object.values(att.reduce((m, a) => { if (!m[a.exam_id] || +a.percent > +m[a.exam_id].percent) m[a.exam_id] = a; return m; }, {}));
   const graded = subs.filter(s => s.grade != null), titles = await assignmentTitles(graded.map(s => s.assignment_id));
-  el.innerHTML = D.head('Marks', 'Your best exam results and your marked assignments.') +
+  el.innerHTML = D.head('Marks', 'Your best exam results and your marked assignments.') + '<div class="gslot1"></div>' +
     D.panel('Exams', best.length ? `<div class="scroll">${ui.table([{ h: 'Exam', v: a => `<a href="#exam-${E(a.exam_id)}"><b>${E((exams.find(e => e.id === a.exam_id) || {}).title || 'Exam')}</b></a>` }, { h: 'Best score', v: a => `${Math.round(+a.percent)}% ${D.bar(+a.percent)}` }, { h: 'Result', v: a => a.passed ? D.chip('Passed', 'green') : D.chip('Not passed yet', 'amber') }, { h: 'Attempts', v: a => String(att.filter(x => x.exam_id === a.exam_id).length) }], best)}</div>` : D.empty('No exams taken yet.', '<a class="btn sm" href="#exams">See exams</a>')) +
     D.panel('Assignments', graded.length ? `<div class="scroll">${ui.table([{ h: 'Assignment', v: s => `<a href="#assignment-${E(s.assignment_id)}"><b>${E(titles[s.assignment_id] || 'Assignment')}</b></a>` }, { h: 'Mark', v: s => D.chip(String(s.grade), 'green') }, { h: 'Teacher’s comment', v: s => E(s.feedback || '—') }, { h: 'Marked', v: s => E(D.date(s.graded_at)) }], graded)}</div>` : D.empty('No marked assignments yet.'));
+  STEM.graphs('student', el.querySelector('.gslot1'));
 });
 add('academy', 'feedback', async el => {
   el.innerHTML = D.head('Feedback', 'What your teachers wrote about your work.') + ui.loading;

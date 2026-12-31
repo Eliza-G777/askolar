@@ -426,6 +426,7 @@ const childPage = async (el, id) => {
     <div class="dgrid">${D.panel('Classes', o.classes.length ? `<div class="scroll">${ui.table([{ h: 'Class', v: c => `<b>${E(c.name)}</b>` }, { h: 'Marks so far', v: c => c.percent == null ? '<span class="muted">No marks yet</span>' : `${pctText(c.percent)} ${D.bar(+c.percent)}` }], o.classes)}</div>` : D.empty('Not in a class yet.'))}
       ${D.panel('Recent exams', o.exams.length ? D.rows(o.exams.map(x => D.row({ icon: 'edit', title: x.title, sub: ui.fmtDate(x.at), side: D.chip(Math.round(+x.percent) + '%', x.passed ? 'green' : 'amber') }))) : D.empty('No exams taken yet.'))}</div>`;
   if (STEM.schoolWeek) { const w = document.createElement('div'); el.querySelector('.dgrid').before(w); STEM.schoolWeek.child(w, id); }
+  const gr = document.createElement('div'); el.querySelector('.dgrid').before(gr); STEM.graphs('child', gr, o);
   el.querySelectorAll('.vw').forEach(b => b.onclick = () => showCard(id, b.dataset.t));
   el.querySelector('.unl').onclick = async () => { if (!await ui.confirm(`Remove the link to ${o.student.full_name}? You need a new family code to link again.`, 'Remove', true)) return;
     try { await store().unlinkFamily(me().id, id); ui.toast('Removed'); STEM.at.hash = 'my/family'; } catch (e) { ui.toast(ui.err(e), 'bad'); } };

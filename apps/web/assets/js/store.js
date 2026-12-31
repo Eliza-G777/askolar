@@ -67,20 +67,20 @@ function demoStore() {
       Q('A 12 V battery drives current through a 4 Ω resistor. What is the current?', ['48 A', '3 A', '0.33 A', '16 A'], 1),
       Q('In a series circuit, the current through each bulb is…', ['the same', 'different', 'zero', 'doubled'], 0),
       Q('Adding another bulb in parallel makes the total resistance…', ['bigger', 'smaller', 'stay the same'], 1)]);
-    addExam({ title: 'Biology practice', subject_id: 'biology', description: 'Practice as many times as you like.', max_attempts: 0, time_limit: 0 }, [
+    const bio = addExam({ title: 'Biology practice', subject_id: 'biology', description: 'Practice as many times as you like.', max_attempts: 0, time_limit: 0 }, [
       Q('Diffusion moves particles from…', ['low to high concentration', 'high to low concentration'], 1),
       Q('Raising the temperature makes diffusion…', ['slower', 'faster', 'stop'], 1)]);
     addExam({ title: 'Graphs and trigonometry (draft)', subject_id: 'math', published: false }, [Q('sin 90° = ?', ['0', '1', '−1'], 1)]);
     // some history so the teacher pages have something to show
     const progress = [], attempts = [];
-    const P = (u, lab, sub, secs, inter) => progress.push({ user_id: u.id, lab_id: lab, subject_id: sub, seconds: secs, interactions: inter, completed: secs >= COMPLETE_SECONDS && inter >= COMPLETE_INTERACTIONS, first_at: nowISO(), last_at: new Date(Date.now() - Math.random() * 5 * 864e5).toISOString() });
+    const P = (u, lab, sub, secs, inter, ago) => progress.push({ user_id: u.id, lab_id: lab, subject_id: sub, seconds: secs, interactions: inter, completed: secs >= COMPLETE_SECONDS && inter >= COMPLETE_INTERACTIONS, first_at: nowISO(), last_at: new Date(Date.now() - (ago == null ? Math.random() * 5 : ago) * 864e5).toISOString() });
     const [ , , abebe, hana, dawit, meron] = users;
-    P(abebe, 'reaction-mixer', 'chemistry', 300, 40); P(abebe, 'ph-scale', 'chemistry', 200, 25); P(abebe, 'hands-on-fizz', 'chemistry', 60, 0); P(abebe, 'circuit-builder', 'physics', 90, 12);
+    P(abebe, 'reaction-mixer', 'chemistry', 300, 40); P(abebe, 'ph-scale', 'chemistry', 200, 25, 16); P(abebe, 'hands-on-fizz', 'chemistry', 60, 0); P(abebe, 'circuit-builder', 'physics', 90, 12);
     P(hana, 'reaction-mixer', 'chemistry', 150, 15); P(hana, 'predator-prey', 'biology', 400, 30);
     P(dawit, 'circuit-builder', 'physics', 500, 60); P(dawit, 'ohms-law', 'physics', 260, 22); P(dawit, 'phet-circuit-kit', 'physics', 600, 0);
     P(meron, 'graph-transformer', 'math', 180, 40);
-    const A = (u, exam, pct) => { const qs = questions.filter(q => q.exam_id === exam); const max = qs.reduce((s, q) => s + q.points, 0); const score = Math.round(max * pct / 100); let left = score; const detail = qs.map(q => { const ok = left >= q.points; if (ok) left -= q.points; return { id: q.id, chosen: ok ? q.answer : (q.answer + 1) % q.options.length, correct: ok }; }); attempts.push({ id: uid(), exam_id: exam, user_id: u.id, answers: {}, detail, score, max_score: max, percent: Math.round(1000 * score / max) / 10, passed: 100 * score / max >= 60, started_at: nowISO(), submitted_at: new Date(Date.now() - Math.random() * 4 * 864e5).toISOString() }); };
-    A(abebe, chem, 83); A(hana, chem, 50); A(dawit, elec, 100); A(meron, chem, 66);
+    const A = (u, exam, pct, ago) => { const qs = questions.filter(q => q.exam_id === exam); const max = qs.reduce((s, q) => s + q.points, 0); const score = Math.round(max * pct / 100); let left = score; const detail = qs.map(q => { const ok = left >= q.points; if (ok) left -= q.points; return { id: q.id, chosen: ok ? q.answer : (q.answer + 1) % q.options.length, correct: ok }; }); attempts.push({ id: uid(), exam_id: exam, user_id: u.id, answers: {}, detail, score, max_score: max, percent: Math.round(1000 * score / max) / 10, passed: 100 * score / max >= 60, started_at: nowISO(), submitted_at: new Date(Date.now() - (ago == null ? Math.random() * 4 : ago) * 864e5).toISOString() }); };
+    A(abebe, bio, 50, 30); A(abebe, bio, 67, 21); A(abebe, elec, 60, 12); A(abebe, chem, 83); A(hana, chem, 50); A(dawit, elec, 100); A(meron, chem, 66);
     const c1 = uid(), c2 = uid(), L = (course_id, position, title, body, lab_id = '', minutes = 10, exam_id = null) => ({ id: uid(), course_id, position, title, body, video_url: '', resources: '', lab_id, exam_id, minutes });
     const courses = [
       { id: c1, title: 'Electricity basics', subject_id: 'physics', grade: 'Grade 9–10', description: 'Current, voltage and resistance in four short lessons, with simulations, a coding task, an assignment and an exam.', color: '#e9a400', published: true, position: 1, created_at: nowISO() },

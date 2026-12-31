@@ -235,12 +235,14 @@ P.home.journey = async (el, u) => {
     <section class="jcard"><div class="jtop"><div><p class="hkick">Your learning, step by step</p><h3>${J.ev.length ? `${J.ev.length} step${J.ev.length === 1 ? '' : 's'} on your journey` : 'Your journey starts with your first lab'}</h3></div>
       <div class="jcounts">${counts.map(([i, n, t]) => `<span>${ico(i)}<b>${n}</b><small>${t}</small></span>`).join('')}</div></div>${timeline(J.ev)}
       <div class="jlegend">${[['flask', 'Opened a lab'], ['check', 'Finished'], ['cube', 'Project'], ['file', 'Work'], ['edit', 'Exam'], ['award', 'Certificate'], ['trophy', 'Competition']].map(([i, t]) => `<span>${ico(i)}${t}</span>`).join('')}</div></section>
+    <div class="gslot1"></div>
     <div class="jgrid">
       <section class="jbox"><h3>Next to do</h3>${todo.length ? `<ul class="jtodo">${todo.slice(0, 4).map(w => { const [t, tone] = due(w.due); return `<li><a href="${E(w.href)}"><b>${E(w.title)}</b><small>${E(w.cls || '')}</small></a>${D.chip(t, tone)}</li>`; }).join('')}</ul>` : '<p class="note">Nothing with a due date. Look in Explore for a competition.</p>'}</section>
       <section class="jbox"><h3>Skills by subject</h3><ul class="jskills">${bySub.map(x => `<li style="--pc:${x.s.color}">${ring(pct(x.d, x.n), pct(x.d, x.n) + '%', 52, x.s.color)}<span><b>${E(x.s.name)}</b><small>${x.d} of ${x.n} labs</small></span></li>`).join('')}</ul></section>
       ${next ? `<a class="jbox jcount" href="${E(next.href)}"><div><p class="hkick">${E(next.cls || 'Next')}</p><b>${E(next.title)}</b></div><span class="jdays"><b>${String(days).padStart(2, '0')}</b><small>${days === 1 ? 'day' : 'days'}</small></span></a>` : ''}
     </div>
     <section class="jbox"><h3>Latest steps</h3>${J.ev.length ? `<ol class="jlist">${J.ev.slice(-8).reverse().map(e => `<li style="--c:${e.color}"><a href="${E(e.href)}"><span class="jli">${ico(e.icon)}</span><span><b>${E(e.title)}</b><small>${E(e.sub || '')} · ${E(ui.fmtDate(e.at))}</small></span></a></li>`).join('')}</ol>` : D.empty('Open a lab to take your first step.', '<a class="btn sm" href="#my/labs/labs">Explore labs</a>')}</section>`;
+  STEM.graphs('student', el.querySelector('.gslot1'));
 };
 // the Journey's place in My Space
 const A = STEM.APPS && STEM.APPS.home; if (A && !A.groups[0].items.some(i => i.key === 'journey')) A.groups[0].items.splice(2, 0, { key: 'journey', label: 'My Journey', icon: 'chart', href: '#my/home/journey', roles: ['student', 'pending'] });

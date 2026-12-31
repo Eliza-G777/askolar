@@ -66,6 +66,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
       <div class="shacts"><a class="btn sm shbtn" href="#classes">${ico('plus')} Join a class</a><a class="btn sm shbtn" href="#schools">${ico('school')} Schools</a></div></section>`;
   el.querySelector(".sthome").innerHTML = hero +
     (todo.length ? `<div class="todo shnext">${todo.join('')}</div>` : '') +
+    '<div class="gslot1"></div>' +
     `<div class="shgrid"><div>
       ${D.panel('Due soon', due.length ? D.rows(due.map(STEM.workRow)) : D.empty('Nothing due. Nice work!'), '<a href="#my/academy/assignments">All →</a>')}
       ${sc ? D.panel('Notices', news.length ? news.slice(0, 3).map(STEM.noticeHTML).join('') : D.empty('No notices from your school yet.'), `<a href="#s/${E(sc.slug)}/news">All →</a>`) : ''}
@@ -77,6 +78,7 @@ const studentHome = STEM.studentHome = async (el, sc) => {
     </div></div>
     <nav class="shtiles" aria-label="Everything">${tiles.map(([h, i, t]) => `<a href="${h}">${ico(i)}<span>${E(t)}</span></a>`).join('')}</nav>
     <details class="panel shall"><summary>All my progress and certificates</summary><div class="pbody">${STEM.progressReport ? STEM.progressReport({ status, progress, attempts, certs, exams, self: true }) : ''}</div></details>`;
+  STEM.graphs('student', el.querySelector('.gslot1'), { short: true });
 };
 
 /* ---------- A school's notices and clubs, for its students ---------- */
