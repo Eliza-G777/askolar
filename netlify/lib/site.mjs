@@ -26,6 +26,8 @@ export const PAGES = [
     picture: 'assets/share/home.png',
     pictureText: `${BRAND}: learn, teach and practise in one place`,
   },
+  { path: '/signup/', route: 'signup', title: `Sign up free · ${BRAND}`,
+    description: 'Make a free account as a student, parent, teacher, tutor or school. See what each kind of account can do, what you need to join, and what stays private.', ...share('home', 'sign up') },
   { path: '/labs/', route: 'labs', title: `Free virtual labs for science and maths · ${BRAND}`,
     description: 'Free physics, chemistry, biology and maths labs that run in the browser. Take readings, change one thing at a time and see why. No account needed.', ...share('studio', 'Labs') },
   { path: '/tutors/', route: 'tutors', title: `Find a tutor, online or at home · ${BRAND}`,

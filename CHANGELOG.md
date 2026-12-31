@@ -7,6 +7,7 @@ No database change.
 - **The home page no longer jumps while it loads.** Until the scripts had arrived, only the top bar and the bottom bar stood there, and then the page pushed the bottom bar away. A visitor reading English now sees the home page at once. Somebody signed in, or reading another language, still waits for the scripts, without the jump. On a slow phone the first words appear after about 2.3 seconds instead of 4.8.
 - **Fixed:** on a first visit the page had the wrong colours until the scripts had arrived.
 - **Supademy is described for any country and any subject.** The titles, descriptions, shared picture and public pages no longer say "STEM" or "in Ethiopia". What belongs to one country has its own page, beginning with `/books/ethiopia/`; another country is one entry in `COUNTRIES` (`apps/web/pages.mjs`).
+- **A sign-up page with an address of its own**, `/signup/`, and clearer names for the links at the bottom of the home page, so that Google can offer them under the result for Supademy. Google decides whether it does.
 - **Bing can be told about new pages:** `node tools/tell-search.mjs --send`, after a publish that changes them.
 
 ## Being found on Google and Bing, stage 2 (December 2026)

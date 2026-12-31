@@ -77,6 +77,13 @@ export const COUNTRIES = [
 
 // The hand-written pages. h1, lead, open: [button, the app's page], then the text.
 export const BODIES = {
+  '/signup/': { h1: 'Sign up free', lead: 'One account for classes, courses, tutors, labs and competitions. Choose who you are, and you get the pages that fit.', open: ['Create an account', 'signup'],
+    html: `<h2>To learn</h2>${facts([['<a href="/#signup-student">I am a student</a>', 'Join your class with the code from your teacher, or learn on your own. Your results, points and certificates are kept.'], ['<a href="/#signup-parent">I am a parent</a>', 'Link your child to follow marks and attendance, and find a checked tutor. <a href="/parents/">What parents see</a>.']])}
+    <h2>To teach</h2>${facts([['<a href="/#signup-teacher">I teach at a school on Supademy</a>', 'Join with your school’s teacher code. Without a code, the school approves you first.'], ['<a href="/#signup-educator">I teach on my own</a>', 'Make your own classes, courses and exams, and invite your students.'], ['<a href="/#signup-tutor">I tutor</a>', 'Offer lessons online or at home. Your ID and one reference are checked before families can find you. <a href="/tutors/">How tutoring works</a>.']])}
+    <h2>For a whole school</h2>${facts([['<a href="/#signup-school">We are a school</a>', 'Tell us about your school, and we set up its space with you: classes, exams, attendance, report cards and notices. <a href="/schools/">More for schools</a>.']])}
+    <h2>What you need</h2><p>A name, a username and a password. Students don’t need an email address. If a teacher or a school gave you a code, keep it ready, because it puts you straight into the right class.</p>
+    <h2>What it costs</h2><p>An account is free, and so are the labs and the competitions. Some tutors and courses ask for a fee, which you see before you agree. <a href="/how-it-works/">How Supademy works</a>.</p>
+    <h2>Just looking?</h2><p>You can open every <a href="/labs/">lab</a> and the <a href="/books/">book list</a> without an account. Read <a href="/privacy/">what is kept about you</a> before you decide.</p><p>Already have an account? <a href="/#login">Log in</a>.</p>` },
   '/tutors/': { h1: 'Find a tutor, online or at home', lead: 'Any subject you want help with: choose by subject, grade and how you want to learn. The Supademy team checks every tutor’s ID and calls a reference before families can see them.', open: ['Find a tutor', 'tutors'],
     html: `<h2>How it works</h2>${steps([['Find.', 'Look through the tutors by subject, grade, language and price, or ask all of them at once.'], ['Ask.', 'Send a request with the times that suit you. Students can ask for online lessons. Only a parent can ask for lessons in person.'],
       ['Agree.', 'When a tutor accepts, you write to each other on Supademy and agree on the details and the price.'], ['Review.', 'After the lessons, say how they went, so that other families can choose well.']])}
@@ -124,7 +131,7 @@ export const BODIES = {
 };
 
 const SHORT = [['/labs/', 'Labs'], ['/tutors/', 'Tutors'], ['/compete/', 'Compete'], ['/books/', 'Books'], ['/schools/', 'Schools'], ['/parents/', 'Parents']];
-const FOOT = [...SHORT, ['/how-it-works/', 'How it works'], ['/about/', 'About'], ['/help/', 'Help'], ['/privacy/', 'Privacy']];
+const FOOT = [['/signup/', 'Sign up'], ...SHORT, ['/how-it-works/', 'How it works'], ['/about/', 'About'], ['/help/', 'Help'], ['/privacy/', 'Privacy']];
 
 // The look of the site itself (assets/css/askolar.css), in the little these pages need: they load no stylesheet of the app.
 // The banner's drawing is the pendulum of the Labs page, and the atom of the home page everywhere else.
@@ -227,7 +234,7 @@ ${facts}
 ${CSS}</style>
 </head>
 <body>
-<header class="bar"><div class="in"><a class="home" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${mark}"/></svg>${BRAND}</a><nav aria-label="Pages">${SHORT.map(([p, n]) => `<a href="${p}"${p === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="me"><a class="go in2" href="/#login">Log in</a><a class="go" href="/#signup">Sign up</a></div></div></header>
+<header class="bar"><div class="in"><a class="home" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${mark}"/></svg>${BRAND}</a><nav aria-label="Pages">${SHORT.map(([p, n]) => `<a href="${p}"${p === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="me"><a class="go in2" href="/#login">Log in</a><a class="go" href="/signup/">Sign up</a></div></div></header>
 <main>
 ${body}
 </main>
