@@ -2584,6 +2584,16 @@ void main() {
       // another site's card is not ours, and a path that is not a card goes to the front page
       expect(r.normalize('https://evil.example/t/meseret'), isNull);
       expect(r.normalize('$site/x/meseret'), 'home');
+      // the addresses the website shows in place of #
+      expect(r.normalize('$site/app/my/school/timetable'), 'my/school/timetable');
+      expect(r.normalize('$site/app/verify-AbC-1?x=1'), 'verify-AbC-1');
+      expect(r.normalize('$site/labs/ohms-law/'), 'ohms-law');
+      expect(r.normalize('$site/labs/maths/'), 'labs');
+      expect(r.normalize('$site/labs/'), 'labs');
+      expect(r.normalize('$site/compete/'), 'competitions');
+      expect(r.normalize('$site/tana-demo'), 's/tana-demo');
+      for (final p in ['', '/', '/app/', '/parents/', '/index.html', '/app/x%3Cb%3E']) { expect(r.normalize('$site$p') ?? 'home', 'home', reason: p); }
+      expect(r.normalize('https://evil.example/app/my/school'), isNull);
       expect(r.normalize('$site/t/meseret/extra'), 'home');
     });
 

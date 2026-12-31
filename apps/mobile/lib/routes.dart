@@ -117,7 +117,13 @@ class RouteTable {
   static String _pathRoute(List<String> segments) {
     final parts = [for (final s in segments) if (s.isNotEmpty) s];
     if (parts.length > 1 && parts[0] == 'app') return parts.skip(1).join('/');
-    if (parts.length == 1) return _pages[parts[0]] ?? '';
+    if (parts.length == 1) {
+      final p = parts[0];
+      if (_pages[p] != null) return _pages[p]!;
+      // one other word is a school's address; these two are pages about Supademy, for visitors
+      const about = {'app', 'parents', 'how-it-works'};
+      return !about.contains(p) && RegExp(r'^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$').hasMatch(p) ? 's/$p' : '';
+    }
     if (parts.length == 2 && parts[0] == 'labs') return const {'physics', 'chemistry', 'biology', 'maths'}.contains(parts[1]) ? 'labs' : parts[1];
     return _cardRoute(parts);
   }
