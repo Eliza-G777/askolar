@@ -4,7 +4,7 @@
    Marks, ranks and who may enter are decided by the database. The words are in lang/compete-words.js. */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe, me = () => STEM.state.user;
-const A = STEM.arenaTools, { phase, now, dt, hex, okImg, okLink, rel, KIND, MEDAL, winnersHTML } = A;
+const A = STEM.arenaTools, { phase, now, dt, hex, okImg, okLink, rel, KIND, winnersHTML } = A;
 const t = iso => new Date(iso).getTime();
 
 const css = document.createElement('style');
@@ -82,7 +82,7 @@ const BOARDS = [['people', 'People', 'No scores yet. Be the first!'], ['teams', 
 const board = (rows, k, none) => { if (!rows || !rows.length) return `<p class="empty">${none}</p>`;
   const group = k === 'clubs' || k === 'schools', pts = r => +(group ? r.points : r.score) || 0, top = Math.max(1, ...rows.map(r => (!group && +r.max_score) || pts(r)));
   return `<ol class="kboard">${rows.map(r => { const sub = group ? `${+r.entrants || 0} competing` : [r.school, r.club].filter(Boolean).map(E).join(', ') || (r.entrants != null ? `${+r.entrants} competing` : ''), name = E(r.name || '');
-    return `<li class="${r.is_me ? 'me' : ''}" style="--w:${Math.min(1, pts(r) / top).toFixed(3)}"><span class="brank">${r.rank <= 3 ? MEDAL[r.rank - 1] : +r.rank}</span><span class="bname"><b>${group && r.slug ? `<a href="#${k === 'schools' ? 's' : 'community'}/${E(r.slug)}">${name}</a>` : name}${r.is_me ? ' (you)' : ''}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="bscore">${pts(r)}${!group && r.max_score ? `<small>/${+r.max_score}</small>` : ''}</span></li>`; }).join('')}</ol>`; };
+    return `<li class="${r.is_me ? 'me' : ''}" style="--w:${Math.min(1, pts(r) / top).toFixed(3)}"><span class="brank">${+r.rank}</span><span class="bname"><b>${group && r.slug ? `<a href="#${k === 'schools' ? 's' : 'community'}/${E(r.slug)}">${name}</a>` : name}${r.is_me ? ' (you)' : ''}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="bscore">${pts(r)}${!group && r.max_score ? `<small>/${+r.max_score}</small>` : ''}</span></li>`; }).join('')}</ol>`; };
 const chase = b => { for (const k of ['people', 'teams']) { const l = b[k] || [], i = l.findIndex(r => r.is_me); if (i > 0) { const up = [...l.slice(0, i)].reverse().find(r => +r.score > +l[i].score); if (up) return `<p class="cpchase">${ico('trophy')}<span><b>${+up.score - +l[i].score}</b> <span>more points to reach</span> <b>${E(up.name || '')}</b></span></p>`; } } return ''; };
 const boardsHTML = (c, b, tab = 'people') => { const tabs = BOARDS.filter(([k]) => (k !== 'teams' || c.team_max > 1 || (b.teams || []).length) && !(c.old && k === 'clubs'));
   return `${chase(b)}<div class="cpbt"><div class="ctabs small" role="tablist" aria-label="Leaderboards">${tabs.map(([k, n]) => `<button type="button" role="tab" data-b="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>${Math.max(...tabs.map(([k]) => (b[k] || []).length)) > 5 ? `<label class="fsearch">${ico('search')}<input type="search" placeholder="Find a name" aria-label="Find a name"></label>` : ''}</div>
@@ -97,10 +97,11 @@ const textHTML = x => x ? (STEM.schoolText ? STEM.schoolText(x) : `<p>${E(x).rep
 // "Schools Cup 2026 · Final" is "Final" in the list of its own rounds
 const short = x => String(x || '').split(' · ').pop();
 const teamSize = c => +c.team_min === +c.team_max ? +c.team_max : `${+c.team_min || 1} to ${+c.team_max}`;
-const facts = c => `<ul class="afacts"><li>${ico('users')}<span><b>Who can enter</b><span>${c.visibility === 'school' ? `Only for ${E(c.host.name)}` : c.eligibility ? E(c.eligibility) : 'Everyone with a Supademy account'}</span></span></li>
+const facts = (c, rule) => `<ul class="afacts"><li>${ico('users')}<span><b>Who can enter</b><span>${c.visibility === 'school' ? `Only for ${E(c.host.name)}` : c.eligibility ? E(c.eligibility) : 'Everyone with a Supademy account'}</span></span></li>
   <li>${ico('flag')}<span><b>How</b><span>${c.team_max > 1 ? (+c.team_min > 1 ? `In teams of ${teamSize(c)}, with a teacher as coach` : `On your own or in a team of up to ${+c.team_max}`) : 'On your own'}${c.for_schools ? ', for yourself, your club or your school' : ''}</span></span></li>
   <li>${ico(KIND[c.kind][1])}<span><b>What</b><span>${E(KIND[c.kind][0])}${c.kind === 'lab' && c.lab && c.lab.goal ? ': ' + E(c.lab.goal) : ''}</span></span></li>
-  ${c.minutes ? `<li>${ico('clock')}<span><b>Time</b><span>${+c.minutes} minutes once you start</span></span></li>` : ''}</ul>`;
+  ${c.minutes ? `<li>${ico('clock')}<span><b>Time</b><span>${+c.minutes} minutes once you start</span></span></li>` : ''}
+  ${rule ? `<li>${ico('key')}<span><b>AI</b><span>${rule[0]}. ${rule[1]}</span></span></li>` : ''}</ul>`;
 // how to take part, one way at a time
 const ways = c => { const teams = c.team_max > 1, own = !(teams && +c.team_min > 1), l = [];
   if (own) l.push(['self', 'On my own', ['Join with a free account.', teams ? 'Make a team, and do not share its code.' : 'Press Join and choose For myself.', 'The score and the place are yours alone.']]);
@@ -133,7 +134,7 @@ const sharePicture = async (c, url) => {
   g.fillStyle = '#fff'; g.font = '600 30px system-ui, sans-serif'; g.fillText('Supademy competition · ' + (c.subject || 'Any subject'), 64, 86);
   g.font = '800 68px system-ui, sans-serif'; let y = wrap(c.title, 64, 190, 700, 78, 3);
   g.font = '500 30px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.92)'; y = wrap(c.summary || c.eligibility || 'Quizzes, labs and projects. Compete for yourself, your club or your school.', 64, y + 8, 700, 40, 3);
-  const first = (c.prizes || [])[0]; if (first) { g.fillStyle = '#fde68a'; g.font = '700 30px system-ui, sans-serif'; g.fillText('🏆 ' + first.title.slice(0, 48), 64, H - 120); }
+  const first = (c.prizes || [])[0]; if (first) { g.fillStyle = '#fde68a'; g.font = '700 30px system-ui, sans-serif'; g.fillText(first.title.slice(0, 48), 64, H - 120); }
   g.fillStyle = '#fff'; g.font = '600 28px system-ui, sans-serif'; g.fillText((phase(c) === 'soon' ? 'Starts ' : 'Ends ') + dt(phase(c) === 'soon' ? c.starts_at : c.ends_at), 64, H - 64);
   try { const m = STEM.qr.matrix(url), n = m.length, sz = 280, cell = Math.floor(sz / (n + 4)), pad = cell * 2, x0 = W - 64 - cell * n - pad * 2, y0 = H - 64 - cell * n - pad * 2;
     g.fillStyle = '#fff'; g.fillRect(x0, y0, cell * n + pad * 2, cell * n + pad * 2); g.fillStyle = '#0f172a';
@@ -154,7 +155,7 @@ const show = async (el, { id, enter }) => {
   if (!c) { el.innerHTML = ui.band('Competition not found', 'It may have been removed, or it is only for one school.') + '<div class="band"><div class="wrap"><a class="btn" href="#competitions">All competitions</a></div></div>'; return; }
   A.sync(c.now); STEM.state.comp = c; if (STEM.shell && STEM.shell.title) STEM.shell.title(c.title);
   const u = me(), ph = phase(c), sc = STEM.state.mySchool, teams = c.team_max > 1, url = '#competition/' + E(id);
-  const [full, entry, clubs, schoolOk, prov] = await Promise.all([u ? (c.old ? c : safe(() => s.getCompetition(id), null)) : null, u ? safe(() => s.myCompetitionEntry(id), null) : null,
+  const [extra, full, entry, clubs, schoolOk, prov] = await Promise.all([s.competitionExtra ? safe(() => s.competitionExtra(id), null) : null,u ? (c.old ? c : safe(() => s.getCompetition(id), null)) : null, u ? safe(() => s.myCompetitionEntry(id), null) : null,
     u && c.for_schools && !c.old && s.myClubs ? safe(() => s.myClubs(), []) : [], u && sc && c.for_schools && s.schoolCompeting ? safe(() => s.schoolCompeting(sc.id), true) : true, !u && s.authProviders ? safe(() => s.authProviders(), {}) : {}]);
   const team = u && entry && teams ? await safe(() => s.myTeam(id), null) : null, organizer = !!(full && full.organizer), began = !!(entry && (entry._started || (entry.answers || {})._started));
   const demo = s.mode === 'demo', rounds = c.rounds || [], last = rounds.length ? rounds[rounds.length - 1].id === c.id : true, b0 = c.boards || {};
@@ -169,7 +170,9 @@ const show = async (el, { id, enter }) => {
       ${okClub ? `<label class="aclub" hidden>Which club<select name="club">${clubs.filter(x => x.allowed).map(x => `<option value="${E(x.id)}">${E(x.name)}${x.school_name ? ' · ' + E(x.school_name) : ''}</option>`).join('')}</select></label>` : ''}`; };
   const guest = () => `<p><b>Join in one step.</b> Make a free account or log in, and you come straight back to the entry form.</p>
     <div class="aguest"><button type="button" class="btn y agoogle"${prov && prov.google === false ? ' hidden' : ''}>${STEM.GOOGLE_G || ''} Continue with Google</button><a class="btn" href="#signup" data-enter data-from="challenges">Create an account</a><a class="btn ghost" href="#login" data-enter data-from="challenges">Log in</a></div><p class="formmsg" aria-live="polite"></p>`;
+  const x = extra || {}, rule = (STEM.AI_RULE || {})[x.ai_rule], judges = organizer || !!x.judge;
   const action = () => {
+    if (judges && c.kind === 'code' && ph === 'past' && !c.results_at) return `<p>Run every program once more. Then the results can be published.</p><a class="btn y" href="${url}/final">Final check</a>`;
     if (draft) return '<p class="note">This is a draft: only the organizers see it. Publish it in Organize.</p>';
     if (ph === 'past' && !entry) return '<p class="note">This competition has finished. See the results on the board.</p>';
     if (!u) return guest();
@@ -180,12 +183,13 @@ const show = async (el, { id, enter }) => {
          <form class="stackform ctjoin"><h3>Join a team</h3><label>Team code<input name="code" required maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button class="btn ghost">Join the team</button><p class="formmsg" aria-live="polite"></p></form></div>
          <p class="note">${c.old ? `Teams have up to ${+c.team_max} people. You can also take part on your own: make a team and do not share the code.` : `Teams have ${teamSize(c)} people and a teacher as coach. A team that competes for a school or club starts after its teacher or club leader confirms it.`}</p>`
       : `<form class="stackform centry">${sides()}<button class="btn y cjoin">${ico('plus')} Join the competition</button><p class="formmsg" aria-live="polite"></p></form>`;
-    if (entry.status !== 'joined') return `<div class="cdone">${ico('check')}<div><b>${entry.status === 'judged' || c.kind !== 'project' ? `Your score: ${+entry.score} / ${+entry.max_score}` : 'Handed in. The judges will mark it.'}</b>${entry.feedback ? `<p>${E(entry.feedback)}</p>` : ''}${okLink(entry.link) ? `<p><a href="${E(entry.link)}" target="_blank" rel="noopener noreferrer">Your project</a></p>` : ''}${c.kind === 'lab' && ph !== 'past' ? `<p><a class="btn ghost sm" href="${url}/lab">Try again</a></p>` : ''}</div></div>`;
+    if (entry.status !== 'joined') return `${c.kind === 'code' && ph === 'open' ? `<a class="btn y" href="${url}/code">${ico('arrow')} Go on with the problems</a>` : ''}<div class="cdone">${ico('check')}<div><b>${entry.status === 'judged' || c.kind !== 'project' ? `${c.kind === 'code' && !c.results_at ? 'Your score for now' : 'Your score'}: ${+entry.score} / ${+entry.max_score}` : 'Handed in. The judges will mark it.'}</b>${entry.feedback ? `<p>${E(entry.feedback)}</p>` : ''}${okLink(entry.link) ? `<p><a href="${E(entry.link)}" target="_blank" rel="noopener noreferrer">Your project</a></p>` : ''}${c.kind === 'lab' && ph !== 'past' ? `<p><a class="btn ghost sm" href="${url}/lab">Try again</a></p>` : ''}${c.kind === 'code' && !c.results_at ? '<p class="note">The judges run your best programs once more after the end.</p>' : ''}</div></div>`;
     if (ph === 'soon') return `<p class="cpin">${ico('check')} You are in!</p><p class="note">It starts ${E(dt(c.starts_at))}. Come back then.</p>`;
     if (ph === 'past') return '<p class="note">This competition has finished.</p>';
     const hold = team && ((team.needs_confirming && !team.confirmed) || (team.members || []).length < (team.min || 1)) ? (team.needs_confirming && !team.confirmed ? `Waiting for a teacher of ${E(team.school || team.club || 'your school')} to confirm your team.` : `Your team needs at least ${+team.min} people.`) : '';
     if (hold) return `<p class="note ahold">${ico('clock')} <span>${hold}</span></p>`;
     if (team && !team.captain && c.kind !== 'project') return `<p class="note">Your captain starts and hands in for the team.</p>${c.kind === 'quiz' && began ? `<a class="btn y" href="${url}/play">See the questions</a>` : ''}`;
+    if (c.kind === 'code') return `<p class="cpin">${ico('check')} You are in!</p><a class="btn y" href="${url}/code">${ico('arrow')} ${began ? 'Go on with the problems' : 'Open the problems'}</a><p class="note">${x.problems ? (x.problems === 1 ? '1 problem' : x.problems + ' problems') : 'Code problems'}${c.minutes ? ` · ${+c.minutes} minutes once you start` : ''}. Send as often as you like: your best program counts for each problem.</p>`;
     if (c.kind === 'quiz') { const n = (full || {}).questions || 0; return `<p class="cpin">${ico('check')} You are in!</p><a class="btn y" href="${url}/play">${ico('arrow')} ${began ? 'Go on with the quiz' : 'Start the quiz'}</a><p class="note">${n ? n + ' questions' : 'Multiple choice'}${c.minutes ? ` · ${+c.minutes} minutes once you start` : ''}. Your questions come in your own order. You can hand in once.</p>`; }
     if (c.kind === 'lab') return `<p class="cpin">${ico('check')} You are in!</p><a class="btn y" href="${url}/lab">${ico('flask')} Open the lab challenge</a><p class="note">You get ${+(c.lab || {}).tries || 3} tries. Your best one counts.</p>`;
     return `<form class="stackform cproj"><label>Link to your project <small class="muted">(video, photos, document or code; starts with https://)</small><input name="link" type="url" required placeholder="https://"></label><label>Tell the judges about it<textarea name="note" rows="3" maxlength="2000"></textarea></label><button class="btn y">Hand in</button><p class="formmsg" aria-live="polite"></p></form>`;
@@ -196,11 +200,11 @@ const show = async (el, { id, enter }) => {
   const sec = (title, html) => html ? `<section><h2>${title}</h2>${html}</section>` : '';
   const panes = {
     overview: `${c.results_at ? `<div class="cfinal">${ico('award')}<div><b>The results are out</b><p>${last ? (c.certs_at ? 'Certificates are with everyone who took part.' : 'These results are final.') : 'The best go on to the next round.'}${c.certs_at && entry ? ' <a href="#certificates">My certificates</a>' : ''}</p></div></div>` : ''}
-      ${sec('Winners', winnersHTML(c.winners))}${waysHTML(c, ph)}${sec('Dates', timeline(c, ph))}${sec('Who can enter, and how', facts(c))}${sec('How it works', textHTML(c.old ? c.details : ''))}
+      ${sec('Winners', winnersHTML(c.winners))}${waysHTML(c, ph)}${sec('Dates', timeline(c, ph))}${sec('Who can enter, and how', facts(c, rule))}${sec('How it works', textHTML(c.old ? c.details : ''))}
       ${sec('How the judges mark it', (c.rubric || []).length ? `<ul class="arubric">${c.rubric.map(k => `<li><b>${E(k.name)}</b><span>${+k.points} points</span><i aria-hidden="true" style="--w:${((+k.points || 0) / points).toFixed(3)}"></i>${k.details ? `<small>${E(k.details)}</small>` : ''}</li>`).join('')}</ul>` : '')}
       ${key ? '<section class="cpwarm"><h2>Warm up first</h2><p>Three quick questions from our labs, with the reason for each answer. They are practice only: none of them is in the competition.</p>' + (STEM.i18n.lang === 'en' ? '' : '<p>The questions are in English.</p>') + '<div class="warea"><button type="button" class="btn">Try three questions</button></div></section>' : ''}`,
     prizes: `<section>${prizesHTML(c)}<p class="note">${u && ['student', 'pending'].includes(u.role) ? 'If you are under 18, a prize goes through your school, or to a parent linked to your account.' : 'If a winner is under 18, the prize goes through their school, or to a linked parent.'}</p></section>${sec('With thanks to', sponsorsHTML(c))}<div class="cfslot"></div>`,
-    rules: `<section>${textHTML(c.rules)}<ul class="plain arules"><li>One entry per person.</li><li>Quiz questions come in a different order for each entrant.</li><li>Nobody judges their own school or club.</li></ul></section>`,
+    rules: `<section>${textHTML(c.rules)}<ul class="plain arules"><li>One entry per person.</li>${c.kind === 'quiz' ? '<li>Quiz questions come in a different order for each entrant.</li>' : c.kind === 'code' ? '<li>Your score during the round is a first result. After the end a judge runs every best program again, with more tests, and that decides.</li><li>The judges see how long you worked, how often you ran your program and how much was pasted. You see the same.</li>' : ''}${rule ? `<li>${rule[0]}. ${rule[1]}</li>` : ''}<li>Nobody judges their own school or club.</li></ul></section>`,
     board: `<section>${ph === 'past' ? '' : '<p class="cplive">New scores appear here by themselves.</p>'}<div class="aboards cboards" aria-live="polite">${boardsHTML(c, b0)}</div></section>` };
   el.innerHTML = `<div class="band cpband"><div class="wrap cpgw"><article class="cpg"><header class="cptop"><p class="ckick"><a href="#competitions">${ico('trophy')} Competitions</a></p>
       <h1>${E(c.title)}</h1>${c.summary ? `<p class="asum">${E(c.summary)}</p>` : ''}
@@ -283,7 +287,7 @@ async 'poster-competition'(el, { id }) {
   el.innerHTML = `<div class="band noprint"><div class="wrap"><a class="backlink" href="#competition/${E(id)}">${ico('arrow', 'flip')} Back to the competition</a><h2>Poster: ${E(c.title)}</h2><p class="muted">Print this page (A4, portrait) and put it on a notice board. Anyone who scans the code opens the competition on Supademy.</p>
     <div class="row"><button type="button" class="btn y" id="posterPrint">${ico('file')} Print the poster</button><button type="button" class="btn ghost apic">${ico('image')} Share picture</button><button type="button" class="btn ghost ashare">${ico('link')} Share the link</button></div></div></div>
     <article class="poster" style="--pc:${hex(c.color)}"><p class="pkick">Supademy competition · ${E(c.subject || 'Any subject')}</p><h1>${E(c.title)}</h1>${c.summary ? `<p class="psum">${E(c.summary)}</p>` : ''}
-      <ul>${c.eligibility ? `<li>${E(c.eligibility)}</li>` : ''}<li>${E(dt(c.starts_at))} to ${E(dt(c.ends_at))}</li>${(c.prizes || []).slice(0, 3).map(p => `<li>${p.place <= 3 ? MEDAL[p.place - 1] : p.place} ${E(p.title)}</li>`).join('')}</ul>
+      <ul>${c.eligibility ? `<li>${E(c.eligibility)}</li>` : ''}<li>${E(dt(c.starts_at))} to ${E(dt(c.ends_at))}</li>${(c.prizes || []).slice(0, 3).map(p => `<li>${+p.place}. ${E(p.title)}</li>`).join('')}</ul>
       <div class="pscan"><div class="pqr">${qr}</div><div><b>Scan to join</b><p>Free. Works on a phone, even with slow internet. For yourself, your club or your school.</p><p class="purl">${E(url.replace(/^https?:\/\//, ''))}</p></div></div><p class="pfoot">English · አማርኛ · Afaan Oromoo</p></article>`;
   el.querySelector('#posterPrint').onclick = () => window.print(); el.querySelector('.apic').onclick = () => shareImage({ ...c, id }); el.querySelector('.ashare').onclick = () => shareLink({ ...c, id });
 }

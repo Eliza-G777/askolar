@@ -118,7 +118,7 @@ async def main():
         await pg.keyboard.press('Escape')
 
         # ---------- front doors ----------
-        doors = {'labs': 'Try a lab', 'learn': 'Start learning', 'tutors': 'Find a tutor', 'competitions': 'Join a competition', 'schools': 'Find your school'}
+        doors = {'labs': 'Try a lab', 'learn': 'Start learning', 'tutors': 'Find a tutor', 'schools': 'Find your school'}
         for route, label in doors.items():
             await go(route, 1300)
             main = pg.locator('#dyn .doorcta .btn.y')
@@ -127,6 +127,10 @@ async def main():
             check(await pg.locator('#dyn .doorcan li').count() == 3, f'#{route}: says what you can do (three lines)')
             await shot('door_' + route)
             check(await hash_() == '#' + route, f'#{route}: stays on its own address without an account')
+        await go('competitions', 1300)
+        check(await pg.locator('#dyn h1').count() == 1 and await pg.locator('#dyn .ahday .btn.y').count() == 1, '#competitions: the front door of the arena, with one problem to start')
+        check(await pg.locator('#dyn .doorlinks a[href^="#poster/"]').count() == 1 and await pg.locator('#dyn .doorlinks [data-share]').count() == 1, '#competitions: a share link and a poster link')
+        await shot('door_competitions')
         # the share pages and pictures exist, carry og tags and send people to the door
         await go('studio', 1200); check(await hash_() == '#labs', 'the old #studio door opens Labs')
         for pid, route in [('studio', 'labs'), ('academy', 'learn'), ('tutors', 'tutors'), ('challenges', 'competitions'), ('school', 'schools')]:
@@ -183,9 +187,8 @@ async def main():
         await logout()
 
         # a competitor with no class and no school; a Labs-only visitor
-        await go('competitions', 1200)
-        await pg.click('#dyn .doorcta .btn.y'); await pg.wait_for_timeout(600)
-        check(await pg.evaluate("sessionStorage.getItem('askolarFrom')") == 'challenges', 'the Compete button remembers Compete')
+        await pg.goto(B + '?from=challenges', wait_until='domcontentloaded'); await pg.wait_for_timeout(1300)
+        await go('signup', 900)
         await pg.click('form.signform label:has-text("on my own") input') if await pg.locator('form.signform label:has-text("on my own") input').count() else None
         for k, v in {'full_name': 'Beza Alemu', 'username': 'bezaa1', 'password': 'student-2026', 'password2': 'student-2026'}.items():
             if await pg.locator(f'form.signform [name={k}]').count(): await pg.fill(f'form.signform [name={k}]', v)

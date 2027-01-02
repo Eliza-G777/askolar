@@ -139,6 +139,19 @@ create trigger arena_problems_guard before insert or update or delete on public.
 drop trigger if exists arena_tests_guard on public.arena_hidden_tests;
 create trigger arena_tests_guard before insert or update or delete on public.arena_hidden_tests for each row execute function public.guard_arena_problems();
 
+-- a code round opens when it has at least one problem with tests
+create or replace function public.guard_arena_publish() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.kind = 'code' and new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from new.status or old.kind is distinct from new.kind)
+    and not exists (select 1 from arena_problems p join arena_hidden_tests t on t.problem_id = p.id and t.kind = 'check' where p.competition_id = new.id) then
+    raise exception 'Write at least one problem with its tests first';
+  end if;
+  return new;
+end $$;
+drop trigger if exists competitions_arena_publish on public.competitions;
+create trigger competitions_arena_publish before insert or update on public.competitions for each row execute function public.guard_arena_publish();
+
 -- an entry in one of the new kinds is scored only by its own functions, so an older app cannot hand in a link where a program is asked
 create or replace function public.guard_arena_entry() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -371,11 +384,26 @@ create trigger competitions_arena_results before update of results_at on public.
 create or replace function public.competition_extra(p_comp uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ai_rule', c.ai_rule, 'problems', (select count(*) from arena_problems p where p.competition_id = c.id),
-    'points', (select sum(p.points) from arena_problems p where p.competition_id = c.id))
+    'points', (select sum(p.points) from arena_problems p where p.competition_id = c.id),
+    'judge', auth.uid() is not null and (public.organizes_competition(c.id) or public.is_competition_judge(c.id)))
   from competitions c where c.id = p_comp and public.competition_visible(c.id)
 $$;
 
+-- the code rounds that wait for a final check by me (I organize or judge them)
+create or replace function public.my_final_checks() returns table (id uuid, title text, ends_at timestamptz, programs int, unchecked int)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.title, c.ends_at, count(s.id)::int, count(s.id) filter (where s.final_at is null)::int
+  from competitions c left join lateral (
+    select distinct on (coalesce(e.team_id, e.id), x.problem_id) x.id, x.final_at from arena_submissions x join competition_entries e on e.competition_id = x.competition_id and e.user_id = x.user_id
+    where x.competition_id = c.id order by coalesce(e.team_id, e.id), x.problem_id, (x.passed::numeric / nullif(x.total, 0)) desc nulls last, x.created_at) s on true
+  where auth.uid() is not null and c.kind = 'code' and c.status <> 'draft' and c.results_at is null and (c.ends_at <= now() or c.status = 'closed')
+    and (public.organizes_competition(c.id) or public.is_competition_judge(c.id))
+  group by c.id, c.title, c.ends_at order by c.ends_at
+$$;
+
 -- ---------- Permissions ----------
+revoke execute on function public.my_final_checks() from public, anon;
+grant execute on function public.my_final_checks() to authenticated, service_role;
 revoke execute on function public.arena_score_entry(uuid, uuid), public.arena_may_send(text), public.arena_may_judge(uuid) from public, anon, authenticated;
 revoke execute on function public.arena_inputs(text), public.arena_send(text, text, text, text[], jsonb, text), public.my_arena(), public.arena_share(uuid, boolean), public.arena_solutions(text),
   public.arena_thank(uuid, boolean), public.arena_round(uuid), public.arena_final_queue(uuid), public.arena_final_inputs(text), public.arena_final_save(uuid, text[]) from public, anon;
