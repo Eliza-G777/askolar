@@ -49,6 +49,16 @@ codePage('arena-final', /^competition\/([0-9a-z-]{8,40})\/final$/, () => 'Final 
 const later = (name, re, title, extra = {}) => STEM.pages.unshift({ name, match: r => { const m = re.exec(r); return m ? { id: m[1], enter: !!m[2] } : null; }, title, ...extra,
   async render(el, p) { el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`; const at = STEM.at.hash, k = await pageCode(); if (STEM.at.hash === at) await k[name](el, p); } });
 later('competition', /^competition\/([0-9a-z-]{8,40})(\/enter)?$/, () => (STEM.state.comp || {}).title || 'Competition');
+STEM.pages.unshift({ name: 'arena-quest', match: r => { const m = /^competition\/([0-9a-z-]{8,40})\/quest$/.exec(r); return m ? { id: m[1] } : null; }, title: () => 'Lab quest', roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'], async render(el, { id }) { const at = STEM.at.hash; await STEM.arenaKit(); await STEM.loadScript('assets/js/space/arena-quests.js'); if (STEM.at.hash === at) await STEM.arenaQuests.page(el, id); } });
+const workPage = (name, re, title, go, extra = {}) => STEM.pages.unshift({ name, match: r => re.exec(r), title, ...extra, async render(el, m) { const at = STEM.at.hash; await STEM.arenaKit(); await STEM.loadScript('assets/js/space/arena-works.js'); if (STEM.at.hash === at) await go(STEM.arenaWorks, el, m); } });
+STEM.pages.unshift({ name: 'arena-data', match: r => { const m = /^competition\/([0-9a-z-]{8,40})\/data$/.exec(r); return m ? { id: m[1] } : null; }, title: () => 'Data challenge', roles: ANYONE, async render(el, { id }) { const at = STEM.at.hash; await STEM.arenaKit(); await STEM.loadScript('assets/js/space/arena-data.js'); if (STEM.at.hash === at) await STEM.arenaData.page(el, id); } });
+STEM.pages.unshift({ name: 'arena-games', match: r => /^games(?:\/[a-z]+)?$/.test(r) ? { r } : null, title: () => 'Mind games', async render(el, { r }) { const at = STEM.at.hash; await STEM.arenaKit(); await STEM.loadScript('assets/js/space/games.js'); if (STEM.at.hash === at) await STEM.games.page(el, r); } });
+workPage('arena-work-form', /^competition\/([0-9a-z-]{8,40})\/work$/, () => 'Your work', (k, el, m) => k.form(el, m[1]), { roles: ANYONE });
+workPage('arena-works', /^competition\/([0-9a-z-]{8,40})\/works$/, () => 'Works', (k, el, m) => k.gallery(el, m[1]));
+workPage('arena-work', /^work\/([0-9a-f-]{36})$/, () => 'A work', (k, el, m) => k.view(el, m[1]));
+workPage('arena-build-form', /^build\/work$/, () => 'Your work', (k, el) => k.form(el, null), { roles: ANYONE });
+STEM.pages.unshift({ name: 'arena-rank', match: r => r === 'rank' ? [r] : null, title: () => 'Your rank', roles: ANYONE, async render(el) { const at = STEM.at.hash; await STEM.arenaKit(); await STEM.loadScript('assets/js/space/arena-prizes.js'); if (STEM.at.hash === at) await STEM.arenaPrizes.rank(el); } });
+workPage('arena-build', /^build$/, () => 'Build for Supademy', (k, el) => k.build(el));
 later('competition-lab', /^competition\/([0-9a-z-]{8,40})\/lab$/, () => 'Lab challenge', { roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'] });
 later('poster-competition', /^poster\/competition\/([0-9a-z-]{8,40})$/, () => 'Poster');
 
