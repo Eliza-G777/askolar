@@ -341,6 +341,25 @@
     "created_at"
    ]
   },
+  "cheers": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "child_id": "uuid",
+    "sender_id": "uuid",
+    "kind": "text",
+    "number": "integer",
+    "sent_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "child_id",
+    "sender_id",
+    "kind",
+    "number",
+    "sent_at"
+   ]
+  },
   "class_members": {
    "kind": "table",
    "columns": {
@@ -2736,9 +2755,67 @@
     "created_at",
     "updated_at"
    ]
+  },
+  "weekly_goals": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "unit": "text",
+    "target": "integer",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "unit",
+    "target",
+    "updated_at"
+   ]
   }
  },
  "functions": {
+  "_may_see_week": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "_week_done": [
+   {
+    "args": [
+     "p_week",
+     "p_unit"
+    ],
+    "types": [
+     "jsonb",
+     "text"
+    ],
+    "required": 2,
+    "returns": "integer",
+    "definer": false
+   }
+  ],
+  "_week_of": [
+   {
+    "args": [
+     "p_user",
+     "p_monday"
+    ],
+    "types": [
+     "uuid",
+     "date"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "accept_tutor_agreement": [
    {
     "args": [],
@@ -5845,6 +5922,19 @@
     "definer": true
    }
   ],
+  "my_week": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "new_team_code": [
    {
     "args": [],
@@ -7099,6 +7189,21 @@
     "definer": true
    }
   ],
+  "send_cheer": [
+   {
+    "args": [
+     "p_child",
+     "p_number"
+    ],
+    "types": [
+     "uuid",
+     "integer"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "send_department_report": [
    {
     "args": [
@@ -7432,6 +7537,21 @@
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_weekly_goal": [
+   {
+    "args": [
+     "p_unit",
+     "p_target"
+    ],
+    "types": [
+     "text",
+     "integer"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],

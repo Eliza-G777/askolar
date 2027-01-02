@@ -19,6 +19,7 @@ export interface Tables {
   challenge_keys: { challenge_id: string; answer: number | null; tolerance: number; mission: string };
   challenge_submissions: { id: string; challenge_id: string; user_id: string; value: string; report_id: string | null; passed: boolean | null; score: number | null; feedback: string; created_at: string };
   challenges: { id: string; class_id: string; lab_id: string; title: string; instructions: string; kind: string; unit: string; points: number; badge: string; target: string; due_date: string | null; created_by: string | null; created_at: string; school_id: string | null };
+  cheers: { id: string; child_id: string; sender_id: string; kind: string; number: number; sent_at: string };
   class_members: { class_id: string; user_id: string; role: string; joined_at: string };
   class_posts: { id: string; class_id: string; author_id: string | null; kind: string; title: string; body: string; ref_id: string; link: string; due_date: string | null; created_at: string };
   classes: { id: string; name: string; subject_id: string; grade: string; description: string; color: string; code: string | null; owner_id: string | null; archived: boolean; created_at: string; leaderboard: boolean; logo: string; school_id: string | null };
@@ -122,10 +123,14 @@ export interface Tables {
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
   tutor_sessions: { id: string; request_id: string; starts_at: string; minutes: number; fee_minor: number; currency: string; status: string; note: string; cancelled_by: string | null; created_at: string; updated_at: string };
+  weekly_goals: { user_id: string; unit: string; target: number; updated_at: string };
 }
 
 // the parameters of each function; "?" marks one with a default
 export interface FunctionArgs {
+  _may_see_week: { p_person: string };
+  _week_done: { p_week: Json; p_unit: string };
+  _week_of: { p_user: string; p_monday: string };
   accept_tutor_agreement: Record<string, never>;
   add_competition_judge: { p_comp: string; p_username: string };
   add_competition_spend: { p_comp: string; p_kind: string; p_what: string; p_amount: number };
@@ -366,6 +371,7 @@ export interface FunctionArgs {
   my_ungraded_count: Record<string, never>;
   my_visible_course_ids: Record<string, never>;
   my_ward_ids: Record<string, never>;
+  my_week: { p_person?: string };
   new_team_code: Record<string, never>;
   next_up: { p_limit?: number };
   notice_read_counts: { p_school: string };
@@ -448,6 +454,7 @@ export interface FunctionArgs {
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
   section_school: { p_section: string };
   sees_page: { p_user: string };
+  send_cheer: { p_child: string; p_number: number };
   send_department_report: { p_department: string; p_term: string; p_note?: string };
   send_to_my_computer: { p_link: string };
   sent_competition_fund: { p_id: string; p_way?: string; p_ref?: string };
@@ -470,6 +477,7 @@ export interface FunctionArgs {
   set_tutor_available: { p_hours: number };
   set_tutor_intro: { p_id: string };
   set_tutor_request: { p_id: string; p_status: string; p_note?: string };
+  set_weekly_goal: { p_unit: string; p_target?: number };
   share_lessons: { p_a: string; p_b: string };
   short_name: { p_user: string };
   staff_in: { p_school: string };
