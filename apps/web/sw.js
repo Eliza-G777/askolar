@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "d86133b3f4";
+const VERSION = "674afcfe65";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -46,8 +46,10 @@ const FILES = [
  "/assets/js/lang/am-space.js",
  "/assets/js/lang/am.js",
  "/assets/js/lang/arena-words.js",
+ "/assets/js/lang/cert-words.js",
  "/assets/js/lang/compete-words.js",
  "/assets/js/lang/fronts-words.js",
+ "/assets/js/lang/goal-words.js",
  "/assets/js/lang/lab-words-am.js",
  "/assets/js/lang/lab-words-om.js",
  "/assets/js/lang/lab-words-sw.js",
@@ -56,14 +58,18 @@ const FILES = [
  "/assets/js/lang/om-more.js",
  "/assets/js/lang/om.js",
  "/assets/js/lang/page-words.js",
+ "/assets/js/lang/privacy-words.js",
  "/assets/js/lang/reader-words.js",
  "/assets/js/lang/refusals.js",
+ "/assets/js/lang/report-words.js",
  "/assets/js/lang/school-words.js",
  "/assets/js/lang/site-words.js",
  "/assets/js/lang/sw-more.js",
  "/assets/js/lang/sw.js",
  "/assets/js/lang/teach-words.js",
  "/assets/js/lang/timetable-words.js",
+ "/assets/js/lang/today-words.js",
+ "/assets/js/lang/try-words.js",
  "/assets/js/live.js",
  "/assets/js/logos.js",
  "/assets/js/look.js",
@@ -148,6 +154,7 @@ const FILES = [
  "/assets/js/space/arena-works.js",
  "/assets/js/space/arena.js",
  "/assets/js/space/books.js",
+ "/assets/js/space/certificates.js",
  "/assets/js/space/classroom-ui.js",
  "/assets/js/space/community.js",
  "/assets/js/space/compete-page.js",
@@ -190,6 +197,7 @@ const FILES = [
  "/assets/js/space/playground.js",
  "/assets/js/space/portal.js",
  "/assets/js/space/practice.js",
+ "/assets/js/space/privacy.js",
  "/assets/js/space/products.js",
  "/assets/js/space/question-edit.js",
  "/assets/js/space/questions.js",
@@ -198,6 +206,7 @@ const FILES = [
  "/assets/js/space/reader.js",
  "/assets/js/space/recorder.js",
  "/assets/js/space/recruit.js",
+ "/assets/js/space/report.js",
  "/assets/js/space/school-admin.js",
  "/assets/js/space/school-office.js",
  "/assets/js/space/school-reports.js",
@@ -235,9 +244,12 @@ const FILES = [
  "/assets/js/space/studio-ui.js",
  "/assets/js/space/telegram.js",
  "/assets/js/space/timetable.js",
+ "/assets/js/space/today.js",
+ "/assets/js/space/try.js",
  "/assets/js/space/tutor-courses.js",
  "/assets/js/space/tutor-match.js",
  "/assets/js/space/tutors.js",
+ "/assets/js/space/weekly-goal.js",
  "/assets/js/store.js",
  "/assets/js/theme-boot.js",
  "/assets/js/ui.js",
@@ -315,6 +327,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
+    // /try is the sample school: always from the network, never saved, and never answered with the real app (nor the real app's pages with it)
+    if (/^\/try(\.html|\/)?$/.test(url.pathname)) { e.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => Response.redirect('/', 302))); return; }
     if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html' && !APP(url.pathname)) {
       e.respondWith(fetch(req).catch(() => { const own = PAGES[url.pathname.replace(/\/?$/, '/')]; return typeof own === 'string' ? Response.redirect('/#' + own, 302) : caches.match('/index.html'); })); return;
     }

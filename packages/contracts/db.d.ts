@@ -21,10 +21,11 @@ export interface Tables {
   blog_likes: { post_id: string; user_id: string };
   blog_posts: { id: string; user_id: string; title: string; body: string; cover: string; tags: string[]; published: boolean; created_at: string; updated_at: string };
   build_gives: { id: string; user_id: string; kind: string; ref: string; note: string; status: string; reviewed_by: string | null; at: string };
-  certificates: { id: string; user_id: string; subject_id: string; level: number; code: string; issued_at: string; competition_id: string | null; title: string; place: number | null; team: string; feedback: string };
+  certificates: { id: string; user_id: string; subject_id: string; level: number; code: string; issued_at: string; competition_id: string | null; title: string; place: number | null; team: string; kind: string; course_id: string | null; project_id: string | null; signer: string; feedback: string };
   challenge_keys: { challenge_id: string; answer: number | null; tolerance: number; mission: string };
   challenge_submissions: { id: string; challenge_id: string; user_id: string; value: string; report_id: string | null; passed: boolean | null; score: number | null; feedback: string; created_at: string };
   challenges: { id: string; class_id: string; lab_id: string; title: string; instructions: string; kind: string; unit: string; points: number; badge: string; target: string; due_date: string | null; created_by: string | null; created_at: string; school_id: string | null };
+  cheers: { id: string; child_id: string; sender_id: string; kind: string; number: number; sent_at: string };
   class_members: { class_id: string; user_id: string; role: string; joined_at: string };
   class_posts: { id: string; class_id: string; author_id: string | null; kind: string; title: string; body: string; ref_id: string; link: string; due_date: string | null; created_at: string };
   class_round_scores: { round_id: string; user_id: string; points: number; at: string };
@@ -116,6 +117,7 @@ export interface Tables {
   rate_limits: { key: string; window_start: string; hits: number };
   ratings: { id: string; target_type: string; target_id: string; user_id: string; stars: number; comment: string; created_at: string; updated_at: string };
   report_cards: { id: string; school_id: string; term_id: string; user_id: string; homeroom_comment: string; principal_comment: string; published: boolean; published_at: string | null; updated_by: string | null; updated_at: string };
+  report_notes: { person_id: string; author_id: string; role: string; line: string; updated_at: string };
   reports: { id: string; reporter_id: string | null; target_type: string; target_id: string; target_label: string; target_link: string; school_id: string | null; reason: string; details: string; status: string; resolution: string; handled_by: string | null; handled_at: string | null; created_at: string };
   result_codes: { code_hash: string; school_id: string; term_id: string; user_id: string; created_by: string | null; created_at: string; expires_at: string; opened_at: string | null };
   school_days: { school_id: string; days: number[]; periods: Json; updated_by: string | null; updated_at: string };
@@ -140,6 +142,7 @@ export interface Tables {
   telegram_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
   timetable_lessons: { id: string; school_id: string; section_id: string; day: number; period: number; subject: string; teacher_id: string | null; room: string };
   timetable_needs: { id: string; section_id: string; subject: string; teacher_id: string | null; room: string; per_week: number; position: number };
+  today_done: { user_id: string; day: string; kind: string; done_at: string };
   tutor_calls: { id: string; requester_id: string; subject_id: string; subject: string; mode: string; area: string; learner_name: string; learner_grade: string; times: string; message: string; budget: number | null; status: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; tutor_id: string | null; request_id: string | null; agreed_at: string; expires_at: string; created_at: string; updated_at: string };
   tutor_favourites: { user_id: string; tutor_id: string; created_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
@@ -148,12 +151,18 @@ export interface Tables {
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; share_progress: boolean; first_lesson: boolean; continue_choice: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
   tutor_sessions: { id: string; request_id: string; starts_at: string; minutes: number; fee_minor: number; currency: string; status: string; note: string; cancelled_by: string | null; created_at: string; updated_at: string };
+  weekly_goals: { user_id: string; unit: string; target: number; updated_at: string };
   work_checks: { work_id: string; checker_id: string; ok: boolean; tested: boolean; note: string; at: string };
   work_likes: { work_id: string; user_id: string };
 }
 
 // the parameters of each function; "?" marks one with a default
 export interface FunctionArgs {
+  _is_tutor_of: { p_person: string };
+  _may_report: { p_person: string };
+  _may_see_week: { p_person: string };
+  _week_done: { p_week: Json; p_unit: string };
+  _week_of: { p_user: string; p_monday: string };
   accept_tutor_agreement: Record<string, never>;
   add_competition_judge: { p_comp: string; p_username: string };
   add_competition_spend: { p_comp: string; p_kind: string; p_what: string; p_amount: number };
@@ -217,8 +226,10 @@ export interface FunctionArgs {
   choose_account: { p_kind: string; p_code?: string; p_school?: string; p_details?: Json };
   chosen_name: { p_user: string };
   claim_certificates: Record<string, never>;
+  claim_course_certificate: { p_course: string };
   claim_jobs: { p_worker: string; p_n?: number; p_lease_seconds?: number };
   claim_manual_payment: { p_payment: string };
+  claim_project_certificate: { p_project: string };
   class_channel_role: { p_topic: string };
   class_cup: { p_weeks_back?: number };
   class_department: { p_class: string };
@@ -381,6 +392,7 @@ export interface FunctionArgs {
   mark_question: { p_kind: string; p_answer: number; p_spec: Json; p_points: number; p_given: Json; p_trust?: boolean };
   mark_set_answer: { p_user: string; p_question: string; p_got: number; p_note?: string };
   mark_submission: { p_id: string; p_score: number; p_passed: boolean; p_feedback?: string };
+  mark_today: { p_kind: string };
   may_comment_blog: { p_post: string };
   may_host_competition: { p_school: string; p_visibility: string };
   may_join_community: { p_community: string; p_user: string };
@@ -435,12 +447,14 @@ export interface FunctionArgs {
   my_staff_section_ids: Record<string, never>;
   my_taught_student_ids: Record<string, never>;
   my_timetable: { p_child?: string };
+  my_today: Record<string, never>;
   my_tutor_calls: Record<string, never>;
   my_tutor_courses: Record<string, never>;
   my_ungraded: { p_limit?: number };
   my_ungraded_count: Record<string, never>;
   my_visible_course_ids: Record<string, never>;
   my_ward_ids: Record<string, never>;
+  my_week: { p_person?: string };
   new_team_code: Record<string, never>;
   next_up: { p_limit?: number };
   notice_read_counts: { p_school: string };
@@ -469,6 +483,7 @@ export interface FunctionArgs {
   privacy_of: { p_person: string };
   prize_gifts_of: { p_comp: string };
   prize_hidden: { p_comp: string; p_place: number };
+  progress_report: { p_person?: string; p_from?: string; p_to?: string };
   project_owner: { p_user: string };
   public_cv: { p_username: string };
   public_project: { p_id: string };
@@ -571,6 +586,7 @@ export interface FunctionArgs {
   section_school: { p_section: string };
   sees_page: { p_user: string };
   sees_set: { p_set: string };
+  send_cheer: { p_child: string; p_number: number };
   send_class_score: { p_code: string; p_points: number };
   send_data: { p_comp: string; p_answers: Json };
   send_department_report: { p_department: string; p_term: string; p_note?: string };
@@ -593,6 +609,7 @@ export interface FunctionArgs {
   set_payments_setting: { p_chapa: boolean };
   set_privacy: { p_choices: Json; p_person?: string; p_lock?: boolean };
   set_prize_gift: { p_comp: string; p_place: number; p_kind: string; p_in_place?: boolean };
+  set_report_line: { p_person: string; p_line: string };
   set_school_competing: { p_school: string; p_allow: boolean };
   set_school_member: { p_user: string; p_action: string };
   set_session: { p_id: string; p_status: string };
@@ -600,6 +617,7 @@ export interface FunctionArgs {
   set_tutor_intro: { p_id: string };
   set_tutor_request: { p_id: string; p_status: string; p_note?: string };
   set_tutor_request_progress: { p_id: string; p_on: boolean };
+  set_weekly_goal: { p_unit: string; p_target?: number };
   share_lessons: { p_a: string; p_b: string };
   short_name: { p_user: string };
   show_work: { p_work: string; p_on: boolean };
