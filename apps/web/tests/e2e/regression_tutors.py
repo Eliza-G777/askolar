@@ -64,6 +64,22 @@ async def main():
         check('English for grades 5 to 12' in await text('.tprev'), 'the preview follows the profile')
         check(await pg.locator('.subm[disabled]').count() == 1, 'sending is off until the agreement is accepted')
         await pg.click('.agreeb'); await pg.wait_for_timeout(1200)
+        check(await pg.locator('.subm[disabled]').count() == 1, 'and still off until the subject check and sample are done')
+
+        # ---------- The subject check and the sample (choosing "talk with the team" to skip recording) ----------
+        await go('my/tutors/recruit', 1000)
+        await pg.click('.subjbox .start'); await pg.wait_for_selector('.subjbox .paper', timeout=8000)
+        await pg.click('.subjbox .paper li:nth-child(1) >> text=56'); await pg.click('.subjbox .paper li:nth-child(2) >> text=2/4')
+        await pg.click('.subjbox .go'); await pg.wait_for_timeout(700)
+        check('Passed' in await text(), 'the applicant passes the subject check')
+        await go('my/tutors/recruit', 900)
+        check(await pg.locator('.revbox').count() == 1, 'after passing, the sample and safety step is next')
+        await pg.fill('.revbox .safety', 'I would listen, stay calm, and tell the Supademy team and a trusted adult right away.')
+        await pg.click('.revbox .tchip:has(input[value="none"])'); await pg.wait_for_timeout(300)
+        await pg.click('.revbox .save'); await pg.wait_for_timeout(900)
+        check('Waiting for the Supademy team' in await text(), 'after saving the review, the recruiting page shows it is sent')
+        await go('my/tutors/profile', 900)
+        check(await pg.locator('.subm[disabled]').count() == 0, 'sending is now on')
         await pg.click('.subm'); await pg.wait_for_timeout(1200)
         st = await pg.evaluate("STEM.store.myTutorProfile().then(t => t.status)")
         check(st == 'submitted', 'the profile is sent for checking')
@@ -78,6 +94,18 @@ async def main():
         await go('my/admin/tutors', 1200)
         card = pg.locator('.alist .treq').first
         check(await card.count() == 1 and 'Selam Girma' in await card.inner_text(), 'the waiting profile is in Admin → Tutors')
+        check(await card.locator('.recb').count() == 1, 'a card with recruiting data shows the Recruiting button')
+        await card.locator('.recb').click(); await pg.wait_for_timeout(600)
+        panel = card.locator('.recruitpanel')
+        check('Passed' in await panel.inner_text() and 'trusted adult' in await panel.inner_text(), 'the admin sees the subject check and the safety answer')
+        await panel.locator('.decb[data-d=refused]').click(); await pg.wait_for_timeout(300)
+        check('Write a note' in ''.join([t.strip() for t in await pg.locator('.toast').all_inner_texts()]), 'refusing without a note is blocked')
+        await panel.locator('.dnote').fill('Approved instead, to continue the rest of the test')
+        await panel.locator('.decb[data-d=approved]').click(); await pg.wait_for_timeout(300)
+        await pg.click('.modal .yes'); await pg.wait_for_timeout(700)
+        card = pg.locator('.alist .treq').first
+        check(await card.count() == 1 and 'Selam Girma' in await card.inner_text(), 'after approving recruiting, the tutor is still waiting for the ID and reference checks')
+        check((await pg.evaluate("STEM.store.listTutorProfiles().then(l => l.find(t => t.username === 'selamg').recruit_decision)")) == 'approved', 'the recruiting decision is saved')
         await card.locator('.ap').click(); await pg.wait_for_timeout(700)
         st = await pg.evaluate("STEM.store.listTutorProfiles().then(l => l.find(t => t.username === 'selamg').status)")
         check(st == 'submitted', 'listing without the ID and reference checks is refused')
@@ -101,6 +129,18 @@ async def main():
         family_code = await pg.evaluate("STEM.store.makeFamilyCode()")
         ask = "u => STEM.store.requestTutor({tutor_id: (JSON.parse(localStorage.getItem('dscDemoDB_v8')).users.find(x => x.username === u) || {}).id, subject: 'Chemistry', mode: 'online', agree: true})"
         await pg.evaluate(ask, 'dawit.t')
+
+        # ---------- Favourites: a heart on a tutor's page and on cards, favourites sorted first ----------
+        await go('tutor/mekdes', 1000)
+        check(await pg.locator('.favbtn').count() == 1 and await pg.locator('.favbtn.on').count() == 0, 'a family member sees an empty heart on a tutor\'s page')
+        await pg.click('.favbtn'); await pg.wait_for_timeout(500)
+        check(await pg.locator('.favbtn.on').count() == 1 and 'Favourited' in await text('.favbtn'), 'favouriting turns the heart on')
+        await go('tutors', 1200)
+        check(await pg.locator('.tfav.on').count() == 1, 'the favourited tutor shows a filled heart in Find a tutor')
+        first_name = await pg.locator('.tgrid .tcard').first.locator('.tname b').inner_text()
+        check('Mekdes' in first_name, 'the favourited tutor is sorted first')
+        await pg.click('.tfav.on'); await pg.wait_for_timeout(500)
+        check(await pg.locator('.tfav.on').count() == 0, 'unfavouriting from the card turns the heart off again')
         await logout()
 
         # ---------- Nothing reaches a tutor before a parent says yes ----------

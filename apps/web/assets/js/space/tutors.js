@@ -45,7 +45,8 @@ const readImage = (file, max = 400) => new Promise((res, rej) => {
 // a marketplace card: who, what they teach, how they are checked and rated, and the price per hour
 const price = t => +t.hour_rate === 0 && t.hour_rate != null ? '<span class="tprice note2">Free</span>' : t.hour_rate != null ? `<span class="tprice"><b>${Number(t.hour_rate).toLocaleString()}</b> birr<small>/hour</small></span>` : t.rate_note ? `<span class="tprice note2">${E(t.rate_note)}</span>` : '<span class="tprice note2">Ask for the price</span>';
 const top = t => (+t.stars || 0) >= 4.5 && (+t.reviews || 0) >= 3;
-const card = (t, link = true) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
+const card = (t, link = true, fav) => `<${link ? `a href="#tutor/${E(t.username)}"` : 'div'} class="tcard tcard2${top(t) ? ' dark' : ''}" style="--tc:${hex(t.color)}">
+  ${link && fav !== undefined ? `<button type="button" class="tfav${fav ? ' on' : ''}" data-u="${E(t.username)}" aria-pressed="${!!fav}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${ico('heart')}</button>` : ''}
   <div class="tbadges">${now(t) ? '<span class="tb top">Available now</span>' : ''}${t.verified ? `<span class="tb ok" title="The Supademy team checked this tutor's ID and a reference">${ico('check')} Checked</span>` : ''}${top(t) ? '<span class="tb top">★ Top tutor</span>' : !t.reviews ? '<span class="tb new">New tutor</span>' : ''}${t.reviews ? `<span class="tb star">★ ${t.stars}</span>` : ''}</div>
   <div class="ttop">${photo(t)}<div class="tname"><b>${E(t.full_name || 'Your name')}</b><small>${E((t.subjects || []).slice(0, 2).map(subjName).join(' and ') || 'Tutor')}</small></div></div>
   <p class="thead">${E(t.headline || 'Your headline')}</p>
@@ -59,6 +60,9 @@ const finder = async (box, { inApp = false } = {}) => {
   box.innerHTML = ui.loading;
   const list = await safe(() => store().tutorDirectory(), []);
   if (!list.length) { box.innerHTML = `<div class="frnone"><p><b>No tutors are listed yet.</b></p><p>Tutors appear here after the Supademy team checks them.</p>${inApp ? '' : `<p><a class="btn ghost" ${STEM.at.link('learn')}>See the free courses</a></p>`}</div>`; return list; }
+  // favourites: only signed-in families get the heart, and only once the database has the feature (a null means not yet)
+  const favs = me() && ['student', 'parent'].includes(role()) ? await safe(() => store().myFavouriteTutors(), null) : null;
+  const favSet = favs ? new Set(favs) : null;
   const subs = [...new Set(list.flatMap(t => t.subjects || []))];
   box.innerHTML = `<div class="fbar tfilters"><label class="fcell find"><span>Search</span><input type="search" class="tq" placeholder="Name, subject or town" aria-label="Search tutors"></label>
       ${STEM.fcell('Subject', 'class="ts"', [['', 'Any subject'], ...subs.map(s => [s, subjName(s)])])}${STEM.fcell('Grade', 'class="tg"', [['', 'Any grade'], ...GRADES.map(g => [g, g])])}${STEM.fcell('How', 'class="tm"', [['', 'Online or in person'], ['online', 'Online'], ['in_person', 'In person']])}
@@ -69,9 +73,18 @@ const finder = async (box, { inApp = false } = {}) => {
     const m = list.filter(t => (!v('.ts') || (t.subjects || []).includes(v('.ts'))) && (!v('.tg') || (t.grades || []).includes(v('.tg'))) && (!v('.tm') || t[v('.tm')]) && (!v('.td') || ((t.availability || {})[v('.td')] || []).length)
       && (!q || [t.full_name, t.headline, t.areas, ...(t.subjects || []).map(subjName)].join(' ').toLowerCase().includes(q)));
     const o = v('.to'), r = x => x.hour_rate == null ? 1e9 : +x.hour_rate;
-    m.sort((a, b) => o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified));
-    grid.innerHTML = m.length ? m.map(t => list.length > 1 && !inApp ? `<div class="tcwrap">${card(t)}<button type="button" class="tcmp" data-u="${E(t.username)}" aria-pressed="false">${ico('layers')}<span>Compare</span></button></div>` : card(t)).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
-  box.querySelectorAll('input,select').forEach(x => x.oninput = draw); draw();
+    m.sort((a, b) => (favSet ? (favSet.has(b.user_id) ? 1 : 0) - (favSet.has(a.user_id) ? 1 : 0) : 0)
+      || (o === 'stars' ? (+b.stars || 0) - (+a.stars || 0) : o === 'cheap' ? r(a) - r(b) : o === 'sessions' ? (+b.sessions || 0) - (+a.sessions || 0) : (now(b) - now(a)) || (top(b) - top(a)) || (!!b.verified - !!a.verified)));
+    const fav = t => favSet ? favSet.has(t.user_id) : undefined;
+    grid.innerHTML = m.length ? m.map(t => list.length > 1 && !inApp ? `<div class="tcwrap">${card(t, true, fav(t))}<button type="button" class="tcmp" data-u="${E(t.username)}" aria-pressed="false">${ico('layers')}<span>Compare</span></button></div>` : card(t, true, fav(t))).join('') : D.empty(list.length ? 'No tutor matches. Try another subject or way of learning.' : 'No tutors are listed yet. Tutors appear here after the Supademy team checks them.'); };
+  box.querySelectorAll('input,select').forEach(x => x.oninput = draw);
+  if (favSet) grid.onclick = async e => { const b = e.target.closest('.tfav'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const t = list.find(x => x.username === b.dataset.u); if (!t) return;
+    const on = !b.classList.contains('on');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Remove from favourites' : 'Add to favourites';
+    try { await store().setFavouriteTutor(t.user_id, on); on ? favSet.add(t.user_id) : favSet.delete(t.user_id); }
+    catch (e2) { b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); ui.toast(e2.message || 'Could not save', 'bad'); } };
+  draw();
   if (list.length > 1 && !inApp) STEM.front('compare', box, list);
   return list;
 };
@@ -84,14 +97,14 @@ const overrideLanding = () => {
     const ctas = !u ? '<a class="btn y" href="#signup-parent">I am a parent</a><a class="btn ghost" href="#tutors/teach">I want to tutor</a>'
       : role() === 'tutor' ? `<a class="btn y" href="#my/tutors">Open my tutoring ${ico('arrow')}</a>` : `<a class="btn y" href="#my/tutors">Find a tutor ${ico('arrow')}</a>${['student', 'parent'].includes(role()) ? '<a class="btn ghost" href="#my/tutors/mine">My requests</a>' : ''}`;
     const visual = '<div class="slhost" style="min-height:440px"></div>';
-    el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Supademy team checks every tutor\'s Fayda ID in person and one reference before families can see them.', ctas,
+    el.innerHTML = L.hero({ p, title: 'A checked tutor, online or at home.', lead: 'Find a tutor by subject, grade and how you want to learn. The Supademy team checks every tutor\'s official ID in person and one reference before families can see them.', ctas,
         visual }) +
       L.sec('Find a tutor', list.length ? `${list.length} checked tutor${list.length === 1 ? '' : 's'}` : '', '<div class="tfind"></div>') +
       '<div class="tcland"></div>' +
       (u ? '' : L.sec('', '', `<div class="lcta"><div><h2>Teach and earn on Supademy.</h2><p>Choose your price and your hours. See what your lessons could come to, and how to start.</p></div><div class="lctas"><a class="btn y" href="#tutors/teach">See how teaching works</a></div></div>`)) +
       L.sec('How it works', '', L.steps([['Find', 'Choose a tutor by subject, grade and how you want to learn, or ask all tutors at once.'], ['Ask', 'Send a request with good times. Students ask for online sessions; parents can also ask for in-person ones.'],
         ['Agree', 'When the tutor accepts, you write to each other in Supademy and agree on the details and the price.'], ['Review', 'After the sessions, leave a short review for other families.']])) +
-      L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Supademy team sees each tutor\'s Fayda ID in person and calls a reference. ID numbers are never stored.'],
+      L.sec('Safety comes first', 'Lessons can happen in a family\'s home, so these rules are built in.', L.feats([['shield', 'Checked tutors only', 'The Supademy team sees each tutor\'s official ID in person and calls a reference. ID numbers are never stored.'],
         ['users', 'Parents decide in person', 'Only a parent account can ask for an in-person session. Students ask for online ones.'], ['key', 'No home addresses', 'A request names only an area. Parents arrange in-person details by phone.'],
         ['message', 'Messages on Supademy', 'You write only after the tutor accepts. The Supademy team can read messages to keep children safe.'], ['file', 'A tutor agreement', 'Every tutor accepts the safety rules before they can be listed.'],
         ['flag', 'Report and pause', 'Report a profile at any time; the Supademy team can pause a tutor at once.']])) +
@@ -119,10 +132,12 @@ STEM.pages.push({
     STEM.state.tutorPage = t;
     const u = me(), own = u && u.id === t.user_id, canAsk = u && ['student', 'parent'].includes(u.role);
     const av = t.availability || {}, hasAv = DAYS.some(([d]) => (av[d] || []).length);
+    const favs = canAsk ? await safe(() => store().myFavouriteTutors(), null) : null;
+    const isFav = favs && favs.includes(t.user_id);
     el.innerHTML = `<div class="tpage" style="--tc:${hex(t.color)}"><div class="tbanner"><div class="wrap">
         <div class="tid">${photo(t, 'tphoto big')}<div><h2>${E(t.full_name)}</h2><p class="thead">${E(t.headline)}</p>
           <p class="tbadges">${t.verified ? `<span class="tver">${ico('check')} ID and reference checked by Supademy</span>` : ''}${t.reviews ? `<span>${stars(t.stars)} ${t.stars} · ${t.reviews} review${t.reviews === 1 ? '' : 's'}</span>` : '<span>New on Supademy</span>'}${t.sessions ? `<span>${t.sessions} famil${t.sessions === 1 ? 'y' : 'ies'} helped</span>` : ''}</p></div></div>
-        <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button></div>
+        <div class="tact">${own ? '<a class="btn ghost" href="#my/tutors/profile">Edit my profile</a>' : canAsk ? '<button class="btn y ask">Ask for a session</button>' : !u ? `<a class="btn y" href="#login" data-next="tutor/${E(t.username)}">Log in to ask for a session</a><a class="btn ghost" href="#signup-parent">I am a parent: create an account</a>` : `<p class="note">Students and parents can ask for sessions.</p>`}<button class="btn ghost sharepage" type="button">Share</button>${favs ? `<button type="button" class="btn ghost favbtn${isFav ? ' on' : ''}" aria-pressed="${!!isFav}">${ico('heart')} ${isFav ? 'Favourited' : 'Favourite'}</button>` : ''}</div>
         ${own && t.status !== 'approved' ? `<p class="note warnline">${ico('clock')} Only you can see this page until the Supademy team lists your profile.</p>` : ''}</div></div>
       <div class="band"><div class="wrap tcols">
         <section><div class="tabout"><h3>About</h3>${ui.richText(t.bio || '')}</div>
@@ -143,6 +158,9 @@ STEM.pages.push({
     tubeWire(el);
     const ask = el.querySelector('.ask'); if (ask) ask.onclick = () => requestDialog(t);
     el.querySelector('.sharepage').onclick = () => ui.share('tutor/' + t.username, t.full_name, t.headline);
+    const favb = el.querySelector('.favbtn'); if (favb) favb.onclick = async () => { const on = !favb.classList.contains('on');
+      favb.classList.toggle('on', on); favb.setAttribute('aria-pressed', String(on)); favb.lastChild.textContent = ' ' + (on ? 'Favourited' : 'Favourite');
+      try { await store().setFavouriteTutor(t.user_id, on); } catch (er) { favb.classList.toggle('on', !on); favb.setAttribute('aria-pressed', String(!on)); favb.lastChild.textContent = ' ' + (!on ? 'Favourited' : 'Favourite'); ui.toast(ui.err(er), 'bad'); } };
     // planning the week is for the people who may ask: visitors, students and parents
     const pl = el.querySelector('.tplan'); if (!own && (!u || canAsk)) STEM.front('plan', pl, t, plan => requestDialog(t, plan)).then(() => { const x = el.querySelector('.tusual'); if (x && pl.firstChild) x.remove(); });
     if (STEM.studio) STEM.studio.front(el.querySelector('.tfront'), t);
@@ -223,7 +241,7 @@ const steps = (t, R) => { const s = t ? t.status : 'draft';
   return [[!!t && t.headline && (t.subjects || []).length && (t.bio || '').length >= 40, 'Write your profile', 'A headline, your subjects, how you teach and a few sentences about you.', '#my/tutors/profile'],
     [!!t && !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), 'Accept the tutor agreement', 'The safety rules every tutor on Supademy follows.', '#my/tutors/profile#agree'],
     [['submitted', 'approved'].includes(s), 'Send it for checking', 'One button at the end of your profile.', '#my/tutors/profile'],
-    [s === 'approved', 'Meet the Supademy team', 'They check your Fayda ID in person and call one reference. Your ID number is never stored.', ''],
+    [s === 'approved', 'Meet the Supademy team', 'They check your official ID in person and call one reference. Your ID number is never stored.', ''],
     [s === 'approved' && t.listed, 'Families can find you', 'You get a notification for every request.', '#my/tutors/page']]; };
 const tutorOverview = async el => {
   el.innerHTML = D.head('My tutoring') + ui.loading;
@@ -251,6 +269,7 @@ add('profile', async el => {
   const t = { headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', availability: {}, color: '#059669', listed: true, status: 'draft', ...(t0 || {}) };
   let pic = t.photo || '';
   const agreed = !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), s = t.status;
+  const recruitReady = !!(t.subject_check && t.subject_check.passed) && !!t.safety_answer && (t.sample_kind === 'none' || t.sample_kind === '' || !!t.sample_path || !!t.sample_recorded_at);
   const chip = (name, val, on) => `<label class="tchip"><input type="checkbox" name="${name}" value="${E(val)}" ${on ? 'checked' : ''}><span>${E(name === 'subjects' ? subjName(val) : val)}</span></label>`;
   el.innerHTML = D.head('My tutor profile', 'What families see. Changes save when you press Save.', `${D.chip((PSTATUS[s] || [s])[0], (PSTATUS[s] || [])[1] || '')}`) +
     `<form class="tform"><div class="scols"><div class="scol">
@@ -274,8 +293,9 @@ add('profile', async el => {
     </div><div class="scol">
       ${D.panel('Preview', '<div class="tprev"></div><p class="muted small">This is how families see you in Find a tutor.</p>')}
       ${D.panel('Tutor agreement', `<div id="agree" class="trules"><div>${ui.richText(R.tutor_agreement)}</div></div>${agreed ? `<p class="okline">${ico('check')} You accepted it on ${E(ui.fmtDate(t.agreed_at))}.</p>` : '<button type="button" class="btn y sm agreeb">I accept the tutor agreement</button>'}`)}
-      ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Supademy team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Supademy team will contact you to see your Fayda ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
-        : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>When your profile is ready and you accepted the agreement, send it to the Supademy team. They check your Fayda ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed ? '' : 'disabled'}>Send for checking</button>${agreed ? '' : '<p class="muted small">Accept the agreement first.</p>'}`)}
+      ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Supademy team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Supademy team will contact you to see your official ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
+        : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>First, a quick subject check, a short sample and a safety question: <a href="#my/tutors/recruit">${recruitReady ? 'See your answers' : 'Start now'}</a>${recruitReady ? ` <span class="okline">${ico('check')} Done</span>` : ''}</p>
+        <p>When your profile is ready and you accepted the agreement, send it to the Supademy team. They check your official ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed && recruitReady ? '' : 'disabled'}>Send for checking</button>${!agreed ? '<p class="muted small">Accept the agreement first.</p>' : !recruitReady ? '<p class="muted small">Finish the subject check and sample first.</p>' : ''}`)}
     </div></div><div class="row end sticky-save"><p class="formmsg" aria-live="polite"></p><button class="btn y">Save</button></div></form>`;
   const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
   const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
@@ -299,6 +319,10 @@ add('profile', async el => {
 
 // Tutors: incoming requests
 // A tutor's conversations: one for each accepted or finished request (the phone app has the same place)
+add('recruit', async el => {
+  if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
+  if (!STEM.recruitPage) { el.innerHTML = ui.loading; await STEM.teach('recruit', 'store-recruit'); } STEM.teachStore(); await STEM.recruitPage(el);
+});
 add('messages', async el => {
   if (role() !== 'tutor') { location.replace('#my/tutors/mine'); return; }
   el.innerHTML = D.head('Messages') + ui.loading;
@@ -402,18 +426,19 @@ add('safety', async el => {
 let afilter = 'submitted';
 const adminTutors = async el => {
   if (!ui.isAdmin()) { el.innerHTML = D.head('Not available'); return; }
-  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their Fayda ID in person and one reference. Never write an ID number here.') + ui.loading;
+  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their official ID in person and one reference. Never write an ID number here.') + ui.loading;
   const [list, R] = await Promise.all([safe(() => store().listTutorProfiles(), []), rules()]);
   const F = [['submitted', 'Waiting'], ['approved', 'Listed'], ['rejected', 'Needs changes'], ['suspended', 'Paused'], ['draft', 'Drafts']];
-  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their Fayda ID in person and one reference. Never write an ID number here.') +
+  el.innerHTML = D.head('Tutors', 'Check each tutor before families can see them: their official ID in person and one reference. Never write an ID number here.') +
     `<div class="tabs" role="tablist">${F.map(([k, l]) => `<button role="tab" data-f="${k}" class="${k === afilter ? 'on' : ''}">${l} <span class="badge">${list.filter(t => t.status === k).length}</span></button>`).join('')}</div>
     <div class="alist">${list.filter(t => t.status === afilter).map(t => `<article class="treq" data-id="${E(t.user_id)}"><header><div class="row">${photo(t, 'tphoto sm')}<div><b>${E(t.full_name)}</b> <small class="muted">${E(t.username)}</small><br><small>${E(t.headline)}</small></div></div>${D.chip((PSTATUS[t.status] || [t.status])[0], (PSTATUS[t.status] || [])[1] || '')}</header>
       <p class="tchips">${(t.subjects || []).map(s => `<span>${E(subjName(s))}</span>`).join('')}</p><p class="muted small">${modesHTML(t)}${t.submitted_at ? ' · sent ' + E(D.ago(t.submitted_at)) : ''}${t.agreed_at ? ' · agreement accepted' : ' · agreement not accepted'}</p>
       ${t.channel_url || (t.videos || []).length ? `<p class="small">${ico('video')} YouTube: ${[t.channel_url && `<a href="${E(STEM.youtube.channel(t.channel_url))}" target="_blank" rel="noopener">channel ↗</a>`, ...(t.videos || []).map((v, i) => `<a href="https://www.youtube.com/watch?v=${E(v.id)}" target="_blank" rel="noopener">${E(v.title || 'video ' + (i + 1))} ↗</a>`)].filter(Boolean).join(', ')}</p>` : ''}
-      <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their Fayda ID in person, and it matches the name</label>
+      <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their official ID in person, and it matches the name</label>
         <label class="check"><input type="checkbox" class="rfc" ${t.reference_checked ? 'checked' : ''}> I called a reference (a school, an employer or a family they taught)</label>
         <label>Note to the tutor <small class="muted">(they see it)</small><input class="rnote" maxlength="1000" value="${E(t.review_note || '')}"></label></div>
-      <div class="row"><a class="btn ghost sm" href="#tutor/${E(t.username)}">See the profile</a>${t.status !== 'approved' ? '<button class="btn y sm ap">List the tutor</button>' : ''}${['submitted', 'approved'].includes(t.status) ? '<button class="btn ghost sm rj">Needs changes</button>' : ''}${t.status === 'approved' ? '<button class="btn ghost sm sp">Pause</button>' : ''}<button class="btn ghost sm sv">Save the checks</button></div></article>`).join('') || D.empty('Nobody here.')}</div>
+      <div class="row"><a class="btn ghost sm" href="#tutor/${E(t.username)}">See the profile</a>${t.status !== 'approved' ? '<button class="btn y sm ap">List the tutor</button>' : ''}${['submitted', 'approved'].includes(t.status) ? '<button class="btn ghost sm rj">Needs changes</button>' : ''}${t.status === 'approved' ? '<button class="btn ghost sm sp">Pause</button>' : ''}<button class="btn ghost sm sv">Save the checks</button>${t.subject_check || t.sample_kind || t.safety_answer ? '<button type="button" class="btn ghost sm recb">Recruiting</button>' : ''}</div>
+      <div class="recruitpanel" hidden></div></article>`).join('') || D.empty('Nobody here.')}</div>
     ${D.panel('Agreement and safety texts', `${R.starter ? `<div class="starterbox" role="note"><b>${ico('clock')} These are starter texts, not yours yet</b>
         <ul><li><b>What:</b> example wording, so the page is not empty.</li><li><b>Do:</b> read both texts below and change them to match your rules, before you open Tutors to families.</li><li><b>Then:</b> save once. This notice goes away.</li></ul></div>` : ''}
       <form class="stackform agf" novalidate><label><span class="lbl">Tutor agreement ${R.starter ? '<span class="chip amber tstate">Starter text</span>' : '<span class="chip green tstate">Saved by you</span>'}</span><small class="muted">Tutors accept it before they can be listed.</small><textarea name="tutor_agreement" rows="8">${E(R.tutor_agreement)}</textarea></label>
@@ -427,7 +452,10 @@ const adminTutors = async el => {
     if (b('.ap')) b('.ap').onclick = () => go({ status: 'approved' }, 'Listed: families can now find this tutor');
     if (b('.rj')) b('.rj').onclick = () => { if (!val().review_note) { ui.toast('Write a note so the tutor knows what to change', 'bad'); return; } go({ status: 'rejected' }, 'Sent back with your note'); };
     if (b('.sp')) b('.sp').onclick = async () => { if (await ui.confirm('Pause this tutor? Families no longer see the profile.', 'Pause', true)) go({ status: 'suspended' }, 'Paused'); };
-    b('.sv').onclick = () => go({}, 'Saved'); });
+    b('.sv').onclick = () => go({}, 'Saved');
+    if (b('.recb')) b('.recb').onclick = async () => { const p = b('.recruitpanel'); if (!p.hidden) { p.hidden = true; return; }
+      p.hidden = false; p.innerHTML = ui.loading; await STEM.teach('recruit', 'store-recruit'); STEM.teachStore();
+      const t = list.find(x => x.user_id === id); await STEM.recruitAdminPanel(p, t); }; });
   // The two texts: Save is only possible when something changed, a save keeps you where you are, and the result is said next to the button.
   const f = el.querySelector('.agf'), msg = f.querySelector('.formmsg'), saveBtn = f.querySelector('.sv2'), undo = f.querySelector('.undo');
   let base = { tutor_agreement: f.tutor_agreement.value, family_rules: f.family_rules.value };

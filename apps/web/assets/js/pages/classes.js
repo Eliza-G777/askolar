@@ -317,7 +317,7 @@ STEM.pages.push({
         <label>Full name<input name="full_name" required maxlength="80" autocomplete="name" placeholder="e.g. Ato Tesfaye Alemu"></label>
         <label>Subject(s) you teach<input name="subject" maxlength="40" placeholder="e.g. Physics, Maths"></label>
         ${userField('tesfaye.a')}${pwField(n)}`,
-      tutor: `<label>Full name <small class="muted">(as on your Fayda ID: the Supademy team checks it)</small><input name="full_name" required maxlength="80" autocomplete="name"></label>
+      tutor: `<label>Full name <small class="muted">(as on your official ID: the Supademy team checks it)</small><input name="full_name" required maxlength="80" autocomplete="name"></label>
         <label>What you teach<input name="subject" maxlength="40" placeholder="e.g. Maths and physics, grades 9–12"></label>
         ${userField('mekdes.a')}${pwField(n)}
         <p class="note">Next you write your tutor profile. Families see it only after the Supademy team checks your ID in person and one reference.</p>`,

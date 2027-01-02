@@ -3,7 +3,7 @@
 //   educator  an independent teacher: their own classes, courses and exams, and only the students who join them
 //   teacher   a teacher at a school on Supademy (school: its address): the school's teacher code, or wait for the school admin's approval
 //   school    a school that wants Supademy: the account waits, and a school request goes to the platform admin
-//   tutor     a private tutor: writes a profile, which the Supademy team checks (Fayda ID and a reference) before listing it
+//   tutor     a private tutor: writes a profile, which the Supademy team checks (official ID and a reference) before listing it
 //   parent    a parent who looks for a tutor (parents ask for in-person sessions; students only online)
 // POST /api/signup { as, code, independent, full_name, grade, subject, username, password, school: {...} | 'school-address' }
 //   → { ok, username, role, class_name?, request? }

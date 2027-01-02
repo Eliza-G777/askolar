@@ -71,7 +71,7 @@ select pg_temp.ok($$ select count(*) = 1 and bool_and(who not like '%Surname%') 
 -- feedback on a certificate
 reset role; select null from set_config('request.jwt.claims', '{"role":"service_role"}', false);
 insert into certificates (user_id, subject_id, level, code, competition_id, title) values (pg_temp.uid('pr_a'), 'competition:' || '1d000000-0000-4000-8000-000000000001', 1, 'ASK-COMP-PRTEST01', '1d000000-0000-4000-8000-000000000001', 'Prize round');
-select pg_temp.ok($$ select feedback like E'%\n%' and length(feedback) < 600 from certificates where code = 'ASK-COMP-PRTEST01' $$, 'a certificate has two lines of feedback');
+select pg_temp.ok($$ select feedback like E'%\n%' and length(feedback) < 600 from certificates where code = 'SUP-COMP-PRTEST01' $$, 'a certificate has two lines of feedback');
 select pg_temp.ok($$ select count(*) = 0 from badges where competition_id = '1d000000-0000-4000-8000-000000000001' $$, 'a small round gives no best-tenth badge');
 
 -- ranks
@@ -87,7 +87,7 @@ select pg_temp.no($$ select * from season_board('top') $$, 'Log in', 'the board 
 
 -- ---------- clean up ----------
 reset role; select null from set_config('request.jwt.claims', '{"role":"service_role"}', false);
-delete from badges where competition_id = '1d000000-0000-4000-8000-000000000001'; delete from certificates where code = 'ASK-COMP-PRTEST01';
+delete from badges where competition_id = '1d000000-0000-4000-8000-000000000001'; delete from certificates where code = 'SUP-COMP-PRTEST01';
 delete from competitions where id = '1d000000-0000-4000-8000-000000000001';
 do $$ begin if exists (select 1 from competition_extras) or exists (select 1 from prize_gifts where competition_id = '1d000000-0000-4000-8000-000000000001') then raise exception 'TEST FAILED: the extras and gifts of a round go with it'; end if; end $$;
 delete from profiles where username like 'pr\_%'; delete from auth.users where email like 'pr\_%';

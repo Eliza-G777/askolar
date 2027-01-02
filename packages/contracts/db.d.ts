@@ -73,7 +73,7 @@ export interface Tables {
   department_reports: { department_id: string; term_id: string; note: string; sent_by: string | null; sent_at: string; read_by: string | null; read_at: string | null };
   device_tokens: { id: string; user_id: string; platform: string; token: string; seen_at: string };
   exam_questions: { id: string; exam_id: string; position: number; question: string; options: Json; answer: number; points: number; kind: string; spec: Json; explanation: string };
-  exams: { id: string; title: string; subject_id: string; grade: string; description: string; time_limit: number; pass_mark: number; max_attempts: number; published: boolean; created_by: string | null; created_at: string; updated_at: string; school_id: string | null };
+  exams: { id: string; title: string; subject_id: string; grade: string; description: string; time_limit: number; pass_mark: number; max_attempts: number; published: boolean; created_by: string | null; created_at: string; updated_at: string; school_id: string | null; tutor_check: boolean };
   family_codes: { code: string; student_id: string; created_by: string | null; created_at: string; expires_at: string; used_by: string | null; used_at: string | null };
   game_days: { user_id: string; day: string; score: number; total: number; at: string };
   guardianships: { id: string; guardian_id: string; student_id: string; relation: string; status: string; approved_by: string | null; created_at: string; updated_at: string };
@@ -143,9 +143,10 @@ export interface Tables {
   timetable_needs: { id: string; section_id: string; subject: string; teacher_id: string | null; room: string; per_week: number; position: number };
   today_done: { user_id: string; day: string; kind: string; done_at: string };
   tutor_calls: { id: string; requester_id: string; subject_id: string; subject: string; mode: string; area: string; learner_name: string; learner_grade: string; times: string; message: string; budget: number | null; status: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; tutor_id: string | null; request_id: string | null; agreed_at: string; expires_at: string; created_at: string; updated_at: string };
+  tutor_favourites: { user_id: string; tutor_id: string; created_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_pay_ways: { id: string; tutor_id: string; way: string; bank: string; account_name: string; account_no: string; created_at: string; updated_at: string };
-  tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json; available_until: string | null };
+  tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json; available_until: string | null; subject_check: Json; sample_kind: string; sample_code: string; sample_consent: Json; sample_path: string; sample_recorded_at: string | null; sample_seen_by: string | null; sample_seen_at: string | null; sample_transcript: Json; safety_answer: string; recruit_decision: string; recruit_decision_note: string; recruit_decided_by: string | null; recruit_decided_at: string | null; recruit_appeal: string; trial_status: string; trial_started_at: string | null };
   tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
   tutor_sessions: { id: string; request_id: string; starts_at: string; minutes: number; fee_minor: number; currency: string; status: string; note: string; cancelled_by: string | null; created_at: string; updated_at: string };
@@ -414,6 +415,7 @@ export interface FunctionArgs {
   my_earnings: Record<string, never>;
   my_entry_rows: { p_comp: string };
   my_family: Record<string, never>;
+  my_favourite_tutors: Record<string, never>;
   my_files: Record<string, never>;
   my_final_checks: Record<string, never>;
   my_judging: Record<string, never>;
@@ -510,6 +512,17 @@ export interface FunctionArgs {
   receive_competition_fund: { p_id: string; p_arrived?: boolean };
   record_payment_result: { p_tx_ref: string; p_paid: boolean; p_provider_ref?: string; p_amount_minor?: number; p_currency?: string };
   record_talk: { p_talk: string; p_adult: string; p_result: string; p_notes?: string };
+  recruit_appeal: { p_text: string };
+  recruit_cleanup: { p_user: string };
+  recruit_decide: { p_user: string; p_decision: string; p_note: string };
+  recruit_mark_seen: { p_user: string };
+  recruit_record_subject_check: { p_attempt: string };
+  recruit_sample_done: { p_path: string };
+  recruit_save_review: { p_safety: string; p_transcript?: Json };
+  recruit_set_subject_check_exam: { p_exam: string; p_on: boolean };
+  recruit_start_sample: { p_kind: string; p_ai_company: string };
+  recruit_subject_check_exams: Record<string, never>;
+  recruit_upload_ok: { p_name: string };
   refund_payment: { p_payment: string; p_reason?: string };
   register_device: { p_platform: string; p_token: string };
   register_file: { p_kind: string; p_path: string; p_mime: string; p_size: number; p_seconds?: number; p_title?: string; p_lesson?: string; p_trim_start?: number; p_trim_end?: number };
@@ -586,6 +599,7 @@ export interface FunctionArgs {
   set_course_instant: { p_course: string; p_on: boolean };
   set_course_place: { p_course: string; p_user: string; p_status: string };
   set_course_price: { p_course: string; p_amount_minor: number; p_how_to_pay?: string };
+  set_favourite_tutor: { p_tutor: string; p_on: boolean };
   set_file_published: { p_id: string; p_published: boolean };
   set_free_preview: { p_lesson: string; p_on: boolean };
   set_interests: { p_list: string[] };

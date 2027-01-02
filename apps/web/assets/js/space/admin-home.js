@@ -37,7 +37,7 @@ const here = () => STEM.state.mySchool && STEM.state.mySchool.managing ? STEM.st
 const HUB = (st, comps) => [
   ['users', 'Users', 'users', 'Accounts, roles and approvals.', '#my/admin/users', '#my/school/people', st && Object.values(st.users || {}).reduce((a, b) => a + +b, 0) + ' accounts'],
   ['schools', 'Schools', 'school', 'Requests to join, status and the Manage switch.', '#my/admin/schools', '#my/school', st && (+st.schools || 0) + ' on Supademy'],
-  ['tutors', 'Tutors', 'tutors', 'Check Fayda ID and a reference before families see a tutor.', '#my/admin/tutors', null, st && (+st.tutors_waiting || 0) + ' waiting'],
+  ['tutors', 'Tutors', 'tutors', 'Check official ID and a reference before families see a tutor.', '#my/admin/tutors', null, st && (+st.tutors_waiting || 0) + ' waiting'],
   ['courses', 'Courses', 'book', 'Courses, lessons and assignments.', '#learn', '#learn', ''],
   ['competitions', 'Competitions', 'trophy', 'Quizzes and hackathons: teams, rounds, entries.', '#my/challenges/competitions', '#my/challenges/organize', comps == null ? '' : comps + ' open now'],
   ['classes', 'Classes', 'layers', 'Classes and sections, with their codes.', '#classes', '#my/school/classes', st && (+st.classes || 0) + (+st.classes === 1 ? ' class' : ' classes')],

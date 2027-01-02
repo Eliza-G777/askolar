@@ -1357,7 +1357,12 @@ nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{position:relative;display:grid;
 
 /* ===================== Supademy 2.0: the tutor marketplace ===================== */
 .tgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))!important;gap:16px!important}
-.tcard.tcard2{display:grid;gap:10px;align-content:start;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.tcard.tcard2{position:relative;display:grid;gap:10px;align-content:start;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.tfav{position:absolute;top:10px;right:10px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--mut);cursor:pointer;padding:0}
+.tfav .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.tfav.on{color:#e11d48;background:color-mix(in srgb,#e11d48 12%,var(--panel))}
+.tfav.on .ico{fill:currentColor}
+.tcard.tcard2.dark .tfav{background:#1f2937;border-color:#1f2937;color:#cbd5e1}
 .tcard.tcard2:hover{transform:translateY(-3px);box-shadow:0 18px 40px -20px rgba(15,23,42,.35)}
 .tcard.tcard2.dark{background:#111827;color:#f8fafc;border-color:#111827}
 .tcard.tcard2.dark small,.tcard.tcard2.dark .tstats{color:#cbd5e1}
