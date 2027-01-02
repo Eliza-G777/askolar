@@ -22,7 +22,7 @@ const style = document.createElement('style'); style.textContent = `
 .lfnote{margin:0;color:var(--mut)}
 .lfsub{display:grid;gap:12px;min-width:0}.lfsub+.lfsub{margin-top:14px}
 .lfsh{display:flex;align-items:center;gap:12px}.lfsh h3{margin:0;font-size:20px;line-height:1.2}.lfsh p{margin:0;font-size:var(--text);color:var(--mut)}
-.lfsh .lfi{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--c) 15%,var(--bg));color:var(--c)}
+.lfsh .lfi{display:grid;place-items:center;flex:none;width:28px;height:42px;color:var(--c)}
 .lfsh a{margin-inline-start:auto;white-space:nowrap;font-weight:600;font-size:14.5px}
 .lftop{margin:4px 0 -4px;font-weight:650;font-size:var(--text);color:var(--mut)}
 .lfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}

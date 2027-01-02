@@ -247,7 +247,9 @@ begin
   if length(trim(coalesce(p_code, ''))) = 0 then raise exception 'Write your program first'; end if;
   if length(p_code) > 20000 then raise exception 'The program is too long (at most 20,000 characters)'; end if;
   if (select count(*) from arena_submissions s where s.user_id = auth.uid() and s.created_at > now() - interval '10 minutes') >= 20 then raise exception 'You have sent many programs in a short time. Wait a few minutes and try again.'; end if;
-  select count(*), count(*) filter (where public.arena_tidy(t.output) = public.arena_tidy(p_outputs[t.n])) into n, ok from arena_hidden_tests t where t.problem_id = p.id and t.kind = 'check';
+  -- the outputs come back in the order of arena_inputs(), also when a number is missing
+  select count(*), count(*) filter (where public.arena_tidy(t.output) = public.arena_tidy(p_outputs[t.k])) into n, ok
+    from (select x.output, row_number() over (order by x.n)::int k from arena_hidden_tests x where x.problem_id = p.id and x.kind = 'check') t;
   if n = 0 then raise exception 'This problem is not ready yet'; end if;
   before := exists (select 1 from arena_submissions s where s.user_id = auth.uid() and s.problem_id = p.id and s.accepted);
   insert into arena_submissions (problem_id, competition_id, user_id, lang, code, passed, total, accepted, facts, ai_note)

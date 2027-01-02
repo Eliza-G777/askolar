@@ -6,6 +6,8 @@
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, D = STEM.ds, ico = STEM.ico, safe = D.safe;
 
+// the words that came with the call in its own window: fetched with the first live class
+const words = () => { if (STEM.i18n.lang !== 'en') STEM.loadScript('assets/js/lang/teach-words.js').then(() => STEM.i18n.refresh(), () => {}); };
 // what the video page is told when it opens: a muted student, no recording, the name the database chose
 let low = false;     // audio and slides only, for slow internet
 const addr = (r, host) => {
@@ -19,6 +21,7 @@ const panel = async (box, lid, joined = null, opts = {}) => {
   const st = await safe(() => store().classroomState(lid), null);
   if (!st) { box.innerHTML = ''; return; }
   const host = st.role === 'host', obs = st.role === 'observer', live = st.live, d = store().mode === 'demo';
+  words();
   box.innerHTML = `<section class="lhcard clsroom" aria-label="Live class"><div class="row between"><h3>${ico('video')} Live class ${live ? D.chip('Live now', 'green') : ''}</h3>
       ${live && +st.here ? `<small class="muted">${+st.here} in the room</small>` : ''}</div>
     <p class="muted clsmsg" aria-live="polite"></p>
@@ -32,7 +35,10 @@ const panel = async (box, lid, joined = null, opts = {}) => {
     ${host ? '<details class="clspeople"><summary>Who came</summary><div></div></details>' : ''}</section>`;
   const msg = box.querySelector('.clsmsg'), b = s => box.querySelector(s), say = t => { msg.textContent = t; };
   let last = null;
-  const draw = (r, again = true) => { last = r; box.classList.toggle('clslow', low); const f = b('.clsframe'); f.innerHTML = `<iframe title="Live class" src="${E(addr(r, host))}" allow="camera; microphone; display-capture; autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+  const draw = (r, again = true) => { last = r; box.classList.toggle('clslow', low); const f = b('.clsframe'), out = `<a class="btn y clsout" target="_blank" rel="noopener noreferrer" href="${E(addr(r, host))}">${ico('video')} ${low ? 'Open the call, sound only' : 'Open the call in its own window'}</a>`;
+    // a free public video server does not let its calls stand inside another site: the call gets its own window, everything else stays here
+    f.innerHTML = r.own_window ? `<div class="clsown"><p><b>The call opens in its own window.</b> The lab, the whiteboard and the questions stay on this page. Keep both open.</p><p class="row tight">${out}</p>
+        ${host ? '<details><summary>Why is the call not on this page?</summary><p>Supademy uses a free public video server at the moment. That server stops calls that are shown inside another site. In its own window the call keeps going. The Supademy team can connect its own video server; then the call stands here.</p></details>' : ''}</div>` : `<iframe title="Live class" src="${E(addr(r, host))}" allow="camera; microphone; display-capture; autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
       <p class="row tight"><a class="btn ghost sm" target="_blank" rel="noopener noreferrer" href="${E(addr(r, host))}">Open in a new window</a></p>`; f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (again && STEM.studioRoom && b('.stroom')) STEM.studioRoom.mount(b('.stroom'), { lid, host, slides: opts.slides, title: opts.title }); };
   STEM.classroom.setLow = on => { low = !!on; if (last && document.body.contains(box)) draw(last, false); };

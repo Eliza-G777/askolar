@@ -84,6 +84,8 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/fair_talks_test.sql | grep 
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/prizes_ranks_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/data_challenges_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/arena_reports_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/questions_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/course_drafts_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/privacy_test.sql | grep -v "^$" | tail -1
 # the demo loader must stop when its address belongs to a real school
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "insert into schools (slug, name) values ('demo-tana-secondary', 'A real school')"

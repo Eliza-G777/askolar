@@ -1,6 +1,6 @@
 // Tests for the two Netlify functions of v3.1 (netlify/functions/pay.mjs and classroom.mjs), with a pretend database and a pretend Chapa.
 //   node tests/tools/pay_classroom_test.mjs
-import { createHmac } from 'node:crypto';
+import { createHmac, createVerify, generateKeyPairSync } from 'node:crypto';
 import { handle as pay, sameSignature } from '../../netlify/functions/pay.mjs';
 import { handle as room, sign } from '../../netlify/functions/classroom.mjs';
 
@@ -82,6 +82,7 @@ w = world({ rpcRoom: LIVE });
 r = await room(rq({ action: 'join', lesson_id: LID }), { SUPABASE_URL: ENV.SUPABASE_URL, SUPABASE_ANON_KEY: 'anon' }, w.f);
 let o = await r.json();
 check(r.status === 200 && o.url === `https://meet.jit.si/${LIVE.room}` && o.public_server === true && !o.url.includes('jwt'), 'a public video server gets a plain address');
+check(o.own_window === true, 'and its call opens in its own window, because it may not stand inside our page');
 const call = w.calls[0];
 check(call.url.endsWith('/rest/v1/rpc/join_classroom') && call.opt.headers.Authorization === 'Bearer tok' && call.opt.headers.apikey === 'anon', 'the database is asked as the person who asked, with the public key');
 check(w.calls.length === 1, 'nothing else is called');
@@ -95,7 +96,8 @@ check((await room(rq({ action: 'join', lesson_id: LID }), { ...ENV, JITSI_DOMAIN
 const SEC = { ...ENV, JITSI_DOMAIN: 'video.askolar.example', JITSI_APP_ID: 'askolar', JITSI_APP_SECRET: 'jitsi-secret' };
 r = await room(rq({ action: 'join', lesson_id: LID }), SEC, world({ rpcRoom: LIVE }).f); o = await r.json();
 const jwt = new URL(o.url).searchParams.get('jwt'), [h, p, sg] = (jwt || '..').split('.'), claims = jwt ? JSON.parse(Buffer.from(p, 'base64url')) : {};
-check(o.url.startsWith('https://video.askolar.example/') && !!jwt && o.public_server === false, 'a self-hosted server gets a signed token');
+check(o.url.startsWith('https://video.askolar.example/') && !!jwt && o.public_server === false && o.own_window === false, 'a self-hosted server gets a signed token, and stands inside the page');
+check((await (await room(rq({ action: 'join', lesson_id: LID }), { ...ENV, JITSI_DOMAIN: 'video.askolar.example' }, world({ rpcRoom: LIVE }).f)).json()).own_window === false, 'an own server without tokens stands inside the page too');
 check(sg === createHmac('sha256', 'jitsi-secret').update(`${h}.${p}`).digest('base64url'), 'the token is signed with the secret');
 check(claims.room === LIVE.room && claims.iss === 'askolar' && claims.sub === 'video.askolar.example' && claims.context.user.name === 'Abebe K.' && claims.moderator === false && claims.context.user.moderator === false, 'a student is not a moderator, and the token names one room');
 check(claims.exp - claims.nbf <= 4 * 3600 + 20 && claims.exp > claims.nbf, 'the token ends with the class (4 hours at most)');
@@ -103,6 +105,19 @@ r = await room(rq({ action: 'start', lesson_id: LID }), SEC, world({ rpcRoom: { 
 check(JSON.parse(Buffer.from(new URL(o.url).searchParams.get('jwt').split('.')[1], 'base64url')).moderator === true, 'the host is the moderator');
 check(!JSON.stringify(claims).includes('@') && !('email' in (claims.context.user)), 'the token carries no email address');
 check(sign({ appId: 'a', secret: 's', domain: 'd', room: 'r', name: 'n', host: false, endsAt: 1, now: 1000 }).split('.').length === 3, 'sign makes a three-part token');
+
+// Jitsi's paid service
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 }), KEYTEXT = privateKey.export({ type: 'pkcs8', format: 'pem' });
+const JAAS = { ...SEC, JAAS_APP_ID: 'vpaas-magic-cookie-abc', JAAS_KEY_ID: 'k1', JAAS_PRIVATE_KEY: KEYTEXT.replace(/\n/g, '\\n') };   // Netlify keeps a key on one line
+r = await room(rq({ action: 'join', lesson_id: LID }), JAAS, world({ rpcRoom: LIVE }).f); o = await r.json();
+const jt = new URL(o.url).searchParams.get('jwt'), [jh, jp, js] = jt.split('.'), jc = JSON.parse(Buffer.from(jp, 'base64url'));
+check(o.url.startsWith(`https://8x8.vc/vpaas-magic-cookie-abc/${LIVE.room}?jwt=`) && o.own_window === false && o.public_server === false, 'the paid service comes before the other server, and stands inside the page');
+check(JSON.parse(Buffer.from(jh, 'base64url')).kid === 'vpaas-magic-cookie-abc/k1' && createVerify('RSA-SHA256').update(`${jh}.${jp}`).verify(publicKey, Buffer.from(js, 'base64url')), 'its token is signed with the private key and names it');
+check(jc.iss === 'chat' && jc.aud === 'jitsi' && jc.sub === 'vpaas-magic-cookie-abc' && jc.room === LIVE.room && jc.context.user.moderator === 'false' && Object.values(jc.context.features).every(x => x === 'false'), 'a student cannot moderate, and nobody can record or stream');
+check(jc.exp - jc.nbf <= 4 * 3600 + 20 && !JSON.stringify(jc).includes('@'), 'it ends with the class and carries no email address');
+r = await room(rq({ action: 'start', lesson_id: LID }), { ...JAAS, JAAS_PRIVATE_KEY: 'nonsense' }, world({ rpcRoom: LIVE }).f);
+const why = await r.text(); check(r.status === 503 && !why.includes('nonsense'), 'a key that cannot be read is said to be so, without showing it');
+r = await room(rq({ action: 'join', lesson_id: LID }), { ...JAAS, JAAS_PRIVATE_KEY: '' }, world({ rpcRoom: LIVE }).f); check((await r.json()).url.startsWith('https://video.askolar.example/'), 'without all three settings the other server is used');
 
 console.log(failed ? `\n${failed} failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

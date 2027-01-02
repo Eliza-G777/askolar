@@ -10,9 +10,9 @@ STEM.canWrite = u => !!u && WRITERS.includes(u.role);
 const fmt = d => ui.fmtDate(String(d || '').slice(0, 10));
 // light formatting: "## Heading", **bold**, lists and paragraphs (everything else is plain text)
 const body = t => ui.richText(t).replace(/<p>##\s*(.+?)<\/p>/g, '<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const card = p => `<a class="bcard" href="#post-${E(p.id)}">${p.cover ? `<span class="bcover" style="background-image:url('${E(p.cover)}')"></span>` : '<span class="bcover none" aria-hidden="true">✎</span>'}
+const card = p => `<a class="bcard" href="#post-${E(p.id)}">${p.cover ? `<span class="bcover" style="background-image:url('${E(p.cover)}')"></span>` : `<span class="bcover none" aria-hidden="true">${STEM.ico('pen')}</span>`}
   <span class="bbody"><b>${E(p.title)}</b><small>${E(p.author_name || p.author_username || '')} · ${fmt(p.created_at)}${p.published === false ? ' · <em>draft</em>' : ''}</small><span class="bex">${E(p.excerpt || '')}${(p.excerpt || '').length >= 220 ? '…' : ''}</span>
-  <span class="bmeta">${(p.tags || []).slice(0, 3).map(t => `<i>#${E(t)}</i>`).join('')}<span>♥ ${p.likes || 0} · 💬 ${p.comments || 0}</span></span></span></a>`;
+  <span class="bmeta">${(p.tags || []).slice(0, 3).map(t => `<i>#${E(t)}</i>`).join('')}<span class="bnum">${STEM.ico('heart')}${p.likes || 0} ${STEM.ico('message')}${p.comments || 0}</span></span></span></a>`;
 // an empty blog: a few ways to begin; an idea becomes the title of the draft
 const IDEAS = ['A lab I tried and what surprised me', 'Something I built', 'A topic I finally understood'];
 const first = () => { const me = STEM.state.user, can = STEM.canWrite(me);
@@ -26,7 +26,7 @@ const listPage = async (el, username) => {
   const tags = [...new Set(posts.flatMap(p => p.tags || []))].slice(0, 16);
   const w = el.querySelector('.band:last-child .wrap');
   w.innerHTML = `<div class="row between blogtools"><div class="row tight"><input type="search" class="bq" placeholder="Search posts" aria-label="Search posts">${tags.length ? `<div class="chips btags"><button class="on" data-t="">All</button>${tags.map(t => `<button data-t="${E(t)}">#${E(t)}</button>`).join('')}</div>` : ''}</div>
-    <div class="row tight">${username ? `<a class="btn ghost" href="#u-${E(username)}">CV</a><a class="btn ghost" href="#blog">All posts</a>` : ''}${STEM.canWrite(me) ? '<a class="btn y" href="#write">✎ Write a post</a>' : !me ? '<a class="btn ghost" href="#login">Log in to write</a>' : ''}</div></div>
+    <div class="row tight">${username ? `<a class="btn ghost" href="#u-${E(username)}">CV</a><a class="btn ghost" href="#blog">All posts</a>` : ''}${STEM.canWrite(me) ? '<a class="btn y" href="#write">Write a post</a>' : !me ? '<a class="btn ghost" href="#login">Log in to write</a>' : ''}</div></div>
     <div class="bgrid"></div>`;
   let tag = '';
   const draw = () => { const q = w.querySelector('.bq').value.toLowerCase().trim(); const m = posts.filter(p => (!tag || (p.tags || []).includes(tag)) && (!q || (p.title + ' ' + p.excerpt + ' ' + p.author_name).toLowerCase().includes(q)));
@@ -52,12 +52,12 @@ STEM.pages.push({
       <p class="pby">${p.author_photo ? `<span class="pav" style="background-image:url('${E(p.author_photo)}')"></span>` : `<span class="pav">${E((p.author_name || '?')[0])}</span>`}<span><a href="#blog-${E(p.author_username)}"><b>${E(p.author_name)}</b></a><small>${fmt(p.created_at)}${p.published ? '' : ' · draft (only you can see it)'} · <a href="#u-${E(p.author_username)}">CV</a></small></span></p>
       ${(p.tags || []).length ? `<p class="btagline">${p.tags.map(t => `<span>#${E(t)}</span>`).join(' ')}</p>` : ''}
       <div class="pbody">${body(p.body)}</div>
-      <div class="pacts"><button class="likebtn ${p.liked ? 'on' : ''}" aria-pressed="${!!p.liked}"><span aria-hidden="true">${p.liked ? '♥' : '♡'}</span> <b>${p.likes || ''}</b> <span class="lt">${p.liked ? 'Liked' : 'Like'}</span></button><button class="btn ghost sm shr">Copy link</button>${!mine && STEM.report ? STEM.report.button({ type: 'blog_post', id: p.id, label: p.title, link: '#post-' + p.id }) : ''}</div>
+      <div class="pacts"><button class="likebtn ${p.liked ? 'on' : ''}" aria-pressed="${!!p.liked}">${STEM.ico('heart')} <b>${p.likes || ''}</b> <span class="lt">${p.liked ? 'Liked' : 'Like'}</span></button><button class="btn ghost sm shr">Copy link</button>${!mine && STEM.report ? STEM.report.button({ type: 'blog_post', id: p.id, label: p.title, link: '#post-' + p.id }) : ''}</div>
       <section class="pcomments"><h3>Comments (${p.comments.length})</h3>
         ${p.comments.map(c => `<div class="pcom"><b>${E(c.author_name)}</b> <small class="muted">${fmt(c.created_at)}</small>${me && (me.id === c.user_id || staff) ? ` <button class="linkbtn cdel" data-id="${E(c.id)}">delete</button>` : ''}${(!me || me.id !== c.user_id) && STEM.report ? ' ' + STEM.report.button({ type: 'blog_comment', id: c.id, label: c.body, link: '#post-' + p.id }) : ''}<p>${E(c.body)}</p></div>`).join('') || '<p class="note">No comments yet.</p>'}
         ${me ? (p.published ? `<form class="cform"><textarea name="c" rows="2" maxlength="1000" placeholder="Write a kind, helpful comment" required></textarea><button class="btn y sm">Comment</button></form>` : '') : '<p class="note"><a href="#login">Log in</a> to like and comment.</p>'}</section></article>`;
     const like = w.querySelector('.likebtn');
-    like.onclick = async () => { if (!me) { STEM.at.hash = 'login'; return; } const on = !p.liked; try { await store().blogLike(id, on); p.liked = on; p.likes = (+p.likes || 0) + (on ? 1 : -1); like.classList.toggle('on', on); like.setAttribute('aria-pressed', on); like.querySelector('[aria-hidden]').textContent = on ? '♥' : '♡'; like.querySelector('b').textContent = p.likes || ''; like.querySelector('.lt').textContent = on ? 'Liked' : 'Like'; if (on && STEM.sound) STEM.sound.play('pop'); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+    like.onclick = async () => { if (!me) { STEM.at.hash = 'login'; return; } const on = !p.liked; try { await store().blogLike(id, on); p.liked = on; p.likes = (+p.likes || 0) + (on ? 1 : -1); like.classList.toggle('on', on); like.setAttribute('aria-pressed', on); like.querySelector('b').textContent = p.likes || ''; like.querySelector('.lt').textContent = on ? 'Liked' : 'Like'; if (on && STEM.sound) STEM.sound.play('pop'); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
     w.querySelector('.shr').onclick = () => ui.copy(STEM.at.url('post-' + id));
     if (STEM.report) STEM.report.wire(w);
     const cf = w.querySelector('.cform'); if (cf) cf.onsubmit = async e => { e.preventDefault(); try { await store().blogComment(id, cf.c.value); STEM.route({ keepScroll: true }); } catch (er) { ui.toast(ui.err(er), 'bad'); } };

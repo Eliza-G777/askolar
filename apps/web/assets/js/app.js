@@ -166,7 +166,7 @@ STEM.renderDrawer = (u, links) => {
     <details class="dmore"${open ? ' open' : ''}><summary>More</summary>
       <div class="dset"><span>Theme</span>${seg('data-settheme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']], STEM.theme.mode)}</div>
       <div class="dset"><span>Save data</span>${seg('data-setdata', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], STEM.lowData.setting())}</div>
-      <div class="dset"><span>Lab sounds</span><button class="btn ghost sm soundbtn" aria-pressed="${STEM.sound && STEM.sound.on}">${STEM.sound && STEM.sound.on ? '🔊' : '🔈'}</button></div>
+      <div class="dset"><span>Lab sounds</span><button class="btn ghost sm soundbtn" aria-pressed="${STEM.sound && STEM.sound.on}">${STEM.sound && STEM.sound.on ? STEM.ico('sound') : STEM.ico('mute')}</button></div>
       <nav class="dlinks">${link('#look', 'spark', 'Colours and text')}${link('#app', 'studio', 'Get the app')}${link('#blog', 'book', 'Blog')}${link('#about', 'community', 'About Supademy')}</nav></details></div>
     ${u ? '<div class="dend"><button class="btn ghost sm dswap">Switch account</button><button class="btn ghost sm dout">Log out</button></div>' : ''}`;
   drawer.querySelector('.dlang').onchange = e => { STEM.i18n.set(e.target.value); setTimeout(() => STEM.renderNav(), 50); };

@@ -24,7 +24,7 @@ const callApi = STEM.callApi = async (url, body, token, what = 'The server') => 
   const isJson = /json/.test(r.headers.get('content-type') || '');
   const out = isJson ? await r.json().catch(() => null) : null;
   if (out && !out.error && r.ok) return out;
-  if (out && out.error) throw new Error(out.error);
+  if (out && out.error) throw Object.assign(new Error(out.error), { off: !!out.off });
   // no JSON answer: explain the usual reasons
   if (r.status === 401 || r.status === 403) throw new Error('The site is locked by Netlify "Visitor access" (team login), so the server blocked the request. Admin: in Netlify open Project configuration → Access & security → Visitor access and set it to protect "Non-production deploys only" (or turn it off). Then reload this page.');
   if (r.status === 404) throw new Error(`${what} is not installed on this site (error 404). Check that the latest version was deployed on Netlify with the netlify/functions folder.`);

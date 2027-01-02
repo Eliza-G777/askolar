@@ -46,7 +46,7 @@ STEM.pages.push({
       STEM.stars.fill(wrap);
     };
     wrap.innerHTML = `<div class="cfilters"><div class="cchips chips" role="group" aria-label="Subject"><button data-s="">All subjects</button>${subjects.map(sb => `<button data-s="${E(sb.id)}" style="--c:${E(sb.color)}"><i style="background:var(--brand)"></i>${E(sb.name)}</button>`).join('')}${general ? '<button data-s="_">General</button>' : ''}</div>
-      <div class="row"><input type="search" class="cq" placeholder="Search courses" aria-label="Search courses" value="${E(st.q)}">${grades.length ? `<select class="cgr" aria-label="Grade"><option value="">All grades</option>${grades.map(g => `<option ${g === st.grade ? 'selected' : ''}>${E(g)}</option>`).join('')}</select>` : ''}${staff ? '<a class="btn y" href="#course-edit-new">+ New course</a>' : ''}</div></div>
+      <div class="row"><input type="search" class="cq" placeholder="Search courses" aria-label="Search courses" value="${E(st.q)}">${grades.length ? `<select class="cgr" aria-label="Grade"><option value="">All grades</option>${grades.map(g => `<option ${g === st.grade ? 'selected' : ''}>${E(g)}</option>`).join('')}</select>` : ''}${staff ? '<a class="btn ghost" href="#ai-course">Draft a course with AI</a><a class="btn y" href="#course-edit-new">+ New course</a>' : ''}</div></div>
       <div class="cresults"></div>`;
     wrap.querySelectorAll('.cchips button').forEach(b => b.onclick = () => { st.subject = b.dataset.s; draw(); });
     wrap.querySelector('.cq').oninput = e => { st.q = e.target.value; draw(); };
