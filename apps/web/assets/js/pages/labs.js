@@ -32,6 +32,10 @@ const Tracker = STEM.tracker = {
     this.flushTimer = setInterval(() => this.flush(), 20000);
   },
   async flush() {
+    if (!STEM.state.user && STEM.carry) {   // a visitor: the lab time is kept in this browser and goes to the account they make or sign in to
+      for (const [id, t] of this.labs) { if (t.secs < 1 && t.inter < 1) continue; const secs = Math.min(t.secs, 60), inter = t.inter; t.secs -= secs; t.inter = 0; STEM.carry.add({ lab: id, subject: t.lab.subject_id, kind: t.lab.kind, secs, inter }); }
+      return;
+    }
     if (!learner()) return;
     for (const [id, t] of this.labs) {
       if (t.secs < 1 && t.inter < 1) continue;

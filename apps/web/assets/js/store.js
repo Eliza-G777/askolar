@@ -35,7 +35,7 @@ const callApi = STEM.callApi = async (url, body, token, what = 'The server') => 
 /* =================================================================== DEMO */
 /* @demo-only function demoStore() { return {}; } */
 function demoStore() {
-  const KEY = 'dscDemoDB_v8', SKEY = 'dscDemoSession';
+  const KEY = window.STEM_TRY ? 'tryDemoDB_v8' : 'dscDemoDB_v8', SKEY = window.STEM_TRY ? 'tryDemoSession' : 'dscDemoSession';
   let db;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
   const code = (sub, l) => 'SUP-' + (sub === 'all' ? 'STEM-S' : sub.slice(0, 4).toUpperCase() + '-' + l) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -796,6 +796,7 @@ function liveStore() {
 
 // Settings come from config.js, or (preferred) from Netlify via /api/config, so config.js can stay empty.
 STEM.resolveConfig = async () => {
+  if (window.STEM_TRY) return 'none';   // /try: the sample school, never the live settings
   if (CFG.supabaseUrl && CFG.supabaseAnonKey) return 'file';
   if (location.protocol === 'file:' || /claudeusercontent|claude\.ai/.test(location.host)) return 'none';
   // Fast start: settings saved on the last visit are used at once; Netlify is asked again in the background for next time.
@@ -837,16 +838,16 @@ STEM.resolveConfig = async () => {
   return 'none';
 };
 // Demo mode is for development only: localhost, a file opened from disk, or the Claude preview.
-STEM.demoAllowed = () => location.protocol === 'file:' || (CFG.demoHosts || []).includes(location.hostname) || /claudeusercontent|claude\.ai/.test(location.host);
+STEM.demoAllowed = () => !!window.STEM_TRY || location.protocol === 'file:' || (CFG.demoHosts || []).includes(location.hostname) || /claudeusercontent|claude\.ai/.test(location.host);
 // On the real site with no server settings (Netlify function down, or no internet on the first visit):
 // the labs work, but no account, demo or real, can be used. Nothing pretends to work.
 const unavailableStore = () => {
-  const base = demoStore(), msg = 'The Supademy server cannot be reached right now, so logging in and saving are paused. The labs still work. Please try again later.';
+  const base = typeof demoStore === 'function' ? (demoStore() || {}) : {}, msg = 'The Supademy server cannot be reached right now, so logging in and saving are paused. The labs still work. Please try again later.';
   const ok = new Set(['getSubjects', 'getLabs', 'getBrand', 'getAbout', 'authProviders', 'accessToken', 'onChange', 'listTeam', 'refreshMe']);
-  const keep = { mode: 'unavailable', init: async () => null, signOut: async () => {}, listTeam: async () => [], refreshMe: async () => null, getAbout: async () => ({ ...STEM.DEFAULT_ABOUT }), getBrand: async () => (STEM.brand ? STEM.brand.get() : {}), authProviders: async () => ({}), accessToken: async () => '' };
+  const keep = { mode: 'unavailable', init: async () => null, signOut: async () => {}, listTeam: async () => [], refreshMe: async () => null, getAbout: async () => ({ ...STEM.DEFAULT_ABOUT }), getBrand: async () => (STEM.brand ? STEM.brand.get() : {}), authProviders: async () => ({}), accessToken: async () => '', onChange: () => () => {}, getSubjects: async () => [], getLabs: async () => [] };
   return new Proxy(base, { get(t, k) { if (k in keep) return keep[k]; if (ok.has(k) || typeof t[k] !== 'function') return t[k]; return () => Promise.reject(new Error(msg)); } });
 };
-STEM.makeStore = () => (CFG.supabaseUrl && CFG.supabaseAnonKey ? liveStore() : STEM.demoAllowed() ? demoStore() : unavailableStore());
+STEM.makeStore = () => (!window.STEM_TRY && CFG.supabaseUrl && CFG.supabaseAnonKey ? liveStore() : STEM.demoAllowed() ? demoStore() : unavailableStore());
 /* ---------- The same read, asked once ---------- */
 // A screen is made of parts that each want the classes, the work and the progress. Those reads are shared: the database is asked once and each
 // part gets its own copy. They are forgotten after ten seconds, when the next screen is drawn, when a live update arrives, on signing in or out,
