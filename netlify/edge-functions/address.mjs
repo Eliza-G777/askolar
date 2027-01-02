@@ -39,7 +39,7 @@ const isPage = res => res.status === 200 && /^text\/html/.test(res.headers.get('
 export default async (req, context) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return;   // here and not in config: Netlify's build refuses HEAD there, and with it the whole deploy
   const url = new URL(req.url), name = url.pathname.replace(/^\/|\/$/g, '');
-  if (OWN.has(url.pathname) || name === 'app') return;   // /app is the app itself (netlify.toml)
+  if (OWN.has(url.pathname) || name === 'app' || name === 'try') return;   // /app is the app itself, /try the sample school (netlify.toml)
   if (OWN.has(`/${name.toLowerCase()}/`)) return Response.redirect(new URL(`/${name.toLowerCase()}/${url.search}`, url), 301);
   if (SCHOOL.test(name)) {
     const [app, school] = await Promise.all([fetch(new URL('/app.html', url)).catch(() => null), schoolOf(name)]);
@@ -59,6 +59,6 @@ export default async (req, context) => {
 // Every file at the top of the published folder must be left out here: tests/tools/address_test.mjs checks it.
 export const config = {
   pattern: '^/[^/]+/?$',
-  excludedPattern: ['^/(index|app|404|speedtest)\\.html$', '^/(sw\\.js|favicon\\.ico|manifest\\.webmanifest|robots\\.txt|indexnow\\.txt|sitemap(-live)?\\.xml)$'],
+  excludedPattern: ['^/(index|app|404|speedtest|try)\\.html$', '^/(sw\\.js|favicon\\.ico|manifest\\.webmanifest|robots\\.txt|indexnow\\.txt|sitemap(-live)?\\.xml)$'],
   onError: 'bypass',
 };

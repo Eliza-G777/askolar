@@ -401,6 +401,9 @@ add('family', 'overview', async (el, u) => {
   el.innerHTML = D.head(`Hello, ${E((u.full_name || '').split(' ')[0] || u.username)}`, 'Your children\'s school life: report cards, attendance and class results.', `<a class="btn y sm" href="#my/family/link">${ico('plus')} Link a child</a>`) +
     (fam.children.length ? `<div class="kids">${fam.children.map(childCard).join('')}</div>` : D.empty('No child is linked yet. Ask your child, or their school, for a family code.', `<a class="btn y sm" href="#my/family/link">${ico('link')} Link a child</a>`)) + school +
     `<div class="dgrid2">${D.panel('Find a tutor', '<p>Checked tutors for extra help, online or in person.</p><a class="btn ghost sm" href="#my/tutors">Find a tutor</a>')}${D.panel('Labs at home', '<p>Every Supademy lab is free to try with your child, no account needed.</p><a class="btn ghost sm" href="#labs">Open the labs</a>')}</div>`;
+  if (fam.children.length) STEM.loadScript('assets/js/space/weekly-goal.js').then(() => {   // the child's week, with the six cheers
+    const kids = el.querySelector('.kids'); if (!kids) return; const wrap = document.createElement('div'); wrap.className = 'wgkids'; kids.after(wrap);
+    fam.children.slice(0, 6).forEach(c => { const h = document.createElement('div'); wrap.appendChild(h); STEM.weekGoal.card(h, { person: c.id, name: (c.full_name || '').split(' ')[0], cheer: true }).then(w => { if (!w) h.remove(); }); }); }).catch(() => {});
   if (STEM.nextUpCard) await STEM.nextUpCard(el, u);          // a child absent today comes first
   if (STEM.classroom) await STEM.classroom.strip(el);          // a class my child is in is live: I can watch
 });

@@ -52,7 +52,7 @@ const page = (id, render) => STEM.pages.push({
 });
 
 /* ---------- Privacy: its words are loaded when the page is opened ---------- */
-STEM.pages.push({ name: 'privacy', match: r => r === 'privacy' ? {} : null, async render(el) { await STEM.loadScript('assets/js/space/account-privacy.js'); STEM.privacy.page(el); } });
+STEM.pages.push({ name: 'privacy', match: r => r === 'privacy' ? {} : null, async render(el) { await STEM.loadScript('assets/js/space/account-privacy.js'); await STEM.loadScript('assets/js/space/privacy.js'); await STEM.privacy.open(el); } });
 
 /* ---------- Labs ---------- */
 page('studio', async (el, p) => {

@@ -221,7 +221,7 @@ async def main():
         tall = await pg.evaluate("document.querySelector('#acctBtn .acctpanel').scrollHeight")
         check(tall <= 550, f'the account menu fits a small laptop without scrolling ({tall} px)')
         items = await pg.evaluate("[...document.querySelectorAll('#acctBtn .acctpanel > a:not(.acctsch), #acctBtn .acctpanel .acctset > span:first-child, #acctBtn .acctpanel .acctout')].map(x => x.textContent.trim())")
-        check(items == ['My Supademy', 'My profile', 'Settings', 'Colours and text', 'Language', 'Dark mode', 'Log out'], 'the account menu: ' + ', '.join(items))
+        check(items == ['My Supademy', 'My profile', 'Settings', 'Colours and text', 'Privacy', 'Language', 'Dark mode', 'Log out'], 'the account menu: ' + ', '.join(items))
         await shot('account_menu')
         await pg.click('#acctBtn .acctdark'); await pg.wait_for_timeout(300)
         check(await pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'Dark mode switches from the account menu')
