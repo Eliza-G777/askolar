@@ -303,7 +303,6 @@ Object.assign(STEM.i18n.dicts.sw, {
   'Friction': 'Msuguano',
   'Community': 'Jamii',
   'Clubs': 'Vilabu',
-  'Ask a question in English or Amharic…': 'Uliza swali kwa Kiingereza au Kiamhari…',
   'Send': 'Tuma',
   'The tutor can make mistakes. Check important facts with your teacher.': 'Mkufunzi wa AI anaweza kukosea. Hakiki mambo muhimu na mwalimu wako.',
   'New chat': 'Mazungumzo mapya',
