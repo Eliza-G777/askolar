@@ -19,7 +19,7 @@ STEM.configSource = await STEM.resolveConfig();
 const siteSlug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
 if (siteSlug) { const front = () => { if (/^#?(home)?$/.test(STEM.at.hash)) try { history.replaceState(null, '', '#s/' + siteSlug); } catch (e) {} }; front(); window.addEventListener('hashchange', front, true); }
 // The built site leaves the sample data out of what a live visitor downloads. The demo, and a visit with no server, fetch it now.
-if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey)) {
+if (window.STEM_DEMO && STEM.demoAllowed() && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey && !window.STEM_TRY)) {
   try { await STEM.loadScript(window.STEM_DEMO).catch(() => STEM.loadScript(window.STEM_DEMO)); }
   catch (e) {
     document.body.insertAdjacentHTML('afterbegin', '<div role="alert" style="padding:14px;text-align:center">Supademy could not load fully. Check your internet, then <a href="" onclick="location.reload();return false">try again</a>.</div>');
@@ -28,6 +28,12 @@ if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey
 }
 STEM.store = STEM.makeStore();
 if (STEM.store.mode !== 'unavailable') STEM.shareReads(STEM.store);
+// What a visitor did in a lab before signing in: kept for this browser session only, and only sent if the person says yes.
+STEM.carry = (() => { const K = 'supademyCarry', get = () => { try { return JSON.parse(sessionStorage.getItem(K) || '[]'); } catch (e) { return []; } }, set = q => { try { q.length ? sessionStorage.setItem(K, JSON.stringify(q.slice(-200))) : sessionStorage.removeItem(K); } catch (e) {} };
+  return { add(row) { if (window.STEM_TRY || STEM.state.user) return; set([...get(), row]); }, count: () => get().length,
+    async offer(u) { const q = get(); if (!q.length || !u || !['student', 'pending'].includes(u.role) || window.STEM_TRY) return; set([]);
+      if (!await STEM.ui.confirm('You did some lab work before signing in. Keep this in your account?', 'Keep it')) return;
+      for (const x of q) { try { await STEM.store.trackLab(x.lab, x.subject, x.kind, x.secs, x.inter); } catch (e) { break; } } } }; })();
 { const signIn = STEM.store.signIn; if (signIn) STEM.store.signIn = (...a) => { if (STEM.labsMenu) STEM.labsMenu.forget(); else try { sessionStorage.removeItem('askolarLabIntent'); } catch (e) {} return signIn.apply(STEM.store, a); }; }
 const store = STEM.store;
 STEM.onLeave = STEM.onLeave || [];
@@ -70,7 +76,7 @@ STEM.renderNav = () => {
     <div class="acctmenu"><button type="button" class="acctb btn ghost sm" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${E(first)}"><span class="acctav" aria-hidden="true">${E(inits)}</span><span class="acctn">${E(first)}</span>${chev}</button>
       <div class="acctpanel" role="menu" hidden><p class="acctwho"><span class="acctav" aria-hidden="true">${E(inits)}</span><span><b>${E(u.full_name || u.username)}</b><small>${E({ student: 'Student', teacher: 'Teacher', admin: 'Supademy team', pending: 'Waiting for approval', educator: 'Independent teacher', parent: 'Parent', tutor: 'Tutor' }[u.role] || u.role)}</small></span></p>
         <a role="menuitem" href="#dashboard">${STEM.ico('home')}My Supademy</a><a role="menuitem" href="${profile}">${STEM.ico('user')}My profile</a>${sc ? `<a role="menuitem" class="acctsch" href="#my/school">${STEM.ico('school')}<span>${E(sc.name)}</span></a>` : ''}${u.role === 'admin' ? `<a role="menuitem" href="#my/admin">${STEM.ico('shield')}Administration</a>` : ''}
-        <hr role="separator"><a role="menuitem" href="#my/home/settings">${STEM.ico('gear')}Settings</a><a role="menuitem" href="#look">${STEM.ico('spark')}Colours and text</a>
+        <hr role="separator"><a role="menuitem" href="#my/home/settings">${STEM.ico('gear')}Settings</a><a role="menuitem" href="#look">${STEM.ico('spark')}Colours and text</a><a role="menuitem" href="#privacy">${STEM.ico('shield')}Privacy</a>
         <div class="acctset acctlang" role="group" aria-label="Language"><span>${STEM.ico('globe')}Language</span><span class="seg">${(STEM.i18n.LANGS || []).map(x => `<button type="button" data-setlang="${x[0]}" lang="${x[0]}" aria-pressed="${x[0] === STEM.i18n.lang}">${x[2]}</button>`).join('')}</span></div>
         <div class="acctset"><span>${STEM.ico('eye')}Dark mode</span><button type="button" class="acctdark" role="switch" aria-checked="${dark}" aria-label="Dark mode"><i></i></button></div>
         <hr role="separator"><button type="button" role="menuitem" class="acctsend">${STEM.ico('switch')}Open this page on my computer</button>
@@ -296,7 +302,8 @@ window.addEventListener('unhandledrejection', e => { console.error(e.reason); if
 
 /* ---------- Start ---------- */
 if (store.mode === 'unavailable') setTimeout(() => ui.toast('The server cannot be reached right now: the labs work, but logging in is paused.', 'bad'), 800);
-if (store.mode === 'demo') {
+if (store.mode === 'demo' && window.STEM_TRY) STEM.loadScript('assets/js/space/try.js').then(() => STEM.tryStart()).catch(() => {});   // /try: its own bar and its own start
+else if (store.mode === 'demo') {
   $('#demoBar').hidden = false;
   $('#demoBar .reset').onclick = async () => { if (await ui.confirm('Reset all demo data (accounts, results, labs) to the starting example?', 'Reset', true)) { store.resetDemo(); await ui.loadSiteData(); STEM.state.user = null; STEM.renderNav(); STEM.at.hash = 'home'; STEM.route(); } };
 }
@@ -324,10 +331,10 @@ STEM.theme.apply();
 const firstPage = () => STEM.route().then(() => STEM.i18n.set(STEM.i18n.lang)).finally(() => document.documentElement.removeAttribute('data-wait'));
 const words = STEM.i18n.ready(); if (words) words.then(firstPage); else firstPage();
 (async () => {
-  if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) STEM.at.hash = next; } }); return; }
+  if (store.mode === 'demo') { store.onChange(async u => { STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u && STEM.offline && !window.STEM_TRY) { STEM.offline.flush(); STEM.carry.offer(u); } if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) STEM.at.hash = next; } }); return; }
   // Listening from the start: a slow start-up is still loading while someone signs in, and that sign-in must not be lost.
   const signedIn = async u => {
-    STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u && STEM.offline) STEM.offline.flush();
+    STEM.state.user = u; await ui.loadSiteData(); STEM.renderNav(); if (u && STEM.offline) { STEM.offline.flush(); STEM.carry.offer(u); }
     if (u) { let next = null; try { next = sessionStorage.getItem('dscNext'); if (next) sessionStorage.removeItem('dscNext'); } catch (e) {} if (next) STEM.at.hash = next; }
   };
   store.onChange(signedIn);

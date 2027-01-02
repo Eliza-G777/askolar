@@ -66,6 +66,7 @@ const NAV = STEM.NAV = {
   // ---------- Compete ----------
   challenges: { app: 'challenges', head: ['Compete', 'Quizzes and hackathons in any subject.'], signup: ['Join a competition', '#signup'], groups: [
     g('', [i('competitions', 'Open now', 'trophy', '#competitions', EVERY, { pub: '#competitions', line: 'Join one today', match: r => r === 'competitions' || /^competition\//.test(r) }),
+      i('code', 'Code problems', 'pen', '#competitions/code', EVERY, { pub: '#competitions/code', line: 'Practise in Python or JavaScript', match: r => r.startsWith('competitions/code') }),
       i('soon', 'Coming soon', 'calendar', '#competitions/soon', EVERY, { pub: '#competitions/soon', line: 'Get ready', match: r => r === 'competitions/soon' }),
       i('winners', 'Results and winners', 'star', '#competitions/past', EVERY, { pub: '#competitions/past', line: 'Who won, and how', match: r => r === 'competitions/past' }),
       i('sponsor', 'Sponsor one', 'wallet', '#my/challenges/sponsor', ['teacher', 'admin', 'educator', 'parent', 'tutor'], { pub: '#sponsor', line: 'Pay for prizes, see what they did', match: r => r === 'sponsor' || r === 'my/challenges/sponsor' }),

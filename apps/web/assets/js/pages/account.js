@@ -115,7 +115,7 @@ STEM.pages.push({
 });
 
 /* ---------- Progress report (used by the student dashboard and by teachers) ---------- */
-STEM.progressReport = ({ status, progress, attempts, certs, exams, self }) => {
+STEM.progressReport = ({ status, progress, attempts, certs, exams, self, person }) => {
   const subjects = STEM.state.subjects.filter(s => s.published !== false);
   const labsTotal = subjects.reduce((t, s) => t + ui.labsOf(s.id).length, 0);
   const done = progress.filter(p => p.completed && STEM.state.labs.some(l => l.id === p.lab_id && l.published)).length;
@@ -126,10 +126,10 @@ STEM.progressReport = ({ status, progress, attempts, certs, exams, self }) => {
   const examName = id => (exams.find(e => e.id === id) || {}).title || 'Exam';
   const step = (ok, text, cur) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${text}${cur ? ` <small>(${cur})</small>` : ''}</li>`;
   const subjCards = status.filter(s => s.labs_total > 0).map(s => {
-    const S = subj(s.subject_id), next = s.level + 1;
+    const S = subj(s.subject_id), next = s.level + 1, need = s.labs_need == null ? s.labs_total : s.labs_need, saved = s.labs_saved == null ? s.labs_opened : s.labs_saved;
     const steps = [
-      step(s.labs_opened >= s.labs_total, 'Open every lab', `${s.labs_opened}/${s.labs_total}`),
-      step(s.labs_completed >= s.labs_total, 'Complete every lab', `${s.labs_completed}/${s.labs_total}`),
+      step(saved >= need, `Work in ${need} lab${need === 1 ? '' : 's'}`, `${Math.min(saved, need)}/${need}`),
+      step(s.labs_completed >= need, `Finish ${need} lab${need === 1 ? '' : 's'}`, `${Math.min(s.labs_completed, need)}/${need}`),
       step(s.exams_passed >= 1, 'Pass 1 exam', `${Math.min(s.exams_passed, 1)}/1`),
       step(s.exams_passed >= 2 && s.avg_best >= 85, 'Pass 2 exams, average 85%+', `${s.exams_passed} passed, ${s.avg_best}%`)];
     return `<div class="scard" style="--c:${S.color}">
@@ -141,6 +141,7 @@ STEM.progressReport = ({ status, progress, attempts, certs, exams, self }) => {
   }).join('');
   const recent = [...attempts].sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at))).slice(0, 8);
   return `
+    <p class="noprint"><a class="btn sm" href="#report${person ? '/' + E(person) : ''}">Print a report</a></p>
     <div class="stats four">
       <div class="stat"><small>Labs completed</small><b>${done} / ${labsTotal}</b></div>
       <div class="stat"><small>Time in labs</small><b>${fmtDur(time)}</b></div>
@@ -217,72 +218,13 @@ STEM.pages.push({
   }
 });
 
-/* ---------- Certificates list ---------- */
-STEM.pages.push({
-  name: 'certificates', match: r => r === 'certificates' ? {} : null, roles: ['tutor', 'parent', 'pending', 'student', 'teacher', 'admin', 'educator'],
-  async render(el) {
-    el.innerHTML = ui.band('My certificates', 'Earn certificates by completing labs and passing exams.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
-    let certs = [], status = [];
-    try { certs = await store().claimCertificates(); status = await store().certStatus(); } catch (e) { el.querySelector('.band:last-child .wrap').innerHTML = `<p class="empty">${E(ui.err(e))}</p>`; return; }
-    const L = STEM.LEVELS;
-    el.querySelector('.band:last-child .wrap').innerHTML = `
-      <div class="levels">${[1, 2, 3, 'scholar'].map(k => `<div class="levelcard" style="--lc:${L[k].color}"><div class="seal">${k === 'scholar' ? '★' : k}</div><b>${L[k].name}</b><p>${L[k].rule}.</p></div>`).join('')}</div>
-      <h3 class="sec">Earned</h3>
-      ${certs.length ? `<div class="certs big">${certs.map(c => `<a class="certchip" href="#cert-${E(c.id)}" style="--lc:${ui.levelColor(c.subject_id, c.level)}"><b>${ui.levelName(c.subject_id, c.level)}</b><small>${E(c.title || subj(c.subject_id).name)}</small><small>${fmtDate(c.issued_at)} · ${E(c.code)}</small><span>View and print →</span></a>`).join('')}</div>`
-        : `<p class="empty">No certificates yet. Open every lab in a subject to become an Explorer.</p>`}
-      <h3 class="sec">Next levels</h3>
-      <div class="sgrid">${status.filter(s => s.labs_total).map(s => `<div class="scard" style="--c:${subj(s.subject_id).color}"><div class="shead"><b>${E(subj(s.subject_id).name)}</b><span class="lvlchip ${s.level ? '' : 'none'}" style="--lc:${ui.levelColor(s.subject_id, s.level)}">${s.level ? ui.levelName(s.subject_id, s.level) : 'No level yet'}</span></div>${s.level < 3 ? `<p class="note">Next: <b>${L[s.level + 1].name}</b>. ${L[s.level + 1].rule}.</p>` : '<p class="note">Top level reached.</p>'}</div>`).join('')}</div>`;
-  }
-});
-
-/* ---------- One certificate (printable) ---------- */
-const certHTML = (c, name) => {
-  const color = ui.levelColor(c.subject_id, c.level), lvl = ui.levelName(c.subject_id, c.level), S = subj(c.subject_id);
-  const comp = String(c.subject_id).startsWith('competition:'), NTH = { 1: 'First place', 2: 'Second place', 3: 'Third place' };
-  const rule = comp ? '' : c.subject_id === 'all' ? STEM.LEVELS.scholar.rule : STEM.LEVELS[c.level].rule;
-  return `<div class="certificate" style="--lc:${color}">
-    <div class="cinner">
-      <div class="ctop"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="4" fill="var(--lc)"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="16" ry="6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(120 20 20)"/></svg><span>${E(STEM.brand ? STEM.brand.issuer() : STEM.CONFIG.clubName)}</span></div>
-      <p class="ckind">Certificate of achievement</p>
-      <p class="clevel">${E(lvl)}${comp ? ` <span>in ${E(c.title)}</span>` : c.subject_id === 'all' ? '' : ` <span>in ${E(S.name)}</span>`}</p>
-      <p class="cto">awarded to</p><p class="cname">${E(name)}</p>
-      <p class="crule">${comp ? `${E(NTH[c.place] || (c.level === 2 ? 'for reaching the last round' : 'for taking part'))}${c.team ? `, with the team ${E(c.team)}` : ''}.` : `for meeting the Supademy standard: ${E(rule.charAt(0).toLowerCase() + rule.slice(1))}.`}</p>
-      <div class="cfoot"><div><b>${fmtDate(c.issued_at)}</b><small>Date issued</small></div>
-        <div class="cseal"><svg viewBox="0 0 120 120"><defs><path id="ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="var(--lc)"/><circle cx="60" cy="60" r="48" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3"/><text font-size="9.5" fill="#fff" letter-spacing="2"><textPath href="#ring">${E((STEM.CONFIG.clubName || 'Supademy').toUpperCase())} · ${E(lvl.toUpperCase())} ·</textPath></text><text x="60" y="68" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${comp ? c.place || '★' : c.subject_id === 'all' ? '★' : c.level}</text></svg></div>
-        <div><b>${E(c.code)}</b><small>Check at ${E((location.host || 'supademy.com') + STEM.at.path('verify'))}</small></div></div>
-    </div></div>`;
-};
-STEM.certHTML = certHTML;
-STEM.pages.push({
-  name: 'cert', match: r => r.startsWith('cert-') ? { id: r.slice(5) } : null, roles: ['tutor', 'parent', 'pending', 'student', 'teacher', 'admin', 'educator'],
-  async render(el, { id }) {
-    const certs = ui.isStaff() ? await store().allCertificates() : await store().myCertificates();
-    const c = certs.find(x => x.id === id);
-    if (!c) { el.innerHTML = ui.band('Certificate not found') + '<div class="band"><div class="wrap"><a href="#certificates">Back to certificates</a></div></div>'; return; }
-    let name = STEM.state.user.full_name;
-    if (c.user_id !== STEM.state.user.id) { const p = (await store().listProfiles()).find(x => x.id === c.user_id); name = p ? p.full_name : ''; }
-    el.innerHTML = `<div class="band certband"><div class="wrap"><div class="row noprint"><a class="btn ghost" href="#certificates">← Back</a><button class="btn y pr">Print or save as PDF</button><button class="btn ghost cp">Copy certificate code</button></div>${certHTML(c, name)}</div></div>`;
-    el.querySelector('.pr').onclick = () => { try { window.print(); } catch (e) { ui.toast('Printing is not available here. Open the live site to print.'); } };
-    el.querySelector('.cp').onclick = () => ui.copy(c.code);
-  }
-});
-
-/* ---------- Verify a certificate (public) ---------- */
-STEM.pages.push({
-  name: 'verify', match: r => r === 'verify' ? {} : r.startsWith('verify-') ? { code: decodeURIComponent(r.slice(7)) } : null,
-  render(el, { code } = {}) {
-    el.innerHTML = ui.band('Check a certificate', 'Every Supademy certificate has a code. Enter it to confirm it is real.') + `<div class="band"><div class="wrap narrow">
-      <form class="card"><label>Certificate code<input name="c" required placeholder="BRS-CHEM-2-AB12CD" autocapitalize="characters" spellcheck="false"></label><button class="btn y" type="submit">Check</button></form><div class="vres"></div></div></div>`;
-    const f = el.querySelector('form');
-    if (code) { f.c.value = code; setTimeout(() => f.requestSubmit(), 0); }
-    f.onsubmit = async e => {
-      e.preventDefault(); const out = el.querySelector('.vres'); out.innerHTML = ui.loading;
-      try {
-        const r = await store().verifyCertificate(f.c.value);
-        out.innerHTML = r.valid ? `<div class="out okbox"><p class="eq">✓ Valid certificate</p><p><b>${E(r.full_name)}</b> earned <b>${E(ui.levelName(r.subject_id, r.level))}</b>${r.title ? ` in ${E(r.title)}${r.place ? ` (place ${+r.place})` : ''}${r.team ? `, with the team ${E(r.team)}` : ''}` : r.subject_id === 'all' ? '' : ' in ' + E(r.subject_name)} on ${fmtDate(r.issued_at)}.</p><p class="note">Code ${E(r.code)}</p></div>`
-          : '<div class="out badbox"><p class="eq">No certificate found</p><p>Check the code and try again. Codes look like BRS-CHEM-2-AB12CD.</p></div>';
-      } catch (err) { out.innerHTML = `<p class="empty">${E(ui.err(err))}</p>`; }
-    };
-  }
-});
+/* ---------- Certificates: the list, one certificate and the public check live in space/certificates.js, loaded when one is opened ---------- */
+const ROLES = ['tutor', 'parent', 'pending', 'student', 'teacher', 'admin', 'educator'];
+const cert = view => async (el, p) => { el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`; await STEM.loadScript('assets/js/space/certificates.js'); return STEM.certs[view](el, p); };
+STEM.pages.push({ name: 'certificates', match: r => r === 'certificates' ? {} : null, roles: ROLES, render: cert('list') });
+STEM.pages.push({ name: 'report', match: r => r === 'report' ? {} : r.startsWith('report/') ? { id: r.slice(7) } : null, roles: ROLES, render: async (el, p) => { el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`; await STEM.loadScript('assets/js/space/report.js'); return STEM.reportPage(el, p); } });
+STEM.pages.push({ name: 'try', match: r => r === 'try' ? {} : null, render: async el => { if (!window.STEM_TRY && !STEM.demoAllowed()) { location.replace('/try'); return; } el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`; await STEM.loadScript('assets/js/space/try.js'); return STEM.tryPage(el); } });
+STEM.pages.push({ name: 'today', match: r => r === 'today' ? {} : r.startsWith('today/') ? { rest: r.slice(6) } : null, roles: ROLES, render: async (el, p) => { el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`; await STEM.loadScript('assets/js/space/today.js'); return STEM.todayPage(el, p); } });
+STEM.pages.push({ name: 'cert', match: r => r.startsWith('cert-') ? { id: r.slice(5) } : null, roles: ROLES, render: cert('view') });
+STEM.pages.push({ name: 'verify', match: r => r === 'verify' ? {} : r.startsWith('verify-') ? { code: decodeURIComponent(r.slice(7)) } : null, render: cert('check') });
 })();

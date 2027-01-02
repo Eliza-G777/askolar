@@ -113,7 +113,7 @@ STEM.pages.push({
     const canManage = ui.isAdmin() || p.role === 'student';
     el.innerHTML = ui.band(E(p.full_name), `${E(p.username)}${p.grade ? ' · ' + E(p.grade) : ''} · ${E(p.role)} · account created ${fmtDate(p.created_at)}`) + `<div class="band"><div class="wrap">
       <div class="row between noprint"><a class="btn ghost" href="#students">← All students</a>${canManage ? `<div class="row"><button class="btn ghost ed">Edit name or grade</button><button class="btn ghost rp">Reset password</button><button class="btn ghost pr">Print report</button></div>` : ''}</div>
-      ${STEM.progressReport({ status, progress, attempts, certs, exams, self: false })}
+      ${STEM.progressReport({ status, progress, attempts, certs, exams, self: false, person: id })}
       <h3 class="sec">Lab activity</h3>
       ${ui.table([{ h: 'Lab', v: x => E((STEM.state.labs.find(l => l.id === x.lab_id) || { title: x.lab_id }).title) }, { h: 'Subject', v: x => E(subj(x.subject_id).name) }, { h: 'Time', v: x => fmtDur(x.seconds), cls: 'num' }, { h: 'Actions', v: x => x.interactions, cls: 'num' }, { h: 'Status', v: x => x.completed ? '<span class="badge ok">Completed</span>' : '<span class="badge">Started</span>' }, { h: 'Last used', v: x => fmtDate(x.last_at) }],
         [...progress].sort((a, b) => String(b.last_at).localeCompare(String(a.last_at))), 'This student has not opened any labs yet.')}

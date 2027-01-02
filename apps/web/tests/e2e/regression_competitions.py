@@ -99,7 +99,7 @@ async def main():
         check('Given' in await text('.csteps') and await pg.locator('.ccert').count() == 0, 'publishing the last round gives the certificates in the same step'); await shot('comp_done')
         await as_('beza', 'pass12345'); await go('certificates', 1000)
         check('Prize winner' in await text() and 'Team cup' in await text(), 'a team member has the certificate')
-        await pg.click('.certchip'); await pg.wait_for_timeout(800); t = await text('.certificate')
+        await pg.click('.certchip'); await pg.wait_for_timeout(800); t = await text('.cert2')
         check('First place' in t and 'The Atoms' in t, 'it names the place and the team'); await shot('comp_cert')
         cert = await pg.evaluate("STEM.store.myCertificates().then(l => l[0].code)")
         for r in ('my/space', 'my/labs', 'dashboard'): await go(r, 900)

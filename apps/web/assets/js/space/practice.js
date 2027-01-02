@@ -29,7 +29,7 @@ const run = async (box, key = 'all', { quiet = false } = {}) => {
       area.querySelectorAll('.wopt').forEach(x => { x.disabled = true; if (+x.dataset.n === q.r) { x.classList.add('right'); x.insertAdjacentHTML('beforeend', ico('check')); } }); if (!ok) b.classList.add('wrong');
       const why = area.querySelector('.wwhy'); why.hidden = false; why.innerHTML = `<b>${ok ? 'Right!' : 'Not this time.'}</b><p>${E(q.why)}</p><button type="button" class="btn y">${i < pick.length - 1 ? 'Next question' : 'See my score'}</button>`;
       const nx = why.querySelector('button'); nx.onclick = () => { i++; if (i < pick.length) ask(); else end(); focus(); }; nx.focus({ preventScroll: true }); }); };
-  const end = () => { area.innerHTML = `<h3 tabindex="-1">You got ${got} of ${pick.length}</h3><p>Try these ideas yourself in the labs:</p><ul class="wlabs">${pick.map(s => `<li><a ${STEM.at.link(s.id)}>${ico('flask')}<span>${E(s.title)}</span></a></li>`).join('')}</ul><button type="button" class="btn">Three more questions</button>`;
+  const end = () => { if (box.ondone) box.ondone(got, pick.length); area.innerHTML = `<h3 tabindex="-1">You got ${got} of ${pick.length}</h3><p>Try these ideas yourself in the labs:</p><ul class="wlabs">${pick.map(s => `<li><a ${STEM.at.link(s.id)}>${ico('flask')}<span>${E(s.title)}</span></a></li>`).join('')}</ul><button type="button" class="btn">Three more questions</button>`;
     area.querySelector('button').onclick = async () => { await run(box, key); focus(); }; };
   ask(); if (!quiet) focus(); };
 STEM.practice = run; STEM.practice.key = warmKey;

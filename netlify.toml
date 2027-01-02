@@ -124,6 +124,17 @@
   to = "/app.html"
   status = 200
 
+# /try: look around in a sample school (its own built file; nothing goes to the server).
+[[redirects]]
+  from = "/try"
+  to = "/try.html"
+  status = 200
+
+[[redirects]]
+  from = "/try/"
+  to = "/try.html"
+  status = 200
+
 # A school's address: supademy.com/<school> opens the app, which shows that school's site (#s/<school>).
 # Not forced, so real files (sw.js, 404.html, ...) are still served. Keep this rule last.
 # Netlify ignores a trailing slash when it matches a rule. A rule "/:school/" -> "/:school" (301) therefore also matched

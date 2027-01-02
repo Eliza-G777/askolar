@@ -77,6 +77,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) return;
+    // /try is the sample school: always from the network, never saved, and never answered with the real app (nor the real app's pages with it)
+    if (/^\/try(\.html|\/)?$/.test(url.pathname)) { e.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => Response.redirect('/', 302))); return; }
     if (req.mode === 'navigate' && url.pathname !== '/' && url.pathname !== '/index.html' && !APP(url.pathname)) {
       e.respondWith(fetch(req).catch(() => { const own = PAGES[url.pathname.replace(/\/?$/, '/')]; return typeof own === 'string' ? Response.redirect('/#' + own, 302) : caches.match('/index.html'); })); return;
     }
