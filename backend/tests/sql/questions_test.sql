@@ -61,7 +61,7 @@ insert into c select jsonb_array_elements($cases$
 {"q":{"kind":"code","points":5,"spec":{}},"a":{"code":"print(1)"},"why":"teacher","got":0,"pending":true},
 {"q":{"kind":"code","points":5,"spec":{}},"a":{"code":"  "},"why":"none","got":0},
 {"fault":{"kind":"choice","question":"Which?","options":["a"],"answer":0},"says":"Give at least 2 options"},
-{"fault":{"kind":"choice","question":"Which?","options":["a","b"],"answer":2},"says":"Mark the correct option"},
+{"fault":{"kind":"choice","question":"Which?","options":["a","b"],"answer":2},"says":"Mark the correct answer"},
 {"fault":{"kind":"number","question":"How many?","spec":{"value":"many"}},"says":"Give the correct number"},
 {"fault":{"kind":"number","question":"How many?","spec":{"value":"5","margin":"-1"}},"says":"The margin must be a number"},
 {"fault":{"kind":"number","question":"How many?","spec":{"value":"5"}},"says":null},

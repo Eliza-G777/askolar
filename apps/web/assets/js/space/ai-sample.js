@@ -17,6 +17,17 @@ const QUESTIONS = [...QUIZ.map(q => ({ kind: 'choice', question: q.question, opt
   { kind: 'label', question: 'Name the numbered parts', points: 2, explanation: '', spec: { picture: 'A bicycle from the side', points: [{ label: 'Wheel' }, { label: 'Pedal' }], extra: [] } },
   { kind: 'code', question: 'Write speed(d, t), which gives the distance divided by the time', points: 5, explanation: '', spec: { language: 'python', starter: 'def speed(d, t):\n    pass', tests: 'assert speed(120, 2) == 60, "120 km in 2 h"', solution: 'def speed(d, t):\n    return d / t' } }];
 STEM.sampleParts = STEM.sampleParts || {};
+// the course maker: each step in the shape of the real answers; the lab is one that exists
+const IDEAS = ['What it is', 'How to measure it', 'Why it changes', 'Where we meet it', 'Solving problems', 'Looking back', 'Going further', 'Your own question'];
+STEM.sampleParts.course = b => {
+  const topic = String(b.topic || 'Your notes').slice(0, 80), l = b.lesson || {};
+  if (b.do === 'read') return { text: 'Speed tells how far something goes in one hour.\nspeed = distance ÷ time' };
+  if (b.do === 'plan') return { title: topic, about: `A short course about ${topic}.`, lessons: IDEAS.slice(0, b.lessons || 6).map(x => ({ title: x, goal: 'After this lesson you can explain it in your own words.' })) };
+  if (b.do === 'ask') return { questions: QUESTIONS.filter(q => ['choice', 'number', 'short', 'order', 'match'].includes(q.kind)).slice(0, 5).map(q => JSON.parse(JSON.stringify(q))) };
+  if (b.do === 'part') return { value: { easier: 'In easy words: ', shorter: 'In short: ', another: 'Another example: ', translate: '[' + b.lang_ui + '] ' }[b.how] + b.value };
+  const lab = (b.labs || [])[0];
+  return { goal: 'After this lesson you can explain it in your own words.', text: `**${l.title}.** This is a saved example of a lesson text. On the live site the AI writes it about “${topic}”.`, example: 'A car goes 120 km in 2 hours.\n1. speed = distance ÷ time\n2. 120 ÷ 2 = 60\nThe speed is 60 km/h.', lab: lab ? { id: lab[0], steps: 'Change one thing at a time and write down what you see.', why: 'You see it happen.' } : null, task: { title: 'Measure it', body: 'Walk 20 steps and count the seconds. Work out your speed in steps per second.' }, unsure: [{ part: 'text', what: 'Check the numbers for your country.' }] };
+};
 STEM.sampleAI = async body => {
   const own = STEM.sampleParts[body.mode]; if (own) return own(body);
   if (body.mode === 'studio' && body.tool === 'solve') return { reply: SOLVE[body.step] || SOLVE.hint, step: SOLVE[body.step] ? body.step : 'hint' };

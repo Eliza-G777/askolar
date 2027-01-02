@@ -40,7 +40,7 @@ const fault = q => {
   if (!KINDS.some(x => x[0] === k)) return 'This kind of question is not known';
   if (String(q.question || '').trim().length < 2) return 'Write the question';
   if (JSON.stringify(s).length > 390000) return 'This question is too large';
-  if (k === 'choice') { if (list(q.options).length < 2) return 'Give at least 2 options'; if (!(q.answer >= 0 && q.answer < q.options.length)) return 'Mark the correct option'; }
+  if (k === 'choice') { if (list(q.options).length < 2) return 'Give at least 2 options'; if (!(q.answer >= 0 && q.answer < q.options.length)) return 'Mark the correct answer'; }
   if (k === 'number' || k === 'lab') { if (number(s.value) == null) return 'Give the correct number'; if (String(s.margin == null ? '' : s.margin) !== '' && !(number(s.margin) >= 0)) return 'The margin must be a number'; if (k === 'lab' && !/^[a-z0-9][a-z0-9-]{1,60}$/.test(s.lab_id || '')) return 'Choose a lab'; }
   if (k === 'order') { const n = list(s.items).length; if (n < 3 || n > 10) return 'Give 3 to 10 things to put in order'; if (new Set(s.items.map(text).filter(Boolean)).size < n) return 'Every line must be different'; }
   if (k === 'match') { const n = list(s.pairs).length; if (n < 2 || n > 10) return 'Give 2 to 10 pairs'; if (!s.pairs.every(p => Array.isArray(p) && full(p[0]) && full(p[1]))) return 'Fill in both sides of every pair'; }
