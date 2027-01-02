@@ -252,7 +252,7 @@ const d = STEM.i18n.dicts.om, own = {
   'Quick quiz:': 'Gaaffii gabaabaa:',
   'Ribosomes': 'Raayiboosoomota',
   'Show answer': 'Deebii agarsiisi',
-  '⛶ Theatre view': '⛶ Mul’ata tiyaatiraa',
+  'Theatre view': 'Mul’ata tiyaatiraa',
   'Bulb 1 resistance': 'Danqaa ampuulii 1',
   'Bulb 2 resistance': 'Danqaa ampuulii 2',
   'Circuit animation': 'Fakkii sochii sarkiitii',

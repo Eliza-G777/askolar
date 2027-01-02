@@ -125,7 +125,6 @@ const teacherHome = async (el, u) => {
     ${fresh ? '' : `<section class="hsec"><div class="hsh"><h3>Students who may need help</h3><a href="#my/academy/reports">Reports →</a></div>
       ${low.length ? `<div class="htable">${low.slice(0, 5).map(a => `<a href="#results-${E(a.exam_id)}"><span class="htk">${ico('user')}</span><span><b>${E(who(a.user_id))}</b><small>Exam score</small></span>${D.chip(Math.round(+a.percent || 0) + '%', 'red')}<span class="hst">${E(ago(a.submitted_at || a.created_at))}</span></a>`).join('')}</div>` : D.empty('No low exam scores. Everyone is on track.', '')}</section>`}</div>
     <aside class="hrail">
-      ${fresh ? '' : `<section class="hcard hme">${ring(subs.length ? pct(subs.length - tomark.length, subs.length) : 100, (subs.length ? pct(subs.length - tomark.length, subs.length) : 100) + '%', 104, 'var(--brand)')}<b>Marking done</b><small>${subs.length - tomark.length} of ${subs.length} handed-in pieces marked</small></section>`}
       <section class="hcard"><div class="hsh"><h3>Coming up</h3>${sc ? '<a href="#my/school/calendar">Calendar →</a>' : ''}</div>
         ${events.length ? `<ul class="hmini">${events.slice(0, 4).map(e => `<li><span class="hmi" style="--pc:#0f766e">${ico('calendar')}</span><span><b>${E(e.title)}</b><small>${E(ui.fmtDate(e.starts_on))}</small></span></li>`).join('')}</ul>` : '<p class="note">Nothing on the calendar.</p>'}</section>
     </aside></div>`;
@@ -192,7 +191,8 @@ STEM.nextUpHtml = items => {
 };
 STEM.nextUpCard = async (el, u, preloaded) => {   // preloaded: a home that already asked for the list (so it is asked once)
   if (!u || !store().nextUp) return false;
-  const items = preloaded || await safe(() => store().nextUp(u.role === 'student' ? 4 : 3), []), html = STEM.nextUpHtml(items);
+  const all = preloaded || await safe(() => store().nextUp(u.role === 'student' ? 4 : 3), []);
+  const items = el.querySelector('.hhero.teach') ? all.filter(it => it.kind !== 'mark') : all, html = STEM.nextUpHtml(items);   // a teacher's first lines already say how much there is to mark
   el.querySelectorAll(':scope > section.nextup, .hmain > section.nextup').forEach(x => x.remove());
   if (!html) return false;
   const box = document.createElement('section'); box.className = 'nextup'; box.setAttribute('aria-labelledby', 'nuh'); box.innerHTML = html;

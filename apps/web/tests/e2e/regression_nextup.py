@@ -67,8 +67,9 @@ async def main():
 
         # a teacher, a tutor, a parent
         ctx, pg = await login('demo.bekele'); await home(pg)
-        t = await pg.evaluate("(document.querySelector('.hmain > .nextup')||{}).innerText || ''")
-        ok('hand-in' in t and 'to mark' in t and await pg.evaluate("document.querySelector('.nextup .nuw').getAttribute('href')") == '#my/academy/assignments', 'the teacher sees work to mark, linking to the marking list: ' + t.replace('\n', ' | ')[:60])
+        # the first lines of a teacher's home say it, once: no second count beside it under "Next up"
+        t = await pg.evaluate("(document.querySelector('.hhero.teach')||{}).innerText || ''")
+        ok('to mark' in t and await pg.evaluate("document.querySelector('.hhero.teach .hbtn').getAttribute('href')") == '#my/academy/marking' and not await pg.evaluate("/to mark/.test((document.querySelector('.hmain > .nextup')||{}).innerText || '')"), 'the teacher sees work to mark, once, linking to the marking list: ' + t.replace('\n', ' | ')[:60])
         await ctx.close()
         ctx, pg = await login('demo.tutor'); await home(pg, '#my/tutors')
         t = await pg.evaluate("(document.querySelector('.nextup')||{}).innerText || ''")

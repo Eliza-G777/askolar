@@ -1,5 +1,5 @@
 /* Lab sound effects: tiny sounds made in the browser (no sound files to download), so they work offline.
-   Off by default. Switch on with the 🔈 button in a lab or in Menu → Settings. */
+   Off by default. Switch on with the loudspeaker button in a lab or in Menu → Settings. */
 (() => {
 let on = false; try { on = localStorage.getItem('branaSound') === 'on'; } catch (e) {}
 let ctx = null, last = {};
@@ -23,7 +23,7 @@ const SOUNDS = {
 };
 STEM.sound = {
   get on() { return on; },
-  set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.textContent = on ? '🔊' : '🔈'; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
+  set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.innerHTML = STEM.ico ? STEM.ico(on ? 'sound' : 'mute') : on ? 'On' : 'Off'; /* a packed page (the phone app's labs) has no icon set */ b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
   // one short piece of a note that goes on: a buzzer calls it again and again
   beep(f) { const now = performance.now(); if (!on || now - (last.beep || 0) < 85) return; last.beep = now; try { tone(f, f, .11, 'square', .035); } catch (e) {} },
   // play a named sound; the same sound is not repeated more often than every `gap` ms

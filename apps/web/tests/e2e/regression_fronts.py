@@ -52,9 +52,8 @@ async def main():
             await g.context.close()
 
         async def compete():
-            g = await page(1280, 900); await go(g, 'competitions', '.frquiz .wopt')
-            check(await g.locator('.frquiz .wopt').count() == 3 , 'a question is there at once')
-            await g.click('.sls [data-sl=next]'); check('to enter' in await T(g, '.sls .sllist li') and await g.locator('.sls .on .sllist a').count() >= 3, 'the next slide lists what closes first'); await g.click('.sls [data-sl=try]')
+            g = await page(1280, 900); await go(g, 'competitions', '.frquiz .btn'); await g.click('.frquiz .warea .btn'); await g.wait_for_selector('.frquiz .wopt')
+            check(await g.locator('.frquiz .wopt').count() == 3 , 'a question is there when asked for')
             await g.select_option('.frquiz select', 'biology'); await g.wait_for_timeout(300); q = await T(g, '.frquiz h3'); bio = await g.evaluate("STEM.SIMS.filter(s => s.subject === 'biology').map(s => STEM.LESSONS[s.id].q)")
             check(q in bio, 'the subject decides the question', q)
             await g.click('.frquiz .wopt >> nth=0'); check(await g.locator('.frquiz .wopt.right').count() == 1 and await g.locator('.frquiz .wwhy .btn').is_visible(), 'the answer is marked at once, with the reason')
@@ -68,7 +67,7 @@ async def main():
 
         async def phone():
             g = await page(360, 740, has_touch=True, is_mobile=True)
-            for r, sel in (('learn', '.frrow'), ('tutors', '.sls .tcard'), ('competitions', '.frquiz .wopt')):
+            for r, sel in (('learn', '.frrow'), ('tutors', '.sls .tcard'), ('competitions', '.frquiz .btn')):
                 await go(g, r, sel); check(await g.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'#{r} fits a phone', await g.evaluate("[...document.querySelectorAll('#dyn *')].filter(x => x.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map(x => x.className).join('|')"))
                 small = await g.evaluate("[...document.querySelectorAll('.sls button,.sls .btn,.fbar .fcell,.frpanel button,.frpanel .btn,.frwrap button,.frwrap select')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 43.5).map(x => x.innerText.slice(0, 20))"); check(not small, f'#{r}: every button is large enough for a thumb', small)
             await go(g, 'learn', '.frrow'); check(await g.locator('.frin').count() == 0, 'on a phone the courses start closed')

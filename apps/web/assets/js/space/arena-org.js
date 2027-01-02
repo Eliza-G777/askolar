@@ -31,12 +31,12 @@ const setupPage = async (el, id) => {
   if (!c || !c.organizer) { el.innerHTML = D.head('Not found') + D.empty('This competition does not exist, or you do not organize it.', '<a class="btn" href="#my/challenges/organize">Back</a>'); return; }
   const rounds = await safe(() => s.competitionRounds(id), []), root = (rounds[0] || { id }).id;
   const [prizes, sponsors, crit, judges] = await Promise.all([safe(() => s.listPrizes(root), []), safe(() => s.listSponsors(root), []), c.kind === 'project' ? safe(() => s.listCriteria(id), []) : [], safe(() => s.listJudges(id), [])]);
-  const proj = c.kind === 'project';
+  const proj = c.kind === 'project', judged = proj || c.kind === 'code';
   el.innerHTML = D.head('Prizes and judges: ' + E(c.title), 'What entrants see before they enter, and who marks the projects.', `<a class="btn ghost sm" href="#competition/${E(id)}">Public page</a>`) + `
     <div class="dgrid2">${D.panel('Prizes', '<p class="note">Listed on the public page before anyone enters. A prize for a student under 18 goes through the school or a linked parent.</p><div class="ped"></div><div class="row"><button type="button" class="btn y sm psave">Save prizes</button></div><p class="formmsg pmsg" aria-live="polite"></p>')}
     ${D.panel('Sponsors', '<p class="note">Names, and links or logos that start with https://.</p><div class="sed"></div><div class="row"><button type="button" class="btn y sm ssave">Save sponsors</button></div><p class="formmsg smsg" aria-live="polite"></p>')}
     ${proj ? D.panel('Rubric', '<p class="note">Judges give marks for each part. The score is the share of the points, from 0 to 100, averaged across judges.</p><div class="red"></div><div class="row"><button type="button" class="btn y sm rsave">Save rubric</button><button type="button" class="btn ghost sm rdef">Use the standard rubric</button></div><p class="formmsg rmsg" aria-live="polite"></p>', '', 'span2') : ''}
-    ${proj ? D.panel('Judges', `<p class="note">Teachers or Supademy staff. Nobody can judge entries from their own school or club, or a team they coach. Judges see entries without names.</p><ul class="plain jlist">${judges.map(j => `<li>${ico('user')} ${E(j.full_name)} <small class="muted">${E(j.school_name || '')}</small> <button type="button" class="linkbtn jrm" data-u="${E(j.user_id)}">Remove</button></li>`).join('') || '<li class="muted">No judges added yet. You can judge as the organizer.</li>'}</ul>
+    ${judged ? D.panel('Judges', `<p class="note">Teachers or Supademy staff. Nobody can judge entries from their own school or club, or a team they coach. Judges see entries without names.</p><ul class="plain jlist">${judges.map(j => `<li>${ico('user')} ${E(j.full_name)} <small class="muted">${E(j.school_name || '')}</small> <button type="button" class="linkbtn jrm" data-u="${E(j.user_id)}">Remove</button></li>`).join('') || '<li class="muted">No judges added yet. You can judge as the organizer.</li>'}</ul>
       <form class="row jadd"><label>Username of the judge<input name="u" required maxlength="40" autocapitalize="none" spellcheck="false"></label><button class="btn sm">Add the judge</button></form><p class="formmsg jmsg" aria-live="polite"></p>`, '', 'span2') : ''}</div>`;
   const pe = rowsEditor(el.querySelector('.ped'), [['place', 'Place', 'number', 'min="1" max="20" required'], ['title', 'Prize', 'text', 'maxlength="120" required'], ['details', 'Details', 'text', 'maxlength="300"']], prizes.map(p => ({ place: p.place, title: p.title, details: p.details })), { max: 10, add: 'Add a prize' });
   const se = rowsEditor(el.querySelector('.sed'), [['name', 'Name', 'text', 'maxlength="80" required'], ['url', 'Link', 'url', 'placeholder="https://"'], ['logo_url', 'Logo link', 'url', 'placeholder="https://"']], sponsors.map(p => ({ name: p.name, url: p.url, logo_url: p.logo_url })), { max: 10, add: 'Add a sponsor' });
@@ -47,6 +47,9 @@ const setupPage = async (el, id) => {
     const re = rowsEditor(el.querySelector('.red'), [['name', 'Part', 'text', 'maxlength="60" required'], ['details', 'What the judges look for', 'text', 'maxlength="200"'], ['points', 'Points', 'number', 'min="1" max="100" required']], crit.map(k => ({ name: k.name, details: k.details, points: k.points })), { max: 8, add: 'Add a part' });
     save(el.querySelector('.rsave'), '.rmsg', async () => { const r = re.read().filter(x => x.name.trim()); if (!r.length) throw new Error('Add at least one part'); await s.saveCriteria(id, r); });
     el.querySelector('.rdef').onclick = () => re.set(STEM.RUBRIC_DEFAULT.map(([name, details, points]) => ({ name, details, points })));
+  }
+  STEM.arenaKit('edit').then(k => k.arenaEdit(el.querySelector('.dgrid2'), { ...c, id })).catch(() => {});
+  if (judged) {
     el.querySelector('.jadd').onsubmit = async e => { e.preventDefault(); const m = el.querySelector('.jmsg'); try { await s.addJudge(id, e.target.u.value); ui.toast('Judge added'); setupPage(el, id); } catch (er) { m.textContent = ui.err(er); } };
     el.querySelectorAll('.jrm').forEach(b => b.onclick = async () => { try { await s.removeJudge(id, b.dataset.u); setupPage(el, id); } catch (er) { ui.toast(ui.err(er), 'bad'); } });
   }
@@ -67,12 +70,17 @@ const judgePage = async (el, id) => {
     try { const r = await s.judgeRubric(f.dataset.e, scores, f.fb.value); ui.toast('Saved'); judgePage(el, id); } catch (er) { m.textContent = ui.err(er); } });
 };
 
+// code rounds that are over: every best program runs once more before the results can be published
+const finals = async box => { const k = await STEM.arenaKit().catch(() => null), l = k ? (await safe(() => store().myFinalChecks(), [])).filter(c => c.programs) : []; if (!l.length || !box || !box.isConnected) return;
+  const html = D.panel('Final check of programs', D.rows(l.map(c => D.row({ href: '#competition/' + c.id + '/final', icon: 'check', tone: 'var(--brand)', title: c.title, sub: c.unchecked ? `${c.unchecked} of ${c.programs} programs to run` : 'Every program has been run. The results can be published.', side: D.chip(c.unchecked ? 'Check' : 'Done', c.unchecked ? 'amber' : 'green') }))));
+  if (box.querySelector('.empty')) box.innerHTML = html; else box.insertAdjacentHTML('beforebegin', html); };
 /* ---------- Competitions I judge (judges need not organize anything) ---------- */
 const judgeHome = async el => {
   el.innerHTML = D.head('Competitions I judge', 'You see each entry without names. Nobody judges their own school or club.') + `<div class="obox">${ui.loading}</div>`;
   const mine = await safe(() => store().myJudging ? store().myJudging() : [], []);
   el.querySelector('.obox').innerHTML = mine.length ? D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: 'var(--brand)', title: c.title, sub: c.results_at ? 'Results are out' : 'Open to mark the entries', side: D.chip(c.results_at ? 'Final' : 'Judge', c.results_at ? 'green' : 'amber') })))
     : D.empty('Nobody has asked you to judge a competition yet. An organizer adds judges by username.');
+  await finals(el.querySelector('.obox'));
 };
 C().judge = async (el, u, rest = []) => rest[0] ? judgePage(el, rest[0]) : judgeHome(el);
 
@@ -94,7 +102,7 @@ wrap('entries', async (base, el, u, rest) => {
   if (rest[0] === 'confirm') return confirmPage(el);
   await base(el, u, rest); if (rest[0] === 'team') return;
   const aw = await safe(() => store().myAwards ? store().myAwards() : [], []);
-  if (aw.length) el.insertAdjacentHTML('beforeend', D.panel('My prizes', `<ul class="aaward">${aw.map(a => `<li><span class="pmedal" aria-hidden="true">${a.place <= 3 ? T().MEDAL[a.place - 1] : a.place}</span><div><b>${E(a.prize)}</b><small>${E(a.competition)}${a.for_name ? ' · for ' + E(a.for_name) : ''} · ${E(ROUTE[a.route] || a.route)}</small></div>${a.status === 'handed_over' ? D.chip('Handed over', 'green') : D.chip('Waiting', 'amber')}</li>`).join('')}</ul>`));
+  if (aw.length) el.insertAdjacentHTML('beforeend', D.panel('My prizes', `<ul class="aaward">${aw.map(a => `<li><span class="pmedal" aria-hidden="true">${+a.place}</span><div><b>${E(a.prize)}</b><small>${E(a.competition)}${a.for_name ? ' · for ' + E(a.for_name) : ''} · ${E(ROUTE[a.route] || a.route)}</small></div>${a.status === 'handed_over' ? D.chip('Handed over', 'green') : D.chip('Waiting', 'amber')}</li>`).join('')}</ul>`));
   { const n = (await safe(() => store().teamsToConfirm ? store().teamsToConfirm() : [], [])).filter(x => !x.confirmed).length;
     const jn = (await safe(() => store().myJudging ? store().myJudging() : [], [])).filter(x => !x.results_at).length;
     if (jn) el.insertAdjacentHTML('afterbegin', `<a class="cbanner" href="#my/challenges/judge">${ico('award')}<span><b>You judge ${jn} competition${jn > 1 ? 's' : ''}</b><small>Entries without names, marked with a rubric</small></span>${ico('arrow')}</a>`);
@@ -110,7 +118,7 @@ wrap('organize', async (base, el, u, rest) => {
   await base(el, u, rest);
   if (rest[0] && !['judging', 'results', 'new'].includes(rest[0])) return addTabs(el, rest[0], rest[1] === 'entries' ? '/entries' : '');
   if (rest[0] === 'judging') { const mine = (await safe(() => store().myJudging ? store().myJudging() : [], [])).filter(x => !x.results_at); const box = el.querySelector('.obox');
-    if (mine.length && box) box.insertAdjacentHTML('afterend', D.panel('Competitions I judge', D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: 'var(--brand)', title: c.title, sub: 'Entries without names, marked with the rubric', side: D.chip('Judge', 'amber') }))))); }
+    if (mine.length && box) box.insertAdjacentHTML('afterend', D.panel('Competitions I judge', D.rows(mine.map(c => D.row({ href: '#my/challenges/judge/' + c.id, icon: 'check', tone: 'var(--brand)', title: c.title, sub: 'Entries without names, marked with the rubric', side: D.chip('Judge', 'amber') }))))); await finals(box); }
 });
 
 /* ---------- School admins: let students compete for the school ---------- */

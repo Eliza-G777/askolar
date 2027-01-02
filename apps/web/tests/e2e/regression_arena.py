@@ -59,7 +59,7 @@ async def main():
             check(word in await text('.aprizes') + await text('.cmain') and (await text('.cact')).count('Continue with Google') == 0, f'the public page speaks {lang} ({word})')
         await pg.evaluate("STEM.i18n.set('en')"); await pg.wait_for_timeout(300)
         # past winners on the list
-        await go('competitions', 1200); check('Past winners' in await text() and 'Supademy Maths Cup 2025' in await text('.apast'), 'past winners are on the list'); await shot('arena_list')
+        await go('competitions', 1200); check('Winners' in await text() and 'Supademy Maths Cup 2025' in await text('.ahwins'), 'winners are on the front page'); await shot('arena_list')
         # poster and share picture
         await go('poster/competition/' + CUP, 1200); await shot('arena_poster')
         check(await pg.locator('.poster svg').count() == 1 and 'Supademy Schools Cup 2026' in await text('.poster'), 'the QR poster')
@@ -248,7 +248,7 @@ async def main():
         check('Given' in await text('.csteps') and await pg.locator('.aaward li').count() >= 1, 'the final gives certificates and lists the prizes')
         await out(); await go('competition/' + FIN, 1200); await shot('arena_final')
         check('The results are out' in await text() and await pg.locator('.awin li').count() >= 1, 'the public page shows the final results and winners')
-        await go('competitions', 1200); check('Supademy Schools Cup 2026' in await text('.apast'), 'the finished cup joins the past winners')
+        await go('competitions', 1200); check('Supademy Schools Cup 2026' in await text('.ahwins'), 'the finished cup joins the winners')
         # ---------- 9. Phones ----------
         await pg.set_viewport_size({'width': 360, 'height': 740})
         for r in [f'competition/{CUP}', f'competition/{hid}', f'poster/competition/{CUP}', 'competitions']:

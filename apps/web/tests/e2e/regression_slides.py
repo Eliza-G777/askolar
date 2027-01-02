@@ -29,7 +29,7 @@ async def main():
             check(await g.evaluate("[...document.querySelectorAll('.sls .slsb > *')].every(x => x.classList.contains('on') !== x.inert)"), 'a hidden slide cannot be reached with the keyboard')
             await g.context.close()
         async def still():
-            g = await page(reduced_motion='reduce'); await go(g, 'competitions', '.sls [data-sl]'); check(await g.locator('.slstop').count() == 0, 'with reduced motion nothing turns by itself')
+            g = await page(reduced_motion='reduce'); await go(g, 'tutors', '.sls [data-sl]'); check(await g.locator('.slstop').count() == 0, 'with reduced motion nothing turns by itself')
             await go(g, 'learn', '.sls [data-sl=class]'); await g.click('.sls [data-sl=class]'); await g.fill('.slcode input', 'x'); await g.click('.slcode button'); check('4 to 8' in await T(g, '.slmsg'), 'a wrong class code says what a code looks like')
             await g.fill('.slcode input', 'tana26'); await g.click('.slcode button'); await g.wait_for_timeout(900); check('TANA26' in await g.evaluate('STEM.at.hash') , 'a class code leads to the class', g.url)
             await go(g, 'tutors/teach', '.frearn'); check(await g.locator('#dyn a[href*="signup-tutor"]').count() >= 1, 'the teaching page leads to an account')
