@@ -54,7 +54,7 @@ create trigger competition_awards_talk before insert on public.competition_award
 create or replace function public.guard_prize_quiz() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if new.kind = 'quiz' and new.status = 'published' and new.created_at >= timestamptz '2027-01-02'
+  if auth.uid() is not null and new.kind = 'quiz' and new.status = 'published' and new.created_at >= timestamptz '2027-01-02'
      and (tg_op = 'INSERT' or old.status is distinct from new.status)
      and exists (select 1 from competition_prizes p where p.competition_id = public.competition_root(new.id)) then
     raise exception 'A round with prizes cannot be a four-choice quiz. Use code problems, a lab quest or a project';

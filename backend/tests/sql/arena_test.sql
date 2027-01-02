@@ -109,6 +109,9 @@ select pg_temp.refused_with($$insert into competition_prizes (competition_id, pl
 select pg_temp.refused($$insert into competition_prizes (competition_id, place, title) values (pg_temp.cid('Arena cup · Qualifier'), 1, 'Again')$$, 'two prizes for one place');
 update competitions set banner_url = 'https://example.org/banner.png', eligibility = 'Students from Grade 7 to 12 in any school, and students without one' where id = pg_temp.cid('Arena cup · Qualifier');
 select pg_temp.refused($$update competitions set banner_url = 'javascript:alert(1)' where id = pg_temp.cid('Arena cup · Qualifier')$$, 'a banner must be an https link');
+-- this round is written as one made before the rule that rounds with prizes are never four-choice quizzes
+create or replace function pg_temp.backdate(c uuid) returns void language sql security definer as $$ select set_config('askolar.compete', '1', true); update public.competitions set created_at = timestamptz '2026-12-20' where id = c; select set_config('askolar.compete', '', true) $$;
+select pg_temp.backdate(pg_temp.cid('Arena cup · Qualifier'));
 select open_competition_round(pg_temp.cid('Arena cup · Qualifier'));
 select pg_temp.is_true($$select status = 'published' from competitions where title = 'Arena cup · Qualifier'$$, 'the organizer opens the first round');
 

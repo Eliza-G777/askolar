@@ -58,6 +58,7 @@ create table if not exists public.build_gives (
 );
 create index if not exists build_gives_user on public.build_gives (user_id, at desc);
 create index if not exists build_gives_reviewed_by on public.build_gives (reviewed_by);
+create index if not exists project_works_user on public.project_works (user_id);
 alter table public.project_works enable row level security;
 alter table public.work_likes enable row level security;
 alter table public.work_checks enable row level security;
