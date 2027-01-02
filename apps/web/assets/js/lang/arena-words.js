@@ -320,6 +320,14 @@ Object.assign(W, {
   "It trains: ": ["የሚያሰለጥነው፦ ", "Kan leenjisu: ", "Inafundisha: "],
   "This is practice for one skill, not a measure of how clever anybody is.": ["ይህ ለአንድ ክህሎት ልምምድ ነው፣ የማንም ብልህነት መለኪያ አይደለም።", "Kun shaakala ogummaa tokkoo, safartuu of-eeggannoo nama kamiiyyuu miti.", "Haya ni mazoezi ya ustadi mmoja, si kipimo cha akili ya mtu yeyote."],
 });
+Object.assign(W, {
+  "Adding, subtracting and multiplying in your head": ["በአእምሮ ማከል፣ መቀነስና ማብዛት", "Yaada keessatti itti dabaluu, hir’isuu fi baay’isuu", "Kujumlisha, kutoa na kuzidisha kichwani"],
+  "Solving equations by keeping both sides equal": ["ሁለቱን ጎኖች እኩል በማድረግ እኩልታ መፍታት", "Gama lamaan wal-qixxeessuudhaan wal-qixxeessaa furuu", "Kutatua milinganyo kwa kuweka pande zote mbili sawa"],
+  "Estimating: a good guess quickly": ["መገመት፦ ፈጣን ጥሩ ግምት", "Tilmaamuu: tilmaama gaarii battaluma", "Kukadiria: kukisia vizuri haraka"],
+  "Reading data and spotting a misleading chart": ["መረጃ ማንበብና አሳሳች ገበታ መለየት", "Daataa dubbisuu fi chaartii nama nyaapha adda baasuu", "Kusoma data na kutambua chati inayopotosha"],
+  "Following a short program in your head": ["አጭር ፕሮግራምን በአእምሮ መከተል", "Piroograama gabaabaa yaada keessatti hordofuu", "Kufuata programu fupi kichwani"],
+  "Reasoning from clues, one step at a time": ["ከፍንጮች በመነሳት በደረጃ ማሰብ", "Mallattoo irraa tarkaanfii tarkaanfiidhaan yaaduu", "Kufikiri kutoka kwenye vidokezo, hatua kwa hatua"]
+});
 const P = [
   [/^All (\d+) problems$/, "ሁሉም $1 ጥያቄዎች", "Gaaffilee $1n hunda", "Maswali yote $1"],
   [/^(\d+) problems in Python or JavaScript$/, "በPython ወይም JavaScript $1 ጥያቄዎች", "Gaaffilee $1 Python yookaan JavaScript", "Maswali $1 kwa Python au JavaScript"],

@@ -54,7 +54,7 @@ G.play = async (box, specs, o = {}) => {
   const next = () => {
     if (stopped) return; if (i >= specs.length) return end();
     const s = specs[i], g = games[i], meta = LIST.find(x => x.id === s.id) || {}, round = g.make(G.rng(s.seed), s.level);
-    root.innerHTML = `<div><h2 data-noi18n>${E(o.title || meta.title || '')}</h2><p class="note">${E(o.lead || 'It trains: ')}<span data-noi18n>${E(meta.skill || '')}</span></p></div>
+    root.innerHTML = `<div><h2 data-noi18n>${E(STEM.i18n.t(o.title || meta.title || ''))}</h2><p class="note">${E(o.lead || 'It trains: ')}<span data-noi18n>${E(STEM.i18n.t(meta.skill || ''))}</span></p></div>
       <div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${specs.length}" aria-valuenow="${i}" aria-label="Rounds done"><i style="width:${100 * i / specs.length}%"></i></div><p class="note">Round ${i + 1} of ${specs.length}${o.daily ? ' · ' + E(meta.title) : ''}</p>
       <div class="gcard gplay"></div><div class="gout" aria-live="polite"></div>`;
     const play = root.querySelector('.gplay'), out = root.querySelector('.gout'); let done = false;
@@ -99,7 +99,7 @@ G.page = async (el, route) => {
   if (m) { if (!LIST.some(x => x.id === m[1])) { host.innerHTML = '<p>This game does not exist.</p><a class="btn" href="#games">All games</a>'; return; } try { await G.open(m[1], { box: host }); } catch (e) { host.innerHTML = `<p>${E(ui.err(e))}</p><a class="btn" href="#games">All games</a>`; } return; }
   const day = G.today(), done = G.doneOn(day);
   host.innerHTML = `<div class="gcard"><h2>Today’s five</h2><p>Five short rounds, the same for everybody today. About five minutes.</p>${done ? `<p class="gbig">${+done.score} of ${+done.total}</p><p class="note">That is all for today. A new five comes tomorrow.</p>` : '<div class="grow"><button type="button" class="btn y gdaily">Start today’s five</button></div>'}</div>
-    <ul class="glist">${LIST.map(x => `<li><a class="gcard" href="#games/${x.id}"><b data-noi18n>${E(x.title)}</b><span class="note" data-noi18n>${E(x.skill)}</span><span class="note">Level ${G.level(x.id)} of 3 for you</span></a></li>`).join('')}</ul>
+    <ul class="glist">${LIST.map(x => `<li><a class="gcard" href="#games/${x.id}"><b data-noi18n>${E(STEM.i18n.t(x.title))}</b><span class="note" data-noi18n>${E(STEM.i18n.t(x.skill))}</span><span class="note">Level ${G.level(x.id)} of 3 for you</span></a></li>`).join('')}</ul>
     <div class="gcard"><h3 style="margin:0">Sound and celebration</h3><label class="gsw"><input type="checkbox" class="gsnd"${G.fx.sound ? ' checked' : ''}> Sound and a small buzz on a phone</label><label class="gsw"><input type="checkbox" class="gcel"${G.fx.cele ? ' checked' : ''}> A short celebration after a right answer${still() ? ' (your device asks for less motion, so it stays off)' : ''}</label></div>
     <p class="grow"><a class="btn ghost" href="#games/join">Join my class’s round</a><a class="btn ghost" href="#games/class">Start a round for my class</a><a class="btn ghost" href="#games/cup">Cups</a></p>
     <p class="note">Games can help you practise one skill. Research does not show that they make you smarter in general, so we do not say so.</p>`;
