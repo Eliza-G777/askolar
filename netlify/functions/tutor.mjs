@@ -7,6 +7,7 @@
 //   { mode: "questions", subject_id, topic, count, grade, kinds?, labs?, lang_ui? }  (people who teach) → { questions }   kinds as in space/questions.js
 //   { mode: "studio",    tool, model, messages, lang, subject_id?, step? }    → { reply | cards | questions, model, step? }   step: hint | method | answer, for the step-by-step helper
 //   { mode: "course",    do: read | plan | lesson | ask | part, … }           (people who teach) → one step of the AI course maker
+//   { mode: "recruit",   audio, code, safety, lang_ui? }                      (a tutor applicant's own voice sample) → { transcript, points }  never a score, rank or verdict
 //   { mode: "read",      task, text, head?, title?, caption?, image?, question?, lang, subject_id? } → { reply } or { hook, ask }  (the book reader)
 //   { mode: "models" }                                                        → { models }  (free, no quota)
 //   { mode: "left" }                                                          → { used, limit, on }  what is left today (free, no quota)
@@ -77,6 +78,7 @@ const READ = {
   ask: { max: 600, system: '\nTask: answer the student\'s question about this passage in under 120 words. If the passage does not hold the answer, say so and answer from general knowledge.' }
 };
 const PICTURE = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+=*)$/;
+const AUDIO = /^data:audio\/(webm|mp4|mpeg|ogg);base64,([A-Za-z0-9+/]+=*)$/;
 
 async function caller(req) {
   const token = (req.headers.get('x-brana-auth') || req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
@@ -127,7 +129,8 @@ async function modelList() {
 }
 
 // One call to any provider through the gateway. messages: [{role:'user'|'assistant', content}]
-async function callModel({ provider, model }, system, messages, max, image = '') {
+// audio is only ever sent to Gemini (the only provider here that reads sound); callers that need it must choose that provider themselves.
+async function callModel({ provider, model }, system, messages, max, image = '', audio = null) {
   // a picture goes with the last message, in each provider's own shape
   const withPicture = shape => messages.map((m, i) => image && i === messages.length - 1 ? { role: m.role, content: shape(m.content) } : m);
   if (provider === 'anthropic') {
@@ -143,7 +146,10 @@ async function callModel({ provider, model }, system, messages, max, image = '')
   if (provider === 'gemini') {
     const { GoogleGenAI } = await import('@google/genai');
     const r = await new GoogleGenAI({}).models.generateContent({
-      model, contents: messages.map((m, i) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [...(image && i === messages.length - 1 ? [{ inlineData: { mimeType: 'image/jpeg', data: image } }] : []), { text: m.content }] })),
+      model, contents: messages.map((m, i) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [
+        ...(image && i === messages.length - 1 ? [{ inlineData: { mimeType: 'image/jpeg', data: image } }] : []),
+        ...(audio && i === messages.length - 1 ? [{ inlineData: { mimeType: audio.mime, data: audio.data } }] : []),
+        { text: m.content }] })),
       config: { systemInstruction: system, maxOutputTokens: max }
     });
     return String(r.text || '').trim();
@@ -218,6 +224,35 @@ const courseResult = (w, t) => {
   return out.goal && out.text && out.example && out.task.title && out.task.body ? out : null;
 };
 
+/* ---------- Tutor recruiting: a voice sample and a written safety answer, read together ----------
+   The AI never scores, ranks, accepts or refuses anybody -- it only says, for each fixed checklist point,
+   whether it was there, with the exact sentence. A person of the Supademy team reads this list and decides.
+   A video sample has no AI step in this release (see 20270221120000): only "voice" reaches here. */
+const RECRUIT_CHECKLIST = [
+  'Said the spoken code clearly, at any point',
+  'Introduced the topic in a way a new student could follow',
+  'Checked what the learner already knew before teaching',
+  'Gave at least one clear, worked example',
+  'Invited a question, or checked the learner had understood',
+  'Said they would involve a parent or guardian, where that fits the situation described',
+  'Said they would tell the Supademy team about a safety concern',
+  'Did not suggest meeting a child alone, privately, or outside arrangements a parent agreed to'
+];
+const RECRUIT_BASE = `You help the Supademy team look at a tutor applicant's short teaching sample and their written answer to a child-safety question. You do not judge voice, accent or manner, and you never give a score, a rank, or a word like "suspicious", "pass" or "fail" -- a person of the team reads your list and decides. For EVERY point of the checklist, say only whether it is there, and if so, the exact sentence it comes from (copied, not paraphrased); if it is not there, leave the quote empty. Write the spoken transcript as well, in the language it was spoken in.`;
+const recruitWork = body => {
+  const code = String(body.code || '').replace(/[^0-9]/g, '').slice(0, 6), safety = clip(body.safety, 3000).trim();
+  if (!safety) return { error: 'Write your answer to the safety question first.' };
+  const audio = AUDIO.exec(String(body.audio || '').slice(0, 9000000));
+  if (!audio) return { error: 'There is no recording to read yet.' };
+  return { max: 1800, audio: { mime: 'audio/' + audio[1], data: audio[2] }, code,
+    text: `The spoken code to listen for: ${code || '(none given)'}\n\nThe checklist:\n${RECRUIT_CHECKLIST.map((c, i) => `${i + 1}. ${c}`).join('\n')}\n\nThe applicant's written answer to "What would you do if a student told you they felt unsafe at home?":\n<safety>\n${safety.replace(/<\/?safety>/gi, '')}\n</safety>\n\nListen to the recording for the spoken and teaching points (1-5), and read the written answer above for the safety points (6-8).\nReply with JSON only: {"transcript":"...","points":[{"item":"(one of the eight lines above, exactly)","quote":"..."}]}` };
+};
+const recruitResult = (w, t) => {
+  let d; try { d = parseJSON(t); } catch { return null; } if (!d || typeof d !== 'object' || typeof d.transcript !== 'string') return null;
+  const points = (Array.isArray(d.points) ? d.points : []).filter(p => p && RECRUIT_CHECKLIST.includes(p.item)).map(p => ({ item: p.item, quote: clip(p.quote, 400) })).slice(0, RECRUIT_CHECKLIST.length);
+  return { transcript: clip(d.transcript, 6000), points };
+};
+
 const parseJSON = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); return JSON.parse(t.slice(a, b + 1)); };
 const cleanMessages = list => {
   const m = (Array.isArray(list) ? list : []).slice(-12).filter(x => x && (x.role === 'user' || x.role === 'assistant') && x.content)
@@ -261,6 +296,9 @@ const handler = async (req) => {
     chosen = allowed.find(m => m.key === body.model);
     if (!chosen) return json({ error: 'That AI model is not offered on this site.' }, 403);
     if (!usable(chosen)) return json({ error: `${chosen.label} is not available right now (its provider is not switched on). Choose another model.`, unavailable: chosen.key }, 503);
+  } else if (mode === 'recruit') {
+    chosen = ready.find(m => m.provider === 'gemini');
+    if (!chosen) return json({ error: 'The AI review is not available right now. A person on the Supademy team will listen to the recording directly.' }, 503);
   } else chosen = ready.find(m => m.provider === 'anthropic') || ready[0];
   if (!chosen) return json({ error: 'No AI model is available on this site yet. The admin needs to switch on a provider in Netlify (AI Gateway) and pick a model in Admin → AI.' }, 503);
 
@@ -288,6 +326,11 @@ const handler = async (req) => {
     if (!teaches) return json({ error: 'Only people who teach can make a course with AI.' }, 403);
     if (course.error) return json({ error: course.error }, 400);
     if (course.todo === 'read' && !seen) return json({ error: 'Choose a photo of your notes.' }, 400);
+  }
+  const recruit = mode === 'recruit' ? recruitWork(body) : null;
+  if (recruit) {
+    if (!(me.role === 'tutor' || me.role === 'admin')) return json({ error: 'This is only for a tutor applicant.' }, 403);
+    if (recruit.error) return json({ error: recruit.error }, 400);
   }
   if (!await aiWanted(me.id)) return json({ error: 'AI is switched off for your account. You can change this in your privacy settings.', off: true }, 403);
 
@@ -323,6 +366,12 @@ Reply with JSON only: {"questions":[ ... ]}`;
     if (course) {
       const t = await callModel(chosen, COURSE_BASE + (subject ? `\nSubject: ${subject.name}.${subject.ai_instructions ? ' ' + subject.ai_instructions : ''}` : ''), [{ role: 'user', content: course.text }], course.max, course.todo === 'read' ? seen[1] : '');
       const d = courseResult(course, t); if (!d) return json({ error: 'The AI answer was not complete. Please try again.', used: quota.used, limit: quota.limit }, 502);
+      return json({ ...d, used: quota.used, limit: quota.limit, model: chosen.label });
+    }
+
+    if (recruit) {
+      const t = await callModel(chosen, RECRUIT_BASE, [{ role: 'user', content: recruit.text }], recruit.max, '', recruit.audio);
+      const d = recruitResult(recruit, t); if (!d) return json({ error: 'The AI answer was not complete. Please try again.', used: quota.used, limit: quota.limit }, 502);
       return json({ ...d, used: quota.used, limit: quota.limit, model: chosen.label });
     }
 

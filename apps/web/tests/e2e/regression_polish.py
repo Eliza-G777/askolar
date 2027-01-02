@@ -213,13 +213,13 @@ async def main():
         await pg.goto(B + '#my/admin/tutors'); await pg.wait_for_timeout(900)
         check('login' in await pg.evaluate("location.hash"), 'a visitor who is not logged in is sent to the login page')
 
-        # ---------- 5. Administration → Tutors: tabs, the Fayda rule, starter texts, a clean save ----------
+        # ---------- 5. Administration → Tutors: tabs, the official-ID rule, starter texts, a clean save ----------
         await fresh(); await as_('elizabeth', 'admin123')
         await pg.goto(B + '#my/admin/tutors'); await pg.wait_for_timeout(1500)
         tabs = await pg.evaluate("[...document.querySelectorAll('.tabs [data-f]')].map(b => b.firstChild.textContent.trim())")
         check(tabs == ['Waiting', 'Listed', 'Needs changes', 'Paused', 'Drafts'], f'the five status tabs are kept {tabs}')
         head = await pg.evaluate("document.querySelector('.phead, .dhead, h1, h2') ? document.body.innerText : ''")
-        check('Fayda ID' in head and 'Never write an ID number here' in head, 'the Fayda rule is still the first thing on the page')
+        check('official ID' in head and 'Never write an ID number here' in head, 'the official-ID rule is still the first thing on the page')
         starter = await pg.evaluate("({box: !!document.querySelector('.starterbox'), li: document.querySelectorAll('.starterbox li').length, chips: [...document.querySelectorAll('.agf .tstate')].map(c => c.textContent), btn: document.querySelector('.sv2').disabled})")
         check(starter['box'] and starter['li'] == 3 and starter['chips'] == ['Starter text', 'Starter text'], f'the starter-text warning is three short lines, and each text says it is a starter ({starter})')
         await pg.evaluate("window.__ta = document.querySelector('[name=family_rules]')")
