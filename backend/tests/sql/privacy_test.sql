@@ -109,6 +109,14 @@ do $$ begin
   assert exists (select 1 from class_leaderboard('9a1c0000-0000-4000-8000-0000000000a1') where full_name = 'Zawadi Secretname'), 'and the class board';
   assert exists (select 1 from lecture_qa('9a1c0000-0000-4000-8000-0000000000c2') where author_name = 'Zawadi Secretname'), 'and who asked';
 end $$;
+-- the organizer, who is a stranger to the child
+select pg_temp.login('pv_tutor');
+do $$ declare t text; begin
+  select string_agg(e::text, ' ') into t from competition_entries_for('9a1c0000-0000-4000-8000-0000000000f1') e;
+  assert t ~ 'Student \d{4}' and t !~* 'zawadi|secretname|pv_kid', 'SECURITY TEST FAILED: the organizer reads a hidden name among the entries';
+  select string_agg(e::text, ' ') into t from competition_results_for('9a1c0000-0000-4000-8000-0000000000f1') e;
+  assert t ~ 'Student \d{4}' and t !~* 'zawadi|secretname|pv_kid', 'SECURITY TEST FAILED: the organizer reads a hidden name among the results';
+end $$;
 select pg_temp.login('pv_mum');
 do $$ begin assert display_name(pg_temp.id('pv_kid')) = 'Zawadi Secretname', 'the parent sees the full name'; end $$;
 
@@ -245,5 +253,5 @@ set session_replication_role = replica; delete from competitions where id = '9a1
 -- deleting the account takes the choices along
 delete from auth.users where email like 'pv\_%@test.local';
 do $$ begin assert not exists (select 1 from privacy_choices c where not exists (select 1 from profiles p where p.id = c.user_id)), 'nothing stays'; end $$;
-delete from communities where id = '9a1c0000-0000-4000-8000-0000000000d1'; delete from schools where slug in ('pv-a', 'pv-b');
+delete from communities where id = '9a1c0000-0000-4000-8000-0000000000d1'; delete from classes where id = '9a1c0000-0000-4000-8000-0000000000a1'; delete from courses where id = '9a1c0000-0000-4000-8000-0000000000c1'; delete from schools where slug in ('pv-a', 'pv-b');
 select 'Privacy tests passed';
