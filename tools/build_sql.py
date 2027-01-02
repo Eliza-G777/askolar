@@ -39,7 +39,9 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # how a tutor is paid
           'tutor_pay_ways',
           # sponsors and funders of competitions
-          'competition_funding', 'competition_funds', 'competition_spends']
+          'competition_funding', 'competition_funds', 'competition_spends',
+          # 1.1: the arena
+          'arena_problems', 'arena_hidden_tests', 'arena_submissions', 'arena_thanks']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================
@@ -56,6 +58,11 @@ OLD_RULE = "check (lang is null or lang in ('en', 'am', 'om'))"
 if body.count(OLD_RULE) != 1:
     raise SystemExit('build_sql.py: the old language rule was expected once, found ' + str(body.count(OLD_RULE)))
 body = body.replace(OLD_RULE, OLD_RULE.replace("'om')", "'om', 'sw')"))
+# The same for the kinds of a competition round: the older rules would refuse a database that already has a code round.
+OLD_KINDS = "check (kind in ('quiz', 'project', 'lab'))"
+if body.count(OLD_KINDS) != 1:
+    raise SystemExit('build_sql.py: the old rule for the kinds of a round was expected once, found ' + str(body.count(OLD_KINDS)))
+body = body.replace(OLD_KINDS, "check (kind in ('quiz', 'project', 'lab', 'code', 'quest', 'data'))")
 check = "\n-- Check: this should say {n}.\nselect count(*) as tables_found from information_schema.tables\n where table_schema = 'public' and table_name in ({names});\n".format(
     n=len(TABLES), names=', '.join(f"'{t}'" for t in TABLES))
 (ROOT / 'backend' / 'supabase' / 'ALL_IN_ONE.sql').write_text(head + body + check, encoding='utf-8', newline='\n')
