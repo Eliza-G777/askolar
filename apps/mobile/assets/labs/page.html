@@ -3630,7 +3630,7 @@ const SOUNDS = {
 };
 STEM.sound = {
   get on() { return on; },
-  set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.innerHTML = STEM.ico(on ? 'sound' : 'mute'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
+  set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.innerHTML = STEM.ico ? STEM.ico(on ? 'sound' : 'mute') : on ? 'On' : 'Off'; /* a packed page (the phone app's labs) has no icon set */ b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
   // one short piece of a note that goes on: a buzzer calls it again and again
   beep(f) { const now = performance.now(); if (!on || now - (last.beep || 0) < 85) return; last.beep = now; try { tone(f, f, .11, 'square', .035); } catch (e) {} },
   // play a named sound; the same sound is not repeated more often than every `gap` ms
@@ -4312,7 +4312,7 @@ const labCard = (l, prog) => {
   }
   const kindTag = l.kind === 'embed' && l.open ? '<span class="lvl ostagsm">Open source</span>' : l.kind === 'embed' ? '<span class="lvl">Outside simulation</span>' : l.kind === 'guide' ? '<span class="lvl">Hands-on</span>' : l.kind === 'code' ? '<span class="lvl">Python</span>' : '';
   const s = subj(l.subject_id), ask = STEM.state.user && (s.ai_enabled !== false || ui.isStaff()) && l.kind !== 'code' ? `<button class="linkbtn askBtn" data-lab="${E(l.id)}">✦ Ask the tutor about this lab</button>` : '';
-  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">${STEM.ico('full')}Theatre view</button>${l.kind === 'builtin' ? '<button type="button" class="linkbtn projBtn">Projects</button>' : ''}${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
+  return `<article class="sim" id="${E(l.id)}" data-branch="${E(STEM.branchOf(l))}"><header><h3>${E(l.title)}</h3>${STEM.STUDIOS.some(x => x.id === l.id) ? '<span class="studiotag">Project studio</span>' : ''}${l.level ? `<span class="lvl">${E(l.level)}</span>` : ''}${kindTag}<span class="pbadge">${badge}</span>${STEM.state.user ? `<span class="rsum" data-rsum="lab:${E(l.id)}" data-title="${E(l.title)}"></span>` : ''}<p>${E(l.blurb)}</p><div class="labacts">${ask}${STEM.stars.button('lab', l.id, l.title)}<button type="button" class="linkbtn focusBtn" title="Show only this lab, as big as the screen">${STEM.ico ? STEM.ico('full') : ''}Theatre view</button>${l.kind === 'builtin' ? '<button type="button" class="linkbtn projBtn">Projects</button>' : ''}${teacher() ? `<span class="ltools"><a class="linkbtn" href="#my/labs/teach" data-teachlab="${E(l.id)}">＋ Assign to a class</a><a class="linkbtn" href="#my/challenges/create">◎ Set a challenge</a></span>` : ''}</div></header>${body}</article>`;
 };
 
 const loadQuiz = async () => {
@@ -4630,7 +4630,7 @@ K.thermo = (c, x, y, h, v, lo, hi) => {
 K.shell = ({ views = [], panel = '', aria = 'Simulation', tall = false, extra = '' }) => `
   <div class="klab">
     <div class="kmain">
-      <div class="kfigwrap">${views.length ? '<div class="kviews" role="tablist" aria-label="View"></div>' : ''}<button type="button" class="ksound" aria-pressed="${STEM.sound && STEM.sound.on}" title="Lab sounds">${STEM.sound && STEM.sound.on ? STEM.ico('sound') : STEM.ico('mute')}</button><div class="kwarn" hidden role="alert"></div>
+      <div class="kfigwrap">${views.length ? '<div class="kviews" role="tablist" aria-label="View"></div>' : ''}<button type="button" class="ksound" aria-pressed="${STEM.sound && STEM.sound.on}" title="Lab sounds">${STEM.sound && STEM.sound.on ? (STEM.ico ? STEM.ico('sound') : 'On') : (STEM.ico ? STEM.ico('mute') : 'Off')}</button><div class="kwarn" hidden role="alert"></div>
         <div class="fig${tall ? ' tall' : ''}"><canvas aria-label="${E(aria)}"></canvas></div></div>
       <div class="panel kpanel">${panel}</div>
     </div>
