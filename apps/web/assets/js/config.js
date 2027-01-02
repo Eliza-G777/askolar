@@ -32,7 +32,7 @@ STEM.LEVELS = {
   1: { name: 'Explorer',     color: '#b4703a', rule: 'Open every lab in the subject' },
   2: { name: 'Investigator', color: '#7d8796', rule: 'Complete every lab and pass at least one exam in the subject' },
   3: { name: 'Scientist',    color: '#c99a06', rule: 'Pass at least two exams with a best-score average of 85% or more' },
-  scholar: { name: 'STEM Scholar', color: '#5a3fa8', rule: 'Reach Investigator in every subject' }
+  scholar: { name: 'Scholar', color: '#5a3fa8', rule: 'Reach Investigator in every subject' }
 };
 
 STEM.ICONS = {

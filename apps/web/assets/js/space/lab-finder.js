@@ -8,29 +8,29 @@ const style = document.createElement('style'); style.textContent = `
 .lfparts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--surface)}
 :root .lfparts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:6px 10px;border:0;border-radius:11px;background:none;box-shadow:none;color:var(--mut);font:inherit;font-weight:650;font-size:15px;line-height:1.2;cursor:pointer}
 :root .lfparts button[aria-pressed=true]{background:var(--brand);color:var(--panel)}
-.lfparts .ico{width:18px;height:18px;flex:none}.lfparts small{font-weight:600;font-size:12.5px;opacity:.85}
+.lfparts .ico{width:18px;height:18px;flex:none}.lfparts small{font-weight:600;font-size:var(--text)}
 .lffind{display:flex;flex-wrap:wrap;gap:10px}
 .lffind label{flex:1 1 240px;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
 .lffind label:focus-within{outline:2px solid var(--brand);outline-offset:1px}
 .lffind input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;padding:8px 0}
 .lffind .ico{width:18px;height:18px;color:var(--mut)}
-.lffind select{flex:0 1 150px;min-height:46px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;padding:0 10px}
+.lffind select{flex:0 1 150px;min-height:46px;border:1px solid var(--field);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;padding:0 10px}
 .lfsubs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}.lfsubs::-webkit-scrollbar{display:none}
 :root .lfsubs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .lfsubs i{display:none}.lfsubs small{color:var(--mut);font-weight:500}
 :root .lfsubs button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--tint) 12%,var(--panel));color:var(--brand-ink)}
 .lfnote{margin:0;color:var(--mut)}
 .lfsub{display:grid;gap:12px;min-width:0}.lfsub+.lfsub{margin-top:14px}
-.lfsh{display:flex;align-items:center;gap:12px}.lfsh h3{margin:0;font-size:20px;line-height:1.2}.lfsh p{margin:0;font-size:14px;color:var(--mut)}
+.lfsh{display:flex;align-items:center;gap:12px}.lfsh h3{margin:0;font-size:20px;line-height:1.2}.lfsh p{margin:0;font-size:var(--text);color:var(--mut)}
 .lfsh .lfi{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--c) 15%,var(--bg));color:var(--c)}
 .lfsh a{margin-inline-start:auto;white-space:nowrap;font-weight:600;font-size:14.5px}
-.lftop{margin:4px 0 -4px;font-weight:650;font-size:14px;color:var(--mut)}
+.lftop{margin:4px 0 -4px;font-weight:650;font-size:var(--text);color:var(--mut)}
 .lfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
 .lfcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 .lfcard:hover{border-color:var(--brand);transform:translateY(-2px)}
 .lfimg{grid-column:1/-1;display:block;margin:-14px -14px 8px;aspect-ratio:3/2;overflow:hidden;border-radius:13px 13px 0 0;border-bottom:1px solid var(--line);background:var(--surface)}.lfimg img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}.lfcard:hover .lfimg img{transform:scale(1.04)}.lfstud .lfimg{margin:-18px -18px 0;border-radius:17px 17px 0 0}.lfstud .lfimg~.lfpic{display:none}
-.lfcard b{font-size:16px;line-height:1.3}.lfcard p{grid-column:1/-1;margin:0;font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lfcard .lfm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:13px;color:var(--mut)}
+.lfcard b{font-size:16px;line-height:1.3}.lfcard p{grid-column:1/-1;margin:0;font-size:var(--text);line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lfcard .lfm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:var(--text);color:var(--mut)}
 .lfcard .lfgo{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--c)}.lfgo .ico{width:15px;height:15px}
 .lfst{font-weight:650}.lfst.done{color:var(--ok)}.lfst.doing{color:light-dark(#8a5a00,#f3c969)}
 .lfstud{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
@@ -38,7 +38,7 @@ const style = document.createElement('style'); style.textContent = `
 .lfstud svg.lfpic{width:52px;height:52px;padding:11px;border-radius:15px;background:var(--c);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lfstud h4{margin:0;font-size:18px}.lfstud small{color:var(--mut)}.lfstud p{margin:0;flex:1;font-size:14.5px;line-height:1.5}
 .lfstud footer{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:560px){.lfbar{padding:10px}:root .lfparts button{flex-direction:column;gap:2px;font-size:13.5px;min-height:62px;padding:6px 4px}.lfparts small{display:none}.lffind select{flex:1 1 130px}.lfgrid{grid-template-columns:minmax(0,1fr)}.lfcard{padding:12px}.lfcard:has(.lfimg){grid-template-columns:104px minmax(0,1fr) auto;column-gap:14px}.lfcard .lfimg{grid-column:1;grid-row:1/span 4;margin:-12px 0 -12px -12px;aspect-ratio:auto;min-height:100%;border:0;border-inline-end:1px solid var(--line);border-radius:13px 0 0 13px}.lfcard .lfimg~:is(p,.lfm){grid-column:2/-1}}
+@media(max-width:560px){.lfbar{padding:10px}:root .lfparts button{flex-direction:column;gap:2px;font-size:var(--text);min-height:62px;padding:6px 4px}.lfparts small{display:none}.lffind select{flex:1 1 130px}.lfgrid{grid-template-columns:minmax(0,1fr)}.lfcard{padding:12px}.lfcard:has(.lfimg){grid-template-columns:104px minmax(0,1fr) auto;column-gap:14px}.lfcard .lfimg{grid-column:1;grid-row:1/span 4;margin:-12px 0 -12px -12px;aspect-ratio:auto;min-height:100%;border:0;border-inline-end:1px solid var(--line);border-radius:13px 0 0 13px}.lfcard .lfimg~:is(p,.lfm){grid-column:2/-1}}
 @media(prefers-reduced-motion:reduce){.lfcard,.lfimg img{transition:none}.lfcard:hover,.lfcard:hover .lfimg img{transform:none}}
 `; document.head.appendChild(style);
 const ui = STEM.ui, { E, subj } = ui, ico = STEM.ico, KEY = 'askolarFinder';

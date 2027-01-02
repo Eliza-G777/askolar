@@ -9,7 +9,7 @@ STEM.SKINS = {
    "#e3bd6a",
    "#101a3a",
    "#1b2c66",
-   "#fcfdff"
+   "#f0f3f9"
   ]
  },
  "classroom": {
@@ -21,7 +21,7 @@ STEM.SKINS = {
    "#e5a62b",
    "#0c2a1f",
    "#b8432e",
-   "#f7f6f1"
+   "#f4f3ee"
   ]
  },
  "lake": {
@@ -33,7 +33,7 @@ STEM.SKINS = {
    "#e8b04a",
    "#072f33",
    "#d9593d",
-   "#f6fbfa"
+   "#ecf4f3"
   ]
  },
  "sunrise": {
@@ -45,7 +45,7 @@ STEM.SKINS = {
    "#fbbf24",
    "#3b0d2b",
    "#e11d48",
-   "#fffaf5"
+   "#fbf1e9"
   ]
  },
  "coffee": {
@@ -57,7 +57,7 @@ STEM.SKINS = {
    "#d9a441",
    "#2e1c12",
    "#b23a2a",
-   "#fbf7f1"
+   "#f8f2eb"
   ]
  },
  "meskel": {
@@ -69,7 +69,7 @@ STEM.SKINS = {
    "#f6c915",
    "#17401f",
    "#c0451d",
-   "#fdfcf3"
+   "#f4f4e4"
   ]
  },
  "violet": {
@@ -81,7 +81,7 @@ STEM.SKINS = {
    "#ff9ec4",
    "#241a4d",
    "#c5304f",
-   "#faf9fe"
+   "#f4f1fb"
   ]
  },
  "contrast": {

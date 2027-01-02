@@ -22,12 +22,12 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 .sim:not(.staged) .wb .kfigwrap{position:relative;top:auto}
 .wbbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 8px;border-bottom:1px solid var(--line);min-height:56px;box-sizing:border-box}
 .wbbar .kviews{align-self:center;margin:0!important}
-.wbsnd{display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;font-weight:600}.wbsnd .ksound{position:static;margin:0}
+.wbsnd{display:flex;align-items:center;gap:8px;padding:0 10px;font-size:var(--text);font-weight:600}.wbsnd .ksound{position:static;margin:0}
 .wb .kpanel .grid3{grid-template-columns:1fr 1fr}.wb .kpanel .fedit{border:0;padding:0;background:none}
 .wb .kpanel :is(.solv,.gd):not([hidden]){display:grid;gap:12px}
 .wbgap{flex:1 1 0}
 .wbrule{width:1px;height:24px;background:var(--line);margin:0 2px}
-.wbt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.wbt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:var(--text);font-weight:600;cursor:pointer}
 .wbt svg{width:20px;height:20px;flex:none}
 .wbt:hover:not(:disabled),.wbt[aria-expanded=true]{background:color-mix(in srgb,var(--tint) 11%,transparent)}
 .wbt:disabled{opacity:.38;cursor:default}
@@ -41,16 +41,16 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 .wb .wbdesk .fig{flex:1 1 auto;height:min(66vh,600px);min-height:340px;border:0;border-radius:0 0 0 12px}
 .wbfloat{position:absolute;z-index:2;inset-inline-end:10px;top:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel,var(--bg))}
 .wbfloat .ktool{gap:2px;flex-wrap:nowrap}
-.wbfloat .btn{min-height:36px;padding:4px 9px;border:0;box-shadow:none;background:none;font-size:13px}
+.wbfloat .btn{min-height:36px;padding:4px 9px;border:0;box-shadow:none;background:none;font-size:var(--text)}
 /* the cabinet: every drawer is a heading and its tiles. In a row the headings come first and the open drawer under them. */
 .wbshelf{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:8px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--tint) 5%,var(--bg))}
 .wbshelf[hidden]{display:none}
-.wbdr{order:1;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:600;text-align:start;cursor:pointer}
+.wbdr{order:1;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:var(--text);font-weight:600;text-align:start;cursor:pointer}
 .wbdr:hover{color:var(--ink)}
 .wbdr[aria-expanded=true]{background:color-mix(in srgb,var(--tint) 14%,transparent);color:var(--ink)}
 .wbtiles{order:2;flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
 .wbtiles[hidden]{display:none}
-.wbshelf .wbtile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:74px;min-width:0;padding:6px 3px;border:1px solid var(--line);border-radius:9px;background:var(--panel,var(--bg));color:var(--ink);box-shadow:none;font:inherit;font-size:12.5px;font-weight:600;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transform:none}
+.wbshelf .wbtile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:74px;min-width:0;padding:6px 3px;border:1px solid var(--line);border-radius:9px;background:var(--panel,var(--bg));color:var(--ink);box-shadow:none;font:inherit;font-size:var(--text);font-weight:600;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transform:none}
 .wbshelf .wbtile:hover{border-color:var(--brand)}
 .wbshelf .wbtile:is(.on,[aria-pressed=true]){border-color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand);background:color-mix(in srgb,var(--tint) 10%,var(--panel,var(--bg)));color:var(--ink)}
 .wbtile .wbi{display:grid;place-items:center;width:100%;height:38px;pointer-events:none}
@@ -69,15 +69,15 @@ const style = () => { if (document.getElementById('benchcss')) return; const s =
 .wbpop{position:fixed;inset:auto;margin:0;z-index:60;width:min(440px,calc(100vw - 20px));max-height:min(70vh,560px);overflow:auto;box-sizing:border-box;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--bg));color:var(--ink);box-shadow:0 10px 34px rgba(16,24,42,.22)}
 .wbpop.slim{width:min(270px,calc(100vw - 20px));padding:8px}
 .wbpop:not([popover]):not(.open){display:none}
-.wbpop h4{margin:12px 0 6px;font-size:14px}.wbpop h4:first-child{margin-top:0}
+.wbpop h4{margin:12px 0 6px;font-size:var(--text)}.wbpop h4:first-child{margin-top:0}
 .wbpop .ktool{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .wbpop .btn{justify-content:flex-start;text-align:start;min-height:44px;width:100%;box-shadow:none}
 .wbpop.slim{display:none}.wbpop.slim:is(.open,:popover-open){display:grid;gap:2px}
 .wbpop.slim .btn{border:0;background:none;border-radius:8px}.wbpop.slim .btn:hover{background:color-mix(in srgb,var(--tint) 11%,transparent)}
-.wbpop.slim label{display:grid;gap:4px;padding:8px 10px;font-size:14px}.wbpop.slim label[hidden]{display:none}
+.wbpop.slim label{display:grid;gap:4px;padding:8px 10px;font-size:var(--text)}.wbpop.slim label[hidden]{display:none}
 .wbsave{display:none}.staged .wbsave{display:inline-flex}
 @media(max-width:980px){.wb .kmain{grid-template-columns:minmax(0,1fr)}.wb .kpanel{border-inline-start:0;border-top:1px solid var(--line);max-height:none;overflow:visible}.wb .wbdesk .fig{border-radius:0}}
-@media(max-width:820px){.wbbar{padding:4px;gap:2px;min-height:52px}.wbt{padding:4px 8px;min-width:42px}.wbgap,.staged .wbsave{display:none}.wbbar .kviews{flex:1 1 0;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.wbbar .kviews button{white-space:nowrap;flex:1 0 auto}.wbrun{order:9;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.wbrun:not(:has(>:not([hidden]))){display:none}.wbrun>*{flex:none}.wbt .wbl{display:none}.wbrule{display:none}.wb .kviews button{padding:6px 8px;font-size:13px}.wbfloat{top:auto;bottom:6px;inset-inline-end:6px}.wbfloat .btn{padding:4px 7px;min-height:36px}}
+@media(max-width:820px){.wbbar{padding:4px;gap:2px;min-height:52px}.wbt{padding:4px 8px;min-width:42px}.wbgap,.staged .wbsave{display:none}.wbbar .kviews{flex:1 1 0;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.wbbar .kviews button{white-space:nowrap;flex:1 0 auto}.wbrun{order:9;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.wbrun:not(:has(>:not([hidden]))){display:none}.wbrun>*{flex:none}.wbt .wbl{display:none}.wbrule{display:none}.wb .kviews button{padding:6px 8px;font-size:var(--text)}.wbfloat{top:auto;bottom:6px;inset-inline-end:6px}.wbfloat .btn{padding:4px 7px;min-height:36px}}
 /* a studio filling the screen */
 .staged .wb .kmain{border:0;border-radius:0;background:none}
 .staged .fstage:not(.fig)>.wbbar,.staged .fstage:not(.fig)>.wbdesk{margin:0!important}

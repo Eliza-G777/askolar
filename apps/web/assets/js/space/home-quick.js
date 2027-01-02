@@ -10,13 +10,13 @@ const style = document.createElement('style'); style.textContent = `
 .hqs a,.hqs .hqi{display:grid;justify-items:center;align-content:start;gap:6px;height:100%;padding:12px 6px 10px;border-radius:14px;color:var(--ink);text-decoration:none;text-align:center}
 .hqs a:hover{background:var(--surface)}
 .hqs em{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--tint) 11%,var(--panel));color:var(--brand-ink)}.hqs em .ico{width:23px;height:23px}
-.hqs b{font-size:14px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}.hqs small{font-size:12.5px;line-height:1.3;color:var(--mut)}
+.hqs b{font-size:var(--text);line-height:1.25;font-weight:650;overflow-wrap:anywhere}.hqs small{font-size:var(--text);line-height:1.3;color:var(--mut)}
 .hqe{display:flex;justify-content:center;gap:4px;margin-top:2px}
 :root .hqe button{display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border:1px solid var(--line2);border-radius:9px;background:var(--panel);box-shadow:none;color:var(--ink);cursor:pointer}.hqe button:disabled{opacity:.35}.hqe .ico{width:15px;height:15px}.hqe [data-m="-1"] .ico{transform:rotate(180deg)}
 .hqadd{display:grid;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.hqadd p{margin:0;color:var(--mut);font-size:14px}.hqadd h4{margin:0 0 6px;font-size:14px;color:var(--mut)}.hqadd div>span{display:flex;flex-wrap:wrap;gap:8px}
-:root .hqadd [data-add]{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.hqadd [data-add]:hover{border-color:var(--brand)}.hqadd .ico{width:15px;height:15px}
-@media(max-width:560px){.hq{padding:12px 10px}.hqs{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.hqs.on{grid-template-columns:repeat(3,minmax(0,1fr))}.hqs a,.hqs .hqi{padding:8px 2px}.hqs b{font-size:12.5px}.hqs small{font-size:11.5px}}`;
+.hqadd p{margin:0;color:var(--mut);font-size:var(--text)}.hqadd h4{margin:0 0 6px;font-size:var(--text);color:var(--mut)}.hqadd div>span{display:flex;flex-wrap:wrap;gap:8px}
+:root .hqadd [data-add]{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 13px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);box-shadow:none;color:var(--ink);font:inherit;font-size:var(--text);font-weight:600;cursor:pointer}.hqadd [data-add]:hover{border-color:var(--brand)}.hqadd .ico{width:15px;height:15px}
+@media(max-width:560px){.hq{padding:12px 10px}.hqs{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.hqs.on{grid-template-columns:repeat(3,minmax(0,1fr))}.hqs a,.hqs .hqi{padding:8px 2px}.hqs b{font-size:var(--text)}.hqs small{font-size:var(--small)}}`;
 document.head.append(style);
 const { E } = STEM.ui, ico = STEM.ico, MAX = 8;
 const FIRST = { student: ['#my/academy', '#my/labs', '#competitions', '#my/tutors', '#books', '#ai', '#my/academy/grades', '#classes'], teacher: ['#classes', '#my/academy/marking', '#my/academy/attendance', '#learn', '#my/labs/teach', '#my/academy/gradebook', '#exams', '#my/challenges/organize'],
