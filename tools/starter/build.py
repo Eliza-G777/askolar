@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """tools/starter/content.py -> backend/supabase/content/supademy_starter.sql and remove_supademy_starter.sql
     python3 tools/starter/build.py [--check]      --check only says whether the two files are up to date
+    python3 tools/starter/build.py --answers FILE     FILE (json, outside this repository) -> FILE's folder/supademy_rounds.sql, which adds the questions and
+                                                      their answers to the competition rounds and opens them. tests/tools/round_keys_test.mjs keeps them out of here.
 The files are NOT migrations: nothing runs them by itself. The owner runs them by hand in the SQL Editor."""
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -60,10 +62,10 @@ HEAD = """-- ===================================================================
 -- NOT a migration, and nothing runs it by itself. IT ADDS CONTENT TO THE DATABASE YOU RUN IT ON.
 --
 -- Everything here is Supademy's own work: %d free courses (%d lessons, %d practice tests), a class with three lab challenges,
--- a club, a competition with three rounds, a maths quiz and two news items. There are no invented people, schools, scores or reviews.
+-- a club, a competition with three rounds and a maths quiz (as drafts), and a news item. There are no invented people, schools, scores or reviews.
 --  * It belongs to the first admin account of the site. That account judges the project round and marks the course work.
 --  * Running it again adds only what is missing. It never changes or overwrites what is there, also not what you edited.
---  * The competition starts at the moment you run this file for the first time.
+--  * The competition rounds are drafts without questions. The questions are in a private file, outside this public repository: see README.md beside this file.
 --  * The class has a random code (Admin account → Classes). Members see each other's name and grade: give the code only to students you know.
 --  * The tutor page is added only if an account with the username %s exists, signed up as a tutor (see README.md beside this file).
 --  * All or nothing: if anything fails, nothing is kept.
@@ -99,15 +101,13 @@ begin
     row('community_members', dict(community_id=cb, user_id=ADM, role='leader'), '')
     for i, (kind, title, body, public, pin) in enumerate(CLUB['posts'], 1):
         row('community_posts', dict(id=uid('clubpost', i), community_id=cb, author_id=ADM, kind=kind, title=title, body=body, is_public=public, pinned=pin))
-    out.append('  -- the competition: three rounds, then a quiz of its own')
+    out.append('  -- the competition: three rounds, then a quiz of its own. They are drafts: their questions come from a private file, which also opens them')
     prev = None
     for i, r in enumerate(CUP['rounds'], 1):
         cp = uid('cup', i)
         row('competitions', dict(id=cp, title=CUP['title'] if i == 1 else f"{CUP['title']}: {r['name']}", subject='Science', kind=r['kind'], summary=r['summary'], details=r['details'], color=CUP['color'], starts_at=DAYS(r['start']), ends_at=DAYS(r['end']),
-                                 minutes=r['minutes'], visibility='public', for_schools=True, status='published', created_by=ADM, team_min=1, team_max=3, eligibility='Students of any school, and learners without a school.', previous_id=prev,
-                                 lab_id=r.get('lab', ''), lab_goal=r.get('goal', ''), lab_unit=r.get('unit', ''), lab_tries=r.get('tries', 3)))
-        if r['kind'] == 'quiz': quiz(cp, 1, CUP['quiz'])
-        if r['kind'] == 'lab': row('competition_lab_keys', dict(competition_id=cp, target=r['target'], tolerance=r['tolerance']), '(competition_id)')
+                                 minutes=r['minutes'], visibility='public', for_schools=True, status='draft', created_by=ADM, team_min=1, team_max=3, eligibility='Students of any school, and learners without a school.', previous_id=prev,
+                                 lab_id=r.get('lab', ''), lab_goal='', lab_unit=r.get('unit', ''), lab_tries=r.get('tries', 3)))
         if r['kind'] == 'project':
             out.append(f"  if not exists (select 1 from public.competition_criteria where competition_id = '{cp}') then")
             for k, (n, d, p) in enumerate(CUP['rubric'], 1): out.append(f"    insert into public.competition_criteria (competition_id, position, name, details, points) values ('{cp}', {k}, {q(n)}, {q(d)}, {p});")
@@ -115,10 +115,10 @@ begin
         prev = cp
     for place, title in CUP['prizes']: row('competition_prizes', dict(competition_id=uid('cup', 1), place=place, title=title), '(competition_id, place)')
     row('competitions', dict(id=uid('cup', 9), title=SPRINT['title'], subject='Mathematics', kind='quiz', summary=SPRINT['summary'], details=SPRINT['details'], color=SPRINT['color'], starts_at=DAYS(SPRINT['start']), ends_at=DAYS(SPRINT['end']),
-                             minutes=SPRINT['minutes'], visibility='public', for_schools=True, status='published', created_by=ADM, team_min=1, team_max=1, eligibility='Everyone.'))
-    quiz(uid('cup', 9), 101, SPRINT['quiz'])
+                             minutes=SPRINT['minutes'], visibility='public', for_schools=True, status='draft', created_by=ADM, team_min=1, team_max=1, eligibility='Everyone.'))
     out.append('  -- news')
     for i, (tag, title, body, link, text) in enumerate(NEWS, 1):
+        if link == '#competitions': made.setdefault('news', []).append(uid('news', i)); continue   # told when the rounds open
         row('news', dict(id=uid('news', i), tag=tag, title=title, body=body, link=link, link_text=text, created_by=ADM, school_id=NONE))
     out.append("  -- the team's tutor page: only for an account that exists, and it is listed only after the usual checks in Admin → Tutors")
     out.append("  if tut is not null then")
@@ -141,7 +141,42 @@ begin
     return {'supademy_starter.sql': text, 'remove_supademy_starter.sql': '\n'.join(rem)}
 
 
-files = build()
+def rounds(path):
+    """The private part: questions, answers and the lab goal. It fills only rounds that are still drafts, so a second run changes nothing."""
+    del out[:]; a = json.loads(path.read_text(encoding='utf-8'))
+    c1, c2, c3, c9 = (uid('cup', n) for n in (1, 2, 3, 9))
+    out.append(f"""-- PRIVATE: it holds the answers. Never put it in the repository. Made by tools/starter/build.py --answers from {path.name}.
+-- Run it after supademy_starter.sql. It gives the draft rounds their questions, opens them from this moment, and tells it in the news.
+begin;
+do $supademy$
+declare adm uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1); day0 timestamptz := now(); base timestamptz := (select starts_at from public.competitions where id = {q(c1)});
+begin
+  if base is null then raise exception 'Run supademy_starter.sql first. Nothing was changed.'; end if;
+  if exists (select 1 from public.competitions where id in ({q(c1)}, {q(c2)}, {q(c3)}, {q(c9)}) and status <> 'draft') then raise notice 'The rounds are open already. Nothing was changed.'; return; end if;
+  perform set_config('askolar.compete', '1', true);   -- the dates of all rounds move together
+  update public.competitions set starts_at = starts_at + (day0 - base), ends_at = ends_at + (day0 - base), status = 'published' where id in ({q(c1)}, {q(c2)}, {q(c3)}, {q(c9)});
+  update public.competitions set lab_goal = {q(a['cup_lab']['goal'])} where id = {q(c2)};
+  perform set_config('askolar.compete', '', true);""")
+    quiz(c1, 1, a['cup_quiz']); quiz(c9, 101, a['sprint_quiz'])
+    row('competition_lab_keys', dict(competition_id=c2, target=a['cup_lab']['target'], tolerance=a['cup_lab']['tolerance']), '(competition_id)')
+    for i, (tag, title, body, link, text) in enumerate(NEWS, 1):
+        if link == '#competitions': row('news', dict(id=uid('news', i), tag=tag, title=title, body=body, link=link, link_text=text, created_by=ADM, school_id=NONE))
+    out.append(f"""end $supademy$;
+commit;
+
+-- The last result must say 4: four open rounds.
+select count(*) as "must be 4" from public.competitions where id in ({q(c1)}, {q(c2)}, {q(c3)}, {q(c9)}) and status <> 'draft';
+""")
+    return '\n'.join(out)
+
+
+if '--answers' in sys.argv:
+    src = pathlib.Path(sys.argv[sys.argv.index('--answers') + 1]).resolve(); repo = pathlib.Path(__file__).resolve().parents[2]
+    if repo in src.parents and 'tests' not in src.parts: sys.exit('The answers must stay outside this repository.')
+    to = pathlib.Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else src.parent / 'supademy_rounds.sql'
+    to.write_text(rounds(src), encoding='utf-8', newline='\n'); print('written:', to); sys.exit()
+files = build(); EXAMPLE = OUT.parents[1] / 'tests' / 'content'
+files['../../tests/content/example_rounds.sql'] = rounds(EXAMPLE / 'example_answers.json')   # made-up answers, for backend/tests/sql/starter_content_test.sql
 if '--check' in sys.argv:
     old = [n for n, t in files.items() if not (OUT / n).exists() or (OUT / n).read_text(encoding='utf-8').replace('\r\n', '\n') != t]
     print('out of date: ' + ', '.join(old) if old else 'starter content is up to date'); sys.exit(1 if old else 0)

@@ -21,7 +21,7 @@ STEM.sameProducts = (a, b) => { const f = l => [...new Set((l || []).map(fold))]
 // what each kind of account starts with: Supademy sets this up from the role; people change it later in My Space
 STEM.defaultInterests = role => ({ student: ['academy', 'studio', 'challenges', 'tutors', 'school', 'explore'], teacher: ['school', 'academy', 'studio', 'challenges', 'explore'],
   educator: ['academy', 'studio', 'challenges', 'explore'], parent: ['school', 'tutors', 'explore'], tutor: ['tutors', 'studio', 'challenges', 'explore'], admin: ['school', 'challenges', 'tutors', 'explore'], pending: ['studio', 'challenges', 'explore'] }[role] || ['studio', 'explore']).slice();
-const KINDS = ['quiz', 'project', 'lab'];
+const KINDS = ['quiz', 'project', 'lab', 'code', 'quest', 'data'];
 const SUBJECTS = STEM.COMPETITION_SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Coding', 'Engineering', 'English', 'Amharic', 'History', 'Geography', 'Art and design', 'General knowledge'];
 const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#e11d48';
 const compOk = c => {
