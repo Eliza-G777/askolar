@@ -90,8 +90,9 @@ const demo = s => {
   const X = s._arena; if (!X) return {};
   const { S, T, C, E_, myE, units, team, organizes, visible, school, short, begun, myRows, tell, log, chain, newCode, orgOnly, canCompete, run, isPA, mayHost } = X;
   const { db, uid, nowISO, schoolOf, staffIn } = S, me = () => S.me();
-  const KEYS = ['competition_prizes', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks', 'competition_attempts', 'competition_awards', 'competition_lab_keys', 'competition_spends', 'communities', 'community_members', 'guardianships', 'badges', 'certificates'];
+  const KEYS = ['competition_prizes', 'prize_gifts', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks', 'competition_attempts', 'competition_awards', 'competition_lab_keys', 'competition_spends', 'communities', 'community_members', 'guardianships', 'badges', 'certificates'];
   const ext = () => { const d = db(); KEYS.forEach(k => { d[k] = d[k] || []; }); T(); return d; };
+  const hiddenGift = (cid, place) => { const c = C(cid); return !(c && organizes(c)) && ext().prize_gifts.some(g => g.competition_id === cid && g.place === place && g.kind === 'money' && !g.in_place); };
   const user = id => db().users.find(x => x.id === id) || {};
   const minor = u => u.age_band ? u.age_band !== 'adult' : ['student', 'pending'].includes(u.role);
   const allowed = sid => !sid || (school(sid) || {}).allow_competitions !== false;
@@ -154,7 +155,7 @@ const demo = s => {
         host: sc ? { name: sc.name, slug: sc.slug } : { name: 'Supademy' }, lab: c.kind === 'lab' ? { lab_id: c.lab_id || '', goal: c.lab_goal || '', unit: c.lab_unit || '', tries: c.lab_tries || 3 } : null,
         entrants: E.length, teams: T().competition_teams.filter(t => t.competition_id === id).length, schools: new Set(E.map(e => e.school_id).filter(Boolean)).size, clubs: new Set(E.map(e => e.community_id).filter(Boolean)).size,
         rounds: l.filter(x => visible(x)).map((x, i) => ({ id: x.id, round: l.indexOf(x) + 1, title: x.title, kind: x.kind, starts_at: x.starts_at, ends_at: x.ends_at, results_at: x.results_at || null })),
-        prizes: ext().competition_prizes.filter(p => p.competition_id === r.id).sort((a, b) => a.place - b.place).map(p => ({ place: p.place, title: p.title, details: p.details || '' })),
+        prizes: ext().competition_prizes.filter(p => p.competition_id === r.id && !hiddenGift(r.id, p.place)).sort((a, b) => a.place - b.place).map(p => ({ place: p.place, title: p.title, details: p.details || '' })),
         sponsors: ext().competition_sponsors.filter(p => p.competition_id === r.id).sort((a, b) => a.position - b.position).map(p => ({ name: p.name, url: p.url || '', logo_url: p.logo_url || '' })),
         rubric: ext().competition_criteria.filter(k => k.competition_id === id).sort((a, b) => a.position - b.position).map(k => ({ name: k.name, details: k.details || '', points: k.points })), boards: boards(id), winners: winners(id) }; }),
     competitionBoards: id => run(() => boards(id)),
@@ -240,7 +241,7 @@ const demo = s => {
       const r = root(id); if (chain(r.id).some(c => E_(c.id).some(e => e.user_id === u.id))) throw new Error('This person has entered the competition, so they cannot judge it');
       if (!ext().competition_judges.some(j => j.competition_id === r.id && j.user_id === u.id)) ext().competition_judges.push({ competition_id: r.id, user_id: u.id, added_by: me().id, added_at: nowISO() }); tell(u.id, 'competition.judge', 'You were asked to judge a competition', C(id).title, '#my/challenges/judging'); }),
     removeJudge: (id, userId) => run(() => { orgOnly(id); const r = root(id); ext().competition_judges = ext().competition_judges.filter(j => !(j.competition_id === r.id && j.user_id === userId)); }),
-    listPrizes: id => run(() => ext().competition_prizes.filter(p => p.competition_id === root(id).id).sort((a, b) => a.place - b.place)),
+    listPrizes: id => run(() => ext().competition_prizes.filter(p => p.competition_id === root(id).id && !hiddenGift(root(id).id, p.place)).sort((a, b) => a.place - b.place)),
     savePrizes: (id, rows) => run(() => { const c = orgOnly(id), r = root(id); if (c.previous_id) throw new Error('Prizes and sponsors belong to the first round'); if (c.results_at) throw new Error('The results are published, so the prizes can no longer change');
       const seen = new Set(), out = rows.map(x => { const p = +x.place, t = String(x.title || '').trim(); if (!(p >= 1 && p <= 10)) throw new Error('A prize is for a place from 1 to 10'); if (seen.has(p)) throw new Error('Two prizes for one place'); seen.add(p); if (t.length < 2) throw new Error('Name every prize'); return { id: uid(), competition_id: r.id, place: p, title: t.slice(0, 120), details: String(x.details || '').trim().slice(0, 300) }; });
       ext().competition_prizes = ext().competition_prizes.filter(p => p.competition_id !== r.id).concat(out); }),
