@@ -135,7 +135,7 @@ const wrapOverview = () => { const base = P.challenges && P.challenges.overview;
   const f = async (el, u, rest) => { if (!['student', 'teacher', 'admin', 'educator'].includes(u.role) || (u.role === 'admin' && !STEM.state.mySchool)) return P.challenges.competitions(el, u, rest);
     await base(el, u, rest); el.insertAdjacentHTML('afterbegin', `<a class="cbanner" href="#my/challenges/competitions">${ico('trophy')}<span><b>Competitions are open</b><small>Any subject, for yourself or your school</small></span>${ico('arrow')}</a>`); };
   f._c = true; P.challenges.overview = f; };
-wrapOverview(); setTimeout(wrapOverview, 0);
+STEM.inside.after(wrapOverview);
 
 const localDT = iso => { const d = iso ? new Date(iso) : new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 // Judging: entries waiting for marks. Publish results: rounds that are over.

@@ -45,6 +45,7 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1280, 'height': 900}); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(B); await pg.evaluate("localStorage.clear(); sessionStorage.clear()"); await pg.reload()
         await pg.wait_for_function("window.STEM && STEM.pages && STEM.pages.length > 0 && STEM.state && (STEM.state.labs || []).length > 0", timeout=30000)
+        await pg.evaluate('STEM.inside.load()')   # the pages of signed-in people come in a second part of the built site
         await pg.wait_for_timeout(800)
         # each sample opens the page the table says it opens
         wrong = await pg.evaluate("""(entries) => entries.filter(e => !e.builtin).map(e => {

@@ -29,8 +29,8 @@ const GROUPS = [
 // Only signed-in people use these, so a visitor does not download them: they are left out of the page and fetched together when they are needed
 // (STEM.inside in core.js), in the page's order, in files that stay under the largest size. A page a visitor can open must not be listed here
 // unless its route is found by no other page; a file that others use without asking first (if (STEM.x)) must stay out of the list too.
-const INSIDE = ['pages/exams', 'pages/staff', 'pages/setup', 'pages/studio', 'pages/learn', 'pages/lectures', 'pages/classes', 'pages/reports', 'pages/challenges', 'space/admin-space', 'space/dash-learn', 'space/dash-more', 'space/community', 'space/studio-dash',
-  'space/school', 'space/sessions-ui', 'space/studio-room', 'space/staff-pages', 'space/admin-home', 'space/onboard', 'space/family', 'space/home', 'space/activity', 'space/arena-org'].map(f => `assets/js/${f}.js`);
+const INSIDE = ['pages/exams', 'pages/staff', 'pages/setup', 'pages/studio', 'pages/learn', 'pages/lectures', 'pages/classes', 'pages/reports', 'pages/challenges', 'space/admin-space', 'space/dash-learn', 'space/dash-more', 'space/studio-dash',
+  'space/sessions-ui', 'space/studio-room', 'space/staff-pages', 'space/admin-home', 'space/onboard', 'space/family', 'space/home', 'space/activity', 'space/arena-org'].map(f => `assets/js/${f}.js`);
 // Amharic, Afaan Oromoo and Swahili: each is one file, fetched only while that language is in use (assets/js/i18n.js)
 const PACK = /^assets\/js\/lang\/(am|om|sw(?!-more))(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.

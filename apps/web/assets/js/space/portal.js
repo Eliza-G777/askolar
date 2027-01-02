@@ -99,11 +99,13 @@ P.school.clubs = async el => { // (3.3: replaced by the Clubs page of Community,
 };
 
 /* ---------- Students of a school: My school is their portal ---------- */
-const schoolOverview = P.school && P.school.overview;
-(P.school = P.school || {}).overview = async (el, u, rest) => {
-  if (u && u.role === 'student') { if (!STEM.state.mySchool) { location.replace('#dashboard'); return; } return studentHome(el, STEM.state.mySchool); }
-  if (schoolOverview) return schoolOverview(el, u, rest);
-};
+STEM.inside.after(() => {   // over the overview of the people who run a school (staff-pages.js)
+  const schoolOverview = P.school && P.school.overview;
+  (P.school = P.school || {}).overview = async (el, u, rest) => {
+    if (u && u.role === 'student') { if (!STEM.state.mySchool) { location.replace('#dashboard'); return; } return studentHome(el, STEM.state.mySchool); }
+    if (schoolOverview) return schoolOverview(el, u, rest);
+  };
+});
 
 /* ---------- Supademy 3.3: one Notices page, one Clubs page ---------- */
 // Teachers and school admins get the notice editor (school.js) at #my/school/notices; students get the list. The old staff address and the school's own Clubs page redirect.

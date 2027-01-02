@@ -24,8 +24,9 @@ async def main():
         await pg.fill('input[name=u]', 'demo.liya'); await pg.fill('input[name=p]', 'demo1234'); await pg.click('form.login button[type=submit]'); await pg.wait_for_function("() => STEM.inside.done && STEM.state.user && /^#(my|dashboard)/.test(STEM.at.hash)", timeout=10000)
         ok(await pg.evaluate("STEM.pages.every((p, i, a) => !i || a[i - 1].no <= p.no)"), 'the pages of both parts are in the order of the source')
         ok(len(part(asked)) == 2, 'and it is fetched once'); await ctx.close()
-        for r, want in (('#s/demo-tana-secondary', 'Tana'), ('#signup', ''), ('#join/ABC123', ''), ('#no-such-page-here', '')):
+        for r, want in (('#signup', ''), ('#join/ABC123', ''), ('#no-such-page-here', '')):
             ctx, pg, asked = await visit(r); ok(len(part(asked)) == 2 and want in await pg.inner_text('#dyn') and len(await pg.inner_text('#dyn')) > 40, f'a visitor who opens {r} gets the page'); await ctx.close()
+        ctx, pg, asked = await visit('#s/demo-tana-secondary'); ok(not part(asked) and 'Tana' in await pg.inner_text('#dyn'), 'the page of a school needs no second part'); await ctx.close()
         # without it there is a way out, not an empty page
         ctx, pg, asked = await visit(); await ctx.route('**/b/inside*', lambda r: r.abort()); await pg.evaluate("STEM.at.hash = 'signup'"); await pg.wait_for_timeout(700); ok('could not be loaded' in await pg.inner_text('#dyn'), 'when it cannot be fetched the page says so'); await ctx.unroute('**/b/inside*')
         await pg.click('#dyn button'); await pg.wait_for_function("() => STEM.inside.done", timeout=8000); await pg.wait_for_timeout(500); ok('could not be loaded' not in await pg.inner_text('#dyn'), 'and "Try again" works'); await ctx.close()
