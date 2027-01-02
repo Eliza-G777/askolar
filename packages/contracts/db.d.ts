@@ -8,7 +8,7 @@ export interface Tables {
   assessments: { id: string; class_id: string; term_id: string | null; title: string; kind: string; max_points: number; weight: number; due_on: string | null; published: boolean; created_by: string | null; created_at: string };
   assignment_keys: { assignment_id: string; answers: Json };
   assignments: { id: string; course_id: string; position: number; title: string; instructions: string; due_date: string | null; points: number; published: boolean; created_at: string; steps: Json };
-  attempts: { id: string; exam_id: string; user_id: string; answers: Json; detail: Json; score: number; max_score: number; percent: number; passed: boolean; started_at: string | null; submitted_at: string };
+  attempts: { id: string; exam_id: string; user_id: string; answers: Json; detail: Json; score: number; max_score: number; percent: number; passed: boolean; started_at: string | null; submitted_at: string; waiting: number };
   attendance: { section_id: string; user_id: string; day: string; status: string; note: string; taken_by: string | null; taken_at: string };
   audit_log: { id: number; at: string; actor_id: string | null; actor_name: string; action: string; target_type: string; target_id: string; school_id: string | null; details: Json };
   badges: { id: string; user_id: string; name: string; challenge_id: string | null; class_id: string | null; awarded_at: string; competition_id: string | null; place: number | null };
@@ -47,6 +47,7 @@ export interface Tables {
   competition_teams: { id: string; competition_id: string; name: string; code: string; captain_id: string | null; school_id: string | null; created_at: string; community_id: string | null; coach_id: string | null; confirmed_at: string | null; confirmed_by: string | null };
   competitions: { id: string; title: string; subject: string; kind: string; summary: string; details: string; prize: string; color: string; starts_at: string; ends_at: string; minutes: number | null; visibility: string; school_id: string | null; for_schools: boolean; status: string; created_by: string | null; created_at: string; team_max: number; previous_id: string | null; results_at: string | null; certs_at: string | null; banner_url: string; eligibility: string; team_min: number; lab_id: string; lab_goal: string; lab_unit: string; lab_tries: number };
   course_announcements: { id: string; course_id: string; author_id: string | null; title: string; body: string; pinned: boolean; created_at: string };
+  course_drafts: { id: string; owner_id: string; title: string; step: string; data: Json; course_id: string | null; created_at: string; updated_at: string };
   course_members: { course_id: string; user_id: string; status: string; note: string; agreed_at: string | null; changed_by: string | null; created_at: string; updated_at: string };
   course_prices: { course_id: string; amount_minor: number; currency: string; how_to_pay: string; updated_at: string };
   course_sections: { course_id: string; section_id: string };
@@ -56,7 +57,7 @@ export interface Tables {
   deletion_requests: { id: string; user_id: string | null; note: string; status: string; created_at: string; closed_at: string | null; closed_by: string | null };
   department_reports: { department_id: string; term_id: string; note: string; sent_by: string | null; sent_at: string; read_by: string | null; read_at: string | null };
   device_tokens: { id: string; user_id: string; platform: string; token: string; seen_at: string };
-  exam_questions: { id: string; exam_id: string; position: number; question: string; options: Json; answer: number; points: number };
+  exam_questions: { id: string; exam_id: string; position: number; question: string; options: Json; answer: number; points: number; kind: string; spec: Json; explanation: string };
   exams: { id: string; title: string; subject_id: string; grade: string; description: string; time_limit: number; pass_mark: number; max_attempts: number; published: boolean; created_by: string | null; created_at: string; updated_at: string; school_id: string | null };
   family_codes: { code: string; student_id: string; created_by: string | null; created_at: string; expires_at: string; used_by: string | null; used_at: string | null };
   guardianships: { id: string; guardian_id: string; student_id: string; relation: string; status: string; approved_by: string | null; created_at: string; updated_at: string };
@@ -90,6 +91,7 @@ export interface Tables {
   profiles: { id: string; username: string; full_name: string; role: string; grade: string; created_at: string; via: string; age_band: string | null; independent: boolean; school_id: string | null; interests: string[] | null; is_demo: boolean; lang: string | null };
   projects: { id: string; user_id: string; kind: string; title: string; notes: string; data: Json; is_public: boolean; updated_at: string; created_at: string; lab_id: string | null; listed: boolean };
   push_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
+  question_sets: { id: string; owner_id: string; lesson_id: string | null; request_id: string | null; title: string; note: string; created_at: string; updated_at: string };
   rate_limits: { key: string; window_start: string; hits: number };
   ratings: { id: string; target_type: string; target_id: string; user_id: string; stars: number; comment: string; created_at: string; updated_at: string };
   report_cards: { id: string; school_id: string; term_id: string; user_id: string; homeroom_comment: string; principal_comment: string; published: boolean; published_at: string | null; updated_by: string | null; updated_at: string };
@@ -106,6 +108,8 @@ export interface Tables {
   school_terms: { id: string; school_id: string; name: string; starts_on: string; ends_on: string; is_current: boolean; created_at: string };
   schools: { id: string; slug: string; name: string; name_am: string; city: string; region: string; about: string; logo: string; status: string; created_at: string; updated_at: string; tagline: string; color: string; accent: string; cover: string; country: string; email: string; phone: string; address: string; website: string; listed: boolean; home: Json; teacher_requests: boolean; is_demo: boolean; allow_competitions: boolean };
   section_members: { section_id: string; user_id: string; added_at: string };
+  set_answers: { user_id: string; question_id: string; given: Json | null; ok: boolean; first_ok: boolean; got: number; pending: boolean; why: string; note: string; tries: number; answered_at: string };
+  set_questions: { id: string; set_id: string; position: number; kind: string; question: string; options: Json; answer: number; points: number; explanation: string; spec: Json };
   studio_files: { id: string; owner_id: string; kind: string; lesson_id: string | null; title: string; path: string; mime: string; size_bytes: number; seconds: number | null; trim_start: number; trim_end: number | null; published: boolean; expires_at: string | null; created_at: string };
   subjects: { id: string; name: string; am: string; color: string; description: string; position: number; published: boolean; ai_enabled: boolean; ai_instructions: string };
   submissions: { id: string; assignment_id: string; user_id: string; answer: string; submitted_at: string; grade: number | null; feedback: string; graded_at: string | null; graded_by: string | null; auto_score: number | null; auto_max: number | null; steps_done: Json; files: string[] };
@@ -139,6 +143,7 @@ export interface FunctionArgs {
   answer_child_tutor_request: { p_id: string; p_ok: boolean };
   answer_competition_fund: { p_id: string; p_yes: boolean; p_pay_to?: string; p_answer?: string };
   answer_manual_payment: { p_payment: string; p_received: boolean };
+  answer_question: { p_question: string; p_given: Json };
   api_cleanup: Record<string, never>;
   approve_school_request: { p_request: string; p_slug: string; p_name?: string };
   arena_prize_route: { p_user: string; p_school: string };
@@ -241,13 +246,16 @@ export interface FunctionArgs {
   display_name: { p_user: string };
   display_name_for: { p_user: string; p_viewer: string };
   early_warnings: { p_school?: string };
+  edits_set: { p_set: string };
   end_classroom: { p_lesson: string };
   enqueue_certificates: { p_comp: string };
   enqueue_report_cards: { p_term: string; p_section?: string; p_publish?: boolean };
   enter_competition: { p_comp: string; p_for?: string; p_club?: string };
   entry_begun: { e: string };
+  exam_paper: { p_exam: string };
   family_school: { p_limit?: number };
   finish_competition: { p_comp: string };
+  finish_course_draft: { p_draft: string; p_course: string };
   finish_signup: { p_code: string };
   gen_class_code: Record<string, never>;
   gen_teacher_code: Record<string, never>;
@@ -308,9 +316,12 @@ export interface FunctionArgs {
   make_competition_team: { p_comp: string; p_name: string; p_for?: string; p_club?: string };
   make_family_code: { p_student?: string };
   make_result_codes: { p_term: string; p_section: string; p_student?: string };
+  mark_attempt: { p_attempt: string; p_question: string; p_got: number; p_note?: string };
   mark_competition_award: { p_award: string; p_handed?: boolean };
   mark_notices_read: { p_ids: string[] };
   mark_notifications_read: { p_ids?: string[] };
+  mark_question: { p_kind: string; p_answer: number; p_spec: Json; p_points: number; p_given: Json; p_trust?: boolean };
+  mark_set_answer: { p_user: string; p_question: string; p_got: number; p_note?: string };
   mark_submission: { p_id: string; p_score: number; p_passed: boolean; p_feedback?: string };
   may_comment_blog: { p_post: string };
   may_host_competition: { p_school: string; p_visibility: string };
@@ -396,6 +407,14 @@ export interface FunctionArgs {
   publish_competition: { p_comp: string };
   publish_report_cards: { p_term: string; p_section?: string; p_publish?: boolean };
   purge_expired_files: Record<string, never>;
+  q_number: { p: string };
+  q_text: { p: string };
+  q_unit: { p: string };
+  question_fault: { q: Json };
+  question_public: { p_kind: string; p_spec: Json; p_seed: string; p_tests?: boolean };
+  question_right: { p_kind: string; p_answer: number; p_spec: Json };
+  question_set: { p_lesson?: string; p_set?: string };
+  question_set_results: { p_set: string };
   rate: { p_type: string; p_target: string; p_stars: number; p_comment?: string };
   rate_hit: { p_key: string; p_seconds: number; p_max: number };
   rating_details: { p_type: string; p_target: string };
@@ -433,6 +452,7 @@ export interface FunctionArgs {
   save_exam: { p_exam: Json; p_questions: Json };
   save_lab_result: { p_lesson: string; p_note?: string; p_readings?: Json };
   save_pay_way: { p_id: string; p_way: string; p_account_name?: string; p_account_no?: string; p_bank?: string };
+  save_question_set: { p_set: Json; p_questions: Json };
   save_school_day: { p_school: string; p_days: number[]; p_periods: Json };
   save_school_staff: { p_user: string; p_office: string; p_title: string; p_department: string; p_on_leave: boolean };
   save_timetable: { p_school: string; p_sections: Json };
@@ -448,6 +468,7 @@ export interface FunctionArgs {
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
   section_school: { p_section: string };
   sees_page: { p_user: string };
+  sees_set: { p_set: string };
   send_department_report: { p_department: string; p_term: string; p_note?: string };
   send_to_my_computer: { p_link: string };
   sent_competition_fund: { p_id: string; p_way?: string; p_ref?: string };
