@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -14,6 +15,8 @@ import '../services.dart';
 import '../state.dart';
 import 'labs.dart' show LabPicture;
 import 'site_tab.dart' show handOverFile;
+
+const _gamesKey = 'supademy.mindgames';
 
 /// One lab from the pack: the website's own lab, running inside the app with no internet. Time spent goes to the student's account
 /// ([LabLog]); projects, tables to download and links are answered here.
@@ -53,7 +56,14 @@ class _LabPageState extends State<LabPage> {
     _patience?.cancel();
     _patience = Timer(const Duration(seconds: 20), () { if (mounted && !_ready) setState(() => _failed = true); });
     try {
-      final html = await widget.pack.page(widget.id, lang: _s.lang.name, dark: _dark, siteUrl: AppConfig.siteUrl, user: _s.user, sofar: _s.labTime.all[widget.id]);
+      Map<String, String>? games;
+      if (widget.id == 'mind-games') {
+        try {
+          final raw = (await SharedPreferences.getInstance()).getString(_gamesKey);
+          if (raw != null) games = (jsonDecode(raw) as Map).map((k, v) => MapEntry('$k', '$v'));
+        } catch (_) {}
+      }
+      final html = await widget.pack.page(widget.id, lang: _s.lang.name, dark: _dark, siteUrl: AppConfig.siteUrl, user: _s.user, sofar: _s.labTime.all[widget.id], games: games);
       if (mounted) await _c.load(html);
     } catch (e) {
       debugPrint('The lab ${widget.id} did not open: $e');
@@ -72,6 +82,10 @@ class _LabPageState extends State<LabPage> {
       switch (m['t']) {
         case 'progress' when m['lab'] == widget.id:
           await _s.labTime.add(widget.id, '${m['subject']}', (m['seconds'] as num).round(), (m['interactions'] as num).round());
+        case 'games' when widget.id == 'mind-games' && m['state'] is Map:
+          // the levels, today's finished five and the results still to be sent: kept on the phone, so they outlast the page
+          final keep = (m['state'] as Map).map((k, v) => MapEntry('$k', '$v'));
+          if (keep.length < 40) await (await SharedPreferences.getInstance()).setString(_gamesKey, jsonEncode(keep));
         case _ when !mounted:
           return;
         case 'ready':

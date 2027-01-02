@@ -31,10 +31,11 @@ class LabPack {
   bool has(String id) => _files.containsKey(id);
 
   /// The whole page for one lab. [user] is null for a visitor: the lab then runs, and nothing is kept.
-  Future<String> page(String id, {required String lang, required bool dark, required String siteUrl, Profile? user, LabTime? sofar}) async {
+  Future<String> page(String id, {required String lang, required bool dark, required String siteUrl, Profile? user, LabTime? sofar, Map<String, String>? games}) async {
     final parts = await Future.wait([for (final f in ['page.html', if (lang != 'en') '$lang.js', ..._files[id]!]) _read(f)]);
     final settings = jsonEncode({
       'id': id, 'lang': lang, 'theme': dark ? 'dark' : 'light', 'site': siteUrl.replaceFirst(RegExp(r'/+$'), ''),
+      'games': ?games,
       'user': user == null ? null : {'id': user.id, 'username': user.username, 'full_name': user.fullName, 'role': user.role, 'school_id': user.schoolId},
       'progress': sofar == null ? null : {'lab_id': id, 'seconds': sofar.seconds, 'interactions': sofar.touches, 'completed': sofar.completed},
     }).replaceAll('<', r'\u003c');   // a name can never end the script it stands in
@@ -93,6 +94,10 @@ class LiveLabDesk implements LabDesk {
           case 'listProjects':
             Future<Object?> list(String more) => _db.from('projects').select('id,kind,title,notes,is_public,updated_at,created_at$more').eq('user_id', userId).order('updated_at', ascending: false);
             try { return await list(',lab_id,listed'); } catch (e) { if (!_old(e)) rethrow; return list(''); }
+          case 'saveGameDay':
+            final g = (args as Map).cast<String, Object?>();
+            await _db.rpc('save_game_day', params: {'p_day': '${g['day']}', 'p_score': (g['score'] as num).toInt(), 'p_total': 5});
+            return null;
           case 'labProjects':
             try { return await _db.rpc('lab_projects', params: {'p_lab': '$args'}); } catch (e) { if (!_old(e)) rethrow; return const <Object>[]; }
           case 'getProject':
@@ -135,6 +140,8 @@ class DemoLabDesk implements LabDesk {
     switch (call) {
       case 'listProjects':
         return _projects.reversed.toList();
+      case 'saveGameDay':
+        return null;
       case 'labProjects':
         return [for (final p in _projects.reversed) if (p['lab_id'] == args) p];
       case 'getProject':

@@ -327,6 +327,8 @@ const Map<String, Map<Lang, String>> _t = {
   'labsDone': {Lang.en: '{n} of {all} labs completed', Lang.am: 'ከ{all} ላቦራቶሪዎች {n} ተጠናቀዋል', Lang.om: 'Laaboraatoriiwwan {all} keessaa {n} xumurameera'},
   'labDone': {Lang.en: 'Completed', Lang.am: 'ተጠናቋል', Lang.om: 'Xumurameera'},
   'labStarted': {Lang.en: 'Started', Lang.am: 'ተጀምሯል', Lang.om: 'Jalqabameera'},
+  'gamesTitle': {Lang.en: 'Mind games', Lang.am: 'የአእምሮ ጨዋታዎች', Lang.om: 'Taphoota sammuu'},
+  'gamesSub': {Lang.en: 'Short games for one school skill each, and today’s five. They work without internet.', Lang.am: 'ለእያንዳንዱ የትምህርት ክህሎት አጫጭር ጨዋታዎች እና የዛሬው አምስት። ያለ በይነመረብ ይሰራሉ።', Lang.om: 'Taphoota gabaabaa ogummaa barnootaa tokkoo tokkoof, fi shanan har’aa. Interneetii malee hojjatu.'},
   'labPicture': {Lang.en: 'Picture only', Lang.am: 'ምስሉ ብቻ', Lang.om: 'Fakkii qofa'},
   'labOnSite': {Lang.en: 'Open on the website: reports, ratings and the tutor', Lang.am: 'በድረ ገጹ ክፈት፦ ሪፖርቶች፣ ደረጃ እና አስጠኚው', Lang.om: 'Marsariitii irratti bani: gabaasa, sadarkaa fi barsiisaa'},
   'labNoStart': {Lang.en: 'This lab could not start on this phone.', Lang.am: 'ይህ ላብራቶሪ በዚህ ስልክ ላይ መጀመር አልቻለም።', Lang.om: 'Laaboraatoriin kun bilbila kana irratti jalqabuu hin dandeenye.'},

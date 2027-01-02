@@ -6,6 +6,33 @@
 (() => {
 const ui = STEM.ui, { E } = ui;
 const G = STEM.games = STEM.games || {};
+// Words of the game rounds (kept here so the language packs stay small; the games load only when opened).
+const GW = {
+  "Both sides weigh the same. What you do to one side, do to the other.": ["ሁለቱም ጎኖች እኩል ይመዝናሉ። በአንዱ ላይ የሚያደርጉትን በሌላው ላይም ያድርጉ።", "Gamaan lameen wal-qixa madaalu. Waan gama tokko irratti gootu gama kaaniifis godhi.", "Pande zote mbili zina uzito sawa. Unachofanya upande mmoja, fanya upande mwingine."],
+  "Look. The dots go away in a moment.": ["ተመልከቱ። ነጥቦቹ በአፍታ ይጠፋሉ።", "Ilaali. Tuqaaleen yeroo gabaabaa keessatti bada.", "Tazama. Vitone vitatoweka baada ya muda mfupi."],
+  "About how many dots were there?": ["ምን ያህል ነጥቦች ነበሩ?", "Tuqaaleen dhiyeenyaan meeqa turan?", "Kulikuwa na vitone takriban vingapi?"],
+  "This graph squeezes the side numbers so that real differences look like nothing. Both graphs must use a fair scale.": ["ይህ ግራፍ የጎን ቁጥሮችን ስለሚያጭቅ እውነተኛ ልዩነቶች ምንም አይመስሉም። ሁለቱም ግራፎች ፍትሃዊ ሚዛን መጠቀም አለባቸው።", "Chaartiin kun lakkoofsota gama cuuphuudhaan garaagarummaa dhugaa homaa fakkeessa. Chaartiin lamaan madaallii qajeelaa fayyadamuu qabu.", "Mchoro huu unabana namba za pembeni hivyo tofauti halisi zinaonekana ndogo. Michoro yote miwili lazima itumie kipimo cha haki."],
+  "This graph starts its side numbers high, not at zero. Small differences look huge. An honest bar chart starts at zero.": ["ይህ ግራፍ የጎን ቁጥሮቹን ከዜሮ ሳይሆን ከከፍታ ይጀምራል። ትናንሽ ልዩነቶች ትልቅ ይመስላሉ። ሐቀኛ የአምድ ገበታ ከዜሮ ይጀምራል።", "Chaartiin kun lakkoofsota gama zeeroo osoo hinta’in olitti jalqaba. Garaagarummaan xiqqaan guddaa fakkaata. Chaartiin dhugaa zeeroo irraa jalqaba.", "Mchoro huu unaanza namba za pembeni juu, si sifuri. Tofauti ndogo zinaonekana kubwa. Chati ya nguzo ya kweli huanza sifuri."],
+  "Which one is lying?": ["የትኛው ይዋሻል?", "Isa kami sobaa?", "Ni upi unaodanganya?"],
+  "Both graphs show the same numbers:": ["ሁለቱም ግራፎች ተመሳሳይ ቁጥሮችን ያሳያሉ፦", "Chaartiin lamaan lakkoofsota wal-fakkaatan agarsiisu:", "Michoro yote miwili inaonyesha namba zilezile:"],
+  "Choose a thing for everybody.": ["ለሁሉም ሰው አንድ ነገር ይምረጡ።", "Nama hundaaf waan tokko filadhu.", "Chagua kitu kimoja kwa kila mtu."],
+  "Every person has a different thing.": ["እያንዳንዱ ሰው የተለየ ነገር አለው።", "Nama hundi waan adda ta’e qaba.", "Kila mtu ana kitu tofauti."],
+  "Start with a clue that names one person and one thing. Then cross out what cannot be, and see what is left.": ["አንድ ሰውንና አንድ ነገርን ከሚጠራ ፍንጭ ይጀምሩ። ከዚያ የማይሆነውን ሰርዘው የቀረውን ይመልከቱ።", "Mallattoo nama tokkoo fi waan tokko moggaasu irraa jalqabi. Booda kan hin taane haqi, kan hafe ilaali.", "Anza na kidokezo kinachomtaja mtu mmoja na kitu kimoja. Kisha kata kisichowezekana, uone kilichobaki."],
+  "Choose": ["ይምረጡ", "Filadhu", "Chagua"],
+  "Who has what? Every person has a different thing.": ["ማን ምን አለው? እያንዳንዱ ሰው የተለየ ነገር አለው።", "Eenyu maal qaba? Nama hundi waan adda ta’e qaba.", "Nani ana nini? Kila mtu ana kitu tofauti."],
+  "It prints": ["ያትማል", "Ni maxxansa", "Inachapisha"],
+  "What does this program print?": ["ይህ ፕሮግራም ምን ያትማል?", "Piroograamni kun maal maxxansa?", "Programu hii inachapisha nini?"],
+  "Work from left to right: each step uses the total so far and one more number.": ["ከግራ ወደ ቀኝ ይሥሩ፦ እያንዳንዱ ደረጃ እስካሁን ያለውን ድምር እና አንድ ተጨማሪ ቁጥር ይጠቀማል።", "Bitaa gara mirgaatti hojjedhu: tarkaanfiin hundi walitti dabaluu ammaatti fi lakkoofsa tokko dabalataa fayyadama.", "Fanya kazi kutoka kushoto kwenda kulia: kila hatua hutumia jumla hadi sasa na namba moja zaidi."],
+  "Reach": ["ይድረሱ", "Gahi", "Fikia"],
+  "Use each number once at most. Press a number, then a sign, then a number. Work from left to right.": ["እያንዳንዱን ቁጥር ቢበዛ አንድ ጊዜ ይጠቀሙ። ቁጥር፣ ከዚያ ምልክት፣ ከዚያ ቁጥር ይጫኑ። ከግራ ወደ ቀኝ ይሥሩ።", "Lakkoofsa hundaa altokko caalaa hin fayyadamin. Lakkoofsa, booda mallattoo, booda lakkoofsa tuqi. Bitaa gara mirgaatti hojjedhu.", "Tumia kila namba mara moja tu. Bonyeza namba, kisha alama, kisha namba. Fanya kazi kutoka kushoto kwenda kulia."],
+  "Done": ["ተጠናቀቀ", "Xumurame", "Imekamilika"],
+  "Round": ["ዙር", "Round", "Raundi"],
+  "Books read": ["የተነበቡ መጻሕፍት", "Kitaabota dubbifaman", "Vitabu vilivyosomwa"],
+  "Goals scored": ["የተቆጠሩ ጎሎች", "Goolii galmeeffaman", "Mabao yaliyofungwa"],
+  "Litres of water": ["የውሃ ሊትር", "Liitira bishaanii", "Lita za maji"],
+  "Students present": ["የተገኙ ተማሪዎች", "Barattoota argaman", "Wanafunzi waliopo"]
+};
+['am', 'om', 'sw'].forEach((l, i) => { const d = STEM.i18n && STEM.i18n.dicts && STEM.i18n.dicts[l]; if (d) for (const k in GW) if (!Object.prototype.hasOwnProperty.call(d, k)) d[k] = GW[k][i]; });
 const LIST = [
   { id: 'reach', title: 'Reach the number', skill: 'Adding, subtracting and multiplying in your head' },
   { id: 'balance', title: 'Balance', skill: 'Solving equations by keeping both sides equal' },
@@ -61,7 +88,7 @@ G.play = async (box, specs, o = {}) => {
     round.draw(play, answer => {
       if (done) return; done = true; const ok = !!round.check(answer); if (ok) score++; else missed.push(s.id); G.learn(s.id, ok); fx(ok ? 'ok' : 'bad'); if (ok) sparkle(root);
       play.querySelectorAll('button,input').forEach(b => { b.disabled = true; });
-      out.innerHTML = `<div class="gfb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Yes!' : 'Not this time.'}</b>${ok ? '' : `<span>The answer is <span data-noi18n>${E(round.answer)}</span>.</span>`}<span data-noi18n>${E(round.explain || '')}</span></div><div class="grow"><button type="button" class="btn y gnext">${i + 1 >= specs.length ? 'See how it went' : 'Next'}</button></div>`;
+      out.innerHTML = `<div class="gfb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Yes!' : 'Not this time.'}</b>${ok ? '' : `<span>The answer is <span data-noi18n>${E(round.answer)}</span>.</span>`}<span data-noi18n>${E(STEM.i18n.t(round.explain || ''))}</span></div><div class="grow"><button type="button" class="btn y gnext">${i + 1 >= specs.length ? 'See how it went' : 'Next'}</button></div>`;
       const b = out.querySelector('.gnext'); b.focus(); b.onclick = () => { i++; next(); };
     });
     const first = play.querySelector('input,button:not(:disabled)'); if (first && o.focus !== false) try { first.focus({ preventScroll: true }); } catch (e) {}

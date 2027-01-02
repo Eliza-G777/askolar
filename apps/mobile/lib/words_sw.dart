@@ -305,6 +305,8 @@ const swWords = <String, String>{
   'Completed': 'Imekamilika',
   'Started': 'Imeanzwa',
   'Picture only': 'Picha tu',
+  'Mind games': 'Michezo ya akili',
+  'Short games for one school skill each, and today’s five. They work without internet.': 'Michezo mifupi kwa kila ujuzi wa shule, na mitano ya leo. Inafanya kazi bila intaneti.',
   'Open on the website: reports, ratings and the tutor': 'Fungua kwenye tovuti: ripoti, ukadiriaji na mkufunzi',
   'This lab could not start on this phone.': 'Maabara hii haikuweza kuanza kwenye simu hii.',
   'Sign in to keep your projects.': 'Ingia ili kuhifadhi miradi yako.',
