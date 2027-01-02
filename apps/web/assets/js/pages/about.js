@@ -51,7 +51,7 @@ STEM.renderFooter = async (force) => {
     a.email && `<li><a href="mailto:${E(a.email)}">${E(a.email)}</a></li>`, a.phone && `<li><a href="tel:${E(a.phone.replace(/\s/g, ''))}">${E(a.phone)}</a></li>`].filter(Boolean).join('');
   const ft = document.getElementById('fTeam');
   if (ft) { const lead = d.team.filter(m => m.grp === 'leader' && m.published !== false).slice(0, 6);
-    ft.innerHTML = lead.map(m => m.photo ? `<span title="${E(m.name)}" style="background-image:url('${E(m.photo)}')"></span>` : `<span title="${E(m.name)}">${E(initials(m.name))}</span>`).join('') + (lead.length ? `<a href="#about" style="margin-inline-start:16px;align-self:center;font-size:13px">Meet the team →</a>` : ''); }
+    ft.innerHTML = lead.map(m => m.photo ? `<span title="${E(m.name)}" style="background-image:url('${E(m.photo)}')"></span>` : `<span title="${E(m.name)}">${E(initials(m.name))}</span>`).join('') + (lead.length ? `<a href="#about" style="margin-inline-start:16px;align-self:center;font-size:var(--text)">Meet the team →</a>` : ''); }
 };
 
 /* ---------- #about: About Supademy ---------- */

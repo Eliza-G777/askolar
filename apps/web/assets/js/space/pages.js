@@ -66,7 +66,7 @@ page('studio', async (el, p) => {
       ${tile('#library', 'Simulation library', 'PhET, GeoGebra and other free simulations, ready to add to a lesson.')}
       ${u ? tile('#ai', 'AI Studio', 'Explanations, step-by-step help, flashcards and practice quizzes.') : tile('#login', 'AI Studio', 'Log in to use the AI tools.', { muted: true })}
       ${u ? tile('#reports', 'Lab reports', 'Write up what you found in any lab and share it.') : ''}
-      ${u ? tile('#certificates', 'My certificates', 'Explorer, Investigator, Scientist and STEM Scholar.') : tile('#verify', 'Check a certificate', 'Every certificate has a code anyone can check.')}
+      ${u ? tile('#certificates', 'My certificates', 'Explorer, Investigator, Scientist and Scholar.') : tile('#verify', 'Check a certificate', 'Every certificate has a code anyone can check.')}
     </div>`) +
     section('All labs', '<div class="search"><input type="search" class="sq" placeholder="Search labs, e.g. acid, circuit, enzyme" aria-label="Search labs"><select class="sfilter" aria-label="Filter by subject"></select></div><ul class="list slist"></ul>') +
     others('studio');
