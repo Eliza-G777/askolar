@@ -1353,7 +1353,7 @@ STEM.at = (() => {
   let on = false;
   try {
     const ua = navigator.userAgent, inApp = /; wv\)/.test(ua) || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !navigator.standalone);
-    on = top === window && !window.Capacitor && !inApp && ((location.protocol === 'https:' && !location.port && location.hostname !== 'localhost') || localStorage.getItem('dscCleanLinks') === '1');
+    on = top === window && !window.STEM_TRY && !window.Capacitor && !inApp && ((location.protocol === 'https:' && !location.port && location.hostname !== 'localhost') || localStorage.getItem('dscCleanLinks') === '1');
   } catch (e) {}
   // the page an address of this site opens; sure: only one that is certainly the app's
   const routeOf = (p, sure) => {

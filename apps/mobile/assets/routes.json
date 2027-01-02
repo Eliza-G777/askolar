@@ -64,6 +64,7 @@
     {"page": "cv", "pattern": "^u-(.+)$", "sample": "u-liya", "params": ["user"], "app": "public-profile"},
     {"page": "project", "pattern": "^project-(.+)$", "sample": "project-abc", "params": ["id"], "app": "project"},
     {"page": "reports", "pattern": "^reports$", "sample": "reports", "app": "learn", "view": "reports"},
+    {"page": "try", "pattern": "^try$", "sample": "try"},
     {"page": "today", "pattern": "^today(?:/(.+))?$", "sample": "today", "params": ["rest"]},
     {"page": "report", "pattern": "^report-(.+)$", "sample": "report-abc", "params": ["id"], "app": "lab-report"},
     {"page": "blog", "pattern": "^blog$", "sample": "blog", "app": "explore"},
