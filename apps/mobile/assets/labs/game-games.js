@@ -25,6 +25,8 @@ const GW = {
   "Work from left to right: each step uses the total so far and one more number.": ["ከግራ ወደ ቀኝ ይሥሩ፦ እያንዳንዱ ደረጃ እስካሁን ያለውን ድምር እና አንድ ተጨማሪ ቁጥር ይጠቀማል።", "Bitaa gara mirgaatti hojjedhu: tarkaanfiin hundi walitti dabaluu ammaatti fi lakkoofsa tokko dabalataa fayyadama.", "Fanya kazi kutoka kushoto kwenda kulia: kila hatua hutumia jumla hadi sasa na namba moja zaidi."],
   "Reach": ["ይድረሱ", "Gahi", "Fikia"],
   "Use each number once at most. Press a number, then a sign, then a number. Work from left to right.": ["እያንዳንዱን ቁጥር ቢበዛ አንድ ጊዜ ይጠቀሙ። ቁጥር፣ ከዚያ ምልክት፣ ከዚያ ቁጥር ይጫኑ። ከግራ ወደ ቀኝ ይሥሩ።", "Lakkoofsa hundaa altokko caalaa hin fayyadamin. Lakkoofsa, booda mallattoo, booda lakkoofsa tuqi. Bitaa gara mirgaatti hojjedhu.", "Tumia kila namba mara moja tu. Bonyeza namba, kisha alama, kisha namba. Fanya kazi kutoka kushoto kwenda kulia."],
+  "It trains: ": ["ያሰለጥናል፦ ", "Kan leenjisu: ", "Inafundisha: "],
+  "Your class’s round. It trains: ": ["የክፍልዎ ዙር። ያሰለጥናል፦ ", "Round kutaa keessanii. Kan leenjisu: ", "Raundi ya darasa lako. Inafundisha: "],
   "Done": ["ተጠናቀቀ", "Xumurame", "Imekamilika"],
   "Round": ["ዙር", "Round", "Raundi"],
   "Books read": ["የተነበቡ መጻሕፍት", "Kitaabota dubbifaman", "Vitabu vilivyosomwa"],
@@ -81,7 +83,7 @@ G.play = async (box, specs, o = {}) => {
   const next = () => {
     if (stopped) return; if (i >= specs.length) return end();
     const s = specs[i], g = games[i], meta = LIST.find(x => x.id === s.id) || {}, round = g.make(G.rng(s.seed), s.level);
-    root.innerHTML = `<div><h2 data-noi18n>${E(STEM.i18n.t(o.title || meta.title || ''))}</h2><p class="note">${E(o.lead || 'It trains: ')}<span data-noi18n>${E(STEM.i18n.t(meta.skill || ''))}</span></p></div>
+    root.innerHTML = `<div><h2 data-noi18n>${E(STEM.i18n.t(o.title || meta.title || ''))}</h2><p class="note">${E(STEM.i18n.t(o.lead || 'It trains: '))}<span data-noi18n>${E(STEM.i18n.t(meta.skill || ''))}</span></p></div>
       <div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${specs.length}" aria-valuenow="${i}" aria-label="Rounds done"><i style="width:${100 * i / specs.length}%"></i></div><p class="note">Round ${i + 1} of ${specs.length}${o.daily ? ' · ' + E(meta.title) : ''}</p>
       <div class="gcard gplay"></div><div class="gout" aria-live="polite"></div>`;
     const play = root.querySelector('.gplay'), out = root.querySelector('.gout'); let done = false;
