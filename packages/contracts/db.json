@@ -400,6 +400,10 @@
     "title": "text",
     "place": "integer",
     "team": "text",
+    "kind": "text",
+    "course_id": "uuid",
+    "project_id": "uuid",
+    "signer": "text",
     "feedback": "text"
    },
    "notNull": [
@@ -411,6 +415,8 @@
     "issued_at",
     "title",
     "team",
+    "kind",
+    "signer",
     "feedback"
    ]
   },
@@ -480,6 +486,25 @@
     "badge",
     "target",
     "created_at"
+   ]
+  },
+  "cheers": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "child_id": "uuid",
+    "sender_id": "uuid",
+    "kind": "text",
+    "number": "integer",
+    "sent_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "child_id",
+    "sender_id",
+    "kind",
+    "number",
+    "sent_at"
    ]
   },
   "class_members": {
@@ -2475,6 +2500,23 @@
     "updated_at"
    ]
   },
+  "report_notes": {
+   "kind": "table",
+   "columns": {
+    "person_id": "uuid",
+    "author_id": "uuid",
+    "role": "text",
+    "line": "text",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "person_id",
+    "author_id",
+    "role",
+    "line",
+    "updated_at"
+   ]
+  },
   "reports": {
    "kind": "table",
    "columns": {
@@ -3048,6 +3090,21 @@
     "position"
    ]
   },
+  "today_done": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "day": "date",
+    "kind": "text",
+    "done_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "day",
+    "kind",
+    "done_at"
+   ]
+  },
   "tutor_calls": {
    "kind": "table",
    "columns": {
@@ -3281,6 +3338,21 @@
     "updated_at"
    ]
   },
+  "weekly_goals": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "unit": "text",
+    "target": "integer",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "unit",
+    "target",
+    "updated_at"
+   ]
+  },
   "work_checks": {
    "kind": "table",
    "columns": {
@@ -3313,6 +3385,75 @@
   }
  },
  "functions": {
+  "_is_tutor_of": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "_may_report": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "_may_see_week": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "_week_done": [
+   {
+    "args": [
+     "p_week",
+     "p_unit"
+    ],
+    "types": [
+     "jsonb",
+     "text"
+    ],
+    "required": 2,
+    "returns": "integer",
+    "definer": false
+   }
+  ],
+  "_week_of": [
+   {
+    "args": [
+     "p_user",
+     "p_monday"
+    ],
+    "types": [
+     "uuid",
+     "date"
+    ],
+    "required": 2,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "accept_tutor_agreement": [
    {
     "args": [],
@@ -4220,6 +4361,19 @@
     "definer": true
    }
   ],
+  "claim_course_certificate": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "certificates",
+    "definer": true
+   }
+  ],
   "claim_jobs": [
    {
     "args": [
@@ -4247,6 +4401,19 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "claim_project_certificate": [
+   {
+    "args": [
+     "p_project"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "certificates",
     "definer": true
    }
   ],
@@ -6470,6 +6637,19 @@
     "definer": true
    }
   ],
+  "mark_today": [
+   {
+    "args": [
+     "p_kind"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "may_comment_blog": [
    {
     "args": [
@@ -7022,6 +7202,15 @@
     "definer": true
    }
   ],
+  "my_today": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "my_tutor_calls": [
    {
     "args": [],
@@ -7077,6 +7266,19 @@
     "types": [],
     "required": 0,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "my_week": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -7479,6 +7681,23 @@
     ],
     "required": 2,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "progress_report": [
+   {
+    "args": [
+     "p_person",
+     "p_from",
+     "p_to"
+    ],
+    "types": [
+     "uuid",
+     "date",
+     "date"
+    ],
+    "required": 0,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -8879,6 +9098,21 @@
     "definer": true
    }
   ],
+  "send_cheer": [
+   {
+    "args": [
+     "p_child",
+     "p_number"
+    ],
+    "types": [
+     "uuid",
+     "integer"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "send_class_score": [
    {
     "args": [
@@ -9197,6 +9431,21 @@
     "definer": true
    }
   ],
+  "set_report_line": [
+   {
+    "args": [
+     "p_person",
+     "p_line"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "set_school_competing": [
    {
     "args": [
@@ -9282,6 +9531,21 @@
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_weekly_goal": [
+   {
+    "args": [
+     "p_unit",
+     "p_target"
+    ],
+    "types": [
+     "text",
+     "integer"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],

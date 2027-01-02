@@ -1,5 +1,5 @@
 -- ============================================================
--- Supademy: the whole database in one file (80 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (84 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 124.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -13833,6 +13833,369 @@ grant execute on function public.may_comment_blog(uuid) to anon, authenticated, 
 
 notify pgrst, 'reload schema';
 
+-- >>> 20270215130000_supademy_weekly_goal.sql
+-- Supademy 1.1: the weekly goal (contract E). A student picks one goal (labs, days or minutes a week); it is counted from
+-- work that is already saved (labs, saved lab results, lessons finished, hand-ins, exams taken), so nobody ticks boxes.
+-- A week runs Monday to Sunday (UTC). Weeks in a row: one week off in any four does not break it.
+-- A parent or a class teacher can send one of six fixed cheers (numbers 1 to 6, no free text). Safe to run again.
+
+create table if not exists public.weekly_goals (
+  user_id    uuid primary key references public.profiles on delete cascade,
+  unit       text not null check (unit in ('labs', 'days', 'minutes')),
+  target     int  not null check (target between 1 and 2000),
+  updated_at timestamptz not null default now(),
+  check ((unit = 'days' and target <= 7) or (unit = 'labs' and target <= 30) or (unit = 'minutes' and target >= 10))
+);
+alter table public.weekly_goals enable row level security;
+revoke all on public.weekly_goals from public, anon, authenticated;
+grant all on public.weekly_goals to service_role;
+
+create table if not exists public.cheers (
+  id        uuid primary key default gen_random_uuid(),
+  child_id  uuid not null references public.profiles on delete cascade,
+  sender_id uuid not null references public.profiles on delete cascade,
+  kind      text not null check (kind in ('parent', 'teacher')),
+  number    int  not null check (number between 1 and 6),
+  sent_at   timestamptz not null default now()
+);
+create index if not exists cheers_child on public.cheers (child_id, sent_at desc);
+create index if not exists cheers_sender on public.cheers (sender_id);
+alter table public.cheers enable row level security;
+revoke all on public.cheers from public, anon, authenticated;
+grant all on public.cheers to service_role;
+
+-- What one person did in one week (a Monday). Counted only from saved work. Labs: a lab touched this week for a minute
+-- or more, or finished, or with a saved result. Minutes: the time of those labs (their total time is the only time kept).
+create or replace function public._week_of(p_user uuid, p_monday date)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with w as (select p_monday::timestamptz as a, (p_monday + 7)::timestamptz as b),
+  labs as (
+    select lab_id, max(last_at) as at, max(seconds) as seconds from (
+      select lab_id, last_at, seconds from lab_progress, w
+       where user_id = p_user and last_at >= w.a and last_at < w.b and (seconds >= 60 or completed)
+      union all
+      select lab_id, saved_at, 0 from lab_results, w where user_id = p_user and saved_at >= w.a and saved_at < w.b
+    ) x group by lab_id),
+  acts as (
+    select at from labs
+    union all select completed_at from lesson_progress, w where user_id = p_user and completed_at >= w.a and completed_at < w.b
+    union all select submitted_at from submissions, w where user_id = p_user and submitted_at >= w.a and submitted_at < w.b
+    union all select submitted_at from attempts, w where user_id = p_user and submitted_at >= w.a and submitted_at < w.b
+  ),
+  d as (select (at at time zone 'UTC')::date as day from acts group by 1)
+  select jsonb_build_object(
+    'days', (select coalesce(jsonb_agg(exists (select 1 from d where d.day = p_monday + g) order by g), '[]') from generate_series(0, 6) g),
+    'active', (select count(*) from d),
+    'labs', (select count(*) from labs),
+    'minutes', (select coalesce(sum(seconds), 0) / 60 from labs))
+$$;
+
+-- The number that counts towards the goal for one week's record.
+create or replace function public._week_done(p_week jsonb, p_unit text)
+returns int language sql immutable set search_path = public as $$
+  select case p_unit when 'labs' then (p_week->>'labs')::int when 'minutes' then (p_week->>'minutes')::int else (p_week->>'active')::int end
+$$;
+
+create or replace function public._may_see_week(p_person uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (p_person = auth.uid() or public.is_guardian_of(p_person) or public.teaches_student(p_person))
+$$;
+
+-- The week of the caller, or of a child the caller is a parent or class teacher of.
+create or replace function public.my_week(p_person uuid default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  me uuid := coalesce(p_person, auth.uid());
+  mon date := (date_trunc('week', now() at time zone 'UTC'))::date;
+  g weekly_goals;
+  cur jsonb; prev jsonb;
+  streak int := 0; gap int := 99; i int;
+  hist int[] := '{}'; sug_days numeric; sug_labs numeric; sug jsonb;
+  done int; cheers jsonb;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if not public._may_see_week(me) then raise exception 'Not allowed'; end if;
+  select * into g from weekly_goals where user_id = me;
+  cur := public._week_of(me, mon);
+  -- the four weeks before this one
+  sug_days := 0; sug_labs := 0;
+  for i in 1..4 loop
+    prev := public._week_of(me, mon - 7 * i);
+    sug_days := sug_days + (prev->>'active')::int; sug_labs := sug_labs + (prev->>'labs')::int;
+  end loop;
+  sug_days := sug_days / 4.0; sug_labs := sug_labs / 4.0;
+  sug := case when sug_labs >= 2 then jsonb_build_object('unit', 'labs', 'target', least(30, ceil(sug_labs)::int))
+              else jsonb_build_object('unit', 'days', 'target', least(7, greatest(2, ceil(sug_days)::int))) end;
+  if g.user_id is null then
+    return jsonb_build_object('person', me, 'goal', null, 'done', 0, 'unit', null, 'target', null, 'days', cur->'days',
+      'weeks_in_a_row', 0, 'minutes', (cur->>'minutes')::int, 'labs', (cur->>'labs')::int, 'suggest', sug,
+      'cheers', '[]'::jsonb, 'week_start', mon, 'mine', me = auth.uid());
+  end if;
+  done := public._week_done(cur, g.unit);
+  -- weeks in a row: this week counts once it is met, and never breaks it while it is still going. One week off in any
+  -- four is forgiven (walking back, a missed week is forgiven if no other missed week was forgiven within the last four).
+  if done >= g.target then streak := 1; end if;
+  for i in 1..52 loop
+    prev := public._week_of(me, mon - 7 * i);
+    if public._week_done(prev, g.unit) >= g.target then streak := streak + 1; gap := gap + 1;
+    elsif gap >= 3 then
+      -- forgiven only when it sits between met weeks, so an empty run of weeks does not count
+      if public._week_done(public._week_of(me, mon - 7 * (i + 1)), g.unit) >= g.target then gap := 0; else exit; end if;
+    else exit; end if;
+  end loop;
+  select coalesce(jsonb_agg(jsonb_build_object('number', number, 'from', kind, 'at', sent_at) order by sent_at desc), '[]')
+    into cheers from (select * from cheers where child_id = me and sent_at >= mon::timestamptz - interval '7 days' order by sent_at desc limit 12) c;
+  return jsonb_build_object('person', me, 'goal', jsonb_build_object('unit', g.unit, 'target', g.target), 'done', done, 'unit', g.unit,
+    'target', g.target, 'days', cur->'days', 'weeks_in_a_row', streak, 'minutes', (cur->>'minutes')::int, 'labs', (cur->>'labs')::int,
+    'suggest', sug, 'cheers', cheers, 'week_start', mon, 'mine', me = auth.uid());
+end $$;
+
+create or replace function public.set_weekly_goal(p_unit text, p_target int default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if coalesce(p_unit, '') = '' then delete from weekly_goals where user_id = auth.uid(); return public.my_week(); end if;
+  if p_unit not in ('labs', 'days', 'minutes') then raise exception 'Choose labs, days or minutes'; end if;
+  if p_target is null or (p_unit = 'days' and p_target not between 1 and 7) or (p_unit = 'labs' and p_target not between 1 and 30)
+     or (p_unit = 'minutes' and p_target not between 10 and 2000) then raise exception 'That goal is out of range'; end if;
+  insert into weekly_goals (user_id, unit, target) values (auth.uid(), p_unit, p_target)
+    on conflict (user_id) do update set unit = excluded.unit, target = excluded.target, updated_at = now();
+  return public.my_week();
+end $$;
+
+-- A parent or a class teacher sends one of six fixed cheers (the words are in the app). At most three a day for one child.
+create or replace function public.send_cheer(p_child uuid, p_number int)
+returns void language plpgsql security definer set search_path = public as $$
+declare k text;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if p_number is null or p_number not between 1 and 6 then raise exception 'Choose one of the six cheers'; end if;
+  if public.is_guardian_of(p_child) then k := 'parent';
+  elsif public.teaches_student(p_child) then k := 'teacher';
+  else raise exception 'Not allowed'; end if;
+  if (select count(*) from cheers where sender_id = auth.uid() and child_id = p_child and sent_at > now() - interval '1 day') >= 3 then
+    raise exception 'That is enough cheers for today'; end if;
+  insert into cheers (child_id, sender_id, kind, number) values (p_child, auth.uid(), k, p_number);
+end $$;
+
+revoke all on function public._week_of(uuid, date), public._week_done(jsonb, text), public._may_see_week(uuid) from public, anon, authenticated;
+grant execute on function public._week_of(uuid, date), public._week_done(jsonb, text), public._may_see_week(uuid) to service_role;
+revoke all on function public.my_week(uuid), public.set_weekly_goal(text, int), public.send_cheer(uuid, int) from public, anon;
+grant execute on function public.my_week(uuid), public.set_weekly_goal(text, int), public.send_cheer(uuid, int) to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
+-- >>> 20270215140000_supademy_certificates.sql
+-- Supademy 1.1: certificates people are proud of (contract F). Safe to run again.
+--  * New codes start with SUP-; old BRS- and ASK-COMP- codes stay valid (a trigger writes the prefix of every new code).
+--  * A fair rule for the levels: a fixed number of labs with saved work (at most ten in a subject), not "every published lab".
+--    The rule is never harder than before and nobody loses a certificate: rows are only ever added.
+--  * New kinds: a finished course (signed by its teacher or tutor) and a published project. Competition ones exist already.
+--  * Checking a code says what was done and names a lab to try. A child's name is the first name only on the public check.
+
+alter table public.certificates add column if not exists kind text not null default 'level';
+alter table public.certificates add column if not exists course_id uuid references public.courses on delete set null;
+alter table public.certificates add column if not exists project_id uuid references public.projects on delete set null;
+alter table public.certificates add column if not exists signer text not null default '';
+alter table public.certificates drop constraint if exists certificates_kind_check;
+alter table public.certificates add constraint certificates_kind_check check (kind in ('level', 'competition', 'course', 'project'));
+create index if not exists certificates_course on public.certificates (course_id);
+create index if not exists certificates_project on public.certificates (project_id);
+update public.certificates set kind = 'competition' where subject_id like 'competition:%' and kind = 'level';
+
+-- the code and the kind of every new certificate, whichever function made it
+create or replace function public.certificate_defaults() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.code := 'SUP-' || regexp_replace(new.code, '^(SUP|BRS|ASK)-', '');
+  new.kind := case when new.subject_id like 'competition:%' then 'competition' when new.subject_id like 'course:%' then 'course'
+                   when new.subject_id like 'project:%' then 'project' else 'level' end;
+  return new;
+end $$;
+drop trigger if exists certificates_defaults on public.certificates;
+create trigger certificates_defaults before insert on public.certificates for each row execute function public.certificate_defaults();
+
+-- Progress toward each level, per subject. A lab has saved work when it was worked on for a minute, finished, or has a saved result.
+--   Level 1 Explorer:     saved work in 10 labs of the subject (all of them when there are fewer than ten)
+--   Level 2 Investigator: Explorer, 10 labs finished, and at least one exam passed
+--   Level 3 Scientist:    Investigator, at least two exams passed, best scores average 85% or more
+--   STEM Scholar ('all'): Investigator in every subject
+create or replace function public.certificate_status(p_user uuid default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := coalesce(p_user, auth.uid()); out jsonb := '[]'; s record;
+  total int; need int; saved int; done int; passed int; avg_best numeric; lvl int;
+begin
+  if uid is null or (uid is distinct from auth.uid() and not is_staff()) then raise exception 'Not allowed'; end if;
+  for s in select * from subjects where published order by position loop
+    select count(*) into total from labs where subject_id = s.id and published;
+    need := least(total, 10);
+    select count(*) filter (where p.completed or p.seconds >= 60 or exists (select 1 from lab_results r where r.user_id = uid and r.lab_id = p.lab_id)),
+           count(*) filter (where p.completed) into saved, done
+      from lab_progress p join labs l on l.id = p.lab_id and l.published and l.subject_id = s.id
+     where p.user_id = uid;
+    select count(*), coalesce(avg(best), 0) into passed, avg_best from (
+      select max(a.percent) as best from attempts a join exams e on e.id = a.exam_id
+       where a.user_id = uid and e.subject_id = s.id group by a.exam_id having bool_or(a.passed)) t;
+    lvl := 0;
+    if need > 0 and saved >= need then lvl := 1; end if;
+    if lvl = 1 and done >= need and passed >= 1 then lvl := 2; end if;
+    if lvl = 2 and passed >= 2 and avg_best >= 85 then lvl := 3; end if;
+    out := out || jsonb_build_array(jsonb_build_object('subject_id', s.id, 'labs_total', total, 'labs_need', need, 'labs_saved', saved,
+      'labs_opened', saved, 'labs_completed', done, 'exams_passed', passed, 'avg_best', round(avg_best, 1), 'level', lvl));
+  end loop;
+  return out;
+end $$;
+
+-- A finished course: every lesson done. Signed by the person who made the course.
+create or replace function public.claim_course_certificate(p_course uuid) returns public.certificates
+language plpgsql security definer set search_path = public as $$
+declare c courses; r certificates; n int; k int;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  select * into c from courses where id = p_course and published;
+  if c.id is null then raise exception 'That course is not open'; end if;
+  select count(*) into n from lessons where course_id = p_course;
+  select count(*) into k from lesson_progress where user_id = auth.uid() and course_id = p_course and lesson_id in (select id from lessons where course_id = p_course);
+  if n = 0 or k < n then raise exception 'Finish every lesson of the course first (% of %)', k, n; end if;
+  insert into certificates (user_id, subject_id, level, code, kind, course_id, title, signer)
+  values (auth.uid(), 'course:' || p_course, 1, 'SUP-COURSE-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)), 'course', p_course, left(c.title, 120),
+          coalesce((select full_name from profiles where id = c.created_by), ''))
+  on conflict (user_id, subject_id, level) do nothing;
+  select * into r from certificates where user_id = auth.uid() and subject_id = 'course:' || p_course and level = 1;
+  return r;
+end $$;
+
+-- A project the student has published.
+create or replace function public.claim_project_certificate(p_project uuid) returns public.certificates
+language plpgsql security definer set search_path = public as $$
+declare pr projects; r certificates;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  select * into pr from projects where id = p_project and user_id = auth.uid();
+  if pr.id is null then raise exception 'That is not your project'; end if;
+  if not pr.is_public then raise exception 'Publish the project first'; end if;
+  insert into certificates (user_id, subject_id, level, code, kind, project_id, title)
+  values (auth.uid(), 'project:' || p_project, 1, 'SUP-PROJ-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)), 'project', p_project, left(pr.title, 120))
+  on conflict (user_id, subject_id, level) do nothing;
+  select * into r from certificates where user_id = auth.uid() and subject_id = 'project:' || p_project and level = 1;
+  return r;
+end $$;
+
+-- Anyone can check a code. What they learn: who (first name only for a child), what was done, when, and a lab to try.
+create or replace function public.verify_certificate(p_code text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('valid', true,
+                     'full_name', case when public.is_minor(c.user_id) then split_part(trim(p.full_name), ' ', 1) else p.full_name end,
+                     'subject_id', c.subject_id, 'subject_name', coalesce(s.name, 'All subjects'), 'level', c.level, 'issued_at', c.issued_at, 'code', c.code, 'kind', c.kind,
+                     'title', c.title, 'place', c.place, 'team', c.team, 'signer', c.signer,
+                     'lab_id', (select l.id from labs l where l.subject_id = c.subject_id and l.published order by l.position limit 1),
+                     'sponsors', case when c.kind = 'competition' then coalesce((select jsonb_agg(z.name order by z.position) from competition_sponsors z
+                                    where z.competition_id = public.competition_root(c.competition_id)), '[]'::jsonb) else '[]'::jsonb end)
+                   from certificates c join profiles p on p.id = c.user_id left join subjects s on s.id = c.subject_id
+                   where upper(c.code) = upper(trim(p_code))),
+                  jsonb_build_object('valid', false))
+$$;
+
+revoke all on function public.claim_course_certificate(uuid), public.claim_project_certificate(uuid) from public, anon;
+grant execute on function public.claim_course_certificate(uuid), public.claim_project_certificate(uuid) to authenticated, service_role;
+grant execute on function public.verify_certificate(text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- >>> 20270215150000_supademy_progress_report.sql
+-- Supademy 1.1: the progress report (one A4 page). One function gathers it, so the page needs one call, and the rule of
+-- who may read it is in one place: the student, a linked parent, the student's class teacher, and a tutor they agreed lessons with.
+-- A teacher or tutor may add one line to it. Safe to run again.
+
+create table if not exists public.report_notes (
+  person_id  uuid not null references public.profiles on delete cascade,
+  author_id  uuid not null references public.profiles on delete cascade,
+  role       text not null check (role in ('teacher', 'tutor')),
+  line       text not null check (length(trim(line)) between 1 and 240),
+  updated_at timestamptz not null default now(),
+  primary key (person_id, author_id)
+);
+create index if not exists report_notes_author on public.report_notes (author_id);
+alter table public.report_notes enable row level security;
+revoke all on public.report_notes from public, anon, authenticated;
+grant all on public.report_notes to service_role;
+
+create or replace function public._is_tutor_of(p_person uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and exists (select 1 from tutor_requests r
+    where r.tutor_id = auth.uid() and r.status in ('accepted', 'completed')
+      and (r.requester_id = p_person or exists (select 1 from guardianships g where g.guardian_id = r.requester_id and g.student_id = p_person and g.status = 'active')))
+$$;
+create or replace function public._may_report(p_person uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (p_person = auth.uid() or public.is_guardian_of(p_person) or public.teaches_student(p_person) or public._is_tutor_of(p_person))
+$$;
+
+create or replace function public.progress_report(p_person uuid default null, p_from date default null, p_to date default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  me uuid := coalesce(p_person, auth.uid());
+  a timestamptz; b timestamptz; d1 date := coalesce(p_from, current_date - 30); d2 date := coalesce(p_to, current_date);
+  subs jsonb; marks jsonb; att jsonb; w jsonb; note jsonb; pr profiles; sc text; out jsonb;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if not public._may_report(me) then raise exception 'Not allowed'; end if;
+  if d2 < d1 or d2 - d1 > 400 then raise exception 'Choose a period of up to 400 days'; end if;
+  a := d1::timestamptz; b := (d2 + 1)::timestamptz;
+  select * into pr from profiles where id = me;
+  select name into sc from schools where id = pr.school_id;
+  select coalesce(jsonb_agg(x order by x->>'name'), '[]') into subs from (
+    select jsonb_build_object('id', s.id, 'name', s.name,
+      'labs_total', (select count(*) from labs l where l.subject_id = s.id and l.published),
+      'labs_need', least((select count(*) from labs l where l.subject_id = s.id and l.published), 10),
+      'labs_saved', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and (p.completed or p.seconds >= 60)),
+      'labs_done', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and p.completed),
+      'labs_in_period', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60)),
+      'exams', (select coalesce(jsonb_agg(jsonb_build_object('title', e.title, 'percent', t.percent, 'passed', t.passed, 'at', t.submitted_at) order by t.submitted_at desc), '[]')
+                from (select distinct on (a2.exam_id) a2.* from attempts a2 where a2.user_id = me and a2.submitted_at >= a and a2.submitted_at < b order by a2.exam_id, a2.percent desc) t
+                join exams e on e.id = t.exam_id where e.subject_id = s.id)) x
+    from subjects s where s.published) q
+  where (x->>'labs_total')::int > 0;
+  select coalesce(jsonb_agg(jsonb_build_object('title', asg.title, 'grade', su.grade, 'at', su.graded_at) order by su.graded_at desc), '[]') into marks
+    from submissions su join assignments asg on asg.id = su.assignment_id
+   where su.user_id = me and su.grade is not null and su.graded_at >= a and su.graded_at < b;
+  select case when exists (select 1 from attendance t where t.user_id = me) then
+    (select jsonb_build_object('present', count(*) filter (where status = 'present'), 'late', count(*) filter (where status = 'late'),
+            'absent', count(*) filter (where status = 'absent'), 'excused', count(*) filter (where status = 'excused'))
+       from attendance t where t.user_id = me and t.day between d1 and d2) end into att;
+  select jsonb_build_object('unit', g.unit, 'target', g.target, 'done', public._week_done(public._week_of(me, (date_trunc('week', now() at time zone 'UTC'))::date), g.unit)) into w from weekly_goals g where g.user_id = me;
+  select jsonb_build_object('text', n.line, 'role', n.role, 'at', n.updated_at) into note
+    from report_notes n where n.person_id = me order by n.updated_at desc limit 1;
+  out := jsonb_build_object('person', jsonb_build_object('id', me, 'name', public.display_name(me), 'grade', pr.grade, 'school', sc),
+    'from', d1, 'to', d2, 'subjects', subs, 'marks', marks, 'attendance', att,
+    'goal', w,
+    'line', note, 'may_write_line', (me <> auth.uid() and (public.teaches_student(me) or public._is_tutor_of(me))),
+    'labs_in_period', (select count(*) from lab_progress p where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60)),
+    'minutes_in_period', (select coalesce(sum(p.seconds), 0) / 60 from lab_progress p where p.user_id = me and p.last_at >= a and p.last_at < b),
+    'certificates', (select count(*) from certificates c where c.user_id = me and c.issued_at >= a and c.issued_at < b));
+  return out;
+end $$;
+
+create or replace function public.set_report_line(p_person uuid, p_line text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r text; v text := trim(coalesce(p_line, ''));
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if p_person = auth.uid() then raise exception 'Not allowed'; end if;
+  if public.teaches_student(p_person) then r := 'teacher'; elsif public._is_tutor_of(p_person) then r := 'tutor'; else raise exception 'Not allowed'; end if;
+  if v = '' then delete from report_notes where person_id = p_person and author_id = auth.uid(); return; end if;
+  if length(v) > 240 then raise exception 'Keep it to one line (240 letters)'; end if;
+  insert into report_notes (person_id, author_id, role, line, updated_at) values (p_person, auth.uid(), r, v, clock_timestamp())
+    on conflict (person_id, author_id) do update set line = excluded.line, role = excluded.role, updated_at = clock_timestamp();
+end $$;
+
+revoke all on function public._is_tutor_of(uuid), public._may_report(uuid) from public, anon, authenticated;
+grant execute on function public._is_tutor_of(uuid), public._may_report(uuid) to service_role;
+revoke all on function public.progress_report(uuid, date, date), public.set_report_line(uuid, text) from public, anon;
+grant execute on function public.progress_report(uuid, date, date), public.set_report_line(uuid, text) to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
 -- >>> 20270217120000_supademy_code_arena.sql
 -- =====================================================================
 -- Supademy 1.1, arena, part 1: the code arena. New file, safe to run again. Nothing is deleted or weakened.
@@ -15919,6 +16282,74 @@ end $$;
 revoke execute on function public.finish_course_draft(uuid, uuid) from public, anon;
 grant execute on function public.finish_course_draft(uuid, uuid) to authenticated, service_role;
 
+notify pgrst, 'reload schema';
+
+-- >>> 20270225120000_supademy_today.sql
+-- Supademy 1.1: Today (contract J). At most four steps and about twenty minutes: something that is due, practice on the subject I
+-- find hardest, a lab to go on with, one puzzle. It works for anybody with an account, with or without a school or a tutor.
+-- A day is a UTC day. Yesterday's steps do not pile up: the list is made new every day. Safe to run again.
+
+create table if not exists public.today_done (
+  user_id uuid not null references public.profiles on delete cascade,
+  day     date not null,
+  kind    text not null check (kind in ('practice', 'puzzle')),
+  done_at timestamptz not null default now(),
+  primary key (user_id, day, kind)
+);
+alter table public.today_done enable row level security;
+revoke all on public.today_done from public, anon, authenticated;
+grant all on public.today_done to service_role;
+
+create or replace function public.mark_today(p_kind text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if p_kind not in ('practice', 'puzzle') then raise exception 'Choose practice or puzzle'; end if;
+  insert into today_done (user_id, day, kind) values (auth.uid(), (now() at time zone 'UTC')::date, p_kind) on conflict do nothing;
+end $$;
+
+create or replace function public.my_today() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  me uuid := auth.uid(); d date := (now() at time zone 'UTC')::date; a timestamptz := d::timestamptz; b timestamptz := (d + 1)::timestamptz;
+  steps jsonb := '[]'; n record; sub text; lab record; touched record; hand record;
+begin
+  if me is null then raise exception 'Please log in'; end if;
+  -- 1. something that is due (work with a date, or a lecture today or tomorrow)
+  select * into n from public.next_up(4) x where x.kind in ('handin', 'lecture') order by x.weight, x.due limit 1;
+  if n.kind is not null then
+    steps := steps || jsonb_build_array(jsonb_build_object('kind', 'due', 'title', left(n.title, 100), 'minutes', case n.kind when 'lecture' then 40 else 20 end, 'link', n.link, 'done', false));
+  end if;
+  -- 2. practice on the subject I found hardest lately (the lowest best score of the last sixty days), else the subject of my last lab
+  select e.subject_id into sub from attempts t join exams e on e.id = t.exam_id
+   where t.user_id = me and t.submitted_at > now() - interval '60 days' and e.subject_id <> '' order by t.percent, t.submitted_at desc limit 1;
+  if sub is null then select l.subject_id into sub from lab_progress p join labs l on l.id = p.lab_id where p.user_id = me order by p.last_at desc limit 1; end if;
+  steps := steps || jsonb_build_array(jsonb_build_object('kind', 'practice', 'title', case when sub is null then 'Three quick questions' else 'Three questions to practise' end,
+    'subject', coalesce(sub, 'all'), 'minutes', 5, 'link', '#today/practice/' || coalesce(sub, 'all'),
+    'done', exists (select 1 from today_done t where t.user_id = me and t.day = d and t.kind = 'practice')));
+  -- 3. a lab: the one I touched today (done), else one I started and have not finished, else a new one in my subject
+  select l.id, l.title into touched from lab_progress p join labs l on l.id = p.lab_id and l.published
+   where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60) order by p.last_at desc limit 1;
+  if touched.id is not null then lab := touched;
+  else
+    select l.id, l.title into lab from lab_progress p join labs l on l.id = p.lab_id and l.published where p.user_id = me and not p.completed order by p.last_at desc limit 1;
+    if lab.id is null then
+      select l.id, l.title into lab from labs l where l.published and (sub is null or l.subject_id = sub)
+        and not exists (select 1 from lab_progress p where p.user_id = me and p.lab_id = l.id) order by l.position, l.title limit 1;
+    end if;
+  end if;
+  if lab.id is not null then
+    steps := steps || jsonb_build_array(jsonb_build_object('kind', 'lab', 'title', left(lab.title, 100), 'minutes', 15, 'link', '#' || lab.id, 'done', touched.id is not null));
+  end if;
+  -- 4. one puzzle
+  steps := steps || jsonb_build_array(jsonb_build_object('kind', 'puzzle', 'title', 'Today''s puzzle', 'minutes', 3, 'link', '#today/puzzle',
+    'done', exists (select 1 from today_done t where t.user_id = me and t.day = d and t.kind = 'puzzle')));
+  return jsonb_build_object('day', d, 'steps', steps, 'finished', not exists (select 1 from jsonb_array_elements(steps) s where not (s->>'done')::boolean),
+    'minutes', (select coalesce(sum((s->>'minutes')::int), 0) from jsonb_array_elements(steps) s where not (s->>'done')::boolean));
+end $$;
+
+revoke all on function public.mark_today(text), public.my_today() from public, anon;
+grant execute on function public.mark_today(text), public.my_today() to authenticated, service_role;
 notify pgrst, 'reload schema';
 
 -- >>> 20270227120000_supademy_games.sql
