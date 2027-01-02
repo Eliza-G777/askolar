@@ -1,0 +1,10 @@
+/* What does it print: a short program, followed in your head. The answer is worked out here, from the same numbers that are shown. */
+STEM.games.define('prints', { make(r, level) {
+  let code, out, why;
+  if (level === 1) { const a = r.int(2, 12), b = r.int(2, 9), op = r.pick(['+', '-', '*']), v = op === '+' ? a + b : op === '-' ? a - b : a * b; code = `x = ${a}\ny = ${b}\nprint(x ${op} y)`; out = String(v); why = `x is ${a} and y is ${b}, so x ${op} y is ${v}.`; }
+  else if (level === 2) { const n = r.int(3, 6), k = r.int(1, 4); let t = 0; const lines = []; for (let i = 0; i < n; i++) t += i * k; code = `total = 0\nfor i in range(${n}):\n    total = total + i * ${k}\nprint(total)`; out = String(t); why = `i goes 0, 1, ... ${n - 1}. Each time total grows by i × ${k}. The sum is ${t}.`; }
+  else { const L = Array.from({ length: r.int(4, 6) }, () => r.int(1, 9)), k = r.int(0, L.length - 1), s = r.pick(['+', '*']); if (r.int(0, 1)) { code = `nums = [${L.join(', ')}]\nprint(nums[${k}] ${s} len(nums))`; const v = s === '+' ? L[k] + L.length : L[k] * L.length; out = String(v); why = `Counting starts at 0, so nums[${k}] is ${L[k]}. The list has ${L.length} items. ${L[k]} ${s} ${L.length} = ${v}.`; } else { const lim = r.int(3, 7); code = `nums = [${L.join(', ')}]\nbig = 0\nfor n in nums:\n    if n > ${lim}:\n        big = big + 1\nprint(big)`; const v = L.filter(n => n > lim).length; out = String(v); why = `It counts the numbers bigger than ${lim}. There are ${v}.`; } }
+  return { answer: out, explain: why, check: a => String(a).trim() === out,
+    draw(el, submit) { el.innerHTML = `<p>What does this program print?</p><pre>${code.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</pre><form class="grow"><label>It prints <input class="gi" autocomplete="off" aria-label="What it prints"></label><button class="btn y">Check</button></form>`;
+      el.querySelector('form').onsubmit = e => { e.preventDefault(); const v = el.querySelector('input').value.trim(); if (v) submit(v); }; } };
+} });

@@ -57,3 +57,8 @@ body.inapp input:is([type=checkbox], [type=radio]) { width: 24px; height: 24px; 
   body.inapp .staged .fstage, body.inapp .staged .labpen { bottom: 52px; }
   body.inapp .staged .labpen { height: calc(100dvh - 52px); }
 }
+
+/* mind games: an ordinary page that scrolls */
+body.gamesapp { height: auto; overflow-y: auto; min-height: 100%; }
+html:has(body.gamesapp) { height: auto; overflow-y: auto; }
+body.gamesapp .band h1 { font-size: 1.6rem; }

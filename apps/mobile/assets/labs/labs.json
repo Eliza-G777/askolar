@@ -73,6 +73,16 @@
  "membrane-diffusion": [
   "biology-membrane-diffusion.js"
  ],
+ "mind-games": [
+  "game-arena-words.js",
+  "game-games.js",
+  "game-reach.js",
+  "game-balance.js",
+  "game-estimate.js",
+  "game-graphs.js",
+  "game-prints.js",
+  "game-grid.js"
+ ],
  "molecule-studio": [
   "chemistry-molecule-studio.js"
  ],

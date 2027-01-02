@@ -55,6 +55,11 @@ shown = '\n'.join(read(JS / f) for f in [*CORE, *sorted(wanted)])
 for lang, files in WORDS.items():
     more = {k: v for k, v in words(lang).items() if k in shown}
     write(lang + '.js', script('\n'.join(read(JS / f) for f in files) + '\n(() => { const d = STEM.i18n.dicts.%s, w = %s; for (const k in w) if (!(k in d)) d[k] = w[k]; })();\n' % (lang, json.dumps(more, ensure_ascii=False, sort_keys=True))))
+# Mind games are not a lab: the website's games page and its six games, packed the same way (a page of its own, id mind-games)
+GAME_FILES = ['lang/arena-words.js', 'space/games.js'] + ['games/%s.js' % n for n in ('reach', 'balance', 'estimate', 'graphs', 'prints', 'grid')]
+for f in GAME_FILES:
+    write('game-' + f.split('/')[-1], script(read(JS / f)))
+needs['mind-games'] = ['game-' + f.split('/')[-1] for f in GAME_FILES]
 write('labs.json', json.dumps(needs, indent=1, sort_keys=True) + '\n')
 
 faces = ''.join("@font-face{font-family:'%s';font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (
@@ -90,6 +95,6 @@ try {{ localStorage.setItem('dscTheme', LAB.theme); }} catch (e) {{}}</script>
 </html>
 ''')
 have = {p.name for p in OUT.iterdir()}
-for old in have - {f.split('/')[-1] for f in wanted} - {'am.js', 'om.js', 'sw.js', 'labs.json', 'page.html'}:
+for old in have - {f.split('/')[-1] for f in wanted} - set(needs['mind-games']) - {'am.js', 'om.js', 'sw.js', 'labs.json', 'page.html'}:
     (OUT / old).unlink()
 print('apps/mobile/assets/labs:', len(sims), 'labs,', sum(p.stat().st_size for p in OUT.iterdir()) // 1024, 'KB')

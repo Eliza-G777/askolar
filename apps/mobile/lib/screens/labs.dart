@@ -137,6 +137,7 @@ class _LabsTabState extends State<LabsTab> {
               Text(_s.t(all.isNotEmpty && all.every(_here) ? 'labsOffline' : 'labsHint'), style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             if (snap.connectionState != ConnectionState.done) const Loading(),
             if (snap.connectionState == ConnectionState.done && shown.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(_s.t('noMatch'), textAlign: TextAlign.center))),
+            if (browsing && (_s.labPack?.has('mind-games') ?? false)) ...[const SizedBox(height: 12), _GamesCard(state: _s, onTap: () => openLab(context, _s, 'mind-games', _s.t('gamesTitle'), widget.openSite))],
             if (browsing && started.isNotEmpty) ...[heading(_s.t('labsGoOn')), grid(started.take(across).toList())],
             if (browsing && star != null) ...[heading(_s.t('labsDay')), _StarCard(state: _s, sim: star, onTap: () => _open(star)), const SizedBox(height: 4)],
             if (q.isNotEmpty) ...[const SizedBox(height: 14), grid(shown)] else ...[
@@ -250,6 +251,28 @@ class _StarCard extends StatelessWidget {
             ]),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+/// The door to the mind games (packed like a lab, see lab_pack.dart).
+class _GamesCard extends StatelessWidget {
+  const _GamesCard({required this.state, required this.onTap});
+  final AppState state;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        key: const Key('mind-games'),
+        onTap: onTap,
+        leading: Icon(Icons.extension, color: cs.primary),
+        title: Text(state.t('gamesTitle'), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        subtitle: Text(state.t('gamesSub')),
+        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }
