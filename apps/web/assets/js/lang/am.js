@@ -54,7 +54,7 @@ Object.assign(AM, {
   'Open the Python playground': 'የፓይተን መለማመጃውን ክፈት', 'Save my code': 'ኮዴን አስቀምጥ', 'Download .py': '.py አውርድ', 'Coding exercises': 'የኮድ ልምምዶች', 'Example': 'ምሳሌ',
 
   // tutor and AI
-  'AI tutor': 'AI አስጠኚ', 'Ask a question in English or Amharic…': 'በእንግሊዝኛ ወይም በአማርኛ ጥያቄ ይጠይቁ…', 'New chat': 'አዲስ ውይይት',
+  'AI tutor': 'AI አስጠኚ', 'New chat': 'አዲስ ውይይት',
   'Explain this lab simply': 'ይህን ቤተ ሙከራ በቀላሉ አስረዳኝ', 'Give me a hint': 'ፍንጭ ስጠኝ', 'Quiz me with one question': 'በአንድ ጥያቄ ፈትነኝ',
   'Why does this happen?': 'ይህ ለምን ይሆናል?', 'Explain the main ideas': 'ዋና ሐሳቦቹን አስረዳኝ', 'Give me a real-life example': 'ከእውነተኛ ሕይወት ምሳሌ ስጠኝ',
   'The tutor can make mistakes. Check important facts with your teacher.': 'አስጠኚው ሊሳሳት ይችላል። አስፈላጊ እውነታዎችን ከመምህርዎ ጋር ያረጋግጡ።',

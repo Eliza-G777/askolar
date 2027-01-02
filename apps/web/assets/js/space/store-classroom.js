@@ -55,16 +55,16 @@ const demo = s => {
       return d.classroom_visits.filter(v => v.lesson_id === id).sort((a, b) => b.session.localeCompare(a.session) || a.joined_at.localeCompare(b.joined_at)).map(v => ({ user_id: v.user_id, name: label(U(v.user_id)), role: v.role, joined_at: v.joined_at, session: v.session })); }),
     startClassroom: id => run(d => { const l = lesson(id), c = l && course(l.course_id); if (!l || roleIn(c) !== 'host') throw new Error('Lecture not found');
       if (!c.published) throw new Error('Publish the course first'); if (c.tutor_id && !isOpen(c)) throw new Error('You can teach live once the Supademy team lists your tutor profile');
-      let r = d.lesson_rooms.find(x => x.lesson_id === id); if (r && is4h(r)) return { ...room(r), role: 'host', url: 'https://' + DEMO_DOMAIN + '/' + r.room };
+      let r = d.lesson_rooms.find(x => x.lesson_id === id); if (r && is4h(r)) return { ...room(r), role: 'host', url: 'https://' + DEMO_DOMAIN + '/' + r.room, own_window: true };
       const fresh = { lesson_id: id, course_id: c.id, room: 'askolar-' + uid().replace(/-/g, '') + uid().replace(/-/g, '').slice(0, 8), started_at: nowISO(), started_by: me().id, ended_at: null };
       if (r) Object.assign(r, fresh); else { r = fresh; d.lesson_rooms.push(r); }
       visit(d, l, r, 'host');
       const students = c.tutor_id ? (d.course_members || []).filter(m => m.course_id === c.id && m.status === 'active').map(m => m.user_id) : (d.users || []).filter(u => u.role === 'student' && S.schoolOf(u) === (c.school_id === undefined ? S.schoolOf(me()) : c.school_id)).map(u => u.id);
       students.filter(u => u !== me().id && feeMet(c.id, u)).forEach(u => notify(u, 'classroom.started', 'Class is live', l.title, '#lesson-' + c.id + '-' + l.id));
-      audit('classroom.start', id, { course: c.id }); return { ...room(r), role: 'host', url: 'https://' + DEMO_DOMAIN + '/' + r.room }; }),
+      audit('classroom.start', id, { course: c.id }); return { ...room(r), role: 'host', url: 'https://' + DEMO_DOMAIN + '/' + r.room, own_window: true }; }),
     joinClassroom: id => run(d => { const l = lesson(id), role = l && roleIn(course(l.course_id)); if (!role) throw new Error('Lecture not found');
       const r = d.lesson_rooms.find(x => x.lesson_id === id); if (!r || !is4h(r)) throw new Error('This class is not live. The teacher starts it when it begins.');
-      visit(d, l, r, role); return { ...room(r), role, url: 'https://' + DEMO_DOMAIN + '/' + r.room }; }),
+      visit(d, l, r, role); return { ...room(r), role, url: 'https://' + DEMO_DOMAIN + '/' + r.room, own_window: true }; }),
     endClassroom: id => run(d => { const l = lesson(id); if (!l || roleIn(course(l.course_id)) !== 'host') throw new Error('Lecture not found');
       const r = d.lesson_rooms.find(x => x.lesson_id === id && !x.ended_at); if (r) r.ended_at = nowISO(); audit('classroom.end', id, { course: l.course_id }); })
   };

@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "b8a727a59c";
+const VERSION = "748683c1b0";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -56,6 +56,7 @@ const FILES = [
  "/assets/js/lang/site-words.js",
  "/assets/js/lang/sw-more.js",
  "/assets/js/lang/sw.js",
+ "/assets/js/lang/teach-words.js",
  "/assets/js/lang/timetable-words.js",
  "/assets/js/live.js",
  "/assets/js/logos.js",
@@ -126,6 +127,8 @@ const FILES = [
  "/assets/js/space/activity.js",
  "/assets/js/space/admin-home.js",
  "/assets/js/space/admin-space.js",
+ "/assets/js/space/ai-course.js",
+ "/assets/js/space/ai-sample.js",
  "/assets/js/space/arena-code.js",
  "/assets/js/space/arena-edit.js",
  "/assets/js/space/arena-home.js",
@@ -143,6 +146,8 @@ const FILES = [
  "/assets/js/space/dash-more.js",
  "/assets/js/space/doors.js",
  "/assets/js/space/early-warnings.js",
+ "/assets/js/space/exam-edit.js",
+ "/assets/js/space/exam-take.js",
  "/assets/js/space/family.js",
  "/assets/js/space/fronts.js",
  "/assets/js/space/fund.js",
@@ -154,6 +159,7 @@ const FILES = [
  "/assets/js/space/lab-results.js",
  "/assets/js/space/labsmenu.js",
  "/assets/js/space/landing.js",
+ "/assets/js/space/lesson-questions.js",
  "/assets/js/space/library-data.js",
  "/assets/js/space/library-desk.js",
  "/assets/js/space/library.js",
@@ -173,6 +179,8 @@ const FILES = [
  "/assets/js/space/portal.js",
  "/assets/js/space/practice.js",
  "/assets/js/space/products.js",
+ "/assets/js/space/question-edit.js",
+ "/assets/js/space/questions.js",
  "/assets/js/space/reader-core.js",
  "/assets/js/space/reader-look.js",
  "/assets/js/space/reader.js",
@@ -192,16 +200,19 @@ const FILES = [
  "/assets/js/space/store-books.js",
  "/assets/js/space/store-classroom.js",
  "/assets/js/space/store-community.js",
+ "/assets/js/space/store-course-drafts.js",
  "/assets/js/space/store-lectures.js",
  "/assets/js/space/store-open.js",
  "/assets/js/space/store-pay-ways.js",
  "/assets/js/space/store-payments.js",
  "/assets/js/space/store-pilot.js",
+ "/assets/js/space/store-questions.js",
  "/assets/js/space/store-school-office.js",
  "/assets/js/space/store-schooladmin.js",
  "/assets/js/space/store-search.js",
  "/assets/js/space/store-space.js",
  "/assets/js/space/store-studio.js",
+ "/assets/js/space/store-teach.js",
  "/assets/js/space/store-tutor-courses.js",
  "/assets/js/space/store-tutor-match.js",
  "/assets/js/space/store-tutors.js",

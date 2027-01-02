@@ -210,7 +210,8 @@
     "percent": "numeric(5,1)",
     "passed": "boolean",
     "started_at": "timestamp with time zone",
-    "submitted_at": "timestamp with time zone"
+    "submitted_at": "timestamp with time zone",
+    "waiting": "integer"
    },
    "notNull": [
     "id",
@@ -222,7 +223,8 @@
     "max_score",
     "percent",
     "passed",
-    "submitted_at"
+    "submitted_at",
+    "waiting"
    ]
   },
   "attendance": {
@@ -1044,6 +1046,28 @@
     "created_at"
    ]
   },
+  "course_drafts": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "owner_id": "uuid",
+    "title": "text",
+    "step": "text",
+    "data": "jsonb",
+    "course_id": "uuid",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "owner_id",
+    "title",
+    "step",
+    "data",
+    "created_at",
+    "updated_at"
+   ]
+  },
   "course_members": {
    "kind": "table",
    "columns": {
@@ -1244,7 +1268,10 @@
     "question": "text",
     "options": "jsonb",
     "answer": "integer",
-    "points": "integer"
+    "points": "integer",
+    "kind": "text",
+    "spec": "jsonb",
+    "explanation": "text"
    },
    "notNull": [
     "id",
@@ -1253,7 +1280,10 @@
     "question",
     "options",
     "answer",
-    "points"
+    "points",
+    "kind",
+    "spec",
+    "explanation"
    ]
   },
   "exams": {
@@ -2078,6 +2108,27 @@
     "tolerance"
    ]
   },
+  "question_sets": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "owner_id": "uuid",
+    "lesson_id": "uuid",
+    "request_id": "uuid",
+    "title": "text",
+    "note": "text",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "owner_id",
+    "title",
+    "note",
+    "created_at",
+    "updated_at"
+   ]
+  },
   "rate_limits": {
    "kind": "table",
    "columns": {
@@ -2455,6 +2506,61 @@
     "section_id",
     "user_id",
     "added_at"
+   ]
+  },
+  "set_answers": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "question_id": "uuid",
+    "given": "jsonb",
+    "ok": "boolean",
+    "first_ok": "boolean",
+    "got": "integer",
+    "pending": "boolean",
+    "why": "text",
+    "note": "text",
+    "tries": "integer",
+    "answered_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "question_id",
+    "ok",
+    "first_ok",
+    "got",
+    "pending",
+    "why",
+    "note",
+    "tries",
+    "answered_at"
+   ]
+  },
+  "set_questions": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "set_id": "uuid",
+    "position": "integer",
+    "kind": "text",
+    "question": "text",
+    "options": "jsonb",
+    "answer": "integer",
+    "points": "integer",
+    "explanation": "text",
+    "spec": "jsonb"
+   },
+   "notNull": [
+    "id",
+    "set_id",
+    "position",
+    "kind",
+    "question",
+    "options",
+    "answer",
+    "points",
+    "explanation",
+    "spec"
    ]
   },
   "studio_files": {
@@ -3086,6 +3192,21 @@
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "answer_question": [
+   {
+    "args": [
+     "p_question",
+     "p_given"
+    ],
+    "types": [
+     "uuid",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -4735,6 +4856,19 @@
     "definer": true
    }
   ],
+  "edits_set": [
+   {
+    "args": [
+     "p_set"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "end_classroom": [
    {
     "args": [
@@ -4808,6 +4942,19 @@
     "definer": false
    }
   ],
+  "exam_paper": [
+   {
+    "args": [
+     "p_exam"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "family_school": [
    {
     "args": [
@@ -4831,6 +4978,21 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "finish_course_draft": [
+   {
+    "args": [
+     "p_draft",
+     "p_course"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -5644,6 +5806,25 @@
     "definer": true
    }
   ],
+  "mark_attempt": [
+   {
+    "args": [
+     "p_attempt",
+     "p_question",
+     "p_got",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "integer",
+     "text"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "mark_competition_award": [
    {
     "args": [
@@ -5682,6 +5863,48 @@
     ],
     "required": 0,
     "returns": "integer",
+    "definer": true
+   }
+  ],
+  "mark_question": [
+   {
+    "args": [
+     "p_kind",
+     "p_answer",
+     "p_spec",
+     "p_points",
+     "p_given",
+     "p_trust"
+    ],
+    "types": [
+     "text",
+     "integer",
+     "jsonb",
+     "integer",
+     "jsonb",
+     "boolean"
+    ],
+    "required": 5,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
+  "mark_set_answer": [
+   {
+    "args": [
+     "p_user",
+     "p_question",
+     "p_got",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "integer",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -6695,6 +6918,45 @@
     "definer": true
    }
   ],
+  "q_number": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "numeric",
+    "definer": false
+   }
+  ],
+  "q_text": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "q_unit": [
+   {
+    "args": [
+     "p"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
   "quest_entry": [
    {
     "args": [
@@ -6725,6 +6987,83 @@
    {
     "args": [
      "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "question_fault": [
+   {
+    "args": [
+     "q"
+    ],
+    "types": [
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
+  "question_public": [
+   {
+    "args": [
+     "p_kind",
+     "p_spec",
+     "p_seed",
+     "p_tests"
+    ],
+    "types": [
+     "text",
+     "jsonb",
+     "text",
+     "boolean"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
+  "question_right": [
+   {
+    "args": [
+     "p_kind",
+     "p_answer",
+     "p_spec"
+    ],
+    "types": [
+     "text",
+     "integer",
+     "jsonb"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": false
+   }
+  ],
+  "question_set": [
+   {
+    "args": [
+     "p_lesson",
+     "p_set"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "question_set_results": [
+   {
+    "args": [
+     "p_set"
     ],
     "types": [
      "uuid"
@@ -7337,6 +7676,21 @@
     "definer": true
    }
   ],
+  "save_question_set": [
+   {
+    "args": [
+     "p_set",
+     "p_questions"
+    ],
+    "types": [
+     "jsonb",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "save_school_day": [
    {
     "args": [
@@ -7565,6 +7919,19 @@
    {
     "args": [
      "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "sees_set": [
+   {
+    "args": [
+     "p_set"
     ],
     "types": [
      "uuid"
