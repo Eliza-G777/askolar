@@ -503,6 +503,7 @@ export interface FunctionArgs {
   unlink_telegram: Record<string, never>;
   unlist_project: { p_id: string };
   unregister_device: { p_token: string };
+  unused_uploads: Record<string, never>;
   use_family_code: { p_code: string };
   verify_certificate: { p_code: string };
   video_list_ok: { v: Json };

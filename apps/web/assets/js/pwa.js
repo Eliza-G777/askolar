@@ -199,3 +199,6 @@ STEM.pages.push({
   }
 });
 })();
+// files that were still on their way when this browser was closed go on by themselves (space/uploads.js); they need the person who chose them
+(() => { const go = () => { let n = null; try { n = localStorage.getItem('supademyUploads'); } catch (e) {} if (n && STEM.state.user) STEM.uploads.load().catch(() => {}); };
+  const t = setInterval(() => { if (!STEM.authReady) return; clearInterval(t); STEM.authReady.then(() => setTimeout(go, 1500)); STEM.store.onChange(() => setTimeout(go, 1500)); }, 400); })();

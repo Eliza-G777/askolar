@@ -3,10 +3,12 @@
    A red "Recording" sign is on screen the whole time the camera, microphone or screen is being captured. Pause and resume work.
    After you stop you can set where the lesson starts and ends. Those marks are kept with the file and the player skips the rest;
    the file itself is not cut (that needs a video editor), so do not record anything private. Nothing leaves this browser until you press Save.
-   On a phone, which cannot share its screen, the same recorder records the camera and microphone. Video is 720p at most, about 1 Mbps, 300 MB at most. */
+   On a phone, which cannot share its screen, the same recorder records the camera and microphone. Video is 720p at most, and its size is kept under the largest file the site takes (/api/config). */
 (() => {
 const ui = STEM.ui, { E } = ui, store = () => STEM.store, ico = STEM.ico;
 const MAX_SECONDS = 50 * 60;
+// the picture is as good as the site's largest file allows for about 25 minutes, and never above 1 Mbps
+const SOUND = 48000, most = () => STEM.studioMax * 0.95, video = () => Math.round(Math.min(1e6, Math.max(25e4, most() * 8 / 1500 - SOUND))), minutes = () => Math.min(MAX_SECONDS / 60, Math.floor(most() * 8 / (video() + SOUND) / 60));
 let cur = null;            // the recording in progress: one at a time
 
 const supports = () => !!(window.MediaRecorder && navigator.mediaDevices);
@@ -50,11 +52,11 @@ const capture = async o => {
 
 const begin = async o => {
   const cap = await capture(o), type = mimeType(), chunks = []; let size = 0, ms = 0, mark = null;
-  const rec = new MediaRecorder(cap.stream, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 1000000, audioBitsPerSecond: 64000 });
+  const rec = new MediaRecorder(cap.stream, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: video(), audioBitsPerSecond: SOUND });
   const bar = sign(), tick = () => { const s = ms + (mark ? Date.now() - mark : 0); bar.querySelector('.rectime').textContent = clock(s / 1000); if (s / 1000 > MAX_SECONDS && cur) { ui.toast('That is the longest a recording can be. It was stopped.'); cur.stop(); } return s; };
   const timer = setInterval(tick, 500);
   const done = new Promise(res => { rec.onstop = () => res(); });
-  rec.ondataavailable = e => { if (e.data && e.data.size) { chunks.push(e.data); size += e.data.size; if (size > STEM.studioMax * 0.97 && cur) { ui.toast('The file is nearly 300 MB, so the recording was stopped.'); cur.stop(); } } };
+  rec.ondataavailable = e => { if (e.data && e.data.size) { chunks.push(e.data); size += e.data.size; if (size > most() && cur) { ui.toast('The recording is as large as a file may be, so it was stopped.'); cur.stop(); } } };
   rec.start(2000); mark = Date.now(); bar.hidden = false; bar.classList.remove('paused'); bar.querySelector('.recword').textContent = 'Recording'; bar.querySelector('.recpause').textContent = 'Pause';
   document.body.classList.add('isrecording');
   const api = {
@@ -78,7 +80,7 @@ const review = (res, o, onsaved) => {
       <p class="note">${ico('shield')} The player skips the start and the end you cut. The file keeps them, so a cut is not a delete: record again if something private is in it.</p></fieldset>
     <label>Title<input name="title" maxlength="120" value="${E(o.title || '')}" placeholder="For example: Fractions, part 1"></label>
     ${solo.length > 1 ? `<label>Keep it as<select name="kind">${solo.map(([k, t]) => `<option value="${k}">${E(t)}</option>`).join('')}</select></label>` : `<input type="hidden" name="kind" value="${solo[0][0]}">`}
-    <div class="row end"><button type="button" class="btn ghost rdel">Throw it away</button><button class="btn y">${ico('upload')} Save the recording</button></div><p class="formmsg" aria-live="polite"></p></form>`);
+    <div class="row end"><button type="button" class="btn ghost rdel">Throw it away</button><a class="btn ghost" download="${E((o.title || 'Recording').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Recording')}.${/mp4/.test(res.blob.type) ? 'mp4' : 'webm'}" href="${E(url)}">${ico('down')} Keep a copy on this computer</a><button class="btn y">${ico('upload')} Save the recording</button></div><p class="formmsg" aria-live="polite"></p></form>`);
   const f = m.el.querySelector('.recrev'), v = f.querySelector('video'), msg = f.querySelector('.formmsg');
   const gone = () => { try { URL.revokeObjectURL(url); } catch (e) {} };
   v.addEventListener('loadedmetadata', () => { if (!isFinite(v.duration)) { v.currentTime = 1e6; v.addEventListener('timeupdate', function t() { v.removeEventListener('timeupdate', t); v.currentTime = 0; }); } });
@@ -86,10 +88,10 @@ const review = (res, o, onsaved) => {
   f.onsubmit = async e => { e.preventDefault(); const ts = Math.max(0, +f.ts.value || 0), te = Math.min(res.seconds, +f.te.value || res.seconds);
     if (te - ts < 1) { msg.textContent = 'The end must be after the start.'; return; }
     const btn = f.querySelector('button.y'); btn.disabled = true; msg.textContent = 'Saving…';
-    try { const kind = f.kind.value, id = await store().uploadFile({ kind, blob: res.blob, title: f.title.value.trim() || (kind === 'intro' ? 'Hello from me' : 'Recording'), seconds: res.seconds, lessonId: kind === 'intro' ? null : o.lessonId || null, trimStart: ts, trimEnd: te >= res.seconds ? null : te });
-      if (kind === 'intro') await store().setTutorIntro(id);
-      gone(); m.close(); ui.toast(kind === 'intro' ? 'Your introduction video is on your page' : 'The recording is saved'); if (onsaved) onsaved(id, kind); }
-    catch (er) { btn.disabled = false; msg.textContent = ui.err(er); } };
+    // from here it goes up by itself: the dialog closes as soon as the recording is safe in this browser
+    try { const kind = f.kind.value, sent = store().uploadFile({ kind, blob: res.blob, title: f.title.value.trim() || (kind === 'intro' ? 'Hello from me' : 'Recording'), seconds: res.seconds, lessonId: kind === 'intro' ? null : o.lessonId || null, trimStart: ts, trimEnd: te >= res.seconds ? null : te, intro: kind === 'intro' });
+      await Promise.race([sent, new Promise(r => setTimeout(r, 1200))]); gone(); m.close(); const id = await sent; ui.toast(kind === 'intro' ? 'Your introduction video is on your page' : 'The recording is saved'); if (onsaved) onsaved(id, kind); }
+    catch (er) { if (!f.isConnected) { ui.toast(ui.err(er), 'bad'); return; } btn.disabled = false; msg.textContent = ui.err(er); } };
 };
 
 /* ---------- Set-up ---------- */
@@ -101,7 +103,7 @@ const setup = (o = {}) => {
       : `<p class="note">${ico('shield')} This device cannot share its screen, so the camera and microphone will be recorded.</p>`}
     <label class="check"><input type="checkbox" name="mic" checked> Record my voice (microphone)</label>
     <label class="check"><input type="checkbox" name="camera" ${scr ? '' : 'checked disabled'}> Show my face in a corner of the picture</label>
-    <p class="note">${ico('eye')} A red <b>Recording</b> sign stays on the page the whole time. You can pause, and stop at any time. Video is 720p at most and up to 300 MB. Nothing is saved until you press Save.</p>
+    <p class="note">${ico('eye')} A red <b>Recording</b> sign stays on the page the whole time. You can pause, and stop at any time. About ${minutes()} minutes fit in one recording. Nothing is saved until you press Save.</p>
     <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">${ico('video')} Start recording</button></div><p class="formmsg" aria-live="polite"></p></form>`);
   const f = m.el.querySelector('.recset'), msg = f.querySelector('.formmsg'); f.querySelector('.c').onclick = () => m.close();
   f.onsubmit = async e => { e.preventDefault(); msg.textContent = 'Asking the browser…';

@@ -90,11 +90,17 @@ const shareForm = K => `<h3>Share a book</h3><p class="note">Share a link to a b
   <label>A short note <small class="muted">(optional)</small><input name="note" maxlength="300"></label>
   <label class="check"><input type="checkbox" name="rights"> I made this, or I am allowed to share it. It has no student names, marks or private information.</label>
   <div class="row"><button class="btn y">Send for review</button></div><p class="formmsg" aria-live="polite"></p></form>`;
+// A PDF starts to go up as soon as it is chosen. Another choice, or closing the dialog without saving, takes it away again.
+const upload = (input, msg, near, max) => { const o = { it: null }; input.addEventListener('change', () => { const f = input.files[0]; if (o.it) STEM.uploads.cancel(o.it.id); o.it = null; msg.textContent = '';
+  if (!f || !/\.pdf$/i.test(f.name) || STEM.uploads.typeOf(f) !== 'application/pdf') return; if (f.size > max) { msg.textContent = `This file is ${mb(f.size)}. The largest is ${Math.round(max / 1048576)} MB.`; input.value = ''; return; }
+  o.it = STEM.uploads.add(f, { bucket: 'library-files', kind: 'pdf', near }); }); return o; };
 const share = done => {
   const K = kit(), m = ui.modal(shareForm(K)), sf = m.el.querySelector('form'), msg = sf.querySelector('.formmsg');
+  const up = upload(sf.elements.file, msg, sf, 20 * 1048576);
   sf.onsubmit = async e => { e.preventDefault(); msg.textContent = 'One moment…'; const v = n => sf.elements[n].value;
-    try { await store().shareBook({ title: v('title'), kind: v('kind'), subject: v('subject'), grade: v('grade'), url: v('url'), file: sf.elements.file.files[0] || null, note: v('note') }, sf.elements.rights.checked);
-      m.close(); ui.toast(STEM.state.user.role === 'admin' ? 'Published' : 'Thank you. The Supademy team will check it first.'); await done(); } catch (er) { msg.textContent = ui.err(er); } };
+    try { const sent = store().shareBook({ title: v('title'), kind: v('kind'), subject: v('subject'), grade: v('grade'), url: v('url'), file: up.it ? null : sf.elements.file.files[0] || null, upload: up.it, note: v('note') }, sf.elements.rights.checked);
+      if (up.it) await Promise.race([sent, new Promise(r => setTimeout(r, 600))]); else await sent;
+      m.close(); ui.toast(STEM.state.user.role === 'admin' ? 'Published' : 'Thank you. The Supademy team will check it first.'); await sent; await done(); } catch (er) { if (sf.isConnected) msg.textContent = ui.err(er); else ui.toast(ui.err(er), 'bad'); } };
 };
 const pdfForm = b => `<h3>The PDF of this book</h3><p class="lead" data-noi18n>${E(b.title)}</p><p class="note">Paste the address of the PDF itself, not of a page about it. Google Drive and Dropbox links work if anyone with the link can open the file. Supademy keeps only the address; the PDF stays where it is.</p>
   <form class="stackform bkpdf"><label>Link to the PDF <small class="muted">(starts with https://)</small><input name="url" type="url" maxlength="500" placeholder="https://" value="${E(b.read_url || '')}"></label>
@@ -110,7 +116,7 @@ const pdf = (bk, changed, stay) => {
     if (!url && !file) { msg.textContent = 'Paste the link or choose a PDF file first.'; return; } if (url && file) { msg.textContent = 'Give either a link or a PDF file, not both'; return; }
     if (!f.elements.rights.checked) { msg.textContent = 'Confirm that Supademy may show this PDF'; return; }
     go.disabled = true; msg.textContent = file ? 'Checking the PDF…' : 'Testing the link…';
-    try { await (file ? checkFile(file) : checkLink(url)); msg.textContent = file ? 'Uploading…' : 'Saving…'; await store().setBookPdf(bk.id, { url, file }, true); m.close(); if (stay) { ui.toast('Saved'); await changed(); } else STEM.at.hash = 'read/' + bk.id; }
+    try { await (file ? checkFile(file) : checkLink(url)); msg.textContent = file ? 'Uploading…' : 'Saving…'; const sent = store().setBookPdf(bk.id, { url, file }, true); if (file) { msg.textContent = 'You can go on working. The PDF is saved by itself when it has arrived.'; } await sent; if (!f.isConnected) { ui.toast('Saved'); return; } m.close(); if (stay) { ui.toast('Saved'); await changed(); } else STEM.at.hash = 'read/' + bk.id; }
     catch (er) { msg.textContent = ui.err(er); } go.disabled = false;
   };
   if (off) off.onclick = async () => { off.disabled = true; try { await store().setBookPdf(bk.id, {}, false); m.close(); ui.toast('PDF taken away'); await changed(); } catch (er) { msg.textContent = ui.err(er); off.disabled = false; } };
@@ -183,13 +189,14 @@ async function open(el) {
   const test = async r => {
     r.bad = ''; r.ok = null; r.busy = r.file ? 'Checking the PDF…' : 'Testing the link…'; drawRows();
     try { r.ok = await (r.file ? checkFile(r.file) : checkLink(r.url)); } catch (e) { r.bad = ui.err(e); } r.busy = ''; drawRows();
+    if (r.ok && r.file && !r.gone) r.up = STEM.uploads.add(r.file, { bucket: 'library-files', kind: 'pdf', near: el });   // it goes up while the next ones are checked
   };
   const add = list => {
     const fresh = list.filter(x => !rows.some(r => !r.saved && (x.url ? r.url === x.url : r.file && r.file.name === x.file.name && r.file.size === x.file.size))).map(x => { const m = match({ label: x.label, url: x.url, name: x.file ? x.file.name : '' }, all); return { ...x, id: m.id, why: m.id ? '' : m.why + ' Choose the book.', part: m.part }; });
     for (const r of fresh) {
       r.el = document.createElement('li'); r.el.className = 'ldrow'; const name = r.file ? r.file.name : r.label || (words(r.url)[0] || host(r.url));
       r.el.innerHTML = `<div><b title="${E(name)}">${E(name)}</b><small title="${E(r.url || '')}">${r.file ? 'PDF file' : E(r.url.replace(/^https:\/\//, ''))}</small></div><div><select aria-label="${E('The book for ' + name)}">${options}</select><p></p></div><span class="ldst" role="status"></span><button type="button" class="ldx" aria-label="${E('Remove ' + name)}">×</button>`;
-      const s = r.el.querySelector('select'); s.value = r.id; s.onchange = () => { r.id = s.value; r.why = r.id ? '' : 'Choose the book.'; drawRows(); }; r.el.querySelector('.ldx').onclick = () => { rows = rows.filter(x => x !== r); r.el.remove(); drawRows(); };
+      const s = r.el.querySelector('select'); s.value = r.id; s.onchange = () => { r.id = s.value; r.why = r.id ? '' : 'Choose the book.'; drawRows(); }; r.el.querySelector('.ldx').onclick = () => { r.gone = true; if (r.up && !r.saved) STEM.uploads.cancel(r.up.id); rows = rows.filter(x => x !== r); r.el.remove(); drawRows(); };
       rows.push(r); $('.ldrows').appendChild(r.el);
     }
     drawRows(); pool(fresh.filter(r => r.url), 4, test); pool(fresh.filter(r => r.file), 1, test); return fresh.length;   // files one at a time: a whole book is held in memory
@@ -199,14 +206,14 @@ async function open(el) {
   const take = l => { const f = [...l]; if (f.length) { say.textContent = ''; add(f.map(file => ({ file, label: '' }))); } };
   pick.onchange = () => { take(pick.files); pick.value = ''; };
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over'); drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files); };
-  $('.ldclear').onclick = () => { if (saving) return; rows = []; $('.ldrows').textContent = ''; say.textContent = ''; drawRows(); };
+  $('.ldclear').onclick = () => { if (saving) return; rows.forEach(r => { r.gone = true; if (r.up && !r.saved) STEM.uploads.cancel(r.up.id); }); rows = []; $('.ldrows').textContent = ''; say.textContent = ''; drawRows(); };
   const stayHere = e => { e.preventDefault(); };
   $('.ldsave .y').onclick = async () => {
     if (saving) return; if (!$('.ldsave input').checked) { say.textContent = 'Confirm that Supademy may show these books'; $('.ldsave input').focus(); return; }
     const list = rows.filter(fit), y = $('.ldsave .y'); let done = 0, lost = 0; saving = true; y.disabled = true; say.textContent = ''; addEventListener('beforeunload', stayHere);
     for (const r of list) {
       y.textContent = `Saving ${done + lost + 1} of ${list.length}…`; r.busy = r.file ? 'Uploading…' : 'Saving…'; const ok = r.ok; r.ok = null; drawRow(r);
-      try { await store().setBookPdf(r.id, { url: r.url || '', file: r.file || null }, true); r.ok = ok; r.saved = true; r.file = r.file && { name: r.file.name, size: r.file.size }; done++; } catch (e) { r.bad = ui.err(e); lost++; }
+      try { await store().setBookPdf(r.id, { url: r.url || '', file: r.up ? null : r.file || null, upload: r.up }, true); r.ok = ok; r.saved = true; r.file = r.file && { name: r.file.name, size: r.file.size }; done++; } catch (e) { r.bad = ui.err(e); lost++; }
       r.busy = ''; drawRow(r);
     }
     removeEventListener('beforeunload', stayHere); saving = false; $('.ldsave input').checked = false; await again(); say.textContent = `${done} saved${lost ? `, ${lost} not saved. The reason is beside each one.` : '. They open in the reader now.'}`;

@@ -1410,6 +1410,30 @@ STEM.kept = name => {
   const key = `askolarKept:${(STEM.state.user || {}).id || 'guest'}:${name}`;
   return { get: () => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }, set: v => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }, clear: () => { try { localStorage.removeItem(key); } catch (e) {} } };
 };
+/* Files on their way to the server. STEM.uploads.add(file, { bucket, folder, kind, label, after }) starts at once and gives { id, state, percent, path }.
+   States: waiting, sending, paused, done, failed. This is only the door: the sending, the tray and the words are space/uploads.js, fetched with the first file
+   and at the start of a visit that still has files to send. after: { do: name, … } is what happens once the file is there, also after a reload (U.when). */
+STEM.uploads = (() => {
+  const items = new Map(), jobs = {}, MB = 1048576, EXT = { 'video/webm': 'webm', 'audio/webm': 'webm', 'video/mp4': 'mp4', 'application/pdf': 'pdf', 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' };
+  const LIMITS = { 'studio-files': 300, 'library-files': 50, 'hand-ins': 5 };
+  const typeOf = f => String(f.type || '').split(';')[0].trim().toLowerCase() || (Object.entries(EXT).find(e => e[1] === String(f.name || '').split('.').pop().toLowerCase()) || [''])[0];
+  const load = () => Promise.all([STEM.loadScript('assets/js/space/uploads.js'), STEM.i18n.lang !== 'en' && STEM.i18n.load(STEM.i18n.lang).then(() => STEM.loadScript('assets/js/lang/uploads-words.js')).catch(() => {})]).then(() => U.ready);
+  const U = {
+    items, jobs, typeOf, load, MB, when: (name, f) => { jobs[name] = f; }, get: id => items.get(id) || null, list: () => [...items.values()],
+    // the largest file, in bytes: what the site allows (/api/config), or the bucket's own limit where that is less
+    max: bucket => Math.min(+STEM.CONFIG.maxUploadMB || 50, LIMITS[bucket] || 300) * MB,
+    add(file, o = {}) {
+      const u = STEM.state.user, id = STEM.id(), type = typeOf(file), img = /^image\//.test(type) && o.small !== false, mime = img ? o.as || 'image/jpeg' : type;
+      const it = { id, user: u && u.id, state: 'waiting', percent: 0, bucket: o.bucket, kind: o.kind || '', label: String(o.label || file.name || '').slice(0, 120), mime, size: file.size, was: file.size, created: Date.now(), after: o.after || null,
+        path: [u && u.id, o.folder, id + '.' + (EXT[mime] || 'bin')].filter(Boolean).join('/') };
+      items.set(id, it);
+      const go = () => load().then(() => U.start(it, file, o), () => { it.state = 'failed'; it.why = 'The internet is needed to begin. Try again.'; it.again = go; dispatchEvent(new CustomEvent('uploads', { detail: it })); }); go();
+      return it;
+    }
+  };
+  ['wait', 'finish', 'retry', 'cancel', 'pause', 'after', 'show', 'small', 'resume'].forEach(k => { const door = U[k] = (...a) => load().then(() => U[k] === door ? null : U[k](...a)); });
+  return U;
+})();
 
 </script>
 <script>

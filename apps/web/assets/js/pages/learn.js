@@ -66,18 +66,10 @@ const peopleOf = async c => c && c.tutor_id ? (await store().tutorCoursePeople(c
 // Photos of paper work: the thumbnails of a hand-in, filled in once their addresses are known.
 const photoRow = (files, removable) => files && files.length ? `<div class="photorow">${files.map(f => `<span class="shot"><img data-path="${E(f)}" alt="Photo of your work">${removable ? `<button type="button" class="rm" data-path="${E(f)}" aria-label="Remove photo">×</button>` : ''}</span>`).join('')}</div>` : '';
 const showPhotos = el => el.querySelectorAll('img[data-path]').forEach(async img => {
-  try { img.src = await store().handInUrl(img.dataset.path); img.onclick = () => ui.modal(`<img class="shotfull" src="${E(img.src)}" alt="Photo of your work">`, { wide: true }); }
-  catch (e) { img.alt = 'This photo could not be loaded.'; }
+  const path = img.dataset.path;
+  try { img.src = await store().handInUrl(path); img.onclick = () => ui.modal(`<img class="shotfull" src="${E(img.src)}" alt="Photo of your work">`, { wide: true }); }
+  catch (e) { img.alt = 'This photo is still on its way, or it could not be loaded.'; const t = ev => { if (!img.isConnected) removeEventListener('uploads', t); else if (ev.detail.path === path && ev.detail.state === 'done') { removeEventListener('uploads', t); showPhotos(img.parentElement); } }; addEventListener('uploads', t); }
 });
-// a phone photo is several megabytes: it is made small before it is sent
-const shrink = async file => {
-  const bmp = await createImageBitmap(file), scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(bmp.width * scale)); cv.height = Math.max(1, Math.round(bmp.height * scale));
-  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-  const small = STEM.store.mode === 'demo';   // the demo keeps photos in the browser's own storage, which is small
-  const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', small ? 0.5 : 0.75));
-  return { blob, data: cv.toDataURL('image/jpeg', small ? 0.5 : 0.75) };
-};
 /* Long editors (an exam, a course): what is typed is kept on this device until it is saved.
    take() gives the editor's contents, put(contents) shows them. Returns { saved() } for after a successful save. */
 STEM.keepEditor = (el, name, { take, put, fresh }) => {
@@ -134,7 +126,7 @@ STEM.pages.push({
       ${graded ? `<div class="out okbox"><p class="eq">Grade: ${mine.grade} / ${a.points}</p>${mine.feedback ? `<p><b>Feedback from your teacher:</b> ${E(mine.feedback)}</p>` : ''}</div>` : ''}
       ${!mine && after() ? '<p class="out latenote" role="status">The due date has passed. You can still hand this in: your teacher will see that it is late.</p>' : ''}<form class="card stackform"><label>Your answer<textarea name="ans" rows="10" ${graded ? 'disabled' : ''}>${E(kept || sent)}</textarea></label>${kept ? '<p class="note keptnote" role="status">This is your unsent answer, kept on this device.</p>' : ''}
         ${photoRow(mine && mine.files, !graded)}<div class="photorow newshots"></div>
-        ${graded ? '' : '<label>Photos of your work<input type="file" class="shots" accept="image/*" multiple></label>'}
+        ${graded ? '' : '<label>Photos of your work <small class="muted">(up to four; they are made smaller by themselves)</small><input type="file" class="shots" accept="image/*" multiple></label>'}
         ${graded ? '<p class="note">This work has been marked, so it can no longer be changed.</p>' : `<div class="row between"><span class="note">${mine ? 'Submitted ' + fmtDate(mine.submitted_at) + '. You can update your answer until it is marked.' : 'Not submitted'}</span><button class="btn y">${mine ? 'Update answer' : 'Submit'}</button></div>`}
       </form><p class="note">Write in your own words. You may ask the AI tutor for hints, but your teacher wants to see your thinking.</p></div></div>`;
     const f = el.querySelector('form');
@@ -146,19 +138,22 @@ STEM.pages.push({
     const drawNew = () => {
       const row = el.querySelector('.newshots');
       row.innerHTML = add.map((p, i) => `<span class="shot"><img src="${E(p.data)}" alt="Photo of your work"><button type="button" class="rm" data-i="${i}" aria-label="Remove photo">×</button></span>`).join('');
-      row.querySelectorAll('.rm').forEach(b => b.onclick = () => { add.splice(+b.dataset.i, 1); drawNew(); });
+      row.querySelectorAll('.rm').forEach(b => b.onclick = () => { const [p] = add.splice(+b.dataset.i, 1); STEM.uploads.cancel(p.up.id); drawNew(); });
     };
     const input = el.querySelector('.shots');
-    if (input) input.onchange = async () => {
+    // a photo is made small and goes up the moment it is chosen, while the answer is still being written
+    if (input) input.onchange = () => {
       for (const file of input.files) {
         if (keep.length + add.length >= 4) { ui.toast('Four photos is the most.', 'bad'); break; }
-        try { add.push(await shrink(file)); } catch (er) { ui.toast('This photo could not be loaded.', 'bad'); }
+        const up = STEM.uploads.add(file, { bucket: 'hand-ins', folder: id, kind: 'photo', near: f }), p = { up, path: up.path, data: URL.createObjectURL(file) }; add.push(p);
+        STEM.uploads.wait([up]).catch(er => { const at = add.indexOf(p); if (at >= 0) { add.splice(at, 1); drawNew(); ui.toast(ui.err(er), 'bad'); } });
       }
       input.value = ''; drawNew();
     };
     f.onsubmit = async e => { e.preventDefault(); const ans = f.ans.value.trim(); if (!ans && !keep.length && !add.length) { ui.toast('Write your answer or add a photo first', 'bad'); return; }
       const btn = f.querySelector('button.y'); btn.disabled = true;
-      try { await store().submitAssignment(id, ans, { add, keep, had }); K.clear(); ui.toast('Submitted. Your teacher will mark it.'); recount(); STEM.route({ keepScroll: true }); } catch (er) { btn.disabled = false; ui.toast(ui.err(er), 'bad'); } };
+      try { await store().submitAssignment(id, ans, { add, keep, had }); K.clear(); const going = add.filter(p => p.up.state !== 'done').length; add.splice(0).forEach(p => STEM.uploads.after(p.up.id, { do: 'kept' }).catch(() => {}));
+        ui.toast(going ? 'Submitted. Your photos are still uploading: keep Supademy open until they are saved.' : 'Submitted. Your teacher will mark it.'); recount(); STEM.route({ keepScroll: true }); } catch (er) { btn.disabled = false; ui.toast(ui.err(er), 'bad'); } };
   }
 });
 

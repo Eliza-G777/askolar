@@ -3,10 +3,16 @@
    LIVE: files go to the private Storage bucket "studio-files"; the database says who may open them (backend/supabase/migrations/*_askolar_studio.sql).
    DEMO: this browser copies the same rules; files live in this browser (IndexedDB) and the class channel is a BroadcastChannel between tabs. */
 (() => {
-const BUCKET = 'studio-files', MAX_BYTES = 300 * 1024 * 1024;
+const BUCKET = 'studio-files', FILES = 'Only video (webm or mp4) and PDF files can be added';
 const missing = e => /PGRST202|does not exist|schema cache|Bucket not found/i.test((e && (e.message || e.code)) || '');
 const EXT = { 'video/webm': 'webm', 'video/mp4': 'mp4', 'application/pdf': 'pdf' };
 const cleanMime = m => String(m || '').split(';')[0].trim().toLowerCase();
+
+// the file goes up by itself (STEM.uploads); this is what happens once it is there, also after a reload
+const send = (o, onstart) => { const it = STEM.uploads.add(o.blob, { bucket: BUCKET, kind: o.kind, label: o.title || o.blob.name, types: Object.keys(EXT), wrong: FILES, after: { do: 'studio-file', kind: o.kind, title: o.title || '', seconds: o.seconds ?? null, lessonId: o.lessonId || null, trimStart: o.trimStart || 0, trimEnd: o.trimEnd ?? null, publish: !!o.publish, intro: !!o.intro } });
+  if (onstart) onstart(it); return STEM.uploads.finish(it.id); };
+STEM.uploads.when('studio-file', async (it, a) => { const s = STEM.store, id = await s.registerFile({ ...a, path: it.path, mime: it.mime, size: it.size }); if (a.publish) await s.setFilePublished(id, true); if (a.intro) await s.setTutorIntro(id); return id; });
+const fits = blob => { const mime = cleanMime(blob.type) || 'video/webm', most = STEM.uploads.max(BUCKET); if (!EXT[mime]) throw new Error(FILES); if (blob.size > most) throw new Error(`That file is over ${Math.round(most / 1048576)} MB. Record a shorter lesson, or put it on YouTube and paste its link.`); return mime; };
 
 /* ---------- LIVE ---------- */
 const live = s => {
@@ -15,15 +21,11 @@ const live = s => {
   const urls = new Map();
   return {
     studioRole: async () => { try { return !!(await rpc('studio_role')); } catch (e) { if (missing(e)) return false; throw e; } },
-    async uploadFile({ kind, blob, title = '', seconds = null, lessonId = null, trimStart = 0, trimEnd = null }) {
-      const mime = cleanMime(blob.type) || 'video/webm', ext = EXT[mime]; if (!ext) throw new Error('Only video (webm or mp4) and PDF files can be added');
-      if (blob.size > MAX_BYTES) throw new Error('That file is over 300 MB. Record a shorter lesson, or trim it.');
-      const user = me(); if (!user) throw new Error('Please log in');
-      const path = user.id + '/' + STEM.id() + '.' + ext;
-      const up = await sb().storage.from(BUCKET).upload(path, blob, { contentType: mime, upsert: false });
-      if (up.error) throw new Error(/not found/i.test(up.error.message) ? 'The studio is not switched on yet (the file store is missing).' : up.error.message);
-      try { return await rpc('register_file', { p_kind: kind, p_path: path, p_mime: mime, p_size: blob.size, p_seconds: seconds, p_title: title, p_lesson: lessonId, p_trim_start: trimStart || 0, p_trim_end: trimEnd }); }
-      catch (e) { await sb().storage.from(BUCKET).remove([path]); throw e; }
+    async uploadFile(o, onstart) { fits(o.blob); if (!me()) throw new Error('Please log in'); return send(o, onstart); },
+    // a file that is there already; asked twice (its answer got lost), it gives the same one
+    async registerFile({ kind, path, mime, size, title = '', seconds = null, lessonId = null, trimStart = 0, trimEnd = null }) {
+      try { return await rpc('register_file', { p_kind: kind, p_path: path, p_mime: mime, p_size: size, p_seconds: seconds, p_title: title, p_lesson: lessonId, p_trim_start: trimStart || 0, p_trim_end: trimEnd }); }
+      catch (e) { if (/duplicate key|already exists/i.test(e.message || '')) { const f = (await list(rpc('my_files'))).find(x => x.path === path); if (f) return f.id; } throw e; }
     },
     myFiles: () => list(rpc('my_files')),
     lessonFiles: lesson => list(rpc('lesson_files', { p_lesson: lesson })),
@@ -56,9 +58,8 @@ const live = s => {
   };
 };
 
-/* ---------- DEMO ---------- */
+/* ---------- DEMO ---------- (the files are put there by space/uploads.js) */
 const idb = () => new Promise((res, rej) => { const r = indexedDB.open('askolarStudio', 1); r.onupgradeneeded = () => r.result.createObjectStore('blobs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const blobPut = async (k, b) => { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('blobs', 'readwrite'); t.objectStore('blobs').put(b, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); };
 const blobGet = async k => { const d = await idb(); return new Promise((res, rej) => { const r = d.transaction('blobs').objectStore('blobs').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); };
 const blobDel = async k => { const d = await idb(); return new Promise(res => { const t = d.transaction('blobs', 'readwrite'); t.objectStore('blobs').delete(k); t.oncomplete = () => res(); t.onerror = () => res(); }); };
 
@@ -87,22 +88,18 @@ const demo = s => {
     return !!f.published && !!c && ((open(c) && l.free_preview) || (!!me() && S.courseVisible(c))); };
   const row = f => ({ id: f.id, kind: f.kind, title: f.title, path: f.path, mime: f.mime, seconds: f.seconds, trim_start: f.trim_start, trim_end: f.trim_end, size_bytes: f.size_bytes, published: f.published, expires_at: f.expires_at });
   const own = id => { const f = T().studio_files.find(x => x.id === id); if (!f || f.owner_id !== need().id) throw new Error('File not found'); return f; };
-  const unique = new Set(); void unique;
+  const mayAdd = ({ kind, mime, lessonId }) => { if (!['class', 'solo', 'intro', 'video', 'pdf'].includes(kind)) throw new Error('Unknown kind of file');
+    const l = lessonId && lesson(lessonId); if (lessonId && !(l && staffOf(course(l.course_id)))) throw new Error('You can only add files to your own lectures');
+    if (kind === 'class' && !lessonId) throw new Error('A class recording belongs to a lecture');
+    if (kind === 'intro' && (me().role !== 'tutor' || lessonId)) throw new Error('Only tutors have an introduction video');
+    if (kind === 'pdf' && mime !== 'application/pdf') throw new Error('That is not a PDF'); if (kind !== 'pdf' && mime === 'application/pdf') throw new Error('That is a PDF, not a video'); };
   return {
     studioRole: () => Promise.resolve(studioRole()),
-    async uploadFile({ kind, blob, title = '', seconds = null, lessonId = null, trimStart = 0, trimEnd = null }) {
-      need(); if (!studioRole()) throw new Error('Only tutors and teachers can use the studio');
-      const mime = cleanMime(blob.type) || 'video/webm', ext = EXT[mime]; if (!ext) throw new Error('Only video (webm or mp4) and PDF files can be added');
-      if (blob.size > MAX_BYTES) throw new Error('That file is over 300 MB. Record a shorter lesson, or trim it.');
-      if (!['class', 'solo', 'intro', 'video', 'pdf'].includes(kind)) throw new Error('Unknown kind of file');
-      const l = lessonId && lesson(lessonId); if (lessonId && !(l && staffOf(course(l.course_id)))) throw new Error('You can only add files to your own lectures');
-      if (kind === 'class' && !lessonId) throw new Error('A class recording belongs to a lecture');
-      if (kind === 'intro' && (me().role !== 'tutor' || lessonId)) throw new Error('Only tutors have an introduction video');
-      if (kind === 'pdf' && mime !== 'application/pdf') throw new Error('That is not a PDF'); if (kind !== 'pdf' && mime === 'application/pdf') throw new Error('That is a PDF, not a video');
-      const path = me().id + '/' + uid() + '.' + ext; await blobPut(path, blob);
-      return run(d => { const id = uid(); d.studio_files.push({ id, owner_id: me().id, kind, lesson_id: lessonId || null, title: String(title).slice(0, 120), path, mime, size_bytes: blob.size, seconds, trim_start: Math.max(0, trimStart || 0), trim_end: trimEnd,
-        published: false, expires_at: kind === 'class' ? new Date(Date.now() + 30 * 864e5).toISOString() : null, created_at: nowISO() }); return id; });
-    },
+    async uploadFile(o, onstart) { need(); if (!studioRole()) throw new Error('Only tutors and teachers can use the studio'); const mime = fits(o.blob); mayAdd({ ...o, mime }); return send(o, onstart); },
+    registerFile: ({ kind, path, mime, size, title = '', seconds = null, lessonId = null, trimStart = 0, trimEnd = null }) => run(d => { need(); if (!studioRole()) throw new Error('Only tutors and teachers can use the studio'); mayAdd({ kind, mime, lessonId });
+      const old = d.studio_files.find(f => f.path === path); if (old) return old.id; if (!sameFolder(path)) throw new Error('Files are kept in your own folder');
+      const id = uid(); d.studio_files.push({ id, owner_id: me().id, kind, lesson_id: lessonId || null, title: String(title).slice(0, 120), path, mime, size_bytes: size, seconds, trim_start: Math.max(0, trimStart || 0), trim_end: trimEnd,
+        published: false, expires_at: kind === 'class' ? new Date(Date.now() + 30 * 864e5).toISOString() : null, created_at: nowISO() }); return id; }),
     myFiles: () => run(d => { need(); return d.studio_files.filter(f => f.owner_id === me().id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(f => ({ ...row(f), lesson_id: f.lesson_id, lesson: (lesson(f.lesson_id) || {}).title || null, created_at: f.created_at })); }),
     lessonFiles: id => run(d => { const l = lesson(id); if (!l) return []; return d.studio_files.filter(f => f.lesson_id === id && f.kind !== 'intro' && canView(f)).map(f => ({ ...row(f), mine: !!me() && f.owner_id === me().id })); }),
     setFilePublished: (id, on) => run(() => { const f = own(id); if (f.kind === 'class') throw new Error('A class recording stays with the class and is deleted after 30 days. Record the lesson alone to publish it.');
@@ -152,5 +149,5 @@ const demo = s => {
 
 const make = STEM.makeStore;
 STEM.makeStore = () => { const s = make(); if (s.mode === 'live') Object.assign(s, live(s)); else if (s.mode === 'demo') Object.assign(s, demo(s)); return s; };
-STEM.studioMax = MAX_BYTES;
+Object.defineProperty(STEM, 'studioMax', { configurable: true, get: () => STEM.uploads.max(BUCKET) });
 })();

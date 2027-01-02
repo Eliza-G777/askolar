@@ -7901,6 +7901,15 @@
     "definer": true
    }
   ],
+  "unused_uploads": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
   "use_family_code": [
    {
     "args": [

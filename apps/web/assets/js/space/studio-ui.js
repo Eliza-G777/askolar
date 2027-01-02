@@ -29,8 +29,10 @@ const fileRow = (f, extra = '') => `<li class="stfile" data-id="${E(f.id)}"><div
 const wirePlay = (root, files) => root.querySelectorAll('.stfile').forEach(li => { const f = files.find(x => x.id === li.dataset.id), b = li.querySelector('.stplay'); if (b && f) b.onclick = () => play(li.querySelector('.stplayer'), f); });
 
 /* ---------- Upload a video or PDF ---------- */
-const pick = (o, done) => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'video/webm,video/mp4,application/pdf'; i.onchange = async () => { const file = i.files[0]; if (!file) return;
-    const pdf = file.type === 'application/pdf'; try { ui.toast('Uploading…'); const id = await store().uploadFile({ kind: pdf ? 'pdf' : 'video', blob: file, title: file.name.replace(/\.[a-z0-9]+$/i, ''), lessonId: o.lessonId || null }); ui.toast('Added'); done && done(id); } catch (e) { ui.toast(ui.err(e), 'bad'); } }; i.click(); };
+// it goes up by itself, with its progress in the tray; the person goes on working, here or on another page
+const pick = (o, done) => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'video/webm,video/mp4,application/pdf'; i.onchange = () => { for (const file of i.files)
+    store().uploadFile({ kind: STEM.uploads.typeOf(file) === 'application/pdf' ? 'pdf' : 'video', blob: file, title: file.name.replace(/\.[a-z0-9]+$/i, ''), lessonId: o.lessonId || null }).then(id => { ui.toast('Added'); if (done) done(id); }, e => ui.toast(ui.err(e), 'bad')); }; i.click(); };
+const limit = () => `<p class="muted stlimit">${E(`Files up to ${Math.round(STEM.studioMax / 1048576)} MB. For a longer video, paste a YouTube link in the lecture.`)}</p>`;
 
 /* ---------- The library: find and add things to a lecture ---------- */
 const libraryDialog = (lid, done) => {
@@ -71,7 +73,7 @@ const editorTools = async (box, l, cid) => {
   if (!l.id || !(await safe(() => store().studioRole && store().studioRole(), false))) { box.innerHTML = l.id ? '' : `<p class="note">${ico('video')} Save the course once to record, upload and add things from the library to this lecture.</p>`; return; }
   const shared = await safe(() => store().courseShared(cid), false);
   box.innerHTML = `<fieldset class="stdset"><legend>${ico('video')} Studio</legend><div class="row tight">
-      <button type="button" class="btn ghost sm strecord">${ico('video')} Record this lecture</button><button type="button" class="btn ghost sm stupload">${ico('upload')} Add a video or PDF</button><button type="button" class="btn ghost sm stlib">${ico('layers')} Add from the library</button></div>
+      <button type="button" class="btn ghost sm strecord">${ico('video')} Record this lecture</button><button type="button" class="btn ghost sm stupload">${ico('upload')} Add a video or PDF</button><button type="button" class="btn ghost sm stlib">${ico('layers')} Add from the library</button></div>${limit()}
     <label class="check"><input type="checkbox" class="stprev" ${l.free_preview ? 'checked' : ''}> Free preview lesson <small class="muted">(anyone can watch it on your public page; one per course)</small></label>
     ${cid !== 'new' ? `<label class="check"><input type="checkbox" class="stshare" ${shared ? 'checked' : ''}> Let other tutors and teachers reuse this course <small class="muted">(they can add it to their lectures; they cannot change it)</small></label>` : ''}
     <div class="stdinfo"></div></fieldset>`;
@@ -91,7 +93,7 @@ STEM.appPages.tutors.studio = async el => {
   if (!ok) { el.innerHTML = D.head('My studio', 'Record lessons and add videos once the Supademy team lists your tutor profile.') + D.empty('The studio opens when your tutor profile is listed.', '<a class="btn" href="#my/tutors/profile">My profile</a>'); return; }
   const draw = async () => { const files = await safe(() => store().myFiles(), []);
     el.innerHTML = D.head('My studio', 'Record a lesson with your screen and voice, add videos and PDFs, and use them in your courses.', `<button type="button" class="btn y sm strecord">${ico('video')} Record a lesson</button><button type="button" class="btn ghost sm stupload">${ico('upload')} Add a video or PDF</button>`) +
-      `<p class="note">${ico('shield')} Class recordings are only for that course's students and their parents, and are deleted after 30 days. To keep a lesson, record it alone, add it to a lecture and publish it.</p>
+      `<p class="note">${ico('shield')} Class recordings are only for that course's students and their parents, and are deleted after 30 days. To keep a lesson, record it alone, add it to a lecture and publish it.</p>${limit()}
       ${files.length ? `<ul class="stfiles">${files.map(f => fileRow(f, `${f.kind === 'class' ? '' : `<button type="button" class="btn ghost sm stpub">${f.published ? 'Unpublish' : 'Publish'}</button>`}${f.kind === 'intro' ? '<button type="button" class="btn ghost sm stintro">Use as my introduction</button>' : ''}<button type="button" class="btn ghost sm stdel">Delete</button>`)).join('')}</ul>` : D.empty('No recordings or files yet. Record your first lesson, or add a video or PDF.')}`;
     wirePlay(el, files);
     el.querySelector('.strecord').onclick = () => STEM.record({ onsaved: draw }); el.querySelector('.stupload').onclick = () => pick({}, draw);

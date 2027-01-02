@@ -413,11 +413,11 @@ function demoStore() {
     submissionsFor: aid => run(() => { need('course'); if (isTutor() && !owns(courseOf(aid))) return []; return db.submissions.filter(s => s.assignment_id === aid); }),
     allSubmissions: () => run(() => { need('course'); return db.submissions.filter(s => db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || owns(c))))); }),
     countUngraded: () => run(() => { need('course'); return db.submissions.filter(s => s.grade == null && db.assignments.some(a => a.id === s.assignment_id && db.courses.some(c => c.id === a.course_id && (staffIn(schOf(c)) || owns(c))))).length; }),
-    // demo photos are kept as data addresses inside the hand-in itself
-    handInUrl: async path => path,
+    // photos are kept in this browser by space/uploads.js; older sample ones are data addresses inside the hand-in itself
+    handInUrl: async path => /^data:/.test(path) ? path : STEM.store.fileUrl(path),
     submitAssignment: (aid, answer, photos = {}) => run(() => { need(); const tc = courseOf(aid); if (tc.tutor_id && !visibleTo(tc)) throw new Error('You do not have a place in this course'); let s = db.submissions.find(x => x.assignment_id === aid && x.user_id === me.id);
       if (s && s.grade != null) throw new Error('This assignment is already marked, so the answer cannot be changed.');
-      const files = [...(photos.keep || (s && s.files) || []), ...(photos.add || []).map(p => p.data)];
+      const files = [...(photos.keep || (s && s.files) || []), ...(photos.add || []).map(p => p.path || p.data)];
       if (files.length > 4) throw new Error('Four photos is the most.');
       if (s) Object.assign(s, { answer, files, submitted_at: nowISO() }); else db.submissions.push({ id: uid(), assignment_id: aid, user_id: me.id, answer, files, submitted_at: nowISO(), grade: null, feedback: '', graded_at: null }); save(); }),
     gradeSubmission: (id, grade, feedback) => run(() => { need('course'); const s = db.submissions.find(x => x.id === id); if (isTutor() && !owns(courseOf(s.assignment_id))) throw new Error('Not allowed'); s.grade = grade; s.feedback = feedback; s.graded_at = nowISO(); s.graded_by = me.id; save(); }),
@@ -730,12 +730,13 @@ function liveStore() {
       try { return Number(await rpc('my_ungraded_count')) || 0; } catch (e) { if (!/PGRST202|does not exist|schema cache/i.test(String(e && e.message))) throw e; }
       const { count, error } = await sb.from('submissions').select('id', { count: 'exact', head: true }).is('grade', null); if (error) throw new Error(error.message); return count || 0; },
     async handInUrl(path) { const r = await sb.storage.from('hand-ins').createSignedUrl(path, 900); if (r.error) throw r.error; return r.data.signedUrl; },
-    // photos: { add: [{ blob }], keep: [paths already sent that stay], had: [paths sent before] }
+    // photos: { add: [{ path }] on their way already (STEM.uploads), or [{ blob }], keep: [paths already sent that stay], had: [paths sent before] }
     async submitAssignment(aid, answer, photos = {}) {
       const had = photos.had || [], files = [...(photos.keep || had)], add = photos.add || [];
       if (files.length + add.length > 4) throw new Error('Four photos is the most.');
       const bucket = () => sb.storage.from('hand-ins');
       for (const [i, p] of add.entries()) {
+        if (p.path) { files.push(p.path); continue; }
         const path = `${me.id}/${aid}/${Date.now()}-${i}.jpg`, up = await bucket().upload(path, p.blob, { contentType: 'image/jpeg' });
         // no bucket yet: the database update for photos has not been applied
         if (up.error) throw new Error(/not found/i.test(up.error.message) ? 'Photos are not switched on yet. Send your answer in words for now.' : up.error.message);
@@ -801,11 +802,11 @@ STEM.resolveConfig = async () => {
   try {
     const c = JSON.parse(localStorage.getItem('dscCfg') || 'null');
     if (c && c.supabaseUrl && c.supabaseAnonKey) {
-      CFG.supabaseUrl = c.supabaseUrl; CFG.supabaseAnonKey = c.supabaseAnonKey; if (c.loginDomain) CFG.loginDomain = c.loginDomain; if (c.schoolDomain) CFG.schoolDomain = c.schoolDomain;
+      CFG.supabaseUrl = c.supabaseUrl; CFG.supabaseAnonKey = c.supabaseAnonKey; CFG.maxUploadMB = +c.maxUploadMB || 50; if (c.loginDomain) CFG.loginDomain = c.loginDomain; if (c.schoolDomain) CFG.schoolDomain = c.schoolDomain;
       setTimeout(() => fetch('/api/config', { cache: 'no-store' }).then(r => r.ok && /json/.test(r.headers.get('content-type') || '') ? r.json() : null).then(n => {
         if (!n) return;
         if (STEM.errors) STEM.errors.set(n.errorReporting);
-        if (n.supabaseUrl && n.supabaseAnonKey) localStorage.setItem('dscCfg', JSON.stringify({ supabaseUrl: n.supabaseUrl, supabaseAnonKey: n.supabaseAnonKey, loginDomain: n.loginDomain || '', schoolDomain: n.schoolDomain || '' }));
+        if (n.supabaseUrl && n.supabaseAnonKey) localStorage.setItem('dscCfg', JSON.stringify({ supabaseUrl: n.supabaseUrl, supabaseAnonKey: n.supabaseAnonKey, loginDomain: n.loginDomain || '', schoolDomain: n.schoolDomain || '', maxUploadMB: n.maxUploadMB || 50 }));
         else localStorage.removeItem('dscCfg');
       }).catch(() => {}), 3000);
       STEM.served = true;   // the settings came from the site's own server, so its preview-card addresses exist
@@ -819,8 +820,8 @@ STEM.resolveConfig = async () => {
       const c = await r.json();
       if (STEM.errors) STEM.errors.set(c.errorReporting);
       if (c.supabaseUrl && c.supabaseAnonKey) {
-        CFG.supabaseUrl = c.supabaseUrl; CFG.supabaseAnonKey = c.supabaseAnonKey; if (c.loginDomain) CFG.loginDomain = c.loginDomain; if (c.schoolDomain) CFG.schoolDomain = c.schoolDomain;
-        try { localStorage.setItem('dscCfg', JSON.stringify({ supabaseUrl: c.supabaseUrl, supabaseAnonKey: c.supabaseAnonKey, loginDomain: c.loginDomain || '', schoolDomain: c.schoolDomain || '' })); } catch (e) {}
+        CFG.supabaseUrl = c.supabaseUrl; CFG.supabaseAnonKey = c.supabaseAnonKey; CFG.maxUploadMB = +c.maxUploadMB || 50; if (c.loginDomain) CFG.loginDomain = c.loginDomain; if (c.schoolDomain) CFG.schoolDomain = c.schoolDomain;
+        try { localStorage.setItem('dscCfg', JSON.stringify({ supabaseUrl: c.supabaseUrl, supabaseAnonKey: c.supabaseAnonKey, loginDomain: c.loginDomain || '', schoolDomain: c.schoolDomain || '', maxUploadMB: c.maxUploadMB || 50 })); } catch (e) {}
         STEM.served = true;
         return 'netlify';
       }
@@ -831,7 +832,7 @@ STEM.resolveConfig = async () => {
   // Offline (installed app with no internet): use the settings saved on the last good visit, so the app does not fall back to demo mode.
   try {
     const c = JSON.parse(localStorage.getItem('dscCfg') || 'null');
-    if (c && c.supabaseUrl && c.supabaseAnonKey) { CFG.supabaseUrl = c.supabaseUrl; CFG.supabaseAnonKey = c.supabaseAnonKey; if (c.loginDomain) CFG.loginDomain = c.loginDomain; return 'cached'; }
+    if (c && c.supabaseUrl && c.supabaseAnonKey) { CFG.supabaseUrl = c.supabaseUrl; CFG.supabaseAnonKey = c.supabaseAnonKey; CFG.maxUploadMB = +c.maxUploadMB || 50; if (c.loginDomain) CFG.loginDomain = c.loginDomain; return 'cached'; }
   } catch (e) {}
   return 'none';
 };
