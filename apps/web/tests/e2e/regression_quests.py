@@ -35,7 +35,7 @@ async def main():
                     import re
                     shown = float(re.search(r'-?\d+(?:\.\d+)?', x['shown'].replace(',', '.')).group(0)) if re.search(r'\d', x['shown']) else None
                     goal = [float(n) for n in re.findall(r'\d+(?:\.\d+)?', x['goal'])]
-                    want = {'pendulum-energy': goal[1] if 'Moon' not in x['goal'] else goal[1], 'ohms-law': goal[1], 'forces-motion': goal[-1]}[lab]
+                    want = {'pendulum-energy': goal[1] if 'Moon' not in x['goal'] else goal[1], 'ohms-law': goal[1], 'forces-motion': goal[-1], 'optics-bench': goal[-1]}[lab]
                     ok = shown is not None and abs(shown - want) <= max(.1 * want, .05)
                     check(ok, f'{lab}: the lab shows what the goal says at the answer (shows {x["shown"]}, goal {want})', x)
 
