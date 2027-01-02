@@ -65,9 +65,11 @@ select pg_temp.no($$ select arena_send('t-sum', 'python', 'print(5)', array['3',
 
 -- ---------- a round ----------
 select pg_temp.login('ca_admin');
-insert into competitions (id, title, kind, starts_at, ends_at, status, visibility, ai_rule) values ('ca000000-0000-4000-8000-000000000001', 'Code round', 'code', now() - interval '1 hour', now() + interval '1 day', 'published', 'public', 'say');
+insert into competitions (id, title, kind, starts_at, ends_at, status, visibility, ai_rule) values ('ca000000-0000-4000-8000-000000000001', 'Code round', 'code', now() - interval '1 hour', now() + interval '1 day', 'draft', 'public', 'say');
+select pg_temp.no($$ update competitions set status = 'published' where id = 'ca000000-0000-4000-8000-000000000001' $$, 'at least one problem', 'opening a code round without problems');
 insert into arena_problems (id, competition_id, level, position, points, title, body) values ('r-double', 'ca000000-0000-4000-8000-000000000001', 1, 1, 100, 'Double it', '{"story": "secret until it starts"}'), ('r-half', 'ca000000-0000-4000-8000-000000000001', 2, 2, 200, 'Half of it', '{}');
 insert into arena_hidden_tests (problem_id, kind, n, input, output) values ('r-double', 'check', 1, '2', '4'), ('r-double', 'check', 2, '3', '6'), ('r-double', 'final', 1, '50', '100'), ('r-double', 'final', 2, '0', '0'), ('r-half', 'check', 1, '2', '1'), ('r-half', 'final', 1, '8', '4');
+update competitions set status = 'published' where id = 'ca000000-0000-4000-8000-000000000001';
 select add_competition_judge('ca000000-0000-4000-8000-000000000001', 'ca_judge');
 select pg_temp.login('ca_one');
 select pg_temp.hidden($$ select * from arena_problems where competition_id is not null $$, 'the problems of a round before entering');
@@ -97,6 +99,9 @@ select pg_temp.no($$ update arena_hidden_tests set output = '5' where problem_id
 reset role; select pg_temp.past('ca000000-0000-4000-8000-000000000001', interval '1 hour'); set role authenticated;
 
 -- ---------- the final check ----------
+select pg_temp.login('ca_judge'); select pg_temp.ok($$ select programs = 2 and unchecked = 2 from my_final_checks() where id = 'ca000000-0000-4000-8000-000000000001' $$, 'a judge sees what waits for the final check');
+select pg_temp.ok($$ select (competition_extra('ca000000-0000-4000-8000-000000000001')->>'judge')::boolean $$, 'the page knows who judges');
+select pg_temp.login('ca_one'); select pg_temp.hidden($$ select * from my_final_checks() $$, 'the list of final checks for somebody who takes part');
 select pg_temp.login('ca_one'); select pg_temp.no($$ select arena_send('r-double', 'python', 'print(1)', array['4', '6']) $$, 'has finished', 'sending after the end');
 select pg_temp.login('ca_admin'); select pg_temp.no($$ select publish_competition('ca000000-0000-4000-8000-000000000001') $$, 'final check first', 'results before the final check');
 select pg_temp.login('ca_judge');
@@ -110,7 +115,7 @@ select pg_temp.ok($$ select (select score from competition_entries e join profil
   and (select score from competition_entries e join profiles p on p.id = e.user_id where p.username = 'ca_two' and e.competition_id = 'ca000000-0000-4000-8000-000000000001') = 50 $$, 'the final check decides');
 select pg_temp.login('ca_judge'); select pg_temp.no($$ select arena_final_save((select submission from arena_final_queue('ca000000-0000-4000-8000-000000000001') limit 1), array['1', '1', '1', '1']) $$, 'results are published', 'changing a score after the results');
 set role anon; select pg_temp.login(null);
-select pg_temp.ok($$ select competition_extra('ca000000-0000-4000-8000-000000000001') = '{"ai_rule": "say", "problems": 2, "points": 300}'::jsonb $$, 'the public page knows the rule about AI');
+select pg_temp.ok($$ select competition_extra('ca000000-0000-4000-8000-000000000001') = '{"ai_rule": "say", "problems": 2, "points": 300, "judge": false}'::jsonb $$, 'the public page knows the rule about AI');
 
 -- ---------- clean up ----------
 reset role; select null from set_config('request.jwt.claims', '{"role":"service_role"}', false);

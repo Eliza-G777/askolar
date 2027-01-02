@@ -41,7 +41,8 @@ TABLES = ['profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam
           # sponsors and funders of competitions
           'competition_funding', 'competition_funds', 'competition_spends',
           # 1.1: the arena
-          'arena_problems', 'arena_hidden_tests', 'arena_submissions', 'arena_thanks']
+          'arena_problems', 'arena_hidden_tests', 'arena_submissions', 'arena_thanks',
+          'quest_versions', 'quest_given', 'quest_answers']
 
 files = sorted(MIG.glob('*.sql'))
 head = f"""-- ============================================================
