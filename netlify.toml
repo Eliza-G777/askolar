@@ -59,8 +59,8 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
     # The live classroom (phase 15) lets the video server use the camera and microphone inside its own frame, nothing else.
-    # If you run your own Jitsi server, put its address here in place of meet.jit.si.
-    Permissions-Policy = "camera=(self \"https://meet.jit.si\"), microphone=(self \"https://meet.jit.si\"), display-capture=(self \"https://meet.jit.si\"), geolocation=(), payment=(self)"
+    # 8x8.vc is Jitsi's paid service. If you run your own Jitsi server, put its address here in place of it. (meet.jit.si opens in its own window.)
+    Permissions-Policy = "camera=(self \"https://8x8.vc\"), microphone=(self \"https://8x8.vc\"), display-capture=(self \"https://8x8.vc\"), geolocation=(), payment=(self)"
     Strict-Transport-Security = "max-age=31536000"
 
 # Names that used to sit next to the site and must keep answering 404 (the build never publishes them; these rules keep it so

@@ -189,7 +189,7 @@ async def main():
         await pg.mouse.move(box['x'] + 50, box['y'] + 50); await pg.mouse.down(); await pg.mouse.move(box['x'] + 200, box['y'] + 90, steps=4); await pg.mouse.up(); await pg.wait_for_timeout(500)
         # low bandwidth
         await st2.check('.lowb'); await st2.wait_for_timeout(800)
-        src3 = await st2.evaluate("(document.querySelector('.clsframe iframe')||{}).src || ''")
+        src3 = await st2.evaluate("(document.querySelector('.clsframe .clsout')||{}).href || ''")
         check('startAudioOnly=true' in src3 and 'startWithVideoMuted=true' in src3, 'low bandwidth turns the video off for that student')
         check('stframe' in await st2.evaluate("document.querySelector('.stscreen').innerHTML") , 'and the teacher\'s screen stays in step')
         await shot('studio_desktop_class_teacher.png')
