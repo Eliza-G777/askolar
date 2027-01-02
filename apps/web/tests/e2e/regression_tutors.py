@@ -232,7 +232,24 @@ async def main():
         await go('my/tutors/requests', 1000); await pg.click('.tabs button[data-t=past]'); await pg.wait_for_timeout(300)
         check(await pg.locator('.treq', has_text='Abebe K.').locator('.bf').count() == 0, 'turning sharing off again takes the Brief button away')
         await logout()
+
+        # ---------- After the lesson, a report in two minutes ----------
+        await login_form('selamg', 'tutor-2026')
+        await go('my/tutors/requests', 1000); await pg.click('.tabs button[data-t=past]'); await pg.wait_for_timeout(300)
+        await pg.locator('.treq', has_text='Abebe K.').locator('.wr').click(); await pg.wait_for_timeout(400)
+        check(await pg.locator('.modal .repf').count() == 1, 'the report form opens in a dialog')
+        await pg.fill('.repf [name=did]', 'We covered fractions.'); await pg.fill('.repf [name=went]', 'It went well.')
+        await pg.fill('.repf [name=practice]', 'Ten sums a day.'); await pg.fill('.repf [name=next]', 'Decimals next time.')
+        await pg.click('.repf .draft'); await pg.wait_for_timeout(500)
+        check((await pg.locator('.repf [name=did]').input_value()) == 'We covered fractions.', 'drafting keeps the notes (demo mode does not call the real AI)')
+        await pg.click('.repf button.y'); await pg.wait_for_timeout(700)
+        check('Sent to the family' in ''.join([t.strip() for t in await pg.locator('.toast').all_inner_texts()]), 'the report is sent')
+        await logout()
         await login_form('abebe', 'student123')
+        await go('my/tutors/mine', 1100)
+        await pg.locator('.treq', has_text='Selam Girma').locator('.rpts').click(); await pg.wait_for_timeout(500)
+        check('We covered fractions.' in await text('.modal') and 'Decimals next time.' in await text('.modal'), 'the student reads the report that was sent')
+        await pg.click('.modal .x'); await pg.wait_for_timeout(300)
 
         # ---------- Labs, navigation and logging in ----------
         await go('my/studio/projects', 1000)
