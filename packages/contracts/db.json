@@ -1827,6 +1827,26 @@
     "created_at"
    ]
   },
+  "privacy_choices": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "board": "text",
+    "nick": "text",
+    "write": "text",
+    "profile": "text",
+    "ai": "boolean",
+    "locked_by": "uuid",
+    "locked_at": "timestamp with time zone",
+    "updated_by": "uuid",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "nick",
+    "updated_at"
+   ]
+  },
   "profiles": {
    "kind": "table",
    "columns": {
@@ -3092,6 +3112,19 @@
     "definer": true
    }
   ],
+  "board_name": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
   "call_tutors": [
    {
     "args": [
@@ -3303,6 +3336,19 @@
      "text",
      "text",
      "jsonb"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "chosen_name": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
     ],
     "required": 1,
     "returns": "text",
@@ -4498,6 +4544,19 @@
     "definer": true
    }
   ],
+  "hidden_name": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
   "homeroom_of_class": [
    {
     "args": [
@@ -4873,6 +4932,19 @@
     "definer": true
    }
   ],
+  "keeps_privacy_of": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "lab_projects": [
    {
     "args": [
@@ -5227,6 +5299,19 @@
     "definer": true
    }
   ],
+  "may_comment_blog": [
+   {
+    "args": [
+     "p_post"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "may_host_competition": [
    {
     "args": [
@@ -5263,6 +5348,21 @@
      "p_request"
     ],
     "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "may_write_to": [
+   {
+    "args": [
+     "p_to",
+     "p_from"
+    ],
+    "types": [
+     "uuid",
      "uuid"
     ],
     "required": 1,
@@ -5521,6 +5621,19 @@
    {
     "args": [],
     "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_privacy": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
     "required": 0,
     "returns": "jsonb",
     "definer": true
@@ -5923,6 +6036,19 @@
     "definer": true
    }
   ],
+  "page_username": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
   "pause_school_staff": [
    {
     "args": [
@@ -6013,6 +6139,32 @@
     "types": [],
     "required": 0,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "privacy_locked": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "privacy_of": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -6317,6 +6469,19 @@
    {
     "args": [
      "p_id"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "remove_nickname": [
+   {
+    "args": [
+     "p_user"
     ],
     "types": [
      "uuid"
@@ -6921,6 +7086,19 @@
     "definer": true
    }
   ],
+  "sees_page": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "send_department_report": [
    {
     "args": [
@@ -7152,6 +7330,23 @@
     "definer": true
    }
   ],
+  "set_privacy": [
+   {
+    "args": [
+     "p_choices",
+     "p_person",
+     "p_lock"
+    ],
+    "types": [
+     "jsonb",
+     "uuid",
+     "boolean"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "set_school_competing": [
    {
     "args": [
@@ -7237,6 +7432,34 @@
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "share_lessons": [
+   {
+    "args": [
+     "p_a",
+     "p_b"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "short_name": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
     "definer": true
    }
   ],

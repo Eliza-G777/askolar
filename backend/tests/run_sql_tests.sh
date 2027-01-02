@@ -14,6 +14,7 @@ run tests/sql/mock_supabase.sql
 run supabase/migrations/20261128120000_brana_stem_base.sql
 run tests/sql/seed_before_foundation.sql
 for f in supabase/migrations/*.sql; do run "$f"; done
+run tests/sql/short_names.sql
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/foundation_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/accounts_test.sql | grep -v "^$"
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/schools_test.sql | grep -v "^$"
@@ -77,6 +78,7 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/school_office_test.sql | gr
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/school_reports_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/school_timetable_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/uploads_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/privacy_test.sql | grep -v "^$" | tail -1
 # the demo loader must stop when its address belongs to a real school
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "insert into schools (slug, name) values ('demo-tana-secondary', 'A real school')"
 if psql -v ON_ERROR_STOP=1 -q -d "$DB" -f supabase/demo/load_demo_schools.sql > /dev/null 2>&1; then echo "The demo loader overwrote a real school"; exit 1; fi
