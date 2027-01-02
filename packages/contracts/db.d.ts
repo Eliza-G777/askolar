@@ -131,7 +131,7 @@ export interface Tables {
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_pay_ways: { id: string; tutor_id: string; way: string; bank: string; account_name: string; account_no: string; created_at: string; updated_at: string };
   tutor_profiles: { user_id: string; headline: string; bio: string; photo: string; subjects: string[]; grades: string[]; languages: string[]; online: boolean; in_person: boolean; areas: string; rate_note: string; availability: Json; color: string; listed: boolean; status: string; agreed_at: string | null; agreement_version: number | null; id_checked: boolean; reference_checked: boolean; review_note: string; reviewed_by: string | null; reviewed_at: string | null; submitted_at: string | null; created_at: string; updated_at: string; hour_rate: number | null; intro_file: string | null; channel_url: string; videos: Json; available_until: string | null; subject_check: Json; sample_kind: string; sample_code: string; sample_consent: Json; sample_path: string; sample_recorded_at: string | null; sample_seen_by: string | null; sample_seen_at: string | null; sample_transcript: Json; safety_answer: string; recruit_decision: string; recruit_decision_note: string; recruit_decided_by: string | null; recruit_decided_at: string | null; recruit_appeal: string; trial_status: string; trial_started_at: string | null };
-  tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null };
+  tutor_requests: { id: string; tutor_id: string; requester_id: string; learner_name: string; learner_grade: string; subject: string; mode: string; area: string; times: string; message: string; status: string; tutor_note: string; agreed_at: string; responded_at: string | null; created_at: string; updated_at: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; share_progress: boolean };
   tutor_reviews: { request_id: string; tutor_id: string; author_id: string; stars: number; comment: string; created_at: string };
   tutor_sessions: { id: string; request_id: string; starts_at: string; minutes: number; fee_minor: number; currency: string; status: string; note: string; cancelled_by: string | null; created_at: string; updated_at: string };
 }
@@ -148,7 +148,7 @@ export interface FunctionArgs {
   ai_take: { p_user: string };
   announce_tutor_call: { p_id: string };
   answer_child_tutor_call: { p_id: string; p_ok: boolean };
-  answer_child_tutor_request: { p_id: string; p_ok: boolean };
+  answer_child_tutor_request: { p_id: string; p_ok: boolean; p_share?: boolean };
   answer_competition_fund: { p_id: string; p_yes: boolean; p_pay_to?: string; p_answer?: string };
   answer_manual_payment: { p_payment: string; p_received: boolean };
   answer_question: { p_question: string; p_given: Json };
@@ -537,6 +537,7 @@ export interface FunctionArgs {
   set_tutor_available: { p_hours: number };
   set_tutor_intro: { p_id: string };
   set_tutor_request: { p_id: string; p_status: string; p_note?: string };
+  set_tutor_request_progress: { p_id: string; p_on: boolean };
   share_lessons: { p_a: string; p_b: string };
   short_name: { p_user: string };
   staff_in: { p_school: string };
@@ -577,6 +578,7 @@ export interface FunctionArgs {
   tutor_fits_call: { p_tutor: string; c: string };
   tutor_front: { p_username: string };
   tutor_is_open: { p_tutor: string };
+  tutor_lesson_brief: { p_request: string };
   tutor_not_paused: Record<string, never>;
   tutor_page: { p_username: string };
   tutor_request_people: { p_ids: string[] };

@@ -2971,7 +2971,8 @@
     "needs_parent": "boolean",
     "parent_ok": "boolean",
     "parent_id": "uuid",
-    "parent_answered_at": "timestamp with time zone"
+    "parent_answered_at": "timestamp with time zone",
+    "share_progress": "boolean"
    },
    "notNull": [
     "id",
@@ -2989,7 +2990,8 @@
     "agreed_at",
     "created_at",
     "updated_at",
-    "needs_parent"
+    "needs_parent",
+    "share_progress"
    ]
   },
   "tutor_reviews": {
@@ -3193,10 +3195,12 @@
    {
     "args": [
      "p_id",
-     "p_ok"
+     "p_ok",
+     "p_share"
     ],
     "types": [
      "uuid",
+     "boolean",
      "boolean"
     ],
     "required": 2,
@@ -8514,6 +8518,21 @@
     "definer": true
    }
   ],
+  "set_tutor_request_progress": [
+   {
+    "args": [
+     "p_id",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "share_lessons": [
    {
     "args": [
@@ -9085,6 +9104,19 @@
     ],
     "required": 1,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "tutor_lesson_brief": [
+   {
+    "args": [
+     "p_request"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],
