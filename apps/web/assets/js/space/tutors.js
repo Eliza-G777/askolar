@@ -52,6 +52,7 @@ const card = (t, link = true, fav) => `<${link ? `a href="#tutor/${E(t.username)
   <p class="thead">${E(t.headline || 'Your headline')}</p>
   <div class="tstats">${+t.sessions ? `<span>${ico('users')} ${+t.sessions} session${+t.sessions === 1 ? '' : 's'}</span>` : ''}${+t.reviews ? `<span>${ico('star')} ${+t.reviews} review${+t.reviews === 1 ? '' : 's'}</span>` : ''}<span>${ico('globe')} ${E(modes(t) || 'Online')}</span></div>
   ${DAYS.some(([d]) => ((t.availability || {})[d] || []).length) ? `<div class="tdays"><span class="sr">Usually free</span>${DAYS.map(([d, l]) => (t.availability[d] || []).length ? `<span class="on">${l}</span>` : `<span aria-hidden="true">${l}</span>`).join('')}</div>` : ''}
+  ${t.trial_offer ? `<p class="ttrial">${ico('spark')} ${E(t.trial_offer)}</p>` : ''}
   <div class="tfoot">${price(t)}<span class="btn sm tview">View more</span></div>
 </${link ? 'a' : 'div'}>`;
 
@@ -152,6 +153,7 @@ STEM.pages.push({
           <div><span>How</span><p>${modesHTML(t)}</p></div>
           ${(t.languages || []).length ? `<div><span>Languages</span><p>${E(t.languages.join(', '))}</p></div>` : ''}
           ${t.hour_rate != null || t.rate_note ? `<div><span>Price</span><p>${t.hour_rate == null ? '' : +t.hour_rate === 0 ? '<b>Free</b><br>' : `<b>${Number(t.hour_rate).toLocaleString()} birr per hour</b><br>`}${E(t.rate_note || '')}<br><small class="muted">Agreed with the tutor. Supademy takes no payments.</small></p></div>` : ''}
+          ${t.trial_offer ? `<div><span>First lesson</span><p>${ico('spark')} ${E(t.trial_offer)}</p></div>` : ''}
           ${hasAv ? `<div class="tusual"><span>Usually free</span><table class="tav"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.filter(([d]) => (av[d] || []).length).map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([s]) => `<td>${(av[d] || []).includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
           <p class="muted small"><button class="linkbtn rep">Report this profile</button></p>
         </aside></div></div></div>`;
@@ -271,7 +273,7 @@ add('profile', async el => {
   if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
   el.innerHTML = D.head('My tutor profile') + ui.loading;
   const [t0, R] = await Promise.all([safe(() => store().myTutorProfile(), null), rules()]);
-  const t = { headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', availability: {}, color: '#059669', listed: true, status: 'draft', ...(t0 || {}) };
+  const t = { headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', trial_offer: '', availability: {}, color: '#059669', listed: true, status: 'draft', ...(t0 || {}) };
   let pic = t.photo || '';
   const agreed = !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), s = t.status;
   const recruitReady = !!(t.subject_check && t.subject_check.passed) && !!t.safety_answer && (t.sample_kind === 'none' || t.sample_kind === '' || !!t.sample_path || !!t.sample_recorded_at);
@@ -293,6 +295,7 @@ add('profile', async el => {
         <label class="areasf">Where you go <small class="muted">(towns or sub-cities only)</small><input name="areas" maxlength="200" placeholder="e.g. Bahir Dar, Dangila" value="${E(t.areas)}"></label>
         <div class="grid2"><label>Price per hour, in birr <small class="muted">(optional)</small><input name="hour_rate" type="number" min="0" max="100000" step="10" inputmode="numeric" value="${t.hour_rate == null ? '' : E(t.hour_rate)}"></label>
         <label>Price note <small class="muted">(optional, e.g. "groups of 3: 150 each")</small><input name="rate_note" maxlength="80" value="${E(t.rate_note)}"></label></div><p class="note">Information only: families and you agree the price. Supademy takes no payments yet.</p>
+        <label>First lesson <small class="muted">(optional, e.g. "First 20 minutes free" or "Half price the first time")</small><input name="trial_offer" maxlength="160" placeholder="What you offer a family trying you for the first time" value="${E(t.trial_offer || '')}"></label>
         <p class="lbl">When you are usually free</p><table class="tav edit"><tr><th></th>${SLOTS.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${DAYS.map(([d, l]) => `<tr><th>${l}</th>${SLOTS.map(([sl]) => `<td><input type="checkbox" name="av" value="${d}:${sl}" aria-label="${l} ${sl}" ${((t.availability || {})[d] || []).includes(sl) ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}</table>
         <label class="check"><input type="checkbox" name="listed" ${t.listed !== false ? 'checked' : ''}> Show my profile in Find a tutor (once checked)</label>`)}
     </div><div class="scol">
@@ -305,7 +308,7 @@ add('profile', async el => {
   const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
   const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
     return { headline: f.headline.value, bio: f.bio.value, color: f.color.value, subjects: all('subjects'), grades: all('grades'), languages: all('languages'), online: f.online.checked, in_person: f.in_person.checked,
-      areas: f.in_person.checked ? f.areas.value : '', rate_note: f.rate_note.value, hour_rate: f.hour_rate.value, availability: av, listed: f.listed.checked, photo: pic, channel_url: f.channel.value }; };
+      areas: f.in_person.checked ? f.areas.value : '', rate_note: f.rate_note.value, trial_offer: f.trial_offer.value, hour_rate: f.hour_rate.value, availability: av, listed: f.listed.checked, photo: pic, channel_url: f.channel.value }; };
   // the links on the page, with YouTube's own titles for those without one
   const videos = async () => { const rows = f.tube.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = /https?:\/\/\S+/.exec(s), id = m && STEM.youtube.video(m[0]); if (!id) throw new Error('This is not a YouTube video link: ' + s.slice(0, 80)); return { id, title: s.slice(0, m.index).replace(/[\s|:–-]+$/, '') }; }).filter((v, i, a) => a.findIndex(x => x.id === v.id) === i);
     if (rows.length > 6) throw new Error('Choose at most 6 videos for your page'); const no = rows.filter(v => !v.title); if (no.length) { const got = await safe(() => store().videoInfo(no.map(v => v.id)), { videos: [] }); no.forEach(v => { v.title = (got.videos.find(x => x.id === v.id) || {}).title || ''; }); } return rows; };
@@ -399,7 +402,7 @@ add('mine', async el => {
     (reqs.length ? `<div class="tlist2">${reqs.map(r => reqCard(r, 'family')).join('')}</div>` : asked.length || (calls || []).length ? '' : D.empty('You have not asked a tutor yet.', '<a class="btn sm" href="#my/tutors">Find a tutor</a>'));
   STEM.match.family(el.querySelector('.callbox'), calls);
   el.querySelectorAll('.kidreqs .treq').forEach(a => { const r = asked.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
-    if (r.status !== 'waiting_parent') { if (['accepted', 'completed'].includes(r.status)) { shareToggle(r, acts); acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm rpts">Reports</button>'); acts.querySelector('.rpts').onclick = () => reportsDialog(r); } return; }
+    if (r.status !== 'waiting_parent') { if (['accepted', 'completed'].includes(r.status)) { shareToggle(r, acts); acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm rpts">Reports</button>' + continueBox(r)); acts.querySelector('.rpts').onclick = () => reportsDialog(r); wireContinue(acts, r); } return; }
     acts.insertAdjacentHTML('beforebegin', '<p class="note">The tutor sees nothing until you say yes.</p>');
     acts.insertAdjacentHTML('beforeend', '<label class="check sharecheck"><input type="checkbox" class="sharebox"> Also let the tutor see what they found hard before each lesson</label><button class="btn y sm ok">Yes, send it</button> <button class="btn ghost sm no">Say no</button>');
     const answer = async ok => { acts.querySelectorAll('button').forEach(b => { b.disabled = true; });
@@ -409,7 +412,7 @@ add('mine', async el => {
   el.querySelectorAll('.treq').forEach(a => { if (a.closest('.kidreqs,.callbox')) return; const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
     if (r.status === 'waiting_parent') { acts.insertAdjacentHTML('beforebegin', '<p class="note">Your parent needs to say yes first. The tutor sees nothing until then.</p>');
       if (noParent) acts.insertAdjacentHTML('beforeend', '<a class="btn y sm" href="#my/home/family">Link a parent</a>'); }
-    if (['accepted', 'completed'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cv">Messages</button><button class="btn ghost sm rpts">Reports</button>'); acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.rpts').onclick = () => reportsDialog(r); }
+    if (['accepted', 'completed'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cv">Messages</button><button class="btn ghost sm rpts">Reports</button>' + continueBox(r)); acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.rpts').onclick = () => reportsDialog(r); wireContinue(acts, r); }
     if (['waiting_parent', 'requested', 'accepted'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cn">Cancel</button>');
       acts.querySelector('.cn').onclick = async () => { if (!await ui.confirm('Cancel this request?', 'Cancel request', true)) return; try { await store().setTutorRequest(r.id, 'cancelled'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } }; }
     if (r.status === 'completed' && !done.has(r.id)) { acts.insertAdjacentHTML('beforeend', '<button class="btn y sm rv">Write a review</button>'); acts.querySelector('.rv').onclick = () => reviewDialog(r); }
@@ -418,6 +421,15 @@ add('mine', async el => {
     if (['accepted', 'completed'].includes(r.status)) shareToggle(r, acts); });
   if (sessions) STEM.sessions.section(el.querySelector('.sessbox'), sessions, {});
 });
+// first lesson: once it is done, ask once whether the family wants to go on with this tutor
+const continueBox = r => !r.first_lesson || r.status !== 'completed' ? '' : r.continue_choice == null
+  ? '<p class="note contq">Go on with this tutor?</p><button class="btn y sm cy">Yes</button> <button class="btn ghost sm cno">No</button>'
+  : `<p class="note">${r.continue_choice === 'yes' ? 'You chose to go on with this tutor.' : 'You chose not to go on with this tutor.'}</p>`;
+const wireContinue = (acts, r) => { if (!r.first_lesson || r.status !== 'completed' || r.continue_choice != null) return;
+  const answer = async choice => { acts.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    try { await store().setContinueChoice(r.id, choice); ui.toast('Thank you, saved'); STEM.route({ keepScroll: true }); }
+    catch (e) { ui.toast(ui.err(e), 'bad'); acts.querySelectorAll('button').forEach(b => { b.disabled = false; }); } };
+  acts.querySelector('.cy').onclick = () => answer('yes'); acts.querySelector('.cno').onclick = () => answer('no'); };
 const briefDialog = async r => {
   const m = ui.modal(`<h3>Before the lesson</h3>${ui.loading}`);
   const b = await safe(() => store().tutorLessonBrief(r.id), null);

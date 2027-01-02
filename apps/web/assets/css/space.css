@@ -1378,6 +1378,8 @@ nav.main .ddmenu.pm a.pmcomp,.ddmenu.pm a.pmcomp{position:relative;display:grid;
 .tcard2 .tview{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:12px}
 .tcard2.dark .tview{background:#fff;color:#111827;border-color:#fff}
 .tprice{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}.tprice small{margin-left:0}
+.ttrial{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--small);font-weight:700;color:var(--brand-ink)}.ttrial .ico{width:14px;height:14px}
+.contq{font-weight:700}
 
 /* log in and sign up: one quiet frame. A pale side with the logo says where you are; the button is the only strong colour */
 .auband{background:var(--bg);min-height:72vh;padding-block:clamp(14px,4vw,52px)}

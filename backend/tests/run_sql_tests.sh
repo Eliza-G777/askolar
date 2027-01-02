@@ -92,6 +92,7 @@ psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutor_recruit_review_test.s
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutor_favourites_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/tutor_lesson_brief_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/lesson_report_test.sql | grep -v "^$" | tail -1
+psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/first_lesson_test.sql | grep -v "^$" | tail -1
 psql -v ON_ERROR_STOP=1 -q -At -d "$DB" -f tests/sql/privacy_test.sql | grep -v "^$" | tail -1
 # the demo loader must stop when its address belongs to a real school
 psql -v ON_ERROR_STOP=1 -q -d "$DB" -c "insert into schools (slug, name) values ('demo-tana-secondary', 'A real school')"

@@ -1,7 +1,7 @@
 /* Tutors in the data layer, for both versions of STEM.store: LIVE (Supabase, where the database checks
    every rule) and DEMO (this browser, which copies the same rules). See backend/supabase/migrations/*_askolar_tutors.sql. */
 (() => {
-const FIELDS = ['headline', 'bio', 'photo', 'subjects', 'grades', 'languages', 'online', 'in_person', 'areas', 'rate_note', 'hour_rate', 'availability', 'color', 'listed', 'channel_url', 'videos'];
+const FIELDS = ['headline', 'bio', 'photo', 'subjects', 'grades', 'languages', 'online', 'in_person', 'areas', 'rate_note', 'hour_rate', 'availability', 'color', 'listed', 'channel_url', 'videos', 'trial_offer'];
 // YouTube links as people copy them: the id of a video, of a playlist, and the address of a channel
 STEM.youtube = {
   video: u => (/^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i.exec(String(u || '').trim()) || [])[1] || '',
@@ -13,6 +13,7 @@ const pick = o => Object.fromEntries(FIELDS.filter(k => o[k] !== undefined).map(
 const profileOk = f => {
   if (f.hour_rate !== undefined) { const n = f.hour_rate === '' || f.hour_rate === null ? null : Math.round(+f.hour_rate); if (n !== null && !(n >= 0 && n <= 100000)) throw new Error('Give the price per hour in birr (0 to 100,000), or leave it empty.'); f.hour_rate = n; }
   if (f.headline !== undefined && f.headline.length > 120) throw new Error('The headline is too long (120 letters at most).');
+  if (f.trial_offer !== undefined && f.trial_offer.length > 160) throw new Error('The first-lesson offer is too long (160 letters at most).');
   if (f.bio !== undefined && f.bio.length > 4000) throw new Error('The text about you is too long.');
   if (f.photo && !/^https:\/\//.test(f.photo) && !/^data:image\/(png|jpeg|webp);base64,/.test(f.photo)) throw new Error('Choose a photo from your device.');
   if ((f.photo || '').length > 300000) throw new Error('That photo is too big.');
@@ -70,6 +71,8 @@ const live = s => {
     async writeLessonReport(requestId, f) { f = f || {}; const clean = v => String(v || '').trim().slice(0, 1000);
       await q(sb().from('lesson_reports').insert({ request_id: requestId, tutor_id: me().id, did: clean(f.did), went: clean(f.went), practice: clean(f.practice), next: clean(f.next) })); },
     draftLessonReport: (f, lang) => s.ai({ mode: 'report', did: (f || {}).did || '', went: (f || {}).went || '', practice: (f || {}).practice || '', next: (f || {}).next || '', lang }),
+    // first lesson: once it is done, the family says whether to go on with this tutor
+    async setContinueChoice(id, choice) { await rpc('set_continue_choice', { p_id: id, p_choice: choice }); },
     // tutoring sessions and their fees: null while the database does not have them yet
     async mySessions() { try { return (await rpc('my_sessions')) || []; } catch (e) { if (/PGRST202|could not find the function|schema cache/i.test(String(e && e.message))) return null; throw e; } },
     async scheduleSession(d) { return rpc('schedule_session', { p_request: d.request_id, p_starts: d.starts_at, p_minutes: d.minutes, p_fee_minor: d.fee_minor || 0, p_note: d.note || '' }); },
@@ -168,8 +171,9 @@ const demo = s => {
       if (String(d.subject || '').trim().length < 2) throw new Error('Choose a subject');
       const R = T().tutor_requests; if (R.some(r => r.tutor_id === d.tutor_id && r.requester_id === u.id && ['waiting_parent', 'requested', 'accepted'].includes(r.status))) throw new Error('You already have an open request with this tutor');
       if (R.filter(r => r.requester_id === u.id && ['waiting_parent', 'requested'].includes(r.status)).length >= 5) throw new Error('You have 5 requests waiting for an answer. Wait for a tutor to reply first.');
+      const firstLesson = !R.some(r => r.tutor_id === d.tutor_id && r.requester_id === u.id);
       const id = uid(); R.push({ id, tutor_id: d.tutor_id, requester_id: u.id, learner_name: String(d.learner_name || '').trim().slice(0, 40), learner_grade: String(d.learner_grade || '').slice(0, 20), subject: String(d.subject).trim().slice(0, 60), mode: d.mode,
-        area: d.mode === 'in_person' ? String(d.area || '').trim().slice(0, 120) : '', times: String(d.times || '').trim().slice(0, 300), message: String(d.message || '').trim().slice(0, 1000), status: 'requested', tutor_note: '', share_progress: false, agreed_at: nowISO(), responded_at: null, created_at: nowISO(), updated_at: nowISO() });
+        area: d.mode === 'in_person' ? String(d.area || '').trim().slice(0, 120) : '', times: String(d.times || '').trim().slice(0, 300), message: String(d.message || '').trim().slice(0, 1000), status: 'requested', tutor_note: '', share_progress: false, first_lesson: firstLesson, continue_choice: null, agreed_at: nowISO(), responded_at: null, created_at: nowISO(), updated_at: nowISO() });
       const waits = u.role === 'student' && isChild(u), row = R[R.length - 1];
       row.needs_parent = waits; row.parent_ok = null; if (waits) row.status = 'waiting_parent';
       if (waits) parentsOf(u.id).forEach(p => notify(p, 'tutor.approval', u.full_name + ' asks for a tutor', (U(d.tutor_id).full_name || '') + ' · ' + row.subject + '. The tutor sees nothing until you say yes.', '#my/tutors/mine'));
@@ -192,6 +196,13 @@ const demo = s => {
     setTutorRequestProgress: (id, on) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id); if (!r) throw new Error('Request not found');
       if (!(r.requester_id === u.id || (!isChild(u) && kidsOf(u.id).includes(r.requester_id)))) throw new Error('Request not found');
       r.share_progress = !!on; }),
+    // first lesson: once it is done, the family says whether to go on with this tutor
+    setContinueChoice: (id, choice) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id);
+      if (!['yes', 'no'].includes(choice)) throw new Error('Choose yes or no');
+      if (!r || !(r.requester_id === u.id || (!isChild(u) && kidsOf(u.id).includes(r.requester_id)))) throw new Error('Request not found');
+      if (!r.first_lesson || r.status !== 'completed') throw new Error('Not available for this request');
+      if (r.continue_choice != null) throw new Error('You already answered this');
+      r.continue_choice = choice; }),
     tutorLessonBrief: id => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id);
       if (!r || r.tutor_id !== u.id) throw new Error('Request not found');
       if (!['accepted', 'completed'].includes(r.status) || !r.share_progress) throw new Error('Not shared for this request');

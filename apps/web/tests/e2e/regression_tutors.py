@@ -251,6 +251,25 @@ async def main():
         check('We covered fractions.' in await text('.modal') and 'Decimals next time.' in await text('.modal'), 'the student reads the report that was sent')
         await pg.click('.modal .x'); await pg.wait_for_timeout(300)
 
+        # ---------- First lesson: a trial offer on the profile, and "go on with this tutor?" ----------
+        await logout()
+        await login_form('selamg', 'tutor-2026')
+        await go('my/tutors/profile', 900)
+        await pg.fill('.tform [name=trial_offer]', 'First 20 minutes free.'); await pg.wait_for_timeout(200)
+        check('First 20 minutes free.' in await text('.tprev'), 'the first-lesson offer shows in the profile preview')
+        await pg.click('.tform .sticky-save button'); await pg.wait_for_timeout(900)
+        await logout()
+        await go('tutor/selamg', 1000)
+        check('First 20 minutes free.' in await text('.tpage'), "the tutor's own page shows the first-lesson offer")
+        await go('tutors', 1000)
+        check('First 20 minutes free.' in await text('.tfind'), "the tutor's card on Find a tutor shows it too")
+        await login_form('abebe', 'student123')
+        await go('my/tutors/mine', 1100)
+        row = pg.locator('.treq', has_text='Selam Girma')
+        check('Go on with this tutor?' in await row.inner_text(), 'after their first finished lesson, the family is asked once')
+        await row.locator('.cy').click(); await pg.wait_for_timeout(700)
+        check('You chose to go on with this tutor.' in await row.inner_text() and await row.locator('.cy').count() == 0, 'answering once is saved, and the question does not come back')
+
         # ---------- Labs, navigation and logging in ----------
         await go('my/studio/projects', 1000)
         check(pg.url.endswith('#my/labs/projects'), 'old Studio addresses open inside Labs')

@@ -3219,7 +3219,8 @@
     "recruit_decided_at": "timestamp with time zone",
     "recruit_appeal": "text",
     "trial_status": "text",
-    "trial_started_at": "timestamp with time zone"
+    "trial_started_at": "timestamp with time zone",
+    "trial_offer": "text"
    },
    "notNull": [
     "user_id",
@@ -3254,7 +3255,8 @@
     "recruit_decision",
     "recruit_decision_note",
     "recruit_appeal",
-    "trial_status"
+    "trial_status",
+    "trial_offer"
    ]
   },
   "tutor_requests": {
@@ -3280,7 +3282,9 @@
     "parent_ok": "boolean",
     "parent_id": "uuid",
     "parent_answered_at": "timestamp with time zone",
-    "share_progress": "boolean"
+    "share_progress": "boolean",
+    "first_lesson": "boolean",
+    "continue_choice": "text"
    },
    "notNull": [
     "id",
@@ -3299,7 +3303,8 @@
     "created_at",
     "updated_at",
     "needs_parent",
-    "share_progress"
+    "share_progress",
+    "first_lesson"
    ]
   },
   "tutor_reviews": {
@@ -9267,6 +9272,21 @@
      "text"
     ],
     "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "set_continue_choice": [
+   {
+    "args": [
+     "p_id",
+     "p_choice"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
     "returns": "void",
     "definer": true
    }
