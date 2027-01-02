@@ -57,6 +57,31 @@ SKINS = {
    stripe='#00309c 0 100%', weave='none', warm='0,0,0', glow='255,212,0'),
 }
 ORDER = list(SKINS)
+# What everybody must be able to see, worked out here so that every look has it: the edge of a card (--line, 2 to 1 on the card), a quiet line inside a card
+# (--line2, 1.45), the edge of a field you write in (--field, 3 to 1), quiet words (5 to 1 on the page), and a clear step between the page and a card.
+def rgb(c): return [int(c[i:i+2], 16) for i in (1, 3, 5)]
+def hexa(a): return '#' + ''.join(f'{round(v):02x}' for v in a)
+def lum(c): f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4; r, g, b = [f(v / 255) for v in rgb(c)]; return .2126 * r + .7152 * g + .0722 * b
+def ratio(a, b): x, y = lum(a), lum(b); return (max(x, y) + .05) / (min(x, y) + .05)
+def until(c, to, papers, want):
+    """c, moved towards another colour only as far as needed to stand out from every paper"""
+    a, b = rgb(c), rgb(to)
+    for i in range(101):
+        x = hexa([p + (q - p) * i / 100 for p, q in zip(a, b)])
+        if min(ratio(x, p) for p in papers) >= want: return x
+    return to
+for s in SKINS.values():
+    day, night = [dict((k, s[k][i]) for k in ('bg', 'ink', 'mut', 'surface', 'card', 'line', 'glass', 'soft', 'panel', 'line2')) for i in (0, 1)]
+    if s['theme'] != '#000000':   # the strong look keeps its pure white and black
+        day['card'] = day['panel'] = day['glass'] = '#ffffff'
+        day['bg'] = until(day['bg'], day['line'], ['#ffffff'], 1.11); day['soft'] = until(day['soft'], day['line'], ['#ffffff'], 1.07); day['surface'] = until(day['surface'], day['line'], ['#ffffff'], 1.17)
+        for k in ('card', 'panel', 'glass'): night[k] = until(night[k], night['line'], [night['bg']], 1.2)
+        night['surface'] = until(night['surface'], night['line'], [night['bg']], 1.1)
+    for t in (day, night):
+        page = [t['bg'], t['card'], t['panel'], t['glass'], t['surface']]
+        t['mut'] = until(t['mut'], t['ink'], page, 5); t['field'] = until(t['line'], t['ink'], page, 3.02)
+        t['line2'] = until(t['line2'], t['ink'], [t['card']], 1.45); t['line'] = until(t['line'], t['ink'], [t['card']], 2)
+    for k in day: s[k] = (day[k], night[k])
 # Colours by language: on the Supademy look each language can bring its own band and small accents (buttons stay midnight blue).
 # The admin turns each one on or off in Site and branding; look.js puts the colours of the language on screen on <html>.
 # id: (name, what it looks like, [(colour, from %, to %)] of one repeat, width of a repeat ('' = the whole band once), accent by day, by night, spark)
@@ -72,7 +97,7 @@ def sel(k, extra=''): return f':root[data-skin={k}]{extra}'
 def vars_(s, mode):
     i = 0 if mode == 'light' else 1
     v = {'bg': s['bg'][i], 'ink': s['ink'][i], 'mut': s['mut'][i], 'surface': s['surface'][i], 'card': s['card'][i], 'line': s['line'][i], 'glass': s['glass'][i], 'brand': s['brand'][i], 'brand-ink': s['brandink'][i],
-         'ac': s['ac'][i], 'soft': s['soft'][i], 'panel': s['panel'][i], 'line2': s['line2'][i]}
+         'ac': s['ac'][i], 'soft': s['soft'][i], 'panel': s['panel'][i], 'line2': s['line2'][i], 'field': s['field'][i]}
     return ''.join(f'--{k}:{x};' for k, x in v.items())
 out = ['/* Made by tools/build_skins.py: do not edit by hand. The looks of the site (skins), loaded last. The default is "askolar".',
        '   Only colours, type, corners and shadows change; layout and behaviour are the same in every skin. Amharic keeps its own sans-serif font.',
@@ -80,7 +105,7 @@ out = ['/* Made by tools/build_skins.py: do not edit by hand. The looks of the s
 for k, s in SKINS.items():
     sels = [sel(k)] + ([':root:not([data-skin])'] if k == ORDER[0] else [])
     both = ','.join(sels)
-    ld = ''.join(f'--{n}:light-dark({s[key][0]},{s[key][1]});' for n, key in [('bg','bg'),('ink','ink'),('mut','mut'),('surface','surface'),('card','card'),('line','line'),('glass','glass'),('brand','brand'),('brand-ink','brandink'),('ac','ac'),('soft','soft'),('panel','panel'),('line2','line2')])
+    ld = ''.join(f'--{n}:light-dark({s[key][0]},{s[key][1]});' for n, key in [('bg','bg'),('ink','ink'),('mut','mut'),('surface','surface'),('card','card'),('line','line'),('glass','glass'),('brand','brand'),('brand-ink','brandink'),('ac','ac'),('soft','soft'),('panel','panel'),('line2','line2'),('field','field')])
     head = DISPLAY if s.get('display') else (SERIF if s['serif'] else ('"Trebuchet MS","Segoe UI",var(--font)' if s.get('round') else 'var(--font)'))
     out.append(f"{both}{{{ld}--yel:{s['yel']};--gold:{s['gold']};--red:{s['red']};--navy:{s['navy']};--navy2:{s['navy2']};--hero:{s['hero']};--foot:{s['foot']};--onyel:{s['onyel']};--glow:{s['glow']};"
                f"--stripe:{s['stripe']};--weave:{s['weave']};--font-head:{head};--r:{s.get('r','14px')};--shadow:0 1px 2px rgba({s['warm']},.06),0 6px 18px rgba({s['warm']},.07);--sh2:0 1px 2px rgba({s['warm']},.05),0 10px 26px -10px rgba({s['warm']},.18);--sh3:0 24px 60px -22px rgba({s['navy'] and '12,20,30'},.45)}}")
@@ -152,7 +177,6 @@ HOUSE = '''& h1,& h2,& .lsh h1,& .lsec h2,& .dhead h1,& .lhero h1{font-weight:80
 & footer.site{border-top:4px solid;border-image:var(--weave) 1}
 & .panel,& .card,& .dstat,& .lcard,& .subcard,& .pcard,& .ftile,& .lfeat,& .bkrow,& .tucard,& .lhcard,& .nextup,& .htile{border:1.5px solid var(--line);box-shadow:none}
 & .btn,& .hbtn{font-weight:650;border-radius:10px}
-& nav.main a[aria-current=page]{background:color-mix(in srgb,var(--tint) 10%,transparent);color:var(--brand-ink)}
 & :is(.lhero:not(.home),.lcta) .btn.y{background:var(--brand)!important}
 & .btn.y svg.i-arrow,& .lctas svg.i-arrow,& .hbtn svg.i-arrow{display:none}
 & .chip2{border-radius:4px}
@@ -170,7 +194,7 @@ out.append('''/* adjustable: corners, text size, easy reading, strong contrast, 
 :root[data-corners=round]{--r:22px}:root[data-corners=round] :is(.btn,.hbtn){border-radius:99px!important}:root[data-corners=round] :is(.tile,.lfcard,.htile,.places a){border-radius:20px!important}
 :root[data-size=small] .view:not(:has(.sim)){zoom:.92}:root[data-size=large] .view:not(:has(.sim)){zoom:1.12}:root[data-size=huge] .view:not(:has(.sim)){zoom:1.25}
 :root[data-easy] :is(p,li,dd,td,small,label){line-height:1.8;letter-spacing:.02em;word-spacing:.1em}
-:root[data-clear]{--mut:color-mix(in srgb,var(--ink) 88%,var(--bg));--line:color-mix(in srgb,var(--ink) 42%,var(--bg));--line2:color-mix(in srgb,var(--ink) 36%,var(--bg))}
+:root[data-clear]{--mut:color-mix(in srgb,var(--ink) 88%,var(--bg));--line:color-mix(in srgb,var(--ink) 42%,var(--bg));--line2:color-mix(in srgb,var(--ink) 36%,var(--bg));--field:color-mix(in srgb,var(--ink) 62%,var(--bg))}
 :root[data-calm] *,:root[data-calm] ::before,:root[data-calm] ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 header.top .blet{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--panel);font-weight:750}
 header.top a.brand[data-school]{min-width:0}header.top a.brand[data-school] b{max-width:min(300px,34vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}''')

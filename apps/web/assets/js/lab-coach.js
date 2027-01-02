@@ -44,7 +44,7 @@ const CSS_TEXT = `
 .staged .labbar{display:contents}.staged .labmore{display:none}
 .labmore{display:flex;flex-wrap:wrap;gap:2px;margin-inline-start:auto}
 .labtools{display:flex;flex-wrap:wrap;gap:2px}
-:is(.labtools,.labmore) button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 12px;border-radius:9px;border:0;background:none;color:var(--ink);text-decoration:none;cursor:pointer}
+:is(.labtools,.labmore) button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:var(--text);font-weight:600;min-height:44px;padding:6px 12px;border-radius:9px;border:0;background:none;color:var(--ink);text-decoration:none;cursor:pointer}
 :is(.labtools,.labmore) button:hover{background:color-mix(in srgb,var(--tint) 9%,transparent)}
 .labtools button:not(.lc-go)::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .labtools button[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 15%,transparent)}
@@ -58,7 +58,7 @@ const CSS_TEXT = `
 .lc-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
 .lc-tabs button{font:inherit;font-weight:600;min-height:48px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer}
 .lc-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
-.lc-tabs i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:6px;border-radius:50%;border:2px solid currentColor;font-size:12px}
+.lc-tabs i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:6px;border-radius:50%;border:2px solid currentColor;font-size:var(--small)}
 .lc-tabs button.done i{background:#35558a;border-color:#35558a;color:#fff}
 .lc-body{padding:16px;display:grid;gap:12px;justify-items:stretch}
 .lc-q{font-size:18px;line-height:1.45;font-weight:600;margin:0;max-width:60ch}
@@ -71,12 +71,12 @@ const CSS_TEXT = `
 .lc-body input[type=text],.lc-body textarea,.lc-body select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .lc-body .btn{min-height:44px;justify-self:start}
 .lc-table{overflow:auto;max-height:240px;border:1px solid var(--line);border-radius:10px}
-.lc-table table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.lc-table table{border-collapse:collapse;width:100%;font-size:var(--text);font-variant-numeric:tabular-nums}
 .lc-table th,.lc-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;white-space:nowrap}
 .lc-table th{position:sticky;top:0;background:var(--card)}
 .lc-table td.wide{white-space:normal;min-width:180px}
 .lc-axes{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.lc-axes label{font-size:13px;font-weight:600;min-width:0}
+.lc-axes label{font-size:var(--text);font-weight:600;min-width:0}
 .lc-pick{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:4px}
 .lc-graph{width:100%;height:240px;display:block}
 .labwork .lc-fitb[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue);font-weight:600}
@@ -90,10 +90,10 @@ body.labfocus article.sim.focused .focusBtn{display:none}
 .lc-vrow button{font:inherit;font-size:20px;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
 .lc-vrow b{text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 .lc-vrow.right{border-color:#2f7d4f;border-width:2px;font-weight:600}
-.printsheet.lc-sheet{color:#000;font:13px/1.5 system-ui,sans-serif}
+.printsheet.lc-sheet{color:#000;font:var(--text)/1.5 system-ui,sans-serif}
 .lc-sheet h1{font-size:22px;margin:0 0 8px}.lc-sheet h2{font-size:15px;margin:14px 0 4px}
 .lc-sheet ul{list-style:none;padding:0;margin:4px 0}
-.lc-sheet table{width:100%;border-collapse:collapse;margin-top:8px}.lc-sheet th,.lc-sheet td{border:1px solid #000;padding:4px 6px;height:9mm;text-align:start;font-size:12px}
+.lc-sheet table{width:100%;border-collapse:collapse;margin-top:8px}.lc-sheet th,.lc-sheet td{border:1px solid #000;padding:4px 6px;height:9mm;text-align:start;font-size:var(--small)}
 .lc-sheet .line{border-bottom:1px solid #000;height:9mm}`;
 const style = () => { if (document.getElementById('labCoachCss')) return; const s = document.createElement('style'); s.id = 'labCoachCss'; s.textContent = CSS_TEXT; document.head.appendChild(s); };
 
