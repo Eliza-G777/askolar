@@ -1207,7 +1207,8 @@
     "created_by": "uuid",
     "created_at": "timestamp with time zone",
     "updated_at": "timestamp with time zone",
-    "school_id": "uuid"
+    "school_id": "uuid",
+    "tutor_check": "boolean"
    },
    "notNull": [
     "id",
@@ -1220,7 +1221,8 @@
     "max_attempts",
     "published",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "tutor_check"
    ]
   },
   "family_codes": {
@@ -2726,7 +2728,24 @@
     "intro_file": "uuid",
     "channel_url": "text",
     "videos": "jsonb",
-    "available_until": "timestamp with time zone"
+    "available_until": "timestamp with time zone",
+    "subject_check": "jsonb",
+    "sample_kind": "text",
+    "sample_code": "text",
+    "sample_consent": "jsonb",
+    "sample_path": "text",
+    "sample_recorded_at": "timestamp with time zone",
+    "sample_seen_by": "uuid",
+    "sample_seen_at": "timestamp with time zone",
+    "sample_transcript": "jsonb",
+    "safety_answer": "text",
+    "recruit_decision": "text",
+    "recruit_decision_note": "text",
+    "recruit_decided_by": "uuid",
+    "recruit_decided_at": "timestamp with time zone",
+    "recruit_appeal": "text",
+    "trial_status": "text",
+    "trial_started_at": "timestamp with time zone"
    },
    "notNull": [
     "user_id",
@@ -2750,7 +2769,18 @@
     "created_at",
     "updated_at",
     "channel_url",
-    "videos"
+    "videos",
+    "subject_check",
+    "sample_kind",
+    "sample_code",
+    "sample_consent",
+    "sample_path",
+    "sample_transcript",
+    "safety_answer",
+    "recruit_decision",
+    "recruit_decision_note",
+    "recruit_appeal",
+    "trial_status"
    ]
   },
   "tutor_requests": {
@@ -6712,6 +6742,155 @@
     ],
     "required": 2,
     "returns": "text",
+    "definer": true
+   }
+  ],
+  "recruit_appeal": [
+   {
+    "args": [
+     "p_text"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "recruit_cleanup": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "recruit_decide": [
+   {
+    "args": [
+     "p_user",
+     "p_decision",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "recruit_mark_seen": [
+   {
+    "args": [
+     "p_user"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "recruit_record_subject_check": [
+   {
+    "args": [
+     "p_attempt"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "recruit_sample_done": [
+   {
+    "args": [
+     "p_path"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "recruit_save_review": [
+   {
+    "args": [
+     "p_safety",
+     "p_transcript"
+    ],
+    "types": [
+     "text",
+     "jsonb"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "recruit_set_subject_check_exam": [
+   {
+    "args": [
+     "p_exam",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "recruit_start_sample": [
+   {
+    "args": [
+     "p_kind",
+     "p_ai_company"
+    ],
+    "types": [
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "recruit_subject_check_exams": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "recruit_upload_ok": [
+   {
+    "args": [
+     "p_name"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "boolean",
     "definer": true
    }
   ],

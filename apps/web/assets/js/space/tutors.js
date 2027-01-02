@@ -251,6 +251,7 @@ add('profile', async el => {
   const t = { headline: '', bio: '', photo: '', subjects: [], grades: [], languages: [], online: true, in_person: false, areas: '', rate_note: '', availability: {}, color: '#059669', listed: true, status: 'draft', ...(t0 || {}) };
   let pic = t.photo || '';
   const agreed = !!t.agreed_at && (t.agreement_version || 1) >= (R.version || 1), s = t.status;
+  const recruitReady = !!(t.subject_check && t.subject_check.passed) && !!t.safety_answer && (t.sample_kind === 'none' || t.sample_kind === '' || !!t.sample_path || !!t.sample_recorded_at);
   const chip = (name, val, on) => `<label class="tchip"><input type="checkbox" name="${name}" value="${E(val)}" ${on ? 'checked' : ''}><span>${E(name === 'subjects' ? subjName(val) : val)}</span></label>`;
   el.innerHTML = D.head('My tutor profile', 'What families see. Changes save when you press Save.', `${D.chip((PSTATUS[s] || [s])[0], (PSTATUS[s] || [])[1] || '')}`) +
     `<form class="tform"><div class="scols"><div class="scol">
@@ -275,7 +276,8 @@ add('profile', async el => {
       ${D.panel('Preview', '<div class="tprev"></div><p class="muted small">This is how families see you in Find a tutor.</p>')}
       ${D.panel('Tutor agreement', `<div id="agree" class="trules"><div>${ui.richText(R.tutor_agreement)}</div></div>${agreed ? `<p class="okline">${ico('check')} You accepted it on ${E(ui.fmtDate(t.agreed_at))}.</p>` : '<button type="button" class="btn y sm agreeb">I accept the tutor agreement</button>'}`)}
       ${D.panel('Checking', s === 'approved' ? `<p class="okline">${ico('check')} Listed. The Supademy team checked your ID and a reference.</p>` : s === 'submitted' ? '<p>The Supademy team will contact you to see your Fayda ID in person and call one reference. Your ID number is never stored.</p><button type="button" class="btn ghost sm wd">Take it back to change it</button>'
-        : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>When your profile is ready and you accepted the agreement, send it to the Supademy team. They check your Fayda ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed ? '' : 'disabled'}>Send for checking</button>${agreed ? '' : '<p class="muted small">Accept the agreement first.</p>'}`)}
+        : `${t.review_note && s === 'rejected' ? `<p class="badbox">${E(t.review_note)}</p>` : ''}<p>First, a quick subject check, a short sample and a safety question: <a href="#my/tutors/recruit">${recruitReady ? 'See your answers' : 'Start now'}</a>${recruitReady ? ` <span class="okline">${ico('check')} Done</span>` : ''}</p>
+        <p>When your profile is ready and you accepted the agreement, send it to the Supademy team. They check your Fayda ID in person and one reference before families can see you.</p><button type="button" class="btn y sm subm" ${agreed && recruitReady ? '' : 'disabled'}>Send for checking</button>${!agreed ? '<p class="muted small">Accept the agreement first.</p>' : !recruitReady ? '<p class="muted small">Finish the subject check and sample first.</p>' : ''}`)}
     </div></div><div class="row end sticky-save"><p class="formmsg" aria-live="polite"></p><button class="btn y">Save</button></div></form>`;
   const f = el.querySelector('.tform'), all = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(x => x.value);
   const fields = () => { const av = {}; all('av').forEach(x => { const [d, sl] = x.split(':'); (av[d] = av[d] || []).push(sl); });
@@ -299,6 +301,10 @@ add('profile', async el => {
 
 // Tutors: incoming requests
 // A tutor's conversations: one for each accepted or finished request (the phone app has the same place)
+add('recruit', async el => {
+  if (role() !== 'tutor') { location.replace('#my/tutors'); return; }
+  if (!STEM.recruitPage) { el.innerHTML = ui.loading; await STEM.teach('recruit', 'store-recruit'); } STEM.teachStore(); await STEM.recruitPage(el);
+});
 add('messages', async el => {
   if (role() !== 'tutor') { location.replace('#my/tutors/mine'); return; }
   el.innerHTML = D.head('Messages') + ui.loading;

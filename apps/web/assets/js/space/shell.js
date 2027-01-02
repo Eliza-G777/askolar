@@ -63,7 +63,7 @@ const APPS = STEM.APPS = {
       it('library', 'Simulation library', 'book', '#library', EVERY)] },
     { title: 'Teaching with labs', roles: STAFF, items: [it('teach', 'Assign a lab to a class', 'users', '#my/labs/teach', STAFF), it('challenge', 'Set a challenge', 'target', '#my/challenges/create', STAFF)] }] },
   // Tutors: tutors run their profile and requests; students and parents find a tutor; teachers can look
-  tutors: { roles: EVERY, extra: ['make'], groups: [
+  tutors: { roles: EVERY, extra: ['make', 'recruit'], groups: [
     { title: 'My tutoring', roles: TUTOR, items: [it('overview', 'Overview', 'grid', '#my/tutors', TUTOR), it('profile', 'My tutor profile', 'user', '#my/tutors/profile', TUTOR),
       it('requests', 'Requests', 'inbox', '#my/tutors/requests', TUTOR), it('messages', 'Messages', 'message', '#my/tutors/messages', TUTOR), it('courses', 'My courses', 'book', '#my/tutors/courses', TUTOR, { match: r => /^(course|lesson|assignment)-/.test(r) || r.startsWith('my/tutors/make') }), it('lectures', 'My timetable', 'calendar', '#lectures', TUTOR, { match: r => r.startsWith('lectures') }), it('reviews', 'Reviews', 'star', '#my/tutors/reviews', TUTOR),
       it('page', 'My public page', 'globe', '#my/tutors/page', TUTOR, { match: r => !!STEM.state.user && r === 'tutor/' + STEM.state.user.username })] },
