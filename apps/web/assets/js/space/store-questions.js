@@ -12,7 +12,7 @@ const Q = () => STEM.questions;
         return s._space.rpc('save_exam', { p_exam: exam, p_questions: qs.map(x => ({ id: x.id, question: x.question, options: x.options || [], answer: x.answer || 0, points: x.points, kind: Q().kindOf(x), spec: x.spec || {}, explanation: x.explanation || '' })) }); },
       markAttempt: (attempt, question, got, note) => call('mark_attempt', { p_attempt: attempt, p_question: question, p_got: got, p_note: note || '' }),
       questionSet: async ({ lesson = null, set = null }) => { try { return await call('question_set', { p_lesson: lesson, p_set: set }); } catch (e) { if (e.notReady) return null; throw e; } },
-      questionKeys: async set => q(sb().from('set_questions').select('*').eq('set_id', set).order('position')),
+      questionKeys: async set => q(sb().from('set_questions').select('*').eq('set_id', set).order('position').limit(60)),
       saveQuestionSet: (set, qs) => call('save_question_set', { p_set: set, p_questions: qs.map(x => ({ id: x.id, kind: Q().kindOf(x), question: x.question, options: x.options || [], answer: x.answer || 0, points: x.points, explanation: x.explanation || '', spec: x.spec || {} })) }),
       answerQuestion: (question, given) => call('answer_question', { p_question: question, p_given: given }),
       questionSetResults: set => call('question_set_results', { p_set: set }),
