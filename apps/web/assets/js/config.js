@@ -29,8 +29,8 @@ STEM.DEFAULT_SUBJECTS = [
 
 /* Certificate levels (the club's brand). */
 STEM.LEVELS = {
-  1: { name: 'Explorer',     color: '#b4703a', rule: 'Open every lab in the subject' },
-  2: { name: 'Investigator', color: '#7d8796', rule: 'Complete every lab and pass at least one exam in the subject' },
+  1: { name: 'Explorer',     color: '#b4703a', rule: 'Work in ten labs of the subject (all of them when it has fewer)' },
+  2: { name: 'Investigator', color: '#7d8796', rule: 'Finish ten labs of the subject and pass at least one exam in it' },
   3: { name: 'Scientist',    color: '#c99a06', rule: 'Pass at least two exams with a best-score average of 85% or more' },
   scholar: { name: 'Scholar', color: '#5a3fa8', rule: 'Reach Investigator in every subject' }
 };

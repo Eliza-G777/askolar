@@ -46,6 +46,13 @@ select null from accept_tutor_agreement();
 select pg_temp.refused($$ select submit_tutor_profile() $$, 'sending a profile that is not finished');
 update tutor_profiles set subjects = array['math','physics'], grades = array['Grade 11','Grade 12'], online = true, in_person = true, areas = 'Bahir Dar',
   bio = 'I studied physics at Bahir Dar University and have tutored for five years.' where user_id = auth.uid();
+select pg_temp.refused($$ select submit_tutor_profile() $$, 'sending before the subject check, sample and safety question');
+-- set up with the same bypass the recruit_* functions use (backend/tests/sql/tutor_recruit_test.sql and tutor_recruit_review_test.sql test that path itself);
+-- set_config(..., true) is transaction-local, and each psql statement here is its own transaction, so the update must be in the same statement
+do $$ begin
+  perform set_config('askolar.tutor_ok', '1', true);
+  update tutor_profiles set subject_check = '{"passed":true}'::jsonb, sample_kind = 'none', safety_answer = 'I would tell a trusted adult and the Supademy team right away.' where user_id = auth.uid();
+end $$;
 select submit_tutor_profile();
 select pg_temp.is_true($$ select status = 'submitted' from tutor_profiles where user_id = auth.uid() $$, 'the profile is sent for checking');
 select pg_temp.login('d2222222-2222-4222-8222-222222222222');

@@ -108,7 +108,7 @@ STEM.pages.push({
 /* ---------- Offline progress file (shared school computers with poor internet) ----------
    Lab time that could not be saved is queued in this browser and sent when the internet comes back.
    Students can also download everything to a file and load it on another computer. */
-const PKEY = 'branaPending';
+const PKEY = window.STEM_TRY ? 'tryPending' : 'branaPending';
 const getQ = () => { try { return JSON.parse(localStorage.getItem(PKEY) || '[]'); } catch (e) { return []; } };
 const setQ = q => { try { localStorage.setItem(PKEY, JSON.stringify(q.slice(-500))); } catch (e) {} };
 STEM.offline = {

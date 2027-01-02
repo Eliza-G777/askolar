@@ -1,5 +1,5 @@
 -- ============================================================
--- Supademy: the whole database in one file (80 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (89 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
 -- Safe to run again: it keeps your data. The last result should say tables_found = 124.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
@@ -13833,6 +13833,369 @@ grant execute on function public.may_comment_blog(uuid) to anon, authenticated, 
 
 notify pgrst, 'reload schema';
 
+-- >>> 20270215130000_supademy_weekly_goal.sql
+-- Supademy 1.1: the weekly goal (contract E). A student picks one goal (labs, days or minutes a week); it is counted from
+-- work that is already saved (labs, saved lab results, lessons finished, hand-ins, exams taken), so nobody ticks boxes.
+-- A week runs Monday to Sunday (UTC). Weeks in a row: one week off in any four does not break it.
+-- A parent or a class teacher can send one of six fixed cheers (numbers 1 to 6, no free text). Safe to run again.
+
+create table if not exists public.weekly_goals (
+  user_id    uuid primary key references public.profiles on delete cascade,
+  unit       text not null check (unit in ('labs', 'days', 'minutes')),
+  target     int  not null check (target between 1 and 2000),
+  updated_at timestamptz not null default now(),
+  check ((unit = 'days' and target <= 7) or (unit = 'labs' and target <= 30) or (unit = 'minutes' and target >= 10))
+);
+alter table public.weekly_goals enable row level security;
+revoke all on public.weekly_goals from public, anon, authenticated;
+grant all on public.weekly_goals to service_role;
+
+create table if not exists public.cheers (
+  id        uuid primary key default gen_random_uuid(),
+  child_id  uuid not null references public.profiles on delete cascade,
+  sender_id uuid not null references public.profiles on delete cascade,
+  kind      text not null check (kind in ('parent', 'teacher')),
+  number    int  not null check (number between 1 and 6),
+  sent_at   timestamptz not null default now()
+);
+create index if not exists cheers_child on public.cheers (child_id, sent_at desc);
+create index if not exists cheers_sender on public.cheers (sender_id);
+alter table public.cheers enable row level security;
+revoke all on public.cheers from public, anon, authenticated;
+grant all on public.cheers to service_role;
+
+-- What one person did in one week (a Monday). Counted only from saved work. Labs: a lab touched this week for a minute
+-- or more, or finished, or with a saved result. Minutes: the time of those labs (their total time is the only time kept).
+create or replace function public._week_of(p_user uuid, p_monday date)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with w as (select p_monday::timestamptz as a, (p_monday + 7)::timestamptz as b),
+  labs as (
+    select lab_id, max(last_at) as at, max(seconds) as seconds from (
+      select lab_id, last_at, seconds from lab_progress, w
+       where user_id = p_user and last_at >= w.a and last_at < w.b and (seconds >= 60 or completed)
+      union all
+      select lab_id, saved_at, 0 from lab_results, w where user_id = p_user and saved_at >= w.a and saved_at < w.b
+    ) x group by lab_id),
+  acts as (
+    select at from labs
+    union all select completed_at from lesson_progress, w where user_id = p_user and completed_at >= w.a and completed_at < w.b
+    union all select submitted_at from submissions, w where user_id = p_user and submitted_at >= w.a and submitted_at < w.b
+    union all select submitted_at from attempts, w where user_id = p_user and submitted_at >= w.a and submitted_at < w.b
+  ),
+  d as (select (at at time zone 'UTC')::date as day from acts group by 1)
+  select jsonb_build_object(
+    'days', (select coalesce(jsonb_agg(exists (select 1 from d where d.day = p_monday + g) order by g), '[]') from generate_series(0, 6) g),
+    'active', (select count(*) from d),
+    'labs', (select count(*) from labs),
+    'minutes', (select coalesce(sum(seconds), 0) / 60 from labs))
+$$;
+
+-- The number that counts towards the goal for one week's record.
+create or replace function public._week_done(p_week jsonb, p_unit text)
+returns int language sql immutable set search_path = public as $$
+  select case p_unit when 'labs' then (p_week->>'labs')::int when 'minutes' then (p_week->>'minutes')::int else (p_week->>'active')::int end
+$$;
+
+create or replace function public._may_see_week(p_person uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (p_person = auth.uid() or public.is_guardian_of(p_person) or public.teaches_student(p_person))
+$$;
+
+-- The week of the caller, or of a child the caller is a parent or class teacher of.
+create or replace function public.my_week(p_person uuid default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  me uuid := coalesce(p_person, auth.uid());
+  mon date := (date_trunc('week', now() at time zone 'UTC'))::date;
+  g weekly_goals;
+  cur jsonb; prev jsonb;
+  streak int := 0; gap int := 99; i int;
+  hist int[] := '{}'; sug_days numeric; sug_labs numeric; sug jsonb;
+  done int; cheers jsonb;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if not public._may_see_week(me) then raise exception 'Not allowed'; end if;
+  select * into g from weekly_goals where user_id = me;
+  cur := public._week_of(me, mon);
+  -- the four weeks before this one
+  sug_days := 0; sug_labs := 0;
+  for i in 1..4 loop
+    prev := public._week_of(me, mon - 7 * i);
+    sug_days := sug_days + (prev->>'active')::int; sug_labs := sug_labs + (prev->>'labs')::int;
+  end loop;
+  sug_days := sug_days / 4.0; sug_labs := sug_labs / 4.0;
+  sug := case when sug_labs >= 2 then jsonb_build_object('unit', 'labs', 'target', least(30, ceil(sug_labs)::int))
+              else jsonb_build_object('unit', 'days', 'target', least(7, greatest(2, ceil(sug_days)::int))) end;
+  if g.user_id is null then
+    return jsonb_build_object('person', me, 'goal', null, 'done', 0, 'unit', null, 'target', null, 'days', cur->'days',
+      'weeks_in_a_row', 0, 'minutes', (cur->>'minutes')::int, 'labs', (cur->>'labs')::int, 'suggest', sug,
+      'cheers', '[]'::jsonb, 'week_start', mon, 'mine', me = auth.uid());
+  end if;
+  done := public._week_done(cur, g.unit);
+  -- weeks in a row: this week counts once it is met, and never breaks it while it is still going. One week off in any
+  -- four is forgiven (walking back, a missed week is forgiven if no other missed week was forgiven within the last four).
+  if done >= g.target then streak := 1; end if;
+  for i in 1..52 loop
+    prev := public._week_of(me, mon - 7 * i);
+    if public._week_done(prev, g.unit) >= g.target then streak := streak + 1; gap := gap + 1;
+    elsif gap >= 3 then
+      -- forgiven only when it sits between met weeks, so an empty run of weeks does not count
+      if public._week_done(public._week_of(me, mon - 7 * (i + 1)), g.unit) >= g.target then gap := 0; else exit; end if;
+    else exit; end if;
+  end loop;
+  select coalesce(jsonb_agg(jsonb_build_object('number', number, 'from', kind, 'at', sent_at) order by sent_at desc), '[]')
+    into cheers from (select * from cheers where child_id = me and sent_at >= mon::timestamptz - interval '7 days' order by sent_at desc limit 12) c;
+  return jsonb_build_object('person', me, 'goal', jsonb_build_object('unit', g.unit, 'target', g.target), 'done', done, 'unit', g.unit,
+    'target', g.target, 'days', cur->'days', 'weeks_in_a_row', streak, 'minutes', (cur->>'minutes')::int, 'labs', (cur->>'labs')::int,
+    'suggest', sug, 'cheers', cheers, 'week_start', mon, 'mine', me = auth.uid());
+end $$;
+
+create or replace function public.set_weekly_goal(p_unit text, p_target int default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if coalesce(p_unit, '') = '' then delete from weekly_goals where user_id = auth.uid(); return public.my_week(); end if;
+  if p_unit not in ('labs', 'days', 'minutes') then raise exception 'Choose labs, days or minutes'; end if;
+  if p_target is null or (p_unit = 'days' and p_target not between 1 and 7) or (p_unit = 'labs' and p_target not between 1 and 30)
+     or (p_unit = 'minutes' and p_target not between 10 and 2000) then raise exception 'That goal is out of range'; end if;
+  insert into weekly_goals (user_id, unit, target) values (auth.uid(), p_unit, p_target)
+    on conflict (user_id) do update set unit = excluded.unit, target = excluded.target, updated_at = now();
+  return public.my_week();
+end $$;
+
+-- A parent or a class teacher sends one of six fixed cheers (the words are in the app). At most three a day for one child.
+create or replace function public.send_cheer(p_child uuid, p_number int)
+returns void language plpgsql security definer set search_path = public as $$
+declare k text;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if p_number is null or p_number not between 1 and 6 then raise exception 'Choose one of the six cheers'; end if;
+  if public.is_guardian_of(p_child) then k := 'parent';
+  elsif public.teaches_student(p_child) then k := 'teacher';
+  else raise exception 'Not allowed'; end if;
+  if (select count(*) from cheers where sender_id = auth.uid() and child_id = p_child and sent_at > now() - interval '1 day') >= 3 then
+    raise exception 'That is enough cheers for today'; end if;
+  insert into cheers (child_id, sender_id, kind, number) values (p_child, auth.uid(), k, p_number);
+end $$;
+
+revoke all on function public._week_of(uuid, date), public._week_done(jsonb, text), public._may_see_week(uuid) from public, anon, authenticated;
+grant execute on function public._week_of(uuid, date), public._week_done(jsonb, text), public._may_see_week(uuid) to service_role;
+revoke all on function public.my_week(uuid), public.set_weekly_goal(text, int), public.send_cheer(uuid, int) from public, anon;
+grant execute on function public.my_week(uuid), public.set_weekly_goal(text, int), public.send_cheer(uuid, int) to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
+-- >>> 20270215140000_supademy_certificates.sql
+-- Supademy 1.1: certificates people are proud of (contract F). Safe to run again.
+--  * New codes start with SUP-; old BRS- and ASK-COMP- codes stay valid (a trigger writes the prefix of every new code).
+--  * A fair rule for the levels: a fixed number of labs with saved work (at most ten in a subject), not "every published lab".
+--    The rule is never harder than before and nobody loses a certificate: rows are only ever added.
+--  * New kinds: a finished course (signed by its teacher or tutor) and a published project. Competition ones exist already.
+--  * Checking a code says what was done and names a lab to try. A child's name is the first name only on the public check.
+
+alter table public.certificates add column if not exists kind text not null default 'level';
+alter table public.certificates add column if not exists course_id uuid references public.courses on delete set null;
+alter table public.certificates add column if not exists project_id uuid references public.projects on delete set null;
+alter table public.certificates add column if not exists signer text not null default '';
+alter table public.certificates drop constraint if exists certificates_kind_check;
+alter table public.certificates add constraint certificates_kind_check check (kind in ('level', 'competition', 'course', 'project'));
+create index if not exists certificates_course on public.certificates (course_id);
+create index if not exists certificates_project on public.certificates (project_id);
+update public.certificates set kind = 'competition' where subject_id like 'competition:%' and kind = 'level';
+
+-- the code and the kind of every new certificate, whichever function made it
+create or replace function public.certificate_defaults() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.code := 'SUP-' || regexp_replace(new.code, '^(SUP|BRS|ASK)-', '');
+  new.kind := case when new.subject_id like 'competition:%' then 'competition' when new.subject_id like 'course:%' then 'course'
+                   when new.subject_id like 'project:%' then 'project' else 'level' end;
+  return new;
+end $$;
+drop trigger if exists certificates_defaults on public.certificates;
+create trigger certificates_defaults before insert on public.certificates for each row execute function public.certificate_defaults();
+
+-- Progress toward each level, per subject. A lab has saved work when it was worked on for a minute, finished, or has a saved result.
+--   Level 1 Explorer:     saved work in 10 labs of the subject (all of them when there are fewer than ten)
+--   Level 2 Investigator: Explorer, 10 labs finished, and at least one exam passed
+--   Level 3 Scientist:    Investigator, at least two exams passed, best scores average 85% or more
+--   STEM Scholar ('all'): Investigator in every subject
+create or replace function public.certificate_status(p_user uuid default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := coalesce(p_user, auth.uid()); out jsonb := '[]'; s record;
+  total int; need int; saved int; done int; passed int; avg_best numeric; lvl int;
+begin
+  if uid is null or (uid is distinct from auth.uid() and not is_staff()) then raise exception 'Not allowed'; end if;
+  for s in select * from subjects where published order by position loop
+    select count(*) into total from labs where subject_id = s.id and published;
+    need := least(total, 10);
+    select count(*) filter (where p.completed or p.seconds >= 60 or exists (select 1 from lab_results r where r.user_id = uid and r.lab_id = p.lab_id)),
+           count(*) filter (where p.completed) into saved, done
+      from lab_progress p join labs l on l.id = p.lab_id and l.published and l.subject_id = s.id
+     where p.user_id = uid;
+    select count(*), coalesce(avg(best), 0) into passed, avg_best from (
+      select max(a.percent) as best from attempts a join exams e on e.id = a.exam_id
+       where a.user_id = uid and e.subject_id = s.id group by a.exam_id having bool_or(a.passed)) t;
+    lvl := 0;
+    if need > 0 and saved >= need then lvl := 1; end if;
+    if lvl = 1 and done >= need and passed >= 1 then lvl := 2; end if;
+    if lvl = 2 and passed >= 2 and avg_best >= 85 then lvl := 3; end if;
+    out := out || jsonb_build_array(jsonb_build_object('subject_id', s.id, 'labs_total', total, 'labs_need', need, 'labs_saved', saved,
+      'labs_opened', saved, 'labs_completed', done, 'exams_passed', passed, 'avg_best', round(avg_best, 1), 'level', lvl));
+  end loop;
+  return out;
+end $$;
+
+-- A finished course: every lesson done. Signed by the person who made the course.
+create or replace function public.claim_course_certificate(p_course uuid) returns public.certificates
+language plpgsql security definer set search_path = public as $$
+declare c courses; r certificates; n int; k int;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  select * into c from courses where id = p_course and published;
+  if c.id is null then raise exception 'That course is not open'; end if;
+  select count(*) into n from lessons where course_id = p_course;
+  select count(*) into k from lesson_progress where user_id = auth.uid() and course_id = p_course and lesson_id in (select id from lessons where course_id = p_course);
+  if n = 0 or k < n then raise exception 'Finish every lesson of the course first (% of %)', k, n; end if;
+  insert into certificates (user_id, subject_id, level, code, kind, course_id, title, signer)
+  values (auth.uid(), 'course:' || p_course, 1, 'SUP-COURSE-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)), 'course', p_course, left(c.title, 120),
+          coalesce((select full_name from profiles where id = c.created_by), ''))
+  on conflict (user_id, subject_id, level) do nothing;
+  select * into r from certificates where user_id = auth.uid() and subject_id = 'course:' || p_course and level = 1;
+  return r;
+end $$;
+
+-- A project the student has published.
+create or replace function public.claim_project_certificate(p_project uuid) returns public.certificates
+language plpgsql security definer set search_path = public as $$
+declare pr projects; r certificates;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  select * into pr from projects where id = p_project and user_id = auth.uid();
+  if pr.id is null then raise exception 'That is not your project'; end if;
+  if not pr.is_public then raise exception 'Publish the project first'; end if;
+  insert into certificates (user_id, subject_id, level, code, kind, project_id, title)
+  values (auth.uid(), 'project:' || p_project, 1, 'SUP-PROJ-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)), 'project', p_project, left(pr.title, 120))
+  on conflict (user_id, subject_id, level) do nothing;
+  select * into r from certificates where user_id = auth.uid() and subject_id = 'project:' || p_project and level = 1;
+  return r;
+end $$;
+
+-- Anyone can check a code. What they learn: who (first name only for a child), what was done, when, and a lab to try.
+create or replace function public.verify_certificate(p_code text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('valid', true,
+                     'full_name', case when public.is_minor(c.user_id) then split_part(trim(p.full_name), ' ', 1) else p.full_name end,
+                     'subject_id', c.subject_id, 'subject_name', coalesce(s.name, 'All subjects'), 'level', c.level, 'issued_at', c.issued_at, 'code', c.code, 'kind', c.kind,
+                     'title', c.title, 'place', c.place, 'team', c.team, 'signer', c.signer,
+                     'lab_id', (select l.id from labs l where l.subject_id = c.subject_id and l.published order by l.position limit 1),
+                     'sponsors', case when c.kind = 'competition' then coalesce((select jsonb_agg(z.name order by z.position) from competition_sponsors z
+                                    where z.competition_id = public.competition_root(c.competition_id)), '[]'::jsonb) else '[]'::jsonb end)
+                   from certificates c join profiles p on p.id = c.user_id left join subjects s on s.id = c.subject_id
+                   where upper(c.code) = upper(trim(p_code))),
+                  jsonb_build_object('valid', false))
+$$;
+
+revoke all on function public.claim_course_certificate(uuid), public.claim_project_certificate(uuid) from public, anon;
+grant execute on function public.claim_course_certificate(uuid), public.claim_project_certificate(uuid) to authenticated, service_role;
+grant execute on function public.verify_certificate(text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- >>> 20270215150000_supademy_progress_report.sql
+-- Supademy 1.1: the progress report (one A4 page). One function gathers it, so the page needs one call, and the rule of
+-- who may read it is in one place: the student, a linked parent, the student's class teacher, and a tutor they agreed lessons with.
+-- A teacher or tutor may add one line to it. Safe to run again.
+
+create table if not exists public.report_notes (
+  person_id  uuid not null references public.profiles on delete cascade,
+  author_id  uuid not null references public.profiles on delete cascade,
+  role       text not null check (role in ('teacher', 'tutor')),
+  line       text not null check (length(trim(line)) between 1 and 240),
+  updated_at timestamptz not null default now(),
+  primary key (person_id, author_id)
+);
+create index if not exists report_notes_author on public.report_notes (author_id);
+alter table public.report_notes enable row level security;
+revoke all on public.report_notes from public, anon, authenticated;
+grant all on public.report_notes to service_role;
+
+create or replace function public._is_tutor_of(p_person uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and exists (select 1 from tutor_requests r
+    where r.tutor_id = auth.uid() and r.status in ('accepted', 'completed')
+      and (r.requester_id = p_person or exists (select 1 from guardianships g where g.guardian_id = r.requester_id and g.student_id = p_person and g.status = 'active')))
+$$;
+create or replace function public._may_report(p_person uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (p_person = auth.uid() or public.is_guardian_of(p_person) or public.teaches_student(p_person) or public._is_tutor_of(p_person))
+$$;
+
+create or replace function public.progress_report(p_person uuid default null, p_from date default null, p_to date default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  me uuid := coalesce(p_person, auth.uid());
+  a timestamptz; b timestamptz; d1 date := coalesce(p_from, current_date - 30); d2 date := coalesce(p_to, current_date);
+  subs jsonb; marks jsonb; att jsonb; w jsonb; note jsonb; pr profiles; sc text; out jsonb;
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if not public._may_report(me) then raise exception 'Not allowed'; end if;
+  if d2 < d1 or d2 - d1 > 400 then raise exception 'Choose a period of up to 400 days'; end if;
+  a := d1::timestamptz; b := (d2 + 1)::timestamptz;
+  select * into pr from profiles where id = me;
+  select name into sc from schools where id = pr.school_id;
+  select coalesce(jsonb_agg(x order by x->>'name'), '[]') into subs from (
+    select jsonb_build_object('id', s.id, 'name', s.name,
+      'labs_total', (select count(*) from labs l where l.subject_id = s.id and l.published),
+      'labs_need', least((select count(*) from labs l where l.subject_id = s.id and l.published), 10),
+      'labs_saved', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and (p.completed or p.seconds >= 60)),
+      'labs_done', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and p.completed),
+      'labs_in_period', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60)),
+      'exams', (select coalesce(jsonb_agg(jsonb_build_object('title', e.title, 'percent', t.percent, 'passed', t.passed, 'at', t.submitted_at) order by t.submitted_at desc), '[]')
+                from (select distinct on (a2.exam_id) a2.* from attempts a2 where a2.user_id = me and a2.submitted_at >= a and a2.submitted_at < b order by a2.exam_id, a2.percent desc) t
+                join exams e on e.id = t.exam_id where e.subject_id = s.id)) x
+    from subjects s where s.published) q
+  where (x->>'labs_total')::int > 0;
+  select coalesce(jsonb_agg(jsonb_build_object('title', asg.title, 'grade', su.grade, 'at', su.graded_at) order by su.graded_at desc), '[]') into marks
+    from submissions su join assignments asg on asg.id = su.assignment_id
+   where su.user_id = me and su.grade is not null and su.graded_at >= a and su.graded_at < b;
+  select case when exists (select 1 from attendance t where t.user_id = me) then
+    (select jsonb_build_object('present', count(*) filter (where status = 'present'), 'late', count(*) filter (where status = 'late'),
+            'absent', count(*) filter (where status = 'absent'), 'excused', count(*) filter (where status = 'excused'))
+       from attendance t where t.user_id = me and t.day between d1 and d2) end into att;
+  select jsonb_build_object('unit', g.unit, 'target', g.target, 'done', public._week_done(public._week_of(me, (date_trunc('week', now() at time zone 'UTC'))::date), g.unit)) into w from weekly_goals g where g.user_id = me;
+  select jsonb_build_object('text', n.line, 'role', n.role, 'at', n.updated_at) into note
+    from report_notes n where n.person_id = me order by n.updated_at desc limit 1;
+  out := jsonb_build_object('person', jsonb_build_object('id', me, 'name', public.display_name(me), 'grade', pr.grade, 'school', sc),
+    'from', d1, 'to', d2, 'subjects', subs, 'marks', marks, 'attendance', att,
+    'goal', w,
+    'line', note, 'may_write_line', (me <> auth.uid() and (public.teaches_student(me) or public._is_tutor_of(me))),
+    'labs_in_period', (select count(*) from lab_progress p where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60)),
+    'minutes_in_period', (select coalesce(sum(p.seconds), 0) / 60 from lab_progress p where p.user_id = me and p.last_at >= a and p.last_at < b),
+    'certificates', (select count(*) from certificates c where c.user_id = me and c.issued_at >= a and c.issued_at < b));
+  return out;
+end $$;
+
+create or replace function public.set_report_line(p_person uuid, p_line text) returns void
+language plpgsql security definer set search_path = public as $$
+declare r text; v text := trim(coalesce(p_line, ''));
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if p_person = auth.uid() then raise exception 'Not allowed'; end if;
+  if public.teaches_student(p_person) then r := 'teacher'; elsif public._is_tutor_of(p_person) then r := 'tutor'; else raise exception 'Not allowed'; end if;
+  if v = '' then delete from report_notes where person_id = p_person and author_id = auth.uid(); return; end if;
+  if length(v) > 240 then raise exception 'Keep it to one line (240 letters)'; end if;
+  insert into report_notes (person_id, author_id, role, line, updated_at) values (p_person, auth.uid(), r, v, clock_timestamp())
+    on conflict (person_id, author_id) do update set line = excluded.line, role = excluded.role, updated_at = clock_timestamp();
+end $$;
+
+revoke all on function public._is_tutor_of(uuid), public._may_report(uuid) from public, anon, authenticated;
+grant execute on function public._is_tutor_of(uuid), public._may_report(uuid) to service_role;
+revoke all on function public.progress_report(uuid, date, date), public.set_report_line(uuid, text) from public, anon;
+grant execute on function public.progress_report(uuid, date, date), public.set_report_line(uuid, text) to authenticated, service_role;
+
+notify pgrst, 'reload schema';
+
 -- >>> 20270217120000_supademy_code_arena.sql
 -- =====================================================================
 -- Supademy 1.1, arena, part 1: the code arena. New file, safe to run again. Nothing is deleted or weakened.
@@ -15919,6 +16282,438 @@ end $$;
 revoke execute on function public.finish_course_draft(uuid, uuid) from public, anon;
 grant execute on function public.finish_course_draft(uuid, uuid) to authenticated, service_role;
 
+notify pgrst, 'reload schema';
+
+-- >>> 20270220120000_supademy_tutor_recruit.sql
+-- Supademy: a better way to recruit tutors. Safe to run again.
+--
+-- Steps, in order, before a tutor_profile can be submitted for the old ID-and-reference check:
+--  1. A subject check (an exam made of the new question kinds; rule-markable kinds are marked at once).
+--  2. A short teaching sample (2-3 minutes), video or voice only, on a topic given on the spot, with a
+--     random spoken code -- or, instead, a talk with the team (no recording at all; never counts against
+--     the applicant). Before recording, the applicant is shown what is kept, who may see it, which AI
+--     reads it, when it is deleted, and ticks one box; adults only, and the applicant is told in words,
+--     before recording starts, that no child may be seen or heard in the sample.
+--  3. A few child-safety situations, answered in the applicant's own words.
+--  4. An AI writes down what was said and compares it with a fixed checklist (kept in the application code,
+--     not the database): each point carries the sentence it came from. The AI never scores, ranks or calls
+--     anybody "suspicious", and never accepts or refuses anyone -- only a person of the team decides, and
+--     writes why; a refused applicant reads that reason and can ask for a second look.
+--  5. After approval, a trial: the first lessons and the parents' reports are looked at before full standing.
+--
+-- The ID-in-person and reference check (id_checked, reference_checked, agreed_at, ...) is unchanged and
+-- still required; a tutor approved before this migration keeps that approval (recruit_decision is only
+-- checked for applicants who submit from now on, by the application, not by a database rule, so nobody
+-- already listed is touched).
+--
+-- The sample is a private recording: only the applicant and platform admins (never school staff) may read
+-- it, in its own folder, with a size limit. It is deleted once a decision has been made AND a platform
+-- admin has opened it -- no timer, just those two events -- and the same two functions are the only way
+-- to read the recording's plain address, so a deleted one cannot be replayed from an old link either.
+-- The weekly clean-up of anything left behind (an applicant who never finished, a decision made without
+-- the recording ever being opened) is session 2's own job on the upload bucket; this migration only keeps
+-- its part of that agreement: a `tutor-samples` object is never older than it needs to be.
+
+alter table public.tutor_profiles add column if not exists subject_check jsonb not null default '{}'::jsonb;
+alter table public.tutor_profiles add column if not exists sample_kind text not null default '' check (sample_kind in ('', 'video', 'voice', 'none'));
+alter table public.tutor_profiles add column if not exists sample_code text not null default '' check (length(sample_code) <= 12);
+alter table public.tutor_profiles add column if not exists sample_consent jsonb not null default '{}'::jsonb;
+alter table public.tutor_profiles add column if not exists sample_path text not null default '' check (length(sample_path) <= 300);
+alter table public.tutor_profiles add column if not exists sample_recorded_at timestamptz;
+alter table public.tutor_profiles add column if not exists sample_seen_by uuid references public.profiles on delete set null;
+alter table public.tutor_profiles add column if not exists sample_seen_at timestamptz;
+alter table public.tutor_profiles add column if not exists sample_transcript jsonb not null default '{}'::jsonb;
+alter table public.tutor_profiles add column if not exists safety_answer text not null default '' check (length(safety_answer) <= 3000);
+alter table public.tutor_profiles add column if not exists recruit_decision text not null default '' check (recruit_decision in ('', 'approved', 'refused'));
+alter table public.tutor_profiles add column if not exists recruit_decision_note text not null default '' check (length(recruit_decision_note) <= 1000);
+alter table public.tutor_profiles add column if not exists recruit_decided_by uuid references public.profiles on delete set null;
+alter table public.tutor_profiles add column if not exists recruit_decided_at timestamptz;
+alter table public.tutor_profiles add column if not exists recruit_appeal text not null default '' check (length(recruit_appeal) <= 1500);
+alter table public.tutor_profiles add column if not exists trial_status text not null default '' check (trial_status in ('', 'trial', 'standing'));
+alter table public.tutor_profiles add column if not exists trial_started_at timestamptz;
+create index if not exists tutor_profiles_sample_seen_by on public.tutor_profiles (sample_seen_by);
+create index if not exists tutor_profiles_recruit_decided_by on public.tutor_profiles (recruit_decided_by);
+
+-- guard_tutor_profile() (20261203130000) let every other column of tutor_profiles pass through untouched; a
+-- direct write (not through one of this file's functions) must not be able to set any of the columns above --
+-- an applicant could otherwise approve themselves, or set their own spoken code after the fact.
+create or replace function public.guard_tutor_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if not public.is_platform_admin() and coalesce(auth.jwt()->>'role', '') <> 'service_role' then
+      new.status := 'draft'; new.id_checked := false; new.reference_checked := false; new.review_note := '';
+      new.reviewed_by := null; new.reviewed_at := null; new.agreed_at := null; new.agreement_version := null; new.submitted_at := null;
+      new.subject_check := '{}'::jsonb; new.sample_kind := ''; new.sample_code := ''; new.sample_consent := '{}'::jsonb;
+      new.sample_path := ''; new.sample_recorded_at := null; new.sample_seen_by := null; new.sample_seen_at := null; new.sample_transcript := '{}'::jsonb;
+      new.recruit_decision := ''; new.recruit_decision_note := ''; new.recruit_decided_by := null; new.recruit_decided_at := null;
+      new.trial_status := ''; new.trial_started_at := null;
+    end if;
+    return new;
+  end if;
+  if public.is_platform_admin() or coalesce(auth.jwt()->>'role', '') = 'service_role' or coalesce(current_setting('askolar.tutor_ok', true), '') = '1' then
+    if new.status = 'approved' and old.status is distinct from 'approved' and not (new.id_checked and new.reference_checked) then
+      raise exception 'Check the tutor''s ID and a reference before approving';
+    end if;
+    if new.status is distinct from old.status or new.review_note is distinct from old.review_note then
+      new.reviewed_by := auth.uid(); new.reviewed_at := now();
+    end if;
+    return new;
+  end if;
+  -- the tutor: never the checks, the decision, or anything the recruiting AI or the team wrote; may only
+  -- withdraw a profile that is waiting, ask for a second look (recruit_appeal), or restart a sample through
+  -- recruit_start_sample() (which sets askolar.tutor_ok itself and so takes the branch above instead)
+  new.id_checked := old.id_checked; new.reference_checked := old.reference_checked; new.review_note := old.review_note;
+  new.reviewed_by := old.reviewed_by; new.reviewed_at := old.reviewed_at; new.agreed_at := old.agreed_at;
+  new.agreement_version := old.agreement_version; new.submitted_at := old.submitted_at; new.user_id := old.user_id;
+  new.subject_check := old.subject_check; new.sample_kind := old.sample_kind; new.sample_code := old.sample_code;
+  new.sample_consent := old.sample_consent; new.sample_path := old.sample_path; new.sample_recorded_at := old.sample_recorded_at;
+  new.sample_seen_by := old.sample_seen_by; new.sample_seen_at := old.sample_seen_at; new.sample_transcript := old.sample_transcript;
+  new.recruit_decision := old.recruit_decision; new.recruit_decision_note := old.recruit_decision_note;
+  new.recruit_decided_by := old.recruit_decided_by; new.recruit_decided_at := old.recruit_decided_at;
+  new.trial_status := old.trial_status; new.trial_started_at := old.trial_started_at;
+  if new.status is distinct from old.status and not (old.status = 'submitted' and new.status = 'draft') then
+    raise exception 'Send your profile for checking with the "Send for checking" button';
+  end if;
+  return new;
+end $$;
+
+-- the applicant starts (or restarts) a sample: a fresh random code to say aloud, the chosen kind, consent recorded
+create or replace function public.recruit_start_sample(p_kind text, p_ai_company text) returns text
+language plpgsql security definer set search_path = public as $$
+declare code text; mine record;
+begin
+  if auth.uid() is null or not public.is_tutor() then raise exception 'Tutors only'; end if;
+  if p_kind not in ('video', 'voice', 'none') then raise exception 'Choose a kind'; end if;
+  select * into mine from tutor_profiles where user_id = auth.uid();
+  if mine is null or mine.recruit_decision <> '' then raise exception 'Not now'; end if;
+  code := lpad((trunc(random() * 1000000))::int::text, 6, '0');
+  perform set_config('askolar.tutor_ok', '1', true);
+  update tutor_profiles set sample_kind = p_kind, sample_code = case when p_kind = 'none' then '' else code end,
+    sample_consent = case when p_kind = 'none' then '{}'::jsonb else jsonb_build_object('ai_company', coalesce(p_ai_company, ''), 'at', now()) end,
+    sample_path = '', sample_recorded_at = null, sample_seen_by = null, sample_seen_at = null, sample_transcript = '{}'::jsonb
+  where user_id = auth.uid();
+  return code;
+end $$;
+revoke execute on function public.recruit_start_sample(text, text) from public, anon;
+grant execute on function public.recruit_start_sample(text, text) to authenticated;
+
+-- whether this person may add one more object to their own sample folder (applicant only, while still deciding)
+create or replace function public.recruit_upload_ok(p_name text) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare parts text[] := string_to_array(p_name, '/'); mine record;
+begin
+  if auth.uid() is null or cardinality(parts) < 2 or parts[1] <> auth.uid()::text then return false; end if;
+  select * into mine from tutor_profiles where user_id = auth.uid();
+  if mine is null or mine.sample_kind not in ('video', 'voice') or mine.recruit_decision <> '' then return false; end if;
+  if to_regclass('storage.objects') is null then return true; end if;
+  return (select count(*) from storage.objects o where o.bucket_id = 'tutor-samples' and o.name like parts[1] || '/%') < 3;
+end $$;
+revoke execute on function public.recruit_upload_ok(text) from public, anon;
+grant execute on function public.recruit_upload_ok(text) to authenticated;
+
+-- delete the recording once both a decision and a view have happened; called after either one
+create or replace function public.recruit_cleanup(p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare mine record;
+begin
+  select * into mine from tutor_profiles where user_id = p_user;
+  if mine is null or mine.sample_path = '' then return; end if;
+  if mine.recruit_decision = '' or mine.sample_seen_at is null then return; end if;
+  if to_regclass('storage.objects') is not null then
+    delete from storage.objects where bucket_id = 'tutor-samples' and name = mine.sample_path;
+  end if;
+  update tutor_profiles set sample_path = '' where user_id = p_user;
+end $$;
+revoke execute on function public.recruit_cleanup(uuid) from public, anon;
+
+-- the applicant says the recording is ready, at this path
+create or replace function public.recruit_sample_done(p_path text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.recruit_upload_ok(p_path) then raise exception 'That recording is not yours to finish'; end if;
+  perform set_config('askolar.tutor_ok', '1', true);
+  update tutor_profiles set sample_path = p_path, sample_recorded_at = now() where user_id = auth.uid();
+end $$;
+revoke execute on function public.recruit_sample_done(text) from public, anon;
+grant execute on function public.recruit_sample_done(text) to authenticated;
+
+-- the team reads the applicant's own words and the AI's transcript-and-checklist together; marks it seen
+create or replace function public.recruit_mark_seen(p_user uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_platform_admin() then raise exception 'Not allowed'; end if;
+  update tutor_profiles set sample_seen_by = auth.uid(), sample_seen_at = coalesce(sample_seen_at, now()) where user_id = p_user;
+  perform public.recruit_cleanup(p_user);
+end $$;
+revoke execute on function public.recruit_mark_seen(uuid) from public, anon;
+grant execute on function public.recruit_mark_seen(uuid) to authenticated;
+
+-- a person of the team decides; never the AI. A refusal must say why, in words the applicant can read.
+create or replace function public.recruit_decide(p_user uuid, p_decision text, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_platform_admin() then raise exception 'Not allowed'; end if;
+  if p_decision not in ('approved', 'refused') then raise exception 'Choose approved or refused'; end if;
+  if p_decision = 'refused' and coalesce(trim(p_note), '') = '' then raise exception 'Say why, for the applicant to read'; end if;
+  update tutor_profiles set recruit_decision = p_decision, recruit_decision_note = coalesce(p_note, ''),
+    recruit_decided_by = auth.uid(), recruit_decided_at = now(),
+    trial_status = case when p_decision = 'approved' then 'trial' else trial_status end,
+    trial_started_at = case when p_decision = 'approved' then now() else trial_started_at end
+  where user_id = p_user;
+  perform public.recruit_cleanup(p_user);
+end $$;
+revoke execute on function public.recruit_decide(uuid, text, text) from public, anon;
+grant execute on function public.recruit_decide(uuid, text, text) to authenticated;
+
+-- a refused applicant asks for a second look; this does not change the decision by itself
+create or replace function public.recruit_appeal(p_text text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in'; end if;
+  update tutor_profiles set recruit_appeal = coalesce(p_text, '') where user_id = auth.uid() and recruit_decision = 'refused';
+end $$;
+revoke execute on function public.recruit_appeal(text) from public, anon;
+grant execute on function public.recruit_appeal(text) to authenticated;
+
+do $$ begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('tutor-samples', 'tutor-samples', false, 62914560, array['video/webm', 'video/mp4', 'audio/webm', 'audio/mp4', 'audio/mpeg'])
+    on conflict (id) do update set public = false, file_size_limit = 62914560,
+      allowed_mime_types = array['video/webm', 'video/mp4', 'audio/webm', 'audio/mp4', 'audio/mpeg'];
+  end if;
+  if to_regclass('storage.objects') is not null then
+    drop policy if exists "tutor samples read" on storage.objects;
+    create policy "tutor samples read" on storage.objects for select to authenticated using (
+      bucket_id = 'tutor-samples' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_platform_admin()));
+    drop policy if exists "tutor samples upload" on storage.objects;
+    create policy "tutor samples upload" on storage.objects for insert to authenticated
+      with check (bucket_id = 'tutor-samples' and public.recruit_upload_ok(name));
+    drop policy if exists "tutor samples remove" on storage.objects;
+    create policy "tutor samples remove" on storage.objects for delete to authenticated using (
+      bucket_id = 'tutor-samples' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_platform_admin()));
+  end if;
+end $$;
+notify pgrst, 'reload schema';
+
+-- >>> 20270221120000_supademy_tutor_recruit_review.sql
+-- Supademy: the rest of tutor recruiting. Safe to run again. Needs 20270220120000_supademy_tutor_recruit.sql
+-- and 20270218120000_supademy_questions.sql (exams of every kind).
+--
+-- The subject check reuses an ordinary exam (open to everyone, school_id null) that a platform admin marks
+-- "tutor_check" for one subject. It can hold only rule-markable kinds (no "short"), so it is marked at once,
+-- the same as the rest of item 2. recruit_record_subject_check() reads the applicant's own attempt and
+-- writes only whether they passed, when, and which exam -- never the answers themselves.
+--
+-- recruit_save_review() is where the AI's transcript-and-checklist (item 4, point 4) is kept: the applicant's
+-- own written safety answer, and -- for a voice sample only -- what the AI made of it. A video sample has no
+-- AI step in this release: a person on the team watches it, the same as a talk with the team has no AI step
+-- either. The AI never writes recruit_decision; only recruit_decide() (20270220120000) does that.
+
+alter table public.exams add column if not exists tutor_check boolean not null default false;
+create index if not exists exams_tutor_check on public.exams (subject_id) where tutor_check;
+
+create or replace function public.recruit_set_subject_check_exam(p_exam uuid, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare e exams;
+begin
+  if not public.is_platform_admin() then raise exception 'Only the Supademy team sets up the subject check'; end if;
+  select * into e from exams where id = p_exam;
+  if e.id is null then raise exception 'Exam not found'; end if;
+  if p_on then
+    if not e.published or e.school_id is not null then raise exception 'A subject check must be published and open to everyone (no school)'; end if;
+    if exists (select 1 from exam_questions where exam_id = p_exam and kind = 'short') then
+      raise exception 'A subject check cannot have a "short answer" question: every question must be marked at once'; end if;
+  end if;
+  update exams set tutor_check = p_on where id = p_exam;
+end $$;
+revoke execute on function public.recruit_set_subject_check_exam(uuid, boolean) from public, anon;
+grant execute on function public.recruit_set_subject_check_exam(uuid, boolean) to authenticated;
+
+-- every subject that has one, for the applicant to choose from
+create or replace function public.recruit_subject_check_exams() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'title', title, 'subject_id', subject_id, 'pass_mark', pass_mark) order by subject_id), '[]'::jsonb)
+  from exams where tutor_check and published
+$$;
+revoke execute on function public.recruit_subject_check_exams() from public, anon;
+grant execute on function public.recruit_subject_check_exams() to authenticated;
+
+-- the applicant's own attempt at one of those exams decides their subject check; never the answers, only pass/fail
+create or replace function public.recruit_record_subject_check(p_attempt uuid) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare a attempts; e exams; ok boolean;
+begin
+  if auth.uid() is null or not public.is_tutor() then raise exception 'Tutors only'; end if;
+  select * into a from attempts where id = p_attempt and user_id = auth.uid();
+  if a.id is null then raise exception 'That attempt is not yours'; end if;
+  select * into e from exams where id = a.exam_id and tutor_check;
+  if e.id is null then raise exception 'That is not a subject check exam'; end if;
+  ok := a.percent >= e.pass_mark;
+  perform set_config('askolar.tutor_ok', '1', true);
+  update tutor_profiles set subject_check = jsonb_build_object('passed', ok, 'at', now(), 'exam_id', e.id, 'subject_id', e.subject_id, 'percent', a.percent) where user_id = auth.uid();
+  return ok;
+end $$;
+revoke execute on function public.recruit_record_subject_check(uuid) from public, anon;
+grant execute on function public.recruit_record_subject_check(uuid) to authenticated;
+
+-- the applicant's written safety answer, and (voice samples only) the AI's transcript and checklist points
+create or replace function public.recruit_save_review(p_safety text, p_transcript jsonb default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare mine tutor_profiles; t jsonb := coalesce(p_transcript, '{}'::jsonb);
+begin
+  if auth.uid() is null or not public.is_tutor() then raise exception 'Tutors only'; end if;
+  select * into mine from tutor_profiles where user_id = auth.uid();
+  if mine is null or mine.recruit_decision <> '' then raise exception 'Not now'; end if;
+  if length(coalesce(p_safety, '')) > 3000 then raise exception 'That is too long'; end if;
+  if length(t::text) > 20000 then raise exception 'That is too long'; end if;
+  perform set_config('askolar.tutor_ok', '1', true);
+  update tutor_profiles set safety_answer = trim(coalesce(p_safety, '')), sample_transcript = t where user_id = auth.uid();
+end $$;
+revoke execute on function public.recruit_save_review(text, jsonb) from public, anon;
+grant execute on function public.recruit_save_review(text, jsonb) to authenticated;
+notify pgrst, 'reload schema';
+
+-- >>> 20270222120000_supademy_tutor_recruit_gate.sql
+-- Supademy: "Send for checking" also needs the subject check, the sample (or "talk with the team"), and the safety
+-- answer -- so the Fayda ID step the team does by hand is never the only check. Safe to run again.
+-- Needs 20270220120000_supademy_tutor_recruit.sql and 20270221120000_supademy_tutor_recruit_review.sql.
+
+create or replace function public.submit_tutor_profile() returns void
+language plpgsql security definer set search_path = public as $$
+declare t tutor_profiles;
+begin
+  if not is_tutor() then raise exception 'Only tutors can do this'; end if;
+  select * into t from tutor_profiles where user_id = auth.uid();
+  if t.user_id is null then raise exception 'Write your profile first'; end if;
+  if t.status not in ('draft','rejected') then raise exception 'Your profile is already sent'; end if;
+  if t.agreed_at is null then raise exception 'Accept the tutor agreement first'; end if;
+  if length(trim(t.headline)) < 5 or cardinality(t.subjects) = 0 or length(trim(t.bio)) < 40 or not (t.online or t.in_person) then
+    raise exception 'Add a headline, at least one subject, how you teach, and a few sentences about yourself (40 letters or more)';
+  end if;
+  if not coalesce((t.subject_check->>'passed')::boolean, false) then raise exception 'Pass the subject check first'; end if;
+  if t.sample_kind = '' or (t.sample_kind <> 'none' and t.sample_path = '') then raise exception 'Record your sample first, or choose to talk with the team instead'; end if;
+  if trim(coalesce(t.safety_answer, '')) = '' then raise exception 'Answer the safety question first'; end if;
+  perform set_config('askolar.tutor_ok', '1', true);
+  update tutor_profiles set status = 'submitted', submitted_at = now() where user_id = auth.uid();
+  perform notify(p.id, 'tutor.submitted', 'A tutor profile is waiting for checking', (select full_name from profiles where id = auth.uid()), '#my/admin/tutors')
+    from profiles p where p.role = 'admin';
+end $$;
+notify pgrst, 'reload schema';
+
+-- >>> 20270223120000_supademy_tutor_favourites.sql
+-- Supademy: favourite tutors -- a heart on a tutor's card and page, and favourites first in Find a tutor.
+-- Safe to run again.
+
+create table if not exists public.tutor_favourites (
+  user_id   uuid not null references public.profiles on delete cascade,
+  tutor_id  uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, tutor_id)
+);
+alter table public.tutor_favourites enable row level security;
+drop policy if exists "tutor favourites own" on public.tutor_favourites;
+create policy "tutor favourites own" on public.tutor_favourites for all
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+grant select, insert, delete on public.tutor_favourites to authenticated;
+
+create index if not exists tutor_favourites_tutor on public.tutor_favourites (tutor_id);
+
+-- the caller's own list of tutor ids, newest first
+create or replace function public.my_favourite_tutors() returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(tutor_id order by created_at desc), '{}'::uuid[])
+  from tutor_favourites where user_id = auth.uid()
+$$;
+revoke execute on function public.my_favourite_tutors() from public, anon;
+grant execute on function public.my_favourite_tutors() to authenticated;
+
+create or replace function public.set_favourite_tutor(p_tutor uuid, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if not exists (select 1 from tutor_profiles where user_id = p_tutor) then raise exception 'Tutor not found'; end if;
+  if p_on then insert into tutor_favourites (user_id, tutor_id) values (auth.uid(), p_tutor) on conflict do nothing;
+  else delete from tutor_favourites where user_id = auth.uid() and tutor_id = p_tutor; end if;
+end $$;
+revoke execute on function public.set_favourite_tutor(uuid, boolean) from public, anon;
+grant execute on function public.set_favourite_tutor(uuid, boolean) to authenticated;
+notify pgrst, 'reload schema';
+
+-- >>> 20270224120000_supademy_official_id_wording.sql
+-- Supademy: "official ID", not "Fayda ID" -- Supademy works in any country, and Fayda is Ethiopia's own national ID.
+-- Safe to run again.
+update public.app_settings
+set value = jsonb_set(value, '{tutor_agreement}', to_jsonb(replace(value->>'tutor_agreement', 'Fayda ID', 'official ID')))
+where key = 'tutors' and value ? 'tutor_agreement' and value->>'tutor_agreement' like '%Fayda ID%';
+
+-- >>> 20270225120000_supademy_today.sql
+-- Supademy 1.1: Today (contract J). At most four steps and about twenty minutes: something that is due, practice on the subject I
+-- find hardest, a lab to go on with, one puzzle. It works for anybody with an account, with or without a school or a tutor.
+-- A day is a UTC day. Yesterday's steps do not pile up: the list is made new every day. Safe to run again.
+
+create table if not exists public.today_done (
+  user_id uuid not null references public.profiles on delete cascade,
+  day     date not null,
+  kind    text not null check (kind in ('practice', 'puzzle')),
+  done_at timestamptz not null default now(),
+  primary key (user_id, day, kind)
+);
+alter table public.today_done enable row level security;
+revoke all on public.today_done from public, anon, authenticated;
+grant all on public.today_done to service_role;
+
+create or replace function public.mark_today(p_kind text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in'; end if;
+  if p_kind not in ('practice', 'puzzle') then raise exception 'Choose practice or puzzle'; end if;
+  insert into today_done (user_id, day, kind) values (auth.uid(), (now() at time zone 'UTC')::date, p_kind) on conflict do nothing;
+end $$;
+
+create or replace function public.my_today() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  me uuid := auth.uid(); d date := (now() at time zone 'UTC')::date; a timestamptz := d::timestamptz; b timestamptz := (d + 1)::timestamptz;
+  steps jsonb := '[]'; n record; sub text; lab record; touched record; hand record;
+begin
+  if me is null then raise exception 'Please log in'; end if;
+  -- 1. something that is due (work with a date, or a lecture today or tomorrow)
+  select * into n from public.next_up(4) x where x.kind in ('handin', 'lecture') order by x.weight, x.due limit 1;
+  if n.kind is not null then
+    steps := steps || jsonb_build_array(jsonb_build_object('kind', 'due', 'title', left(n.title, 100), 'minutes', case n.kind when 'lecture' then 40 else 20 end, 'link', n.link, 'done', false));
+  end if;
+  -- 2. practice on the subject I found hardest lately (the lowest best score of the last sixty days), else the subject of my last lab
+  select e.subject_id into sub from attempts t join exams e on e.id = t.exam_id
+   where t.user_id = me and t.submitted_at > now() - interval '60 days' and e.subject_id <> '' order by t.percent, t.submitted_at desc limit 1;
+  if sub is null then select l.subject_id into sub from lab_progress p join labs l on l.id = p.lab_id where p.user_id = me order by p.last_at desc limit 1; end if;
+  steps := steps || jsonb_build_array(jsonb_build_object('kind', 'practice', 'title', case when sub is null then 'Three quick questions' else 'Three questions to practise' end,
+    'subject', coalesce(sub, 'all'), 'minutes', 5, 'link', '#today/practice/' || coalesce(sub, 'all'),
+    'done', exists (select 1 from today_done t where t.user_id = me and t.day = d and t.kind = 'practice')));
+  -- 3. a lab: the one I touched today (done), else one I started and have not finished, else a new one in my subject
+  select l.id, l.title into touched from lab_progress p join labs l on l.id = p.lab_id and l.published
+   where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60) order by p.last_at desc limit 1;
+  if touched.id is not null then lab := touched;
+  else
+    select l.id, l.title into lab from lab_progress p join labs l on l.id = p.lab_id and l.published where p.user_id = me and not p.completed order by p.last_at desc limit 1;
+    if lab.id is null then
+      select l.id, l.title into lab from labs l where l.published and (sub is null or l.subject_id = sub)
+        and not exists (select 1 from lab_progress p where p.user_id = me and p.lab_id = l.id) order by l.position, l.title limit 1;
+    end if;
+  end if;
+  if lab.id is not null then
+    steps := steps || jsonb_build_array(jsonb_build_object('kind', 'lab', 'title', left(lab.title, 100), 'minutes', 15, 'link', '#' || lab.id, 'done', touched.id is not null));
+  end if;
+  -- 4. one puzzle
+  steps := steps || jsonb_build_array(jsonb_build_object('kind', 'puzzle', 'title', 'Today''s puzzle', 'minutes', 3, 'link', '#today/puzzle',
+    'done', exists (select 1 from today_done t where t.user_id = me and t.day = d and t.kind = 'puzzle')));
+  return jsonb_build_object('day', d, 'steps', steps, 'finished', not exists (select 1 from jsonb_array_elements(steps) s where not (s->>'done')::boolean),
+    'minutes', (select coalesce(sum((s->>'minutes')::int), 0) from jsonb_array_elements(steps) s where not (s->>'done')::boolean));
+end $$;
+
+revoke all on function public.mark_today(text), public.my_today() from public, anon;
+grant execute on function public.mark_today(text), public.my_today() to authenticated, service_role;
 notify pgrst, 'reload schema';
 
 -- >>> 20270227120000_supademy_games.sql

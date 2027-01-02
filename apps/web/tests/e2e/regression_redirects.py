@@ -140,7 +140,7 @@ console.log(JSON.stringify([run('/tana-demo/'), run('/tana-demo'), run('/'), run
         print('skip  node is not installed: the script itself was not run')
 
 # 5. the published folder is the built site, which holds the website and nothing else of the repository
-allowed = {'index.html', '404.html', 'favicon.ico', 'manifest.webmanifest', 'sw.js', 'speedtest.html', 'app.html', 'assets', 'content', 'share', 'b', 'robots.txt', 'sitemap.xml', 'indexnow.txt'}
+allowed = {'index.html', '404.html', 'favicon.ico', 'manifest.webmanifest', 'sw.js', 'speedtest.html', 'app.html', 'try.html', 'assets', 'content', 'share', 'b', 'robots.txt', 'sitemap.xml', 'indexnow.txt'}
 allowed |= {p.strip('/').split('/')[0] for p in re.findall(r"path: '(/[^']+)'", (ROOT / 'netlify' / 'lib' / 'site.mjs').read_text(encoding='utf-8'))}   # and the pages with an address of their own
 builder = (ROOT / 'tools' / 'build-web.mjs').read_text(encoding='utf-8')
 copied = set(re.findall(r"'([^']+)'", (re.search(r'const COPIED = \[([^\]]*)\]', builder) or [None, ''])[1]))

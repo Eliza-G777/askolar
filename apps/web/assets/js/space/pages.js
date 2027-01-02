@@ -52,7 +52,7 @@ const page = (id, render) => STEM.pages.push({
 });
 
 /* ---------- Privacy: its words are loaded when the page is opened ---------- */
-STEM.pages.push({ name: 'privacy', match: r => r === 'privacy' ? {} : null, async render(el) { await STEM.loadScript('assets/js/space/account-privacy.js'); STEM.privacy.page(el); } });
+STEM.pages.push({ name: 'privacy', match: r => r === 'privacy' ? {} : null, async render(el) { await STEM.loadScript('assets/js/space/account-privacy.js'); await STEM.loadScript('assets/js/space/privacy.js'); await STEM.privacy.open(el); } });
 
 /* ---------- Labs ---------- */
 page('studio', async (el, p) => {
@@ -86,7 +86,7 @@ page('tutors', async (el, p) => {
         <li>A parent or guardian approves every booking for a child.</li>
         <li>Pay with telebirr, CBE Birr or a card. A booking is confirmed only when the payment is checked.</li></ol></section>
       <section class="card"><h3>Safety comes first</h3><ul class="checks">
-        <li>Every tutor is approved by Supademy after a Fayda ID check, their documents and a reference check.</li>
+        <li>Every tutor is approved by Supademy after a official ID check, their documents and a reference check.</li>
         <li>The guardian and the tutor both accept a safety agreement before a home visit.</li>
         <li>A home address is shared only after a booking is confirmed, and only with that tutor.</li>
         <li>Messages stay on Supademy, and phone numbers are hidden until a booking is confirmed.</li>

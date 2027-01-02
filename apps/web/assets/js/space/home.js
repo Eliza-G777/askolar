@@ -102,6 +102,8 @@ const studentHome = async (el, u) => {
     el.querySelector('.hday').innerHTML = !on ? '' : list.length ? list.slice(-5).map(x => `<a href="${E(x.href)}" style="--c:${x.color}">${ico(x.icon)}<span>${E(x.title)}</span></a>`).join('') : '<p class="note">Nothing on this day.</p>'; };
   quick(el, { '#my/academy': `${todo.length} to do`, '#my/labs': `${done}/${labs.length}`, '#competitions': open.length ? `${open.length} open` : '' });
   await STEM.nextUpCard(el, u, nu);   // the list asked for above, so the hero and the card do not say the same thing
+  STEM.loadScript('assets/js/space/weekly-goal.js').then(() => { const rail = el.querySelector('.hrail'); if (!rail) return; const h = document.createElement('div'); rail.prepend(h); return STEM.weekGoal.card(h, {}).then(w => { if (!w) h.remove(); }); }).catch(() => {});   // the weekly goal
+  STEM.loadScript('assets/js/space/today.js').then(() => { const rail = el.querySelector('.hrail'); if (!rail) return; const h = document.createElement('div'); rail.prepend(h); return STEM.today.card(h).then(t => { if (!t) h.remove(); }); }).catch(() => {});   // Today
 };
 
 /* ---------- Teacher home ---------- */
