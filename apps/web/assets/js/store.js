@@ -842,9 +842,9 @@ STEM.demoAllowed = () => !!window.STEM_TRY || location.protocol === 'file:' || (
 // On the real site with no server settings (Netlify function down, or no internet on the first visit):
 // the labs work, but no account, demo or real, can be used. Nothing pretends to work.
 const unavailableStore = () => {
-  const base = typeof demoStore === 'function' ? (demoStore() || {}) : {}, msg = 'The Supademy server cannot be reached right now, so logging in and saving are paused. The labs still work. Please try again later.';
+  const base = demoStore(), msg = 'The Supademy server cannot be reached right now, so logging in and saving are paused. The labs still work. Please try again later.';
   const ok = new Set(['getSubjects', 'getLabs', 'getBrand', 'getAbout', 'authProviders', 'accessToken', 'onChange', 'listTeam', 'refreshMe']);
-  const keep = { mode: 'unavailable', init: async () => null, signOut: async () => {}, listTeam: async () => [], refreshMe: async () => null, getAbout: async () => ({ ...STEM.DEFAULT_ABOUT }), getBrand: async () => (STEM.brand ? STEM.brand.get() : {}), authProviders: async () => ({}), accessToken: async () => '', onChange: () => () => {}, getSubjects: async () => [], getLabs: async () => [] };
+  const keep = { mode: 'unavailable', init: async () => null, signOut: async () => {}, listTeam: async () => [], refreshMe: async () => null, getAbout: async () => ({ ...STEM.DEFAULT_ABOUT }), getBrand: async () => (STEM.brand ? STEM.brand.get() : {}), authProviders: async () => ({}), accessToken: async () => '' };
   return new Proxy(base, { get(t, k) { if (k in keep) return keep[k]; if (ok.has(k) || typeof t[k] !== 'function') return t[k]; return () => Promise.reject(new Error(msg)); } });
 };
 STEM.makeStore = () => (!window.STEM_TRY && CFG.supabaseUrl && CFG.supabaseAnonKey ? liveStore() : STEM.demoAllowed() ? demoStore() : unavailableStore());
