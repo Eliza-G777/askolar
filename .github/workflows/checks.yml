@@ -89,6 +89,8 @@ jobs:
         run: node tests/tools/push_test.mjs && node tests/tools/telegram_test.mjs
       - name: The book reader (paragraphs, main points, the PDF relay) and its AI help
         run: node tests/tools/book_reader_test.mjs && node tests/tools/tutor_read_test.mjs && node tests/tools/tutor_teach_test.mjs
+      - name: Questions of every kind, marked in the database, and the tutor recruiting AI review
+        run: node tests/tools/questions_test.mjs && node tests/tools/tutor_recruit_test.mjs
       - name: The library desk (which book a link or a file is for, and how it is saved)
         run: node tests/tools/library_desk_test.mjs
       - name: Titles of YouTube videos for a tutor's course (with a pretend YouTube)
