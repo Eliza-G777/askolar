@@ -1,4 +1,4 @@
-/* AI tutor: a chat panel that knows the current subject and lab. */
+/* AI tutor: a chat panel that knows the current subject and lab. Also the doors to the pages that need AI or questions, whose code is loaded when one is opened. */
 (() => {
 const ui = STEM.ui, { E, subj } = ui, store = () => STEM.store;
 const KEY = id => 'dscTutor_' + id;
@@ -21,7 +21,7 @@ function build() {
   panel.innerHTML = `<header><div><b>AI tutor</b><small class="tsub"></small></div><span class="tuse"></span><button class="x" aria-label="Close tutor">×</button></header>
     <div class="tmsgs" aria-live="polite"></div>
     <div class="tchips"></div>
-    <form class="aichat"><textarea rows="2" placeholder="Ask a question in English or Amharic…" aria-label="Your question"></textarea><button class="btn y" type="submit">Send</button></form>
+    <form class="aichat"><textarea rows="2" placeholder="Ask a question in your language…" aria-label="Your question"></textarea><button class="btn y" type="submit">Send</button></form>
     <p class="tnote">The tutor can make mistakes. Check important facts with your teacher. <button class="linkbtn tclear">New chat</button></p>`;
   document.body.appendChild(panel);
   panel.querySelector('.x').onclick = () => STEM.tutor.close();
@@ -44,7 +44,7 @@ function draw(thinking) {
   panel.style.setProperty('--c', s ? s.color : 'var(--blue)');
   panel.querySelector('.tsub').textContent = s ? ` · ${s.name}${lab ? ' · ' + lab.title : ''}` : '';
   const box = panel.querySelector('.tmsgs');
-  box.innerHTML = (state.msgs.length ? '' : `<div class="tmsg bot">Selam! I am your ${s ? E(s.name) + ' ' : ''}tutor. Ask me anything about ${lab ? '<b>' + E(lab.title) + '</b>' : 'this subject'}. I will help you think it through step by step.</div>`) +
+  box.innerHTML = (state.msgs.length ? '' : `<div class="tmsg bot">Hello! I am your ${s ? E(s.name) + ' ' : ''}tutor. Ask me anything about ${lab ? '<b>' + E(lab.title) + '</b>' : 'this subject'}. A hint comes first, and the answer after you have tried.</div>`) +
     state.msgs.map(m => `<div class="tmsg ${m.role === 'user' ? 'me' : m.error ? 'bot err' : 'bot'}">${m.role === 'user' ? E(m.content).replace(/\n/g, '<br>') : fmt(m.content)}</div>`).join('') +
     (thinking ? '<div class="tmsg bot thinking"><i></i><i></i><i></i></div>' : '');
   box.scrollTop = box.scrollHeight;
@@ -53,6 +53,7 @@ function draw(thinking) {
   panel.querySelectorAll('.tchips button').forEach(b => b.onclick = () => ask(b.textContent));
 }
 
+const left = r => { if (r && r.limit) panel.querySelector('.tuse').textContent = `${Math.max(0, r.limit - r.used)} left today`; };
 async function ask(q, codeCtx) {
   state.msgs.push({ role: 'user', content: q }); persist(); draw(true);
   const form = panel.querySelector('.aichat button'); form.disabled = true;
@@ -61,7 +62,7 @@ async function ask(q, codeCtx) {
       : { mode: 'tutor', subject_id: state.subjectId, lab_id: state.labId, context: state.context, messages: state.msgs.filter(m => !m.error).map(({ role, content }) => ({ role, content })) };
     const r = await store().ai(body);
     state.msgs.push({ role: 'assistant', content: r.reply });
-    if (r.limit) panel.querySelector('.tuse').textContent = `${r.used}/${r.limit} today`;
+    left(r);
   } catch (e) { state.msgs.push({ role: 'assistant', content: ui.err(e), error: true }); }
   form.disabled = false; persist(); draw();
 }
@@ -76,7 +77,7 @@ STEM.tutor = {
     if (subjectId !== state.subjectId) state = { subjectId, labId: null, msgs: restore(subjectId) };
     if (labId !== undefined) state.labId = labId || null;
     state.context = context || null;
-    panel.hidden = false; this.fab.hidden = true; draw();
+    panel.hidden = false; this.fab.hidden = true; draw(); if (!code && store().mode === 'live') store().ai({ mode: 'left' }).then(left, () => {});
     if (code) ask(code.output && /Error|Traceback/.test(code.output) ? 'Why does my code give this error? Give me a hint to fix it.' : 'Can you check my code and give me a hint to improve it?', code);
     else panel.querySelector('textarea').focus();
   },
@@ -91,4 +92,8 @@ STEM.tutor = {
   },
   hideAll() { if (panel) { panel.hidden = true; this.fab.hidden = true; } }
 };
+
+// The teaching code that most visits never need, loaded by name with its words: STEM.teach('questions', 'ai-course')
+STEM.teach = async (...files) => { if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/teach-words.js').catch(() => {}); await STEM.loadScript('assets/js/space/store-teach.js'); STEM.teachStore(); for (const f of files) await STEM.loadScript(`assets/js/space/${f}.js`); };
+STEM.pages.push({ name: 'ai', match: r => r === 'ai' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator', 'tutor'], async render(el) { if (!STEM.aiPage) { el.innerHTML = ui.loading; await STEM.teach(); await STEM.loadScript('assets/js/pages/studio.js'); } await STEM.aiPage(el); } });
 })();
