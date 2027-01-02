@@ -252,7 +252,7 @@ const d = STEM.i18n.dicts.am, own = {
   'Quick quiz:': 'አጭር ጥያቄ:',
   'Ribosomes': 'ራይቦሶሞች',
   'Show answer': 'መልሱን አሳይ',
-  '⛶ Theatre view': '⛶ የቲያትር እይታ',
+  'Theatre view': 'የቲያትር እይታ',
   'Bulb 1 resistance': 'የአምፖል 1 ተቃውሞ',
   'Bulb 2 resistance': 'የአምፖል 2 ተቃውሞ',
   'Circuit animation': 'የሰርኪት እንቅስቃሴ ሥዕል',

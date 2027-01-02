@@ -18,8 +18,25 @@ SKINS = {
    # everything stands on the logo's own navy, #101a3a: words, dark blocks and night; what you press is the same hue one step lighter
    bg=('#fcfdff','#090e20'), ink=('#101a3a','#e9ecf8'), mut=('#4c5674','#a9b2d0'), surface=('#f1f5fb','#10172f'), card=('#f6f9fd','#151d3a'), line=('#cdd6e6','#2d3860'), glass=('#ffffff','#171f40'),
    brand=('#1b2c66','#aebcf5'), brandink=('#131f4b','#cbd4fa'), ac=('#1b2c66','#aebcf5'), soft=('#f5f8fc','#0d1329'), panel=('#ffffff','#131a36'), line2=('#dde4f0','#242d52'),
+   tint=('#1f56b8','#8fb0f5'), fresh=('#00798c','#36aebf'),
    yel='#e3bd6a', gold='#86601f', red='#b5443b', navy='#101a3a', navy2='#22357a', hero='#1b2c66', foot='#0c1430', onyel='#101a3a',
    stripe='#1b2c66 0 100%', weave='none', warm='16,26,58', glow='27,44,102'),
+ # three cooler looks for the owner to choose from (1.1). To make one of them the look of the site, write its name in DEFAULT below; then take the other two out.
+ 'deepsea': dict(name='Deep sea', blurb='Navy words, deep teal for what you press, on white with a breath of sea water.', theme='#ffffff', serif=False, display=True, r='12px',
+   bg=('#eef5f6','#071419'), ink=('#0c2233','#e6f1f3'), mut=('#485f6b','#a3bac1'), surface=('#e3eef0','#0d1f26'), card=('#ffffff','#10262e'), line=('#b9cdd2','#2b4750'), glass=('#ffffff','#12282f'),
+   brand=('#0b4f5e','#7fd0da'), brandink=('#083c48','#aee4ea'), ac=('#0b4f5e','#7fd0da'), soft=('#f3f9fa','#0b1a20'), panel=('#ffffff','#10262e'), line2=('#d3e1e4','#213b43'),
+   ok=('#2b6a34','#9bd6a2'), warn=('#7a5312','#e6c27c'), bad=('#a33a34','#f2a79f'), tint=('#0d7387','#6cc6d3'), fresh=('#0d7387','#4fb9c8'),
+   yel='#e7b95c', gold='#86601f', red='#b5443b', navy='#0c2233', navy2='#12475a', hero='#0b4f5e', foot='#0a1c2a', onyel='#0c2233', stripe='#0b4f5e 0 100%', weave='none', warm='10,40,55', glow='13,115,135'),
+ 'glacier': dict(name='Glacier', blurb='Slate blue and ice. Clear and quiet, like a page of a good atlas.', theme='#ffffff', serif=False, display=True, r='12px',
+   bg=('#eff4f8','#0b1219'), ink=('#182838','#e7eef5'), mut=('#4c5f71','#a7b7c6'), surface=('#e4ecf3','#121c26'), card=('#ffffff','#17232f'), line=('#bccad7','#33465a'), glass=('#ffffff','#19262f'),
+   brand=('#2a5278','#a3c9ec'), brandink=('#1f3f5e','#c6def4'), ac=('#2a5278','#a3c9ec'), soft=('#f4f8fb','#0f1821'), panel=('#ffffff','#17232f'), line2=('#d6e0e9','#283a4b'),
+   ok=('#27684c','#94d4b4'), warn=('#77551a','#e4c483'), bad=('#9c3a3c','#f0a6a4'), tint=('#3776ad','#86b8e4'), fresh=('#2f7fa8','#6bb9dc'),
+   yel='#e5c07a', gold='#86601f', red='#b04642', navy='#182838', navy2='#2a4f73', hero='#2a5278', foot='#131f2c', onyel='#182838', stripe='#2a5278 0 100%', weave='none', warm='24,40,56', glow='55,118,173'),
+ 'evening': dict(name='Evening', blurb='Indigo with a soft violet, the sky just after sunset.', theme='#ffffff', serif=False, display=True, r='12px',
+   bg=('#f2f2fa','#0e0d1e'), ink=('#1d1b3a','#ebeaf8'), mut=('#575475','#b0add0'), surface=('#e8e8f5','#17162c'), card=('#ffffff','#1d1b37'), line=('#c6c5dd','#3d3a5f'), glass=('#ffffff','#1f1d3b'),
+   brand=('#383092','#b9b4fb'), brandink=('#2b2474','#d3d0fd'), ac=('#383092','#b9b4fb'), soft=('#f7f7fc','#131226'), panel=('#ffffff','#1d1b37'), line2=('#dddcec','#302e50'),
+   ok=('#256a4b','#93d3b3'), warn=('#7a5217','#e6c285'), bad=('#a0353f','#f3a5ab'), tint=('#6a57c2','#a99df2'), fresh=('#6a57c2','#9d90ee'),
+   yel='#e9bd7c', gold='#8a5f23', red='#b23f48', navy='#1d1b3a', navy2='#3b348a', hero='#383092', foot='#171530', onyel='#1d1b3a', stripe='#383092 0 100%', weave='none', warm='29,27,58', glow='106,87,194'),
  'classroom': dict(name='Classroom green', blurb='Deep green, gold and clay red on warm paper. A friendly serif for headings.', theme='#0c2a1f', serif=True,
    bg=('#f7f6f1','#0c1310'), ink=('#15231c','#e8eee9'), mut=('#55645b','#a2b1a8'), surface=('#eeede6','#111a16'), card=('#ffffff','#151f1a'), line=('#e2e1d8','#243229'), glass=('#ffffff','#18231e'),
    brand=('#0f5a3d','#62c79a'), brandink=('#0f5a3d','#93deba'), ac=('#0f5a3d','#6fcb9e'), soft=('#f1f0ea','#101814'), panel=('#ffffff','#151f1a'), line2=('#eae9e1','#1f2b25'),
@@ -57,6 +74,9 @@ SKINS = {
    stripe='#00309c 0 100%', weave='none', warm='0,0,0', glow='255,212,0'),
 }
 ORDER = list(SKINS)
+DEFAULT = 'askolar'   # the look of the site until an admin or a person chooses another
+ORDER.sort(key=lambda k: k != DEFAULT)
+SKINS = {k: SKINS[k] for k in ORDER}
 # What everybody must be able to see, worked out here so that every look has it: the edge of a card (--line, 2 to 1 on the card), a quiet line inside a card
 # (--line2, 1.45), the edge of a field you write in (--field, 3 to 1), quiet words (5 to 1 on the page), and a clear step between the page and a card.
 def rgb(c): return [int(c[i:i+2], 16) for i in (1, 3, 5)]
@@ -98,6 +118,7 @@ def vars_(s, mode):
     i = 0 if mode == 'light' else 1
     v = {'bg': s['bg'][i], 'ink': s['ink'][i], 'mut': s['mut'][i], 'surface': s['surface'][i], 'card': s['card'][i], 'line': s['line'][i], 'glass': s['glass'][i], 'brand': s['brand'][i], 'brand-ink': s['brandink'][i],
          'ac': s['ac'][i], 'soft': s['soft'][i], 'panel': s['panel'][i], 'line2': s['line2'][i], 'field': s['field'][i]}
+    v.update({n: s[n][i] for n in ('ok','warn','bad','tint','fresh') if n in s})
     return ''.join(f'--{k}:{x};' for k, x in v.items())
 out = ['/* Made by tools/build_skins.py: do not edit by hand. The looks of the site (skins), loaded last. The default is "askolar".',
        '   Only colours, type, corners and shadows change; layout and behaviour are the same in every skin. Amharic keeps its own sans-serif font.',
@@ -106,6 +127,7 @@ for k, s in SKINS.items():
     sels = [sel(k)] + ([':root:not([data-skin])'] if k == ORDER[0] else [])
     both = ','.join(sels)
     ld = ''.join(f'--{n}:light-dark({s[key][0]},{s[key][1]});' for n, key in [('bg','bg'),('ink','ink'),('mut','mut'),('surface','surface'),('card','card'),('line','line'),('glass','glass'),('brand','brand'),('brand-ink','brandink'),('ac','ac'),('soft','soft'),('panel','panel'),('line2','line2'),('field','field')])
+    ld += ''.join(f'--{n}:light-dark({s[n][0]},{s[n][1]});' for n in ('ok','warn','bad','tint','fresh') if n in s)
     head = DISPLAY if s.get('display') else (SERIF if s['serif'] else ('"Trebuchet MS","Segoe UI",var(--font)' if s.get('round') else 'var(--font)'))
     out.append(f"{both}{{{ld}--yel:{s['yel']};--gold:{s['gold']};--red:{s['red']};--navy:{s['navy']};--navy2:{s['navy2']};--hero:{s['hero']};--foot:{s['foot']};--onyel:{s['onyel']};--glow:{s['glow']};"
                f"--stripe:{s['stripe']};--weave:{s['weave']};--font-head:{head};--r:{s.get('r','14px')};--shadow:0 1px 2px rgba({s['warm']},.06),0 6px 18px rgba({s['warm']},.07);--sh2:0 1px 2px rgba({s['warm']},.05),0 10px 26px -10px rgba({s['warm']},.18);--sh3:0 24px 60px -22px rgba({s['navy'] and '12,20,30'},.45)}}")
@@ -115,8 +137,6 @@ for k, s in SKINS.items():
     out.append(f"  {','.join(sels)}{{{vars_(s,'light')}}}")
     out.append(f"  {sel(k,'[data-theme=dark]')}{{{vars_(s,'dark')}}}")
     if k == ORDER[0]: out.append(f"  :root:not([data-skin])[data-theme=dark]{{{vars_(s,'dark')}}}")
-out.append('  :root:is([data-skin=askolar],:not([data-skin])){--tint:#1f56b8;--fresh:#00798c}')
-out.append('  :root:is([data-skin=askolar],:not([data-skin]))[data-theme=dark]{--fresh:#36aebf}')
 out.append('}')
 out.append('''::selection{background:var(--yel);color:var(--onyel)}
 /* headings use the skin's heading font, but Amharic keeps its own font (the serif has no Ethiopic letters) */
@@ -131,7 +151,7 @@ p,li{text-wrap:pretty}
 /* One pattern: a subject, a competition, a tutor or a level is told by its icon and its name, never by a colour of its own. Colours inside a simulation
    teach something, so they stay; so do the pickers that show a colour somebody chose, and the printed certificate. */
 /* --fresh: the one gentle colour for what answers to a press (what is chosen, icon tiles, sliders, graphs). Main buttons stay the brand colour. */
-:root{--tint:var(--brand);--fresh:var(--ac)}:root:is([data-skin=askolar],:not([data-skin])){--tint:light-dark(#1f56b8,#8fb0f5);--fresh:light-dark(#00798c,#36aebf)}
+:where(:root){--tint:var(--brand);--fresh:var(--ac)}
 :root :is([style*="--c:"],[style*="--pc:"],[style*="--cc:"],[style*="--tc:"],[style*="--lc:"]):not(.sim,.sim *,.lkcolors *,.lpick *,.pgwrap,.pgwrap *,.certificate,.certificate *,.owncol){--c:var(--brand)!important;--pc:var(--brand)!important;--cc:var(--brand)!important;--tc:var(--brand)!important;--lc:var(--navy2)!important;--on:var(--panel)!important}
 :root .oslab{--c:var(--navy2)!important}
 /* a school that has not chosen a colour of its own */
@@ -165,17 +185,16 @@ footer.site{background:var(--foot)}
 .skinsw{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.skinsw i{flex:1}
 .skinopt b{font-size:1rem}.skinopt small{color:var(--mut)}''')
 # icon tiles: every look has them
-out.append('''/* Tiles: a product is a block of its own colour with its drawn icon and its name. */
-.tile{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:calc(var(--r) - 2px);background:color-mix(in srgb,var(--fresh) 13%,var(--panel));color:var(--fresh)}
-.tile svg{width:30px;height:30px;stroke-width:1.8}
-.lkicker .lkicon.tile{width:52px;height:52px;border:0;margin-inline-end:4px}''')
+out.append('''/* A product is told by its drawn icon and its name; the icon stands on its own. */
+.tile{display:grid;place-items:center;flex:none;color:var(--fresh)}
+.tile svg{width:30px;height:30px;stroke-width:1.8}''')
 # the Supademy look's own shapes: ink borders instead of soft shadows, headings in Bricolage
 HOUSE = '''& h1,& h2,& .lsh h1,& .lsec h2,& .dhead h1,& .lhero h1{font-weight:800}
 &:not(:lang(am)) h1,&:not(:lang(am)) h2{letter-spacing:-.018em}
 & header.top{border-bottom:0}
 & header.top::after{height:4px;margin-bottom:0}
 & footer.site{border-top:4px solid;border-image:var(--weave) 1}
-& .panel,& .card,& .dstat,& .lcard,& .subcard,& .pcard,& .ftile,& .lfeat,& .bkrow,& .tucard,& .lhcard,& .nextup,& .htile{border:1.5px solid var(--line);box-shadow:none}
+& .panel,& .card,& .dstat,& .lcard,& .subcard,& .pcard,& .ftile,& .lfeat,& .bkrow,& .tucard,& .lhcard,& .nextup,& .htile{border:1px solid var(--line);box-shadow:none}
 & .btn,& .hbtn{font-weight:650;border-radius:10px}
 & :is(.lhero:not(.home),.lcta) .btn.y{background:var(--brand)!important}
 & .btn.y svg.i-arrow,& .lctas svg.i-arrow,& .hbtn svg.i-arrow{display:none}
@@ -198,13 +217,13 @@ out.append('''/* adjustable: corners, text size, easy reading, strong contrast, 
 :root[data-calm] *,:root[data-calm] ::before,:root[data-calm] ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 header.top .blet{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--panel);font-weight:750}
 header.top a.brand[data-school]{min-width:0}header.top a.brand[data-school] b{max-width:min(300px,34vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}''')
-pre = ':root:is([data-skin=askolar],:not([data-skin]))'
+pre = ':root:root'   # the same shapes in every look
 out.append(HOUSE.replace('&', pre))
 out.append(':root[data-tongue] header.top::after{box-shadow:0 1px var(--line)}.tband{display:block;height:6px;margin:4px 0 8px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}')
 (ROOT / 'apps' / 'web' / 'assets' / 'css' / 'askolar.css').write_text('\n'.join(out) + '\n', encoding='utf-8', newline='\n')
 import json
 (ROOT / 'apps' / 'web' / 'assets' / 'js' / 'skins.js').write_text('/* Made by tools/build_skins.py: do not edit by hand. The looks an admin can choose (Admin → Site and branding). */\nSTEM.SKINS = ' + json.dumps(
-  {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k != 'askolar' else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n// colours by language: [name, colours in words, the band, accent by day, by night, spark]\nSTEM.TONGUES = ' + json.dumps({k: [t[0], t[1], band(t), *t[4:]] for k, t in TONGUES.items()}, indent=1) + ';\n', encoding='utf-8', newline='\n')
+  {k: {'name': s['name'], 'line': s['blurb'], 'theme': s['theme'], 'swatch': [s['brand'][0], s['yel'], s['navy'], s['red'] if k not in (DEFAULT, 'askolar', 'deepsea', 'glacier', 'evening') else s['ac'][0], s['bg'][0]]} for k, s in SKINS.items()}, indent=1) + ';\nSTEM.DEFAULT_SKIN = ' + json.dumps(ORDER[0]) + ';\n// colours by language: [name, colours in words, the band, accent by day, by night, spark]\nSTEM.TONGUES = ' + json.dumps({k: [t[0], t[1], band(t), *t[4:]] for k, t in TONGUES.items()}, indent=1) + ';\n', encoding='utf-8', newline='\n')
 # the same looks for the phone app
 def dart(c): return '0xFF' + (c[1:] if len(c) == 7 else ''.join(x * 2 for x in c[1:])).upper()
 def q(s): return "'" + s.replace("'", "\\'") + "'"

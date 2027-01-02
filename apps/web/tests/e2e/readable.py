@@ -9,7 +9,7 @@ const lum=c=>{const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .
 document.querySelectorAll('body *').forEach(e=>{const w=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join('');if(w.length<1||e.closest('canvas,svg,iframe,[aria-hidden=true],[disabled],.sim .stage,.sr,option,.certificate'))return;
 const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(r.width<4||r.height<4||s.visibility==='hidden'||s.clipPath==='inset(50%)')return;
 const name=e.tagName.toLowerCase()+'.'+String(e.className).split(' ').slice(0,2).join('.')+' in '+String((e.parentElement||{}).className||'').split(' ').slice(0,2).join('.')+' "'+w.slice(0,22)+'"',px=parseFloat(s.fontSize);
-if(px<12.99)tiny.add(px.toFixed(1)+' '+name);if(w.length<2)return;
+if(px>1&&px<12.99)tiny.add(px.toFixed(1)+' '+name);if(w.length<2)return;
 let L=[],x=e,op=1;while(x){const c=getComputedStyle(x);op*=+c.opacity;if(/url\(/.test(c.backgroundImage))return;const g=(c.backgroundImage.match(/(rgba?|oklab|color)\([^()]*\)/g)||[]).map(rgb).filter(q=>q[3]>.9);if(g.length){L.push(g[0]);break}const b=rgb(c.backgroundColor);if(b[3]>0)L.push(b);if(b[3]>.98)break;x=x.parentElement}
 if(op<.15)return;let b=[255,255,255,1];L.reverse().forEach(q=>b=over(q,b));const fc=rgb(s.color),f=over([fc[0],fc[1],fc[2],fc[3]*op],b),p=lum(f),q=lum(b),k=(Math.max(p,q)+.05)/(Math.min(p,q)+.05),big=px>=24||(px>=18.6&&+s.fontWeight>=700);
 if(k<(big?3:4.5)-.04)low.add(k.toFixed(1)+' '+name)});

@@ -854,7 +854,7 @@ Object.assign(STEM.i18n.dicts.sw, {
   'On my CV': 'Kwenye CV yangu',
   'My badges': 'Beji zangu',
   'Pass your teachers’ lab challenges (in your class → Challenges) to earn badges. They show on your CV.': 'Faulu changamoto za maabara za walimu wako (katika darasa lako → Changamoto) upate beji. Zinaonekana kwenye CV yako.',
-  'Open any lab and use the “📝 Lab report” drawer under it.': 'Fungua maabara yoyote na utumie droo ya “📝 Ripoti ya maabara” chini yake.',
+  'Open any lab and use the “Lab report” drawer under it.': 'Fungua maabara yoyote na utumie droo ya “Ripoti ya maabara” chini yake.',
   'My blog': 'Blogu yangu',
   'Write a blog post': 'Andika chapisho la blogu',
   'Progress file': 'Faili ya maendeleo',

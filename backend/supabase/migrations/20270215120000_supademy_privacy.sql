@@ -285,6 +285,10 @@ select public._privacy_patch('public.competition_board(uuid)', array[
 select public._privacy_patch('public.competition_winners(uuid)', array['public.arena_short_name(p.full_name)', 'public.board_name(p.id)']);
 select public._privacy_patch('public.competition_board_data(uuid)', array['public.arena_short_name(p.full_name)', 'public.board_name(p.id)',
   'public.arena_short_name((select p.full_name from profiles p where p.id = u.user_id))', 'public.board_name(u.user_id)']);
+-- the organizer of a competition need not be somebody's teacher: the lists of entries and results show the name as it was chosen.
+-- Only the list of prizes (competition_awards_for) keeps the real name, because a prize has to reach its winner.
+select public._privacy_patch('public.competition_entries_for(uuid)', array['p.full_name, p.username,', 'public.display_name(p.id), public.page_username(p.id),']);
+select public._privacy_patch('public.competition_results_for(uuid)', array['select u.place, p.full_name, p.username,', 'select u.place, public.display_name(p.id), public.page_username(p.id),', 'u.place nulls last, p.full_name', 'u.place nulls last, 2']);
 -- classes
 select public._privacy_patch('public.class_people(uuid)', array['select m.user_id, p.full_name,', 'select m.user_id, public.display_name(m.user_id),', 'order by m.role desc, p.full_name', 'order by m.role desc, 2']);
 select public._privacy_patch('public.class_leaderboard(uuid)', array['select m.user_id, p.full_name from class_members m', 'select m.user_id, public.display_name(m.user_id) as full_name from class_members m']);

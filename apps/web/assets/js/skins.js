@@ -12,6 +12,42 @@ STEM.SKINS = {
    "#f0f3f9"
   ]
  },
+ "deepsea": {
+  "name": "Deep sea",
+  "line": "Navy words, deep teal for what you press, on white with a breath of sea water.",
+  "theme": "#ffffff",
+  "swatch": [
+   "#0b4f5e",
+   "#e7b95c",
+   "#0c2233",
+   "#0b4f5e",
+   "#edf4f5"
+  ]
+ },
+ "glacier": {
+  "name": "Glacier",
+  "line": "Slate blue and ice. Clear and quiet, like a page of a good atlas.",
+  "theme": "#ffffff",
+  "swatch": [
+   "#2a5278",
+   "#e5c07a",
+   "#182838",
+   "#2a5278",
+   "#eef3f7"
+  ]
+ },
+ "evening": {
+  "name": "Evening",
+  "line": "Indigo with a soft violet, the sky just after sunset.",
+  "theme": "#ffffff",
+  "swatch": [
+   "#383092",
+   "#e9bd7c",
+   "#1d1b3a",
+   "#383092",
+   "#f2f2fa"
+  ]
+ },
  "classroom": {
   "name": "Classroom green",
   "line": "Deep green, gold and clay red on warm paper. A friendly serif for headings.",
