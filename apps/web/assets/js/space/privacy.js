@@ -139,7 +139,7 @@ STEM.privacy.open = async el => {
   if (STEM.i18n.lang !== 'en') await STEM.loadScript('assets/js/lang/privacy-words.js').catch(() => {});
   const u = me();
   el.innerHTML = ui.band('Privacy', u ? 'Who sees what about you, in plain words. You can change it at any time.' : 'What Supademy keeps about you, and who can see it.') +
-    `<div class="band"><div class="wrap pcn">${u ? '<div class="pcmain"></div>' : ''}${keeps()}<details><summary>The full privacy notice</summary><div class="pcnote"></div></details></div></div>`;
+    `<div class="band"><div class="wrap pcn">${u ? '<div class="pcmain"></div>' : ''}${keeps()}<details open><summary>The full privacy notice</summary><div class="pcnote"></div></details></div></div>`;
   if (u) await centre(el);
   const tmp = document.createElement('div'); STEM.privacy.page(tmp);   // the notice, as before
   el.querySelector('.pcnote').appendChild(tmp.querySelector('.pv'));
