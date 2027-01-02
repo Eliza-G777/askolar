@@ -1,7 +1,7 @@
 -- ============================================================
--- Supademy: the whole database in one file (78 migrations, made by tools/build_sql.py).
+-- Supademy: the whole database in one file (80 migrations, made by tools/build_sql.py).
 -- Paste ALL of this into Supabase -> SQL Editor -> New query, then click Run.
--- Safe to run again: it keeps your data. The last result should say tables_found = 109.
+-- Safe to run again: it keeps your data. The last result should say tables_found = 124.
 -- (With the Supabase CLI, run `supabase db push` instead; it uses backend/supabase/migrations.)
 -- ============================================================
 -- >>> 20261128120000_brana_stem_base.sql
@@ -13833,369 +13833,6 @@ grant execute on function public.may_comment_blog(uuid) to anon, authenticated, 
 
 notify pgrst, 'reload schema';
 
--- >>> 20270215130000_supademy_weekly_goal.sql
--- Supademy 1.1: the weekly goal (contract E). A student picks one goal (labs, days or minutes a week); it is counted from
--- work that is already saved (labs, saved lab results, lessons finished, hand-ins, exams taken), so nobody ticks boxes.
--- A week runs Monday to Sunday (UTC). Weeks in a row: one week off in any four does not break it.
--- A parent or a class teacher can send one of six fixed cheers (numbers 1 to 6, no free text). Safe to run again.
-
-create table if not exists public.weekly_goals (
-  user_id    uuid primary key references public.profiles on delete cascade,
-  unit       text not null check (unit in ('labs', 'days', 'minutes')),
-  target     int  not null check (target between 1 and 2000),
-  updated_at timestamptz not null default now(),
-  check ((unit = 'days' and target <= 7) or (unit = 'labs' and target <= 30) or (unit = 'minutes' and target >= 10))
-);
-alter table public.weekly_goals enable row level security;
-revoke all on public.weekly_goals from public, anon, authenticated;
-grant all on public.weekly_goals to service_role;
-
-create table if not exists public.cheers (
-  id        uuid primary key default gen_random_uuid(),
-  child_id  uuid not null references public.profiles on delete cascade,
-  sender_id uuid not null references public.profiles on delete cascade,
-  kind      text not null check (kind in ('parent', 'teacher')),
-  number    int  not null check (number between 1 and 6),
-  sent_at   timestamptz not null default now()
-);
-create index if not exists cheers_child on public.cheers (child_id, sent_at desc);
-create index if not exists cheers_sender on public.cheers (sender_id);
-alter table public.cheers enable row level security;
-revoke all on public.cheers from public, anon, authenticated;
-grant all on public.cheers to service_role;
-
--- What one person did in one week (a Monday). Counted only from saved work. Labs: a lab touched this week for a minute
--- or more, or finished, or with a saved result. Minutes: the time of those labs (their total time is the only time kept).
-create or replace function public._week_of(p_user uuid, p_monday date)
-returns jsonb language sql stable security definer set search_path = public as $$
-  with w as (select p_monday::timestamptz as a, (p_monday + 7)::timestamptz as b),
-  labs as (
-    select lab_id, max(last_at) as at, max(seconds) as seconds from (
-      select lab_id, last_at, seconds from lab_progress, w
-       where user_id = p_user and last_at >= w.a and last_at < w.b and (seconds >= 60 or completed)
-      union all
-      select lab_id, saved_at, 0 from lab_results, w where user_id = p_user and saved_at >= w.a and saved_at < w.b
-    ) x group by lab_id),
-  acts as (
-    select at from labs
-    union all select completed_at from lesson_progress, w where user_id = p_user and completed_at >= w.a and completed_at < w.b
-    union all select submitted_at from submissions, w where user_id = p_user and submitted_at >= w.a and submitted_at < w.b
-    union all select submitted_at from attempts, w where user_id = p_user and submitted_at >= w.a and submitted_at < w.b
-  ),
-  d as (select (at at time zone 'UTC')::date as day from acts group by 1)
-  select jsonb_build_object(
-    'days', (select coalesce(jsonb_agg(exists (select 1 from d where d.day = p_monday + g) order by g), '[]') from generate_series(0, 6) g),
-    'active', (select count(*) from d),
-    'labs', (select count(*) from labs),
-    'minutes', (select coalesce(sum(seconds), 0) / 60 from labs))
-$$;
-
--- The number that counts towards the goal for one week's record.
-create or replace function public._week_done(p_week jsonb, p_unit text)
-returns int language sql immutable set search_path = public as $$
-  select case p_unit when 'labs' then (p_week->>'labs')::int when 'minutes' then (p_week->>'minutes')::int else (p_week->>'active')::int end
-$$;
-
-create or replace function public._may_see_week(p_person uuid)
-returns boolean language sql stable security definer set search_path = public as $$
-  select auth.uid() is not null and (p_person = auth.uid() or public.is_guardian_of(p_person) or public.teaches_student(p_person))
-$$;
-
--- The week of the caller, or of a child the caller is a parent or class teacher of.
-create or replace function public.my_week(p_person uuid default null)
-returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare
-  me uuid := coalesce(p_person, auth.uid());
-  mon date := (date_trunc('week', now() at time zone 'UTC'))::date;
-  g weekly_goals;
-  cur jsonb; prev jsonb;
-  streak int := 0; gap int := 99; i int;
-  hist int[] := '{}'; sug_days numeric; sug_labs numeric; sug jsonb;
-  done int; cheers jsonb;
-begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  if not public._may_see_week(me) then raise exception 'Not allowed'; end if;
-  select * into g from weekly_goals where user_id = me;
-  cur := public._week_of(me, mon);
-  -- the four weeks before this one
-  sug_days := 0; sug_labs := 0;
-  for i in 1..4 loop
-    prev := public._week_of(me, mon - 7 * i);
-    sug_days := sug_days + (prev->>'active')::int; sug_labs := sug_labs + (prev->>'labs')::int;
-  end loop;
-  sug_days := sug_days / 4.0; sug_labs := sug_labs / 4.0;
-  sug := case when sug_labs >= 2 then jsonb_build_object('unit', 'labs', 'target', least(30, ceil(sug_labs)::int))
-              else jsonb_build_object('unit', 'days', 'target', least(7, greatest(2, ceil(sug_days)::int))) end;
-  if g.user_id is null then
-    return jsonb_build_object('person', me, 'goal', null, 'done', 0, 'unit', null, 'target', null, 'days', cur->'days',
-      'weeks_in_a_row', 0, 'minutes', (cur->>'minutes')::int, 'labs', (cur->>'labs')::int, 'suggest', sug,
-      'cheers', '[]'::jsonb, 'week_start', mon, 'mine', me = auth.uid());
-  end if;
-  done := public._week_done(cur, g.unit);
-  -- weeks in a row: this week counts once it is met, and never breaks it while it is still going. One week off in any
-  -- four is forgiven (walking back, a missed week is forgiven if no other missed week was forgiven within the last four).
-  if done >= g.target then streak := 1; end if;
-  for i in 1..52 loop
-    prev := public._week_of(me, mon - 7 * i);
-    if public._week_done(prev, g.unit) >= g.target then streak := streak + 1; gap := gap + 1;
-    elsif gap >= 3 then
-      -- forgiven only when it sits between met weeks, so an empty run of weeks does not count
-      if public._week_done(public._week_of(me, mon - 7 * (i + 1)), g.unit) >= g.target then gap := 0; else exit; end if;
-    else exit; end if;
-  end loop;
-  select coalesce(jsonb_agg(jsonb_build_object('number', number, 'from', kind, 'at', sent_at) order by sent_at desc), '[]')
-    into cheers from (select * from cheers where child_id = me and sent_at >= mon::timestamptz - interval '7 days' order by sent_at desc limit 12) c;
-  return jsonb_build_object('person', me, 'goal', jsonb_build_object('unit', g.unit, 'target', g.target), 'done', done, 'unit', g.unit,
-    'target', g.target, 'days', cur->'days', 'weeks_in_a_row', streak, 'minutes', (cur->>'minutes')::int, 'labs', (cur->>'labs')::int,
-    'suggest', sug, 'cheers', cheers, 'week_start', mon, 'mine', me = auth.uid());
-end $$;
-
-create or replace function public.set_weekly_goal(p_unit text, p_target int default null)
-returns jsonb language plpgsql security definer set search_path = public as $$
-begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  if coalesce(p_unit, '') = '' then delete from weekly_goals where user_id = auth.uid(); return public.my_week(); end if;
-  if p_unit not in ('labs', 'days', 'minutes') then raise exception 'Choose labs, days or minutes'; end if;
-  if p_target is null or (p_unit = 'days' and p_target not between 1 and 7) or (p_unit = 'labs' and p_target not between 1 and 30)
-     or (p_unit = 'minutes' and p_target not between 10 and 2000) then raise exception 'That goal is out of range'; end if;
-  insert into weekly_goals (user_id, unit, target) values (auth.uid(), p_unit, p_target)
-    on conflict (user_id) do update set unit = excluded.unit, target = excluded.target, updated_at = now();
-  return public.my_week();
-end $$;
-
--- A parent or a class teacher sends one of six fixed cheers (the words are in the app). At most three a day for one child.
-create or replace function public.send_cheer(p_child uuid, p_number int)
-returns void language plpgsql security definer set search_path = public as $$
-declare k text;
-begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  if p_number is null or p_number not between 1 and 6 then raise exception 'Choose one of the six cheers'; end if;
-  if public.is_guardian_of(p_child) then k := 'parent';
-  elsif public.teaches_student(p_child) then k := 'teacher';
-  else raise exception 'Not allowed'; end if;
-  if (select count(*) from cheers where sender_id = auth.uid() and child_id = p_child and sent_at > now() - interval '1 day') >= 3 then
-    raise exception 'That is enough cheers for today'; end if;
-  insert into cheers (child_id, sender_id, kind, number) values (p_child, auth.uid(), k, p_number);
-end $$;
-
-revoke all on function public._week_of(uuid, date), public._week_done(jsonb, text), public._may_see_week(uuid) from public, anon, authenticated;
-grant execute on function public._week_of(uuid, date), public._week_done(jsonb, text), public._may_see_week(uuid) to service_role;
-revoke all on function public.my_week(uuid), public.set_weekly_goal(text, int), public.send_cheer(uuid, int) from public, anon;
-grant execute on function public.my_week(uuid), public.set_weekly_goal(text, int), public.send_cheer(uuid, int) to authenticated, service_role;
-
-notify pgrst, 'reload schema';
-
--- >>> 20270215140000_supademy_certificates.sql
--- Supademy 1.1: certificates people are proud of (contract F). Safe to run again.
---  * New codes start with SUP-; old BRS- and ASK-COMP- codes stay valid (a trigger writes the prefix of every new code).
---  * A fair rule for the levels: a fixed number of labs with saved work (at most ten in a subject), not "every published lab".
---    The rule is never harder than before and nobody loses a certificate: rows are only ever added.
---  * New kinds: a finished course (signed by its teacher or tutor) and a published project. Competition ones exist already.
---  * Checking a code says what was done and names a lab to try. A child's name is the first name only on the public check.
-
-alter table public.certificates add column if not exists kind text not null default 'level';
-alter table public.certificates add column if not exists course_id uuid references public.courses on delete set null;
-alter table public.certificates add column if not exists project_id uuid references public.projects on delete set null;
-alter table public.certificates add column if not exists signer text not null default '';
-alter table public.certificates drop constraint if exists certificates_kind_check;
-alter table public.certificates add constraint certificates_kind_check check (kind in ('level', 'competition', 'course', 'project'));
-create index if not exists certificates_course on public.certificates (course_id);
-create index if not exists certificates_project on public.certificates (project_id);
-update public.certificates set kind = 'competition' where subject_id like 'competition:%' and kind = 'level';
-
--- the code and the kind of every new certificate, whichever function made it
-create or replace function public.certificate_defaults() returns trigger
-language plpgsql set search_path = public as $$
-begin
-  new.code := 'SUP-' || regexp_replace(new.code, '^(SUP|BRS|ASK)-', '');
-  new.kind := case when new.subject_id like 'competition:%' then 'competition' when new.subject_id like 'course:%' then 'course'
-                   when new.subject_id like 'project:%' then 'project' else 'level' end;
-  return new;
-end $$;
-drop trigger if exists certificates_defaults on public.certificates;
-create trigger certificates_defaults before insert on public.certificates for each row execute function public.certificate_defaults();
-
--- Progress toward each level, per subject. A lab has saved work when it was worked on for a minute, finished, or has a saved result.
---   Level 1 Explorer:     saved work in 10 labs of the subject (all of them when there are fewer than ten)
---   Level 2 Investigator: Explorer, 10 labs finished, and at least one exam passed
---   Level 3 Scientist:    Investigator, at least two exams passed, best scores average 85% or more
---   STEM Scholar ('all'): Investigator in every subject
-create or replace function public.certificate_status(p_user uuid default null) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
-declare uid uuid := coalesce(p_user, auth.uid()); out jsonb := '[]'; s record;
-  total int; need int; saved int; done int; passed int; avg_best numeric; lvl int;
-begin
-  if uid is null or (uid is distinct from auth.uid() and not is_staff()) then raise exception 'Not allowed'; end if;
-  for s in select * from subjects where published order by position loop
-    select count(*) into total from labs where subject_id = s.id and published;
-    need := least(total, 10);
-    select count(*) filter (where p.completed or p.seconds >= 60 or exists (select 1 from lab_results r where r.user_id = uid and r.lab_id = p.lab_id)),
-           count(*) filter (where p.completed) into saved, done
-      from lab_progress p join labs l on l.id = p.lab_id and l.published and l.subject_id = s.id
-     where p.user_id = uid;
-    select count(*), coalesce(avg(best), 0) into passed, avg_best from (
-      select max(a.percent) as best from attempts a join exams e on e.id = a.exam_id
-       where a.user_id = uid and e.subject_id = s.id group by a.exam_id having bool_or(a.passed)) t;
-    lvl := 0;
-    if need > 0 and saved >= need then lvl := 1; end if;
-    if lvl = 1 and done >= need and passed >= 1 then lvl := 2; end if;
-    if lvl = 2 and passed >= 2 and avg_best >= 85 then lvl := 3; end if;
-    out := out || jsonb_build_array(jsonb_build_object('subject_id', s.id, 'labs_total', total, 'labs_need', need, 'labs_saved', saved,
-      'labs_opened', saved, 'labs_completed', done, 'exams_passed', passed, 'avg_best', round(avg_best, 1), 'level', lvl));
-  end loop;
-  return out;
-end $$;
-
--- A finished course: every lesson done. Signed by the person who made the course.
-create or replace function public.claim_course_certificate(p_course uuid) returns public.certificates
-language plpgsql security definer set search_path = public as $$
-declare c courses; r certificates; n int; k int;
-begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  select * into c from courses where id = p_course and published;
-  if c.id is null then raise exception 'That course is not open'; end if;
-  select count(*) into n from lessons where course_id = p_course;
-  select count(*) into k from lesson_progress where user_id = auth.uid() and course_id = p_course and lesson_id in (select id from lessons where course_id = p_course);
-  if n = 0 or k < n then raise exception 'Finish every lesson of the course first (% of %)', k, n; end if;
-  insert into certificates (user_id, subject_id, level, code, kind, course_id, title, signer)
-  values (auth.uid(), 'course:' || p_course, 1, 'SUP-COURSE-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)), 'course', p_course, left(c.title, 120),
-          coalesce((select full_name from profiles where id = c.created_by), ''))
-  on conflict (user_id, subject_id, level) do nothing;
-  select * into r from certificates where user_id = auth.uid() and subject_id = 'course:' || p_course and level = 1;
-  return r;
-end $$;
-
--- A project the student has published.
-create or replace function public.claim_project_certificate(p_project uuid) returns public.certificates
-language plpgsql security definer set search_path = public as $$
-declare pr projects; r certificates;
-begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  select * into pr from projects where id = p_project and user_id = auth.uid();
-  if pr.id is null then raise exception 'That is not your project'; end if;
-  if not pr.is_public then raise exception 'Publish the project first'; end if;
-  insert into certificates (user_id, subject_id, level, code, kind, project_id, title)
-  values (auth.uid(), 'project:' || p_project, 1, 'SUP-PROJ-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)), 'project', p_project, left(pr.title, 120))
-  on conflict (user_id, subject_id, level) do nothing;
-  select * into r from certificates where user_id = auth.uid() and subject_id = 'project:' || p_project and level = 1;
-  return r;
-end $$;
-
--- Anyone can check a code. What they learn: who (first name only for a child), what was done, when, and a lab to try.
-create or replace function public.verify_certificate(p_code text) returns jsonb
-language sql stable security definer set search_path = public as $$
-  select coalesce((select jsonb_build_object('valid', true,
-                     'full_name', case when public.is_minor(c.user_id) then split_part(trim(p.full_name), ' ', 1) else p.full_name end,
-                     'subject_id', c.subject_id, 'subject_name', coalesce(s.name, 'All subjects'), 'level', c.level, 'issued_at', c.issued_at, 'code', c.code, 'kind', c.kind,
-                     'title', c.title, 'place', c.place, 'team', c.team, 'signer', c.signer,
-                     'lab_id', (select l.id from labs l where l.subject_id = c.subject_id and l.published order by l.position limit 1),
-                     'sponsors', case when c.kind = 'competition' then coalesce((select jsonb_agg(z.name order by z.position) from competition_sponsors z
-                                    where z.competition_id = public.competition_root(c.competition_id)), '[]'::jsonb) else '[]'::jsonb end)
-                   from certificates c join profiles p on p.id = c.user_id left join subjects s on s.id = c.subject_id
-                   where upper(c.code) = upper(trim(p_code))),
-                  jsonb_build_object('valid', false))
-$$;
-
-revoke all on function public.claim_course_certificate(uuid), public.claim_project_certificate(uuid) from public, anon;
-grant execute on function public.claim_course_certificate(uuid), public.claim_project_certificate(uuid) to authenticated, service_role;
-grant execute on function public.verify_certificate(text) to anon, authenticated;
-
-notify pgrst, 'reload schema';
-
--- >>> 20270215150000_supademy_progress_report.sql
--- Supademy 1.1: the progress report (one A4 page). One function gathers it, so the page needs one call, and the rule of
--- who may read it is in one place: the student, a linked parent, the student's class teacher, and a tutor they agreed lessons with.
--- A teacher or tutor may add one line to it. Safe to run again.
-
-create table if not exists public.report_notes (
-  person_id  uuid not null references public.profiles on delete cascade,
-  author_id  uuid not null references public.profiles on delete cascade,
-  role       text not null check (role in ('teacher', 'tutor')),
-  line       text not null check (length(trim(line)) between 1 and 240),
-  updated_at timestamptz not null default now(),
-  primary key (person_id, author_id)
-);
-create index if not exists report_notes_author on public.report_notes (author_id);
-alter table public.report_notes enable row level security;
-revoke all on public.report_notes from public, anon, authenticated;
-grant all on public.report_notes to service_role;
-
-create or replace function public._is_tutor_of(p_person uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select auth.uid() is not null and exists (select 1 from tutor_requests r
-    where r.tutor_id = auth.uid() and r.status in ('accepted', 'completed')
-      and (r.requester_id = p_person or exists (select 1 from guardianships g where g.guardian_id = r.requester_id and g.student_id = p_person and g.status = 'active')))
-$$;
-create or replace function public._may_report(p_person uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select auth.uid() is not null and (p_person = auth.uid() or public.is_guardian_of(p_person) or public.teaches_student(p_person) or public._is_tutor_of(p_person))
-$$;
-
-create or replace function public.progress_report(p_person uuid default null, p_from date default null, p_to date default null)
-returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare
-  me uuid := coalesce(p_person, auth.uid());
-  a timestamptz; b timestamptz; d1 date := coalesce(p_from, current_date - 30); d2 date := coalesce(p_to, current_date);
-  subs jsonb; marks jsonb; att jsonb; w jsonb; note jsonb; pr profiles; sc text; out jsonb;
-begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  if not public._may_report(me) then raise exception 'Not allowed'; end if;
-  if d2 < d1 or d2 - d1 > 400 then raise exception 'Choose a period of up to 400 days'; end if;
-  a := d1::timestamptz; b := (d2 + 1)::timestamptz;
-  select * into pr from profiles where id = me;
-  select name into sc from schools where id = pr.school_id;
-  select coalesce(jsonb_agg(x order by x->>'name'), '[]') into subs from (
-    select jsonb_build_object('id', s.id, 'name', s.name,
-      'labs_total', (select count(*) from labs l where l.subject_id = s.id and l.published),
-      'labs_need', least((select count(*) from labs l where l.subject_id = s.id and l.published), 10),
-      'labs_saved', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and (p.completed or p.seconds >= 60)),
-      'labs_done', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and p.completed),
-      'labs_in_period', (select count(*) from lab_progress p join labs l on l.id = p.lab_id and l.subject_id = s.id and l.published where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60)),
-      'exams', (select coalesce(jsonb_agg(jsonb_build_object('title', e.title, 'percent', t.percent, 'passed', t.passed, 'at', t.submitted_at) order by t.submitted_at desc), '[]')
-                from (select distinct on (a2.exam_id) a2.* from attempts a2 where a2.user_id = me and a2.submitted_at >= a and a2.submitted_at < b order by a2.exam_id, a2.percent desc) t
-                join exams e on e.id = t.exam_id where e.subject_id = s.id)) x
-    from subjects s where s.published) q
-  where (x->>'labs_total')::int > 0;
-  select coalesce(jsonb_agg(jsonb_build_object('title', asg.title, 'grade', su.grade, 'at', su.graded_at) order by su.graded_at desc), '[]') into marks
-    from submissions su join assignments asg on asg.id = su.assignment_id
-   where su.user_id = me and su.grade is not null and su.graded_at >= a and su.graded_at < b;
-  select case when exists (select 1 from attendance t where t.user_id = me) then
-    (select jsonb_build_object('present', count(*) filter (where status = 'present'), 'late', count(*) filter (where status = 'late'),
-            'absent', count(*) filter (where status = 'absent'), 'excused', count(*) filter (where status = 'excused'))
-       from attendance t where t.user_id = me and t.day between d1 and d2) end into att;
-  select jsonb_build_object('unit', g.unit, 'target', g.target, 'done', public._week_done(public._week_of(me, (date_trunc('week', now() at time zone 'UTC'))::date), g.unit)) into w from weekly_goals g where g.user_id = me;
-  select jsonb_build_object('text', n.line, 'role', n.role, 'at', n.updated_at) into note
-    from report_notes n where n.person_id = me order by n.updated_at desc limit 1;
-  out := jsonb_build_object('person', jsonb_build_object('id', me, 'name', public.display_name(me), 'grade', pr.grade, 'school', sc),
-    'from', d1, 'to', d2, 'subjects', subs, 'marks', marks, 'attendance', att,
-    'goal', w,
-    'line', note, 'may_write_line', (me <> auth.uid() and (public.teaches_student(me) or public._is_tutor_of(me))),
-    'labs_in_period', (select count(*) from lab_progress p where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60)),
-    'minutes_in_period', (select coalesce(sum(p.seconds), 0) / 60 from lab_progress p where p.user_id = me and p.last_at >= a and p.last_at < b),
-    'certificates', (select count(*) from certificates c where c.user_id = me and c.issued_at >= a and c.issued_at < b));
-  return out;
-end $$;
-
-create or replace function public.set_report_line(p_person uuid, p_line text) returns void
-language plpgsql security definer set search_path = public as $$
-declare r text; v text := trim(coalesce(p_line, ''));
-begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  if p_person = auth.uid() then raise exception 'Not allowed'; end if;
-  if public.teaches_student(p_person) then r := 'teacher'; elsif public._is_tutor_of(p_person) then r := 'tutor'; else raise exception 'Not allowed'; end if;
-  if v = '' then delete from report_notes where person_id = p_person and author_id = auth.uid(); return; end if;
-  if length(v) > 240 then raise exception 'Keep it to one line (240 letters)'; end if;
-  insert into report_notes (person_id, author_id, role, line, updated_at) values (p_person, auth.uid(), r, v, clock_timestamp())
-    on conflict (person_id, author_id) do update set line = excluded.line, role = excluded.role, updated_at = clock_timestamp();
-end $$;
-
-revoke all on function public._is_tutor_of(uuid), public._may_report(uuid) from public, anon, authenticated;
-grant execute on function public._is_tutor_of(uuid), public._may_report(uuid) to service_role;
-revoke all on function public.progress_report(uuid, date, date), public.set_report_line(uuid, text) from public, anon;
-grant execute on function public.progress_report(uuid, date, date), public.set_report_line(uuid, text) to authenticated, service_role;
-
-notify pgrst, 'reload schema';
-
 -- >>> 20270217120000_supademy_code_arena.sql
 -- =====================================================================
 -- Supademy 1.1, arena, part 1: the code arena. New file, safe to run again. Nothing is deleted or weakened.
@@ -14779,6 +14416,981 @@ revoke execute on function public.my_quest(uuid), public.send_quest(uuid, numeri
 grant execute on function public.my_quest(uuid), public.send_quest(uuid, numeric, jsonb, text, jsonb), public.quest_work(uuid) to authenticated, service_role;
 notify pgrst, 'reload schema';
 
+-- >>> 20270217140000_supademy_project_cup.sql
+-- =====================================================================
+-- Supademy 1.1, arena, part 3: the project cup, "Build for Supademy" and giving back. New file, safe to run again. Nothing is deleted or weakened.
+-- Needs 20270217120000 and 20270215120000 (privacy).
+--
+-- A work is pictures, words, a link and, if the maker wishes, one small web page. It is private until its maker shows it, and a child's work is shown
+-- only when a linked parent has said yes. Code written by participants is never run inside our pages: it is stored as text, read only after two
+-- people have checked and tested the work, and the website shows it in a closed frame from no address of ours.
+-- Winning work is checked by two people who are not its maker, and only then published with the maker's name ("Made by Liya"; a child whose parent
+-- has not agreed is shown as "A Supademy member").
+-- =====================================================================
+
+create table if not exists public.project_works (
+  id             uuid primary key default gen_random_uuid(),
+  competition_id uuid references public.competitions on delete cascade,     -- empty: "Build for Supademy", open all year
+  user_id        uuid not null references public.profiles on delete cascade,
+  title          text not null default '' check (length(title) <= 100),
+  story          text not null default '' check (length(story) <= 3000),
+  pictures       text[] not null default '{}' check (cardinality(pictures) <= 6),
+  link           text not null default '' check (link = '' or link ~* '^https://[^[:space:]]{4,255}$'),
+  code           text not null default '' check (length(code) <= 100000),
+  consent_at     timestamptz,                                                 -- "it stays theirs, we may publish and improve it"
+  parent_ok      boolean not null default false,                              -- a linked parent said yes (children only)
+  shown          boolean not null default false,
+  state          text not null default 'draft' check (state in ('draft', 'sent', 'winner')),
+  made_by        text not null default '',
+  published_at   timestamptz,
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now(),
+  unique (competition_id, user_id)
+);
+create unique index if not exists project_works_open_one on public.project_works (user_id) where competition_id is null;
+create index if not exists project_works_comp on public.project_works (competition_id);
+create table if not exists public.work_likes (
+  work_id uuid not null references public.project_works on delete cascade,
+  user_id uuid not null references public.profiles on delete cascade,
+  primary key (work_id, user_id)
+);
+create index if not exists work_likes_user on public.work_likes (user_id);
+create table if not exists public.work_checks (
+  work_id    uuid not null references public.project_works on delete cascade,
+  checker_id uuid not null references public.profiles on delete cascade,
+  ok         boolean not null,
+  tested     boolean not null default false,
+  note       text not null default '' check (length(note) <= 500),
+  at         timestamptz not null default now(),
+  primary key (work_id, checker_id)
+);
+create index if not exists work_checks_checker on public.work_checks (checker_id);
+create table if not exists public.build_gives (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references public.profiles on delete cascade,
+  kind        text not null check (kind in ('lab', 'puzzle', 'translation', 'lesson_lab', 'fault')),
+  ref         text not null default '' check (length(ref) <= 300),
+  note        text not null default '' check (length(note) <= 500),
+  status      text not null default 'new' check (status in ('new', 'accepted', 'declined')),
+  reviewed_by uuid references public.profiles on delete set null,
+  at          timestamptz not null default now()
+);
+create index if not exists build_gives_user on public.build_gives (user_id, at desc);
+create index if not exists build_gives_reviewed_by on public.build_gives (reviewed_by);
+create index if not exists project_works_user on public.project_works (user_id);
+alter table public.project_works enable row level security;
+alter table public.work_likes enable row level security;
+alter table public.work_checks enable row level security;
+alter table public.build_gives enable row level security;
+revoke all on public.project_works, public.work_likes, public.work_checks, public.build_gives from anon, authenticated;
+grant all on public.project_works, public.work_likes, public.work_checks, public.build_gives to service_role;
+-- a person reads their own work and what they gave; everything else goes through the functions below
+drop policy if exists "my works" on public.project_works;
+create policy "my works" on public.project_works for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "my gives" on public.build_gives;
+create policy "my gives" on public.build_gives for select to authenticated using (user_id = (select auth.uid()));
+grant select on public.project_works, public.build_gives to authenticated;
+
+create or replace function public.work_may_judge(p_work uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from project_works w where w.id = p_work and w.competition_id is not null
+    and (public.organizes_competition(w.competition_id) or public.is_competition_judge(w.competition_id)))
+    or (exists (select 1 from project_works w where w.id = p_work and w.competition_id is null) and public.is_platform_admin())
+$$;
+-- may this work be seen by anybody? its maker chose to show it, said the sentence, and (for a child) a parent agreed
+create or replace function public.work_public_ok(w public.project_works) returns boolean
+language sql stable security definer set search_path = public as $$
+  select w.shown and w.consent_at is not null and w.state in ('sent', 'winner') and (w.parent_ok or not public.is_minor(w.user_id))
+$$;
+create or replace function public.work_maker_name(w public.project_works) returns text
+language sql stable security definer set search_path = public as $$
+  select case when w.parent_ok or not public.is_minor(w.user_id)
+      then coalesce(nullif(case when public.is_minor(w.user_id) then split_part(trim(p.full_name), ' ', 1) else trim(p.full_name) end, ''), 'A Supademy member')
+      else 'A Supademy member' end from profiles p where p.id = w.user_id
+$$;
+
+-- the maker writes; the judge's table keeps working, because a sent work gives its entry the address of the work as its link
+create or replace function public.save_work(p_comp uuid, p_title text, p_story text, p_pictures text[], p_link text, p_code text, p_consent boolean, p_send boolean default false) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w project_works; c competitions; e competition_entries; pics text[]; x text; st text;
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  if p_comp is not null then
+    select * into c from competitions where id = p_comp;
+    select * into e from competition_entries where competition_id = p_comp and user_id = auth.uid();
+    if c.id is null or c.kind <> 'project' then raise exception 'This is not a project competition'; end if;
+    if e.id is null then raise exception 'Join the competition first'; end if;
+    if now() < c.starts_at then raise exception 'The competition has not started yet'; end if;
+    if now() > c.ends_at + interval '2 minutes' or c.status <> 'published' or c.results_at is not null then raise exception 'The competition has finished'; end if;
+  end if;
+  select * into w from project_works where user_id = auth.uid() and competition_id is not distinct from p_comp;
+  if w.state = 'winner' then raise exception 'This work has been published, so it no longer changes'; end if;
+  pics := array(select trim(v) from unnest(coalesce(p_pictures, '{}')) v where trim(v) <> '');
+  if cardinality(pics) > 6 then raise exception 'At most 6 pictures'; end if;
+  foreach x in array pics loop if x !~* '^https://[^[:space:]]{4,255}$' and x !~ '^[a-z0-9_-]+/[A-Za-z0-9._/-]{3,200}$' then raise exception 'A picture must be a link that starts with https://, or a file you sent'; end if; end loop;
+  if length(trim(coalesce(p_title, ''))) < 2 then raise exception 'Give your work a title'; end if;
+  if p_send and length(trim(coalesce(p_story, ''))) < 20 then raise exception 'Tell what you made and how, in a few sentences'; end if;
+  if p_send and not coalesce(p_consent, false) then raise exception 'Tick the sentence at the end first'; end if;
+  st := case when p_send or w.state = 'sent' then 'sent' else 'draft' end;
+  if w.id is null then
+    insert into project_works (competition_id, user_id, title, story, pictures, link, code, consent_at, state)
+      values (p_comp, auth.uid(), left(trim(p_title), 100), left(trim(coalesce(p_story, '')), 3000), pics, trim(coalesce(p_link, '')), coalesce(p_code, ''), case when coalesce(p_consent, false) then now() end, st) returning * into w;
+  else
+    update project_works set title = left(trim(p_title), 100), story = left(trim(coalesce(p_story, '')), 3000), pictures = pics, link = trim(coalesce(p_link, '')), code = coalesce(p_code, ''),
+      consent_at = case when coalesce(p_consent, false) then coalesce(consent_at, now()) end, state = st, updated_at = now() where id = w.id returning * into w;
+  end if;
+  if p_comp is not null and p_send then
+    perform set_config('askolar.arena', '1', true);
+    update competition_entries set link = 'https://supademy.com/#work/' || w.id::text, note = left(trim(coalesce(p_story, '')), 2000), status = case when status = 'joined' then 'submitted' else status end,
+      submitted_at = coalesce(submitted_at, now()) where id = e.id;
+    perform set_config('askolar.arena', '', true);
+  end if;
+  return jsonb_build_object('id', w.id, 'state', w.state);
+end $$;
+
+-- show it to everybody, or take it back
+create or replace function public.show_work(p_work uuid, p_on boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w project_works;
+begin
+  select * into w from project_works where id = p_work and user_id = auth.uid();
+  if w.id is null then raise exception 'This is not your work'; end if;
+  if p_on and (w.state = 'draft' or w.consent_at is null) then raise exception 'Send your work first, with the sentence ticked'; end if;
+  if p_on and public.is_minor(auth.uid()) and not w.parent_ok then raise exception 'A parent must say yes before a child''s work is shown to everybody'; end if;
+  if not p_on and w.state = 'winner' then raise exception 'This work has been published as a winner. Ask the organizers to take it down'; end if;
+  update project_works set shown = coalesce(p_on, false), updated_at = now() where id = p_work;
+  return jsonb_build_object('shown', coalesce(p_on, false));
+end $$;
+-- a linked parent says yes (or takes it back) for a child's work
+create or replace function public.parent_ok_work(p_work uuid, p_ok boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare w project_works;
+begin
+  select * into w from project_works where id = p_work;
+  if w.id is null or not public.is_guardian_of(w.user_id) then raise exception 'Only a linked parent can do this'; end if;
+  update project_works set parent_ok = coalesce(p_ok, false), shown = case when coalesce(p_ok, false) then shown else false end, updated_at = now() where id = p_work;
+end $$;
+-- the works of a child who is linked to me, so that I can read them first
+create or replace function public.children_works() returns table (id uuid, user_id uuid, title text, story text, pictures text[], link text, state text, shown boolean, parent_ok boolean, competition_id uuid)
+language sql stable security definer set search_path = public as $$
+  select w.id, w.user_id, w.title, w.story, w.pictures, w.link, w.state, w.shown, w.parent_ok, w.competition_id from project_works w
+   where w.state <> 'draft' and public.is_guardian_of(w.user_id) order by w.updated_at desc limit 50
+$$;
+
+-- one work: to everybody if it may be public, to its maker and to the judges always. The code is never part of it.
+create or replace function public.get_work(p_work uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare w project_works; mine boolean; judge boolean; n int;
+begin
+  select * into w from project_works where id = p_work;
+  if w.id is null then raise exception 'This work was not found'; end if;
+  mine := coalesce(w.user_id = auth.uid(), false); judge := auth.uid() is not null and public.work_may_judge(p_work);
+  if not (mine or judge or public.work_public_ok(w)) then raise exception 'This work was not found'; end if;
+  select count(*) into n from work_likes where work_id = p_work;
+  return jsonb_build_object('id', w.id, 'competition_id', w.competition_id, 'title', w.title, 'story', w.story, 'pictures', to_jsonb(w.pictures), 'link', w.link, 'has_code', w.code <> '',
+    'state', w.state, 'shown', w.shown, 'parent_ok', w.parent_ok, 'consent', w.consent_at is not null, 'likes', n, 'liked', exists (select 1 from work_likes where work_id = p_work and user_id = auth.uid()),
+    'made_by', case when w.state = 'winner' then w.made_by else public.work_maker_name(w) end, 'mine', mine, 'judge', judge,
+    'checks', case when judge then (select count(*) from work_checks where work_id = p_work and ok and tested) end,
+    'gives', (select count(*) from build_gives g where g.user_id = w.user_id and g.status = 'accepted'));
+end $$;
+-- the code of a work: its maker, the judges, and everybody once it has been published as a winner
+create or replace function public.get_work_code(p_work uuid) returns text
+language plpgsql stable security definer set search_path = public as $$
+declare w project_works;
+begin
+  select * into w from project_works where id = p_work;
+  if w.id is null or not (w.state = 'winner' or coalesce(w.user_id = auth.uid(), false) or (auth.uid() is not null and public.work_may_judge(p_work))) then raise exception 'This work was not found'; end if;
+  return w.code;
+end $$;
+-- what may be seen of a round: works that are shown, with maker names as above
+create or replace function public.round_works(p_comp uuid) returns table (id uuid, title text, pictures text[], made_by text, likes bigint, state text, liked boolean)
+language sql stable security definer set search_path = public as $$
+  select w.id, w.title, w.pictures, case when w.state = 'winner' then w.made_by else public.work_maker_name(w) end, (select count(*) from work_likes l where l.work_id = w.id), w.state,
+         exists (select 1 from work_likes l where l.work_id = w.id and l.user_id = auth.uid())
+    from project_works w where w.competition_id is not distinct from p_comp and public.work_public_ok(w) order by w.state = 'winner' desc, 5 desc, w.published_at desc nulls last, w.updated_at desc limit 200
+$$;
+create or replace function public.like_work(p_work uuid, p_on boolean) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare w project_works;
+begin
+  if auth.uid() is null then raise exception 'Log in to say that you like a work'; end if;
+  select * into w from project_works where id = p_work;
+  if w.id is null or not public.work_public_ok(w) then raise exception 'This work was not found'; end if;
+  if w.user_id = auth.uid() then raise exception 'You cannot like your own work'; end if;
+  if coalesce(p_on, true) then insert into work_likes (work_id, user_id) values (p_work, auth.uid()) on conflict do nothing; else delete from work_likes where work_id = p_work and user_id = auth.uid(); end if;
+  return (select count(*) from work_likes where work_id = p_work);
+end $$;
+
+-- the judges: every work of a round, with how it was checked. No names: a reference.
+create or replace function public.work_queue(p_comp uuid) returns table (id uuid, ref text, title text, story text, pictures text[], link text, has_code boolean, consent boolean, state text, ok_checks bigint, my_check boolean, my_tested boolean, mine boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.arena_may_judge(p_comp);
+  return query select w.id, 'W-' || upper(left(md5(w.id::text), 5)), w.title, w.story, w.pictures, w.link, w.code <> '', w.consent_at is not null, w.state,
+      (select count(*) from work_checks k where k.work_id = w.id and k.ok and k.tested), (select k.ok from work_checks k where k.work_id = w.id and k.checker_id = auth.uid()),
+      (select k.tested from work_checks k where k.work_id = w.id and k.checker_id = auth.uid()), w.user_id = auth.uid()
+    from project_works w where w.competition_id = p_comp and w.state <> 'draft' order by w.updated_at;
+end $$;
+create or replace function public.work_queue_code(p_work uuid) returns text
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.work_may_judge(p_work) then raise exception 'Only the organizers and judges can read this'; end if;
+  return (select code from project_works where id = p_work);
+end $$;
+create or replace function public.check_work(p_work uuid, p_ok boolean, p_tested boolean, p_note text default '') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w project_works;
+begin
+  select * into w from project_works where id = p_work;
+  if w.id is null or not public.work_may_judge(p_work) then raise exception 'Only the organizers and judges can check a work'; end if;
+  if w.user_id = auth.uid() then raise exception 'Nobody checks their own work'; end if;
+  if w.state = 'draft' then raise exception 'This work has not been sent'; end if;
+  insert into work_checks (work_id, checker_id, ok, tested, note) values (p_work, auth.uid(), coalesce(p_ok, false), coalesce(p_tested, false), left(trim(coalesce(p_note, '')), 500))
+  on conflict (work_id, checker_id) do update set ok = excluded.ok, tested = excluded.tested, note = excluded.note, at = now();
+  return jsonb_build_object('ok_checks', (select count(*) from work_checks where work_id = p_work and ok and tested));
+end $$;
+-- publish as a winner: two different people have said it is fine and tested it, its maker said the sentence, and the name is fixed now
+create or replace function public.publish_work(p_work uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w project_works;
+begin
+  select * into w from project_works where id = p_work;
+  if w.id is null or not (w.competition_id is not null and public.organizes_competition(w.competition_id)) and not (w.competition_id is null and public.is_platform_admin()) then raise exception 'Only the organizers can publish a work'; end if;
+  if w.consent_at is null then raise exception 'Its maker has not ticked the sentence'; end if;
+  if w.state = 'winner' then return jsonb_build_object('state', 'winner'); end if;
+  if (select count(*) from work_checks where work_id = p_work and ok and tested and checker_id <> w.user_id) < 2 then raise exception 'Two people must check and test it first'; end if;
+  if exists (select 1 from work_checks where work_id = p_work and not ok) then raise exception 'Somebody found a problem. Read the notes first'; end if;
+  update project_works set state = 'winner', shown = (parent_ok or not public.is_minor(user_id)), made_by = public.work_maker_name(w), published_at = now() where id = p_work;
+  perform public.notify(w.user_id, 'work.published', 'Your work is published', w.title, '#work/' || p_work::text);
+  return jsonb_build_object('state', 'winner');
+end $$;
+-- take a published work down (a mistake, a request from its maker or a parent)
+create or replace function public.unpublish_work(p_work uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare w project_works;
+begin
+  select * into w from project_works where id = p_work;
+  if w.id is null or not ((w.competition_id is not null and public.organizes_competition(w.competition_id)) or public.is_platform_admin() or w.user_id = auth.uid()) then raise exception 'Only the organizers and its maker can take a work down'; end if;
+  update project_works set state = 'sent', shown = false, published_at = null, made_by = '' where id = p_work;
+end $$;
+
+-- giving back
+create or replace function public.give_back(p_kind text, p_ref text, p_note text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare id uuid;
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  if p_kind not in ('lab', 'puzzle', 'translation', 'lesson_lab', 'fault') then raise exception 'Choose what you gave back'; end if;
+  if length(trim(coalesce(p_note, ''))) < 10 then raise exception 'Say in a sentence what you did'; end if;
+  if (select count(*) from build_gives where user_id = auth.uid() and at > now() - interval '1 day') >= 10 then raise exception 'That is enough for today. Come back tomorrow'; end if;
+  insert into build_gives (user_id, kind, ref, note) values (auth.uid(), p_kind, left(trim(coalesce(p_ref, '')), 300), left(trim(p_note), 500)) returning build_gives.id into id;
+  return id;
+end $$;
+create or replace function public.review_give(p_id uuid, p_ok boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_platform_admin() then raise exception 'Only the Supademy team can do this'; end if;
+  update build_gives set status = case when p_ok then 'accepted' else 'declined' end, reviewed_by = auth.uid() where id = p_id;
+end $$;
+create or replace function public.gives_to_review() returns table (id uuid, kind text, ref text, note text, at timestamptz, who text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_platform_admin() then raise exception 'Only the Supademy team can do this'; end if;
+  return query select g.id, g.kind, g.ref, g.note, g.at, public.board_name(g.user_id) from build_gives g where g.status = 'new' order by g.at limit 200;
+end $$;
+
+revoke all on function public.work_may_judge(uuid), public.work_public_ok(public.project_works), public.work_maker_name(public.project_works), public.save_work(uuid, text, text, text[], text, text, boolean, boolean),
+  public.show_work(uuid, boolean), public.parent_ok_work(uuid, boolean), public.children_works(), public.get_work(uuid), public.get_work_code(uuid), public.round_works(uuid), public.like_work(uuid, boolean),
+  public.work_queue(uuid), public.work_queue_code(uuid), public.check_work(uuid, boolean, boolean, text), public.publish_work(uuid), public.unpublish_work(uuid), public.give_back(text, text, text),
+  public.review_give(uuid, boolean), public.gives_to_review() from public, anon, authenticated;
+grant execute on function public.get_work(uuid), public.get_work_code(uuid), public.round_works(uuid) to anon, authenticated, service_role;
+grant execute on function public.save_work(uuid, text, text, text[], text, text, boolean, boolean), public.show_work(uuid, boolean), public.parent_ok_work(uuid, boolean), public.children_works(), public.like_work(uuid, boolean),
+  public.work_queue(uuid), public.work_queue_code(uuid), public.check_work(uuid, boolean, boolean, text), public.publish_work(uuid), public.unpublish_work(uuid), public.give_back(text, text, text),
+  public.review_give(uuid, boolean), public.gives_to_review() to authenticated, service_role;
+notify pgrst, 'reload schema';
+
+-- >>> 20270217150000_supademy_fair_talks.sql
+-- =====================================================================
+-- Supademy 1.1, arena, part 4: fair play with AI. New file, safe to run again. Nothing is deleted or weakened. Needs 20270217120000.
+--
+--  * A prize place needs a short talk (five minutes, three questions, two judges). A child has a parent or teacher in the room. The person may object, politely, and the
+--    organizers decide. A round turns the rule on with talk_rule; prizes are then not given to somebody whose talk has not been held and passed.
+--  * A round with prizes is never a four-choice quiz (new rounds only): such questions are answered by an AI in a second.
+-- =====================================================================
+
+alter table public.competitions add column if not exists talk_rule boolean not null default false;
+
+create table if not exists public.competition_talks (
+  id             uuid primary key default gen_random_uuid(),
+  competition_id uuid not null references public.competitions on delete cascade,
+  unit           uuid not null,                                   -- the team, or the entry of one person
+  scheduled_at   timestamptz,
+  judge_a        uuid not null references public.profiles on delete cascade,
+  judge_b        uuid not null references public.profiles on delete cascade,
+  questions      text[] not null default array['Tell us in your own words what you made, and why.', 'What was the hardest part, and how did you get past it?', 'What would you change if you did it again?'],
+  adult          text not null default '' check (length(adult) <= 120),     -- a child: who was in the room
+  status         text not null default 'planned' check (status in ('planned', 'done', 'objected')),
+  result         text check (result in ('pass', 'again')),
+  notes          text not null default '' check (length(notes) <= 1000),
+  objection      text not null default '' check (length(objection) <= 1000),
+  decided_by     uuid references public.profiles on delete set null,
+  decided_at     timestamptz,
+  created_at     timestamptz not null default now(),
+  check (judge_a <> judge_b),
+  unique (competition_id, unit)
+);
+create index if not exists competition_talks_a on public.competition_talks (judge_a);
+create index if not exists competition_talks_b on public.competition_talks (judge_b);
+create index if not exists competition_talks_decided_by on public.competition_talks (decided_by);
+alter table public.competition_talks enable row level security;
+revoke all on public.competition_talks from anon, authenticated;
+grant all on public.competition_talks to service_role;
+
+-- has this person or team passed its talk (or does the round not ask for one)?
+create or replace function public.talk_ok(p_comp uuid, p_unit uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not coalesce((select talk_rule from competitions where id = p_comp), false)
+    or exists (select 1 from competition_talks t where t.competition_id = p_comp and t.unit = p_unit and t.status = 'done' and t.result = 'pass')
+$$;
+create or replace function public.guard_award_talk() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u uuid := coalesce(new.team_id, (select id from competition_entries where competition_id = new.competition_id and user_id = new.user_id));
+begin
+  if not public.talk_ok(new.competition_id, u) then raise exception 'A prize place needs a talk first. The talk of % has not been held and passed', public.board_name(new.user_id); end if;
+  return new;
+end $$;
+drop trigger if exists competition_awards_talk on public.competition_awards;
+create trigger competition_awards_talk before insert on public.competition_awards for each row execute function public.guard_award_talk();
+
+-- new prize rounds are never four-choice quizzes
+create or replace function public.guard_prize_quiz() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and new.kind = 'quiz' and new.status = 'published' and new.created_at >= timestamptz '2027-01-02'
+     and (tg_op = 'INSERT' or old.status is distinct from new.status)
+     and exists (select 1 from competition_prizes p where p.competition_id = public.competition_root(new.id)) then
+    raise exception 'A round with prizes cannot be a four-choice quiz. Use code problems, a lab quest or a project';
+  end if;
+  return new;
+end $$;
+drop trigger if exists competitions_prize_quiz on public.competitions;
+create trigger competitions_prize_quiz before insert or update on public.competitions for each row execute function public.guard_prize_quiz();
+
+-- judges and organizers plan a talk; two different judges
+create or replace function public.plan_talk(p_comp uuid, p_unit uuid, p_at timestamptz, p_a uuid, p_b uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare id uuid; j uuid;
+begin
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can plan a talk'; end if;
+  if p_a is null or p_b is null or p_a = p_b then raise exception 'Two different judges must be in the talk'; end if;
+  foreach j in array array[p_a, p_b] loop
+    if not (exists (select 1 from competition_judges cj where cj.competition_id = public.competition_root(p_comp) and cj.user_id = j)
+            or exists (select 1 from competitions c where c.id = p_comp and c.created_by = j)) then raise exception 'Both must be judges of this round'; end if;
+  end loop;
+  if not exists (select 1 from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = p_unit) then raise exception 'That entry is not in this round'; end if;
+  if exists (select 1 from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = p_unit and e.user_id in (p_a, p_b)) then raise exception 'Nobody judges their own talk'; end if;
+  insert into competition_talks (competition_id, unit, scheduled_at, judge_a, judge_b) values (p_comp, p_unit, p_at, p_a, p_b)
+  on conflict (competition_id, unit) do update set scheduled_at = excluded.scheduled_at, judge_a = excluded.judge_a, judge_b = excluded.judge_b where competition_talks.status = 'planned'
+  returning competition_talks.id into id;
+  if id is null then raise exception 'This talk has been held already'; end if;
+  perform public.notify(e.user_id, 'talk.planned', 'A short talk about your work', 'Five minutes, three questions.', '#my/challenges/entries') from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = p_unit;
+  return id;
+end $$;
+-- one of the two judges writes down how it went
+create or replace function public.record_talk(p_talk uuid, p_adult text, p_result text, p_notes text default '') returns void
+language plpgsql security definer set search_path = public as $$
+declare t competition_talks; child boolean;
+begin
+  select * into t from competition_talks where id = p_talk;
+  if t.id is null or auth.uid() not in (t.judge_a, t.judge_b) then raise exception 'Only the two judges of the talk can do this'; end if;
+  if t.status = 'done' then raise exception 'This talk is written down already'; end if;
+  if p_result not in ('pass', 'again') then raise exception 'Say if it went well (pass) or must be held again'; end if;
+  select exists (select 1 from competition_entries e where e.competition_id = t.competition_id and coalesce(e.team_id, e.id) = t.unit and public.is_minor(e.user_id)) into child;
+  if child and length(trim(coalesce(p_adult, ''))) < 3 then raise exception 'A child has a parent or teacher in the room. Write who it was'; end if;
+  update competition_talks set status = 'done', result = p_result, adult = left(trim(coalesce(p_adult, '')), 120), notes = left(trim(coalesce(p_notes, '')), 1000), decided_by = auth.uid(), decided_at = now() where id = p_talk;
+end $$;
+-- the person, or a parent, does not agree with how it went
+create or replace function public.object_talk(p_talk uuid, p_text text) returns void
+language plpgsql security definer set search_path = public as $$
+declare t competition_talks;
+begin
+  select * into t from competition_talks where id = p_talk;
+  if t.id is null or not exists (select 1 from competition_entries e where e.competition_id = t.competition_id and coalesce(e.team_id, e.id) = t.unit and (e.user_id = auth.uid() or public.is_guardian_of(e.user_id))) then raise exception 'This is not your talk'; end if;
+  if t.status <> 'done' then raise exception 'You can object after the talk has been written down'; end if;
+  if length(trim(coalesce(p_text, ''))) < 10 then raise exception 'Say in a few words what you would like the organizers to look at again'; end if;
+  update competition_talks set status = 'objected', objection = left(trim(p_text), 1000) where id = p_talk;
+  perform public.notify(c.created_by, 'talk.objection', 'A talk was objected to', c.title, '#my/challenges/organize/' || c.id::text) from competitions c where c.id = t.competition_id and c.created_by is not null;
+end $$;
+-- the organizers decide after an objection (not one of the two judges of the talk)
+create or replace function public.resolve_talk(p_talk uuid, p_result text, p_notes text default '') returns void
+language plpgsql security definer set search_path = public as $$
+declare t competition_talks;
+begin
+  select * into t from competition_talks where id = p_talk;
+  if t.id is null or not public.organizes_competition(t.competition_id) then raise exception 'Only the organizers can do this'; end if;
+  if auth.uid() in (t.judge_a, t.judge_b) then raise exception 'Somebody who was in the talk cannot decide about it'; end if;
+  if t.status <> 'objected' then raise exception 'Nobody has objected'; end if;
+  if p_result not in ('pass', 'again') then raise exception 'Say pass or again'; end if;
+  update competition_talks set status = case when p_result = 'pass' then 'done' else 'planned' end, result = case when p_result = 'pass' then 'pass' else null end, notes = left(trim(coalesce(p_notes, t.notes)), 1000), decided_by = auth.uid(), decided_at = now() where id = p_talk;
+end $$;
+-- what each side may read: the judges and organizers, the people of the entry and their parents
+create or replace function public.round_talks(p_comp uuid) returns table (id uuid, unit uuid, who text, scheduled_at timestamptz, status text, result text, judge_a text, judge_b text, mine boolean, adult text, notes text, objection text, child boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare may boolean := public.organizes_competition(p_comp) or public.is_competition_judge(p_comp);
+begin
+  return query select t.id, t.unit, (select string_agg(public.board_name(e.user_id), ', ' order by e.id) from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = t.unit),
+      t.scheduled_at, t.status, t.result, public.board_name(t.judge_a), public.board_name(t.judge_b), auth.uid() in (t.judge_a, t.judge_b), t.adult, t.notes, t.objection,
+      exists (select 1 from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = t.unit and public.is_minor(e.user_id))
+    from competition_talks t where t.competition_id = p_comp
+     and (may or exists (select 1 from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = t.unit and (e.user_id = auth.uid() or public.is_guardian_of(e.user_id))))
+    order by t.scheduled_at nulls last, t.created_at;
+end $$;
+-- the entries that still need a talk, for the judges (no names: the talk itself is where they meet)
+create or replace function public.talks_needed(p_comp uuid) returns table (unit uuid, place int, score numeric, who text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.arena_may_judge(p_comp);
+  return query select r.unit, r.place, r.score, (select string_agg(public.board_name(e.user_id), ', ' order by e.id) from competition_entries e where e.competition_id = p_comp and coalesce(e.team_id, e.id) = r.unit)
+    from public.competition_unit_rows(p_comp) r where not exists (select 1 from competition_talks t where t.competition_id = p_comp and t.unit = r.unit) order by r.place limit 50;
+end $$;
+
+revoke all on function public.talk_ok(uuid, uuid), public.guard_award_talk(), public.guard_prize_quiz(), public.plan_talk(uuid, uuid, timestamptz, uuid, uuid), public.record_talk(uuid, text, text, text), public.object_talk(uuid, text),
+  public.resolve_talk(uuid, text, text), public.round_talks(uuid), public.talks_needed(uuid) from public, anon, authenticated;
+grant execute on function public.plan_talk(uuid, uuid, timestamptz, uuid, uuid), public.record_talk(uuid, text, text, text), public.object_talk(uuid, text), public.resolve_talk(uuid, text, text), public.round_talks(uuid), public.talks_needed(uuid) to authenticated, service_role;
+notify pgrst, 'reload schema';
+
+-- >>> 20270217160000_supademy_prizes_ranks.sql
+-- =====================================================================
+-- Supademy 1.1, prizes and ranks. Run after 20270217150000_supademy_fair_talks.sql. Safe to run again.
+--  * what kind of gift a prize is (money, a gift, free lessons, a lab on the front page, a talk with somebody from the field, the school cup);
+--    a money prize is shown to the public only when an organizer has recorded that the money is in place
+--  * two lines of feedback on every certificate of a competition, and a badge for the best tenth
+--  * small extra prizes (best explanation, best in a local language, best first-time school, most helpful person)
+--  * ranks by three-month season: bronze, silver, gold, platinum, master; a board of me, my class, or the top
+-- =====================================================================
+
+-- ---------- the kind of gift ----------
+create table if not exists public.prize_gifts (
+  competition_id uuid not null references public.competitions on delete cascade,
+  place          int not null check (place between 1 and 10),
+  kind           text not null default 'gift' check (kind in ('money', 'gift', 'lessons', 'front_lab', 'talk', 'school_cup')),
+  in_place       boolean not null default false,
+  recorded_by    uuid references public.profiles on delete set null,
+  recorded_at    timestamptz,
+  primary key (competition_id, place)
+);
+create index if not exists prize_gifts_recorded_by on public.prize_gifts (recorded_by);
+alter table public.prize_gifts enable row level security;
+revoke all on public.prize_gifts from public, anon, authenticated;
+grant all on public.prize_gifts to service_role;
+
+create or replace function public.prize_hidden(p_comp uuid, p_place int) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from prize_gifts g where g.competition_id = p_comp and g.place = p_place and g.kind = 'money' and not g.in_place)
+$$;
+-- the public reads the prizes that may be shown; the organizers read all
+drop policy if exists "competition prizes read" on public.competition_prizes;
+create policy "competition prizes read" on public.competition_prizes for select
+  using (public.competition_visible(competition_id) and (public.organizes_competition(competition_id) or not public.prize_hidden(competition_id, place)));
+
+-- the organizers say what kind a prize is, and whether a money prize is in place
+create or replace function public.set_prize_gift(p_comp uuid, p_place int, p_kind text, p_in_place boolean default false) returns void
+language plpgsql security definer set search_path = public as $$
+declare root uuid := public.competition_root(p_comp);
+begin
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can do this'; end if;
+  if not exists (select 1 from competition_prizes where competition_id = root and place = p_place) then raise exception 'There is no prize at this place'; end if;
+  if p_kind not in ('money', 'gift', 'lessons', 'front_lab', 'talk', 'school_cup') then raise exception 'Choose what kind of prize this is'; end if;
+  insert into prize_gifts (competition_id, place, kind, in_place, recorded_by, recorded_at) values (root, p_place, p_kind, coalesce(p_in_place, false), auth.uid(), now())
+  on conflict (competition_id, place) do update set kind = excluded.kind, in_place = excluded.in_place, recorded_by = excluded.recorded_by, recorded_at = excluded.recorded_at;
+end $$;
+create or replace function public.prize_gifts_of(p_comp uuid) returns table (place int, kind text, in_place boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.organizes_competition(p_comp) then return; end if;
+  return query select g.place, g.kind, g.in_place from prize_gifts g where g.competition_id = public.competition_root(p_comp) order by g.place;
+end $$;
+
+-- ---------- feedback and the best tenth ----------
+alter table public.certificates add column if not exists feedback text not null default '' check (length(feedback) <= 600);
+
+create or replace function public.certificate_feedback() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r record; n int; solved int; total int; l1 text; l2 text; u uuid;
+begin
+  if new.competition_id is null or new.feedback <> '' then return new; end if;
+  select coalesce(e.team_id, e.id) into u from competition_entries e where e.competition_id = new.competition_id and e.user_id = new.user_id limit 1;
+  select count(*) into n from public.competition_units(new.competition_id);
+  select * into r from public.competition_units(new.competition_id) z where z.unit = u;
+  select count(distinct s.problem_id) filter (where s.accepted), (select count(*) from arena_problems p where p.competition_id = new.competition_id)
+    into solved, total from arena_submissions s where s.competition_id = new.competition_id and s.user_id = new.user_id;
+  if r.unit is null then
+    l1 := 'You took part and finished. Well done.';
+  else
+    l1 := format('You came %s of %s with %s of %s points.', r.place, n, trim(to_char(r.score, 'FM999990.##')), trim(to_char(r.max_score, 'FM999990.##')));
+  end if;
+  if coalesce(total, 0) > 0 then l2 := format('You solved %s of %s problems. Try the ones you left on the practice page.', coalesce(solved, 0), total);
+  elsif r.unit is not null and r.place * 10 <= n then l2 := 'You were among the best tenth. Explain your way to someone else, it makes it stronger.';
+  elsif r.unit is not null and r.place * 2 <= n then l2 := 'You were in the upper half. Look at what you missed and try it once more.';
+  else l2 := 'Every round you finish teaches you something. The practice page has the same kind of questions.'; end if;
+  new.feedback := l1 || E'\n' || l2;
+  return new;
+end $$;
+drop trigger if exists certificates_feedback on public.certificates;
+create trigger certificates_feedback before insert on public.certificates for each row execute function public.certificate_feedback();
+
+create or replace function public.certificate_tenth() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r record; n int; u uuid;
+begin
+  if new.competition_id is null then return null; end if;
+  select coalesce(e.team_id, e.id) into u from competition_entries e where e.competition_id = new.competition_id and e.user_id = new.user_id limit 1;
+  select count(*) into n from public.competition_units(new.competition_id);
+  select * into r from public.competition_units(new.competition_id) z where z.unit = u;
+  if r.unit is not null and n >= 10 and r.place * 10 <= n then
+    insert into badges (user_id, name, competition_id, place) values (new.user_id, 'Best tenth: ' || left(new.title, 80), new.competition_id, null)
+    on conflict (user_id, competition_id) where competition_id is not null do nothing;
+  end if;
+  return null;
+end $$;
+drop trigger if exists certificates_tenth on public.certificates;
+create trigger certificates_tenth after insert on public.certificates for each row execute function public.certificate_tenth();
+
+-- ---------- small extra prizes ----------
+create table if not exists public.competition_extras (
+  id             uuid primary key default gen_random_uuid(),
+  competition_id uuid not null references public.competitions on delete cascade,
+  kind           text not null check (kind in ('explanation', 'language', 'first_school', 'helpful')),
+  user_id        uuid references public.profiles on delete cascade,
+  school_id      uuid references public.schools on delete cascade,
+  note           text not null default '' check (length(note) <= 200),
+  given_by       uuid references public.profiles on delete set null,
+  created_at     timestamptz not null default now(),
+  unique (competition_id, kind),
+  check ((kind = 'first_school') = (school_id is not null and user_id is null))
+);
+create index if not exists competition_extras_user on public.competition_extras (user_id);
+create index if not exists competition_extras_school on public.competition_extras (school_id);
+create index if not exists competition_extras_given_by on public.competition_extras (given_by);
+alter table public.competition_extras enable row level security;
+revoke all on public.competition_extras from public, anon, authenticated;
+grant all on public.competition_extras to service_role;
+
+create or replace function public.give_extra_prize(p_comp uuid, p_kind text, p_user uuid, p_school uuid, p_note text default '') returns void
+language plpgsql security definer set search_path = public as $$
+declare root uuid := public.competition_root(p_comp);
+begin
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can do this'; end if;
+  if p_kind not in ('explanation', 'language', 'first_school', 'helpful') then raise exception 'Choose one of the four extra prizes'; end if;
+  if p_kind = 'first_school' then
+    if p_school is null or not exists (select 1 from schools where id = p_school) then raise exception 'Choose a school'; end if;
+    if not exists (select 1 from competition_entries e where e.competition_id in (select id from competitions where public.competition_root(id) = root) and e.school_id = p_school) then raise exception 'This school has nobody in the round'; end if;
+    p_user := null;
+  else
+    if not exists (select 1 from competition_entries e where e.competition_id in (select id from competitions where public.competition_root(id) = root) and e.user_id = p_user) then raise exception 'This person did not take part'; end if;
+    p_school := null;
+  end if;
+  insert into competition_extras (competition_id, kind, user_id, school_id, note, given_by) values (root, p_kind, p_user, p_school, left(trim(coalesce(p_note, '')), 200), auth.uid())
+  on conflict (competition_id, kind) do update set user_id = excluded.user_id, school_id = excluded.school_id, note = excluded.note, given_by = excluded.given_by, created_at = now();
+  if p_user is not null then perform public.notify(p_user, 'competition.extra', 'A small prize for you', (select title from competitions where id = root), '#my/challenges/entries'); end if;
+end $$;
+
+-- everybody reads them once the results are published
+create or replace function public.round_extras(p_comp uuid) returns table (kind text, who text, note text)
+language plpgsql stable security definer set search_path = public as $$
+declare root uuid := public.competition_root(p_comp);
+begin
+  if not (public.competition_visible(root) and (public.organizes_competition(root) or exists (select 1 from competitions c where c.id = root and c.results_at is not null)
+      or exists (select 1 from competitions c where public.competition_root(c.id) = root and c.results_at is not null))) then return; end if;
+  return query select x.kind, case when x.user_id is not null then public.board_name(x.user_id) else (select s.name from schools s where s.id = x.school_id) end, x.note
+    from competition_extras x where x.competition_id = root order by x.kind;
+end $$;
+
+-- the people and schools of a round, for the organizers who choose who gets a small prize
+create or replace function public.round_people(p_comp uuid) returns table (user_id uuid, who text, school_id uuid, school text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.organizes_competition(p_comp) then return; end if;
+  return query select e.user_id, public.board_name(e.user_id), e.school_id, (select sc.name from schools sc where sc.id = e.school_id)
+    from competition_entries e where e.competition_id in (select id from competitions where public.competition_root(id) = public.competition_root(p_comp)) order by 2 limit 500;
+end $$;
+
+-- who was thanked most for their shown solutions (a hint for "most helpful")
+create or replace function public.helpful_candidates(p_comp uuid) returns table (user_id uuid, who text, thanks bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.organizes_competition(p_comp) then return; end if;
+  return query select s.user_id, public.board_name(s.user_id), count(*)::bigint from arena_thanks t join arena_submissions s on s.id = t.submission_id
+    where s.competition_id in (select id from competitions where public.competition_root(id) = public.competition_root(p_comp)) group by s.user_id order by 3 desc, 2 limit 5;
+end $$;
+
+-- ---------- ranks by season ----------
+-- a season is a calendar quarter
+create or replace function public.season_start(p_at timestamptz default now()) returns date
+language sql immutable as $$ select date_trunc('quarter', p_at)::date $$;
+create or replace function public.rank_name(p_points int) returns text
+language sql immutable as $$ select case when p_points >= 900 then 'master' when p_points >= 400 then 'platinum' when p_points >= 150 then 'gold' when p_points >= 50 then 'silver' else 'bronze' end $$;
+create or replace function public.rank_floor(p_rank text) returns int
+language sql immutable as $$ select case p_rank when 'bronze' then 0 when 'silver' then 50 when 'gold' then 150 when 'platinum' then 400 else 900 end $$;
+
+-- 10 points for each problem solved for the first time in the season, 25 for each competition finished
+create or replace function public.season_points(p_user uuid, p_start date default public.season_start()) returns int
+language sql stable security definer set search_path = public as $$
+  select (10 * (select count(distinct s.problem_id) from arena_submissions s where s.user_id = p_user and s.accepted and s.created_at >= p_start and s.created_at < p_start + interval '3 months')
+        + 25 * (select count(*) from certificates c where c.user_id = p_user and c.competition_id is not null and c.issued_at >= p_start and c.issued_at < p_start + interval '3 months'))::int
+$$;
+
+create or replace function public.my_rank() returns table (season date, points int, rank text, next_rank text, to_next int)
+language plpgsql stable security definer set search_path = public as $$
+declare st date := public.season_start(); pts int; r text; nx text;
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  pts := public.season_points(auth.uid(), st); r := public.rank_name(pts);
+  nx := case r when 'bronze' then 'silver' when 'silver' then 'gold' when 'gold' then 'platinum' when 'platinum' then 'master' else null end;
+  return query select st, pts, r, nx, case when nx is null then 0 else public.rank_floor(nx) - pts end;
+end $$;
+
+-- me, my classmates, or the top; names as each person has chosen (a hidden name stays hidden)
+create or replace function public.season_board(p_scope text default 'me') returns table (place int, who text, points int, rank text, is_me boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare st date := public.season_start();
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  if p_scope not in ('me', 'class', 'top') then raise exception 'Choose me, my class or the top'; end if;
+  return query
+    with pool as (
+      select auth.uid() as u where p_scope = 'me'
+      union select m2.user_id from class_members m1 join class_members m2 on m2.class_id = m1.class_id where p_scope = 'class' and m1.user_id = auth.uid()
+      union (select s.user_id from arena_submissions s where p_scope = 'top' and s.accepted and s.created_at >= st group by s.user_id order by count(distinct s.problem_id) desc limit 200)
+      union select auth.uid() where p_scope in ('class', 'top')),
+    pts as (select pool.u, public.season_points(pool.u, st) p from pool)
+    select (row_number() over (order by p desc, u))::int, case when u = auth.uid() then 'You' else public.board_name(u) end, p, public.rank_name(p), u = auth.uid()
+    from pts order by p desc, u limit case when p_scope = 'top' then 20 else 50 end;
+end $$;
+
+revoke all on function public.prize_hidden(uuid, int), public.set_prize_gift(uuid, int, text, boolean), public.prize_gifts_of(uuid), public.certificate_feedback(), public.certificate_tenth(),
+  public.give_extra_prize(uuid, text, uuid, uuid, text), public.round_extras(uuid), public.helpful_candidates(uuid), public.round_people(uuid), public.season_points(uuid, date), public.my_rank(), public.season_board(text) from public, anon, authenticated;
+grant execute on function public.prize_hidden(uuid, int) to anon, authenticated, service_role;
+grant execute on function public.set_prize_gift(uuid, int, text, boolean), public.prize_gifts_of(uuid), public.give_extra_prize(uuid, text, uuid, uuid, text), public.helpful_candidates(uuid), public.round_people(uuid), public.my_rank(), public.season_board(text) to authenticated, service_role;
+grant execute on function public.round_extras(uuid) to anon, authenticated, service_role;
+notify pgrst, 'reload schema';
+
+-- >>> 20270217170000_supademy_data_challenges.sql
+-- =====================================================================
+-- Supademy 1.1, arena, part 4: data challenges. New file, safe to run again. Nothing is deleted or weakened. Needs 20270217120000.
+--
+-- A data challenge gives data to download (or to open in the Python editor) and questions about it. A person sends a file of answers and gets an
+-- instant score on one half of the questions. The other half decides the result and stays hidden until the results are published.
+-- At most five tries in a day. The database checks the answers and keeps them; nobody who takes part can read them.
+-- Data is the organizers' own or openly licensed, and is never data of real people: the organizer states both when saving.
+-- The method is published after the end. Production note: this file is applied by the owner, staging first.
+-- =====================================================================
+
+create table if not exists public.data_files (
+  competition_id uuid not null references public.competitions on delete cascade,
+  name           text not null check (name ~ '^[A-Za-z0-9._-]{1,60}$'),
+  content        text not null check (length(content) between 1 and 500000),
+  license        text not null check (length(trim(license)) between 3 and 200),
+  source         text not null default '' check (length(source) <= 300),
+  no_people      boolean not null check (no_people),
+  primary key (competition_id, name)
+);
+create table if not exists public.data_questions (
+  competition_id uuid not null references public.competitions on delete cascade,
+  id             text not null check (id ~ '^[a-z0-9_]{1,20}$'),
+  position       int not null default 0,
+  prompt         text not null check (length(trim(prompt)) between 5 and 1000),
+  kind           text not null default 'number' check (kind in ('number', 'text')),
+  half           text not null check (half in ('open', 'hidden')),
+  answer         text not null check (length(trim(answer)) between 1 and 200),
+  tolerance      numeric not null default 0 check (tolerance >= 0),
+  points         int not null default 10 check (points between 1 and 100),
+  primary key (competition_id, id)
+);
+create table if not exists public.data_tries (
+  id             uuid primary key default gen_random_uuid(),
+  competition_id uuid not null references public.competitions on delete cascade,
+  unit           uuid not null,
+  user_id        uuid not null references public.profiles on delete cascade,
+  answers        jsonb not null,
+  open_score     numeric not null,
+  hidden_score   numeric not null,
+  at             timestamptz not null default now()
+);
+create index if not exists data_tries_unit on public.data_tries (competition_id, unit, at);
+create index if not exists data_tries_user on public.data_tries (user_id);
+create table if not exists public.data_methods (
+  competition_id uuid primary key references public.competitions on delete cascade,
+  body           text not null default '' check (length(body) <= 6000)
+);
+alter table public.data_files     enable row level security;
+alter table public.data_questions enable row level security;
+alter table public.data_tries     enable row level security;
+alter table public.data_methods   enable row level security;
+drop policy if exists "data files org" on public.data_files;
+create policy "data files org" on public.data_files for all to authenticated using (public.organizes_competition(competition_id)) with check (public.organizes_competition(competition_id));
+drop policy if exists "data questions org" on public.data_questions;
+create policy "data questions org" on public.data_questions for all to authenticated using (public.organizes_competition(competition_id)) with check (public.organizes_competition(competition_id));
+drop policy if exists "data methods org" on public.data_methods;
+create policy "data methods org" on public.data_methods for all to authenticated using (public.organizes_competition(competition_id)) with check (public.organizes_competition(competition_id));
+drop policy if exists "data tries read" on public.data_tries;
+create policy "data tries read" on public.data_tries for select to authenticated using (user_id = (select auth.uid()) or public.organizes_competition(competition_id));
+revoke all on public.data_files, public.data_questions, public.data_tries, public.data_methods from public, anon, authenticated;
+grant select, insert, update, delete on public.data_files, public.data_questions, public.data_methods to authenticated;
+grant select on public.data_tries to authenticated;
+grant all on public.data_files, public.data_questions, public.data_tries, public.data_methods to service_role;
+
+-- once somebody has started, the data and the questions stay as they are
+create or replace function public.guard_data_rows() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare cid uuid := case when tg_op = 'DELETE' then old.competition_id else new.competition_id end;
+begin
+  if exists (select 1 from competitions where id = cid) and public.competition_begun(cid) then raise exception 'Someone has started, so the data challenge can no longer change'; end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+drop trigger if exists data_files_guard on public.data_files;
+create trigger data_files_guard before insert or update or delete on public.data_files for each row execute function public.guard_data_rows();
+drop trigger if exists data_questions_guard on public.data_questions;
+create trigger data_questions_guard before insert or update or delete on public.data_questions for each row execute function public.guard_data_rows();
+
+-- a data challenge opens when it has data and questions on both halves
+create or replace function public.guard_data_publish() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.kind = 'data' and new.status = 'published' and (tg_op = 'INSERT' or old.status is distinct from new.status or old.kind is distinct from new.kind)
+    and (not exists (select 1 from data_files f where f.competition_id = new.id)
+      or (select count(*) from data_questions q where q.competition_id = new.id and q.half = 'open') < 2
+      or (select count(*) from data_questions q where q.competition_id = new.id and q.half = 'hidden') < 2) then
+    raise exception 'Add the data and at least two questions for each half first';
+  end if;
+  return new;
+end $$;
+drop trigger if exists competitions_data_publish on public.competitions;
+create trigger competitions_data_publish before insert or update on public.competitions for each row execute function public.guard_data_publish();
+
+-- the organizer saves the data, the questions and the method in one step
+create or replace function public.save_data_challenge(p_comp uuid, p_files jsonb, p_questions jsonb, p_method text default '') returns void
+language plpgsql security definer set search_path = public as $$
+declare f jsonb; q jsonb; i int := 0;
+begin
+  if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can do this'; end if;
+  if not exists (select 1 from competitions where id = p_comp and kind = 'data') then raise exception 'This is not a data challenge'; end if;
+  if jsonb_typeof(p_files) is distinct from 'array' or jsonb_array_length(p_files) not between 1 and 5 then raise exception 'Give one to five data files'; end if;
+  if jsonb_typeof(p_questions) is distinct from 'array' or jsonb_array_length(p_questions) not between 4 and 40 then raise exception 'Give four to forty questions'; end if;
+  for f in select * from jsonb_array_elements(p_files) loop
+    if coalesce((f->>'no_people')::boolean, false) is not true then raise exception 'Say that the data has nothing about real people'; end if;
+    if length(trim(coalesce(f->>'license', ''))) < 3 then raise exception 'Say whose the data is or what licence it has'; end if;
+  end loop;
+  delete from data_files where competition_id = p_comp;
+  delete from data_questions where competition_id = p_comp;
+  for f in select * from jsonb_array_elements(p_files) loop
+    insert into data_files (competition_id, name, content, license, source, no_people) values (p_comp, f->>'name', f->>'content', f->>'license', coalesce(f->>'source', ''), true);
+  end loop;
+  for q in select * from jsonb_array_elements(p_questions) loop
+    i := i + 1;
+    insert into data_questions (competition_id, id, position, prompt, kind, half, answer, tolerance, points)
+    values (p_comp, q->>'id', i, q->>'prompt', coalesce(q->>'kind', 'number'), q->>'half', q->>'answer', coalesce((q->>'tolerance')::numeric, 0), coalesce((q->>'points')::int, 10));
+  end loop;
+  insert into data_methods (competition_id, body) values (p_comp, left(coalesce(p_method, ''), 6000)) on conflict (competition_id) do update set body = excluded.body;
+end $$;
+
+-- the organizer reads it back (with answers); nobody else
+create or replace function public.data_challenge_setup(p_comp uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.organizes_competition(p_comp) then return null; end if;
+  return jsonb_build_object(
+    'files', coalesce((select jsonb_agg(jsonb_build_object('name', f.name, 'content', f.content, 'license', f.license, 'source', f.source, 'no_people', f.no_people) order by f.name) from data_files f where f.competition_id = p_comp), '[]'),
+    'questions', coalesce((select jsonb_agg(jsonb_build_object('id', q.id, 'prompt', q.prompt, 'kind', q.kind, 'half', q.half, 'answer', q.answer, 'tolerance', q.tolerance, 'points', q.points) order by q.position) from data_questions q where q.competition_id = p_comp), '[]'),
+    'method', coalesce((select body from data_methods where competition_id = p_comp), ''));
+end $$;
+
+create or replace function public.data_entry(p_comp uuid) returns public.competition_entries
+language plpgsql stable security definer set search_path = public as $$
+declare c competitions; e competition_entries; why text;
+begin
+  select * into c from competitions where id = p_comp;
+  select * into e from competition_entries where competition_id = p_comp and user_id = auth.uid();
+  if c.id is null or e.id is null then raise exception 'Join the competition first'; end if;
+  if c.kind <> 'data' then raise exception 'This is not a data challenge'; end if;
+  if not public.entry_begun(e) then raise exception 'Open the challenge first'; end if;
+  if now() < c.starts_at then raise exception 'The competition has not started yet'; end if;
+  why := public.team_problem(e.team_id, c.id);
+  if why is not null then raise exception '%', why; end if;
+  return e;
+end $$;
+
+-- what a person sees: the data, the questions (no answers, no halves), and how many tries are left today
+create or replace function public.my_data(p_comp uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare e competition_entries; u uuid; used int;
+begin
+  e := public.data_entry(p_comp); u := coalesce(e.team_id, e.id);
+  select count(*) into used from data_tries where competition_id = p_comp and unit = u and at > now() - interval '24 hours';
+  return jsonb_build_object(
+    'files', coalesce((select jsonb_agg(jsonb_build_object('name', f.name, 'content', f.content, 'license', f.license, 'source', f.source) order by f.name) from data_files f where f.competition_id = p_comp), '[]'),
+    'questions', coalesce((select jsonb_agg(jsonb_build_object('id', q.id, 'prompt', q.prompt, 'kind', q.kind) order by q.position) from data_questions q where q.competition_id = p_comp), '[]'),
+    'tries_left', greatest(0, 5 - used), 'tries_today', used,
+    'last', (select jsonb_build_object('open_score', t.open_score, 'at', t.at) from data_tries t where t.competition_id = p_comp and t.unit = u order by t.at desc limit 1),
+    'best_open', (select max(open_score) from data_tries where competition_id = p_comp and unit = u));
+end $$;
+
+create or replace function public.data_same(p_kind text, p_got text, p_want text, p_tol numeric) returns boolean
+language plpgsql immutable set search_path = public as $$
+begin
+  if p_got is null then return false; end if;
+  if p_kind = 'number' then
+    begin return abs(replace(trim(p_got), ',', '.')::numeric - replace(trim(p_want), ',', '.')::numeric) <= p_tol; exception when others then return false; end;
+  end if;
+  return lower(regexp_replace(trim(p_got), '\s+', ' ', 'g')) = lower(regexp_replace(trim(p_want), '\s+', ' ', 'g'));
+end $$;
+
+-- send a file of answers: { "q1": 42, "q2": "north" }. The open half is scored at once. The hidden half decides and stays hidden.
+create or replace function public.send_data(p_comp uuid, p_answers jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c competitions; e competition_entries; u uuid; used int; o numeric; h numeric; ot numeric; ht numeric; best_o numeric; final_h numeric; q record; ok_n int := 0; open_n int := 0; open_ok int := 0;
+begin
+  e := public.data_entry(p_comp); u := coalesce(e.team_id, e.id);
+  select * into c from competitions where id = p_comp;
+  if now() > c.ends_at + interval '2 minutes' or c.status <> 'published' or c.results_at is not null then raise exception 'The competition has finished'; end if;
+  if c.minutes is not null and now() > e.started_at + make_interval(mins => c.minutes + 1) then raise exception 'Your time is up'; end if;
+  if jsonb_typeof(p_answers) is distinct from 'object' or length(p_answers::text) > 20000 then raise exception 'Send the answers as a list of question and answer'; end if;
+  perform 1 from competition_entries where competition_id = p_comp and coalesce(team_id, id) = u order by id for update;
+  select count(*) into used from data_tries where competition_id = p_comp and unit = u and at > now() - interval '24 hours';
+  if used >= 5 then raise exception 'You have used your five tries for today. Come back tomorrow'; end if;
+  if exists (select 1 from data_tries where competition_id = p_comp and unit = u and at > now() - interval '10 seconds') then raise exception 'Wait a few seconds between tries'; end if;
+  o := 0; h := 0; ot := 0; ht := 0;
+  for q in select * from data_questions where competition_id = p_comp loop
+    if q.half = 'open' then ot := ot + q.points; open_n := open_n + 1; else ht := ht + q.points; end if;
+    if public.data_same(q.kind, p_answers->>q.id, q.answer, q.tolerance) then
+      if q.half = 'open' then o := o + q.points; open_ok := open_ok + 1; else h := h + q.points; end if;
+    end if;
+  end loop;
+  o := case when ot = 0 then 0 else round(100 * o / ot, 1) end; h := case when ht = 0 then 0 else round(100 * h / ht, 1) end;
+  insert into data_tries (competition_id, unit, user_id, answers, open_score, hidden_score) values (p_comp, u, auth.uid(), p_answers, o, h);
+  -- the result is the hidden half of the try that did best on the open half (the latest among equals)
+  select t.hidden_score into final_h from data_tries t where t.competition_id = p_comp and t.unit = u order by t.open_score desc, t.at desc limit 1;
+  select max(open_score) into best_o from data_tries where competition_id = p_comp and unit = u;
+  perform set_config('askolar.arena', '1', true);
+  update competition_entries set score = final_h, max_score = 100, status = 'submitted', submitted_at = now() where competition_id = p_comp and coalesce(team_id, id) = u;
+  perform set_config('askolar.arena', '', true);
+  return jsonb_build_object('open_score', o, 'open_right', open_ok, 'open_total', open_n, 'best_open', best_o, 'tries_left', 4 - used);
+end $$;
+
+-- the method: the organizers any time, everybody after the results
+create or replace function public.data_method_of(p_comp uuid) returns text
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.organizes_competition(p_comp) or exists (select 1 from competitions c where c.id = p_comp and c.results_at is not null and public.competition_visible(c.id)) then
+    return (select body from data_methods where competition_id = p_comp);
+  end if;
+  return null;
+end $$;
+
+revoke execute on function public.guard_data_rows(), public.guard_data_publish(), public.data_entry(uuid), public.data_same(text, text, text, numeric) from public, anon, authenticated;
+revoke execute on function public.save_data_challenge(uuid, jsonb, jsonb, text), public.data_challenge_setup(uuid), public.my_data(uuid), public.send_data(uuid, jsonb) from public, anon;
+grant execute on function public.save_data_challenge(uuid, jsonb, jsonb, text), public.data_challenge_setup(uuid), public.my_data(uuid), public.send_data(uuid, jsonb) to authenticated, service_role;
+grant execute on function public.data_method_of(uuid) to anon, authenticated, service_role;
+notify pgrst, 'reload schema';
+
+-- >>> 20270217180000_supademy_arena_reports.sql
+-- =====================================================================
+-- Supademy 1.1, arena, part 5: a report button and a take-down for shown solutions. New file, safe to run again. Needs 20270217120000.
+-- A solution that somebody chose to show can be read by others who solved the problem. Any of them may report it; the organizers of the
+-- round (or the staff, for the daily problems) read the report and take it down or keep it. A taken-down solution is never shown again.
+-- =====================================================================
+
+alter table public.arena_submissions add column if not exists taken_down boolean not null default false;
+create or replace function public.keep_taken_down() returns trigger
+language plpgsql as $$
+begin
+  if old.taken_down then new.taken_down := true; new.shared := false; end if;
+  if new.taken_down then new.shared := false; end if;
+  return new;
+end $$;
+drop trigger if exists arena_submissions_taken_down on public.arena_submissions;
+create trigger arena_submissions_taken_down before update on public.arena_submissions for each row execute function public.keep_taken_down();
+
+create table if not exists public.arena_reports (
+  id            uuid primary key default gen_random_uuid(),
+  submission_id uuid not null references public.arena_submissions on delete cascade,
+  reporter_id   uuid not null references public.profiles on delete cascade,
+  reason        text not null check (length(trim(reason)) between 3 and 300),
+  status        text not null default 'open' check (status in ('open', 'taken_down', 'kept')),
+  decided_by    uuid references public.profiles on delete set null,
+  decided_at    timestamptz,
+  created_at    timestamptz not null default now(),
+  unique (submission_id, reporter_id)
+);
+create index if not exists arena_reports_reporter on public.arena_reports (reporter_id);
+create index if not exists arena_reports_decided_by on public.arena_reports (decided_by);
+create index if not exists arena_reports_open on public.arena_reports (created_at) where status = 'open';
+alter table public.arena_reports enable row level security;
+revoke all on public.arena_reports from public, anon, authenticated;
+grant all on public.arena_reports to service_role;
+-- no policies: reports are read and decided through the functions below
+
+-- who may decide about a solution: the staff, and for a round the organizers and judges
+create or replace function public.may_moderate_solution(p_submission uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from arena_submissions s where s.id = p_submission
+    and (public.is_staff() or (s.competition_id is not null and (public.organizes_competition(s.competition_id) or public.is_competition_judge(s.competition_id)))))
+$$;
+
+create or replace function public.report_solution(p_submission uuid, p_reason text) returns void
+language plpgsql security definer set search_path = public as $$
+declare s arena_submissions;
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  select * into s from arena_submissions where id = p_submission;
+  if s.id is null or not s.shared or s.taken_down then raise exception 'This solution is not shown'; end if;
+  if s.user_id = auth.uid() then raise exception 'This is your own solution'; end if;
+  if not exists (select 1 from arena_submissions m where m.problem_id = s.problem_id and m.user_id = auth.uid() and m.accepted) then raise exception 'Only somebody who solved the problem can read and report it'; end if;
+  if length(trim(coalesce(p_reason, ''))) < 3 then raise exception 'Say in a few words what is wrong'; end if;
+  if (select count(*) from arena_reports r where r.reporter_id = auth.uid() and r.created_at > now() - interval '1 day') >= 20 then raise exception 'You have sent many reports today. Try again tomorrow'; end if;
+  insert into arena_reports (submission_id, reporter_id, reason) values (p_submission, auth.uid(), left(trim(p_reason), 300)) on conflict (submission_id, reporter_id) do nothing;
+  perform public.notify(c.created_by, 'arena.report', 'A shown solution was reported', c.title, '#my/challenges/organize/' || c.id::text) from arena_submissions x join competitions c on c.id = x.competition_id where x.id = p_submission and c.created_by is not null;
+end $$;
+
+create or replace function public.reports_to_review(p_comp uuid default null) returns table (id uuid, submission_id uuid, problem text, lang text, code text, reason text, created_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return query select r.id, r.submission_id, p.title, s.lang, s.code, r.reason, r.created_at
+    from arena_reports r join arena_submissions s on s.id = r.submission_id join arena_problems p on p.id = s.problem_id
+    where r.status = 'open' and public.may_moderate_solution(s.id) and (p_comp is null or s.competition_id = p_comp) order by r.created_at limit 50;
+end $$;
+
+create or replace function public.decide_report(p_report uuid, p_take_down boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare r arena_reports; s arena_submissions;
+begin
+  select * into r from arena_reports where id = p_report;
+  if r.id is null or not public.may_moderate_solution(r.submission_id) then raise exception 'Only the organizers or the staff can decide about a report'; end if;
+  select * into s from arena_submissions where id = r.submission_id;
+  update arena_reports set status = case when p_take_down then 'taken_down' else 'kept' end, decided_by = auth.uid(), decided_at = now() where submission_id = r.submission_id and status = 'open';
+  if p_take_down then
+    update arena_submissions set taken_down = true, shared = false where id = s.id;
+    perform public.notify(s.user_id, 'arena.takedown', 'A solution you showed was taken down', 'It was reported, and the organizers decided it should not be shown.', '#compete');
+  end if;
+end $$;
+
+-- a round's organizers may also take a solution down without a report
+create or replace function public.take_down_solution(p_submission uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare s arena_submissions;
+begin
+  if not public.may_moderate_solution(p_submission) then raise exception 'Only the organizers or the staff can do this'; end if;
+  select * into s from arena_submissions where id = p_submission;
+  update arena_submissions set taken_down = true, shared = false where id = p_submission;
+  update arena_reports set status = 'taken_down', decided_by = auth.uid(), decided_at = now() where submission_id = p_submission and status = 'open';
+  perform public.notify(s.user_id, 'arena.takedown', 'A solution you showed was taken down', 'The organizers decided it should not be shown.', '#compete');
+end $$;
+
+revoke all on function public.keep_taken_down(), public.may_moderate_solution(uuid) from public, anon, authenticated;
+revoke all on function public.report_solution(uuid, text), public.reports_to_review(uuid), public.decide_report(uuid, boolean), public.take_down_solution(uuid) from public, anon, authenticated;
+grant execute on function public.report_solution(uuid, text), public.reports_to_review(uuid), public.decide_report(uuid, boolean), public.take_down_solution(uuid) to authenticated, service_role;
+notify pgrst, 'reload schema';
+
 -- >>> 20270218120000_supademy_questions.sql
 -- =====================================================================
 -- Supademy 1.1: more kinds of questions, in exams, in lessons and as practice from a tutor. Run after 20270210120000_supademy_school_timetable.sql. Safe to run again.
@@ -15309,74 +15921,151 @@ grant execute on function public.finish_course_draft(uuid, uuid) to authenticate
 
 notify pgrst, 'reload schema';
 
--- >>> 20270225120000_supademy_today.sql
--- Supademy 1.1: Today (contract J). At most four steps and about twenty minutes: something that is due, practice on the subject I
--- find hardest, a lab to go on with, one puzzle. It works for anybody with an account, with or without a school or a tutor.
--- A day is a UTC day. Yesterday's steps do not pile up: the list is made new every day. Safe to run again.
+-- >>> 20270227120000_supademy_games.sql
+-- =====================================================================
+-- Supademy 1.1, arena, release 2: mind games and class against class. New file, safe to run again. Needs 20270217160000.
+--  * the daily five: one small result for each person and day (so it also works when it was sent later, from a phone that was offline)
+--  * class against class: the teacher starts a five-minute round with a code on the board; pupils of the class send their points; the board shows
+--    the class total and the number of players, never a name and never the weakest
+--  * a weekly cup of classes (shown only inside their own school) and a cup of schools for the season (in every school's name only)
+-- Production note: applied by the owner, staging first.
+-- =====================================================================
 
-create table if not exists public.today_done (
+create table if not exists public.game_days (
   user_id uuid not null references public.profiles on delete cascade,
   day     date not null,
-  kind    text not null check (kind in ('practice', 'puzzle')),
-  done_at timestamptz not null default now(),
-  primary key (user_id, day, kind)
+  score   int not null check (score between 0 and 5),
+  total   int not null default 5 check (total = 5),
+  at      timestamptz not null default now(),
+  primary key (user_id, day)
 );
-alter table public.today_done enable row level security;
-revoke all on public.today_done from public, anon, authenticated;
-grant all on public.today_done to service_role;
+alter table public.game_days enable row level security;
+drop policy if exists "game days mine" on public.game_days;
+create policy "game days mine" on public.game_days for select to authenticated using (user_id = (select auth.uid()));
+revoke all on public.game_days from public, anon, authenticated;
+grant select on public.game_days to authenticated;
+grant all on public.game_days to service_role;
 
-create or replace function public.mark_today(p_kind text) returns void
+-- the first result of a day counts; one sent later (an hour, a day, a week after) is fine, up to two weeks
+create or replace function public.save_game_day(p_day date, p_score int, p_total int default 5) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is null then raise exception 'Please log in'; end if;
-  if p_kind not in ('practice', 'puzzle') then raise exception 'Choose practice or puzzle'; end if;
-  insert into today_done (user_id, day, kind) values (auth.uid(), (now() at time zone 'UTC')::date, p_kind) on conflict do nothing;
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  if p_total is distinct from 5 or p_score is null or p_score not between 0 and 5 then raise exception 'A daily five has five rounds'; end if;
+  if p_day is null or p_day > current_date + 1 or p_day < current_date - 14 then raise exception 'This day is too far away'; end if;
+  insert into game_days (user_id, day, score, total) values (auth.uid(), p_day, p_score, 5) on conflict (user_id, day) do nothing;
 end $$;
 
-create or replace function public.my_today() returns jsonb
-language plpgsql stable security definer set search_path = public as $$
-declare
-  me uuid := auth.uid(); d date := (now() at time zone 'UTC')::date; a timestamptz := d::timestamptz; b timestamptz := (d + 1)::timestamptz;
-  steps jsonb := '[]'; n record; sub text; lab record; touched record; hand record;
+create table if not exists public.class_rounds (
+  id         uuid primary key default gen_random_uuid(),
+  class_id   uuid not null references public.classes on delete cascade,
+  code       text not null unique check (code ~ '^[A-Z0-9]{6}$'),
+  started_by uuid references public.profiles on delete set null,
+  starts_at  timestamptz not null default now(),
+  ends_at    timestamptz not null default now() + interval '8 minutes',
+  seed_day   date not null default current_date
+);
+create index if not exists class_rounds_class on public.class_rounds (class_id, starts_at desc);
+create index if not exists class_rounds_started_by on public.class_rounds (started_by);
+create table if not exists public.class_round_scores (
+  round_id uuid not null references public.class_rounds on delete cascade,
+  user_id  uuid not null references public.profiles on delete cascade,
+  points   int not null check (points between 0 and 100),
+  at       timestamptz not null default now(),
+  primary key (round_id, user_id)
+);
+create index if not exists class_round_scores_user on public.class_round_scores (user_id);
+alter table public.class_rounds       enable row level security;
+alter table public.class_round_scores enable row level security;
+revoke all on public.class_rounds, public.class_round_scores from public, anon, authenticated;
+grant all on public.class_rounds, public.class_round_scores to service_role;
+-- no policies: all through the functions below; nobody reads another pupil's points
+
+create or replace function public.teaches_class(p_class uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from class_members m where m.class_id = p_class and m.user_id = auth.uid() and m.role = 'teacher')
+    or exists (select 1 from classes c where c.id = p_class and c.owner_id = auth.uid())
+    or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+$$;
+
+-- a teacher starts a round: a code for the board; it closes after eight minutes (five to play, and time to join)
+create or replace function public.start_class_round(p_class uuid) returns table (id uuid, code text, ends_at timestamptz, seed_day date)
+language plpgsql security definer set search_path = public as $$
+declare c text; alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; i int; r class_rounds;
 begin
-  if me is null then raise exception 'Please log in'; end if;
-  -- 1. something that is due (work with a date, or a lecture today or tomorrow)
-  select * into n from public.next_up(4) x where x.kind in ('handin', 'lecture') order by x.weight, x.due limit 1;
-  if n.kind is not null then
-    steps := steps || jsonb_build_array(jsonb_build_object('kind', 'due', 'title', left(n.title, 100), 'minutes', case n.kind when 'lecture' then 40 else 20 end, 'link', n.link, 'done', false));
-  end if;
-  -- 2. practice on the subject I found hardest lately (the lowest best score of the last sixty days), else the subject of my last lab
-  select e.subject_id into sub from attempts t join exams e on e.id = t.exam_id
-   where t.user_id = me and t.submitted_at > now() - interval '60 days' and e.subject_id <> '' order by t.percent, t.submitted_at desc limit 1;
-  if sub is null then select l.subject_id into sub from lab_progress p join labs l on l.id = p.lab_id where p.user_id = me order by p.last_at desc limit 1; end if;
-  steps := steps || jsonb_build_array(jsonb_build_object('kind', 'practice', 'title', case when sub is null then 'Three quick questions' else 'Three questions to practise' end,
-    'subject', coalesce(sub, 'all'), 'minutes', 5, 'link', '#today/practice/' || coalesce(sub, 'all'),
-    'done', exists (select 1 from today_done t where t.user_id = me and t.day = d and t.kind = 'practice')));
-  -- 3. a lab: the one I touched today (done), else one I started and have not finished, else a new one in my subject
-  select l.id, l.title into touched from lab_progress p join labs l on l.id = p.lab_id and l.published
-   where p.user_id = me and p.last_at >= a and p.last_at < b and (p.completed or p.seconds >= 60) order by p.last_at desc limit 1;
-  if touched.id is not null then lab := touched;
-  else
-    select l.id, l.title into lab from lab_progress p join labs l on l.id = p.lab_id and l.published where p.user_id = me and not p.completed order by p.last_at desc limit 1;
-    if lab.id is null then
-      select l.id, l.title into lab from labs l where l.published and (sub is null or l.subject_id = sub)
-        and not exists (select 1 from lab_progress p where p.user_id = me and p.lab_id = l.id) order by l.position, l.title limit 1;
-    end if;
-  end if;
-  if lab.id is not null then
-    steps := steps || jsonb_build_array(jsonb_build_object('kind', 'lab', 'title', left(lab.title, 100), 'minutes', 15, 'link', '#' || lab.id, 'done', touched.id is not null));
-  end if;
-  -- 4. one puzzle
-  steps := steps || jsonb_build_array(jsonb_build_object('kind', 'puzzle', 'title', 'Today''s puzzle', 'minutes', 3, 'link', '#today/puzzle',
-    'done', exists (select 1 from today_done t where t.user_id = me and t.day = d and t.kind = 'puzzle')));
-  return jsonb_build_object('day', d, 'steps', steps, 'finished', not exists (select 1 from jsonb_array_elements(steps) s where not (s->>'done')::boolean),
-    'minutes', (select coalesce(sum((s->>'minutes')::int), 0) from jsonb_array_elements(steps) s where not (s->>'done')::boolean));
+  if not public.teaches_class(p_class) then raise exception 'Only the teacher of the class can start a round'; end if;
+  if exists (select 1 from class_rounds x where x.class_id = p_class and x.starts_at > now() - interval '1 minute') then raise exception 'A round has just started. Wait a minute'; end if;
+  loop
+    c := ''; for i in 1..6 loop c := c || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1); end loop;
+    begin insert into class_rounds (class_id, code, started_by) values (p_class, c, auth.uid()) returning * into r; exit; exception when unique_violation then null; end;
+  end loop;
+  return query select r.id, r.code, r.ends_at, r.seed_day;
 end $$;
 
-revoke all on function public.mark_today(text), public.my_today() from public, anon;
-grant execute on function public.mark_today(text), public.my_today() to authenticated, service_role;
+-- a pupil of the class sends points: once, at most 100 (five rounds of twenty)
+create or replace function public.send_class_score(p_code text, p_points int) returns void
+language plpgsql security definer set search_path = public as $$
+declare r class_rounds;
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  select * into r from class_rounds where code = upper(trim(coalesce(p_code, '')));
+  if r.id is null then raise exception 'This code is not a round'; end if;
+  if not exists (select 1 from class_members m where m.class_id = r.class_id and m.user_id = auth.uid() and m.role = 'student') then raise exception 'This round is for the pupils of the class'; end if;
+  if now() > r.ends_at + interval '1 minute' then raise exception 'This round is over'; end if;
+  if p_points is null or p_points not between 0 and 100 then raise exception 'Points go from 0 to 100'; end if;
+  insert into class_round_scores (round_id, user_id, points) values (r.id, auth.uid(), p_points) on conflict (round_id, user_id) do nothing;
+end $$;
+
+-- the board: the class total and how many played. Nothing about any one pupil.
+create or replace function public.class_round_board(p_code text) returns table (class_name text, players int, total int, open boolean, ends_at timestamptz, seed_day date)
+language plpgsql stable security definer set search_path = public as $$
+declare r class_rounds;
+begin
+  select * into r from class_rounds where code = upper(trim(coalesce(p_code, '')));
+  if r.id is null or not (public.teaches_class(r.class_id) or exists (select 1 from class_members m where m.class_id = r.class_id and m.user_id = auth.uid())) then return; end if;
+  return query select (select c.name from classes c where c.id = r.class_id), (select count(*)::int from class_round_scores s where s.round_id = r.id),
+    coalesce((select sum(s.points)::int from class_round_scores s where s.round_id = r.id), 0), now() <= r.ends_at, r.ends_at, r.seed_day;
+end $$;
+
+-- the weekly cup, inside the schools of the person asking: the average of the points of the pupils who played (a round counts from five players)
+create or replace function public.class_cup(p_weeks_back int default 0) returns table (place int, class_name text, school_name text, rounds int, average numeric)
+language plpgsql stable security definer set search_path = public as $$
+declare w0 timestamptz := date_trunc('week', now()) - make_interval(weeks => greatest(0, least(coalesce(p_weeks_back, 0), 52)));
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  return query
+    with mine as (select distinct c.school_id from class_members m join classes c on c.id = m.class_id where m.user_id = auth.uid() and c.school_id is not null),
+    per as (select r.class_id, count(s.user_id) n, avg(s.points) a from class_rounds r join class_round_scores s on s.round_id = r.id
+            where r.starts_at >= w0 and r.starts_at < w0 + interval '7 days' group by r.id having count(s.user_id) >= 5),
+    agg as (select p.class_id, count(*)::int rounds, round(avg(p.a), 1) average from per p group by p.class_id)
+    select (rank() over (order by g.average desc))::int, c.name, (select sc.name from schools sc where sc.id = c.school_id), g.rounds, g.average
+    from agg g join classes c on c.id = g.class_id where c.school_id in (select school_id from mine) order by 1, 2 limit 30;
+end $$;
+
+-- the cup of schools for the season: open to everybody, schools only
+create or replace function public.school_cup() returns table (place int, school_name text, classes int, average numeric)
+language sql stable security definer set search_path = public as $$
+  with st as (select public.season_start() d),
+  per as (select c.school_id, r.class_id, r.id, avg(s.points) a from class_rounds r join classes c on c.id = r.class_id join class_round_scores s on s.round_id = r.id, st
+          where c.school_id is not null and r.starts_at >= st.d and r.starts_at < st.d + interval '3 months' group by c.school_id, r.class_id, r.id having count(s.user_id) >= 5),
+  agg as (select school_id, count(distinct class_id)::int classes, round(avg(a), 1) average from per group by school_id having count(distinct class_id) >= 2)
+  select (rank() over (order by g.average desc))::int, sc.name, g.classes, g.average from agg g join schools sc on sc.id = g.school_id order by 1, 2 limit 20
+$$;
+
+-- a finished daily five is worth five points in the season (one a day, never more)
+create or replace function public.season_points(p_user uuid, p_start date default public.season_start()) returns int
+language sql stable security definer set search_path = public as $$
+  select (10 * (select count(distinct s.problem_id) from arena_submissions s where s.user_id = p_user and s.accepted and s.created_at >= p_start and s.created_at < p_start + interval '3 months')
+        + 25 * (select count(*) from certificates c where c.user_id = p_user and c.competition_id is not null and c.issued_at >= p_start and c.issued_at < p_start + interval '3 months')
+        + 5 * (select count(*) from game_days g where g.user_id = p_user and g.day >= p_start and g.day < p_start + interval '3 months'))::int
+$$;
+
+revoke all on function public.teaches_class(uuid), public.save_game_day(date, int, int), public.start_class_round(uuid), public.send_class_score(text, int), public.class_round_board(text), public.class_cup(int), public.school_cup() from public, anon, authenticated;
+revoke all on function public.season_points(uuid, date) from public, anon, authenticated;
+grant execute on function public.save_game_day(date, int, int), public.start_class_round(uuid), public.send_class_score(text, int), public.class_round_board(text), public.class_cup(int) to authenticated, service_role;
+grant execute on function public.school_cup() to anon, authenticated, service_role;
 notify pgrst, 'reload schema';
 
--- Check: this should say 109.
+-- Check: this should say 124.
 select count(*) as tables_found from information_schema.tables
- where table_schema = 'public' and table_name in ('profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam_questions', 'attempts', 'certificates', 'app_settings', 'ai_usage', 'courses', 'lessons', 'assignments', 'submissions', 'classes', 'class_members', 'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports', 'challenges', 'challenge_keys', 'library_books', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes', 'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports', 'school_requests', 'school_pages', 'school_secrets', 'tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews', 'school_terms', 'school_sections', 'section_members', 'attendance', 'assessments', 'assessment_scores', 'report_cards', 'family_codes', 'school_events', 'competitions', 'competition_questions', 'competition_keys', 'competition_entries', 'assignment_keys', 'course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements', 'course_members', 'course_prices', 'payments', 'lesson_rooms', 'classroom_visits', 'community_requests', 'community_posts', 'community_comments', 'community_likes', 'competition_teams', 'competition_lab_keys', 'competition_prizes', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks', 'competition_attempts', 'competition_awards', 'studio_files', 'lesson_boards', 'lesson_items', 'notification_templates', 'notification_prefs', 'device_tokens', 'push_outbox', 'jobs', 'rate_limits', 'idempotency_keys', 'tutor_sessions', 'tutor_calls', 'tutor_pay_ways', 'competition_funding', 'competition_funds', 'competition_spends', 'arena_problems', 'arena_hidden_tests', 'arena_submissions', 'arena_thanks', 'quest_versions', 'quest_given', 'quest_answers');
+ where table_schema = 'public' and table_name in ('profiles', 'subjects', 'labs', 'news', 'lab_progress', 'exams', 'exam_questions', 'attempts', 'certificates', 'app_settings', 'ai_usage', 'courses', 'lessons', 'assignments', 'submissions', 'classes', 'class_members', 'class_posts', 'post_comments', 'post_likes', 'ratings', 'team_members', 'projects', 'cv_profiles', 'lab_reports', 'challenges', 'challenge_keys', 'library_books', 'challenge_submissions', 'badges', 'blog_posts', 'blog_comments', 'blog_likes', 'schools', 'memberships', 'guardianships', 'communities', 'community_members', 'audit_log', 'notifications', 'reports', 'school_requests', 'school_pages', 'school_secrets', 'tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews', 'school_terms', 'school_sections', 'section_members', 'attendance', 'assessments', 'assessment_scores', 'report_cards', 'family_codes', 'school_events', 'competitions', 'competition_questions', 'competition_keys', 'competition_entries', 'assignment_keys', 'course_units', 'course_sections', 'lecture_notes', 'lecture_questions', 'lecture_question_votes', 'course_announcements', 'course_members', 'course_prices', 'payments', 'lesson_rooms', 'classroom_visits', 'community_requests', 'community_posts', 'community_comments', 'community_likes', 'competition_teams', 'competition_lab_keys', 'competition_prizes', 'competition_sponsors', 'competition_criteria', 'competition_judges', 'competition_marks', 'competition_attempts', 'competition_awards', 'studio_files', 'lesson_boards', 'lesson_items', 'notification_templates', 'notification_prefs', 'device_tokens', 'push_outbox', 'jobs', 'rate_limits', 'idempotency_keys', 'tutor_sessions', 'tutor_calls', 'tutor_pay_ways', 'competition_funding', 'competition_funds', 'competition_spends', 'arena_problems', 'arena_hidden_tests', 'arena_submissions', 'arena_thanks', 'quest_versions', 'quest_given', 'quest_answers', 'project_works', 'work_likes', 'work_checks', 'build_gives', 'competition_talks', 'prize_gifts', 'competition_extras', 'data_files', 'data_questions', 'data_tries', 'data_methods', 'arena_reports', 'game_days', 'class_rounds', 'class_round_scores');

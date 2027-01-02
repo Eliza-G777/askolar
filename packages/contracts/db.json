@@ -68,6 +68,27 @@
     "created_at"
    ]
   },
+  "arena_reports": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "submission_id": "uuid",
+    "reporter_id": "uuid",
+    "reason": "text",
+    "status": "text",
+    "decided_by": "uuid",
+    "decided_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "submission_id",
+    "reporter_id",
+    "reason",
+    "status",
+    "created_at"
+   ]
+  },
   "arena_submissions": {
    "kind": "table",
    "columns": {
@@ -87,7 +108,8 @@
     "final_total": "integer",
     "final_at": "timestamp with time zone",
     "final_by": "uuid",
-    "created_at": "timestamp with time zone"
+    "created_at": "timestamp with time zone",
+    "taken_down": "boolean"
    },
    "notNull": [
     "id",
@@ -101,7 +123,8 @@
     "facts",
     "ai_note",
     "shared",
-    "created_at"
+    "created_at",
+    "taken_down"
    ]
   },
   "arena_thanks": {
@@ -342,6 +365,28 @@
     "updated_at"
    ]
   },
+  "build_gives": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "kind": "text",
+    "ref": "text",
+    "note": "text",
+    "status": "text",
+    "reviewed_by": "uuid",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "kind",
+    "ref",
+    "note",
+    "status",
+    "at"
+   ]
+  },
   "certificates": {
    "kind": "table",
    "columns": {
@@ -355,10 +400,7 @@
     "title": "text",
     "place": "integer",
     "team": "text",
-    "kind": "text",
-    "course_id": "uuid",
-    "project_id": "uuid",
-    "signer": "text"
+    "feedback": "text"
    },
    "notNull": [
     "id",
@@ -369,8 +411,7 @@
     "issued_at",
     "title",
     "team",
-    "kind",
-    "signer"
+    "feedback"
    ]
   },
   "challenge_keys": {
@@ -441,25 +482,6 @@
     "created_at"
    ]
   },
-  "cheers": {
-   "kind": "table",
-   "columns": {
-    "id": "uuid",
-    "child_id": "uuid",
-    "sender_id": "uuid",
-    "kind": "text",
-    "number": "integer",
-    "sent_at": "timestamp with time zone"
-   },
-   "notNull": [
-    "id",
-    "child_id",
-    "sender_id",
-    "kind",
-    "number",
-    "sent_at"
-   ]
-  },
   "class_members": {
    "kind": "table",
    "columns": {
@@ -498,6 +520,41 @@
     "ref_id",
     "link",
     "created_at"
+   ]
+  },
+  "class_round_scores": {
+   "kind": "table",
+   "columns": {
+    "round_id": "uuid",
+    "user_id": "uuid",
+    "points": "integer",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "round_id",
+    "user_id",
+    "points",
+    "at"
+   ]
+  },
+  "class_rounds": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "class_id": "uuid",
+    "code": "text",
+    "started_by": "uuid",
+    "starts_at": "timestamp with time zone",
+    "ends_at": "timestamp with time zone",
+    "seed_day": "date"
+   },
+   "notNull": [
+    "id",
+    "class_id",
+    "code",
+    "starts_at",
+    "ends_at",
+    "seed_day"
    ]
   },
   "classes": {
@@ -779,6 +836,26 @@
     "started_at"
    ]
   },
+  "competition_extras": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "kind": "text",
+    "user_id": "uuid",
+    "school_id": "uuid",
+    "note": "text",
+    "given_by": "uuid",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "kind",
+    "note",
+    "created_at"
+   ]
+  },
   "competition_funding": {
    "kind": "table",
    "columns": {
@@ -969,6 +1046,39 @@
     "logo_url"
    ]
   },
+  "competition_talks": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "unit": "uuid",
+    "scheduled_at": "timestamp with time zone",
+    "judge_a": "uuid",
+    "judge_b": "uuid",
+    "questions": "text[]",
+    "adult": "text",
+    "status": "text",
+    "result": "text",
+    "notes": "text",
+    "objection": "text",
+    "decided_by": "uuid",
+    "decided_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "unit",
+    "judge_a",
+    "judge_b",
+    "questions",
+    "adult",
+    "status",
+    "notes",
+    "objection",
+    "created_at"
+   ]
+  },
   "competition_teams": {
    "kind": "table",
    "columns": {
@@ -1023,7 +1133,8 @@
     "lab_goal": "text",
     "lab_unit": "text",
     "lab_tries": "integer",
-    "ai_rule": "text"
+    "ai_rule": "text",
+    "talk_rule": "boolean"
    },
    "notNull": [
     "id",
@@ -1048,7 +1159,8 @@
     "lab_goal",
     "lab_unit",
     "lab_tries",
-    "ai_rule"
+    "ai_rule",
+    "talk_rule"
    ]
   },
   "course_announcements": {
@@ -1231,6 +1343,84 @@
     "linkedin"
    ]
   },
+  "data_files": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "name": "text",
+    "content": "text",
+    "license": "text",
+    "source": "text",
+    "no_people": "boolean"
+   },
+   "notNull": [
+    "competition_id",
+    "name",
+    "content",
+    "license",
+    "source",
+    "no_people"
+   ]
+  },
+  "data_methods": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "body": "text"
+   },
+   "notNull": [
+    "competition_id",
+    "body"
+   ]
+  },
+  "data_questions": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "id": "text",
+    "position": "integer",
+    "prompt": "text",
+    "kind": "text",
+    "half": "text",
+    "answer": "text",
+    "tolerance": "numeric",
+    "points": "integer"
+   },
+   "notNull": [
+    "competition_id",
+    "id",
+    "position",
+    "prompt",
+    "kind",
+    "half",
+    "answer",
+    "tolerance",
+    "points"
+   ]
+  },
+  "data_tries": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "unit": "uuid",
+    "user_id": "uuid",
+    "answers": "jsonb",
+    "open_score": "numeric",
+    "hidden_score": "numeric",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "competition_id",
+    "unit",
+    "user_id",
+    "answers",
+    "open_score",
+    "hidden_score",
+    "at"
+   ]
+  },
   "deletion_requests": {
    "kind": "table",
    "columns": {
@@ -1358,6 +1548,23 @@
     "student_id",
     "created_at",
     "expires_at"
+   ]
+  },
+  "game_days": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "day": "date",
+    "score": "integer",
+    "total": "integer",
+    "at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "day",
+    "score",
+    "total",
+    "at"
    ]
   },
   "guardianships": {
@@ -1996,6 +2203,23 @@
     "updated_at"
    ]
   },
+  "prize_gifts": {
+   "kind": "table",
+   "columns": {
+    "competition_id": "uuid",
+    "place": "integer",
+    "kind": "text",
+    "in_place": "boolean",
+    "recorded_by": "uuid",
+    "recorded_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "competition_id",
+    "place",
+    "kind",
+    "in_place"
+   ]
+  },
   "profiles": {
    "kind": "table",
    "columns": {
@@ -2023,6 +2247,42 @@
     "via",
     "independent",
     "is_demo"
+   ]
+  },
+  "project_works": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "competition_id": "uuid",
+    "user_id": "uuid",
+    "title": "text",
+    "story": "text",
+    "pictures": "text[]",
+    "link": "text",
+    "code": "text",
+    "consent_at": "timestamp with time zone",
+    "parent_ok": "boolean",
+    "shown": "boolean",
+    "state": "text",
+    "made_by": "text",
+    "published_at": "timestamp with time zone",
+    "created_at": "timestamp with time zone",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "user_id",
+    "title",
+    "story",
+    "pictures",
+    "link",
+    "code",
+    "parent_ok",
+    "shown",
+    "state",
+    "made_by",
+    "created_at",
+    "updated_at"
    ]
   },
   "projects": {
@@ -2212,23 +2472,6 @@
     "homeroom_comment",
     "principal_comment",
     "published",
-    "updated_at"
-   ]
-  },
-  "report_notes": {
-   "kind": "table",
-   "columns": {
-    "person_id": "uuid",
-    "author_id": "uuid",
-    "role": "text",
-    "line": "text",
-    "updated_at": "timestamp with time zone"
-   },
-   "notNull": [
-    "person_id",
-    "author_id",
-    "role",
-    "line",
     "updated_at"
    ]
   },
@@ -2805,21 +3048,6 @@
     "position"
    ]
   },
-  "today_done": {
-   "kind": "table",
-   "columns": {
-    "user_id": "uuid",
-    "day": "date",
-    "kind": "text",
-    "done_at": "timestamp with time zone"
-   },
-   "notNull": [
-    "user_id",
-    "day",
-    "kind",
-    "done_at"
-   ]
-  },
   "tutor_calls": {
    "kind": "table",
    "columns": {
@@ -3053,92 +3281,38 @@
     "updated_at"
    ]
   },
-  "weekly_goals": {
+  "work_checks": {
    "kind": "table",
    "columns": {
-    "user_id": "uuid",
-    "unit": "text",
-    "target": "integer",
-    "updated_at": "timestamp with time zone"
+    "work_id": "uuid",
+    "checker_id": "uuid",
+    "ok": "boolean",
+    "tested": "boolean",
+    "note": "text",
+    "at": "timestamp with time zone"
    },
    "notNull": [
-    "user_id",
-    "unit",
-    "target",
-    "updated_at"
+    "work_id",
+    "checker_id",
+    "ok",
+    "tested",
+    "note",
+    "at"
+   ]
+  },
+  "work_likes": {
+   "kind": "table",
+   "columns": {
+    "work_id": "uuid",
+    "user_id": "uuid"
+   },
+   "notNull": [
+    "work_id",
+    "user_id"
    ]
   }
  },
  "functions": {
-  "_is_tutor_of": [
-   {
-    "args": [
-     "p_person"
-    ],
-    "types": [
-     "uuid"
-    ],
-    "required": 1,
-    "returns": "boolean",
-    "definer": true
-   }
-  ],
-  "_may_report": [
-   {
-    "args": [
-     "p_person"
-    ],
-    "types": [
-     "uuid"
-    ],
-    "required": 1,
-    "returns": "boolean",
-    "definer": true
-   }
-  ],
-  "_may_see_week": [
-   {
-    "args": [
-     "p_person"
-    ],
-    "types": [
-     "uuid"
-    ],
-    "required": 1,
-    "returns": "boolean",
-    "definer": true
-   }
-  ],
-  "_week_done": [
-   {
-    "args": [
-     "p_week",
-     "p_unit"
-    ],
-    "types": [
-     "jsonb",
-     "text"
-    ],
-    "required": 2,
-    "returns": "integer",
-    "definer": false
-   }
-  ],
-  "_week_of": [
-   {
-    "args": [
-     "p_user",
-     "p_monday"
-    ],
-    "types": [
-     "uuid",
-     "date"
-    ],
-    "required": 2,
-    "returns": "jsonb",
-    "definer": true
-   }
-  ],
   "accept_tutor_agreement": [
    {
     "args": [],
@@ -3964,6 +4138,25 @@
     "definer": true
    }
   ],
+  "check_work": [
+   {
+    "args": [
+     "p_work",
+     "p_ok",
+     "p_tested",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "boolean",
+     "boolean",
+     "text"
+    ],
+    "required": 3,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "child_overview": [
    {
     "args": [
@@ -3974,6 +4167,15 @@
     ],
     "required": 1,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "children_works": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -4018,19 +4220,6 @@
     "definer": true
    }
   ],
-  "claim_course_certificate": [
-   {
-    "args": [
-     "p_course"
-    ],
-    "types": [
-     "uuid"
-    ],
-    "required": 1,
-    "returns": "certificates",
-    "definer": true
-   }
-  ],
   "claim_jobs": [
    {
     "args": [
@@ -4061,19 +4250,6 @@
     "definer": true
    }
   ],
-  "claim_project_certificate": [
-   {
-    "args": [
-     "p_project"
-    ],
-    "types": [
-     "uuid"
-    ],
-    "required": 1,
-    "returns": "certificates",
-    "definer": true
-   }
-  ],
   "class_channel_role": [
    {
     "args": [
@@ -4084,6 +4260,19 @@
     ],
     "required": 1,
     "returns": "text",
+    "definer": true
+   }
+  ],
+  "class_cup": [
+   {
+    "args": [
+     "p_weeks_back"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 0,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -4140,6 +4329,19 @@
     ],
     "required": 2,
     "returns": "numeric",
+    "definer": true
+   }
+  ],
+  "class_round_board": [
+   {
+    "args": [
+     "p_code"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -4888,6 +5090,79 @@
     "definer": true
    }
   ],
+  "data_challenge_setup": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "data_entry": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "competition_entries",
+    "definer": true
+   }
+  ],
+  "data_method_of": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "data_same": [
+   {
+    "args": [
+     "p_kind",
+     "p_got",
+     "p_want",
+     "p_tol"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text",
+     "numeric"
+    ],
+    "required": 4,
+    "returns": "boolean",
+    "definer": false
+   }
+  ],
+  "decide_report": [
+   {
+    "args": [
+     "p_report",
+     "p_take_down"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "default_community": [
    {
     "args": [],
@@ -5207,6 +5482,79 @@
     "definer": true
    }
   ],
+  "get_work": [
+   {
+    "args": [
+     "p_work"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "get_work_code": [
+   {
+    "args": [
+     "p_work"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "give_back": [
+   {
+    "args": [
+     "p_kind",
+     "p_ref",
+     "p_note"
+    ],
+    "types": [
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 3,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "give_extra_prize": [
+   {
+    "args": [
+     "p_comp",
+     "p_kind",
+     "p_user",
+     "p_school",
+     "p_note"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "uuid",
+     "uuid",
+     "text"
+    ],
+    "required": 4,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "gives_to_review": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
   "hand_in_locked": [
    {
     "args": [
@@ -5275,6 +5623,19 @@
     ],
     "required": 2,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "helpful_candidates": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -5911,6 +6272,21 @@
     "definer": true
    }
   ],
+  "like_work": [
+   {
+    "args": [
+     "p_work",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "bigint",
+    "definer": true
+   }
+  ],
   "linked_child_name": [
    {
     "args": [
@@ -6094,19 +6470,6 @@
     "definer": true
    }
   ],
-  "mark_today": [
-   {
-    "args": [
-     "p_kind"
-    ],
-    "types": [
-     "text"
-    ],
-    "required": 1,
-    "returns": "void",
-    "definer": true
-   }
-  ],
   "may_comment_blog": [
    {
     "args": [
@@ -6146,6 +6509,19 @@
      "uuid"
     ],
     "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "may_moderate_solution": [
+   {
+    "args": [
+     "p_submission"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
     "returns": "boolean",
     "definer": true
    }
@@ -6305,6 +6681,17 @@
     "args": [],
     "types": [],
     "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   },
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
     "returns": "jsonb",
     "definer": true
    }
@@ -6478,6 +6865,15 @@
     "definer": true
    }
   ],
+  "my_rank": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
   "my_role": [
    {
     "args": [],
@@ -6626,15 +7022,6 @@
     "definer": true
    }
   ],
-  "my_today": [
-   {
-    "args": [],
-    "types": [],
-    "required": 0,
-    "returns": "jsonb",
-    "definer": true
-   }
-  ],
   "my_tutor_calls": [
    {
     "args": [],
@@ -6690,19 +7077,6 @@
     "types": [],
     "required": 0,
     "returns": "uuid",
-    "definer": true
-   }
-  ],
-  "my_week": [
-   {
-    "args": [
-     "p_person"
-    ],
-    "types": [
-     "uuid"
-    ],
-    "required": 0,
-    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -6792,6 +7166,21 @@
      "text"
     ],
     "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "object_talk": [
+   {
+    "args": [
+     "p_talk",
+     "p_text"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
     "returns": "void",
     "definer": true
    }
@@ -6910,6 +7299,21 @@
     "definer": true
    }
   ],
+  "parent_ok_work": [
+   {
+    "args": [
+     "p_work",
+     "p_ok"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "pause_school_staff": [
    {
     "args": [
@@ -6994,6 +7398,27 @@
     "definer": true
    }
   ],
+  "plan_talk": [
+   {
+    "args": [
+     "p_comp",
+     "p_unit",
+     "p_at",
+     "p_a",
+     "p_b"
+    ],
+    "types": [
+     "uuid",
+     "uuid",
+     "timestamp with time zone",
+     "uuid",
+     "uuid"
+    ],
+    "required": 5,
+    "returns": "uuid",
+    "definer": true
+   }
+  ],
   "platform_stats": [
    {
     "args": [],
@@ -7029,20 +7454,31 @@
     "definer": true
    }
   ],
-  "progress_report": [
+  "prize_gifts_of": [
    {
     "args": [
-     "p_person",
-     "p_from",
-     "p_to"
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "prize_hidden": [
+   {
+    "args": [
+     "p_comp",
+     "p_place"
     ],
     "types": [
      "uuid",
-     "date",
-     "date"
+     "integer"
     ],
-    "required": 0,
-    "returns": "jsonb",
+    "required": 2,
+    "returns": "boolean",
     "definer": true
    }
   ],
@@ -7125,6 +7561,19 @@
     ],
     "required": 1,
     "returns": "integer",
+    "definer": true
+   }
+  ],
+  "publish_work": [
+   {
+    "args": [
+     "p_work"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -7292,6 +7741,32 @@
     "definer": true
    }
   ],
+  "rank_floor": [
+   {
+    "args": [
+     "p_rank"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": false
+   }
+  ],
+  "rank_name": [
+   {
+    "args": [
+     "p_points"
+    ],
+    "types": [
+     "integer"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": false
+   }
+  ],
   "rate": [
    {
     "args": [
@@ -7406,6 +7881,25 @@
     ],
     "required": 2,
     "returns": "text",
+    "definer": true
+   }
+  ],
+  "record_talk": [
+   {
+    "args": [
+     "p_talk",
+     "p_adult",
+     "p_result",
+     "p_notes"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -7597,6 +8091,34 @@
     "definer": true
    }
   ],
+  "report_solution": [
+   {
+    "args": [
+     "p_submission",
+     "p_reason"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
+  "reports_to_review": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
   "request_account_deletion": [
    {
     "args": [
@@ -7691,6 +8213,23 @@
     "definer": true
    }
   ],
+  "resolve_talk": [
+   {
+    "args": [
+     "p_talk",
+     "p_result",
+     "p_notes"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "result_code_hash": [
    {
     "args": [
@@ -7719,6 +8258,21 @@
     "definer": true
    }
   ],
+  "review_give": [
+   {
+    "args": [
+     "p_id",
+     "p_ok"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "review_marks": [
    {
     "args": [
@@ -7735,6 +8289,58 @@
     ],
     "required": 3,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "round_extras": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "round_people": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "round_talks": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "round_works": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -7823,6 +8429,25 @@
     "definer": true
    }
   ],
+  "save_data_challenge": [
+   {
+    "args": [
+     "p_comp",
+     "p_files",
+     "p_questions",
+     "p_method"
+    ],
+    "types": [
+     "uuid",
+     "jsonb",
+     "jsonb",
+     "text"
+    ],
+    "required": 3,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "save_department": [
    {
     "args": [
@@ -7854,6 +8479,23 @@
     ],
     "required": 2,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "save_game_day": [
+   {
+    "args": [
+     "p_day",
+     "p_score",
+     "p_total"
+    ],
+    "types": [
+     "date",
+     "integer",
+     "integer"
+    ],
+    "required": 2,
+    "returns": "void",
     "definer": true
    }
   ],
@@ -7978,6 +8620,33 @@
     "definer": true
    }
   ],
+  "save_work": [
+   {
+    "args": [
+     "p_comp",
+     "p_title",
+     "p_story",
+     "p_pictures",
+     "p_link",
+     "p_code",
+     "p_consent",
+     "p_send"
+    ],
+    "types": [
+     "uuid",
+     "text",
+     "text",
+     "text[]",
+     "text",
+     "text",
+     "boolean",
+     "boolean"
+    ],
+    "required": 7,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "say_paid": [
    {
     "args": [
@@ -8030,6 +8699,15 @@
     ],
     "required": 1,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "school_cup": [
+   {
+    "args": [],
+    "types": [],
+    "required": 0,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -8121,6 +8799,47 @@
     "definer": false
    }
   ],
+  "season_board": [
+   {
+    "args": [
+     "p_scope"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 0,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "season_points": [
+   {
+    "args": [
+     "p_user",
+     "p_start"
+    ],
+    "types": [
+     "uuid",
+     "date"
+    ],
+    "required": 1,
+    "returns": "integer",
+    "definer": true
+   }
+  ],
+  "season_start": [
+   {
+    "args": [
+     "p_at"
+    ],
+    "types": [
+     "timestamp with time zone"
+    ],
+    "required": 0,
+    "returns": "date",
+    "definer": false
+   }
+  ],
   "section_school": [
    {
     "args": [
@@ -8160,18 +8879,33 @@
     "definer": true
    }
   ],
-  "send_cheer": [
+  "send_class_score": [
    {
     "args": [
-     "p_child",
-     "p_number"
+     "p_code",
+     "p_points"
     ],
     "types": [
-     "uuid",
+     "text",
      "integer"
     ],
     "required": 2,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "send_data": [
+   {
+    "args": [
+     "p_comp",
+     "p_answers"
+    ],
+    "types": [
+     "uuid",
+     "jsonb"
+    ],
+    "required": 2,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -8444,17 +9178,21 @@
     "definer": true
    }
   ],
-  "set_report_line": [
+  "set_prize_gift": [
    {
     "args": [
-     "p_person",
-     "p_line"
+     "p_comp",
+     "p_place",
+     "p_kind",
+     "p_in_place"
     ],
     "types": [
      "uuid",
-     "text"
+     "integer",
+     "text",
+     "boolean"
     ],
-    "required": 2,
+    "required": 3,
     "returns": "void",
     "definer": true
    }
@@ -8547,21 +9285,6 @@
     "definer": true
    }
   ],
-  "set_weekly_goal": [
-   {
-    "args": [
-     "p_unit",
-     "p_target"
-    ],
-    "types": [
-     "text",
-     "integer"
-    ],
-    "required": 1,
-    "returns": "jsonb",
-    "definer": true
-   }
-  ],
   "share_lessons": [
    {
     "args": [
@@ -8587,6 +9310,21 @@
     ],
     "required": 1,
     "returns": "text",
+    "definer": true
+   }
+  ],
+  "show_work": [
+   {
+    "args": [
+     "p_work",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "jsonb",
     "definer": true
    }
   ],
@@ -8665,6 +9403,19 @@
     ],
     "required": 1,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "start_class_round": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
     "definer": true
    }
   ],
@@ -8833,6 +9584,19 @@
     "definer": true
    }
   ],
+  "take_down_solution": [
+   {
+    "args": [
+     "p_submission"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "take_tutor_call": [
    {
     "args": [
@@ -8843,6 +9607,47 @@
     ],
     "required": 1,
     "returns": "uuid",
+    "definer": true
+   }
+  ],
+  "talk_ok": [
+   {
+    "args": [
+     "p_comp",
+     "p_unit"
+    ],
+    "types": [
+     "uuid",
+     "uuid"
+    ],
+    "required": 2,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "talks_needed": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "teaches_class": [
+   {
+    "args": [
+     "p_class"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
     "definer": true
    }
   ],
@@ -9238,6 +10043,19 @@
     "definer": true
    }
   ],
+  "unpublish_work": [
+   {
+    "args": [
+     "p_work"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "unregister_device": [
    {
     "args": [
@@ -9315,6 +10133,71 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "work_maker_name": [
+   {
+    "args": [
+     "w"
+    ],
+    "types": [
+     "project_works"
+    ],
+    "required": 1,
+    "returns": "text",
+    "definer": true
+   }
+  ],
+  "work_may_judge": [
+   {
+    "args": [
+     "p_work"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "work_public_ok": [
+   {
+    "args": [
+     "w"
+    ],
+    "types": [
+     "project_works"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "work_queue": [
+   {
+    "args": [
+     "p_comp"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "record",
+    "definer": true
+   }
+  ],
+  "work_queue_code": [
+   {
+    "args": [
+     "p_work"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "text",
     "definer": true
    }
   ]
