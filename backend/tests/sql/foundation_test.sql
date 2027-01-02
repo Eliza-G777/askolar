@@ -103,7 +103,7 @@ reset role;
 -- another student cannot see that report
 set role authenticated; select pg_temp.login('44444444-4444-4444-8444-444444444444');
 select pg_temp.count_is($$ select 1 from reports $$, 0, 'a student cannot see another student''s reports');
-select pg_temp.is_true($$ select display_name('33333333-3333-4333-8333-333333333333') = 'Abebe Kebede' $$, 'a schoolmate sees the full name');
+select pg_temp.is_true($$ select display_name('33333333-3333-4333-8333-333333333333') = 'Abebe K.' $$, 'a schoolmate sees the name as it was chosen, never more');
 reset role;
 
 -- a pending (Google) account outside the school sees only the initial
