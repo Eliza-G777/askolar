@@ -86,6 +86,7 @@ export interface Tables {
   person_blocks: { id: string; user_id: string; blocked_id: string; created_at: string };
   post_comments: { id: string; post_id: string; author_id: string; body: string; created_at: string };
   post_likes: { post_id: string; user_id: string; created_at: string };
+  privacy_choices: { user_id: string; board: string | null; nick: string; write: string | null; profile: string | null; ai: boolean | null; locked_by: string | null; locked_at: string | null; updated_by: string | null; updated_at: string };
   profiles: { id: string; username: string; full_name: string; role: string; grade: string; created_at: string; via: string; age_band: string | null; independent: boolean; school_id: string | null; interests: string[] | null; is_demo: boolean; lang: string | null };
   projects: { id: string; user_id: string; kind: string; title: string; notes: string; data: Json; is_public: boolean; updated_at: string; created_at: string; lab_id: string | null; listed: boolean };
   push_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
@@ -150,6 +151,7 @@ export interface FunctionArgs {
   block_name: { p_user: string };
   blog_get: { p_id: string };
   blog_list: { p_username?: string };
+  board_name: { p_user: string };
   call_tutors: { p_subject_id: string; p_subject: string; p_mode: string; p_area?: string; p_times?: string; p_message?: string; p_learner_name?: string; p_learner_grade?: string; p_budget?: number; p_agree?: boolean };
   can_confirm_team: { t: string };
   can_give_result_codes: { p_section: string };
@@ -165,6 +167,7 @@ export interface FunctionArgs {
   check_result: { p_code: string };
   child_overview: { p_student: string };
   choose_account: { p_kind: string; p_code?: string; p_school?: string; p_details?: Json };
+  chosen_name: { p_user: string };
   claim_certificates: Record<string, never>;
   claim_jobs: { p_worker: string; p_n?: number; p_lease_seconds?: number };
   claim_manual_payment: { p_payment: string };
@@ -254,6 +257,7 @@ export interface FunctionArgs {
   hand_in_upload_ok: { p_name: string };
   has_contact_details: { p: string };
   has_school_role: { p_school: string; p_roles: string[] };
+  hidden_name: { p_user: string };
   homeroom_of_class: { p_class: string };
   i_blocked: { p_user: string };
   idem_begin: { p_person: string; p_key: string; p_hash: string };
@@ -283,6 +287,7 @@ export interface FunctionArgs {
   judge_competition_entry: { p_entry: string; p_score: number; p_feedback?: string };
   judge_competition_rubric: { p_entry: string; p_scores: Json; p_feedback?: string };
   judge_conflict: { p_entry: string };
+  keeps_privacy_of: { p_person: string };
   lab_projects: { p_lab: string; p_limit?: number };
   leave_community: { p_community: string };
   leave_competition: { p_comp: string };
@@ -307,9 +312,11 @@ export interface FunctionArgs {
   mark_notices_read: { p_ids: string[] };
   mark_notifications_read: { p_ids?: string[] };
   mark_submission: { p_id: string; p_score: number; p_passed: boolean; p_feedback?: string };
+  may_comment_blog: { p_post: string };
   may_host_competition: { p_school: string; p_visibility: string };
   may_join_community: { p_community: string; p_user: string };
   may_see_sessions: { p_request: string };
+  may_write_to: { p_to: string; p_from?: string };
   moderate_community: { p_type: string; p_id: string; p_hidden: boolean; p_reason?: string };
   my_admin_school: Record<string, never>;
   my_admin_section_ids: Record<string, never>;
@@ -336,6 +343,7 @@ export interface FunctionArgs {
   my_owned_exam_ids: Record<string, never>;
   my_pay_ways: Record<string, never>;
   my_payments: Record<string, never>;
+  my_privacy: { p_person?: string };
   my_role: Record<string, never>;
   my_school: Record<string, never>;
   my_school_ids: Record<string, never>;
@@ -371,6 +379,7 @@ export interface FunctionArgs {
   owns_class: { p_class: string };
   owns_course: { p_course: string };
   owns_exam: { p_exam: string };
+  page_username: { p_user: string };
   pause_school_staff: { p_user: string; p_pause: boolean };
   pay_session: { p_session: string; p_provider?: string };
   pay_ways: { p_course?: string; p_student?: string; p_session?: string };
@@ -378,6 +387,8 @@ export interface FunctionArgs {
   payment_link: { p: string; p_for_tutor: boolean };
   payment_providers: Record<string, never>;
   platform_stats: Record<string, never>;
+  privacy_locked: { p_person: string };
+  privacy_of: { p_person: string };
   project_owner: { p_user: string };
   public_cv: { p_username: string };
   public_project: { p_id: string };
@@ -398,6 +409,7 @@ export interface FunctionArgs {
   remind_marks: { p_class: string; p_term: string };
   remove_competition_judge: { p_comp: string; p_user: string };
   remove_competition_spend: { p_id: string };
+  remove_nickname: { p_user: string };
   render_notification: { p_id: string };
   render_text: { p_text: string; p_params: Json };
   report_card: { p_user: string; p_term: string };
@@ -435,6 +447,7 @@ export interface FunctionArgs {
   school_timetable: { p_school: string };
   search_all: { p_query: string; p_kinds?: string[]; p_limit?: number };
   section_school: { p_section: string };
+  sees_page: { p_user: string };
   send_department_report: { p_department: string; p_term: string; p_note?: string };
   send_to_my_computer: { p_link: string };
   sent_competition_fund: { p_id: string; p_way?: string; p_ref?: string };
@@ -450,12 +463,15 @@ export interface FunctionArgs {
   set_interests: { p_list: string[] };
   set_my_language: { p_lang: string };
   set_payments_setting: { p_chapa: boolean };
+  set_privacy: { p_choices: Json; p_person?: string; p_lock?: boolean };
   set_school_competing: { p_school: string; p_allow: boolean };
   set_school_member: { p_user: string; p_action: string };
   set_session: { p_id: string; p_status: string };
   set_tutor_available: { p_hours: number };
   set_tutor_intro: { p_id: string };
   set_tutor_request: { p_id: string; p_status: string; p_note?: string };
+  share_lessons: { p_a: string; p_b: string };
+  short_name: { p_user: string };
   staff_in: { p_school: string };
   staff_of_challenge: { p_challenge: string };
   staff_of_class: { p_class: string };
