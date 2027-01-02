@@ -1306,7 +1306,7 @@ window.STEM = (() => {
     document.head.appendChild(s);
   }));
   const loadSim = async id => {
-    const s = SIMS.find(x => x.id === id);
+    const s = SIMS.find(x => x.id === id), loadScript = STEM.loadScript;   // the phone app's packed labs have every file already and replace it (apps/mobile/labs/host.js)
     const bench = () => /-studio$/.test(id) && loadScript('assets/js/lab-bench.js');   // the studios also need their workbench
     if (!s || !s.lazy) { await bench(); return s; }   // another lab may have fetched a studio's file already, to use its engine
     const kit = Promise.all([loadScript('assets/js/labkit.js'), bench()]), words = STEM.labWords && STEM.labWords();
