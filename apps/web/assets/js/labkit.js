@@ -143,7 +143,7 @@ K.thermo = (c, x, y, h, v, lo, hi) => {
 K.shell = ({ views = [], panel = '', aria = 'Simulation', tall = false, extra = '' }) => `
   <div class="klab">
     <div class="kmain">
-      <div class="kfigwrap">${views.length ? '<div class="kviews" role="tablist" aria-label="View"></div>' : ''}<button type="button" class="ksound" aria-pressed="${STEM.sound && STEM.sound.on}" title="Lab sounds">${STEM.sound && STEM.sound.on ? STEM.ico('sound') : STEM.ico('mute')}</button><div class="kwarn" hidden role="alert"></div>
+      <div class="kfigwrap">${views.length ? '<div class="kviews" role="tablist" aria-label="View"></div>' : ''}<button type="button" class="ksound" aria-pressed="${STEM.sound && STEM.sound.on}" title="Lab sounds">${STEM.sound && STEM.sound.on ? (STEM.ico ? STEM.ico('sound') : 'On') : (STEM.ico ? STEM.ico('mute') : 'Off')}</button><div class="kwarn" hidden role="alert"></div>
         <div class="fig${tall ? ' tall' : ''}"><canvas aria-label="${E(aria)}"></canvas></div></div>
       <div class="panel kpanel">${panel}</div>
     </div>

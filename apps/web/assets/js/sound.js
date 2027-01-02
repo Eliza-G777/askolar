@@ -23,7 +23,7 @@ const SOUNDS = {
 };
 STEM.sound = {
   get on() { return on; },
-  set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.innerHTML = STEM.ico(on ? 'sound' : 'mute'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
+  set(v) { on = !!v; try { localStorage.setItem('branaSound', on ? 'on' : 'off'); } catch (e) {} if (on) { ac(); SOUNDS.click(); } document.querySelectorAll('.ksound, .soundbtn').forEach(b => { b.innerHTML = STEM.ico ? STEM.ico(on ? 'sound' : 'mute') : on ? 'On' : 'Off'; /* a packed page (the phone app's labs) has no icon set */ b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Sound on (click to mute)' : 'Sound off (click for lab sounds)'; }); },
   // one short piece of a note that goes on: a buzzer calls it again and again
   beep(f) { const now = performance.now(); if (!on || now - (last.beep || 0) < 85) return; last.beep = now; try { tone(f, f, .11, 'square', .035); } catch (e) {} },
   // play a named sound; the same sound is not repeated more often than every `gap` ms
