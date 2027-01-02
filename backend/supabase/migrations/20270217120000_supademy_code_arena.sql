@@ -63,6 +63,9 @@ create table if not exists public.arena_submissions (
 create index if not exists arena_submissions_mine on public.arena_submissions (user_id, problem_id, created_at desc);
 create index if not exists arena_submissions_round on public.arena_submissions (competition_id, problem_id) where competition_id is not null;
 create index if not exists arena_submissions_shared on public.arena_submissions (problem_id) where shared and accepted;
+create index if not exists arena_submissions_problem on public.arena_submissions (problem_id);
+create index if not exists arena_submissions_comp on public.arena_submissions (competition_id);
+create index if not exists arena_submissions_final_by on public.arena_submissions (final_by);
 -- "this helped me": for a shared solution
 create table if not exists public.arena_thanks (
   submission_id uuid not null references public.arena_submissions on delete cascade,
@@ -70,6 +73,7 @@ create table if not exists public.arena_thanks (
   at            timestamptz not null default now(),
   primary key (submission_id, user_id)
 );
+create index if not exists arena_thanks_user on public.arena_thanks (user_id);
 
 -- ---------- Who may read what ----------
 alter table public.arena_problems     enable row level security;
@@ -108,9 +112,9 @@ create policy "arena tests write" on public.arena_hidden_tests for all to authen
   with check (exists (select 1 from public.arena_problems p where p.id = problem_id and public.arena_runs_problem(p.competition_id)));
 drop policy if exists "arena submissions read" on public.arena_submissions;
 create policy "arena submissions read" on public.arena_submissions for select to authenticated using (
-  user_id = auth.uid() or (competition_id is not null and public.organizes_competition(competition_id)));   -- a judge sees programs without names, through arena_final_queue()
+  user_id = (select auth.uid()) or (competition_id is not null and public.organizes_competition(competition_id)));   -- a judge sees programs without names, through arena_final_queue()
 drop policy if exists "arena thanks read" on public.arena_thanks;
-create policy "arena thanks read" on public.arena_thanks for select to authenticated using (user_id = auth.uid());
+create policy "arena thanks read" on public.arena_thanks for select to authenticated using (user_id = (select auth.uid()));
 
 revoke all on public.arena_problems, public.arena_hidden_tests, public.arena_submissions, public.arena_thanks from anon, authenticated;
 grant select on public.arena_problems to anon, authenticated;
@@ -282,7 +286,7 @@ end $$;
 -- solutions that others chose to show. Only for somebody who solved it; for a round, only after its results are out.
 create or replace function public.arena_solutions(p_problem text) returns table (id uuid, name text, lang text, code text, thanks int, thanked boolean, mine boolean)
 language sql stable security definer set search_path = public as $$
-  select s.id, public.display_name(s.user_id), s.lang, s.code, (select count(*)::int from arena_thanks t where t.submission_id = s.id),
+  select s.id, public.board_name(s.user_id), s.lang, s.code, (select count(*)::int from arena_thanks t where t.submission_id = s.id),
     exists (select 1 from arena_thanks t where t.submission_id = s.id and t.user_id = auth.uid()), s.user_id = auth.uid()
   from arena_submissions s join arena_problems p on p.id = s.problem_id
   where s.problem_id = p_problem and s.shared and s.accepted

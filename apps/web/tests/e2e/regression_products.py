@@ -188,7 +188,7 @@ async def main():
 
         # a competitor with no class and no school; a Labs-only visitor
         await pg.goto(B + '?from=challenges', wait_until='domcontentloaded'); await pg.wait_for_timeout(1300)
-        await go('signup', 900)
+        await go('signup-student', 900)
         await pg.click('form.signform label:has-text("on my own") input') if await pg.locator('form.signform label:has-text("on my own") input').count() else None
         for k, v in {'full_name': 'Beza Alemu', 'username': 'bezaa1', 'password': 'student-2026', 'password2': 'student-2026'}.items():
             if await pg.locator(f'form.signform [name={k}]').count(): await pg.fill(f'form.signform [name={k}]', v)

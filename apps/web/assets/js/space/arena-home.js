@@ -21,7 +21,8 @@ const mineHTML = list => { const P = { open: 0, soon: 1, past: 2 }, todo = c => 
   return `<section class="ahsec" id="ah-mine"><h2>My entries</h2><ul class="ahrows">${L.slice(0, 6).map(c => `<li><a ${STEM.at.link('competition/' + c.id)}><span class="t"><b>${E(c.title)}</b><small>${E(STEM.competitionWhen(c))}</small></span><span class="s${todo(c) ? ' now' : ''}">${say(c)}</span></a></li>`).join('')}</ul>${L.length > 6 ? '<p><a href="#my/challenges/entries">All my entries</a></p>' : ''}</section>`; };
 const winHTML = w => w.length ? `<section class="ahsec" id="ah-win"><h2>Winners</h2><ul class="ahrows">${w.map(x => `<li><a ${STEM.at.link('competition/' + x.id)}><span class="t"><b>${E(x.title)}</b><small>${E(x.subject || 'Any subject')}${x.results_at ? ' · ' + E(ui.fmtDate(x.results_at)) : ''}</small></span><ol class="ahwin">${(x.winners || []).slice(0, 3).map(p => `<li><span>${+p.place}</span>${E(p.name)}</li>`).join('')}</ol></a></li>`).join('')}</ul></section>` : '';
 
-STEM.arenaHome = async (el, p = {}) => {
+STEM.arenaHome = async (host, p = {}) => {
+  const el = document.createElement('div');      // drawn out of sight and put in when the lists are there, so the page shows its loading sign until then
   const u = me(), s = STEM.arenaCodeStore(), day = STEM.arenaCode.today(), ex = day.ex[0];
   el.innerHTML = `<div class="band ahome"><div class="wrap"><h1>Compete</h1><p class="ahlead">A new problem every day, and competitions in any subject. Enter on your own, in a team or for your school.</p>
     <nav class="ahnav" aria-label="On this page"><a href="#" data-to="ah-play">Play now</a><a href="#" data-to="ah-list">Competitions</a>${u ? '<a href="#" data-to="ah-mine" hidden>My entries</a>' : ''}<a href="#" data-to="ah-win" hidden>Winners</a><a href="#competitions/code">Code problems</a></nav>
@@ -34,11 +35,13 @@ STEM.arenaHome = async (el, p = {}) => {
   el.querySelectorAll('.ahnav [data-to]').forEach(a => a.onclick = e => { e.preventDefault(); const x = el.querySelector('#' + a.dataset.to); if (x) { x.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); x.tabIndex = -1; x.focus({ preventScroll: true }); } });
   STEM.front('compete', $('.frquiz'), []);
   const [all, w, done] = await Promise.all([STEM.competitionList($('.clist'), { tab: p.tab }), safe(() => s.pastWinners ? s.pastWinners(6) : [], []), u ? safe(() => s.myArena(), {}) : {}]);
-  if (!el.isConnected) return;
+  if (!host.isConnected) return;
   if ((done[day.id] || {}).solved) { $('.ahdone').textContent = 'You solved it.'; $('.ahgo .btn').textContent = 'Open it'; }
   if (u) { const m = mineHTML(all.all || all); $('.ahmine').innerHTML = m; if (m) link('ah-mine'); }
   $('.ahwins').innerHTML = winHTML(w); if (w.length) link('ah-win');
-  if (p.tab) requestAnimationFrame(() => { const x = $('#ah-list'); if (x) x.scrollIntoView({ block: 'start' }); }); else STEM.front('season', $('.lvseason'), all.all || all);
+  if (!p.tab) STEM.front('season', $('.lvseason'), all.all || all);
+  host.replaceChildren(...el.childNodes);
+  if (p.tab) requestAnimationFrame(() => { const x = host.querySelector('#ah-list'); if (x) x.scrollIntoView({ block: 'start' }); });
   if (STEM.i18n.lang !== 'en') STEM.i18n.refresh();
 };
 })();

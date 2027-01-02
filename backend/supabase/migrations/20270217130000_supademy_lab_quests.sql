@@ -35,6 +35,7 @@ create table if not exists public.quest_answers (
   at             timestamptz not null default now()
 );
 create index if not exists quest_answers_unit on public.quest_answers (competition_id, unit, at);
+create index if not exists quest_answers_user on public.quest_answers (user_id);
 
 alter table public.quest_versions enable row level security;
 alter table public.quest_given    enable row level security;
@@ -43,7 +44,7 @@ alter table public.quest_answers  enable row level security;
 drop policy if exists "quest versions" on public.quest_versions;
 create policy "quest versions" on public.quest_versions for all to authenticated using (public.organizes_competition(competition_id)) with check (public.organizes_competition(competition_id));
 drop policy if exists "quest answers read" on public.quest_answers;
-create policy "quest answers read" on public.quest_answers for select to authenticated using (user_id = auth.uid() or public.organizes_competition(competition_id));
+create policy "quest answers read" on public.quest_answers for select to authenticated using (user_id = (select auth.uid()) or public.organizes_competition(competition_id));
 revoke all on public.quest_versions, public.quest_given, public.quest_answers from anon, authenticated;
 grant select, insert, update, delete on public.quest_versions to authenticated;
 grant select on public.quest_answers to authenticated;

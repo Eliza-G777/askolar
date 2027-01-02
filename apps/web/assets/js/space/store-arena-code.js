@@ -25,7 +25,7 @@ const live = s => { const { rpc, sb, q } = s._space;
     competitionExtra: id => soft('competition_extra', { p_comp: id }, null),
     myFinalChecks: () => soft('my_final_checks', {}, []),
     saveAiRule: (id, rule) => q(sb().from('competitions').update({ ai_rule: rule || '' }).eq('id', id)),
-    arenaProblems: async id => { const l = await q(sb().from('arena_problems').select('*').eq('competition_id', id).order('position')), t = l.length ? await q(sb().from('arena_hidden_tests').select('*').in('problem_id', l.map(p => p.id)).order('n')) : []; return l.map(p => ({ ...p, tests: t.filter(x => x.problem_id === p.id) })); },
+    arenaProblems: async id => { const l = await q(sb().from('arena_problems').select('*').eq('competition_id', id).order('position').limit(100)); return Promise.all(l.map(async p => ({ ...p, tests: await q(sb().from('arena_hidden_tests').select('*').eq('problem_id', p.id).order('n').limit(1000)) }))); },
     async saveArenaProblem(id, p) { const row = { id: p.id, competition_id: id, level: +p.level || 1, topic: p.topic || '', position: +p.position || 0, points: +p.points || 100, title: p.title, body: p.body };
       await q(sb().from('arena_problems').upsert(row)); await q(sb().from('arena_hidden_tests').delete().eq('problem_id', p.id)); await q(sb().from('arena_hidden_tests').insert(p.tests.map(t => ({ problem_id: p.id, kind: t.kind, n: t.n, input: t.input, output: t.output })))); },
     deleteArenaProblem: p => q(sb().from('arena_problems').delete().eq('id', p))
