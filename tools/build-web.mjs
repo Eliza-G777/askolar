@@ -26,6 +26,11 @@ const GROUPS = [
   ['core', 'assets/js/core.js'], ['base', 'assets/js/skins.js'], ['data', 'assets/js/space/store-space.js'],
   ['pages', 'assets/js/ratings.js'], ['space', 'assets/js/space/pages.js'], ['school', 'assets/js/space/payments-ui.js'], ['more', 'assets/js/qr.js'],
 ];
+// Only signed-in people use these, so a visitor does not download them: they are left out of the page and fetched together when they are needed
+// (STEM.inside in core.js), in the page's order, in files that stay under the largest size. A page a visitor can open must not be listed here
+// unless its route is found by no other page; a file that others use without asking first (if (STEM.x)) must stay out of the list too.
+const INSIDE = ['pages/exams', 'pages/staff', 'pages/setup', 'pages/studio', 'pages/learn', 'pages/lectures', 'pages/classes', 'pages/reports', 'pages/challenges', 'space/admin-space', 'space/dash-learn', 'space/dash-more', 'space/community', 'space/studio-dash',
+  'space/school', 'space/sessions-ui', 'space/studio-room', 'space/staff-pages', 'space/admin-home', 'space/onboard', 'space/family', 'space/home', 'space/activity', 'space/arena-org'].map(f => `assets/js/${f}.js`);
 // Amharic, Afaan Oromoo and Swahili: each is one file, fetched only while that language is in use (assets/js/i18n.js)
 const PACK = /^assets\/js\/lang\/(am|om|sw(?!-more))(-[\w-]+)?\.js$/;
 // Loaded by name while the site runs (STEM.loadScript / STEM.loadSim), so they keep their paths.
@@ -112,8 +117,10 @@ for (const [, src] of body) { const m = PACK.exec(src); if (m) (packs[m[1]] ||= 
 if (!packs.am || !packs.om || !packs.sw) fail('index.html no longer loads a language list in assets/js/lang/');
 for (const [name, first] of GROUPS) if (!order.includes(first)) fail(`group ${name} starts at ${first}, which index.html no longer loads`);
 if (order[0] !== GROUPS[0][1]) fail('the first script is not ' + GROUPS[0][1]);
+for (const f of INSIDE) if (!order.includes(f)) fail(f + ' is listed in INSIDE and index.html does not load it');
 const groups = [];
 for (const src of order) {
+  if (INSIDE.includes(src) && !GROUPS.some(x => x[1] === src)) continue;
   const g = GROUPS.find(x => x[1] === src);
   if (g) groups.push({ name: g[0], files: [] });
   groups.at(-1).files.push(src);
@@ -132,9 +139,14 @@ if (layers[0] !== 'assets/js/store.js') fail('the data layer no longer starts at
 for (const f of order) if (read(f).includes('@demo-only') && !layers.includes(f)) fail(f + ' has a demo part but adds nothing to the data layer');
 const demoPath = named('demo', 'js', layers.map(f => minifyJs(read(f), f)).join(';\n'));
 // a ; between files: without it, one file ending in ) and the next starting with ( would join into a call
-const bundles = groups.map(g => ({ ...g, path: named(g.name, 'js', g.files.map(f => minifyJs(forLive(read(f), f), f)).join(';\n')) }));
+// every file that adds pages says its place in the page's order first, so the pages of both parts end up in that order
+const placed = f => (/STEM\.pages\.(push|unshift)|STEM\.pages\[/.test(read(f)) ? `STEM.pageMark(${order.indexOf(f) + 1});` : '') + minifyJs(forLive(read(f), f), f);
+const bundles = groups.map(g => ({ ...g, path: named(g.name, 'js', g.files.map(placed).join(';\n')) }));
+if (layers.some(f => INSIDE.includes(f)) || GROUPS.some(g => INSIDE.includes(g[1]))) fail('INSIDE holds a part of the data layer, or the first file of a group');
+const inFiles = order.filter(f => INSIDE.includes(f)), cut = inFiles.indexOf('assets/js/space/admin-space.js');
+const inside = [inFiles.slice(0, cut), inFiles.slice(cut)].map((l, i) => ({ files: l, path: named('inside' + (i + 1), 'js', l.map(placed).join(';\n')) }));
 const packPaths = Object.fromEntries(Object.entries(packs).map(([l, files]) => [l, named('lang-' + l, 'js', files.map(f => minifyJs(read(f), f)).join(';\n'))]));
-const tags = [`<script>window.STEM_PACKS=${JSON.stringify(packPaths)};window.STEM_DEMO=${JSON.stringify(demoPath)}</script>`, ...bundles.map(b => `<script src="${b.path}"></script>`)].join(nl) + nl;
+const tags = [`<script>window.STEM_PACKS=${JSON.stringify(packPaths)};window.STEM_DEMO=${JSON.stringify(demoPath)};window.STEM_INSIDE=${JSON.stringify(inside.map(i => i.path))};try{if(Object.keys(localStorage).some(k=>/^sb-.+-auth-token$|^dscDemoSession$/.test(k)))STEM_INSIDE.forEach(h=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=h;document.head.appendChild(l)})}catch(e){}</script>`, ...bundles.map(b => `<script src="${b.path}"></script>`)].join(nl) + nl;
 html = html.slice(0, body[0].index) + tags + html.slice(body.at(-1).index + body.at(-1)[0].length);
 if (/src="assets\/js\//.test(html)) fail('a script of index.html was not built');
 
@@ -221,6 +233,7 @@ const br = text => brotliCompressSync(Buffer.from(text), { params: { [constants.
 const kb = n => (n / 1024).toFixed(1).padStart(7) + ' KB';
 let total = 0;
 for (const b of bundles) { const t = readFileSync(join(OUT, b.path), 'utf8'), n = br(t); total += n; console.log(`${b.path.padEnd(28)} ${kb(t.length)} raw ${kb(n)} br  (${b.files.length} files)`); }
+for (const b of inside) { const t = readFileSync(join(OUT, b.path), 'utf8'); console.log(`${b.path.padEnd(28)} ${kb(t.length)} raw ${kb(br(t))} br  (${b.files.length} files, for signed-in people)`); }
 for (const p of Object.values(packPaths)) { const t = readFileSync(join(OUT, p), 'utf8'); console.log(`${p.padEnd(28)} ${kb(t.length)} raw ${kb(br(t))} br  (when its language is used)`); }
 console.log(`${'scripts together'.padEnd(28)} ${''.padStart(11)} ${''.padStart(3)}${kb(total)} br`);
 { const t = readFileSync(join(OUT, demoPath), 'utf8'); console.log(`${demoPath.padEnd(28)} ${kb(t.length)} raw ${kb(br(t))} br  (only for the demo, or with no server)`); }

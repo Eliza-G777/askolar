@@ -15,7 +15,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def say(self, code, body=b'', **h):
         self.send_response(code)
-        for k, v in {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*, authorization, apikey, content-type, x-upsert, cache-control, tus-resumable, upload-length, upload-offset, upload-metadata', 'Access-Control-Allow-Methods': '*, PATCH, HEAD, POST',
+        for k, v in {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-upsert, x-client-info, tus-resumable, upload-length, upload-offset, upload-metadata', 'Access-Control-Allow-Methods': 'PATCH, HEAD, POST',
                      'Access-Control-Expose-Headers': 'Location, Upload-Offset', 'Content-Length': str(len(body)), **{k.replace('_', '-'): v for k, v in h.items()}}.items(): self.send_header(k, v)
         self.end_headers()
         if self.command != 'HEAD': self.wfile.write(body)
@@ -35,6 +35,7 @@ class H(http.server.BaseHTTPRequestHandler):
             C.n += 1; C.going[str(C.n)] = [name, int(self.headers['Upload-Length']), b'']; C.log.append(('create', name, who)); return self.say(201, Location=f'http://wrong.example/storage/v1/upload/resumable/{C.n}')
         name = self.path.split('/object/')[1]; cut, C.cut_after = C.cut_after, None; got = self.read(cut)
         if got is None: C.log.append(('cut', name)); return
+        edge = got[:got.index(b'\r\n')]; at = got.index(b'name=""'); at = got.index(b'\r\n\r\n', at) + 4; got = got[at:got.index(b'\r\n' + edge, at)]   # a form, as supabase-js sends it
         if name in C.done: C.log.append(('twice', name)); return self.say(400, b'{"statusCode":"409","error":"Duplicate","message":"The resource already exists"}')
         C.done[name] = got; C.log.append(('whole', name, who))
         if C.lose_answer: C.lose_answer = False; self.close_connection = True; self.connection.close(); return

@@ -41,7 +41,7 @@ const live = s => ({
     const u = s._space.me(), v = check(f, u && u.role, rights), job = { title: v.title, kind: f.kind, subject: f.subject, grade: v.grade, url: v.url, note: v.note };
     try { return await (v.file ? put(f, { do: 'book-share', ...job }) : this._bookShared('', job)); } catch (e) { throw need(e); } },
   async _bookShared(path, a) { const { sb, rpc, q, me } = s._space;
-    if (path) { const had = await q(sb().from('library_books').select('id').eq('added_by', me().id).eq('file_path', path)); if (had && had[0]) return had[0].id; }
+    if (path) { const had = await q(sb().from('library_books').select('id').eq('added_by', me().id).eq('file_path', path).limit(1)); if (had && had[0]) return had[0].id; }
     return rpc('library_submit', { p_title: a.title, p_kind: a.kind, p_subject: a.subject, p_grade: a.grade, p_url: a.url || null, p_file_path: path, p_note: a.note, p_rights: true }); },
   async reviewBook(id, approve, note = '') { try { await s._space.rpc('library_review', { p_id: id, p_approve: !!approve, p_note: note }); } catch (e) { throw need(e); } },
   async unshareBook(id) { try { await s._space.rpc('library_unshare', { p_id: id }); } catch (e) { throw need(e); } },

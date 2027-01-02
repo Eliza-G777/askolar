@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 let failed = 0;
 const check = (ok, label) => { console.log((ok ? 'ok   ' : 'FAIL ') + label); if (!ok) failed++; };
 globalThis.window = globalThis;
-globalThis.STEM = { ui: { E: String }, ico: () => '', booksKit: { SUBJECT: { mathematics: 'Mathematics', physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology', ict: 'Information technology', 'technical-drawing': 'Technical drawing', 'general-science': 'General science', english: 'English' }, gradeName: g => 'Grade ' + g } };
+globalThis.STEM = { uploads: { when() {} }, ui: { E: String }, ico: () => '', booksKit: { SUBJECT: { mathematics: 'Mathematics', physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology', ict: 'Information technology', 'technical-drawing': 'Technical drawing', 'general-science': 'General science', english: 'English' }, gradeName: g => 'Grade ' + g } };
 await import('../../apps/web/assets/js/space/library-desk.js');
 const { match, lines } = globalThis.STEM.libraryDesk, books = JSON.parse(readFileSync(new URL('../../tools/library/books.json', import.meta.url), 'utf8')), list = Array.isArray(books) ? books : books.books;
 const file = name => match({ name }, list), link = (url, label = '') => match({ url, label }, list);

@@ -130,7 +130,8 @@ const refuse = x => { let j = {}; try { j = JSON.parse(x.responseText); } catch 
   return new No(m || 'The file was not accepted.', false); };
 const count = (it, n) => { it.percent = Math.min(99, Math.floor(n / it.size * 100)); say(it, true); };
 const whole = async (it, file, ctl, again) => {
-  const x = await ask(ctl, 'POST', api(`object/${it.bucket}/${it.path}`), { ...(await headers(again)), 'Content-Type': it.mime, 'x-upsert': 'false', 'cache-control': 'max-age=3600' }, file, n => count(it, n));
+  const form = new FormData(); form.append('cacheControl', '3600'); form.append('', file.type === it.mime ? file : new Blob([file], { type: it.mime }));   // as supabase-js sends a file
+  const x = await ask(ctl, 'POST', api(`object/${it.bucket}/${it.path}`), { ...(await headers(again)), 'x-upsert': 'false' }, form, n => count(it, n));
   if (x.status >= 200 && x.status < 300) return; const no = refuse(x); if (no === 'there') return; if (no === 'login') { if (again) throw new Line(); return whole(it, file, ctl, true); } throw no;
 };
 const TUS = { 'Tus-Resumable': '1.0.0' };
@@ -178,7 +179,7 @@ U.resume = U.retry;
 U.pause = id => { const it = items.get(id.id || id); if (!it || over(it) || it.there) return; const a = active.get(it.id); set(it, { state: 'paused', why: '' }); if (a) a.stop(); };
 U.cancel = id => { const it = items.get(id.id || id); if (!it) return; const a = active.get(it.id), sent = it.there || it.offset; if (a) a.stop(); items.delete(it.id); it.state = 'gone'; it.why = ''; wipe(it.id); say(it);
   // a file that arrived and is used by nothing is taken away at once; if that fails, the weekly clean-up finds it
-  if (sent && !('result' in it) && it.mode === 'live') store()._space.sb().storage.from(it.bucket).remove([it.path]).then(() => {}, () => {}); };
+  if (sent && !('result' in it)) store().dropFiles(it.bucket, [it.path]).catch(() => {}); };
 // a line on a page that says what is still on its way, and keeps itself up to date
 U.show = (box, ids) => { const t = () => { if (!box.isConnected && box.__up) { removeEventListener('uploads', t); return; } box.__up = true; const l = [].concat(ids).map(x => items.get(x.id || x)).filter(Boolean), n = l.filter(i => !over(i)).length, bad = l.filter(i => i.state === 'failed').length;
   const s = bad ? count2(bad, 'file did not go up', 'files did not go up') : n ? count2(n, 'file is still uploading', 'files are still uploading') : l.length ? 'All files are saved' : ''; if (box.dataset.t !== s) { box.dataset.t = s; box.textContent = s; } }; addEventListener('uploads', t); t(); return box; };
@@ -215,7 +216,7 @@ const draw = () => {
       else ui.confirm('Stop this upload? The file will not be added.', 'Stop it', true).then(y => { if (y) U.cancel(id); }); }; }
   tray.classList.toggle('shut', shut); tray.querySelector('.uphead').setAttribute('aria-expanded', String(!shut));
   const head = bad ? count2(bad, 'file did not go up', 'files did not go up') : on ? count2(on, 'file uploading', 'files uploading') : todo.length ? 'Uploads paused' : 'All files are saved', st = tray.querySelector('[role=status]'); if (st.dataset.t !== head) { st.dataset.t = head; st.textContent = head; }
-  const all = todo.reduce((s, i) => s + i.size, 0); tray.querySelector('.upn').textContent = on && all ? Math.floor(todo.reduce((s, i) => s + i.size * i.percent, 0) / all) + '%' : '';
+  const up = todo.filter(i => i.state !== 'failed'), all = up.reduce((s, i) => s + i.size, 0); tray.querySelector('.upn').textContent = on && all ? Math.floor(up.reduce((s, i) => s + i.size * i.percent, 0) / all) + '%' : '';
   // the rows are drawn again only when a file changes its state, so a button never moves away under a finger; the numbers change in place
   const key = list.map(i => i.id + i.state + (i.why || '')).join(), ul = tray.querySelector('ul');
   if (key !== drawn) { drawn = key; const at = document.activeElement && ul.contains(document.activeElement) ? [document.activeElement.closest('li').dataset.id, [...document.activeElement.parentElement.children].indexOf(document.activeElement)] : null;
@@ -239,6 +240,6 @@ const wake = async () => {
 store().onChange(() => setTimeout(() => { [...items.values()].forEach(i => { if (i.user !== who()) { const a = active.get(i.id); if (a) a.stop(); active.delete(i.id); items.delete(i.id); files.delete(i.id); } }); drawn = ''; wake(); }, 0));
 // files that arrived and were never used are taken away, once a week, by the person who sent them
 const tidy = async () => { if (mode() !== 'live' || !who()) return; const k = 'supademyTidy:' + who(); try { if (Date.now() - (+localStorage.getItem(k) || 0) < KEEP) return; localStorage.setItem(k, Date.now()); } catch (e) { return; }
-  try { const rows = await store()._space.rpc('unused_uploads'), by = {}; (rows || []).forEach(r => (by[r.bucket] = by[r.bucket] || []).push(r.name)); for (const b in by) await store()._space.sb().storage.from(b).remove(by[b]); } catch (e) { /* before the database update, or offline */ } };
+  try { const by = {}; (await store().unusedUploads() || []).forEach(r => (by[r.bucket] = by[r.bucket] || []).push(r.name)); for (const b in by) await store().dropFiles(b, by[b]); } catch (e) { /* before the database update, or offline */ } };
 U.ready = wake();
 })();

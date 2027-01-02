@@ -3175,6 +3175,33 @@ STEM.uploads = (() => {
   ['wait', 'finish', 'retry', 'cancel', 'pause', 'after', 'show', 'small', 'resume'].forEach(k => { const door = U[k] = (...a) => load().then(() => U[k] === door ? null : U[k](...a)); });
   return U;
 })();
+/* The part of the site that only signed-in people use comes later in the built site (INSIDE in tools/build-web.mjs; window.STEM_INSIDE): a visitor does
+   not download it. It is fetched at once for somebody with a saved log-in, when the log-in page opens, and for a route that no page here knows.
+   From the source everything is on the page already and done is true from the start. */
+STEM.inside = (() => {
+  const files = window.STEM_INSIDE || []; let going = null, wrapped = false, last = 0;
+  // pages keep the order of the source, whichever part they came with: the first page that matches a route is the one that draws it
+  STEM.pageMark = n => { const P = STEM.pages || []; let front = true; P.forEach((p, i) => { if (p.no != null) { front = false; return; } p.no = front && P.some(x => x.no != null) ? -last : P.slice(i).some(x => x.no != null) ? P[i - 1].no : last; }); last = n; };
+  const X = {
+    done: !files.length,
+    // what a visitor's page needs from it: a route of ours nobody has claimed yet, and the page of a tutor's course (its price and marks of trust)
+    needs: r => /^tutor-course\//.test(r) || !(document.querySelector(`.view[data-view="${CSS.escape(r)}"]:not(#dyn)`) || STEM.pages.some(p => { try { return p.match(r); } catch (e) { return false; } })),
+    load: () => X.done ? Promise.resolve() : going || (going = Promise.all(files.map(f => STEM.loadScript(f))).then(() => {
+      STEM.pageMark(0); STEM.pages.sort((a, b) => a.no - b.no); X.done = true;
+      if (STEM.state.user) { STEM.renderNav(); if (STEM.offline) STEM.offline.flush(); }
+    }, e => { going = null; throw e; })),
+    // before a page is drawn (app.js). false: the page could not be fetched
+    async before(r, u) {
+      if (X.done) return true;
+      if (!wrapped) { wrapped = true; const s = STEM.store; ['signIn', 'signUp'].forEach(k => { const f = s[k]; if (f) s[k] = async (...a) => { const v = await f.apply(s, a); await X.load().catch(() => {}); return v; }; }); }
+      if (r === 'login') X.load().catch(() => {});
+      if (!u && !X.needs(r)) return true;
+      const t = setTimeout(() => { document.querySelectorAll('.view').forEach(v => v.classList.remove('on')); const d = document.getElementById('dyn'); d.classList.add('on'); d.innerHTML = `<div class="band pgload"><div class="wrap">${STEM.ui.loading}</div></div>`; }, 250);
+      try { await X.load(); return true; } catch (e) { return false; } finally { clearTimeout(t); }
+    }
+  };
+  return X;
+})();
 
 </script>
 <script>

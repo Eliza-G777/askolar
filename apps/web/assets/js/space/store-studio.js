@@ -27,6 +27,9 @@ const live = s => {
       try { return await rpc('register_file', { p_kind: kind, p_path: path, p_mime: mime, p_size: size, p_seconds: seconds, p_title: title, p_lesson: lessonId, p_trim_start: trimStart || 0, p_trim_end: trimEnd }); }
       catch (e) { if (/duplicate key|already exists/i.test(e.message || '')) { const f = (await list(rpc('my_files'))).find(x => x.path === path); if (f) return f.id; } throw e; }
     },
+    // files that no row uses: one that was cancelled, and those the weekly clean-up finds (space/uploads.js)
+    async dropFiles(bucket, paths) { const r = await sb().storage.from(bucket).remove(paths); if (r && r.error) throw r.error; },
+    unusedUploads: () => list(rpc('unused_uploads')),
     myFiles: () => list(rpc('my_files')),
     lessonFiles: lesson => list(rpc('lesson_files', { p_lesson: lesson })),
     setFilePublished: (id, on) => rpc('set_file_published', { p_id: id, p_published: !!on }),
@@ -100,6 +103,8 @@ const demo = s => {
       const old = d.studio_files.find(f => f.path === path); if (old) return old.id; if (!sameFolder(path)) throw new Error('Files are kept in your own folder');
       const id = uid(); d.studio_files.push({ id, owner_id: me().id, kind, lesson_id: lessonId || null, title: String(title).slice(0, 120), path, mime, size_bytes: size, seconds, trim_start: Math.max(0, trimStart || 0), trim_end: trimEnd,
         published: false, expires_at: kind === 'class' ? new Date(Date.now() + 30 * 864e5).toISOString() : null, created_at: nowISO() }); return id; }),
+    dropFiles: async (bucket, paths) => { for (const p of paths) await blobDel(p); },
+    unusedUploads: async () => [],
     myFiles: () => run(d => { need(); return d.studio_files.filter(f => f.owner_id === me().id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(f => ({ ...row(f), lesson_id: f.lesson_id, lesson: (lesson(f.lesson_id) || {}).title || null, created_at: f.created_at })); }),
     lessonFiles: id => run(d => { const l = lesson(id); if (!l) return []; return d.studio_files.filter(f => f.lesson_id === id && f.kind !== 'intro' && canView(f)).map(f => ({ ...row(f), mine: !!me() && f.owner_id === me().id })); }),
     setFilePublished: (id, on) => run(() => { const f = own(id); if (f.kind === 'class') throw new Error('A class recording stays with the class and is deleted after 30 days. Record the lesson alone to publish it.');

@@ -216,6 +216,9 @@ STEM.route = async (opts = {}) => {
   let r = decodeURIComponent((STEM.at.hash || '#home').slice(1)) || 'home';
   if (STEM.LAB_MOVED[r]) { r = STEM.LAB_MOVED[r]; history.replaceState(null, '', '#' + r); STEM.at.tidy(); }   // an old link to a lab that was merged into another
   const u = STEM.state.user;
+  // the pages of signed-in people come in a second part (core.js); without it there is nothing to draw
+  if (!STEM.inside.done && !(await STEM.inside.before(r, u)) && no === routeNo) { $('#dyn').classList.add('on'); $('#dyn').innerHTML = ui.band('This page could not be loaded', 'Check your internet connection and try again.') + '<div class="band"><div class="wrap"><button class="btn" onclick="STEM.route()">Try again</button></div></div>'; return; }
+  if (no !== routeNo) return;
   if (u && STEM.siteReady) STEM.drawnFor = STEM.at.hash;   // drawn with the person and their school known
   if (STEM.forgetReads && STEM.current && !opts.keepReads) STEM.forgetReads();   // the next screen asks afresh
   // Logged-in pages show inside the app shell (sidebar, product switcher, search, breadcrumbs); public pages keep the website layout
