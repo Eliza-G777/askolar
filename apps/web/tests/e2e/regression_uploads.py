@@ -8,7 +8,7 @@ PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4
 
 class Cloud:
     """what the pretend server holds, and how it behaves"""
-    done, going, log, cut_after, slow, lose_answer, n = {}, {}, [], None, 0, False, 0
+    done, going, log, cut_after, cuts, slow, lose_answer, n = {}, {}, [], None, 0, 0, False, 0
 C = Cloud()
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -42,19 +42,19 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_HEAD(self):
         g = C.going.get(self.path.split('/')[-1]); C.log.append(('head', g and len(g[2]))); self.say(200, Upload_Offset=str(len(g[2]))) if g else self.say(404)
     def do_PATCH(self):
-        g = C.going.get(self.path.split('/')[-1]); at = int(self.headers['Upload-Offset']); cut, C.cut_after = C.cut_after, None; got = self.read(cut)
+        g = C.going.get(self.path.split('/')[-1]); at = int(self.headers['Upload-Offset']); cut = C.cut_after; C.cuts -= cut is not None; C.cut_after = cut if C.cuts > 0 else None; got = self.read(cut)
         if got is None: C.log.append(('cut', at)); return
         if at != len(g[2]): return self.say(409)
         g[2] += got; C.log.append(('piece', at, len(got)))
         if len(g[2]) == g[1]: C.done[g[0]] = g[2]
         self.say(204, Upload_Offset=str(len(g[2])))
 
-# a stand-in for supabase-js: one teacher is signed in, and the database only remembers what it was asked
+# a stand-in for supabase-js: one tutor is signed in, and the database only remembers what it was asked
 FAKE = """
 window.supabase = { createClient: () => { const no = { data: [], error: null, count: 0 };
   const b = (t, a) => { const p = new Proxy({}, { get(_, k) { if (k === 'then') return (res, rej) => Promise.resolve(window.__db(t, a)).then(res, rej); return () => p; } }); return p; };
   window.__asked = JSON.parse(localStorage.getItem('asked') || '[]');
-  window.__db = (t, a) => { if (t === 'profiles') return { data: [{ id: '00000000-0000-4000-8000-000000000001', role: 'teacher', username: 'fake.teacher', full_name: 'Fake Teacher' }], error: null };
+  window.__db = (t, a) => { if (t === 'profiles') return { data: [{ id: '00000000-0000-4000-8000-000000000001', role: 'tutor', username: 'fake.tutor', full_name: 'Fake Tutor' }], error: null };
     if (t === 'rpc:studio_role') return { data: true, error: null };
     if (t === 'rpc:register_file') { const d = window.__asked.find(x => x[1].p_path === a.p_path && x[0] === t); window.__asked.push([t, a]); localStorage.setItem('asked', JSON.stringify(window.__asked)); return d ? { data: null, error: { message: 'duplicate key value' } } : { data: 'file-' + window.__asked.length, error: null }; }
     if (t === 'rpc:my_files') return { data: window.__asked.filter(x => x[0] === 'rpc:register_file').map((x, i) => ({ id: 'file-' + (i + 1), path: x[1].p_path, kind: x[1].p_kind, title: x[1].p_title, size_bytes: x[1].p_size })), error: null };
@@ -103,10 +103,10 @@ async def main():
         # a large one goes in pieces of exactly 6 MB, and goes on after the cut where it stopped
         n = 14 * MB + 123; C.log.clear(); C.cut_after = None; i, _, path = await add(f'mk({n})'); await until("() => true")
         while not any(x[0] == 'piece' for x in C.log): await asyncio.sleep(.02)
-        C.cut_after = 2 * MB; ok(await is_(i, 'done', 30000), 'a large file arrives although the line was cut')
+        C.cut_after, C.cuts = 2 * MB, 4; ok(await is_(i, 'done', 30000), 'a large file arrives although the line was cut')
         parts = [x for x in C.log if x[0] == 'piece']
         ok(hashlib.sha1(C.done.get(path, b'')).hexdigest() == sent(n) and [x[2] for x in parts] == [6 * MB, 6 * MB, 2 * MB + 123], f'complete, in pieces of 6 MB, none sent twice ({[x[1:] for x in parts]})')
-        ok(len([x for x in C.log if x[0] == 'create']) == 1 and (any(x[0] == 'head' for x in C.log) or not any(x[0] == 'cut' for x in C.log)), 'one upload was opened, and the server was asked how far it was')
+        ok(len([x for x in C.log if x[0] == 'create']) == 1 and (any(x[0] == 'head' for x in C.log) or not any(x[0] == 'cut' for x in C.log)), f'one upload was opened, and the server was asked how far it was ({C.log})')
         ok(await pg.evaluate("performance.getEntriesByType('resource').every(r => !r.name.includes('wrong.example'))"), 'the log-in is sent to our own server only')
 
         # a reload in the middle
@@ -116,7 +116,7 @@ async def main():
         ok(await is_(i, 'done', 30000) or path in C.done, 'and goes on by itself'); ok(hashlib.sha1(C.done.get(path, b'')).hexdigest() == sent(n) and len([x for x in C.log if x[0] == 'create']) == 1 and await asked(path) == 1, 'where it had stopped, and is registered once')
 
         # two at once, a third waits; pause and go on; cancel
-        C.slow = .05; C.log.clear(); a = await add(f'mk({8 * MB})'); c = await add(f'mk({8 * MB}, "application/pdf", "Notes.pdf")', "{ do: 'studio-file', kind: 'pdf', title: 'Notes' }"); d = await add('mk(5000000)')
+        C.slow = .2; C.log.clear(); a = await add(f'mk({8 * MB})'); c = await add(f'mk({8 * MB}, "application/pdf", "Notes.pdf")', "{ do: 'studio-file', kind: 'pdf', title: 'Notes' }"); d = await add('mk(5000000)')
         ok(await is_(a[0], 'sending') and await is_(c[0], 'sending') and await state(d[0]) == 'waiting', 'two files go at once and the third waits')
         ok(await pg.locator('.uptray').count() == 1 and '3 files uploading' in await pg.inner_text('.uptray'), 'the tray counts them'); await pg.click('.uphead')
         ok(await pg.locator('.uptray li').count() >= 3 and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth && document.querySelector('.uptray').getBoundingClientRect().left >= 0"), 'it opens, and fits a narrow phone')
@@ -124,7 +124,7 @@ async def main():
         await pg.evaluate("STEM.at.hash = 'books'"); await pg.wait_for_timeout(300); ok(await pg.locator('.uptray').count() == 1, 'it stays on another page')
         await pg.click(f'.uptray li[data-id="{a[0]}"] [data-up=pause]'); ok(await is_(a[0], 'paused') and await is_(d[0], 'sending'), 'a paused file makes room for the next one')
         await pg.click(f'.uptray li[data-id="{c[0]}"] [data-up=off]'); await pg.click('.modal .yes'); ok(await is_(c[0], 'gone') and await pg.locator(f'.uptray li[data-id="{c[0]}"]').count() == 0, 'a cancelled file goes away')
-        C.slow = 0; await pg.click(f'.uptray li[data-id="{a[0]}"] [data-up=go]'); ok(await is_(a[0], 'done', 30000) and await is_(d[0], 'done', 30000), 'the others arrive'); ok(c[2] not in C.done and await asked(c[2]) == 0, 'and the cancelled one is nowhere')
+        C.slow = 0; await pg.click(f'.uptray li[data-id="{a[0]}"] [data-up=go]'); ok(await is_(a[0], 'done', 30000) and await is_(d[0], 'done', 30000), 'the others arrive'); ok(c[2] not in C.done and await asked(c[2]) == 0, f'and the cancelled one is nowhere ({c[2] in C.done}, {await asked(c[2])}, {[x for x in C.log if x[0] != "head"]})')
         ok(hashlib.sha1(C.done[a[2]]).hexdigest() == sent(8 * MB), 'the paused file is complete')
 
         # refused, and too large
@@ -141,7 +141,7 @@ async def main():
         # the sample store: a picture is made smaller, and the recording of another person is not shown
         ctx = await b.new_context(service_workers='block', viewport={'width': 1280, 'height': 800}); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); await ctx.add_init_script(MAKE)
         await pg.goto(B); await until("() => window.STEM && STEM.store && STEM.authReady && STEM.authReady.done"); await pg.evaluate("STEM.store.signIn('demo.tutor', 'demo1234')"); await until("() => STEM.state.user")
-        r = await pg.evaluate("""async () => { await STEM.uploads.load(); const c = document.createElement('canvas'); c.width = 3200; c.height = 2400; const g = c.getContext('2d'); for (let i = 0; i < 4000; i++) { g.fillStyle = `hsl(${i % 360} 70% 50%)`; g.fillRect(Math.random() * 3200, Math.random() * 2400, 80, 80); }
+        r = await pg.evaluate("""async () => { await STEM.uploads.load(); const c = document.createElement('canvas'); c.width = 3200; c.height = 2400; const g = c.getContext('2d'); for (let i = 0; i < 12000; i++) { g.fillStyle = `hsl(${i % 360} 70% 50%)`; g.fillRect(Math.random() * 3200, Math.random() * 2400, 30, 30); }
           const f = new File([await new Promise(r => c.toBlob(r, 'image/png'))], 'page.png', { type: 'image/png' }), it = STEM.uploads.add(f, { bucket: 'hand-ins', folder: 'x' }); await STEM.uploads.wait([it]); const u = await STEM.store.fileUrl(it.path), im = new Image(); im.src = u; await im.decode(); return [it.was, it.size, im.naturalWidth, it.path.endsWith('.jpg'), document.querySelector('.uptray li small').textContent]; }""")
         ok(r[1] < r[0] and r[2] == 1600 and r[3] and 'made' in r[4], f'a picture is made smaller and the tray says so ({r})')
         await pg.evaluate("STEM.uploads.pretend = { ms: 400, cut: false }; const it = STEM.uploads.add(mk(9000), { bucket: 'studio-files', after: { do: 'studio-file', kind: 'video', title: 'Mine' } }); window.it = it.id;"); await until("() => STEM.uploads.get(it).state === 'sending'")

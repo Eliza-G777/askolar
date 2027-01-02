@@ -60,7 +60,7 @@ U.start = async (it, file, o = {}) => {
   files.set(it.id, file);
   try { await tx(['items', 'files'], 'readwrite', t => { t.objectStore('files').put(file, it.id); t.objectStore('items').put(plain(it)); }); } catch (e) { it.memory = true; }   // no room: it goes up from memory, and the tab has to stay open
   if (!items.has(it.id)) return wipe(it.id);
-  save(it); say(it); pump();
+  it.here = true; save(it); say(it); pump();   // not before: while a picture is made smaller, nothing may look for the file
 };
 const tooBig = (n, most, mime) => `This file is ${size(n)}. The largest is ${Math.round(most / MB)} MB.` + (/^video/.test(mime) ? ' Put a longer video on YouTube and paste its link.' : '');
 U.tooBig = tooBig;
@@ -71,7 +71,7 @@ const fileOf = async it => { const held = files.get(it.id); if (held) return hel
 const near = new Map();             // a file chosen in a dialog: when the dialog goes without being saved, so does the file
 const active = new Map();           // id -> { stop() }
 const hold = (it, f) => navigator.locks ? navigator.locks.request('supademy-upload-' + it.id, { ifAvailable: true }, l => l ? f() : 'elsewhere') : f();
-const ready = it => !active.has(it.id) && (it.state === 'waiting' || it.state === 'sending') && !(it.later > Date.now());
+const ready = it => it.here && !active.has(it.id) && (it.state === 'waiting' || it.state === 'sending') && !(it.later > Date.now());
 const pump = () => {
   if (!who() || mode() === 'unavailable') return;
   for (const it of mine().sort((a, b) => a.created - b.created)) { if (active.size >= AT_ONCE) break; if (ready(it)) run(it); }
@@ -187,20 +187,20 @@ const count2 = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /* ---------- The tray ---------- */
 const css = document.createElement('style');
 css.textContent = `
-.uptray{position:fixed;inset-inline-end:16px;bottom:16px;z-index:60;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:16px;box-shadow:0 10px 30px rgb(12 20 50/.2);overflow:hidden;font-size:15px}
+.uptray{position:fixed;inset-inline-end:16px;bottom:16px;z-index:44;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r,12px);box-shadow:0 6px 20px rgb(12 20 50/.16);overflow:hidden;font-size:var(--text)}
 .uptray.shut{width:auto;max-width:calc(100vw - 24px)}
 .uphead{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:start;cursor:pointer}
 .uphead>span{flex:1}.uphead .ico{width:20px;height:20px;flex:none}.uphead .upn{flex:none;font-variant-numeric:tabular-nums}.uphead .chev{transition:transform .2s}.uptray.shut .chev{transform:rotate(180deg)}.uphead:focus-visible,.uptray button:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
-.uptray ul{list-style:none;margin:0;padding:0;max-height:min(46vh,340px);overflow:auto;border-top:1px solid var(--line)}.uptray.shut ul{display:none}
-.uptray li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:10px 8px 10px 14px}.uptray li+li{border-top:1px solid var(--line)}
-.uptray li b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uptray li small{grid-column:1;color:var(--mut);font-size:13.5px;line-height:1.35}.uptray li.failed small{color:var(--bad,#b3261e)}.uptray li.done small{color:var(--ok)}
+.uptray ul{list-style:none;margin:0;padding:0;max-height:min(46vh,340px);overflow:auto;border-top:1px solid var(--line2)}.uptray.shut ul{display:none}
+.uptray li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:10px 8px 10px 14px}.uptray li+li{border-top:1px solid var(--line2)}
+.uptray li b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uptray li small{grid-column:1;color:var(--mut);font-size:var(--small);line-height:1.35}.uptray li.failed small{color:var(--bad,#b3261e)}.uptray li.done small{color:var(--ok)}
 .upbtns{grid-column:2;grid-row:1/3;display:flex}.upbtns button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer}.upbtns button:hover{background:var(--surface)}.upbtns svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .upbar{grid-column:1/-1;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 6px 0 0}.upbar i{display:block;height:100%;background:var(--brand);border-radius:4px;transition:width .2s}
 @media(max-width:760px){.uptray{inset-inline-end:12px;bottom:calc(84px + env(safe-area-inset-bottom))}}body.labfocus .uptray{bottom:12px}body.isrecording .uptray{bottom:72px}@media print{.uptray{display:none}}@media(prefers-reduced-motion:reduce){.uptray *{transition:none!important}}`;
 document.head.appendChild(css);
 const P = { pause: 'M9 5v14M15 5v14', go: 'M8 5l11 7-11 7z', again: 'M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6', off: 'M6 6l12 12M18 6L6 18' };
 const btn = (k, label) => `<button type="button" data-up="${k}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg></button>`;
-const LINE = { sending: i => i.percent >= 99 || i.there ? 'Finishing…' : `${size(i.size * i.percent / 100)} of ${size(i.size)}`, waiting: i => i.why || 'Waiting', paused: () => 'Paused', failed: i => i.why || 'Did not go up', done: i => i.was > i.size * 1.2 ? `Saved, ${size(i.was)} made ${size(i.size)}` : 'Saved' };
+const LINE = { sending: i => i.percent >= 99 || i.there ? 'Finishing…' : `${size(i.size * i.percent / 100)} of ${size(i.size)}`, waiting: i => i.why || 'Waiting', paused: () => 'Paused', failed: i => i.why || 'Did not go up', done: i => i.was > i.size * 1.1 ? `Saved, ${size(i.was)} made ${size(i.size)}` : 'Saved' };
 let tray = null, shut = innerWidth < 761, hide = 0, drawn = '';
 const gone = new Set();              // finished files that have been seen
 const draw = () => {
@@ -225,13 +225,13 @@ const draw = () => {
 };
 
 /* ---------- Other tabs, the internet, signing in and out, and old files ---------- */
-if (talk) talk.onmessage = e => { const { it, gone: g } = e.data || {}; if (g) { const x = items.get(g); const a = active.get(g); if (a) a.stop(); if (x) { x.state = 'gone'; items.delete(g); say(x); } return; } if (!it) return; const a = active.get(it.id); if (a && it.state === 'paused') a.stop(); else if (a) return; const x = items.get(it.id); if (x) Object.assign(x, it); else items.set(it.id, it); say(items.get(it.id)); };
+if (talk) talk.onmessage = e => { const { it, gone: g } = e.data || {}; if (g) { const x = items.get(g); const a = active.get(g); if (a) a.stop(); if (x) { x.state = 'gone'; items.delete(g); say(x); } return; } if (!it) return; const a = active.get(it.id); if (a && it.state === 'paused') a.stop(); else if (a) return; const x = items.get(it.id); it.here = true; if (x) Object.assign(x, it); else items.set(it.id, it); say(items.get(it.id)); };
 addEventListener('online', () => { mine().forEach(i => { i.later = 0; i.tries = 0; }); pump(); });
 addEventListener('beforeunload', e => { if (mine().some(i => i.memory && !over(i) && i.state !== 'failed')) { e.preventDefault(); e.returnValue = ''; } });
 setInterval(() => { near.forEach((el, id) => { const it = items.get(id); if (!it || it.after) near.delete(id); else if (!el.isConnected) { near.delete(id); U.cancel(id); } }); pump(); }, 5000);
 const wake = async () => {
   let rows = []; try { rows = await tx(['items'], 'readonly', t => t.objectStore('items').getAll()) || []; } catch (e) {}
-  rows.forEach(r => { if (Date.now() - r.created > KEEP) { wipe(r.id); return; } if (r.user !== who() || r.mode !== mode() || items.has(r.id)) return; if (r.state === 'done' && r.after) { wipe(r.id); return; } items.set(r.id, r); });
+  rows.forEach(r => { if (Date.now() - r.created > KEEP) { wipe(r.id); return; } if (r.user !== who() || r.mode !== mode() || items.has(r.id)) return; if (r.state === 'done' && r.after) { wipe(r.id); return; } r.here = true; items.set(r.id, r); });
   try { if (!rows.some(r => r.user && r.state !== 'done')) localStorage.removeItem(FLAG); } catch (e) {}
   mine().forEach(i => say(i)); draw(); pump(); tidy();
 };
