@@ -268,8 +268,10 @@ end $$;
 -- Small, exact edits of the functions as they are now. Each is checked: a text that is not found stops the file.
 create or replace function public._privacy_patch(p_fn regprocedure, p_pairs text[]) returns void
 language plpgsql as $$
-declare def text := pg_get_functiondef(p_fn); i int; was text := def;
+-- line ends are made the same first: a function that was pasted from Windows can hold others
+declare def text := replace(pg_get_functiondef(p_fn), chr(13), ''); i int; was text := def;
 begin
+  p_pairs := string_to_array(replace(array_to_string(p_pairs, chr(1)), chr(13), ''), chr(1));
   for i in 1 .. array_length(p_pairs, 1) / 2 loop
     if position(p_pairs[2*i] in def) > 0 then continue; end if;   -- already done
     if position(p_pairs[2*i-1] in def) = 0 then raise exception 'Cannot change %: text not found: %', p_fn, p_pairs[2*i-1]; end if;
@@ -317,3 +319,5 @@ revoke execute on function public.privacy_of(uuid), public.hidden_name(uuid), pu
 grant execute on function public.privacy_of(uuid), public.may_write_to(uuid, uuid), public.board_name(uuid), public.display_name_for(uuid, uuid) to service_role;
 grant execute on function public.my_privacy(uuid), public.set_privacy(jsonb, uuid, boolean), public.remove_nickname(uuid) to authenticated, service_role;
 grant execute on function public.may_comment_blog(uuid) to anon, authenticated, service_role;
+
+notify pgrst, 'reload schema';
