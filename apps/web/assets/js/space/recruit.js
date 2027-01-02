@@ -161,4 +161,34 @@ STEM.recruitPage = async el => {
   if (!passed) await subjectStep(el.querySelector('.subjbox'), t);
   else if (!reviewDone) await reviewStep(el.querySelector('.revbox'), t);
 };
+
+/* ---------- the Supademy team's review of one applicant (in Admin -> Tutors) ---------- */
+const CHECKLIST_DONE = t => (t.sample_transcript && Array.isArray(t.sample_transcript.points)) ? t.sample_transcript.points : [];
+STEM.recruitAdminPanel = async (box, t) => {
+  const passed = t.subject_check && t.subject_check.passed;
+  const kind = (KINDS.find(([k]) => k === t.sample_kind) || [, t.sample_kind || 'Not chosen yet'])[1];
+  const decided = !!t.recruit_decision;
+  box.innerHTML = `<div class="rpanel">
+    <p><b>Subject check:</b> ${t.subject_check ? `${passed ? ico('check') + ' Passed' : 'Not passed'} (${t.subject_check.percent}%)` : 'Not taken yet'}</p>
+    <p><b>Sample:</b> ${E(kind)}</p>
+    ${t.sample_kind && t.sample_kind !== 'none' ? `<div class="samplebox">${t.sample_path ? '<button type="button" class="btn ghost sm openb">Open the recording</button><span class="openurl"></span>' : '<p class="muted small">Not recorded yet.</p>'}</div>` : ''}
+    ${t.sample_transcript && t.sample_transcript.transcript ? `<p><b>AI transcript:</b> ${E(t.sample_transcript.transcript)}</p>
+      <ul class="rpoints">${CHECKLIST_DONE(t).map(p => `<li><b>${E(p.item)}</b>${p.quote ? `: "${E(p.quote)}"` : ' -- not found'}</li>`).join('') || '<li>No points found.</li>'}</ul>` : ''}
+    <p><b>Safety answer:</b> ${t.safety_answer ? E(t.safety_answer) : '<span class="muted">Not answered yet.</span>'}</p>
+    ${t.sample_seen_at ? `<p class="muted small">Seen ${E(D.ago(t.sample_seen_at))}.</p>` : (t.sample_path ? '<button type="button" class="btn ghost sm seenb">Mark as seen</button>' : '')}
+    ${decided ? `<p class="${t.recruit_decision === 'approved' ? 'okline' : 'badbox'}">${t.recruit_decision === 'approved' ? ico('check') + ' Approved' : 'Refused: ' + E(t.recruit_decision_note)}</p>${t.recruit_appeal ? `<p class="note">Their reply: ${E(t.recruit_appeal)}</p>` : ''}`
+      : `<div class="decidebox"><label>Note <small class="muted">(only needed to refuse; the applicant reads it)</small><input class="dnote" maxlength="1000"></label>
+        <div class="row"><button type="button" class="btn y decb" data-d="approved">Approve</button><button type="button" class="btn ghost decb" data-d="refused">Refuse</button></div></div>`}
+  </div>`;
+  const open = box.querySelector('.openb');
+  if (open) open.onclick = async () => { open.disabled = true; try { const url = await store().recruitSampleUrl(t.sample_path); box.querySelector('.openurl').innerHTML = ` <a href="${E(url)}" target="_blank" rel="noopener">${ico('video')} Open (this link expires soon)</a>`; } catch (e) { ui.toast(ui.err(e), 'bad'); } open.disabled = false; };
+  const seen = box.querySelector('.seenb');
+  if (seen) seen.onclick = async () => { try { await store().recruitMarkSeen(t.user_id); ui.toast('Marked as seen'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
+  box.querySelectorAll('.decb').forEach(b => b.onclick = async () => {
+    const d = b.dataset.d, note = box.querySelector('.dnote').value.trim();
+    if (d === 'refused' && !note) { ui.toast('Write a note so the applicant knows why', 'bad'); return; }
+    if (d === 'approved' && !await ui.confirm('Approve this applicant for recruiting? This does not yet list them: the ID and reference checks above still apply.', 'Approve')) return;
+    try { await store().recruitDecide(t.user_id, d, note); ui.toast(d === 'approved' ? 'Approved' : 'Refused'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); }
+  });
+};
 })();

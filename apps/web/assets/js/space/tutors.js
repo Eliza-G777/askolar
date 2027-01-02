@@ -419,7 +419,8 @@ const adminTutors = async el => {
       <div class="acheck"><label class="check"><input type="checkbox" class="idc" ${t.id_checked ? 'checked' : ''}> I saw their Fayda ID in person, and it matches the name</label>
         <label class="check"><input type="checkbox" class="rfc" ${t.reference_checked ? 'checked' : ''}> I called a reference (a school, an employer or a family they taught)</label>
         <label>Note to the tutor <small class="muted">(they see it)</small><input class="rnote" maxlength="1000" value="${E(t.review_note || '')}"></label></div>
-      <div class="row"><a class="btn ghost sm" href="#tutor/${E(t.username)}">See the profile</a>${t.status !== 'approved' ? '<button class="btn y sm ap">List the tutor</button>' : ''}${['submitted', 'approved'].includes(t.status) ? '<button class="btn ghost sm rj">Needs changes</button>' : ''}${t.status === 'approved' ? '<button class="btn ghost sm sp">Pause</button>' : ''}<button class="btn ghost sm sv">Save the checks</button></div></article>`).join('') || D.empty('Nobody here.')}</div>
+      <div class="row"><a class="btn ghost sm" href="#tutor/${E(t.username)}">See the profile</a>${t.status !== 'approved' ? '<button class="btn y sm ap">List the tutor</button>' : ''}${['submitted', 'approved'].includes(t.status) ? '<button class="btn ghost sm rj">Needs changes</button>' : ''}${t.status === 'approved' ? '<button class="btn ghost sm sp">Pause</button>' : ''}<button class="btn ghost sm sv">Save the checks</button>${t.subject_check || t.sample_kind || t.safety_answer ? '<button type="button" class="btn ghost sm recb">Recruiting</button>' : ''}</div>
+      <div class="recruitpanel" hidden></div></article>`).join('') || D.empty('Nobody here.')}</div>
     ${D.panel('Agreement and safety texts', `${R.starter ? `<div class="starterbox" role="note"><b>${ico('clock')} These are starter texts, not yours yet</b>
         <ul><li><b>What:</b> example wording, so the page is not empty.</li><li><b>Do:</b> read both texts below and change them to match your rules, before you open Tutors to families.</li><li><b>Then:</b> save once. This notice goes away.</li></ul></div>` : ''}
       <form class="stackform agf" novalidate><label><span class="lbl">Tutor agreement ${R.starter ? '<span class="chip amber tstate">Starter text</span>' : '<span class="chip green tstate">Saved by you</span>'}</span><small class="muted">Tutors accept it before they can be listed.</small><textarea name="tutor_agreement" rows="8">${E(R.tutor_agreement)}</textarea></label>
@@ -433,7 +434,10 @@ const adminTutors = async el => {
     if (b('.ap')) b('.ap').onclick = () => go({ status: 'approved' }, 'Listed: families can now find this tutor');
     if (b('.rj')) b('.rj').onclick = () => { if (!val().review_note) { ui.toast('Write a note so the tutor knows what to change', 'bad'); return; } go({ status: 'rejected' }, 'Sent back with your note'); };
     if (b('.sp')) b('.sp').onclick = async () => { if (await ui.confirm('Pause this tutor? Families no longer see the profile.', 'Pause', true)) go({ status: 'suspended' }, 'Paused'); };
-    b('.sv').onclick = () => go({}, 'Saved'); });
+    b('.sv').onclick = () => go({}, 'Saved');
+    if (b('.recb')) b('.recb').onclick = async () => { const p = b('.recruitpanel'); if (!p.hidden) { p.hidden = true; return; }
+      p.hidden = false; p.innerHTML = ui.loading; await STEM.teach('recruit', 'store-recruit'); STEM.teachStore();
+      const t = list.find(x => x.user_id === id); await STEM.recruitAdminPanel(p, t); }; });
   // The two texts: Save is only possible when something changed, a save keeps you where you are, and the result is said next to the button.
   const f = el.querySelector('.agf'), msg = f.querySelector('.formmsg'), saveBtn = f.querySelector('.sv2'), undo = f.querySelector('.undo');
   let base = { tutor_agreement: f.tutor_agreement.value, family_rules: f.family_rules.value };

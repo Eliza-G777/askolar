@@ -94,6 +94,18 @@ async def main():
         await go('my/admin/tutors', 1200)
         card = pg.locator('.alist .treq').first
         check(await card.count() == 1 and 'Selam Girma' in await card.inner_text(), 'the waiting profile is in Admin → Tutors')
+        check(await card.locator('.recb').count() == 1, 'a card with recruiting data shows the Recruiting button')
+        await card.locator('.recb').click(); await pg.wait_for_timeout(600)
+        panel = card.locator('.recruitpanel')
+        check('Passed' in await panel.inner_text() and 'trusted adult' in await panel.inner_text(), 'the admin sees the subject check and the safety answer')
+        await panel.locator('.decb[data-d=refused]').click(); await pg.wait_for_timeout(300)
+        check('Write a note' in ''.join([t.strip() for t in await pg.locator('.toast').all_inner_texts()]), 'refusing without a note is blocked')
+        await panel.locator('.dnote').fill('Approved instead, to continue the rest of the test')
+        await panel.locator('.decb[data-d=approved]').click(); await pg.wait_for_timeout(300)
+        await pg.click('.modal .yes'); await pg.wait_for_timeout(700)
+        card = pg.locator('.alist .treq').first
+        check(await card.count() == 1 and 'Selam Girma' in await card.inner_text(), 'after approving recruiting, the tutor is still waiting for the ID and reference checks')
+        check((await pg.evaluate("STEM.store.listTutorProfiles().then(l => l.find(t => t.username === 'selamg').recruit_decision)")) == 'approved', 'the recruiting decision is saved')
         await card.locator('.ap').click(); await pg.wait_for_timeout(700)
         st = await pg.evaluate("STEM.store.listTutorProfiles().then(l => l.find(t => t.username === 'selamg').status)")
         check(st == 'submitted', 'listing without the ID and reference checks is refused')
