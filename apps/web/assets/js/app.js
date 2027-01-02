@@ -19,7 +19,7 @@ STEM.configSource = await STEM.resolveConfig();
 const siteSlug = STEM.schoolFromHost && STEM.schoolFromHost(location.hostname, STEM.CONFIG.schoolDomain);
 if (siteSlug) { const front = () => { if (/^#?(home)?$/.test(STEM.at.hash)) try { history.replaceState(null, '', '#s/' + siteSlug); } catch (e) {} }; front(); window.addEventListener('hashchange', front, true); }
 // The built site leaves the sample data out of what a live visitor downloads. The demo, and a visit with no server, fetch it now.
-if (window.STEM_DEMO && STEM.demoAllowed() && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey && !window.STEM_TRY)) {
+if (window.STEM_DEMO && !(STEM.CONFIG.supabaseUrl && STEM.CONFIG.supabaseAnonKey && !window.STEM_TRY)) {
   try { await STEM.loadScript(window.STEM_DEMO).catch(() => STEM.loadScript(window.STEM_DEMO)); }
   catch (e) {
     document.body.insertAdjacentHTML('afterbegin', '<div role="alert" style="padding:14px;text-align:center">Supademy could not load fully. Check your internet, then <a href="" onclick="location.reload();return false">try again</a>.</div>');
