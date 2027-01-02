@@ -9,7 +9,7 @@ const uid = () => STEM.id();
 const nowISO = () => new Date().toISOString();
 const listeners = STEM.userListeners || (STEM.userListeners = []);   // kept when the demo's file runs this again: pages have added theirs
 const emit = u => listeners.forEach(f => { try { f(u); } catch (e) { console.error(e); } });
-const levelFor = s => { let l = 0; if (s.labs_total > 0 && s.labs_opened >= s.labs_total) l = 1; if (l === 1 && s.labs_completed >= s.labs_total && s.exams_passed >= 1) l = 2; if (l === 2 && s.exams_passed >= 2 && s.avg_best >= 85) l = 3; return l; };
+const levelFor = s => { let l = 0; const need = s.labs_need == null ? s.labs_total : s.labs_need; if (need > 0 && s.labs_opened >= need) l = 1; if (l === 1 && s.labs_completed >= need && s.exams_passed >= 1) l = 2; if (l === 2 && s.exams_passed >= 2 && s.avg_best >= 85) l = 3; return l; };
 
 
 /* Calls one of the site's server functions (/api/...). Always returns the JSON answer or throws a clear message. */
@@ -38,7 +38,7 @@ function demoStore() {
   const KEY = 'dscDemoDB_v8', SKEY = 'dscDemoSession';
   let db;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
-  const code = (sub, l) => 'BRS-' + (sub === 'all' ? 'STEM-S' : sub.slice(0, 4).toUpperCase() + '-' + l) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  const code = (sub, l) => 'SUP-' + (sub === 'all' ? 'STEM-S' : sub.slice(0, 4).toUpperCase() + '-' + l) + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
 
   const simRow = (x, at) => ({ id: x.id, subject_id: x.subject, kind: 'builtin', title: x.title, level: x.level, blurb: x.blurb, instructions: '', embed_url: '', position: x.position ?? at, published: true, branch: STEM.LAB_BRANCH[x.id] || '' });
   function seed() {
@@ -174,7 +174,7 @@ function demoStore() {
     db.attempts.filter(a => a.user_id === userId && (db.exams.find(e => e.id === a.exam_id) || {}).subject_id === s.id).forEach(a => {
       const b = best[a.exam_id] || (best[a.exam_id] = { best: 0, passed: false }); b.best = Math.max(b.best, a.percent); b.passed = b.passed || a.passed; });
     const passedList = Object.values(best).filter(b => b.passed);
-    const st = { subject_id: s.id, labs_total: labs.length, labs_opened: pr.length, labs_completed: pr.filter(p => p.completed).length, exams_passed: passedList.length, avg_best: passedList.length ? Math.round(10 * passedList.reduce((t, b) => t + b.best, 0) / passedList.length) / 10 : 0 };
+    const st = { subject_id: s.id, labs_total: labs.length, labs_need: Math.min(labs.length, 10), labs_saved: pr.length, labs_opened: pr.length, labs_completed: pr.filter(p => p.completed).length, exams_passed: passedList.length, avg_best: passedList.length ? Math.round(10 * passedList.reduce((t, b) => t + b.best, 0) / passedList.length) / 10 : 0 };
     st.level = levelFor(st); return st;
   });
 
@@ -464,7 +464,8 @@ function demoStore() {
     verifyCertificate: c => run(() => {
       const x = db.certificates.find(k => k.code.toUpperCase() === String(c).trim().toUpperCase()); if (!x) return { valid: false };
       const u = db.users.find(k => k.id === x.user_id) || {}; const s = db.subjects.find(k => k.id === x.subject_id);
-      return { valid: true, full_name: u.full_name, subject_id: x.subject_id, subject_name: s ? s.name : 'All subjects', level: x.level, issued_at: x.issued_at, code: x.code, ...(x.title ? { title: x.title, place: x.place, team: x.team } : {}) };
+      const first = u.age_band && u.age_band !== 'adult' ? String(u.full_name || '').trim().split(/\s+/)[0] : u.full_name, lab = db.labs.find(l => l.subject_id === x.subject_id && l.published);
+      return { valid: true, full_name: first, kind: x.kind || (String(x.subject_id).startsWith('competition:') ? 'competition' : 'level'), signer: x.signer || '', lab_id: lab ? lab.id : null, sponsors: [], subject_id: x.subject_id, subject_name: s ? s.name : 'All subjects', level: x.level, issued_at: x.issued_at, code: x.code, ...(x.title ? { title: x.title, place: x.place, team: x.team } : {}) };
     }),
 
     listProfiles: () => run(() => { need('staff'); return db.users.filter(u => seesUser(u.id)).map(u => ({ ...pub(u), age_band: u.age_band || null })); }),
