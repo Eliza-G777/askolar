@@ -5,8 +5,8 @@ const ui = STEM.ui, { E } = ui, D = STEM.ds, safe = D.safe, store = () => STEM.a
 const css = document.createElement('style');
 css.textContent = `.apz{display:grid;gap:12px}.apz .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.apz label{display:grid;gap:4px;font-size:var(--text)}.apz select,.apz input:not([type=checkbox]){font:inherit;border:1px solid var(--field);border-radius:10px;background:var(--panel);color:var(--ink);padding:9px 11px;min-height:44px}
 .apz .note{font-size:.9rem;margin:0}.apz .chk{display:flex;gap:8px;align-items:center;min-height:44px}.apz ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.apz li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--panel)}
-.apz .tabs{display:flex;gap:8px;flex-wrap:wrap}.apz .tabs button{min-height:44px}.apz .tabs [aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}.apz .rk{font-size:1.6rem;font-weight:700}.apz .bar{height:10px;border-radius:999px;background:var(--line2);overflow:hidden}.apz .bar i{display:block;height:100%;background:var(--accent)}
-.apz .pl{min-width:2.2em;font-weight:700}.apz .me{border-color:var(--accent)}`;
+.apz .tabs{display:flex;gap:8px;flex-wrap:wrap}.apz .tabs button{min-height:44px}.apz .tabs [aria-pressed=true]{background:var(--brand);color:var(--brand-ink,#fff);border-color:var(--brand)}.apz .rk{font-size:1.6rem;font-weight:700}.apz .bar{height:10px;border-radius:999px;background:var(--line2);overflow:hidden}.apz .bar i{display:block;height:100%;background:var(--brand)}
+.apz .pl{min-width:2.2em;font-weight:700}.apz .me{border-color:var(--brand)}`;
 document.head.appendChild(css);
 const KINDS = [['gift', 'A gift'], ['money', 'Money'], ['lessons', 'Free lessons'], ['front_lab', 'Your lab on the front page'], ['talk', 'A talk with somebody from the field'], ['school_cup', 'The school cup']];
 const EXTRAS = [['explanation', 'Best explanation'], ['language', 'Best in a local language'], ['first_school', 'Best first-time school'], ['helpful', 'Most helpful person']];

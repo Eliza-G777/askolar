@@ -11,6 +11,14 @@ document.head.appendChild(css);
 const RULES = [['', 'Say nothing'], ['none', 'No AI'], ['say', 'AI is allowed, and they say what they used it for'], ['tool', 'AI is the tool: the round is about working with it']];
 const slug = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'problem';
 
+const reports = async (host, c) => {
+  const s = store(), L = await safe(() => s.reportsToReview(c.id), []); if (!L.length) return;
+  const box = document.createElement('div'); box.className = 'aebox'; host.append(box);
+  const draw = () => { box.innerHTML = D.panel('Reported solutions', `<p class="note">People who solved a problem reported these shown programs. Read each one, then take it down or keep it.</p>${box.list.map(r => `<details class="aeq aerep" data-id="${E(r.id)}"><summary><span class="aename" data-noi18n>${E(r.problem)}</span><small>${E(r.reason)}</small></summary><pre data-noi18n style="white-space:pre-wrap;overflow:auto;margin:8px 0">${E(r.code)}</pre><div class="row"><button type="button" class="btn y sm aerdown">Take it down</button><button type="button" class="btn ghost sm aerkeep">Keep it</button></div></details>`).join('')}`, '', 'span2');
+    box.querySelectorAll('.aerep').forEach(d => { const go = async down => { try { await s.decideReport(d.dataset.id, down); box.list = box.list.filter(x => x.id !== d.dataset.id); box.list.length ? draw() : box.remove(); ui.toast(down ? 'Taken down' : 'Kept'); } catch (e) { ui.toast(ui.err(e), 'bad'); } }; d.querySelector('.aerdown').onclick = () => go(true); d.querySelector('.aerkeep').onclick = () => go(false); }); };
+  box.list = L; draw();
+};
+
 STEM.arenaEdit = async (host, c) => {
   const s = store(), extra = await safe(() => s.competitionExtra(c.id), null);
   const box = document.createElement('div'); box.className = 'aebox'; host.append(box);
@@ -20,6 +28,7 @@ STEM.arenaEdit = async (host, c) => {
   await STEM.loadScript('assets/js/space/arena-talks.js'); await STEM.arenaTalks.setting(box, c); await STEM.loadScript('assets/js/space/arena-prizes.js'); await STEM.arenaPrizes.organizer(box, c);
   if (c.kind === 'data') { await STEM.loadScript('assets/js/space/arena-data.js'); await STEM.arenaData.panel(host, c); return; }
   if (c.kind === 'quest') { await STEM.loadScript('assets/js/space/arena-quests.js'); await STEM.arenaQuests.panel(host, c); return; }
+  if (c.kind === 'code') await reports(host, c);
   if (c.kind !== 'code') return;
   const L = await safe(() => s.arenaProblems(c.id), []), list = box.querySelector('.aeqs');
   const one = (p, open) => { const d = document.createElement('details'), b = p.body || {}; d.className = 'aeq'; d.open = !!open; let tests = (p.tests || []).map(t => ({ ...t })), ex = (b.ex || []).map(x => ({ input: x[0], output: x[1], why: x[2] || '' })); if (!ex.length) ex = [{ input: '', output: '' }]; if (!tests.length) tests = [{ kind: 'check', input: '', output: '' }];

@@ -269,6 +269,16 @@ Object.assign(W, {
   "Open the data challenge": ["የመረጃ ፈተናውን ክፈት", "Qormaata daataa bani", "Fungua changamoto ya data"],
   "You can send your answers up to five times a day. The first half of the questions is scored at once, the other half is counted after the end.": ["መልሶችዎን በቀን እስከ አምስት ጊዜ መላክ ይችላሉ። የጥያቄዎቹ የመጀመሪያ ግማሽ ወዲያው ይመዘናል፣ ሌላው ግማሽ ከመጨረሻ በኋላ ይቆጠራል።", "Deebii kee guyyaatti hanga al-shan erguu dandeessa. Walakkaan gaaffilee jalqabaa battaluma ni madaalama, kan biraan erga xumuramee booda lakkaa'ama.", "Unaweza kutuma majibu yako hadi mara tano kwa siku. Nusu ya kwanza ya maswali hupimwa mara moja, nusu nyingine huhesabiwa baada ya mwisho."],
 });
+Object.assign(W, {
+  // reports on shown solutions
+  "Report": ["አመልክት", "Gabaasi", "Ripoti"],
+  "What is wrong with it?": ["ምን ችግር አለበት?", "Maal irratti dogoggora?", "Ina tatizo gani?"],
+  "Send the report": ["ሪፖርቱን ላክ", "Gabaasa ergi", "Tuma ripoti"],
+  "Thank you. The organizers will look at it.": ["እናመሰግናለን። አዘጋጆቹ ይመለከቱታል።", "Galatoomaa. Qindeessitoonni ni ilaalu.", "Asante. Waandaaji wataiangalia."],
+  "Reported solutions": ["የተዘገቡ መፍትሔዎች", "Furmaatawwan gabaafaman", "Suluhisho zilizoripotiwa"],
+  "Take it down": ["አውርደው", "Gadi buusi", "Iondoe"],
+  "Keep it": ["ይቆይ", "Eegi", "Iache"],
+});
 const P = [
   [/^All (\d+) problems$/, "ሁሉም $1 ጥያቄዎች", "Gaaffilee $1n hunda", "Maswali yote $1"],
   [/^(\d+) problems in Python or JavaScript$/, "በPython ወይም JavaScript $1 ጥያቄዎች", "Gaaffilee $1 Python yookaan JavaScript", "Maswali $1 kwa Python au JavaScript"],

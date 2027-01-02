@@ -8,7 +8,7 @@ def check(ok, what, more=''):
     print(('ok    ' if ok else 'FAIL  ') + what + ('' if ok else f'  [{str(more)[:500]}]'), flush=True)
     if not ok: fails.append(what)
 STORY = 'I built a small water filter from sand, gravel and charcoal, and tested it with muddy water.'
-CODE = '<h1 id=x>Hello</h1><script>document.getElementById("x").textContent = "Ran: " + (typeof localStorage) ; try { parent.document.title = "hacked"; } catch (e) {}; fetch("https://example.org/").catch(() => {});</script>'
+CODE = '<h1 id=x>Hello</h1><script>document.getElementById("x").textContent = "Ran: " + (function () { try { return typeof localStorage; } catch (e) { return \"blocked\"; } })(); try { parent.document.title = "hacked"; } catch (e) {}; fetch("https://example.org/").catch(() => {});</script>'
 
 async def main():
     async with async_playwright() as p:
@@ -23,8 +23,8 @@ async def main():
         cid = (await g.evaluate('STEM.at.hash')).split('/')[3]; r = await g.evaluate("id => STEM.arenaKit().then(() => STEM.store.openRound(id)).then(() => 'open', e => e.message)", cid); check(r == 'open', 'the project round opens', r)
         await g.evaluate("""() => { const S = STEM.store._arena.S, d = S.db(), u = n => d.users.find(x => x.username === n); d.guardianships = d.guardianships || []; d.guardianships.push({ guardian_id: u('demo.tigist').id, student_id: u('demo.liya').id, status: 'active' }); S.save(); }""")
         await as_('demo.liya'); await go('competition/' + cid, '.cjoin'); await g.click('.cjoin'); await g.wait_for_selector('.cact a[href$="/work"]'); await g.click('.cact a[href$="/work"]'); await g.wait_for_selector('.aw form')
-        await g.fill('[name=title]', 'Water filter'); await g.fill('[name=story]', 'short'); await g.fill('[name=pictures]', 'http://bad.example/a.png'); await g.click('.awsave'); await g.wait_for_function("() => document.querySelector('.formmsg').textContent.length > 5"); check('https' in await T('.formmsg'), 'a picture over http is refused', await T('.formmsg'))
-        await g.fill('[name=pictures]', 'https://example.org/a.png'); await g.fill('[name=story]', STORY); await g.fill('[name=code]', CODE); await g.click('.awsend'); await g.wait_for_function("() => document.querySelector('.formmsg').textContent.includes('sentence')"); check(True, 'sending without the sentence ticked is refused')
+        await g.fill('[name=title]', 'Water filter'); await g.fill('[name=story]', 'short'); await g.fill('[name=pictures]', 'http://bad.example/a.png'); await g.click('.awsave'); await g.wait_for_function("() => document.querySelector('.aw .formmsg').textContent.length > 5"); check('https' in await T('.aw .formmsg'), 'a picture over http is refused', await T('.aw .formmsg'))
+        await g.fill('[name=pictures]', 'https://example.org/a.png'); await g.fill('[name=story]', STORY); await g.click('.aw details summary'); await g.fill('[name=code]', CODE); await g.click('.awsend'); await g.wait_for_function("() => document.querySelector('.aw .formmsg').textContent.includes('sentence')"); check(True, 'sending without the sentence ticked is refused')
         await g.check('[name=consent]'); await g.click('.awsend'); await g.wait_for_selector('.awshow', timeout=15000); check('Only you and the judges' in await T(), 'a sent work is still private', await T())
         wid = (await g.evaluate('STEM.at.hash')).split('/')[1]; await g.click('.awshow'); await g.wait_for_function("() => document.querySelector('.awmsg').textContent.length > 5"); check('parent' in (await T('.awmsg')).lower(), 'a child cannot show it without a parent', await T('.awmsg'))
         await as_('demo.tigist'); await go('build', '.aw'); await g.wait_for_selector('.awyes'); await g.click('.awyes'); await g.wait_for_timeout(600); check('Take my yes back' in await T('.awyes'), 'the parent says yes', await T('.awyes'))
@@ -46,7 +46,7 @@ async def main():
         # build for supademy
         await as_('demo.liya'); await go('build', '.awgive'); await g.select_option('.awgive [name=kind]', 'translation'); await g.fill('.awgive [name=note]', 'I translated the pendulum lab into Oromo.'); await g.click('.awgive .btn.y'); await g.wait_for_timeout(800); check('waiting' in await T('.plain'), 'a gift is recorded and waits', await T('.plain'))
         await as_('elizabeth', 'admin123'); await go('build', '.awrev'); await g.click('.awrev[data-ok="1"]'); await g.wait_for_timeout(600); check(await g.locator('.awrev').count() == 0, 'the team accepts it')
-        await g.set_viewport_size({'width': 360, 'height': 740}); await go('build', '.awgrid'); check(await g.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, 'Build for Supademy fits a phone'); await shot('build-ph')
+        await g.set_viewport_size({'width': 360, 'height': 740}); await go('build', '.aw h1'); check(await g.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, 'Build for Supademy fits a phone'); await shot('build-ph')
         await b.close()
     print('ERRORS', errs); print('FAILED: ' + '; '.join(fails) if fails else 'WORKS PAGES PASSED'); sys.exit(1 if fails or errs else 0)
 asyncio.run(main())
