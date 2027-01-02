@@ -2805,6 +2805,21 @@
     "position"
    ]
   },
+  "today_done": {
+   "kind": "table",
+   "columns": {
+    "user_id": "uuid",
+    "day": "date",
+    "kind": "text",
+    "done_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "user_id",
+    "day",
+    "kind",
+    "done_at"
+   ]
+  },
   "tutor_calls": {
    "kind": "table",
    "columns": {
@@ -6079,6 +6094,19 @@
     "definer": true
    }
   ],
+  "mark_today": [
+   {
+    "args": [
+     "p_kind"
+    ],
+    "types": [
+     "text"
+    ],
+    "required": 1,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "may_comment_blog": [
    {
     "args": [
@@ -6593,6 +6621,15 @@
     "types": [
      "uuid"
     ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "my_today": [
+   {
+    "args": [],
+    "types": [],
     "required": 0,
     "returns": "jsonb",
     "definer": true

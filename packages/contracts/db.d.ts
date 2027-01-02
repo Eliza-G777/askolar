@@ -128,6 +128,7 @@ export interface Tables {
   telegram_outbox: { id: number; notification_id: string; user_id: string; status: string; attempts: number; error: string | null; created_at: string; sent_at: string | null };
   timetable_lessons: { id: string; school_id: string; section_id: string; day: number; period: number; subject: string; teacher_id: string | null; room: string };
   timetable_needs: { id: string; section_id: string; subject: string; teacher_id: string | null; room: string; per_week: number; position: number };
+  today_done: { user_id: string; day: string; kind: string; done_at: string };
   tutor_calls: { id: string; requester_id: string; subject_id: string; subject: string; mode: string; area: string; learner_name: string; learner_grade: string; times: string; message: string; budget: number | null; status: string; needs_parent: boolean; parent_ok: boolean | null; parent_id: string | null; parent_answered_at: string | null; tutor_id: string | null; request_id: string | null; agreed_at: string; expires_at: string; created_at: string; updated_at: string };
   tutor_messages: { id: string; request_id: string; sender_id: string | null; body: string; created_at: string };
   tutor_pay_ways: { id: string; tutor_id: string; way: string; bank: string; account_name: string; account_no: string; created_at: string; updated_at: string };
@@ -358,6 +359,7 @@ export interface FunctionArgs {
   mark_question: { p_kind: string; p_answer: number; p_spec: Json; p_points: number; p_given: Json; p_trust?: boolean };
   mark_set_answer: { p_user: string; p_question: string; p_got: number; p_note?: string };
   mark_submission: { p_id: string; p_score: number; p_passed: boolean; p_feedback?: string };
+  mark_today: { p_kind: string };
   may_comment_blog: { p_post: string };
   may_host_competition: { p_school: string; p_visibility: string };
   may_join_community: { p_community: string; p_user: string };
@@ -409,6 +411,7 @@ export interface FunctionArgs {
   my_staff_section_ids: Record<string, never>;
   my_taught_student_ids: Record<string, never>;
   my_timetable: { p_child?: string };
+  my_today: Record<string, never>;
   my_tutor_calls: Record<string, never>;
   my_tutor_courses: Record<string, never>;
   my_ungraded: { p_limit?: number };
