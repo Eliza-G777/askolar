@@ -2,7 +2,7 @@
    - Pages and site files: shown at once from the saved copy, while the newest copy is fetched in the background for next time.
    - Fonts, the Python engine and the database library come from versioned links, so the saved copy is used first.
    - Logins, the database, the AI tutor and /api calls are never saved. */
-const VERSION = "45b213086b";
+const VERSION = "dbcd95d24f";
 const CACHE = 'brana-' + VERSION, CDN = 'brana-cdn-v1';
 const FILES = [
  "/",
@@ -40,6 +40,7 @@ const FILES = [
  "/assets/js/lang/am-space.js",
  "/assets/js/lang/am.js",
  "/assets/js/lang/arena-words.js",
+ "/assets/js/lang/cert-words.js",
  "/assets/js/lang/compete-words.js",
  "/assets/js/lang/fronts-words.js",
  "/assets/js/lang/goal-words.js",
@@ -54,6 +55,7 @@ const FILES = [
  "/assets/js/lang/privacy-words.js",
  "/assets/js/lang/reader-words.js",
  "/assets/js/lang/refusals.js",
+ "/assets/js/lang/report-words.js",
  "/assets/js/lang/school-words.js",
  "/assets/js/lang/site-words.js",
  "/assets/js/lang/sw-more.js",
@@ -139,6 +141,7 @@ const FILES = [
  "/assets/js/space/arena-run.js",
  "/assets/js/space/arena.js",
  "/assets/js/space/books.js",
+ "/assets/js/space/certificates.js",
  "/assets/js/space/classroom-ui.js",
  "/assets/js/space/community.js",
  "/assets/js/space/compete-page.js",
@@ -188,6 +191,7 @@ const FILES = [
  "/assets/js/space/reader-look.js",
  "/assets/js/space/reader.js",
  "/assets/js/space/recorder.js",
+ "/assets/js/space/report.js",
  "/assets/js/space/school-admin.js",
  "/assets/js/space/school-office.js",
  "/assets/js/space/school-reports.js",

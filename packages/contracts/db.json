@@ -354,7 +354,11 @@
     "competition_id": "uuid",
     "title": "text",
     "place": "integer",
-    "team": "text"
+    "team": "text",
+    "kind": "text",
+    "course_id": "uuid",
+    "project_id": "uuid",
+    "signer": "text"
    },
    "notNull": [
     "id",
@@ -364,7 +368,9 @@
     "code",
     "issued_at",
     "title",
-    "team"
+    "team",
+    "kind",
+    "signer"
    ]
   },
   "challenge_keys": {
@@ -2209,6 +2215,23 @@
     "updated_at"
    ]
   },
+  "report_notes": {
+   "kind": "table",
+   "columns": {
+    "person_id": "uuid",
+    "author_id": "uuid",
+    "role": "text",
+    "line": "text",
+    "updated_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "person_id",
+    "author_id",
+    "role",
+    "line",
+    "updated_at"
+   ]
+  },
   "reports": {
    "kind": "table",
    "columns": {
@@ -3032,6 +3055,32 @@
   }
  },
  "functions": {
+  "_is_tutor_of": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "_may_report": [
+   {
+    "args": [
+     "p_person"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "boolean",
+    "definer": true
+   }
+  ],
   "_may_see_week": [
    {
     "args": [
@@ -3954,6 +4003,19 @@
     "definer": true
    }
   ],
+  "claim_course_certificate": [
+   {
+    "args": [
+     "p_course"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "certificates",
+    "definer": true
+   }
+  ],
   "claim_jobs": [
    {
     "args": [
@@ -3981,6 +4043,19 @@
     ],
     "required": 1,
     "returns": "void",
+    "definer": true
+   }
+  ],
+  "claim_project_certificate": [
+   {
+    "args": [
+     "p_project"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "certificates",
     "definer": true
    }
   ],
@@ -6917,6 +6992,23 @@
     "definer": true
    }
   ],
+  "progress_report": [
+   {
+    "args": [
+     "p_person",
+     "p_from",
+     "p_to"
+    ],
+    "types": [
+     "uuid",
+     "date",
+     "date"
+    ],
+    "required": 0,
+    "returns": "jsonb",
+    "definer": true
+   }
+  ],
   "project_owner": [
    {
     "args": [
@@ -8312,6 +8404,21 @@
     ],
     "required": 1,
     "returns": "jsonb",
+    "definer": true
+   }
+  ],
+  "set_report_line": [
+   {
+    "args": [
+     "p_person",
+     "p_line"
+    ],
+    "types": [
+     "uuid",
+     "text"
+    ],
+    "required": 2,
+    "returns": "void",
     "definer": true
    }
   ],

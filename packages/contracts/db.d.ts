@@ -19,7 +19,7 @@ export interface Tables {
   blog_comments: { id: string; post_id: string; user_id: string; body: string; created_at: string };
   blog_likes: { post_id: string; user_id: string };
   blog_posts: { id: string; user_id: string; title: string; body: string; cover: string; tags: string[]; published: boolean; created_at: string; updated_at: string };
-  certificates: { id: string; user_id: string; subject_id: string; level: number; code: string; issued_at: string; competition_id: string | null; title: string; place: number | null; team: string };
+  certificates: { id: string; user_id: string; subject_id: string; level: number; code: string; issued_at: string; competition_id: string | null; title: string; place: number | null; team: string; kind: string; course_id: string | null; project_id: string | null; signer: string };
   challenge_keys: { challenge_id: string; answer: number | null; tolerance: number; mission: string };
   challenge_submissions: { id: string; challenge_id: string; user_id: string; value: string; report_id: string | null; passed: boolean | null; score: number | null; feedback: string; created_at: string };
   challenges: { id: string; class_id: string; lab_id: string; title: string; instructions: string; kind: string; unit: string; points: number; badge: string; target: string; due_date: string | null; created_by: string | null; created_at: string; school_id: string | null };
@@ -103,6 +103,7 @@ export interface Tables {
   rate_limits: { key: string; window_start: string; hits: number };
   ratings: { id: string; target_type: string; target_id: string; user_id: string; stars: number; comment: string; created_at: string; updated_at: string };
   report_cards: { id: string; school_id: string; term_id: string; user_id: string; homeroom_comment: string; principal_comment: string; published: boolean; published_at: string | null; updated_by: string | null; updated_at: string };
+  report_notes: { person_id: string; author_id: string; role: string; line: string; updated_at: string };
   reports: { id: string; reporter_id: string | null; target_type: string; target_id: string; target_label: string; target_link: string; school_id: string | null; reason: string; details: string; status: string; resolution: string; handled_by: string | null; handled_at: string | null; created_at: string };
   result_codes: { code_hash: string; school_id: string; term_id: string; user_id: string; created_by: string | null; created_at: string; expires_at: string; opened_at: string | null };
   school_days: { school_id: string; days: number[]; periods: Json; updated_by: string | null; updated_at: string };
@@ -139,6 +140,8 @@ export interface Tables {
 
 // the parameters of each function; "?" marks one with a default
 export interface FunctionArgs {
+  _is_tutor_of: { p_person: string };
+  _may_report: { p_person: string };
   _may_see_week: { p_person: string };
   _week_done: { p_week: Json; p_unit: string };
   _week_of: { p_user: string; p_monday: string };
@@ -203,8 +206,10 @@ export interface FunctionArgs {
   choose_account: { p_kind: string; p_code?: string; p_school?: string; p_details?: Json };
   chosen_name: { p_user: string };
   claim_certificates: Record<string, never>;
+  claim_course_certificate: { p_course: string };
   claim_jobs: { p_worker: string; p_n?: number; p_lease_seconds?: number };
   claim_manual_payment: { p_payment: string };
+  claim_project_certificate: { p_project: string };
   class_channel_role: { p_topic: string };
   class_department: { p_class: string };
   class_leaderboard: { p_class: string };
@@ -434,6 +439,7 @@ export interface FunctionArgs {
   platform_stats: Record<string, never>;
   privacy_locked: { p_person: string };
   privacy_of: { p_person: string };
+  progress_report: { p_person?: string; p_from?: string; p_to?: string };
   project_owner: { p_user: string };
   public_cv: { p_username: string };
   public_project: { p_id: string };
@@ -524,6 +530,7 @@ export interface FunctionArgs {
   set_my_language: { p_lang: string };
   set_payments_setting: { p_chapa: boolean };
   set_privacy: { p_choices: Json; p_person?: string; p_lock?: boolean };
+  set_report_line: { p_person: string; p_line: string };
   set_school_competing: { p_school: string; p_allow: boolean };
   set_school_member: { p_user: string; p_action: string };
   set_session: { p_id: string; p_status: string };
