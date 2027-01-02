@@ -72,7 +72,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-find
 // visitors see one main button on every product landing page (they are built with STEM.lp.hero)
 const L = STEM.lp;
 if (L && L.hero) { const hero = L.hero; L.hero = o => { const id = o.p && o.p.id;
-  if (!me() && STEM.DOORS[id]) { const d = STEM.DOORS[id]; o = { ...o, ctas: STEM.doorCtas(id) + `<ul class="doorcan">${d.can.map(x => `<li>${E(x)}</li>`).join('')}</ul>` }; }
+  if (!me() && STEM.DOORS[id]) { const d = STEM.DOORS[id]; o = { ...o, ctas: STEM.doorCtas(id) + STEM.doorCan(id) }; }
   return hero(o); }; }
 
 /* ---------- After sign-up: the product they came for is their first product ---------- */

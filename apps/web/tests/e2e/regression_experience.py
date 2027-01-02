@@ -49,7 +49,7 @@ async def main():
         # ---------- Teacher: home, then builds an activity ----------
         await login('teacher', 'teacher123')
         await go('dashboard', 1500)
-        check(await pg.locator('.hhero.teach').count() == 1 and await pg.locator('.hrail .hcard').count() == 2 and await pg.locator('.hqs a[href="#classes"]').count() == 1, 'a teacher has a home made for teaching')
+        check(await pg.locator('.hhero.teach').count() == 1 and await pg.locator('.hrail .hcard').count() == 1 and await pg.locator('.hpick b').count() == 1 and await pg.locator('.hqs a[href="#classes"]').count() == 1, 'a teacher has a home made for teaching')
         await go('assignment-' + aid, 1500)
         check(await pg.locator('.actbuild').count() == 1, 'the assignment page has the activity builder')
         await pg.click('.abaddb[data-k="read"]'); await pg.fill('.abstep .at', 'Why it matters'); await pg.fill('.abstep .ab', 'Electricity powers **everything**.')

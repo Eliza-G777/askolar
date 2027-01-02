@@ -270,7 +270,7 @@ const d = STEM.i18n.dicts.sw, own = {
   'Quick quiz:': 'Jaribio la haraka:',
   'Ribosomes': 'Ribosomu',
   'Show answer': 'Onyesha jibu',
-  '⛶ Theatre view': '⛶ Mwonekano mpana',
+  'Theatre view': 'Mwonekano mpana',
   'Battery voltage': 'Volti ya betri',
   'Bulb 1 power': 'Nguvu ya balbu 1',
   'Bulb 1 resistance': 'Ukinzani wa balbu 1',

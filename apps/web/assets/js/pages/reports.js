@@ -43,7 +43,7 @@ STEM.reports = {
   print: printReport, html: reportHTML,
   attach(article, lab) {
     if (article.querySelector('.lreport')) return;
-    article.insertAdjacentHTML('beforeend', `<details class="lreport"><summary><span>📝 Lab report</span><small>Write up your experiment: hypothesis, snapshots, data and conclusion</small></summary><div class="lrbody"></div></details>`);
+    article.insertAdjacentHTML('beforeend', `<details class="lreport"><summary><span>Lab report</span><small>Write up your experiment: hypothesis, snapshots, data and conclusion</small></summary><div class="lrbody"></div></details>`);
     const det = article.querySelector('.lreport'), body = det.querySelector('.lrbody');
     let r = null;
     det.addEventListener('toggle', () => { if (det.open && !r) { r = loadDraft(lab.id) || blank(lab); draw(); } });
@@ -91,7 +91,7 @@ STEM.pages.push({
   async render(el) {
     el.innerHTML = ui.band('My lab reports', 'Write a report from the “Lab report” drawer under any lab.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const list = await store().listReports(), w = el.querySelector('.band:last-child .wrap');
-    w.innerHTML = list.length ? `<ul class="list">${list.map(r => `<li><a href="#report-${E(r.id)}"><div><b>${E(r.title || 'Lab report')}</b><small>${E((STEM.state.labs.find(l => l.id === r.lab_id) || {}).title || '')} · ${ui.fmtDate(String(r.updated_at).slice(0, 10))}${r.shared ? ' · on my CV' : ''}</small></div></a></li>`).join('')}</ul>` : '<p class="empty">No reports yet. Open any lab, then the “📝 Lab report” drawer under it.</p>';
+    w.innerHTML = list.length ? `<ul class="list">${list.map(r => `<li><a href="#report-${E(r.id)}"><div><b>${E(r.title || 'Lab report')}</b><small>${E((STEM.state.labs.find(l => l.id === r.lab_id) || {}).title || '')} · ${ui.fmtDate(String(r.updated_at).slice(0, 10))}${r.shared ? ' · on my CV' : ''}</small></div></a></li>`).join('')}</ul>` : '<p class="empty">No reports yet. Open any lab, then the “Lab report” drawer under it.</p>';
   }
 });
 STEM.pages.push({
