@@ -140,6 +140,7 @@ const W = {
   "You can only mark your own questions": ["ማረም የሚችሉት የራስዎን ጥያቄዎች ብቻ ነው", "Gaaffilee kee qofa sirreessuu dandeessa", "Unaweza kusahihisha maswali yako tu"],
   "This page did not load. Check your internet and try again.": ["ይህ ገጽ አልተከፈተም። ኢንተርኔትዎን ያረጋግጡና እንደገና ይሞክሩ።", "Fuulli kun hin banamne. Interneetii kee ilaaliitii irra deebi'i yaali.", "Ukurasa huu haukufunguka. Angalia intaneti yako na ujaribu tena."],
   "This exam has new kinds of questions. Open it on the website, or update the app.": ["ይህ ፈተና አዳዲስ ዓይነት ጥያቄዎች አሉት። በድረ-ገጹ ይክፈቱት፣ ወይም መተግበሪያውን ያዘምኑ።", "Qormaanni kun gosa gaaffilee haaraa qaba. Marsariitii irratti bani, yookaan appii haaromsi.", "Mtihani huu una aina mpya za maswali. Ufungue kwenye tovuti, au sasisha programu."],
+  "Turn the AI on": ["AIን አብራ", "AI bani", "Washa AI"],
 };
 const P = [
   [/^Question (\d+)$/, "ጥያቄ $1", "Gaaffii $1", "Swali la $1"],

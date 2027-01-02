@@ -310,7 +310,7 @@ create table if not exists public.question_sets (
   check ((lesson_id is null) <> (request_id is null))
 );
 create index if not exists question_sets_owner on public.question_sets (owner_id);
-create index if not exists question_sets_request on public.question_sets (request_id) where request_id is not null;
+create index if not exists question_sets_request on public.question_sets (request_id);
 create table if not exists public.set_questions (
   id          uuid primary key default gen_random_uuid(),
   set_id      uuid not null references public.question_sets on delete cascade,

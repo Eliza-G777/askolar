@@ -5,6 +5,7 @@
 const ui = STEM.ui, { E } = ui, Q = STEM.questions, ico = n => STEM.ico(n), lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 const css = document.createElement('style');
 css.textContent = `
+.qed label.btn{position:relative;display:inline-flex}.qed label.btn input[type=file]{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0}.qed label.btn:focus-within{outline:3px solid var(--brand);outline-offset:2px}
 .qed .qedit{gap:0;border:0;padding:0;margin:0}.qed .qitem{display:grid;gap:12px;padding:18px 0;border-top:1px solid var(--line2);min-width:0}.qed .qhd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.qed .qhd b{margin-inline-end:auto}.qed .qhd select{width:auto;min-height:44px}
 .qed label{display:grid;gap:4px;font-size:var(--text);font-weight:500;min-width:0}.qed label small{font-weight:400;color:var(--mut)}.qed .qic{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);border-radius:10px;cursor:pointer}.qed .qic:hover:not(:disabled){background:var(--soft)}.qed .qic:disabled{opacity:.3}.qed .qic .ico{width:18px;height:18px}
 .qed .qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.qed .qpr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}.qed .qft{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between}.qed .qft label{flex:1 1 260px}.qed .qft label.qpl{flex:0 0 96px}

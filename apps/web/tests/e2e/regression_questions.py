@@ -17,6 +17,9 @@ async def narrow(pg, where):
     for w in (360, 1280):
         await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(120)
         wide = await pg.evaluate("() => document.documentElement.scrollWidth - innerWidth"); check(wide <= 1, f'{where} fits at {w} px ({wide})')
+    if os.environ.get('PICS'):
+        for w in (360, 1280):
+            await pg.set_viewport_size({'width': w, 'height': 800}); await pg.wait_for_timeout(150); await pg.screenshot(path=f"{os.environ['PICS']}/questions-{where.replace('the ', '')}-{w}.png", full_page=True)
     small = await pg.evaluate("() => [...document.querySelectorAll('#dyn .qed *, #dyn .paper *, #dyn .marklist *, #dyn .qset *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.className + ':' + e.textContent.slice(0, 20)).slice(0, 5)")
     check(not small, f'{where} has no text under 13 px {small}')
 async def main():

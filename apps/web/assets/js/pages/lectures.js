@@ -309,7 +309,7 @@ STEM.pages.push({
     el.querySelector('.addl').onclick = () => { lessons.forEach(x => x._open = false); lessons.push(blankLesson(units.length ? units[units.length - 1].id : null)); drawL(); el.querySelector('.les').lastElementChild.querySelector('.lt').focus(); };
     el.querySelector('.adda').onclick = () => { asg.push({ title: '', instructions: '', due_date: null, points: 10, published: true }); drawA(); el.querySelector('.asg').lastElementChild.querySelector('.at').focus(); };
     el.querySelector('.save').onclick = async () => {
-      const syllabus = {}; el.querySelectorAll('[data-syl]').forEach(t => { if (t.value.trim()) syllabus[t.dataset.syl] = t.value.trim(); });
+      const syllabus = {}; el.querySelectorAll('[data-syl]').forEach(t => { if (t.value.trim()) syllabus[t.dataset.syl] = t.value.trim(); }); if ((c.syllabus || {}).ai) syllabus.ai = c.syllabus.ai;
       const data = { id: id === 'new' ? null : id, title: f.title.value.trim(), code: f.code.value, subject_id: f.subject_id.value, grade: f.grade.value.trim(), description: f.description.value.trim(), color: cc({ subject_id: f.subject_id.value, color: c.color }),
         logo: lp.get().logo, published: f.published.checked, position: c.position || 0, meets: f.meets.value, syllabus, instructor_id: f.instructor_id ? f.instructor_id.value || null : c.tutor_id, term_id: f.term_id ? f.term_id.value || null : c.term_id || null };
       if (!data.title) { ui.toast('Give the course a title', 'bad'); f.title.focus(); return; }

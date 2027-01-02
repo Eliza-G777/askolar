@@ -98,7 +98,7 @@ STEM.aiPage = async el => {
     el.querySelector('.clr').onclick = () => { st.turns = []; drawTurns(); };
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); el.querySelector('.sform').requestSubmit(); } });
     const used = r => { if (r && r.limit) el.querySelector('.suse').textContent = `${Math.max(0, r.limit - r.used)} of ${r.limit} AI requests left today`; };
-    if (!demo) store().ai({ mode: 'left' }).then(r => { if (el.isConnected) { used(r); if (r.on === false) ui.toast('The AI is switched off at the moment', 'bad'); } }, () => {});
+    if (!demo) store().ai({ mode: 'left' }).then(r => { if (el.isConnected) { used(r); if (r.on === false) { const p = document.createElement('p'); p.className = 'out row between aioff'; p.setAttribute('role', 'status'); p.innerHTML = `<span>The AI is switched off at the moment</span>${STEM.privacyAi ? '<button type="button" class="btn ghost sm">Turn the AI on</button>' : ''}`; el.querySelector('.sform').before(p); const b = p.querySelector('button'); if (b) b.onclick = async () => { if (await STEM.privacyAi()) p.remove(); }; } } }, () => {});
     // a new problem starts at the hint; the next stages are asked for with the buttons under the answer
     el.querySelector('.sform').onsubmit = e => { e.preventDefault(); const q = input.value.trim(); if (q) ask(q, st.tool === 'solve' ? { step: 'hint', fresh: true } : {}); };
     const ask = async (q, o = {}) => { if (!st.model) { ui.toast('No AI model is available', 'bad'); return; }
