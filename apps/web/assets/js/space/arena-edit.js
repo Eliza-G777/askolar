@@ -17,6 +17,7 @@ STEM.arenaEdit = async (host, c) => {
   if (!extra) { box.innerHTML = D.panel('Rules about AI', '<p class="note">This opens when the database has been updated.</p>'); return; }
   box.innerHTML = D.panel('Rules about AI', `<label class="aiwrap">What does this round say?<select class="aerule">${RULES.map(([k, n]) => `<option value="${k}"${k === extra.ai_rule ? ' selected' : ''}>${n}</option>`).join('')}</select></label><p class="note">Everybody sees this before they enter.</p>`) + (c.kind === 'code' ? D.panel('Problems', '<div class="aeqs"></div><div class="row"><button type="button" class="btn y sm aeadd">Add a problem</button></div>', '', 'span2') : '');
   const sel = box.querySelector('.aerule'); let was = sel.value; sel.onchange = async () => { try { await s.saveAiRule(c.id, sel.value); was = sel.value; ui.toast('Saved'); } catch (e) { sel.value = was; ui.toast(ui.err(e), 'bad'); } };
+  if (c.kind === 'quest') { await STEM.loadScript('assets/js/space/arena-quests.js'); await STEM.arenaQuests.panel(host, c); return; }
   if (c.kind !== 'code') return;
   const L = await safe(() => s.arenaProblems(c.id), []), list = box.querySelector('.aeqs');
   const one = (p, open) => { const d = document.createElement('details'), b = p.body || {}; d.className = 'aeq'; d.open = !!open; let tests = (p.tests || []).map(t => ({ ...t })), ex = (b.ex || []).map(x => ({ input: x[0], output: x[1], why: x[2] || '' })); if (!ex.length) ex = [{ input: '', output: '' }]; if (!tests.length) tests = [{ kind: 'check', input: '', output: '' }];

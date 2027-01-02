@@ -7,7 +7,7 @@ STEM.AI_RULE = { none: ['No AI', 'Do the work on your own.'], say: ['AI is allow
 const WAIT = 'The arena is almost ready. The Supademy team still has to update the database.';
 const missing = e => /PGRST20[25]|42P01|does not exist|schema cache|could not find/i.test(String(e && (e.code || '')) + ' ' + String(e && e.message));
 /* ---------- LIVE ---------- */
-const live = s => { const { rpc, sb, q } = s._space;
+const live = s => { const { rpc, sb, q, me } = s._space;
   const call = async (name, args) => { try { return await rpc(name, args); } catch (e) { if (missing(e)) { const x = new Error(WAIT); x.notReady = true; throw x; } throw e; } };
   const soft = async (name, args, fb) => { try { return await rpc(name, args); } catch (e) { if (missing(e)) return fb; throw e; } };
   return {
@@ -28,15 +28,46 @@ const live = s => { const { rpc, sb, q } = s._space;
     arenaProblems: async id => { const l = await q(sb().from('arena_problems').select('*').eq('competition_id', id).order('position').limit(100)); return Promise.all(l.map(async p => ({ ...p, tests: await q(sb().from('arena_hidden_tests').select('*').eq('problem_id', p.id).order('n').limit(1000)) }))); },
     async saveArenaProblem(id, p) { const row = { id: p.id, competition_id: id, level: +p.level || 1, topic: p.topic || '', position: +p.position || 0, points: +p.points || 100, title: p.title, body: p.body };
       await q(sb().from('arena_problems').upsert(row)); await q(sb().from('arena_hidden_tests').delete().eq('problem_id', p.id)); await q(sb().from('arena_hidden_tests').insert(p.tests.map(t => ({ problem_id: p.id, kind: t.kind, n: t.n, input: t.input, output: t.output })))); },
-    deleteArenaProblem: p => q(sb().from('arena_problems').delete().eq('id', p))
+    deleteArenaProblem: p => q(sb().from('arena_problems').delete().eq('id', p)),
+    // lab quests: the organizer's page makes the versions; the database hands out one to each entry and keeps the answers
+    questCount: async id => (await q(sb().from('quest_versions').select('n').eq('competition_id', id).limit(500))).length,
+    async questVersionsSave(id, rows) { await q(sb().from('quest_versions').delete().eq('competition_id', id)); await q(sb().from('quest_versions').insert(rows.map(r => ({ competition_id: id, n: r.n, given: r.given, answer: r.answer, tolerance: r.tolerance })))); },
+    questMine: id => call('my_quest', { p_comp: id }),
+    questSend: (id, o) => call('send_quest', { p_comp: id, p_value: o.value, p_readings: o.readings, p_note: o.note, p_facts: o.facts || {} }),
+    questWork: id => call('quest_work', { p_comp: id }),
+    // projects: works, likes, the judges' checks, giving back
+    saveWork: (comp, w, send) => call('save_work', { p_comp: comp || null, p_title: w.title, p_story: w.story, p_pictures: w.pictures || [], p_link: w.link || '', p_code: w.code || '', p_consent: !!w.consent, p_send: !!send }),
+    myWork: async comp => { const r = await q(sb().from('project_works').select('*').eq('user_id', me().id).order('updated_at', { ascending: false }).limit(20)); return r.find(x => (x.competition_id || null) === (comp || null)) || null; },
+    getWork: id => call('get_work', { p_work: id }),
+    getWorkCode: id => call('get_work_code', { p_work: id }),
+    roundWorks: comp => soft('round_works', { p_comp: comp || null }, []),
+    showWork: (id, on) => call('show_work', { p_work: id, p_on: !!on }),
+    likeWork: (id, on) => call('like_work', { p_work: id, p_on: on !== false }),
+    parentOkWork: (id, ok) => call('parent_ok_work', { p_work: id, p_ok: !!ok }),
+    childrenWorks: () => soft('children_works', {}, []),
+    workQueue: comp => call('work_queue', { p_comp: comp }),
+    workQueueCode: id => call('work_queue_code', { p_work: id }),
+    checkWork: (id, ok, tested, note) => call('check_work', { p_work: id, p_ok: !!ok, p_tested: !!tested, p_note: note || '' }),
+    publishWork: id => call('publish_work', { p_work: id }),
+    unpublishWork: id => call('unpublish_work', { p_work: id }),
+    giveBack: (kind, ref, note) => call('give_back', { p_kind: kind, p_ref: ref || '', p_note: note }),
+    myGives: async () => me() ? q(sb().from('build_gives').select('*').eq('user_id', me().id).order('at', { ascending: false }).limit(50)) : [],
+    givesToReview: () => call('gives_to_review', {}),
+    reviewGive: (id, ok) => call('review_give', { p_id: id, p_ok: !!ok })
   }; };
 /* ---------- DEMO ---------- */
 /* @demo-only const demo = () => ({}); */
 const demo = s => { const X = s._arena, { S, T, C, E_, myE, organizes, short, begun, run } = X, { db, uid, nowISO } = S, me = () => S.me();
-  const D = () => { const d = db(); ['arena_problems', 'arena_hidden_tests', 'arena_submissions', 'arena_thanks', 'competition_judges'].forEach(k => { d[k] = d[k] || []; }); T(); return d; };
+  const D = () => { const d = db(); ['arena_problems', 'arena_hidden_tests', 'arena_submissions', 'arena_thanks', 'competition_judges', 'quest_versions', 'quest_given', 'quest_answers', 'project_works', 'work_likes', 'work_checks', 'build_gives'].forEach(k => { d[k] = d[k] || []; }); T(); return d; };
   const site = p => STEM.ARENA_PROBLEMS.find(x => x.id === p), tidy = x => STEM.arenaTidy(x);      // arena-run.js loads later than this file
   const root = id => X.chain(id)[0], judge = id => organizes(C(id)) || D().competition_judges.some(j => j.competition_id === root(id).id && j.user_id === (me() || {}).id);
   const testsOf = (p, kind) => { const b = site(p); if (b) return kind === 'check' ? b.ex.map(([input, output]) => ({ input, output })) : []; return D().arena_hidden_tests.filter(t => t.problem_id === p && t.kind === kind).sort((a, c) => a.n - c.n); };
+  const minor = id => { const u = db().users.find(x => x.id === id); return !u || (u.age_band ? u.age_band !== 'adult' : ['student', 'pending'].includes(u.role)); };
+  const pub = w => w.shown && !!w.consent_at && ['sent', 'winner'].includes(w.state) && (w.parent_ok || !minor(w.user_id));
+  const first = id => String(((db().users.find(x => x.id === id) || {}).full_name || '')).trim();
+  const maker = w => w.parent_ok || !minor(w.user_id) ? (minor(w.user_id) ? first(w.user_id).split(' ')[0] : first(w.user_id)) || 'A Supademy member' : 'A Supademy member';
+  const guardian = kid => !!me() && (db().guardianships || []).some(g => g.guardian_id === me().id && g.student_id === kid && g.status === 'active');
+  const wjudge = w => (w.competition_id ? judge(w.competition_id) : !!me() && me().role === 'admin');
   const may = p => { if (!me()) throw new Error('Log in or create an account to send your answer'); if (site(p)) return { id: p, competition_id: null }; const r = D().arena_problems.find(x => x.id === p); if (!r) throw new Error('This problem is not open yet');
     const c = C(r.competition_id), e = myE(c.id), now = Date.now(); if (!e) throw new Error('Join the competition first'); if (!begun(e)) throw new Error('Open the problems first'); if (new Date(c.starts_at) > now) throw new Error('The competition has not started yet');
     if (now > new Date(c.ends_at).getTime() + 120e3 || c.status !== 'published' || c.results_at) throw new Error('The competition has finished'); if (c.minutes && now > new Date(e.started_at).getTime() + (c.minutes + 1) * 60e3) throw new Error('Your time is up'); return r; };
@@ -61,7 +92,7 @@ const demo = s => { const X = s._arena, { S, T, C, E_, myE, organizes, short, be
     S.save(); };
   try { seed(); } catch (e) { console.warn('The sample code round could not be loaded', e); }
   const publish = s.publishCompetition;
-  const openR = s.openRound, ready = id => { const c = C(id); return !c || c.kind !== 'code' || D().arena_problems.some(p => p.competition_id === id) ? null : new Error('Write at least one problem with its tests first'); };
+  const openR = s.openRound, ready = id => { const c = C(id); if (c && c.kind === 'quest' && (!c.lab_id || D().quest_versions.filter(v => v.competition_id === id).length < 10)) return new Error('Choose the quest first, and make its versions'); return !c || c.kind !== 'code' || D().arena_problems.some(p => p.competition_id === id) ? null : new Error('Write at least one problem with its tests first'); };
   return {
     openRound: id => { const e = ready(id); return e ? Promise.reject(e) : openR(id); },
     arenaInputs: p => run(() => { const r = may(p); return testsOf(r.id, 'check').map(t => t.input); }),
@@ -87,7 +118,53 @@ const demo = s => { const X = s._arena, { S, T, C, E_, myE, organizes, short, be
     arenaProblems: id => run(() => { if (!organizes(C(id))) return []; return D().arena_problems.filter(p => p.competition_id === id).sort((a, b) => a.position - b.position).map(p => ({ ...p, tests: D().arena_hidden_tests.filter(t => t.problem_id === p.id) })); }),
     saveArenaProblem: (id, p) => run(() => { const d = D(); if (!organizes(C(id))) throw new Error('Only the organizers can do this'); if (E_(id).some(begun)) throw new Error('Someone has started, so the problems can no longer change');
       d.arena_problems = d.arena_problems.filter(x => x.id !== p.id).concat({ id: p.id, competition_id: id, level: +p.level || 1, topic: p.topic || '', position: +p.position || 0, points: +p.points || 100, title: p.title, body: p.body }); d.arena_hidden_tests = d.arena_hidden_tests.filter(t => t.problem_id !== p.id).concat(p.tests.map(t => ({ ...t, problem_id: p.id }))); }),
-    deleteArenaProblem: pid => run(() => { const d = D(), p = d.arena_problems.find(x => x.id === pid); if (!p || !organizes(C(p.competition_id))) throw new Error('Only the organizers can do this'); d.arena_problems = d.arena_problems.filter(x => x !== p); d.arena_hidden_tests = d.arena_hidden_tests.filter(t => t.problem_id !== pid); })
+    deleteArenaProblem: pid => run(() => { const d = D(), p = d.arena_problems.find(x => x.id === pid); if (!p || !organizes(C(p.competition_id))) throw new Error('Only the organizers can do this'); d.arena_problems = d.arena_problems.filter(x => x !== p); d.arena_hidden_tests = d.arena_hidden_tests.filter(t => t.problem_id !== pid); }),
+    questCount: id => run(() => D().quest_versions.filter(v => v.competition_id === id).length),
+    questVersionsSave: (id, rows) => run(() => { const d = D(); if (!organizes(C(id))) throw new Error('Only the organizers can do this'); if (E_(id).some(begun)) throw new Error('Someone has started, so the quest can no longer change'); d.quest_versions = d.quest_versions.filter(v => v.competition_id !== id).concat(rows.map(r => ({ competition_id: id, n: r.n, given: r.given, answer: r.answer, tolerance: r.tolerance }))); }),
+    questMine: id => run(() => { const d = D(), c = C(id), e = myE(id); if (!e) throw new Error('Join the competition first'); if (!begun(e)) throw new Error('Open the challenge first'); const u = unit(e); let g = d.quest_given.find(x => x.competition_id === id && x.unit === u);
+      if (!g) { if (new Date(c.ends_at) < Date.now()) throw new Error('The competition has finished'); const V = d.quest_versions.filter(v => v.competition_id === id); if (!V.length) throw new Error('The quest is not ready yet'); const use = v => d.quest_given.filter(x => x.competition_id === id && x.n === v.n).length, low = Math.min(...V.map(use)), pool = V.filter(v => use(v) === low); g = { competition_id: id, unit: u, n: pool[Math.floor(Math.random() * pool.length)].n }; d.quest_given.push(g); }
+      const v = d.quest_versions.find(x => x.competition_id === id && x.n === g.n), A = d.quest_answers.filter(x => x.competition_id === id && x.unit === u), last = A[A.length - 1];
+      return { given: v.given, tries: c.lab_tries || 3, used: A.length, best: A.length ? Math.max(...A.map(x => x.score)) : null, last: last ? { value: last.value, readings: last.readings, note: last.note, score: last.score } : null }; }),
+    questSend: (id, o) => run(() => { const d = D(), c = C(id), e = myE(id); if (!e || !begun(e)) throw new Error('Open the challenge first'); const u = unit(e), g = d.quest_given.find(x => x.competition_id === id && x.unit === u); if (!g) throw new Error('Open the challenge first');
+      if (new Date(c.ends_at).getTime() + 120e3 < Date.now() || c.results_at) throw new Error('The competition has finished'); const v = d.quest_versions.find(x => x.competition_id === id && x.n === g.n), A = d.quest_answers.filter(x => x.competition_id === id && x.unit === u), val = Number(o.value);
+      if (!isFinite(val)) throw new Error('Type your answer as a number'); const R = o.readings; if (!Array.isArray(R) || R.length < 3 || R.length > 60 || R.some(r => !Array.isArray(r) || r.length !== 2 || !r.every(x => typeof x === 'number' && isFinite(x))) || new Set(R.map(r => r[0])).size < 3) throw new Error('Take at least three readings at different settings');
+      if (String(o.note || '').trim().length < 40) throw new Error('Write two sentences about how you found it'); if (A.length >= (c.lab_tries || 3)) throw new Error('You have used all ' + (c.lab_tries || 3) + ' tries');
+      if (A.length && Date.now() - new Date(A[A.length - 1].at) < 10e3) throw new Error('Wait a few seconds between tries');
+      const sc = Math.max(0, Math.round(1000 * (1 - Math.max(0, Math.abs(val - v.answer) - v.tolerance) / (4 * v.tolerance))) / 10); d.quest_answers.push({ competition_id: id, unit: u, user_id: me().id, value: val, readings: R, note: String(o.note).trim().slice(0, 2000), facts: o.facts || {}, score: sc, at: nowISO() });
+      const best = Math.max(sc, ...A.map(x => x.score)); E_(id).filter(x => unit(x) === u).forEach(x => Object.assign(x, { score: best, max_score: 100, status: 'submitted', submitted_at: nowISO() })); return { score: sc, best, hit: Math.abs(val - v.answer) <= v.tolerance, tries_left: (c.lab_tries || 3) - A.length - 1 }; }),
+    questWork: id => run(() => { if (!judge(id)) throw new Error('Only the organizers and judges can judge'); const d = D(), by = {}; d.quest_answers.filter(x => x.competition_id === id).forEach(x => { const b = by[x.unit]; if (!b || x.score > b.score) by[x.unit] = x; });
+      return Object.values(by).map(x => ({ ref: 'E-' + x.unit.replace(/[^0-9a-z]/gi, '').slice(0, 5).toUpperCase(), value: x.value, readings: x.readings, note: x.note, facts: x.facts, score: x.score, tries: d.quest_answers.filter(y => y.competition_id === id && y.unit === x.unit).length })); }),
+    // projects (the same rules as project_cup in the database)
+    saveWork: (comp, w, send) => run(() => { const d = D(), u = me(); if (!u) throw new Error('Log in first'); let e = null;
+      if (comp) { const c = C(comp); e = myE(comp); if (!c || c.kind !== 'project') throw new Error('This is not a project competition'); if (!e) throw new Error('Join the competition first'); if (new Date(c.starts_at) > Date.now()) throw new Error('The competition has not started yet'); if (new Date(c.ends_at).getTime() + 120e3 < Date.now() || c.status !== 'published' || c.results_at) throw new Error('The competition has finished'); }
+      let x = d.project_works.find(y => y.user_id === u.id && (y.competition_id || null) === (comp || null)); if (x && x.state === 'winner') throw new Error('This work has been published, so it no longer changes');
+      const pics = (w.pictures || []).map(v => String(v).trim()).filter(Boolean); if (pics.length > 6) throw new Error('At most 6 pictures'); if (pics.some(v => !/^https:\/\/\S{4,255}$/i.test(v))) throw new Error('A picture must be a link that starts with https://, or a file you sent');
+      if (String(w.title || '').trim().length < 2) throw new Error('Give your work a title'); if (send && String(w.story || '').trim().length < 20) throw new Error('Tell what you made and how, in a few sentences'); if (send && !w.consent) throw new Error('Tick the sentence at the end first');
+      if (w.link && !/^https:\/\/\S{4,255}$/i.test(String(w.link).trim())) throw new Error('The link must start with https://');
+      if (!x) { x = { id: uid(), competition_id: comp || null, user_id: u.id, shown: false, parent_ok: false, made_by: '', published_at: null, consent_at: null, created_at: nowISO() }; d.project_works.push(x); }
+      Object.assign(x, { title: String(w.title).trim().slice(0, 100), story: String(w.story || '').trim().slice(0, 3000), pictures: pics, link: String(w.link || '').trim(), code: String(w.code || '').slice(0, 1e5), state: send || x.state === 'sent' ? 'sent' : 'draft', updated_at: nowISO() }); if (w.consent) x.consent_at = x.consent_at || nowISO(); else x.consent_at = null;
+      if (comp && send && e) { e.link = 'https://supademy.com/#work/' + x.id; e.note = x.story.slice(0, 2000); if (e.status === 'joined') e.status = 'submitted'; e.submitted_at = e.submitted_at || nowISO(); } return { id: x.id, state: x.state }; }),
+    myWork: comp => run(() => me() ? (D().project_works.find(y => y.user_id === me().id && (y.competition_id || null) === (comp || null)) || null) : null),
+    getWork: id => run(() => { const d = D(), w = d.project_works.find(y => y.id === id), mine = !!w && !!me() && w.user_id === me().id, jd = !!w && !!me() && wjudge(w); if (!w || !(mine || jd || pub(w))) throw new Error('This work was not found');
+      return { id: w.id, competition_id: w.competition_id, title: w.title, story: w.story, pictures: w.pictures, link: w.link, has_code: !!w.code, state: w.state, shown: w.shown, parent_ok: w.parent_ok, consent: !!w.consent_at, likes: d.work_likes.filter(l => l.work_id === id).length, liked: !!me() && d.work_likes.some(l => l.work_id === id && l.user_id === me().id),
+        made_by: w.state === 'winner' ? w.made_by : maker(w), mine, judge: jd, checks: jd ? d.work_checks.filter(k => k.work_id === id && k.ok && k.tested).length : undefined, gives: d.build_gives.filter(g => g.user_id === w.user_id && g.status === 'accepted').length }; }),
+    getWorkCode: id => run(() => { const w = D().project_works.find(y => y.id === id); if (!w || !(w.state === 'winner' || (me() && (w.user_id === me().id || wjudge(w))))) throw new Error('This work was not found'); return w.code; }),
+    roundWorks: comp => run(() => D().project_works.filter(w => (w.competition_id || null) === (comp || null) && pub(w)).map(w => ({ id: w.id, title: w.title, pictures: w.pictures, made_by: w.state === 'winner' ? w.made_by : maker(w), likes: D().work_likes.filter(l => l.work_id === w.id).length, state: w.state, liked: !!me() && D().work_likes.some(l => l.work_id === w.id && l.user_id === me().id) })).sort((a, b) => (b.state === 'winner') - (a.state === 'winner') || b.likes - a.likes)),
+    showWork: (id, on) => run(() => { const w = D().project_works.find(y => y.id === id && me() && y.user_id === me().id); if (!w) throw new Error('This is not your work'); if (on && (w.state === 'draft' || !w.consent_at)) throw new Error('Send your work first, with the sentence ticked'); if (on && minor(w.user_id) && !w.parent_ok) throw new Error('A parent must say yes before a child\'s work is shown to everybody'); if (!on && w.state === 'winner') throw new Error('This work has been published as a winner. Ask the organizers to take it down'); w.shown = !!on; return { shown: !!on }; }),
+    likeWork: (id, on) => run(() => { const d = D(), w = d.project_works.find(y => y.id === id); if (!me()) throw new Error('Log in to say that you like a work'); if (!w || !pub(w)) throw new Error('This work was not found'); if (w.user_id === me().id) throw new Error('You cannot like your own work'); d.work_likes = d.work_likes.filter(l => !(l.work_id === id && l.user_id === me().id)); if (on !== false) d.work_likes.push({ work_id: id, user_id: me().id }); return d.work_likes.filter(l => l.work_id === id).length; }),
+    parentOkWork: (id, ok) => run(() => { const w = D().project_works.find(y => y.id === id); if (!w || !guardian(w.user_id)) throw new Error('Only a linked parent can do this'); w.parent_ok = !!ok; if (!ok) w.shown = false; }),
+    childrenWorks: () => run(() => D().project_works.filter(w => w.state !== 'draft' && guardian(w.user_id))),
+    workQueue: comp => run(() => { if (!judge(comp)) throw new Error('Only the organizers and judges can judge'); const d = D(); return d.project_works.filter(w => w.competition_id === comp && w.state !== 'draft').map(w => ({ id: w.id, ref: 'W-' + w.id.replace(/[^0-9a-z]/gi, '').slice(0, 5).toUpperCase(), title: w.title, story: w.story, pictures: w.pictures, link: w.link, has_code: !!w.code, consent: !!w.consent_at, state: w.state,
+        ok_checks: d.work_checks.filter(k => k.work_id === w.id && k.ok && k.tested).length, my_check: (d.work_checks.find(k => k.work_id === w.id && k.checker_id === me().id) || {}).ok, my_tested: (d.work_checks.find(k => k.work_id === w.id && k.checker_id === me().id) || {}).tested, mine: w.user_id === me().id })); }),
+    workQueueCode: id => run(() => { const w = D().project_works.find(y => y.id === id); if (!w || !wjudge(w)) throw new Error('Only the organizers and judges can read this'); return w.code; }),
+    checkWork: (id, ok, tested, note) => run(() => { const d = D(), w = d.project_works.find(y => y.id === id); if (!w || !wjudge(w)) throw new Error('Only the organizers and judges can check a work'); if (w.user_id === me().id) throw new Error('Nobody checks their own work'); d.work_checks = d.work_checks.filter(k => !(k.work_id === id && k.checker_id === me().id)); d.work_checks.push({ work_id: id, checker_id: me().id, ok: !!ok, tested: !!tested, note: String(note || '').slice(0, 500) }); return { ok_checks: d.work_checks.filter(k => k.work_id === id && k.ok && k.tested).length }; }),
+    publishWork: id => run(() => { const d = D(), w = d.project_works.find(y => y.id === id); if (!w || !(w.competition_id ? organizes(C(w.competition_id)) : !!me() && me().role === 'admin')) throw new Error('Only the organizers can publish a work'); if (!w.consent_at) throw new Error('Its maker has not ticked the sentence'); const K = d.work_checks.filter(k => k.work_id === id && k.checker_id !== w.user_id);
+      if (K.filter(k => k.ok && k.tested).length < 2) throw new Error('Two people must check and test it first'); if (K.some(k => !k.ok)) throw new Error('Somebody found a problem. Read the notes first'); Object.assign(w, { state: 'winner', shown: w.parent_ok || !minor(w.user_id), made_by: maker(w), published_at: nowISO() }); return { state: 'winner' }; }),
+    unpublishWork: id => run(() => { const w = D().project_works.find(y => y.id === id); if (!w || !((w.competition_id && organizes(C(w.competition_id))) || (me() && (me().role === 'admin' || w.user_id === me().id)))) throw new Error('Only the organizers and its maker can take a work down'); Object.assign(w, { state: 'sent', shown: false, published_at: null, made_by: '' }); }),
+    giveBack: (kind, ref, note) => run(() => { if (!me()) throw new Error('Log in first'); if (!['lab', 'puzzle', 'translation', 'lesson_lab', 'fault'].includes(kind)) throw new Error('Choose what you gave back'); if (String(note || '').trim().length < 10) throw new Error('Say in a sentence what you did'); const d = D(); if (d.build_gives.filter(g => g.user_id === me().id && Date.now() - new Date(g.at) < 864e5).length >= 10) throw new Error('That is enough for today. Come back tomorrow'); const g = { id: uid(), user_id: me().id, kind, ref: String(ref || '').slice(0, 300), note: String(note).trim().slice(0, 500), status: 'new', at: nowISO() }; d.build_gives.push(g); return g.id; }),
+    myGives: () => run(() => me() ? D().build_gives.filter(g => g.user_id === me().id).reverse() : []),
+    givesToReview: () => run(() => { if (!me() || me().role !== 'admin') throw new Error('Only the Supademy team can do this'); return D().build_gives.filter(g => g.status === 'new').map(g => ({ ...g, who: short((db().users.find(u => u.id === g.user_id) || {}).full_name) })); }),
+    reviewGive: (id, ok) => run(() => { if (!me() || me().role !== 'admin') throw new Error('Only the Supademy team can do this'); const g = D().build_gives.find(x => x.id === id); if (g) g.status = ok ? 'accepted' : 'declined'; })
   }; };
 /* @end-demo-only */
 // the store may be made again (the demo opens when the server cannot be reached): add these to whichever one is in use

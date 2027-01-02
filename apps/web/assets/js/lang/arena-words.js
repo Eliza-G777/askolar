@@ -105,6 +105,32 @@ const W = {
   "The competition has not started yet": ["ውድድሩ ገና አልጀመረም", "Dorgommiin hin jalqabne", "Shindano bado halijaanza"], "The competition has finished": ["ውድድሩ አብቅቷል", "Dorgommiin xumurameera", "Shindano limekwisha"], "Your time is up": ["ጊዜዎ አልቋል", "Yeroon kee dhumeera", "Muda wako umekwisha"], "The final check opens when the round is over": ["የመጨረሻው ፍተሻ ዙሩ ሲያበቃ ይከፈታል", "Mirkaneessi xumuraa yeroo marsaan xumuramu banama", "Ukaguzi wa mwisho hufunguka raundi ikiisha"], "Only the organizers and judges can judge": ["መዳኘት የሚችሉት አዘጋጆችና ዳኞች ብቻ ናቸው", "Qopheessitootaa fi abbootii murtii qofatu murteessuu danda'a", "Waandaaji na majaji tu ndio wanaoweza kuhukumu"],
   "You have sent many programs in a short time. Wait a few minutes and try again.": ["በአጭር ጊዜ ብዙ ፕሮግራሞች ልከዋል። ጥቂት ደቂቃዎች ጠብቀው እንደገና ይሞክሩ።", "Yeroo gabaabaatti sagantaalee baay'ee ergiteetta. Daqiiqaa muraasa eegiitii irra deebi'ii yaali.", "Umetuma programu nyingi kwa muda mfupi. Subiri dakika chache ujaribu tena."], "Someone has started, so the problems can no longer change": ["ሰው ስለጀመረ ጥያቄዎቹ ከእንግዲህ ሊቀየሩ አይችሉም", "Namni jalqabeera, kanaafuu gaaffileen jijjiiramuu hin danda'an", "Mtu ameanza, kwa hiyo maswali hayawezi kubadilika tena"], "Open this round on the website to take part": ["ለመሳተፍ ይህን ዙር በድረ ገጹ ይክፈቱ", "Hirmaachuuf marsaa kana marsariitii irratti bani", "Fungua raundi hii kwenye tovuti ili kushiriki"]
 };
+Object.assign(W, {
+  // lab quests
+  "Lab quest": ["የላብ ፈተና", "Qormaata laaba", "Jaribio la maabara"],
+  "Everybody works in a lab with numbers of their own": ["ሁሉም በራሱ ቁጥሮች በላብ ውስጥ ይሠራል", "Hundi lakkoofsa of-tiif laaba keessatti hojjeta", "Kila mtu hufanya kazi maabara kwa namba zake mwenyewe"],
+  "Open the lab quest": ["የላብ ፈተናውን ክፈት", "Qormaata laaba bani", "Fungua jaribio la maabara"],
+  "You get a few tries, and your best one counts. Your numbers are different from everybody else's.": ["ጥቂት ሙከራዎች አሉዎት፤ ምርጡ ይቆጠራል። ቁጥሮችዎ ከሌሎች የተለዩ ናቸው።", "Yaalii muraasa qabda; isa filatamaan lakkaa'ama. Lakkoofsi kee kan namoota biroo irraa adda.", "Una majaribio machache, na bora zaidi huhesabiwa. Namba zako ni tofauti na za wengine."],
+  "Every person gets numbers of their own, taken from versions you make here.": ["እያንዳንዱ ሰው እዚህ ከሚሠሩት ስሪቶች የራሱን ቁጥሮች ያገኛል።", "Nama hundi lakkoofsa of-tiif irraa argata, gosa asitti hojjettan irraa.", "Kila mtu hupata namba zake, kutoka matoleo unayotengeneza hapa."],
+  "Make the versions": ["ስሪቶቹን ሥራ", "Gosoota hojjedhu", "Tengeneza matoleo"],
+  "How many": ["ስንት", "Meeqa", "Ngapi"],
+  "Readings": ["ንባቦች", "Dubbisawwan", "Vipimo"],
+  "Take a reading": ["ንባብ ውሰድ", "Dubbisa fudhu", "Chukua kipimo"],
+  "Clear": ["አጥፋ", "Haqi", "Futa"],
+  "Your answer": ["መልስዎ", "Deebii kee", "Jibu lako"],
+  "How did you find it?": ["እንዴት አገኙት?", "Akkamitti argatte?", "Ulilipataje?"],
+  "Two sentences.": ["ሁለት ዓረፍተ ነገሮች።", "Hima lama.", "Sentensi mbili."],
+  "Send my answer": ["መልሴን ላክ", "Deebii koo ergi", "Tuma jibu langu"],
+  "You have used all your tries.": ["ሁሉንም ሙከራዎችዎን ጨርሰዋል።", "Yaalii kee hunda fixatteetta.", "Umemaliza majaribio yako yote."],
+  "The lab does not show a number yet. Wait a moment, and try again.": ["ላቡ እስካሁን ቁጥር አላሳየም። ትንሽ ይጠብቁና እንደገና ይሞክሩ።", "Laabichi ammallee lakkoofsa hin agarsiifne. Xiqqoo eegii deebi'ii yaali.", "Maabara bado haionyeshi namba. Subiri kidogo, jaribu tena."],
+  "Right, within the tolerance.": ["ትክክል ነው፣ በተፈቀደው ልዩነት ውስጥ።", "Sirrii, daangaa keessa.", "Sahihi, ndani ya kiwango kinachokubalika."],
+  "Not close enough yet.": ["ገና በቂ አልቀረበም።", "Ammallee dhiyaataa hin taane.", "Bado haijakaribia vya kutosha."],
+  "Take more readings near your answer, and try again.": ["ለመልስዎ ቅርብ ተጨማሪ ንባቦችን ይውሰዱና እንደገና ይሞክሩ።", "Deebii kee bira dubbisa dabalataa fudhadhuu deebi'ii yaali.", "Chukua vipimo zaidi karibu na jibu lako, kisha jaribu tena."],
+  "That was your last try.": ["ይህ የመጨረሻ ሙከራዎ ነበር።", "Kun yaalii kee isa dhumaati.", "Hilo lilikuwa jaribio lako la mwisho."],
+  "Take at least three readings at different settings": ["ቢያንስ በሦስት የተለያዩ ቅንብሮች ንባብ ይውሰዱ", "Yoo xiqqaate saajjata sadii adda addaatti dubbisa fudhadhu", "Chukua angalau vipimo vitatu kwa mipangilio tofauti"],
+  "Write two sentences about how you found it": ["እንዴት እንዳገኙት ሁለት ዓረፍተ ነገር ይጻፉ", "Akkamitti akka argatte hima lama barreessi", "Andika sentensi mbili kuhusu ulivyopata"],
+  "The lab could not be loaded. Check the internet connection.": ["ላቡ መጫን አልቻለም። የኢንተርኔት ግንኙነትዎን ይፈትሹ።", "Laabichi fe'amuu hin dandeenye. Walitti hidhamiinsa intarneetii mirkaneessi.", "Maabara haikuweza kupakiwa. Angalia muunganisho wa intaneti."]
+});
 const P = [
   [/^All (\d+) problems$/, "ሁሉም $1 ጥያቄዎች", "Gaaffilee $1n hunda", "Maswali yote $1"],
   [/^(\d+) problems in Python or JavaScript$/, "በPython ወይም JavaScript $1 ጥያቄዎች", "Gaaffilee $1 Python yookaan JavaScript", "Maswali $1 kwa Python au JavaScript"],
@@ -120,6 +146,9 @@ const P = [
   [/^(\d+) of (\d+) tests passed so far$/, "እስካሁን ከ$2 ፈተናዎች $1 አልፈዋል", "Hanga ammaatti qormaata $2 keessaa $1 darbe", "Hadi sasa majaribio $1 kati ya $2 yamefaulu"],
   [/^Your score for now: ([\d.]+)\. Your best program counts\. The judges run it once more after the end\.$/, "የአሁኑ ነጥብዎ፦ $1። ምርጡ ፕሮግራምዎ ይቆጠራል። ከማብቂያው በኋላ ዳኞቹ እንደገና ያስኬዱታል።", "Qabxiin kee ammaa: $1. Sagantaa kee isa caalutu lakkaa'ama. Erga xumuramee booda abbootiin murtii irra deebi'anii hojjechiisu.", "Alama zako za sasa: $1. Programu yako bora huhesabiwa. Majaji huiendesha mara moja zaidi baada ya mwisho."],
   [/^Your score for now: ([\d.]+) \/ ([\d.]+)$/, "የአሁኑ ነጥብዎ፦ $1 / $2", "Qabxiin kee ammaa: $1 / $2", "Alama zako za sasa: $1 / $2"],
+  [/^(\d+) of (\d+) tries left$/, "$1 ከ$2 ሙከራዎች ቀርተዋል", "Yaalii $2 keessaa $1 hafe", "Majaribio $1 kati ya $2 yamebaki"],
+  [/^(\d+) versions are ready\.$/, "$1 ስሪቶች ዝግጁ ናቸው።", "Gosoonni $1 qophiidha.", "Matoleo $1 yako tayari."],
+  [/^(\d+) versions are saved\.$/, "$1 ስሪቶች ተቀምጠዋል።", "Gosoonni $1 kaa'ameera.", "Matoleo $1 yamehifadhiwa."],
   [/^(\d+) minutes?$/, "$1 ደቂቃ", "Daqiiqaa $1", "Dakika $1"],
   [/^(\d+) runs?$/, "$1 ጊዜ ተሠርቷል", "Si'a $1 hojjete", "Imeendeshwa mara $1"],
   [/^(\d+) characters pasted$/, "$1 ፊደላት ተለጥፈዋል", "Qubee $1 maxxanfame", "Herufi $1 zimebandikwa"],

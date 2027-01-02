@@ -49,6 +49,7 @@ codePage('arena-final', /^competition\/([0-9a-z-]{8,40})\/final$/, () => 'Final 
 const later = (name, re, title, extra = {}) => STEM.pages.unshift({ name, match: r => { const m = re.exec(r); return m ? { id: m[1], enter: !!m[2] } : null; }, title, ...extra,
   async render(el, p) { el.innerHTML = `<div class="band"><div class="wrap">${ui.loading}</div></div>`; const at = STEM.at.hash, k = await pageCode(); if (STEM.at.hash === at) await k[name](el, p); } });
 later('competition', /^competition\/([0-9a-z-]{8,40})(\/enter)?$/, () => (STEM.state.comp || {}).title || 'Competition');
+STEM.pages.unshift({ name: 'arena-quest', match: r => { const m = /^competition\/([0-9a-z-]{8,40})\/quest$/.exec(r); return m ? { id: m[1] } : null; }, title: () => 'Lab quest', roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'], async render(el, { id }) { const at = STEM.at.hash; await STEM.arenaKit(); await STEM.loadScript('assets/js/space/arena-quests.js'); if (STEM.at.hash === at) await STEM.arenaQuests.page(el, id); } });
 later('competition-lab', /^competition\/([0-9a-z-]{8,40})\/lab$/, () => 'Lab challenge', { roles: ['student', 'teacher', 'admin', 'pending', 'educator', 'tutor', 'parent'] });
 later('poster-competition', /^poster\/competition\/([0-9a-z-]{8,40})$/, () => 'Poster');
 
