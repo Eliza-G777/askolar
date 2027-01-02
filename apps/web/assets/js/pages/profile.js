@@ -16,7 +16,7 @@ STEM.pages.push({
   name: 'profile', match: r => r === 'profile' ? {} : null, roles: ['student', 'teacher', 'admin', 'educator'],
   async render(el) {
     const me = STEM.state.user;
-    el.innerHTML = ui.band('My profile', 'Your STEM CV: what you can do, what you have made and the certificates you have earned. Share it with a link or print it.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
+    el.innerHTML = ui.band('My profile', 'Your CV: what you can do, what you have made and the certificates you have earned. Share it with a link or print it.') + `<div class="band"><div class="wrap">${ui.loading}</div></div>`;
     const wrap = el.querySelector('.band:last-child .wrap');
     let cv = null, projects = [], badges = [], reports = [];
     try { [cv, projects, badges, reports] = await Promise.all([store().myCV(), store().listProjects().catch(() => []), store().myBadges().catch(() => []), store().listReports().catch(() => [])]); }
@@ -67,7 +67,7 @@ STEM.pages.push({
     let d = null; try { d = await store().publicCV(u); } catch (e) {}
     const wrap = el.querySelector('.wrap'), me = STEM.state.user, mine = me && me.username === u;
     if (!d) { wrap.innerHTML = `<div class="card"><h2>Profile not available</h2><p>${mine ? 'You have not made your profile yet.' : 'This CV is private, or the link is wrong.'}</p>${mine ? '<a class="btn y" href="#profile">Make my profile</a>' : '<a class="btn ghost" href="#home">Go to Supademy</a>'}</div>`; return; }
-    const S = id => id === 'all' ? 'all subjects (STEM Scholar)' : (ui.subj(id) || {}).name || id;
+    const S = id => id === 'all' ? 'all subjects (Scholar)' : (ui.subj(id) || {}).name || id;
     const certs = d.certificates || [], projects = d.projects || [];
     wrap.innerHTML = `<div class="cvbar noprint">${mine ? `<span class="badge ${d.is_public ? 'ok' : 'soft'}">${d.is_public ? 'Public: anyone with the link can see it' : 'Private: only you and your teachers can see it'}</span><a class="btn ghost sm" href="#profile">Edit</a>` : ''}<button class="btn ghost sm cp">Copy link</button><button class="btn y sm pr">Print or save as PDF</button></div>
       <article class="cvpage">

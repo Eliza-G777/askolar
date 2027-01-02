@@ -27,7 +27,7 @@ Object.assign(AM, {
     'ኬሚካሎችን ቀላቅሉ፣ የኤሌክትሪክ ዑደቶችን ሥሩ፣ ሕያዋን ሥርዓቶች ሲለወጡ ተመልከቱ፣ ሒሳብ ሲንቀሳቀስ እዩ። እድገታችሁን ለመከታተል፣ ፈተና ለመውሰድና የብራና STEM ሰርተፊኬት ለማግኘት ግቡ።',
   'My dashboard': 'የኔ ዳሽቦርድ', 'Choose a lab': 'ቤተ ሙከራ ይምረጡ', 'All simulations': 'ሁሉም ሲሙሌሽኖች', 'Club notice board': 'የክበቡ ማስታወቂያ ሰሌዳ',
   'All notices and forms': 'ሁሉም ማስታወቂያዎችና ቅጾች', 'Earn Brana STEM certificates': 'የብራና STEM ሰርተፊኬቶችን ያግኙ',
-  'Explorer': 'አሳሽ', 'Investigator': 'መርማሪ', 'Scientist': 'ሳይንቲስት', 'STEM Scholar': 'የSTEM ምሁር',
+  'Explorer': 'አሳሽ', 'Investigator': 'መርማሪ', 'Scientist': 'ሳይንቲስት', 'Scholar': 'ምሁር',
   'Open every lab': 'እያንዳንዱን ቤተ ሙከራ ይክፈቱ', 'Complete every lab and pass an exam': 'ሁሉንም ቤተ ሙከራዎች ያጠናቅቁና አንድ ፈተና ያልፉ',
   'Pass two exams, 85% average': 'ሁለት ፈተናዎችን በ85% አማካይ ያልፉ', 'Investigator in every subject': 'በሁሉም የትምህርት ዓይነቶች መርማሪ',
   'Search, e.g. acid, circuit, graph': 'ይፈልጉ፣ ለምሳሌ አሲድ፣ ዑደት፣ ግራፍ', 'No labs match. Try another word.': 'የሚስማማ ቤተ ሙከራ የለም። ሌላ ቃል ይሞክሩ።',

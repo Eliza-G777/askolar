@@ -12,9 +12,9 @@ nav.main .ddmenu.lm .ddtile,.ddmenu.lm .ddtile{display:flex;flex-direction:colum
 .ddmenu.lm .ddtile .lmbar{display:block}
 .lmask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:2px 4px 12px}
 .lmask.done{background:none;padding:0 4px 4px}
-.lmq{margin:0;font-weight:650;font-size:15px}.lmask.done .lmq{font-weight:500;font-size:13px;color:var(--mut)}
+.lmq{margin:0;font-weight:650;font-size:15px}.lmask.done .lmq{font-weight:500;font-size:var(--text);color:var(--mut)}
 .lmchips{display:flex;flex-wrap:wrap;gap:6px}
-.ddmenu .lmchip,nav.main .ddmenu .lmchip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:550;padding:7px 12px;min-height:36px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+.ddmenu .lmchip,nav.main .ddmenu .lmchip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:var(--text);font-weight:550;padding:7px 12px;min-height:36px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
 .lmchip .ico{width:16px;height:16px;color:var(--mut)}
 nav.main .ddmenu .lmchip[aria-pressed=true],.ddmenu .lmchip[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:#fff}.ddmenu .lmchip[aria-pressed=true] .ico{color:#fff}
 .lmchip:hover{border-color:var(--brand,#2563eb)}
@@ -23,26 +23,26 @@ nav.main .ddmenu .lmchip[aria-pressed=true],.ddmenu .lmchip[aria-pressed=true]{b
 .lmsearch .ico{width:17px;height:17px;color:var(--mut)}.lmsearch input{flex:1;border:0;background:none;font:inherit;font-size:14.5px;color:var(--ink);outline:none;min-width:0;padding:8px 0}
 .lmsearch:focus-within{outline:2px solid var(--brand,#2563eb);outline-offset:1px}
 .lmgrades{display:flex;gap:4px;flex-wrap:wrap}
-.lmgrades button{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;min-height:34px}
+.lmgrades button{font:inherit;font-size:var(--text);padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;min-height:34px}
 .lmgrades button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lmbody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px 16px;min-height:120px}
 .lmbody .ddtiles{width:auto}
 .lmbar{display:block;height:5px;border-radius:9px;background:var(--line2);overflow:hidden;margin:4px 0 2px}.lmbar i{display:block;height:100%;background:var(--c)}
 .ddmenu a .lmok{margin-inline-start:auto;color:var(--ok);display:grid}.lmok .ico{width:16px;height:16px}
 .lmres{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.lmres .ddlabel{grid-column:1/-1}.lmres .lmnone,.lmres .ddall{grid-column:1/-1}
-.lmnone{margin:4px 8px 8px;color:var(--mut);font-size:13.5px}
+.lmnone{margin:4px 8px 8px;color:var(--mut);font-size:var(--text)}
 .lmfoot{display:flex;flex-wrap:wrap;gap:4px 16px;border-top:1px solid var(--line2);margin-top:8px;padding-top:6px}.lmfoot .ddall{margin-top:0}
 @media(max-width:760px){.lmbody,.lmres{grid-template-columns:1fr}}
 .lmnav{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 .ddmenu.lm{width:min(860px,96vw)}.lmbody{grid-template-columns:200px minmax(0,1fr);gap:0 18px;min-height:292px}.ddmenu.lm .ddsubs{border-inline-end:1px solid var(--line);padding-inline-end:12px}
 .lmtabs{display:grid;gap:2px;align-content:start}
 :root .ddmenu.lm .ddtile.lmtab{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--ink);font:inherit;font-size:15px;text-align:start;cursor:pointer}
-:root .ddmenu.lm .lmtab b{font-weight:550}:root .ddmenu.lm .lmtab em{font-style:normal;font-size:13px;color:var(--mut);background:none;padding:0;white-space:nowrap}.lmtab .ico{width:16px;height:16px;color:var(--mut)}
+:root .ddmenu.lm .lmtab b{font-weight:550}:root .ddmenu.lm .lmtab em{font-style:normal;font-size:var(--text);color:var(--mut);background:none;padding:0;white-space:nowrap}.lmtab .ico{width:16px;height:16px;color:var(--mut)}
 :root .ddmenu.lm .lmtab:hover{background:color-mix(in srgb,var(--tint) 7%,transparent)}:root .ddmenu.lm .lmtab[aria-pressed=true]{background:color-mix(in srgb,var(--tint) 12%,transparent);color:var(--brand-ink)}:root .ddmenu.lm .lmtab[aria-pressed=true] b{font-weight:700}
 .lmtopics{columns:2;column-gap:18px}.lmtopics section{break-inside:avoid;padding-bottom:10px}.lmtopics .ddlabel{margin:0;padding:2px 8px}
 :root .ddmenu.lm .lmtopics a{display:flex;align-items:center;gap:6px;min-height:30px;padding:3px 8px;border-radius:8px;font-size:14.5px;line-height:1.3;font-weight:500;color:var(--ink);text-decoration:none}:root .ddmenu.lm .lmtopics a:hover{background:color-mix(in srgb,var(--tint) 7%,transparent)}
 .ddmenu.lm .lmnav{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.ddmenu.lm .lmnav .pmgrp{display:contents}.ddmenu.lm .lmnav :is(small,.pmgt){display:none}
-:root .ddmenu.lm .lmnav a{display:inline-flex;width:auto;align-items:center;gap:6px;min-height:40px;padding:0 10px;margin:0;border-radius:9px;font-size:14px;font-weight:550}.ddmenu.lm .lmnav a>i,.ddmenu.lm .lmnav a>span:first-child:not(:last-child){background:none;width:auto;height:auto;padding:0}.ddmenu.lm .lmnav .ico{width:17px;height:17px}
+:root .ddmenu.lm .lmnav a{display:inline-flex;width:auto;align-items:center;gap:6px;min-height:40px;padding:0 10px;margin:0;border-radius:9px;font-size:var(--text);font-weight:550}.ddmenu.lm .lmnav a>i,.ddmenu.lm .lmnav a>span:first-child:not(:last-child){background:none;width:auto;height:auto;padding:0}.ddmenu.lm .lmnav .ico{width:17px;height:17px}
 @media(max-width:760px){.lmbody{grid-template-columns:1fr;min-height:0}.ddmenu.lm .ddsubs{border:0;padding:0}.lmtabs{display:flex;flex-wrap:wrap}:root .ddmenu.lm .ddtile.lmtab{width:auto}.lmtopics{columns:1}}
 `; document.head.appendChild(style);
 const E = s => STEM.ui.E(s), ico = (n, c) => STEM.ico(n, c);
