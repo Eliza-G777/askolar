@@ -44,7 +44,7 @@ function draw(thinking) {
   panel.style.setProperty('--c', s ? s.color : 'var(--blue)');
   panel.querySelector('.tsub').textContent = s ? ` · ${s.name}${lab ? ' · ' + lab.title : ''}` : '';
   const box = panel.querySelector('.tmsgs');
-  box.innerHTML = (state.msgs.length ? '' : `<div class="tmsg bot">Hello! I am your ${s ? E(s.name) + ' ' : ''}tutor. Ask me anything about ${lab ? '<b>' + E(lab.title) + '</b>' : 'this subject'}. A hint comes first, and the answer after you have tried.</div>`) +
+  box.innerHTML = (state.msgs.length ? '' : `<div class="tmsg bot">${E(STEM.i18n.t('Hello! Ask me anything about this lesson or lab. A hint comes first, and the answer after you have tried.'))}</div>`) +
     state.msgs.map(m => `<div class="tmsg ${m.role === 'user' ? 'me' : m.error ? 'bot err' : 'bot'}">${m.role === 'user' ? E(m.content).replace(/\n/g, '<br>') : fmt(m.content)}</div>`).join('') +
     (thinking ? '<div class="tmsg bot thinking"><i></i><i></i><i></i></div>' : '');
   box.scrollTop = box.scrollHeight;
@@ -77,7 +77,8 @@ STEM.tutor = {
     if (subjectId !== state.subjectId) state = { subjectId, labId: null, msgs: restore(subjectId) };
     if (labId !== undefined) state.labId = labId || null;
     state.context = context || null;
-    panel.hidden = false; this.fab.hidden = true; draw(); if (!code && store().mode === 'live') store().ai({ mode: 'left' }).then(left, () => {});
+    panel.hidden = false; this.fab.hidden = true; draw(); if (STEM.i18n.lang !== 'en') STEM.loadScript('assets/js/lang/teach-words.js').then(() => { STEM.i18n.refresh(); if (!state.msgs.length) draw(); }, () => {});
+    if (!code && store().mode === 'live') store().ai({ mode: 'left' }).then(left, () => {});
     if (code) ask(code.output && /Error|Traceback/.test(code.output) ? 'Why does my code give this error? Give me a hint to fix it.' : 'Can you check my code and give me a hint to improve it?', code);
     else panel.querySelector('textarea').focus();
   },

@@ -2,6 +2,8 @@
    Loaded by name, only for these languages; the site's own lists come first. First version: please have a native speaker check every line. */
 (() => {
 const W = {
+  "Ask a question in your language…": ["በቋንቋዎ ጥያቄ ይጠይቁ…", "Afaan keetiin gaafadhu…", "Uliza swali kwa lugha yako…"],
+  "Hello! Ask me anything about this lesson or lab. A hint comes first, and the answer after you have tried.": ["ሰላም! ስለዚህ ትምህርት ወይም ላብ ማንኛውንም ነገር ይጠይቁኝ። መጀመሪያ ፍንጭ ይመጣል፤ መልሱም እርስዎ ከሞከሩ በኋላ።", "Akkam! Waa'ee barnoota yookaan laabii kanaa waan fedhe na gaafadhu. Jalqaba akeekatu dhufa; deebiin immoo erga ati yaaltee booda.", "Habari! Niulize chochote kuhusu somo au maabara hii. Kwanza linakuja dokezo, na jibu baada ya wewe kujaribu."],
   "Step-by-step helper": ["ደረጃ በደረጃ አጋዥ", "Gargaaraa tarkaanfii tarkaanfiin", "Msaidizi wa hatua kwa hatua"],
   "A hint first, then the method. The answer comes after your own try.": ["መጀመሪያ ፍንጭ፣ ከዚያ ዘዴው። መልሱ የሚመጣው እርስዎ ከሞከሩ በኋላ ነው።", "Jalqaba akeeka, itti aansee mala. Deebiin kan dhufu erga ati yaaltee booda.", "Kwanza kidokezo, kisha njia. Jibu linakuja baada ya wewe kujaribu."],
   "Between English and your language, with the key words.": ["በእንግሊዝኛና በቋንቋዎ መካከል፣ ከዋና ዋና ቃላት ጋር።", "Afaan Ingiliffaa fi afaan kee gidduutti, jechoota ijoo waliin.", "Kati ya Kiingereza na lugha yako, pamoja na maneno muhimu."],

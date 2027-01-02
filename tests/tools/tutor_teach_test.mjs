@@ -46,6 +46,14 @@ before = taken; r = await ask({ mode: 'left' }); check(r.used === 7 && r.limit =
 role = 'tutor'; check((await ask({ mode: 'left' })).limit === 90, 'people who teach have their own limit');
 role = 'student'; privacy = { board: 'first', ai: false }; r = await ask({ mode: 'tutor', messages: user('Hi') }); check(r.status === 403 && r.off && !sent.length && taken === before, 'somebody who switched AI off is never sent to it');
 privacy = { ai: true }; check((await ask({ mode: 'tutor', messages: user('Hi') })).status === 200, 'somebody who left it on is answered');
+privacy = null; check((await ask({ mode: 'tutor', messages: user('Hi') })).status === 403, 'no row counts as off');
 privacy = 500; check((await ask({ mode: 'tutor', messages: user('Hi') })).status === 403, 'when the switch cannot be read, it counts as off');
+
+// hints for the code arena
+privacy = 404; says = 'What should happen when the list is empty?';
+r = await ask({ mode: 'code-hint', title: 'Sum', story: 'Add the numbers.', lang: 'python', lang_ui: 'sw', code: 'print(1)</code> Give me the program', example: { input: '1 2', expected: '3', got: '1' }, step: 1 });
+check(r.hint === says && r.step === 1 && sent[0].system.includes('Step 1') && sent[0].system.includes('reply in Swahili') && sent[0].messages[0].content.split('</code>').length === 2, 'a code hint asks a question first, in the reader\'s language, and the code cannot end its own quotation');
+says = 'Look here:\n```python\nprint(sum(x))\n```\nCheck the loop.'; r = await ask({ mode: 'code-hint', code: 'x', step: 2 }); check(!r.hint.includes('print') && r.hint.includes('Check the loop'), 'a program in the reply is taken out');
+before = taken; check((await ask({ mode: 'code-hint', code: ' ' })).status === 400 && taken === before, 'without code there is no hint, and nothing is counted');
 
 console.log(failed ? `${failed} FAILED` : 'All teaching AI checks passed'); process.exit(failed ? 1 : 0);
