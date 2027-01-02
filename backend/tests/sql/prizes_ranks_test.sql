@@ -51,6 +51,8 @@ select pg_temp.login('pr_out'); select pg_temp.hidden($$ select * from prize_gif
 select pg_temp.ok($$ select count(*) = 0 from prize_gifts_of('1d000000-0000-4000-8000-000000000001') $$, 'a stranger reads no gifts');
 
 -- extra prizes
+select pg_temp.login('pr_admin'); select pg_temp.ok($$ select count(*) = 2 from round_people('1d000000-0000-4000-8000-000000000001') $$, 'the organizer lists the people of the round');
+select pg_temp.login('pr_a'); select pg_temp.ok($$ select count(*) = 0 from round_people('1d000000-0000-4000-8000-000000000001') $$, 'a participant does not');
 select pg_temp.login('pr_out');
 select pg_temp.no($$ select give_extra_prize('1d000000-0000-4000-8000-000000000001', 'explanation', pg_temp.uid('pr_a'), null, 'x') $$, 'organizers', 'a stranger gives an extra prize');
 select pg_temp.login('pr_admin');

@@ -34,18 +34,19 @@ create policy "competition prizes read" on public.competition_prizes for select
 -- the organizers say what kind a prize is, and whether a money prize is in place
 create or replace function public.set_prize_gift(p_comp uuid, p_place int, p_kind text, p_in_place boolean default false) returns void
 language plpgsql security definer set search_path = public as $$
+declare root uuid := public.competition_root(p_comp);
 begin
   if not public.organizes_competition(p_comp) then raise exception 'Only the organizers can do this'; end if;
-  if not exists (select 1 from competition_prizes where competition_id = p_comp and place = p_place) then raise exception 'There is no prize at this place'; end if;
+  if not exists (select 1 from competition_prizes where competition_id = root and place = p_place) then raise exception 'There is no prize at this place'; end if;
   if p_kind not in ('money', 'gift', 'lessons', 'front_lab', 'talk', 'school_cup') then raise exception 'Choose what kind of prize this is'; end if;
-  insert into prize_gifts (competition_id, place, kind, in_place, recorded_by, recorded_at) values (p_comp, p_place, p_kind, coalesce(p_in_place, false), auth.uid(), now())
+  insert into prize_gifts (competition_id, place, kind, in_place, recorded_by, recorded_at) values (root, p_place, p_kind, coalesce(p_in_place, false), auth.uid(), now())
   on conflict (competition_id, place) do update set kind = excluded.kind, in_place = excluded.in_place, recorded_by = excluded.recorded_by, recorded_at = excluded.recorded_at;
 end $$;
 create or replace function public.prize_gifts_of(p_comp uuid) returns table (place int, kind text, in_place boolean)
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.organizes_competition(p_comp) then return; end if;
-  return query select g.place, g.kind, g.in_place from prize_gifts g where g.competition_id = p_comp order by g.place;
+  return query select g.place, g.kind, g.in_place from prize_gifts g where g.competition_id = public.competition_root(p_comp) order by g.place;
 end $$;
 
 -- ---------- feedback and the best tenth ----------
@@ -143,6 +144,15 @@ begin
     from competition_extras x where x.competition_id = root order by x.kind;
 end $$;
 
+-- the people and schools of a round, for the organizers who choose who gets a small prize
+create or replace function public.round_people(p_comp uuid) returns table (user_id uuid, who text, school_id uuid, school text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.organizes_competition(p_comp) then return; end if;
+  return query select e.user_id, public.board_name(e.user_id), e.school_id, (select sc.name from schools sc where sc.id = e.school_id)
+    from competition_entries e where e.competition_id in (select id from competitions where public.competition_root(id) = public.competition_root(p_comp)) order by 2 limit 500;
+end $$;
+
 -- who was thanked most for their shown solutions (a hint for "most helpful")
 create or replace function public.helpful_candidates(p_comp uuid) returns table (user_id uuid, who text, thanks bigint)
 language plpgsql stable security definer set search_path = public as $$
@@ -197,8 +207,8 @@ begin
 end $$;
 
 revoke all on function public.prize_hidden(uuid, int), public.set_prize_gift(uuid, int, text, boolean), public.prize_gifts_of(uuid), public.certificate_feedback(), public.certificate_tenth(),
-  public.give_extra_prize(uuid, text, uuid, uuid, text), public.round_extras(uuid), public.helpful_candidates(uuid), public.season_points(uuid, date), public.my_rank(), public.season_board(text) from public, anon, authenticated;
+  public.give_extra_prize(uuid, text, uuid, uuid, text), public.round_extras(uuid), public.helpful_candidates(uuid), public.round_people(uuid), public.season_points(uuid, date), public.my_rank(), public.season_board(text) from public, anon, authenticated;
 grant execute on function public.prize_hidden(uuid, int) to anon, authenticated, service_role;
-grant execute on function public.set_prize_gift(uuid, int, text, boolean), public.prize_gifts_of(uuid), public.give_extra_prize(uuid, text, uuid, uuid, text), public.helpful_candidates(uuid), public.my_rank(), public.season_board(text) to authenticated, service_role;
+grant execute on function public.set_prize_gift(uuid, int, text, boolean), public.prize_gifts_of(uuid), public.give_extra_prize(uuid, text, uuid, uuid, text), public.helpful_candidates(uuid), public.round_people(uuid), public.my_rank(), public.season_board(text) to authenticated, service_role;
 grant execute on function public.round_extras(uuid) to anon, authenticated, service_role;
 notify pgrst, 'reload schema';
