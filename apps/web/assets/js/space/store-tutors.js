@@ -61,7 +61,15 @@ const live = s => {
       const rows = await withNames(await q(sb().from('tutor_requests').select('*').in('requester_id', kids.map(c => c.id)).eq('needs_parent', true).order('created_at', { ascending: false })));
       return rows.map(r => ({ ...r, child: (kids.find(c => c.id === r.requester_id) || {}).full_name || '' }));
     },
-    async answerChildRequest(id, ok) { await rpc('answer_child_tutor_request', { p_id: id, p_ok: !!ok }); },
+    async answerChildRequest(id, ok, share = false) { await rpc('answer_child_tutor_request', { p_id: id, p_ok: !!ok, p_share: !!share }); },
+    async setTutorRequestProgress(id, on) { await rpc('set_tutor_request_progress', { p_id: id, p_on: !!on }); },
+    // the brief before a lesson: null when a family has not shared, or the database does not have it yet
+    async tutorLessonBrief(id) { try { return await rpc('tutor_lesson_brief', { p_request: id }); } catch (e) { if (/PGRST202|could not find the function|schema cache/i.test(String(e && e.message))) return null; throw e; } },
+    // after the lesson, a report in two minutes: the tutor's own four short notes, once sent
+    async lessonReports(requestId) { return q(sb().from('lesson_reports').select('*').eq('request_id', requestId).order('created_at', { ascending: false })); },
+    async writeLessonReport(requestId, f) { f = f || {}; const clean = v => String(v || '').trim().slice(0, 1000);
+      await q(sb().from('lesson_reports').insert({ request_id: requestId, tutor_id: me().id, did: clean(f.did), went: clean(f.went), practice: clean(f.practice), next: clean(f.next) })); },
+    draftLessonReport: (f, lang) => s.ai({ mode: 'report', did: (f || {}).did || '', went: (f || {}).went || '', practice: (f || {}).practice || '', next: (f || {}).next || '', lang }),
     // tutoring sessions and their fees: null while the database does not have them yet
     async mySessions() { try { return (await rpc('my_sessions')) || []; } catch (e) { if (/PGRST202|could not find the function|schema cache/i.test(String(e && e.message))) return null; throw e; } },
     async scheduleSession(d) { return rpc('schedule_session', { p_request: d.request_id, p_starts: d.starts_at, p_minutes: d.minutes, p_fee_minor: d.fee_minor || 0, p_note: d.note || '' }); },
@@ -94,7 +102,7 @@ const demo = s => {
   const { db, save, uid, nowISO } = s._space, me = () => s._space.me();
   const copy = v => JSON.parse(JSON.stringify(v));
   const run = f => { try { const v = f(); save(); return Promise.resolve(v === undefined ? undefined : copy(v)); } catch (e) { return Promise.reject(e); } };
-  const T = () => { const d = db(); ['tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews', 'tutor_favourites'].forEach(k => { d[k] = d[k] || []; }); d.settings = d.settings || {};
+  const T = () => { const d = db(); ['tutor_profiles', 'tutor_requests', 'tutor_messages', 'tutor_reviews', 'tutor_favourites', 'lesson_reports'].forEach(k => { d[k] = d[k] || []; }); d.settings = d.settings || {};
     // two checked example tutors, so the demo has someone to find
     if (!d.tutor_seeded) { d.tutor_seeded = true; const add = (username, full_name, p) => { if (d.users.some(u => u.username === username)) return; const id = uid(); d.users.push({ id, username, password: 'tutor123', full_name, role: 'tutor', independent: true, school_id: null, grade: '', created_at: nowISO() });
         d.tutor_profiles.push({ user_id: id, photo: '', languages: ['Amharic', 'English'], availability: {}, color: '#059669', listed: true, status: 'approved', id_checked: true, reference_checked: true, review_note: '', agreed_at: nowISO(), agreement_version: 1, created_at: nowISO(), updated_at: nowISO(), reviewed_at: nowISO(), ...p }); };
@@ -161,7 +169,7 @@ const demo = s => {
       const R = T().tutor_requests; if (R.some(r => r.tutor_id === d.tutor_id && r.requester_id === u.id && ['waiting_parent', 'requested', 'accepted'].includes(r.status))) throw new Error('You already have an open request with this tutor');
       if (R.filter(r => r.requester_id === u.id && ['waiting_parent', 'requested'].includes(r.status)).length >= 5) throw new Error('You have 5 requests waiting for an answer. Wait for a tutor to reply first.');
       const id = uid(); R.push({ id, tutor_id: d.tutor_id, requester_id: u.id, learner_name: String(d.learner_name || '').trim().slice(0, 40), learner_grade: String(d.learner_grade || '').slice(0, 20), subject: String(d.subject).trim().slice(0, 60), mode: d.mode,
-        area: d.mode === 'in_person' ? String(d.area || '').trim().slice(0, 120) : '', times: String(d.times || '').trim().slice(0, 300), message: String(d.message || '').trim().slice(0, 1000), status: 'requested', tutor_note: '', agreed_at: nowISO(), responded_at: null, created_at: nowISO(), updated_at: nowISO() });
+        area: d.mode === 'in_person' ? String(d.area || '').trim().slice(0, 120) : '', times: String(d.times || '').trim().slice(0, 300), message: String(d.message || '').trim().slice(0, 1000), status: 'requested', tutor_note: '', share_progress: false, agreed_at: nowISO(), responded_at: null, created_at: nowISO(), updated_at: nowISO() });
       const waits = u.role === 'student' && isChild(u), row = R[R.length - 1];
       row.needs_parent = waits; row.parent_ok = null; if (waits) row.status = 'waiting_parent';
       if (waits) parentsOf(u.id).forEach(p => notify(p, 'tutor.approval', u.full_name + ' asks for a tutor', (U(d.tutor_id).full_name || '') + ' · ' + row.subject + '. The tutor sees nothing until you say yes.', '#my/tutors/mine'));
@@ -170,16 +178,51 @@ const demo = s => {
     childTutorRequests: () => run(() => { const u = need(), kids = kidsOf(u.id);
       return T().tutor_requests.filter(r => r.needs_parent && kids.includes(r.requester_id)).sort((a, b) => b.created_at.localeCompare(a.created_at))
         .map(r => ({ ...named(r), child: U(r.requester_id).full_name || '' })); }),
-    answerChildRequest: (id, ok) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id);
+    answerChildRequest: (id, ok, share = false) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id);
       if (!r || !r.needs_parent || r.requester_id === u.id || isChild(u) || !kidsOf(u.id).includes(r.requester_id)) throw new Error('Request not found');
       if (r.status !== 'waiting_parent') throw new Error('That request was already answered');
       const t = T().tutor_profiles.find(x => x.user_id === r.tutor_id);
       if (ok && (!t || !listed(t))) throw new Error('This tutor is not taking new students now');
       r.status = ok ? 'requested' : 'parent_declined'; r.parent_ok = !!ok; r.parent_id = u.id; r.parent_answered_at = r.updated_at = nowISO();
+      if (ok) r.share_progress = !!share;
       const tn = U(r.tutor_id).full_name || '';
       if (ok) { notify(r.tutor_id, 'tutor.request', 'New session request: ' + r.subject, shortName(U(r.requester_id)) + (r.mode === 'online' ? ' · online' : ' · in person'), '#my/tutors/requests');
         notify(r.requester_id, 'tutor.approval.yes', 'Your parent said yes', 'Your request to ' + tn + ' was sent.', '#my/tutors/mine'); }
       else notify(r.requester_id, 'tutor.approval.no', 'Your parent said no', 'Your request to ' + tn + ' was not sent.', '#my/tutors/mine'); }),
+    setTutorRequestProgress: (id, on) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id); if (!r) throw new Error('Request not found');
+      if (!(r.requester_id === u.id || (!isChild(u) && kidsOf(u.id).includes(r.requester_id)))) throw new Error('Request not found');
+      r.share_progress = !!on; }),
+    tutorLessonBrief: id => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id);
+      if (!r || r.tutor_id !== u.id) throw new Error('Request not found');
+      if (!['accepted', 'completed'].includes(r.status) || !r.share_progress) throw new Error('Not shared for this request');
+      const learner = r.requester_id, since = Date.now() - 21 * 864e5;
+      const bySub = {};
+      db().attempts.filter(a => a.user_id === learner && new Date(a.submitted_at).getTime() > since).forEach(a => {
+        const subj = ((db().exams || []).find(e => e.id === a.exam_id) || {}).subject_id; if (subj) (bySub[subj] = bySub[subj] || []).push(a.percent); });
+      const weak = Object.entries(bySub).map(([subject, arr]) => ({ subject, percent: Math.round(arr.reduce((x, y) => x + y, 0) / arr.length), marks: arr.length }))
+        .filter(w => w.percent < 70).sort((a, b) => a.percent - b.percent);
+      const labsOpen = (db().progress || []).filter(p => p.user_id === learner && !p.completed && new Date(p.last_at).getTime() > since)
+        .sort((a, b) => b.last_at.localeCompare(a.last_at))
+        .map(p => ({ lab_id: p.lab_id, subject: p.subject_id, title: ((db().labs || []).find(l => l.id === p.lab_id) || {}).title || p.lab_id }));
+      const plan = weak.length ? `Start with ${weak[0].subject}: the last three weeks averaged ${weak[0].percent}%.`
+        : labsOpen.length ? `Finish the lab they already started: ${labsOpen[0].title}.`
+        : 'No clear weak spot from the last three weeks -- ask what they want to go over.';
+      return { learner: U(learner).full_name || '', weak_subjects: weak, labs_to_finish: labsOpen, plan, lab_to_open: labsOpen[0] || null }; }),
+    lessonReports: requestId => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId);
+      if (!r || ![r.tutor_id, r.requester_id, r.parent_id].includes(u.id)) return [];
+      return T().lesson_reports.filter(x => x.request_id === requestId).sort((a, b) => b.created_at.localeCompare(a.created_at)); }),
+    writeLessonReport: (requestId, f) => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === requestId);
+      if (!r || r.tutor_id !== u.id) throw new Error('Request not found');
+      if (!['accepted', 'completed'].includes(r.status)) throw new Error('Request not found');
+      f = f || {}; const clean = v => String(v || '').trim().slice(0, 1000);
+      const did = clean(f.did), went = clean(f.went), practice = clean(f.practice), next = clean(f.next);
+      if (!did && !went && !practice && !next) throw new Error('Write at least one short note first.');
+      T().lesson_reports.push({ id: uid(), request_id: requestId, tutor_id: u.id, did, went, practice, next, created_at: nowISO() });
+      const tn = U(u.id).full_name || 'your tutor';
+      notify(r.requester_id, 'tutor.report', 'A report from ' + tn, did || went, '#my/tutors/mine');
+      if (r.parent_id && r.parent_id !== r.requester_id) notify(r.parent_id, 'tutor.report', tn + "'s report for " + (U(r.requester_id).full_name || 'your child'), did || went, '#my/tutors/mine'); }),
+    // demo mode does not call the real AI; it only shows the notes are read, unchanged
+    draftLessonReport: f => run(() => ({ ...f, model: 'Sample' })),
     setTutorRequest: (id, status, note = '') => run(() => { const u = need(); const r = T().tutor_requests.find(x => x.id === id); if (!r || ![r.tutor_id, r.requester_id].includes(u.id) || (u.id === r.tutor_id && hidden(r))) throw new Error('Request not found');
       const isT = u.id === r.tutor_id, ok = isT ? (r.status === 'requested' && ['accepted', 'declined'].includes(status)) || (r.status === 'accepted' && ['completed', 'cancelled'].includes(status)) : ['waiting_parent', 'requested', 'accepted'].includes(r.status) && status === 'cancelled';
       if (!ok) throw new Error('That change is not possible now');

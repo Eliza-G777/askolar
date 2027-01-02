@@ -8,6 +8,7 @@
 //   { mode: "studio",    tool, model, messages, lang, subject_id?, step? }    → { reply | cards | questions, model, step? }   step: hint | method | answer, for the step-by-step helper
 //   { mode: "course",    do: read | plan | lesson | ask | part, … }           (people who teach) → one step of the AI course maker
 //   { mode: "recruit",   audio, code, safety, lang_ui? }                      (a tutor applicant's own voice sample) → { transcript, points }  never a score, rank or verdict
+//   { mode: "report",    did, went, practice, next, lang }                    (a tutor's own lesson notes) → { did, went, practice, next }  a draft only; the tutor reads and sends it
 //   { mode: "read",      task, text, head?, title?, caption?, image?, question?, lang, subject_id? } → { reply } or { hook, ask }  (the book reader)
 //   { mode: "models" }                                                        → { models }  (free, no quota)
 //   { mode: "left" }                                                          → { used, limit, on }  what is left today (free, no quota)
@@ -253,6 +254,24 @@ const recruitResult = (w, t) => {
   return { transcript: clip(d.transcript, 6000), points };
 };
 
+/* ---------- After the lesson, a report in two minutes: the tutor's own short notes, turned into clear
+   sentences in the family's language. The tutor always reads the draft and chooses what to send; this never
+   sends anything by itself. */
+const REPORT_BASE = `You help a tutor write a short, warm report for a family after a lesson, in LANGUAGE. For each of the four notes the tutor gives, write it again as 1 to 3 clear, complete, warm sentences a parent can read easily. Keep every fact, name and number exactly as given; add nothing the tutor did not say. If a note is empty, leave that field as an empty string in your reply.`;
+const reportWork = body => {
+  const did = clip(body.did, 1000).trim(), went = clip(body.went, 1000).trim(), practice = clip(body.practice, 1000).trim(), next = clip(body.next, 1000).trim();
+  if (!did && !went && !practice && !next) return { error: 'Write at least one short note first.' };
+  const lang = Object.hasOwn(NAMES, body.lang) ? NAMES[body.lang] : 'English';
+  return { max: 900, lang,
+    text: `Write in ${lang}.\nWhat we did: ${did || '(nothing written)'}\nHow it went: ${went || '(nothing written)'}\nWhat to practise: ${practice || '(nothing written)'}\nWhat comes next: ${next || '(nothing written)'}\n\nReply with JSON only: {"did":"...","went":"...","practice":"...","next":"..."}` };
+};
+const reportResult = t => {
+  let d; try { d = parseJSON(t); } catch { return null; } if (!d || typeof d !== 'object') return null;
+  const txt = v => typeof v === 'string' ? clip(v.trim(), 1000) : '';
+  const out = { did: txt(d.did), went: txt(d.went), practice: txt(d.practice), next: txt(d.next) };
+  return out.did || out.went || out.practice || out.next ? out : null;
+};
+
 const parseJSON = t => { const a = t.indexOf('{'), b = t.lastIndexOf('}'); return JSON.parse(t.slice(a, b + 1)); };
 const cleanMessages = list => {
   const m = (Array.isArray(list) ? list : []).slice(-12).filter(x => x && (x.role === 'user' || x.role === 'assistant') && x.content)
@@ -332,6 +351,11 @@ const handler = async (req) => {
     if (!(me.role === 'tutor' || me.role === 'admin')) return json({ error: 'This is only for a tutor applicant.' }, 403);
     if (recruit.error) return json({ error: recruit.error }, 400);
   }
+  const report = mode === 'report' ? reportWork(body) : null;
+  if (report) {
+    if (!(me.role === 'tutor' || me.role === 'admin')) return json({ error: 'This is only for a tutor writing a lesson report.' }, 403);
+    if (report.error) return json({ error: report.error }, 400);
+  }
   if (!await aiWanted(me.id)) return json({ error: 'AI is switched off for your account. You can change this in your privacy settings.', off: true }, 403);
 
   const quota = await take(me.id);
@@ -372,6 +396,12 @@ Reply with JSON only: {"questions":[ ... ]}`;
     if (recruit) {
       const t = await callModel(chosen, RECRUIT_BASE, [{ role: 'user', content: recruit.text }], recruit.max, '', recruit.audio);
       const d = recruitResult(recruit, t); if (!d) return json({ error: 'The AI answer was not complete. Please try again.', used: quota.used, limit: quota.limit }, 502);
+      return json({ ...d, used: quota.used, limit: quota.limit, model: chosen.label });
+    }
+
+    if (report) {
+      const t = await callModel(chosen, REPORT_BASE.replace('LANGUAGE', report.lang), [{ role: 'user', content: report.text }], report.max);
+      const d = reportResult(t); if (!d) return json({ error: 'The AI answer was not complete. Please try again.', used: quota.used, limit: quota.limit }, 502);
       return json({ ...d, used: quota.used, limit: quota.limit, model: chosen.label });
     }
 

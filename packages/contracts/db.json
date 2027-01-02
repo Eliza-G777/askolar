@@ -1879,6 +1879,29 @@
     "completed_at"
    ]
   },
+  "lesson_reports": {
+   "kind": "table",
+   "columns": {
+    "id": "uuid",
+    "request_id": "uuid",
+    "tutor_id": "uuid",
+    "did": "text",
+    "went": "text",
+    "practice": "text",
+    "next": "text",
+    "created_at": "timestamp with time zone"
+   },
+   "notNull": [
+    "id",
+    "request_id",
+    "tutor_id",
+    "did",
+    "went",
+    "practice",
+    "next",
+    "created_at"
+   ]
+  },
   "lesson_rooms": {
    "kind": "table",
    "columns": {
@@ -3313,7 +3336,8 @@
     "needs_parent": "boolean",
     "parent_ok": "boolean",
     "parent_id": "uuid",
-    "parent_answered_at": "timestamp with time zone"
+    "parent_answered_at": "timestamp with time zone",
+    "share_progress": "boolean"
    },
    "notNull": [
     "id",
@@ -3331,7 +3355,8 @@
     "agreed_at",
     "created_at",
     "updated_at",
-    "needs_parent"
+    "needs_parent",
+    "share_progress"
    ]
   },
   "tutor_reviews": {
@@ -3649,10 +3674,12 @@
    {
     "args": [
      "p_id",
-     "p_ok"
+     "p_ok",
+     "p_share"
     ],
     "types": [
      "uuid",
+     "boolean",
      "boolean"
     ],
     "required": 2,
@@ -9750,6 +9777,21 @@
     "definer": true
    }
   ],
+  "set_tutor_request_progress": [
+   {
+    "args": [
+     "p_id",
+     "p_on"
+    ],
+    "types": [
+     "uuid",
+     "boolean"
+    ],
+    "required": 2,
+    "returns": "void",
+    "definer": true
+   }
+  ],
   "set_weekly_goal": [
    {
     "args": [
@@ -10418,6 +10460,19 @@
     ],
     "required": 1,
     "returns": "boolean",
+    "definer": true
+   }
+  ],
+  "tutor_lesson_brief": [
+   {
+    "args": [
+     "p_request"
+    ],
+    "types": [
+     "uuid"
+    ],
+    "required": 1,
+    "returns": "jsonb",
     "definer": true
    }
   ],

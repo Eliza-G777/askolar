@@ -232,6 +232,11 @@ const reqCard = (r, side) => { const who = side === 'tutor' ? r.requester : r.tu
       ${side === 'parent' ? `<dt>Child</dt><dd>${E(r.child || r.learner_name || '')}${r.learner_grade ? ' · ' + E(r.learner_grade) : ''}</dd>` : r.learner_name ? `<dt>Learner</dt><dd>${E(r.learner_name)}${r.learner_grade ? ' · ' + E(r.learner_grade) : ''}</dd>` : ''}${r.area ? `<dt>Area</dt><dd>${E(r.area)}</dd>` : ''}${r.times ? `<dt>Times</dt><dd>${E(r.times)}</dd>` : ''}</dl>
     ${r.message ? `<blockquote>${E(r.message)}</blockquote>` : ''}${r.tutor_note ? `<p class="note">${side === 'tutor' ? 'Your note' : 'The tutor wrote'}: ${E(r.tutor_note)}</p>` : ''}
     <div class="row tacts"></div><div class="tconv"></div></article>`; };
+// the brief before a lesson: off by default, the family turns it on for one tutor relationship
+const shareToggle = (r, acts) => { acts.insertAdjacentHTML('beforeend', `<label class="check sharecheck"><input type="checkbox" class="sharebox" ${r.share_progress ? 'checked' : ''}> Let ${E((r.tutor || {}).name || 'the tutor')} see what ${r.child ? E(r.child) + ' ' : ''}found hard before each lesson</label>`);
+  acts.querySelector('.sharebox').onchange = async e => { const on = e.target.checked; e.target.disabled = true;
+    try { await store().setTutorRequestProgress(r.id, on); r.share_progress = on; ui.toast(on ? 'The tutor can now see a short brief before each lesson' : 'Turned off'); }
+    catch (er) { e.target.checked = !on; ui.toast(ui.err(er), 'bad'); } finally { e.target.disabled = false; } }; };
 
 /* =================================================================== Dashboards */
 // Tutoring sessions (assets/js/space/sessions-ui.js): null where the database has none yet, and the pages leave them out
@@ -350,12 +355,14 @@ add('requests', async el => {
       const act = async (st, note) => { try { await store().setTutorRequest(r.id, st, note); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); ui.toast({ accepted: 'Accepted. You can now write to each other.', declined: 'Declined', completed: 'Marked as finished', cancelled: 'Cancelled' }[st]); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } };
       if (r.status === 'requested') { acts.innerHTML = '<input class="tnote" maxlength="500" placeholder="A short note (optional)" aria-label="Note"><button class="btn y sm ac">Accept</button><button class="btn ghost sm dc">Decline</button>';
         acts.querySelector('.ac').onclick = () => act('accepted', acts.querySelector('.tnote').value); acts.querySelector('.dc').onclick = () => act('declined', acts.querySelector('.tnote').value); }
-      if (r.status === 'accepted') { acts.innerHTML = `${sessions ? '<button class="btn y sm ss">Set a session</button>' : ''}<button class="btn ghost sm cv">Messages</button><a class="btn ghost sm" href="#my/tutors/courses">Invite to a course</a><button class="btn ghost sm fin">Mark as finished</button><button class="btn ghost sm cn">Cancel</button>`;
+      if (r.status === 'accepted') { acts.innerHTML = `${sessions ? '<button class="btn y sm ss">Set a session</button>' : ''}<button class="btn ghost sm cv">Messages</button>${r.share_progress ? '<button class="btn ghost sm bf">Brief</button>' : ''}<button class="btn ghost sm wr">Report</button><a class="btn ghost sm" href="#my/tutors/courses">Invite to a course</a><button class="btn ghost sm fin">Mark as finished</button><button class="btn ghost sm cn">Cancel</button>`;
         const next = sessions && sessions.find(x => x.as_tutor && x.request_id === r.id && x.coming);
         if (next) acts.insertAdjacentHTML('beforebegin', `<p class="note"><b>Next session</b> · ${STEM.sessions.when(next)}</p>`);
         if (sessions) acts.querySelector('.ss').onclick = () => STEM.sessions.form(G.active, r.id, sessions.filter(x => x.as_tutor));
-        acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.fin').onclick = () => act('completed'); acts.querySelector('.cn').onclick = async () => { if (await ui.confirm('Cancel these sessions?', 'Cancel sessions', true)) act('cancelled'); }; }
-      if (r.status === 'completed') { acts.innerHTML = '<button class="btn ghost sm cv">Messages</button>'; acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); } }); };
+        acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.fin').onclick = () => act('completed'); acts.querySelector('.cn').onclick = async () => { if (await ui.confirm('Cancel these sessions?', 'Cancel sessions', true)) act('cancelled'); };
+        acts.querySelector('.wr').onclick = () => reportDialog(r);
+        if (r.share_progress) acts.querySelector('.bf').onclick = () => briefDialog(r); }
+      if (r.status === 'completed') { acts.innerHTML = `<button class="btn ghost sm cv">Messages</button>${r.share_progress ? '<button class="btn ghost sm bf">Brief</button>' : ''}<button class="btn ghost sm wr">Report</button>`; acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.wr').onclick = () => reportDialog(r); if (r.share_progress) acts.querySelector('.bf').onclick = () => briefDialog(r); } }); };
   el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { rtab = b.dataset.t; el.querySelectorAll('.tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); }); draw(); });
   draw();
 });
@@ -392,24 +399,64 @@ add('mine', async el => {
     (reqs.length ? `<div class="tlist2">${reqs.map(r => reqCard(r, 'family')).join('')}</div>` : asked.length || (calls || []).length ? '' : D.empty('You have not asked a tutor yet.', '<a class="btn sm" href="#my/tutors">Find a tutor</a>'));
   STEM.match.family(el.querySelector('.callbox'), calls);
   el.querySelectorAll('.kidreqs .treq').forEach(a => { const r = asked.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
-    if (r.status !== 'waiting_parent') return;
+    if (r.status !== 'waiting_parent') { if (['accepted', 'completed'].includes(r.status)) { shareToggle(r, acts); acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm rpts">Reports</button>'); acts.querySelector('.rpts').onclick = () => reportsDialog(r); } return; }
     acts.insertAdjacentHTML('beforebegin', '<p class="note">The tutor sees nothing until you say yes.</p>');
-    acts.insertAdjacentHTML('beforeend', '<button class="btn y sm ok">Yes, send it</button> <button class="btn ghost sm no">Say no</button>');
+    acts.insertAdjacentHTML('beforeend', '<label class="check sharecheck"><input type="checkbox" class="sharebox"> Also let the tutor see what they found hard before each lesson</label><button class="btn y sm ok">Yes, send it</button> <button class="btn ghost sm no">Say no</button>');
     const answer = async ok => { acts.querySelectorAll('button').forEach(b => { b.disabled = true; });
-      try { await store().answerChildRequest(r.id, ok); ui.toast(ok ? 'Sent to the tutor' : 'The request was not sent'); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); STEM.route({ keepScroll: true }); }
+      try { await store().answerChildRequest(r.id, ok, acts.querySelector('.sharebox').checked); ui.toast(ok ? 'Sent to the tutor' : 'The request was not sent'); if (STEM.refreshTabBadges) STEM.refreshTabBadges(true); STEM.route({ keepScroll: true }); }
       catch (e) { ui.toast(ui.err(e), 'bad'); acts.querySelectorAll('button').forEach(b => { b.disabled = false; }); } };
     acts.querySelector('.ok').onclick = () => answer(true); acts.querySelector('.no').onclick = () => answer(false); });
   el.querySelectorAll('.treq').forEach(a => { if (a.closest('.kidreqs,.callbox')) return; const r = reqs.find(x => x.id === a.dataset.id), acts = a.querySelector('.tacts');
     if (r.status === 'waiting_parent') { acts.insertAdjacentHTML('beforebegin', '<p class="note">Your parent needs to say yes first. The tutor sees nothing until then.</p>');
       if (noParent) acts.insertAdjacentHTML('beforeend', '<a class="btn y sm" href="#my/home/family">Link a parent</a>'); }
-    if (['accepted', 'completed'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cv">Messages</button>'); acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); }
+    if (['accepted', 'completed'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cv">Messages</button><button class="btn ghost sm rpts">Reports</button>'); acts.querySelector('.cv').onclick = () => thread(a.querySelector('.tconv'), r); acts.querySelector('.rpts').onclick = () => reportsDialog(r); }
     if (['waiting_parent', 'requested', 'accepted'].includes(r.status)) { acts.insertAdjacentHTML('beforeend', '<button class="btn ghost sm cn">Cancel</button>');
       acts.querySelector('.cn').onclick = async () => { if (!await ui.confirm('Cancel this request?', 'Cancel request', true)) return; try { await store().setTutorRequest(r.id, 'cancelled'); STEM.route({ keepScroll: true }); } catch (e) { ui.toast(ui.err(e), 'bad'); } }; }
     if (r.status === 'completed' && !done.has(r.id)) { acts.insertAdjacentHTML('beforeend', '<button class="btn y sm rv">Write a review</button>'); acts.querySelector('.rv').onclick = () => reviewDialog(r); }
     if (done.has(r.id)) acts.insertAdjacentHTML('beforeend', `<span class="okline">${ico('check')} Reviewed</span>`);
-    if (r.status === 'accepted') thread(a.querySelector('.tconv'), r); });
+    if (r.status === 'accepted') thread(a.querySelector('.tconv'), r);
+    if (['accepted', 'completed'].includes(r.status)) shareToggle(r, acts); });
   if (sessions) STEM.sessions.section(el.querySelector('.sessbox'), sessions, {});
 });
+const briefDialog = async r => {
+  const m = ui.modal(`<h3>Before the lesson</h3>${ui.loading}`);
+  const b = await safe(() => store().tutorLessonBrief(r.id), null);
+  m.el.innerHTML = `<button class="x" aria-label="Close">×</button><h3>Before the lesson</h3>` + (!b ? '<p class="muted">Nothing to show yet.</p>'
+    : `${(b.weak_subjects || []).length ? `<p class="lbl">Found hard lately</p><ul class="bfsubs">${b.weak_subjects.map(w => `<li>${E(subjName(w.subject))}: averaged ${w.percent}% over ${w.marks} mark${w.marks === 1 ? '' : 's'}</li>`).join('')}</ul>` : ''}
+       ${(b.labs_to_finish || []).length ? `<p class="lbl">Started but not finished</p><ul class="bfsubs">${b.labs_to_finish.map(l => `<li>${E(l.title)} (${E(subjName(l.subject))})</li>`).join('')}</ul>` : ''}
+       ${!((b.weak_subjects || []).length) && !((b.labs_to_finish || []).length) ? '<p class="muted">Nothing stood out in the last three weeks. Ask what they want to go over.</p>' : ''}
+       <p class="note">From the last three weeks, shared by the family for this tutoring.</p><div class="row end"><button type="button" class="btn y c">Close</button></div>`);
+  m.el.querySelector('.x').onclick = () => m.close(); m.el.querySelector('.c').onclick = () => m.close();
+};
+// after the lesson, a report in two minutes: four short notes, a draft in the family's language, then the tutor sends it
+const REPORT_FIELDS = [['did', 'What we did'], ['went', 'How it went'], ['practice', 'What to practise'], ['next', 'What comes next']];
+const REPORT_LANGS = [['en', 'English'], ['am', 'አማርኛ'], ['om', 'Afaan Oromoo'], ['sw', 'Kiswahili']];
+const reportDialog = r => {
+  const m = ui.modal(`<button class="x" aria-label="Close">×</button><h3>A report for ${E((r.requester || {}).name || 'the family')}</h3>
+    <form class="stackform repf">${REPORT_FIELDS.map(([k, l]) => `<label>${l}<textarea name="${k}" rows="2" maxlength="1000"></textarea></label>`).join('')}
+    <label>Draft in <select name="lang">${REPORT_LANGS.map(([c, l]) => `<option value="${c}">${l}</option>`).join('')}</select><button type="button" class="btn ghost sm draft">Draft with AI</button></label>
+    <p class="note">AI only rewrites your own notes; nothing is sent until you choose Send.</p>
+    <div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Send</button></div><p class="formmsg"></p></form>`, { wide: true });
+  const f = m.el.querySelector('.repf'); m.el.querySelector('.x').onclick = m.el.querySelector('.c').onclick = () => m.close();
+  m.el.querySelector('.draft').onclick = async e => { const b = e.target; b.disabled = true; b.textContent = 'Drafting…';
+    try { const fields = Object.fromEntries(REPORT_FIELDS.map(([k]) => [k, f[k].value]));
+      const d = await store().draftLessonReport(fields, f.lang.value);
+      REPORT_FIELDS.forEach(([k]) => { if (d[k]) f[k].value = d[k]; });
+      ui.toast('Read over the draft before sending');
+    } catch (er) { ui.toast(ui.err(er), 'bad'); } finally { b.disabled = false; b.textContent = 'Draft with AI'; } };
+  f.onsubmit = async e => { e.preventDefault(); const fields = Object.fromEntries(REPORT_FIELDS.map(([k]) => [k, f[k].value]));
+    try { await store().writeLessonReport(r.id, fields); m.close(); ui.toast('Sent to the family'); }
+    catch (er) { f.querySelector('.formmsg').textContent = ui.err(er); } };
+};
+// the family's own read-only view of the reports they were sent
+const reportsDialog = async r => {
+  const m = ui.modal(`<h3>Lesson reports</h3>${ui.loading}`);
+  const rows = await safe(() => store().lessonReports(r.id), []);
+  m.el.innerHTML = `<button class="x" aria-label="Close">×</button><h3>Lesson reports</h3>` + (!rows.length ? '<p class="muted">No reports yet.</p>'
+    : rows.map(rep => `<div class="panel"><p class="note">${E(new Date(rep.created_at).toLocaleDateString())}</p>${REPORT_FIELDS.filter(([k]) => rep[k]).map(([k, l]) => `<p><b>${l}:</b> ${E(rep[k])}</p>`).join('')}</div>`).join(''))
+    + '<div class="row end"><button type="button" class="btn y c">Close</button></div>';
+  m.el.querySelector('.x').onclick = () => m.close(); m.el.querySelector('.c').onclick = () => m.close();
+};
 const reviewDialog = r => {
   const m = ui.modal(`<h3>Review ${E((r.tutor || {}).name || 'the tutor')}</h3><form class="stackform rvf"><fieldset class="starpick" aria-label="Stars">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === 5 ? 'checked' : ''}><span>${'★'.repeat(n)}</span></label>`).join('')}</fieldset>
     <label>A few words for other families <small class="muted">(optional)</small><textarea name="comment" rows="3" maxlength="1000"></textarea></label><div class="row end"><button type="button" class="btn ghost c">Cancel</button><button class="btn y">Post the review</button></div><p class="formmsg"></p></form>`);
